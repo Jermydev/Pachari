@@ -91,6 +91,13 @@ namespace Pachari.Editor
                         item.EditorInit(itemId, itemName, TierValue[tier]);
                         AssetDatabase.CreateAsset(item, itemPath);
                     }
+                    // item_<id>.png from Art/Icons/build_icons.py, where one has been made.
+                    var itemIcon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}item_{itemId}.png");
+                    if (itemIcon != null && item.Icon != itemIcon)
+                    {
+                        item.EditorSetIcon(itemIcon);
+                        EditorUtility.SetDirty(item);
+                    }
 
                     // "Mine Iron Ore" reads well; drop "Raw " and " Logs" for shorter action names.
                     string target = itemName.Replace("Raw ", "").Replace(" Logs", "");

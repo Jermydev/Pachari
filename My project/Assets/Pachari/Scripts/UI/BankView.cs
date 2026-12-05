@@ -14,8 +14,16 @@ namespace Pachari.UI
         private readonly VisualElement root;
         private readonly VisualElement grid;
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
+        private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly List<VisualElement> slotElements = new();
+        private readonly List<SlotView> slotViews = new();
+
+        private sealed class SlotView
+        {
+            public VisualElement Root;
+            public Image Icon;
+            public Label Name, Count;
+        }
 
         private Inventory inventory;
         private SkillDatabase database;
@@ -30,6 +38,7 @@ namespace Pachari.UI
             itemPanel = root.Q("bank-item");
             itemName = root.Q<Label>("bank-item-name");
             itemInfo = root.Q<Label>("bank-item-info");
+            itemIcon = root.Q<Image>("bank-item-icon");
         }
 
         public bool Visible
@@ -47,21 +56,28 @@ namespace Pachari.UI
             inventory.Changed += OnChanged;
 
             grid.Clear();
-            slotElements.Clear();
+            slotViews.Clear();
             for (int i = 0; i < inventory.Capacity; i++)
             {
                 int index = i;
-                var slot = new VisualElement();
-                slot.AddToClassList("bank-slot");
-                var name = new Label();
-                name.AddToClassList("bank-slot__name");
-                var count = new Label();
-                count.AddToClassList("bank-slot__count");
-                slot.Add(name);
-                slot.Add(count);
-                slot.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
-                grid.Add(slot);
-                slotElements.Add(slot);
+                var view = new SlotView
+                {
+                    Root = new VisualElement(),
+                    // Behind the labels, so the count reads over the icon's corner.
+                    Icon = new Image { scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore },
+                    Name = new Label(),
+                    Count = new Label(),
+                };
+                view.Root.AddToClassList("bank-slot");
+                view.Icon.AddToClassList("bank-slot__icon");
+                view.Name.AddToClassList("bank-slot__name");
+                view.Count.AddToClassList("bank-slot__count");
+                view.Root.Add(view.Icon);
+                view.Root.Add(view.Name);
+                view.Root.Add(view.Count);
+                view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
+                grid.Add(view.Root);
+                slotViews.Add(view);
             }
             Refresh();
         }
@@ -90,11 +106,12 @@ namespace Pachari.UI
             if (selectedItemId != null && inventory.Count(selectedItemId) == 0) selectedItemId = null;
 
             long totalValue = 0;
-            for (int i = 0; i < slotElements.Count; i++)
+            for (int i = 0; i < slotViews.Count; i++)
             {
-                var slot = slotElements[i];
-                var name = (Label)slot[0];
-                var count = (Label)slot[1];
+                var view = slotViews[i];
+                var slot = view.Root;
+                var name = view.Name;
+                var count = view.Count;
 
                 if (i < inventory.UsedSlots)
                 {
@@ -109,6 +126,7 @@ namespace Pachari.UI
                     slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
                     name.text = item != null ? item.DisplayName : id;
                     count.text = ShortCount(n);
+                    SetIcon(view.Icon, item != null ? item.Icon : null);
                 }
                 else
                 {
@@ -117,6 +135,7 @@ namespace Pachari.UI
                     slot.RemoveFromClassList("bank-slot--selected");
                     name.text = "";
                     count.text = "";
+                    SetIcon(view.Icon, null);
                 }
             }
 
@@ -130,6 +149,7 @@ namespace Pachari.UI
         {
             if (selectedItemId == null)
             {
+                SetIcon(itemIcon, null);
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = inventory.UsedSlots == 0
                     ? "Items you gather are stored here. Each different item uses one slot."
@@ -141,12 +161,22 @@ namespace Pachari.UI
             var item = source != null ? source.Item : null;
             long n = inventory.Count(selectedItemId);
             itemName.text = item != null ? item.DisplayName : selectedItemId;
+            SetIcon(itemIcon, item != null ? item.Icon : null);
             string info = $"Owned: {n:N0}";
             if (item != null)
                 info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
             if (source != null && source.Skill != null)
                 info += $"\nGathered with {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             itemInfo.text = info;
+        }
+
+        /// <summary>Shows the icon, or hides the element for items that have none yet.</summary>
+        private static void SetIcon(Image image, UnityEngine.Texture2D icon)
+        {
+            if (image == null) return;
+            if (image.image != icon) image.image = icon;
+            var display = icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (image.style.display != display) image.style.display = display;
         }
 
         // "bank-slot--gathering" etc., built once instead of on every refresh of every slot.

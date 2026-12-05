@@ -15,4 +15,4 @@ MonoBehaviour:
   id: starbloom
   displayName: Starbloom
   baseValue: 60
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 0a414e3d011a53e45b1bef32be6eef69, type: 3}
