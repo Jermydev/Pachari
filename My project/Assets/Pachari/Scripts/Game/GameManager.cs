@@ -1,0 +1,112 @@
+using System;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEngine;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// Owns the loaded profile: starts, creates and deletes profiles in the 3 save slots,
+    /// runs the active action each frame, applies offline progress on load, and autosaves.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class GameManager : MonoBehaviour
+    {
+        [SerializeField] private SkillDatabase database;
+        [Tooltip("Seconds between autosaves while playing.")]
+        [SerializeField, Min(5f)] private float autosaveInterval = 30f;
+
+        private float autosaveTimer;
+
+        public SkillDatabase Database => database;
+        public SaveSystem Saves { get; private set; }
+        public GameSession Current { get; private set; }
+
+        /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
+        public event Action<GameSession, OfflineReport> SessionStarted;
+
+        /// <summary>Raised after the current profile is saved and closed.</summary>
+        public event Action SessionEnded;
+
+        private void Awake()
+        {
+            Saves = new SaveSystem(SaveSystem.DefaultDirectory);
+        }
+
+        /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
+        public bool Play(int slot)
+        {
+            var data = Saves.Load(slot);
+            if (data == null) return false;
+
+            CloseCurrent();
+            Current = GameSession.FromSave(slot, data, database);
+            var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
+                data.LastSavedUtc, DateTime.UtcNow);
+            SaveNow();
+            SessionStarted?.Invoke(Current, report);
+            return true;
+        }
+
+        public void CreateProfile(int slot, string profileName)
+        {
+            profileName = string.IsNullOrWhiteSpace(profileName) ? $"Profile {slot + 1}" : profileName.Trim();
+            CloseCurrent();
+            Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow);
+            SaveNow();
+            SessionStarted?.Invoke(Current, null);
+        }
+
+        public void DeleteProfile(int slot)
+        {
+            if (Current != null && Current.Slot == slot) Current = null;
+            Saves.Delete(slot);
+        }
+
+        /// <summary>Saves and closes the current profile, returning to profile select.</summary>
+        public void ExitToProfiles()
+        {
+            CloseCurrent();
+            SessionEnded?.Invoke();
+        }
+
+        public void SaveNow()
+        {
+            if (Current == null) return;
+            try
+            {
+                Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
+                autosaveTimer = 0f;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+            }
+        }
+
+        private void CloseCurrent()
+        {
+            if (Current == null) return;
+            SaveNow();
+            Current = null;
+        }
+
+        private void Update()
+        {
+            if (Current == null) return;
+            Current.Runner.Tick(Time.deltaTime);
+
+            autosaveTimer += Time.unscaledDeltaTime;
+            if (autosaveTimer >= autosaveInterval) SaveNow();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveNow();
+        }
+
+        private void OnApplicationQuit() => SaveNow();
+
+        private void OnDisable() => SaveNow();
+    }
+}

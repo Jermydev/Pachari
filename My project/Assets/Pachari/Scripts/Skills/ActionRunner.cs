@@ -6,7 +6,7 @@ namespace Pachari.Skills
     /// <summary>
     /// Runs the player's one active action. Call <see cref="Tick"/> with elapsed time; each full
     /// duration that passes completes the action once, giving XP and items. A large elapsed time
-    /// completes many times at once, which is how offline progress will be applied.
+    /// (such as hours of offline progress) is applied in one batch.
     /// </summary>
     public class ActionRunner
     {
@@ -14,16 +14,16 @@ namespace Pachari.Skills
         private readonly Inventory inventory;
 
         public SkillAction Current { get; private set; }
-        public float Elapsed { get; private set; }
+        public double Elapsed { get; private set; }
 
         /// <summary>0 to 1 through the current completion.</summary>
-        public float Progress => Current == null ? 0f : Math.Min(1f, Elapsed / Current.Duration);
+        public float Progress => Current == null ? 0f : (float)Math.Min(1.0, Elapsed / Current.Duration);
 
         /// <summary>Raised after Current starts or stops.</summary>
         public event Action<SkillAction> CurrentChanged;
 
-        /// <summary>Raised once per completion.</summary>
-        public event Action<SkillAction> Completed;
+        /// <summary>Raised after completions: (action, how many completed in this tick).</summary>
+        public event Action<SkillAction, int> Completed;
 
         public ActionRunner(PlayerSkills skills, Inventory inventory)
         {
@@ -36,8 +36,16 @@ namespace Pachari.Skills
         {
             if (action == null || action.Skill == null || !action.IsUnlocked(skills)) return false;
             Current = action;
-            Elapsed = 0f;
+            Elapsed = 0;
             CurrentChanged?.Invoke(Current);
+            return true;
+        }
+
+        /// <summary>Starts an action part-way through a completion, as when loading a save.</summary>
+        public bool TryResume(SkillAction action, double elapsed)
+        {
+            if (!TryStart(action)) return false;
+            Elapsed = Math.Clamp(elapsed, 0, action.Duration);
             return true;
         }
 
@@ -45,27 +53,27 @@ namespace Pachari.Skills
         {
             if (Current == null) return;
             Current = null;
-            Elapsed = 0f;
+            Elapsed = 0;
             CurrentChanged?.Invoke(null);
         }
 
         /// <summary>Advances time. Returns how many completions happened.</summary>
-        public int Tick(float deltaSeconds)
+        public int Tick(double deltaSeconds)
         {
-            if (Current == null || deltaSeconds <= 0f) return 0;
+            if (Current == null || deltaSeconds <= 0) return 0;
             Elapsed += deltaSeconds;
 
-            int completions = 0;
-            while (Current != null && Elapsed >= Current.Duration)
-            {
-                Elapsed -= Current.Duration;
-                completions++;
-                skills.AddXp(Current.Skill.Id, Current.Xp);
-                if (Current.Item != null)
-                    inventory.Add(Current.Item.Id, Current.Quantity);
-                Completed?.Invoke(Current);
-            }
-            return completions;
+            double duration = Current.Duration;
+            if (Elapsed < duration) return 0;
+
+            long completions = (long)Math.Floor(Elapsed / duration);
+            Elapsed = Math.Max(0, Elapsed - completions * duration);
+
+            skills.AddXp(Current.Skill.Id, completions * Current.Xp);
+            if (Current.Item != null)
+                inventory.Add(Current.Item.Id, completions * Current.Quantity);
+            Completed?.Invoke(Current, (int)completions);
+            return (int)completions;
         }
     }
 }

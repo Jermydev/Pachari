@@ -213,6 +213,8 @@ GameObject:
   - component: {fileID: 1039827455}
   - component: {fileID: 1039827454}
   - component: {fileID: 1039827453}
+  - component: {fileID: 1039827457}
+  - component: {fileID: 1039827456}
   m_Layer: 0
   m_Name: MainScreen
   m_TagString: Untagged
@@ -232,7 +234,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4038c6d88b9d3344a02568880f895ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Pachari::Pachari.UI.MainScreenController
-  database: {fileID: 11400000, guid: 8ba77121fc833f04f9475b010e4e0b41, type: 2}
+  game: {fileID: 1039827457}
 --- !u!114 &1039827454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -271,6 +273,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1039827456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1039827452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23811831fbc552741a6e703ccf3c556a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pachari::Pachari.UI.ProfileScreenController
+  game: {fileID: 1039827457}
+--- !u!114 &1039827457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1039827452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1553cb7c096a31468fa1d540a341362, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pachari::Pachari.Game.GameManager
+  database: {fileID: 11400000, guid: 8ba77121fc833f04f9475b010e4e0b41, type: 2}
+  autosaveInterval: 30
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -170,15 +170,58 @@ namespace Pachari.Editor
             var document = uiGo.AddComponent<UIDocument>();
             document.panelSettings = panelSettings;
             document.visualTreeAsset = uxml;
-            var controller = uiGo.AddComponent<MainScreenController>();
-            var so = new SerializedObject(controller);
-            so.FindProperty("database").objectReferenceValue = database;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureGameObject(uiGo, database);
             SceneManager.MoveGameObjectToScene(uiGo, scene);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettingsFirst(ScenePath);
             return ScenePath;
+        }
+
+        /// <summary>
+        /// Adds the GameManager and both screen controllers to the MainScreen object in an open
+        /// MainScreen scene, wiring their references. Safe to run more than once.
+        /// </summary>
+        [MenuItem("Pachari/Update Main Screen Scene")]
+        public static string UpdateMainScreenScene()
+        {
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.IsValid() || !scene.isLoaded)
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+
+            GameObject uiGo = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "MainScreen");
+            if (uiGo == null) return "MainScreen object not found";
+
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            ConfigureGameObject(uiGo, database);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return "updated";
+        }
+
+        private static void ConfigureGameObject(GameObject go, SkillDatabase database)
+        {
+            // Not "??": in the editor GetComponent returns a fake-null object that "??" treats as real.
+            var manager = GetOrAdd<Pachari.Game.GameManager>(go);
+            var mainScreen = GetOrAdd<MainScreenController>(go);
+            var profileScreen = GetOrAdd<ProfileScreenController>(go);
+
+            SetReference(manager, "database", database);
+            SetReference(mainScreen, "game", manager);
+            SetReference(profileScreen, "game", manager);
+        }
+
+        private static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var existing = go.GetComponent<T>();
+            return existing != null ? existing : go.AddComponent<T>();
+        }
+
+        private static void SetReference(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static PanelSettings GetOrCreatePanelSettings()

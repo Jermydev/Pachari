@@ -30,6 +30,21 @@ namespace Pachari.Skills
             XpChanged?.Invoke(skillId, oldLevel, XpTable.LevelForXp(newXp));
         }
 
+        /// <summary>Every skill with XP, for saving.</summary>
+        public IEnumerable<KeyValuePair<string, long>> All => xpBySkill;
+
+        /// <summary>Sets XP directly, as when loading a save. Clamped to 0..max.</summary>
+        public void SetXp(string skillId, long xp)
+        {
+            if (string.IsNullOrEmpty(skillId)) return;
+            long oldXp = GetXp(skillId);
+            long newXp = Math.Clamp(xp, 0, XpTable.MaxXp);
+            if (newXp == 0) xpBySkill.Remove(skillId);
+            else xpBySkill[skillId] = newXp;
+            if (newXp != oldXp)
+                XpChanged?.Invoke(skillId, XpTable.LevelForXp(oldXp), XpTable.LevelForXp(newXp));
+        }
+
         /// <summary>Sum of every skill's level, counting untrained skills as level 1.</summary>
         public int TotalLevel(IEnumerable<SkillDefinition> skills)
         {

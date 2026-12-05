@@ -19,6 +19,20 @@ namespace Pachari.Skills
             return null;
         }
 
+        /// <summary>Finds an action by id across every skill.</summary>
+        public SkillAction FindAction(string actionId)
+        {
+            if (string.IsNullOrEmpty(actionId)) return null;
+            foreach (var skill in skills)
+            {
+                if (skill == null) continue;
+                foreach (var action in skill.Actions)
+                    if (action != null && action.Id == actionId)
+                        return action;
+            }
+            return null;
+        }
+
 #if UNITY_EDITOR
         public void EditorSetSkills(IEnumerable<SkillDefinition> newSkills)
         {

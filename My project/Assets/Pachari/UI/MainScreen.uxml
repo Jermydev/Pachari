@@ -1,49 +1,76 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="MainScreen.uss" />
-    <ui:VisualElement name="screen" class="screen">
-        <ui:VisualElement name="header" class="header">
-            <ui:Label text="Pachari" class="header__title" />
-            <ui:VisualElement class="status">
-                <ui:Label name="status-text" text="Idle" class="status__text" />
-                <ui:VisualElement class="bar status__bar">
-                    <ui:VisualElement name="status-bar-fill" class="bar__fill" />
+    <ui:VisualElement name="root" class="root">
+
+        <!-- Main screen: skills and actions for the loaded profile -->
+        <ui:VisualElement name="main-screen" class="screen">
+            <ui:VisualElement name="header" class="header">
+                <ui:VisualElement class="header__left">
+                    <ui:Label text="Pachari" class="header__title" />
+                    <ui:Label name="profile-name" text="Profile" class="header__profile" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status">
+                    <ui:Label name="status-text" text="Idle" class="status__text" />
+                    <ui:VisualElement class="bar status__bar">
+                        <ui:VisualElement name="status-bar-fill" class="bar__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="header__right">
+                    <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
+                    <ui:Button name="profiles-button" text="Profiles" class="button" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
-        </ui:VisualElement>
-        <ui:VisualElement class="body">
-            <ui:ScrollView name="skill-list" class="skill-list" />
-            <ui:VisualElement name="skill-detail" class="detail">
-                <ui:VisualElement class="detail__heading">
-                    <ui:VisualElement name="detail-badge" class="badge badge--large">
-                        <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
+            <ui:VisualElement class="body">
+                <ui:ScrollView name="skill-list" class="skill-list" />
+                <ui:VisualElement name="skill-detail" class="detail">
+                    <ui:VisualElement class="detail__heading">
+                        <ui:VisualElement name="detail-badge" class="badge badge--large">
+                            <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
+                        </ui:VisualElement>
+                        <ui:VisualElement>
+                            <ui:Label name="detail-name" text="Skill" class="detail__name" />
+                            <ui:Label name="detail-group" text="Group" class="detail__group" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement>
-                        <ui:Label name="detail-name" text="Skill" class="detail__name" />
-                        <ui:Label name="detail-group" text="Group" class="detail__group" />
+                    <ui:Label name="detail-description" text="" class="detail__description" />
+                    <ui:Label name="detail-level" text="Level 1 / 99" class="detail__level" />
+                    <ui:VisualElement class="bar bar--large">
+                        <ui:VisualElement name="detail-bar-fill" class="bar__fill" />
                     </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:Label name="detail-description" text="" class="detail__description" />
-                <ui:Label name="detail-level" text="Level 1 / 99" class="detail__level" />
-                <ui:VisualElement class="bar bar--large">
-                    <ui:VisualElement name="detail-bar-fill" class="bar__fill" />
-                </ui:VisualElement>
-                <ui:VisualElement class="detail__xp-row">
-                    <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
-                    <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
-                </ui:VisualElement>
-                <ui:Label text="ACTIONS" class="section-title" />
-                <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
-                <ui:VisualElement name="action-list" class="actions" />
-                <ui:VisualElement name="debug-tools" class="debug">
-                    <ui:Label text="Debug" class="debug__title" />
-                    <ui:VisualElement class="debug__row">
-                        <ui:Button name="debug-add-small" text="+100 XP" class="debug__button" />
-                        <ui:Button name="debug-add-large" text="+10,000 XP" class="debug__button" />
-                        <ui:Button name="debug-max" text="Max level" class="debug__button" />
+                    <ui:VisualElement class="detail__xp-row">
+                        <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
+                        <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
+                    </ui:VisualElement>
+                    <ui:Label text="ACTIONS" class="section-title" />
+                    <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
+                    <ui:VisualElement name="action-list" class="actions" />
+                    <ui:VisualElement name="debug-tools" class="debug">
+                        <ui:Label text="Debug" class="debug__title" />
+                        <ui:VisualElement class="debug__row">
+                            <ui:Button name="debug-add-small" text="+100 XP" class="button debug__button" />
+                            <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
+                            <ui:Button name="debug-max" text="Max level" class="button debug__button" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <!-- Profile select: 3 save slots -->
+        <ui:VisualElement name="profile-screen" class="screen profile-screen">
+            <ui:Label text="Pachari" class="profile-screen__title" />
+            <ui:Label text="Choose a profile" class="profile-screen__subtitle" />
+            <ui:VisualElement name="slot-list" class="slots" />
+        </ui:VisualElement>
+
+        <!-- Welcome back: offline progress summary -->
+        <ui:VisualElement name="welcome-modal" class="modal">
+            <ui:VisualElement class="modal__panel">
+                <ui:Label name="welcome-title" text="Welcome back" class="modal__title" />
+                <ui:Label name="welcome-body" text="" class="modal__body" />
+                <ui:Button name="welcome-close" text="Continue" class="button button--primary modal__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
     </ui:VisualElement>
 </ui:UXML>

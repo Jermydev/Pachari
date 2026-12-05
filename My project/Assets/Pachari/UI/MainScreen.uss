@@ -1,6 +1,15 @@
 /* Pachari main screen. Group colours: gathering green, crafting amber, combat red. */
 
+.root {
+    flex-grow: 1;
+}
+
 .screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     flex-grow: 1;
     background-color: rgb(24, 26, 31);
     padding: 16px 32px;
@@ -24,6 +33,159 @@
 .header__total {
     font-size: 20px;
     color: rgb(170, 174, 186);
+    margin-right: 16px;
+}
+.header__left {
+    width: 420px;
+}
+.header__right {
+    width: 420px;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+}
+.header__profile {
+    font-size: 16px;
+    color: rgb(150, 154, 166);
+}
+
+/* Buttons ---------------------------------------------------------------- */
+.button {
+    font-size: 16px;
+    padding: 8px 16px;
+    margin: 0;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(70, 75, 88);
+    background-color: rgb(44, 47, 56);
+    color: rgb(220, 222, 228);
+}
+.button:hover {
+    background-color: rgb(56, 60, 71);
+}
+.button:active {
+    background-color: rgb(66, 71, 84);
+}
+.button--primary {
+    background-color: rgb(214, 186, 112);
+    border-color: rgb(214, 186, 112);
+    color: rgb(24, 26, 31);
+    -unity-font-style: bold;
+}
+.button--primary:hover {
+    background-color: rgb(228, 202, 132);
+}
+.button--danger {
+    background-color: rgb(160, 60, 55);
+    border-color: rgb(190, 80, 72);
+    color: rgb(250, 240, 238);
+}
+.button--danger:hover {
+    background-color: rgb(180, 70, 64);
+}
+
+/* Profile select --------------------------------------------------------- */
+.profile-screen {
+    align-items: center;
+    justify-content: center;
+}
+.profile-screen__title {
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.profile-screen__subtitle {
+    font-size: 22px;
+    color: rgb(150, 154, 166);
+    margin-bottom: 40px;
+}
+.slots {
+    flex-direction: row;
+}
+.slot {
+    width: 400px;
+    height: 330px;
+    padding: 24px;
+    margin: 0 14px;
+    border-radius: 12px;
+    background-color: rgb(34, 37, 44);
+    border-width: 2px;
+    border-color: rgb(52, 56, 66);
+    justify-content: space-between;
+}
+.slot__label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(150, 154, 166);
+    letter-spacing: 2px;
+}
+.slot__name {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+    margin: 8px 0 12px 0;
+}
+.slot__empty {
+    font-size: 26px;
+    color: rgb(120, 124, 136);
+    margin: 8px 0 12px 0;
+}
+.slot__line {
+    font-size: 17px;
+    color: rgb(190, 192, 200);
+    margin-bottom: 4px;
+}
+.slot__buttons {
+    flex-direction: row;
+}
+.slot__buttons .button {
+    margin-right: 8px;
+}
+.slot__field {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+}
+.slot__field > .unity-base-text-field__input {
+    padding: 8px 10px;
+    background-color: rgb(24, 26, 31);
+    border-color: rgb(70, 75, 88);
+    color: rgb(236, 236, 240);
+}
+
+/* Welcome-back modal ----------------------------------------------------- */
+.modal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 11, 14, 0.75);
+    align-items: center;
+    justify-content: center;
+}
+.modal__panel {
+    width: 620px;
+    padding: 32px;
+    border-radius: 14px;
+    background-color: rgb(34, 37, 44);
+    border-width: 2px;
+    border-color: rgb(214, 186, 112);
+}
+.modal__title {
+    font-size: 32px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+    margin-bottom: 16px;
+}
+.modal__body {
+    font-size: 20px;
+    color: rgb(210, 212, 220);
+    white-space: normal;
+    margin-bottom: 24px;
+}
+.modal__button {
+    align-self: flex-end;
+    padding: 10px 28px;
 }
 
 .body {
@@ -271,18 +433,5 @@
     flex-direction: row;
 }
 .debug__button {
-    font-size: 16px;
-    padding: 8px 16px;
-    margin: 0 8px 0 0;
-    border-width: 1px;
-    border-radius: 6px;
-    border-color: rgb(70, 75, 88);
-    background-color: rgb(44, 47, 56);
-    color: rgb(220, 222, 228);
-}
-.debug__button:hover {
-    background-color: rgb(56, 60, 71);
-}
-.debug__button:active {
-    background-color: rgb(66, 71, 84);
+    margin-right: 8px;
 }

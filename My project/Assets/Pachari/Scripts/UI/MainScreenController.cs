@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -7,23 +10,28 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Main screen: every skill grouped on the left with its level out of 99, and the selected
-    /// skill's details, XP bar and actions (e.g. Mine stone, Mine coal) on the right.
+    /// Main screen for the loaded profile: every skill grouped on the left with its level out of 99,
+    /// and the selected skill's details, XP bar and actions (e.g. Mine stone, Mine coal) on the right.
     /// Clicking an unlocked action starts it; clicking it again stops it.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class MainScreenController : MonoBehaviour
     {
-        [SerializeField] private SkillDatabase database;
+        [SerializeField] private GameManager game;
 
-        private readonly PlayerSkills playerSkills = new();
-        private readonly Inventory inventory = new();
+        // State of the loaded profile; null while on profile select.
+        private PlayerSkills playerSkills;
+        private Inventory inventory;
         private ActionRunner runner;
+
+        private SkillDatabase database => game != null ? game.Database : null;
 
         private readonly Dictionary<string, SkillRow> rows = new();
         private readonly Dictionary<SkillAction, ActionCard> cards = new();
         private SkillDefinition selected;
 
+        private VisualElement mainScreen, welcomeModal;
+        private Label profileName, welcomeTitle, welcomeBody;
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
         private ScrollView skillList;
@@ -32,10 +40,6 @@ namespace Pachari.UI
         private VisualElement detailBarFill;
         private VisualElement actionList;
         private Label actionsEmpty;
-
-        public PlayerSkills PlayerSkills => playerSkills;
-        public Inventory Inventory => inventory;
-        public ActionRunner Runner => runner;
 
         private sealed class SkillRow
         {
@@ -52,14 +56,16 @@ namespace Pachari.UI
             public VisualElement BarFill;
         }
 
-        private void Awake()
-        {
-            runner = new ActionRunner(playerSkills, inventory);
-        }
-
         private void OnEnable()
         {
+            if (game == null) game = GetComponent<GameManager>();
+
             var root = GetComponent<UIDocument>().rootVisualElement;
+            mainScreen = root.Q("main-screen");
+            welcomeModal = root.Q("welcome-modal");
+            welcomeTitle = root.Q<Label>("welcome-title");
+            welcomeBody = root.Q<Label>("welcome-body");
+            profileName = root.Q<Label>("profile-name");
             totalLevel = root.Q<Label>("total-level");
             statusText = root.Q<Label>("status-text");
             statusBarFill = root.Q("status-bar-fill");
@@ -76,33 +82,114 @@ namespace Pachari.UI
             actionList = root.Q("action-list");
             actionsEmpty = root.Q<Label>("actions-empty");
 
+            root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
+            root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
             SetUpDebugTools(root);
-            BuildSkillList();
-            playerSkills.XpChanged += OnXpChanged;
-            inventory.Changed += OnInventoryChanged;
-            runner.CurrentChanged += OnCurrentActionChanged;
 
-            if (database != null && database.Skills.Count > 0)
-                Select(database.Skills[0]);
-            RefreshTotal();
-            OnCurrentActionChanged(runner.Current);
+            welcomeModal.style.display = DisplayStyle.None;
+            game.SessionStarted += OnSessionStarted;
+            game.SessionEnded += OnSessionEnded;
+
+            if (game.Current != null) Bind(game.Current);
+            else mainScreen.style.display = DisplayStyle.None;
         }
 
         private void OnDisable()
         {
-            playerSkills.XpChanged -= OnXpChanged;
-            inventory.Changed -= OnInventoryChanged;
-            runner.CurrentChanged -= OnCurrentActionChanged;
+            Unbind();
+            if (game == null) return;
+            game.SessionStarted -= OnSessionStarted;
+            game.SessionEnded -= OnSessionEnded;
         }
 
         private void Update()
         {
-            runner.Tick(Time.deltaTime);
-
+            if (runner == null) return;
             float progress = runner.Progress * 100f;
             statusBarFill.style.width = Length.Percent(progress);
             if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
                 card.BarFill.style.width = Length.Percent(progress);
+        }
+
+        // Session -----------------------------------------------------------------------------
+
+        private void OnSessionStarted(GameSession session, OfflineReport report)
+        {
+            Bind(session);
+            if (report != null && report.TimeAway >= TimeSpan.FromMinutes(1))
+                ShowWelcome(session, report);
+        }
+
+        private void OnSessionEnded()
+        {
+            Unbind();
+            welcomeModal.style.display = DisplayStyle.None;
+            mainScreen.style.display = DisplayStyle.None;
+        }
+
+        private void Bind(GameSession session)
+        {
+            Unbind();
+            playerSkills = session.Skills;
+            inventory = session.Inventory;
+            runner = session.Runner;
+            playerSkills.XpChanged += OnXpChanged;
+            inventory.Changed += OnInventoryChanged;
+            runner.CurrentChanged += OnCurrentActionChanged;
+
+            profileName.text = session.ProfileName;
+            selected = null;
+            BuildSkillList();
+            // Open on the skill that is running, otherwise the first one.
+            var start = runner.Current != null ? runner.Current.Skill
+                : database != null && database.Skills.Count > 0 ? database.Skills[0] : null;
+            if (start != null) Select(start);
+            RefreshTotal();
+            OnCurrentActionChanged(runner.Current);
+            mainScreen.style.display = DisplayStyle.Flex;
+        }
+
+        private void Unbind()
+        {
+            if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
+            if (inventory != null) inventory.Changed -= OnInventoryChanged;
+            if (runner != null) runner.CurrentChanged -= OnCurrentActionChanged;
+            playerSkills = null;
+            inventory = null;
+            runner = null;
+        }
+
+        private void ShowWelcome(GameSession session, OfflineReport report)
+        {
+            welcomeTitle.text = $"Welcome back, {session.ProfileName}";
+            var text = new System.Text.StringBuilder();
+            text.Append($"You were away for {FormatDuration(report.TimeAway)}.");
+            if (report.Action == null)
+            {
+                text.Append("\n\nNo action was running, so nothing was gathered.");
+            }
+            else
+            {
+                string skill = report.Action.Skill.DisplayName;
+                text.Append($"\n\n{skill}: {report.Action.DisplayName} completed {report.Completions:N0} times.");
+                text.Append($"\n+{report.XpGained:N0} {skill} XP");
+                if (report.Action.Item != null)
+                    text.Append($"\n+{report.ItemsGained:N0} {report.Action.Item.DisplayName}");
+                if (report.LevelAfter > report.LevelBefore)
+                    text.Append($"\n{skill} level {report.LevelBefore} to {report.LevelAfter}!");
+            }
+            if (report.WasCapped)
+                text.Append($"\n\nOffline progress is limited to {OfflineProgress.MaxOfflineHours:0} hours.");
+            welcomeBody.text = text.ToString();
+            welcomeModal.style.display = DisplayStyle.Flex;
+        }
+
+        private static string FormatDuration(TimeSpan t)
+        {
+            if (t.TotalDays >= 1) return $"{(int)t.TotalDays}d {t.Hours}h";
+            if (t.TotalHours >= 1) return $"{(int)t.TotalHours}h {t.Minutes}m";
+            if (t.TotalMinutes >= 1) return $"{(int)t.TotalMinutes}m";
+            return "less than a minute";
         }
 
         // Skill list --------------------------------------------------------------------------
@@ -355,7 +442,7 @@ namespace Pachari.UI
 
         private void AddToSelected(long amount)
         {
-            if (selected != null) playerSkills.AddXp(selected.Id, amount);
+            if (selected != null && playerSkills != null) playerSkills.AddXp(selected.Id, amount);
         }
 
         private static string GroupClass(SkillGroup group) => $"group--{group.ToString().ToLowerInvariant()}";
