@@ -7,8 +7,9 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
   - Read: one bold silhouette per skill, tools leaning bottom-left to top-right.
   - Palette: 32-bit era richness: per-material ramps of 5-6 muted colours with hue shifting
     (cool, purple-leaning shadows, warm highlights) in the camp's dark, gritty palette.
-  - Outline: selective. Lit (upper-left) edges get a dark tint of the material they wrap,
-    shadowed edges stay near-black, so the silhouette is crisp without a heavy cartoon line.
+  - Look: graded to match the skill backdrops. Dark, cool bodies; the edge facing the light
+    catches a warm, lantern-lit highlight; ordered dither gives surfaces grit; a dark outline
+    (slightly tinted by the material on the lit side) goes all the way round.
   - Method: each prop is modelled from extruded profiles, rods and balls (bevelled so edges
     catch light), lit from the upper left and rendered twice at 256x256: a lighting pass
     (white materials) and a material-ID pass (flat colours). Every 8x8 block becomes one
@@ -37,7 +38,7 @@ def hexc(h):
     return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
-OUTLINE = hexc("#0b0c12")
+OUTLINE = hexc("#140a12")
 # Ramps, dark to light. (name: (colours, shiny, emissive))
 RAMPS = {
     "metal":    (["#1c1e2c", "#2e3346", "#4a5268", "#6f7a90", "#a2adbd", "#d6dde4"], True, False),
@@ -107,7 +108,36 @@ RAMPS = {
     # Farming: the dark soil the seedling grows from.
     "soil":     (["#140c08", "#22150e", "#341f14", "#4a2e1c", "#624028"], False, False),
 }
-RAMP_RGB = {k: [hexc(c) for c in v[0]] for k, v in RAMPS.items()}
+# Lantern-lit grading, to match the skill backdrops: richer colour, shadows pushed toward deep
+# maroon-purple, the upper steps warmed toward amber as if lit by a lantern. Applied to every ramp.
+SATURATION = 1.25
+SHADOW_TINT = (1.02, 0.8, 1.06)     # multiplies the darker half of a ramp
+LIGHT_TINT = (1.08, 0.99, 0.85)     # multiplies the upper half, most at the top step
+
+
+def grade(cols):
+    out = []
+    n = len(cols)
+    for i, c in enumerate(cols):
+        t = i / max(1, n - 1)
+        lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+        c = [lum + (v - lum) * SATURATION for v in c]
+        if t < 0.5:
+            w = (0.5 - t) * 2
+            c = [v * (1 + (m - 1) * w) for v, m in zip(c, SHADOW_TINT)]
+        else:
+            w = (t - 0.5) * 2
+            c = [v * (1 + (m - 1) * w) for v, m in zip(c, LIGHT_TINT)]
+        out.append([min(1.0, max(0.0, v)) for v in c])
+    return out
+
+
+RAMP_RGB = {k: grade([hexc(c) for c in v[0]]) for k, v in RAMPS.items()}
+# Grain: a little random noise on each texel's shade breaks the steps into the uneven pixel
+# texture of the burlap, planks and stone in the backdrops (an ordered dither reads as a regular
+# checker instead). Seeded per icon, so rebuilds are identical. Rough materials get more.
+GRIT_ROUGH, GRIT_SHINY = 0.8, 0.35
+GLINT = hexc("#fff2d6")             # warm near-white glint on shiny materials
 
 # --- scene ------------------------------------------------------------------------------
 bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)
@@ -820,13 +850,15 @@ def frame(root):
 
 
 # Shade thresholds: lighting pass luminance -> position on a ramp.
-def ramp_index(lum, n, emissive):
+def ramp_pos(lum, n, emissive):
+    """Position on a ramp as a float (whole steps), before dithering."""
     if emissive:
         lum = lum + 0.12  # glows a little brighter than lit surfaces
     # Front faces land on the middle of the ramp; only bevels facing the light reach the top,
-    # and the shadow side drops to the cool darks (dark and gritty, not washed out).
-    t = np.clip((lum - 0.1) / 1.0, 0, 0.999) ** 1.3
-    return int(t * n)
+    # and the shadow side drops to the cool darks. A steeper curve than a plain map gives the
+    # strong light/dark contrast of the backdrops.
+    t = np.clip((lum - 0.08) / 1.05, 0, 0.999) ** 1.2   # bodies in the mid tones; the top is for the rim
+    return t * n
 
 
 def build_icon(skill, roots_keys):
@@ -850,6 +882,9 @@ def build_icon(skill, roots_keys):
 
     out = np.zeros((ICON, ICON, 4), dtype=np.float32)
     keymap = np.full((ICON, ICON), "", dtype=object)   # material of each texel
+    step = np.zeros((ICON, ICON), dtype=np.int32)      # ramp step of each texel
+    shine = np.zeros((ICON, ICON), dtype=np.float32)   # lighting-pass brightness of each texel
+    noise = np.random.default_rng(sum(map(ord, skill))).random((ICON, ICON)) - 0.5
     for ty in range(ICON):
         for tx in range(ICON):
             blk = idx[ty * SS:(ty + 1) * SS, tx * SS:(tx + 1) * SS]
@@ -861,10 +896,46 @@ def build_icon(skill, roots_keys):
             key = by_id[i]
             sel = (blk == i) & lit[ty * SS:(ty + 1) * SS, tx * SS:(tx + 1) * SS]
             l = float(lum[ty * SS:(ty + 1) * SS, tx * SS:(tx + 1) * SS][sel].mean()) if sel.any() else 0.3
-            ramp = RAMP_RGB[key]
-            out[ty, tx, :3] = ramp[ramp_index(l, len(ramp), RAMPS[key][2])]
+            n = len(RAMP_RGB[key])
+            grit = GRIT_SHINY if RAMPS[key][1] else GRIT_ROUGH
+            pos = ramp_pos(l, n, RAMPS[key][2]) + noise[ty, tx] * grit
+            shine[ty, tx] = l
+            step[ty, tx] = int(np.clip(pos, 0, n - 1))
             out[ty, tx, 3] = 1
             keymap[ty, tx] = key
+
+    # Rim light: edges facing the light (top and left) catch it two steps brighter, edges on the
+    # shadow side (bottom and right) fall one step darker, so each shape reads with a crisp,
+    # lantern-lit edge instead of a flat fill.
+    solid = out[..., 3] > 0
+    for y, x in zip(*np.nonzero(solid)):
+        n = len(RAMP_RGB[keymap[y, x]])
+        up = y > 0 and solid[y - 1, x]
+        left = x > 0 and solid[y, x - 1]
+        down = y < ICON - 1 and solid[y + 1, x]
+        right = x < ICON - 1 and solid[y, x + 1]
+        s = step[y, x]
+        if not up or not left:
+            s += 2
+        elif not down or not right:
+            s -= 1
+        # A texel just below or right of a different material sits in its shadow.
+        elif keymap[y - 1, x] != keymap[y, x] or keymap[y, x - 1] != keymap[y, x]:
+            s -= 1
+        step[y, x] = int(np.clip(s, 0, n - 1))
+    for y, x in zip(*np.nonzero(solid)):
+        out[y, x, :3] = RAMP_RGB[keymap[y, x]][step[y, x]]
+    # Glints: the brightest texel of each larger shiny part catches a warm near-white spark,
+    # like the glass and metal in the backdrops.
+    for key in set(keymap[solid]):
+        if not RAMPS[key][1] or RAMPS[key][2]:
+            continue
+        ys, xs = np.nonzero(keymap == key)
+        if len(ys) < 12:
+            continue
+        j = int(np.argmax(shine[ys, xs]))
+        top = RAMP_RGB[key][-1]
+        out[ys[j], xs[j], :3] = [g * 0.6 + t * 0.4 for g, t in zip(GLINT, top)]
 
     # Glowing parts are lit from inside, not by the sun: fire runs pale at the base to orange
     # tips, the orb and the glowing flowers from a bright core to a deep rim.
@@ -902,7 +973,7 @@ def build_icon(skill, roots_keys):
             ny, nx = y + dy, x + dx
             if ny < ICON and nx < ICON and solid[ny, nx]:
                 dark = RAMP_RGB[keymap[ny, nx]][0]
-                colour = [o * 0.45 + d * 0.55 for o, d in zip(OUTLINE, dark)]
+                colour = [o * 0.6 + d * 0.4 for o, d in zip(OUTLINE, dark)]
                 break
         out[y, x, :3] = colour
         out[y, x, 3] = 1

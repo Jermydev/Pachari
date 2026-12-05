@@ -73,6 +73,10 @@ namespace Pachari.UI
         private Label actionActorCaption;
         private Label actionsEmpty;
         private float farmingRefreshTimer;
+        // One action completion changes the bank several times (ingredients out, output in);
+        // the panels that depend on it are refreshed once, on the next frame.
+        private bool bankDirty;
+        private float shownProgress = -1f;
 
         private sealed class SkillRow
         {
@@ -185,16 +189,29 @@ namespace Pachari.UI
 
         private void Update()
         {
+            if (bankDirty && runner != null)
+            {
+                bankDirty = false;
+                RefreshBankRow();
+                RefreshEquipment();
+                if (IsFarmingShown) RefreshFarmingPlots();
+                RefreshCards();
+            }
             if (runner != null)
             {
+                // Styles are only touched when the bar moves (each change re-lays out the panel).
                 float progress = runner.Progress * 100f;
-                statusBarFill.style.width = Length.Percent(progress);
-                if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
-                    card.BarFill.style.width = Length.Percent(progress);
+                if (!Mathf.Approximately(progress, shownProgress))
+                {
+                    shownProgress = progress;
+                    statusBarFill.style.width = Length.Percent(progress);
+                    if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
+                        card.BarFill.style.width = Length.Percent(progress);
+                }
             }
             UpdateFishingAnimation();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime);
-            if (farming != null && selected != null && selected.Id == "farming")
+            if (farming != null && IsFarmingShown)
             {
                 farmingRefreshTimer += Time.unscaledDeltaTime;
                 if (farmingRefreshTimer >= 1f)
@@ -268,6 +285,7 @@ namespace Pachari.UI
             }
             combatPanel?.Unbind();
             bank?.Unbind();
+            bankDirty = false;
             playerSkills = null;
             inventory = null;
             equipment = null;
@@ -530,10 +548,10 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            if (skill.Backdrop != null)
-            {
-                skillDetail.style.backgroundImage = new StyleBackground(skill.Backdrop);
-            }
+            // Cleared for a skill without one, so the last skill's backdrop doesn't stay behind.
+            skillDetail.style.backgroundImage = skill.Backdrop != null
+                ? new StyleBackground(skill.Backdrop)
+                : new StyleBackground(StyleKeyword.None);
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
@@ -738,7 +756,12 @@ namespace Pachari.UI
             }
         }
 
-        private void OnFarmingChanged() => RefreshFarmingPlots();
+        private bool IsFarmingShown => selected != null && selected.Id == "farming";
+
+        private void OnFarmingChanged()
+        {
+            if (IsFarmingShown) RefreshFarmingPlots();
+        }
 
         private void OnEquipmentChanged(string skillId)
         {
@@ -760,6 +783,7 @@ namespace Pachari.UI
         {
             actionList.Clear();
             cards.Clear();
+            shownProgress = -1f; // the new cards' bars are drawn on the next frame
             bool hasActions = false;
             foreach (var action in selected.Actions)
             {
@@ -882,6 +906,7 @@ namespace Pachari.UI
         private void OnCurrentActionChanged(SkillAction action)
         {
             statusText.text = action == null ? "Idle" : $"{action.Skill.DisplayName}: {action.DisplayName}";
+            shownProgress = -1f;
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();
@@ -909,16 +934,7 @@ namespace Pachari.UI
             if (actionActorCaption != null) actionActorCaption.text = reel > .5f ? "Reeling in the catch…" : cast < .75f ? "Casting into the water…" : "Waiting for a bite…";
         }
 
-        private void OnInventoryChanged(string itemId, long count)
-        {
-            foreach (var (action, card) in cards)
-                if (action.Item != null && action.Item.Id == itemId)
-                    card.Owned.text = $"Owned: {count:N0}";
-            RefreshBankRow();
-            RefreshEquipment();
-            RefreshFarmingPlots();
-            RefreshCards();
-        }
+        private void OnInventoryChanged(string itemId, long count) => bankDirty = true;
 
         // Refresh -----------------------------------------------------------------------------
 
