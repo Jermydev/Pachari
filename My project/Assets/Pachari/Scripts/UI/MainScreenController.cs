@@ -26,6 +26,7 @@ namespace Pachari.UI
         // State of the loaded profile; null while on profile select.
         private PlayerSkills playerSkills;
         private Inventory inventory;
+        private EquipmentLoadout equipment;
         private ActionRunner runner;
 
         private SkillDatabase database => game != null ? game.Database : null;
@@ -53,6 +54,9 @@ namespace Pachari.UI
         private VisualElement detailBadge;
         private Image detailBadgeIcon;
         private Label detailBadgeLetter, detailName, detailGroup, detailDescription, detailLevel, detailXp, detailNext;
+        private Label equipmentBonuses;
+        private VisualElement equipmentList;
+        private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
         private VisualElement detailBarFill;
         private VisualElement actionList;
         private Label actionsEmpty;
@@ -64,11 +68,19 @@ namespace Pachari.UI
             public VisualElement BarFill;
         }
 
+        private sealed class EquipmentCard
+        {
+            public Button Button;
+            public Label Bonus;
+            public Label Preview;
+        }
+
         private sealed class ActionCard
         {
             public VisualElement Root;
             public Label Owned;
             public Label Lock;
+            public Label Materials;
             public VisualElement BarFill;
         }
 
@@ -89,6 +101,8 @@ namespace Pachari.UI
             detailBadge = root.Q("detail-badge");
             detailBadgeLetter = root.Q<Label>("detail-badge-letter");
             detailBadgeIcon = root.Q<Image>("detail-badge-icon");
+            equipmentBonuses = root.Q<Label>("equipment-bonuses");
+            equipmentList = root.Q("equipment-list");
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -160,11 +174,14 @@ namespace Pachari.UI
             Unbind();
             playerSkills = session.Skills;
             inventory = session.Inventory;
+            equipment = session.Equipment;
             runner = session.Runner;
             playerSkills.XpChanged += OnXpChanged;
             inventory.Changed += OnInventoryChanged;
+            equipment.Changed += OnEquipmentChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.BankFull += OnBankFull;
+            runner.MaterialsMissing += OnMaterialsMissing;
 
             profileName.text = session.ProfileName;
             localName = session.ProfileName;
@@ -186,14 +203,17 @@ namespace Pachari.UI
         {
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
+            if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (runner != null)
             {
                 runner.CurrentChanged -= OnCurrentActionChanged;
                 runner.BankFull -= OnBankFull;
+                runner.MaterialsMissing -= OnMaterialsMissing;
             }
             bank?.Unbind();
             playerSkills = null;
             inventory = null;
+            equipment = null;
             runner = null;
         }
 
@@ -459,13 +479,100 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
+            if (skill.Backdrop != null)
+            {
+                skillDetail.style.backgroundImage = new StyleBackground(skill.Backdrop);
+            }
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
             RefreshDetail();
             BuildActionCards();
+            BuildEquipment();
+            RefreshEquipment();
         }
 
+        private void BuildEquipment()
+        {
+            equipmentList.Clear();
+            equipmentCards.Clear();
+            foreach (EquipmentSlot slot in System.Enum.GetValues(typeof(EquipmentSlot)))
+            {
+                var tile = new VisualElement();
+                tile.AddToClassList("equipment__slot");
+                var name = new Label(SlotName(slot));
+                name.AddToClassList("equipment__slot-name");
+                var button = new Button(() => CycleEquipment(slot));
+                button.AddToClassList("equipment__button");
+                var bonus = new Label();
+                bonus.AddToClassList("equipment__bonus");
+                var preview = new Label();
+                preview.AddToClassList("equipment__preview");
+                tile.Add(name);
+                tile.Add(button);
+                tile.Add(bonus);
+                tile.Add(preview);
+                equipmentList.Add(tile);
+                equipmentCards[slot] = new EquipmentCard { Button = button, Bonus = bonus, Preview = preview };
+            }
+        }
+
+        private void CycleEquipment(EquipmentSlot slot)
+        {
+            if (selected == null || database == null) return;
+            string currentId = equipment.GetItemId(selected.Id, slot);
+            var owned = new List<ItemDefinition>();
+            foreach (var item in database.EquipmentFor(selected.Id))
+            {
+                if (item == null || !item.Fits(selected.Id, slot)) continue;
+                if (inventory.Count(item.Id) > 0 || item.Id == currentId) owned.Add(item);
+            }
+            int index = owned.FindIndex(item => item.Id == currentId);
+            bool changed;
+            if (owned.Count == 0)
+            {
+                statusText.text = $"No {SlotName(slot).ToLowerInvariant()} in your bank yet";
+                return;
+            }
+            if (index < 0) changed = equipment.TryEquip(selected.Id, slot, owned[0], inventory);
+            else if (index + 1 < owned.Count) changed = equipment.TryEquip(selected.Id, slot, owned[index + 1], inventory);
+            else changed = equipment.Unequip(selected.Id, slot, inventory);
+            if (!changed) statusText.text = "Bank is full; make room before changing gear";
+            else statusText.text = $"{selected.DisplayName} {SlotName(slot)} updated";
+            RefreshEquipment();
+            RefreshCards();
+        }
+
+        private void RefreshEquipment()
+        {
+            if (selected == null || equipment == null || database == null || equipmentCards.Count == 0) return;
+            foreach (var (slot, card) in equipmentCards)
+            {
+                string currentId = equipment.GetItemId(selected.Id, slot);
+                var current = database.FindItem(currentId);
+                ItemDefinition preview = null;
+                foreach (var item in selected.EquipmentItems)
+                    if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
+                card.Button.text = current != null ? current.DisplayName : "Empty slot";
+                card.Button.EnableInClassList("equipment__button--filled", current != null);
+                card.Bonus.text = current == null ? "" : BonusText(current);
+                card.Preview.text = current != null ? "Click to cycle gear" : preview != null ? $"Set piece: {preview.DisplayName}" : "No set piece yet";
+                card.Button.tooltip = current != null ? "Click to cycle to another owned item or unequip." : preview != null ? $"This skill's kit includes {preview.DisplayName}. Find or craft gear to equip it." : "Find or craft gear for this slot.";
+            }
+            int xp = equipment.SkillXpBonusPercent(selected.Id, database);
+            int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
+            int yield = equipment.YieldBonusPercent(selected.Id, database);
+            equipmentBonuses.text = xp + speed + yield == 0 ? "Six slots · gear is unique to each skill" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
+        }
+
+        private void OnEquipmentChanged(string skillId)
+        {
+            if (selected != null && selected.Id == skillId) RefreshEquipment();
+            RefreshCards();
+        }
+
+        private static string SlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Weapon / Tool" : slot.ToString();
+        private static string BonusText(ItemDefinition item) => $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
         // Action cards ------------------------------------------------------------------------
 
         private void BuildActionCards()
@@ -503,6 +610,8 @@ namespace Pachari.UI
 
             var owned = new Label();
             owned.AddToClassList("action-card__owned");
+            var materials = new Label();
+            materials.AddToClassList("action-card__materials");
             var lockLabel = new Label($"Requires level {action.RequiredLevel}");
             lockLabel.AddToClassList("action-card__lock");
 
@@ -514,27 +623,47 @@ namespace Pachari.UI
 
             card.Add(top);
             card.Add(info);
+            card.Add(materials);
             card.Add(owned);
             card.Add(lockLabel);
             card.Add(bar);
 
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
-            cards[action] = new ActionCard { Root = card, Owned = owned, Lock = lockLabel, BarFill = fill };
+            cards[action] = new ActionCard { Root = card, Owned = owned, Materials = materials, Lock = lockLabel, BarFill = fill };
             return card;
         }
 
         private void OnCardClicked(SkillAction action)
         {
-            if (runner.Current == action) runner.Stop();
-            else if (!runner.TryStart(action) && action.IsUnlocked(playerSkills) && !runner.HasRoomFor(action))
-                OnBankFull(action);
+            if (runner.Current == action) { runner.Stop(); return; }
+            if (!action.IsUnlocked(playerSkills)) return;
+            if (!runner.HasRoomFor(action)) { OnBankFull(action); return; }
+            if (!runner.HasMaterials(action))
+            {
+                statusText.text = $"Need {FormatIngredients(action, false)}";
+                return;
+            }
+            runner.TryStart(action);
         }
 
         private void OnBankFull(SkillAction action)
         {
             string item = action.Item != null ? action.Item.DisplayName : action.DisplayName;
             statusText.text = $"Bank full: no free slot for {item}";
+        }
+        private void OnMaterialsMissing(SkillAction action) => statusText.text = $"Out of materials for {action.DisplayName}";
+
+        private string FormatIngredients(SkillAction action, bool includeCounts)
+        {
+            var parts = new List<string>();
+            foreach (var ingredient in action.Ingredients)
+            {
+                if (ingredient.item == null) continue;
+                string amount = includeCounts ? $"{inventory.Count(ingredient.item.Id)}/{ingredient.quantity}" : $"{ingredient.quantity}";
+                parts.Add($"{amount} {ingredient.item.DisplayName}");
+            }
+            return parts.Count == 0 ? "no materials" : string.Join(" + ", parts);
         }
 
         private void RefreshCards()
@@ -547,7 +676,10 @@ namespace Pachari.UI
                 card.Root.EnableInClassList("action-card--active", active);
                 card.Lock.style.display = unlocked ? DisplayStyle.None : DisplayStyle.Flex;
                 card.Owned.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
-                card.Owned.text = action.Item != null ? $"Owned: {inventory.Count(action.Item.Id):N0}" : "";
+                card.Owned.text = action.Item != null ? $"Output: {action.Quantity} {action.Item.DisplayName}  ·  Banked: {inventory.Count(action.Item.Id):N0}" : "";
+                card.Materials.text = action.Ingredients.Count == 0 ? "" : $"Needs: {FormatIngredients(action, true)}";
+                card.Materials.style.display = action.Ingredients.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                card.Materials.EnableInClassList("action-card__materials--missing", !runner.HasMaterials(action));
                 if (!active) card.BarFill.style.width = Length.Percent(0);
             }
         }
@@ -566,6 +698,8 @@ namespace Pachari.UI
                 if (action.Item != null && action.Item.Id == itemId)
                     card.Owned.text = $"Owned: {count:N0}";
             RefreshBankRow();
+            RefreshEquipment();
+            RefreshCards();
         }
 
         // Refresh -----------------------------------------------------------------------------

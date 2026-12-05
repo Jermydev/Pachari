@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using Pachari.Items;
 using UnityEngine;
 
 namespace Pachari.Skills
 {
-    /// <summary>Static data for one skill. One asset per skill, listed in a <see cref="SkillDatabase"/>.</summary>
+    /// <summary>Static data for one skill and its six-slot skill-specific gear set.</summary>
     [CreateAssetMenu(menuName = "Pachari/Skill Definition", fileName = "Skill")]
     public class SkillDefinition : ScriptableObject
     {
@@ -12,34 +13,27 @@ namespace Pachari.Skills
         [SerializeField] private string displayName;
         [SerializeField] private SkillGroup group;
         [SerializeField, TextArea] private string description;
-        [Tooltip("32x32 pixel-art icon (Art/Icons/build_icons.py), shown at 1x and 2x.")]
         [SerializeField] private Texture2D icon;
-        [Tooltip("What this skill can do, in unlock order (e.g. Mine stone, Mine coal, Mine iron).")]
+        [SerializeField] private Texture2D backdrop;
         [SerializeField] private List<SkillAction> actions = new();
+        [SerializeField] private List<ItemDefinition> equipmentItems = new();
 
         public string Id => id;
         public string DisplayName => displayName;
         public SkillGroup Group => group;
         public string Description => description;
         public Texture2D Icon => icon;
+        public Texture2D Backdrop => backdrop;
         public IReadOnlyList<SkillAction> Actions => actions;
+        public IReadOnlyList<ItemDefinition> EquipmentItems => equipmentItems;
 
 #if UNITY_EDITOR
-        /// <summary>Editor-only setter used by the setup tool that generates the default skills.</summary>
         public void EditorInit(string newId, string newName, SkillGroup newGroup, string newDescription)
-        {
-            id = newId;
-            displayName = newName;
-            group = newGroup;
-            description = newDescription;
-        }
-
+        { id = newId; displayName = newName; group = newGroup; description = newDescription; }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
-
-        public void EditorSetActions(IEnumerable<SkillAction> newActions)
-        {
-            actions = new List<SkillAction>(newActions);
-        }
+        public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
+        public void EditorSetActions(IEnumerable<SkillAction> newActions) => actions = new List<SkillAction>(newActions);
+        public void EditorSetEquipment(IEnumerable<ItemDefinition> newItems) => equipmentItems = new List<ItemDefinition>(newItems);
 #endif
     }
 }

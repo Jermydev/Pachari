@@ -17,6 +17,7 @@ MonoBehaviour:
   group: 0
   description: Gather herbs and plants used to brew potions.
   icon: {fileID: 2800000, guid: c0fe62d3488163e47b25d202c67513b2, type: 3}
+  backdrop: {fileID: 2800000, guid: 94e1817b86b24f0a9270abd298c5aa00, type: 3}
   actions:
   - {fileID: 11400000, guid: da599d425d2f6d8418b9e142d0a22605, type: 2}
   - {fileID: 11400000, guid: 635924f74362eb84082c308ca0762015, type: 2}
@@ -25,3 +26,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 41775d8de9dadea4490f2f20e39eca6e, type: 2}
   - {fileID: 11400000, guid: 45b45418044bd6d4297655a0b6dcbb69, type: 2}
   - {fileID: 11400000, guid: 56bf30eae66369e489489e94a62d309a, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: b97fd517e32f4be3951532300e844456, type: 2}
+  - {fileID: 11400000, guid: 14ffff9d60c54fffb0c139dfcf5b6b94, type: 2}
+  - {fileID: 11400000, guid: bf4aa5de2a1541fb8cfd7cfaf9e561c4, type: 2}
+  - {fileID: 11400000, guid: d8910e64fbf54121ae9d5240228a7a28, type: 2}
+  - {fileID: 11400000, guid: 5e9f3ebe77f243598c17265fbad02150, type: 2}
+  - {fileID: 11400000, guid: a3b94b5ec8b44101a1d86552c74a0a73, type: 2}

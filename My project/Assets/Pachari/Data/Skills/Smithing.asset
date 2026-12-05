@@ -17,4 +17,21 @@ MonoBehaviour:
   group: 1
   description: Forge ore into bars, weapons, armour and tools.
   icon: {fileID: 2800000, guid: 9e95fb63959e2bc4eb45114e01614f19, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: 570c6f8bf63b44aebbf1a37fb5e55d39, type: 3}
+  actions:
+  - {fileID: 11400000, guid: 10f780f3abe244859e21a5d5cc55fe12, type: 2}
+  - {fileID: 11400000, guid: f8eba099cde54df4a874b8cecca8e2b5, type: 2}
+  - {fileID: 11400000, guid: ce50eabf121f473abeb288efe88b8483, type: 2}
+  - {fileID: 11400000, guid: c1f10476ca894e06ad0d88d5608c523f, type: 2}
+  - {fileID: 11400000, guid: a8df548c7080454a9bed63a16dd2bff7, type: 2}
+  - {fileID: 11400000, guid: 427c6caedb2544df954ea4fee2c7baf6, type: 2}
+  - {fileID: 11400000, guid: 26babf1398584aeab46d009c0bc4760d, type: 2}
+  - {fileID: 11400000, guid: 94dbba02111b4d32b1c069b4832d9ae4, type: 2}
+  - {fileID: 11400000, guid: ffb0e29be45e4e019c5de70878d9b8f3, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 31168bf484dd45b4be3e62c377bab86a, type: 2}
+  - {fileID: 11400000, guid: 8169eed05e1143ac8e56d7ded696db32, type: 2}
+  - {fileID: 11400000, guid: 4e2839aad1b547939cbe121d28fa8b52, type: 2}
+  - {fileID: 11400000, guid: 3d1c03b91d914c5794d3b80c3c9fd1bf, type: 2}
+  - {fileID: 11400000, guid: 05b0c957b91e4aaf8ebce146e9cac2ae, type: 2}
+  - {fileID: 11400000, guid: 0f70b8ebe49d4339917a8ec2d9eba54d, type: 2}

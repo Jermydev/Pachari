@@ -17,4 +17,15 @@ MonoBehaviour:
   group: 1
   description: Shape logs into bows, staves, shields and furniture.
   icon: {fileID: 2800000, guid: 192c9045fc02bca458833a4ff802c6e9, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: 2f1fbabb350f42fba64299730e295328, type: 3}
+  actions:
+  - {fileID: 11400000, guid: b91d1e9d6b9f45e8ad548cf86b527c31, type: 2}
+  - {fileID: 11400000, guid: 4800fede26894c3689bf93bcb3bc3c5f, type: 2}
+  - {fileID: 11400000, guid: d576df2bf05a440fac9041209215f818, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 6334da8b8e0f453296f7688a0808da1d, type: 2}
+  - {fileID: 11400000, guid: f0682f4d7c7443748a95404156a83018, type: 2}
+  - {fileID: 11400000, guid: a994a33577aa4e65a3a19c4a3920aa1f, type: 2}
+  - {fileID: 11400000, guid: ca8e49236ca84d7e9a9e4dacc2bb77dd, type: 2}
+  - {fileID: 11400000, guid: c935aab2aece4acb8755217e65c747cd, type: 2}
+  - {fileID: 11400000, guid: 745b95d382bb4ec288c5e7d41717f2de, type: 2}

@@ -52,7 +52,7 @@ namespace Pachari.Game
         {
             profileName = string.IsNullOrWhiteSpace(profileName) ? $"Profile {slot + 1}" : profileName.Trim();
             CloseCurrent();
-            Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow);
+            Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow, database);
             SaveNow();
             SessionStarted?.Invoke(Current, null);
         }

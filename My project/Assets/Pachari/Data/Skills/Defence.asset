@@ -17,4 +17,19 @@ MonoBehaviour:
   group: 2
   description: Take less damage and wear heavier armour.
   icon: {fileID: 2800000, guid: 9e879b60544254941a0cd3e0c4e20cf8, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: 0817ac5dcb0d4206ae4d9f718eae8ad7, type: 3}
+  actions:
+  - {fileID: 11400000, guid: 145f22d23c4548cb8df3fb99ca99a15f, type: 2}
+  - {fileID: 11400000, guid: 902c30ab1a2a40ec8f23f9b05485c036, type: 2}
+  - {fileID: 11400000, guid: d10ea7c3c9da4d2792f1f5fe7a3ea10f, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: e13949068bd9441aaf8b7e1121198259, type: 2}
+  - {fileID: 11400000, guid: 378241c2c6d84f76b8b51e1319f21713, type: 2}
+  - {fileID: 11400000, guid: d95f4dabf96f4eed8ba2c75ca1c01bde, type: 2}
+  - {fileID: 11400000, guid: 52a4ba2f08bb436c9ff8e9f5cfa30fc2, type: 2}
+  - {fileID: 11400000, guid: a93bf0c00e7144908648b3b30f376717, type: 2}
+  - {fileID: 11400000, guid: 0324103c2dc842d8a84d59b8c7a91284, type: 2}
+  - {fileID: 11400000, guid: d3c5071cac18499390b09a92373b04c2, type: 2}
+  - {fileID: 11400000, guid: aa156e3b29394931bd84897d0981730a, type: 2}
+  - {fileID: 11400000, guid: 4e1d873e8cef49d7bda65c7bbe5f5169, type: 2}
+  - {fileID: 11400000, guid: caef57d28e0d4ca9bfb2c6fbd2bb5c06, type: 2}

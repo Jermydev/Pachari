@@ -22,7 +22,7 @@
             </ui:VisualElement>
             <ui:VisualElement class="body">
                 <ui:ScrollView name="skill-list" class="skill-list" />
-                <ui:VisualElement name="skill-detail" class="detail">
+                <ui:ScrollView name="skill-detail" class="detail">
                     <ui:VisualElement class="detail__heading">
                         <ui:VisualElement name="detail-badge" class="badge badge--large">
                             <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
@@ -45,6 +45,9 @@
                     <ui:Label text="ACTIONS" class="section-title" />
                     <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
                     <ui:VisualElement name="action-list" class="actions" />
+                    <ui:Label text="SKILL KIT" class="section-title equipment__heading" />
+                    <ui:Label name="equipment-bonuses" text="No equipment bonuses" class="equipment__summary" />
+                    <ui:VisualElement name="equipment-list" class="equipment" />
                     <ui:VisualElement name="debug-tools" class="debug">
                         <ui:Label text="Debug" class="debug__title" />
                         <ui:VisualElement class="debug__row">
@@ -53,7 +56,7 @@
                             <ui:Button name="debug-max" text="Max level" class="button debug__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                </ui:VisualElement>
+                </ui:ScrollView>
                 <ui:VisualElement name="bank-view" class="detail bank">
                     <ui:VisualElement class="bank__header">
                         <ui:Label text="Bank" class="detail__name" />

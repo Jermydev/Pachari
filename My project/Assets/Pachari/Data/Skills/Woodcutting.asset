@@ -17,6 +17,7 @@ MonoBehaviour:
   group: 0
   description: Fell trees for logs used in woodworking and camp buildings.
   icon: {fileID: 2800000, guid: 83f35dd67e5fbaf4eb24670590150b0b, type: 3}
+  backdrop: {fileID: 2800000, guid: 2307b2faaae94b8185daff095624d1cf, type: 3}
   actions:
   - {fileID: 11400000, guid: b9318ba2255fbb3408abb46118e9a25c, type: 2}
   - {fileID: 11400000, guid: bd539528e62ff5d468902079fe3fb2cf, type: 2}
@@ -25,3 +26,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b7fb8f4ff90d0354687ce7eccccd70bc, type: 2}
   - {fileID: 11400000, guid: d3a31b5a54313f64b9bd560c75563583, type: 2}
   - {fileID: 11400000, guid: d9a2d5c3b79deb848b959af25c874658, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: df2b22fba6a84bef8a8a1bc4b7be4208, type: 2}
+  - {fileID: 11400000, guid: 42e97e974ffc4d87962086c638ae9307, type: 2}
+  - {fileID: 11400000, guid: 92a0d3405e6741038034600991a59978, type: 2}
+  - {fileID: 11400000, guid: 73b27dd09f6f4784818544d2588e9cfd, type: 2}
+  - {fileID: 11400000, guid: 7721ba3ea22549ad81afef6c5ac0704c, type: 2}
+  - {fileID: 11400000, guid: 0c57f0d020154637a0933bf8c1320758, type: 2}
+  - {fileID: 11400000, guid: c533803bad794a53b9bf703aa466d489, type: 2}

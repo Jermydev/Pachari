@@ -625,3 +625,82 @@
 .debug__button {
     margin-right: 8px;
 }
+
+/* Skill kits and recipes -------------------------------------------------- */
+.detail {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 28px 32px;
+    border-radius: 12px;
+    background-color: rgb(25, 29, 34);
+    -unity-background-scale-mode: scale-and-crop;
+
+}
+.equipment__heading {
+    margin-top: 10px;
+}
+.equipment__summary {
+    color: rgb(206, 198, 171);
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+.equipment {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.equipment__slot {
+    width: 31.5%;
+    min-width: 190px;
+    padding: 10px 12px;
+    margin: 0 1.5% 10px 0;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(225, 218, 192, 0.18);
+    background-color: rgba(20, 23, 28, 0.78);
+}
+.equipment__slot-name {
+    color: rgb(176, 184, 181);
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+.equipment__button {
+    -unity-text-align: middle-left;
+    white-space: normal;
+    height: auto;
+    min-height: 34px;
+    margin: 0;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background-color: rgba(61, 69, 66, 0.85);
+    border-color: rgba(177, 195, 151, 0.3);
+    color: rgb(235, 232, 218);
+    font-size: 15px;
+}
+.equipment__button:hover {
+    background-color: rgba(81, 91, 76, 0.95);
+}
+.equipment__button--filled {
+    color: rgb(224, 199, 126);
+    border-color: rgba(224, 199, 126, 0.65);
+}
+.equipment__bonus {
+    color: rgb(176, 197, 158);
+    font-size: 12px;
+    margin-top: 5px;
+}
+.equipment__preview {
+    color: rgb(147, 153, 151);
+    font-size: 12px;
+    margin-top: 3px;
+}
+.action-card__materials {
+    color: rgb(174, 193, 161);
+    font-size: 13px;
+    margin: 1px 0 5px 0;
+}
+.action-card__materials--missing {
+    color: rgb(222, 157, 120);
+}

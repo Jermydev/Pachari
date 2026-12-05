@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Fight Forest Slime
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: magic.forest_slime
+  displayName: Fight Forest Slime
+  skill: {fileID: 11400000, guid: 6ca8cc7791c032b47ba7402018f80a45, type: 2}
+  requiredLevel: 1
+  duration: 5
+  xp: 24
+  item: {fileID: 11400000, guid: 6092c47d4e664fd5ba523836a04680cf, type: 2}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}
+  secondaryXp: 8

@@ -17,4 +17,17 @@ MonoBehaviour:
   group: 2
   description: Attack from a distance with bows and thrown weapons. Strong against Magic.
   icon: {fileID: 2800000, guid: c0f5a0ac153cf98498c6c477ad3fe0b8, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: f22d502f003147dc81450378cd672256, type: 3}
+  actions:
+  - {fileID: 11400000, guid: e9145810e6f54ad99d655d2b583b4c1c, type: 2}
+  - {fileID: 11400000, guid: 134fa864e80741dd9ff1892416d07692, type: 2}
+  - {fileID: 11400000, guid: f6f2d6c6539646df9d5b9f0c37757841, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 67199efae5be455a91520263d5bc4b26, type: 2}
+  - {fileID: 11400000, guid: 6dab7b3e765143c4ba8e4fa3c9508670, type: 2}
+  - {fileID: 11400000, guid: 44424e058cf745918c0eebc95eec83ea, type: 2}
+  - {fileID: 11400000, guid: 77336d3ea0fa4f03ae2e822262c39417, type: 2}
+  - {fileID: 11400000, guid: ed3603329c884d0ca24fb9d80481d87c, type: 2}
+  - {fileID: 11400000, guid: a95713b8fa2942b3b3b6bb463c6ad486, type: 2}
+  - {fileID: 11400000, guid: b00895962c5e447a8f03b3931bf856e9, type: 2}
+  - {fileID: 11400000, guid: 33a28f30d6114807a113543d3203cec4, type: 2}

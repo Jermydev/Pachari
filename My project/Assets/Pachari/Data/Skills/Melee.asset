@@ -17,4 +17,16 @@ MonoBehaviour:
   group: 2
   description: Fight up close with swords, axes and maces. Strong against Ranged.
   icon: {fileID: 2800000, guid: 62d8dcdab7c8f9b49912df77da63d40c, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: 753d64e76b5f4b9596929a5d56ce971f, type: 3}
+  actions:
+  - {fileID: 11400000, guid: 74a6b57576404993b16f6bb209e55394, type: 2}
+  - {fileID: 11400000, guid: e907fb0d2dfd45f19535355c189fe279, type: 2}
+  - {fileID: 11400000, guid: 0c72f9b30aab48e1aed916640d1fb8d9, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 54fc856eb27b4ec6adcb9ca78f20ff24, type: 2}
+  - {fileID: 11400000, guid: f3d6e747d6fa4e66a309819ba48d79e7, type: 2}
+  - {fileID: 11400000, guid: f355bad6164948b6b60ccc255daa9a5a, type: 2}
+  - {fileID: 11400000, guid: e76178dfdf29486dbb9efb523fceeb30, type: 2}
+  - {fileID: 11400000, guid: 6042237fff974bcf80ebd4c7660bd8de, type: 2}
+  - {fileID: 11400000, guid: 54122edf3e25482bbb24ab2681b5f4bd, type: 2}
+  - {fileID: 11400000, guid: b4b6457238134588ae29e493e4474882, type: 2}

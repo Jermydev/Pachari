@@ -17,6 +17,7 @@ MonoBehaviour:
   group: 0
   description: Dig ore and stone for smithing and camp buildings.
   icon: {fileID: 2800000, guid: f58dda785f3e34d4cb0074d3fb659174, type: 3}
+  backdrop: {fileID: 2800000, guid: 43425d2545354754b6e5ce3933b54a0a, type: 3}
   actions:
   - {fileID: 11400000, guid: df192b8b4927d804e96f8e498262e3ab, type: 2}
   - {fileID: 11400000, guid: cc096945a119031438d9ba3021f4c8b8, type: 2}
@@ -25,3 +26,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8000c3d8b56a780489f9ff872ee11a45, type: 2}
   - {fileID: 11400000, guid: d445d12ffadc018438722e3c1823fb1c, type: 2}
   - {fileID: 11400000, guid: aab53ddf8ca0b8d4b897491280b27759, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 493d02eb7ff54d958550543ce93958b1, type: 2}
+  - {fileID: 11400000, guid: bb71a925c47741d2a59a6d748afbb7bc, type: 2}
+  - {fileID: 11400000, guid: 0fa1c875c9ac49a997c756f6e74a6fcd, type: 2}
+  - {fileID: 11400000, guid: 51adba182b2f4667ab31260c4f059e4d, type: 2}
+  - {fileID: 11400000, guid: c0755f2b5d0146da9e5f582e5f9a18bc, type: 2}
+  - {fileID: 11400000, guid: d9735cc083474f9f86412f93855d426f, type: 2}
+  - {fileID: 11400000, guid: 1c0c32f5dfbe4aab864d1ddee71a4ee1, type: 2}

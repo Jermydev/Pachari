@@ -17,4 +17,16 @@ MonoBehaviour:
   group: 2
   description: Cast spells with staves and tomes. Strong against Melee.
   icon: {fileID: 2800000, guid: 4fb90e79c5143b64a8abbdbb4fa53a5b, type: 3}
-  actions: []
+  backdrop: {fileID: 2800000, guid: b0e4a7e7236843bf95aaa03ef0aaed10, type: 3}
+  actions:
+  - {fileID: 11400000, guid: 56fe6d85aba64a68aaa91732296fbfbd, type: 2}
+  - {fileID: 11400000, guid: 8f961f179698404e8d4728cd696f19a9, type: 2}
+  - {fileID: 11400000, guid: 280936671e1d4fd890e5915a53a1da83, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: 9d2dcf7776c94eba98f7aa95def4ea38, type: 2}
+  - {fileID: 11400000, guid: 871822eebfcf4a9ab224894d284cc14e, type: 2}
+  - {fileID: 11400000, guid: 2c23fa415a0a418bbe69ccbcbf448edf, type: 2}
+  - {fileID: 11400000, guid: 4414d63a1cf5469eaf765a4095400006, type: 2}
+  - {fileID: 11400000, guid: 2b41c54db7ab4f10a1378d278af2e1a0, type: 2}
+  - {fileID: 11400000, guid: 98fb1332e5ab4568a9852e514735da4c, type: 2}
+  - {fileID: 11400000, guid: 2f57bc91dc1a403395ee8e8996f76b34, type: 2}

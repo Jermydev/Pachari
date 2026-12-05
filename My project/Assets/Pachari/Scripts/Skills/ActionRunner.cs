@@ -1,102 +1,96 @@
-using System;
 using Pachari.Items;
+using UnityEngine;
 
 namespace Pachari.Skills
 {
-    /// <summary>
-    /// Runs the player's one active action. Call <see cref="Tick"/> with elapsed time; each full
-    /// duration that passes completes the action once, giving XP and items. A large elapsed time
-    /// (such as hours of offline progress) is applied in one batch.
-    /// </summary>
+    /// <summary>Runs the active action, applying its recipe and the selected skill's equipment bonuses.</summary>
     public class ActionRunner
     {
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
+        private readonly EquipmentLoadout equipment;
+        private readonly SkillDatabase database;
 
         public SkillAction Current { get; private set; }
         public double Elapsed { get; private set; }
+        public float CurrentDuration => Current == null ? 0 : Mathf.Max(0.1f, Current.Duration * (1f - Mathf.Clamp(equipment?.ActionSpeedBonusPercent(Current.Skill.Id, database) ?? 0, 0, 80) / 100f));
+        public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
+        public event System.Action<SkillAction> CurrentChanged;
+        public event System.Action<SkillAction, int> Completed;
+        public event System.Action<SkillAction> BankFull;
+        public event System.Action<SkillAction> MaterialsMissing;
 
-        /// <summary>0 to 1 through the current completion.</summary>
-        public float Progress => Current == null ? 0f : (float)Math.Min(1.0, Elapsed / Current.Duration);
+        public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null)
+        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; }
 
-        /// <summary>Raised after Current starts or stops.</summary>
-        public event Action<SkillAction> CurrentChanged;
-
-        /// <summary>Raised after completions: (action, how many completed in this tick).</summary>
-        public event Action<SkillAction, int> Completed;
-
-        public ActionRunner(PlayerSkills skills, Inventory inventory)
+        public bool HasRoomFor(SkillAction action) => action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
+        public bool HasMaterials(SkillAction action)
         {
-            this.skills = skills;
-            this.inventory = inventory;
+            if (action == null) return false;
+            foreach (var ingredient in action.Ingredients)
+                if (ingredient.item == null || inventory.Count(ingredient.item.Id) < Mathf.Max(1, ingredient.quantity)) return false;
+            return true;
         }
 
-        /// <summary>Raised when an action stops because the bank has no slot for its item.</summary>
-        public event Action<SkillAction> BankFull;
-
-        /// <summary>True if the bank has room for what this action gives.</summary>
-        public bool HasRoomFor(SkillAction action) =>
-            action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
-
-        /// <summary>
-        /// Starts an action if the player has the level for it and the bank has room for its item.
-        /// Replaces any running action.
-        /// </summary>
         public bool TryStart(SkillAction action)
         {
-            if (!HasRoomFor(action)) return false;
+            if (action == null || !HasRoomFor(action) || !HasMaterials(action)) return false;
             return Begin(action, 0);
         }
-
-        /// <summary>
-        /// Starts an action part-way through a completion, as when loading a save. Skips the bank
-        /// check so a full bank is reported by the next <see cref="Tick"/> rather than hidden.
-        /// </summary>
-        public bool TryResume(SkillAction action, double elapsed) =>
-            action != null && Begin(action, Math.Clamp(elapsed, 0, action.Duration));
+        public bool TryResume(SkillAction action, double elapsed) => action != null && Begin(action, System.Math.Clamp(elapsed, 0, action.Duration));
 
         private bool Begin(SkillAction action, double elapsed)
         {
             if (action == null || action.Skill == null || !action.IsUnlocked(skills)) return false;
-            Current = action;
-            Elapsed = elapsed;
-            CurrentChanged?.Invoke(Current);
-            return true;
+            Current = action; Elapsed = elapsed; CurrentChanged?.Invoke(Current); return true;
         }
-
         public void Stop()
         {
             if (Current == null) return;
-            Current = null;
-            Elapsed = 0;
-            CurrentChanged?.Invoke(null);
+            Current = null; Elapsed = 0; CurrentChanged?.Invoke(null);
         }
 
-        /// <summary>Advances time. Returns how many completions happened.</summary>
         public int Tick(double deltaSeconds)
         {
             if (Current == null || deltaSeconds <= 0) return 0;
             Elapsed += deltaSeconds;
-
-            double duration = Current.Duration;
+            double duration = CurrentDuration;
             if (Elapsed < duration) return 0;
+            if (!HasRoomFor(Current)) { var blocked = Current; Stop(); BankFull?.Invoke(blocked); return 0; }
 
-            if (!HasRoomFor(Current))
+            var action = Current;
+            long completions = (long)System.Math.Floor(Elapsed / duration);
+            foreach (var ingredient in action.Ingredients)
+                if (ingredient.item != null)
+                    completions = System.Math.Min(completions, inventory.Count(ingredient.item.Id) / System.Math.Max(1, ingredient.quantity));
+            if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
+
+            Elapsed = System.Math.Max(0, Elapsed - completions * duration);
+            foreach (var ingredient in action.Ingredients)
+                if (ingredient.item != null) inventory.TryRemove(ingredient.item.Id, completions * System.Math.Max(1, ingredient.quantity));
+
+            int xpPercent = equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0;
+            skills.AddXp(action.Skill.Id, BoostedAmount(completions, action.Xp, xpPercent));
+            if (action.SecondaryXpSkill != null)
             {
-                var blocked = Current;
-                Stop();
-                BankFull?.Invoke(blocked);
-                return 0;
+                int secondaryBonus = equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0;
+                skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(completions, action.SecondaryXp, secondaryBonus));
             }
 
-            long completions = (long)Math.Floor(Elapsed / duration);
-            Elapsed = Math.Max(0, Elapsed - completions * duration);
+            if (action.Item != null)
+            {
+                int yieldPercent = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
+                long baseOutput = completions * action.Quantity;
+                long output = baseOutput + baseOutput * yieldPercent / 100;
+                inventory.Add(action.Item.Id, output);
+            }
+            Completed?.Invoke(action, (int)completions);
 
-            skills.AddXp(Current.Skill.Id, completions * Current.Xp);
-            if (Current.Item != null)
-                inventory.Add(Current.Item.Id, completions * Current.Quantity);
-            Completed?.Invoke(Current, (int)completions);
+            if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
         }
+
+        private static long BoostedAmount(long completions, int xpPerCompletion, int bonusPercent) =>
+            (long)System.Math.Round(completions * (double)xpPerCompletion * (100 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
     }
 }

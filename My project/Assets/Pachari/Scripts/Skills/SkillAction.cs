@@ -1,12 +1,20 @@
+using System;
+using System.Collections.Generic;
 using Pachari.Items;
 using UnityEngine;
 
 namespace Pachari.Skills
 {
-    /// <summary>
-    /// One thing a skill can do, such as "Mine coal". It unlocks at a level, takes a fixed time,
-    /// and each completion gives XP and items.
-    /// </summary>
+    [Serializable]
+    public struct RecipeIngredient
+    {
+        public ItemDefinition item;
+        [Min(1)] public int quantity;
+
+        public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; }
+    }
+
+    /// <summary>One thing a skill can do. Actions can consume recipe inputs, grant loot and award combat XP.</summary>
     [CreateAssetMenu(menuName = "Pachari/Skill Action", fileName = "Action")]
     public class SkillAction : ScriptableObject
     {
@@ -21,6 +29,11 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int xp = 5;
         [SerializeField] private ItemDefinition item;
         [SerializeField, Min(1)] private int quantity = 1;
+        [Tooltip("Ingredients consumed for each completion.")]
+        [SerializeField] private List<RecipeIngredient> ingredients = new();
+        [Tooltip("Optional second skill trained by this action, such as Defence in a battle.")]
+        [SerializeField] private SkillDefinition secondaryXpSkill;
+        [SerializeField, Min(0)] private int secondaryXp;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -30,30 +43,30 @@ namespace Pachari.Skills
         public int Xp => xp;
         public ItemDefinition Item => item;
         public int Quantity => quantity;
-
-        public bool IsUnlocked(PlayerSkills skills) =>
-            skill != null && skills.GetLevel(skill.Id) >= requiredLevel;
+        private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();
+        public IReadOnlyList<RecipeIngredient> Ingredients => ingredients != null ? (IReadOnlyList<RecipeIngredient>)ingredients : NoIngredients;
+        public SkillDefinition SecondaryXpSkill => secondaryXpSkill;
+        public int SecondaryXp => secondaryXp;
+        public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel;
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, SkillDefinition newSkill, int newRequiredLevel,
             float newDuration, int newXp, ItemDefinition newItem, int newQuantity = 1)
         {
-            id = newId;
-            displayName = newName;
-            skill = newSkill;
-            requiredLevel = newRequiredLevel;
-            duration = newDuration;
-            xp = newXp;
-            item = newItem;
-            quantity = newQuantity;
+            id = newId; displayName = newName; skill = newSkill; requiredLevel = newRequiredLevel;
+            duration = newDuration; xp = newXp; item = newItem; quantity = newQuantity;
+            ingredients = new(); secondaryXpSkill = null; secondaryXp = 0;
+        }
+
+        public void EditorSetRecipe(IEnumerable<RecipeIngredient> recipe, SkillDefinition secondSkill = null, int secondXp = 0)
+        {
+            ingredients = new List<RecipeIngredient>(recipe ?? Array.Empty<RecipeIngredient>());
+            secondaryXpSkill = secondSkill;
+            secondaryXp = Mathf.Max(0, secondXp);
         }
 
         public void EditorSetBalance(int newRequiredLevel, float newDuration, int newXp)
-        {
-            requiredLevel = newRequiredLevel;
-            duration = newDuration;
-            xp = newXp;
-        }
+        { requiredLevel = newRequiredLevel; duration = newDuration; xp = newXp; }
 #endif
     }
 }

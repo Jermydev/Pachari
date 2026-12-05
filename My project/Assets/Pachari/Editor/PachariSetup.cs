@@ -183,6 +183,7 @@ namespace Pachari.Editor
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssets();
             CreateGatheringActions();
+            ProgressionContentGenerator.Generate();
             return database;
         }
 
