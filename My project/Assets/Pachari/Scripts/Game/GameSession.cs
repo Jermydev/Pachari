@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
@@ -14,15 +15,25 @@ namespace Pachari.Game
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
         public EquipmentLoadout Equipment { get; } = new();
+        public PassiveFarming Farming { get; private set; }
         public ActionRunner Runner { get; }
 
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
             Runner = new ActionRunner(Skills, Inventory, Equipment, database);
+            Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
         }
-        public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null) =>
-            new(slot, profileName, nowUtc, database);
+        public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
+        {
+            var session = new GameSession(slot, profileName, nowUtc, database);
+            var farming = database?.Get("farming");
+            var starterCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
+            if (starterCrop?.SeedItem != null) session.Inventory.Add(starterCrop.SeedItem.Id, 10);
+            var potatoCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "potato");
+            if (potatoCrop?.SeedItem != null) session.Inventory.Add(potatoCrop.SeedItem.Id, 5);
+            return session;
+        }
 
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
@@ -31,6 +42,13 @@ namespace Pachari.Game
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
             if (data.equipment != null)
                 foreach (var entry in data.equipment) session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database);
+            session.Farming = new PassiveFarming(session.Skills, session.Inventory, session.Equipment, database, data.farmingPlots);
+            if (data.version < SaveData.CurrentVersion)
+            {
+                var starterCrop = database?.Get("farming")?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
+                if (starterCrop?.SeedItem != null && session.Inventory.Count(starterCrop.SeedItem.Id) == 0 && session.Inventory.CanAdd(starterCrop.SeedItem.Id))
+                    session.Inventory.Add(starterCrop.SeedItem.Id, 10);
+            }
             var action = database != null ? database.FindAction(data.currentActionId) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             return session;
@@ -44,6 +62,7 @@ namespace Pachari.Game
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });
             foreach (var (id, count) in Inventory.All) data.items.Add(new ItemCountEntry { id = id, count = count });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
+            foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             return data;
         }
     }

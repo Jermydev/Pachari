@@ -28,6 +28,7 @@ namespace Pachari.Editor
             ("mining", "Mining", SkillGroup.Gathering, "Dig ore and stone for smithing and camp buildings."),
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into food for combat and raids."),
             ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs and plants used to brew potions."),
+            ("farming", "Farming", SkillGroup.Gathering, "Grow crops in real time while you work on other skills."),
             ("smithing", "Smithing", SkillGroup.Crafting, "Forge ore into bars, weapons, armour and tools."),
             ("woodworking", "Woodworking", SkillGroup.Crafting, "Shape logs into bows, staves, shields and furniture."),
             ("cooking", "Cooking", SkillGroup.Crafting, "Turn raw fish and ingredients into healing food."),

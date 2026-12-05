@@ -191,6 +191,7 @@
 .body {
     flex-grow: 1;
     flex-direction: row;
+    position: relative;
 }
 
 /* Skill list ------------------------------------------------------------- */
@@ -724,4 +725,113 @@
 }
 .action-card__materials--missing {
     color: rgb(222, 157, 120);
+}
+
+/* Equipment drawer: only opens when requested from the selected skill. */
+.equipment-toggle {
+    margin-left: auto;
+    align-self: flex-start;
+    flex-shrink: 0;
+}
+.equipment-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 330px;
+    max-width: 45%;
+    padding: 16px;
+    display: none;
+    overflow: hidden;
+    background-color: rgba(20, 22, 28, 0.98);
+    border-width: 1px;
+    border-color: rgb(88, 96, 106);
+    border-radius: 8px;
+}
+.equipment-drawer__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.equipment-drawer__title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(238, 232, 212);
+}
+.equipment-drawer__close {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 20px;
+}
+.equipment-drawer .equipment__slot {
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 6px 0;
+    padding: 7px 9px;
+    background-color: rgba(34, 38, 45, 0.94);
+}
+.equipment-drawer .equipment__button {
+    min-height: 30px;
+    font-size: 14px;
+}
+.equipment-drawer .equipment__bonus,
+.equipment-drawer .equipment__preview {
+    margin-top: 2px;
+}
+.equipment-drawer .equipment__summary {
+    margin-bottom: 6px;
+}
+
+/* Passive farming plots. */
+.farming-panel {
+    display: none;
+    margin-top: 8px;
+}
+.farming-panel__heading {
+    margin-top: 14px;
+}
+.farming-panel__intro {
+    max-width: 900px;
+    margin-bottom: 14px;
+    color: rgb(204, 202, 188);
+    font-size: 16px;
+    white-space: normal;
+}
+.farming-plots {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.farm-plot {
+    width: 47%;
+    min-width: 230px;
+    padding: 12px;
+    margin: 0 2% 12px 0;
+    border-width: 1px;
+    border-color: rgba(194, 171, 111, 0.4);
+    border-radius: 7px;
+    background-color: rgba(20, 25, 23, 0.86);
+}
+.farm-plot--locked {
+    opacity: 0.58;
+}
+.farm-plot__heading {
+    color: rgb(237, 220, 164);
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-bottom: 5px;
+}
+.farm-plot__status,
+.farm-plot__supplies {
+    color: rgb(197, 203, 186);
+    font-size: 14px;
+    margin-bottom: 6px;
+    white-space: normal;
+}
+.farm-plot__crop {
+    margin-bottom: 8px;
+}
+.farm-plot__button {
+    align-self: flex-start;
 }

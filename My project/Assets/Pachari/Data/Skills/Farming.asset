@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 357387a0bce6d874fa750d7f0583e29e, type: 3}
+  m_Name: Farming
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
+  id: farming
+  displayName: Farming
+  group: 0
+  description: Grow crops in real time while you work on other skills.
+  icon: {fileID: 0}
+  backdrop: {fileID: 2800000, guid: edd624d9abd03fd46a2fee02f10a9ce2, type: 3}
+  actions: []
+  equipmentItems:
+  - {fileID: 11400000, guid: de1caa207bb5c084abbeed86f81b6390, type: 2}
+  - {fileID: 11400000, guid: 6f4d25ae50b267a4d99a7418b790527c, type: 2}
+  - {fileID: 11400000, guid: 55d6accf95ca1124ab4308baf9290e14, type: 2}
+  - {fileID: 11400000, guid: 51e3149ac500dcb45b5cc3a07b4b7118, type: 2}
+  - {fileID: 11400000, guid: 4aea32b2d3dd21b468b07289793dac06, type: 2}
+  - {fileID: 11400000, guid: 34a8767694f35d8489672e7579af7173, type: 2}
+  crops:
+  - id: wheat
+    displayName: Wheat
+    requiredLevel: 1
+    growthHours: 1
+    xp: 12
+    harvestQuantity: 3
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: 27e5302f92abf2f4396d8d501fa1c88a, type: 2}
+    produceItem: {fileID: 11400000, guid: 564939125fb5ce14e8e9543c1343fec4, type: 2}
+  - id: potato
+    displayName: Potato
+    requiredLevel: 1
+    growthHours: 2
+    xp: 20
+    harvestQuantity: 4
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: 690230783f2fe6e418fc3dbe6bba0b74, type: 2}
+    produceItem: {fileID: 11400000, guid: 0129ab2fcf20b8c4b80947040e04c409, type: 2}
+  - id: carrot
+    displayName: Carrot
+    requiredLevel: 10
+    growthHours: 3
+    xp: 35
+    harvestQuantity: 4
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: 939906ad74ba4b1459bc6773b4f74979, type: 2}
+    produceItem: {fileID: 11400000, guid: 682f4b9885a17df4c8f0deee261693d8, type: 2}
+  - id: cabbage
+    displayName: Cabbage
+    requiredLevel: 20
+    growthHours: 4
+    xp: 50
+    harvestQuantity: 5
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: e7f7d47fb75c6e847b0568e9315f3fa4, type: 2}
+    produceItem: {fileID: 11400000, guid: cef03e8dee803de4bb584f6e38595b23, type: 2}
+  - id: corn
+    displayName: Corn
+    requiredLevel: 35
+    growthHours: 6
+    xp: 80
+    harvestQuantity: 6
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: 2209a1706df30fc40bce2e3dbd0d089f, type: 2}
+    produceItem: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
+  - id: pumpkin
+    displayName: Pumpkin
+    requiredLevel: 50
+    growthHours: 8
+    xp: 120
+    harvestQuantity: 8
+    seedReturn: 1
+    seedItem: {fileID: 11400000, guid: be4c2373226253b41beda83bf31e2831, type: 2}
+    produceItem: {fileID: 11400000, guid: b3db33730e38afc47ac469825a267ed1, type: 2}

@@ -33,3 +33,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 621a7a5bc5124f76bab6523dc2abed21, type: 2}
   - {fileID: 11400000, guid: 436b1d90bc794d35b0488d1b586daa59, type: 2}
   - {fileID: 11400000, guid: 12c29b3796b541baba2a8beb858e97f1, type: 2}
+  crops: []

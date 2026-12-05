@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>Real-time plots that keep growing and harvesting while the player trains other skills.</summary>
+    public sealed class PassiveFarming
+    {
+        private static readonly int[] PlotUnlockLevels = { 1, 5, 10, 20, 35, 50 };
+        private readonly PlayerSkills skills;
+        private readonly Inventory inventory;
+        private readonly EquipmentLoadout equipment;
+        private readonly SkillDatabase database;
+        private readonly List<FarmingPlotEntry> plots = new();
+
+        public event Action Changed;
+        public int PlotCount => PlotUnlockLevels.Length;
+        public IReadOnlyList<FarmingCropDefinition> Crops => database?.Get("farming")?.Crops ?? Array.Empty<FarmingCropDefinition>();
+        public int UnlockedPlotCount
+        {
+            get
+            {
+                int level = skills.GetLevel("farming");
+                return PlotUnlockLevels.Count(unlock => level >= unlock);
+            }
+        }
+
+        public PassiveFarming(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
+            IEnumerable<FarmingPlotEntry> restored = null)
+        {
+            this.skills = skills;
+            this.inventory = inventory;
+            this.equipment = equipment;
+            this.database = database;
+            var saved = (restored ?? Array.Empty<FarmingPlotEntry>()).ToDictionary(p => p.index, p => p);
+            for (int i = 0; i < PlotCount; i++)
+                plots.Add(saved.TryGetValue(i, out var entry) ? entry : new FarmingPlotEntry { index = i });
+        }
+
+        public FarmingPlotEntry GetPlot(int index) => index >= 0 && index < plots.Count ? plots[index] : default;
+        public int UnlockLevelFor(int index) => index >= 0 && index < PlotCount ? PlotUnlockLevels[index] : int.MaxValue;
+        public FarmingCropDefinition GetCrop(string cropId) => Crops.FirstOrDefault(c => c != null && c.Id == cropId);
+
+        public bool TryPlant(int index, string cropId, DateTime nowUtc)
+        {
+            if (index < 0 || index >= plots.Count || index >= UnlockedPlotCount) return false;
+            if (!string.IsNullOrEmpty(plots[index].cropId)) return false;
+            var crop = GetCrop(cropId);
+            if (crop == null || crop.SeedItem == null || crop.ProduceItem == null || skills.GetLevel("farming") < crop.RequiredLevel)
+                return false;
+            if (!inventory.TryRemove(crop.SeedItem.Id, 1)) return false;
+            int speedPercent = Math.Clamp(equipment?.ActionSpeedBonusPercent("farming", database) ?? 0, 0, 80);
+            long growthTicks = TimeSpan.FromHours(Math.Max(0.1f, crop.GrowthHours * (1f - speedPercent / 100f))).Ticks;
+            plots[index] = new FarmingPlotEntry
+            {
+                index = index,
+                cropId = crop.Id,
+                nextHarvestUtcTicks = nowUtc.ToUniversalTime().Ticks + growthTicks,
+                growthDurationTicks = growthTicks
+            };
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool ClearPlot(int index)
+        {
+            if (index < 0 || index >= plots.Count || string.IsNullOrEmpty(plots[index].cropId)) return false;
+            plots[index] = new FarmingPlotEntry { index = index };
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Processes every elapsed harvest, including time away, without stopping the active skill.</summary>
+        public void Tick(DateTime nowUtc)
+        {
+            long nowTicks = nowUtc.ToUniversalTime().Ticks;
+            bool changed = false;
+            for (int i = 0; i < plots.Count; i++)
+            {
+                var plot = plots[i];
+                var crop = GetCrop(plot.cropId);
+                if (crop == null || crop.ProduceItem == null || crop.SeedItem == null || plot.nextHarvestUtcTicks <= 0 || nowTicks < plot.nextHarvestUtcTicks)
+                    continue;
+
+                long durationTicks = Math.Max(TimeSpan.TicksPerMinute, plot.growthDurationTicks > 0 ? plot.growthDurationTicks : TimeSpan.FromHours(crop.GrowthHours).Ticks);
+                long cycles = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
+                int yieldPercent = Math.Clamp(equipment?.YieldBonusPercent("farming", database) ?? 0, 0, 100);
+                long baseProduce = Math.Max(1, crop.HarvestQuantity) * cycles;
+                long produceAmount = baseProduce + baseProduce * yieldPercent / 100;
+                long seedAmount = Math.Max(0, crop.SeedReturn) * cycles;
+                if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount))
+                    continue; // Leave it ready so it automatically resumes when bank space is available.
+
+                inventory.Add(crop.ProduceItem.Id, produceAmount);
+                if (seedAmount > 0) inventory.Add(crop.SeedItem.Id, seedAmount);
+                int xpPercent = Math.Clamp(equipment?.SkillXpBonusPercent("farming", database) ?? 0, 0, 100);
+                long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);
+                skills.AddXp("farming", boostedXp);
+                plot.nextHarvestUtcTicks += durationTicks * cycles;
+                plots[i] = plot;
+                changed = true;
+            }
+            if (changed) Changed?.Invoke();
+        }
+
+        private bool CanAddHarvest(string produceId, string seedId, long seedAmount)
+        {
+            if (string.IsNullOrEmpty(produceId) || !inventory.CanAdd(produceId)) return false;
+            if (seedAmount <= 0 || seedId == produceId) return true;
+            if (!inventory.CanAdd(seedId)) return false;
+
+            int newSlots = (inventory.Count(produceId) == 0 ? 1 : 0) + (inventory.Count(seedId) == 0 ? 1 : 0);
+            return inventory.UsedSlots + newSlots <= inventory.Capacity;
+        }
+
+        public IEnumerable<FarmingPlotEntry> AllPlots => plots;
+    }
+}

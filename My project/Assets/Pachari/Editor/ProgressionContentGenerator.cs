@@ -24,6 +24,7 @@ namespace Pachari.Editor
             new[] { ("Deepdelver Helm", "Deepdelver Helm"), ("Stoneward Hauberk", "Stoneward Hauberk"), ("Cavern Trousers", "Cavern Trousers"), ("Surefoot Boots", "Surefoot Boots"), ("Geode Pick", "Geode Pick"), ("Prospector's Eye", "Prospector's Eye") },
             new[] { ("Tidewatch Cap", "Tidewatch Cap"), ("Sailcloth Jacket", "Sailcloth Jacket"), ("Currentweave Waders", "Currentweave Waders"), ("Reedwalker Boots", "Reedwalker Boots"), ("Moonlit Rod", "Moonlit Rod"), ("Pearl of the Deep", "Pearl of the Deep") },
             new[] { ("Petalshade Circlet", "Petalshade Circlet"), ("Briarweave Mantle", "Briarweave Mantle"), ("Meadowbound Leggings", "Meadowbound Leggings"), ("Thornsoft Boots", "Thornsoft Boots"), ("Starbloom Sickle", "Starbloom Sickle"), ("Seed of Renewal", "Seed of Renewal") },
+            new[] { ("Fieldkeeper Cap", "Fieldkeeper Cap"), ("Harvestweave Tunic", "Harvestweave Tunic"), ("Furrow Trousers", "Furrow Trousers"), ("Dewstep Boots", "Dewstep Boots"), ("Mooniron Spade", "Mooniron Spade"), ("Everyield Charm", "Everyield Charm") },
             new[] { ("Forgeflame Coif", "Forgeflame Coif"), ("Emberguard Apron", "Emberguard Apron"), ("Scaleweave Greaves", "Scaleweave Greaves"), ("Coalwalker Boots", "Coalwalker Boots"), ("Masterwork Hammer", "Masterwork Hammer"), ("Heart of the Forge", "Heart of the Forge") },
             new[] { ("Carver's Cap", "Carver's Cap"), ("Joiner's Jerkin", "Joiner's Jerkin"), ("Sawdust Trousers", "Sawdust Trousers"), ("Workshop Boots", "Workshop Boots"), ("Whisperwood Chisel", "Whisperwood Chisel"), ("Woodgrain Charm", "Woodgrain Charm") },
             new[] { ("Hearthkeeper Bandana", "Hearthkeeper Bandana"), ("Ovenwarm Apron", "Ovenwarm Apron"), ("Flour-dusted Trousers", "Flour-dusted Trousers"), ("Hearthstep Clogs", "Hearthstep Clogs"), ("Copperleaf Frying Pan", "Copperleaf Frying Pan"), ("Golden Ladle", "Golden Ladle") },
@@ -33,18 +34,18 @@ namespace Pachari.Editor
             new[] { ("Stargazer Cowl", "Stargazer Cowl"), ("Astral Mantle", "Astral Mantle"), ("Cometfall Leggings", "Cometfall Leggings"), ("Cloudwalk Shoes", "Cloudwalk Shoes"), ("Prismwood Staff", "Prismwood Staff"), ("Familiar's Orb", "Familiar's Orb") },
             new[] { ("Bastion Helm", "Bastion Helm"), ("Ironwall Plate", "Ironwall Plate"), ("Gatekeeper Greaves", "Gatekeeper Greaves"), ("Rampart Boots", "Rampart Boots"), ("Bulwark Shield", "Bulwark Shield"), ("Lastlight Medallion", "Lastlight Medallion") },
         };
-        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence" };
+        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
 
         [InitializeOnLoadMethod]
         private static void GenerateOnFirstProjectImport()
         {
-            string key = "Pachari.ProgressionContentGenerated." + Application.dataPath;
+            string key = "Pachari.FarmingContentGenerated.v1." + Application.dataPath;
             if (EditorPrefs.GetBool(key, false) || AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath) == null) return;
             EditorApplication.delayCall += () =>
             {
                 if (EditorPrefs.GetBool(key, false)) return;
-                try { Generate(); EditorPrefs.SetBool(key, true); }
+                try { PachariSetup.CreateDefaultSkills(); EditorPrefs.SetBool(key, true); }
                 catch (Exception exception) { Debug.LogException(exception); }
             };
         }
@@ -132,6 +133,23 @@ namespace Pachari.Editor
             Add(smith, "smithing.iron_pickaxe", "Forge Iron Pickaxe", 8, 12, 48, pick, new[] { new RecipeIngredient(bars, 3) });
             Add(smith, "smithing.iron_hatchet", "Forge Iron Hatchet", 8, 12, 48, hatchet, new[] { new RecipeIngredient(bars, 3) });
 
+            var farming = skills["farming"];
+            var wheatSeed = Item("wheat_seed", "Wheat Seeds"); var wheat = Item("wheat", "Wheat", 2);
+            var potatoSeed = Item("potato_seed", "Potato Seeds"); var potato = Item("potato", "Potato", 3);
+            var carrotSeed = Item("carrot_seed", "Carrot Seeds"); var carrot = Item("carrot", "Carrot", 4);
+            var cabbageSeed = Item("cabbage_seed", "Cabbage Seeds"); var cabbage = Item("cabbage", "Cabbage", 5);
+            var cornSeed = Item("corn_seed", "Corn Seeds"); var corn = Item("corn", "Corn", 7);
+            var pumpkinSeed = Item("pumpkin_seed", "Pumpkin Seeds"); var pumpkin = Item("pumpkin", "Pumpkin", 10);
+            farming.EditorSetCrops(new[]
+            {
+                new FarmingCropDefinition("wheat", "Wheat", 1, 1f, 12, 3, 1, wheatSeed, wheat),
+                new FarmingCropDefinition("potato", "Potato", 1, 2f, 20, 4, 1, potatoSeed, potato),
+                new FarmingCropDefinition("carrot", "Carrot", 10, 3f, 35, 4, 1, carrotSeed, carrot),
+                new FarmingCropDefinition("cabbage", "Cabbage", 20, 4f, 50, 5, 1, cabbageSeed, cabbage),
+                new FarmingCropDefinition("corn", "Corn", 35, 6f, 80, 6, 1, cornSeed, corn),
+                new FarmingCropDefinition("pumpkin", "Pumpkin", 50, 8f, 120, 8, 1, pumpkinSeed, pumpkin),
+            });
+
             var cooking = skills["cooking"];
             string[] fishIds = { "raw_minnow", "raw_trout", "raw_bass", "raw_salmon", "raw_pike", "raw_tuna", "raw_swordfish" };
             string[] fishNames = { "Minnow", "Trout", "Bass", "Salmon", "Pike", "Tuna", "Swordfish" };
@@ -191,7 +209,7 @@ namespace Pachari.Editor
         private static ItemDefinition GetItem(string id, string name, int value, Dictionary<string, ItemDefinition> index)
         {
             if (index.TryGetValue(id, out var existing)) return existing;
-            string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : $"{ItemsRoot}/Crafted";
+            string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : id.EndsWith("_seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id) ? $"{ItemsRoot}/Farming" : $"{ItemsRoot}/Crafted";
             EnsureFolder(folder);
             string path = $"{folder}/{name}.asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
@@ -240,7 +258,7 @@ namespace Pachari.Editor
 
         private static void EnsureBackdrop(string path, string id)
         {
-            if (File.Exists(Path.GetFullPath(path))) { AssetDatabase.ImportAsset(path); return; }
+            if (File.Exists(Path.GetFullPath(path))) { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); ConfigureBackdropImporter(path); return; }
             int seed = id.Aggregate(17, (v, c) => unchecked(v * 31 + c));
             var palettes = new Dictionary<string, (Color top, Color mid, Color low)>
             {
@@ -337,20 +355,24 @@ namespace Pachari.Editor
                 DrawRect(pixels, w, h, 588, 80, 612, 245, new Color(.18f, .17f, .2f, .62f));
                 DrawRect(pixels, w, h, 30, 232, 612, 246, new Color(.25f, .21f, .23f, .62f));
             }
-            // Gentle blur makes the artwork atmospheric and keeps UI text easy to read.
-            var blur = new Color[pixels.Length];
-            for (int y = 1; y < h - 1; y++) for (int x = 1; x < w - 1; x++)
-            {
-                Color sum = Color.clear;
-                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) sum += pixels[(y + dy) * w + x + dx];
-                blur[y * w + x] = sum / 9f;
-            }
-            var texture = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            texture.SetPixels(blur); texture.Apply();
+            var texture = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels(pixels); texture.Apply();
             File.WriteAllBytes(Path.GetFullPath(path), texture.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            ConfigureBackdropImporter(path);
+        }
+
+        private static void ConfigureBackdropImporter(string path)
+        {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer != null) { importer.textureType = TextureImporterType.Default; importer.mipmapEnabled = false; importer.filterMode = FilterMode.Bilinear; importer.maxTextureSize = 1024; importer.SaveAndReimport(); }
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Point;
+                importer.maxTextureSize = 2048;
+                importer.SaveAndReimport();
+            }
         }
 
         private static Color C(float r, float g, float b) => new(r / 255f, g / 255f, b / 255f, 1);

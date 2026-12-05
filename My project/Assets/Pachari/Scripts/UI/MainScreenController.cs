@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Items;
@@ -31,6 +32,7 @@ namespace Pachari.UI
         private PlayerSkills playerSkills;
         private Inventory inventory;
         private EquipmentLoadout equipment;
+        private PassiveFarming farming;
         private ActionRunner runner;
 
         private SkillDatabase database => game != null ? game.Database : null;
@@ -43,6 +45,8 @@ namespace Pachari.UI
         // add the click handlers a second time (each click would then fire twice).
         private VisualElement wiredRoot;
         private VisualElement mainScreen, welcomeModal, skillDetail;
+        private VisualElement equipmentDrawer, farmingPanel, farmingPlotList, actionsSection;
+        private Button equipmentToggle;
         private BankView bank;
         private CampView camp;
         private VisualElement campRow;
@@ -64,6 +68,7 @@ namespace Pachari.UI
         private VisualElement detailBarFill;
         private VisualElement actionList;
         private Label actionsEmpty;
+        private float farmingRefreshTimer;
 
         private sealed class SkillRow
         {
@@ -77,6 +82,17 @@ namespace Pachari.UI
             public Button Button;
             public Label Bonus;
             public Label Preview;
+        }
+
+        private sealed class FarmingPlotCard
+        {
+            public VisualElement Root;
+            public Label Heading;
+            public Label Status;
+            public Label Supplies;
+            public DropdownField Crop;
+            public Button Plant;
+            public List<FarmingCropDefinition> Crops = new();
         }
 
         private sealed class ActionCard
@@ -107,6 +123,11 @@ namespace Pachari.UI
             detailBadgeIcon = root.Q<Image>("detail-badge-icon");
             equipmentBonuses = root.Q<Label>("equipment-bonuses");
             equipmentList = root.Q("equipment-list");
+            equipmentDrawer = root.Q("equipment-drawer");
+            equipmentToggle = root.Q<Button>("equipment-toggle");
+            farmingPanel = root.Q("farming-panel");
+            farmingPlotList = root.Q("farming-plot-list");
+            actionsSection = root.Q("actions-section");
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -127,6 +148,8 @@ namespace Pachari.UI
                 wiredRoot = root;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
+                equipmentToggle.clicked += ToggleEquipmentDrawer;
+                root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
                 SetUpDebugTools(root);
             }
 
@@ -150,11 +173,22 @@ namespace Pachari.UI
 
         private void Update()
         {
-            if (runner == null) return;
-            float progress = runner.Progress * 100f;
-            statusBarFill.style.width = Length.Percent(progress);
-            if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
-                card.BarFill.style.width = Length.Percent(progress);
+            if (runner != null)
+            {
+                float progress = runner.Progress * 100f;
+                statusBarFill.style.width = Length.Percent(progress);
+                if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
+                    card.BarFill.style.width = Length.Percent(progress);
+            }
+            if (farming != null && selected != null && selected.Id == "farming")
+            {
+                farmingRefreshTimer += Time.unscaledDeltaTime;
+                if (farmingRefreshTimer >= 1f)
+                {
+                    farmingRefreshTimer = 0f;
+                    RefreshFarmingPlots();
+                }
+            }
         }
 
         // Session -----------------------------------------------------------------------------
@@ -179,10 +213,12 @@ namespace Pachari.UI
             playerSkills = session.Skills;
             inventory = session.Inventory;
             equipment = session.Equipment;
+            farming = session.Farming;
             runner = session.Runner;
             playerSkills.XpChanged += OnXpChanged;
             inventory.Changed += OnInventoryChanged;
             equipment.Changed += OnEquipmentChanged;
+            farming.Changed += OnFarmingChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
@@ -208,6 +244,7 @@ namespace Pachari.UI
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
+            if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)
             {
                 runner.CurrentChanged -= OnCurrentActionChanged;
@@ -218,6 +255,7 @@ namespace Pachari.UI
             playerSkills = null;
             inventory = null;
             equipment = null;
+            farming = null;
             runner = null;
         }
 
@@ -436,6 +474,8 @@ namespace Pachari.UI
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
             skillDetail.style.display = DisplayStyle.None;
+            equipmentDrawer.style.display = DisplayStyle.None;
+            equipmentToggle.text = "Equipment";
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
         }
@@ -458,6 +498,8 @@ namespace Pachari.UI
         {
             ClearNavSelection();
             skillDetail.style.display = DisplayStyle.Flex;
+            equipmentDrawer.style.display = DisplayStyle.None;
+            equipmentToggle.text = "Equipment";
             selected = skill;
             if (rows.TryGetValue(skill.Id, out var row))
                 row.Root.AddToClassList("skill-row--selected");
@@ -480,8 +522,20 @@ namespace Pachari.UI
             detailDescription.text = skill.Description;
             RefreshDetail();
             BuildActionCards();
+            bool isFarming = skill.Id == "farming";
+            actionsSection.style.display = isFarming ? DisplayStyle.None : DisplayStyle.Flex;
+            farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
+            if (isFarming) BuildFarmingPlots();
             BuildEquipment();
             RefreshEquipment();
+        }
+
+        private void ToggleEquipmentDrawer()
+        {
+            if (selected == null || equipmentDrawer == null) return;
+            bool open = equipmentDrawer.style.display != DisplayStyle.Flex;
+            equipmentDrawer.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
 
         private void BuildEquipment()
@@ -556,6 +610,115 @@ namespace Pachari.UI
             int yield = equipment.YieldBonusPercent(selected.Id, database);
             equipmentBonuses.text = xp + speed + yield == 0 ? "Six slots · gear is unique to each skill" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
         }
+
+        private void BuildFarmingPlots()
+        {
+            farmingPlotList.Clear();
+            farmPlotCards.Clear();
+            if (farming == null || inventory == null) return;
+            for (int i = 0; i < farming.PlotCount; i++)
+            {
+                int plotIndex = i;
+                var card = new FarmingPlotCard { Root = new VisualElement() };
+                card.Root.AddToClassList("farm-plot");
+                card.Heading = new Label();
+                card.Heading.AddToClassList("farm-plot__heading");
+                card.Status = new Label();
+                card.Status.AddToClassList("farm-plot__status");
+                card.Supplies = new Label();
+                card.Supplies.AddToClassList("farm-plot__supplies");
+                card.Crop = new DropdownField();
+                card.Crop.AddToClassList("farm-plot__crop");
+                card.Plant = new Button(() => OnFarmPlotButton(plotIndex, card));
+                card.Plant.AddToClassList("button");
+                card.Plant.AddToClassList("button--primary");
+                card.Plant.AddToClassList("farm-plot__button");
+                card.Root.Add(card.Heading);
+                card.Root.Add(card.Status);
+                card.Root.Add(card.Supplies);
+                card.Root.Add(card.Crop);
+                card.Root.Add(card.Plant);
+                farmingPlotList.Add(card.Root);
+                farmPlotCards[i] = card;
+            }
+            RefreshFarmingPlots();
+        }
+
+        private readonly Dictionary<int, FarmingPlotCard> farmPlotCards = new();
+
+        private void OnFarmPlotButton(int index, FarmingPlotCard card)
+        {
+            var plot = farming.GetPlot(index);
+            if (!string.IsNullOrEmpty(plot.cropId))
+            {
+                farming.ClearPlot(index);
+                return;
+            }
+            if (card.Crops.Count == 0 || card.Crop.index < 0 || card.Crop.index >= card.Crops.Count) return;
+            if (!farming.TryPlant(index, card.Crops[card.Crop.index].Id, DateTime.UtcNow))
+                statusText.text = "You need the selected seeds in your bank to plant this plot";
+            RefreshFarmingPlots();
+        }
+
+        private void RefreshFarmingPlots()
+        {
+            if (farming == null || inventory == null || farmPlotCards.Count == 0) return;
+            int level = playerSkills.GetLevel("farming");
+            foreach (var (index, card) in farmPlotCards)
+            {
+                bool unlocked = index < farming.UnlockedPlotCount;
+                var plot = farming.GetPlot(index);
+                card.Root.EnableInClassList("farm-plot--locked", !unlocked);
+                card.Heading.text = unlocked ? $"Plot {index + 1}" : $"Plot {index + 1} · unlocks at level {farming.UnlockLevelFor(index)}";
+                card.Crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
+                var options = card.Crops.Select(c => $"{c.DisplayName} · {c.GrowthHours:0.#}h").ToList();
+                if (options.Count == 0) options.Add("No crops unlocked");
+                if (!options.SequenceEqual(card.Crop.choices))
+                {
+                    card.Crop.choices = options;
+                    card.Crop.index = 0;
+                }
+
+                bool planted = !string.IsNullOrEmpty(plot.cropId);
+                var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
+                card.Crop.style.display = unlocked && !planted ? DisplayStyle.Flex : DisplayStyle.None;
+                card.Plant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!unlocked)
+                {
+                    card.Status.text = "Reach the farming level shown above to unlock this plot.";
+                    card.Supplies.text = "";
+                    card.Plant.text = "Locked";
+                    card.Plant.SetEnabled(false);
+                }
+                else if (planted && crop != null)
+                {
+                    long remainingTicks = plot.nextHarvestUtcTicks - DateTime.UtcNow.Ticks;
+                    if (remainingTicks > 0)
+                    {
+                        card.Status.text = $"Growing · ready in {FormatDuration(TimeSpan.FromTicks(remainingTicks))}";
+                        card.Supplies.text = $"Harvest: {crop.HarvestQuantity} {crop.ProduceItem.DisplayName} · +{crop.Xp} Farming XP";
+                    }
+                    else
+                    {
+                        bool canCollect = inventory.CanAdd(crop.ProduceItem.Id) && (crop.SeedReturn <= 0 || inventory.CanAdd(crop.SeedItem.Id));
+                        card.Status.text = canCollect ? "Ready · collecting automatically" : "Ready · make room in your bank to collect";
+                        card.Supplies.text = $"Returns {crop.SeedReturn} seed per harvest so this plot keeps growing.";
+                    }
+                    card.Plant.text = "Clear plot";
+                    card.Plant.SetEnabled(true);
+                }
+                else
+                {
+                    long seedCount = crop?.SeedItem != null ? inventory.Count(crop.SeedItem.Id) : 0;
+                    card.Status.text = crop == null ? "No crops unlocked yet." : $"Empty · {crop.GrowthHours:0.#} hour{(crop.GrowthHours == 1 ? "" : "s")} per harvest";
+                    card.Supplies.text = crop == null ? "" : $"{crop.SeedItem.DisplayName}: {seedCount:N0} · a seed is returned on each harvest";
+                    card.Plant.text = seedCount > 0 ? "Plant" : "Need seeds";
+                    card.Plant.SetEnabled(crop != null && seedCount > 0);
+                }
+            }
+        }
+
+        private void OnFarmingChanged() => RefreshFarmingPlots();
 
         private void OnEquipmentChanged(string skillId)
         {
@@ -691,6 +854,7 @@ namespace Pachari.UI
                     card.Owned.text = $"Owned: {count:N0}";
             RefreshBankRow();
             RefreshEquipment();
+            RefreshFarmingPlots();
             RefreshCards();
         }
 
@@ -704,6 +868,7 @@ namespace Pachari.UI
             {
                 RefreshDetail();
                 if (oldLevel != newLevel) RefreshCards();
+                if (skillId == "farming" && oldLevel != newLevel) BuildFarmingPlots();
             }
             if (oldLevel != newLevel) RefreshTotal();
         }

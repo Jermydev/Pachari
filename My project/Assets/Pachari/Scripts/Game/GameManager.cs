@@ -43,6 +43,7 @@ namespace Pachari.Game
             Current = GameSession.FromSave(slot, data, database);
             var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
                 data.LastSavedUtc, DateTime.UtcNow);
+            Current.Farming.Tick(DateTime.UtcNow);
             SaveNow();
             SessionStarted?.Invoke(Current, report);
             return true;
@@ -95,6 +96,7 @@ namespace Pachari.Game
         {
             if (Current == null) return;
             Current.Runner.Tick(Time.deltaTime);
+            Current.Farming.Tick(DateTime.UtcNow);
 
             autosaveTimer += Time.unscaledDeltaTime;
             if (autosaveTimer >= autosaveInterval) SaveNow();

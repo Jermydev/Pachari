@@ -58,6 +58,12 @@ namespace Pachari.Skills
                 if (skill == null) continue;
                 if (!string.IsNullOrEmpty(skill.Id)) skillsById.TryAdd(skill.Id, skill);
                 foreach (var preview in skill.EquipmentItems) AddItem(preview, skill.Id);
+                foreach (var crop in skill.Crops)
+                {
+                    if (crop == null) continue;
+                    AddItem(crop.SeedItem, "farming");
+                    AddItem(crop.ProduceItem, "farming");
+                }
                 foreach (var action in skill.Actions)
                 {
                     if (action == null) continue;

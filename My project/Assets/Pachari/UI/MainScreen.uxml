@@ -32,6 +32,7 @@
                             <ui:Label name="detail-name" text="Skill" class="detail__name" />
                             <ui:Label name="detail-group" text="Group" class="detail__group" />
                         </ui:VisualElement>
+                        <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
                     </ui:VisualElement>
                     <ui:Label name="detail-description" text="" class="detail__description" />
                     <ui:Label name="detail-level" text="Level 1 / 99" class="detail__level" />
@@ -42,12 +43,16 @@
                         <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
                         <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
                     </ui:VisualElement>
-                    <ui:Label text="ACTIONS" class="section-title" />
-                    <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
-                    <ui:VisualElement name="action-list" class="actions" />
-                    <ui:Label text="SKILL KIT" class="section-title equipment__heading" />
-                    <ui:Label name="equipment-bonuses" text="No equipment bonuses" class="equipment__summary" />
-                    <ui:VisualElement name="equipment-list" class="equipment" />
+                    <ui:VisualElement name="actions-section">
+                        <ui:Label text="ACTIONS" class="section-title" />
+                        <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
+                        <ui:VisualElement name="action-list" class="actions" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="farming-panel" class="farming-panel">
+                        <ui:Label text="PASSIVE FARMING" class="section-title farming-panel__heading" />
+                        <ui:Label text="Plots grow in real time while you train other skills. Harvests and XP are collected automatically; wheat takes 1 hour, potatoes 2 hours, and later crops take longer." class="farming-panel__intro" />
+                        <ui:VisualElement name="farming-plot-list" class="farming-plots" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="debug-tools" class="debug">
                         <ui:Label text="Debug" class="debug__title" />
                         <ui:VisualElement class="debug__row">
@@ -57,6 +62,14 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
+                <ui:VisualElement name="equipment-drawer" class="equipment-drawer">
+                    <ui:VisualElement class="equipment-drawer__header">
+                        <ui:Label text="Equipment Loadout" class="equipment-drawer__title" />
+                        <ui:Button name="equipment-close" text="×" class="equipment-drawer__close" />
+                    </ui:VisualElement>
+                    <ui:Label name="equipment-bonuses" text="No equipment bonuses" class="equipment__summary" />
+                    <ui:VisualElement name="equipment-list" class="equipment" />
+                </ui:VisualElement>
                 <ui:VisualElement name="bank-view" class="detail bank">
                     <ui:VisualElement class="bank__header">
                         <ui:Label text="Bank" class="detail__name" />
