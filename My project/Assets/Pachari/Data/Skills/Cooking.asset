@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: Cooking
   group: 1
   description: Turn raw fish and ingredients into healing food.
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: fc6d0632115ab2e4588ecf28ba5c1314, type: 3}
+  actions: []

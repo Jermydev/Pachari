@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: Woodworking
   group: 1
   description: Shape logs into bows, staves, shields and furniture.
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 192c9045fc02bca458833a4ff802c6e9, type: 3}
+  actions: []

@@ -20,6 +20,7 @@ namespace Pachari.Editor
         private const string MainScreenUxmlPath = "Assets/Pachari/UI/MainScreen.uxml";
         private const string ScenePath = "Assets/Scenes/MainScreen.unity";
         private const string CampArtFolder = "Assets/Pachari/Art/Camp/";
+        private const string IconFolder = "Assets/Pachari/Art/Icons/";
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
         {
@@ -159,6 +160,13 @@ namespace Pachari.Editor
                     skill = ScriptableObject.CreateInstance<SkillDefinition>();
                     skill.EditorInit(id, name, group, description);
                     AssetDatabase.CreateAsset(skill, path);
+                }
+                // Icon rendered by Art/Icons/build_icons.py, if it exists.
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}skill_{id}.png");
+                if (icon != null && skill.Icon != icon)
+                {
+                    skill.EditorSetIcon(icon);
+                    EditorUtility.SetDirty(skill);
                 }
                 skills.Add(skill);
             }

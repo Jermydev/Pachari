@@ -270,6 +270,34 @@
 .group--crafting  { background-color: rgb(230, 170, 80); }
 .group--combat    { background-color: rgb(220, 100, 95); }
 
+/* Skills with a pixel-art icon (Art/Icons): a dark tile edged in the group colour. The 32x32
+   icon is drawn at exactly 1x in the list and 2x in the skill header. */
+.badge--icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border-width: 1px;
+    background-color: rgb(20, 22, 28);
+}
+.badge--icon.badge--large {
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    border-width: 2px;
+}
+.badge--icon.group--gathering { background-color: rgb(20, 22, 28); border-color: rgb(110, 190, 120); }
+.badge--icon.group--crafting  { background-color: rgb(20, 22, 28); border-color: rgb(230, 170, 80); }
+.badge--icon.group--combat    { background-color: rgb(20, 22, 28); border-color: rgb(220, 100, 95); }
+.badge__icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+.badge__icon--large {
+    width: 64px;
+    height: 64px;
+}
+
 /* XP bars ---------------------------------------------------------------- */
 .bar {
     height: 6px;

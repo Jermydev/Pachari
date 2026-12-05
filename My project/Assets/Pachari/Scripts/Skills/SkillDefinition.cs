@@ -12,7 +12,8 @@ namespace Pachari.Skills
         [SerializeField] private string displayName;
         [SerializeField] private SkillGroup group;
         [SerializeField, TextArea] private string description;
-        [SerializeField] private Sprite icon;
+        [Tooltip("32x32 pixel-art icon (Art/Icons/build_icons.py), shown at 1x and 2x.")]
+        [SerializeField] private Texture2D icon;
         [Tooltip("What this skill can do, in unlock order (e.g. Mine stone, Mine coal, Mine iron).")]
         [SerializeField] private List<SkillAction> actions = new();
 
@@ -20,7 +21,7 @@ namespace Pachari.Skills
         public string DisplayName => displayName;
         public SkillGroup Group => group;
         public string Description => description;
-        public Sprite Icon => icon;
+        public Texture2D Icon => icon;
         public IReadOnlyList<SkillAction> Actions => actions;
 
 #if UNITY_EDITOR
@@ -32,6 +33,8 @@ namespace Pachari.Skills
             group = newGroup;
             description = newDescription;
         }
+
+        public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
 
         public void EditorSetActions(IEnumerable<SkillAction> newActions)
         {

@@ -26,6 +26,7 @@
                     <ui:VisualElement class="detail__heading">
                         <ui:VisualElement name="detail-badge" class="badge badge--large">
                             <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
+                            <ui:Image name="detail-badge-icon" class="badge__icon badge__icon--large" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <ui:VisualElement>
                             <ui:Label name="detail-name" text="Skill" class="detail__name" />

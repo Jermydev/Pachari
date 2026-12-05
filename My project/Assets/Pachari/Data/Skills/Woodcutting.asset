@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Woodcutting
   group: 0
   description: Fell trees for logs used in woodworking and camp buildings.
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 83f35dd67e5fbaf4eb24670590150b0b, type: 3}
   actions:
   - {fileID: 11400000, guid: b9318ba2255fbb3408abb46118e9a25c, type: 2}
   - {fileID: 11400000, guid: bd539528e62ff5d468902079fe3fb2cf, type: 2}

@@ -51,6 +51,7 @@ namespace Pachari.UI
         private VisualElement statusBarFill;
         private ScrollView skillList;
         private VisualElement detailBadge;
+        private Image detailBadgeIcon;
         private Label detailBadgeLetter, detailName, detailGroup, detailDescription, detailLevel, detailXp, detailNext;
         private VisualElement detailBarFill;
         private VisualElement actionList;
@@ -87,6 +88,7 @@ namespace Pachari.UI
             skillList = root.Q<ScrollView>("skill-list");
             detailBadge = root.Q("detail-badge");
             detailBadgeLetter = root.Q<Label>("detail-badge-letter");
+            detailBadgeIcon = root.Q<Image>("detail-badge-icon");
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -307,6 +309,15 @@ namespace Pachari.UI
             var badge = new VisualElement();
             badge.AddToClassList("badge");
             badge.AddToClassList(GroupClass(skill.Group));
+            if (skill.Icon != null)
+            {
+                // Pixel-art icon on a dark tile edged in the group colour, drawn at exactly 1x.
+                badge.AddToClassList("badge--icon");
+                var icon = new Image { image = skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("badge__icon");
+                badge.Add(icon);
+                return badge;
+            }
             var letter = new Label(Initial(skill));
             letter.AddToClassList("badge__letter");
             badge.Add(letter);
@@ -443,6 +454,11 @@ namespace Pachari.UI
                 detailBadge.RemoveFromClassList(GroupClass(g));
             detailBadge.AddToClassList(GroupClass(skill.Group));
             detailBadgeLetter.text = Initial(skill);
+            bool hasIcon = skill.Icon != null;
+            detailBadge.EnableInClassList("badge--icon", hasIcon);
+            detailBadgeIcon.image = skill.Icon;
+            detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
+            detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
