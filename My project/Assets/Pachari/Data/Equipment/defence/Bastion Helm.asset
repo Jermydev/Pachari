@@ -15,9 +15,11 @@ MonoBehaviour:
   id: defence_helmet_kit
   displayName: Bastion Helm
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: e73b213cf9c10e34ebc7c46fd08aecda, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

@@ -16,6 +16,7 @@ namespace Pachari.Game
         public Inventory Inventory { get; } = new();
         public EquipmentLoadout Equipment { get; } = new();
         public PassiveFarming Farming { get; private set; }
+        public CombatManager Combat { get; }
         public ActionRunner Runner { get; }
 
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
@@ -23,6 +24,7 @@ namespace Pachari.Game
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
             Runner = new ActionRunner(Skills, Inventory, Equipment, database);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
+            Combat = new CombatManager(Skills, Inventory, Equipment, database);
         }
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {

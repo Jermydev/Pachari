@@ -26,3 +26,414 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b6b29191a853b464abab4b19e938a177, type: 2}
   - {fileID: 11400000, guid: 6ca8cc7791c032b47ba7402018f80a45, type: 2}
   - {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}
+  catalogItems:
+  - {fileID: 11400000, guid: 0133199f9d8940f6a067b8d7b36357b1, type: 2}
+  - {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
+  - {fileID: 11400000, guid: 3773c6ed680042e499b0b2c702d0e23f, type: 2}
+  - {fileID: 11400000, guid: eccc8fc2e3e147d1bd5ff9a44d9c51a2, type: 2}
+  - {fileID: 11400000, guid: bcda583a80944d6bb62fffba4329d324, type: 2}
+  - {fileID: 11400000, guid: f6b18306b65748b9ae9e5b1b9f2ef8c7, type: 2}
+  - {fileID: 11400000, guid: 92284374cc5f422db5ac17288b5b4a41, type: 2}
+  - {fileID: 11400000, guid: 0a2c0dbe839649dea885af1cea26f084, type: 2}
+  - {fileID: 11400000, guid: 87e97039ea5146e688c21cdc41fdcb43, type: 2}
+  - {fileID: 11400000, guid: 3a69f691f5f94a68ace80fe5d8f5df94, type: 2}
+  - {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+  - {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+  - {fileID: 11400000, guid: 6092c47d4e664fd5ba523836a04680cf, type: 2}
+  - {fileID: 11400000, guid: d4da00a24d9934e4ca4366624f6b37b6, type: 2}
+  - {fileID: 11400000, guid: 184fe5457d5b6d540833f06caa4e1616, type: 2}
+  - {fileID: 11400000, guid: f6ceacdcca162134fbfd0d7d9974a273, type: 2}
+  - {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+  - {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+  - {fileID: 11400000, guid: 451f317f9b444be6b6162afb4f5b1d55, type: 2}
+  - {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+  - {fileID: 11400000, guid: e7f7d47fb75c6e847b0568e9315f3fa4, type: 2}
+  - {fileID: 11400000, guid: cef03e8dee803de4bb584f6e38595b23, type: 2}
+  - {fileID: 11400000, guid: 939906ad74ba4b1459bc6773b4f74979, type: 2}
+  - {fileID: 11400000, guid: 682f4b9885a17df4c8f0deee261693d8, type: 2}
+  - {fileID: 11400000, guid: 2209a1706df30fc40bce2e3dbd0d089f, type: 2}
+  - {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
+  - {fileID: 11400000, guid: 690230783f2fe6e418fc3dbe6bba0b74, type: 2}
+  - {fileID: 11400000, guid: 0129ab2fcf20b8c4b80947040e04c409, type: 2}
+  - {fileID: 11400000, guid: be4c2373226253b41beda83bf31e2831, type: 2}
+  - {fileID: 11400000, guid: b3db33730e38afc47ac469825a267ed1, type: 2}
+  - {fileID: 11400000, guid: 27e5302f92abf2f4396d8d501fa1c88a, type: 2}
+  - {fileID: 11400000, guid: 564939125fb5ce14e8e9543c1343fec4, type: 2}
+  - {fileID: 11400000, guid: 69e747e14e187b14a8daba3e703bf477, type: 2}
+  - {fileID: 11400000, guid: b5ef90544604a2a44a33025d8e13c40e, type: 2}
+  - {fileID: 11400000, guid: 111f184ee3f95654a9fdcf3d7e4a78af, type: 2}
+  - {fileID: 11400000, guid: 81a91ff1ecc43e14293e685b0dff7c92, type: 2}
+  - {fileID: 11400000, guid: dad3dcf366ce7894b8e3219090bd41f7, type: 2}
+  - {fileID: 11400000, guid: 33ed0be11c5275f43b9c100285f37c0d, type: 2}
+  - {fileID: 11400000, guid: 26942c00c41d4a54a8404083dca94bf7, type: 2}
+  - {fileID: 11400000, guid: d5c67b4c940dddf4e8df9df033417775, type: 2}
+  - {fileID: 11400000, guid: 6b26857c8ad73b34b8c905710fd781fd, type: 2}
+  - {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
+  - {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+  - {fileID: 11400000, guid: 8c07d4a95210bc440a53aa56468d7f2c, type: 2}
+  - {fileID: 11400000, guid: 37fea126350198140827549274aca2f2, type: 2}
+  - {fileID: 11400000, guid: 3737488ae71add24498a790d357c65c9, type: 2}
+  - {fileID: 11400000, guid: 4c9ee63d22127cd4281b73b2e08b5148, type: 2}
+  - {fileID: 11400000, guid: eccc5e2bc0545b5408c4d8258c9e70e2, type: 2}
+  - {fileID: 11400000, guid: 37c6bb5f20f15bf4696ffb92080a7320, type: 2}
+  - {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+  - {fileID: 11400000, guid: b4498b9f6925ca340a60b05e3885a24b, type: 2}
+  - {fileID: 11400000, guid: f890121e0fa5ce549900a8e4371e559d, type: 2}
+  - {fileID: 11400000, guid: 8c7f6d934895a5a47a81f1828a6cfa27, type: 2}
+  - {fileID: 11400000, guid: f39edda5bad4d5b4697c42b9cd7cd24c, type: 2}
+  - {fileID: 11400000, guid: a58288fe85af13742aeb2ffbbc121548, type: 2}
+  - {fileID: 11400000, guid: 4f8e41f35e7e962439bf9e52fcca0b56, type: 2}
+  - {fileID: 11400000, guid: bcfaf66f5b14e4442bcfabed17f867d9, type: 2}
+  - {fileID: 11400000, guid: fc9054740a0e23443b3f6bfbe64f1cf2, type: 2}
+  - {fileID: 11400000, guid: 01f7e20cc9527e343b47e7a116efba0e, type: 2}
+  - {fileID: 11400000, guid: deada76f7b49299409727387ac317e67, type: 2}
+  - {fileID: 11400000, guid: 3df40f3d56fd42e49ebccb0467b03e8b, type: 2}
+  - {fileID: 11400000, guid: fe290e8543dc48c990a7d45683c639bb, type: 2}
+  - {fileID: 11400000, guid: f7f35e7852ee4fb8bf4fd4698134c84b, type: 2}
+  - {fileID: 11400000, guid: 3f543ae8979145ecba89da7e73cdbf7f, type: 2}
+  - {fileID: 11400000, guid: c64af96226a34402817ded5dd9f378bf, type: 2}
+  - {fileID: 11400000, guid: 02f83fd9255f41548f8560ebca0339ce, type: 2}
+  - {fileID: 11400000, guid: a49c043b838c42ca8fcf24b312024577, type: 2}
+  - {fileID: 11400000, guid: dac5fec5c1464fd3bd262eeb7fcfe26e, type: 2}
+  - {fileID: 11400000, guid: 8df365bb24a9473f99e8c6d5dcbbcec5, type: 2}
+  - {fileID: 11400000, guid: a793a62fdf9e4c4a9d15aadc3ab7c900, type: 2}
+  - {fileID: 11400000, guid: 6c3dce6d9f75461c9a77e01ea350a74b, type: 2}
+  - {fileID: 11400000, guid: debe152d7918497fab5ab038b7291af5, type: 2}
+  - {fileID: 11400000, guid: 12927c34018d44dca3b217e4e5318acf, type: 2}
+  - {fileID: 11400000, guid: e13949068bd9441aaf8b7e1121198259, type: 2}
+  - {fileID: 11400000, guid: a93bf0c00e7144908648b3b30f376717, type: 2}
+  - {fileID: 11400000, guid: d95f4dabf96f4eed8ba2c75ca1c01bde, type: 2}
+  - {fileID: 11400000, guid: caef57d28e0d4ca9bfb2c6fbd2bb5c06, type: 2}
+  - {fileID: 11400000, guid: aa156e3b29394931bd84897d0981730a, type: 2}
+  - {fileID: 11400000, guid: d3c5071cac18499390b09a92373b04c2, type: 2}
+  - {fileID: 11400000, guid: 4e1d873e8cef49d7bda65c7bbe5f5169, type: 2}
+  - {fileID: 11400000, guid: 378241c2c6d84f76b8b51e1319f21713, type: 2}
+  - {fileID: 11400000, guid: 0324103c2dc842d8a84d59b8c7a91284, type: 2}
+  - {fileID: 11400000, guid: 52a4ba2f08bb436c9ff8e9f5cfa30fc2, type: 2}
+  - {fileID: 11400000, guid: 51e3149ac500dcb45b5cc3a07b4b7118, type: 2}
+  - {fileID: 11400000, guid: 34a8767694f35d8489672e7579af7173, type: 2}
+  - {fileID: 11400000, guid: de1caa207bb5c084abbeed86f81b6390, type: 2}
+  - {fileID: 11400000, guid: 55d6accf95ca1124ab4308baf9290e14, type: 2}
+  - {fileID: 11400000, guid: 6f4d25ae50b267a4d99a7418b790527c, type: 2}
+  - {fileID: 11400000, guid: 4aea32b2d3dd21b468b07289793dac06, type: 2}
+  - {fileID: 11400000, guid: 28f0515310e14994b5125b81c9e30adb, type: 2}
+  - {fileID: 11400000, guid: 436b1d90bc794d35b0488d1b586daa59, type: 2}
+  - {fileID: 11400000, guid: 12c29b3796b541baba2a8beb858e97f1, type: 2}
+  - {fileID: 11400000, guid: 621a7a5bc5124f76bab6523dc2abed21, type: 2}
+  - {fileID: 11400000, guid: feb8a344fc9b4642986b33c9243b97c0, type: 2}
+  - {fileID: 11400000, guid: fba008f801ab4567b3ba8dcb2bbd7712, type: 2}
+  - {fileID: 11400000, guid: 14ffff9d60c54fffb0c139dfcf5b6b94, type: 2}
+  - {fileID: 11400000, guid: bf4aa5de2a1541fb8cfd7cfaf9e561c4, type: 2}
+  - {fileID: 11400000, guid: b97fd517e32f4be3951532300e844456, type: 2}
+  - {fileID: 11400000, guid: a3b94b5ec8b44101a1d86552c74a0a73, type: 2}
+  - {fileID: 11400000, guid: 5e9f3ebe77f243598c17265fbad02150, type: 2}
+  - {fileID: 11400000, guid: d8910e64fbf54121ae9d5240228a7a28, type: 2}
+  - {fileID: 11400000, guid: 2f57bc91dc1a403395ee8e8996f76b34, type: 2}
+  - {fileID: 11400000, guid: 871822eebfcf4a9ab224894d284cc14e, type: 2}
+  - {fileID: 11400000, guid: 4414d63a1cf5469eaf765a4095400006, type: 2}
+  - {fileID: 11400000, guid: 2c23fa415a0a418bbe69ccbcbf448edf, type: 2}
+  - {fileID: 11400000, guid: 98fb1332e5ab4568a9852e514735da4c, type: 2}
+  - {fileID: 11400000, guid: 2b41c54db7ab4f10a1378d278af2e1a0, type: 2}
+  - {fileID: 11400000, guid: 9d2dcf7776c94eba98f7aa95def4ea38, type: 2}
+  - {fileID: 11400000, guid: 54fc856eb27b4ec6adcb9ca78f20ff24, type: 2}
+  - {fileID: 11400000, guid: b4b6457238134588ae29e493e4474882, type: 2}
+  - {fileID: 11400000, guid: f3d6e747d6fa4e66a309819ba48d79e7, type: 2}
+  - {fileID: 11400000, guid: 54122edf3e25482bbb24ab2681b5f4bd, type: 2}
+  - {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+  - {fileID: 11400000, guid: 6042237fff974bcf80ebd4c7660bd8de, type: 2}
+  - {fileID: 11400000, guid: f355bad6164948b6b60ccc255daa9a5a, type: 2}
+  - {fileID: 11400000, guid: e76178dfdf29486dbb9efb523fceeb30, type: 2}
+  - {fileID: 11400000, guid: 0fa1c875c9ac49a997c756f6e74a6fcd, type: 2}
+  - {fileID: 11400000, guid: 493d02eb7ff54d958550543ce93958b1, type: 2}
+  - {fileID: 11400000, guid: c0755f2b5d0146da9e5f582e5f9a18bc, type: 2}
+  - {fileID: 11400000, guid: 1c0c32f5dfbe4aab864d1ddee71a4ee1, type: 2}
+  - {fileID: 11400000, guid: d9735cc083474f9f86412f93855d426f, type: 2}
+  - {fileID: 11400000, guid: bb71a925c47741d2a59a6d748afbb7bc, type: 2}
+  - {fileID: 11400000, guid: 51adba182b2f4667ab31260c4f059e4d, type: 2}
+  - {fileID: 11400000, guid: a95713b8fa2942b3b3b6bb463c6ad486, type: 2}
+  - {fileID: 11400000, guid: 44424e058cf745918c0eebc95eec83ea, type: 2}
+  - {fileID: 11400000, guid: 67199efae5be455a91520263d5bc4b26, type: 2}
+  - {fileID: 11400000, guid: 6dab7b3e765143c4ba8e4fa3c9508670, type: 2}
+  - {fileID: 11400000, guid: 33a28f30d6114807a113543d3203cec4, type: 2}
+  - {fileID: 11400000, guid: b00895962c5e447a8f03b3931bf856e9, type: 2}
+  - {fileID: 11400000, guid: ed3603329c884d0ca24fb9d80481d87c, type: 2}
+  - {fileID: 11400000, guid: 77336d3ea0fa4f03ae2e822262c39417, type: 2}
+  - {fileID: 11400000, guid: 3d1c03b91d914c5794d3b80c3c9fd1bf, type: 2}
+  - {fileID: 11400000, guid: 8169eed05e1143ac8e56d7ded696db32, type: 2}
+  - {fileID: 11400000, guid: 31168bf484dd45b4be3e62c377bab86a, type: 2}
+  - {fileID: 11400000, guid: 0f70b8ebe49d4339917a8ec2d9eba54d, type: 2}
+  - {fileID: 11400000, guid: 05b0c957b91e4aaf8ebce146e9cac2ae, type: 2}
+  - {fileID: 11400000, guid: 4e2839aad1b547939cbe121d28fa8b52, type: 2}
+  - {fileID: 11400000, guid: df2b22fba6a84bef8a8a1bc4b7be4208, type: 2}
+  - {fileID: 11400000, guid: 92a0d3405e6741038034600991a59978, type: 2}
+  - {fileID: 11400000, guid: 42e97e974ffc4d87962086c638ae9307, type: 2}
+  - {fileID: 11400000, guid: c533803bad794a53b9bf703aa466d489, type: 2}
+  - {fileID: 11400000, guid: 73b27dd09f6f4784818544d2588e9cfd, type: 2}
+  - {fileID: 11400000, guid: 0c57f0d020154637a0933bf8c1320758, type: 2}
+  - {fileID: 11400000, guid: 7721ba3ea22549ad81afef6c5ac0704c, type: 2}
+  - {fileID: 11400000, guid: 6334da8b8e0f453296f7688a0808da1d, type: 2}
+  - {fileID: 11400000, guid: f0682f4d7c7443748a95404156a83018, type: 2}
+  - {fileID: 11400000, guid: a994a33577aa4e65a3a19c4a3920aa1f, type: 2}
+  - {fileID: 11400000, guid: c935aab2aece4acb8755217e65c747cd, type: 2}
+  - {fileID: 11400000, guid: 745b95d382bb4ec288c5e7d41717f2de, type: 2}
+  - {fileID: 11400000, guid: ca8e49236ca84d7e9a9e4dacc2bb77dd, type: 2}
+  combatAreas:
+  - id: goblin_forest
+    displayName: Goblin Forest
+    requiredLevel: 1
+    description: Lantern-lit clearings and goblin trails. Scout the camp edge for tokens and ore.
+    enemies:
+    - id: goblin_scout
+      displayName: Goblin Scout
+      level: 1
+      maximumHealth: 30
+      attackDamage: 3
+      armour: 1
+      magicWard: 0
+      attackType: 0
+      weakness: 2
+      resistance: 0
+      attackInterval: 2.8
+      experienceReward: 24
+      boss: 0
+      icon: {fileID: 2800000, guid: dd2831dffab017948940fc1a565d8e10, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: d4da00a24d9934e4ca4366624f6b37b6, type: 2}
+        chancePercent: 42
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+        chancePercent: 12
+        minimumQuantity: 1
+        maximumQuantity: 2
+    - id: mind_goblin
+      displayName: Mind Goblin
+      level: 3
+      maximumHealth: 42
+      attackDamage: 4
+      armour: 0
+      magicWard: 2
+      attackType: 2
+      weakness: 1
+      resistance: 2
+      attackInterval: 3
+      experienceReward: 34
+      boss: 0
+      icon: {fileID: 2800000, guid: a1a9052c32e673843b2b21dec1834671, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: d4da00a24d9934e4ca4366624f6b37b6, type: 2}
+        chancePercent: 60
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+        chancePercent: 8
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: misty_marsh
+    displayName: Misty Marsh
+    requiredLevel: 7
+    description: A drowned woodland where hungry wolves stalk through the fog and ember wisps drift over the water.
+    enemies:
+    - id: marsh_wolf
+      displayName: Marsh Wolf
+      level: 8
+      maximumHealth: 68
+      attackDamage: 6
+      armour: 2
+      magicWard: 0
+      attackType: 0
+      weakness: 1
+      resistance: 2
+      attackInterval: 2.35
+      experienceReward: 58
+      boss: 0
+      icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 33ed0be11c5275f43b9c100285f37c0d, type: 2}
+        chancePercent: 16
+        minimumQuantity: 1
+        maximumQuantity: 2
+    - id: ember_wisp
+      displayName: Ember Wisp
+      level: 12
+      maximumHealth: 82
+      attackDamage: 7
+      armour: 0
+      magicWard: 5
+      attackType: 2
+      weakness: 0
+      resistance: 2
+      attackInterval: 2.7
+      experienceReward: 76
+      boss: 0
+      icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+        chancePercent: 68
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 451f317f9b444be6b6162afb4f5b1d55, type: 2}
+        chancePercent: 14
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: ancient_caves
+    displayName: Ancient Caves
+    requiredLevel: 20
+    description: Deep stone passages, rich in iron and guarded by cave trolls.
+    enemies:
+    - id: cave_troll
+      displayName: Cave Troll
+      level: 22
+      maximumHealth: 165
+      attackDamage: 12
+      armour: 8
+      magicWard: 1
+      attackType: 0
+      weakness: 2
+      resistance: 1
+      attackInterval: 3.5
+      experienceReward: 168
+      boss: 0
+      icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
+        chancePercent: 60
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+        chancePercent: 38
+        minimumQuantity: 1
+        maximumQuantity: 3
+  dungeons:
+  - id: hobgoblin_camp
+    displayName: Hobgoblin Camp
+    recommendedLevel: 1
+    description: Push through the scouts and mind-mage, defeat the brute and Ghelbak, then open the camp's sealed reward chest.
+    waves:
+    - enemy:
+        id: goblin_scout
+        displayName: Goblin Scout
+        level: 1
+        maximumHealth: 30
+        attackDamage: 3
+        armour: 1
+        magicWard: 0
+        attackType: 0
+        weakness: 2
+        resistance: 0
+        attackInterval: 2.8
+        experienceReward: 24
+        boss: 0
+        icon: {fileID: 2800000, guid: dd2831dffab017948940fc1a565d8e10, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: d4da00a24d9934e4ca4366624f6b37b6, type: 2}
+          chancePercent: 42
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+          chancePercent: 12
+          minimumQuantity: 1
+          maximumQuantity: 2
+      count: 2
+    - enemy:
+        id: mind_goblin
+        displayName: Mind Goblin
+        level: 3
+        maximumHealth: 42
+        attackDamage: 4
+        armour: 0
+        magicWard: 2
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3
+        experienceReward: 34
+        boss: 0
+        icon: {fileID: 2800000, guid: a1a9052c32e673843b2b21dec1834671, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: d4da00a24d9934e4ca4366624f6b37b6, type: 2}
+          chancePercent: 60
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+          chancePercent: 8
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    - enemy:
+        id: hobgoblin_brute
+        displayName: Hobgoblin Brute
+        level: 8
+        maximumHealth: 70
+        attackDamage: 5
+        armour: 3
+        magicWard: 0
+        attackType: 0
+        weakness: 1
+        resistance: 0
+        attackInterval: 3.1
+        experienceReward: 50
+        boss: 0
+        icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 184fe5457d5b6d540833f06caa4e1616, type: 2}
+          chancePercent: 30
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+          chancePercent: 55
+          minimumQuantity: 8
+          maximumQuantity: 18
+      count: 1
+    - enemy:
+        id: hobgoblin_chief
+        displayName: Ghelbak, the Hob Chief
+        level: 12
+        maximumHealth: 105
+        attackDamage: 6
+        armour: 4
+        magicWard: 1
+        attackType: 0
+        weakness: 2
+        resistance: 1
+        attackInterval: 3.1
+        experienceReward: 115
+        boss: 1
+        icon: {fileID: 2800000, guid: 8e63afb5b51939b438244127a723286d, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 184fe5457d5b6d540833f06caa4e1616, type: 2}
+          chancePercent: 100
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+          chancePercent: 100
+          minimumQuantity: 25
+          maximumQuantity: 50
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: 184fe5457d5b6d540833f06caa4e1616, type: 2}
+      chancePercent: 100
+      minimumQuantity: 1
+      maximumQuantity: 2
+    - item: {fileID: 11400000, guid: f6ceacdcca162134fbfd0d7d9974a273, type: 2}
+      chancePercent: 60
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+      chancePercent: 100
+      minimumQuantity: 25
+      maximumQuantity: 60
+    - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+      chancePercent: 35
+      minimumQuantity: 2
+      maximumQuantity: 5
+    - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+  combatBackdrop: {fileID: 2800000, guid: 3f85b7c02ace7dc4eb5ae61998ed10f9, type: 3}
+  dungeonBackdrop: {fileID: 2800000, guid: 0f585cb1e187e1b40975aa3632b4f0c0, type: 3}

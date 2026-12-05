@@ -15,9 +15,11 @@ MonoBehaviour:
   id: iron_pickaxe
   displayName: Iron Pickaxe
   baseValue: 18
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 186d48a5e6f6312498ffb5c2220b9ec0, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 4
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

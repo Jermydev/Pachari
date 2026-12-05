@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Cave Troll Hide
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: cave_troll_hide
+  displayName: Cave Troll Hide
+  baseValue: 22
+  icon: {fileID: 2800000, guid: 81fc7f45283398f4ba1bb11307ca143d, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

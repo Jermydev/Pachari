@@ -32,16 +32,38 @@
                             <ui:Label name="detail-name" text="Skill" class="detail__name" />
                             <ui:Label name="detail-group" text="Group" class="detail__group" />
                         </ui:VisualElement>
+                        <ui:VisualElement class="skill-stat-strip">
+                            <ui:VisualElement class="skill-stat-strip__progress">
+                                <ui:VisualElement class="skill-stat-strip__xp-row">
+                                    <ui:Label text="SKILL XP" class="skill-stat-strip__caption" />
+                                    <ui:Label name="detail-xp" text="0 / 230 XP" class="skill-stat-strip__xp" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="bar skill-stat-strip__bar">
+                                    <ui:VisualElement name="detail-bar-fill" class="bar__fill skill-stat-strip__fill" />
+                                </ui:VisualElement>
+                                <ui:Label name="detail-next" text="230 XP to level 2" class="skill-stat-strip__next" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="skill-stat-strip__level">
+                                <ui:Label text="LEVEL" class="skill-stat-strip__level-caption" />
+                                <ui:Label name="detail-level" text="1 / 99" class="skill-stat-strip__level-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
                     </ui:VisualElement>
                     <ui:Label name="detail-description" text="" class="detail__description" />
-                    <ui:Label name="detail-level" text="Level 1 / 99" class="detail__level" />
-                    <ui:VisualElement class="bar bar--large">
-                        <ui:VisualElement name="detail-bar-fill" class="bar__fill" />
+                    <ui:VisualElement name="combat-panel-tabs" class="combat-panel-tabs">
+                        <ui:Button name="combat-areas-tab" text="Combat Areas" class="combat-panel-tab combat-panel-tab--active" />
+                        <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
                     </ui:VisualElement>
-                    <ui:VisualElement class="detail__xp-row">
-                        <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
-                        <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
+                    <ui:VisualElement name="combat-view" class="combat-view" />
+                    <ui:VisualElement name="dungeon-view" class="dungeon-view" />
+                    <ui:VisualElement name="action-actor-stage" class="action-scene">
+                        <ui:VisualElement class="action-scene__shore" />
+                        <ui:VisualElement class="action-scene__water" />
+                        <ui:Image name="action-actor-image" class="action-scene__actor" picking-mode="Ignore" />
+                        <ui:VisualElement name="action-fishing-line" class="action-scene__line" />
+                        <ui:VisualElement name="action-fishing-lure" class="action-scene__lure" />
+                        <ui:Label name="action-actor-caption" text="Casting into the water…" class="action-scene__caption" />
                     </ui:VisualElement>
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
@@ -117,6 +139,19 @@
                 <ui:Label name="welcome-title" text="Welcome back" class="modal__title" />
                 <ui:Label name="welcome-body" text="" class="modal__body" />
                 <ui:Button name="welcome-close" text="Continue" class="button button--primary modal__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Reward results are revealed when the player opens the cleared dungeon chest. -->
+        <ui:VisualElement name="dungeon-chest-modal" class="modal dungeon-chest-modal">
+            <ui:VisualElement class="modal__panel dungeon-chest-modal__panel">
+                <ui:Label name="dungeon-chest-title" text="Sealed Reward Chest" class="modal__title" />
+                <ui:Label name="dungeon-chest-description" text="The final wave is defeated. Open the chest to roll its loot." class="modal__body" />
+                <ui:VisualElement name="dungeon-chest-rewards" class="dungeon-chest-rewards" />
+                <ui:VisualElement class="dungeon-chest-actions">
+                    <ui:Button name="dungeon-chest-close" text="Close" class="button" />
+                    <ui:Button name="dungeon-chest-open" text="Open chest" class="button button--primary" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

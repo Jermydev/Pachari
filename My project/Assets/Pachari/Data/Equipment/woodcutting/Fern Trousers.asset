@@ -15,9 +15,11 @@ MonoBehaviour:
   id: woodcutting_legs_kit
   displayName: Fern Trousers
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 9f1829d11c6485b489e1b11b1de55469, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 2
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

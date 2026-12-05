@@ -15,9 +15,11 @@ MonoBehaviour:
   id: farming_chest_kit
   displayName: Harvestweave Tunic
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: dd4362c9cb4bc334891d276e31893aab, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 1
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

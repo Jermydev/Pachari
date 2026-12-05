@@ -15,9 +15,11 @@ MonoBehaviour:
   id: fishing_accessory_kit
   displayName: Pearl of the Deep
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 61d784bd377202c4fac512c636ce5688, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

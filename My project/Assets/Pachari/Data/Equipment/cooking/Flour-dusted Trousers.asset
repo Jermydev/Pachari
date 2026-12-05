@@ -15,9 +15,11 @@ MonoBehaviour:
   id: cooking_legs_kit
   displayName: Flour-dusted Trousers
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: e51bb2f45db7b7d4e9b717ddbf8e1116, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 2
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

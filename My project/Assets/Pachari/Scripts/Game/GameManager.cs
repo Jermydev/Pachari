@@ -97,6 +97,7 @@ namespace Pachari.Game
             if (Current == null) return;
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
+            Current.Combat.Tick(Time.deltaTime);
 
             autosaveTimer += Time.unscaledDeltaTime;
             if (autosaveTimer >= autosaveInterval) SaveNow();

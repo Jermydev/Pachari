@@ -15,9 +15,11 @@ MonoBehaviour:
   id: fishing_chest_kit
   displayName: Sailcloth Jacket
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: dfaaaf4939fec064aa3a880de0666571, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 1
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

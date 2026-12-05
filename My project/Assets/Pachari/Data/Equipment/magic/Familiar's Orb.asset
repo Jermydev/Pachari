@@ -15,9 +15,11 @@ MonoBehaviour:
   id: magic_accessory_kit
   displayName: Familiar's Orb
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: d066d1b6cb6323044a5ab732cac24570, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

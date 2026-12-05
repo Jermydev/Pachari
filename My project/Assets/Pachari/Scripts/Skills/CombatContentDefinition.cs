@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using Pachari.Items;
+using UnityEngine;
+
+namespace Pachari.Skills
+{
+    public enum CombatDamageType { Melee, Ranged, Magic, Fire, Earth, Neutral }
+
+    [System.Serializable]
+    public class CombatDropDefinition
+    {
+        [SerializeField] private ItemDefinition item;
+        [SerializeField, Range(1, 100)] private int chancePercent = 100;
+        [SerializeField, Min(1)] private int minimumQuantity = 1;
+        [SerializeField, Min(1)] private int maximumQuantity = 1;
+        public ItemDefinition Item => item;
+        public int ChancePercent => chancePercent;
+        public int MinimumQuantity => minimumQuantity;
+        public int MaximumQuantity => maximumQuantity;
+
+        public CombatDropDefinition(ItemDefinition item, int chancePercent, int minimumQuantity = 1, int maximumQuantity = 1)
+        {
+            this.item = item;
+            this.chancePercent = Mathf.Clamp(chancePercent, 1, 100);
+            this.minimumQuantity = Mathf.Max(1, minimumQuantity);
+            this.maximumQuantity = Mathf.Max(this.minimumQuantity, maximumQuantity);
+        }
+    }
+
+    [System.Serializable]
+    public class CombatEnemyDefinition
+    {
+        [SerializeField] private string id;
+        [SerializeField] private string displayName;
+        [SerializeField, Range(1, 99)] private int level = 1;
+        [SerializeField, Min(1)] private int maximumHealth = 30;
+        [SerializeField, Min(0)] private int attackDamage = 3;
+        [SerializeField, Min(0)] private int armour;
+        [SerializeField, Min(0)] private int magicWard;
+        [SerializeField] private CombatDamageType attackType = CombatDamageType.Melee;
+        [SerializeField] private CombatDamageType weakness = CombatDamageType.Neutral;
+        [SerializeField] private CombatDamageType resistance = CombatDamageType.Neutral;
+        [SerializeField, Min(0.25f)] private float attackInterval = 2.5f;
+        [SerializeField, Min(0)] private int experienceReward = 25;
+        [SerializeField] private bool boss;
+        [SerializeField] private Texture2D icon;
+        [SerializeField] private List<CombatDropDefinition> drops = new();
+
+        public string Id => id;
+        public string DisplayName => displayName;
+        public int Level => level;
+        public int MaximumHealth => maximumHealth;
+        public int AttackDamage => attackDamage;
+        public int Armour => armour;
+        public int MagicWard => magicWard;
+        public CombatDamageType AttackType => attackType;
+        public CombatDamageType Weakness => weakness;
+        public CombatDamageType Resistance => resistance;
+        public float AttackInterval => attackInterval;
+        public int ExperienceReward => experienceReward;
+        public bool IsBoss => boss;
+        public Texture2D Icon => icon;
+        public IReadOnlyList<CombatDropDefinition> Drops => drops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
+
+        public CombatEnemyDefinition(string id, string displayName, int level, int health, int attack, int armour, int ward,
+            CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float attackInterval,
+            int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false)
+        {
+            this.id = id; this.displayName = displayName; this.level = level; maximumHealth = health;
+            attackDamage = attack; this.armour = armour; magicWard = ward; this.attackType = attackType;
+            this.weakness = weakness; this.resistance = resistance; this.attackInterval = attackInterval;
+            experienceReward = xp; this.icon = icon; this.drops = new List<CombatDropDefinition>(drops ?? System.Array.Empty<CombatDropDefinition>());
+            this.boss = boss;
+        }
+    }
+
+    [System.Serializable]
+    public class CombatAreaDefinition
+    {
+        [SerializeField] private string id;
+        [SerializeField] private string displayName;
+        [SerializeField, Range(1, 99)] private int requiredLevel = 1;
+        [SerializeField] private string description;
+        [SerializeField] private List<CombatEnemyDefinition> enemies = new();
+        public string Id => id;
+        public string DisplayName => displayName;
+        public int RequiredLevel => requiredLevel;
+        public string Description => description;
+        public IReadOnlyList<CombatEnemyDefinition> Enemies => enemies ?? (IReadOnlyList<CombatEnemyDefinition>)System.Array.Empty<CombatEnemyDefinition>();
+        public CombatAreaDefinition(string id, string displayName, int requiredLevel, string description, IEnumerable<CombatEnemyDefinition> enemies)
+        { this.id = id; this.displayName = displayName; this.requiredLevel = requiredLevel; this.description = description; this.enemies = new List<CombatEnemyDefinition>(enemies); }
+    }
+
+    [System.Serializable]
+    public class DungeonWaveDefinition
+    {
+        [SerializeField] private CombatEnemyDefinition enemy;
+        [SerializeField, Min(1)] private int count = 1;
+        public CombatEnemyDefinition Enemy => enemy;
+        public int Count => count;
+        public DungeonWaveDefinition(CombatEnemyDefinition enemy, int count) { this.enemy = enemy; this.count = Mathf.Max(1, count); }
+    }
+
+    [System.Serializable]
+    public class DungeonDefinition
+    {
+        [SerializeField] private string id;
+        [SerializeField] private string displayName;
+        [SerializeField, Range(1, 99)] private int recommendedLevel = 1;
+        [SerializeField] private string description;
+        [SerializeField] private List<DungeonWaveDefinition> waves = new();
+        [SerializeField] private List<CombatDropDefinition> chestDrops = new();
+        public string Id => id;
+        public string DisplayName => displayName;
+        public int RecommendedLevel => recommendedLevel;
+        public string Description => description;
+        public IReadOnlyList<DungeonWaveDefinition> Waves => waves ?? (IReadOnlyList<DungeonWaveDefinition>)System.Array.Empty<DungeonWaveDefinition>();
+        public IReadOnlyList<CombatDropDefinition> ChestDrops => chestDrops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
+        public DungeonDefinition(string id, string displayName, int recommendedLevel, string description,
+            IEnumerable<DungeonWaveDefinition> waves, IEnumerable<CombatDropDefinition> chestDrops)
+        {
+            this.id = id; this.displayName = displayName; this.recommendedLevel = recommendedLevel;
+            this.description = description; this.waves = new List<DungeonWaveDefinition>(waves);
+            this.chestDrops = new List<CombatDropDefinition>(chestDrops);
+        }
+    }
+
+    [System.Serializable]
+    public struct CombatLootResult
+    {
+        public ItemDefinition item;
+        public int quantity;
+        public CombatLootResult(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; }
+    }
+}

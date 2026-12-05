@@ -21,6 +21,9 @@ namespace Pachari.Items
         [SerializeField, Range(0, 50)] private int skillXpBonusPercent;
         [SerializeField, Range(0, 40)] private int actionSpeedBonusPercent;
         [SerializeField, Range(0, 50)] private int yieldBonusPercent;
+        [Header("Combat stats (optional)")]
+        [SerializeField, Min(0)] private int combatPower;
+        [SerializeField, Min(0)] private int combatGuard;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -31,6 +34,8 @@ namespace Pachari.Items
         public int SkillXpBonusPercent => skillXpBonusPercent;
         public int ActionSpeedBonusPercent => actionSpeedBonusPercent;
         public int YieldBonusPercent => yieldBonusPercent;
+        public int CombatPower => combatPower;
+        public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
         public bool Fits(string skillId, EquipmentSlot slot) => IsEquipment && equipmentSkillId == skillId && equipmentSlot == slot;
 
@@ -42,6 +47,7 @@ namespace Pachari.Items
             baseValue = newBaseValue;
             equipmentSkillId = "";
             skillXpBonusPercent = actionSpeedBonusPercent = yieldBonusPercent = 0;
+            combatPower = combatGuard = 0;
         }
 
         public void EditorInitEquipment(string newId, string newName, int newBaseValue, string skillId,
@@ -53,9 +59,11 @@ namespace Pachari.Items
             skillXpBonusPercent = xpPercent;
             actionSpeedBonusPercent = speedPercent;
             yieldBonusPercent = yieldPercent;
+            combatPower = combatGuard = 0;
         }
 
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
+        public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
 #endif
     }
 }

@@ -15,9 +15,11 @@ MonoBehaviour:
   id: melee_helmet_kit
   displayName: Duelist's Visor
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 4b6033a57b81bcb4fb595b3ec8200134, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 0
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

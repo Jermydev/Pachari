@@ -16,6 +16,9 @@ namespace Pachari.Editor
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
         private const string GearRoot = "Assets/Pachari/Data/Equipment";
         private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
+        private const string IconRoot = "Assets/Pachari/Art/Icons";
+        private const string CombatRoot = "Assets/Pachari/Art/Combat";
+        private const string EnemyRoot = "Assets/Pachari/Art/Enemies";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
 
         private static readonly (string id, string name)[][] KitNames =
@@ -40,7 +43,7 @@ namespace Pachari.Editor
         [InitializeOnLoadMethod]
         private static void GenerateOnFirstProjectImport()
         {
-            string key = "Pachari.FarmingContentGenerated.v1." + Application.dataPath;
+            string key = "Pachari.CombatContentGenerated.v2." + Application.dataPath;
             if (EditorPrefs.GetBool(key, false) || AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath) == null) return;
             EditorApplication.delayCall += () =>
             {
@@ -123,6 +126,8 @@ namespace Pachari.Editor
             var pan = CombatGear("iron_frying_pan", "Iron Frying Pan", "cooking", EquipmentSlot.Tool, 3, 5);
             var pick = CombatGear("iron_pickaxe", "Iron Pickaxe", "mining", EquipmentSlot.Tool, 3, 5);
             var hatchet = CombatGear("iron_hatchet", "Iron Hatchet", "woodcutting", EquipmentSlot.Tool, 3, 5);
+            SetCombatStats(helmet, 0, 2); SetCombatStats(chest, 0, 3); SetCombatStats(legs, 0, 2); SetCombatStats(boots, 0, 1);
+            SetCombatStats(sword, 4, 0);
             foreach (var gear in new[] { helmet, chest, legs, boots, sword, pan, pick, hatchet }) equipment[gear.EquipmentSkillId].Add(gear);
             Add(smith, "smithing.iron_helmet", "Forge Iron Helmet", 10, 14, 55, helmet, new[] { new RecipeIngredient(bars, 4) });
             Add(smith, "smithing.iron_chestplate", "Forge Iron Chestplate", 20, 23, 92, chest, new[] { new RecipeIngredient(bars, 8) });
@@ -166,6 +171,7 @@ namespace Pachari.Editor
             var roughBow = CombatGear("rough_bow", "Roughwood Bow", "ranged", EquipmentSlot.Tool, 2, 2);
             var oakBow = CombatGear("oak_bow", "Oak Longbow", "ranged", EquipmentSlot.Tool, 3, 3);
             var ashStaff = CombatGear("ash_staff", "Ashen Staff", "magic", EquipmentSlot.Tool, 3, 3);
+            SetCombatStats(roughBow, 2, 0); SetCombatStats(oakBow, 5, 0); SetCombatStats(ashStaff, 5, 0);
             equipment["ranged"].Add(roughBow); equipment["ranged"].Add(oakBow); equipment["magic"].Add(ashStaff);
             Add(woodworking, "woodworking.rough_bow", "Shape Roughwood Bow", 1, 9, 28, roughBow, new[] { new RecipeIngredient(pine, 5) });
             Add(woodworking, "woodworking.oak_bow", "Carve Oak Longbow", 20, 15, 68, oakBow, new[] { new RecipeIngredient(oak, 7) });
@@ -175,6 +181,18 @@ namespace Pachari.Editor
             var mint = Item("mint", "Mint"); var lavender = Item("lavender", "Lavender"); var moonpetal = Item("moonpetal", "Moonpetal");
             Add(alchemy, "alchemy.minor_tonic", "Brew Minor Tonic", 1, 7, 24, Item("minor_tonic", "Minor Tonic", 6), new[] { new RecipeIngredient(mint, 2) });
             Add(alchemy, "alchemy.moonbrew", "Brew Moonpetal Elixir", 25, 13, 70, Item("moonpetal_elixir", "Moonpetal Elixir", 18), new[] { new RecipeIngredient(moonpetal, 2), new RecipeIngredient(lavender, 1) });
+
+            // A dungeon-only weapon and trophies feed back into the existing equipment and bank systems.
+            var moonfang = Gear("moonfang_blade", "Moonfang Blade", "melee", EquipmentSlot.Tool, 6, 5, 0, 250);
+            SetCombatStats(moonfang, 9, 0);
+            equipment["melee"].Add(moonfang);
+            var goblinToken = Item("goblin_token", "Goblin Token", 4);
+            var wolfPelt = Item("marsh_wolf_pelt", "Marsh Wolf Pelt", 9);
+            var emberShard = Item("ember_shard", "Ember Shard", 16);
+            var trollHide = Item("cave_troll_hide", "Cave Troll Hide", 22);
+            var hobCrest = Item("hobgoblin_crest", "Hobgoblin Crest", 28);
+            var dungeonSigil = Item("hobgoblin_sigil", "Hobgoblin Sigil", 36);
+            var dungeonCoin = Item("dungeon_coins", "Dungeon Coins", 8);
 
             var loot = Item("slime_core", "Forest Slime Core", 5);
             foreach (string skillId in new[] { "melee", "ranged", "magic" })
@@ -194,16 +212,160 @@ namespace Pachari.Editor
 
             foreach (var skill in skills.Values)
             {
-                var merged = skill.Actions.Where(a => a != null).Concat(generated[skill.Id])
+                bool isCombatStyle = skill.Id == "melee" || skill.Id == "ranged" || skill.Id == "magic" || skill.Id == "defence";
+                var retainedActions = skill.Actions.Where(a => a != null && (!isCombatStyle || !a.Id.StartsWith(skill.Id + ".")));
+                var merged = retainedActions.Concat(generated[skill.Id])
                     .GroupBy(a => a.Id).Select(g => g.First()).OrderBy(a => a.RequiredLevel).ThenBy(a => a.DisplayName).ToList();
                 skill.EditorSetActions(merged);
                 skill.EditorSetEquipment(equipment[skill.Id]);
                 EditorUtility.SetDirty(skill);
             }
+            if (skills.TryGetValue("fishing", out var fishingSkill))
+            {
+                const string fisherPath = "Assets/Pachari/Art/Characters/fisherman.png";
+                ConfigurePixelArtImporter(fisherPath);
+                fishingSkill.EditorSetActionCharacter(AssetDatabase.LoadAssetAtPath<Texture2D>(fisherPath));
+            }
+            foreach (string enemyArt in new[] { "goblin_scout", "mind_goblin", "marsh_wolf", "ember_wisp", "hobgoblin_brute", "goblin_chief", "cave_troll" })
+                ConfigurePixelArtImporter($"{EnemyRoot}/{enemyArt}.png");
+
+            var enemies = BuildCombatContent(itemIndex, goblinToken, wolfPelt, emberShard, trollHide, hobCrest, dungeonSigil, dungeonCoin, moonfang);
+            foreach (var item in itemIndex.Values) EnsureItemIcon(item);
+            var combatBackdrop = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CombatRoot}/combat_backdrop.png");
+            var dungeonBackdrop = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CombatRoot}/dungeon_backdrop.png");
+            ConfigureBackdropImporter($"{CombatRoot}/combat_backdrop.png");
+            ConfigureBackdropImporter($"{CombatRoot}/dungeon_backdrop.png");
+            database.EditorSetCombatContent(itemIndex.Values, enemies.areas, enemies.dungeons, combatBackdrop, dungeonBackdrop);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();
-            Debug.Log("Pachari progression content is ready: recipes, combat actions, skill kits and backdrops.");
+            Debug.Log("Pachari progression content is ready: recipes, combat areas, dungeon rewards, item icons, skill kits and backdrops.");
+        }
+
+        private static (List<CombatAreaDefinition> areas, List<DungeonDefinition> dungeons) BuildCombatContent(
+            Dictionary<string, ItemDefinition> itemIndex, ItemDefinition goblinToken, ItemDefinition wolfPelt,
+            ItemDefinition emberShard, ItemDefinition trollHide, ItemDefinition hobCrest, ItemDefinition dungeonSigil,
+            ItemDefinition dungeonCoin, ItemDefinition moonfang)
+        {
+            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{EnemyRoot}/{name}.png");
+            var scout = new CombatEnemyDefinition("goblin_scout", "Goblin Scout", 1, 30, 3, 1, 0,
+                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Melee, 2.8f, 24, Art("goblin_scout"),
+                new[] { new CombatDropDefinition(goblinToken, 42, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "iron_ore"), 12, 1, 2) });
+            var mindGoblin = new CombatEnemyDefinition("mind_goblin", "Mind Goblin", 3, 42, 4, 0, 2,
+                CombatDamageType.Magic, CombatDamageType.Ranged, CombatDamageType.Magic, 3f, 34, Art("mind_goblin"),
+                new[] { new CombatDropDefinition(goblinToken, 60, 1, 3), new CombatDropDefinition(emberShard, 8) });
+            var wolf = new CombatEnemyDefinition("marsh_wolf", "Marsh Wolf", 8, 68, 6, 2, 0,
+                CombatDamageType.Melee, CombatDamageType.Ranged, CombatDamageType.Magic, 2.35f, 58, Art("marsh_wolf"),
+                new[] { new CombatDropDefinition(wolfPelt, 58), new CombatDropDefinition(ItemFrom(itemIndex, "raw_trout"), 16, 1, 2) });
+            var wisp = new CombatEnemyDefinition("ember_wisp", "Ember Wisp", 12, 82, 7, 0, 5,
+                CombatDamageType.Magic, CombatDamageType.Melee, CombatDamageType.Magic, 2.7f, 76, Art("ember_wisp"),
+                new[] { new CombatDropDefinition(emberShard, 68), new CombatDropDefinition(ItemFrom(itemIndex, "minor_tonic"), 14) });
+            var troll = new CombatEnemyDefinition("cave_troll", "Cave Troll", 22, 165, 12, 8, 1,
+                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Ranged, 3.5f, 168, Art("cave_troll"),
+                new[] { new CombatDropDefinition(trollHide, 60), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 38, 1, 3) });
+            var brute = new CombatEnemyDefinition("hobgoblin_brute", "Hobgoblin Brute", 8, 70, 5, 3, 0,
+                CombatDamageType.Melee, CombatDamageType.Ranged, CombatDamageType.Melee, 3.1f, 50, Art("hobgoblin_brute"),
+                new[] { new CombatDropDefinition(hobCrest, 30), new CombatDropDefinition(dungeonCoin, 55, 8, 18) });
+            var chief = new CombatEnemyDefinition("hobgoblin_chief", "Ghelbak, the Hob Chief", 12, 105, 6, 4, 1,
+                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Ranged, 3.1f, 115, Art("goblin_chief"),
+                new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonCoin, 100, 25, 50) }, true);
+
+            var areas = new List<CombatAreaDefinition>
+            {
+                new("goblin_forest", "Goblin Forest", 1, "Lantern-lit clearings and goblin trails. Scout the camp edge for tokens and ore.", new[] { scout, mindGoblin }),
+                new("misty_marsh", "Misty Marsh", 7, "A drowned woodland where hungry wolves stalk through the fog and ember wisps drift over the water.", new[] { wolf, wisp }),
+                new("ancient_caves", "Ancient Caves", 20, "Deep stone passages, rich in iron and guarded by cave trolls.", new[] { troll })
+            };
+            var dungeon = new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 1,
+                "Push through the scouts and mind-mage, defeat the brute and Ghelbak, then open the camp's sealed reward chest.",
+                new[] { new DungeonWaveDefinition(scout, 2), new DungeonWaveDefinition(mindGoblin, 1),
+                        new DungeonWaveDefinition(brute, 1), new DungeonWaveDefinition(chief, 1) },
+                new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonSigil, 60),
+                        new CombatDropDefinition(dungeonCoin, 100, 25, 60), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 35, 2, 5),
+                        new CombatDropDefinition(moonfang, 3) });
+            return (areas, new List<DungeonDefinition> { dungeon });
+        }
+
+        private static ItemDefinition ItemFrom(Dictionary<string, ItemDefinition> items, string id) =>
+            items.TryGetValue(id, out var item) ? item : null;
+
+        private static void EnsureItemIcon(ItemDefinition item)
+        {
+            if (item == null || item.Icon != null) return;
+            EnsureFolder(IconRoot);
+            string path = $"{IconRoot}/item_{Slug(item.Id)}.png";
+            if (!File.Exists(Path.GetFullPath(path)))
+            {
+                var texture = BuildPixelIcon(item.Id);
+                File.WriteAllBytes(Path.GetFullPath(path), texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            }
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.filterMode = FilterMode.Point;
+                importer.maxTextureSize = 256;
+                importer.SaveAndReimport();
+                icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            item.EditorSetIcon(icon);
+            EditorUtility.SetDirty(item);
+        }
+
+        private static Texture2D BuildPixelIcon(string id)
+        {
+            const int size = 32;
+            var clear = new Color(0, 0, 0, 0);
+            var pixels = Enumerable.Repeat(clear, size * size).ToArray();
+            Color dark = C(29, 31, 38), light = C(224, 211, 168), mid = C(142, 102, 63), accent = C(96, 156, 123);
+            bool fish = id.Contains("fish") || id.StartsWith("raw_") || id.StartsWith("cooked_");
+            bool crop = id.Contains("seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id);
+            bool mineral = id.Contains("ore") || id.Contains("bar") || id.Contains("shard") || id.Contains("sigil");
+            bool wood = id.Contains("logs") || id.Contains("pelt") || id.Contains("hide");
+            bool gear = id.Contains("blade") || id.Contains("sword") || id.Contains("helmet") || id.Contains("helm") || id.Contains("chestplate") || id.Contains("leggings") || id.Contains("boots") || id.Contains("bow") || id.Contains("staff") || id.Contains("_kit") || id.Contains("coat") || id.Contains("hood") || id.Contains("tunic") || id.Contains("greaves") || id.Contains("hauberk") || id.Contains("apron");
+            Color primary = fish ? C(93, 166, 190) : crop ? C(204, 171, 70) : mineral ? C(126, 151, 176) : wood ? C(135, 88, 55) : gear ? C(202, 205, 211) : id.Contains("coin") || id.Contains("crest") ? C(224, 170, 67) : C(145, 168, 109);
+            void Rect(int x0, int y0, int x1, int y1, Color color)
+            { for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (x >= 0 && x < size && y >= 0 && y < size) pixels[y * size + x] = color; }
+            if (fish)
+            {
+                Rect(5, 13, 23, 21, dark); Rect(8, 11, 21, 23, dark); Rect(10, 13, 22, 21, primary);
+                Rect(22, 15, 28, 19, dark); Rect(24, 15, 28, 18, primary); Rect(8, 14, 10, 16, light); Rect(9, 14, 10, 15, dark);
+                Rect(14, 9, 19, 13, light); Rect(13, 21, 18, 24, mid);
+            }
+            else if (crop)
+            {
+                Rect(14, 8, 18, 26, dark); Rect(15, 11, 17, 25, accent); Rect(8, 10, 15, 15, dark); Rect(9, 11, 14, 14, accent);
+                Rect(17, 8, 24, 13, dark); Rect(18, 9, 23, 12, accent); Rect(11, 23, 21, 27, mid);
+                Rect(12, 18, 20, 23, primary); Rect(13, 16, 19, 24, primary);
+            }
+            else if (mineral)
+            {
+                Rect(8, 9, 23, 24, dark); Rect(6, 13, 25, 21, dark); Rect(9, 11, 22, 22, primary);
+                Rect(12, 9, 17, 13, light); Rect(10, 14, 14, 17, C(177, 199, 215)); Rect(18, 17, 22, 20, mid);
+            }
+            else if (wood)
+            {
+                Rect(6, 11, 25, 22, dark); Rect(9, 9, 23, 24, dark); Rect(10, 12, 23, 21, primary);
+                Rect(7, 14, 11, 20, light); Rect(8, 15, 10, 19, mid); Rect(14, 13, 21, 14, C(179, 121, 77));
+            }
+            else if (gear)
+            {
+                Rect(14, 5, 18, 8, light); Rect(11, 8, 21, 22, dark); Rect(13, 9, 19, 20, primary);
+                Rect(15, 11, 17, 18, light); Rect(12, 22, 14, 27, dark); Rect(18, 22, 20, 27, dark);
+                Rect(9, 12, 12, 20, dark); Rect(20, 12, 23, 20, dark);
+            }
+            else
+            {
+                Rect(8, 10, 24, 23, dark); Rect(10, 8, 22, 25, primary); Rect(12, 12, 20, 20, light);
+                Rect(14, 14, 18, 18, accent); Rect(11, 25, 21, 27, dark);
+            }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels(pixels); texture.Apply(); return texture;
         }
 
         private static ItemDefinition GetItem(string id, string name, int value, Dictionary<string, ItemDefinition> index)
@@ -221,6 +383,12 @@ namespace Pachari.Editor
             }
             index[id] = item;
             return item;
+        }
+
+        private static void SetCombatStats(ItemDefinition item, int power, int guard)
+        {
+            item.EditorSetCombatStats(power, guard);
+            EditorUtility.SetDirty(item);
         }
 
         private static ItemDefinition GetGear(string id, string name, string skillId, EquipmentSlot slot, int xp, int speed,
@@ -373,6 +541,18 @@ namespace Pachari.Editor
                 importer.maxTextureSize = 2048;
                 importer.SaveAndReimport();
             }
+        }
+
+        private static void ConfigurePixelArtImporter(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null || importer.filterMode == FilterMode.Point && !importer.mipmapEnabled && importer.maxTextureSize == 1024) return;
+            importer.textureType = TextureImporterType.Default;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.filterMode = FilterMode.Point;
+            importer.maxTextureSize = 1024;
+            importer.SaveAndReimport();
         }
 
         private static Color C(float r, float g, float b) => new(r / 255f, g / 255f, b / 255f, 1);

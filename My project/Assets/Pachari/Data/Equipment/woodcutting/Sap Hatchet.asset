@@ -15,9 +15,11 @@ MonoBehaviour:
   id: woodcutting_tool_kit
   displayName: Sap Hatchet
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 5c95aa596835fd3489b66b1f91b5765f, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 4
   skillXpBonusPercent: 4
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

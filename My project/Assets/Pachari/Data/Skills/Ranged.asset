@@ -18,6 +18,7 @@ MonoBehaviour:
   description: Attack from a distance with bows and thrown weapons. Strong against Magic.
   icon: {fileID: 2800000, guid: c0f5a0ac153cf98498c6c477ad3fe0b8, type: 3}
   backdrop: {fileID: 2800000, guid: f22d502f003147dc81450378cd672256, type: 3}
+  actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: e9145810e6f54ad99d655d2b583b4c1c, type: 2}
   - {fileID: 11400000, guid: 134fa864e80741dd9ff1892416d07692, type: 2}

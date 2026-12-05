@@ -18,6 +18,7 @@ MonoBehaviour:
   description: Dig ore and stone for smithing and camp buildings.
   icon: {fileID: 2800000, guid: f58dda785f3e34d4cb0074d3fb659174, type: 3}
   backdrop: {fileID: 2800000, guid: 43425d2545354754b6e5ce3933b54a0a, type: 3}
+  actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: df192b8b4927d804e96f8e498262e3ab, type: 2}
   - {fileID: 11400000, guid: cc096945a119031438d9ba3021f4c8b8, type: 2}

@@ -15,9 +15,11 @@ MonoBehaviour:
   id: herbalism_accessory_kit
   displayName: Seed of Renewal
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 00366f8deffa10841b604a3b03ebb18b, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

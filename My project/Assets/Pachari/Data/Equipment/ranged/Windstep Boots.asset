@@ -15,9 +15,11 @@ MonoBehaviour:
   id: ranged_boots_kit
   displayName: Windstep Boots
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 04c2b8d5159aeec4fb7ca726e4ec2246, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 3
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0
