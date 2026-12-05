@@ -17,3 +17,11 @@ MonoBehaviour:
   group: 0
   description: Dig ore and stone for smithing and camp buildings.
   icon: {fileID: 0}
+  actions:
+  - {fileID: 11400000, guid: df192b8b4927d804e96f8e498262e3ab, type: 2}
+  - {fileID: 11400000, guid: cc096945a119031438d9ba3021f4c8b8, type: 2}
+  - {fileID: 11400000, guid: 6c29c2a424c6adf489b24f0dfd2ca130, type: 2}
+  - {fileID: 11400000, guid: 93d320bc6d0992e4d8b6bf28a1ec295b, type: 2}
+  - {fileID: 11400000, guid: 8000c3d8b56a780489f9ff872ee11a45, type: 2}
+  - {fileID: 11400000, guid: d445d12ffadc018438722e3c1823fb1c, type: 2}
+  - {fileID: 11400000, guid: aab53ddf8ca0b8d4b897491280b27759, type: 2}

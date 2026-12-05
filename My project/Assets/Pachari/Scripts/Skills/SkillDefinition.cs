@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pachari.Skills
@@ -12,12 +13,15 @@ namespace Pachari.Skills
         [SerializeField] private SkillGroup group;
         [SerializeField, TextArea] private string description;
         [SerializeField] private Sprite icon;
+        [Tooltip("What this skill can do, in unlock order (e.g. Mine stone, Mine coal, Mine iron).")]
+        [SerializeField] private List<SkillAction> actions = new();
 
         public string Id => id;
         public string DisplayName => displayName;
         public SkillGroup Group => group;
         public string Description => description;
         public Sprite Icon => icon;
+        public IReadOnlyList<SkillAction> Actions => actions;
 
 #if UNITY_EDITOR
         /// <summary>Editor-only setter used by the setup tool that generates the default skills.</summary>
@@ -27,6 +31,11 @@ namespace Pachari.Skills
             displayName = newName;
             group = newGroup;
             description = newDescription;
+        }
+
+        public void EditorSetActions(IEnumerable<SkillAction> newActions)
+        {
+            actions = new List<SkillAction>(newActions);
         }
 #endif
     }

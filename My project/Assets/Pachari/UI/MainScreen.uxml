@@ -3,6 +3,12 @@
     <ui:VisualElement name="screen" class="screen">
         <ui:VisualElement name="header" class="header">
             <ui:Label text="Pachari" class="header__title" />
+            <ui:VisualElement class="status">
+                <ui:Label name="status-text" text="Idle" class="status__text" />
+                <ui:VisualElement class="bar status__bar">
+                    <ui:VisualElement name="status-bar-fill" class="bar__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
         </ui:VisualElement>
         <ui:VisualElement class="body">
@@ -26,6 +32,9 @@
                     <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
                     <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
                 </ui:VisualElement>
+                <ui:Label text="ACTIONS" class="section-title" />
+                <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
+                <ui:VisualElement name="action-list" class="actions" />
                 <ui:VisualElement name="debug-tools" class="debug">
                     <ui:Label text="Debug" class="debug__title" />
                     <ui:VisualElement class="debug__row">

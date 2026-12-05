@@ -17,3 +17,11 @@ MonoBehaviour:
   group: 0
   description: Fell trees for logs used in woodworking and camp buildings.
   icon: {fileID: 0}
+  actions:
+  - {fileID: 11400000, guid: b9318ba2255fbb3408abb46118e9a25c, type: 2}
+  - {fileID: 11400000, guid: bd539528e62ff5d468902079fe3fb2cf, type: 2}
+  - {fileID: 11400000, guid: 1637d1070a2f8bf4bbc913e443ed78a1, type: 2}
+  - {fileID: 11400000, guid: c3a8c3f97675aa64190de01b643e83c0, type: 2}
+  - {fileID: 11400000, guid: b7fb8f4ff90d0354687ce7eccccd70bc, type: 2}
+  - {fileID: 11400000, guid: d3a31b5a54313f64b9bd560c75563583, type: 2}
+  - {fileID: 11400000, guid: d9a2d5c3b79deb848b959af25c874658, type: 2}

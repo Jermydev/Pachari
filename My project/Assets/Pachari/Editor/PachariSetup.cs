@@ -36,6 +36,84 @@ namespace Pachari.Editor
             ("defence", "Defence", SkillGroup.Combat, "Take less damage and wear heavier armour."),
         };
 
+        private const string ItemsFolder = "Assets/Pachari/Data/Items";
+        private const string ActionsFolder = "Assets/Pachari/Data/Actions";
+
+        // Shared per-tier numbers for gathering. Tier n unlocks at TierLevels[n].
+        private static readonly int[] TierLevels = { 1, 10, 20, 35, 50, 65, 80 };
+        private static readonly float[] TierSeconds = { 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f };
+        private static readonly int[] TierXp = { 5, 12, 25, 45, 75, 115, 170 };
+        private static readonly int[] TierValue = { 1, 3, 6, 12, 20, 35, 60 };
+
+        // skill id -> verb for action names, then one item per tier.
+        private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
+        {
+            ("mining", "Mine", new[] { "Stone", "Coal", "Iron Ore", "Silver Ore", "Gold Ore", "Cobalt Ore", "Starmetal Ore" }),
+            ("woodcutting", "Chop", new[] { "Pine Logs", "Birch Logs", "Oak Logs", "Maple Logs", "Ash Logs", "Cedar Logs", "Ironwood Logs" }),
+            ("fishing", "Catch", new[] { "Raw Minnow", "Raw Trout", "Raw Bass", "Raw Salmon", "Raw Pike", "Raw Tuna", "Raw Swordfish" }),
+            ("herbalism", "Pick", new[] { "Mint", "Sage", "Thyme", "Lavender", "Moonpetal", "Bloodroot", "Starbloom" }),
+        };
+
+        [MenuItem("Pachari/Create Gathering Actions")]
+        public static void CreateGatheringActions()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            if (database == null)
+            {
+                Debug.LogError("Create the default skills first (Pachari > Create Default Skills).");
+                return;
+            }
+
+            foreach (var (skillId, verb, items) in GatheringTiers)
+            {
+                var skill = database.Get(skillId);
+                if (skill == null) continue;
+
+                string itemFolder = $"{ItemsFolder}/{skill.DisplayName}";
+                string actionFolder = $"{ActionsFolder}/{skill.DisplayName}";
+                EnsureFolder(itemFolder);
+                EnsureFolder(actionFolder);
+
+                var actions = new List<Pachari.Skills.SkillAction>();
+                for (int tier = 0; tier < items.Length; tier++)
+                {
+                    string itemName = items[tier];
+                    string itemId = Slug(itemName);
+                    string itemPath = $"{itemFolder}/{itemName}.asset";
+                    var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(itemPath);
+                    if (item == null)
+                    {
+                        item = ScriptableObject.CreateInstance<Pachari.Items.ItemDefinition>();
+                        item.EditorInit(itemId, itemName, TierValue[tier]);
+                        AssetDatabase.CreateAsset(item, itemPath);
+                    }
+
+                    // "Mine Iron Ore" reads well; drop "Raw " and " Logs" for shorter action names.
+                    string target = itemName.Replace("Raw ", "").Replace(" Logs", "");
+                    string actionName = $"{verb} {target}";
+                    string actionPath = $"{actionFolder}/{actionName}.asset";
+                    var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
+                    if (action == null)
+                    {
+                        action = ScriptableObject.CreateInstance<Pachari.Skills.SkillAction>();
+                        action.EditorInit($"{skillId}.{Slug(target)}", actionName, skill, TierLevels[tier],
+                            TierSeconds[tier], TierXp[tier], item);
+                        AssetDatabase.CreateAsset(action, actionPath);
+                    }
+                    actions.Add(action);
+                }
+
+                // Keep hand-made actions too, after the generated tiers.
+                var merged = actions.Concat(skill.Actions.Where(a => a != null && !actions.Contains(a)))
+                    .OrderBy(a => a.RequiredLevel).ToList();
+                skill.EditorSetActions(merged);
+                EditorUtility.SetDirty(skill);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '_');
+
         [MenuItem("Pachari/Create Default Skills")]
         public static SkillDatabase CreateDefaultSkills()
         {
@@ -65,6 +143,7 @@ namespace Pachari.Editor
             database.EditorSetSkills(merged);
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssets();
+            CreateGatheringActions();
             return database;
         }
 

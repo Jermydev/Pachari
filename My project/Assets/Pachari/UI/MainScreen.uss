@@ -151,7 +151,7 @@
     font-size: 18px;
     color: rgb(200, 202, 210);
     white-space: normal;
-    margin-bottom: 28px;
+    margin-bottom: 16px;
 }
 .detail__level {
     font-size: 28px;
@@ -170,9 +170,94 @@
     -unity-text-align: middle-right;
 }
 
+/* Header status: the running action ------------------------------------- */
+.status {
+    width: 420px;
+    align-items: center;
+}
+.status__text {
+    font-size: 18px;
+    color: rgb(214, 186, 112);
+    margin-bottom: 6px;
+}
+.status__bar {
+    width: 100%;
+}
+
+/* Action cards ----------------------------------------------------------- */
+.section-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(150, 154, 166);
+    letter-spacing: 2px;
+    margin: 24px 0 10px 0;
+}
+.actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.actions__empty {
+    font-size: 18px;
+    color: rgb(120, 124, 136);
+}
+.action-card {
+    width: 262px;
+    padding: 12px 14px;
+    margin: 0 10px 10px 0;
+    border-radius: 8px;
+    background-color: rgb(44, 47, 56);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+.action-card:hover {
+    background-color: rgb(52, 56, 67);
+}
+.action-card--active {
+    border-color: rgb(214, 186, 112);
+}
+.action-card--locked {
+    opacity: 0.45;
+}
+.action-card--locked:hover {
+    background-color: rgb(44, 47, 56);
+}
+.action-card__top {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.action-card__name {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.action-card__level {
+    font-size: 15px;
+    color: rgb(170, 174, 186);
+}
+.action-card__info {
+    font-size: 15px;
+    color: rgb(170, 174, 186);
+    margin-bottom: 2px;
+}
+.action-card__owned {
+    font-size: 15px;
+    color: rgb(220, 222, 228);
+    margin-bottom: 8px;
+}
+.action-card__lock {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(220, 120, 110);
+    margin-bottom: 8px;
+}
+.skill-row--active .skill-row__name {
+    color: rgb(214, 186, 112);
+}
+
 /* Debug tools (dev builds only) ------------------------------------------ */
 .debug {
-    margin-top: 40px;
+    margin-top: 24px;
     padding-top: 16px;
     border-top-width: 1px;
     border-top-color: rgb(52, 56, 66);
