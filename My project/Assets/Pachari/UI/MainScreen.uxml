@@ -1,0 +1,40 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MainScreen.uss" />
+    <ui:VisualElement name="screen" class="screen">
+        <ui:VisualElement name="header" class="header">
+            <ui:Label text="Pachari" class="header__title" />
+            <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
+        </ui:VisualElement>
+        <ui:VisualElement class="body">
+            <ui:ScrollView name="skill-list" class="skill-list" />
+            <ui:VisualElement name="skill-detail" class="detail">
+                <ui:VisualElement class="detail__heading">
+                    <ui:VisualElement name="detail-badge" class="badge badge--large">
+                        <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
+                    </ui:VisualElement>
+                    <ui:VisualElement>
+                        <ui:Label name="detail-name" text="Skill" class="detail__name" />
+                        <ui:Label name="detail-group" text="Group" class="detail__group" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="detail-description" text="" class="detail__description" />
+                <ui:Label name="detail-level" text="Level 1 / 99" class="detail__level" />
+                <ui:VisualElement class="bar bar--large">
+                    <ui:VisualElement name="detail-bar-fill" class="bar__fill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail__xp-row">
+                    <ui:Label name="detail-xp" text="0 XP" class="detail__xp" />
+                    <ui:Label name="detail-next" text="80 XP to level 2" class="detail__xp detail__xp--right" />
+                </ui:VisualElement>
+                <ui:VisualElement name="debug-tools" class="debug">
+                    <ui:Label text="Debug" class="debug__title" />
+                    <ui:VisualElement class="debug__row">
+                        <ui:Button name="debug-add-small" text="+100 XP" class="debug__button" />
+                        <ui:Button name="debug-add-large" text="+10,000 XP" class="debug__button" />
+                        <ui:Button name="debug-max" text="Max level" class="debug__button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

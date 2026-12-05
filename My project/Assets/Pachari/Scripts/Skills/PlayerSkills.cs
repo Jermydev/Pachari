@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Generic;
+
+namespace Pachari.Skills
+{
+    /// <summary>One player's XP in every skill. Plain C# so it can be saved and later checked on the server.</summary>
+    [Serializable]
+    public class PlayerSkills
+    {
+        private readonly Dictionary<string, long> xpBySkill = new();
+
+        /// <summary>Raised after XP changes: (skillId, oldLevel, newLevel).</summary>
+        public event Action<string, int, int> XpChanged;
+
+        public long GetXp(string skillId) =>
+            xpBySkill.TryGetValue(skillId, out var xp) ? xp : 0;
+
+        public int GetLevel(string skillId) => XpTable.LevelForXp(GetXp(skillId));
+
+        /// <summary>Adds XP, capped at the max-level XP. Negative amounts are ignored.</summary>
+        public void AddXp(string skillId, long amount)
+        {
+            if (amount <= 0 || string.IsNullOrEmpty(skillId)) return;
+            long oldXp = GetXp(skillId);
+            long newXp = Math.Min(XpTable.MaxXp, oldXp + amount);
+            if (newXp == oldXp) return;
+
+            int oldLevel = XpTable.LevelForXp(oldXp);
+            xpBySkill[skillId] = newXp;
+            XpChanged?.Invoke(skillId, oldLevel, XpTable.LevelForXp(newXp));
+        }
+
+        /// <summary>Sum of every skill's level, counting untrained skills as level 1.</summary>
+        public int TotalLevel(IEnumerable<SkillDefinition> skills)
+        {
+            int total = 0;
+            foreach (var skill in skills)
+                if (skill != null)
+                    total += GetLevel(skill.Id);
+            return total;
+        }
+    }
+}

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9827d9eff09ff0418287697ebe853f9, type: 3}
+  m_Name: SkillDatabase
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDatabase
+  skills:
+  - {fileID: 11400000, guid: ebd99f290b8a9ad47b752a08bb30ca60, type: 2}
+  - {fileID: 11400000, guid: 73a62ecd57075e446814062e46ede218, type: 2}
+  - {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
+  - {fileID: 11400000, guid: 7bb9a5072054ba9409063558a5e4c98a, type: 2}
+  - {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
+  - {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
+  - {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
+  - {fileID: 11400000, guid: bf81363667db2624b986cf03fb8f1056, type: 2}
+  - {fileID: 11400000, guid: 5fe737953f6b0b144a78e0144f643a5b, type: 2}
+  - {fileID: 11400000, guid: b6b29191a853b464abab4b19e938a177, type: 2}
+  - {fileID: 11400000, guid: 6ca8cc7791c032b47ba7402018f80a45, type: 2}
+  - {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}

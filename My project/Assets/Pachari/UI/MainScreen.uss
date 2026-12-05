@@ -1,0 +1,203 @@
+/* Pachari main screen. Group colours: gathering green, crafting amber, combat red. */
+
+.screen {
+    flex-grow: 1;
+    background-color: rgb(24, 26, 31);
+    padding: 16px 32px;
+}
+
+/* Header ---------------------------------------------------------------- */
+.header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(52, 56, 66);
+}
+.header__title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.header__total {
+    font-size: 20px;
+    color: rgb(170, 174, 186);
+}
+
+.body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+/* Skill list ------------------------------------------------------------- */
+.skill-list {
+    width: 520px;
+    margin-right: 24px;
+}
+.group-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(150, 154, 166);
+    margin: 10px 4px 4px 4px;
+    letter-spacing: 2px;
+}
+.skill-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 14px;
+    margin-bottom: 3px;
+    border-radius: 8px;
+    background-color: rgb(34, 37, 44);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+.skill-row:hover {
+    background-color: rgb(42, 46, 55);
+}
+.skill-row--selected {
+    border-color: rgb(214, 186, 112);
+    background-color: rgb(44, 47, 56);
+}
+.skill-row__text {
+    flex-grow: 1;
+    margin-left: 12px;
+}
+.skill-row__top {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+.skill-row__name {
+    font-size: 18px;
+    color: rgb(236, 236, 240);
+}
+.skill-row__level {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(236, 236, 240);
+}
+.skill-row__level--max {
+    color: rgb(214, 186, 112);
+}
+
+/* Badge: a coloured circle with the skill's first letter ------------------ */
+.badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+}
+.badge--large {
+    width: 72px;
+    height: 72px;
+    border-radius: 36px;
+    margin-right: 18px;
+}
+.badge__letter {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(20, 20, 24);
+}
+.badge__letter--large {
+    font-size: 36px;
+}
+.group--gathering { background-color: rgb(110, 190, 120); }
+.group--crafting  { background-color: rgb(230, 170, 80); }
+.group--combat    { background-color: rgb(220, 100, 95); }
+
+/* XP bars ---------------------------------------------------------------- */
+.bar {
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgb(58, 62, 72);
+    overflow: hidden;
+}
+.bar--large {
+    height: 18px;
+    border-radius: 9px;
+    margin: 12px 0 8px 0;
+}
+.bar__fill {
+    height: 100%;
+    width: 0%;
+    background-color: rgb(214, 186, 112);
+}
+
+/* Detail panel ----------------------------------------------------------- */
+.detail {
+    flex-grow: 1;
+    padding: 28px 32px;
+    border-radius: 12px;
+    background-color: rgb(34, 37, 44);
+}
+.detail__heading {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 18px;
+}
+.detail__name {
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.detail__group {
+    font-size: 18px;
+    color: rgb(150, 154, 166);
+}
+.detail__description {
+    font-size: 18px;
+    color: rgb(200, 202, 210);
+    white-space: normal;
+    margin-bottom: 28px;
+}
+.detail__level {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: rgb(236, 236, 240);
+}
+.detail__xp-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+.detail__xp {
+    font-size: 16px;
+    color: rgb(170, 174, 186);
+}
+.detail__xp--right {
+    -unity-text-align: middle-right;
+}
+
+/* Debug tools (dev builds only) ------------------------------------------ */
+.debug {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top-width: 1px;
+    border-top-color: rgb(52, 56, 66);
+}
+.debug__title {
+    font-size: 14px;
+    color: rgb(120, 124, 136);
+    margin-bottom: 8px;
+}
+.debug__row {
+    flex-direction: row;
+}
+.debug__button {
+    font-size: 16px;
+    padding: 8px 16px;
+    margin: 0 8px 0 0;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(70, 75, 88);
+    background-color: rgb(44, 47, 56);
+    color: rgb(220, 222, 228);
+}
+.debug__button:hover {
+    background-color: rgb(56, 60, 71);
+}
+.debug__button:active {
+    background-color: rgb(66, 71, 84);
+}
