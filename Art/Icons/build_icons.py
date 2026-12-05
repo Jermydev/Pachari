@@ -54,9 +54,9 @@ RAMPS = {
     "shield":   (["#1c0c10", "#2e1416", "#4e2024", "#743036", "#94443e", "#b4604c"], False, False),
     "dark":     (["#0b0c12", "#14161f", "#1e212d"], False, False),
     "stem":     (["#141c10", "#22301a", "#344a24", "#4e6a30"], False, False),
-    "lavender": (["#1e1430", "#33204a", "#4e3270", "#6e4c96", "#9a78c0", "#c4a8e0"], False, False),
     "hot":      (["#4a160e", "#6e2416", "#b3561f", "#e0923a", "#f5cf78"], False, True),
-    "twine":    (["#2a1a10", "#4a3018", "#6e4a26", "#8e6838"], False, False),
+    "greendark":(["#0e1610", "#18261a", "#243a22", "#36522c", "#4e6c34"], False, False),
+    "wicker":   (["#2a1a0e", "#4a3018", "#6e4a24", "#94683a", "#b88c52"], False, False),
 }
 RAMP_RGB = {k: [hexc(c) for c in v[0]] for k, v in RAMPS.items()}
 
@@ -228,35 +228,6 @@ def leaf(parent, name, base, angle, length, half, key, y=0.0, ridge=0.07, n=8):
     return obj
 
 
-def prop_herbs(root):
-    # A gathered bundle: two leafy sprigs and a lavender sprig, tied with twine.
-    tie = (0.0, -0.42)
-    sprigs = [((-0.55, 0.62), "green"), ((0.6, 0.55), "green"), ((0.02, 1.0), "green")]
-    for i, (tip, key) in enumerate(sprigs):
-        rod(root, f"SM_Herb_Stem{i}", (tie[0] + (i - 1) * 0.04, -1.0), tip, 0.035, "stem", y=0.05 * i)
-    # Leaves along the two outer sprigs, alternating sides, smaller towards the tip.
-    for s, (tip, _) in enumerate(sprigs[:2]):
-        dx, dz = tip[0] - tie[0], tip[1] - tie[1]
-        along = math.degrees(math.atan2(dz, dx))
-        for j, f in enumerate((0.25, 0.48, 0.7, 0.9)):
-            side = 1 if (j + s) % 2 == 0 else -1
-            p = (tie[0] + dx * f, tie[1] + dz * f)
-            leaf(root, f"SM_Herb_Leaf{s}_{j}", p, along + side * 48, 0.46 - 0.08 * j * 0.8, 0.15,
-                 "green", y=-0.06 - 0.02 * j)
-        leaf(root, f"SM_Herb_LeafTip{s}", tip, along, 0.22, 0.09, "green", y=-0.06)
-    # Lavender: buds up the middle sprig.
-    for k in range(7):
-        f = 0.45 + 0.08 * k
-        z = tie[1] + (1.0 - tie[1]) * f
-        for side in (-1, 1):
-            ball(root, f"SM_Herb_Bud{k}{side}", (0.02 + side * 0.07 * (1 - k / 9), z), 0.085 - 0.006 * k,
-                 "lavender", y=-0.08)
-    # Twine wrapped round the stems.
-    rod(root, "SM_Herb_Twine", (tie[0] - 0.15, tie[1]), (tie[0] + 0.15, tie[1]), 0.06, "twine", y=-0.02)
-    rod(root, "SM_Herb_Twine2", (tie[0] - 0.14, tie[1] - 0.1), (tie[0] + 0.14, tie[1] - 0.1), 0.05, "twine", y=-0.02)
-    return -8
-
-
 def prop_anvil(root):
     # Seen from a 3/4 angle so the face and the side both show; a hot bar glows on the face.
     profile = [(-1.05, 0.5), (-0.5, 0.6), (0.8, 0.6), (0.8, 0.3), (0.38, 0.24), (0.26, -0.12),
@@ -335,6 +306,33 @@ def prop_shield(root):
     slab(root, "SM_Shield_Rim", rim, "metal", 0.16, y=0.06)
     slab(root, "SM_Shield_Face", pts, "shield", 0.2, bevel=0.05)
     ball(root, "SM_Shield_Boss", (0, 0.18), 0.22, "metal", y=-0.1, squash=0.5)
+    return 0
+
+
+def prop_herbs(root):
+    # A small, low basket overflowing with a bushy heap of leafy herbs: the herbs are
+    # the subject, the basket just says "gathered".
+    rim_z = -0.3
+    # Back layer: big, darker leaves fanning wide behind.
+    for i, (x, ang, ln) in enumerate([(-0.4, 152, 0.95), (-0.3, 130, 1.12), (-0.12, 110, 1.25),
+                                      (0.05, 92, 1.32), (0.18, 72, 1.22), (0.32, 52, 1.1), (0.42, 30, 0.92)]):
+        leaf(root, f"SM_Bush_Back{i}", (x, rim_z + 0.05), ang, ln, 0.25, "greendark", y=0.22, ridge=0.12, n=10)
+    # Middle layer: a second fan of leaves in both greens, so the bush reads full and dense.
+    for i, (x, ang, ln) in enumerate([(-0.36, 146, 1.0), (-0.2, 122, 1.14), (-0.04, 100, 1.4),
+                                      (0.1, 84, 1.36), (0.24, 62, 1.14), (0.38, 38, 1.0)]):
+        leaf(root, f"SM_Bush_Mid{i}", (x, rim_z + 0.04), ang, ln, 0.23, "green" if i % 2 else "greendark",
+             y=0.05, ridge=0.11, n=10)
+    # Front layer: brighter leaves, some spilling over the rim.
+    for i, (x, ang, ln) in enumerate([(-0.45, 172, 0.6), (-0.3, 136, 0.8), (-0.08, 104, 0.9),
+                                      (0.12, 80, 0.86), (0.3, 46, 0.8), (0.46, 6, 0.58)]):
+        leaf(root, f"SM_Bush_Front{i}", (x, rim_z + 0.02), ang, ln, 0.21, "green", y=-0.32, ridge=0.1, n=10)
+    # The basket: low and small.
+    slab(root, "SM_Basket", [(-0.62, rim_z), (0.62, rim_z), (0.48, -1.0), (-0.48, -1.0)], "wicker", 0.5,
+         bevel=0.05)
+    for j, z in enumerate((-0.55, -0.8)):
+        w = 0.6 - 0.14 * (rim_z - z) / 0.7
+        rod(root, f"SM_Weave{j}", (-w, z), (w, z), 0.04, "wicker", y=-0.26)
+    rod(root, "SM_Basket_Rim", (-0.68, rim_z), (0.68, rim_z), 0.07, "wicker", y=-0.24)
     return 0
 
 
@@ -492,6 +490,13 @@ def build_icon(skill, roots_keys):
     return path
 
 
+# Preview mode: ICON_PREVIEW = ["prop_herbs", ...] set before exec renders just those props,
+# named after the function, into ICON_PREVIEW_DIR, and leaves the game icons and .blend alone.
+PREVIEW = globals().get("ICON_PREVIEW")
+if PREVIEW:
+    PROPS = [(name, globals()[name]) for name in PREVIEW]
+    OUT = globals()["ICON_PREVIEW_DIR"]
+
 roots = {}
 for skill, build in PROPS:
     coll = bpy.data.collections.new(f"COL_Icon_{skill}")
@@ -516,7 +521,8 @@ for c in scene.collection.children:
 set_pass("shade")
 
 blend = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons.blend")
-bpy.ops.wm.save_as_mainfile(filepath=blend)
-if os.path.exists(blend + "1"):
-    os.remove(blend + "1")
+if not PREVIEW:
+    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    if os.path.exists(blend + "1"):
+        os.remove(blend + "1")
 print("wrote", len(written), "icons")
