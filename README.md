@@ -1,0 +1,2 @@
+# Pachari
+multiplayer idle game
