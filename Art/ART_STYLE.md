@@ -2,7 +2,7 @@
 
 **Read this before making or changing any art: images, icons, backdrops, UI art or generated textures.**
 
-The reference for the look is the **camp fire scene** (`Art/Camp/build_camp.py`, shown on the Camp screen), together with the **icons** (`Art/Icons/build_icons.py`). New art should look like it belongs in that scene.
+The reference for the look is the **camp fire scene** (`Art/Camp/build_camp.py`, shown on the Camp screen) and the **skill backdrops** (`Assets/Pachari/Art/SkillBackdrops/`): moonlit night, warm lantern light, dark outlines and dithered texture. The **icons** (`Art/Icons/build_icons.py`) are graded to match them. New art should look like it belongs in those scenes.
 
 In one line: **dark, gritty, low-key pixel art.** A cold moonlit world, crisp texels, a small limited palette, and warmth used sparingly as the focal point.
 
@@ -82,9 +82,14 @@ From `Art/Camp/build_camp.py`. The backdrop is quantized to exactly these colour
   - Scenes are rendered with an ortho camera pitched 35°.
   - Icons use an ortho camera with the key light from the **upper left** and a cool fill from the lower right.
 - **Outlines (icons).**
-  - Give icons a 1-texel outline.
-  - On the light side (top and left) it takes a dark tint of the material it wraps. On the shadow side it is near-black `#0b0c12`.
-  - This is the "selective outline" of 32-bit era sprites. No flat black cartoon line all the way round.
+  - Give icons a dark 1-texel outline, a warm near-black purple `#140a12`.
+  - On the light side (top and left) it takes a slight tint of the material it wraps.
+- **Lantern-lit shading (icons).** To match the backdrops:
+  - The body of each shape sits in the mid tones; the edge facing the light catches the warm top steps of its ramp, like lamplight.
+  - Edges on the shadow side, and texels just below another material, drop one step.
+  - Every ramp is graded the same way: a little more saturation, maroon-purple shadows, amber highlights.
+  - A little random noise on each texel's shade gives surfaces the uneven grain of the backdrops (burlap, planks, stone). A regular checker dither looks too mechanical at 32 texels. Shiny metal and glass get less.
+  - The brightest spot of each larger shiny part gets a warm near-white glint.
 - **Dither, not blur.** Scenes use a light ordered dither when quantizing, so light falloff steps instead of smearing.
 - **Readable at size.** Check every image at its real size, not just zoomed in.
   - Thin lines and single dots break up at 32 texels and can read as faces (rings on a log end and a dot on a star both did).
@@ -159,6 +164,5 @@ If art is generated in C# instead (for example `Editor/ProgressionContentGenerat
 
 | Art | Status |
 |---|---|
-| Camp scene, all 12 skill icons, Camp/Bank buttons, and the 28 gathered-item icons (ores, logs, fish, herbs) | Follow this guide |
-| Skill backdrops (`Assets/Pachari/Art/SkillBackdrops/`, from `ProgressionContentGenerator.cs`) | Don't yet. They are smooth gradients with soft translucent shapes. They should be redone as pixel-art scenes like the camp: dark, moonlit, palette-quantized, one calm landmark per skill (for example a stump and axe for Woodcutting, a mine mouth for Mining, a night shoreline for Fishing). |
+| Camp scene, skill backdrops, all 13 skill icons, Camp/Bank buttons, and the 28 gathered-item icons (ores, logs, fish, herbs) | Follow this guide |
 | Crafted items (cooked fish, bars, tonics, gear) | No icons yet. They should be added to `build_icons.py` in the same style as the gathered items. |
