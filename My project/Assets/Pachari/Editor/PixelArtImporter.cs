@@ -4,12 +4,16 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// Pixel art under Assets/Pachari/Art is imported crisp: point filtering, no mipmaps, no
-    /// compression, full size. The Blender renders are already quantized to the game palette.
+    /// Pixel art under Assets/Pachari/Art is imported crisp: point filtering, no mipmaps, full size.
+    /// The small Blender renders (icons, camp) stay uncompressed so every texel keeps its exact
+    /// palette colour. The large skill backdrops are compressed at high quality (BC7 on desktop):
+    /// a fraction of the memory, with no visible change at their size.
     /// </summary>
     public class PixelArtImporter : AssetPostprocessor
     {
         private const string ArtFolder = "Assets/Pachari/Art/";
+        private const string CampFolder = ArtFolder + "Camp/";
+        private const string BackdropFolder = ArtFolder + "SkillBackdrops/";
 
         private void OnPreprocessTexture()
         {
@@ -21,11 +25,14 @@ namespace Pachari.Editor
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Point;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.textureCompression = assetPath.StartsWith(BackdropFolder)
+                ? TextureImporterCompression.CompressedHQ
+                : TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
-            // Readable so FireLighting can build light/shadow overlays from character sprites.
-            importer.isReadable = true;
+            // Only the camp art is read on the CPU (FireLighting builds light/shadow overlays from
+            // the character sprites). Anything else readable would keep a second copy in memory.
+            importer.isReadable = assetPath.StartsWith(CampFolder);
         }
     }
 }

@@ -24,8 +24,10 @@ namespace Pachari.Game
         {
             get
             {
-                int level = skills.GetLevel("farming");
-                return PlotUnlockLevels.Count(unlock => level >= unlock);
+                int level = skills.GetLevel("farming"), count = 0;
+                foreach (int unlock in PlotUnlockLevels)
+                    if (level >= unlock) count++;
+                return count;
             }
         }
 
@@ -43,7 +45,15 @@ namespace Pachari.Game
 
         public FarmingPlotEntry GetPlot(int index) => index >= 0 && index < plots.Count ? plots[index] : default;
         public int UnlockLevelFor(int index) => index >= 0 && index < PlotCount ? PlotUnlockLevels[index] : int.MaxValue;
-        public FarmingCropDefinition GetCrop(string cropId) => Crops.FirstOrDefault(c => c != null && c.Id == cropId);
+        public FarmingCropDefinition GetCrop(string cropId)
+        {
+            if (string.IsNullOrEmpty(cropId)) return null;
+            // A plain loop: Tick calls this every frame, and a LINQ lambda would allocate each time.
+            var crops = Crops;
+            for (int i = 0; i < crops.Count; i++)
+                if (crops[i] != null && crops[i].Id == cropId) return crops[i];
+            return null;
+        }
 
         public bool TryPlant(int index, string cropId, DateTime nowUtc)
         {
@@ -82,6 +92,9 @@ namespace Pachari.Game
             for (int i = 0; i < plots.Count; i++)
             {
                 var plot = plots[i];
+                // Runs every frame: skip empty and still-growing plots before any lookup.
+                if (string.IsNullOrEmpty(plot.cropId) || plot.nextHarvestUtcTicks <= 0 || nowTicks < plot.nextHarvestUtcTicks)
+                    continue;
                 var crop = GetCrop(plot.cropId);
                 if (crop == null || crop.ProduceItem == null || crop.SeedItem == null || plot.nextHarvestUtcTicks <= 0 || nowTicks < plot.nextHarvestUtcTicks)
                     continue;

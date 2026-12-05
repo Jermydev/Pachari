@@ -9,7 +9,10 @@ namespace Pachari.Skills
     [Serializable]
     public class EquipmentLoadout
     {
+        private static readonly EquipmentSlot[] Slots = (EquipmentSlot[])Enum.GetValues(typeof(EquipmentSlot));
         private readonly Dictionary<string, string> equipped = new();
+        // Bonus totals per skill, read every frame by the action progress bar. Cleared when gear changes.
+        private readonly Dictionary<string, (int xp, int speed, int yield)> bonusCache = new();
         public event Action<string> Changed;
 
         private static string Key(string skillId, EquipmentSlot slot) => $"{skillId}:{(int)slot}";
@@ -43,6 +46,7 @@ namespace Pachari.Skills
                 return false;
             }
             equipped[key] = item.Id;
+            bonusCache.Clear();
             Changed?.Invoke(skillId);
             return true;
         }
@@ -53,22 +57,29 @@ namespace Pachari.Skills
             if (!equipped.TryGetValue(key, out var old)) return true;
             if (!inventory.Add(old, 1)) return false;
             equipped.Remove(key);
+            bonusCache.Clear();
             Changed?.Invoke(skillId);
             return true;
         }
 
-        public int SkillXpBonusPercent(string skillId, SkillDatabase database) => Sum(skillId, database, i => i.SkillXpBonusPercent);
-        public int ActionSpeedBonusPercent(string skillId, SkillDatabase database) => Sum(skillId, database, i => i.ActionSpeedBonusPercent);
-        public int YieldBonusPercent(string skillId, SkillDatabase database) => Sum(skillId, database, i => i.YieldBonusPercent);
+        public int SkillXpBonusPercent(string skillId, SkillDatabase database) => Bonuses(skillId, database).xp;
+        public int ActionSpeedBonusPercent(string skillId, SkillDatabase database) => Bonuses(skillId, database).speed;
+        public int YieldBonusPercent(string skillId, SkillDatabase database) => Bonuses(skillId, database).yield;
 
-        private int Sum(string skillId, SkillDatabase database, Func<ItemDefinition, int> value)
+        private (int xp, int speed, int yield) Bonuses(string skillId, SkillDatabase database)
         {
-            int total = 0;
-            foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+            if (database == null || string.IsNullOrEmpty(skillId)) return default;
+            if (bonusCache.TryGetValue(skillId, out var cached)) return cached;
+            (int xp, int speed, int yield) total = default;
+            foreach (var slot in Slots)
             {
-                var item = database != null ? database.FindItem(GetItemId(skillId, slot)) : null;
-                if (item != null && item.Fits(skillId, slot)) total += value(item);
+                var item = database.FindItem(GetItemId(skillId, slot));
+                if (item == null || !item.Fits(skillId, slot)) continue;
+                total.xp += item.SkillXpBonusPercent;
+                total.speed += item.ActionSpeedBonusPercent;
+                total.yield += item.YieldBonusPercent;
             }
+            bonusCache[skillId] = total;
             return total;
         }
 
@@ -78,6 +89,7 @@ namespace Pachari.Skills
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || !item.Fits(skillId, slot)) return false;
             equipped[Key(skillId, slot)] = itemId;
+            bonusCache.Clear();
             return true;
         }
     }
