@@ -288,6 +288,8 @@
 .badge--icon.group--gathering { background-color: rgb(20, 22, 28); border-color: rgb(110, 190, 120); }
 .badge--icon.group--crafting  { background-color: rgb(20, 22, 28); border-color: rgb(230, 170, 80); }
 .badge--icon.group--combat    { background-color: rgb(20, 22, 28); border-color: rgb(220, 100, 95); }
+.badge--icon.badge--camp      { background-color: rgb(20, 22, 28); border-color: rgb(179, 86, 31); }
+.badge--icon.badge--bank      { background-color: rgb(20, 22, 28); border-color: rgb(214, 186, 112); }
 .badge__icon {
     width: 32px;
     height: 32px;

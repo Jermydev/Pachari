@@ -17,7 +17,7 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png and Art/Icons/icons.blend.
+Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_bank.png and Art/Icons/icons.blend.
 """
 import bpy, bmesh, math, os
 import numpy as np
@@ -336,11 +336,58 @@ def prop_herbs(root):
     return 0
 
 
-PROPS = [
+def prop_campfire(root):
+    # Camp: tongues of flame rising from crossed logs in a ring of stones, sparks drifting up.
+    for i, (x, h, w) in enumerate([(-0.3, 0.95, 0.2), (0.02, 1.4, 0.24), (0.3, 1.05, 0.2)]):
+        base = -0.6
+        slab(root, f"SM_Camp_Flame{i}", [(x - w, base), (x + w, base), (x + w * 0.55, base + h * 0.55),
+                                         (x + w * 0.15, base + h * 0.85), (x, base + h),
+                                         (x - w * 0.3, base + h * 0.7), (x - w * 0.6, base + h * 0.45)],
+             "fire", 0.1, y=0.1 - 0.02 * i)
+    for i, (x, z) in enumerate([(-0.2, 0.98), (0.3, 1.12), (0.05, 1.28)]):
+        ball(root, f"SM_Camp_Spark{i}", (x, z), 0.055, "hot", y=-0.2)
+    # The logs sit in front of the flames' base, so the fire burns out of the wood.
+    rod(root, "SM_Camp_Log0", (-0.78, -0.98), (0.52, -0.3), 0.13, "wood", y=-0.25)
+    rod(root, "SM_Camp_Log1", (0.78, -0.98), (-0.52, -0.3), 0.13, "wood", y=-0.34)
+    for i, x in enumerate((-0.84, -0.5, -0.17, 0.17, 0.5, 0.84)):
+        z = -0.9 + 0.08 * abs(x)
+        ball(root, f"SM_Camp_Stone{i}", (x, z), 0.17 - 0.02 * (i % 2), "iron", y=-0.45, squash=0.8)
+    return 0
+
+
+def prop_chest(root):
+    # Bank: a domed, iron-banded wooden chest with a gold lock plate.
+    lid = [(0.8, 0.12)] + arc(0, 0.12, 0.8, 0, 180, 14)[1:-1] + [(-0.8, 0.12)]
+    lid = [(x, 0.12 + (z - 0.12) * 0.62) for x, z in lid]          # domed lid
+    slab(root, "SM_Chest_Body", [(-0.8, -0.62), (0.8, -0.62), (0.8, 0.1), (-0.8, 0.1)], "wood", 0.7, bevel=0.05)
+    slab(root, "SM_Chest_Lid", lid, "wood", 0.7, bevel=0.05)
+    # Dark seams: under the lid and between the planks of the body.
+    for i, z in enumerate((0.11, -0.16, -0.4)):
+        h = 0.035 if i else 0.05
+        slab(root, f"SM_Chest_Seam{i}", [(-0.8, z - h), (0.8, z - h), (0.8, z + h), (-0.8, z + h)], "dark",
+             0.72, bevel=0)
+    for side in (-1, 1):
+        x = side * 0.52
+        top = 0.12 + math.sqrt(max(0.0, 0.64 - x * x)) * 0.62
+        band = [(x - 0.09, -0.64), (x + 0.09, -0.64), (x + 0.09, top + 0.02), (x - 0.09, top + 0.02)]
+        slab(root, f"SM_Chest_Band{side}", band, "iron", 0.76, bevel=0.02)
+    slab(root, "SM_Chest_Lock", [(-0.14, -0.22), (0.14, -0.22), (0.14, 0.24), (-0.14, 0.24)], "gold", 0.78,
+         bevel=0.02)
+    slab(root, "SM_Chest_Keyhole", [(-0.035, -0.08), (0.035, -0.08), (0.035, 0.07), (-0.035, 0.07)], "dark",
+         0.8, bevel=0)
+    return (8, 0, -16)
+
+
+SKILL_PROPS = [
     ("woodcutting", prop_axe), ("mining", prop_pickaxe), ("fishing", prop_fish),
     ("herbalism", prop_herbs), ("smithing", prop_anvil), ("woodworking", prop_saw),
     ("cooking", prop_pot), ("alchemy", prop_potion), ("melee", prop_sword),
     ("ranged", prop_bow), ("magic", prop_staff), ("defence", prop_shield),
+]
+
+# Output file stem -> prop. Skill icons, then the Camp and Bank buttons in the skill list.
+PROPS = [(f"skill_{s}", build) for s, build in SKILL_PROPS] + [
+    ("nav_camp", prop_campfire), ("nav_bank", prop_chest),
 ]
 
 # --- passes -----------------------------------------------------------------------------
@@ -479,8 +526,8 @@ def build_icon(skill, roots_keys):
         out[y, x, :3] = colour
         out[y, x, 3] = 1
 
-    path = os.path.join(OUT, f"skill_{skill}.png")
-    img = bpy.data.images.new(f"skill_{skill}", ICON, ICON, alpha=True)
+    path = os.path.join(OUT, f"{skill}.png")
+    img = bpy.data.images.new(skill, ICON, ICON, alpha=True)
     img.colorspace_settings.name = "Non-Color"
     img.pixels[:] = out[::-1].ravel()
     img.filepath_raw = path

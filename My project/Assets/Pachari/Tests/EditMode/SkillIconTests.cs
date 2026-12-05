@@ -21,5 +21,16 @@ namespace Pachari.Tests
                 Assert.AreEqual(FilterMode.Point, skill.Icon.filterMode, skill.DisplayName);
             }
         }
+
+        [TestCase("nav_camp.png")]
+        [TestCase("nav_bank.png")]
+        public void CampAndBankButtonsHaveCrispPixelIcons(string file)
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + file);
+            Assert.IsNotNull(icon, $"{file} missing: run Art/Icons/build_icons.py");
+            Assert.AreEqual(32, icon.width);
+            Assert.AreEqual(32, icon.height);
+            Assert.AreEqual(FilterMode.Point, icon.filterMode);
+        }
     }
 }
