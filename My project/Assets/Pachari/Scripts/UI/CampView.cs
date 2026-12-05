@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Camp;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The camp screen: a pixel-art camp fire with four log seats where the players in the
+    /// lobby sit. The backdrop and figures are pre-rendered in Blender (Art/Camp/build_camp.py).
+    /// Animated here, all from one <see cref="FireFlicker"/>: the flame, the firelight on the
+    /// ground (cross-fading baked light layers) and the light and shadow on the players.
+    /// Screen only for now: the lobby is just the local player until networking exists.
+    /// </summary>
+    public class CampView : IDisposable
+    {
+        public const int SeatCount = 4;
+        private const long FrameMs = 33; // ~30 fps drawing; the flames themselves move at PixelFire.StepInterval
+        /// <summary>The fire's light centre sits this many texels above its base.</summary>
+        private const float FireLightHeight = 22f;
+
+        // One colour per seat, in fill order (cloaks are tinted with it).
+        public static readonly Color[] SeatColors =
+        {
+            new Color32(214, 186, 112, 255), // gold
+            new Color32(112, 160, 226, 255), // blue
+            new Color32(120, 190, 118, 255), // green
+            new Color32(220, 130, 168, 255), // pink
+        };
+
+        private sealed class SeatView
+        {
+            public CampLayout.Seat Data;
+            public FireLitFigure Figure;
+            public Label Name;
+            public Label Empty;
+            public bool Occupied;
+        }
+
+        private readonly VisualElement root;
+        private readonly VisualElement host;
+        private readonly VisualElement stage;
+        private readonly Label missingArt;
+        private readonly Label count, note;
+        private readonly CampLayout layout;
+        private readonly PixelFire fire;
+        private readonly FireFlicker flicker = new();
+        private readonly Image fireImage, lightCenter, lightLeft, lightRight;
+        private readonly Image fireFront, fireFrontLit;
+        private readonly SeatView[] seats = new SeatView[SeatCount];
+        private readonly IVisualElementScheduledItem ticker;
+        private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
+        private float scale = 1;
+        // Last opacity set on each light layer (centre, left, right, lit wood), to skip repeats.
+        private float centerOpacity = -1f, leftOpacity = -1f, rightOpacity = -1f, woodOpacity = -1f;
+
+        public int MemberCount { get; private set; }
+
+        public CampView(VisualElement root, CampArt art)
+        {
+            this.root = root;
+            count = root.Q<Label>("camp-count");
+            note = root.Q<Label>("camp-note");
+            host = root.Q("camp-stage-host");
+
+            if (art == null || !art.IsComplete)
+            {
+                missingArt = new Label("Camp art is missing. Run Pachari/Update Main Screen Scene.");
+                host.Add(missingArt);
+                return;
+            }
+
+            layout = CampLayout.Parse(art.layout.text);
+            stage = new VisualElement { name = "camp-stage", pickingMode = PickingMode.Ignore };
+            stage.AddToClassList("camp-stage");
+            stage.style.backgroundImage = art.background; // moonlight only
+            host.Add(stage);
+
+            // Firelight on the ground: the same scene lit with the light centred / leaning left /
+            // leaning right, cross-faded over the moonlit base each frame.
+            lightCenter = FullStageLayer(art.lightCenter);
+            lightLeft = FullStageLayer(art.lightLeft);
+            lightRight = FullStageLayer(art.lightRight);
+            stage.Add(lightCenter);
+            stage.Add(lightLeft);
+            stage.Add(lightRight);
+
+            fire = new PixelFire();
+            fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+
+            foreach (var data in layout.seats)
+            {
+                if (data.index < 0 || data.index >= SeatCount) continue;
+                var seat = new SeatView
+                {
+                    Data = data,
+                    Figure = new FireLitFigure(),
+                    Name = new Label(),
+                    Empty = new Label("Empty seat"),
+                };
+                // Back-row players face the camera, so we see their fire-lit front; front-row
+                // players face the fire, so we see their shadowed backs with a rim of light.
+                var sprite = data.front ? art.figureBack : art.figureFront;
+                seat.Figure.SetSprite(sprite, DirectionToFire(data), facesFire: !data.front);
+                seat.Name.AddToClassList("camp-name");
+                seat.Name.pickingMode = PickingMode.Ignore;
+                seat.Empty.AddToClassList("camp-empty");
+                seat.Empty.pickingMode = PickingMode.Ignore;
+                seats[data.index] = seat;
+            }
+
+            // Draw order: back row behind the fire, front row in front of it, labels on top.
+            foreach (var seat in seats) if (seat != null && !seat.Data.front) stage.Add(seat.Figure);
+            stage.Add(fireImage);
+            // What stands in front of the flame (front firewood, near embers) is drawn over it,
+            // so the fire burns inside the wood instead of floating on top of the picture.
+            fireFront = FullStageLayer(art.fireFront);
+            fireFrontLit = FullStageLayer(art.fireFrontLit);
+            stage.Add(fireFront);
+            stage.Add(fireFrontLit);
+            foreach (var seat in seats) if (seat != null && seat.Data.front) stage.Add(seat.Figure);
+            foreach (var seat in seats)
+            {
+                if (seat == null) continue;
+                stage.Add(seat.Empty);
+                stage.Add(seat.Name);
+            }
+
+            onGeometryChanged = _ => Arrange();
+            host.RegisterCallback(onGeometryChanged);
+            ticker = stage.schedule.Execute(t => Tick(t.deltaTime / 1000f)).Every(FrameMs);
+            ticker.Pause();
+            Tick(FrameMs / 1000f);
+            SetMembers(Array.Empty<CampMember>());
+        }
+
+        public bool Visible
+        {
+            get => root.style.display != DisplayStyle.None;
+            set
+            {
+                root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+                if (ticker == null) return;
+                if (value) ticker.Resume();
+                else ticker.Pause();
+            }
+        }
+
+        /// <summary>Seats the given players in order; unused seats show as empty.</summary>
+        public void SetMembers(IReadOnlyList<CampMember> members)
+        {
+            MemberCount = Mathf.Min(members.Count, SeatCount);
+            count.text = $"{MemberCount} / {SeatCount} at the fire";
+            note.text = MemberCount >= 2
+                ? "Raids and trading are open while 2 or more players share the camp."
+                : "Raids and trading unlock when 2 or more players share your camp.";
+            if (stage == null) return;
+
+            for (int i = 0; i < SeatCount; i++)
+            {
+                var seat = seats[i];
+                if (seat == null) continue;
+                seat.Occupied = i < MemberCount;
+                Show(seat.Figure, seat.Occupied);
+                Show(seat.Name, seat.Occupied);
+                Show(seat.Empty, !seat.Occupied);
+                if (!seat.Occupied) continue;
+                seat.Name.text = members[i].Name;
+                seat.Name.EnableInClassList("camp-name--you", members[i].IsLocal);
+                seat.Figure.Color = SeatColors[i];
+                seat.Figure.ApplyLight(flicker.Intensity);
+            }
+        }
+
+        /// <summary>Direction from a seated figure's middle to the fire's light, in texels (y down).</summary>
+        private Vector2 DirectionToFire(CampLayout.Seat seat)
+        {
+            float size = layout.figure.size;
+            var figureMiddle = new Vector2(seat.pos[0] * layout.Width,
+                seat.pos[1] * layout.Height + (0.5f - layout.figure.anchor[1]) * size);
+            var fireLight = new Vector2(layout.fire[0] * layout.Width,
+                layout.fire[1] * layout.Height - FireLightHeight);
+            return fireLight - figureMiddle;
+        }
+
+        // Layout ----------------------------------------------------------------------------
+
+        /// <summary>
+        /// Fits the stage in its host, keeping the backdrop's aspect. The panel itself rescales
+        /// with the screen, so a whole-number scale here would not be pixel-perfect anyway;
+        /// point filtering keeps the texels crisp at any size.
+        /// </summary>
+        private void Arrange()
+        {
+            float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
+
+            scale = Mathf.Min(w / layout.Width, h / layout.Height);
+            float stageW = layout.Width * scale, stageH = layout.Height * scale;
+            stage.style.width = stageW;
+            stage.style.height = stageH;
+
+            float fireX = layout.fire[0] * stageW, fireY = layout.fire[1] * stageH;
+            Place(fireImage, fireX - fire.Width * scale / 2f, fireY - (fire.Height - 2) * scale,
+                fire.Width * scale, fire.Height * scale);
+
+            float size = layout.figure.size * scale;
+            foreach (var seat in seats)
+            {
+                if (seat == null) continue;
+                float sx = seat.Data.pos[0] * stageW, sy = seat.Data.pos[1] * stageH;
+                // Sink the figure a couple of texels into the log so it sits on it.
+                float top = sy - layout.figure.anchor[1] * size + 2 * scale;
+                Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
+                // Name tag just above the hood (the hood starts ~8 texels into the sprite).
+                seat.Name.style.left = sx;
+                seat.Name.style.top = top + 4 * scale;
+                seat.Empty.style.left = sx;
+                seat.Empty.style.top = sy - 6 * scale;
+            }
+        }
+
+        private void Tick(float deltaTime)
+        {
+            // Real elapsed time (clamped: a hidden or stalled panel should not fast-forward).
+            deltaTime = Mathf.Clamp(deltaTime, 0f, 0.1f);
+            flicker.Update(deltaTime);
+            float intensity = flicker.Intensity, sway = flicker.Sway;
+
+            fire.Advance(deltaTime, intensity, sway);
+            fireImage.MarkDirtyRepaint();
+
+            // Ground light: brightness follows the flicker; the lean decides how much of the
+            // left/right light layers shows, so the light (and the log shadows) sway with the flame.
+            float lit = 0.3f + 0.7f * intensity;
+            FireLitFigure.SetOpacity(lightCenter, ref centerOpacity, Quantize(lit));
+            FireLitFigure.SetOpacity(lightLeft, ref leftOpacity, Quantize(Mathf.Max(0f, -sway) * lit));
+            FireLitFigure.SetOpacity(lightRight, ref rightOpacity, Quantize(Mathf.Max(0f, sway) * lit));
+            // The wood in front of the flame is backlit: we mostly see its dark side, so it only
+            // picks up part of the fire's light and reads as a silhouette against the flames.
+            FireLitFigure.SetOpacity(fireFrontLit, ref woodOpacity, Quantize(lit * 0.5f));
+
+            foreach (var seat in seats)
+                if (seat != null && seat.Occupied) seat.Figure.ApplyLight(intensity);
+        }
+
+        // Stepped light levels read as pixel art rather than a smooth video fade.
+        private static float Quantize(float v) => Mathf.Round(Mathf.Clamp01(v) * 10f) / 10f;
+
+        private static Image FullStageLayer(Texture2D texture)
+        {
+            var image = new Image { image = texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            image.style.left = 0;
+            image.style.top = 0;
+            image.style.right = 0;
+            image.style.bottom = 0;
+            return image;
+        }
+
+        private static void Place(VisualElement e, float left, float top, float width, float height)
+        {
+            e.style.left = left;
+            e.style.top = top;
+            e.style.width = width;
+            e.style.height = height;
+        }
+
+        private static void Show(VisualElement e, bool visible) =>
+            e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+        /// <summary>Stops the animation, frees the generated textures and takes the stage out of
+        /// the panel, so a new CampView can be built in the same place.</summary>
+        public void Dispose()
+        {
+            ticker?.Pause();
+            if (onGeometryChanged != null) host.UnregisterCallback(onGeometryChanged);
+            stage?.RemoveFromHierarchy();
+            missingArt?.RemoveFromHierarchy();
+            fire?.Dispose();
+            foreach (var seat in seats) seat?.Figure.Dispose();
+        }
+    }
+}

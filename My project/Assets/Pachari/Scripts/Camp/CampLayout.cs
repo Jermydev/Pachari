@@ -1,0 +1,63 @@
+using System;
+using UnityEngine;
+
+namespace Pachari.Camp
+{
+    /// <summary>
+    /// Where things are in the camp backdrop, exported by Art/Camp/build_camp.py as
+    /// camp_layout.json. Positions are normalized (0-1) with the origin at the top left.
+    /// </summary>
+    [Serializable]
+    public class CampLayout
+    {
+        [Serializable]
+        public class Seat
+        {
+            public int index;
+            /// <summary>Top of the log, where a seated figure's feet go.</summary>
+            public float[] pos;
+            /// <summary>Front-row seats face the fire, so the figure is seen from behind.</summary>
+            public bool front;
+        }
+
+        [Serializable]
+        public class Figure
+        {
+            /// <summary>Sprite size in texels (same texel density as the backdrop).</summary>
+            public int size;
+            /// <summary>Where the figure's feet are inside the sprite (normalized, top left origin).</summary>
+            public float[] anchor;
+        }
+
+        /// <summary>Backdrop size in texels.</summary>
+        public int[] image;
+        public float[] fire;
+        public float[] fireTop;
+        public Seat[] seats;
+        public Figure figure;
+
+        public int Width => image != null && image.Length > 1 ? image[0] : 480;
+        public int Height => image != null && image.Length > 1 ? image[1] : 270;
+
+        public static CampLayout Parse(string json)
+        {
+            var layout = JsonUtility.FromJson<CampLayout>(json);
+            if (layout?.seats == null || layout.fire == null || layout.figure?.anchor == null)
+                throw new FormatException("camp_layout.json is missing seats, fire or figure data");
+            return layout;
+        }
+    }
+
+    /// <summary>A player sitting at the camp fire.</summary>
+    public readonly struct CampMember
+    {
+        public readonly string Name;
+        public readonly bool IsLocal;
+
+        public CampMember(string name, bool isLocal)
+        {
+            Name = name;
+            IsLocal = isLocal;
+        }
+    }
+}

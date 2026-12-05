@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Items;
 using Pachari.Save;
@@ -19,6 +20,9 @@ namespace Pachari.UI
     {
         [SerializeField] private GameManager game;
 
+        [Header("Camp art (Art/Camp/build_camp.py)")]
+        [SerializeField] private CampArt campArt = new();
+
         // State of the loaded profile; null while on profile select.
         private PlayerSkills playerSkills;
         private Inventory inventory;
@@ -30,7 +34,18 @@ namespace Pachari.UI
         private readonly Dictionary<SkillAction, ActionCard> cards = new();
         private SkillDefinition selected;
 
-        private VisualElement mainScreen, welcomeModal;
+        // The UI tree whose buttons are already hooked up: re-enabling this component must not
+        // add the click handlers a second time (each click would then fire twice).
+        private VisualElement wiredRoot;
+        private VisualElement mainScreen, welcomeModal, skillDetail;
+        private BankView bank;
+        private CampView camp;
+        private VisualElement campRow;
+        private Label campRowCount;
+        private bool campPreviewFull;
+        private string localName = "";
+        private VisualElement bankRow;
+        private Label bankRowCount;
         private Label profileName, welcomeTitle, welcomeBody;
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
@@ -81,10 +96,19 @@ namespace Pachari.UI
             detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
             actionsEmpty = root.Q<Label>("actions-empty");
+            skillDetail = root.Q("skill-detail");
+            bank = new BankView(root.Q("bank-view")) { Visible = false };
+            camp?.Dispose();
+            camp = new CampView(root.Q("camp-view"), campArt)
+                { Visible = false };
 
-            root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
-            root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
-            SetUpDebugTools(root);
+            if (wiredRoot != root)
+            {
+                wiredRoot = root;
+                root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
+                root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
+                SetUpDebugTools(root);
+            }
 
             welcomeModal.style.display = DisplayStyle.None;
             game.SessionStarted += OnSessionStarted;
@@ -96,6 +120,8 @@ namespace Pachari.UI
 
         private void OnDisable()
         {
+            camp?.Dispose();
+            camp = null;
             Unbind();
             if (game == null) return;
             game.SessionStarted -= OnSessionStarted;
@@ -136,9 +162,14 @@ namespace Pachari.UI
             playerSkills.XpChanged += OnXpChanged;
             inventory.Changed += OnInventoryChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
+            runner.BankFull += OnBankFull;
 
             profileName.text = session.ProfileName;
+            localName = session.ProfileName;
+            campPreviewFull = false;
+            RefreshCamp();
             selected = null;
+            bank.Bind(inventory, database);
             BuildSkillList();
             // Open on the skill that is running, otherwise the first one.
             var start = runner.Current != null ? runner.Current.Skill
@@ -153,7 +184,12 @@ namespace Pachari.UI
         {
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
-            if (runner != null) runner.CurrentChanged -= OnCurrentActionChanged;
+            if (runner != null)
+            {
+                runner.CurrentChanged -= OnCurrentActionChanged;
+                runner.BankFull -= OnBankFull;
+            }
+            bank?.Unbind();
             playerSkills = null;
             inventory = null;
             runner = null;
@@ -178,6 +214,8 @@ namespace Pachari.UI
                 if (report.LevelAfter > report.LevelBefore)
                     text.Append($"\n{skill} level {report.LevelBefore} to {report.LevelAfter}!");
             }
+            if (report.BankFull && report.Action?.Item != null)
+                text.Append($"\n\nYour bank was full, so {report.Action.DisplayName} stopped. Free a slot to gather {report.Action.Item.DisplayName} again.");
             if (report.WasCapped)
                 text.Append($"\n\nOffline progress is limited to {OfflineProgress.MaxOfflineHours:0} hours.");
             welcomeBody.text = text.ToString();
@@ -203,6 +241,13 @@ namespace Pachari.UI
                 Debug.LogWarning("MainScreenController has no SkillDatabase assigned.", this);
                 return;
             }
+
+            // Camp and Bank share one line so all twelve skills still fit without scrolling.
+            var nav = new VisualElement();
+            nav.AddToClassList("nav-pair");
+            nav.Add(CreateCampRow());
+            nav.Add(CreateBankRow());
+            skillList.Add(nav);
 
             foreach (SkillGroup group in System.Enum.GetValues(typeof(SkillGroup)))
             {
@@ -268,10 +313,128 @@ namespace Pachari.UI
             return badge;
         }
 
-        private void Select(SkillDefinition skill)
+        private VisualElement CreateBankRow()
+        {
+            bankRow = new VisualElement();
+            bankRow.AddToClassList("skill-row");
+            bankRow.AddToClassList("nav-half");
+
+            var badge = new VisualElement();
+            badge.AddToClassList("badge");
+            badge.AddToClassList("badge--bank");
+            var letter = new Label("B");
+            letter.AddToClassList("badge__letter");
+            badge.Add(letter);
+            bankRow.Add(badge);
+
+            var text = new VisualElement();
+            text.AddToClassList("skill-row__text");
+            var top = new VisualElement();
+            top.AddToClassList("skill-row__top");
+            top.style.marginBottom = 0;
+            var name = new Label("Bank");
+            name.AddToClassList("skill-row__name");
+            bankRowCount = new Label();
+            bankRowCount.AddToClassList("skill-row__level");
+            top.Add(name);
+            top.Add(bankRowCount);
+            text.Add(top);
+            bankRow.Add(text);
+
+            bankRow.RegisterCallback<ClickEvent>(_ => ShowBank());
+            RefreshBankRow();
+            return bankRow;
+        }
+
+        private void RefreshBankRow()
+        {
+            if (bankRowCount == null || inventory == null) return;
+            bankRowCount.text = $"{inventory.UsedSlots} / {inventory.Capacity}";
+            bankRowCount.EnableInClassList("skill-row__level--max", inventory.IsFull);
+        }
+
+        private VisualElement CreateCampRow()
+        {
+            campRow = CreateNavRow("C", "badge--camp", "Camp", out campRowCount);
+            campRow.AddToClassList("nav-half");
+            campRow.AddToClassList("nav-half--left");
+            campRow.RegisterCallback<ClickEvent>(_ => ShowCamp());
+            RefreshCamp();
+            return campRow;
+        }
+
+        private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, out Label right)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("skill-row");
+            var badge = new VisualElement();
+            badge.AddToClassList("badge");
+            badge.AddToClassList(badgeClass);
+            var letter = new Label(letterText);
+            letter.AddToClassList("badge__letter");
+            badge.Add(letter);
+            row.Add(badge);
+            var text = new VisualElement();
+            text.AddToClassList("skill-row__text");
+            var top = new VisualElement();
+            top.AddToClassList("skill-row__top");
+            top.style.marginBottom = 0;
+            var name = new Label(title);
+            name.AddToClassList("skill-row__name");
+            right = new Label();
+            right.AddToClassList("skill-row__level");
+            top.Add(name);
+            top.Add(right);
+            text.Add(top);
+            row.Add(text);
+            return row;
+        }
+
+        /// <summary>Who is at the fire. Only the local player until lobbies exist.</summary>
+        private void RefreshCamp()
+        {
+            if (camp == null) return;
+            var members = new List<CampMember> { new(localName, true) };
+            if (campPreviewFull)
+            {
+                members.Add(new CampMember("Wren", false));
+                members.Add(new CampMember("Bramble", false));
+                members.Add(new CampMember("Ashe", false));
+            }
+            camp.SetMembers(members);
+            if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
+        }
+
+        private void ClearNavSelection()
         {
             if (selected != null && rows.TryGetValue(selected.Id, out var old))
                 old.Root.RemoveFromClassList("skill-row--selected");
+            selected = null;
+            bankRow?.RemoveFromClassList("skill-row--selected");
+            campRow?.RemoveFromClassList("skill-row--selected");
+            skillDetail.style.display = DisplayStyle.None;
+            bank.Visible = false;
+            if (camp != null) camp.Visible = false;
+        }
+
+        private void ShowCamp()
+        {
+            ClearNavSelection();
+            campRow.AddToClassList("skill-row--selected");
+            camp.Visible = true;
+        }
+
+        private void ShowBank()
+        {
+            ClearNavSelection();
+            bankRow.AddToClassList("skill-row--selected");
+            bank.Visible = true;
+        }
+
+        private void Select(SkillDefinition skill)
+        {
+            ClearNavSelection();
+            skillDetail.style.display = DisplayStyle.Flex;
             selected = skill;
             if (rows.TryGetValue(skill.Id, out var row))
                 row.Root.AddToClassList("skill-row--selected");
@@ -348,7 +511,14 @@ namespace Pachari.UI
         private void OnCardClicked(SkillAction action)
         {
             if (runner.Current == action) runner.Stop();
-            else runner.TryStart(action);
+            else if (!runner.TryStart(action) && action.IsUnlocked(playerSkills) && !runner.HasRoomFor(action))
+                OnBankFull(action);
+        }
+
+        private void OnBankFull(SkillAction action)
+        {
+            string item = action.Item != null ? action.Item.DisplayName : action.DisplayName;
+            statusText.text = $"Bank full: no free slot for {item}";
         }
 
         private void RefreshCards()
@@ -379,6 +549,7 @@ namespace Pachari.UI
             foreach (var (action, card) in cards)
                 if (action.Item != null && action.Item.Id == itemId)
                     card.Owned.text = $"Owned: {count:N0}";
+            RefreshBankRow();
         }
 
         // Refresh -----------------------------------------------------------------------------
@@ -430,11 +601,20 @@ namespace Pachari.UI
         private void SetUpDebugTools(VisualElement root)
         {
             var tools = root.Q("debug-tools");
+            var campFill = root.Q<Button>("camp-debug-fill");
             if (!Debug.isDebugBuild)
             {
                 tools.style.display = DisplayStyle.None;
+                campFill.style.display = DisplayStyle.None;
                 return;
             }
+            // Lobbies don't exist yet: preview what a full camp looks like.
+            campFill.clicked += () =>
+            {
+                campPreviewFull = !campPreviewFull;
+                campFill.text = campPreviewFull ? "Just me" : "Preview full camp";
+                RefreshCamp();
+            };
             root.Q<Button>("debug-add-small").clicked += () => AddToSelected(100);
             root.Q<Button>("debug-add-large").clicked += () => AddToSelected(10_000);
             root.Q<Button>("debug-max").clicked += () => AddToSelected(XpTable.MaxXp);

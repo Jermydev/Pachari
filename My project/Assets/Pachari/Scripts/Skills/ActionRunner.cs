@@ -31,21 +31,36 @@ namespace Pachari.Skills
             this.inventory = inventory;
         }
 
-        /// <summary>Starts an action if the player has the level for it. Replaces any running action.</summary>
+        /// <summary>Raised when an action stops because the bank has no slot for its item.</summary>
+        public event Action<SkillAction> BankFull;
+
+        /// <summary>True if the bank has room for what this action gives.</summary>
+        public bool HasRoomFor(SkillAction action) =>
+            action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
+
+        /// <summary>
+        /// Starts an action if the player has the level for it and the bank has room for its item.
+        /// Replaces any running action.
+        /// </summary>
         public bool TryStart(SkillAction action)
+        {
+            if (!HasRoomFor(action)) return false;
+            return Begin(action, 0);
+        }
+
+        /// <summary>
+        /// Starts an action part-way through a completion, as when loading a save. Skips the bank
+        /// check so a full bank is reported by the next <see cref="Tick"/> rather than hidden.
+        /// </summary>
+        public bool TryResume(SkillAction action, double elapsed) =>
+            action != null && Begin(action, Math.Clamp(elapsed, 0, action.Duration));
+
+        private bool Begin(SkillAction action, double elapsed)
         {
             if (action == null || action.Skill == null || !action.IsUnlocked(skills)) return false;
             Current = action;
-            Elapsed = 0;
+            Elapsed = elapsed;
             CurrentChanged?.Invoke(Current);
-            return true;
-        }
-
-        /// <summary>Starts an action part-way through a completion, as when loading a save.</summary>
-        public bool TryResume(SkillAction action, double elapsed)
-        {
-            if (!TryStart(action)) return false;
-            Elapsed = Math.Clamp(elapsed, 0, action.Duration);
             return true;
         }
 
@@ -65,6 +80,14 @@ namespace Pachari.Skills
 
             double duration = Current.Duration;
             if (Elapsed < duration) return 0;
+
+            if (!HasRoomFor(Current))
+            {
+                var blocked = Current;
+                Stop();
+                BankFull?.Invoke(blocked);
+                return 0;
+            }
 
             long completions = (long)Math.Floor(Elapsed / duration);
             Elapsed = Math.Max(0, Elapsed - completions * duration);

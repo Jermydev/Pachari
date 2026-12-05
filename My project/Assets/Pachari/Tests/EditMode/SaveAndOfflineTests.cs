@@ -137,14 +137,14 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void OfflineTimeIsCappedAt72Hours()
+        public void OfflineTimeIsCappedAt48Hours()
         {
             var s = MiningStone();
             var report = ApplyAway(s, TimeSpan.FromHours(200));
             Assert.IsTrue(report.WasCapped);
-            Assert.AreEqual(TimeSpan.FromHours(72), report.TimeApplied);
+            Assert.AreEqual(TimeSpan.FromHours(48), report.TimeApplied);
             Assert.AreEqual(TimeSpan.FromHours(200), report.TimeAway);
-            Assert.AreEqual(72 * 3600 / 3, report.Completions);
+            Assert.AreEqual(48 * 3600 / 3, report.Completions);
         }
 
         [Test]

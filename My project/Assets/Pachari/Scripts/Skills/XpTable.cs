@@ -4,15 +4,17 @@ namespace Pachari.Skills
 {
     /// <summary>
     /// The XP curve shared by every skill. Levels run from 1 to <see cref="MaxLevel"/>.
-    /// Going from level L to L+1 costs BaseXp * Growth^(L-1), so early levels are quick
-    /// and late levels take days (about 9.1M total XP to reach 99).
+    /// Going from level L to L+1 costs BaseXp * Growth^(L-1): about 2.5 minutes for level 2, and with
+    /// the gathering tiers, about 1.25 days to 40, 3.75 more to 60, 8.6 more to 80 and 16.5 more
+    /// to 99: about 30 days from level 1 to 99.
+    /// Tuned together with the gathering action XP in PachariSetup; BalanceTests checks the timings.
     /// </summary>
     public static class XpTable
     {
         public const int MinLevel = 1;
         public const int MaxLevel = 99;
-        public const double BaseXp = 80;
-        public const double Growth = 1.1;
+        public const double BaseXp = 230;
+        public const double Growth = 1.158;
 
         // TotalXp[level] = total XP needed to reach that level. Index 0 is unused.
         private static readonly long[] TotalXp = Build();

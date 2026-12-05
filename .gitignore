@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # Editor screenshots captured during development
 /[Mm]y project/[Ss]creenshots/
+
+# Blender auto-backups in the source art folder
+/Art/**/*.blend1

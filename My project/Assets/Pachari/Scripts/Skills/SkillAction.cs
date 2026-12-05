@@ -47,6 +47,13 @@ namespace Pachari.Skills
             item = newItem;
             quantity = newQuantity;
         }
+
+        public void EditorSetBalance(int newRequiredLevel, float newDuration, int newXp)
+        {
+            requiredLevel = newRequiredLevel;
+            duration = newDuration;
+            xp = newXp;
+        }
 #endif
     }
 }

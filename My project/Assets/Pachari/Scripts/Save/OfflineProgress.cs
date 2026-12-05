@@ -10,6 +10,8 @@ namespace Pachari.Save
         public TimeSpan TimeAway;
         public TimeSpan TimeApplied;
         public bool WasCapped;
+        /// <summary>The action stopped because the bank had no slot for its item.</summary>
+        public bool BankFull;
         public SkillAction Action;
         public int Completions;
         public long XpGained;
@@ -24,7 +26,7 @@ namespace Pachari.Save
     /// </summary>
     public static class OfflineProgress
     {
-        public const double MaxOfflineHours = 72;
+        public const double MaxOfflineHours = 48;
         public static readonly TimeSpan MaxOfflineTime = TimeSpan.FromHours(MaxOfflineHours);
 
         public static OfflineReport Apply(ActionRunner runner, PlayerSkills skills, Inventory inventory,
@@ -50,6 +52,7 @@ namespace Pachari.Save
             long itemsBefore = action.Item != null ? inventory.Count(action.Item.Id) : 0;
             report.LevelBefore = XpTable.LevelForXp(xpBefore);
 
+            report.BankFull = !runner.HasRoomFor(action);
             report.Completions = runner.Tick(applied.TotalSeconds);
 
             report.XpGained = skills.GetXp(skillId) - xpBefore;

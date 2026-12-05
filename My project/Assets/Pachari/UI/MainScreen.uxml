@@ -53,6 +53,34 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="bank-view" class="detail bank">
+                    <ui:VisualElement class="bank__header">
+                        <ui:Label text="Bank" class="detail__name" />
+                        <ui:VisualElement class="bank__stats">
+                            <ui:Label name="bank-slots" text="0 / 60 slots" class="bank__stat" />
+                            <ui:Label name="bank-value" text="Value 0 gold" class="bank__stat" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="bank-grid" class="bank__grid" />
+                    <ui:VisualElement name="bank-item" class="bank__item">
+                        <ui:Label name="bank-item-name" text="" class="bank__item-name" />
+                        <ui:Label name="bank-item-info" text="" class="bank__item-info" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="camp-view" class="detail camp">
+                    <ui:VisualElement class="camp__header">
+                        <ui:VisualElement class="camp__title">
+                            <ui:Label text="Camp" class="detail__name" />
+                            <ui:Label name="camp-note" text="" class="camp__note" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="camp__actions">
+                            <ui:Label name="camp-count" text="1 / 4 at the fire" class="bank__stat camp__count" />
+                            <ui:Button name="camp-debug-fill" text="Preview full camp" class="button camp__button" />
+                            <ui:Button name="camp-invite" text="Invite friends (coming soon)" enabled="false" class="button camp__button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

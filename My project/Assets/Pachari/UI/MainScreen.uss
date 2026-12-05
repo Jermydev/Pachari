@@ -202,14 +202,14 @@
     font-size: 16px;
     -unity-font-style: bold;
     color: rgb(150, 154, 166);
-    margin: 10px 4px 4px 4px;
+    margin: 6px 4px 3px 4px;
     letter-spacing: 2px;
 }
 .skill-row {
     flex-direction: row;
     align-items: center;
-    padding: 4px 14px;
-    margin-bottom: 3px;
+    padding: 3px 14px;
+    margin-bottom: 2px;
     border-radius: 8px;
     background-color: rgb(34, 37, 44);
     border-width: 2px;
@@ -246,9 +246,9 @@
 
 /* Badge: a coloured circle with the skill's first letter ------------------ */
 .badge {
-    width: 32px;
-    height: 32px;
-    border-radius: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
     align-items: center;
     justify-content: center;
 }
@@ -259,7 +259,7 @@
     margin-right: 18px;
 }
 .badge__letter {
-    font-size: 17px;
+    font-size: 15px;
     -unity-font-style: bold;
     color: rgb(20, 20, 24);
 }
@@ -415,6 +415,168 @@
 }
 .skill-row--active .skill-row__name {
     color: rgb(214, 186, 112);
+}
+
+.nav-pair {
+    flex-direction: row;
+    margin-top: 4px;
+}
+.nav-half {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+.nav-half--left {
+    margin-right: 4px;
+}
+
+/* Bank ------------------------------------------------------------------- */
+.badge--bank {
+    background-color: rgb(214, 186, 112);
+}
+.bank__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+.bank__stats {
+    flex-direction: row;
+}
+.bank__stat {
+    font-size: 18px;
+    color: rgb(170, 174, 186);
+    margin-left: 24px;
+}
+.bank__stat--full {
+    color: rgb(220, 120, 110);
+    -unity-font-style: bold;
+}
+.bank__grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.bank-slot {
+    width: 112px;
+    height: 100px;
+    margin: 0 8px 8px 0;
+    padding: 8px;
+    border-radius: 8px;
+    background-color: rgb(44, 47, 56);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-top-width: 4px;
+    justify-content: space-between;
+}
+.bank-slot:hover {
+    background-color: rgb(52, 56, 67);
+}
+.bank-slot--empty {
+    background-color: rgb(30, 32, 38);
+    border-top-width: 2px;
+}
+.bank-slot--empty:hover {
+    background-color: rgb(30, 32, 38);
+}
+.bank-slot--selected {
+    border-color: rgb(214, 186, 112);
+}
+.bank-slot--gathering { border-top-color: rgb(110, 190, 120); }
+.bank-slot--crafting  { border-top-color: rgb(230, 170, 80); }
+.bank-slot--combat    { border-top-color: rgb(220, 100, 95); }
+.bank-slot__name {
+    font-size: 14px;
+    color: rgb(220, 222, 228);
+    white-space: normal;
+}
+.bank-slot__count {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+    -unity-text-align: lower-right;
+}
+.bank__item {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top-width: 1px;
+    border-top-color: rgb(52, 56, 66);
+}
+.bank__item-name {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+    margin-bottom: 6px;
+}
+.bank__item-info {
+    font-size: 17px;
+    color: rgb(190, 192, 200);
+    white-space: normal;
+}
+
+/* Camp ------------------------------------------------------------------- */
+.badge--camp {
+    background-color: rgb(179, 86, 31);
+}
+.camp {
+    background-color: rgb(14, 15, 21);
+}
+.camp__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+.camp__note {
+    font-size: 16px;
+    color: rgb(150, 154, 168);
+    margin-top: 4px;
+}
+.camp__actions {
+    flex-direction: row;
+    align-items: center;
+}
+.camp__count {
+    margin-right: 16px;
+}
+.camp__button {
+    margin-left: 10px;
+}
+.camp__button:disabled {
+    opacity: 0.45;
+}
+.camp__stage-host {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.camp-stage {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden; /* sparks rising past the top stay inside the scene */
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.camp-stage > * {
+    position: absolute;
+}
+.camp-name {
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(11, 12, 18);
+    color: rgb(226, 224, 216);
+    padding: 2px 8px;
+    border-radius: 3px;
+    background-color: rgba(11, 12, 18, 0.7);
+    translate: -50% -100%;
+}
+.camp-name--you {
+    color: rgb(245, 207, 120);
+}
+.camp-empty {
+    font-size: 15px;
+    color: rgb(99, 106, 128);
+    -unity-font-style: italic;
+    translate: -50% -100%;
 }
 
 /* Debug tools (dev builds only) ------------------------------------------ */

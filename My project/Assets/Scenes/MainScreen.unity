@@ -235,6 +235,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Pachari::Pachari.UI.MainScreenController
   game: {fileID: 1039827457}
+  campArt:
+    background: {fileID: 2800000, guid: 2b4b5e523164cd04693395e174b36d04, type: 3}
+    lightCenter: {fileID: 2800000, guid: 4a97677cafebe8e4b9d6a4d00d71b9a4, type: 3}
+    lightLeft: {fileID: 2800000, guid: 6e4bd2ea6931f17429f67bb504262692, type: 3}
+    lightRight: {fileID: 2800000, guid: 10599b6b4b4a96c49b36f51392f31891, type: 3}
+    fireFront: {fileID: 2800000, guid: 97638457abb4a4940b64c358c461c0b0, type: 3}
+    fireFrontLit: {fileID: 2800000, guid: 14d2ee5203d31104e9ba5397fd8476be, type: 3}
+    figureFront: {fileID: 2800000, guid: f821c01abc7d64c4da7c34080d394305, type: 3}
+    figureBack: {fileID: 2800000, guid: 0dfec24e18ce798439fe7a8261fa85c6, type: 3}
+    layout: {fileID: 4900000, guid: 27bd0e48289d5284689a878630fe7649, type: 3}
 --- !u!114 &1039827454
 MonoBehaviour:
   m_ObjectHideFlags: 0

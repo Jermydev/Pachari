@@ -15,9 +15,9 @@ namespace Pachari.Tests
         [Test]
         public void LevelTwoNeedsBaseXp()
         {
-            Assert.AreEqual(80, XpTable.XpForLevel(2));
-            Assert.AreEqual(1, XpTable.LevelForXp(79));
-            Assert.AreEqual(2, XpTable.LevelForXp(80));
+            Assert.AreEqual((long)XpTable.BaseXp, XpTable.XpForLevel(2));
+            Assert.AreEqual(1, XpTable.LevelForXp((long)XpTable.BaseXp - 1));
+            Assert.AreEqual(2, XpTable.LevelForXp((long)XpTable.BaseXp));
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Pachari.Tests
             var skills = new PlayerSkills();
             int oldLevel = 0, newLevel = 0;
             skills.XpChanged += (_, o, n) => { oldLevel = o; newLevel = n; };
-            skills.AddXp("fishing", 80);
+            skills.AddXp("fishing", XpTable.XpForLevel(2));
             Assert.AreEqual(1, oldLevel);
             Assert.AreEqual(2, newLevel);
         }

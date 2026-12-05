@@ -19,6 +19,7 @@ namespace Pachari.Editor
         private const string ThemePath = "Assets/Pachari/UI/PachariTheme.tss";
         private const string MainScreenUxmlPath = "Assets/Pachari/UI/MainScreen.uxml";
         private const string ScenePath = "Assets/Scenes/MainScreen.unity";
+        private const string CampArtFolder = "Assets/Pachari/Art/Camp/";
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
         {
@@ -42,7 +43,9 @@ namespace Pachari.Editor
         // Shared per-tier numbers for gathering. Tier n unlocks at TierLevels[n].
         private static readonly int[] TierLevels = { 1, 10, 20, 35, 50, 65, 80 };
         private static readonly float[] TierSeconds = { 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f };
-        private static readonly int[] TierXp = { 5, 12, 25, 45, 75, 115, 170 };
+        // XP per action, fitted with XpTable so levels 1-40 take ~1 day, 40-60 ~3 days,
+        // 60-80 ~7 days and 80-99 ~13.5 days when always using the best unlocked tier.
+        private static readonly int[] TierXp = { 5, 8, 11, 38, 220, 1430, 10070 };
         private static readonly int[] TierValue = { 1, 3, 6, 12, 20, 35, 60 };
 
         // skill id -> verb for action names, then one item per tier.
@@ -110,6 +113,34 @@ namespace Pachari.Editor
                 EditorUtility.SetDirty(skill);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Re-applies the tier table (unlock level, seconds, XP) to the generated gathering actions.
+        /// Run after changing TierLevels, TierSeconds or TierXp. Overwrites hand edits to those three fields.
+        /// </summary>
+        [MenuItem("Pachari/Apply Gathering Tier Balance")]
+        public static int ApplyGatheringTierBalance()
+        {
+            int updated = 0;
+            foreach (var (skillId, verb, items) in GatheringTiers)
+            {
+                for (int tier = 0; tier < items.Length; tier++)
+                {
+                    string target = items[tier].Replace("Raw ", "").Replace(" Logs", "");
+                    var guids = AssetDatabase.FindAssets($"t:SkillAction \"{verb} {target}\"", new[] { ActionsFolder });
+                    foreach (var guid in guids)
+                    {
+                        var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(AssetDatabase.GUIDToAssetPath(guid));
+                        if (action == null || action.Id != $"{skillId}.{Slug(target)}") continue;
+                        action.EditorSetBalance(TierLevels[tier], TierSeconds[tier], TierXp[tier]);
+                        EditorUtility.SetDirty(action);
+                        updated++;
+                    }
+                }
+            }
+            AssetDatabase.SaveAssets();
+            return updated;
         }
 
         private static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '_');
@@ -208,7 +239,26 @@ namespace Pachari.Editor
 
             SetReference(manager, "database", database);
             SetReference(mainScreen, "game", manager);
+            SetCampArt(mainScreen);
             SetReference(profileScreen, "game", manager);
+        }
+
+        /// <summary>Points the main screen at the rendered camp art in Assets/Pachari/Art/Camp.</summary>
+        private static void SetCampArt(MainScreenController mainScreen)
+        {
+            var so = new SerializedObject(mainScreen);
+            void Set(string field, Object value) => so.FindProperty("campArt." + field).objectReferenceValue = value;
+            Texture2D Tex(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>(CampArtFolder + file);
+            Set("background", Tex("camp_bg.png"));
+            Set("lightCenter", Tex("camp_light_center.png"));
+            Set("lightLeft", Tex("camp_light_left.png"));
+            Set("lightRight", Tex("camp_light_right.png"));
+            Set("fireFront", Tex("camp_fire_front.png"));
+            Set("fireFrontLit", Tex("camp_fire_front_lit.png"));
+            Set("figureFront", Tex("camp_figure.png"));
+            Set("figureBack", Tex("camp_figure_back.png"));
+            Set("layout", AssetDatabase.LoadAssetAtPath<TextAsset>(CampArtFolder + "camp_layout.json"));
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component
