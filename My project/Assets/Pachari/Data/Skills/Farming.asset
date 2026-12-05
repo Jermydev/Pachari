@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Farming
   group: 0
   description: Grow crops in real time while you work on other skills.
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 11b277412a54bb544b2e23d2bb569bd7, type: 3}
   backdrop: {fileID: 2800000, guid: edd624d9abd03fd46a2fee02f10a9ce2, type: 3}
   actions: []
   equipmentItems:

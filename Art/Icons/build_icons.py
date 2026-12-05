@@ -104,6 +104,8 @@ RAMPS = {
     "blood":    (["#1e0608", "#3a0c10", "#5e1418", "#86221e", "#a8382a", "#c85a40"], False, False),
     "petal":    (["#4a4a52", "#7a7a84", "#b0b0b8", "#dcdce0", "#f4f4f6"], False, False),
     "starbloom":(["#4a2a08", "#7a4a10", "#b47a1c", "#e8b234", "#fcdc6c", "#fff6c4"], False, True),
+    # Farming: the dark soil the seedling grows from.
+    "soil":     (["#140c08", "#22150e", "#341f14", "#4a2e1c", "#624028"], False, False),
 }
 RAMP_RGB = {k: [hexc(c) for c in v[0]] for k, v in RAMPS.items()}
 
@@ -744,9 +746,22 @@ HERBS = {"mint": prop_mint, "sage": prop_sage, "thyme": prop_thyme, "lavender": 
 ITEM_PROPS = ([(f"item_{o}", make_ore(o)) for o in ORES] + [(f"item_{w}_logs", make_log(w)) for w in LOGS]
               + [(f"item_{f}", make_fish(f)) for f in FISH] + [(f"item_{h}", p) for h, p in HERBS.items()])
 
+def prop_farming(root):
+    # A young sprout pushing out of a mound of dark soil: "growing" at a glance.
+    mound = [(x, -0.95 + (z + 0.95) * 0.55) for x, z in arc(0, -0.95, 1.0, 0, 180, 16)]
+    slab(root, "SM_Seed_Mound", mound, "soil", 0.7, bevel=0.06)
+    for i, (x, z) in enumerate([(-0.5, -0.82), (0.42, -0.86), (0.05, -0.75)]):
+        ball(root, f"SM_Seed_Clod{i}", (x, z), 0.09, "soil", y=-0.4, squash=0.6)
+    rod(root, "SM_Seed_Stem", (0.0, -0.55), (0.04, 0.3), 0.055, "stem", y=-0.1, segs=8)
+    leaf(root, "SM_Seed_LeafL", (0.03, 0.22), 152, 0.72, 0.3, "mint", y=-0.12, ridge=0.1)
+    leaf(root, "SM_Seed_LeafR", (0.05, 0.26), 28, 0.72, 0.3, "mint", y=-0.12, ridge=0.1)
+    leaf(root, "SM_Seed_Bud", (0.04, 0.28), 90, 0.38, 0.13, "mint", y=-0.16, ridge=0.06)
+    return 0
+
+
 SKILL_PROPS = [
     ("woodcutting", prop_axe), ("mining", prop_pickaxe), ("fishing", prop_fish),
-    ("herbalism", prop_herbs), ("smithing", prop_anvil), ("woodworking", prop_saw),
+    ("herbalism", prop_herbs), ("farming", prop_farming), ("smithing", prop_anvil), ("woodworking", prop_saw),
     ("cooking", prop_pot), ("alchemy", prop_potion), ("melee", prop_sword),
     ("ranged", prop_bow), ("magic", prop_staff), ("defence", prop_shield),
 ]
