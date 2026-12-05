@@ -1,4 +1,0 @@
-repository "My project 2026-12-05_04-20-26/Pachari@2474332261655@cloud"
-  path "/"
-    br "/main"
-    co "/main"
