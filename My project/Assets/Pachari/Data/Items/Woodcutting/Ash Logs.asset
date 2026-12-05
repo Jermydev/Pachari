@@ -15,4 +15,4 @@ MonoBehaviour:
   id: ash_logs
   displayName: Ash Logs
   baseValue: 20
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 5bdca7f07b7e588438aa3dc4d610f304, type: 3}

@@ -15,4 +15,4 @@ MonoBehaviour:
   id: oak_logs
   displayName: Oak Logs
   baseValue: 6
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: db48d054299eb8c40a31744710bedf1b, type: 3}

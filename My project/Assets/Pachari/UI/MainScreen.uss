@@ -288,6 +288,8 @@
 .badge--icon.group--gathering { background-color: rgb(20, 22, 28); border-color: rgb(110, 190, 120); }
 .badge--icon.group--crafting  { background-color: rgb(20, 22, 28); border-color: rgb(230, 170, 80); }
 .badge--icon.group--combat    { background-color: rgb(20, 22, 28); border-color: rgb(220, 100, 95); }
+.badge--icon.badge--camp      { background-color: rgb(20, 22, 28); border-color: rgb(179, 86, 31); }
+.badge--icon.badge--bank      { background-color: rgb(20, 22, 28); border-color: rgb(214, 186, 112); }
 .badge__icon {
     width: 32px;
     height: 32px;
@@ -521,6 +523,16 @@
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
     -unity-text-align: lower-right;
+    /* Sits over the icon's corner. */
+    text-shadow: 1px 1px 0 rgb(11, 12, 18);
+}
+/* 32x32 item icon at 2x, centred under the name. */
+.bank-slot__icon {
+    position: absolute;
+    left: 22px;
+    top: 24px;
+    width: 64px;
+    height: 64px;
 }
 .bank__item {
     margin-top: 12px;
@@ -528,11 +540,20 @@
     border-top-width: 1px;
     border-top-color: rgb(52, 56, 66);
 }
+.bank__item-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.bank__item-icon {
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+}
 .bank__item-name {
     font-size: 24px;
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
-    margin-bottom: 6px;
 }
 .bank__item-info {
     font-size: 17px;

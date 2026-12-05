@@ -4,7 +4,7 @@ namespace Pachari.Items
 {
     public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory }
 
-    /// <summary>Static data for one bank item, including optional skill-specific equipment bonuses.</summary>
+    /// <summary>Static data for one bank item, including its optional icon and skill-specific bonuses.</summary>
     [CreateAssetMenu(menuName = "Pachari/Item Definition", fileName = "Item")]
     public class ItemDefinition : ScriptableObject
     {
@@ -13,7 +13,8 @@ namespace Pachari.Items
         [SerializeField] private string displayName;
         [Tooltip("Gold value. Used for selling and for the trade fee.")]
         [SerializeField, Min(0)] private int baseValue;
-        [SerializeField] private Sprite icon;
+        [Tooltip("32x32 pixel-art icon (Art/Icons/build_icons.py), shown at 2x in the bank.")]
+        [SerializeField] private Texture2D icon;
         [Header("Skill equipment (optional)")]
         [SerializeField] private string equipmentSkillId;
         [SerializeField] private EquipmentSlot equipmentSlot;
@@ -24,7 +25,7 @@ namespace Pachari.Items
         public string Id => id;
         public string DisplayName => displayName;
         public int BaseValue => baseValue;
-        public Sprite Icon => icon;
+        public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;
         public EquipmentSlot EquipmentSlot => equipmentSlot;
         public int SkillXpBonusPercent => skillXpBonusPercent;
@@ -53,6 +54,8 @@ namespace Pachari.Items
             actionSpeedBonusPercent = speedPercent;
             yieldBonusPercent = yieldPercent;
         }
+
+        public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
 #endif
     }
 }

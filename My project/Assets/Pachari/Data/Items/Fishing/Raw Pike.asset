@@ -15,4 +15,4 @@ MonoBehaviour:
   id: raw_pike
   displayName: Raw Pike
   baseValue: 20
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 3a5c1c730f9c3f84a938bc5e89296c17, type: 3}

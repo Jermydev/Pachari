@@ -23,6 +23,10 @@ namespace Pachari.UI
         [Header("Camp art (Art/Camp/build_camp.py)")]
         [SerializeField] private CampArt campArt = new();
 
+        [Header("Button icons (Art/Icons/build_icons.py)")]
+        [SerializeField] private Texture2D campIcon;
+        [SerializeField] private Texture2D bankIcon;
+
         // State of the loaded profile; null while on profile select.
         private PlayerSkills playerSkills;
         private Inventory inventory;
@@ -346,32 +350,8 @@ namespace Pachari.UI
 
         private VisualElement CreateBankRow()
         {
-            bankRow = new VisualElement();
-            bankRow.AddToClassList("skill-row");
+            bankRow = CreateNavRow("B", "badge--bank", "Bank", bankIcon, out bankRowCount);
             bankRow.AddToClassList("nav-half");
-
-            var badge = new VisualElement();
-            badge.AddToClassList("badge");
-            badge.AddToClassList("badge--bank");
-            var letter = new Label("B");
-            letter.AddToClassList("badge__letter");
-            badge.Add(letter);
-            bankRow.Add(badge);
-
-            var text = new VisualElement();
-            text.AddToClassList("skill-row__text");
-            var top = new VisualElement();
-            top.AddToClassList("skill-row__top");
-            top.style.marginBottom = 0;
-            var name = new Label("Bank");
-            name.AddToClassList("skill-row__name");
-            bankRowCount = new Label();
-            bankRowCount.AddToClassList("skill-row__level");
-            top.Add(name);
-            top.Add(bankRowCount);
-            text.Add(top);
-            bankRow.Add(text);
-
             bankRow.RegisterCallback<ClickEvent>(_ => ShowBank());
             RefreshBankRow();
             return bankRow;
@@ -386,7 +366,7 @@ namespace Pachari.UI
 
         private VisualElement CreateCampRow()
         {
-            campRow = CreateNavRow("C", "badge--camp", "Camp", out campRowCount);
+            campRow = CreateNavRow("C", "badge--camp", "Camp", campIcon, out campRowCount);
             campRow.AddToClassList("nav-half");
             campRow.AddToClassList("nav-half--left");
             campRow.RegisterCallback<ClickEvent>(_ => ShowCamp());
@@ -394,16 +374,28 @@ namespace Pachari.UI
             return campRow;
         }
 
-        private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, out Label right)
+        /// <summary>A Camp / Bank button: its icon (or a letter if there is none), title and a count.</summary>
+        private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, Texture2D icon,
+            out Label right)
         {
             var row = new VisualElement();
             row.AddToClassList("skill-row");
             var badge = new VisualElement();
             badge.AddToClassList("badge");
             badge.AddToClassList(badgeClass);
-            var letter = new Label(letterText);
-            letter.AddToClassList("badge__letter");
-            badge.Add(letter);
+            if (icon != null)
+            {
+                badge.AddToClassList("badge--icon");
+                var image = new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                image.AddToClassList("badge__icon");
+                badge.Add(image);
+            }
+            else
+            {
+                var letter = new Label(letterText);
+                letter.AddToClassList("badge__letter");
+                badge.Add(letter);
+            }
             row.Add(badge);
             var text = new VisualElement();
             text.AddToClassList("skill-row__text");

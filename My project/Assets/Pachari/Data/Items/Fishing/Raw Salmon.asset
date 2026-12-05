@@ -15,4 +15,4 @@ MonoBehaviour:
   id: raw_salmon
   displayName: Raw Salmon
   baseValue: 12
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 2dc7e61ddcbf88d47b69299574b1d092, type: 3}

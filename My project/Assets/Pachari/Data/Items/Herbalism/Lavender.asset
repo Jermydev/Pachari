@@ -15,4 +15,4 @@ MonoBehaviour:
   id: lavender
   displayName: Lavender
   baseValue: 12
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 19b6abb90f687744bb8f780e58c6cc57, type: 3}

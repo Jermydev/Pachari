@@ -17,7 +17,8 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png and Art/Icons/icons.blend.
+Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_bank.png,
+item_<item id>.png (ores, logs, fish and herbs) and Art/Icons/icons.blend.
 """
 import bpy, bmesh, math, os
 import numpy as np
@@ -54,9 +55,55 @@ RAMPS = {
     "shield":   (["#1c0c10", "#2e1416", "#4e2024", "#743036", "#94443e", "#b4604c"], False, False),
     "dark":     (["#0b0c12", "#14161f", "#1e212d"], False, False),
     "stem":     (["#141c10", "#22301a", "#344a24", "#4e6a30"], False, False),
-    "lavender": (["#1e1430", "#33204a", "#4e3270", "#6e4c96", "#9a78c0", "#c4a8e0"], False, False),
     "hot":      (["#4a160e", "#6e2416", "#b3561f", "#e0923a", "#f5cf78"], False, True),
-    "twine":    (["#2a1a10", "#4a3018", "#6e4a26", "#8e6838"], False, False),
+    "greendark":(["#0e1610", "#18261a", "#243a22", "#36522c", "#4e6c34"], False, False),
+    "wicker":   (["#2a1a0e", "#4a3018", "#6e4a24", "#94683a", "#b88c52"], False, False),
+    # Ores: host rock, then the metal or crystal in it.
+    "rock":     (["#1a1a20", "#2a2a32", "#3e3e48", "#565660", "#74747c", "#9494a0"], False, False),
+    "rockdark": (["#14141a", "#202028", "#30303a", "#42424e", "#585864"], False, False),
+    "coal":     (["#060608", "#0e0e14", "#18181f", "#26262f", "#40404e", "#7a7a90"], True, False),
+    "rust":     (["#2a140c", "#4a2414", "#6e3a1e", "#94522a", "#b8703a", "#d6935a"], False, False),
+    "silver":   (["#3a3e48", "#626874", "#9098a4", "#c4cad2", "#f0f4f8"], True, False),
+    "cobalt":   (["#0c1430", "#162a5e", "#22449a", "#3866cc", "#6a96ee", "#a8c8ff"], True, False),
+    "starmetal":(["#2a1a4a", "#4a3480", "#7a5ec0", "#b498f0", "#e8dcff"], True, True),
+    # Logs: bark, then the cut end grain (rings use the bark ramp).
+    "bark_pine":     (["#1e100c", "#341c12", "#52301e", "#72462a", "#8e5c36"], False, False),
+    "bark_birch":    (["#3a3a3c", "#6a6a68", "#a4a29a", "#d0ccc0", "#ece8dc"], False, False),
+    "bark_oak":      (["#160e0a", "#261a12", "#3a281a", "#523a26", "#6a4e32"], False, False),
+    "bark_maple":    (["#1c1612", "#30261e", "#483a2c", "#625040", "#7c6852"], False, False),
+    "bark_ash":      (["#1c1c1e", "#303032", "#4a4a4a", "#66645e", "#848078"], False, False),
+    "bark_cedar":    (["#200c0a", "#3a1810", "#5a2818", "#7c3c22", "#9c5230"], False, False),
+    "bark_ironwood": (["#0a0a0e", "#14141a", "#20202a", "#30303c", "#44444f", "#5e5e6c"], True, False),
+    "end_pine":      (["#6e5030", "#9c7a48", "#c8a466", "#e4c888"], False, False),
+    "end_birch":     (["#8a7c62", "#b4a684", "#d8ccaa", "#f0e8cc"], False, False),
+    "end_oak":       (["#5c3e22", "#845c34", "#a87c4a", "#c49c66"], False, False),
+    "end_maple":     (["#7a5634", "#a4784a", "#c89a64", "#e2b880"], False, False),
+    "end_ash":       (["#7c7058", "#a89a7a", "#ccc09e", "#e8dcbc"], False, False),
+    "end_cedar":     (["#5e2418", "#883826", "#ae5234", "#cc7048"], False, False),
+    "end_ironwood":  (["#2a1414", "#44201c", "#602e26", "#7c4034"], False, False),
+    "birchmark":     (["#0e0e12", "#18181c", "#24242a", "#323238"], False, False),
+    # Fish: back colours, the shared silver belly and accents.
+    "minnow":   (["#1a1e1c", "#2c3430", "#46524a", "#687a6c", "#94a492", "#c4d0bc"], True, False),
+    "trout":    (["#1c1a10", "#302c1a", "#4a4428", "#6a623a", "#8e8450", "#b4aa70"], True, False),
+    "troutband":(["#3a1a20", "#5e2a32", "#8a3e44", "#b45a58", "#d88478"], True, False),
+    "bass":     (["#10180e", "#1c2a16", "#2c4020", "#42582a", "#5e7436", "#80944a"], True, False),
+    "salmon":   (["#2a1014", "#4a1c20", "#74302e", "#a0483c", "#c86a52", "#e8987a"], True, False),
+    "pike":     (["#0e160e", "#182618", "#263a22", "#38522c", "#4e6a36", "#6a8644"], True, False),
+    "pikespot": (["#5a5a2a", "#8a8a44", "#b8b468", "#dcd894"], False, False),
+    "tuna":     (["#0a0e20", "#121a36", "#1e2c54", "#2e4476", "#42609a", "#6688bc"], True, False),
+    "sword":    (["#0e0c1c", "#1a1630", "#2a244a", "#3e3868", "#56508a", "#7a74ac"], True, False),
+    "belly":    (["#3a3e48", "#5e646e", "#8a929c", "#b8c0c8", "#e0e6ea"], True, False),
+    "finyellow":(["#4a3008", "#7a5210", "#b0801c", "#e0b030", "#f8dc68"], False, False),
+    # Herbs.
+    "mint":     (["#0e1e12", "#16341c", "#205028", "#2e7034", "#469444", "#6cb85a"], False, False),
+    "sage":     (["#1a201c", "#2a362e", "#3e4e42", "#56685a", "#748676", "#9cac98"], False, False),
+    "thyme":    (["#0e160e", "#1a2a16", "#283e20", "#3a542a", "#506c36", "#6c8a44"], False, False),
+    "twig":     (["#1e140e", "#30201a", "#483024", "#604432", "#7a5a40"], False, False),
+    "lavender": (["#1a1230", "#2e2050", "#4a3478", "#6a4ea2", "#8e72c8", "#b49ce6"], False, False),
+    "moon":     (["#1a2440", "#2e4470", "#5a7cac", "#94b8dc", "#d0e8f6", "#f6fcff"], True, True),
+    "blood":    (["#1e0608", "#3a0c10", "#5e1418", "#86221e", "#a8382a", "#c85a40"], False, False),
+    "petal":    (["#4a4a52", "#7a7a84", "#b0b0b8", "#dcdce0", "#f4f4f6"], False, False),
+    "starbloom":(["#4a2a08", "#7a4a10", "#b47a1c", "#e8b234", "#fcdc6c", "#fff6c4"], False, True),
 }
 RAMP_RGB = {k: [hexc(c) for c in v[0]] for k, v in RAMPS.items()}
 
@@ -228,35 +275,6 @@ def leaf(parent, name, base, angle, length, half, key, y=0.0, ridge=0.07, n=8):
     return obj
 
 
-def prop_herbs(root):
-    # A gathered bundle: two leafy sprigs and a lavender sprig, tied with twine.
-    tie = (0.0, -0.42)
-    sprigs = [((-0.55, 0.62), "green"), ((0.6, 0.55), "green"), ((0.02, 1.0), "green")]
-    for i, (tip, key) in enumerate(sprigs):
-        rod(root, f"SM_Herb_Stem{i}", (tie[0] + (i - 1) * 0.04, -1.0), tip, 0.035, "stem", y=0.05 * i)
-    # Leaves along the two outer sprigs, alternating sides, smaller towards the tip.
-    for s, (tip, _) in enumerate(sprigs[:2]):
-        dx, dz = tip[0] - tie[0], tip[1] - tie[1]
-        along = math.degrees(math.atan2(dz, dx))
-        for j, f in enumerate((0.25, 0.48, 0.7, 0.9)):
-            side = 1 if (j + s) % 2 == 0 else -1
-            p = (tie[0] + dx * f, tie[1] + dz * f)
-            leaf(root, f"SM_Herb_Leaf{s}_{j}", p, along + side * 48, 0.46 - 0.08 * j * 0.8, 0.15,
-                 "green", y=-0.06 - 0.02 * j)
-        leaf(root, f"SM_Herb_LeafTip{s}", tip, along, 0.22, 0.09, "green", y=-0.06)
-    # Lavender: buds up the middle sprig.
-    for k in range(7):
-        f = 0.45 + 0.08 * k
-        z = tie[1] + (1.0 - tie[1]) * f
-        for side in (-1, 1):
-            ball(root, f"SM_Herb_Bud{k}{side}", (0.02 + side * 0.07 * (1 - k / 9), z), 0.085 - 0.006 * k,
-                 "lavender", y=-0.08)
-    # Twine wrapped round the stems.
-    rod(root, "SM_Herb_Twine", (tie[0] - 0.15, tie[1]), (tie[0] + 0.15, tie[1]), 0.06, "twine", y=-0.02)
-    rod(root, "SM_Herb_Twine2", (tie[0] - 0.14, tie[1] - 0.1), (tie[0] + 0.14, tie[1] - 0.1), 0.05, "twine", y=-0.02)
-    return -8
-
-
 def prop_anvil(root):
     # Seen from a 3/4 angle so the face and the side both show; a hot bar glows on the face.
     profile = [(-1.05, 0.5), (-0.5, 0.6), (0.8, 0.6), (0.8, 0.3), (0.38, 0.24), (0.26, -0.12),
@@ -338,12 +356,405 @@ def prop_shield(root):
     return 0
 
 
-PROPS = [
+def prop_herbs(root):
+    # A small, low basket overflowing with a bushy heap of leafy herbs: the herbs are
+    # the subject, the basket just says "gathered".
+    rim_z = -0.3
+    # Back layer: big, darker leaves fanning wide behind.
+    for i, (x, ang, ln) in enumerate([(-0.4, 152, 0.95), (-0.3, 130, 1.12), (-0.12, 110, 1.25),
+                                      (0.05, 92, 1.32), (0.18, 72, 1.22), (0.32, 52, 1.1), (0.42, 30, 0.92)]):
+        leaf(root, f"SM_Bush_Back{i}", (x, rim_z + 0.05), ang, ln, 0.25, "greendark", y=0.22, ridge=0.12, n=10)
+    # Middle layer: a second fan of leaves in both greens, so the bush reads full and dense.
+    for i, (x, ang, ln) in enumerate([(-0.36, 146, 1.0), (-0.2, 122, 1.14), (-0.04, 100, 1.4),
+                                      (0.1, 84, 1.36), (0.24, 62, 1.14), (0.38, 38, 1.0)]):
+        leaf(root, f"SM_Bush_Mid{i}", (x, rim_z + 0.04), ang, ln, 0.23, "green" if i % 2 else "greendark",
+             y=0.05, ridge=0.11, n=10)
+    # Front layer: brighter leaves, some spilling over the rim.
+    for i, (x, ang, ln) in enumerate([(-0.45, 172, 0.6), (-0.3, 136, 0.8), (-0.08, 104, 0.9),
+                                      (0.12, 80, 0.86), (0.3, 46, 0.8), (0.46, 6, 0.58)]):
+        leaf(root, f"SM_Bush_Front{i}", (x, rim_z + 0.02), ang, ln, 0.21, "green", y=-0.32, ridge=0.1, n=10)
+    # The basket: low and small.
+    slab(root, "SM_Basket", [(-0.62, rim_z), (0.62, rim_z), (0.48, -1.0), (-0.48, -1.0)], "wicker", 0.5,
+         bevel=0.05)
+    for j, z in enumerate((-0.55, -0.8)):
+        w = 0.6 - 0.14 * (rim_z - z) / 0.7
+        rod(root, f"SM_Weave{j}", (-w, z), (w, z), 0.04, "wicker", y=-0.26)
+    rod(root, "SM_Basket_Rim", (-0.68, rim_z), (0.68, rim_z), 0.07, "wicker", y=-0.24)
+    return 0
+
+
+def prop_campfire(root):
+    # Camp: tongues of flame rising from crossed logs in a ring of stones, sparks drifting up.
+    for i, (x, h, w) in enumerate([(-0.3, 0.95, 0.2), (0.02, 1.4, 0.24), (0.3, 1.05, 0.2)]):
+        base = -0.6
+        slab(root, f"SM_Camp_Flame{i}", [(x - w, base), (x + w, base), (x + w * 0.55, base + h * 0.55),
+                                         (x + w * 0.15, base + h * 0.85), (x, base + h),
+                                         (x - w * 0.3, base + h * 0.7), (x - w * 0.6, base + h * 0.45)],
+             "fire", 0.1, y=0.1 - 0.02 * i)
+    for i, (x, z) in enumerate([(-0.2, 0.98), (0.3, 1.12), (0.05, 1.28)]):
+        ball(root, f"SM_Camp_Spark{i}", (x, z), 0.055, "hot", y=-0.2)
+    # The logs sit in front of the flames' base, so the fire burns out of the wood.
+    rod(root, "SM_Camp_Log0", (-0.78, -0.98), (0.52, -0.3), 0.13, "wood", y=-0.25)
+    rod(root, "SM_Camp_Log1", (0.78, -0.98), (-0.52, -0.3), 0.13, "wood", y=-0.34)
+    for i, x in enumerate((-0.84, -0.5, -0.17, 0.17, 0.5, 0.84)):
+        z = -0.9 + 0.08 * abs(x)
+        ball(root, f"SM_Camp_Stone{i}", (x, z), 0.17 - 0.02 * (i % 2), "iron", y=-0.45, squash=0.8)
+    return 0
+
+
+def prop_chest(root):
+    # Bank: a domed, iron-banded wooden chest with a gold lock plate.
+    lid = [(0.8, 0.12)] + arc(0, 0.12, 0.8, 0, 180, 14)[1:-1] + [(-0.8, 0.12)]
+    lid = [(x, 0.12 + (z - 0.12) * 0.62) for x, z in lid]          # domed lid
+    slab(root, "SM_Chest_Body", [(-0.8, -0.62), (0.8, -0.62), (0.8, 0.1), (-0.8, 0.1)], "wood", 0.7, bevel=0.05)
+    slab(root, "SM_Chest_Lid", lid, "wood", 0.7, bevel=0.05)
+    # Dark seams: under the lid and between the planks of the body.
+    for i, z in enumerate((0.11, -0.16, -0.4)):
+        h = 0.035 if i else 0.05
+        slab(root, f"SM_Chest_Seam{i}", [(-0.8, z - h), (0.8, z - h), (0.8, z + h), (-0.8, z + h)], "dark",
+             0.72, bevel=0)
+    for side in (-1, 1):
+        x = side * 0.52
+        top = 0.12 + math.sqrt(max(0.0, 0.64 - x * x)) * 0.62
+        band = [(x - 0.09, -0.64), (x + 0.09, -0.64), (x + 0.09, top + 0.02), (x - 0.09, top + 0.02)]
+        slab(root, f"SM_Chest_Band{side}", band, "iron", 0.76, bevel=0.02)
+    slab(root, "SM_Chest_Lock", [(-0.14, -0.22), (0.14, -0.22), (0.14, 0.24), (-0.14, 0.24)], "gold", 0.78,
+         bevel=0.02)
+    slab(root, "SM_Chest_Keyhole", [(-0.035, -0.08), (0.035, -0.08), (0.035, 0.07), (-0.035, 0.07)], "dark",
+         0.8, bevel=0)
+    return (8, 0, -16)
+
+
+# --- items: ores and logs ----------------------------------------------------------------
+import random
+
+
+def rock(parent, name, c, r, key, scale=(1, 1, 1), seed=0, subdiv=2, jitter=(0.82, 1.12)):
+    """A faceted lump: an icosphere with each vertex pushed in or out at random."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=r)
+    for v in bm.verts:
+        v.co *= rng.uniform(*jitter)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*scale, 1)), verts=bm.verts)
+    obj = finish(new_obj(name, bm, parent), key, bevel=0)
+    for p in obj.data.polygons:
+        p.use_smooth = False
+    return obj
+
+
+def cyl(parent, name, p0, p1, r0, key, r1=None, segs=16, smooth=True):
+    """A cylinder (or cone, with r1) between two 3D points."""
+    a, b = Vector(p0), Vector(p1)
+    d = b - a
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r0, radius2=r0 if r1 is None else r1,
+                          depth=d.length)
+    rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((a + b) / 2) @ rot, verts=bm.verts)
+    obj = finish(new_obj(name, bm, parent), key, bevel=0)
+    for p in obj.data.polygons:
+        p.use_smooth = smooth
+    # Keep the end caps flat even on a smooth-shaded body.
+    for p in obj.data.polygons:
+        if abs(Vector(p.normal).dot(d.normalized())) > 0.95:
+            p.use_smooth = False
+    return obj
+
+
+def on_rock(scale, dx, dz, r=1.0):
+    """A point on the front of a rock of radius r scaled by scale, in direction (dx, front, dz)."""
+    d = Vector((dx, -0.85, dz)).normalized() * r * 0.9
+    return (d.x * scale[0], d.y * scale[1], d.z * scale[2])
+
+
+# ore id -> (host rock ramp, metal ramp or None, nugget spots (dx, dz, size))
+ORES = {
+    "stone":         ("rock", None, []),
+    "coal":          ("coal", None, []),
+    "iron_ore":      ("rock", "rust", [(-0.45, 0.25, 0.27), (0.3, 0.42, 0.22), (0.15, -0.3, 0.25)]),
+    "silver_ore":    ("rock", "silver", [(-0.4, 0.3, 0.3), (0.38, 0.35, 0.26), (0.02, -0.28, 0.32)]),
+    "gold_ore":      ("rock", "gold", [(-0.35, 0.2, 0.28), (0.38, 0.4, 0.22), (0.1, -0.35, 0.24)]),
+    "cobalt_ore":    ("rockdark", "cobalt", [(-0.4, 0.25, 0.3), (0.35, 0.3, 0.26), (0.0, -0.3, 0.24)]),
+    "starmetal_ore": ("rockdark", "starmetal", []),
+}
+
+
+def make_ore(ore_id):
+    host, metal, spots = ORES[ore_id]
+
+    def prop(root):
+        scale = (1.1, 0.85, 0.95)
+        rock(root, "SM_Ore_Rock", (0, 0, 0), 1.0, host, scale, seed=sum(map(ord, ore_id)))
+        if ore_id == "stone":
+            rock(root, "SM_Ore_Pebble", (0.95, -0.35, -0.5), 0.42, host, (1.2, 0.9, 0.8), seed=5)
+        elif ore_id == "coal":
+            rock(root, "SM_Ore_Lump", (-0.95, -0.3, -0.48), 0.45, host, (1.1, 0.9, 0.85), seed=9, subdiv=1)
+        for i, (dx, dz, s) in enumerate(spots):
+            rock(root, f"SM_Ore_Nugget{i}", on_rock(scale, dx, dz), s, metal, (1.1, 0.9, 1.0), seed=i + 3,
+                 subdiv=1, jitter=(0.8, 1.15))
+        if ore_id == "starmetal_ore":
+            # Six-sided glowing crystals growing out of the dark rock.
+            for i, (dx, dz, length, r, lean) in enumerate([(0.05, 0.6, 1.15, 0.2, -8), (-0.45, 0.45, 0.8, 0.16, -38),
+                                                          (0.45, 0.4, 0.75, 0.15, 34)]):
+                base = Vector(on_rock(scale, dx, dz, 0.7))
+                axis = Vector((math.sin(math.radians(lean)), -0.25, math.cos(math.radians(lean)))).normalized()
+                mid = base + axis * length * 0.72
+                cyl(root, f"SM_Ore_Crystal{i}", base, mid, r, metal, segs=6, smooth=False)
+                cyl(root, f"SM_Ore_Tip{i}", mid, mid + axis * length * 0.28, r, metal, r1=0.0, segs=6, smooth=False)
+        return (12, 0, 18)
+    prop.__name__ = f"prop_{ore_id}"
+    return prop
+
+
+# wood -> (dark bark marks, branch stub)
+LOGS = {"pine": (False, True), "birch": (True, False), "oak": (False, True), "maple": (False, False),
+        "ash": (False, True), "cedar": (False, False), "ironwood": (False, True)}
+
+
+def make_log(wood):
+    marks, stub = LOGS[wood]
+    bark, end = f"bark_{wood}", f"end_{wood}"
+
+    def prop(root):
+        L, R = 0.95, 0.5
+        cyl(root, "SM_Log", (-L, 0, 0), (L, 0, 0), R, bark, segs=18)
+        # Cut end: pale wood, one thick dark growth ring, the heart. (A thin ring or a pith dot
+        # breaks up into a face at 32 texels.)
+        for i, (r, key) in enumerate([(R * 0.9, end), (R * 0.64, bark), (R * 0.42, end)]):
+            x = L + 0.004 + 0.006 * i
+            cyl(root, f"SM_Log_End{i}", (x, 0, 0), (x + 0.006, 0, 0), r, key, segs=18, smooth=False)
+        # Bark ridges along the log (front and top, the sides we see).
+        for i, a in enumerate((25, 70, 115, 150)):
+            y, z = -R * math.cos(math.radians(a)), R * math.sin(math.radians(a))
+            cyl(root, f"SM_Log_Ridge{i}", (-L * 0.95, y * 1.02, z * 1.02), (L * 0.9, y * 1.02, z * 1.02), 0.035,
+                bark, segs=6)
+        if stub:
+            base, top = (-0.25, -0.1, R * 0.7), (-0.4, -0.18, R + 0.28)
+            cyl(root, "SM_Log_Stub", base, top, 0.11, bark, segs=10)
+            d = (Vector(top) - Vector(base)).normalized()
+            cyl(root, "SM_Log_StubEnd", Vector(top), Vector(top) + d * 0.01, 0.08, end, segs=10, smooth=False)
+        if marks:
+            for i, (x, a) in enumerate([(-0.7, 35), (-0.3, 75), (0.2, 25), (0.55, 70), (-0.55, 115),
+                                            (0.05, 130), (0.65, 140), (-0.1, 20)]):
+                c = (x, -R * math.cos(math.radians(a)), R * math.sin(math.radians(a)))
+                rock(root, f"SM_Log_Mark{i}", c, 0.15, "birchmark", (0.45, 1.0, 1.0), seed=i, subdiv=1)
+        return (15, -30, -50)
+    prop.__name__ = f"prop_log_{wood}"
+    return prop
+
+
+def fish_outline(x0, x1, top, bot, peak, n=14):
+    """Side view of a fish body from tail (x0) to nose (x1). peak (0-1) is where it is deepest,
+    measured from the tail; the tail end keeps some depth for the tail fin to attach to."""
+    a = math.log(0.5) / math.log(peak)
+    prof = []
+    for i in range(n + 1):
+        t = i / n
+        p = math.sin(math.pi * t ** a) ** 0.85
+        prof.append((x0 + (x1 - x0) * t, max(p, 0.15) if i < n else 0.0))
+    upper = [(x, top * p) for x, p in prof]
+    lower = [(x, -bot * p) for x, p in reversed(prof[:-1])]
+    return upper + lower, prof
+
+
+# fish id -> body and markings. tail: (length, half height, notch depth).
+FISH = {
+    "raw_minnow":    dict(back="minnow", x=(-0.7, 0.75), top=0.24, bot=0.22, peak=0.55, tail=(0.36, 0.26, 0.2),
+                          dorsal=[(-0.12, 0.2), (0.12, 0.2), (-0.14, 0.38)], stripe=True, eye=0.56),
+    "raw_trout":     dict(back="trout", x=(-0.75, 0.8), top=0.3, bot=0.28, peak=0.55, tail=(0.36, 0.3, 0.1),
+                          dorsal=[(-0.06, 0.26), (0.2, 0.27), (-0.06, 0.46)], band="troutband", eye=0.6,
+                          spots=[(-0.42, 0.12), (-0.2, 0.18), (0.02, 0.12), (0.22, 0.18), (0.38, 0.1),
+                                 (-0.3, -0.04), (0.12, -0.06)]),
+    "raw_bass":      dict(back="bass", x=(-0.7, 0.75), top=0.42, bot=0.36, peak=0.62, tail=(0.32, 0.32, 0.0),
+                          dorsal=[(-0.4, 0.3), (0.3, 0.38), (0.24, 0.58), (0.1, 0.5), (0.0, 0.6), (-0.12, 0.5),
+                                  (-0.26, 0.54)], blotches=True, mouth=True, eye=0.54),
+    "raw_salmon":    dict(back="salmon", x=(-0.8, 0.8), top=0.32, bot=0.3, peak=0.55, tail=(0.38, 0.32, 0.15),
+                          dorsal=[(-0.05, 0.28), (0.18, 0.3), (-0.08, 0.48)], eye=0.62,
+                          spots=[(-0.35, 0.18), (-0.05, 0.22), (0.25, 0.2)]),
+    "raw_pike":      dict(back="pike", x=(-0.85, 0.9), top=0.2, bot=0.2, peak=0.42, tail=(0.32, 0.26, 0.12),
+                          dorsal=[(-0.62, 0.15), (-0.36, 0.17), (-0.6, 0.33)], eye=0.68, spot_key="pikespot",
+                          spots=[(-0.5, 0.06), (-0.3, 0.1), (-0.1, 0.06), (0.1, 0.1), (0.3, 0.06),
+                                 (-0.4, -0.06), (-0.2, -0.04), (0.0, -0.06), (0.2, -0.04)]),
+    "raw_tuna":      dict(back="tuna", x=(-0.62, 0.8), top=0.4, bot=0.38, peak=0.6, tail=(0.45, 0.58, 0.38),
+                          dorsal=[(0.0, 0.34), (0.26, 0.34), (-0.06, 0.62)], finlets=True, eye=0.6),
+    "raw_swordfish": dict(back="sword", x=(-0.7, 0.55), top=0.3, bot=0.27, peak=0.6, tail=(0.42, 0.5, 0.32),
+                          dorsal=[(0.04, 0.26), (0.3, 0.24), (0.06, 0.72), (-0.05, 0.62)], bill=True, eye=0.42),
+}
+
+
+def make_fish(fish_id):
+    s = FISH[fish_id]
+
+    def prop(root):
+        x0, x1 = s["x"]
+        back = s["back"]
+        outline, prof = fish_outline(x0, x1, s["top"], s["bot"], s["peak"])
+        slab(root, "SM_Fish_Body", outline, back, 0.3, bevel=0.08)
+        # Pale belly over the lower half, inset so the bevelled edge stays the back colour.
+        if back != "minnow":
+            line = [(x, -0.18 * s["bot"] * p) for x, p in prof[1:-2]]
+            under = [(x, -0.9 * s["bot"] * p) for x, p in reversed(prof[1:-2])]
+            slab(root, "SM_Fish_Belly", line + under, "belly", 0.02, y=-0.155, bevel=0)
+        h0 = 0.15 * s["top"]
+        ln, th, notch = s["tail"]
+        slab(root, "SM_Fish_Tail", [(x0 + 0.08, h0), (x0 - ln, th), (x0 - ln + notch, 0), (x0 - ln, -th),
+                                    (x0 + 0.08, -h0)], back, 0.1)
+        slab(root, "SM_Fish_Dorsal", s["dorsal"], back, 0.08, bevel=0.02)
+        px = x1 - 0.48
+        slab(root, "SM_Fish_Pectoral", [(px, -0.04), (px - 0.28, -0.16), (px - 0.2, -0.02)],
+             "finyellow" if s.get("finlets") else back, 0.04, y=-0.17, bevel=0)
+        if s.get("stripe"):
+            slab(root, "SM_Fish_Stripe", lens(x0 + 0.1, x1 - 0.2, 0.035), "dark", 0.02, y=-0.16, bevel=0)
+        if s.get("band"):
+            slab(root, "SM_Fish_Band", lens(x0 + 0.12, x1 - 0.12, 0.07, cz=0.02), s["band"], 0.02, y=-0.162,
+                 bevel=0)
+        for i, (x, z) in enumerate(s.get("spots", [])):
+            ball(root, f"SM_Fish_Spot{i}", (x, z), 0.045, s.get("spot_key", "dark"), y=-0.17, squash=0.4)
+        if s.get("blotches"):
+            for i, x in enumerate((-0.45, -0.2, 0.05, 0.3)):
+                ball(root, f"SM_Fish_Blotch{i}", (x, 0.02), 0.08, "dark", y=-0.17, squash=0.35)
+        if s.get("mouth"):
+            slab(root, "SM_Fish_Mouth", [(x1 + 0.01, -0.02), (x1 - 0.22, -0.06), (x1 - 0.02, -0.08)], "dark",
+                 0.02, y=-0.165, bevel=0)
+        if s.get("finlets"):
+            for i, x in enumerate((-0.5, -0.38, -0.26)):
+                for side in (1, -1):
+                    z = side * (0.12 + 0.05 * i)
+                    slab(root, f"SM_Fish_Finlet{i}{side}", [(x - 0.05, z), (x + 0.05, z), (x - 0.06, z + side * 0.1)],
+                         "finyellow", 0.05, bevel=0)
+            slab(root, "SM_Fish_Dorsal2", [(-0.3, 0.26), (-0.12, 0.3), (-0.32, 0.42)], "finyellow", 0.05, bevel=0)
+        if s.get("bill"):
+            rod(root, "SM_Fish_Bill", (x1 - 0.1, 0.04), (x1 + 0.7, 0.07), 0.045, back)
+        ball(root, "SM_Fish_Eye", (s["eye"], 0.06), 0.065, "dark", y=-0.16)
+        return 30   # steeper than the skill fish, so the item fills its slot
+    prop.__name__ = f"prop_{fish_id}"
+    return prop
+
+
+# --- herbs: each a sprig, recognisable on its own ----------------------------------------
+def prop_mint(root):
+    # Opposite pairs of broad, bright leaves up a square stem, small leaves at the tip.
+    rod(root, "SM_Mint_Stem", (0, -1.0), (0, 0.62), 0.045, "stem", y=0.06)
+    for i, (z, ln, h) in enumerate([(-0.62, 0.62, 0.27), (-0.18, 0.56, 0.25), (0.22, 0.46, 0.21)]):
+        leaf(root, f"SM_Mint_L{i}", (0.03, z), 28, ln, h, "mint", ridge=0.09)
+        leaf(root, f"SM_Mint_R{i}", (-0.03, z), 152, ln, h, "mint", ridge=0.09)
+    for i, ang in enumerate((60, 90, 120)):
+        leaf(root, f"SM_Mint_Top{i}", (0, 0.55), ang, 0.4, 0.15, "mint", y=-0.05, ridge=0.07)
+    return 12
+
+
+def prop_sage(root):
+    # A fan of soft, oval, grey-green leaves on three stems.
+    for j, (dx, lean) in enumerate([(-0.5, 128), (0.0, 92), (0.5, 56)]):
+        top = (dx * 1.1, 0.75 - abs(dx) * 0.3)
+        rod(root, f"SM_Sage_Stem{j}", (0, -1.0), top, 0.04, "stem", y=0.08)
+        for i, t in enumerate((0.35, 0.7)):
+            bx, bz = dx * 1.1 * t, -1.0 + (top[1] + 1.0) * t
+            for side in (-1, 1):
+                leaf(root, f"SM_Sage_L{j}{i}{side}", (bx, bz), lean + side * 42, 0.55, 0.22,
+                     "sage", y=-0.02 * i, ridge=0.08)
+        leaf(root, f"SM_Sage_Tip{j}", top, lean, 0.5, 0.2, "sage", y=-0.08, ridge=0.08)
+    return 0
+
+
+def prop_thyme(root):
+    # Woody twigs crowded with tiny dark leaves.
+    for j, (tx, tz) in enumerate([(-0.65, 0.65), (-0.05, 1.0), (0.6, 0.7)]):
+        rod(root, f"SM_Thyme_Twig{j}", (0, -1.0), (tx, tz), 0.04, "twig", y=0.05, segs=8)
+        ang = math.degrees(math.atan2(tz + 1.0, tx))
+        for i in range(7):
+            t = 0.28 + 0.12 * i
+            bx, bz = tx * t, -1.0 + (tz + 1.0) * t
+            side = 1 if i % 2 else -1
+            leaf(root, f"SM_Thyme_L{j}{i}", (bx, bz), ang + side * 50, 0.24, 0.09, "thyme", y=-0.03, ridge=0.04,
+                 n=6)
+        leaf(root, f"SM_Thyme_Tip{j}", (tx, tz), ang, 0.18, 0.08, "thyme", y=-0.04, ridge=0.04, n=6)
+    return 8
+
+
+def prop_lavender(root):
+    # Three stems, each tipped with a dense purple flower spike.
+    for j, (tx, tz) in enumerate([(-0.55, 0.45), (0.0, 0.62), (0.5, 0.42)]):
+        rod(root, f"SM_Lav_Stem{j}", (0, -1.0), (tx, tz), 0.035, "stem", y=0.04, segs=8)
+        ang = math.degrees(math.atan2(tz + 1.0, tx))
+        c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        leaf(root, f"SM_Lav_Spike{j}", (tx - c * 0.05, tz - s * 0.05), ang, 0.72, 0.13, "lavender", y=-0.04,
+             ridge=0.12)
+        # Buds bump the outline of the spike.
+        for i in range(4):
+            u = 0.12 + 0.15 * i
+            for side in (-1, 1):
+                w = 0.11 * side
+                ball(root, f"SM_Lav_Bud{j}{i}{side}", (tx + c * u - s * w, tz + s * u + c * w), 0.075, "lavender",
+                     y=-0.06)
+    for side in (-1, 1):
+        leaf(root, f"SM_Lav_Leaf{side}", (0, -0.85), 90 - side * 52, 0.65, 0.07, "stem", y=-0.08, ridge=0.04)
+    return 0
+
+
+def prop_moonpetal(root):
+    # A pale, glowing six-petalled flower on a dark stem.
+    rod(root, "SM_Moon_Stem", (0.1, -1.0), (0, 0.15), 0.045, "stem", y=0.08)
+    for side in (-1, 1):
+        leaf(root, f"SM_Moon_Leaf{side}", (0.06, -0.6), 90 - side * 55, 0.6, 0.18, "greendark", y=0.04, ridge=0.08)
+    for i in range(6):
+        leaf(root, f"SM_Moon_Petal{i}", (0, 0.4), 90 + 60 * i, 0.58, 0.22, "moon", y=-0.05, ridge=0.1)
+    ball(root, "SM_Moon_Core", (0, 0.4), 0.14, "petal", y=-0.15)
+    return 0
+
+
+def prop_bloodroot(root):
+    # The prize is the root: thick, gnarled and blood red, with a leaf and a small white flower.
+    spine = [(0.05, 0.05), (-0.08, -0.3), (0.06, -0.62), (-0.04, -1.0)]
+    for i in range(len(spine) - 1):
+        r = 0.17 - 0.04 * i
+        rod(root, f"SM_Blood_Root{i}", spine[i], spine[i + 1], r, "blood")
+        ball(root, f"SM_Blood_Knot{i}", spine[i], r * 1.08, "blood")
+    for i, (p0, p1) in enumerate([((-0.06, -0.3), (-0.48, -0.55)), ((0.05, -0.55), (0.42, -0.82)),
+                                  ((-0.06, -0.12), (-0.36, -0.2))]):
+        rod(root, f"SM_Blood_Tendril{i}", p0, p1, 0.04, "blood", y=-0.02)
+    for side in (-1, 1):
+        leaf(root, f"SM_Blood_Leaf{side}", (0.03, 0.1), 90 - side * 40, 0.7, 0.26, "green", y=0.05, ridge=0.1)
+    rod(root, "SM_Blood_FlowerStem", (0.04, 0.1), (0.06, 0.78), 0.03, "stem", y=-0.02)
+    for i in range(5):
+        leaf(root, f"SM_Blood_Petal{i}", (0.06, 0.82), 90 + 72 * i, 0.22, 0.1, "petal", y=-0.08, ridge=0.04, n=6)
+    return 12
+
+
+def prop_starbloom(root):
+    # A five-pointed golden flower that glows, on a stem with two leaves.
+    rod(root, "SM_Star_Stem", (-0.05, -1.0), (0, 0.2), 0.045, "stem", y=0.08)
+    for side in (-1, 1):
+        leaf(root, f"SM_Star_Leaf{side}", (-0.03, -0.55), 90 - side * 50, 0.6, 0.2, "green", y=0.04, ridge=0.08)
+    star = []
+    for i in range(10):
+        r = 0.72 if i % 2 == 0 else 0.3
+        a = math.radians(90 + 36 * i)
+        star.append((r * math.cos(a), 0.42 + r * math.sin(a)))
+    # No centre dot or bevel: on a 32-texel star they read as a face. The glow comes from the
+    # radial shading instead.
+    slab(root, "SM_Star_Flower", star, "starbloom", 0.14, y=-0.05, bevel=0)
+    return 0
+
+
+HERBS = {"mint": prop_mint, "sage": prop_sage, "thyme": prop_thyme, "lavender": prop_lavender,
+         "moonpetal": prop_moonpetal, "bloodroot": prop_bloodroot, "starbloom": prop_starbloom}
+
+ITEM_PROPS = ([(f"item_{o}", make_ore(o)) for o in ORES] + [(f"item_{w}_logs", make_log(w)) for w in LOGS]
+              + [(f"item_{f}", make_fish(f)) for f in FISH] + [(f"item_{h}", p) for h, p in HERBS.items()])
+
+SKILL_PROPS = [
     ("woodcutting", prop_axe), ("mining", prop_pickaxe), ("fishing", prop_fish),
     ("herbalism", prop_herbs), ("smithing", prop_anvil), ("woodworking", prop_saw),
     ("cooking", prop_pot), ("alchemy", prop_potion), ("melee", prop_sword),
     ("ranged", prop_bow), ("magic", prop_staff), ("defence", prop_shield),
 ]
+
+# Output file stem -> prop. Skill icons, then the Camp and Bank buttons in the skill list.
+PROPS = [(f"skill_{s}", build) for s, build in SKILL_PROPS] + [
+    ("nav_camp", prop_campfire), ("nav_bank", prop_chest),
+] + ITEM_PROPS
 
 # --- passes -----------------------------------------------------------------------------
 ID_COLOURS = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)]
@@ -441,8 +852,8 @@ def build_icon(skill, roots_keys):
             keymap[ty, tx] = key
 
     # Glowing parts are lit from inside, not by the sun: fire runs pale at the base to orange
-    # tips, the orb from a bright core to a blue rim.
-    for key in ("fire", "orb"):
+    # tips, the orb and the glowing flowers from a bright core to a deep rim.
+    for key in ("fire", "orb", "moon", "starbloom"):
         ys, xs = np.nonzero(keymap == key)
         if len(ys) == 0:
             continue
@@ -481,8 +892,8 @@ def build_icon(skill, roots_keys):
         out[y, x, :3] = colour
         out[y, x, 3] = 1
 
-    path = os.path.join(OUT, f"skill_{skill}.png")
-    img = bpy.data.images.new(f"skill_{skill}", ICON, ICON, alpha=True)
+    path = os.path.join(OUT, f"{skill}.png")
+    img = bpy.data.images.new(skill, ICON, ICON, alpha=True)
     img.colorspace_settings.name = "Non-Color"
     img.pixels[:] = out[::-1].ravel()
     img.filepath_raw = path
@@ -491,6 +902,14 @@ def build_icon(skill, roots_keys):
     bpy.data.images.remove(img)
     return path
 
+
+# Preview mode: ICON_PREVIEW = ["prop_herbs", ...] set before exec renders just those props,
+# named after the function, into ICON_PREVIEW_DIR, and leaves the game icons and .blend alone.
+PREVIEW = globals().get("ICON_PREVIEW")
+if PREVIEW:
+    by_stem = dict(PROPS)    # an output name (item_iron_ore) or a prop function name
+    PROPS = [(name, by_stem[name] if name in by_stem else globals()[name]) for name in PREVIEW]
+    OUT = globals()["ICON_PREVIEW_DIR"]
 
 roots = {}
 for skill, build in PROPS:
@@ -516,7 +935,8 @@ for c in scene.collection.children:
 set_pass("shade")
 
 blend = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons.blend")
-bpy.ops.wm.save_as_mainfile(filepath=blend)
-if os.path.exists(blend + "1"):
-    os.remove(blend + "1")
+if not PREVIEW:
+    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    if os.path.exists(blend + "1"):
+        os.remove(blend + "1")
 print("wrote", len(written), "icons")

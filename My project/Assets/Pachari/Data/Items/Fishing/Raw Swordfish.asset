@@ -15,4 +15,4 @@ MonoBehaviour:
   id: raw_swordfish
   displayName: Raw Swordfish
   baseValue: 60
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 4e8dbc61125fd7940a662d58ce2a02e0, type: 3}

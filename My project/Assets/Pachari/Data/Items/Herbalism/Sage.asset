@@ -15,4 +15,4 @@ MonoBehaviour:
   id: sage
   displayName: Sage
   baseValue: 3
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 19d096c5cc2c68745a5b58f8df29b283, type: 3}

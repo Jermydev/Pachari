@@ -67,7 +67,10 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="bank-grid" class="bank__grid" />
                     <ui:VisualElement name="bank-item" class="bank__item">
-                        <ui:Label name="bank-item-name" text="" class="bank__item-name" />
+                        <ui:VisualElement class="bank__item-head">
+                            <ui:Image name="bank-item-icon" class="bank__item-icon" picking-mode="Ignore" />
+                            <ui:Label name="bank-item-name" text="" class="bank__item-name" />
+                        </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
                     </ui:VisualElement>
                 </ui:VisualElement>

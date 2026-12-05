@@ -21,5 +21,38 @@ namespace Pachari.Tests
                 Assert.AreEqual(FilterMode.Point, skill.Icon.filterMode, skill.DisplayName);
             }
         }
+
+        [TestCase("nav_camp.png")]
+        [TestCase("nav_bank.png")]
+        public void CampAndBankButtonsHaveCrispPixelIcons(string file)
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + file);
+            Assert.IsNotNull(icon, $"{file} missing: run Art/Icons/build_icons.py");
+            Assert.AreEqual(32, icon.width);
+            Assert.AreEqual(32, icon.height);
+            Assert.AreEqual(FilterMode.Point, icon.filterMode);
+        }
+
+        [TestCase("mining")]
+        [TestCase("woodcutting")]
+        [TestCase("fishing")]
+        [TestCase("herbalism")]
+        public void GatheredItemsHaveCrispPixelIcons(string skillId)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            Assert.IsNotNull(database, "SkillDatabase missing: run Pachari/Create Default Skills");
+            var skill = database.Get(skillId);
+            Assert.IsNotNull(skill, skillId);
+            Assert.IsNotEmpty(skill.Actions);
+            foreach (var action in skill.Actions)
+            {
+                var item = action.Item;
+                Assert.IsNotNull(item, action.DisplayName);
+                Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py, then Pachari/Create Gathering Actions");
+                Assert.AreEqual(32, item.Icon.width, item.DisplayName);
+                Assert.AreEqual(32, item.Icon.height, item.DisplayName);
+                Assert.AreEqual(FilterMode.Point, item.Icon.filterMode, item.DisplayName);
+            }
+        }
     }
 }

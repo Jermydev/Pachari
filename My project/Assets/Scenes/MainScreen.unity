@@ -290,6 +290,8 @@ MonoBehaviour:
     figureFront: {fileID: 2800000, guid: f821c01abc7d64c4da7c34080d394305, type: 3}
     figureBack: {fileID: 2800000, guid: 0dfec24e18ce798439fe7a8261fa85c6, type: 3}
     layout: {fileID: 4900000, guid: 27bd0e48289d5284689a878630fe7649, type: 3}
+  campIcon: {fileID: 2800000, guid: 79ae2f278e002324387633e4ad1d3bde, type: 3}
+  bankIcon: {fileID: 2800000, guid: 93a001d4f0696764391d8315080228f9, type: 3}
 --- !u!114 &1039827454
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -15,4 +15,4 @@ MonoBehaviour:
   id: cobalt_ore
   displayName: Cobalt Ore
   baseValue: 35
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: d70e7e48be2320645a54893d4a97af0f, type: 3}
