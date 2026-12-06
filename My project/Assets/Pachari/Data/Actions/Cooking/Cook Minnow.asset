@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Cook Minnow
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 1
-  duration: 4
-  xp: 16
+  duration: 3
+  xp: 12
   item: {fileID: 11400000, guid: eccc8fc2e3e147d1bd5ff9a44d9c51a2, type: 2}
   quantity: 1
   ingredients:

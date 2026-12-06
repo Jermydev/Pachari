@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Hold the Crystal Gate
   skill: {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}
   requiredLevel: 30
-  duration: 12
-  xp: 100
+  duration: 3
+  xp: 25
   item: {fileID: 11400000, guid: 3a69f691f5f94a68ace80fe5d8f5df94, type: 2}
   quantity: 1
   ingredients: []

@@ -169,6 +169,7 @@ namespace Pachari.UI
             {
                 SetIcon(itemIcon, null);
                 sellButton.style.display = DisplayStyle.None;
+                sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = inventory.UsedSlots == 0
                     ? "Items you gather are stored here. Each different item uses one slot."
@@ -191,21 +192,44 @@ namespace Pachari.UI
             itemInfo.text = info;
             bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null;
             sellButton.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!canSell || sellArmedFor != selectedItemId) sellArmedFor = null;
+            sellButton.EnableInClassList("bank__sell-button--confirm", sellArmedFor != null);
             if (canSell)
             {
                 long total = n > long.MaxValue / item.BaseValue ? long.MaxValue : item.BaseValue * n;
-                sellButton.text = $"Sell all · {total:N0} gold";
+                sellButton.text = sellArmedFor != null
+                    ? $"Click again to sell {n:N0} for {total:N0} gold"
+                    : $"Sell all · {total:N0} gold";
             }
         }
+
+        // Selling can't be undone, so the first click only arms the button; a second click within
+        // a few seconds sells. Choosing another item, or waiting, puts it back.
+        private string sellArmedFor;
+        private const long SellConfirmMilliseconds = 4000;
 
         private void SellSelectedStack()
         {
             if (inventory == null || selectedItemId == null || sellItem == null) return;
+            if (sellArmedFor != selectedItemId)
+            {
+                string armed = sellArmedFor = selectedItemId;
+                RefreshSelectedItem();
+                root.schedule.Execute(() =>
+                {
+                    if (sellArmedFor != armed) return;
+                    sellArmedFor = null;
+                    if (inventory != null) RefreshSelectedItem();
+                }).StartingIn(SellConfirmMilliseconds);
+                return;
+            }
+            sellArmedFor = null;
             if (sellItem(selectedItemId, inventory.Count(selectedItemId)))
             {
                 selectedItemId = null;
                 Refresh();
             }
+            else RefreshSelectedItem();
         }
 
         /// <summary>

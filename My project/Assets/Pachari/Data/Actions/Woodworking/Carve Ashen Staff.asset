@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Carve Ashen Staff
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
   requiredLevel: 35
-  duration: 18
-  xp: 92
+  duration: 3
+  xp: 15
   item: {fileID: 11400000, guid: 2f57bc91dc1a403395ee8e8996f76b34, type: 2}
   quantity: 1
   ingredients:

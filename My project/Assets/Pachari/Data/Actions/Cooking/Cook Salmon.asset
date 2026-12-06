@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Cook Salmon
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 35
-  duration: 6.1
-  xp: 40
+  duration: 3
+  xp: 20
   item: {fileID: 11400000, guid: f6b18306b65748b9ae9e5b1b9f2ef8c7, type: 2}
   quantity: 1
   ingredients:

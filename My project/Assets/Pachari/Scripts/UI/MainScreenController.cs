@@ -87,6 +87,19 @@ namespace Pachari.UI
         private GameSession currentSession;
         private float farmingRefreshTimer;
         private float forecastRefreshTimer;
+        private bool forecastDirty;
+        // The skill whose worker is on the scene (null: none). The stage is laid out only when it changes.
+        private string ambientShownFor;
+        private readonly List<ForecastRow> forecastRows = new();
+        private Label forecastEmpty;
+        private static readonly List<string> GoalLevelChoices = BuildGoalLevelChoices();
+
+        private sealed class ForecastRow
+        {
+            public VisualElement Root;
+            public Image Icon;
+            public Label Fallback, Name, Rate;
+        }
         private bool updatingForecastPickers;
         // One action completion changes the bank several times (ingredients out, output in);
         // the panels that depend on it are refreshed once, on the next frame.
@@ -163,6 +176,11 @@ namespace Pachari.UI
             forecastEta = root.Q<Label>("forecast-eta");
             forecastMethod = root.Q<Label>("forecast-method");
             forecastOutputList = root.Q("forecast-output-list");
+            // Output rows are reused between refreshes; start again with a fresh (or re-enabled) tree.
+            forecastOutputList?.Clear();
+            forecastRows.Clear();
+            forecastEmpty = null;
+            ambientShownFor = null;
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -288,16 +306,23 @@ namespace Pachari.UI
                     RefreshFarmingPlots();
                 }
             }
-            if (selected != null)
+            // The forecast strip only shows while the skill is running. XP and equipment changes
+            // mark it dirty: it is redrawn at most four times a second, and once a second otherwise.
+            if (selected != null && IsForecastShown)
             {
                 forecastRefreshTimer += Time.unscaledDeltaTime;
-                if (forecastRefreshTimer >= 1f)
+                if (forecastRefreshTimer >= (forecastDirty ? 0.25f : 1f))
                 {
                     forecastRefreshTimer = 0f;
                     RefreshSkillForecast();
                 }
             }
         }
+
+        private bool IsForecastShown => skillForecast != null && skillForecast.style.display == DisplayStyle.Flex;
+
+        /// <summary>Asks for a forecast redraw on a coming frame instead of straight away.</summary>
+        private void QueueForecastRefresh() => forecastDirty = true;
 
         // Sound ------------------------------------------------------------------------------
 
@@ -637,6 +662,7 @@ namespace Pachari.UI
             campRow?.RemoveFromClassList("skill-row--selected");
             skillDetailHost.style.display = DisplayStyle.None;
             skillForecast.style.display = DisplayStyle.None;
+            ambientShownFor = null; // the next skill opened sets its worker and strip up again
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
@@ -897,8 +923,9 @@ namespace Pachari.UI
 
         private void OnFarmingChanged()
         {
-            if (IsFarmingShown) RefreshFarmingPlots();
-            if (IsFarmingShown) RefreshSkillForecast();
+            if (!IsFarmingShown) return;
+            RefreshFarmingPlots();
+            QueueForecastRefresh();
         }
 
         private void OnEquipmentChanged(string skillId)
@@ -906,7 +933,7 @@ namespace Pachari.UI
             if (selected != null && selected.Id == skillId)
             {
                 RefreshEquipment();
-                RefreshSkillForecast();
+                QueueForecastRefresh();
             }
             RefreshCards();
         }
@@ -1095,11 +1122,14 @@ namespace Pachari.UI
                 forecastActionPicker.SetEnabled(false);
             }
 
-            forecastGoalLevels.Clear();
-            for (int level = 2; level <= XpTable.MaxLevel; level++) forecastGoalLevels.Add(level);
-            forecastTargetPicker.choices = forecastGoalLevels.Select(level => $"Level {level}").ToList();
+            // The level list never changes: it is built once and shared, not rebuilt per skill.
+            if (forecastGoalLevels.Count == 0)
+                for (int level = 2; level <= XpTable.MaxLevel; level++) forecastGoalLevels.Add(level);
+            if (forecastTargetPicker.choices != GoalLevelChoices) forecastTargetPicker.choices = GoalLevelChoices;
             int currentLevel = playerSkills.GetLevel(selected.Id);
-            if (!forecastGoalBySkill.TryGetValue(selected.Id, out int goalLevel))
+            // A goal that has been reached moves on to the next ten levels.
+            if (!forecastGoalBySkill.TryGetValue(selected.Id, out int goalLevel)
+                || goalLevel <= currentLevel && currentLevel < XpTable.MaxLevel)
                 goalLevel = Mathf.Min(XpTable.MaxLevel, currentLevel + 10);
             goalLevel = Mathf.Clamp(goalLevel, 2, XpTable.MaxLevel);
             forecastGoalBySkill[selected.Id] = goalLevel;
@@ -1134,14 +1164,19 @@ namespace Pachari.UI
             if (index < 0) return;
             forecastActionBySkill[selected.Id] = action.Id;
             if (forecastActionPicker.index != index) forecastActionPicker.index = index;
-            RefreshSkillForecast();
+            QueueForecastRefresh();
         }
+
+        private readonly Dictionary<string, (ItemDefinition item, double rate)> forecastOutputs = new();
+        private readonly List<(ItemDefinition item, double rate)> sortedForecastOutputs = new();
 
         private void RefreshSkillForecast()
         {
-            if (selected == null || playerSkills == null || forecastOutputList == null) return;
-            forecastOutputList.Clear();
-            var outputs = new Dictionary<string, (ItemDefinition item, double rate)>();
+            forecastDirty = false;
+            // Hidden while the skill is idle: it is redrawn when it next appears.
+            if (selected == null || playerSkills == null || forecastOutputList == null || !IsForecastShown) return;
+            var outputs = forecastOutputs;
+            outputs.Clear();
             double xpPerHour = 0;
             string method = "";
 
@@ -1240,14 +1275,37 @@ namespace Pachari.UI
                 forecastEta.text = $"~{FormatForecastDuration(xpRemaining * 3600.0 / xpPerHour)} to level {goalLevel}";
             forecastMethod.text = method;
 
-            foreach (var output in outputs.Values.OrderBy(o => o.item.DisplayName))
-                AddForecastOutputCard(output.item, output.rate);
-            if (outputs.Count == 0)
+            // Rows are kept and refilled, not rebuilt: this runs every second while a skill works.
+            sortedForecastOutputs.Clear();
+            sortedForecastOutputs.AddRange(outputs.Values);
+            sortedForecastOutputs.Sort((a, b) => string.CompareOrdinal(a.item.DisplayName, b.item.DisplayName));
+            for (int i = 0; i < sortedForecastOutputs.Count; i++)
             {
-                var empty = new Label("No item output expected at this rate.");
-                empty.AddToClassList("skill-forecast__empty");
-                forecastOutputList.Add(empty);
+                if (i == forecastRows.Count) forecastRows.Add(CreateForecastRow());
+                FillForecastRow(forecastRows[i], sortedForecastOutputs[i].item, sortedForecastOutputs[i].rate);
             }
+            for (int i = sortedForecastOutputs.Count; i < forecastRows.Count; i++)
+                SetDisplay(forecastRows[i].Root, false);
+            if (forecastEmpty == null)
+            {
+                forecastEmpty = new Label("No item output expected at this rate.");
+                forecastEmpty.AddToClassList("skill-forecast__empty");
+                forecastOutputList.Add(forecastEmpty);
+            }
+            SetDisplay(forecastEmpty, sortedForecastOutputs.Count == 0);
+        }
+
+        private static void SetDisplay(VisualElement element, bool shown)
+        {
+            var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (element.style.display != display) element.style.display = display;
+        }
+
+        private static List<string> BuildGoalLevelChoices()
+        {
+            var choices = new List<string>();
+            for (int level = 2; level <= XpTable.MaxLevel; level++) choices.Add($"Level {level}");
+            return choices;
         }
 
         private static bool IsCombatSkill(string skillId) =>
@@ -1262,32 +1320,44 @@ namespace Pachari.UI
             else outputs[item.Id] = (item, rate);
         }
 
-        private void AddForecastOutputCard(ItemDefinition item, double rate)
+        private ForecastRow CreateForecastRow()
         {
-            var row = new VisualElement();
-            row.AddToClassList("skill-forecast__item");
-            if (item.Icon != null)
+            var row = new ForecastRow
             {
-                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                icon.AddToClassList("skill-forecast__item-icon");
-                row.Add(icon);
-            }
-            else
-            {
-                var fallback = new Label(string.IsNullOrEmpty(item.DisplayName) ? "?" : item.DisplayName.Substring(0, 1));
-                fallback.AddToClassList("skill-forecast__item-fallback");
-                row.Add(fallback);
-            }
+                Root = new VisualElement(),
+                Icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore },
+                Fallback = new Label(),
+                Name = new Label(),
+                Rate = new Label(),
+            };
+            row.Root.AddToClassList("skill-forecast__item");
+            row.Icon.AddToClassList("skill-forecast__item-icon");
+            row.Fallback.AddToClassList("skill-forecast__item-fallback");
             var text = new VisualElement();
             text.AddToClassList("skill-forecast__item-details");
-            var name = new Label(item.DisplayName);
-            name.AddToClassList("skill-forecast__item-name");
-            var amount = new Label($"{FormatForecastRate(rate)} / hr");
-            amount.AddToClassList("skill-forecast__item-rate");
-            text.Add(name);
-            text.Add(amount);
-            row.Add(text);
-            forecastOutputList.Add(row);
+            row.Name.AddToClassList("skill-forecast__item-name");
+            row.Rate.AddToClassList("skill-forecast__item-rate");
+            text.Add(row.Name);
+            text.Add(row.Rate);
+            row.Root.Add(row.Icon);
+            row.Root.Add(row.Fallback);
+            row.Root.Add(text);
+            // Before the "no output" label, so that label stays last.
+            if (forecastEmpty != null) forecastOutputList.Insert(forecastOutputList.IndexOf(forecastEmpty), row.Root);
+            else forecastOutputList.Add(row.Root);
+            return row;
+        }
+
+        private static void FillForecastRow(ForecastRow row, ItemDefinition item, double rate)
+        {
+            SetDisplay(row.Root, true);
+            bool hasIcon = item.Icon != null;
+            if (row.Icon.image != item.Icon) row.Icon.image = item.Icon;
+            SetDisplay(row.Icon, hasIcon);
+            SetDisplay(row.Fallback, !hasIcon);
+            if (!hasIcon) row.Fallback.text = string.IsNullOrEmpty(item.DisplayName) ? "?" : item.DisplayName.Substring(0, 1);
+            row.Name.text = item.DisplayName;
+            row.Rate.text = $"{FormatForecastRate(rate)} / hr";
         }
 
         private static string FormatForecastRate(double rate)
@@ -1369,30 +1439,41 @@ namespace Pachari.UI
             if (action != null && selected != null && action.Skill.Id == selected.Id)
                 SetForecastAction(action);
             else
-                RefreshSkillForecast();
+                QueueForecastRefresh();
         }
 
+        /// <summary>
+        /// Runs every frame. The worker and the forecast strip are only shown, hidden and laid out
+        /// when the running skill changes; on other frames only the worker's pulse is updated
+        /// (a scale change repaints, a display or size change re-lays out the panel).
+        /// </summary>
         private void UpdateAmbientActivity()
         {
             if (actionActorStage == null) return;
-            bool active = IsAmbientActivityActive();
-            skillDetail?.EnableInClassList("detail--activity-running", active);
-            actionActorStage.style.display = DisplayStyle.None;
-            if (skillForecast != null)
-                skillForecast.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!active || selected == null || actionActorImage == null) return;
-
-            if (!ambientActorTextures.TryGetValue(selected.Id, out var texture))
+            string shownFor = IsAmbientActivityActive() ? selected.Id : null;
+            if (shownFor != ambientShownFor)
             {
-                texture = Resources.Load<Texture2D>($"Pachari/SkillActors/{selected.Id}");
-                if (texture == null) texture = selected.ActionCharacter;
-                if (texture != null) ambientActorTextures[selected.Id] = texture;
-            }
-            if (texture == null) return;
+                ambientShownFor = shownFor;
+                bool active = shownFor != null;
+                skillDetail?.EnableInClassList("detail--activity-running", active);
+                if (skillForecast != null) SetDisplay(skillForecast, active);
+                if (active) QueueForecastRefresh();
 
-            ConfigureAmbientActor(selected.Id);
-            actionActorImage.image = texture;
-            actionActorStage.style.display = DisplayStyle.Flex;
+                Texture2D texture = null;
+                if (active && actionActorImage != null && !ambientActorTextures.TryGetValue(shownFor, out texture))
+                {
+                    texture = Resources.Load<Texture2D>($"Pachari/SkillActors/{shownFor}");
+                    if (texture == null) texture = selected.ActionCharacter;
+                    if (texture != null) ambientActorTextures[shownFor] = texture;
+                }
+                if (texture != null)
+                {
+                    ConfigureAmbientActor(shownFor);
+                    actionActorImage.image = texture;
+                }
+                SetDisplay(actionActorStage, texture != null);
+            }
+            if (ambientShownFor == null || actionActorStage.style.display != DisplayStyle.Flex) return;
 
             // A restrained pulse keeps the cutout alive without turning the scene into a UI panel.
             float phase = runner?.Current?.Skill?.Id == selected.Id
@@ -1433,7 +1514,12 @@ namespace Pachari.UI
         {
             if (selected == null) return false;
             if (selected.Id == "farming")
-                return farming != null && farming.AllPlots.Any(plot => !string.IsNullOrEmpty(plot.cropId));
+            {
+                // A plain loop: this runs every frame, and LINQ over the plots allocates each time.
+                for (int i = 0; farming != null && i < farming.PlotCount; i++)
+                    if (!string.IsNullOrEmpty(farming.GetPlot(i).cropId)) return true;
+                return false;
+            }
             if (IsCombatSkill(selected.Id))
                 return combat != null && combat.IsActive && (combat.ActiveSkillId == selected.Id || selected.Id == "defence");
             return runner?.Current?.Skill?.Id == selected.Id;
@@ -1462,7 +1548,7 @@ namespace Pachari.UI
                     RefreshCards();
                     BuildSkillForecast();
                 }
-                else RefreshSkillForecast();
+                else QueueForecastRefresh(); // XP lands on every blow and action: redraw once, later
                 if (skillId == "farming" && oldLevel != newLevel) BuildFarmingPlots();
             }
             if (oldLevel != newLevel) RefreshTotal();

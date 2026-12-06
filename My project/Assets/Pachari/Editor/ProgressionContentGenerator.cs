@@ -94,6 +94,11 @@ namespace Pachari.Editor
             void Add(SkillDefinition owner, string id, string name, int level, float seconds, int xp, ItemDefinition output,
                 RecipeIngredient[] recipe = null, SkillDefinition secondary = null, int secondaryXp = 0, int quantity = 1)
             {
+                // Every action takes PachariSetup.ActionSeconds; the times and XP written below are the
+                // pacing reference, scaled so XP per second stays the same.
+                xp = PachariSetup.XpForActionSeconds(xp, seconds);
+                secondaryXp = PachariSetup.XpForActionSeconds(secondaryXp, seconds);
+                seconds = PachariSetup.ActionSeconds;
                 string folder = $"{ActionsRoot}/{owner.DisplayName}";
                 EnsureFolder(folder);
                 string path = $"{folder}/{name}.asset";

@@ -50,6 +50,19 @@ namespace Pachari.Editor
         private static readonly int[] TierXp = { 5, 8, 11, 38, 220, 1430, 10070 };
         private static readonly int[] TierValue = { 1, 3, 6, 12, 20, 35, 60 };
 
+        // Every action in the game takes a flat 3 seconds. TierSeconds and TierXp above are the
+        // pacing reference (the XP per second each tier earns); the XP per action is scaled down to
+        // fit 3 seconds, so XP per second, and the ~30 days to 99, stay the same.
+        public const float ActionSeconds = 3f;
+
+        /// <summary>XP per action that keeps the XP per second of an action that took <paramref name="seconds"/>.</summary>
+        public static int XpForActionSeconds(int xp, float seconds) =>
+            xp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(xp * ActionSeconds / seconds));
+
+        private static float TierDuration(string skillId, int tier) => ActionSeconds;
+
+        private static int TierXpFor(string skillId, int tier) => XpForActionSeconds(TierXp[tier], TierSeconds[tier]);
+
         // skill id -> verb for action names, then one item per tier.
         private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
         {
@@ -104,18 +117,20 @@ namespace Pachari.Editor
                     string target = itemName.Replace("Raw ", "").Replace(" Logs", "");
                     string actionName = $"{verb} {target}";
                     string actionPath = $"{actionFolder}/{actionName}.asset";
-                    float duration = skillId == "woodcutting" ? 3f : TierSeconds[tier];
+                    float duration = TierDuration(skillId, tier);
+                    int xp = TierXpFor(skillId, tier);
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
                     if (action == null)
                     {
                         action = ScriptableObject.CreateInstance<Pachari.Skills.SkillAction>();
                         action.EditorInit($"{skillId}.{Slug(target)}", actionName, skill, TierLevels[tier],
-                            duration, TierXp[tier], item);
+                            duration, xp, item);
                         AssetDatabase.CreateAsset(action, actionPath);
                     }
-                    else if (skillId == "woodcutting")
+                    else
                     {
-                        action.EditorSetBalance(TierLevels[tier], duration, TierXp[tier]);
+                        // Existing actions follow the table too, so they keep the 3-second pacing.
+                        action.EditorSetBalance(TierLevels[tier], duration, xp);
                         EditorUtility.SetDirty(action);
                     }
                     actions.Add(action);
@@ -148,8 +163,7 @@ namespace Pachari.Editor
                     {
                         var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(AssetDatabase.GUIDToAssetPath(guid));
                         if (action == null || action.Id != $"{skillId}.{Slug(target)}") continue;
-                        float duration = skillId == "woodcutting" ? 3f : TierSeconds[tier];
-                        action.EditorSetBalance(TierLevels[tier], duration, TierXp[tier]);
+                        action.EditorSetBalance(TierLevels[tier], TierDuration(skillId, tier), TierXpFor(skillId, tier));
                         EditorUtility.SetDirty(action);
                         updated++;
                     }

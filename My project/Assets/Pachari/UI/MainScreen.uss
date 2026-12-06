@@ -1010,70 +1010,25 @@
     align-self: flex-start;
 }
 
-/* Active skill art sits over the painted scene; it never takes up layout space. */
-.action-ambient {
-    display: none;
-    position: absolute;
-    right: 20px;
-    top: 315px;
-    width: 176px;
-    height: 184px;
-    overflow: visible;
-    background-color: rgba(0, 0, 0, 0);
-    opacity: 0.92;
-}
+/* While a skill runs, its action cards turn see-through so the worker on the scene shows. */
 .detail--activity-running .action-card {
     background-color: rgba(33, 36, 42, 0.68);
 }
 .detail--activity-running .action-card:hover {
     background-color: rgba(48, 52, 59, 0.84);
 }
-.action-ambient__actor {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 172px;
-    height: 184px;
-}
-.action-ambient__spark {
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    background-color: rgb(226, 191, 99);
-    border-width: 1px;
-    border-color: rgba(255, 234, 168, 0.72);
-}
-.action-ambient__spark--one {
-    left: 20px;
-    top: 58px;
-}
-.action-ambient__spark--two {
-    left: 43px;
-    top: 31px;
-    width: 3px;
-    height: 3px;
-}
-.action-ambient__spark--three {
-    left: 13px;
-    top: 91px;
-    width: 4px;
-    height: 4px;
-}
-.action-ambient--gathering .action-ambient__spark {
-    background-color: rgb(138, 207, 123);
-    border-color: rgb(205, 239, 150);
-}
-.action-ambient--crafting .action-ambient__spark {
-    background-color: rgb(232, 157, 71);
-    border-color: rgb(255, 211, 121);
-}
-.action-ambient--combat .action-ambient__spark {
-    background-color: rgb(229, 102, 82);
-    border-color: rgb(255, 173, 119);
-}
 .bank__sell-button {
     align-self: flex-start;
     margin-top: 10px;
+}
+/* Armed for a second click: selling can't be undone. */
+.bank__sell-button--confirm {
+    background-color: rgb(122, 46, 38);
+    border-color: rgb(196, 92, 72);
+    color: rgb(255, 226, 210);
+}
+.bank__sell-button--confirm:hover {
+    background-color: rgb(146, 56, 46);
 }
 
 /* Combat and dungeon encounter screens ---------------------------------- */
@@ -1162,7 +1117,8 @@
     font-size: 12px;
 }
 .combat-style > .unity-base-field__input,
-.farm-plot__crop > .unity-base-field__input {
+.farm-plot__crop > .unity-base-field__input,
+.skill-forecast__picker > .unity-base-field__input {
     flex-grow: 1;
     background-color: rgb(27, 32, 39);
     border-color: rgb(81, 91, 93);
@@ -1170,12 +1126,14 @@
     border-radius: 3px;
 }
 .combat-style .unity-base-popup-field__text,
-.farm-plot__crop .unity-base-popup-field__text {
+.farm-plot__crop .unity-base-popup-field__text,
+.skill-forecast__picker .unity-base-popup-field__text {
     flex-grow: 1;
     color: rgb(224, 219, 202);
 }
 .combat-style .unity-base-popup-field__arrow,
-.farm-plot__crop .unity-base-popup-field__arrow {
+.farm-plot__crop .unity-base-popup-field__arrow,
+.skill-forecast__picker .unity-base-popup-field__arrow {
     -unity-background-image-tint-color: rgb(214, 186, 112);
 }
 .encounter-kicker {
@@ -1514,132 +1472,6 @@
     background-color: rgb(13, 16, 18);
 }
 
-/* Skill action forecast and yield strip --------------------------------- */
-.skill-forecast {
-    margin-top: 20px;
-    padding: 15px 17px;
-    background-color: rgba(13, 17, 21, 0.92);
-    border-width: 1px;
-    border-color: rgb(76, 77, 67);
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(136, 105, 58);
-    border-radius: 4px;
-}
-.skill-forecast__heading {
-    margin-bottom: 10px;
-}
-.skill-forecast__title {
-    color: rgb(230, 210, 161);
-    font-size: 17px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-forecast__subheading,
-.skill-forecast__method {
-    color: rgb(155, 164, 162);
-    font-size: 12px;
-}
-.skill-forecast__controls {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-.skill-forecast__picker {
-    width: 240px;
-    margin: 0 10px 8px 0;
-    color: rgb(223, 219, 204);
-    background-color: rgb(28, 33, 37);
-    border-color: rgb(76, 83, 79);
-}
-.skill-forecast__picker--goal {
-    width: 160px;
-}
-.skill-forecast__metric {
-    min-width: 145px;
-    padding: 5px 12px 7px 12px;
-    margin: 0 9px 8px 0;
-    background-color: rgb(24, 29, 32);
-    border-left-width: 2px;
-    border-left-color: rgb(116, 127, 91);
-}
-.skill-forecast__metric--eta {
-    flex-grow: 1;
-    min-width: 190px;
-    border-left-color: rgb(177, 132, 67);
-}
-.skill-forecast__metric-caption {
-    color: rgb(139, 150, 149);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-forecast__metric-value {
-    color: rgb(239, 229, 201);
-    font-size: 15px;
-    -unity-font-style: bold;
-}
-.skill-forecast__method {
-    margin: 0 0 10px 2px;
-    white-space: normal;
-}
-.skill-forecast__items-title {
-    color: rgb(194, 172, 119);
-    font-size: 11px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-}
-.skill-forecast__items {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-.skill-forecast__item {
-    flex-direction: row;
-    align-items: center;
-    min-height: 42px;
-    padding: 4px 9px 4px 5px;
-    margin: 0 7px 6px 0;
-    background-color: rgba(34, 39, 38, 0.94);
-    border-width: 1px;
-    border-color: rgb(65, 72, 65);
-    border-radius: 3px;
-}
-.skill-forecast__item-icon {
-    width: 32px;
-    height: 32px;
-    margin-right: 7px;
-}
-.skill-forecast__item-label {
-    color: rgb(220, 218, 201);
-    font-size: 12px;
-    -unity-font-style: bold;
-}
-.skill-forecast__item-details {
-    min-width: 80px;
-}
-.skill-forecast__item-name {
-    color: rgb(218, 216, 199);
-    font-size: 11px;
-    -unity-font-style: bold;
-}
-.skill-forecast__item-rate {
-    color: rgb(164, 197, 143);
-    font-size: 12px;
-}
-.skill-forecast__item-fallback {
-    width: 32px;
-    height: 32px;
-    margin-right: 7px;
-    color: rgb(231, 216, 176);
-    background-color: rgb(45, 51, 47);
-    -unity-text-align: middle-center;
-    -unity-font-style: bold;
-}
-.skill-forecast__empty {
-    color: rgb(151, 159, 156);
-    font-size: 12px;
-}
-
 /* Fixed layered scene for skills: scenery first, then the worker, then all skill UI. */
 .skill-detail-host {
     position: relative;
@@ -1711,6 +1543,10 @@
     border-top-color: rgb(92, 83, 61);
     border-bottom-width: 2px;
     border-bottom-color: rgb(136, 105, 58);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-color: rgb(76, 77, 67);
+    border-right-color: rgb(76, 77, 67);
     border-radius: 0;
 }
 .skill-forecast__action {
@@ -1727,9 +1563,21 @@
     width: 140px;
     min-width: 120px;
     margin: 0 8px 0 0;
+    flex-direction: column;
+    align-items: stretch;
     color: rgb(223, 219, 204);
-    background-color: rgb(28, 33, 37);
-    border-color: rgb(76, 83, 79);
+}
+/* The label sits above the field as a small caption, like the metrics beside it: Unity's
+   default label width left the field itself no room in a strip this narrow. */
+.skill-forecast__picker > .unity-base-field__label {
+    min-width: 0;
+    width: auto;
+    margin: 0 0 2px 0;
+    padding: 0;
+    color: rgb(139, 150, 149);
+    font-size: 9px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
 }
 .skill-forecast__picker--goal {
     width: 132px;
@@ -1807,6 +1655,10 @@
     width: 28px;
     height: 28px;
     margin-right: 5px;
+    color: rgb(231, 216, 176);
+    background-color: rgb(45, 51, 47);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
 }
 .skill-forecast__empty {
     color: rgb(151, 159, 156);

@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Challenge Bandit Scout
   skill: {fileID: 11400000, guid: 5fe737953f6b0b144a78e0144f643a5b, type: 2}
   requiredLevel: 15
-  duration: 8
-  xp: 55
+  duration: 3
+  xp: 21
   item: {fileID: 11400000, guid: 0133199f9d8940f6a067b8d7b36357b1, type: 2}
   quantity: 1
   ingredients: []
   secondaryXpSkill: {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}
-  secondaryXp: 18
+  secondaryXp: 7

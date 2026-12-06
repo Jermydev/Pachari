@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Brew Moonpetal Elixir
   skill: {fileID: 11400000, guid: bf81363667db2624b986cf03fb8f1056, type: 2}
   requiredLevel: 25
-  duration: 13
-  xp: 70
+  duration: 3
+  xp: 16
   item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
   quantity: 1
   ingredients:

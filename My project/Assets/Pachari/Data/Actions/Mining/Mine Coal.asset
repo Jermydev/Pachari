@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Mine Coal
   skill: {fileID: 11400000, guid: 73a62ecd57075e446814062e46ede218, type: 2}
   requiredLevel: 10
-  duration: 3.5
-  xp: 8
+  duration: 3
+  xp: 7
   item: {fileID: 11400000, guid: 4c9ee63d22127cd4281b73b2e08b5148, type: 2}
   quantity: 1

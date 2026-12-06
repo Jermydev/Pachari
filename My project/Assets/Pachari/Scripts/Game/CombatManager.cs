@@ -65,8 +65,10 @@ namespace Pachari.Game
         public double EstimatedXpPerHour(string skillId)
         {
             if (!IsActive || CurrentEnemy == null) return 0;
+            // Defence earns XP from each blow taken and from each defeat, as in Tick and OnEnemyDefeated.
             if (skillId == "defence")
-                return Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * 3600.0 / CurrentEnemy.AttackInterval;
+                return Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * 3600.0 / CurrentEnemy.AttackInterval
+                    + Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * EstimatedKillsPerHour;
             if (skillId != ActiveSkillId) return 0;
             int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
             double xpPerDefeat = System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
