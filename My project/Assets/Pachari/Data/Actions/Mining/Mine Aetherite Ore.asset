@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Mine Aetherite Ore
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: mining.aetherite_ore
+  displayName: Mine Aetherite Ore
+  skill: {fileID: 11400000, guid: 73a62ecd57075e446814062e46ede218, type: 2}
+  requiredLevel: 90
+  duration: 3
+  xp: 6854
+  item: {fileID: 11400000, guid: ec3bb7e39c7d47341a6de54a22ca19c5, type: 2}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0

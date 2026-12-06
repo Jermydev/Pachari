@@ -17,6 +17,9 @@ MonoBehaviour:
   skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
   requiredLevel: 50
   duration: 3
-  xp: 132
+  xp: 78
   item: {fileID: 11400000, guid: 111f184ee3f95654a9fdcf3d7e4a78af, type: 2}
   quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0

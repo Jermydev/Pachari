@@ -593,14 +593,16 @@
     justify-content: space-between;
     margin-bottom: 4px;
 }
+/* A name too long for a narrow window is cut with "…" (the full name is its tooltip). */
 .action-card__name {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     font-size: 19px;
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
-}
-.action-card__level {
-    font-size: 15px;
-    color: rgb(170, 174, 186);
 }
 .action-card__info {
     font-size: 15px;
@@ -1443,6 +1445,8 @@
 }
 .action-card__labels {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
 }
 .action-card__icon-frame {
     position: relative;

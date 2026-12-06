@@ -42,34 +42,38 @@ namespace Pachari.Editor
         private const string ItemsFolder = "Assets/Pachari/Data/Items";
         private const string ActionsFolder = "Assets/Pachari/Data/Actions";
 
-        // Shared per-tier numbers for gathering. Tier n unlocks at TierLevels[n].
-        private static readonly int[] TierLevels = { 1, 10, 20, 35, 50, 65, 80 };
-        private static readonly float[] TierSeconds = { 3f, 3.5f, 4f, 4.5f, 5f, 5.5f, 6f };
-        // XP per action, fitted with XpTable so levels 1-40 take ~1 day, 40-60 ~3 days,
-        // 60-80 ~7 days and 80-99 ~13.5 days when always using the best unlocked tier.
-        private static readonly int[] TierXp = { 5, 8, 11, 38, 220, 1430, 10070 };
-        private static readonly int[] TierValue = { 1, 3, 6, 12, 20, 35, 60 };
-
-        // Every action in the game takes a flat 3 seconds. TierSeconds and TierXp above are the
-        // pacing reference (the XP per second each tier earns); the XP per action is scaled down to
-        // fit 3 seconds, so XP per second, and the ~30 days to 99, stay the same.
+        // Every action in the game takes a flat 3 seconds.
         public const float ActionSeconds = 3f;
 
         /// <summary>XP per action that keeps the XP per second of an action that took <paramref name="seconds"/>.</summary>
         public static int XpForActionSeconds(int xp, float seconds) =>
             xp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(xp * ActionSeconds / seconds));
 
+        // Shared per-tier numbers for gathering: 14 tiers, tier n unlocks at TierLevels[n].
+        private static readonly int[] TierLevels = { 1, 5, 10, 15, 20, 27, 35, 42, 50, 57, 65, 72, 80, 90 };
+        // XP per 3-second action, fitted with XpTable so levels 1-40 take ~1.25 days, 40-60 ~3.75,
+        // 60-80 ~8.75 and 80-99 ~16.9 (~30 days to 99) when always using the best unlocked tier.
+        private static readonly int[] TierXp = { 5, 6, 7, 8, 9, 10, 18, 36, 78, 169, 382, 936, 2495, 6854 };
+        private static readonly int[] TierValue = { 1, 2, 3, 4, 6, 9, 12, 16, 20, 27, 35, 46, 60, 80 };
+
         private static float TierDuration(string skillId, int tier) => ActionSeconds;
 
-        private static int TierXpFor(string skillId, int tier) => XpForActionSeconds(TierXp[tier], TierSeconds[tier]);
+        private static int TierXpFor(string skillId, int tier) => TierXp[tier];
 
-        // skill id -> verb for action names, then one item per tier.
+        // skill id -> verb for action names, then one item per tier. Item icons are
+        // Art/Icons/item_<id>.png, drawn by Art/Icons/build_icons.py in Blender.
         private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
         {
-            ("mining", "Mine", new[] { "Stone", "Coal", "Iron Ore", "Silver Ore", "Gold Ore", "Cobalt Ore", "Starmetal Ore" }),
-            ("woodcutting", "Chop", new[] { "Pine Logs", "Birch Logs", "Oak Logs", "Maple Logs", "Ash Logs", "Cedar Logs", "Ironwood Logs" }),
-            ("fishing", "Catch", new[] { "Raw Minnow", "Raw Trout", "Raw Bass", "Raw Salmon", "Raw Pike", "Raw Tuna", "Raw Swordfish" }),
-            ("herbalism", "Pick", new[] { "Mint", "Sage", "Thyme", "Lavender", "Moonpetal", "Bloodroot", "Starbloom" }),
+            ("mining", "Mine", new[] { "Stone", "Copper Ore", "Coal", "Tin Ore", "Iron Ore", "Quartz", "Silver Ore",
+                "Obsidian", "Gold Ore", "Bloodstone", "Cobalt Ore", "Voidstone", "Starmetal Ore", "Aetherite Ore" }),
+            ("woodcutting", "Chop", new[] { "Pine Logs", "Willow Logs", "Birch Logs", "Elm Logs", "Oak Logs", "Yew Logs",
+                "Maple Logs", "Blackthorn Logs", "Ash Logs", "Redwood Logs", "Cedar Logs", "Ghostwood Logs",
+                "Ironwood Logs", "Elderwood Logs" }),
+            ("fishing", "Catch", new[] { "Raw Minnow", "Raw Perch", "Raw Trout", "Raw Carp", "Raw Bass", "Raw Eel",
+                "Raw Salmon", "Raw Catfish", "Raw Pike", "Raw Sturgeon", "Raw Tuna", "Raw Marlin", "Raw Swordfish",
+                "Raw Gloomfin" }),
+            ("herbalism", "Pick", new[] { "Mint", "Nettle", "Sage", "Chamomile", "Thyme", "Rosemary", "Lavender",
+                "Wolfsbane", "Moonpetal", "Nightshade", "Bloodroot", "Ghostcap", "Starbloom", "Embervine" }),
         };
 
         [MenuItem("Pachari/Create Gathering Actions")]
@@ -147,7 +151,7 @@ namespace Pachari.Editor
 
         /// <summary>
         /// Re-applies the tier table (unlock level, seconds, XP) to the generated gathering actions.
-        /// Run after changing TierLevels, TierSeconds or TierXp. Overwrites hand edits to those three fields.
+        /// Run after changing TierLevels or TierXp. Overwrites hand edits to the unlock level, seconds and XP.
         /// </summary>
         [MenuItem("Pachari/Apply Gathering Tier Balance")]
         public static int ApplyGatheringTierBalance()

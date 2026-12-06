@@ -974,15 +974,13 @@ namespace Pachari.UI
 
             var top = new VisualElement();
             top.AddToClassList("action-card__top");
-            var name = new Label(action.DisplayName);
+            // The name gets the whole row ("Mine Aetherite Ore" collided with a level tag beside it);
+            // the level leads the details line, and the output line below names the item.
+            var name = new Label(action.DisplayName) { tooltip = action.DisplayName };
             name.AddToClassList("action-card__name");
-            var level = new Label($"Lv {action.RequiredLevel}");
-            level.AddToClassList("action-card__level");
             top.Add(name);
-            top.Add(level);
 
-            string itemName = action.Item != null ? action.Item.DisplayName : "nothing";
-            var info = new Label($"{action.Duration:0.#}s  ·  {action.Xp} XP  ·  {action.Quantity} {itemName}");
+            var info = new Label($"Lv {action.RequiredLevel}  ·  {action.Duration:0.#}s  ·  {action.Xp:N0} XP");
             info.AddToClassList("action-card__info");
 
             var heading = new VisualElement();

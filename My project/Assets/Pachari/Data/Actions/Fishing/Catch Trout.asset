@@ -20,3 +20,6 @@ MonoBehaviour:
   xp: 7
   item: {fileID: 11400000, guid: 33ed0be11c5275f43b9c100285f37c0d, type: 2}
   quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
