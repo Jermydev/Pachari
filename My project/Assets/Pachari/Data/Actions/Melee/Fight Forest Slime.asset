@@ -23,3 +23,4 @@ MonoBehaviour:
   ingredients: []
   secondaryXpSkill: {fileID: 11400000, guid: 8439bef4174872b4aad96b5971d8a42a, type: 2}
   secondaryXp: 5
+  category: 

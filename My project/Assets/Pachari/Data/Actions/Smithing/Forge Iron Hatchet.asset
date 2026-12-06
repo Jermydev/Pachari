@@ -25,3 +25,4 @@ MonoBehaviour:
     quantity: 3
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  category: 
