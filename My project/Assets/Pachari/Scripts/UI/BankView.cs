@@ -88,9 +88,19 @@ namespace Pachari.UI
             inventory = null;
         }
 
+        // One action completion changes several counts (ingredients out, output in): the grid is
+        // redrawn once, on the next frame, instead of once per change.
+        private bool refreshQueued;
+
         private void OnChanged(string itemId, long count)
         {
-            if (Visible) Refresh();
+            if (!Visible || refreshQueued) return;
+            refreshQueued = true;
+            root.schedule.Execute(() =>
+            {
+                refreshQueued = false;
+                if (Visible) Refresh();
+            });
         }
 
         private void OnSlotClicked(int index)
@@ -117,12 +127,12 @@ namespace Pachari.UI
                 {
                     string id = inventory.Slots[i];
                     long n = inventory.Count(id);
-                    var source = database != null ? database.FindSourceAction(id) : null;
-                    var item = source != null ? source.Item : null;
+                    var item = database != null ? database.FindItem(id) : null;
                     if (item != null) totalValue += item.BaseValue * n;
+                    var skill = SkillFor(id, item);
 
                     slot.RemoveFromClassList("bank-slot--empty");
-                    SetGroupClass(slot, source != null && source.Skill != null ? GroupClass(source.Skill.Group) : null);
+                    SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
                     slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
                     name.text = item != null ? item.DisplayName : id;
                     count.text = ShortCount(n);
@@ -158,7 +168,7 @@ namespace Pachari.UI
             }
 
             var source = database != null ? database.FindSourceAction(selectedItemId) : null;
-            var item = source != null ? source.Item : null;
+            var item = database != null ? database.FindItem(selectedItemId) : null;
             long n = inventory.Count(selectedItemId);
             itemName.text = item != null ? item.DisplayName : selectedItemId;
             SetIcon(itemIcon, item != null ? item.Icon : null);
@@ -167,7 +177,44 @@ namespace Pachari.UI
                 info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
             if (source != null && source.Skill != null)
                 info += $"\nGathered with {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
+            else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
+                info += $"\nGear for {owner.DisplayName}";
             itemInfo.text = info;
+        }
+
+        /// <summary>
+        /// The skill an item belongs to, for its slot colour: the skill that gathers or makes it,
+        /// the skill its gear is for, Farming for seeds and crops, or a combat skill for loot from
+        /// enemies and dungeon chests. Null for anything else, which keeps the plain slot.
+        /// </summary>
+        private SkillDefinition SkillFor(string itemId, ItemDefinition item)
+        {
+            if (database == null) return null;
+            var source = database.FindSourceAction(itemId);
+            if (source != null && source.Skill != null) return source.Skill;
+            if (item == null) return null;
+            if (item.IsEquipment) return database.Get(item.EquipmentSkillId);
+            var farming = database.Get("farming");
+            if (farming != null)
+                foreach (var crop in farming.Crops)
+                    if (crop != null && (crop.SeedItem == item || crop.ProduceItem == item)) return farming;
+            foreach (var area in database.CombatAreas)
+            {
+                if (area == null) continue;
+                foreach (var enemy in area.Enemies)
+                {
+                    if (enemy == null) continue;
+                    foreach (var drop in enemy.Drops)
+                        if (drop?.Item == item) return database.Get("melee");
+                }
+            }
+            foreach (var dungeon in database.Dungeons)
+            {
+                if (dungeon == null) continue;
+                foreach (var drop in dungeon.ChestDrops)
+                    if (drop?.Item == item) return database.Get("melee");
+            }
+            return null;
         }
 
         /// <summary>Shows the icon, or hides the element for items that have none yet.</summary>

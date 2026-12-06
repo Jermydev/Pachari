@@ -242,9 +242,9 @@ namespace Pachari.UI
                 if (!Mathf.Approximately(progress, shownProgress))
                 {
                     shownProgress = progress;
-                    statusBarFill.style.width = Length.Percent(progress);
+                    SetMovingFill(statusBarFill, progress / 100f);
                     if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
-                        card.BarFill.style.width = Length.Percent(progress);
+                        SetMovingFill(card.BarFill, progress / 100f);
                 }
             }
             UpdateFishingAnimation();
@@ -786,18 +786,22 @@ namespace Pachari.UI
         {
             if (farming == null || inventory == null || farmPlotCards.Count == 0) return;
             int level = playerSkills.GetLevel("farming");
+            int unlockedPlots = farming.UnlockedPlotCount;
+            // The crops on offer are the same for every plot: worked out once per refresh (this
+            // runs every second while the farming page is open), not once per plot.
+            var crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
+            var cropOptions = crops.Select(c => $"{c.DisplayName} · {c.GrowthHours:0.#}h").ToList();
+            if (cropOptions.Count == 0) cropOptions.Add("No crops unlocked");
             foreach (var (index, card) in farmPlotCards)
             {
-                bool unlocked = index < farming.UnlockedPlotCount;
+                bool unlocked = index < unlockedPlots;
                 var plot = farming.GetPlot(index);
                 card.Root.EnableInClassList("farm-plot--locked", !unlocked);
                 card.Heading.text = unlocked ? $"Plot {index + 1}" : $"Plot {index + 1} · unlocks at level {farming.UnlockLevelFor(index)}";
-                card.Crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
-                var options = card.Crops.Select(c => $"{c.DisplayName} · {c.GrowthHours:0.#}h").ToList();
-                if (options.Count == 0) options.Add("No crops unlocked");
-                if (!options.SequenceEqual(card.Crop.choices))
+                card.Crops = crops;
+                if (!cropOptions.SequenceEqual(card.Crop.choices))
                 {
-                    card.Crop.choices = options;
+                    card.Crop.choices = new List<string>(cropOptions);
                     card.Crop.index = 0;
                 }
 
@@ -983,8 +987,22 @@ namespace Pachari.UI
                 card.Materials.text = action.Ingredients.Count == 0 ? "" : $"Needs: {FormatIngredients(action, true)}";
                 card.Materials.style.display = action.Ingredients.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
                 card.Materials.EnableInClassList("action-card__materials--missing", !runner.HasMaterials(action));
-                if (!active) card.BarFill.style.width = Length.Percent(0);
+                if (!active) SetMovingFill(card.BarFill, 0f);
             }
+        }
+
+        /// <summary>
+        /// Fills a bar that moves every frame (the action progress bars). The fill keeps its full
+        /// width and is scaled from its left edge instead, so each frame only repaints it: a width
+        /// change would re-lay out the whole panel 60 times a second. The bar clips the fill.
+        /// </summary>
+        private static void SetMovingFill(VisualElement fill, float fraction)
+        {
+            fill.pickingMode = PickingMode.Ignore;
+            fill.style.width = Length.Percent(100);
+            fill.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50));
+            // Never exactly 0: a zero scale can't be inverted for picking. 0.0001 is invisible.
+            fill.style.scale = new Scale(new Vector3(Mathf.Clamp(fraction, 0.0001f, 1f), 1f, 1f));
         }
 
         private void OnCurrentActionChanged(SkillAction action)

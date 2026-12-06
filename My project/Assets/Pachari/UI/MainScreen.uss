@@ -1109,6 +1109,34 @@
     border-color: rgb(81, 91, 93);
     font-size: 14px;
 }
+/* The "Fighting style" label only takes the room it needs (Unity's default label width
+   squeezed the chosen style to nothing), and the dropdowns are dark fields like the panels
+   instead of Unity's light grey. */
+.combat-style > .unity-base-field__label {
+    min-width: 0;
+    width: auto;
+    margin-right: 10px;
+    -unity-text-align: middle-left;
+    color: rgb(170, 176, 178);
+    font-size: 12px;
+}
+.combat-style > .unity-base-field__input,
+.farm-plot__crop > .unity-base-field__input {
+    flex-grow: 1;
+    background-color: rgb(27, 32, 39);
+    border-color: rgb(81, 91, 93);
+    border-width: 1px;
+    border-radius: 3px;
+}
+.combat-style .unity-base-popup-field__text,
+.farm-plot__crop .unity-base-popup-field__text {
+    flex-grow: 1;
+    color: rgb(224, 219, 202);
+}
+.combat-style .unity-base-popup-field__arrow,
+.farm-plot__crop .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: rgb(214, 186, 112);
+}
 .encounter-kicker {
     color: rgb(209, 174, 103);
     font-size: 13px;

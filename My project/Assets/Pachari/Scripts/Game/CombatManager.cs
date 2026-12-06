@@ -90,14 +90,16 @@ namespace Pachari.Game
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
-            int loops = 0;
-            while (IsActive && CurrentEnemy != null && playerAttackTimer >= PlayerAttackInterval && loops++ < 8)
+            // Each side gets its own cap on catch-up blows after a long frame, so a burst of
+            // player hits can't use up the enemy's turn.
+            int playerBlows = 0, enemyBlows = 0;
+            while (IsActive && CurrentEnemy != null && playerAttackTimer >= PlayerAttackInterval && playerBlows++ < 8)
             {
                 playerAttackTimer -= PlayerAttackInterval;
                 enemyHealth -= PlayerDamage();
                 if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
             }
-            while (IsActive && CurrentEnemy != null && enemyAttackTimer >= CurrentEnemy.AttackInterval && loops++ < 8)
+            while (IsActive && CurrentEnemy != null && enemyAttackTimer >= CurrentEnemy.AttackInterval && enemyBlows++ < 8)
             {
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 playerHealth -= Mathf.Max(1, CurrentEnemy.AttackDamage - skills.GetLevel("defence") / 3 - EquippedGuard);
@@ -109,7 +111,8 @@ namespace Pachari.Game
                     Changed?.Invoke(); return;
                 }
             }
-            Changed?.Invoke();
+            // Health only moves when a blow lands: the panel is redrawn then, not every frame.
+            if (playerBlows + enemyBlows > 0) Changed?.Invoke();
         }
 
         public bool TryOpenDungeonChest()
@@ -173,12 +176,15 @@ namespace Pachari.Game
             }
         }
 
+        private static readonly EquipmentSlot[] ArmourSlots =
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+
         private int EquippedGuard
         {
             get
             {
                 int guard = 0;
-                foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots })
+                foreach (var slot in ArmourSlots)
                 {
                     var armour = database?.FindItem(equipment?.GetItemId("defence", slot));
                     if (armour != null && armour.Fits("defence", slot)) guard += armour.CombatGuard;

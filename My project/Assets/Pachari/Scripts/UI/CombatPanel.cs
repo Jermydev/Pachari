@@ -130,6 +130,10 @@ namespace Pachari.UI
         public void UpdateAnimation(float time, float deltaTime)
         {
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
+            // Called every frame: only move the portraits while one is on screen, so the panel
+            // isn't repainted on every other screen of the game.
+            bool shown = combat?.CurrentEnemy != null && combatTabs.style.display == DisplayStyle.Flex;
+            if (!shown) return;
             float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
             float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
             foreach (var battle in battles)
@@ -388,7 +392,8 @@ namespace Pachari.UI
             {
                 bool present = combat.CurrentEnemy != null;
                 battle.Root.style.display = present ? DisplayStyle.Flex : DisplayStyle.None;
-                battle.Portrait.image = combat.CurrentEnemy?.Icon;
+                var icon = combat.CurrentEnemy?.Icon;
+                if (battle.Portrait.image != icon) battle.Portrait.image = icon;
                 battle.Name.text = combat.CurrentEnemy == null ? "" : $"{combat.CurrentEnemy.DisplayName}  ·  Lv {combat.CurrentEnemy.Level}";
                 bool dungeon = combat.DungeonWaveCount > 0;
                 battle.Detail.text = combat.CurrentEnemy == null ? "" : dungeon
