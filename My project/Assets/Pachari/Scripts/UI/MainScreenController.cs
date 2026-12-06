@@ -177,6 +177,8 @@ namespace Pachari.UI
             welcomeBody = root.Q<Label>("welcome-body");
             profileName = root.Q<Label>("profile-name");
             goldBalance = root.Q<Label>("gold-balance");
+            clockTime = root.Q<Label>("clock-time");
+            clockDate = root.Q<Label>("clock-date");
             totalLevel = root.Q<Label>("total-level");
             statusText = root.Q<Label>("status-text");
             statusBarFill = root.Q("status-bar-fill");
@@ -323,8 +325,24 @@ namespace Pachari.UI
 
         }
 
+        // Header clock: the player's local time with the date under it, redrawn when the minute changes.
+        private Label clockTime, clockDate;
+        private int clockMinute = -1;
+
+        private void RefreshClock()
+        {
+            if (clockTime == null) return;
+            var now = DateTime.Now;
+            int minute = now.Hour * 60 + now.Minute;
+            if (minute == clockMinute) return;
+            clockMinute = minute;
+            clockTime.text = now.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+            if (clockDate != null) clockDate.text = now.ToString("ddd, MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         private void Update()
         {
+            RefreshClock();
             if (bankDirty && runner != null)
             {
                 bankDirty = false;

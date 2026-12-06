@@ -37,6 +37,10 @@
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="sound-button" text="Sound" tooltip="Music and effects volume" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
+                    <ui:VisualElement class="header__clock" picking-mode="Ignore">
+                        <ui:Label name="clock-time" text="12:00 PM" class="header__clock-time" />
+                        <ui:Label name="clock-date" text="Sun, Dec 6, 2026" class="header__clock-date" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="body">
