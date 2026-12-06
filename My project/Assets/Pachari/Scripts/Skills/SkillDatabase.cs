@@ -65,6 +65,16 @@ namespace Pachari.Skills
             return equipmentBySkill.TryGetValue(skillId ?? "", out var items) ? items : System.Array.Empty<Items.ItemDefinition>();
         }
 
+        public IEnumerable<Items.ItemDefinition> HealingItems
+        {
+            get
+            {
+                BuildIndex();
+                foreach (var item in itemsById.Values)
+                    if (item != null && item.HealingAmount > 0) yield return item;
+            }
+        }
+
         private void BuildIndex()
         {
             if (skillsById != null) return;

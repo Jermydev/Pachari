@@ -60,33 +60,61 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 27e5302f92abf2f4396d8d501fa1c88a, type: 2}
   - {fileID: 11400000, guid: 564939125fb5ce14e8e9543c1343fec4, type: 2}
   - {fileID: 11400000, guid: 69e747e14e187b14a8daba3e703bf477, type: 2}
+  - {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+  - {fileID: 11400000, guid: b854fa1379fef4a4fa6093934c85d1b4, type: 2}
+  - {fileID: 11400000, guid: 45dfc4cab1f34164196908dccad2e885, type: 2}
+  - {fileID: 11400000, guid: b1f7ec51d6fda734b922f73685f64ee3, type: 2}
+  - {fileID: 11400000, guid: 0c33069c38d9b594aaa7fbe46024b83b, type: 2}
   - {fileID: 11400000, guid: b5ef90544604a2a44a33025d8e13c40e, type: 2}
+  - {fileID: 11400000, guid: 9f7ba0f9b1991234b8b370e15ee7ef5c, type: 2}
   - {fileID: 11400000, guid: 111f184ee3f95654a9fdcf3d7e4a78af, type: 2}
   - {fileID: 11400000, guid: 81a91ff1ecc43e14293e685b0dff7c92, type: 2}
+  - {fileID: 11400000, guid: 1bd57e52ce536b64ba6758d17c6dd280, type: 2}
   - {fileID: 11400000, guid: dad3dcf366ce7894b8e3219090bd41f7, type: 2}
   - {fileID: 11400000, guid: 33ed0be11c5275f43b9c100285f37c0d, type: 2}
   - {fileID: 11400000, guid: 26942c00c41d4a54a8404083dca94bf7, type: 2}
   - {fileID: 11400000, guid: d5c67b4c940dddf4e8df9df033417775, type: 2}
+  - {fileID: 11400000, guid: a8f32efe21db89a4aae682a040d56a71, type: 2}
+  - {fileID: 11400000, guid: 6b1d47018b29ec747802d2c5d1f3872e, type: 2}
+  - {fileID: 11400000, guid: 0c6a0c107fbfbf54694875e8887fd692, type: 2}
   - {fileID: 11400000, guid: 6b26857c8ad73b34b8c905710fd781fd, type: 2}
   - {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
   - {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+  - {fileID: 11400000, guid: a0b319ef652cf1849b10c3b9ec2d3e1b, type: 2}
+  - {fileID: 11400000, guid: 0290fe067923fd9459c752207a3abce7, type: 2}
+  - {fileID: 11400000, guid: a9e8d98d58533dc418d598581e12b8e2, type: 2}
   - {fileID: 11400000, guid: 8c07d4a95210bc440a53aa56468d7f2c, type: 2}
   - {fileID: 11400000, guid: 37fea126350198140827549274aca2f2, type: 2}
   - {fileID: 11400000, guid: 3737488ae71add24498a790d357c65c9, type: 2}
+  - {fileID: 11400000, guid: 1587c9193b9a2d24299fb298bb4b7a5b, type: 2}
+  - {fileID: 11400000, guid: ec3bb7e39c7d47341a6de54a22ca19c5, type: 2}
+  - {fileID: 11400000, guid: b78ac91e7ddb6f34ebcb3e3e52792d05, type: 2}
   - {fileID: 11400000, guid: 4c9ee63d22127cd4281b73b2e08b5148, type: 2}
   - {fileID: 11400000, guid: eccc5e2bc0545b5408c4d8258c9e70e2, type: 2}
+  - {fileID: 11400000, guid: 666b9bbbcab27334091301ca7d876e9b, type: 2}
   - {fileID: 11400000, guid: 37c6bb5f20f15bf4696ffb92080a7320, type: 2}
   - {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+  - {fileID: 11400000, guid: 3ad0aaaba535815488e466904e1634b6, type: 2}
+  - {fileID: 11400000, guid: e9498759dcc4de049bdb0107742f7ee2, type: 2}
   - {fileID: 11400000, guid: b4498b9f6925ca340a60b05e3885a24b, type: 2}
   - {fileID: 11400000, guid: f890121e0fa5ce549900a8e4371e559d, type: 2}
   - {fileID: 11400000, guid: 8c7f6d934895a5a47a81f1828a6cfa27, type: 2}
+  - {fileID: 11400000, guid: d65707cabf51d8a46afbac8d7380b4cb, type: 2}
+  - {fileID: 11400000, guid: f1f7eb55d88b91745ac3a0db2397e58f, type: 2}
   - {fileID: 11400000, guid: f39edda5bad4d5b4697c42b9cd7cd24c, type: 2}
   - {fileID: 11400000, guid: a58288fe85af13742aeb2ffbbc121548, type: 2}
+  - {fileID: 11400000, guid: 50de23e92a207834387e84186a32c384, type: 2}
   - {fileID: 11400000, guid: 4f8e41f35e7e962439bf9e52fcca0b56, type: 2}
+  - {fileID: 11400000, guid: cc5a1c5a27049284bb8311d7c408fcc1, type: 2}
+  - {fileID: 11400000, guid: 879c042e63782c04fb105ec110225b91, type: 2}
+  - {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
   - {fileID: 11400000, guid: bcfaf66f5b14e4442bcfabed17f867d9, type: 2}
   - {fileID: 11400000, guid: fc9054740a0e23443b3f6bfbe64f1cf2, type: 2}
   - {fileID: 11400000, guid: 01f7e20cc9527e343b47e7a116efba0e, type: 2}
   - {fileID: 11400000, guid: deada76f7b49299409727387ac317e67, type: 2}
+  - {fileID: 11400000, guid: 46041f344bd235a4ba1e8c2baa132d6b, type: 2}
+  - {fileID: 11400000, guid: a74bfad965b9ed44fad454b31f7a2e7c, type: 2}
+  - {fileID: 11400000, guid: 3d455d78a1f6055498f685e7099b1af0, type: 2}
   - {fileID: 11400000, guid: 3df40f3d56fd42e49ebccb0467b03e8b, type: 2}
   - {fileID: 11400000, guid: fe290e8543dc48c990a7d45683c639bb, type: 2}
   - {fileID: 11400000, guid: f7f35e7852ee4fb8bf4fd4698134c84b, type: 2}
@@ -177,6 +205,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c935aab2aece4acb8755217e65c747cd, type: 2}
   - {fileID: 11400000, guid: 745b95d382bb4ec288c5e7d41717f2de, type: 2}
   - {fileID: 11400000, guid: ca8e49236ca84d7e9a9e4dacc2bb77dd, type: 2}
+  - {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+  - {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+  - {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+  - {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest
@@ -229,10 +261,84 @@ MonoBehaviour:
         chancePercent: 8
         minimumQuantity: 1
         maximumQuantity: 1
+  - id: bandit_trail
+    displayName: Bandit Trail
+    requiredLevel: 5
+    description: A muddy road through the old woods, now claimed by bandits and hobgoblin raiders.
+    enemies:
+    - id: bandit_scout
+      displayName: Bandit Scout
+      level: 5
+      maximumHealth: 46
+      attackDamage: 5
+      armour: 1
+      magicWard: 0
+      attackType: 1
+      weakness: 0
+      resistance: 1
+      attackInterval: 2.5
+      experienceReward: 42
+      boss: 0
+      icon: {fileID: 2800000, guid: 8e63afb5b51939b438244127a723286d, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 0133199f9d8940f6a067b8d7b36357b1, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+        chancePercent: 18
+        minimumQuantity: 1
+        maximumQuantity: 2
+    - id: hobgoblin_brute
+      displayName: Hobgoblin Brute
+      level: 9
+      maximumHealth: 70
+      attackDamage: 5
+      armour: 3
+      magicWard: 0
+      attackType: 0
+      weakness: 1
+      resistance: 0
+      attackInterval: 3.1
+      experienceReward: 50
+      boss: 0
+      icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 184fe5457d5b6d540833f06caa4e1616, type: 2}
+        chancePercent: 30
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+        chancePercent: 55
+        minimumQuantity: 8
+        maximumQuantity: 18
+    - id: marsh_wolf
+      displayName: Marsh Wolf
+      level: 8
+      maximumHealth: 68
+      attackDamage: 6
+      armour: 2
+      magicWard: 0
+      attackType: 0
+      weakness: 1
+      resistance: 2
+      attackInterval: 2.35
+      experienceReward: 58
+      boss: 0
+      icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 33ed0be11c5275f43b9c100285f37c0d, type: 2}
+        chancePercent: 16
+        minimumQuantity: 1
+        maximumQuantity: 2
   - id: misty_marsh
     displayName: Misty Marsh
-    requiredLevel: 7
-    description: A drowned woodland where hungry wolves stalk through the fog and ember wisps drift over the water.
+    requiredLevel: 10
+    description: A drowned woodland where wolves, bog lurkers and ember wisps move through the fog.
     enemies:
     - id: marsh_wolf
       displayName: Marsh Wolf
@@ -280,10 +386,33 @@ MonoBehaviour:
         chancePercent: 14
         minimumQuantity: 1
         maximumQuantity: 1
+    - id: boglurker
+      displayName: Bog Lurker
+      level: 18
+      maximumHealth: 104
+      attackDamage: 9
+      armour: 3
+      magicWard: 2
+      attackType: 0
+      weakness: 3
+      resistance: 4
+      attackInterval: 3.2
+      experienceReward: 112
+      boss: 0
+      icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+        chancePercent: 45
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+        chancePercent: 22
+        minimumQuantity: 1
+        maximumQuantity: 1
   - id: ancient_caves
     displayName: Ancient Caves
     requiredLevel: 20
-    description: Deep stone passages, rich in iron and guarded by cave trolls.
+    description: Deep stone passages guarded by cave trolls and crystal golems.
     enemies:
     - id: cave_troll
       displayName: Cave Troll
@@ -308,6 +437,358 @@ MonoBehaviour:
         chancePercent: 38
         minimumQuantity: 1
         maximumQuantity: 3
+    - id: crystal_golem
+      displayName: Crystal Golem
+      level: 27
+      maximumHealth: 190
+      attackDamage: 13
+      armour: 10
+      magicWard: 4
+      attackType: 4
+      weakness: 1
+      resistance: 2
+      attackInterval: 3.7
+      experienceReward: 218
+      boss: 0
+      icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 3a69f691f5f94a68ace80fe5d8f5df94, type: 2}
+        chancePercent: 72
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+        chancePercent: 35
+        minimumQuantity: 1
+        maximumQuantity: 4
+  - id: ember_crater
+    displayName: Ember Crater
+    requiredLevel: 30
+    description: A volcanic basin where ash drakes and fire spirits circle the molten rock.
+    enemies:
+    - id: ash_drake
+      displayName: Ash Drake
+      level: 32
+      maximumHealth: 222
+      attackDamage: 15
+      armour: 8
+      magicWard: 7
+      attackType: 3
+      weakness: 1
+      resistance: 3
+      attackInterval: 3.4
+      experienceReward: 286
+      boss: 0
+      icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+        chancePercent: 74
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+        chancePercent: 18
+        minimumQuantity: 1
+        maximumQuantity: 1
+    - id: ash_elemental
+      displayName: Ash Elemental
+      level: 36
+      maximumHealth: 245
+      attackDamage: 16
+      armour: 4
+      magicWard: 12
+      attackType: 2
+      weakness: 0
+      resistance: 2
+      attackInterval: 3.2
+      experienceReward: 330
+      boss: 0
+      icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+        chancePercent: 85
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: 451f317f9b444be6b6162afb4f5b1d55, type: 2}
+        chancePercent: 24
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: sunken_ruins
+    displayName: Sunken Ruins
+    requiredLevel: 40
+    description: Flooded temples house reef marauders and fast-moving tide serpents.
+    enemies:
+    - id: reef_marauder
+      displayName: Reef Marauder
+      level: 42
+      maximumHealth: 280
+      attackDamage: 17
+      armour: 10
+      magicWard: 6
+      attackType: 0
+      weakness: 2
+      resistance: 1
+      attackInterval: 3.5
+      experienceReward: 408
+      boss: 0
+      icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+        chancePercent: 44
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+        chancePercent: 40
+        minimumQuantity: 1
+        maximumQuantity: 1
+    - id: tide_serpent
+      displayName: Tide Serpent
+      level: 47
+      maximumHealth: 306
+      attackDamage: 18
+      armour: 7
+      magicWard: 10
+      attackType: 1
+      weakness: 0
+      resistance: 1
+      attackInterval: 3.1
+      experienceReward: 476
+      boss: 0
+      icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+        chancePercent: 68
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+        chancePercent: 16
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: spiritwood
+    displayName: Spiritwood
+    requiredLevel: 50
+    description: Ancient roots and moonlit clearings are home to thorn treants and spectral stags.
+    enemies:
+    - id: thorn_treant
+      displayName: Thorn Treant
+      level: 52
+      maximumHealth: 338
+      attackDamage: 19
+      armour: 13
+      magicWard: 7
+      attackType: 4
+      weakness: 3
+      resistance: 4
+      attackInterval: 3.8
+      experienceReward: 560
+      boss: 0
+      icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+        chancePercent: 8
+        minimumQuantity: 1
+        maximumQuantity: 1
+    - id: moon_stag
+      displayName: Moonlit Stag
+      level: 58
+      maximumHealth: 372
+      attackDamage: 20
+      armour: 8
+      magicWard: 12
+      attackType: 2
+      weakness: 0
+      resistance: 2
+      attackInterval: 3.3
+      experienceReward: 680
+      boss: 0
+      icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+        chancePercent: 52
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+        chancePercent: 48
+        minimumQuantity: 1
+        maximumQuantity: 3
+  - id: obsidian_citadel
+    displayName: Obsidian Citadel
+    requiredLevel: 60
+    description: Black stone halls shelter heavily armoured golems, guards and dusk wraiths.
+    enemies:
+    - id: obsidian_golem
+      displayName: Obsidian Golem
+      level: 62
+      maximumHealth: 410
+      attackDamage: 21
+      armour: 18
+      magicWard: 9
+      attackType: 4
+      weakness: 2
+      resistance: 4
+      attackInterval: 4
+      experienceReward: 782
+      boss: 0
+      icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+        chancePercent: 34
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: 3ad0aaaba535815488e466904e1634b6, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 3
+    - id: blackguard
+      displayName: Obsidian Blackguard
+      level: 68
+      maximumHealth: 445
+      attackDamage: 23
+      armour: 16
+      magicWard: 10
+      attackType: 0
+      weakness: 1
+      resistance: 0
+      attackInterval: 3.6
+      experienceReward: 930
+      boss: 0
+      icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+        chancePercent: 22
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+        chancePercent: 82
+        minimumQuantity: 20
+        maximumQuantity: 55
+    - id: dusk_wraith
+      displayName: Dusk Wraith
+      level: 72
+      maximumHealth: 470
+      attackDamage: 24
+      armour: 8
+      magicWard: 18
+      attackType: 2
+      weakness: 4
+      resistance: 2
+      attackInterval: 3.4
+      experienceReward: 1050
+      boss: 0
+      icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+        chancePercent: 58
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+        chancePercent: 28
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: voidreach
+    displayName: Voidreach
+    requiredLevel: 75
+    description: The sky darkens beyond the rift. Void stalkers hunt beside night drakes.
+    enemies:
+    - id: void_stalker
+      displayName: Void Stalker
+      level: 78
+      maximumHealth: 520
+      attackDamage: 26
+      armour: 16
+      magicWard: 16
+      attackType: 1
+      weakness: 0
+      resistance: 1
+      attackInterval: 3.2
+      experienceReward: 1240
+      boss: 0
+      icon: {fileID: 2800000, guid: a1a9052c32e673843b2b21dec1834671, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+        chancePercent: 72
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+        chancePercent: 10
+        minimumQuantity: 1
+        maximumQuantity: 1
+    - id: night_drake
+      displayName: Night Drake
+      level: 84
+      maximumHealth: 565
+      attackDamage: 28
+      armour: 16
+      magicWard: 20
+      attackType: 3
+      weakness: 0
+      resistance: 3
+      attackInterval: 3.7
+      experienceReward: 1470
+      boss: 0
+      icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+        chancePercent: 45
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+        chancePercent: 36
+        minimumQuantity: 1
+        maximumQuantity: 1
+  - id: starfall_summit
+    displayName: Starfall Summit
+    requiredLevel: 90
+    description: Climb above the clouds to face the Starfall Tyrant and the level 99 Ancient Dragon.
+    enemies:
+    - id: star_tyrant
+      displayName: Starfall Tyrant
+      level: 92
+      maximumHealth: 625
+      attackDamage: 30
+      armour: 22
+      magicWard: 22
+      attackType: 2
+      weakness: 1
+      resistance: 2
+      attackInterval: 3.6
+      experienceReward: 1830
+      boss: 1
+      icon: {fileID: 2800000, guid: 8e63afb5b51939b438244127a723286d, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+        chancePercent: 60
+        minimumQuantity: 1
+        maximumQuantity: 1
+      - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+        chancePercent: 70
+        minimumQuantity: 1
+        maximumQuantity: 3
+    - id: ancient_dragon
+      displayName: The Ancient Dragon
+      level: 99
+      maximumHealth: 700
+      attackDamage: 33
+      armour: 24
+      magicWard: 25
+      attackType: 3
+      weakness: 1
+      resistance: 3
+      attackInterval: 4
+      experienceReward: 2200
+      boss: 1
+      icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+        chancePercent: 100
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+        chancePercent: 100
+        minimumQuantity: 1
+        maximumQuantity: 2
   dungeons:
   - id: hobgoblin_camp
     displayName: Hobgoblin Camp
@@ -367,7 +848,7 @@ MonoBehaviour:
     - enemy:
         id: hobgoblin_brute
         displayName: Hobgoblin Brute
-        level: 8
+        level: 9
         maximumHealth: 70
         attackDamage: 5
         armour: 3
@@ -433,6 +914,589 @@ MonoBehaviour:
       maximumQuantity: 5
     - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
       chancePercent: 3
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: sunken_mine
+    displayName: Sunken Mine
+    recommendedLevel: 15
+    description: Fight through the submerged mine and open the foreman's iron cache.
+    waves:
+    - enemy:
+        id: bandit_scout
+        displayName: Bandit Scout
+        level: 5
+        maximumHealth: 46
+        attackDamage: 5
+        armour: 1
+        magicWard: 0
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 2.5
+        experienceReward: 42
+        boss: 0
+        icon: {fileID: 2800000, guid: 8e63afb5b51939b438244127a723286d, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 0133199f9d8940f6a067b8d7b36357b1, type: 2}
+          chancePercent: 58
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+          chancePercent: 18
+          minimumQuantity: 1
+          maximumQuantity: 2
+      count: 2
+    - enemy:
+        id: cave_troll
+        displayName: Cave Troll
+        level: 22
+        maximumHealth: 165
+        attackDamage: 12
+        armour: 8
+        magicWard: 1
+        attackType: 0
+        weakness: 2
+        resistance: 1
+        attackInterval: 3.5
+        experienceReward: 168
+        boss: 0
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
+          chancePercent: 60
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+          chancePercent: 38
+          minimumQuantity: 1
+          maximumQuantity: 3
+      count: 1
+    - enemy:
+        id: crystal_golem
+        displayName: Crystal Golem
+        level: 27
+        maximumHealth: 190
+        attackDamage: 13
+        armour: 10
+        magicWard: 4
+        attackType: 4
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.7
+        experienceReward: 218
+        boss: 0
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 3a69f691f5f94a68ace80fe5d8f5df94, type: 2}
+          chancePercent: 72
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+          chancePercent: 35
+          minimumQuantity: 1
+          maximumQuantity: 4
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+      chancePercent: 80
+      minimumQuantity: 3
+      maximumQuantity: 8
+    - item: {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
+      chancePercent: 45
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+      chancePercent: 100
+      minimumQuantity: 40
+      maximumQuantity: 100
+  - id: ashen_sanctum
+    displayName: Ashen Sanctum
+    recommendedLevel: 30
+    description: Push past the fire spirits and claim the crater's ember vault.
+    waves:
+    - enemy:
+        id: ash_elemental
+        displayName: Ash Elemental
+        level: 36
+        maximumHealth: 245
+        attackDamage: 16
+        armour: 4
+        magicWard: 12
+        attackType: 2
+        weakness: 0
+        resistance: 2
+        attackInterval: 3.2
+        experienceReward: 330
+        boss: 0
+        icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+          chancePercent: 85
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 451f317f9b444be6b6162afb4f5b1d55, type: 2}
+          chancePercent: 24
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 2
+    - enemy:
+        id: ash_drake
+        displayName: Ash Drake
+        level: 32
+        maximumHealth: 222
+        attackDamage: 15
+        armour: 8
+        magicWard: 7
+        attackType: 3
+        weakness: 1
+        resistance: 3
+        attackInterval: 3.4
+        experienceReward: 286
+        boss: 0
+        icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+          chancePercent: 74
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+          chancePercent: 18
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    - enemy:
+        id: crystal_golem
+        displayName: Crystal Golem
+        level: 27
+        maximumHealth: 190
+        attackDamage: 13
+        armour: 10
+        magicWard: 4
+        attackType: 4
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.7
+        experienceReward: 218
+        boss: 0
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 3a69f691f5f94a68ace80fe5d8f5df94, type: 2}
+          chancePercent: 72
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
+          chancePercent: 35
+          minimumQuantity: 1
+          maximumQuantity: 4
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+      chancePercent: 100
+      minimumQuantity: 3
+      maximumQuantity: 9
+    - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+      chancePercent: 45
+      minimumQuantity: 1
+      maximumQuantity: 3
+    - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+      chancePercent: 35
+      minimumQuantity: 1
+      maximumQuantity: 2
+  - id: tidal_court
+    displayName: Tidal Court
+    recommendedLevel: 45
+    description: Defeat the guardians of the drowned court and reveal its stormglass cache.
+    waves:
+    - enemy:
+        id: reef_marauder
+        displayName: Reef Marauder
+        level: 42
+        maximumHealth: 280
+        attackDamage: 17
+        armour: 10
+        magicWard: 6
+        attackType: 0
+        weakness: 2
+        resistance: 1
+        attackInterval: 3.5
+        experienceReward: 408
+        boss: 0
+        icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+          chancePercent: 44
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: b11750c11beb8f448a9e0c22b5254c77, type: 2}
+          chancePercent: 40
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 2
+    - enemy:
+        id: tide_serpent
+        displayName: Tide Serpent
+        level: 47
+        maximumHealth: 306
+        attackDamage: 18
+        armour: 7
+        magicWard: 10
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 3.1
+        experienceReward: 476
+        boss: 0
+        icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+          chancePercent: 68
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+          chancePercent: 16
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    - enemy:
+        id: tide_serpent
+        displayName: Tide Serpent
+        level: 47
+        maximumHealth: 306
+        attackDamage: 18
+        armour: 7
+        magicWard: 10
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 3.1
+        experienceReward: 476
+        boss: 0
+        icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+          chancePercent: 68
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+          chancePercent: 16
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+      chancePercent: 100
+      minimumQuantity: 3
+      maximumQuantity: 8
+    - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+      chancePercent: 100
+      minimumQuantity: 90
+      maximumQuantity: 180
+    - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 4
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: spiritwood_hollow
+    displayName: Spiritwood Hollow
+    recommendedLevel: 60
+    description: A sacred grove guarded by treants and the moonlit stag.
+    waves:
+    - enemy:
+        id: thorn_treant
+        displayName: Thorn Treant
+        level: 52
+        maximumHealth: 338
+        attackDamage: 19
+        armour: 13
+        magicWard: 7
+        attackType: 4
+        weakness: 3
+        resistance: 4
+        attackInterval: 3.8
+        experienceReward: 560
+        boss: 0
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
+          chancePercent: 58
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 8
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 2
+    - enemy:
+        id: moon_stag
+        displayName: Moonlit Stag
+        level: 58
+        maximumHealth: 372
+        attackDamage: 20
+        armour: 8
+        magicWard: 12
+        attackType: 2
+        weakness: 0
+        resistance: 2
+        attackInterval: 3.3
+        experienceReward: 680
+        boss: 0
+        icon: {fileID: 2800000, guid: 24a581512b182a446ad7acb821b62236, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+          chancePercent: 52
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+          chancePercent: 48
+          minimumQuantity: 1
+          maximumQuantity: 3
+      count: 1
+    - enemy:
+        id: thorn_treant
+        displayName: Thorn Treant
+        level: 52
+        maximumHealth: 338
+        attackDamage: 19
+        armour: 13
+        magicWard: 7
+        attackType: 4
+        weakness: 3
+        resistance: 4
+        attackInterval: 3.8
+        experienceReward: 560
+        boss: 0
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
+          chancePercent: 58
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 8
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+      chancePercent: 45
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
+      chancePercent: 100
+      minimumQuantity: 4
+      maximumQuantity: 12
+    - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 5
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: void_citadel
+    displayName: Void Citadel
+    recommendedLevel: 75
+    description: Survive the citadel's blackguard and wraith ranks to claim void-forged relics.
+    waves:
+    - enemy:
+        id: blackguard
+        displayName: Obsidian Blackguard
+        level: 68
+        maximumHealth: 445
+        attackDamage: 23
+        armour: 16
+        magicWard: 10
+        attackType: 0
+        weakness: 1
+        resistance: 0
+        attackInterval: 3.6
+        experienceReward: 930
+        boss: 0
+        icon: {fileID: 2800000, guid: 34f87f00eaaaf5f4ab141479fea65a34, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+          chancePercent: 22
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+          chancePercent: 82
+          minimumQuantity: 20
+          maximumQuantity: 55
+      count: 2
+    - enemy:
+        id: dusk_wraith
+        displayName: Dusk Wraith
+        level: 72
+        maximumHealth: 470
+        attackDamage: 24
+        armour: 8
+        magicWard: 18
+        attackType: 2
+        weakness: 4
+        resistance: 2
+        attackInterval: 3.4
+        experienceReward: 1050
+        boss: 0
+        icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+          chancePercent: 58
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+          chancePercent: 28
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    - enemy:
+        id: void_stalker
+        displayName: Void Stalker
+        level: 78
+        maximumHealth: 520
+        attackDamage: 26
+        armour: 16
+        magicWard: 16
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 3.2
+        experienceReward: 1240
+        boss: 0
+        icon: {fileID: 2800000, guid: a1a9052c32e673843b2b21dec1834671, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+          chancePercent: 72
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 10
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    - enemy:
+        id: night_drake
+        displayName: Night Drake
+        level: 84
+        maximumHealth: 565
+        attackDamage: 28
+        armour: 16
+        magicWard: 20
+        attackType: 3
+        weakness: 0
+        resistance: 3
+        attackInterval: 3.7
+        experienceReward: 1470
+        boss: 0
+        icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+          chancePercent: 45
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+          chancePercent: 36
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+      chancePercent: 100
+      minimumQuantity: 3
+      maximumQuantity: 10
+    - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+      chancePercent: 45
+      minimumQuantity: 1
+      maximumQuantity: 3
+    - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 6
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: starfall_raid
+    displayName: Starfall Raid
+    recommendedLevel: 90
+    description: The last ascent ends at the Ancient Dragon. Rare starforged rewards await the victors.
+    waves:
+    - enemy:
+        id: night_drake
+        displayName: Night Drake
+        level: 84
+        maximumHealth: 565
+        attackDamage: 28
+        armour: 16
+        magicWard: 20
+        attackType: 3
+        weakness: 0
+        resistance: 3
+        attackInterval: 3.7
+        experienceReward: 1470
+        boss: 0
+        icon: {fileID: 2800000, guid: 88cf6031b80c9f14db9a07d23b848998, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+          chancePercent: 45
+          minimumQuantity: 1
+          maximumQuantity: 2
+        - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+          chancePercent: 36
+          minimumQuantity: 1
+          maximumQuantity: 1
+      count: 2
+    - enemy:
+        id: star_tyrant
+        displayName: Starfall Tyrant
+        level: 92
+        maximumHealth: 625
+        attackDamage: 30
+        armour: 22
+        magicWard: 22
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.6
+        experienceReward: 1830
+        boss: 1
+        icon: {fileID: 2800000, guid: 8e63afb5b51939b438244127a723286d, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 60
+          minimumQuantity: 1
+          maximumQuantity: 1
+        - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
+          chancePercent: 70
+          minimumQuantity: 1
+          maximumQuantity: 3
+      count: 1
+    - enemy:
+        id: ancient_dragon
+        displayName: The Ancient Dragon
+        level: 99
+        maximumHealth: 700
+        attackDamage: 33
+        armour: 24
+        magicWard: 25
+        attackType: 3
+        weakness: 1
+        resistance: 3
+        attackInterval: 4
+        experienceReward: 2200
+        boss: 1
+        icon: {fileID: 2800000, guid: 9cca79ebfc0ee884e99fcbe98d89a881, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+          chancePercent: 100
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 100
+          minimumQuantity: 1
+          maximumQuantity: 2
+      count: 1
+    chestDrops:
+    - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+      chancePercent: 100
+      minimumQuantity: 2
+      maximumQuantity: 5
+    - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+      chancePercent: 100
+      minimumQuantity: 2
+      maximumQuantity: 6
+    - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
+      chancePercent: 12
       minimumQuantity: 1
       maximumQuantity: 1
   combatBackdrop: {fileID: 2800000, guid: 3f85b7c02ace7dc4eb5ae61998ed10f9, type: 3}

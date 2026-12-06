@@ -43,12 +43,12 @@ namespace Pachari.Editor
         [InitializeOnLoadMethod]
         private static void GenerateOnFirstProjectImport()
         {
-            string key = "Pachari.CombatContentGenerated.v2." + Application.dataPath;
+            string key = "Pachari.CombatContentGenerated.v4." + Application.dataPath;
             if (EditorPrefs.GetBool(key, false) || AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath) == null) return;
             EditorApplication.delayCall += () =>
             {
                 if (EditorPrefs.GetBool(key, false)) return;
-                try { PachariSetup.CreateDefaultSkills(); EditorPrefs.SetBool(key, true); }
+                try { Generate(); EditorPrefs.SetBool(key, true); }
                 catch (Exception exception) { Debug.LogException(exception); }
             };
         }
@@ -198,6 +198,10 @@ namespace Pachari.Editor
             var hobCrest = Item("hobgoblin_crest", "Hobgoblin Crest", 28);
             var dungeonSigil = Item("hobgoblin_sigil", "Hobgoblin Sigil", 36);
             var dungeonCoin = Item("dungeon_coins", "Dungeon Coins", 8);
+            var stormglass = Item("stormglass_shard", "Stormglass Shard", 38);
+            var voidEssence = Item("void_essence", "Void Essence", 55);
+            var starCore = Item("starfall_core", "Starfall Core", 92);
+            var dragonScale = Item("ancient_dragon_scale", "Ancient Dragon Scale", 110);
 
             var loot = Item("slime_core", "Forest Slime Core", 5);
             foreach (string skillId in new[] { "melee", "ranged", "magic" })
@@ -234,7 +238,8 @@ namespace Pachari.Editor
             foreach (string enemyArt in new[] { "goblin_scout", "mind_goblin", "marsh_wolf", "ember_wisp", "hobgoblin_brute", "goblin_chief", "cave_troll" })
                 ConfigurePixelArtImporter($"{EnemyRoot}/{enemyArt}.png");
 
-            var enemies = BuildCombatContent(itemIndex, goblinToken, wolfPelt, emberShard, trollHide, hobCrest, dungeonSigil, dungeonCoin, moonfang);
+            var enemies = BuildCombatContent(itemIndex, goblinToken, wolfPelt, emberShard, trollHide, hobCrest, dungeonSigil,
+                dungeonCoin, moonfang, stormglass, voidEssence, starCore, dragonScale);
             foreach (var item in itemIndex.Values) EnsureItemIcon(item);
             var combatBackdrop = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CombatRoot}/combat_backdrop.png");
             var dungeonBackdrop = AssetDatabase.LoadAssetAtPath<Texture2D>($"{CombatRoot}/dungeon_backdrop.png");
@@ -250,45 +255,104 @@ namespace Pachari.Editor
         private static (List<CombatAreaDefinition> areas, List<DungeonDefinition> dungeons) BuildCombatContent(
             Dictionary<string, ItemDefinition> itemIndex, ItemDefinition goblinToken, ItemDefinition wolfPelt,
             ItemDefinition emberShard, ItemDefinition trollHide, ItemDefinition hobCrest, ItemDefinition dungeonSigil,
-            ItemDefinition dungeonCoin, ItemDefinition moonfang)
+            ItemDefinition dungeonCoin, ItemDefinition moonfang, ItemDefinition stormglass, ItemDefinition voidEssence,
+            ItemDefinition starCore, ItemDefinition dragonScale)
         {
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{EnemyRoot}/{name}.png");
-            var scout = new CombatEnemyDefinition("goblin_scout", "Goblin Scout", 1, 30, 3, 1, 0,
-                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Melee, 2.8f, 24, Art("goblin_scout"),
-                new[] { new CombatDropDefinition(goblinToken, 42, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "iron_ore"), 12, 1, 2) });
-            var mindGoblin = new CombatEnemyDefinition("mind_goblin", "Mind Goblin", 3, 42, 4, 0, 2,
-                CombatDamageType.Magic, CombatDamageType.Ranged, CombatDamageType.Magic, 3f, 34, Art("mind_goblin"),
-                new[] { new CombatDropDefinition(goblinToken, 60, 1, 3), new CombatDropDefinition(emberShard, 8) });
-            var wolf = new CombatEnemyDefinition("marsh_wolf", "Marsh Wolf", 8, 68, 6, 2, 0,
-                CombatDamageType.Melee, CombatDamageType.Ranged, CombatDamageType.Magic, 2.35f, 58, Art("marsh_wolf"),
-                new[] { new CombatDropDefinition(wolfPelt, 58), new CombatDropDefinition(ItemFrom(itemIndex, "raw_trout"), 16, 1, 2) });
-            var wisp = new CombatEnemyDefinition("ember_wisp", "Ember Wisp", 12, 82, 7, 0, 5,
-                CombatDamageType.Magic, CombatDamageType.Melee, CombatDamageType.Magic, 2.7f, 76, Art("ember_wisp"),
-                new[] { new CombatDropDefinition(emberShard, 68), new CombatDropDefinition(ItemFrom(itemIndex, "minor_tonic"), 14) });
-            var troll = new CombatEnemyDefinition("cave_troll", "Cave Troll", 22, 165, 12, 8, 1,
-                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Ranged, 3.5f, 168, Art("cave_troll"),
-                new[] { new CombatDropDefinition(trollHide, 60), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 38, 1, 3) });
-            var brute = new CombatEnemyDefinition("hobgoblin_brute", "Hobgoblin Brute", 8, 70, 5, 3, 0,
-                CombatDamageType.Melee, CombatDamageType.Ranged, CombatDamageType.Melee, 3.1f, 50, Art("hobgoblin_brute"),
-                new[] { new CombatDropDefinition(hobCrest, 30), new CombatDropDefinition(dungeonCoin, 55, 8, 18) });
-            var chief = new CombatEnemyDefinition("hobgoblin_chief", "Ghelbak, the Hob Chief", 12, 105, 6, 4, 1,
-                CombatDamageType.Melee, CombatDamageType.Magic, CombatDamageType.Ranged, 3.1f, 115, Art("goblin_chief"),
-                new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonCoin, 100, 25, 50) }, true);
+            CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
+                CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float interval,
+                int xp, string art, CombatDropDefinition[] drops = null, bool boss = false) =>
+                new(id, name, level, health, attack, armour, ward, attackType, weakness, resistance, interval, xp, Art(art), drops, boss);
+
+            var scout = Foe("goblin_scout", "Goblin Scout", 1, 30, 3, 1, 0, CombatDamageType.Melee, CombatDamageType.Magic,
+                CombatDamageType.Melee, 2.8f, 24, "goblin_scout", new[] { new CombatDropDefinition(goblinToken, 42, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "iron_ore"), 12, 1, 2) });
+            var mindGoblin = Foe("mind_goblin", "Mind Goblin", 3, 42, 4, 0, 2, CombatDamageType.Magic, CombatDamageType.Ranged,
+                CombatDamageType.Magic, 3f, 34, "mind_goblin", new[] { new CombatDropDefinition(goblinToken, 60, 1, 3), new CombatDropDefinition(emberShard, 8) });
+            var bandit = Foe("bandit_scout", "Bandit Scout", 5, 46, 5, 1, 0, CombatDamageType.Ranged, CombatDamageType.Melee,
+                CombatDamageType.Ranged, 2.5f, 42, "goblin_chief", new[] { new CombatDropDefinition(ItemFrom(itemIndex, "bandit_token"), 58), new CombatDropDefinition(ItemFrom(itemIndex, "iron_ore"), 18, 1, 2) });
+            var wolf = Foe("marsh_wolf", "Marsh Wolf", 8, 68, 6, 2, 0, CombatDamageType.Melee, CombatDamageType.Ranged,
+                CombatDamageType.Magic, 2.35f, 58, "marsh_wolf", new[] { new CombatDropDefinition(wolfPelt, 58), new CombatDropDefinition(ItemFrom(itemIndex, "raw_trout"), 16, 1, 2) });
+            var wisp = Foe("ember_wisp", "Ember Wisp", 12, 82, 7, 0, 5, CombatDamageType.Magic, CombatDamageType.Melee,
+                CombatDamageType.Magic, 2.7f, 76, "ember_wisp", new[] { new CombatDropDefinition(emberShard, 68), new CombatDropDefinition(ItemFrom(itemIndex, "minor_tonic"), 14) });
+            var brute = Foe("hobgoblin_brute", "Hobgoblin Brute", 9, 70, 5, 3, 0, CombatDamageType.Melee, CombatDamageType.Ranged,
+                CombatDamageType.Melee, 3.1f, 50, "hobgoblin_brute", new[] { new CombatDropDefinition(hobCrest, 30), new CombatDropDefinition(dungeonCoin, 55, 8, 18) });
+            var chief = Foe("hobgoblin_chief", "Ghelbak, the Hob Chief", 12, 105, 6, 4, 1, CombatDamageType.Melee, CombatDamageType.Magic,
+                CombatDamageType.Ranged, 3.1f, 115, "goblin_chief", new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonCoin, 100, 25, 50) }, true);
+            var boglurker = Foe("boglurker", "Bog Lurker", 18, 104, 9, 3, 2, CombatDamageType.Melee, CombatDamageType.Fire,
+                CombatDamageType.Earth, 3.2f, 112, "marsh_wolf", new[] { new CombatDropDefinition(wolfPelt, 45), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal"), 22) });
+            var troll = Foe("cave_troll", "Cave Troll", 22, 165, 12, 8, 1, CombatDamageType.Melee, CombatDamageType.Magic,
+                CombatDamageType.Ranged, 3.5f, 168, "cave_troll", new[] { new CombatDropDefinition(trollHide, 60), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 38, 1, 3) });
+            var crystalGolem = Foe("crystal_golem", "Crystal Golem", 27, 190, 13, 10, 4, CombatDamageType.Earth, CombatDamageType.Ranged,
+                CombatDamageType.Magic, 3.7f, 218, "cave_troll", new[] { new CombatDropDefinition(ItemFrom(itemIndex, "crystal_shard"), 72, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 35, 1, 4) });
+            var ashDrake = Foe("ash_drake", "Ash Drake", 32, 222, 15, 8, 7, CombatDamageType.Fire, CombatDamageType.Ranged,
+                CombatDamageType.Fire, 3.4f, 286, "ember_wisp", new[] { new CombatDropDefinition(emberShard, 74, 1, 3), new CombatDropDefinition(dragonScale, 18) });
+            var ashElemental = Foe("ash_elemental", "Ash Elemental", 36, 245, 16, 4, 12, CombatDamageType.Magic, CombatDamageType.Melee,
+                CombatDamageType.Magic, 3.2f, 330, "ember_wisp", new[] { new CombatDropDefinition(emberShard, 85, 1, 3), new CombatDropDefinition(ItemFrom(itemIndex, "minor_tonic"), 24) });
+            var reefMarauder = Foe("reef_marauder", "Reef Marauder", 42, 280, 17, 10, 6, CombatDamageType.Melee, CombatDamageType.Magic,
+                CombatDamageType.Ranged, 3.5f, 408, "hobgoblin_brute", new[] { new CombatDropDefinition(stormglass, 44), new CombatDropDefinition(wolfPelt, 40) });
+            var tideSerpent = Foe("tide_serpent", "Tide Serpent", 47, 306, 18, 7, 10, CombatDamageType.Ranged, CombatDamageType.Melee,
+                CombatDamageType.Ranged, 3.1f, 476, "marsh_wolf", new[] { new CombatDropDefinition(stormglass, 68, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 16) });
+            var thornTreant = Foe("thorn_treant", "Thorn Treant", 52, 338, 19, 13, 7, CombatDamageType.Earth, CombatDamageType.Fire,
+                CombatDamageType.Earth, 3.8f, 560, "cave_troll", new[] { new CombatDropDefinition(ItemFrom(itemIndex, "ghostwood_logs"), 58, 1, 3), new CombatDropDefinition(starCore, 8) });
+            var moonStag = Foe("moon_stag", "Moonlit Stag", 58, 372, 20, 8, 12, CombatDamageType.Magic, CombatDamageType.Melee,
+                CombatDamageType.Magic, 3.3f, 680, "marsh_wolf", new[] { new CombatDropDefinition(stormglass, 52), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal"), 48, 1, 3) });
+            var obsidianGolem = Foe("obsidian_golem", "Obsidian Golem", 62, 410, 21, 18, 9, CombatDamageType.Earth, CombatDamageType.Magic,
+                CombatDamageType.Earth, 4.0f, 782, "cave_troll", new[] { new CombatDropDefinition(voidEssence, 34), new CombatDropDefinition(ItemFrom(itemIndex, "obsidian"), 58, 1, 3) });
+            var blackguard = Foe("blackguard", "Obsidian Blackguard", 68, 445, 23, 16, 10, CombatDamageType.Melee, CombatDamageType.Ranged,
+                CombatDamageType.Melee, 3.6f, 930, "hobgoblin_brute", new[] { new CombatDropDefinition(dragonScale, 22), new CombatDropDefinition(dungeonCoin, 82, 20, 55) });
+            var duskWraith = Foe("dusk_wraith", "Dusk Wraith", 72, 470, 24, 8, 18, CombatDamageType.Magic, CombatDamageType.Earth,
+                CombatDamageType.Magic, 3.4f, 1050, "ember_wisp", new[] { new CombatDropDefinition(voidEssence, 58, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 28) });
+            var voidStalker = Foe("void_stalker", "Void Stalker", 78, 520, 26, 16, 16, CombatDamageType.Ranged, CombatDamageType.Melee,
+                CombatDamageType.Ranged, 3.2f, 1240, "mind_goblin", new[] { new CombatDropDefinition(voidEssence, 72, 1, 2), new CombatDropDefinition(starCore, 10) });
+            var nightDrake = Foe("night_drake", "Night Drake", 84, 565, 28, 16, 20, CombatDamageType.Fire, CombatDamageType.Melee,
+                CombatDamageType.Fire, 3.7f, 1470, "ember_wisp", new[] { new CombatDropDefinition(dragonScale, 45, 1, 2), new CombatDropDefinition(voidEssence, 36) });
+            var starTyrant = Foe("star_tyrant", "Starfall Tyrant", 92, 625, 30, 22, 22, CombatDamageType.Magic, CombatDamageType.Ranged,
+                CombatDamageType.Magic, 3.6f, 1830, "goblin_chief", new[] { new CombatDropDefinition(starCore, 60), new CombatDropDefinition(voidEssence, 70, 1, 3) }, true);
+            var ancientDragon = Foe("ancient_dragon", "The Ancient Dragon", 99, 700, 33, 24, 25, CombatDamageType.Fire, CombatDamageType.Ranged,
+                CombatDamageType.Fire, 4.0f, 2200, "cave_troll", new[] { new CombatDropDefinition(dragonScale, 100, 1, 3), new CombatDropDefinition(starCore, 100, 1, 2) }, true);
 
             var areas = new List<CombatAreaDefinition>
             {
                 new("goblin_forest", "Goblin Forest", 1, "Lantern-lit clearings and goblin trails. Scout the camp edge for tokens and ore.", new[] { scout, mindGoblin }),
-                new("misty_marsh", "Misty Marsh", 7, "A drowned woodland where hungry wolves stalk through the fog and ember wisps drift over the water.", new[] { wolf, wisp }),
-                new("ancient_caves", "Ancient Caves", 20, "Deep stone passages, rich in iron and guarded by cave trolls.", new[] { troll })
+                new("bandit_trail", "Bandit Trail", 5, "A muddy road through the old woods, now claimed by bandits and hobgoblin raiders.", new[] { bandit, brute, wolf }),
+                new("misty_marsh", "Misty Marsh", 10, "A drowned woodland where wolves, bog lurkers and ember wisps move through the fog.", new[] { wolf, wisp, boglurker }),
+                new("ancient_caves", "Ancient Caves", 20, "Deep stone passages guarded by cave trolls and crystal golems.", new[] { troll, crystalGolem }),
+                new("ember_crater", "Ember Crater", 30, "A volcanic basin where ash drakes and fire spirits circle the molten rock.", new[] { ashDrake, ashElemental }),
+                new("sunken_ruins", "Sunken Ruins", 40, "Flooded temples house reef marauders and fast-moving tide serpents.", new[] { reefMarauder, tideSerpent }),
+                new("spiritwood", "Spiritwood", 50, "Ancient roots and moonlit clearings are home to thorn treants and spectral stags.", new[] { thornTreant, moonStag }),
+                new("obsidian_citadel", "Obsidian Citadel", 60, "Black stone halls shelter heavily armoured golems, guards and dusk wraiths.", new[] { obsidianGolem, blackguard, duskWraith }),
+                new("voidreach", "Voidreach", 75, "The sky darkens beyond the rift. Void stalkers hunt beside night drakes.", new[] { voidStalker, nightDrake }),
+                new("starfall_summit", "Starfall Summit", 90, "Climb above the clouds to face the Starfall Tyrant and the level 99 Ancient Dragon.", new[] { starTyrant, ancientDragon })
             };
-            var dungeon = new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 1,
+            var dungeons = new List<DungeonDefinition>
+            {
+            new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 1,
                 "Push through the scouts and mind-mage, defeat the brute and Ghelbak, then open the camp's sealed reward chest.",
                 new[] { new DungeonWaveDefinition(scout, 2), new DungeonWaveDefinition(mindGoblin, 1),
                         new DungeonWaveDefinition(brute, 1), new DungeonWaveDefinition(chief, 1) },
                 new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonSigil, 60),
                         new CombatDropDefinition(dungeonCoin, 100, 25, 60), new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 35, 2, 5),
-                        new CombatDropDefinition(moonfang, 3) });
-            return (areas, new List<DungeonDefinition> { dungeon });
+                        new CombatDropDefinition(moonfang, 3) }),
+            new DungeonDefinition("sunken_mine", "Sunken Mine", 15, "Fight through the submerged mine and open the foreman's iron cache.",
+                new[] { new DungeonWaveDefinition(bandit, 2), new DungeonWaveDefinition(troll, 1), new DungeonWaveDefinition(crystalGolem, 1) },
+                new[] { new CombatDropDefinition(ItemFrom(itemIndex, "iron_bar"), 80, 3, 8), new CombatDropDefinition(trollHide, 45), new CombatDropDefinition(dungeonCoin, 100, 40, 100) }),
+            new DungeonDefinition("ashen_sanctum", "Ashen Sanctum", 30, "Push past the fire spirits and claim the crater's ember vault.",
+                new[] { new DungeonWaveDefinition(ashElemental, 2), new DungeonWaveDefinition(ashDrake, 1), new DungeonWaveDefinition(crystalGolem, 1) },
+                new[] { new CombatDropDefinition(emberShard, 100, 3, 9), new CombatDropDefinition(stormglass, 45, 1, 3), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 35, 1, 2) }),
+            new DungeonDefinition("tidal_court", "Tidal Court", 45, "Defeat the guardians of the drowned court and reveal its stormglass cache.",
+                new[] { new DungeonWaveDefinition(reefMarauder, 2), new DungeonWaveDefinition(tideSerpent, 1), new DungeonWaveDefinition(tideSerpent, 1) },
+                new[] { new CombatDropDefinition(stormglass, 100, 3, 8), new CombatDropDefinition(dungeonCoin, 100, 90, 180), new CombatDropDefinition(moonfang, 4) }),
+            new DungeonDefinition("spiritwood_hollow", "Spiritwood Hollow", 60, "A sacred grove guarded by treants and the moonlit stag.",
+                new[] { new DungeonWaveDefinition(thornTreant, 2), new DungeonWaveDefinition(moonStag, 1), new DungeonWaveDefinition(thornTreant, 1) },
+                new[] { new CombatDropDefinition(starCore, 45), new CombatDropDefinition(ItemFrom(itemIndex, "ghostwood_logs"), 100, 4, 12), new CombatDropDefinition(moonfang, 5) }),
+            new DungeonDefinition("void_citadel", "Void Citadel", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
+                new[] { new DungeonWaveDefinition(blackguard, 2), new DungeonWaveDefinition(duskWraith, 1), new DungeonWaveDefinition(voidStalker, 1), new DungeonWaveDefinition(nightDrake, 1) },
+                new[] { new CombatDropDefinition(voidEssence, 100, 3, 10), new CombatDropDefinition(dragonScale, 45, 1, 3), new CombatDropDefinition(moonfang, 6) }),
+            new DungeonDefinition("starfall_raid", "Starfall Raid", 90, "The last ascent ends at the Ancient Dragon. Rare starforged rewards await the victors.",
+                new[] { new DungeonWaveDefinition(nightDrake, 2), new DungeonWaveDefinition(starTyrant, 1), new DungeonWaveDefinition(ancientDragon, 1) },
+                new[] { new CombatDropDefinition(starCore, 100, 2, 5), new CombatDropDefinition(dragonScale, 100, 2, 6), new CombatDropDefinition(moonfang, 12) })
+            };
+            return (areas, dungeons);
         }
 
         private static ItemDefinition ItemFrom(Dictionary<string, ItemDefinition> items, string id) =>

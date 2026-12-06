@@ -25,9 +25,9 @@ namespace Pachari.Game
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
-            Runner = new ActionRunner(Skills, Inventory, Equipment, database);
+            Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop());
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
-            Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold);
+            Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner);
             Quests = new QuestJournal(Skills, AddGold);
             Runner.Completed += Quests.RecordAction;
             Combat.EnemyDefeated += Quests.RecordEnemyDefeat;

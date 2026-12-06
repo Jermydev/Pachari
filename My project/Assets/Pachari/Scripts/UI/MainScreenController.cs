@@ -219,8 +219,7 @@ namespace Pachari.UI
             if (wiredRoot != root)
             {
                 wiredRoot = root;
-                combatPanel = new CombatPanel(root.Q("combat-panel-tabs"), root.Q<Button>("combat-areas-tab"),
-                    root.Q<Button>("combat-dungeons-tab"), root.Q("combat-view"), root.Q("dungeon-view"), root.Q("dungeon-chest-modal"));
+                combatPanel = new CombatPanel(root);
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 // Clicking anywhere outside the open sound panel closes it.
@@ -950,7 +949,13 @@ namespace Pachari.UI
             BuildActionCards();
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
-            if (isCombatSkill) combatPanel?.ShowForSkill(skill.Id);
+            if (isCombatSkill)
+            {
+                combatPanel?.ShowForSkill(skill.Id);
+                if (equipmentDrawer != null) equipmentDrawer.style.display = DisplayStyle.None;
+                if (equipmentToggle != null) equipmentToggle.text = "Equipment";
+            }
+            else combatPanel?.Hide();
             UpdateAmbientActivity();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1177,6 +1182,7 @@ namespace Pachari.UI
                 RefreshEquipment();
                 QueueForecastRefresh();
             }
+            combatPanel?.Refresh();
             RefreshCards();
         }
 
@@ -1690,13 +1696,14 @@ namespace Pachari.UI
         private void UpdateAmbientActivity()
         {
             if (actionActorStage == null) return;
-            string shownFor = IsAmbientActivityActive() ? selected.Id : null;
+            bool combatScreen = selected != null && IsCombatSkill(selected.Id);
+            string shownFor = !combatScreen && IsAmbientActivityActive() ? selected.Id : null;
             if (shownFor != ambientShownFor)
             {
                 ambientShownFor = shownFor;
                 bool active = shownFor != null;
                 skillDetail?.EnableInClassList("detail--activity-running", active);
-                if (skillForecast != null) SetDisplay(skillForecast, active);
+                if (skillForecast != null) SetDisplay(skillForecast, active && !combatScreen);
                 if (active) QueueForecastRefresh();
 
                 Texture2D texture = null;
@@ -1715,6 +1722,7 @@ namespace Pachari.UI
                 else if (actionActorImage != null) actionActorImage.image = null;
                 SetDisplay(actionActorStage, texture != null);
             }
+            if (combatScreen && skillForecast != null) SetDisplay(skillForecast, false);
             if (ambientShownFor == null || actionActorStage.style.display != DisplayStyle.Flex) return;
 
             // A restrained pulse keeps the cutout alive without turning the scene into a UI panel.
@@ -1778,7 +1786,11 @@ namespace Pachari.UI
             if (goldBalance != null && currentSession != null) goldBalance.text = currentSession.Gold.ToString("N0");
         }
 
-        private void OnInventoryChanged(string itemId, long count) => bankDirty = true;
+        private void OnInventoryChanged(string itemId, long count)
+        {
+            bankDirty = true;
+            combatPanel?.Refresh();
+        }
 
         // Refresh -----------------------------------------------------------------------------
 
@@ -1798,6 +1810,8 @@ namespace Pachari.UI
                 if (skillId == "farming" && oldLevel != newLevel) BuildFarmingPlots();
             }
             if (oldLevel != newLevel) RefreshTotal();
+            if (oldLevel != newLevel && (skillId == "melee" || skillId == "ranged" || skillId == "magic" || skillId == "defence"))
+                combatPanel?.Refresh();
         }
 
         private void RefreshRow(SkillDefinition skill)

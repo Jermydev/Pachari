@@ -14,6 +14,7 @@ namespace Pachari.Game
         private readonly EquipmentLoadout equipment;
         private readonly SkillDatabase database;
         private readonly System.Action<long> awardGold;
+        private readonly ActionRunner runner;
         private readonly List<CombatLootResult> pendingLoot = new();
         private readonly List<CombatLootResult> chestRewards = new();
         private CombatAreaDefinition activeArea;
@@ -27,13 +28,18 @@ namespace Pachari.Game
 
         public event System.Action Changed;
         public event System.Action<string> EnemyDefeated;
+        public event System.Action<long, string> Died;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
         public bool DungeonChestReady { get; private set; }
         public bool ChestOpened { get; private set; }
+        public bool IsDead { get; private set; }
+        public long LastDeathXpLoss { get; private set; }
+        public string LastDeathSkillId { get; private set; }
         public int PlayerHealth => playerHealth;
-        public int PlayerMaximumHealth => 100 + skills.GetLevel("defence") * 5;
+        public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
+        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 2 + EquippedGuard * 2, 5, 60);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
@@ -45,8 +51,29 @@ namespace Pachari.Game
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
-            System.Action<long> awardGold = null)
-        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; this.awardGold = awardGold; }
+            System.Action<long> awardGold = null, ActionRunner runner = null)
+        {
+            this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
+            this.awardGold = awardGold; this.runner = runner;
+            playerHealth = PlayerMaximumHealth;
+        }
+
+        public string GetEquippedItemId(string skillId, EquipmentSlot slot) => equipment?.GetItemId(skillId, slot);
+        public long GetItemCount(string itemId) => inventory?.Count(itemId) ?? 0;
+        public int GetSkillLevel(string skillId) => skills?.GetLevel(skillId) ?? 1;
+
+        public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
+        {
+            bool isArmour = slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
+            string owner = isArmour ? "defence" : skillId;
+            if (item == null || equipment == null || inventory == null || skills == null || !item.Fits(owner, slot)) return false;
+            bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, skills.GetLevel(owner));
+            LastMessage = equippedItem
+                ? $"{item.DisplayName} equipped."
+                : $"Reach level {item.RequiredSkillLevel} and keep the item in your bank to equip it.";
+            Changed?.Invoke();
+            return equippedItem;
+        }
 
         public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
         public int CombatLevel => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
@@ -79,10 +106,15 @@ namespace Pachari.Game
         public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
         {
             if (area == null || enemy == null || activeDungeon != null && DungeonChestReady) return false;
+            if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
             if (!CanEnter(area.RequiredLevel)) { LastMessage = $"This area requires combat level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
+            if (!CanEnter(enemy.Level)) { LastMessage = $"This enemy requires combat level {enemy.Level}."; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
+            string style = ValidStyle(skillId);
+            if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
+            runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
-            playerHealth = PlayerMaximumHealth;
+            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
             Changed?.Invoke(); return true;
         }
@@ -92,8 +124,11 @@ namespace Pachari.Game
             if (dungeon == null || dungeon.Waves.Count == 0 || DungeonChestReady) return false;
             if (!CanEnter(dungeon.RecommendedLevel)) { LastMessage = $"This dungeon requires combat level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
+            string style = ValidStyle(skillId);
+            if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before entering this way."; Changed?.Invoke(); return false; }
+            runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
-            playerHealth = PlayerMaximumHealth;
+            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
@@ -105,6 +140,15 @@ namespace Pachari.Game
             if (!IsActive) return;
             IsActive = false;
             LastMessage = "Combat paused.";
+            Changed?.Invoke();
+        }
+
+        public void Resume()
+        {
+            if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive) return;
+            runner?.Stop();
+            IsActive = true;
+            LastMessage = $"Fighting {CurrentEnemy.DisplayName}.";
             Changed?.Invoke();
         }
 
@@ -130,14 +174,20 @@ namespace Pachari.Game
             while (IsActive && CurrentEnemy != null && enemyAttackTimer >= CurrentEnemy.AttackInterval && enemyBlows++ < 8)
             {
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
+                if (Random.Range(0, 100) < BlockChancePercent)
+                {
+                    skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.AttackDamage / 3));
+                    LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
+                    continue;
+                }
                 playerHealth -= Mathf.Max(1, CurrentEnemy.AttackDamage - skills.GetLevel("defence") / 3 - EquippedGuard);
                 skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.AttackDamage / 3));
                 if (playerHealth <= 0)
                 {
-                    playerHealth = 0; IsActive = false;
-                    LastMessage = $"You were knocked out by {CurrentEnemy.DisplayName}. Rest, then fight again.";
-                    Changed?.Invoke(); return;
+                    Die(CurrentEnemy.DisplayName);
+                    return;
                 }
+                AutoDrinkPotions();
             }
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
             if (playerBlows + enemyBlows > 0) Changed?.Invoke();
@@ -174,6 +224,46 @@ namespace Pachari.Game
         }
 
         private string ValidStyle(string id) => id == "ranged" || id == "magic" ? id : "melee";
+
+        private bool HasRequiredWeapon(string style)
+        {
+            if (style == "melee") return true; // unarmed melee is the entry-level fallback
+            var weapon = database?.FindItem(equipment?.GetItemId(style, EquipmentSlot.Tool));
+            return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0;
+        }
+
+        private void AutoDrinkPotions()
+        {
+            int threshold = Mathf.CeilToInt(PlayerMaximumHealth * .1f);
+            if (playerHealth <= 0 || playerHealth > threshold || database == null) return;
+            int missing = PlayerMaximumHealth - playerHealth;
+            foreach (var potion in database.HealingItems.OrderByDescending(item => item.HealingAmount))
+            {
+                if (potion == null || potion.HealingAmount <= 0) continue;
+                long needed = (missing + potion.HealingAmount - 1L) / potion.HealingAmount;
+                long used = System.Math.Min(needed, inventory.Count(potion.Id));
+                if (used <= 0 || !inventory.TryRemove(potion.Id, used)) continue;
+                int heal = (int)System.Math.Min(missing, used * potion.HealingAmount);
+                playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + heal);
+                missing = PlayerMaximumHealth - playerHealth;
+                LastMessage = $"Auto-used {used} {potion.DisplayName}{(used == 1 ? "" : "s")} · restored {heal} HP.";
+                if (missing <= 0) break;
+            }
+        }
+
+        private void Die(string enemyName)
+        {
+            playerHealth = 0;
+            IsActive = false;
+            IsDead = true;
+            LastDeathSkillId = ActiveSkillId;
+            long currentXp = skills.GetXp(ActiveSkillId);
+            LastDeathXpLoss = System.Math.Min(currentXp, System.Math.Max(5L, (long)System.Math.Ceiling(currentXp * .02)));
+            if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
+            LastMessage = $"You were defeated by {enemyName}.";
+            Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
+            Changed?.Invoke();
+        }
         private float PlayerAttackInterval
         {
             get
@@ -243,8 +333,6 @@ namespace Pachari.Game
             string defeatedName = CurrentEnemy.DisplayName;
             if (activeDungeon != null)
             {
-                // A short breather between dungeon opponents keeps the first camp clearable before iron gear.
-                playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + 18);
                 enemiesLeftInWave--;
                 if (enemiesLeftInWave > 0)
                 {

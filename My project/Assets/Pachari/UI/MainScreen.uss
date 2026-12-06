@@ -38,6 +38,16 @@
 /* Both sides the same width, so the status stays centred. */
 .header__left {
     width: 560px;
+    flex-direction: row;
+    align-items: center;
+}
+.header__brand {
+    width: 116px;
+    height: 54px;
+    flex-shrink: 0;
+    margin-right: 16px;
+    background-image: url("../Art/Logo/pachari_campfire_logo.png");
+    -unity-background-scale-mode: scale-to-fit;
 }
 .header__right {
     width: 560px;
@@ -1181,6 +1191,11 @@
     white-space: normal;
     margin: 3px 0 9px 0;
 }
+.combat-mode-note {
+    color: rgb(218, 190, 126);
+    font-size: 13px;
+    margin-top: 7px;
+}
 .combat-style {
     width: 230px;
     min-height: 34px;
@@ -1259,6 +1274,87 @@
     font-size: 14px;
     white-space: normal;
     margin: 2px 0 10px 0;
+}
+.combat-area-picker {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 0 -5px 12px 0;
+}
+.combat-area-choice {
+    width: 19%;
+    min-width: 150px;
+    min-height: 48px;
+    margin: 0 5px 6px 0;
+    padding: 6px 9px;
+    color: rgb(218, 215, 196);
+    background-color: rgba(28, 36, 38, 0.96);
+    border-width: 1px;
+    border-color: rgb(80, 98, 86);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+.combat-area-choice--selected {
+    color: rgb(248, 228, 178);
+    background-color: rgb(68, 80, 47);
+    border-color: rgb(198, 157, 78);
+}
+.combat-area-choice--locked {
+    color: rgb(136, 141, 138);
+    background-color: rgba(24, 27, 28, 0.9);
+}
+.combat-enemy-browser {
+    padding: 12px;
+    margin-bottom: 14px;
+    background-color: rgba(13, 19, 22, 0.92);
+    border-width: 1px;
+    border-color: rgb(91, 103, 91);
+}
+.combat-enemy-browser__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+.enemy-navigation {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0;
+}
+.enemy-navigation__position {
+    color: rgb(226, 192, 119);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+.combat-enemy-browser__selected {
+    width: 100%;
+}
+.enemy-card--featured {
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 12px;
+}
+.enemy-card--featured .enemy-card__portrait-frame {
+    width: 220px;
+    height: 190px;
+    margin: 0 17px 0 0;
+    flex-shrink: 0;
+}
+.enemy-card--featured .enemy-card__portrait {
+    width: 210px;
+    height: 180px;
+}
+.enemy-card__details {
+    flex-grow: 1;
+    min-width: 240px;
+}
+.enemy-card__gate {
+    color: rgb(220, 177, 94);
+    font-size: 12px;
+    -unity-font-style: bold;
+    margin-top: 6px;
 }
 .enemy-grid {
     flex-direction: row;
@@ -1350,20 +1446,21 @@
 .battle-card {
     flex-direction: row;
     align-items: center;
-    min-height: 114px;
-    padding: 10px 13px;
+    min-height: 238px;
+    padding: 14px 17px;
     margin-bottom: 12px;
     background-color: rgba(9, 14, 18, 0.93);
     border-width: 1px;
     border-color: rgb(103, 91, 66);
 }
 .battle-card__portrait {
-    width: 118px;
-    height: 112px;
-    margin-right: 14px;
+    width: 228px;
+    height: 208px;
+    margin-right: 22px;
 }
 .battle-card__content {
     flex-grow: 1;
+    min-width: 0;
 }
 .battle-card__title {
     color: rgb(239, 223, 184);
@@ -1397,6 +1494,48 @@
     width: 0%;
     height: 100%;
     background-color: rgb(83, 144, 99);
+}
+.battle-card__equipment {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 7px;
+}
+.battle-card__equipment-slot {
+    width: 82px;
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 5px;
+    padding: 3px;
+    background-color: rgba(21, 25, 27, 0.86);
+    border-width: 1px;
+    border-color: rgb(83, 89, 82);
+}
+.battle-card__equipment-icon {
+    width: 34px;
+    height: 34px;
+    margin-right: 4px;
+}
+.battle-card__equipment-label {
+    flex-grow: 1;
+    color: rgb(190, 191, 178);
+    font-size: 9px;
+    white-space: normal;
+}
+.battle-card__combat-stats {
+    color: rgb(226, 193, 119);
+    font-size: 12px;
+    white-space: normal;
+    margin-top: 4px;
+}
+.battle-card__potion-toggle {
+    align-self: flex-start;
+    margin-top: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: rgb(226, 221, 204);
+    background-color: rgb(48, 68, 49);
+    border-color: rgb(97, 136, 87);
 }
 .battle-card__stop {
     align-self: flex-end;
@@ -1489,6 +1628,484 @@
 }
 .dungeon-chest-actions .button {
     margin-left: 8px;
+}
+
+/* Open combat screen: pixel framed loadout, arena, and enemy dossier. */
+.combat-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: column;
+    padding: 16px 20px 12px 20px;
+    background-color: rgba(8, 12, 15, 0.28);
+}
+.combat-stage__health-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.combat-health-card {
+    width: 49%;
+    padding: 8px 12px 11px 12px;
+    background-color: rgba(13, 17, 19, 0.94);
+    border-width: 2px;
+    border-color: rgb(91, 84, 66);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(47, 43, 35);
+}
+.combat-health-card--enemy {
+    border-color: rgb(124, 72, 55);
+    border-bottom-color: rgb(58, 34, 29);
+}
+.combat-health-card__name {
+    margin-bottom: 5px;
+    color: rgb(239, 226, 194);
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+.combat-health-card__bar {
+    position: relative;
+    height: 29px;
+    justify-content: center;
+    overflow: hidden;
+    background-color: rgb(28, 31, 34);
+    border-width: 1px;
+    border-color: rgb(103, 104, 96);
+}
+.combat-health-card__bar--player {
+    border-color: rgb(96, 131, 75);
+}
+.combat-health-card__bar--enemy {
+    border-color: rgb(150, 74, 56);
+}
+.combat-health-card__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+}
+.combat-health-card__fill--player {
+    background-color: rgb(68, 142, 57);
+}
+.combat-health-card__fill--enemy {
+    background-color: rgb(166, 42, 38);
+}
+.combat-health-card__value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    color: rgb(255, 244, 218);
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 12, 14);
+}
+.combat-stage__main {
+    flex-grow: 1;
+    min-height: 0;
+    flex-direction: row;
+    align-items: stretch;
+}
+.combat-loadout-panel,
+.combat-enemy-sheet {
+    flex-shrink: 0;
+    padding: 14px 13px;
+    background-color: rgba(14, 17, 18, 0.95);
+    border-width: 2px;
+    border-color: rgb(90, 89, 78);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(44, 42, 37);
+}
+.combat-loadout-panel {
+    width: 245px;
+    margin-right: 12px;
+}
+.combat-enemy-sheet {
+    width: 260px;
+    margin-left: 12px;
+}
+.combat-panel-heading {
+    color: rgb(231, 217, 181);
+    font-size: 16px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+.combat-panel-caption {
+    color: rgb(171, 171, 158);
+    font-size: 12px;
+    white-space: normal;
+    margin-bottom: 11px;
+}
+.combat-equipment-slots {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+}
+.combat-equipment-slot {
+    width: 31%;
+    min-width: 64px;
+    height: 91px;
+    margin: 0 2% 8px 0;
+    padding: 5px 3px;
+    align-items: center;
+    background-color: rgb(25, 28, 28);
+    border-width: 1px;
+    border-color: rgb(93, 105, 106);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(40, 47, 47);
+}
+.combat-equipment-slot:hover {
+    background-color: rgb(48, 52, 46);
+    border-color: rgb(194, 155, 84);
+}
+.combat-equipment-slot__icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 2px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.combat-equipment-slot__icon--empty {
+    opacity: 0.36;
+}
+.combat-equipment-slot__name {
+    color: rgb(208, 197, 171);
+    font-size: 10px;
+    -unity-font-style: bold;
+}
+.combat-equipment-slot__item {
+    width: 100%;
+    color: rgb(172, 180, 166);
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.combat-loadout-panel__note {
+    margin-top: auto;
+    padding-top: 8px;
+    color: rgb(198, 159, 91);
+    font-size: 12px;
+    white-space: normal;
+}
+.combat-scene {
+    position: relative;
+    flex-grow: 1;
+    min-width: 180px;
+    min-height: 180px;
+    overflow: hidden;
+}
+.combat-scene__fighter,
+.combat-scene__enemy {
+    position: absolute;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.combat-scene__fighter {
+    left: -2%;
+    width: 64%;
+    height: 96%;
+}
+.combat-scene__enemy {
+    right: -2%;
+    width: 54%;
+    height: 88%;
+}
+.combat-scene__location {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    color: rgb(229, 194, 120);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(8, 12, 15, 0.85);
+}
+.combat-scene__message {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 4px;
+    padding: 4px 7px;
+    background-color: rgba(8, 12, 15, 0.62);
+    color: rgb(224, 218, 195);
+    font-size: 11px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.combat-enemy-sheet__stats {
+    margin-bottom: 12px;
+}
+.combat-stat-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 5px 2px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(141, 132, 110, 0.25);
+}
+.combat-stat-row__name {
+    color: rgb(180, 183, 171);
+    font-size: 12px;
+}
+.combat-stat-row__value {
+    color: rgb(239, 216, 161);
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+}
+.combat-enemy-sheet__drop-heading {
+    color: rgb(195, 161, 93);
+    font-size: 12px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    margin-bottom: 5px;
+}
+.combat-enemy-sheet__drops {
+    flex-direction: column;
+    max-height: 200px;
+    overflow: hidden;
+}
+.combat-enemy-sheet__drops .drop-chip {
+    min-width: 0;
+    width: 100%;
+    margin-right: 0;
+}
+.combat-stage__footer {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding-top: 10px;
+}
+.combat-stage__block {
+    position: absolute;
+    left: 0;
+    color: rgb(210, 190, 139);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+.combat-stage__encounters {
+    min-width: 310px;
+    padding: 10px 22px;
+    font-size: 16px;
+}
+.combat-stage__pause {
+    position: absolute;
+    right: 0;
+    min-width: 116px;
+}
+
+/* The encounter browser is a roomy, self-contained modal rather than page content. */
+.encounter-modal__panel,
+.combat-equipment-modal__panel {
+    width: 90%;
+    max-width: 1500px;
+    height: 88%;
+    max-height: 920px;
+    padding: 17px 20px 14px 20px;
+    background-color: rgb(23, 25, 25);
+    border-radius: 4px;
+    border-width: 3px;
+    border-color: rgb(145, 115, 66);
+    border-bottom-width: 6px;
+    border-bottom-color: rgb(62, 49, 33);
+}
+.encounter-modal__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(192, 160, 100, 0.45);
+}
+.encounter-modal__title {
+    color: rgb(237, 223, 194);
+    font-size: 23px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+}
+.encounter-modal__subtitle {
+    color: rgb(169, 172, 160);
+    font-size: 13px;
+    margin-top: 2px;
+}
+.encounter-modal__close {
+    width: 42px;
+    height: 40px;
+    color: rgb(239, 221, 187);
+    font-size: 23px;
+    background-color: rgb(75, 34, 29);
+    border-color: rgb(148, 77, 55);
+}
+.encounter-modal__scroll {
+    flex-grow: 1;
+    min-height: 0;
+    background-color: rgba(10, 13, 14, 0.88);
+}
+.encounter-modal__scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    flex-grow: 1;
+}
+.combat-view,
+.dungeon-view {
+    flex-grow: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 14px;
+    background-color: rgba(14, 17, 18, 0.95);
+    border-width: 0;
+    border-radius: 0;
+}
+.combat-view {
+    flex-direction: row;
+    align-items: flex-start;
+}
+.combat-area-picker {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    width: 250px;
+    margin: 0 14px 0 0;
+    padding-right: 9px;
+    border-right-width: 1px;
+    border-right-color: rgba(150, 133, 97, 0.42);
+}
+.combat-area-choice {
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    margin: 0 0 7px 0;
+    padding: 8px 10px;
+    background-color: rgb(34, 37, 35);
+    border-color: rgb(75, 80, 69);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(27, 30, 28);
+}
+.combat-area-choice--selected {
+    background-color: rgb(49, 69, 38);
+    border-color: rgb(156, 139, 77);
+}
+.combat-enemy-browser {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(13, 17, 18, 0);
+    border-width: 0;
+}
+.combat-enemy-browser__header {
+    margin-bottom: 5px;
+}
+.combat-enemy-browser__selected,
+.combat-enemy-browser__selected .enemy-grid {
+    width: 100%;
+}
+.enemy-grid {
+    flex-direction: column;
+}
+.enemy-card--featured {
+    width: 100%;
+    min-width: 0;
+    min-height: 164px;
+    margin: 0 0 9px 0;
+    padding: 10px 12px;
+    background-color: rgb(34, 35, 33);
+    border-color: rgb(77, 75, 65);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(49, 40, 29);
+}
+.enemy-card--featured .enemy-card__portrait-frame {
+    width: 150px;
+    height: 142px;
+    margin: 0 15px 0 0;
+}
+.enemy-card--featured .enemy-card__portrait {
+    width: 142px;
+    height: 136px;
+}
+.enemy-card--featured .enemy-card__details {
+    min-width: 0;
+}
+.enemy-card--featured .enemy-card__fight {
+    min-width: 150px;
+    align-self: flex-end;
+}
+.combat-enemy-browser__selected .enemy-card__drops {
+    margin-top: 5px;
+}
+.dungeon-view .dungeon-card {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    background-color: rgb(34, 35, 33);
+    border-color: rgb(77, 75, 65);
+}
+.combat-equipment-modal__panel {
+    width: 620px;
+    height: auto;
+    max-height: 78%;
+}
+.combat-equipment-picker__items {
+    max-height: 540px;
+    min-height: 120px;
+    background-color: rgba(12, 15, 15, 0.72);
+}
+.combat-equipment-choice {
+    flex-direction: row;
+    align-items: center;
+    min-height: 68px;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    background-color: rgb(34, 37, 35);
+    border-width: 1px;
+    border-color: rgb(81, 87, 77);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(39, 42, 39);
+}
+.combat-equipment-choice:hover {
+    background-color: rgb(51, 59, 42);
+    border-color: rgb(190, 154, 83);
+}
+.combat-equipment-choice:disabled {
+    opacity: 0.55;
+}
+.combat-equipment-choice__icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 11px;
+}
+.combat-equipment-choice__details {
+    flex-grow: 1;
+    min-width: 0;
+    align-items: flex-start;
+}
+.combat-equipment-choice__name {
+    color: rgb(233, 222, 195);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+.combat-equipment-choice__info {
+    color: rgb(174, 178, 164);
+    font-size: 12px;
+    white-space: normal;
+}
+.combat-equipment-choice__count {
+    color: rgb(219, 187, 111);
+    font-size: 13px;
+    margin-left: 9px;
+}
+.combat-equipment-empty {
+    padding: 20px 12px;
+    color: rgb(179, 179, 163);
+    font-size: 14px;
+    white-space: normal;
 }
 
 /* Preserve the compact Camp and Bank navigation tile styling. */
@@ -1903,4 +2520,19 @@
     height: 8%;
     border-radius: 999px;
     background-color: rgba(15, 13, 10, 0.62);
+}
+
+.combat-view {
+    flex-direction: column;
+    align-items: stretch;
+}
+.combat-browser-layout {
+    flex-grow: 1;
+    min-height: 0;
+    flex-direction: row;
+    align-items: flex-start;
+}
+.combat-equipment-slot {
+    flex-direction: column;
+    justify-content: center;
 }

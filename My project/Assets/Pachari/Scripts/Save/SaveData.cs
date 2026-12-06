@@ -5,7 +5,7 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;

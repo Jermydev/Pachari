@@ -22,6 +22,8 @@ namespace Pachari.Items
         [SerializeField, Range(0, 40)] private int actionSpeedBonusPercent;
         [SerializeField, Range(0, 50)] private int yieldBonusPercent;
         [SerializeField, Min(1)] private int requiredSkillLevel = 1;
+        [Header("Consumable effects")]
+        [SerializeField, Min(0)] private int healingAmount;
         [Header("Combat stats (optional)")]
         [SerializeField, Min(0)] private int combatPower;
         [SerializeField, Min(0)] private int combatGuard;
@@ -38,6 +40,7 @@ namespace Pachari.Items
         // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
         public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
+        public int HealingAmount => Mathf.Max(0, healingAmount);
         public int CombatPower => combatPower;
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
@@ -54,6 +57,7 @@ namespace Pachari.Items
             equipmentSkillId = "";
             skillXpBonusPercent = actionSpeedBonusPercent = yieldBonusPercent = 0;
             requiredSkillLevel = 1;
+            healingAmount = 0;
             combatPower = combatGuard = 0;
         }
 
@@ -72,6 +76,7 @@ namespace Pachari.Items
 
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
+        public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
 #endif
     }
 }

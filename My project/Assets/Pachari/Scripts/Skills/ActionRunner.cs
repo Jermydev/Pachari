@@ -10,6 +10,7 @@ namespace Pachari.Skills
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
         private readonly SkillDatabase database;
+        private readonly System.Action beforeStart;
 
         public SkillAction Current { get; private set; }
         public double Elapsed { get; private set; }
@@ -20,8 +21,9 @@ namespace Pachari.Skills
         public event System.Action<SkillAction> BankFull;
         public event System.Action<SkillAction> MaterialsMissing;
 
-        public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null)
-        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; }
+        public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null,
+            System.Action beforeStart = null)
+        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; this.beforeStart = beforeStart; }
 
         public bool HasRoomFor(SkillAction action) => action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
         public bool HasMaterials(SkillAction action)
@@ -42,6 +44,7 @@ namespace Pachari.Skills
         private bool Begin(SkillAction action, double elapsed)
         {
             if (action == null || action.Skill == null || !action.IsUnlocked(skills)) return false;
+            beforeStart?.Invoke();
             Current = action; Elapsed = elapsed; CurrentChanged?.Invoke(Current); return true;
         }
         public void Stop()

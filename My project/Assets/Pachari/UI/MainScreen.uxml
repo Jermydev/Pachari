@@ -6,7 +6,7 @@
         <ui:VisualElement name="main-screen" class="screen">
             <ui:VisualElement name="header" class="header">
                 <ui:VisualElement class="header__left">
-                    <ui:Label text="Pachari" class="header__title" />
+                    <ui:VisualElement class="header__brand" picking-mode="Ignore" />
                     <ui:Label name="profile-name" text="Profile" class="header__profile" />
                 </ui:VisualElement>
                 <ui:VisualElement class="status">
@@ -35,6 +35,50 @@
                     <ui:VisualElement name="action-actor-stage" class="action-ambient" picking-mode="Ignore">
                         <ui:VisualElement class="action-ambient__shadow" picking-mode="Ignore" />
                         <ui:Image name="action-actor-image" class="action-ambient__actor" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="combat-stage" class="combat-stage" style="display: none;">
+                        <ui:VisualElement class="combat-stage__health-row">
+                            <ui:VisualElement class="combat-health-card">
+                                <ui:Label name="combat-stage-player-name" text="Wayfarer · Lv 1" class="combat-health-card__name" />
+                                <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--player">
+                                    <ui:VisualElement name="combat-stage-player-fill" class="combat-health-card__fill combat-health-card__fill--player" />
+                                    <ui:Label name="combat-stage-player-health" text="100 / 100 HP" class="combat-health-card__value" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="combat-health-card combat-health-card--enemy">
+                                <ui:Label name="combat-stage-enemy-name" text="No foe selected" class="combat-health-card__name" />
+                                <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--enemy">
+                                    <ui:VisualElement name="combat-stage-enemy-fill" class="combat-health-card__fill combat-health-card__fill--enemy" />
+                                    <ui:Label name="combat-stage-enemy-health" text="Choose an encounter" class="combat-health-card__value" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="combat-stage__main">
+                            <ui:VisualElement class="combat-loadout-panel">
+                                <ui:Label text="EQUIPMENT" class="combat-panel-heading" />
+                                <ui:Label text="Click a slot to choose gear from your bank." class="combat-panel-caption" />
+                                <ui:VisualElement name="combat-equipment-slots" class="combat-equipment-slots" />
+                                <ui:Label name="combat-stage-loadout-note" text="AUTO POTIONS · ALWAYS ON AT 10% HP" class="combat-loadout-panel__note" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="combat-scene">
+                                <ui:Image name="combat-stage-player-portrait" class="combat-scene__fighter" scale-mode="scale-to-fit" picking-mode="Ignore" />
+                                <ui:Image name="combat-stage-enemy-portrait" class="combat-scene__enemy" scale-mode="scale-to-fit" picking-mode="Ignore" />
+                                <ui:Label name="combat-stage-location" text="" class="combat-scene__location" />
+                                <ui:Label name="combat-stage-message" text="" class="combat-scene__message" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="combat-enemy-sheet">
+                                <ui:Label text="ENEMY INTEL" class="combat-panel-heading" />
+                                <ui:Label name="combat-stage-enemy-empty" text="Enemy stats appear here when you choose a foe." class="combat-panel-caption" />
+                                <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
+                                <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
+                                <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="combat-stage__footer">
+                            <ui:Label name="combat-stage-block" text="BLOCK CHANCE 5%" class="combat-stage__block" />
+                            <ui:Button name="combat-stage-open-encounters" text="Choose Area · Enemy · Dungeon" class="button button--primary combat-stage__encounters" />
+                            <ui:Button name="combat-stage-pause" text="Pause Fight" class="button combat-stage__pause" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:ScrollView name="skill-detail" class="detail skill-detail-scroll">
                     <ui:VisualElement class="detail__heading">
@@ -65,12 +109,6 @@
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
                     </ui:VisualElement>
                     <ui:Label name="detail-description" text="" class="detail__description" />
-                    <ui:VisualElement name="combat-panel-tabs" class="combat-panel-tabs">
-                        <ui:Button name="combat-areas-tab" text="Combat Areas" class="combat-panel-tab combat-panel-tab--active" />
-                        <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="combat-view" class="combat-view" />
-                    <ui:VisualElement name="dungeon-view" class="dungeon-view" />
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
@@ -190,6 +228,39 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="encounter-modal" class="modal encounter-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel encounter-modal__panel">
+                <ui:VisualElement class="encounter-modal__header">
+                    <ui:VisualElement>
+                        <ui:Label text="CHOOSE YOUR BATTLE" class="encounter-modal__title" />
+                        <ui:Label text="Browse every unlocked combat region, enemy and dungeon." class="encounter-modal__subtitle" />
+                    </ui:VisualElement>
+                    <ui:Button name="encounter-modal-close" text="×" class="button encounter-modal__close" />
+                </ui:VisualElement>
+                <ui:VisualElement name="combat-panel-tabs" class="combat-panel-tabs">
+                    <ui:Button name="combat-areas-tab" text="Combat Areas" class="combat-panel-tab combat-panel-tab--active" />
+                    <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
+                </ui:VisualElement>
+                <ui:ScrollView class="encounter-modal__scroll">
+                    <ui:VisualElement name="combat-view" class="combat-view" />
+                    <ui:VisualElement name="dungeon-view" class="dungeon-view" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="combat-equipment-modal" class="modal combat-equipment-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel combat-equipment-modal__panel">
+                <ui:VisualElement class="encounter-modal__header">
+                    <ui:VisualElement>
+                        <ui:Label name="combat-equipment-title" text="Choose Equipment" class="encounter-modal__title" />
+                        <ui:Label name="combat-equipment-caption" text="Only compatible gear in your bank is shown." class="encounter-modal__subtitle" />
+                    </ui:VisualElement>
+                    <ui:Button name="combat-equipment-close" text="×" class="button encounter-modal__close" />
+                </ui:VisualElement>
+                <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- Profile select: 3 save slots -->
         <ui:VisualElement name="profile-screen" class="screen profile-screen">
             <ui:VisualElement class="profile-screen__backdrop" picking-mode="Ignore" />
@@ -224,6 +295,14 @@
                     <ui:Button name="dungeon-chest-close" text="Close" class="button" />
                     <ui:Button name="dungeon-chest-open" text="Open chest" class="button button--primary" />
                 </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="death-modal" class="modal death-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel death-modal__panel">
+                <ui:Label name="death-title" text="You Died!" class="modal__title death-modal__title" />
+                <ui:Label name="death-description" text="You lost 0 Combat XP." class="modal__body" />
+                <ui:Button name="death-close" text="Return to combat" class="button button--primary modal__button" />
             </ui:VisualElement>
         </ui:VisualElement>
 

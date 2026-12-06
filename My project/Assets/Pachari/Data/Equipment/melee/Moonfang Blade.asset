@@ -21,5 +21,7 @@ MonoBehaviour:
   skillXpBonusPercent: 6
   actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  healingAmount: 0
   combatPower: 9
   combatGuard: 0
