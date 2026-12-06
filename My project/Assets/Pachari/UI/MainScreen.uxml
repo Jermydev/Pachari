@@ -15,6 +15,15 @@
                     <ui:VisualElement class="bar status__bar">
                         <ui:VisualElement name="status-bar-fill" class="bar__fill" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="debug-tools" class="debug debug--header">
+                        <ui:Label name="debug-title" text="DEBUG" class="debug__title" />
+                        <ui:VisualElement class="debug__row">
+                            <ui:Button name="debug-add-small" text="+100 XP" class="button debug__button" />
+                            <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
+                            <ui:Button name="debug-max" text="Max level" class="button debug__button" />
+                            <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
                     <ui:VisualElement class="gold-wallet">
@@ -122,15 +131,6 @@
                         <ui:Label text="PASSIVE FARMING" class="section-title farming-panel__heading" />
                         <ui:Label text="Plots grow in real time while you train other skills. Harvests and XP are collected automatically; wheat takes 1 hour, potatoes 2 hours, and later crops take longer." class="farming-panel__intro" />
                         <ui:VisualElement name="farming-plot-list" class="farming-plots" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="debug-tools" class="debug">
-                        <ui:Label text="Debug" class="debug__title" />
-                        <ui:VisualElement class="debug__row">
-                            <ui:Button name="debug-add-small" text="+100 XP" class="button debug__button" />
-                            <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
-                            <ui:Button name="debug-max" text="Max level" class="button debug__button" />
-                            <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
-                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
                     <ui:VisualElement name="skill-forecast" class="skill-forecast">

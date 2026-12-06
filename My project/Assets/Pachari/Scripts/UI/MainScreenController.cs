@@ -449,6 +449,8 @@ namespace Pachari.UI
             campPreviewFull = false;
             RefreshCamp();
             selected = null;
+            debugSkill = null;
+            RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database));
             catalog.Bind(database, shopIcon);
             RefreshGold();
@@ -987,6 +989,8 @@ namespace Pachari.UI
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             selected = skill;
+            debugSkill = skill;
+            RefreshDebugTools();
             if (rows.TryGetValue(skill.Id, out var row))
                 row.Root.AddToClassList("skill-row--selected");
 
@@ -1017,7 +1021,6 @@ namespace Pachari.UI
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";
             }
             else combatPanel?.Hide();
-            PlaceDebugTools(isCombatSkill);
             UpdateAmbientActivity();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
@@ -2037,38 +2040,34 @@ namespace Pachari.UI
             root.Q<Button>("debug-add-large").clicked += () => AddToSelected(10_000);
             root.Q<Button>("debug-max").clicked += () => AddToSelected(XpTable.MaxXp);
             root.Q<Button>("debug-reset").clicked += ResetSelected;
-
-            // Combat skills hide the skill detail, so their Debug row is moved into the combat scene.
-            debugTools = tools;
-            debugToolsHome = tools.parent;
-            debugToolsHomeIndex = debugToolsHome.IndexOf(tools);
-            debugToolsCombatHome = root.Q(className: "combat-scene");
+            debugTitle = root.Q<Label>("debug-title");
+            debugRow = tools.Q(className: "debug__row");
+            RefreshDebugTools();
         }
 
-        private VisualElement debugTools, debugToolsHome, debugToolsCombatHome;
-        private int debugToolsHomeIndex;
+        // The header's Debug row works on the last skill picked, so it keeps working while the
+        // Bank, Camp, Quests or Shop is open.
+        private SkillDefinition debugSkill;
+        private Label debugTitle;
+        private VisualElement debugRow;
 
-        /// <summary>Shows the Debug row in the combat scene for combat skills, and in the skill detail otherwise.</summary>
-        private void PlaceDebugTools(bool combatSkill)
+        private void RefreshDebugTools()
         {
-            if (debugTools == null || debugToolsHome == null) return;
-            var home = combatSkill && debugToolsCombatHome != null ? debugToolsCombatHome : debugToolsHome;
-            debugTools.EnableInClassList("debug--combat", home == debugToolsCombatHome);
-            if (debugTools.parent == home) return;
-            if (home == debugToolsHome) home.Insert(Mathf.Min(debugToolsHomeIndex, home.childCount), debugTools);
-            else home.Add(debugTools);
+            if (debugTitle == null) return;
+            debugTitle.text = debugSkill != null ? $"DEBUG · {debugSkill.DisplayName.ToUpperInvariant()}" : "DEBUG · PICK A SKILL";
+            debugRow?.SetEnabled(debugSkill != null);
         }
 
         private void AddToSelected(long amount)
         {
-            if (selected != null && playerSkills != null) playerSkills.AddXp(selected.Id, amount);
+            if (debugSkill != null && playerSkills != null) playerSkills.AddXp(debugSkill.Id, amount);
         }
 
-        /// <summary>Debug: puts the selected skill back to level 1, stopping an action it can no longer do.</summary>
+        /// <summary>Debug: puts the skill back to level 1, stopping an action it can no longer do.</summary>
         private void ResetSelected()
         {
-            if (selected == null || playerSkills == null) return;
-            playerSkills.SetXp(selected.Id, 0);
+            if (debugSkill == null || playerSkills == null) return;
+            playerSkills.SetXp(debugSkill.Id, 0);
             if (runner?.Current != null && !runner.Current.IsUnlocked(playerSkills)) runner.Stop();
         }
 
