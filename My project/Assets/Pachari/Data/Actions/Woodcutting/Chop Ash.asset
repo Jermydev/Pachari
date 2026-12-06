@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chop Ash
   skill: {fileID: 11400000, guid: ebd99f290b8a9ad47b752a08bb30ca60, type: 2}
   requiredLevel: 50
-  duration: 5
+  duration: 3
   xp: 220
   item: {fileID: 11400000, guid: f39edda5bad4d5b4697c42b9cd7cd24c, type: 2}
   quantity: 1

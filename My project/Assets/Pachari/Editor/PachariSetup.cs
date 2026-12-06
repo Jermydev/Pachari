@@ -104,13 +104,19 @@ namespace Pachari.Editor
                     string target = itemName.Replace("Raw ", "").Replace(" Logs", "");
                     string actionName = $"{verb} {target}";
                     string actionPath = $"{actionFolder}/{actionName}.asset";
+                    float duration = skillId == "woodcutting" ? 3f : TierSeconds[tier];
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
                     if (action == null)
                     {
                         action = ScriptableObject.CreateInstance<Pachari.Skills.SkillAction>();
                         action.EditorInit($"{skillId}.{Slug(target)}", actionName, skill, TierLevels[tier],
-                            TierSeconds[tier], TierXp[tier], item);
+                            duration, TierXp[tier], item);
                         AssetDatabase.CreateAsset(action, actionPath);
+                    }
+                    else if (skillId == "woodcutting")
+                    {
+                        action.EditorSetBalance(TierLevels[tier], duration, TierXp[tier]);
+                        EditorUtility.SetDirty(action);
                     }
                     actions.Add(action);
                 }
@@ -142,7 +148,8 @@ namespace Pachari.Editor
                     {
                         var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(AssetDatabase.GUIDToAssetPath(guid));
                         if (action == null || action.Id != $"{skillId}.{Slug(target)}") continue;
-                        action.EditorSetBalance(TierLevels[tier], TierSeconds[tier], TierXp[tier]);
+                        float duration = skillId == "woodcutting" ? 3f : TierSeconds[tier];
+                        action.EditorSetBalance(TierLevels[tier], duration, TierXp[tier]);
                         EditorUtility.SetDirty(action);
                         updated++;
                     }

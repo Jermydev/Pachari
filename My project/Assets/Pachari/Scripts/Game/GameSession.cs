@@ -18,13 +18,15 @@ namespace Pachari.Game
         public PassiveFarming Farming { get; private set; }
         public CombatManager Combat { get; }
         public ActionRunner Runner { get; }
+        public long Gold { get; private set; }
+        public event Action<long> GoldChanged;
 
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
             Runner = new ActionRunner(Skills, Inventory, Equipment, database);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
-            Combat = new CombatManager(Skills, Inventory, Equipment, database);
+            Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold);
         }
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
@@ -40,6 +42,7 @@ namespace Pachari.Game
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database);
+            session.Gold = Math.Max(0, data.gold);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
             if (data.equipment != null)
@@ -56,9 +59,26 @@ namespace Pachari.Game
             return session;
         }
 
+        public bool SellItem(string itemId, long quantity, SkillDatabase database)
+        {
+            var item = database != null ? database.FindItem(itemId) : null;
+            if (item == null || item.BaseValue <= 0 || quantity <= 0 || Inventory.Count(itemId) < quantity) return false;
+            long value = quantity > long.MaxValue / item.BaseValue ? long.MaxValue : quantity * item.BaseValue;
+            if (!Inventory.TryRemove(itemId, quantity)) return false;
+            AddGold(value);
+            return true;
+        }
+
+        private void AddGold(long amount)
+        {
+            if (amount <= 0) return;
+            Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
+            GoldChanged?.Invoke(Gold);
+        }
+
         public SaveData ToSaveData(DateTime nowUtc)
         {
-            var data = new SaveData { profileName = ProfileName, createdUtcTicks = CreatedUtc.Ticks,
+            var data = new SaveData { profileName = ProfileName, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
                 lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 actionElapsed = Runner.Elapsed };
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });

@@ -16,6 +16,13 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
+                    <ui:VisualElement class="gold-wallet">
+                        <ui:Label text="G" class="gold-wallet__icon" />
+                        <ui:VisualElement class="gold-wallet__text">
+                            <ui:Label text="GOLD" class="gold-wallet__caption" />
+                            <ui:Label name="gold-balance" text="0" class="gold-wallet__amount" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
                     <ui:Button name="sound-button" text="Sound" tooltip="Music and effects volume" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
@@ -23,7 +30,12 @@
             </ui:VisualElement>
             <ui:VisualElement class="body">
                 <ui:ScrollView name="skill-list" class="skill-list" />
-                <ui:ScrollView name="skill-detail" class="detail">
+                <ui:VisualElement name="skill-detail-host" class="skill-detail-host" style="display: none;">
+                    <ui:VisualElement name="skill-backdrop" class="skill-detail-host__backdrop" picking-mode="Ignore" />
+                    <ui:VisualElement name="action-actor-stage" class="action-ambient" picking-mode="Ignore">
+                        <ui:Image name="action-actor-image" class="action-ambient__actor" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="skill-detail" class="detail skill-detail-scroll">
                     <ui:VisualElement class="detail__heading">
                         <ui:VisualElement name="detail-badge" class="badge badge--large">
                             <ui:Label name="detail-badge-letter" text="W" class="badge__letter badge__letter--large" />
@@ -58,14 +70,6 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="combat-view" class="combat-view" />
                     <ui:VisualElement name="dungeon-view" class="dungeon-view" />
-                    <ui:VisualElement name="action-actor-stage" class="action-scene">
-                        <ui:VisualElement class="action-scene__shore" />
-                        <ui:VisualElement class="action-scene__water" />
-                        <ui:Image name="action-actor-image" class="action-scene__actor" picking-mode="Ignore" />
-                        <ui:VisualElement name="action-fishing-line" class="action-scene__line" />
-                        <ui:VisualElement name="action-fishing-lure" class="action-scene__lure" />
-                        <ui:Label name="action-actor-caption" text="Casting into the water…" class="action-scene__caption" />
-                    </ui:VisualElement>
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
@@ -85,6 +89,22 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
+                    <ui:VisualElement name="skill-forecast" class="skill-forecast">
+                        <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
+                        <ui:DropdownField name="forecast-action" label="Estimate action" class="skill-forecast__picker" style="display: none;" />
+                        <ui:DropdownField name="forecast-target" label="Goal level" class="skill-forecast__picker skill-forecast__picker--goal" />
+                        <ui:VisualElement class="skill-forecast__metric">
+                            <ui:Label text="XP RATE" class="skill-forecast__metric-caption" />
+                            <ui:Label name="forecast-xp-rate" text="— XP / hr" class="skill-forecast__metric-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="skill-forecast__metric skill-forecast__metric--eta">
+                            <ui:Label text="TIME TO GOAL" class="skill-forecast__metric-caption" />
+                            <ui:Label name="forecast-eta" text="Choose an action to estimate" class="skill-forecast__metric-value" />
+                        </ui:VisualElement>
+                        <ui:Label name="forecast-method" text="" class="skill-forecast__method" style="display: none;" />
+                        <ui:VisualElement name="forecast-output-list" class="skill-forecast__items" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement name="equipment-drawer" class="equipment-drawer">
                     <ui:VisualElement class="equipment-drawer__header">
                         <ui:Label text="Equipment Loadout" class="equipment-drawer__title" />
@@ -108,6 +128,7 @@
                             <ui:Label name="bank-item-name" text="" class="bank__item-name" />
                         </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
+                        <ui:Button name="bank-sell" text="Sell all" class="button button--primary bank__sell-button" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="camp-view" class="detail camp">

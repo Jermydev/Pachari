@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pachari.Items;
 using Pachari.Skills;
@@ -16,6 +17,7 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
+        private readonly Button sellButton;
         private readonly List<SlotView> slotViews = new();
 
         private sealed class SlotView
@@ -27,6 +29,7 @@ namespace Pachari.UI
 
         private Inventory inventory;
         private SkillDatabase database;
+        private Func<string, long, bool> sellItem;
         private string selectedItemId;
 
         public BankView(VisualElement root)
@@ -39,6 +42,8 @@ namespace Pachari.UI
             itemName = root.Q<Label>("bank-item-name");
             itemInfo = root.Q<Label>("bank-item-info");
             itemIcon = root.Q<Image>("bank-item-icon");
+            sellButton = root.Q<Button>("bank-sell");
+            sellButton.clicked += SellSelectedStack;
         }
 
         public bool Visible
@@ -47,11 +52,12 @@ namespace Pachari.UI
             set { root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (value) Refresh(); }
         }
 
-        public void Bind(Inventory newInventory, SkillDatabase newDatabase)
+        public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null)
         {
             Unbind();
             inventory = newInventory;
             database = newDatabase;
+            sellItem = onSellItem;
             selectedItemId = null;
             inventory.Changed += OnChanged;
 
@@ -86,6 +92,7 @@ namespace Pachari.UI
         {
             if (inventory != null) inventory.Changed -= OnChanged;
             inventory = null;
+            sellItem = null;
         }
 
         // One action completion changes several counts (ingredients out, output in): the grid is
@@ -127,6 +134,7 @@ namespace Pachari.UI
                 {
                     string id = inventory.Slots[i];
                     long n = inventory.Count(id);
+
                     var item = database != null ? database.FindItem(id) : null;
                     if (item != null) totalValue += item.BaseValue * n;
                     var skill = SkillFor(id, item);
@@ -160,6 +168,7 @@ namespace Pachari.UI
             if (selectedItemId == null)
             {
                 SetIcon(itemIcon, null);
+                sellButton.style.display = DisplayStyle.None;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = inventory.UsedSlots == 0
                     ? "Items you gather are stored here. Each different item uses one slot."
@@ -180,6 +189,23 @@ namespace Pachari.UI
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
                 info += $"\nGear for {owner.DisplayName}";
             itemInfo.text = info;
+            bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null;
+            sellButton.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
+            if (canSell)
+            {
+                long total = n > long.MaxValue / item.BaseValue ? long.MaxValue : item.BaseValue * n;
+                sellButton.text = $"Sell all · {total:N0} gold";
+            }
+        }
+
+        private void SellSelectedStack()
+        {
+            if (inventory == null || selectedItemId == null || sellItem == null) return;
+            if (sellItem(selectedItemId, inventory.Count(selectedItemId)))
+            {
+                selectedItemId = null;
+                Refresh();
+            }
         }
 
         /// <summary>

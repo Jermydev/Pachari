@@ -5,11 +5,12 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
+        public long gold;
         public System.Collections.Generic.List<SkillXpEntry> skills = new();
         public System.Collections.Generic.List<ItemCountEntry> items = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();

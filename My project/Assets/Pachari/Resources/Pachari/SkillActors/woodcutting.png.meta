@@ -1,0 +1,847 @@
+fileFormatVersion: 2
+guid: 1b022b89d08db3f4dbd07318d8c80d6e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3770944480124221361
+    second: woodcutting_0
+  - first:
+      213: 5518574785615278766
+    second: woodcutting_1
+  - first:
+      213: -1030078922567069679
+    second: woodcutting_2
+  - first:
+      213: 7787066228753347702
+    second: woodcutting_3
+  - first:
+      213: -1530760038723787571
+    second: woodcutting_4
+  - first:
+      213: 2478996503418565978
+    second: woodcutting_5
+  - first:
+      213: 3954977171243437177
+    second: woodcutting_6
+  - first:
+      213: -4803637159036227205
+    second: woodcutting_7
+  - first:
+      213: 6714801809923136058
+    second: woodcutting_8
+  - first:
+      213: 3255062787662422281
+    second: woodcutting_9
+  - first:
+      213: 4865820727720228405
+    second: woodcutting_10
+  - first:
+      213: -8925547677366751741
+    second: woodcutting_11
+  - first:
+      213: -6022934731286548925
+    second: woodcutting_12
+  - first:
+      213: -8734158547250838408
+    second: woodcutting_13
+  - first:
+      213: 7065534486718156882
+    second: woodcutting_14
+  - first:
+      213: -9212414293753846698
+    second: woodcutting_15
+  - first:
+      213: 905122137625508393
+    second: woodcutting_16
+  - first:
+      213: 7846181973203092378
+    second: woodcutting_17
+  - first:
+      213: 542187402379825014
+    second: woodcutting_18
+  - first:
+      213: -8761257330042688207
+    second: woodcutting_19
+  - first:
+      213: 8405945051885397608
+    second: woodcutting_20
+  - first:
+      213: 5082771488218104177
+    second: woodcutting_21
+  - first:
+      213: -2096751032169761114
+    second: woodcutting_22
+  - first:
+      213: -5334821900392418941
+    second: woodcutting_23
+  - first:
+      213: -8119677263199679422
+    second: woodcutting_24
+  - first:
+      213: 6790226792601357012
+    second: woodcutting_25
+  - first:
+      213: 8658473047628209385
+    second: woodcutting_26
+  - first:
+      213: -890753419147468540
+    second: woodcutting_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: woodcutting_0
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 1252
+        width: 51
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f48c97289f9eaabc0800000000000000
+      internalID: -3770944480124221361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_1
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 1267
+        width: 26
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea2b603678ae59c40800000000000000
+      internalID: 5518574785615278766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_2
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 1252
+        width: 54
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 110d5c17dac64b1f0800000000000000
+      internalID: -1030078922567069679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1196
+        height: 1255
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 674b8473a77311c60800000000000000
+      internalID: 7787066228753347702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_4
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 1179
+        width: 22
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc46187ead5a1cae0800000000000000
+      internalID: -1530760038723787571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_5
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 1231
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55f2b18f2a276220800000000000000
+      internalID: 2478996503418565978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_6
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 1238
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97c8eba68c6e2e630800000000000000
+      internalID: 3954977171243437177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_7
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 1239
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7177c1647d065db0800000000000000
+      internalID: -4803637159036227205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_8
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 1228
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3a5e996ba4cf2d50800000000000000
+      internalID: 6714801809923136058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_9
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1206
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 901263cfb5e4c2d20800000000000000
+      internalID: 3255062787662422281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_10
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1185
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5363f70fb2ed68340800000000000000
+      internalID: 4865820727720228405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_11
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 1174
+        width: 20
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30eedb05da5122480800000000000000
+      internalID: -8925547677366751741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_12
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1186
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34e6d44d5cc3a6ca0800000000000000
+      internalID: -6022934731286548925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_13
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 1176
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8740c2ba3190ac680800000000000000
+      internalID: -8734158547250838408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_14
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 1187
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2509b1d4e22dd0260800000000000000
+      internalID: 7065534486718156882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_15
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 1149
+        width: 28
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6542211620ee62080800000000000000
+      internalID: -9212414293753846698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_16
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 1172
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ab283e9c3af8c00800000000000000
+      internalID: 905122137625508393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_17
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 1169
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9308db0fec33ec60800000000000000
+      internalID: 7846181973203092378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_18
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1170
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67f8a80e19c368700800000000000000
+      internalID: 542187402379825014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_19
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 1163
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13da401a0e2c96680800000000000000
+      internalID: -8761257330042688207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_20
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 368
+        width: 52
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 866e413fc7ae7a470800000000000000
+      internalID: 8405945051885397608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_21
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 319
+        width: 35
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17149b52db1a98640800000000000000
+      internalID: 5082771488218104177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_22
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 107
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a676199b08d6e2e0800000000000000
+      internalID: -2096751032169761114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_23
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 97
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 381b2272fb7e6f5b0800000000000000
+      internalID: -5334821900392418941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_24
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 15
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24cca2c8c8c115f80800000000000000
+      internalID: -8119677263199679422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_25
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 17
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4da085daa4bbb3e50800000000000000
+      internalID: 6790226792601357012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_26
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 17
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ec5c2dbc53192870800000000000000
+      internalID: 8658473047628209385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: woodcutting_27
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 16
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40120451c7863a3f0800000000000000
+      internalID: -890753419147468540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      woodcutting_0: -3770944480124221361
+      woodcutting_1: 5518574785615278766
+      woodcutting_10: 4865820727720228405
+      woodcutting_11: -8925547677366751741
+      woodcutting_12: -6022934731286548925
+      woodcutting_13: -8734158547250838408
+      woodcutting_14: 7065534486718156882
+      woodcutting_15: -9212414293753846698
+      woodcutting_16: 905122137625508393
+      woodcutting_17: 7846181973203092378
+      woodcutting_18: 542187402379825014
+      woodcutting_19: -8761257330042688207
+      woodcutting_2: -1030078922567069679
+      woodcutting_20: 8405945051885397608
+      woodcutting_21: 5082771488218104177
+      woodcutting_22: -2096751032169761114
+      woodcutting_23: -5334821900392418941
+      woodcutting_24: -8119677263199679422
+      woodcutting_25: 6790226792601357012
+      woodcutting_26: 8658473047628209385
+      woodcutting_27: -890753419147468540
+      woodcutting_3: 7787066228753347702
+      woodcutting_4: -1530760038723787571
+      woodcutting_5: 2478996503418565978
+      woodcutting_6: 3954977171243437177
+      woodcutting_7: -4803637159036227205
+      woodcutting_8: 6714801809923136058
+      woodcutting_9: 3255062787662422281
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

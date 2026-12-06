@@ -118,6 +118,45 @@
     margin-top: -8px;
     border-radius: 3px;
 }
+.gold-wallet {
+    flex-direction: row;
+    align-items: center;
+    min-width: 118px;
+    padding: 5px 11px;
+    margin-right: 12px;
+    background-color: rgba(31, 30, 25, 0.94);
+    border-width: 1px;
+    border-color: rgb(128, 103, 52);
+    border-radius: 6px;
+}
+.gold-wallet__icon {
+    width: 25px;
+    height: 25px;
+    color: rgb(64, 47, 19);
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: rgb(221, 180, 79);
+    border-width: 2px;
+    border-color: rgb(244, 215, 133);
+    border-radius: 99px;
+    margin-right: 9px;
+}
+.gold-wallet__text {
+    flex-direction: column;
+}
+.gold-wallet__caption {
+    color: rgb(163, 147, 104);
+    font-size: 9px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+.gold-wallet__amount {
+    color: rgb(249, 224, 151);
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
 .header__profile {
     font-size: 16px;
     color: rgb(150, 154, 166);
@@ -971,68 +1010,70 @@
     align-self: flex-start;
 }
 
-/* Ambient action art ----------------------------------------------------- */
-.action-scene {
+/* Active skill art sits over the painted scene; it never takes up layout space. */
+.action-ambient {
     display: none;
-    position: relative;
-    height: 190px;
-    margin: 14px 0 10px 0;
-    overflow: hidden;
-    background-color: rgba(11, 25, 34, 0.94);
-    border-width: 1px;
-    border-color: rgba(132, 176, 169, 0.55);
-}
-.action-scene__shore {
     position: absolute;
-    left: 0;
-    right: 0;
+    right: 20px;
+    top: 315px;
+    width: 176px;
+    height: 184px;
+    overflow: visible;
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 0.92;
+}
+.detail--activity-running .action-card {
+    background-color: rgba(33, 36, 42, 0.68);
+}
+.detail--activity-running .action-card:hover {
+    background-color: rgba(48, 52, 59, 0.84);
+}
+.action-ambient__actor {
+    position: absolute;
     bottom: 0;
-    height: 35%;
-    background-color: rgba(32, 54, 45, 0.9);
-    border-top-width: 3px;
-    border-top-color: rgb(73, 105, 81);
-}
-.action-scene__water {
-    position: absolute;
-    left: 37%;
     right: 0;
-    bottom: 0;
-    height: 48%;
-    background-color: rgba(26, 68, 87, 0.88);
-    border-top-width: 2px;
-    border-top-color: rgb(94, 151, 159);
+    width: 172px;
+    height: 184px;
 }
-.action-scene__actor {
+.action-ambient__spark {
     position: absolute;
-    left: 8%;
-    bottom: 5px;
-    width: 154px;
-    height: 166px;
-}
-.action-scene__line {
-    position: absolute;
-    left: 30%;
-    bottom: 53%;
-    height: 2px;
-    background-color: rgb(206, 191, 142);
-}
-.action-scene__lure {
-    position: absolute;
-    left: 65%;
-    bottom: 23%;
-    width: 8px;
-    height: 8px;
-    background-color: rgb(229, 185, 84);
+    width: 5px;
+    height: 5px;
+    background-color: rgb(226, 191, 99);
     border-width: 1px;
-    border-color: rgb(248, 223, 142);
+    border-color: rgba(255, 234, 168, 0.72);
 }
-.action-scene__caption {
-    position: absolute;
-    right: 12px;
-    top: 10px;
-    color: rgb(202, 217, 205);
-    font-size: 14px;
-    -unity-font-style: bold;
+.action-ambient__spark--one {
+    left: 20px;
+    top: 58px;
+}
+.action-ambient__spark--two {
+    left: 43px;
+    top: 31px;
+    width: 3px;
+    height: 3px;
+}
+.action-ambient__spark--three {
+    left: 13px;
+    top: 91px;
+    width: 4px;
+    height: 4px;
+}
+.action-ambient--gathering .action-ambient__spark {
+    background-color: rgb(138, 207, 123);
+    border-color: rgb(205, 239, 150);
+}
+.action-ambient--crafting .action-ambient__spark {
+    background-color: rgb(232, 157, 71);
+    border-color: rgb(255, 211, 121);
+}
+.action-ambient--combat .action-ambient__spark {
+    background-color: rgb(229, 102, 82);
+    border-color: rgb(255, 173, 119);
+}
+.bank__sell-button {
+    align-self: flex-start;
+    margin-top: 10px;
 }
 
 /* Combat and dungeon encounter screens ---------------------------------- */
@@ -1444,4 +1485,330 @@
 }
 .action-card__labels {
     flex-grow: 1;
+}
+.action-card__icon-frame {
+    position: relative;
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    margin-right: 10px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(8, 12, 15, 0.82);
+    border-width: 1px;
+    border-color: rgb(79, 83, 72);
+}
+.action-card__icon-frame .action-card__icon {
+    width: 46px;
+    height: 46px;
+    margin-right: 0;
+}
+.action-card__icon-stamp {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+    border-color: rgb(12, 15, 17);
+    background-color: rgb(13, 16, 18);
+}
+
+/* Skill action forecast and yield strip --------------------------------- */
+.skill-forecast {
+    margin-top: 20px;
+    padding: 15px 17px;
+    background-color: rgba(13, 17, 21, 0.92);
+    border-width: 1px;
+    border-color: rgb(76, 77, 67);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(136, 105, 58);
+    border-radius: 4px;
+}
+.skill-forecast__heading {
+    margin-bottom: 10px;
+}
+.skill-forecast__title {
+    color: rgb(230, 210, 161);
+    font-size: 17px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+.skill-forecast__subheading,
+.skill-forecast__method {
+    color: rgb(155, 164, 162);
+    font-size: 12px;
+}
+.skill-forecast__controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+.skill-forecast__picker {
+    width: 240px;
+    margin: 0 10px 8px 0;
+    color: rgb(223, 219, 204);
+    background-color: rgb(28, 33, 37);
+    border-color: rgb(76, 83, 79);
+}
+.skill-forecast__picker--goal {
+    width: 160px;
+}
+.skill-forecast__metric {
+    min-width: 145px;
+    padding: 5px 12px 7px 12px;
+    margin: 0 9px 8px 0;
+    background-color: rgb(24, 29, 32);
+    border-left-width: 2px;
+    border-left-color: rgb(116, 127, 91);
+}
+.skill-forecast__metric--eta {
+    flex-grow: 1;
+    min-width: 190px;
+    border-left-color: rgb(177, 132, 67);
+}
+.skill-forecast__metric-caption {
+    color: rgb(139, 150, 149);
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+.skill-forecast__metric-value {
+    color: rgb(239, 229, 201);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+.skill-forecast__method {
+    margin: 0 0 10px 2px;
+    white-space: normal;
+}
+.skill-forecast__items-title {
+    color: rgb(194, 172, 119);
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+.skill-forecast__items {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.skill-forecast__item {
+    flex-direction: row;
+    align-items: center;
+    min-height: 42px;
+    padding: 4px 9px 4px 5px;
+    margin: 0 7px 6px 0;
+    background-color: rgba(34, 39, 38, 0.94);
+    border-width: 1px;
+    border-color: rgb(65, 72, 65);
+    border-radius: 3px;
+}
+.skill-forecast__item-icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 7px;
+}
+.skill-forecast__item-label {
+    color: rgb(220, 218, 201);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+.skill-forecast__item-details {
+    min-width: 80px;
+}
+.skill-forecast__item-name {
+    color: rgb(218, 216, 199);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+.skill-forecast__item-rate {
+    color: rgb(164, 197, 143);
+    font-size: 12px;
+}
+.skill-forecast__item-fallback {
+    width: 32px;
+    height: 32px;
+    margin-right: 7px;
+    color: rgb(231, 216, 176);
+    background-color: rgb(45, 51, 47);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+.skill-forecast__empty {
+    color: rgb(151, 159, 156);
+    font-size: 12px;
+}
+
+/* Fixed layered scene for skills: scenery first, then the worker, then all skill UI. */
+.skill-detail-host {
+    position: relative;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: rgb(12, 15, 19);
+}
+.skill-detail-host__backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.skill-detail-scroll {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 28px 32px 104px 32px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+}
+.action-ambient {
+    display: none;
+    position: absolute;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+}
+.action-ambient__actor {
+    position: absolute;
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    height: 100%;
+}
+.skill-forecast {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 78px;
+    flex-direction: row;
+    align-items: center;
+    padding: 7px 10px;
+    margin: 0;
+    background-color: rgba(11, 14, 18, 0.96);
+    border-top-width: 1px;
+    border-top-color: rgb(92, 83, 61);
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(136, 105, 58);
+    border-radius: 0;
+}
+.skill-forecast__action {
+    width: 150px;
+    min-width: 108px;
+    max-height: 54px;
+    margin-right: 8px;
+    color: rgb(235, 222, 190);
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.skill-forecast__picker {
+    width: 140px;
+    min-width: 120px;
+    margin: 0 8px 0 0;
+    color: rgb(223, 219, 204);
+    background-color: rgb(28, 33, 37);
+    border-color: rgb(76, 83, 79);
+}
+.skill-forecast__picker--goal {
+    width: 132px;
+    min-width: 116px;
+}
+.skill-forecast__metric {
+    width: 135px;
+    min-width: 120px;
+    padding: 4px 8px;
+    margin: 0 7px 0 0;
+    background-color: rgba(24, 29, 32, 0.88);
+    border-left-width: 2px;
+    border-left-color: rgb(116, 127, 91);
+}
+.skill-forecast__metric--eta {
+    width: 190px;
+    min-width: 158px;
+    flex-grow: 1;
+    border-left-color: rgb(177, 132, 67);
+}
+.skill-forecast__metric-caption {
+    color: rgb(139, 150, 149);
+    font-size: 9px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+.skill-forecast__metric-value {
+    color: rgb(239, 229, 201);
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.skill-forecast__method {
+    display: none;
+}
+.skill-forecast__items {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    flex-grow: 1;
+    min-width: 0;
+    height: 62px;
+    overflow: hidden;
+}
+.skill-forecast__item {
+    flex-direction: row;
+    align-items: center;
+    min-width: 108px;
+    min-height: 50px;
+    padding: 3px 6px;
+    margin: 0 5px 0 0;
+    background-color: rgba(34, 39, 38, 0.9);
+    border-width: 1px;
+    border-color: rgb(65, 72, 65);
+    border-radius: 3px;
+}
+.skill-forecast__item-icon {
+    width: 28px;
+    height: 28px;
+    margin-right: 5px;
+}
+.skill-forecast__item-details {
+    min-width: 0;
+}
+.skill-forecast__item-name {
+    color: rgb(218, 216, 199);
+    font-size: 10px;
+    -unity-font-style: bold;
+}
+.skill-forecast__item-rate {
+    color: rgb(164, 197, 143);
+    font-size: 10px;
+}
+.skill-forecast__item-fallback {
+    width: 28px;
+    height: 28px;
+    margin-right: 5px;
+}
+.skill-forecast__empty {
+    color: rgb(151, 159, 156);
+    font-size: 11px;
 }

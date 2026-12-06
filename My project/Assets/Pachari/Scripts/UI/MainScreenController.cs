@@ -35,6 +35,7 @@ namespace Pachari.UI
         private EquipmentLoadout equipment;
         private PassiveFarming farming;
         private ActionRunner runner;
+        private CombatManager combat;
         private CombatPanel combatPanel;
 
         private SkillDatabase database => game != null ? game.Database : null;
@@ -46,8 +47,8 @@ namespace Pachari.UI
         // The UI tree whose buttons are already hooked up: re-enabling this component must not
         // add the click handlers a second time (each click would then fire twice).
         private VisualElement wiredRoot;
-        private VisualElement mainScreen, welcomeModal, skillDetail;
-        private VisualElement equipmentDrawer, farmingPanel, farmingPlotList, actionsSection;
+        private VisualElement mainScreen, welcomeModal, skillDetail, skillDetailHost, skillBackdrop;
+        private VisualElement equipmentDrawer, farmingPanel, farmingPlotList, actionsSection, skillForecast, forecastOutputList;
         private Button equipmentToggle;
         private Button soundButton, musicButton, sfxButton;
         private Slider musicVolume, sfxVolume;
@@ -60,7 +61,7 @@ namespace Pachari.UI
         private string localName = "";
         private VisualElement bankRow;
         private Label bankRowCount;
-        private Label profileName, welcomeTitle, welcomeBody;
+        private Label profileName, welcomeTitle, welcomeBody, goldBalance;
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
         private ScrollView skillList;
@@ -72,11 +73,21 @@ namespace Pachari.UI
         private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
         private VisualElement detailBarFill;
         private VisualElement actionList;
-        private VisualElement actionActorStage, fishingLine, fishingLure;
+        private VisualElement actionActorStage;
         private Image actionActorImage;
-        private Label actionActorCaption;
         private Label actionsEmpty;
+        private DropdownField forecastActionPicker, forecastTargetPicker;
+        private Label forecastCurrentAction, forecastXpRate, forecastEta, forecastMethod;
+        private readonly List<SkillAction> forecastActions = new();
+        private readonly List<int> forecastGoalLevels = new();
+        private readonly Dictionary<string, string> forecastActionBySkill = new();
+        private readonly Dictionary<string, int> forecastGoalBySkill = new();
+        private readonly Dictionary<string, Texture2D> actionStampCache = new();
+        private readonly Dictionary<string, Texture2D> ambientActorTextures = new();
+        private GameSession currentSession;
         private float farmingRefreshTimer;
+        private float forecastRefreshTimer;
+        private bool updatingForecastPickers;
         // One action completion changes the bank several times (ingredients out, output in);
         // the panels that depend on it are refreshed once, on the next frame.
         private bool bankDirty;
@@ -127,6 +138,7 @@ namespace Pachari.UI
             welcomeTitle = root.Q<Label>("welcome-title");
             welcomeBody = root.Q<Label>("welcome-body");
             profileName = root.Q<Label>("profile-name");
+            goldBalance = root.Q<Label>("gold-balance");
             totalLevel = root.Q<Label>("total-level");
             statusText = root.Q<Label>("status-text");
             statusBarFill = root.Q("status-bar-fill");
@@ -141,6 +153,16 @@ namespace Pachari.UI
             farmingPanel = root.Q("farming-panel");
             farmingPlotList = root.Q("farming-plot-list");
             actionsSection = root.Q("actions-section");
+            skillDetailHost = root.Q("skill-detail-host");
+            skillBackdrop = root.Q("skill-backdrop");
+            skillForecast = root.Q("skill-forecast");
+            forecastActionPicker = root.Q<DropdownField>("forecast-action");
+            forecastTargetPicker = root.Q<DropdownField>("forecast-target");
+            forecastCurrentAction = root.Q<Label>("forecast-current-action");
+            forecastXpRate = root.Q<Label>("forecast-xp-rate");
+            forecastEta = root.Q<Label>("forecast-eta");
+            forecastMethod = root.Q<Label>("forecast-method");
+            forecastOutputList = root.Q("forecast-output-list");
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -151,9 +173,7 @@ namespace Pachari.UI
             actionList = root.Q("action-list");
             actionActorStage = root.Q("action-actor-stage");
             actionActorImage = root.Q<Image>("action-actor-image");
-            fishingLine = root.Q("action-fishing-line");
-            fishingLure = root.Q("action-fishing-lure");
-            actionActorCaption = root.Q<Label>("action-actor-caption");
+            if (actionActorImage != null) actionActorImage.scaleMode = ScaleMode.ScaleToFit;
             actionsEmpty = root.Q<Label>("actions-empty");
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
@@ -194,6 +214,8 @@ namespace Pachari.UI
                 root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
+                forecastActionPicker.RegisterValueChangedCallback(_ => OnForecastActionChanged());
+                forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
             }
 
@@ -225,6 +247,14 @@ namespace Pachari.UI
             game.SessionEnded -= OnSessionEnded;
         }
 
+        private void OnDestroy()
+        {
+            foreach (var stamp in actionStampCache.Values)
+                if (stamp != null) Destroy(stamp);
+            actionStampCache.Clear();
+
+        }
+
         private void Update()
         {
             if (bankDirty && runner != null)
@@ -247,7 +277,7 @@ namespace Pachari.UI
                         SetMovingFill(card.BarFill, progress / 100f);
                 }
             }
-            UpdateFishingAnimation();
+            UpdateAmbientActivity();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime);
             if (farming != null && IsFarmingShown)
             {
@@ -256,6 +286,15 @@ namespace Pachari.UI
                 {
                     farmingRefreshTimer = 0f;
                     RefreshFarmingPlots();
+                }
+            }
+            if (selected != null)
+            {
+                forecastRefreshTimer += Time.unscaledDeltaTime;
+                if (forecastRefreshTimer >= 1f)
+                {
+                    forecastRefreshTimer = 0f;
+                    RefreshSkillForecast();
                 }
             }
         }
@@ -321,12 +360,15 @@ namespace Pachari.UI
         private void Bind(GameSession session)
         {
             Unbind();
+            currentSession = session;
             playerSkills = session.Skills;
             inventory = session.Inventory;
             equipment = session.Equipment;
             farming = session.Farming;
             runner = session.Runner;
+            combat = session.Combat;
             playerSkills.XpChanged += OnXpChanged;
+            session.GoldChanged += OnGoldChanged;
             inventory.Changed += OnInventoryChanged;
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
@@ -341,7 +383,8 @@ namespace Pachari.UI
             campPreviewFull = false;
             RefreshCamp();
             selected = null;
-            bank.Bind(inventory, database);
+            bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database));
+            RefreshGold();
             BuildSkillList();
             // Open on the skill that is running, otherwise the first one.
             var start = runner.Current != null ? runner.Current.Skill
@@ -355,6 +398,7 @@ namespace Pachari.UI
         private void Unbind()
         {
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
+            if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
@@ -369,10 +413,12 @@ namespace Pachari.UI
             bank?.Unbind();
             bankDirty = false;
             playerSkills = null;
+            currentSession = null;
             inventory = null;
             equipment = null;
             farming = null;
             runner = null;
+            combat = null;
         }
 
         private void ShowWelcome(GameSession session, OfflineReport report)
@@ -589,7 +635,8 @@ namespace Pachari.UI
             selected = null;
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
-            skillDetail.style.display = DisplayStyle.None;
+            skillDetailHost.style.display = DisplayStyle.None;
+            skillForecast.style.display = DisplayStyle.None;
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
@@ -616,6 +663,7 @@ namespace Pachari.UI
         private void Select(SkillDefinition skill)
         {
             ClearNavSelection();
+            skillDetailHost.style.display = DisplayStyle.Flex;
             skillDetail.style.display = DisplayStyle.Flex;
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
@@ -632,8 +680,8 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            // Cleared for a skill without one, so the last skill's backdrop doesn't stay behind.
-            skillDetail.style.backgroundImage = skill.Backdrop != null
+            // Keep the painted scene behind both the worker and the transparent skill controls.
+            skillBackdrop.style.backgroundImage = skill.Backdrop != null
                 ? new StyleBackground(skill.Backdrop)
                 : new StyleBackground(StyleKeyword.None);
             detailName.text = skill.DisplayName;
@@ -642,12 +690,13 @@ namespace Pachari.UI
             RefreshDetail();
             BuildActionCards();
             bool isFarming = skill.Id == "farming";
-            bool isCombatSkill = skill.Id == "melee" || skill.Id == "ranged" || skill.Id == "magic" || skill.Id == "defence";
+            bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill) combatPanel?.ShowForSkill(skill.Id);
-            UpdateFishingAnimation();
+            UpdateAmbientActivity();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
             if (isFarming) BuildFarmingPlots();
+            BuildSkillForecast();
             BuildEquipment();
             RefreshEquipment();
         }
@@ -849,11 +898,16 @@ namespace Pachari.UI
         private void OnFarmingChanged()
         {
             if (IsFarmingShown) RefreshFarmingPlots();
+            if (IsFarmingShown) RefreshSkillForecast();
         }
 
         private void OnEquipmentChanged(string skillId)
         {
-            if (selected != null && selected.Id == skillId) RefreshEquipment();
+            if (selected != null && selected.Id == skillId)
+            {
+                RefreshEquipment();
+                RefreshSkillForecast();
+            }
             RefreshCards();
         }
 
@@ -906,14 +960,20 @@ namespace Pachari.UI
 
             var heading = new VisualElement();
             heading.AddToClassList("action-card__heading");
+            var iconFrame = new VisualElement();
+            iconFrame.AddToClassList("action-card__icon-frame");
             var icon = new Image { image = action.Item != null ? action.Item.Icon : null, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("action-card__icon");
             icon.style.display = action.Item != null && action.Item.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            var stamp = new Image { image = GetActionStamp(action), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            stamp.AddToClassList("action-card__icon-stamp");
+            iconFrame.Add(icon);
+            iconFrame.Add(stamp);
             var labels = new VisualElement();
             labels.AddToClassList("action-card__labels");
             labels.Add(top);
             labels.Add(info);
-            heading.Add(icon);
+            heading.Add(iconFrame);
             heading.Add(labels);
 
             var owned = new Label();
@@ -941,10 +1001,54 @@ namespace Pachari.UI
             return card;
         }
 
+        private Texture2D GetActionStamp(SkillAction action)
+        {
+            if (action == null) return null;
+            if (actionStampCache.TryGetValue(action.Id, out var cached)) return cached;
+
+            // A tiny point-filtered pixel seal gives repeated outputs (such as the same combat drop
+            // from different styles) a distinct, stable action mark without obscuring the item art.
+            int ordinal = 1;
+            bool found = false;
+            if (database != null)
+            {
+                foreach (var skill in database.Skills)
+                {
+                    if (skill == null) continue;
+                    foreach (var candidate in skill.Actions)
+                    {
+                        if (candidate == action) { found = true; break; }
+                        ordinal++;
+                    }
+                    if (found) break;
+                }
+            }
+            if (!found) ordinal = Mathf.Abs(action.Id != null ? action.Id.GetHashCode() : ordinal) % 65534 + 1;
+
+            const int size = 4;
+            var pixels = new Color[size * size];
+            Color accent = Color.HSVToRGB((ordinal * 0.6180339f) % 1f, 0.62f, 0.82f);
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = (ordinal & (1 << i)) != 0 ? accent : new Color(0, 0, 0, 0);
+
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = $"ActionStamp_{action.Id}",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            actionStampCache[action.Id] = texture;
+            return texture;
+        }
+
         private void OnCardClicked(SkillAction action)
         {
-            if (runner.Current == action) { runner.Stop(); return; }
             if (!action.IsUnlocked(playerSkills)) return;
+            SetForecastAction(action);
+            if (runner.Current == action) { runner.Stop(); return; }
             if (!runner.HasRoomFor(action)) { OnBankFull(action); return; }
             if (!runner.HasMaterials(action))
             {
@@ -952,6 +1056,255 @@ namespace Pachari.UI
                 return;
             }
             runner.TryStart(action);
+        }
+
+        private void BuildSkillForecast()
+        {
+            if (selected == null || forecastActionPicker == null || forecastTargetPicker == null) return;
+            updatingForecastPickers = true;
+            forecastActions.Clear();
+            bool farmingSkill = selected.Id == "farming";
+            bool combatSkill = IsCombatSkill(selected.Id);
+            forecastActionPicker.style.display = DisplayStyle.None;
+
+            if (!farmingSkill && !combatSkill)
+            {
+                foreach (var action in selected.Actions)
+                    if (action != null && action.IsUnlocked(playerSkills)) forecastActions.Add(action);
+
+                forecastActionPicker.choices = forecastActions.Count > 0
+                    ? forecastActions.Select(a => $"{a.DisplayName} · {a.Duration:0.#}s").ToList()
+                    : new List<string> { "No unlocked actions" };
+                forecastActionPicker.SetEnabled(forecastActions.Count > 0);
+                if (forecastActions.Count > 0)
+                {
+                    SkillAction preferred = runner?.Current != null && runner.Current.Skill.Id == selected.Id
+                        ? runner.Current
+                        : null;
+                    if (preferred == null && forecastActionBySkill.TryGetValue(selected.Id, out string savedActionId))
+                        preferred = forecastActions.FirstOrDefault(a => a.Id == savedActionId);
+                    if (preferred == null) preferred = forecastActions[0];
+                    forecastActionBySkill[selected.Id] = preferred.Id;
+                    forecastActionPicker.index = forecastActions.IndexOf(preferred);
+                }
+                else forecastActionPicker.index = 0;
+            }
+            else
+            {
+                forecastActionPicker.choices = new List<string>();
+                forecastActionPicker.SetEnabled(false);
+            }
+
+            forecastGoalLevels.Clear();
+            for (int level = 2; level <= XpTable.MaxLevel; level++) forecastGoalLevels.Add(level);
+            forecastTargetPicker.choices = forecastGoalLevels.Select(level => $"Level {level}").ToList();
+            int currentLevel = playerSkills.GetLevel(selected.Id);
+            if (!forecastGoalBySkill.TryGetValue(selected.Id, out int goalLevel))
+                goalLevel = Mathf.Min(XpTable.MaxLevel, currentLevel + 10);
+            goalLevel = Mathf.Clamp(goalLevel, 2, XpTable.MaxLevel);
+            forecastGoalBySkill[selected.Id] = goalLevel;
+            forecastTargetPicker.index = forecastGoalLevels.IndexOf(goalLevel);
+            forecastTargetPicker.SetEnabled(currentLevel < XpTable.MaxLevel);
+            updatingForecastPickers = false;
+            RefreshSkillForecast();
+        }
+
+        private void OnForecastActionChanged()
+        {
+            if (updatingForecastPickers || selected == null) return;
+            int index = forecastActionPicker.index;
+            if (index < 0 || index >= forecastActions.Count) return;
+            forecastActionBySkill[selected.Id] = forecastActions[index].Id;
+            RefreshSkillForecast();
+        }
+
+        private void OnForecastTargetChanged()
+        {
+            if (updatingForecastPickers || selected == null) return;
+            int index = forecastTargetPicker.index;
+            if (index < 0 || index >= forecastGoalLevels.Count) return;
+            forecastGoalBySkill[selected.Id] = forecastGoalLevels[index];
+            RefreshSkillForecast();
+        }
+
+        private void SetForecastAction(SkillAction action)
+        {
+            if (action == null || selected == null || action.Skill == null || action.Skill.Id != selected.Id) return;
+            int index = forecastActions.IndexOf(action);
+            if (index < 0) return;
+            forecastActionBySkill[selected.Id] = action.Id;
+            if (forecastActionPicker.index != index) forecastActionPicker.index = index;
+            RefreshSkillForecast();
+        }
+
+        private void RefreshSkillForecast()
+        {
+            if (selected == null || playerSkills == null || forecastOutputList == null) return;
+            forecastOutputList.Clear();
+            var outputs = new Dictionary<string, (ItemDefinition item, double rate)>();
+            double xpPerHour = 0;
+            string method = "";
+
+            if (selected.Id == "farming")
+            {
+                int speedBonus = Mathf.Clamp(equipment?.ActionSpeedBonusPercent("farming", database) ?? 0, 0, 80);
+                int xpBonus = Mathf.Clamp(equipment?.SkillXpBonusPercent("farming", database) ?? 0, 0, 100);
+                int yieldBonus = Mathf.Clamp(equipment?.YieldBonusPercent("farming", database) ?? 0, 0, 100);
+                int plantedPlots = 0;
+                for (int i = 0; farming != null && i < farming.PlotCount; i++)
+                {
+                    var plot = farming.GetPlot(i);
+                    if (string.IsNullOrEmpty(plot.cropId)) continue;
+                    var crop = farming.GetCrop(plot.cropId);
+                    if (crop?.ProduceItem == null) continue;
+                    plantedPlots++;
+                    double hours = plot.growthDurationTicks > 0
+                        ? TimeSpan.FromTicks(plot.growthDurationTicks).TotalHours
+                        : Math.Max(0.1, crop.GrowthHours * (1.0 - speedBonus / 100.0));
+                    if (hours <= 0) continue;
+                    xpPerHour += crop.Xp * (100.0 + xpBonus) / 100.0 / hours;
+                    double producePerHarvest = crop.HarvestQuantity * (100.0 + yieldBonus) / 100.0;
+                    AddForecastOutput(outputs, crop.ProduceItem, producePerHarvest / hours);
+                    if (crop.SeedItem != null && crop.SeedReturn > 0)
+                        AddForecastOutput(outputs, crop.SeedItem, crop.SeedReturn / hours);
+                }
+                method = plantedPlots > 0
+                    ? $"Passive rate across {plantedPlots} planted plot{(plantedPlots == 1 ? "" : "s")}; assumes harvests can be collected."
+                    : "Plant a crop to estimate passive farming XP and harvests per hour.";
+            }
+            else if (IsCombatSkill(selected.Id))
+            {
+                if (combat?.IsActive == true && combat.CurrentEnemy != null)
+                {
+                    xpPerHour = combat.EstimatedXpPerHour(selected.Id);
+                    bool dungeon = combat.DungeonWaveCount > 0;
+                    method = dungeon
+                        ? $"Approximate pace against {combat.CurrentEnemy.DisplayName}; dungeon items come from its reward chest."
+                        : $"Approximate pace against {combat.CurrentEnemy.DisplayName}, including equipped combat bonuses.";
+                    if (!dungeon && combat.EstimatedKillsPerHour > 0)
+                        foreach (var drop in combat.CurrentEnemy.Drops)
+                            if (drop?.Item != null)
+                                AddForecastOutput(outputs, drop.Item, combat.EstimatedKillsPerHour * drop.ChancePercent / 100.0
+                                    * (drop.MinimumQuantity + drop.MaximumQuantity) / 2.0);
+                    if (xpPerHour <= 0)
+                        method = $"Switch to {selected.DisplayName} in the fighting style picker to estimate this skill's XP.";
+                }
+                else method = "Start a combat encounter to estimate XP and expected drops per hour.";
+            }
+            else
+            {
+                SkillAction action = null;
+                if (forecastActionBySkill.TryGetValue(selected.Id, out string actionId))
+                    action = forecastActions.FirstOrDefault(a => a.Id == actionId);
+                if (action == null && forecastActionPicker.index >= 0 && forecastActionPicker.index < forecastActions.Count)
+                    action = forecastActions[forecastActionPicker.index];
+
+                if (action != null)
+                {
+                    int speedBonus = Mathf.Clamp(equipment?.ActionSpeedBonusPercent(selected.Id, database) ?? 0, 0, 80);
+                    int xpBonus = equipment?.SkillXpBonusPercent(selected.Id, database) ?? 0;
+                    int yieldBonus = equipment?.YieldBonusPercent(selected.Id, database) ?? 0;
+                    double seconds = Math.Max(0.1, action.Duration * (1.0 - speedBonus / 100.0));
+                    double xpPerCompletion = Math.Round(action.Xp * (100.0 + xpBonus) / 100.0, MidpointRounding.AwayFromZero);
+                    xpPerHour = xpPerCompletion * 3600.0 / seconds;
+                    if (action.Item != null)
+                        AddForecastOutput(outputs, action.Item, action.Quantity * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
+                    method = $"{action.DisplayName} · {seconds:0.#} sec per action, with equipped bonuses.";
+                }
+                else method = "No unlocked action is available for this skill yet.";
+            }
+
+            if (selected.Id == "farming")
+                forecastCurrentAction.text = "Passive farming · plots growing";
+            else if (IsCombatSkill(selected.Id))
+                forecastCurrentAction.text = combat?.CurrentEnemy != null
+                    ? $"Fighting {combat.CurrentEnemy.DisplayName}"
+                    : $"Combat · {selected.DisplayName}";
+            else
+            {
+                SkillAction running = runner?.Current;
+                forecastCurrentAction.text = running?.Skill?.Id == selected.Id ? running.DisplayName : "Skill activity";
+            }
+            forecastXpRate.text = xpPerHour > 0 ? $"{FormatForecastRate(xpPerHour)} XP / hr" : "— XP / hr";
+            int goalLevel = forecastTargetPicker.index >= 0 && forecastTargetPicker.index < forecastGoalLevels.Count
+                ? forecastGoalLevels[forecastTargetPicker.index]
+                : XpTable.MaxLevel;
+            long currentXp = playerSkills.GetXp(selected.Id);
+            long targetXp = XpTable.XpForLevel(goalLevel);
+            long xpRemaining = Math.Max(0, targetXp - currentXp);
+            if (xpRemaining <= 0)
+                forecastEta.text = $"Level {goalLevel} reached";
+            else if (xpPerHour <= 0)
+                forecastEta.text = "Start an activity to estimate";
+            else
+                forecastEta.text = $"~{FormatForecastDuration(xpRemaining * 3600.0 / xpPerHour)} to level {goalLevel}";
+            forecastMethod.text = method;
+
+            foreach (var output in outputs.Values.OrderBy(o => o.item.DisplayName))
+                AddForecastOutputCard(output.item, output.rate);
+            if (outputs.Count == 0)
+            {
+                var empty = new Label("No item output expected at this rate.");
+                empty.AddToClassList("skill-forecast__empty");
+                forecastOutputList.Add(empty);
+            }
+        }
+
+        private static bool IsCombatSkill(string skillId) =>
+            skillId == "melee" || skillId == "ranged" || skillId == "magic" || skillId == "defence";
+
+        private static void AddForecastOutput(Dictionary<string, (ItemDefinition item, double rate)> outputs,
+            ItemDefinition item, double rate)
+        {
+            if (item == null || rate <= 0) return;
+            if (outputs.TryGetValue(item.Id, out var existing))
+                outputs[item.Id] = (item, existing.rate + rate);
+            else outputs[item.Id] = (item, rate);
+        }
+
+        private void AddForecastOutputCard(ItemDefinition item, double rate)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("skill-forecast__item");
+            if (item.Icon != null)
+            {
+                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("skill-forecast__item-icon");
+                row.Add(icon);
+            }
+            else
+            {
+                var fallback = new Label(string.IsNullOrEmpty(item.DisplayName) ? "?" : item.DisplayName.Substring(0, 1));
+                fallback.AddToClassList("skill-forecast__item-fallback");
+                row.Add(fallback);
+            }
+            var text = new VisualElement();
+            text.AddToClassList("skill-forecast__item-details");
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("skill-forecast__item-name");
+            var amount = new Label($"{FormatForecastRate(rate)} / hr");
+            amount.AddToClassList("skill-forecast__item-rate");
+            text.Add(name);
+            text.Add(amount);
+            row.Add(text);
+            forecastOutputList.Add(row);
+        }
+
+        private static string FormatForecastRate(double rate)
+        {
+            if (rate < 0.1) return "<0.1";
+            return rate < 10 ? rate.ToString("0.0") : rate.ToString("N0");
+        }
+
+        private static string FormatForecastDuration(double seconds)
+        {
+            if (seconds >= 60.0 * 60 * 24 * 365 * 100) return "over 100 years";
+            long wholeSeconds = Math.Max(0, (long)Math.Ceiling(seconds));
+            var time = TimeSpan.FromSeconds(wholeSeconds);
+            if (time.TotalDays >= 1) return $"{(int)time.TotalDays}d {time.Hours}h";
+            if (time.TotalHours >= 1) return $"{(int)time.TotalHours}h {time.Minutes}m";
+            if (time.TotalMinutes >= 1) return $"{time.Minutes}m {time.Seconds}s";
+            return $"{time.Seconds}s";
         }
 
         private void OnBankFull(SkillAction action)
@@ -1012,28 +1365,85 @@ namespace Pachari.UI
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();
-            UpdateFishingAnimation();
+            UpdateAmbientActivity();
+            if (action != null && selected != null && action.Skill.Id == selected.Id)
+                SetForecastAction(action);
+            else
+                RefreshSkillForecast();
         }
 
-        private void UpdateFishingAnimation()
+        private void UpdateAmbientActivity()
         {
             if (actionActorStage == null) return;
-            bool fishing = selected != null && selected.Id == "fishing" && runner?.Current?.Skill?.Id == "fishing";
-            actionActorStage.style.display = fishing ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!fishing) return;
-            if (actionActorImage != null) actionActorImage.image = selected.ActionCharacter;
-            float progress = runner.Progress;
-            float cast = Mathf.Clamp01(progress / 0.22f);
-            float reel = Mathf.Clamp01((progress - 0.78f) / 0.22f);
-            float bob = Mathf.Sin(Time.unscaledTime * 5f) * 2f + reel * -7f;
-            if (actionActorImage != null) actionActorImage.style.scale = new Scale(new Vector2(1f + Mathf.Abs(bob) * .001f, 1f + bob * .001f));
-            if (fishingLine != null) fishingLine.style.width = Length.Percent(13f + cast * 24f - reel * 16f);
-            if (fishingLure != null)
+            bool active = IsAmbientActivityActive();
+            skillDetail?.EnableInClassList("detail--activity-running", active);
+            actionActorStage.style.display = DisplayStyle.None;
+            if (skillForecast != null)
+                skillForecast.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!active || selected == null || actionActorImage == null) return;
+
+            if (!ambientActorTextures.TryGetValue(selected.Id, out var texture))
             {
-                fishingLure.style.left = Length.Percent(62f + cast * 17f - reel * 13f);
-                fishingLure.style.bottom = Length.Percent(18f + cast * 15f - reel * 9f);
+                texture = Resources.Load<Texture2D>($"Pachari/SkillActors/{selected.Id}");
+                if (texture == null) texture = selected.ActionCharacter;
+                if (texture != null) ambientActorTextures[selected.Id] = texture;
             }
-            if (actionActorCaption != null) actionActorCaption.text = reel > .5f ? "Reeling in the catch…" : cast < .75f ? "Casting into the water…" : "Waiting for a bite…";
+            if (texture == null) return;
+
+            ConfigureAmbientActor(selected.Id);
+            actionActorImage.image = texture;
+            actionActorStage.style.display = DisplayStyle.Flex;
+
+            // A restrained pulse keeps the cutout alive without turning the scene into a UI panel.
+            float phase = runner?.Current?.Skill?.Id == selected.Id
+                ? runner.Progress * Mathf.PI * 2f
+                : Time.unscaledTime * 2.8f;
+            float breathe = Mathf.Sin(phase) * 0.012f;
+            actionActorImage.style.scale = new Scale(new Vector2(1f + breathe, 1f - breathe));
+        }
+
+        private void ConfigureAmbientActor(string skillId)
+        {
+            float left = 68f;
+            float top = 39f;
+            float width = 24f;
+            float height = 48f;
+            switch (skillId)
+            {
+                case "fishing": left = 70f; top = 47f; width = 27f; height = 43f; break;
+                case "woodcutting": left = 67f; top = 39f; width = 26f; height = 49f; break;
+                case "mining": left = 69f; top = 38f; width = 25f; height = 50f; break;
+                case "herbalism": left = 69f; top = 41f; width = 24f; height = 47f; break;
+                case "farming": left = 61f; top = 43f; width = 25f; height = 45f; break;
+                case "cooking": left = 65f; top = 38f; width = 25f; height = 50f; break;
+                case "alchemy": left = 69f; top = 39f; width = 24f; height = 49f; break;
+                case "smithing": left = 67f; top = 38f; width = 26f; height = 50f; break;
+                case "woodworking": left = 67f; top = 40f; width = 26f; height = 48f; break;
+                case "melee":
+                case "ranged":
+                case "magic":
+                case "defence": left = 64f; top = 39f; width = 28f; height = 50f; break;
+            }
+            actionActorStage.style.left = Length.Percent(left);
+            actionActorStage.style.top = Length.Percent(top);
+            actionActorStage.style.width = Length.Percent(width);
+            actionActorStage.style.height = Length.Percent(height);
+        }
+        private bool IsAmbientActivityActive()
+        {
+            if (selected == null) return false;
+            if (selected.Id == "farming")
+                return farming != null && farming.AllPlots.Any(plot => !string.IsNullOrEmpty(plot.cropId));
+            if (IsCombatSkill(selected.Id))
+                return combat != null && combat.IsActive && (combat.ActiveSkillId == selected.Id || selected.Id == "defence");
+            return runner?.Current?.Skill?.Id == selected.Id;
+        }
+
+        private void OnGoldChanged(long amount) => RefreshGold();
+
+        private void RefreshGold()
+        {
+            if (goldBalance != null && currentSession != null) goldBalance.text = currentSession.Gold.ToString("N0");
         }
 
         private void OnInventoryChanged(string itemId, long count) => bankDirty = true;
@@ -1047,7 +1457,12 @@ namespace Pachari.UI
             if (selected != null && selected.Id == skillId)
             {
                 RefreshDetail();
-                if (oldLevel != newLevel) RefreshCards();
+                if (oldLevel != newLevel)
+                {
+                    RefreshCards();
+                    BuildSkillForecast();
+                }
+                else RefreshSkillForecast();
                 if (skillId == "farming" && oldLevel != newLevel) BuildFarmingPlots();
             }
             if (oldLevel != newLevel) RefreshTotal();

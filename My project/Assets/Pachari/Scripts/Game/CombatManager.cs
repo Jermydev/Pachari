@@ -13,6 +13,7 @@ namespace Pachari.Game
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
         private readonly SkillDatabase database;
+        private readonly System.Action<long> awardGold;
         private readonly List<CombatLootResult> pendingLoot = new();
         private readonly List<CombatLootResult> chestRewards = new();
         private CombatAreaDefinition activeArea;
@@ -42,11 +43,35 @@ namespace Pachari.Game
         public IReadOnlyList<CombatLootResult> ChestRewards => chestRewards;
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
-        public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database)
-        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; }
+        public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
+            System.Action<long> awardGold = null)
+        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; this.awardGold = awardGold; }
 
         public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
         public int CombatLevel => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
+
+        /// <summary>Approximate sustained defeat rate against the current enemy, assuming the player stays active.</summary>
+        public double EstimatedKillsPerHour
+        {
+            get
+            {
+                if (!IsActive || CurrentEnemy == null) return 0;
+                int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
+                return 3600.0 / (hitsToDefeat * PlayerAttackInterval);
+            }
+        }
+
+        /// <summary>Approximate current combat XP rate, including the same bonuses used by the combat loop.</summary>
+        public double EstimatedXpPerHour(string skillId)
+        {
+            if (!IsActive || CurrentEnemy == null) return 0;
+            if (skillId == "defence")
+                return Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * 3600.0 / CurrentEnemy.AttackInterval;
+            if (skillId != ActiveSkillId) return 0;
+            int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
+            double xpPerDefeat = System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
+            return xpPerDefeat * EstimatedKillsPerHour;
+        }
 
         public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
         {
@@ -205,6 +230,9 @@ namespace Pachari.Game
         {
             int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
+            int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.ExperienceReward / 5);
+            if (CurrentEnemy.IsBoss) gold *= 2;
+            awardGold?.Invoke(gold);
             skills.AddXp(ActiveSkillId, xp);
             skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.ExperienceReward / 2));
             string defeatedName = CurrentEnemy.DisplayName;
@@ -216,18 +244,18 @@ namespace Pachari.Game
                 if (enemiesLeftInWave > 0)
                 {
                     SpawnEnemy(activeDungeon.Waves[waveIndex].Enemy);
-                    LastMessage = $"Defeated {defeatedName} · {enemiesLeftInWave} remain in this wave.";
+                    LastMessage = $"Defeated {defeatedName} · +{gold} gold · {enemiesLeftInWave} remain in this wave.";
                 }
                 else if (++waveIndex < activeDungeon.Waves.Count)
                 {
                     enemiesLeftInWave = activeDungeon.Waves[waveIndex].Count;
                     SpawnEnemy(activeDungeon.Waves[waveIndex].Enemy);
-                    LastMessage = $"Wave {waveIndex} cleared · wave {waveIndex + 1} begins.";
+                    LastMessage = $"Wave {waveIndex} cleared · +{gold} gold · wave {waveIndex + 1} begins.";
                 }
                 else
                 {
                     IsActive = false; CurrentEnemy = null; DungeonChestReady = true; ChestOpened = false;
-                    chestRewards.Clear(); LastMessage = $"{activeDungeon.DisplayName} cleared! Your chest is ready.";
+                    chestRewards.Clear(); LastMessage = $"{activeDungeon.DisplayName} cleared! +{gold} gold · your chest is ready.";
                 }
             }
             else
@@ -236,7 +264,7 @@ namespace Pachari.Game
                 if (IsActive)
                 {
                     SpawnEnemy(CurrentEnemy);
-                    LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · fighting again.";
+                    LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · fighting again.";
                 }
             }
             Changed?.Invoke();
