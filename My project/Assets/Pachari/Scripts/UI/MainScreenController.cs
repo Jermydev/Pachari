@@ -124,6 +124,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public Label Level;
             public VisualElement BarFill;
+            public Label Percent;
         }
 
         private sealed class EquipmentCard
@@ -600,14 +601,21 @@ namespace Pachari.UI
             var bar = new VisualElement();
             bar.AddToClassList("bar");
             bar.Add(fill);
+            // The XP bar with the percentage to the next level at its end.
+            var barRow = new VisualElement();
+            barRow.AddToClassList("skill-row__bar-row");
+            var percent = new Label();
+            percent.AddToClassList("skill-row__percent");
+            barRow.Add(bar);
+            barRow.Add(percent);
 
             text.Add(top);
-            text.Add(bar);
+            text.Add(barRow);
             row.Add(text);
 
             row.RegisterCallback<ClickEvent>(_ => Select(skill));
 
-            rows[skill.Id] = new SkillRow { Root = row, Level = level, BarFill = fill };
+            rows[skill.Id] = new SkillRow { Root = row, Level = level, BarFill = fill, Percent = percent };
             RefreshRow(skill);
             return row;
         }
@@ -1009,6 +1017,7 @@ namespace Pachari.UI
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";
             }
             else combatPanel?.Hide();
+            PlaceDebugTools(isCombatSkill);
             UpdateAmbientActivity();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1972,9 +1981,16 @@ namespace Pachari.UI
             if (!rows.TryGetValue(skill.Id, out var row)) return;
             long xp = playerSkills.GetXp(skill.Id);
             int level = XpTable.LevelForXp(xp);
-            row.Level.text = $"{level} / {XpTable.MaxLevel}";
-            row.Level.EnableInClassList("skill-row__level--max", level >= XpTable.MaxLevel);
-            row.BarFill.style.width = Length.Percent(XpTable.ProgressInLevel(xp) * 100f);
+            bool maxed = level >= XpTable.MaxLevel;
+            float progress = XpTable.ProgressInLevel(xp);
+            row.Level.text = level.ToString();
+            row.Level.tooltip = $"Level {level} of {XpTable.MaxLevel}";
+            row.Level.EnableInClassList("skill-row__level--max", maxed);
+            row.BarFill.style.width = Length.Percent(progress * 100f);
+            // Rounded down, so it never reads 100% before the level is reached.
+            row.Percent.text = maxed ? "MAX" : $"{Mathf.Min(99, Mathf.FloorToInt(progress * 100f))}%";
+            row.Percent.tooltip = maxed ? "Max level" : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";
+            row.Percent.EnableInClassList("skill-row__percent--max", maxed);
         }
 
         private void RefreshDetail()
@@ -2020,11 +2036,40 @@ namespace Pachari.UI
             root.Q<Button>("debug-add-small").clicked += () => AddToSelected(100);
             root.Q<Button>("debug-add-large").clicked += () => AddToSelected(10_000);
             root.Q<Button>("debug-max").clicked += () => AddToSelected(XpTable.MaxXp);
+            root.Q<Button>("debug-reset").clicked += ResetSelected;
+
+            // Combat skills hide the skill detail, so their Debug row is moved into the combat scene.
+            debugTools = tools;
+            debugToolsHome = tools.parent;
+            debugToolsHomeIndex = debugToolsHome.IndexOf(tools);
+            debugToolsCombatHome = root.Q(className: "combat-scene");
+        }
+
+        private VisualElement debugTools, debugToolsHome, debugToolsCombatHome;
+        private int debugToolsHomeIndex;
+
+        /// <summary>Shows the Debug row in the combat scene for combat skills, and in the skill detail otherwise.</summary>
+        private void PlaceDebugTools(bool combatSkill)
+        {
+            if (debugTools == null || debugToolsHome == null) return;
+            var home = combatSkill && debugToolsCombatHome != null ? debugToolsCombatHome : debugToolsHome;
+            debugTools.EnableInClassList("debug--combat", home == debugToolsCombatHome);
+            if (debugTools.parent == home) return;
+            if (home == debugToolsHome) home.Insert(Mathf.Min(debugToolsHomeIndex, home.childCount), debugTools);
+            else home.Add(debugTools);
         }
 
         private void AddToSelected(long amount)
         {
             if (selected != null && playerSkills != null) playerSkills.AddXp(selected.Id, amount);
+        }
+
+        /// <summary>Debug: puts the selected skill back to level 1, stopping an action it can no longer do.</summary>
+        private void ResetSelected()
+        {
+            if (selected == null || playerSkills == null) return;
+            playerSkills.SetXp(selected.Id, 0);
+            if (runner?.Current != null && !runner.Current.IsUnlocked(playerSkills)) runner.Stop();
         }
 
         private static string GroupClass(SkillGroup group) => $"group--{group.ToString().ToLowerInvariant()}";

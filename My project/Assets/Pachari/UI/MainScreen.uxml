@@ -129,6 +129,7 @@
                             <ui:Button name="debug-add-small" text="+100 XP" class="button debug__button" />
                             <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
                             <ui:Button name="debug-max" text="Max level" class="button debug__button" />
+                            <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
