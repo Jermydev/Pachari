@@ -15,9 +15,11 @@ MonoBehaviour:
   id: farming_tool_kit
   displayName: Mooniron Spade
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 04769552e48d80e4f92d273b04f897be, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 4
   skillXpBonusPercent: 4
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

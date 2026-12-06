@@ -15,9 +15,11 @@ MonoBehaviour:
   id: defence_accessory_kit
   displayName: Lastlight Medallion
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 67f591673853f7042a48c059bb6408f8, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

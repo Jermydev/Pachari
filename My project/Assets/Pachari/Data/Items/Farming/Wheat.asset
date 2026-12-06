@@ -15,9 +15,11 @@ MonoBehaviour:
   id: wheat
   displayName: Wheat
   baseValue: 2
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: cc139030ceb4f0e41a3a31ed29678543, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

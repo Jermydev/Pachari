@@ -15,9 +15,11 @@ MonoBehaviour:
   id: potato
   displayName: Potato
   baseValue: 3
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 23fdb9a36ac8fb14ca586af95dffeb85, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

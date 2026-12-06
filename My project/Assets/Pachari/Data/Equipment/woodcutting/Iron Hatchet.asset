@@ -15,9 +15,11 @@ MonoBehaviour:
   id: iron_hatchet
   displayName: Iron Hatchet
   baseValue: 18
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 95d892a44f5d4454bad0f76f142f7996, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 4
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

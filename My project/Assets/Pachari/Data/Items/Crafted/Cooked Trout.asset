@@ -15,9 +15,11 @@ MonoBehaviour:
   id: cooked_trout
   displayName: Cooked Trout
   baseValue: 4
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: ebb6d56fe73c2c74c8b08c635dd9eb44, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

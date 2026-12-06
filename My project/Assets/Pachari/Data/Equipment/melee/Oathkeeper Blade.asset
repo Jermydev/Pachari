@@ -15,9 +15,11 @@ MonoBehaviour:
   id: melee_tool_kit
   displayName: Oathkeeper Blade
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 8593bbeb0e800a44c8fc69d4c7297563, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
   skillXpBonusPercent: 4
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

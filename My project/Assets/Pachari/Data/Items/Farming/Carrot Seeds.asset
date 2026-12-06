@@ -15,9 +15,11 @@ MonoBehaviour:
   id: carrot_seed
   displayName: Carrot Seeds
   baseValue: 1
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 5902927d1cb961e48a994be38c681a8b, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

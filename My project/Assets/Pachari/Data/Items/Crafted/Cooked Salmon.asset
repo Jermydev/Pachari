@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cooked_salmon
   displayName: Cooked Salmon
-  baseValue: 6.5
-  icon: {fileID: 0}
+  baseValue: 6
+  icon: {fileID: 2800000, guid: 160b8960728178d428dc04b565705c71, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

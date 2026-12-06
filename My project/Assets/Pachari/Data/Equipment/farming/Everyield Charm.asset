@@ -15,9 +15,11 @@ MonoBehaviour:
   id: farming_accessory_kit
   displayName: Everyield Charm
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: ff56bd882850c4f4e932e8120dffdcd8, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

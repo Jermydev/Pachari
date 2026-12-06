@@ -15,9 +15,11 @@ MonoBehaviour:
   id: woodcutting_boots_kit
   displayName: Moss Boots
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 65914961ca0a42a459a40dadf934ac0a, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 3
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

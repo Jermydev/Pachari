@@ -15,9 +15,11 @@ MonoBehaviour:
   id: smithing_accessory_kit
   displayName: Heart of the Forge
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 8e8f517b6c2184e498514cdbc59730b2, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

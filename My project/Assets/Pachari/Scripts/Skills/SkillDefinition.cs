@@ -15,6 +15,7 @@ namespace Pachari.Skills
         [SerializeField, TextArea] private string description;
         [SerializeField] private Texture2D icon;
         [SerializeField] private Texture2D backdrop;
+        [SerializeField] private Texture2D actionCharacter;
         [SerializeField] private List<SkillAction> actions = new();
         [SerializeField] private List<ItemDefinition> equipmentItems = new();
         [SerializeField] private List<FarmingCropDefinition> crops = new();
@@ -25,6 +26,7 @@ namespace Pachari.Skills
         public string Description => description;
         public Texture2D Icon => icon;
         public Texture2D Backdrop => backdrop;
+        public Texture2D ActionCharacter => actionCharacter;
         public IReadOnlyList<SkillAction> Actions => actions;
         public IReadOnlyList<ItemDefinition> EquipmentItems => equipmentItems;
         public IReadOnlyList<FarmingCropDefinition> Crops => crops ?? (IReadOnlyList<FarmingCropDefinition>)System.Array.Empty<FarmingCropDefinition>();
@@ -34,6 +36,7 @@ namespace Pachari.Skills
         { id = newId; displayName = newName; group = newGroup; description = newDescription; }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
+        public void EditorSetActionCharacter(Texture2D newCharacter) => actionCharacter = newCharacter;
         public void EditorSetActions(IEnumerable<SkillAction> newActions) => actions = new List<SkillAction>(newActions);
         public void EditorSetEquipment(IEnumerable<ItemDefinition> newItems) => equipmentItems = new List<ItemDefinition>(newItems);
         public void EditorSetCrops(IEnumerable<FarmingCropDefinition> newCrops) => crops = new List<FarmingCropDefinition>(newCrops);

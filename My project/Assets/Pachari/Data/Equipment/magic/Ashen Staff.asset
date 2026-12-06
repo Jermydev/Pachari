@@ -15,9 +15,11 @@ MonoBehaviour:
   id: ash_staff
   displayName: Ashen Staff
   baseValue: 20
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: eeff9da6ad80e1440aa64a23265b16e3, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  combatPower: 5
+  combatGuard: 0

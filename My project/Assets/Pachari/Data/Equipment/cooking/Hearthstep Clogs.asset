@@ -15,9 +15,11 @@ MonoBehaviour:
   id: cooking_boots_kit
   displayName: Hearthstep Clogs
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 2c55fe2f39b5bc8498294a11d6ea54db, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 3
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

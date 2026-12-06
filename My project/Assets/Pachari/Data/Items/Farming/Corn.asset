@@ -15,9 +15,11 @@ MonoBehaviour:
   id: corn
   displayName: Corn
   baseValue: 7
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 056d65b168b65274c97060afeac82dbc, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

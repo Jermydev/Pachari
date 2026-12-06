@@ -8,12 +8,21 @@ namespace Pachari.Skills
     public class SkillDatabase : ScriptableObject
     {
         [SerializeField] private List<SkillDefinition> skills = new();
+        [SerializeField] private List<Items.ItemDefinition> catalogItems = new();
+        [SerializeField] private List<CombatAreaDefinition> combatAreas = new();
+        [SerializeField] private List<DungeonDefinition> dungeons = new();
+        [SerializeField] private Texture2D combatBackdrop;
+        [SerializeField] private Texture2D dungeonBackdrop;
         private Dictionary<string, SkillDefinition> skillsById;
         private Dictionary<string, SkillAction> actionsById;
         private Dictionary<string, SkillAction> sourceActionsByItemId;
         private Dictionary<string, Items.ItemDefinition> itemsById;
         private Dictionary<string, List<Items.ItemDefinition>> equipmentBySkill;
         public IReadOnlyList<SkillDefinition> Skills => skills;
+        public IReadOnlyList<CombatAreaDefinition> CombatAreas => combatAreas ?? (IReadOnlyList<CombatAreaDefinition>)System.Array.Empty<CombatAreaDefinition>();
+        public IReadOnlyList<DungeonDefinition> Dungeons => dungeons ?? (IReadOnlyList<DungeonDefinition>)System.Array.Empty<DungeonDefinition>();
+        public Texture2D CombatBackdrop => combatBackdrop;
+        public Texture2D DungeonBackdrop => dungeonBackdrop;
 
         public SkillDefinition Get(string id)
         {
@@ -32,6 +41,17 @@ namespace Pachari.Skills
             if (string.IsNullOrEmpty(itemId)) return null;
             BuildIndex();
             return itemsById.TryGetValue(itemId, out var item) ? item : null;
+        }
+        public CombatEnemyDefinition FindEnemy(string enemyId)
+        {
+            if (string.IsNullOrEmpty(enemyId)) return null;
+            foreach (var area in CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    if (enemy != null && enemy.Id == enemyId) return enemy;
+            foreach (var dungeon in Dungeons)
+                foreach (var wave in dungeon.Waves)
+                    if (wave?.Enemy != null && wave.Enemy.Id == enemyId) return wave.Enemy;
+            return null;
         }
         public SkillAction FindSourceAction(string itemId)
         {
@@ -53,6 +73,8 @@ namespace Pachari.Skills
             sourceActionsByItemId = new Dictionary<string, SkillAction>();
             itemsById = new Dictionary<string, Items.ItemDefinition>();
             equipmentBySkill = new Dictionary<string, List<Items.ItemDefinition>>();
+            if (catalogItems != null)
+                foreach (var item in catalogItems) AddItem(item, null);
             foreach (var skill in skills)
             {
                 if (skill == null) continue;
@@ -92,6 +114,17 @@ namespace Pachari.Skills
 #if UNITY_EDITOR
         private void OnValidate() => ClearIndex();
         public void EditorSetSkills(IEnumerable<SkillDefinition> newSkills) { skills = new List<SkillDefinition>(newSkills); ClearIndex(); }
+        public void EditorSetCombatContent(IEnumerable<Items.ItemDefinition> items, IEnumerable<CombatAreaDefinition> areas,
+            IEnumerable<DungeonDefinition> newDungeons, Texture2D areaBackdrop, Texture2D dungeonBackground)
+        {
+            catalogItems = new List<Items.ItemDefinition>(items);
+            combatAreas = new List<CombatAreaDefinition>(areas);
+            dungeons = new List<DungeonDefinition>(newDungeons);
+            combatBackdrop = areaBackdrop;
+            dungeonBackdrop = dungeonBackground;
+            ClearIndex();
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
 #endif
     }
 }

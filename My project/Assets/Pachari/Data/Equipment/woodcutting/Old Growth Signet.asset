@@ -15,9 +15,11 @@ MonoBehaviour:
   id: woodcutting_accessory_kit
   displayName: Old Growth Signet
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: fd72a7b51633d44458ea787deafcb20a, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 5
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
+  combatPower: 0
+  combatGuard: 0

@@ -15,9 +15,11 @@ MonoBehaviour:
   id: potato_seed
   displayName: Potato Seeds
   baseValue: 1
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: f60016e793ce75241a3964b2ea197eec, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

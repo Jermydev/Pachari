@@ -35,6 +35,7 @@ namespace Pachari.UI
         private EquipmentLoadout equipment;
         private PassiveFarming farming;
         private ActionRunner runner;
+        private CombatPanel combatPanel;
 
         private SkillDatabase database => game != null ? game.Database : null;
 
@@ -71,6 +72,9 @@ namespace Pachari.UI
         private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
         private VisualElement detailBarFill;
         private VisualElement actionList;
+        private VisualElement actionActorStage, fishingLine, fishingLure;
+        private Image actionActorImage;
+        private Label actionActorCaption;
         private Label actionsEmpty;
         private float farmingRefreshTimer;
         // One action completion changes the bank several times (ingredients out, output in);
@@ -106,6 +110,7 @@ namespace Pachari.UI
         private sealed class ActionCard
         {
             public VisualElement Root;
+            public Image Icon;
             public Label Owned;
             public Label Lock;
             public Label Materials;
@@ -144,6 +149,11 @@ namespace Pachari.UI
             detailNext = root.Q<Label>("detail-next");
             detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
+            actionActorStage = root.Q("action-actor-stage");
+            actionActorImage = root.Q<Image>("action-actor-image");
+            fishingLine = root.Q("action-fishing-line");
+            fishingLure = root.Q("action-fishing-lure");
+            actionActorCaption = root.Q<Label>("action-actor-caption");
             actionsEmpty = root.Q<Label>("actions-empty");
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
@@ -160,6 +170,8 @@ namespace Pachari.UI
             if (wiredRoot != root)
             {
                 wiredRoot = root;
+                combatPanel = new CombatPanel(root.Q("combat-panel-tabs"), root.Q<Button>("combat-areas-tab"),
+                    root.Q<Button>("combat-dungeons-tab"), root.Q("combat-view"), root.Q("dungeon-view"), root.Q("dungeon-chest-modal"));
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 // Clicking anywhere outside the open sound panel closes it.
@@ -235,6 +247,8 @@ namespace Pachari.UI
                         card.BarFill.style.width = Length.Percent(progress);
                 }
             }
+            UpdateFishingAnimation();
+            combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime);
             if (farming != null && IsFarmingShown)
             {
                 farmingRefreshTimer += Time.unscaledDeltaTime;
@@ -320,6 +334,7 @@ namespace Pachari.UI
             runner.Completed += OnActionCompleted;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
+            combatPanel?.Bind(session.Combat, database);
 
             profileName.text = session.ProfileName;
             localName = session.ProfileName;
@@ -350,6 +365,7 @@ namespace Pachari.UI
                 runner.BankFull -= OnBankFull;
                 runner.MaterialsMissing -= OnMaterialsMissing;
             }
+            combatPanel?.Unbind();
             bank?.Unbind();
             bankDirty = false;
             playerSkills = null;
@@ -579,6 +595,7 @@ namespace Pachari.UI
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
             MusicPlayer.AtCamp = false;
+            combatPanel?.Hide();
         }
 
         private void ShowCamp()
@@ -625,7 +642,10 @@ namespace Pachari.UI
             RefreshDetail();
             BuildActionCards();
             bool isFarming = skill.Id == "farming";
-            actionsSection.style.display = isFarming ? DisplayStyle.None : DisplayStyle.Flex;
+            bool isCombatSkill = skill.Id == "melee" || skill.Id == "ranged" || skill.Id == "magic" || skill.Id == "defence";
+            if (isCombatSkill) combatPanel?.ShowForSkill(skill.Id);
+            UpdateFishingAnimation();
+            actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
             if (isFarming) BuildFarmingPlots();
             BuildEquipment();
@@ -834,7 +854,13 @@ namespace Pachari.UI
         }
 
         private static string SlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Weapon / Tool" : slot.ToString();
-        private static string BonusText(ItemDefinition item) => $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
+        private static string BonusText(ItemDefinition item)
+        {
+            string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
+            if (item.CombatPower > 0) bonuses += $" · +{item.CombatPower} combat power";
+            if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} guard";
+            return bonuses;
+        }
         // Action cards ------------------------------------------------------------------------
 
         private void BuildActionCards()
@@ -849,6 +875,9 @@ namespace Pachari.UI
                 actionList.Add(CreateCard(action));
                 hasActions = true;
             }
+            if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
+                actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
+            else actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshCards();
         }
@@ -871,6 +900,18 @@ namespace Pachari.UI
             var info = new Label($"{action.Duration:0.#}s  ·  {action.Xp} XP  ·  {action.Quantity} {itemName}");
             info.AddToClassList("action-card__info");
 
+            var heading = new VisualElement();
+            heading.AddToClassList("action-card__heading");
+            var icon = new Image { image = action.Item != null ? action.Item.Icon : null, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("action-card__icon");
+            icon.style.display = action.Item != null && action.Item.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            var labels = new VisualElement();
+            labels.AddToClassList("action-card__labels");
+            labels.Add(top);
+            labels.Add(info);
+            heading.Add(icon);
+            heading.Add(labels);
+
             var owned = new Label();
             owned.AddToClassList("action-card__owned");
             var materials = new Label();
@@ -884,8 +925,7 @@ namespace Pachari.UI
             bar.AddToClassList("bar");
             bar.Add(fill);
 
-            card.Add(top);
-            card.Add(info);
+            card.Add(heading);
             card.Add(materials);
             card.Add(owned);
             card.Add(lockLabel);
@@ -893,7 +933,7 @@ namespace Pachari.UI
 
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
-            cards[action] = new ActionCard { Root = card, Owned = owned, Materials = materials, Lock = lockLabel, BarFill = fill };
+            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, Materials = materials, Lock = lockLabel, BarFill = fill };
             return card;
         }
 
@@ -954,6 +994,28 @@ namespace Pachari.UI
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();
+            UpdateFishingAnimation();
+        }
+
+        private void UpdateFishingAnimation()
+        {
+            if (actionActorStage == null) return;
+            bool fishing = selected != null && selected.Id == "fishing" && runner?.Current?.Skill?.Id == "fishing";
+            actionActorStage.style.display = fishing ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!fishing) return;
+            if (actionActorImage != null) actionActorImage.image = selected.ActionCharacter;
+            float progress = runner.Progress;
+            float cast = Mathf.Clamp01(progress / 0.22f);
+            float reel = Mathf.Clamp01((progress - 0.78f) / 0.22f);
+            float bob = Mathf.Sin(Time.unscaledTime * 5f) * 2f + reel * -7f;
+            if (actionActorImage != null) actionActorImage.style.scale = new Scale(new Vector2(1f + Mathf.Abs(bob) * .001f, 1f + bob * .001f));
+            if (fishingLine != null) fishingLine.style.width = Length.Percent(13f + cast * 24f - reel * 16f);
+            if (fishingLure != null)
+            {
+                fishingLure.style.left = Length.Percent(62f + cast * 17f - reel * 13f);
+                fishingLure.style.bottom = Length.Percent(18f + cast * 15f - reel * 9f);
+            }
+            if (actionActorCaption != null) actionActorCaption.text = reel > .5f ? "Reeling in the catch…" : cast < .75f ? "Casting into the water…" : "Waiting for a bite…";
         }
 
         private void OnInventoryChanged(string itemId, long count) => bankDirty = true;
@@ -988,9 +1050,10 @@ namespace Pachari.UI
             if (selected == null) return;
             long xp = playerSkills.GetXp(selected.Id);
             int level = XpTable.LevelForXp(xp);
-            detailLevel.text = $"Level {level} / {XpTable.MaxLevel}";
+            detailLevel.text = $"{level} / {XpTable.MaxLevel}";
             detailBarFill.style.width = Length.Percent(XpTable.ProgressInLevel(xp) * 100f);
-            detailXp.text = $"{xp:N0} XP";
+            long nextLevelXp = level >= XpTable.MaxLevel ? XpTable.MaxXp : XpTable.XpForLevel(level + 1);
+            detailXp.text = $"{xp:N0} / {nextLevelXp:N0} XP";
             detailNext.text = level >= XpTable.MaxLevel
                 ? "Max level"
                 : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";

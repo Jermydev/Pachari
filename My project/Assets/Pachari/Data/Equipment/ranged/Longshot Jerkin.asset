@@ -15,9 +15,11 @@ MonoBehaviour:
   id: ranged_chest_kit
   displayName: Longshot Jerkin
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 3a10b76967e0b1f4cb027541afd7edc2, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 1
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0

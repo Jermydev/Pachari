@@ -15,9 +15,11 @@ MonoBehaviour:
   id: fishing_legs_kit
   displayName: Currentweave Waders
   baseValue: 14
-  icon: {fileID: 0}
+  icon: {fileID: 2800000, guid: cc2d05c0c2fde0d438d0bca72c67a1ff, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 2
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
+  combatPower: 0
+  combatGuard: 0
