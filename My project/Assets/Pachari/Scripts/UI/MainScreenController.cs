@@ -274,6 +274,17 @@ namespace Pachari.UI
                 forecastActionPicker.RegisterValueChangedCallback(_ => OnForecastActionChanged());
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
+                // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
+                root.RegisterCallback<ClickEvent>(e =>
+                {
+                    for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
+                        if (ve is Button || ve.ClassListContains("skill-row") || ve.ClassListContains("action-card")
+                            || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge"))
+                        {
+                            SoundEffects.PlayAction("ui");
+                            return;
+                        }
+                }, TrickleDown.TrickleDown);
             }
 
             welcomeModal.style.display = DisplayStyle.None;
@@ -1963,6 +1974,7 @@ namespace Pachari.UI
         {
             var skill = database.Get(skillId);
             if (skill != null) RefreshRow(skill);
+            if (newLevel > oldLevel) SoundEffects.PlayAction("levelup");
             if (selected != null && selected.Id == skillId)
             {
                 RefreshDetail();
