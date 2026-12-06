@@ -33,6 +33,7 @@
                 <ui:VisualElement name="skill-detail-host" class="skill-detail-host" style="display: none;">
                     <ui:VisualElement name="skill-backdrop" class="skill-detail-host__backdrop" picking-mode="Ignore" />
                     <ui:VisualElement name="action-actor-stage" class="action-ambient" picking-mode="Ignore">
+                        <ui:VisualElement class="action-ambient__shadow" picking-mode="Ignore" />
                         <ui:Image name="action-actor-image" class="action-ambient__actor" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:ScrollView name="skill-detail" class="detail skill-detail-scroll">
@@ -145,6 +146,32 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
                 </ui:VisualElement>
+                <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">
+                    <ui:VisualElement class="side-view__header">
+                        <ui:VisualElement>
+                            <ui:Label text="Quests" class="detail__name" />
+                            <ui:Label text="Accept a contract, make progress while you play, then claim its reward." class="side-view__intro" />
+                        </ui:VisualElement>
+                        <ui:Label name="quest-count" text="0 active" class="bank__stat" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="quest-list" class="side-view__list" />
+                </ui:VisualElement>
+                <ui:VisualElement name="shop-view" class="detail side-view shop-view" style="display: none;">
+                    <ui:VisualElement class="side-view__header">
+                        <ui:VisualElement>
+                            <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
+                            <ui:Label text="Starter kits give modest bonuses. Each kit can be equipped at level 10 in its own skill." class="side-view__intro" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="shop-wallet">
+                            <ui:Label text="GOLD" class="gold-wallet__caption" />
+                            <ui:Label name="shop-gold" text="0" class="gold-wallet__amount" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="shop-status" text="" class="side-view__status" />
+                    <ui:Label text="BROWSE BY SKILL" class="shop-categories__heading" />
+                    <ui:VisualElement name="shop-categories" class="shop-categories" />
+                    <ui:ScrollView name="shop-list" class="side-view__list" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <!-- Sound settings: opened from the header's Sound button -->
@@ -165,9 +192,17 @@
 
         <!-- Profile select: 3 save slots -->
         <ui:VisualElement name="profile-screen" class="screen profile-screen">
-            <ui:Label text="Pachari" class="profile-screen__title" />
-            <ui:Label text="Choose a profile" class="profile-screen__subtitle" />
-            <ui:VisualElement name="slot-list" class="slots" />
+            <ui:VisualElement class="profile-screen__backdrop" picking-mode="Ignore" />
+            <ui:VisualElement class="profile-screen__shade" picking-mode="Ignore" />
+            <ui:VisualElement class="profile-screen__frame" picking-mode="Ignore" />
+            <ui:VisualElement class="profile-screen__content">
+                <ui:VisualElement class="profile-screen__logo" picking-mode="Ignore" />
+                <ui:Label text="GATHER · CRAFT · ADVENTURE" class="profile-screen__eyebrow" />
+                <ui:Label text="Choose your profile" class="profile-screen__title" />
+                <ui:Label text="Your next journey begins by the fire." class="profile-screen__subtitle" />
+                <ui:VisualElement name="slot-list" class="slots" />
+                <ui:Label text="A WORLD THAT KEEPS MOVING WHILE YOU’RE AWAY" class="profile-screen__footer" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Welcome back: offline progress summary -->

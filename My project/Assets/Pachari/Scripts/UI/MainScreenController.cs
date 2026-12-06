@@ -61,6 +61,10 @@ namespace Pachari.UI
         private string localName = "";
         private VisualElement bankRow;
         private Label bankRowCount;
+        private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
+        private Label questRowCount, shopGold, shopStatus;
+        private string shopSelectedCategory;
+        private string shopPreferredCategory;
         private Label profileName, welcomeTitle, welcomeBody, goldBalance;
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
@@ -191,7 +195,14 @@ namespace Pachari.UI
             actionList = root.Q("action-list");
             actionActorStage = root.Q("action-actor-stage");
             actionActorImage = root.Q<Image>("action-actor-image");
-            if (actionActorImage != null) actionActorImage.scaleMode = ScaleMode.ScaleToFit;
+            if (actionActorImage != null) { actionActorImage.scaleMode = ScaleMode.ScaleToFit; actionActorImage.tintColor = Color.white; }
+            questView = root.Q("quest-view");
+            questList = root.Q("quest-list");
+            shopView = root.Q("shop-view");
+            shopList = root.Q("shop-list");
+            shopCategories = root.Q("shop-categories");
+            shopGold = root.Q<Label>("shop-gold");
+            shopStatus = root.Q<Label>("shop-status");
             actionsEmpty = root.Q<Label>("actions-empty");
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
@@ -282,6 +293,7 @@ namespace Pachari.UI
                 RefreshEquipment();
                 if (IsFarmingShown) RefreshFarmingPlots();
                 RefreshCards();
+                if (shopView != null && shopView.style.display == DisplayStyle.Flex) RefreshShopView();
             }
             if (runner != null)
             {
@@ -394,6 +406,7 @@ namespace Pachari.UI
             combat = session.Combat;
             playerSkills.XpChanged += OnXpChanged;
             session.GoldChanged += OnGoldChanged;
+            session.Quests.Changed += OnQuestJournalChanged;
             inventory.Changed += OnInventoryChanged;
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
@@ -424,6 +437,7 @@ namespace Pachari.UI
         {
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
+            if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
@@ -499,6 +513,12 @@ namespace Pachari.UI
             nav.Add(CreateCampRow());
             nav.Add(CreateBankRow());
             skillList.Add(nav);
+
+            var services = new VisualElement();
+            services.AddToClassList("nav-pair");
+            services.Add(CreateQuestRow());
+            services.Add(CreateShopRow());
+            skillList.Add(services);
 
             foreach (SkillGroup group in System.Enum.GetValues(typeof(SkillGroup)))
             {
@@ -582,6 +602,36 @@ namespace Pachari.UI
             return bankRow;
         }
 
+        private VisualElement CreateQuestRow()
+        {
+            questRow = CreateNavRow("Q", "badge--quests", "Quests", null, out questRowCount);
+            questRow.AddToClassList("nav-half");
+            questRow.AddToClassList("nav-half--left");
+            questRow.RegisterCallback<ClickEvent>(_ => ShowQuests());
+            RefreshQuestNavigation();
+            return questRow;
+        }
+
+        private VisualElement CreateShopRow()
+        {
+            shopRow = CreateNavRow("S", "badge--shop", "Shop", null, out _);
+            shopRow.AddToClassList("nav-half");
+            shopRow.RegisterCallback<ClickEvent>(_ => ShowShop());
+            return shopRow;
+        }
+
+        private void RefreshQuestNavigation()
+        {
+            if (questRowCount == null || currentSession == null) return;
+            int active = currentSession.Quests.AllProgress.Count(q => q.accepted && !q.claimed);
+            int ready = currentSession.Quests.Definitions.Count(definition =>
+            {
+                var state = currentSession.Quests.GetProgress(definition.Id);
+                return state != null && state.accepted && !state.claimed && state.progress >= definition.Goal;
+            });
+            questRowCount.text = ready > 0 ? $"{active} active · {ready} ready" : $"{active} active";
+        }
+
         private void RefreshBankRow()
         {
             if (bankRowCount == null || inventory == null) return;
@@ -660,13 +710,26 @@ namespace Pachari.UI
             selected = null;
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
+            questRow?.RemoveFromClassList("skill-row--selected");
+            shopRow?.RemoveFromClassList("skill-row--selected");
             skillDetailHost.style.display = DisplayStyle.None;
             skillForecast.style.display = DisplayStyle.None;
-            ambientShownFor = null; // the next skill opened sets its worker and strip up again
+            // Reset the complete ambient layer during navigation. Leaving only the id null made
+            // the next inactive skill look like it was still using the previous skill's worker.
+            ambientShownFor = null;
+            if (actionActorImage != null)
+            {
+                actionActorImage.image = null;
+                actionActorImage.tintColor = Color.white;
+            }
+            SetDisplay(actionActorStage, false);
+            skillDetail?.EnableInClassList("detail--activity-running", false);
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
+            SetDisplay(questView, false);
+            SetDisplay(shopView, false);
             MusicPlayer.AtCamp = false;
             combatPanel?.Hide();
         }
@@ -684,6 +747,176 @@ namespace Pachari.UI
             ClearNavSelection();
             bankRow.AddToClassList("skill-row--selected");
             bank.Visible = true;
+        }
+
+        private void ShowQuests()
+        {
+            ClearNavSelection();
+            questRow.AddToClassList("skill-row--selected");
+            SetDisplay(questView, true);
+            RefreshQuestView();
+        }
+
+        private void ShowShop()
+        {
+            shopPreferredCategory = selected != null && selected.Group != SkillGroup.Combat ? selected.DisplayName : null;
+            shopSelectedCategory = shopPreferredCategory;
+            ClearNavSelection();
+            shopRow.AddToClassList("skill-row--selected");
+            SetDisplay(shopView, true);
+            RefreshShopView();
+        }
+
+        private void RefreshQuestView()
+        {
+            if (questList == null || currentSession == null) return;
+            questList.Clear();
+            var journal = currentSession.Quests;
+            int active = 0;
+            foreach (var definition in journal.Definitions)
+            {
+                var state = journal.GetProgress(definition.Id);
+                if (state?.accepted == true && !state.claimed) active++;
+                var card = new VisualElement();
+                card.AddToClassList("quest-card");
+                var body = new VisualElement();
+                body.AddToClassList("quest-card__body");
+                var title = new Label(definition.Title);
+                title.AddToClassList("quest-card__title");
+                var description = new Label(definition.Description);
+                description.AddToClassList("quest-card__description");
+                string progressText = state == null ? "Available" : state.claimed ? "Reward claimed" : state.accepted
+                    ? $"Progress {state.progress} / {definition.Goal}"
+                    : "Ready to accept";
+                var progressLabel = new Label($"{progressText} · Reward: {definition.GoldReward} gold + {definition.XpReward} {definition.XpSkillId} XP");
+                progressLabel.AddToClassList("quest-card__progress");
+                body.Add(title);
+                body.Add(description);
+                body.Add(progressLabel);
+                var action = new Button();
+                action.AddToClassList("button");
+                action.AddToClassList("quest-card__action");
+                if (state == null || !state.accepted)
+                {
+                    action.text = "Accept";
+                    action.AddToClassList("button--primary");
+                    action.clicked += () => journal.TryAccept(definition.Id);
+                }
+                else if (state.claimed)
+                {
+                    action.text = "Completed";
+                    action.SetEnabled(false);
+                }
+                else if (state.progress >= definition.Goal)
+                {
+                    action.text = "Claim reward";
+                    action.AddToClassList("button--primary");
+                    action.clicked += () => journal.TryClaim(definition.Id);
+                }
+                else
+                {
+                    action.text = "In progress";
+                    action.SetEnabled(false);
+                }
+                card.Add(body);
+                card.Add(action);
+                questList.Add(card);
+            }
+            int ready = journal.Definitions.Count(definition =>
+            {
+                var state = journal.GetProgress(definition.Id);
+                return state != null && state.accepted && !state.claimed && state.progress >= definition.Goal;
+            });
+            if (questRowCount != null) questRowCount.text = ready > 0 ? $"{active} active · {ready} ready" : $"{active} active";
+        }
+
+        private void RefreshShopView()
+        {
+            if (shopList == null || shopCategories == null || database == null || currentSession == null) return;
+            shopGold.text = currentSession.Gold.ToString("N0");
+            var offers = ShopCatalog.GetOffers(database).Where(offer => offer?.Item != null).ToList();
+            var categories = offers.Select(offer => offer.Category)
+                .Where(category => !string.IsNullOrWhiteSpace(category))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            if (!categories.Contains(shopSelectedCategory, StringComparer.Ordinal))
+            {
+                shopSelectedCategory = categories.Contains(shopPreferredCategory, StringComparer.Ordinal)
+                    ? shopPreferredCategory
+                    : categories.FirstOrDefault();
+            }
+
+            shopCategories.Clear();
+            foreach (var categoryName in categories)
+            {
+                var categoryButton = new Button(() =>
+                {
+                    shopSelectedCategory = categoryName;
+                    shopPreferredCategory = null;
+                    RefreshShopView();
+                }) { text = categoryName };
+                categoryButton.AddToClassList("shop-category");
+                if (string.Equals(categoryName, shopSelectedCategory, StringComparison.Ordinal))
+                    categoryButton.AddToClassList("shop-category--selected");
+                shopCategories.Add(categoryButton);
+            }
+
+            shopList.Clear();
+            foreach (var offer in offers.Where(offer => string.Equals(offer.Category, shopSelectedCategory, StringComparison.Ordinal)))
+            {
+                var row = new VisualElement();
+                row.AddToClassList("shop-offer");
+                if (offer.Item.Icon != null)
+                {
+                    var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("shop-offer__icon");
+                    row.Add(icon);
+                }
+                else
+                {
+                    var icon = new Label(offer.Item.IsEquipment ? "✦" : "•");
+                    icon.AddToClassList("shop-offer__placeholder");
+                    row.Add(icon);
+                }
+                var body = new VisualElement();
+                body.AddToClassList("shop-offer__body");
+                var name = new Label(offer.Item.DisplayName);
+                name.AddToClassList("shop-offer__name");
+                var category = new Label(offer.Category);
+                category.AddToClassList("shop-offer__category");
+                var detail = new Label(offer.Detail);
+                detail.AddToClassList("shop-offer__detail");
+                body.Add(name);
+                body.Add(category);
+                body.Add(detail);
+                row.Add(body);
+
+                bool alreadyOwned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(e => e.itemId == offer.Item.Id));
+                bool canBuy = !alreadyOwned && currentSession.Gold >= offer.GoldCost && inventory.CanAdd(offer.Item.Id);
+                var button = new Button(() => BuyShopOffer(offer));
+                button.AddToClassList("button");
+                button.AddToClassList("button--primary");
+                button.AddToClassList("shop-offer__button");
+                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {offer.GoldCost} gold" : "Bank full";
+                button.SetEnabled(canBuy);
+                row.Add(button);
+                shopList.Add(row);
+            }
+        }
+
+        private void BuyShopOffer(ShopOffer offer)
+        {
+            if (offer == null || currentSession == null) return;
+            bool bought = currentSession.BuyShopOffer(offer.Item.Id, 1, database);
+            shopStatus.text = bought ? $"Bought {offer.UnitsPerPurchase} × {offer.Item.DisplayName}." : "Cannot buy that offer: check your gold and bank space.";
+            RefreshShopView();
+        }
+
+        private void OnQuestJournalChanged()
+        {
+            RefreshQuestNavigation();
+            if (questView != null && questView.style.display == DisplayStyle.Flex) RefreshQuestView();
         }
 
         private void Select(SkillDefinition skill)
@@ -777,8 +1010,17 @@ namespace Pachari.UI
                 statusText.text = $"No {SlotName(slot).ToLowerInvariant()} in your bank yet";
                 return;
             }
-            if (index < 0) changed = equipment.TryEquip(selected.Id, slot, owned[0], inventory);
-            else if (index + 1 < owned.Count) changed = equipment.TryEquip(selected.Id, slot, owned[index + 1], inventory);
+            int level = playerSkills.GetLevel(selected.Id);
+            var eligible = owned.Where(item => item.RequiredSkillLevel <= level).ToList();
+            if (eligible.Count == 0)
+            {
+                int required = owned.Min(item => item.RequiredSkillLevel);
+                statusText.text = $"Requires {selected.DisplayName} level {required} to equip this gear";
+                return;
+            }
+            index = eligible.FindIndex(item => item.Id == currentId);
+            if (index < 0) changed = equipment.TryEquip(selected.Id, slot, eligible[0], inventory, level);
+            else if (index + 1 < eligible.Count) changed = equipment.TryEquip(selected.Id, slot, eligible[index + 1], inventory, level);
             else changed = equipment.Unequip(selected.Id, slot, inventory);
             if (!changed) statusText.text = "Bank is full; make room before changing gear";
             else statusText.text = $"{selected.DisplayName} {SlotName(slot)} updated";
@@ -799,8 +1041,8 @@ namespace Pachari.UI
                 card.Button.text = current != null ? current.DisplayName : "Empty slot";
                 card.Button.EnableInClassList("equipment__button--filled", current != null);
                 card.Bonus.text = current == null ? "" : BonusText(current);
-                card.Preview.text = current != null ? "Click to cycle gear" : preview != null ? $"Set piece: {preview.DisplayName}" : "No set piece yet";
-                card.Button.tooltip = current != null ? "Click to cycle to another owned item or unequip." : preview != null ? $"This skill's kit includes {preview.DisplayName}. Find or craft gear to equip it." : "Find or craft gear for this slot.";
+                card.Preview.text = current != null ? "Click to cycle gear" : preview != null ? $"Set piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}" : "No set piece yet";
+                card.Button.tooltip = current != null ? "Click to cycle to another owned item or unequip." : preview != null ? $"This skill's kit includes {preview.DisplayName}; requires {selected.DisplayName} level {preview.RequiredSkillLevel}." : "Find or craft gear for this slot.";
             }
             int xp = equipment.SkillXpBonusPercent(selected.Id, database);
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
@@ -1468,7 +1710,9 @@ namespace Pachari.UI
                 {
                     ConfigureAmbientActor(shownFor);
                     actionActorImage.image = texture;
+                    actionActorImage.tintColor = new Color(0.9f, 0.87f, 0.8f, 0.94f);
                 }
+                else if (actionActorImage != null) actionActorImage.image = null;
                 SetDisplay(actionActorStage, texture != null);
             }
             if (ambientShownFor == null || actionActorStage.style.display != DisplayStyle.Flex) return;
@@ -1523,7 +1767,11 @@ namespace Pachari.UI
             return runner?.Current?.Skill?.Id == selected.Id;
         }
 
-        private void OnGoldChanged(long amount) => RefreshGold();
+        private void OnGoldChanged(long amount)
+        {
+            RefreshGold();
+            if (shopGold != null) shopGold.text = amount.ToString("N0");
+        }
 
         private void RefreshGold()
         {

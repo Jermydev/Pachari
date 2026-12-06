@@ -26,6 +26,7 @@ namespace Pachari.Game
         private int enemyHealth;
 
         public event System.Action Changed;
+        public event System.Action<string> EnemyDefeated;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -230,6 +231,8 @@ namespace Pachari.Game
 
         private void OnEnemyDefeated()
         {
+            string defeatedEnemyId = CurrentEnemy.Id;
+            EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.ExperienceReward / 5);

@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    public sealed class ShopOffer
+    {
+        public ItemDefinition Item { get; }
+        public int UnitsPerPurchase { get; }
+        public int GoldCost { get; }
+        public string Category { get; }
+        public string Detail { get; }
+
+        public ShopOffer(ItemDefinition item, int unitsPerPurchase, int goldCost, string category, string detail)
+        {
+            Item = item; UnitsPerPurchase = Math.Max(1, unitsPerPurchase); GoldCost = Math.Max(0, goldCost);
+            Category = category ?? "Supplies"; Detail = detail ?? "";
+        }
+    }
+
+    /// <summary>Curated early-game offers. Later gear remains craftable or loot-only.</summary>
+    public static class ShopCatalog
+    {
+        public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
+        {
+            var offers = new List<ShopOffer>();
+            if (database == null) return offers;
+
+            foreach (var skill in database.Skills)
+            {
+                if (skill == null || skill.Group == SkillGroup.Combat) continue;
+                foreach (var item in database.EquipmentFor(skill.Id))
+                {
+                    if (item == null || !item.IsEquipment || string.IsNullOrEmpty(item.Id) || !item.Id.EndsWith("_kit", StringComparison.Ordinal)) continue;
+                    string detail = $"{skill.DisplayName} · requires level {item.RequiredSkillLevel} · {item.SkillXpBonusPercent}% XP, {item.ActionSpeedBonusPercent}% speed, {item.YieldBonusPercent}% yield";
+                    int price = (int)Math.Min(int.MaxValue, Math.Max(20L, (long)item.BaseValue * 3));
+                    offers.Add(new ShopOffer(item, 1, price, skill.DisplayName, detail));
+                }
+            }
+
+            var seedIds = new HashSet<string>(StringComparer.Ordinal);
+            var farming = database.Get("farming");
+            if (farming != null)
+                foreach (var crop in farming.Crops)
+                {
+                    var seed = crop?.SeedItem;
+                    if (seed == null || !seedIds.Add(seed.Id)) continue;
+                    int price = 5 + Math.Max(1, crop.RequiredLevel) * 3;
+                    offers.Add(new ShopOffer(seed, 5, price, "Farming supplies", $"5 seeds · grows in {crop.GrowthHours:0.#} hours"));
+                }
+
+            return offers;
+        }
+
+        public static ShopOffer FindOffer(string itemId, SkillDatabase database) =>
+            GetOffers(database).FirstOrDefault(offer => offer.Item.Id == itemId);
+    }
+}

@@ -32,9 +32,9 @@ namespace Pachari.Skills
             }
         }
 
-        public bool TryEquip(string skillId, EquipmentSlot slot, ItemDefinition item, Inventory inventory)
+        public bool TryEquip(string skillId, EquipmentSlot slot, ItemDefinition item, Inventory inventory, int skillLevel = 1)
         {
-            if (item == null || !item.Fits(skillId, slot) || inventory == null || inventory.Count(item.Id) < 1) return false;
+            if (item == null || !item.Fits(skillId, slot) || skillLevel < item.RequiredSkillLevel || inventory == null || inventory.Count(item.Id) < 1) return false;
             string key = Key(skillId, slot);
             string old = GetItemId(skillId, slot);
             if (old == item.Id) return true;
@@ -84,10 +84,10 @@ namespace Pachari.Skills
         }
 
         /// <summary>Restores a save entry. Data is validated against the current catalog.</summary>
-        public bool Restore(string skillId, EquipmentSlot slot, string itemId, SkillDatabase database)
+        public bool Restore(string skillId, EquipmentSlot slot, string itemId, SkillDatabase database, int skillLevel = 1)
         {
             var item = database != null ? database.FindItem(itemId) : null;
-            if (item == null || !item.Fits(skillId, slot)) return false;
+            if (item == null || !item.Fits(skillId, slot) || skillLevel < item.RequiredSkillLevel) return false;
             equipped[Key(skillId, slot)] = itemId;
             bonusCache.Clear();
             return true;

@@ -17,6 +17,7 @@ namespace Pachari.Game
         public EquipmentLoadout Equipment { get; } = new();
         public PassiveFarming Farming { get; private set; }
         public CombatManager Combat { get; }
+        public QuestJournal Quests { get; }
         public ActionRunner Runner { get; }
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
@@ -27,6 +28,9 @@ namespace Pachari.Game
             Runner = new ActionRunner(Skills, Inventory, Equipment, database);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold);
+            Quests = new QuestJournal(Skills, AddGold);
+            Runner.Completed += Quests.RecordAction;
+            Combat.EnemyDefeated += Quests.RecordEnemyDefeat;
         }
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
@@ -46,7 +50,16 @@ namespace Pachari.Game
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
             if (data.equipment != null)
-                foreach (var entry in data.equipment) session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database);
+                foreach (var entry in data.equipment)
+                {
+                    int level = session.Skills.GetLevel(entry.skillId);
+                    if (session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database, level)) continue;
+                    var item = database != null ? database.FindItem(entry.itemId) : null;
+                    // Old saves may contain level-gated gear that was equipped before the requirement existed.
+                    if (item != null && item.Fits(entry.skillId, entry.slot))
+                        session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
+                }
+            session.Quests.Restore(data.quests);
             session.Farming = new PassiveFarming(session.Skills, session.Inventory, session.Equipment, database, data.farmingPlots);
             if (data.version < SaveData.CurrentVersion)
             {
@@ -69,6 +82,24 @@ namespace Pachari.Game
             return true;
         }
 
+        public bool BuyShopOffer(string itemId, int purchaseCount, SkillDatabase database)
+        {
+            if (purchaseCount <= 0 || purchaseCount > 99) return false;
+            var offer = ShopCatalog.FindOffer(itemId, database);
+            if (offer?.Item == null || offer.GoldCost <= 0) return false;
+            if (offer.Item.IsEquipment)
+            {
+                if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId)) return false;
+            }
+            if (offer.UnitsPerPurchase > long.MaxValue / purchaseCount || offer.GoldCost > long.MaxValue / purchaseCount) return false;
+            long quantity = (long)offer.UnitsPerPurchase * purchaseCount;
+            long cost = (long)offer.GoldCost * purchaseCount;
+            if (Gold < cost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
+            Gold -= cost;
+            GoldChanged?.Invoke(Gold);
+            return true;
+        }
+
         private void AddGold(long amount)
         {
             if (amount <= 0) return;
@@ -85,6 +116,7 @@ namespace Pachari.Game
             foreach (var (id, count) in Inventory.All) data.items.Add(new ItemCountEntry { id = id, count = count });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
+            foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             return data;
         }
     }

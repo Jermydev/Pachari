@@ -199,70 +199,152 @@
 
 /* Profile select --------------------------------------------------------- */
 .profile-screen {
+    padding: 0;
+    overflow: hidden;
+    align-items: stretch;
+    justify-content: center;
+    background-color: rgb(12, 16, 19);
+}
+.profile-screen__backdrop,
+.profile-screen__shade,
+.profile-screen__frame {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+.profile-screen__backdrop {
+    background-image: url("../Art/Camp/camp_bg.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.profile-screen__shade {
+    background-color: rgba(8, 11, 15, 0.38);
+}
+.profile-screen__frame {
+    left: 18px;
+    right: 18px;
+    top: 18px;
+    bottom: 18px;
+    border-width: 2px;
+    border-color: rgba(205, 165, 87, 0.64);
+}
+.profile-screen__content {
+    position: relative;
+    flex-grow: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 4px 36px 20px 36px;
     align-items: center;
     justify-content: center;
 }
-.profile-screen__title {
-    font-size: 72px;
+.profile-screen__logo {
+    width: 456px;
+    height: 304px;
+    margin-bottom: -18px;
+    background-image: url("../Art/Logo/pachari_campfire_logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.profile-screen__eyebrow {
+    margin-bottom: 4px;
+    color: rgb(225, 181, 93);
+    font-size: 13px;
+    letter-spacing: 4px;
     -unity-font-style: bold;
-    color: rgb(240, 236, 226);
+}
+.profile-screen__title {
+    margin-bottom: 5px;
+    color: rgb(241, 232, 205);
+    font-size: 34px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 .profile-screen__subtitle {
-    font-size: 22px;
-    color: rgb(150, 154, 166);
-    margin-bottom: 40px;
+    margin-bottom: 8px;
+    color: rgb(181, 184, 174);
+    font-size: 17px;
+    -unity-text-align: middle-center;
+}
+.profile-screen__footer {
+    margin-top: 12px;
+    color: rgb(133, 146, 133);
+    font-size: 11px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
 }
 .slots {
     flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    height: 270px;
+    min-height: 270px;
+    flex-shrink: 0;
+    margin-top: 13px;
 }
 .slot {
-    width: 400px;
-    height: 330px;
-    padding: 24px;
-    margin: 0 14px;
-    border-radius: 12px;
-    background-color: rgb(34, 37, 44);
+    width: 350px;
+    min-width: 270px;
+    height: 270px;
+    padding: 18px;
+    margin: 0 10px;
+    border-radius: 2px;
+    background-color: rgba(16, 21, 23, 0.94);
     border-width: 2px;
-    border-color: rgb(52, 56, 66);
+    border-color: rgb(82, 82, 65);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(143, 103, 48);
     justify-content: space-between;
 }
+.slot:hover {
+    border-color: rgb(168, 137, 72);
+    background-color: rgba(23, 29, 29, 0.98);
+}
 .slot__label {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(150, 154, 166);
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    color: rgb(220, 184, 111);
+    font-size: 12px;
     letter-spacing: 2px;
+    -unity-font-style: bold;
+    border-left-width: 3px;
+    border-left-color: rgb(220, 161, 63);
+    background-color: rgba(64, 58, 38, 0.64);
 }
 .slot__name {
-    font-size: 30px;
+    font-size: 24px;
     -unity-font-style: bold;
-    color: rgb(240, 236, 226);
-    margin: 8px 0 12px 0;
+    color: rgb(240, 231, 205);
+    margin: 6px 0 10px 0;
 }
 .slot__empty {
-    font-size: 26px;
-    color: rgb(120, 124, 136);
-    margin: 8px 0 12px 0;
+    font-size: 21px;
+    color: rgb(170, 178, 161);
+    margin: 7px 0 12px 0;
 }
 .slot__line {
-    font-size: 17px;
-    color: rgb(190, 192, 200);
-    margin-bottom: 4px;
+    font-size: 14px;
+    color: rgb(183, 187, 178);
+    margin-bottom: 5px;
 }
 .slot__buttons {
     flex-direction: row;
+    align-items: center;
 }
 .slot__buttons .button {
-    margin-right: 8px;
+    flex-grow: 1;
+    min-height: 40px;
+    margin-right: 7px;
 }
 .slot__field {
-    margin: 0 0 12px 0;
-    font-size: 18px;
+    margin: 0 0 10px 0;
+    font-size: 16px;
 }
 .slot__field > .unity-base-text-field__input {
     padding: 8px 10px;
-    background-color: rgb(24, 26, 31);
-    border-color: rgb(70, 75, 88);
-    color: rgb(236, 236, 240);
+    background-color: rgb(11, 15, 16);
+    border-color: rgb(78, 83, 72);
+    color: rgb(236, 228, 205);
 }
 
 /* Welcome-back modal ----------------------------------------------------- */
@@ -1667,4 +1749,158 @@
 .skill-forecast__empty {
     color: rgb(151, 159, 156);
     font-size: 11px;
+}
+
+/* Quests and the early supply shop ------------------------------------- */
+.badge--quests { background-color: rgb(132, 103, 66); }
+.badge--shop { background-color: rgb(74, 116, 93); }
+.side-view {
+    min-width: 0;
+    overflow: hidden;
+}
+.side-view__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.side-view__intro {
+    max-width: 690px;
+    margin-top: 5px;
+    color: rgb(163, 167, 174);
+    font-size: 14px;
+    white-space: normal;
+}
+.side-view__status {
+    min-height: 20px;
+    margin-bottom: 8px;
+    color: rgb(220, 198, 137);
+    font-size: 14px;
+}
+.side-view__list {
+    flex-grow: 1;
+    min-height: 0;
+    padding-right: 6px;
+}
+.quest-card, .shop-offer {
+    flex-direction: row;
+    align-items: center;
+    padding: 13px 15px;
+    margin-bottom: 9px;
+    border-width: 1px;
+    border-color: rgba(223, 213, 183, 0.17);
+    border-radius: 8px;
+    background-color: rgba(17, 20, 24, 0.88);
+}
+.shop-offer {
+    border-width: 2px;
+    border-radius: 2px;
+    border-color: rgba(166, 145, 99, 0.28);
+}
+.quest-card__body, .shop-offer__body {
+    flex-grow: 1;
+    min-width: 0;
+}
+.quest-card__title {
+    color: rgb(238, 228, 199);
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+.quest-card__description, .quest-card__progress, .shop-offer__detail {
+    color: rgb(169, 173, 181);
+    font-size: 14px;
+    margin-top: 4px;
+    white-space: normal;
+}
+.quest-card__progress { color: rgb(210, 190, 129); }
+.quest-card__action { min-width: 122px; margin-left: 14px; }
+.shop-wallet {
+    align-items: flex-end;
+    padding: 7px 12px;
+    border-width: 2px;
+    border-color: rgb(128, 103, 52);
+    border-radius: 2px;
+    background-color: rgba(31, 30, 25, 0.96);
+}
+.shop-categories__heading {
+    margin-bottom: 6px;
+    color: rgb(158, 165, 146);
+    font-size: 10px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+}
+.shop-categories {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 7px 8px 2px 8px;
+    margin-bottom: 10px;
+    border-width: 2px;
+    border-color: rgb(55, 63, 59);
+    border-radius: 2px;
+    background-color: rgba(13, 17, 19, 0.88);
+}
+.shop-category {
+    min-height: 34px;
+    padding: 5px 11px;
+    margin-right: 6px;
+    margin-bottom: 5px;
+    color: rgb(190, 190, 174);
+    font-size: 12px;
+    -unity-font-style: bold;
+    border-width: 2px;
+    border-color: rgb(66, 76, 69);
+    border-radius: 2px;
+    background-color: rgb(31, 38, 36);
+}
+.shop-category:hover {
+    color: rgb(246, 227, 183);
+    border-color: rgb(156, 128, 69);
+    background-color: rgb(48, 54, 43);
+}
+.shop-category--selected {
+    color: rgb(246, 228, 184);
+    border-color: rgb(181, 143, 72);
+    background-color: rgb(67, 68, 43);
+}
+.shop-offer__icon, .shop-offer__placeholder {
+    width: 72px;
+    min-width: 72px;
+    height: 72px;
+    margin-right: 14px;
+    padding: 2px;
+    border-width: 2px;
+    border-color: rgb(76, 80, 67);
+    border-radius: 2px;
+    background-color: rgb(25, 30, 30);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.shop-offer__placeholder {
+    color: rgb(226, 207, 158);
+    background-color: rgb(46, 49, 50);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+.shop-offer__name {
+    color: rgb(232, 228, 215);
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+.shop-offer__category {
+    color: rgb(155, 178, 146);
+    font-size: 12px;
+    margin-top: 2px;
+}
+.shop-offer__button { min-width: 148px; margin-left: 14px; }
+.shop-offer__button:disabled { opacity: 0.42; }
+
+/* A soft contact shadow and warm tint ground the active worker in each scene. */
+.action-ambient__shadow {
+    position: absolute;
+    left: 18%;
+    bottom: 2%;
+    width: 64%;
+    height: 8%;
+    border-radius: 999px;
+    background-color: rgba(15, 13, 10, 0.62);
 }

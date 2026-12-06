@@ -5,7 +5,7 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
@@ -15,6 +15,7 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> items = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
+        public System.Collections.Generic.List<QuestProgressEntry> quests = new();
         public string currentActionId;
         public double actionElapsed;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
@@ -25,4 +26,13 @@ namespace Pachari.Save
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; }
+    [Serializable] public class QuestProgressEntry
+    {
+        public string id;
+        public int progress;
+        public bool accepted;
+        public bool claimed;
+
+        public QuestProgressEntry Copy() => new() { id = id, progress = progress, accepted = accepted, claimed = claimed };
+    }
 }

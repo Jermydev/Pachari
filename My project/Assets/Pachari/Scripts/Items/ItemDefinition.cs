@@ -21,6 +21,7 @@ namespace Pachari.Items
         [SerializeField, Range(0, 50)] private int skillXpBonusPercent;
         [SerializeField, Range(0, 40)] private int actionSpeedBonusPercent;
         [SerializeField, Range(0, 50)] private int yieldBonusPercent;
+        [SerializeField, Min(1)] private int requiredSkillLevel = 1;
         [Header("Combat stats (optional)")]
         [SerializeField, Min(0)] private int combatPower;
         [SerializeField, Min(0)] private int combatGuard;
@@ -34,10 +35,15 @@ namespace Pachari.Items
         public int SkillXpBonusPercent => skillXpBonusPercent;
         public int ActionSpeedBonusPercent => actionSpeedBonusPercent;
         public int YieldBonusPercent => yieldBonusPercent;
+        // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
+        public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
+            ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
         public int CombatPower => combatPower;
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
         public bool Fits(string skillId, EquipmentSlot slot) => IsEquipment && equipmentSkillId == skillId && equipmentSlot == slot;
+
+        private static bool IsCombatSkill(string skillId) => skillId == "melee" || skillId == "ranged" || skillId == "magic" || skillId == "defence";
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, int newBaseValue)
@@ -47,6 +53,7 @@ namespace Pachari.Items
             baseValue = newBaseValue;
             equipmentSkillId = "";
             skillXpBonusPercent = actionSpeedBonusPercent = yieldBonusPercent = 0;
+            requiredSkillLevel = 1;
             combatPower = combatGuard = 0;
         }
 
@@ -59,6 +66,7 @@ namespace Pachari.Items
             skillXpBonusPercent = xpPercent;
             actionSpeedBonusPercent = speedPercent;
             yieldBonusPercent = yieldPercent;
+            requiredSkillLevel = 1;
             combatPower = combatGuard = 0;
         }
 
