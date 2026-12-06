@@ -28,6 +28,8 @@ namespace Pachari.UI
         [Header("Button icons (Art/Icons/build_icons.py)")]
         [SerializeField] private Texture2D campIcon;
         [SerializeField] private Texture2D bankIcon;
+        [SerializeField] private Texture2D questIcon;
+        [SerializeField] private Texture2D shopIcon;
 
         // State of the loaded profile; null while on profile select.
         private PlayerSkills playerSkills;
@@ -54,6 +56,8 @@ namespace Pachari.UI
         private Slider musicVolume, sfxVolume;
         private VisualElement soundPanel;
         private BankView bank;
+        private ItemCatalogView catalog;
+        private Button debugButton;
         private CampView camp;
         private VisualElement campRow;
         private Label campRowCount;
@@ -69,6 +73,7 @@ namespace Pachari.UI
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
         private ScrollView skillList;
+        private VisualElement headerNav;   // Camp, Bank, Quests and Shop, beside the title
         private VisualElement detailBadge;
         private Image detailBadgeIcon;
         private Label detailBadgeLetter, detailName, detailGroup, detailDescription, detailLevel, detailXp, detailNext;
@@ -77,9 +82,13 @@ namespace Pachari.UI
         private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
         private VisualElement detailBarFill;
         private VisualElement actionList;
+        private VisualElement actionTabs;
+        // Skill id -> the action tab last picked there (such as Alchemy's Health Potions).
+        private readonly Dictionary<string, string> actionCategoryBySkill = new();
         private VisualElement actionActorStage;
         private Image actionActorImage;
         private Label actionsEmpty;
+        private Label actionsHint;
         private DropdownField forecastActionPicker, forecastTargetPicker;
         private Label forecastCurrentAction, forecastXpRate, forecastEta, forecastMethod;
         private readonly List<SkillAction> forecastActions = new();
@@ -140,9 +149,20 @@ namespace Pachari.UI
             public VisualElement Root;
             public Image Icon;
             public Label Owned;
+            public VisualElement OwnedRow;
             public Label Lock;
-            public Label Materials;
+            public VisualElement Materials;
+            public List<NeedRow> Needs;
             public VisualElement BarFill;
+        }
+
+        private sealed class NeedRow
+        {
+            public VisualElement Root;
+            public Label Have;
+            public string ItemId;
+            public int Quantity;
+            public string Tooltip;
         }
 
         private void OnEnable()
@@ -160,6 +180,7 @@ namespace Pachari.UI
             statusText = root.Q<Label>("status-text");
             statusBarFill = root.Q("status-bar-fill");
             skillList = root.Q<ScrollView>("skill-list");
+            headerNav = root.Q("header-nav");
             detailBadge = root.Q("detail-badge");
             detailBadgeLetter = root.Q<Label>("detail-badge-letter");
             detailBadgeIcon = root.Q<Image>("detail-badge-icon");
@@ -193,6 +214,7 @@ namespace Pachari.UI
             detailNext = root.Q<Label>("detail-next");
             detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
+            actionTabs = root.Q("action-tabs");
             actionActorStage = root.Q("action-actor-stage");
             actionActorImage = root.Q<Image>("action-actor-image");
             if (actionActorImage != null) { actionActorImage.scaleMode = ScaleMode.ScaleToFit; actionActorImage.tintColor = Color.white; }
@@ -204,6 +226,7 @@ namespace Pachari.UI
             shopGold = root.Q<Label>("shop-gold");
             shopStatus = root.Q<Label>("shop-status");
             actionsEmpty = root.Q<Label>("actions-empty");
+            actionsHint = root.Q<Label>("actions-hint");
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
@@ -212,6 +235,10 @@ namespace Pachari.UI
             sfxButton = root.Q<Button>("sfx-button");
             sfxVolume = root.Q<Slider>("sfx-volume");
             bank = new BankView(root.Q("bank-view")) { Visible = false };
+            catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
+            debugButton = root.Q<Button>("debug-button");
+            // A developer tool: shown in the editor and development builds only.
+            if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Visible = false };
@@ -222,6 +249,7 @@ namespace Pachari.UI
                 combatPanel = new CombatPanel(root);
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
+                if (debugButton != null) debugButton.clicked += ShowCatalog;
                 // Clicking anywhere outside the open sound panel closes it.
                 root.RegisterCallback<PointerDownEvent>(OnRootPointerDown, TrickleDown.TrickleDown);
                 if (musicButton != null) musicButton.clicked += () => MusicPlayer.Muted = !MusicPlayer.Muted;
@@ -421,6 +449,7 @@ namespace Pachari.UI
             RefreshCamp();
             selected = null;
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database));
+            catalog.Bind(database, shopIcon);
             RefreshGold();
             BuildSkillList();
             // Open on the skill that is running, otherwise the first one.
@@ -506,18 +535,29 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp and Bank share one line so all twelve skills still fit without scrolling.
-            var nav = new VisualElement();
-            nav.AddToClassList("nav-pair");
-            nav.Add(CreateCampRow());
-            nav.Add(CreateBankRow());
-            skillList.Add(nav);
-
-            var services = new VisualElement();
-            services.AddToClassList("nav-pair");
-            services.Add(CreateQuestRow());
-            services.Add(CreateShopRow());
-            skillList.Add(services);
+            // Camp, Bank, Quests and Shop sit in the header beside the title, leaving the left bar
+            // to the skills. (Without the header slot they go back to the top of the list.)
+            if (headerNav != null)
+            {
+                headerNav.Clear();
+                headerNav.Add(CreateCampRow());
+                headerNav.Add(CreateBankRow());
+                headerNav.Add(CreateQuestRow());
+                headerNav.Add(CreateShopRow());
+            }
+            else
+            {
+                var nav = new VisualElement();
+                nav.AddToClassList("nav-pair");
+                nav.Add(CreateCampRow());
+                nav.Add(CreateBankRow());
+                skillList.Add(nav);
+                var services = new VisualElement();
+                services.AddToClassList("nav-pair");
+                services.Add(CreateQuestRow());
+                services.Add(CreateShopRow());
+                skillList.Add(services);
+            }
 
             foreach (SkillGroup group in System.Enum.GetValues(typeof(SkillGroup)))
             {
@@ -603,7 +643,7 @@ namespace Pachari.UI
 
         private VisualElement CreateQuestRow()
         {
-            questRow = CreateNavRow("Q", "badge--quests", "Quests", null, out questRowCount);
+            questRow = CreateNavRow("Q", "badge--quests", "Quests", questIcon, out questRowCount);
             questRow.AddToClassList("nav-half");
             questRow.AddToClassList("nav-half--left");
             questRow.RegisterCallback<ClickEvent>(_ => ShowQuests());
@@ -613,7 +653,7 @@ namespace Pachari.UI
 
         private VisualElement CreateShopRow()
         {
-            shopRow = CreateNavRow("S", "badge--shop", "Shop", null, out _);
+            shopRow = CreateNavRow("S", "badge--shop", "Shop", shopIcon, out _);
             shopRow.AddToClassList("nav-half");
             shopRow.RegisterCallback<ClickEvent>(_ => ShowShop());
             return shopRow;
@@ -652,16 +692,24 @@ namespace Pachari.UI
         private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, Texture2D icon,
             out Label right)
         {
+            // A header tile, top to bottom: the name, a big icon, then its count ("4 active").
             var row = new VisualElement();
             row.AddToClassList("skill-row");
+            row.AddToClassList("nav-tile");
+            var name = new Label(title);
+            name.AddToClassList("skill-row__name");
+            name.AddToClassList("nav-tile__name");
+            row.Add(name);
             var badge = new VisualElement();
             badge.AddToClassList("badge");
             badge.AddToClassList(badgeClass);
+            badge.AddToClassList("nav-tile__badge");
             if (icon != null)
             {
                 badge.AddToClassList("badge--icon");
                 var image = new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 image.AddToClassList("badge__icon");
+                image.AddToClassList("nav-tile__icon");
                 badge.Add(image);
             }
             else
@@ -671,19 +719,15 @@ namespace Pachari.UI
                 badge.Add(letter);
             }
             row.Add(badge);
-            var text = new VisualElement();
-            text.AddToClassList("skill-row__text");
-            var top = new VisualElement();
-            top.AddToClassList("skill-row__top");
-            top.style.marginBottom = 0;
-            var name = new Label(title);
-            name.AddToClassList("skill-row__name");
             right = new Label();
             right.AddToClassList("skill-row__level");
-            top.Add(name);
-            top.Add(right);
-            text.Add(top);
-            row.Add(text);
+            right.AddToClassList("nav-tile__count");
+            row.Add(right);
+            // Only the icon takes clicks; a click there bubbles up to the tile's handler.
+            row.pickingMode = PickingMode.Ignore;
+            name.pickingMode = PickingMode.Ignore;
+            right.pickingMode = PickingMode.Ignore;
+            badge.tooltip = title;
             return row;
         }
 
@@ -729,6 +773,8 @@ namespace Pachari.UI
             if (camp != null) camp.Visible = false;
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
+            if (catalog != null) catalog.Visible = false;
+            debugButton?.RemoveFromClassList("header__debug--open");
             MusicPlayer.AtCamp = false;
             combatPanel?.Hide();
         }
@@ -746,6 +792,13 @@ namespace Pachari.UI
             ClearNavSelection();
             bankRow.AddToClassList("skill-row--selected");
             bank.Visible = true;
+        }
+
+        private void ShowCatalog()
+        {
+            ClearNavSelection();
+            debugButton?.AddToClassList("header__debug--open");
+            catalog.Visible = true;
         }
 
         private void ShowQuests()
@@ -1202,9 +1255,32 @@ namespace Pachari.UI
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             bool hasActions = false;
+            // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
+            // shows a tab per category and only the picked tab's cards.
+            var categories = new List<string>();
+            foreach (var action in selected.Actions)
+                if (action != null && !categories.Contains(action.Category)) categories.Add(action.Category);
+            bool tabbed = categories.Count > 1 && actionTabs != null;
+            string shownCategory = null;
+            if (tabbed)
+            {
+                if (!actionCategoryBySkill.TryGetValue(selected.Id, out shownCategory) || !categories.Contains(shownCategory))
+                    shownCategory = runner?.Current != null && runner.Current.Skill == selected ? runner.Current.Category : categories[0];
+                actionTabs.Clear();
+                foreach (var category in categories)
+                {
+                    string name = category;
+                    var tab = new Button(() => { actionCategoryBySkill[selected.Id] = name; BuildActionCards(); })
+                    { text = string.IsNullOrEmpty(name) ? "Other" : name };
+                    tab.AddToClassList("shop-category");
+                    if (name == shownCategory) tab.AddToClassList("shop-category--selected");
+                    actionTabs.Add(tab);
+                }
+            }
+            if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var action in selected.Actions)
             {
-                if (action == null) continue;
+                if (action == null || (tabbed && action.Category != shownCategory)) continue;
                 actionList.Add(CreateCard(action));
                 hasActions = true;
             }
@@ -1212,8 +1288,22 @@ namespace Pachari.UI
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
             else actionsEmpty.text = "Coming soon.";
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
+            if (actionsHint != null)
+            {
+                bool showHint = hasActions && selected.Group != SkillGroup.Combat;
+                actionsHint.text = showHint ? $"Click an item to start {ActionVerb(selected.Id)}, and click it again to stop." : "";
+                actionsHint.style.display = showHint ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             RefreshCards();
         }
+
+        // What the hint under the action cards calls working at a gathering or crafting skill.
+        private static string ActionVerb(string skillId) => skillId switch
+        {
+            "woodcutting" => "chopping", "mining" => "mining", "fishing" => "fishing", "herbalism" => "picking",
+            "farming" => "farming", "smithing" => "smithing", "woodworking" => "carving", "cooking" => "cooking",
+            "alchemy" => "brewing", _ => "working",
+        };
 
         private VisualElement CreateCard(SkillAction action)
         {
@@ -1224,7 +1314,11 @@ namespace Pachari.UI
             top.AddToClassList("action-card__top");
             // The name gets the whole row ("Mine Aetherite Ore" collided with a level tag beside it);
             // the level leads the details line, and the output line below names the item.
-            var name = new Label(action.DisplayName) { tooltip = action.DisplayName };
+            // Gathering and crafting cards are named after what they make ("Pine Logs", not "Chop Pine"),
+            // the action's own name is the tooltip.
+            string cardName = action.Item != null && action.Skill != null && action.Skill.Group != SkillGroup.Combat
+                ? action.Item.DisplayName : action.DisplayName;
+            var name = new Label(cardName) { tooltip = action.DisplayName };
             name.AddToClassList("action-card__name");
             top.Add(name);
 
@@ -1245,14 +1339,52 @@ namespace Pachari.UI
             var labels = new VisualElement();
             labels.AddToClassList("action-card__labels");
             labels.Add(top);
-            labels.Add(info);
+            // The level line, with the banked count (added below) at its right.
+            var infoRow = new VisualElement();
+            infoRow.AddToClassList("action-card__info-row");
+            infoRow.Add(info);
+            labels.Add(infoRow);
             heading.Add(iconFrame);
             heading.Add(labels);
 
+            // What one action uses: a row per ingredient, "[icon] 1 × Mint" on the left and how
+            // many are in the bank on the right (red when there aren't enough).
+            var materials = new VisualElement();
+            materials.AddToClassList("action-card__needs");
+            var needs = new List<NeedRow>();
+            if (action.Ingredients.Count > 0)
+            {
+                var caption = new Label("NEEDS");
+                caption.AddToClassList("action-card__needs-caption");
+                materials.Add(caption);
+            }
+            foreach (var ingredient in action.Ingredients)
+            {
+                if (ingredient.item == null) continue;
+                var row = new VisualElement();
+                row.AddToClassList("action-card__need");
+                var itemIcon = new Image { image = ingredient.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                itemIcon.AddToClassList("action-card__need-icon");
+                var amount = new Label($"{ingredient.quantity} × {ingredient.item.DisplayName}");
+                amount.AddToClassList("action-card__need-name");
+                var have = new Label();
+                have.AddToClassList("action-card__need-have");
+                row.Add(itemIcon);
+                row.Add(amount);
+                row.Add(BankSymbol());
+                row.Add(have);
+                materials.Add(row);
+                needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, Quantity = ingredient.quantity,
+                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.item.DisplayName}" });
+            }
+
+            // How many of the item are already in the bank, after the bank symbol.
+            var ownedRow = new VisualElement();
+            ownedRow.AddToClassList("action-card__owned");
+            ownedRow.Add(BankSymbol());
             var owned = new Label();
-            owned.AddToClassList("action-card__owned");
-            var materials = new Label();
-            materials.AddToClassList("action-card__materials");
+            owned.AddToClassList("action-card__owned-count");
+            ownedRow.Add(owned);
             var lockLabel = new Label($"Requires level {action.RequiredLevel}");
             lockLabel.AddToClassList("action-card__lock");
 
@@ -1264,14 +1396,23 @@ namespace Pachari.UI
 
             card.Add(heading);
             card.Add(materials);
-            card.Add(owned);
+            infoRow.Add(ownedRow);
             card.Add(lockLabel);
             card.Add(bar);
 
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
-            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, Materials = materials, Lock = lockLabel, BarFill = fill };
+            cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, OwnedRow = ownedRow, Materials = materials,
+                Needs = needs, Lock = lockLabel, BarFill = fill };
             return card;
+        }
+
+        /// <summary>The Bank button's chest icon, small, standing for "in your bank".</summary>
+        private VisualElement BankSymbol()
+        {
+            var symbol = new Image { image = bankIcon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore, tooltip = "In your bank" };
+            symbol.AddToClassList("action-card__bank-symbol");
+            return symbol;
         }
 
         private Texture2D GetActionStamp(SkillAction action)
@@ -1651,11 +1792,23 @@ namespace Pachari.UI
                 card.Root.EnableInClassList("action-card--locked", !unlocked);
                 card.Root.EnableInClassList("action-card--active", active);
                 card.Lock.style.display = unlocked ? DisplayStyle.None : DisplayStyle.Flex;
-                card.Owned.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
-                card.Owned.text = action.Item != null ? $"Output: {action.Quantity} {action.Item.DisplayName}  ·  Banked: {inventory.Count(action.Item.Id):N0}" : "";
-                card.Materials.text = action.Ingredients.Count == 0 ? "" : $"Needs: {FormatIngredients(action, true)}";
-                card.Materials.style.display = action.Ingredients.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-                card.Materials.EnableInClassList("action-card__materials--missing", !runner.HasMaterials(action));
+                bool showOwned = unlocked && action.Item != null;
+                card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
+                if (showOwned)
+                {
+                    long banked = inventory.Count(action.Item.Id);
+                    // Most actions make one; only say how many when it's more.
+                    card.Owned.text = action.Quantity > 1 ? $"{banked:N0}  ·  makes {action.Quantity}" : $"{banked:N0}";
+                    card.OwnedRow.tooltip = $"{banked:N0} {action.Item.DisplayName} in your bank";
+                }
+                card.Materials.style.display = card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                foreach (var need in card.Needs)
+                {
+                    long have = inventory.Count(need.ItemId);
+                    need.Have.text = $"{have:N0}";
+                    need.Root.EnableInClassList("action-card__need--missing", have < need.Quantity);
+                    need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
+                }
                 if (!active) SetMovingFill(card.BarFill, 0f);
             }
         }

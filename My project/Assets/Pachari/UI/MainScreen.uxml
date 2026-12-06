@@ -8,6 +8,7 @@
                 <ui:VisualElement class="header__left">
                     <ui:VisualElement class="header__brand" picking-mode="Ignore" />
                     <ui:Label name="profile-name" text="Profile" class="header__profile" />
+                    <ui:VisualElement name="header-nav" class="header-nav" />
                 </ui:VisualElement>
                 <ui:VisualElement class="status">
                     <ui:Label name="status-text" text="Idle" class="status__text" />
@@ -24,6 +25,7 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
+                    <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="sound-button" text="Sound" tooltip="Music and effects volume" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
                 </ui:VisualElement>
@@ -112,7 +114,9 @@
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
+                        <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
                         <ui:VisualElement name="action-list" class="actions" />
+                        <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>
                     <ui:VisualElement name="farming-panel" class="farming-panel">
                         <ui:Label text="PASSIVE FARMING" class="section-title farming-panel__heading" />
@@ -210,6 +214,8 @@
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
                     <ui:ScrollView name="shop-list" class="side-view__list" />
                 </ui:VisualElement>
+                <!-- Debug item catalogue (header's Debug button), built by ItemCatalogView -->
+                <ui:VisualElement name="catalog-view" class="detail side-view catalog-view" style="display: none;" />
             </ui:VisualElement>
 
             <!-- Sound settings: opened from the header's Sound button -->

@@ -18,8 +18,9 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_bank.png,
-item_<item id>.png (ores, logs, fish and herbs) and Art/Icons/icons.blend.
+Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_bank.png, nav_quests.png,
+nav_shop.png, item_<item id>.png (ores, logs, fish, herbs, gear sets, tools, crops and seeds, cooked fish,
+potions and monster drops) and Art/Icons/icons.blend.
 """
 import bpy, bmesh, math, os
 import numpy as np
@@ -686,19 +687,27 @@ FISH = {
 }
 
 
-def make_fish(fish_id):
+def make_fish(fish_id, cooked=False):
+    """A fish item. cooked: the same fish roasted whole: golden-brown skin, a crisp belly,
+    charred grill marks and the white eye of a cooked fish, with the raw markings gone."""
     s = FISH[fish_id]
+    if cooked:
+        s = {k: v for k, v in s.items() if k not in ("stripe", "band", "spots", "blotches", "lure")}
 
     def prop(root):
         x0, x1 = s["x"]
-        back = s["back"]
+        back = "cooked" if cooked else s["back"]
         outline, prof = fish_outline(x0, x1, s["top"], s["bot"], s["peak"])
         slab(root, "SM_Fish_Body", outline, back, 0.3, bevel=0.08)
         # Pale belly over the lower half, inset so the bevelled edge stays the back colour.
-        if back != "minnow":
+        if s["back"] != "minnow" or cooked:
             line = [(x, -0.18 * s["bot"] * p) for x, p in prof[1:-2]]
             under = [(x, -0.9 * s["bot"] * p) for x, p in reversed(prof[1:-2])]
-            slab(root, "SM_Fish_Belly", line + under, "belly", 0.02, y=-0.155, bevel=0)
+            slab(root, "SM_Fish_Belly", line + under, "crisp" if cooked else "belly", 0.02, y=-0.155, bevel=0)
+        if cooked:
+            for i, x in enumerate((-0.32, 0.0, 0.32)):
+                rod(root, f"SM_Fish_Grill{i}", (x - 0.1, -0.7 * s["bot"]), (x + 0.12, 0.75 * s["top"]), 0.032,
+                    "dark", y=-0.17)
         h0 = 0.15 * s["top"]
         ln, th, notch = s["tail"]
         slab(root, "SM_Fish_Tail", [(x0 + 0.08, h0), (x0 - ln, th), (x0 - ln + notch, 0), (x0 - ln, -th),
@@ -706,7 +715,7 @@ def make_fish(fish_id):
         slab(root, "SM_Fish_Dorsal", s["dorsal"], back, 0.08, bevel=0.02)
         px = x1 - 0.48
         slab(root, "SM_Fish_Pectoral", [(px, -0.04), (px - 0.28, -0.16), (px - 0.2, -0.02)],
-             "finyellow" if s.get("finlets") else back, 0.04, y=-0.17, bevel=0)
+             "finyellow" if s.get("finlets") and not cooked else back, 0.04, y=-0.17, bevel=0)
         if s.get("stripe"):
             slab(root, "SM_Fish_Stripe", lens(x0 + 0.1, x1 - 0.2, 0.035), "dark", 0.02, y=-0.16, bevel=0)
         if s.get("band"):
@@ -725,8 +734,9 @@ def make_fish(fish_id):
                 for side in (1, -1):
                     z = side * (0.12 + 0.05 * i)
                     slab(root, f"SM_Fish_Finlet{i}{side}", [(x - 0.05, z), (x + 0.05, z), (x - 0.06, z + side * 0.1)],
-                         "finyellow", 0.05, bevel=0)
-            slab(root, "SM_Fish_Dorsal2", [(-0.3, 0.26), (-0.12, 0.3), (-0.32, 0.42)], "finyellow", 0.05, bevel=0)
+                         back if cooked else "finyellow", 0.05, bevel=0)
+            slab(root, "SM_Fish_Dorsal2", [(-0.3, 0.26), (-0.12, 0.3), (-0.32, 0.42)], back if cooked else "finyellow",
+                 0.05, bevel=0)
         if s.get("bill"):
             rod(root, "SM_Fish_Bill", (x1 - 0.1, 0.04), (x1 + 0.7, 0.07), 0.045, back)
         if s.get("whiskers"):
@@ -736,9 +746,9 @@ def make_fish(fish_id):
             # A glowing lure on a stalk from the head, for the deep-water fish.
             rod(root, "SM_Fish_LureStalk", (x1 - 0.25, 0.28), (x1 + 0.12, 0.66), 0.03, back, y=-0.05)
             ball(root, "SM_Fish_Lure", (x1 + 0.15, 0.68), 0.1, s["spot_key"], y=-0.08)
-        ball(root, "SM_Fish_Eye", (s["eye"], 0.06), 0.065, "dark", y=-0.16)
+        ball(root, "SM_Fish_Eye", (s["eye"], 0.06), 0.065, "petal" if cooked else "dark", y=-0.16)
         return 30   # steeper than the skill fish, so the item fills its slot
-    prop.__name__ = f"prop_{fish_id}"
+    prop.__name__ = f"prop_{'cooked' if cooked else 'raw'}_{fish_id[4:]}"
     return prop
 
 
@@ -949,6 +959,1222 @@ HERBS = {"mint": prop_mint, "sage": prop_sage, "thyme": prop_thyme, "lavender": 
 ITEM_PROPS = ([(f"item_{o}", make_ore(o)) for o in ORES] + [(f"item_{w}_logs", make_log(w)) for w in LOGS]
               + [(f"item_{f}", make_fish(f)) for f in FISH] + [(f"item_{h}", p) for h, p in HERBS.items()])
 
+
+# --- gear, crops, cooked food, monster drops and the Quests / Shop buttons ---------------
+GEAR_RAMPS = {
+    "cloth_purple": (["#140c1e", "#24142e", "#3a2048", "#563266", "#744a86", "#9468a6"], False, False),
+    "cloth_cream":  (["#3a3028", "#5e5244", "#8a7c66", "#b4a68a", "#d8ccb0", "#eee6d0"], False, False),
+    "cloth_red":    (["#1e080a", "#3a1014", "#5e1a1e", "#86282a", "#a83c36", "#c8584a"], False, False),
+    "cloth_straw":  (["#2e2410", "#4e3e1c", "#76602c", "#9c8240", "#c0a65a", "#dcc67c"], False, False),
+    "cloth_navy":   (["#0a0e1c", "#121a30", "#1e2a48", "#2e4064", "#425a84", "#5e78a4"], False, False),
+    "cloth_forest": (["#0c140c", "#162216", "#223422", "#324a2e", "#46623c", "#5e7c4c"], False, False),
+    "cloth_star":   (["#0a0a22", "#12143a", "#1c2058", "#2a3278", "#3e4a9a", "#5a68bc"], False, False),
+    "cloth_canvas": (["#24201a", "#3a342a", "#56503e", "#746c54", "#948a6c", "#b2a888"], False, False),
+    "oilskin":      (["#3a2a06", "#62480c", "#94701a", "#c49c2a", "#e0bc44", "#f2d872"], True, False),
+    "parchment":    (["#3a2e1c", "#5e4c30", "#8a7448", "#b49c66", "#d6c08a", "#ecdcac"], False, False),
+    "slime":        (["#0a1e0e", "#123a18", "#1e5c24", "#2e8432", "#4caa44", "#86d66a"], True, False),
+    "fur":          (["#141416", "#22232a", "#363842", "#4e525c", "#6a6e76", "#8c9096"], False, False),
+    "furdark":      (["#0a0a0c", "#121218", "#1c1c24", "#2a2a34", "#3a3a46"], False, False),
+    "hide":         (["#141a14", "#222a20", "#343e2e", "#4a5640", "#626e52", "#7e8866"], False, False),
+    "cooked":       (["#1e0e06", "#3a1c0c", "#5e3014", "#86481e", "#a8662c", "#c8884a"], True, False),
+    "crisp":        (["#3a1c08", "#5e3412", "#8a5420", "#b47a34", "#d8a052", "#ecc47a"], True, False),
+    "cabbage":      (["#0e1e10", "#1a3a1c", "#2c5a2a", "#46803c", "#68a452", "#9cc87a"], False, False),
+    "carrot":       (["#3a1404", "#62220a", "#923812", "#c0561c", "#e07a2c", "#f4a050"], False, False),
+    "corn":         (["#3a2a06", "#62480c", "#94701a", "#c49c2a", "#e4c444", "#f6e284"], True, False),
+    "husk":         (["#1e2410", "#34401c", "#52602c", "#74823e", "#9aa458"], False, False),
+    "potato":       (["#24160c", "#3e2816", "#5e4024", "#7e5a34", "#9c7848", "#b89660"], False, False),
+    "pumpkin":      (["#3a1206", "#62200a", "#963612", "#c8561e", "#e87c2e", "#f8a64c"], False, False),
+    "wheat":        (["#3a2a0e", "#5e4618", "#8a6a26", "#b48e38", "#d4b052", "#ecd07a"], False, False),
+    "burlap":       (["#1e160e", "#34281a", "#4e3e28", "#6a5638", "#867050", "#a28c68"], False, False),
+    "pearl":        (["#4a4a58", "#7a7a8c", "#a8a8b8", "#d4d4de", "#f4f2f8"], True, False),
+    "nacre":        (["#1a1e2c", "#2e3446", "#4a5268", "#6e7a90", "#9aa6ba", "#c8d2de"], True, False),
+    "emerald":      (["#04140a", "#082a14", "#0e4a22", "#187034", "#2ea04c", "#6cd880"], True, False),
+    "sap":          (["#3a1c04", "#6a3608", "#a4580e", "#d8861c", "#f4b648", "#ffe29a"], True, False),
+    "renewal":      (["#0e2a10", "#1c4a1a", "#2e7a26", "#58a838", "#9ed456", "#e2f8a0"], True, True),
+    "bronze":       (["#20140a", "#3a2410", "#5e3c1a", "#845826", "#a87838", "#c89a56"], True, False),
+}
+RAMPS.update(GEAR_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in GEAR_RAMPS.items()})
+
+
+def sym(right):
+    """A left-right symmetric outline from its right half (top to bottom, all x > 0)."""
+    return list(right) + [(-x, z) for x, z in reversed(right)]
+
+
+def shift(pts, dx=0.0, dz=0.0, s=1.0):
+    return [(x * s + dx, z * s + dz) for x, z in pts]
+
+
+def ellipse(cx, cz, rx, rz, n=18):
+    return [(cx + rx * math.cos(2 * math.pi * i / n), cz + rz * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def heart(cx, cz, s):
+    pts = [(0, -0.4)] + arc(0.19, 0.06, 0.19, -40, 175, 9) + arc(-0.19, 0.06, 0.19, 5, 220, 9)
+    return shift(pts, cx, cz, s)
+
+
+def blob(parent, name, c, r, key, scale=(1, 1, 1)):
+    """A sphere stretched along x, y and z (ball only squashes in depth)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=12, radius=r)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*scale, 1)), verts=bm.verts)
+    return finish(new_obj(name, bm, parent), key, bevel=0)
+
+
+def torus(parent, name, c, R, r, key, axis="y", U=28, V=8):
+    """A ring of radius R and tube r: facing the camera (axis y) or lying flat (axis z)."""
+    bm = bmesh.new()
+    grid = []
+    for i in range(U):
+        u = 2 * math.pi * i / U
+        row = []
+        for j in range(V):
+            v = 2 * math.pi * j / V
+            a, b, d = (R + r * math.cos(v)) * math.cos(u), (R + r * math.cos(v)) * math.sin(u), r * math.sin(v)
+            p = (a, d, b) if axis == "y" else (a, b, d)
+            row.append(bm.verts.new((c[0] + p[0], c[1] + p[1], c[2] + p[2])))
+        grid.append(row)
+    for i in range(U):
+        for j in range(V):
+            bm.faces.new((grid[i][j], grid[(i + 1) % U][j], grid[(i + 1) % U][(j + 1) % V], grid[i][(j + 1) % V]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return finish(new_obj(name, bm, parent), key, bevel=0)
+
+
+def coin(parent, name, c, r, key, thick=0.1, y=0.0):
+    """A disc facing the camera."""
+    return cyl(parent, name, (c[0], y - thick / 2, c[1]), (c[0], y + thick / 2, c[1]), r, key, segs=24)
+
+
+def crystal(parent, name, base, axis, length, r, key):
+    axis = Vector(axis).normalized()
+    base = Vector(base)
+    mid = base + axis * length * 0.72
+    cyl(parent, f"{name}_Body", base, mid, r, key, segs=6, smooth=False)
+    cyl(parent, f"{name}_Tip", mid, mid + axis * length * 0.28, r, key, r1=0.0, segs=6, smooth=False)
+
+
+# Head gear ---------------------------------------------------------------------------------
+def helm(root, main, trim, face="nasal", crest=None, lamp=False):
+    """A metal helm, seen from the front: a domed skull, cheek guards, a brow band and the
+    face opening (a T, two visor slits or an open face)."""
+    ball(root, "SM_Helm_Dome", (0, 0.12), 0.8, main, squash=0.85)
+    slab(root, "SM_Helm_Guard", [(-0.8, 0.12), (0.8, 0.12), (0.8, -0.5), (0.55, -0.85), (0.2, -0.78),
+                                 (-0.2, -0.78), (-0.55, -0.85), (-0.8, -0.5)], main, 0.95, bevel=0.06)
+    slab(root, "SM_Helm_Band", [(-0.83, 0.02), (0.83, 0.02), (0.83, 0.17), (-0.83, 0.17)], trim, 1.46, bevel=0.02)
+    if face == "nasal":
+        pts = [(-0.55, -0.06), (0.55, -0.06), (0.55, -0.28), (0.12, -0.28), (0.12, -0.72), (-0.12, -0.72),
+               (-0.12, -0.28), (-0.55, -0.28)]
+        slab(root, "SM_Helm_Face", pts, "dark", 0.04, y=-0.72, bevel=0)
+    elif face == "visor":
+        for i, z in enumerate((-0.1, -0.32)):
+            slab(root, f"SM_Helm_Slit{i}", [(-0.56, z), (0.56, z), (0.56, z - 0.1), (-0.56, z - 0.1)], "dark",
+                 0.04, y=-0.72, bevel=0)
+        rod(root, "SM_Helm_Ridge", (0, -0.5), (0, 0.85), 0.05, trim, y=-0.66)
+    else:
+        slab(root, "SM_Helm_Face", ellipse(0, -0.42, 0.44, 0.36), "dark", 0.04, y=-0.72, bevel=0)
+    if crest == "ridge":
+        slab(root, "SM_Helm_Crest", [(-0.09, 0.6), (0.09, 0.6), (0.09, 1.08), (-0.09, 1.08)], trim, 1.2, bevel=0.03)
+    elif crest == "plume":
+        for i, ang in enumerate((60, 85, 110)):
+            leaf(root, f"SM_Helm_Plume{i}", (0.0, 0.82), ang, 0.62, 0.16, "cloth_red", y=0.1, ridge=0.08)
+    if lamp:
+        cyl(root, "SM_Helm_Lamp", (0, -0.55, 0.45), (0, -0.85, 0.45), 0.2, "iron")
+        ball(root, "SM_Helm_Flame", (0, 0.45), 0.13, "fire", y=-0.88)
+    return (10, 0, -18)
+
+
+def hood(root, main, trim, gem=None, eyes=None, feather=None, leaf_key=None):
+    """A jacket hood: a rounded hood over the shoulders, open all the way down the front, its
+    edge lined, the face lost in shadow, drawstrings hanging either side of the opening."""
+    right = [(0.15, 1.02), (0.5, 0.92), (0.74, 0.58), (0.8, 0.1), (0.82, -0.35), (0.98, -0.7), (1.05, -0.97)]
+    slab(root, "SM_Hood", sym(right), main, 0.75, bevel=0.08)
+    slab(root, "SM_Hood_Hem", [(-1.07, -0.99), (1.07, -0.99), (1.03, -0.82), (-1.03, -0.82)], trim, 0.78, bevel=0.02)
+    # Lined edge round the face, running down into the jacket front; the face in shadow ends at
+    # the chin, and the two sides meet in a zip below it.
+    lining = arc(0, 0.14, 0.58, 0, 180, 16) + [(-0.58, -0.16), (-0.12, -0.99), (0.12, -0.99), (0.58, -0.16)]
+    face = arc(0, 0.14, 0.44, 0, 180, 16) + [(-0.44, -0.12), (0, -0.5), (0.44, -0.12)]
+    slab(root, "SM_Hood_Rim", lining, trim, 0.04, y=-0.4, bevel=0.02)
+    slab(root, "SM_Hood_Face", face, "dark", 0.04, y=-0.43, bevel=0)
+    rod(root, "SM_Hood_Zip", (0, -0.5), (0, -0.99), 0.03, "dark", y=-0.43, segs=6)
+    for side in (-1, 1):
+        rod(root, f"SM_Hood_String{side}", (side * 0.4, -0.22), (side * 0.46, -0.72), 0.035, "string", y=-0.46,
+            segs=6)
+        ball(root, f"SM_Hood_Aglet{side}", (side * 0.46, -0.76), 0.06, trim, y=-0.46)
+    if gem:
+        ball(root, "SM_Hood_Gem", (0, 0.84), 0.1, gem, y=-0.4)
+    if eyes:
+        for side in (-1, 1):
+            ball(root, f"SM_Hood_Eye{side}", (side * 0.13, 0.06), 0.06, eyes, y=-0.45)
+    if feather:
+        leaf(root, "SM_Hood_Feather", (0.58, 0.55), 40, 0.8, 0.15, feather, y=-0.42, ridge=0.05)
+    if leaf_key:
+        for i, ang in enumerate((45, 80, 120)):
+            leaf(root, f"SM_Hood_Leaf{i}", (0.05, 0.92), ang, 0.45, 0.15, leaf_key, y=-0.25, ridge=0.07)
+    return (8, 0, -14)
+
+
+def cap(root, main, trim, style):
+    """Soft head gear: a wide straw hat, a sou'wester, a flat cap with a pencil, or a bandana."""
+    if style == "wide":
+        cyl(root, "SM_Hat_Brim", (0, 0, -0.06), (0, 0, 0.0), 1.05, main)
+        cyl(root, "SM_Hat_Crown", (0, 0, 0.0), (0, 0, 0.58), 0.52, main, r1=0.44)
+        cyl(root, "SM_Hat_Band", (0, 0, 0.0), (0, 0, 0.17), 0.54, trim, r1=0.52)
+        return (24, 0, -8)
+    if style == "souwester":
+        blob(root, "SM_Hat_Crown", (0, 0, 0.05), 0.62, main, (1, 1, 0.95))
+        cyl(root, "SM_Hat_Brim", (0, 0, -0.22), (0, 0, 0.0), 1.02, main, r1=0.62)
+        cyl(root, "SM_Hat_Band", (0, 0, 0.0), (0, 0, 0.13), 0.635, trim, r1=0.6)
+        return (16, 0, -10)
+    if style == "flat":
+        blob(root, "SM_Cap_Crown", (0, 0.05, 0.1), 0.8, main, (1.05, 1.0, 0.62))
+        cyl(root, "SM_Cap_Band", (0, 0.05, -0.28), (0, 0.05, -0.08), 0.8, trim, r1=0.82)
+        blob(root, "SM_Cap_Bill", (0, -0.72, -0.2), 0.55, trim, (0.95, 0.75, 0.14))
+        blob(root, "SM_Cap_Button", (0, 0.05, 0.6), 0.1, trim)
+        cyl(root, "SM_Cap_Pencil", (0.55, -0.4, -0.1), (1.2, -0.15, 0.42), 0.07, "wood")
+        cyl(root, "SM_Cap_PencilTip", (1.2, -0.15, 0.42), (1.32, -0.1, 0.52), 0.07, "dark", r1=0.0)
+        return (24, 0, -16)
+    # bandana
+    blob(root, "SM_Bandana_Crown", (0, 0, 0.05), 0.72, main, (1, 1, 0.85))
+    torus(root, "SM_Bandana_Band", (0, 0, -0.2), 0.7, 0.1, trim, axis="z")
+    blob(root, "SM_Bandana_Knot", (0.7, 0.15, -0.18), 0.17, main)
+    for i, ang in enumerate((-35, -70)):
+        leaf(root, f"SM_Bandana_Tail{i}", (0.72, -0.22), ang, 0.55, 0.16, main, y=0.2, ridge=0.06)
+    for i, (dx, dz) in enumerate([(-0.32, 0.28), (0.16, 0.42), (0.36, 0.06), (-0.08, 0.02)]):
+        f = 1 - (dx / 0.72) ** 2 - ((dz - 0.05) / (0.72 * 0.85)) ** 2
+        blob(root, f"SM_Bandana_Dot{i}", (dx, -0.72 * math.sqrt(max(0.05, f)), dz), 0.08, "cloth_cream",
+             (1, 0.4, 1))
+    return (12, 0, -20)
+
+
+def circlet(root, front, back, flowers):
+    """A wreath of leaves with a few flowers, seen tilted."""
+    rx, rz = 0.85, 0.32
+    torus_pts = 24
+    for i in range(torus_pts):
+        a = 2 * math.pi * i / torus_pts
+        p0 = (rx * math.cos(a), rz * math.sin(a))
+        p1 = (rx * math.cos(a + 0.3), rz * math.sin(a + 0.3))
+        rod(root, f"SM_Circlet_Vine{i}", p0, p1, 0.04, "twig", y=0.0, segs=6)
+    for i in range(12):
+        a = 2 * math.pi * (i + 0.3) / 12
+        x, z = rx * math.cos(a), rz * math.sin(a)
+        tangent = math.degrees(math.atan2(rz * math.cos(a), -rx * math.sin(a)))
+        is_back = math.sin(a) > 0
+        leaf(root, f"SM_Circlet_Leaf{i}", (x, z), tangent + (25 if i % 2 else -25), 0.42, 0.15,
+             back if is_back else front, y=0.12 if is_back else -0.12, ridge=0.07)
+    for i, a in enumerate((215, 255, 295, 330)):
+        x, z = rx * math.cos(math.radians(a)), rz * math.sin(math.radians(a))
+        ball(root, f"SM_Circlet_Flower{i}", (x, z), 0.13, flowers[i % len(flowers)], y=-0.25)
+    return (0, 0, 0)
+
+
+# Body gear ---------------------------------------------------------------------------------
+TUNIC_R = [(0.24, 0.86), (0.62, 0.8), (0.98, 0.48), (1.06, 0.02), (0.78, -0.04), (0.66, 0.32), (0.58, -0.3),
+           (0.66, -0.95)]
+
+
+def torso(root, main, trim, kind="tunic", belt="leather", buckle="gold", gem=None, extra=None):
+    """A tunic, long coat or chainmail hauberk; a cuirass ("plate"); an apron; or a cape ("mantle")."""
+    if kind in ("tunic", "coat", "hauberk"):
+        right = TUNIC_R if kind != "coat" else TUNIC_R[:-1] + [(0.76, -1.18)]
+        slab(root, "SM_Torso", sym(right), main, 0.5, bevel=0.07)
+        slab(root, "SM_Torso_Collar", [(-0.34, 0.88), (0.34, 0.88), (0, 0.36)], trim, 0.02, y=-0.26, bevel=0)
+        slab(root, "SM_Torso_Neck", [(-0.24, 0.87), (0.24, 0.87), (0, 0.48)], "dark", 0.02, y=-0.28, bevel=0)
+        for side in (-1, 1):
+            cuff = [(side * 0.78, -0.04), (side * 1.06, 0.02), (side * 1.03, 0.16), (side * 0.77, 0.1)]
+            slab(root, f"SM_Torso_Cuff{side}", cuff, trim, 0.52, bevel=0.02)
+        if kind == "coat":
+            rod(root, "SM_Torso_Opening", (0, 0.48), (0, -1.15), 0.03, "dark", y=-0.27)
+        slab(root, "SM_Torso_Belt", [(-0.61, -0.16), (0.61, -0.16), (0.61, -0.36), (-0.61, -0.36)], belt, 0.56,
+             bevel=0.02)
+        slab(root, "SM_Torso_Buckle", [(-0.11, -0.12), (0.11, -0.12), (0.11, -0.4), (-0.11, -0.4)], buckle, 0.04,
+             y=-0.29, bevel=0.01)
+    elif kind == "plate":
+        right = [(0.26, 0.86), (0.6, 0.78), (0.72, 0.45), (0.6, 0.08), (0.54, -0.4), (0.66, -0.9)]
+        slab(root, "SM_Plate", sym(right), main, 0.6, bevel=0.09)
+        for side in (-1, 1):
+            ball(root, f"SM_Plate_Pauldron{side}", (side * 0.72, 0.62), 0.32, main, squash=0.9)
+            ball(root, f"SM_Plate_Rivet{side}", (side * 0.72, 0.62), 0.08, trim, y=-0.29)
+        slab(root, "SM_Plate_Neck", [(-0.26, 0.87), (0.26, 0.87), (0.15, 0.66), (-0.15, 0.66)], "dark", 0.04,
+             y=-0.31, bevel=0)
+        rod(root, "SM_Plate_Ridge", (0, 0.62), (0, -0.32), 0.045, trim, y=-0.3)
+        for i, z in enumerate((-0.46, -0.7)):
+            slab(root, f"SM_Plate_Fauld{i}", [(-0.6, z), (0.6, z), (0.62, z - 0.1), (-0.62, z - 0.1)], trim, 0.04,
+                 y=-0.31, bevel=0.01)
+    elif kind == "apron":
+        slab(root, "SM_Apron", sym([(0.3, 0.62), (0.34, 0.12), (0.72, -0.05), (0.76, -1.0)]), main, 0.14,
+             bevel=0.05)
+        for side in (-1, 1):
+            rod(root, f"SM_Apron_Strap{side}", (side * 0.27, 0.6), (side * 0.14, 1.0), 0.05, trim)
+            rod(root, f"SM_Apron_Tie{side}", (side * 0.72, -0.05), (side * 0.98, -0.32), 0.05, trim)
+        rod(root, "SM_Apron_StrapTop", (-0.15, 1.0), (0.15, 1.0), 0.05, trim)
+        slab(root, "SM_Apron_Pocket", [(-0.42, -0.32), (0.42, -0.32), (0.38, -0.74), (-0.38, -0.74)], trim, 0.03,
+             y=-0.08, bevel=0.01)
+        rod(root, "SM_Apron_Seam", (0, -0.33), (0, -0.73), 0.025, "dark", y=-0.1)
+    else:   # mantle
+        slab(root, "SM_Mantle", sym([(0.3, 0.8), (0.72, 0.62), (0.94, 0.1), (1.05, -0.95)]), main, 0.4,
+             bevel=0.06)
+        slab(root, "SM_Mantle_Opening", [(-0.06, 0.6), (0.06, 0.6), (0.24, -0.95), (-0.24, -0.95)], "dark", 0.02,
+             y=-0.21, bevel=0)
+        for side in (-1, 1):
+            rod(root, f"SM_Mantle_Lapel{side}", (side * 0.08, 0.6), (side * 0.27, -0.95), 0.05, trim, y=-0.21)
+        slab(root, "SM_Mantle_Collar", [(-0.42, 0.7), (0.42, 0.7), (0.52, 1.02), (-0.52, 1.02)], trim, 0.5,
+             bevel=0.03)
+        ball(root, "SM_Mantle_Clasp", (0, 0.62), 0.13, gem or buckle, y=-0.3)
+    if extra:
+        extra(root)
+    return (6, 0, -14)
+
+
+LEGS_R = [(0.6, 0.95), (0.68, 0.45), (0.64, -0.95), (0.14, -0.95), (0.05, 0.22)]
+
+
+def legs(root, main, trim, kind="cloth", extra=None):
+    """Trousers (cloth), armoured greaves (plate) or waders with a bib (waders)."""
+    slab(root, "SM_Legs", sym(LEGS_R), main, 0.45, bevel=0.06)
+    slab(root, "SM_Legs_Waist", [(-0.62, 0.78), (0.62, 0.78), (0.62, 0.97), (-0.62, 0.97)], trim, 0.5, bevel=0.02)
+    if kind == "plate":
+        for side in (-1, 1):
+            ball(root, f"SM_Legs_Knee{side}", (side * 0.38, -0.2), 0.2, trim, y=-0.2, squash=0.6)
+            for i, z in enumerate((0.3, -0.58)):
+                band = [(side * 0.16, z), (side * 0.64, z), (side * 0.64, z - 0.1), (side * 0.16, z - 0.1)]
+                slab(root, f"SM_Legs_Band{side}{i}", band, trim, 0.03, y=-0.235, bevel=0)
+    else:
+        for side in (-1, 1):
+            cuff = [(side * 0.14, -0.8), (side * 0.64, -0.8), (side * 0.645, -0.96), (side * 0.135, -0.96)]
+            slab(root, f"SM_Legs_Cuff{side}", cuff, trim, 0.48, bevel=0.02)
+        rod(root, "SM_Legs_Seam", (0, 0.77), (0, 0.28), 0.025, "dark", y=-0.23)
+    if kind == "waders":
+        slab(root, "SM_Legs_Bib", [(-0.42, 0.95), (0.42, 0.95), (0.4, 1.35), (-0.4, 1.35)], main, 0.4, bevel=0.04)
+        for side in (-1, 1):
+            ball(root, f"SM_Legs_Clip{side}", (side * 0.32, 1.28), 0.06, "silver", y=-0.22)
+    if extra:
+        extra(root)
+    return (6, 0, -12)
+
+
+BOOT = [(-0.38, 0.95), (0.12, 0.95), (0.15, 0.05), (0.55, -0.1), (0.78, -0.35), (0.78, -0.58), (-0.42, -0.58),
+        (-0.42, 0.2)]
+LOW = [(-0.38, 0.22), (0.08, 0.22), (0.2, 0.0), (0.55, -0.12), (0.78, -0.35), (0.78, -0.58), (-0.42, -0.58),
+       (-0.42, 0.05)]
+
+
+def boots(root, main, trim, kind="boot", sole="dark", extra=None):
+    """A pair of boots (or low shoes / clogs) side on, toes to the right, one behind the other."""
+    low = kind in ("shoe", "clog")
+    prof = LOW if low else BOOT
+    for b, (dx, dz, y) in enumerate([(-0.34, 0.14, 0.32), (0.12, -0.12, -0.2)]):
+        slab(root, f"SM_Boot{b}", shift(prof, dx, dz), main, 0.38, y=y, bevel=0.07)
+        slab(root, f"SM_Boot_Sole{b}", shift([(-0.45, -0.56), (0.82, -0.56), (0.82, -0.72), (-0.45, -0.72)], dx, dz),
+             sole, 0.42, y=y, bevel=0.03)
+        top = [(-0.44, 0.06), (0.16, 0.06), (0.12, 0.24), (-0.44, 0.24)] if low else \
+            [(-0.44, 0.72), (0.17, 0.72), (0.17, 0.98), (-0.44, 0.98)]
+        slab(root, f"SM_Boot_Cuff{b}", shift(top, dx, dz), trim, 0.42, y=y, bevel=0.02)
+        if kind == "plate":
+            cap = [(0.2, -0.04), (0.55, -0.12), (0.8, -0.35), (0.8, -0.56), (0.2, -0.56)]
+            slab(root, f"SM_Boot_Toe{b}", shift(cap, dx, dz), trim, 0.42, y=y, bevel=0.03)
+    if extra:
+        extra(root)
+    return 0
+
+
+# Tools and weapons -------------------------------------------------------------------------
+def axe(root, head="metal", handle="wood", sap=None):
+    rod(root, "SM_Axe_Handle", (0, -1.0), (0, 1.0), 0.08, handle)
+    slab(root, "SM_Axe_Head", [(-0.04, 1.02), (-0.04, 0.46), (-0.32, 0.4), (-0.7, 0.1), (-0.82, 0.62),
+                               (-0.74, 1.22), (-0.36, 1.0)], head, 0.16)
+    slab(root, "SM_Axe_Poll", [(0.18, 0.52), (-0.04, 0.52), (-0.04, 0.94), (0.18, 0.94)], "iron", 0.2)
+    rod(root, "SM_Axe_Grip", (0, -1.0), (0, -0.5), 0.095, "leather")
+    if sap:
+        ball(root, "SM_Axe_Sap", (0.02, 0.2), 0.13, sap, y=-0.08)
+        ball(root, "SM_Axe_Drip", (0.05, -0.08), 0.08, sap, y=-0.08)
+    return 35
+
+
+def pickaxe(root, head="metal", handle="wood", gem=None):
+    rod(root, "SM_Pick_Handle", (0, -1.0), (0, 0.8), 0.075, handle)
+    slab(root, "SM_Pick_Head", arc(0, -0.2, 1.15, 160, 20, 14) + arc(0, -0.2, 0.98, 25, 155, 12), head, 0.16)
+    if gem:
+        rock(root, "SM_Pick_Geode", (0, -0.12, 0.88), 0.22, "rockdark", seed=4, subdiv=1)
+        for i, (dx, lean) in enumerate([(-0.07, -25), (0.07, 20), (0.0, 0)]):
+            crystal(root, f"SM_Pick_Crystal{i}", (dx, -0.2, 0.92), (math.sin(math.radians(lean)), -0.3, 1),
+                    0.34, 0.08, gem)
+    return 30
+
+
+def sword(root, blade="metal", guard="gold", grip="leather", gem=None):
+    slab(root, "SM_Sword_Blade", [(-0.12, -0.36), (0.12, -0.36), (0.12, 0.9), (0, 1.12), (-0.12, 0.9)], blade, 0.08)
+    rod(root, "SM_Sword_Fuller", (0, -0.3), (0, 0.85), 0.025, "dark", y=-0.04)
+    slab(root, "SM_Sword_Guard", [(-0.42, -0.48), (0.42, -0.48), (0.42, -0.34), (-0.42, -0.34)], guard, 0.18)
+    rod(root, "SM_Sword_Grip", (0, -0.48), (0, -0.88), 0.07, grip)
+    ball(root, "SM_Sword_Pommel", (0, -0.95), 0.12, guard)
+    if gem:
+        ball(root, "SM_Sword_Gem", (0, -0.41), 0.1, gem, y=-0.1)
+    return 45
+
+
+def bow(root, wood="wood", grip="leather", wrap=None):
+    outer = arc(0.55, 0, 1.05, 115, 245, 14)
+    inner = arc(0.55, 0, 0.86, 240, 120, 12)
+    slab(root, "SM_Bow", outer + inner, wood, 0.14)
+    slab(root, "SM_Bow_Grip", [(-0.52, -0.16), (-0.33, -0.16), (-0.33, 0.16), (-0.52, 0.16)], grip, 0.2)
+    rod(root, "SM_Bow_String", outer[-1], outer[0], 0.05, "string")
+    if wrap:
+        for i, a in enumerate((140, 220)):
+            x, z = 0.55 + 0.95 * math.cos(math.radians(a)), 0.95 * math.sin(math.radians(a))
+            ball(root, f"SM_Bow_Wrap{i}", (x, z), 0.1, wrap, y=-0.05)
+    return 35
+
+
+def staff(root, wood="wood", orb="orb", prism=False):
+    rod(root, "SM_Staff", (0, -0.85), (0, 0.5), 0.095, wood)
+    for side in (-1, 1):
+        slab(root, f"SM_Staff_Prong{side}", [(side * 0.06, 0.4), (side * 0.24, 0.5), (side * 0.38, 0.86),
+                                             (side * 0.2, 0.68)], wood, 0.14)
+    if prism:
+        crystal(root, "SM_Staff_Prism", (0, 0, 0.45), (0, 0, 1), 0.9, 0.24, orb)
+        cyl(root, "SM_Staff_PrismBase", (0, 0, 0.45), (0, 0, 0.3), 0.24, orb, r1=0.0, segs=6, smooth=False)
+    else:
+        ball(root, "SM_Staff_Orb", (0, 0.8), 0.34, orb)
+    return 32
+
+
+def tower_shield(root, face="shield", rim="metal", boss="gold"):
+    right = [(0.55, 0.98), (0.68, 0.8), (0.68, -0.45), (0.5, -0.8), (0.22, -1.0)]
+    pts = sym(right)
+    slab(root, "SM_Shield_Rim", shift(pts, 0, 0.0, 1.1), rim, 0.16, y=0.06)
+    slab(root, "SM_Shield_Face", pts, face, 0.2, bevel=0.05)
+    rod(root, "SM_Shield_BandV", (0, 0.92), (0, -0.92), 0.06, rim, y=-0.1)
+    rod(root, "SM_Shield_BandH", (-0.62, 0.25), (0.62, 0.25), 0.06, rim, y=-0.1)
+    ball(root, "SM_Shield_Boss", (0, 0.25), 0.22, boss, y=-0.12, squash=0.5)
+    return (8, 0, -16)
+
+
+def pan(root, metal="iron", handle="wood", floor="dark"):
+    cyl(root, "SM_Pan", (0, 0, -0.3), (0, 0, 0.12), 0.66, metal, r1=0.8)
+    cyl(root, "SM_Pan_Floor", (0, 0, 0.12), (0, 0, 0.13), 0.68, floor)
+    torus(root, "SM_Pan_Rim", (0, 0, 0.14), 0.8, 0.07, metal, axis="z")
+    cyl(root, "SM_Pan_Handle", (0.78, 0, 0.0), (1.45, 0, 0.16), 0.09, handle)
+    return (32, 0, -22)
+
+
+def spade(root, blade="silver", handle="wood", gem=None):
+    rod(root, "SM_Spade_Handle", (0, -0.15), (0, 1.0), 0.06, handle)
+    rod(root, "SM_Spade_Grip", (-0.2, 1.05), (0.2, 1.05), 0.05, handle)
+    for side in (-1, 1):
+        rod(root, f"SM_Spade_Yoke{side}", (side * 0.2, 1.05), (0, 0.85), 0.04, handle)
+    slab(root, "SM_Spade_Blade", [(-0.32, -0.1), (0.32, -0.1), (0.34, -0.7), (0.0, -1.05), (-0.34, -0.7)], blade,
+         0.08)
+    rod(root, "SM_Spade_Collar", (0, -0.15), (0, 0.12), 0.09, "iron")
+    if gem:
+        ball(root, "SM_Spade_Gem", (0, 0.0), 0.08, gem, y=-0.1)
+    return 30
+
+
+def fishing_rod(root, rod_key="wood", reel="silver", lure="moon"):
+    cyl(root, "SM_Rod", (0, 0, -1.0), (0, 0, 1.05), 0.07, rod_key, r1=0.03)
+    cyl(root, "SM_Rod_Grip", (0, 0, -1.0), (0, 0, -0.55), 0.095, "leather")
+    cyl(root, "SM_Rod_Reel", (-0.08, 0, -0.45), (-0.24, 0, -0.45), 0.16, reel)
+    rod(root, "SM_Rod_Line", (0, 1.05), (0.85, 0.2), 0.02, "string", y=-0.02)
+    ball(root, "SM_Rod_Lure", (0.85, 0.12), 0.12, lure, y=-0.02)
+    return 40
+
+
+def sickle(root, blade="silver", handle="wood", flower=None):
+    rod(root, "SM_Sickle_Handle", (0, -1.0), (0, -0.2), 0.08, handle)
+    rod(root, "SM_Sickle_Ferrule", (0, -0.28), (0, -0.14), 0.095, "iron")
+    outer = arc(0.48, -0.2, 0.62, 180, 0, 14)
+    inner = arc(0.56, -0.26, 0.5, 5, 175, 12)
+    slab(root, "SM_Sickle_Blade", outer + inner, blade, 0.06)
+    if flower:
+        for i in range(5):
+            leaf(root, f"SM_Sickle_Petal{i}", (0.0, -0.45), 90 + 72 * i, 0.2, 0.08, flower, y=-0.12, ridge=0.03)
+        ball(root, "SM_Sickle_Bud", (0.0, -0.45), 0.06, "gold", y=-0.15)
+    return 15
+
+
+def hammer(root, head="metal", handle="wood", band="gold", rune=None):
+    rod(root, "SM_Hammer_Handle", (0, -1.0), (0, 0.55), 0.075, handle)
+    rod(root, "SM_Hammer_Grip", (0, -1.0), (0, -0.45), 0.09, "leather")
+    slab(root, "SM_Hammer_Head", [(-0.6, 0.45), (0.6, 0.45), (0.6, 0.95), (-0.6, 0.95)], head, 0.5, bevel=0.06)
+    for side in (-1, 1):
+        x0, x1 = (0.48, 0.68) if side > 0 else (-0.68, -0.48)
+        slab(root, f"SM_Hammer_Cap{side}", [(x0, 0.42), (x1, 0.42), (x1, 0.98), (x0, 0.98)], band, 0.54, bevel=0.03)
+    if rune:
+        slab(root, "SM_Hammer_Rune", [(0, 0.88), (0.12, 0.7), (0, 0.52), (-0.12, 0.7)], rune, 0.04, y=-0.26,
+             bevel=0)
+    return 35
+
+
+def chisel(root, blade="metal", handle="wood", ferrule="copper"):
+    cyl(root, "SM_Chisel_Handle", (0, 0, 0.05), (0, 0, 1.0), 0.17, handle, r1=0.14)
+    cyl(root, "SM_Chisel_Ferrule", (0, 0, -0.06), (0, 0, 0.12), 0.19, ferrule)
+    slab(root, "SM_Chisel_Blade", [(-0.1, -0.05), (0.1, -0.05), (0.14, -0.85), (0.16, -1.05), (-0.16, -1.05),
+                                   (-0.14, -0.85)], blade, 0.08)
+    return 35
+
+
+def mortar(root, bowl="quartz", pestle="rock", contents="moon", emblem="silver"):
+    cyl(root, "SM_Mortar_Base", (0, 0, -0.85), (0, 0, -0.68), 0.46, bowl)
+    cyl(root, "SM_Mortar_Bowl", (0, 0, -0.7), (0, 0, 0.12), 0.48, bowl, r1=0.78)
+    torus(root, "SM_Mortar_Rim", (0, 0, 0.14), 0.76, 0.06, bowl, axis="z")
+    cyl(root, "SM_Mortar_Contents", (0, 0, 0.1), (0, 0, 0.13), 0.7, contents)
+    cyl(root, "SM_Mortar_Pestle", (0.15, 0, 0.0), (0.7, 0, 1.0), 0.11, pestle, r1=0.16)
+    moon = arc(0, -0.32, 0.22, 60, 300, 10) + arc(0.1, -0.32, 0.17, 290, 70, 8)
+    slab(root, "SM_Mortar_Moon", moon, emblem, 0.04, y=-0.66, bevel=0)
+    return (20, 0, -10)
+
+
+# Charms and trinkets -----------------------------------------------------------------------
+def chain_loop(root, key):
+    pts = arc(0, 0.15, 0.6, -60, 240, 14)
+    for i in range(len(pts) - 1):
+        rod(root, f"SM_Chain{i}", pts[i], pts[i + 1], 0.035, key, y=0.08, segs=6)
+    for i, p in enumerate((pts[0], pts[-1])):
+        rod(root, f"SM_ChainEnd{i}", p, (0, -0.42), 0.035, key, y=0.08, segs=6)
+
+
+def amulet(root, chain="gold", rim="gold", gem="orb", shape="disc", extra=None):
+    """A pendant on a chain: a disc, a big medallion, a glass-winged gem, a feather or a wooden
+    disc with growth rings."""
+    chain_loop(root, chain)
+    if shape in ("disc", "medallion"):
+        r = 0.52 if shape == "medallion" else 0.42
+        coin(root, "SM_Amulet_Disc", (0, -0.42 - r), r, rim, thick=0.14)
+        torus(root, "SM_Amulet_Edge", (0, -0.08, -0.42 - r), r - 0.03, 0.045, rim)
+        ball(root, "SM_Amulet_Gem", (0, -0.42 - r), r * 0.45, gem, y=-0.1, squash=0.6)
+    elif shape == "wings":
+        for side in (-1, 1):
+            wing = [(side * 0.12, -0.7), (side * 0.75, -0.38), (side * 0.92, -0.55), (side * 0.72, -0.82),
+                    (side * 0.35, -0.9)]
+            slab(root, f"SM_Amulet_Wing{side}", wing, "glass", 0.05, y=0.02, bevel=0.01)
+        slab(root, "SM_Amulet_Drop", [(0, -0.4)] + arc(0, -0.85, 0.3, 30, -210, 14), rim, 0.14, bevel=0.03)
+        slab(root, "SM_Amulet_Gem", shift([(0, -0.4)] + arc(0, -0.85, 0.3, 30, -210, 14), 0, -0.24, 0.72), gem,
+             0.06, y=-0.08, bevel=0.02)
+    elif shape == "feather":
+        ball(root, "SM_Amulet_Bead", (0, -0.48), 0.12, rim)
+        leaf(root, "SM_Amulet_Feather", (0, -0.55), -95, 1.0, 0.22, gem, y=-0.02, ridge=0.05)
+        leaf(root, "SM_Amulet_Feather2", (0.05, -0.55), -70, 0.7, 0.15, "cloth_forest", y=0.05, ridge=0.04)
+    else:   # woodgrain
+        coin(root, "SM_Amulet_Wood", (0, -0.86), 0.46, rim, thick=0.16)
+        for i, (r, key) in enumerate([(0.38, gem), (0.27, rim), (0.16, gem)]):
+            coin(root, f"SM_Amulet_Ring{i}", (0, -0.86), r, key, thick=0.02, y=-0.09 - 0.01 * i)
+    if extra:
+        extra(root)
+    return (6, 0, -10)
+
+
+def moonfang(root):
+    """Moonfang Blade: a pale blade with a glowing fuller, a crescent-moon guard whose horns
+    curve up along the blade, a navy-wrapped grip and a moon set in the pommel."""
+    slab(root, "SM_Moonfang_Blade", [(-0.14, -0.3), (0.14, -0.3), (0.13, 0.85), (0, 1.12), (-0.13, 0.85)], "silver",
+         0.08)
+    rod(root, "SM_Moonfang_Fuller", (0, -0.25), (0, 0.82), 0.035, "aether", y=-0.045)
+    guard = arc(0, -0.2, 0.55, 195, 345, 14) + arc(0, -0.1, 0.44, 340, 200, 12)
+    slab(root, "SM_Moonfang_Guard", guard, "silver", 0.16, bevel=0.03)
+    ball(root, "SM_Moonfang_Gem", (0, -0.52), 0.1, "aether", y=-0.1)
+    rod(root, "SM_Moonfang_Grip", (0, -0.62), (0, -0.98), 0.075, "cloth_navy")
+    ball(root, "SM_Moonfang_Pommel", (0, -1.06), 0.13, "moon")
+    return 45
+
+
+def brooch(root, metal="gold", gem="bloodstone"):
+    rod(root, "SM_Brooch_Pin", (-0.95, 0.05), (0.95, 0.05), 0.04, "iron", y=0.18)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        ball(root, f"SM_Brooch_Mane{i}", (0.66 * math.cos(a), 0.66 * math.sin(a)), 0.17, metal, squash=0.6)
+    coin(root, "SM_Brooch_Disc", (0, 0), 0.6, metal, thick=0.16)
+    slab(root, "SM_Brooch_Heart", heart(0, 0.05, 1.25), gem, 0.08, y=-0.1, bevel=0.03)
+    return (6, 0, -12)
+
+
+def ring(root, band="gold", gem="emerald", setting="gold", leaf_key=None):
+    torus(root, "SM_Ring_Band", (0, 0, -0.15), 0.6, 0.13, band)
+    cyl(root, "SM_Ring_Bezel", (0, 0, 0.42), (0, 0, 0.62), 0.27, setting)
+    blob(root, "SM_Ring_Gem", (0, 0, 0.66), 0.24, gem, (1, 1, 0.7))
+    if leaf_key:
+        leaf(root, "SM_Ring_Leaf", (-0.45, -0.55), 200, 0.45, 0.16, leaf_key, y=-0.15, ridge=0.06)
+        leaf(root, "SM_Ring_Leaf2", (-0.5, -0.5), 250, 0.35, 0.13, leaf_key, y=-0.15, ridge=0.05)
+    return (12, 0, 30)
+
+
+def pearl_shell(root):
+    fan = [(0, -0.15)] + arc(0, -0.15, 0.95, 15, 165, 14)
+    slab(root, "SM_Shell_Top", fan, "nacre", 0.12, y=0.35, bevel=0.03)
+    for i, a in enumerate(range(30, 160, 25)):
+        p = (0.9 * math.cos(math.radians(a)), -0.15 + 0.9 * math.sin(math.radians(a)))
+        rod(root, f"SM_Shell_Rib{i}", (0, -0.12), p, 0.035, "nacre", y=0.27, segs=6)
+    blob(root, "SM_Shell_Bottom", (0, 0, -0.35), 0.92, "nacre", (1, 0.85, 0.42))
+    ball(root, "SM_Shell_Pearl", (0, 0.08), 0.34, "pearl", y=-0.35)
+    return (10, 0, -10)
+
+
+def seed_of_renewal(root):
+    blob(root, "SM_Seed", (0, 0, -0.25), 0.62, "renewal", (0.78, 0.7, 1.0))
+    rod(root, "SM_Seed_Stem", (0, 0.32), (0.06, 0.8), 0.05, "stem", y=-0.05)
+    leaf(root, "SM_Seed_LeafL", (0.05, 0.72), 150, 0.55, 0.22, "mint", y=-0.1, ridge=0.08)
+    leaf(root, "SM_Seed_LeafR", (0.07, 0.76), 30, 0.55, 0.22, "mint", y=-0.1, ridge=0.08)
+    for i, (x, z) in enumerate([(-0.7, 0.1), (0.68, -0.05), (0.55, 0.55)]):
+        ball(root, f"SM_Seed_Spark{i}", (x, z), 0.07, "starbloom", y=-0.3)
+    return 10
+
+
+def orb_stand(root, orb="orb", stand="gold"):
+    ball(root, "SM_Orb", (0, 0.2), 0.62, orb)
+    cyl(root, "SM_Orb_Base", (0, 0, -0.95), (0, 0, -0.62), 0.55, stand, r1=0.3)
+    for i, a in enumerate((-50, 0, 50)):
+        dx = math.sin(math.radians(a))
+        cyl(root, f"SM_Orb_Claw{i}", (dx * 0.25, -0.2, -0.62), (dx * 0.55, -0.45 * math.cos(math.radians(a)), -0.1),
+            0.06, stand, r1=0.03)
+    return (8, 0, -8)
+
+
+def loupe(root, rim="gold", lens="glass", handle="wood"):
+    coin(root, "SM_Loupe_Lens", (0, 0.25), 0.5, lens, thick=0.06)
+    torus(root, "SM_Loupe_Rim", (0, 0, 0.25), 0.54, 0.09, rim)
+    ball(root, "SM_Loupe_Collar", (0.4, -0.15), 0.11, rim)
+    rod(root, "SM_Loupe_Handle", (0.42, -0.18), (0.95, -0.9), 0.1, handle)
+    rock(root, "SM_Loupe_Nugget", (-0.05, 0.2, 0.2), 0.22, "gold", seed=7, subdiv=1)
+    return (0, 0, 0)
+
+
+def forge_heart(root):
+    slab(root, "SM_Heart", heart(0, 0.05, 2.3), "hot", 0.5, bevel=0.1)
+    rod(root, "SM_Heart_CageV", (0, -0.95), (0, 0.4), 0.05, "iron", y=-0.3)
+    rod(root, "SM_Heart_CageH", (-0.78, -0.05), (0.78, -0.05), 0.05, "iron", y=-0.3)
+    torus(root, "SM_Heart_Loop", (0, 0, 0.55), 0.16, 0.05, "iron")
+    for side in (-1, 1):
+        rod(root, f"SM_Heart_Claw{side}", (side * 0.45, 0.42), (side * 0.12, 0.4), 0.05, "iron", y=-0.2)
+    return 0
+
+
+def ladle(root, metal="gold"):
+    cyl(root, "SM_Ladle_Bowl", (0, 0, -0.75), (0, 0, -0.42), 0.22, metal, r1=0.46)
+    torus(root, "SM_Ladle_Rim", (0, 0, -0.42), 0.46, 0.05, metal, axis="z")
+    cyl(root, "SM_Ladle_Handle", (0.38, 0, -0.42), (0.75, 0, 1.0), 0.065, metal)
+    torus(root, "SM_Ladle_Hook", (0.78, 0, 1.08), 0.1, 0.04, metal, U=12, V=6)
+    return (25, 0, -20)
+
+
+# Materials and drops -----------------------------------------------------------------------
+def ingots(root, key="metal"):
+    bar = [(-0.9, -0.3), (0.9, -0.3), (0.7, 0.22), (-0.7, 0.22)]
+    for i, (dz, y) in enumerate([(0, 0.5), (0, -0.5)]):
+        slab(root, f"SM_Ingot{i}", shift(bar, 0, dz), key, 0.85, y=y, bevel=0.05)
+    slab(root, "SM_Ingot_Top", shift(bar, 0, 0.52, 0.9), key, 0.75, y=0.0, bevel=0.05)
+    return (35, 0, -28)
+
+
+def coin_pile(root, key="gold"):
+    for i in range(4):
+        cyl(root, f"SM_Coin_Stack{i}", (0.3 + 0.03 * (i % 2), 0, -0.75 + 0.17 * i),
+            (0.3 + 0.03 * (i % 2), 0, -0.75 + 0.17 * i + 0.13), 0.46, key)
+    for i in range(2):
+        cyl(root, f"SM_Coin_Small{i}", (-0.55, 0.2, -0.75 + 0.17 * i), (-0.55, 0.2, -0.62 + 0.17 * i), 0.4, key)
+    coin(root, "SM_Coin_Front", (-0.2, -0.45), 0.42, key, thick=0.12, y=-0.65)
+    slab(root, "SM_Coin_Hole", [(-0.28, -0.53), (-0.12, -0.53), (-0.12, -0.37), (-0.28, -0.37)], "dark", 0.02,
+         y=-0.72, bevel=0)
+    return (18, 0, -12)
+
+
+def token(root, kind):
+    if kind == "bandit":
+        coin(root, "SM_Token", (0, 0), 0.85, "copper", thick=0.18)
+        torus(root, "SM_Token_Rim", (0, -0.1, 0), 0.78, 0.06, "copper")
+        # Two crossed daggers: blades point up, a dark crossguard near each handle end.
+        for i, (a, b) in enumerate([((-0.46, -0.46), (0.42, 0.42)), ((0.46, -0.46), (-0.42, 0.42))]):
+            rod(root, f"SM_Token_Blade{i}", a, b, 0.06, "iron", y=-0.12)
+            d = Vector((b[0] - a[0], b[1] - a[1])).normalized()
+            g = (a[0] + (b[0] - a[0]) * 0.28, a[1] + (b[1] - a[1]) * 0.28)
+            rod(root, f"SM_Token_Guard{i}", (g[0] - 0.16 * d.y, g[1] + 0.16 * d.x), (g[0] + 0.16 * d.y, g[1] - 0.16 * d.x),
+                0.045, "dark", y=-0.14)
+    else:   # goblin: a crude stone token with two fangs, bored through for a cord
+        rock(root, "SM_Token", (0, 0, 0), 0.85, "bronze", (1.0, 0.35, 1.0), seed=21, subdiv=2, jitter=(0.9, 1.06))
+        for i, pts in enumerate([[(-0.32, 0.32), (-0.06, 0.32), (-0.2, -0.45)], [(0.06, 0.32), (0.32, 0.32),
+                                                                                 (0.2, -0.45)]]):
+            slab(root, f"SM_Token_Fang{i}", pts, "petal", 0.05, y=-0.36, bevel=0.02)
+        ball(root, "SM_Token_Hole", (0, 0.62), 0.09, "dark", y=-0.36)
+        rod(root, "SM_Token_Cord", (0, 0.62), (0.25, 1.05), 0.035, "string", y=-0.1)
+    return (6, 0, -14)
+
+
+def crest(root):
+    right = [(0.72, 0.78), (0.72, 0.15), (0.62, -0.25), (0.42, -0.58), (0.2, -0.82)]
+    pts = right + [(0.0, -0.98)] + [(-x, z) for x, z in reversed(right)]   # heater shape, point at the bottom
+    slab(root, "SM_Crest_Rim", shift(pts, 0, 0.02, 1.1), "iron", 0.16, y=0.06)
+    slab(root, "SM_Crest_Face", pts, "blood", 0.2, bevel=0.05)
+    for side in (-1, 1):
+        cyl(root, f"SM_Crest_Tusk{side}", (side * 0.38, -0.15, -0.35), (side * 0.06, -0.2, 0.35), 0.1, "petal",
+            r1=0.0)
+    slab(root, "SM_Crest_Brow", [(-0.6, 0.48), (0.6, 0.48), (0.6, 0.62), (-0.6, 0.62)], "iron", 0.04, y=-0.12)
+    return (6, 0, -12)
+
+
+def sigil(root):
+    torus(root, "SM_Sigil_Loop", (0, 0, 0.62), 0.3, 0.08, "iron")
+    cyl(root, "SM_Sigil_Shank", (0, 0, 0.35), (0, 0, -0.1), 0.14, "iron", r1=0.2)
+    coin(root, "SM_Sigil_Seal", (0, -0.45), 0.62, "bloodstone", thick=0.3)
+    torus(root, "SM_Sigil_Edge", (0, -0.15, -0.45), 0.6, 0.06, "iron")
+    slab(root, "SM_Sigil_Glyph", [(0, -0.08), (0.34, -0.7), (-0.34, -0.7)], "gold", 0.04, y=-0.17, bevel=0.01)
+    ball(root, "SM_Sigil_Eye", (0, -0.48), 0.08, "dark", y=-0.2)
+    return (6, 0, -12)
+
+
+def shard(root, key):
+    crystal(root, "SM_Shard", (0, 0, -0.55), (0, 0, 1), 1.55, 0.3, key)
+    cyl(root, "SM_Shard_Base", (0, 0, -0.55), (0, 0, -0.85), 0.3, key, r1=0.05, segs=6, smooth=False)
+    crystal(root, "SM_Shard_Chip", (0.42, -0.15, -0.82), (0.6, 0, 1), 0.5, 0.13, key)
+    return 22
+
+
+def slime_core(root):
+    blob(root, "SM_Slime", (0, 0, -0.1), 0.8, "slime", (1.05, 0.8, 0.85))
+    for i, (x, z, r) in enumerate([(-0.55, -0.78, 0.15), (0.42, -0.84, 0.11), (0.1, -0.9, 0.09)]):
+        ball(root, f"SM_Slime_Drip{i}", (x, z), r, "slime", y=-0.1)
+    ball(root, "SM_Slime_Core", (0.05, -0.02), 0.32, "renewal", y=-0.42)
+    return 0
+
+
+def pelt(root, kind):
+    if kind == "wolf":
+        right = [(0.16, 1.0), (0.3, 0.78), (0.62, 0.84), (0.96, 1.0), (0.78, 0.55), (0.55, 0.35), (0.58, -0.25),
+                 (0.9, -0.45), (1.0, -0.82), (0.62, -0.62), (0.35, -0.85), (0.14, -0.9)]
+        slab(root, "SM_Pelt", sym(right), "fur", 0.12, bevel=0.05)
+        # A dark stripe down the spine.
+        slab(root, "SM_Pelt_Stripe", [(z, x) for x, z in lens(-0.8, 0.85, 0.2)], "furdark", 0.02, y=-0.07, bevel=0)
+        leaf(root, "SM_Pelt_Tail", (0.0, -0.85), -80, 0.55, 0.16, "furdark", y=-0.02, ridge=0.05)
+        for i, (x, z, ang) in enumerate([(0.95, 0.98, 50), (1.0, -0.82, -40), (-0.95, 0.98, 130), (-1.0, -0.82, 220)]):
+            leaf(root, f"SM_Pelt_Tuft{i}", (x, z), ang, 0.22, 0.08, "fur", y=-0.02, ridge=0.03)
+    else:   # cave troll: a thick, warty, stitched hide
+        right = [(0.3, 0.92), (0.75, 0.82), (0.92, 0.55), (0.8, 0.2), (0.96, -0.3), (0.84, -0.85), (0.3, -0.95)]
+        slab(root, "SM_Pelt", sym(right), "hide", 0.16, bevel=0.06)
+        for i, (x, z, r) in enumerate([(-0.4, 0.4, 0.12), (0.35, 0.5, 0.09), (0.1, -0.2, 0.13), (-0.5, -0.45, 0.1),
+                                       (0.55, -0.4, 0.11)]):
+            ball(root, f"SM_Pelt_Wart{i}", (x, z), r, "hide", y=-0.08, squash=0.6)
+        for i in range(4):
+            z = 0.25 - 0.18 * i
+            rod(root, f"SM_Pelt_Stitch{i}", (0.15, z), (0.4, z - 0.08), 0.03, "string", y=-0.1, segs=6)
+        rod(root, "SM_Pelt_Tear", (0.28, 0.3), (0.28, -0.35), 0.03, "dark", y=-0.09, segs=6)
+    return (20, 0, -12)
+
+
+def vial(root, liquid="potion"):
+    cyl(root, "SM_Vial_Liquid", (0, 0, -0.9), (0, 0, 0.15), 0.32, liquid)
+    cyl(root, "SM_Vial_Glass", (0, 0, 0.15), (0, 0, 0.42), 0.32, "glass", r1=0.18)
+    cyl(root, "SM_Vial_Neck", (0, 0, 0.42), (0, 0, 0.72), 0.14, "glass")
+    cyl(root, "SM_Vial_Cork", (0, 0, 0.72), (0, 0, 0.98), 0.13, "wood", r1=0.16)
+    cyl(root, "SM_Vial_Label", (0, 0, -0.55), (0, 0, -0.15), 0.335, "parchment")
+    return (6, 0, -12)
+
+
+def elixir(root):
+    ball(root, "SM_Elixir", (0, -0.3), 0.62, "moon")
+    cyl(root, "SM_Elixir_Neck", (0, 0, 0.2), (0, 0, 0.62), 0.16, "glass")
+    cyl(root, "SM_Elixir_Stopper", (0, 0, 0.62), (0, 0, 0.88), 0.14, "silver", r1=0.2)
+    for i, ang in enumerate((150, 30, 100)):
+        leaf(root, f"SM_Elixir_Petal{i}", (0, 0.42), ang, 0.42, 0.14, "petal", y=-0.2, ridge=0.05)
+    return (6, 0, -10)
+
+
+# Health potions ----------------------------------------------------------------------------
+# Ten tiers, Tiny to Divine. The cheap ones are small, plain and murky: a stubby vial with a
+# crooked cork, a little bottle tied with twine. Each tier is bigger and fancier (a paper tag,
+# a wax seal, an iron cap, bronze fittings, a faceted bottle with a silver stopper) until the
+# draught glows and the bottle is gold, crystal and rubies, ending in a winged crystal heart.
+POTION_RAMPS = {
+    "heal_cheap": (["#1e080a", "#360e10", "#561616", "#762018", "#94301e", "#ae4628"], False, False),
+    "heal":       (["#2a060c", "#520c14", "#86141c", "#b82226", "#e0443a", "#f8806a"], True, False),
+    "heal_glow":  (["#3a0612", "#700c1c", "#a8162a", "#dc2c38", "#ff6466", "#ffc0b4"], True, True),
+    "glass_cheap":(["#141a14", "#222c22", "#38463a", "#566656", "#788a74"], True, False),
+    "crystal":    (["#28324a", "#46587a", "#7890b4", "#acc4e0", "#e2f0fc"], True, False),
+    "wax":        (["#2a0608", "#4a0c10", "#701418", "#982420", "#b83a2a"], False, False),
+    "ruby":       (["#2a0408", "#560a12", "#8a1020", "#c41c30", "#f04a58", "#ffb0b0"], True, False),
+}
+RAMPS.update(POTION_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in POTION_RAMPS.items()})
+
+
+def meridian(root, name, c, r, phi, key, rr=0.04, lat=(-70, 70), n=8):
+    """A band running over the front of a sphere (centre c = (x, z)) from bottom to top, phi
+    degrees round from the front."""
+    p = math.radians(phi)
+    pts = [(c[0] + r * math.cos(t) * math.sin(p), -r * math.cos(t) * math.cos(p), c[1] + r * math.sin(t))
+           for t in (math.radians(lat[0] + (lat[1] - lat[0]) * i / n) for i in range(n + 1))]
+    for i in range(n):
+        cyl(root, f"{name}{i}", pts[i], pts[i + 1], rr, key, segs=6)
+
+
+def potion_tiny(root):
+    # A stubby, half-full vial of murky brew with a cork pushed in crooked.
+    cyl(root, "SM_P_Liquid", (0, 0, -0.45), (0, 0, -0.05), 0.24, "heal_cheap")
+    cyl(root, "SM_P_Glass", (0, 0, -0.05), (0, 0, 0.3), 0.24, "glass_cheap", r1=0.19)
+    cyl(root, "SM_P_Neck", (0, 0, 0.28), (0, 0, 0.42), 0.12, "glass_cheap")
+    cyl(root, "SM_P_Cork", (0, 0, 0.38), (0.05, 0, 0.62), 0.1, "wood", r1=0.13)
+
+
+def potion_minor(root):
+    # A small round bottle, the cork tied down with twine.
+    ball(root, "SM_P_Body", (0, -0.25), 0.4, "heal_cheap", squash=0.9)
+    cyl(root, "SM_P_Neck", (0, 0, 0.08), (0, 0, 0.38), 0.13, "glass_cheap")
+    cyl(root, "SM_P_Lip", (0, 0, 0.34), (0, 0, 0.42), 0.17, "glass_cheap")
+    cyl(root, "SM_P_Cork", (0, 0, 0.4), (0, 0, 0.6), 0.12, "wood", r1=0.14)
+    torus(root, "SM_P_Twine", (0, 0, 0.24), 0.15, 0.035, "string", axis="z")
+    rod(root, "SM_P_TwineEnd", (0.13, 0.24), (0.24, 0.02), 0.03, "string", y=-0.12, segs=6)
+
+
+def potion_small(root):
+    # A pear-shaped flask of proper red, with a paper tag on a string.
+    blob(root, "SM_P_Body", (0, 0, -0.3), 0.42, "heal", scale=(1, 1, 1.1))
+    cyl(root, "SM_P_Shoulder", (0, 0, 0.02), (0, 0, 0.3), 0.3, "glass", r1=0.13)
+    cyl(root, "SM_P_Neck", (0, 0, 0.3), (0, 0, 0.55), 0.12, "glass")
+    cyl(root, "SM_P_Lip", (0, 0, 0.52), (0, 0, 0.6), 0.16, "glass")
+    cyl(root, "SM_P_Cork", (0, 0, 0.58), (0, 0, 0.78), 0.12, "wood", r1=0.15)
+    torus(root, "SM_P_String", (0, 0, 0.42), 0.14, 0.03, "string", axis="z")
+    rod(root, "SM_P_TagString", (0.14, 0.42), (0.34, 0.08), 0.025, "string", y=-0.3, segs=6)
+    slab(root, "SM_P_Tag", [(0.24, 0.1), (0.5, 0.1), (0.54, -0.24), (0.28, -0.24)], "parchment", 0.04,
+         y=-0.48, bevel=0.01)
+
+
+def potion_medium(root):
+    # A round-bottomed flask with a label, the cork sealed under dripping red wax.
+    ball(root, "SM_P_Body", (0, -0.3), 0.52, "heal")
+    cyl(root, "SM_P_Neck", (0, 0, 0.1), (0, 0, 0.62), 0.14, "glass")
+    cyl(root, "SM_P_Lip", (0, 0, 0.58), (0, 0, 0.66), 0.19, "glass")
+    cyl(root, "SM_P_Cork", (0, 0, 0.64), (0, 0, 0.8), 0.13, "wood", r1=0.15)
+    cyl(root, "SM_P_Wax", (0, 0, 0.74), (0, 0, 0.92), 0.2, "wax", r1=0.17)
+    for i, (x0, x1, z1) in enumerate([(-0.15, -0.17, 0.5), (0.11, 0.13, 0.58), (0.0, 0.01, 0.46)]):
+        rod(root, f"SM_P_Drip{i}", (x0, 0.78), (x1, z1), 0.05, "wax", y=-0.13, segs=6)
+    slab(root, "SM_P_Label", [(-0.3, -0.14), (0.3, -0.14), (0.3, -0.44), (-0.3, -0.44)], "parchment", 0.04,
+         y=-0.52, bevel=0.01)
+
+
+def potion_large(root):
+    # A big flask under an iron screw cap, with a red-cross label.
+    ball(root, "SM_P_Body", (0, -0.25), 0.62, "heal", squash=0.95)
+    cyl(root, "SM_P_Neck", (0, 0, 0.2), (0, 0, 0.66), 0.15, "glass")
+    torus(root, "SM_P_Collar", (0, 0, 0.32), 0.17, 0.05, "iron", axis="z")
+    cyl(root, "SM_P_Cap", (0, 0, 0.62), (0, 0, 0.86), 0.21, "iron", segs=10, smooth=False)
+    ball(root, "SM_P_Knob", (0, 0.92), 0.1, "iron")
+    slab(root, "SM_P_Label", [(-0.34, -0.04), (0.34, -0.04), (0.34, -0.44), (-0.34, -0.44)], "parchment", 0.04,
+         y=-0.6, bevel=0.01)
+    slab(root, "SM_P_CrossV", [(-0.08, -0.06), (0.08, -0.06), (0.08, -0.42), (-0.08, -0.42)], "cloth_red", 0.03,
+         y=-0.63, bevel=0)
+    slab(root, "SM_P_CrossH", [(-0.2, -0.16), (0.2, -0.16), (0.2, -0.32), (-0.2, -0.32)], "cloth_red", 0.03,
+         y=-0.63, bevel=0)
+
+
+def potion_greater(root):
+    # A tall flask on a bronze foot, with bronze bands, a knobbed bronze stopper and a heart badge.
+    cyl(root, "SM_P_Foot", (0, 0, -1.0), (0, 0, -0.86), 0.42, "bronze", r1=0.32)
+    blob(root, "SM_P_Body", (0, 0, -0.35), 0.55, "heal", scale=(1, 1, 1.05))
+    torus(root, "SM_P_Belt", (0, 0, -0.62), 0.47, 0.05, "bronze", axis="z")
+    cyl(root, "SM_P_Neck", (0, 0, 0.12), (0, 0, 0.62), 0.15, "glass")
+    torus(root, "SM_P_Collar", (0, 0, 0.2), 0.17, 0.055, "bronze", axis="z")
+    cyl(root, "SM_P_Lip", (0, 0, 0.56), (0, 0, 0.7), 0.19, "bronze")
+    ball(root, "SM_P_Knob", (0, 0.84), 0.15, "bronze")
+    coin(root, "SM_P_Badge", (0, -0.3), 0.21, "bronze", thick=0.06, y=-0.55)
+    slab(root, "SM_P_Heart", heart(0, -0.26, 0.42), "cloth_red", 0.04, y=-0.59, bevel=0.01)
+
+
+def potion_superior(root):
+    # A faceted bottle of glowing draught, crystal shoulders, silver foot, bands and stopper.
+    cyl(root, "SM_P_Foot", (0, 0, -1.0), (0, 0, -0.9), 0.36, "silver", r1=0.3, segs=8, smooth=False)
+    cyl(root, "SM_P_Body", (0, 0, -0.9), (0, 0, -0.05), 0.42, "heal_glow", segs=8, smooth=False)
+    cyl(root, "SM_P_Shoulder", (0, 0, -0.05), (0, 0, 0.27), 0.42, "crystal", r1=0.14, segs=8, smooth=False)
+    torus(root, "SM_P_Band", (0, 0, -0.05), 0.43, 0.04, "silver", axis="z")
+    cyl(root, "SM_P_Neck", (0, 0, 0.25), (0, 0, 0.6), 0.13, "crystal", segs=8, smooth=False)
+    cyl(root, "SM_P_Collar", (0, 0, 0.55), (0, 0, 0.66), 0.18, "silver", segs=8, smooth=False)
+    ball(root, "SM_P_Stopper", (0, 0.8), 0.17, "silver")
+    cyl(root, "SM_P_Tip", (0, 0, 0.92), (0, 0, 1.12), 0.08, "silver", r1=0.0)
+    slab(root, "SM_P_Crest", [(0, -0.22), (0.14, -0.45), (0, -0.68), (-0.14, -0.45)], "silver", 0.04,
+         y=-0.43, bevel=0.01)
+
+
+def potion_grand(root):
+    # A tall glowing decanter on a gold stem, a ruby set in gold, a cut crystal stopper.
+    cyl(root, "SM_P_Base", (0, 0, -1.0), (0, 0, -0.88), 0.46, "gold", r1=0.32)
+    cyl(root, "SM_P_Stem", (0, 0, -0.9), (0, 0, -0.68), 0.13, "gold", r1=0.2)
+    blob(root, "SM_P_Body", (0, 0, -0.18), 0.56, "heal_glow", scale=(0.95, 1, 1.15))
+    cyl(root, "SM_P_Shoulder", (0, 0, 0.25), (0, 0, 0.6), 0.3, "crystal", r1=0.12)
+    cyl(root, "SM_P_Neck", (0, 0, 0.55), (0, 0, 0.78), 0.12, "crystal")
+    torus(root, "SM_P_Collar", (0, 0, 0.62), 0.14, 0.05, "gold", axis="z")
+    cyl(root, "SM_P_Lip", (0, 0, 0.76), (0, 0, 0.86), 0.18, "gold")
+    crystal(root, "SM_P_Stopper", (0, 0, 0.84), (0, 0, 1), 0.5, 0.17, "crystal")
+    coin(root, "SM_P_Setting", (0, -0.2), 0.21, "gold", thick=0.08, y=-0.58)
+    ball(root, "SM_P_Ruby", (0, -0.2), 0.14, "ruby", y=-0.64, squash=0.6)
+
+
+def potion_royal(root):
+    # A round glowing bottle in a gold cage, a gold crown for a stopper, rubies front and top.
+    cyl(root, "SM_P_Base", (0, 0, -1.0), (0, 0, -0.9), 0.5, "gold", r1=0.4)
+    cyl(root, "SM_P_Stem", (0, 0, -0.92), (0, 0, -0.76), 0.2, "gold", r1=0.3)
+    ball(root, "SM_P_Body", (0, -0.2), 0.62, "heal_glow")
+    torus(root, "SM_P_Belt", (0, 0, -0.2), 0.62, 0.045, "gold", axis="z")
+    for i, phi in enumerate((-40, 40)):
+        meridian(root, f"SM_P_Cage{i}_", (0, -0.2), 0.63, phi, "gold")
+    cyl(root, "SM_P_Neck", (0, 0, 0.3), (0, 0, 0.6), 0.15, "crystal")
+    cyl(root, "SM_P_Collar", (0, 0, 0.55), (0, 0, 0.66), 0.2, "gold")
+    cyl(root, "SM_P_Crown", (0, 0, 0.66), (0, 0, 0.8), 0.24, "gold", r1=0.27)
+    for i, (x, h) in enumerate([(-0.19, 0.2), (0.0, 0.28), (0.19, 0.2)]):
+        cyl(root, f"SM_P_Point{i}", (x, -0.05, 0.78), (x, -0.05, 0.78 + h), 0.07, "gold", r1=0.0, segs=8)
+        ball(root, f"SM_P_PointTip{i}", (x, 0.8 + h), 0.045, "gold", y=-0.05)
+    ball(root, "SM_P_CrownRuby", (0, 0.73), 0.07, "ruby", y=-0.25)
+    coin(root, "SM_P_Setting", (0, -0.2), 0.2, "gold", thick=0.08, y=-0.62)
+    ball(root, "SM_P_Ruby", (0, -0.2), 0.14, "ruby", y=-0.68, squash=0.6)
+
+
+def potion_divine(root):
+    # A glowing crystal heart rimmed in gold, white feathered wings, a ruby stopper and a halo.
+    for side in (-1, 1):
+        for i, (ang, length) in enumerate([(8, 0.78), (32, 0.94), (56, 0.78)]):
+            a = ang if side > 0 else 180 - ang
+            leaf(root, f"SM_P_Wing{side}_{i}", (side * 0.48, -0.1), a, length, 0.19, "petal", y=0.12, ridge=0.05)
+    slab(root, "SM_P_Rim", heart(0, -0.25, 2.05), "gold", 0.36, y=0.06, bevel=0.05)
+    slab(root, "SM_P_Body", heart(0, -0.25, 1.85), "heal_glow", 0.5, bevel=0.1)
+    cyl(root, "SM_P_Neck", (0, 0, 0.12), (0, 0, 0.5), 0.13, "crystal")
+    cyl(root, "SM_P_Collar", (0, 0, 0.44), (0, 0, 0.56), 0.18, "gold")
+    torus(root, "SM_P_Halo", (0, 0.25, 0.8), 0.3, 0.04, "gold", axis="y")
+    ball(root, "SM_P_Stopper", (0, 0.7), 0.15, "ruby")
+    cyl(root, "SM_P_Tip", (0, 0, 0.8), (0, 0, 0.98), 0.07, "ruby", r1=0.0)
+
+
+def fit_potion(root, span):
+    """Scales the bottle to `span` (2.0 fills the icon) and centres it, then adds an invisible
+    2x2 pad so frame() keeps the same scale for every tier: the cheap potions stay small."""
+    bpy.context.view_layer.update()
+    xs, zs = [], []
+    for o in root.children:
+        for v in o.bound_box:
+            xs.append(v[0])
+            zs.append(v[2])
+    s = span / max(max(xs) - min(xs), max(zs) - min(zs))
+    cx, cz = (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2
+    for o in root.children:
+        o.scale = (s, s, s)
+        o.location = (-cx * s, 0, -cz * s)
+    bm = bmesh.new()
+    for x, z in ((-1, -1), (1, 1)):
+        bm.verts.new((x, 0, z))
+    new_obj("SM_P_Pad", bm, root)     # vertices only: nothing renders
+
+
+# id prefix (<tier>_health_potion), bottle and its size; smallest and cheapest first.
+HEALTH_POTIONS = [("tiny", potion_tiny, 0.86), ("minor", potion_minor, 1.0), ("small", potion_small, 1.14),
+                  ("medium", potion_medium, 1.28), ("large", potion_large, 1.42), ("greater", potion_greater, 1.56),
+                  ("superior", potion_superior, 1.7), ("grand", potion_grand, 1.84), ("royal", potion_royal, 1.94),
+                  ("divine", potion_divine, 2.0)]
+
+
+def health_potion(root, build, span):
+    build(root)
+    fit_potion(root, span)
+    return (6, 0, -10)
+
+
+# Crops and seeds ---------------------------------------------------------------------------
+def cabbage(root):
+    # A round, pale head sitting in a cup of dark outer leaves.
+    for i, (x, ang) in enumerate([(-0.4, 178), (0.4, 2)]):
+        leaf(root, f"SM_Cabbage_Back{i}", (x, -0.42), ang, 0.6, 0.3, "greendark", y=0.3, ridge=0.12, n=10)
+    ball(root, "SM_Cabbage_Head", (0, 0.1), 0.7, "cabbage")
+    for i, (x, ang) in enumerate([(-0.15, 148), (0.15, 32)]):
+        leaf(root, f"SM_Cabbage_Wrap{i}", (x, -0.62), ang, 0.85, 0.4, "greendark", y=-0.45, ridge=0.14, n=10)
+    return 0
+
+
+def carrot(root):
+    cyl(root, "SM_Carrot", (0, 0, 0.42), (0, 0, -1.0), 0.3, "carrot", r1=0.03)
+    for i, z in enumerate((0.1, -0.25, -0.55)):
+        r = 0.3 * (1 - (0.42 - z) / 1.42)
+        rod(root, f"SM_Carrot_Ring{i}", (-r * 0.8, z), (r * 0.4, z - 0.04), 0.02, "potato", y=-r * 0.95, segs=6)
+    for i, ang in enumerate((60, 85, 110, 135)):
+        leaf(root, f"SM_Carrot_Leaf{i}", (0, 0.42), ang, 0.7, 0.14, "mint", y=0.0, ridge=0.06)
+    return -25
+
+
+def corn(root):
+    for i, ang in enumerate((60, 120)):
+        leaf(root, f"SM_Corn_HuskBack{i}", (0, -0.6), ang, 1.05, 0.28, "husk", y=0.25, ridge=0.1)
+    blob(root, "SM_Corn_Cob", (0, 0, 0.1), 0.5, "corn", (0.72, 0.72, 1.6))
+    for i, ang in enumerate((70, 110)):
+        leaf(root, f"SM_Corn_Husk{i}", (0.0, -0.8), ang, 0.8, 0.2, "husk", y=-0.42, ridge=0.1)
+    for i, x in enumerate((-0.06, 0.02, 0.1)):
+        rod(root, f"SM_Corn_Silk{i}", (0, 0.78), (x * 3, 1.05), 0.025, "wheat", y=0.0, segs=6)
+    return 30
+
+
+def potato(root):
+    scale = (1.25, 0.85, 0.9)
+    rock(root, "SM_Potato_Back", (-0.75, 0.4, -0.35), 0.5, "potato", (1.2, 0.9, 0.85), seed=3, jitter=(0.9, 1.08))
+    rock(root, "SM_Potato", (0.1, 0, 0), 0.72, "potato", scale, seed=7, jitter=(0.9, 1.08))
+    for i, (dx, dz) in enumerate([(-0.4, 0.3), (0.35, -0.1), (0.0, 0.5), (-0.1, -0.4)]):
+        c = Vector(on_rock(scale, dx, dz, 0.72)) + Vector((0.1, 0, 0))
+        blob(root, f"SM_Potato_Eye{i}", c, 0.06, "soil", (1, 0.5, 1))
+    return (10, 0, 15)
+
+
+def pumpkin(root):
+    blob(root, "SM_Pumpkin", (0, 0, -0.1), 0.75, "pumpkin", (1.25, 1.0, 0.8))
+    for i, (x, y, s) in enumerate([(-0.5, -0.12, 0.68), (0.5, -0.12, 0.68), (0.0, -0.2, 0.62)]):
+        blob(root, f"SM_Pumpkin_Rib{i}", (x, y, -0.1), 0.6, "pumpkin", (s, 0.9, 0.95))
+    cyl(root, "SM_Pumpkin_Stem", (0, 0, 0.45), (0.1, 0, 0.85), 0.1, "twig", r1=0.07)
+    leaf(root, "SM_Pumpkin_Leaf", (0.08, 0.55), 15, 0.62, 0.26, "greendark", y=-0.2, ridge=0.1)
+    return (12, 0, -10)
+
+
+def wheat(root):
+    # A small sheaf: five stalks crossing at the tie, fanning out to plump ears of grain.
+    tie = (0.0, -0.45)
+    for i, ang in enumerate((125, 107, 90, 73, 55)):
+        top = (tie[0] + 0.72 * math.cos(math.radians(ang)), tie[1] + 0.72 * math.sin(math.radians(ang)))
+        foot = (tie[0] - 0.5 * math.cos(math.radians(ang)), tie[1] - 0.5 * math.sin(math.radians(ang)))
+        rod(root, f"SM_Wheat_Stalk{i}", foot, top, 0.045, "wheat", y=0.05 * (i % 2), segs=6)
+        leaf(root, f"SM_Wheat_Head{i}", top, ang, 0.58, 0.15, "wheat", y=-0.05 * (i % 2), ridge=0.07)
+    rod(root, "SM_Wheat_Tie", (-0.2, -0.45), (0.2, -0.45), 0.1, "string", y=-0.12)
+    return 0
+
+
+SEEDS = {"cabbage": ("cabbage", "round"), "carrot": ("carrot", "grain"), "corn": ("corn", "kernel"),
+         "potato": ("potato", "spud"), "pumpkin": ("petal", "flat"), "wheat": ("wheat", "grain")}
+
+
+def seed_pouch(root, crop):
+    key, shape = SEEDS[crop]
+    blob(root, "SM_Pouch", (0.15, 0, -0.25), 0.62, "burlap", (1, 0.85, 0.95))
+    cyl(root, "SM_Pouch_Neck", (0.15, 0, 0.25), (0.15, 0, 0.55), 0.22, "burlap", r1=0.3)
+    blob(root, "SM_Pouch_Ruffle", (0.15, 0, 0.62), 0.3, "burlap", (1.15, 0.8, 0.45))
+    cyl(root, "SM_Pouch_Tie", (0.15, 0, 0.3), (0.15, 0, 0.42), 0.25, "string")
+    spots = [(-0.55, -0.75), (-0.28, -0.84), (-0.78, -0.55), (-0.02, -0.88), (-0.5, -0.48)]
+    if shape == "spud":
+        rock(root, "SM_Seed_Spud", (-0.45, -0.6, -0.62), 0.32, "potato", (1.2, 0.9, 0.9), seed=5, jitter=(0.9, 1.08))
+        leaf(root, "SM_Seed_Sprout", (-0.45, -0.38), 110, 0.38, 0.13, "mint", y=-0.7, ridge=0.05)
+        leaf(root, "SM_Seed_Sprout2", (-0.42, -0.38), 60, 0.3, 0.11, "mint", y=-0.7, ridge=0.05)
+        return (10, 0, -8)
+    size = {"round": (0.11, (1, 1, 1)), "grain": (0.1, (1.6, 0.9, 0.8)), "kernel": (0.12, (1, 0.8, 1.15)),
+            "flat": (0.13, (1.5, 0.5, 1.0))}[shape]
+    for i, (x, z) in enumerate(spots):
+        blob(root, f"SM_Seed{i}", (x, -0.62, z), size[0], key, size[1])
+    for i, (x, z) in enumerate([(0.05, 0.72), (0.25, 0.7), (0.15, 0.78)]):
+        blob(root, f"SM_Seed_Top{i}", (x, -0.05, z), size[0], key, size[1])
+    return (10, 0, -8)
+
+
+# The Quests and Shop buttons ---------------------------------------------------------------
+def prop_scroll(root):
+    # Quests: a parchment scroll, unrolled between two rods, lines of ink and a red wax seal.
+    slab(root, "SM_Scroll_Sheet", [(-0.6, 0.78), (0.6, 0.78), (0.6, -0.78), (-0.6, -0.78)], "parchment", 0.05,
+         bevel=0.01)
+    for i, z in enumerate((0.82, -0.82)):
+        cyl(root, f"SM_Scroll_Roll{i}", (-0.72, 0, z), (0.72, 0, z), 0.16, "parchment")
+        for side in (-1, 1):
+            cyl(root, f"SM_Scroll_Knob{i}{side}", (side * 0.72, 0, z), (side * 0.86, 0, z), 0.1, "wood")
+    for i, (z, w) in enumerate([(0.45, 0.42), (0.22, 0.38), (-0.01, 0.42), (-0.24, 0.2)]):
+        rod(root, f"SM_Scroll_Ink{i}", (-0.4, z), (-0.4 + 2 * w, z), 0.03, "soil", y=-0.04, segs=6)
+    ball(root, "SM_Scroll_Seal", (0.26, -0.45), 0.2, "bloodstone", y=-0.07, squash=0.45)
+    for i, (dx, ang) in enumerate([(0.18, -105), (0.3, -75)]):
+        leaf(root, f"SM_Scroll_Ribbon{i}", (dx, -0.55), ang, 0.42, 0.08, "cloth_red", y=-0.04, ridge=0.02)
+    return (8, -12, -10)
+
+
+def prop_purse(root):
+    # Shop: a fat leather coin purse tied at the neck, gold coins stacked and spilling beside it.
+    blob(root, "SM_Purse", (-0.2, 0, -0.25), 0.68, "leather", (1, 0.85, 0.92))
+    cyl(root, "SM_Purse_Neck", (-0.2, 0, 0.25), (-0.2, 0, 0.55), 0.24, "leather", r1=0.32)
+    blob(root, "SM_Purse_Ruffle", (-0.2, 0, 0.62), 0.32, "leather", (1.15, 0.8, 0.45))
+    cyl(root, "SM_Purse_Tie", (-0.2, 0, 0.3), (-0.2, 0, 0.42), 0.27, "string")
+    for i in range(3):
+        cyl(root, f"SM_Purse_Coins{i}", (0.62, -0.25, -0.88 + 0.15 * i), (0.62, -0.25, -0.77 + 0.15 * i), 0.3,
+            "gold")
+    coin(root, "SM_Purse_Coin", (0.12, -0.72), 0.26, "gold", thick=0.08, y=-0.72)
+    blob(root, "SM_Purse_Mark", (-0.2, -0.58, -0.25), 0.16, "gold", (1, 0.3, 1))
+    return (10, 0, -8)
+
+
+GEAR = {
+    "alchemy": dict(
+        helmet_kit=lambda r: hood(r, "cloth_purple", "glass", gem="potion"),
+        chest_kit=lambda r: torso(r, "cloth_purple", "leather", kind="coat", extra=lambda r: [
+            ball(r, f"SM_Vial{i}", (x, -0.46), 0.09, k, y=-0.3) for i, (x, k) in
+            enumerate([(-0.36, "potion"), (0.32, "aether"), (0.44, "slime")])]),
+        legs_kit=lambda r: legs(r, "cloth_purple", "leather", extra=lambda r: [
+            ball(r, f"SM_Stain{i}", (x, z), s, k, y=-0.23, squash=0.3) for i, (x, z, s, k) in
+            enumerate([(-0.35, 0.1, 0.12, "potion"), (0.4, -0.35, 0.1, "slime"), (-0.42, -0.55, 0.08, "aether")])]),
+        boots_kit=lambda r: boots(r, "cloth_purple", "leather", kind="shoe"),
+        tool_kit=lambda r: mortar(r, "rock", "rockdark", "moon", "silver"),
+        accessory_kit=lambda r: amulet(r, "silver", "silver", "aether", shape="wings"),
+    ),
+    "cooking": dict(
+        helmet_kit=lambda r: cap(r, "cloth_red", "cloth_cream", "bandana"),
+        chest_kit=lambda r: torso(r, "cloth_cream", "cloth_red", kind="apron"),
+        legs_kit=lambda r: legs(r, "cloth_canvas", "cloth_cream", extra=lambda r: [
+            ball(r, f"SM_Flour{i}", (x, z), 0.07, "petal", y=-0.23, squash=0.3) for i, (x, z) in
+            enumerate([(-0.4, 0.4), (-0.3, 0.2), (0.35, 0.1), (0.45, -0.3), (-0.45, -0.4)])]),
+        boots_kit=lambda r: boots(r, "wood", "leather", kind="clog"),
+        tool_kit=lambda r: pan(r, "copper", "wood", floor="dark"),
+        accessory_kit=lambda r: ladle(r, "gold"),
+    ),
+    "defence": dict(
+        helmet_kit=lambda r: helm(r, "metal", "gold", face="nasal", crest="ridge"),
+        chest_kit=lambda r: torso(r, "metal", "gold", kind="plate"),
+        legs_kit=lambda r: legs(r, "metal", "gold", kind="plate"),
+        boots_kit=lambda r: boots(r, "metal", "gold", kind="plate"),
+        tool_kit=lambda r: tower_shield(r, "shield", "metal", "gold"),
+        accessory_kit=lambda r: amulet(r, "gold", "gold", "moon", shape="medallion"),
+    ),
+    "farming": dict(
+        helmet_kit=lambda r: cap(r, "cloth_straw", "cloth_red", "wide"),
+        chest_kit=lambda r: torso(r, "husk", "cloth_straw", kind="tunic"),
+        legs_kit=lambda r: legs(r, "cloth_canvas", "leather", extra=lambda r: [
+            slab(r, f"SM_Patch{side}", [(side * 0.24, -0.1), (side * 0.52, -0.1), (side * 0.52, -0.38),
+                                        (side * 0.24, -0.38)], "soil", 0.03, y=-0.235, bevel=0) for side in (-1, 1)]),
+        boots_kit=lambda r: boots(r, "leather", "greendark", extra=lambda r: [
+            ball(r, f"SM_Dew{i}", (x, z), 0.08, "glass", y=-0.42) for i, (x, z) in
+            enumerate([(0.25, -0.05), (0.55, -0.3), (-0.15, 0.5)])]),
+        tool_kit=lambda r: spade(r, "silver", "wood", gem="moon"),
+        accessory_kit=lambda r: amulet(r, "string", "wheat", "renewal", shape="disc"),
+    ),
+    "fishing": dict(
+        helmet_kit=lambda r: cap(r, "oilskin", "cloth_navy", "souwester"),
+        chest_kit=lambda r: torso(r, "cloth_navy", "cloth_cream", kind="coat"),
+        legs_kit=lambda r: legs(r, "cloth_navy", "leather", kind="waders"),
+        boots_kit=lambda r: boots(r, "cloth_forest", "leather", extra=lambda r: [
+            leaf(r, f"SM_Reed{i}", (x, -0.6), ang, 1.3, 0.07, "husk", y=0.6, ridge=0.03) for i, (x, ang) in
+            enumerate([(-0.6, 95), (0.65, 80)])]),
+        tool_kit=lambda r: fishing_rod(r, "bark_birch", "silver", "moon"),
+        accessory_kit=pearl_shell,
+    ),
+    "herbalism": dict(
+        helmet_kit=lambda r: circlet(r, "mint", "greendark", ["petal", "lavender"]),
+        chest_kit=lambda r: torso(r, "greendark", "twig", kind="mantle", gem="emerald", extra=lambda r: [
+            leaf(r, f"SM_Mantle_Leaf{i}", (x, 0.6), ang, 0.45, 0.16, "mint", y=-0.22, ridge=0.06) for i, (x, ang) in
+            enumerate([(-0.6, 150), (-0.65, 110), (0.6, 30), (0.65, 70)])]),
+        legs_kit=lambda r: legs(r, "cloth_forest", "twig", extra=lambda r: [
+            leaf(r, f"SM_Legs_Leaf{i}", (x, 0.75), ang, 0.45, 0.15, "mint", y=-0.26, ridge=0.06) for i, (x, ang) in
+            enumerate([(-0.5, 220), (0.5, -40)])]),
+        boots_kit=lambda r: boots(r, "twig", "cloth_forest", extra=lambda r: leaf(r, "SM_Boot_Leaf", (0.15, 0.55), 30, 0.45, 0.16, "mint", y=-0.45, ridge=0.06)),
+        tool_kit=lambda r: sickle(r, "silver", "wood", flower="starbloom"),
+        accessory_kit=seed_of_renewal,
+    ),
+    "magic": dict(
+        helmet_kit=lambda r: hood(r, "cloth_star", "gold", gem="moon", eyes="orb"),
+        chest_kit=lambda r: torso(r, "cloth_star", "gold", kind="mantle", gem="orb", extra=lambda r: [
+            ball(r, f"SM_Star{i}", (x, z), 0.06, "moon", y=-0.21) for i, (x, z) in
+            enumerate([(-0.6, 0.2), (0.55, -0.1), (-0.45, -0.6), (0.7, -0.7), (0.4, 0.4)])]),
+        legs_kit=lambda r: legs(r, "cloth_star", "gold", extra=lambda r: [
+            slab(r, "SM_Comet", lens(-0.1, 0.55, 0.06), "orb", 0.02, y=-0.24, bevel=0),
+            ball(r, "SM_Comet_Head", (0.5, -0.45), 0.1, "moon", y=-0.25)]),
+        boots_kit=lambda r: boots(r, "cloth_star", "gold", kind="shoe", extra=lambda r: [
+            ball(r, f"SM_Cloud{i}", (x, -0.75), s, "petal", y=-0.45) for i, (x, s) in
+            enumerate([(-0.35, 0.2), (0.0, 0.25), (0.38, 0.22), (0.7, 0.16)])]),
+        tool_kit=lambda r: staff(r, "bark_elderwood", "quartz", prism=True),
+        accessory_kit=lambda r: orb_stand(r, "orb", "gold"),
+    ),
+    "melee": dict(
+        helmet_kit=lambda r: helm(r, "metal", "cloth_red", face="visor", crest="plume"),
+        chest_kit=lambda r: torso(r, "iron", "cloth_red", kind="plate"),
+        legs_kit=lambda r: legs(r, "leather", "metal", kind="plate"),
+        boots_kit=lambda r: boots(r, "leather", "metal"),
+        tool_kit=lambda r: sword(r, "silver", "gold", "leather", gem="bloodstone"),
+        accessory_kit=lambda r: brooch(r, "gold", "bloodstone"),
+    ),
+    "mining": dict(
+        helmet_kit=lambda r: helm(r, "bronze", "iron", face="open", lamp=True),
+        chest_kit=lambda r: torso(r, "iron", "leather", kind="hauberk"),
+        legs_kit=lambda r: legs(r, "rust", "leather", extra=lambda r: [
+            slab(r, f"SM_Patch{side}", [(side * 0.22, -0.08), (side * 0.54, -0.08), (side * 0.54, -0.4),
+                                        (side * 0.22, -0.4)], "rock", 0.03, y=-0.235, bevel=0) for side in (-1, 1)]),
+        boots_kit=lambda r: boots(r, "leather", "iron", sole="iron"),
+        tool_kit=lambda r: pickaxe(r, "metal", "wood", gem="voidstone"),
+        accessory_kit=lambda r: loupe(r, "gold", "glass", "wood"),
+    ),
+    "ranged": dict(
+        helmet_kit=lambda r: hood(r, "cloth_forest", "leather", feather="petal"),
+        chest_kit=lambda r: torso(r, "leather", "cloth_forest", kind="tunic", extra=lambda r:
+                                  rod(r, "SM_Quiver_Strap", (0.45, 0.82), (-0.5, -0.2), 0.06, "twig", y=-0.28)),
+        legs_kit=lambda r: legs(r, "cloth_forest", "leather", extra=lambda r: [
+            slab(r, f"SM_Guard{side}", [(side * 0.18, 0.1), (side * 0.6, 0.1), (side * 0.6, -0.6),
+                                        (side * 0.18, -0.6)], "leather", 0.03, y=-0.235, bevel=0.01)
+            for side in (-1, 1)]),
+        boots_kit=lambda r: boots(r, "leather", "cloth_forest", extra=lambda r:
+                                  leaf(r, "SM_Boot_Wing", (0.0, 0.45), 160, 0.6, 0.16, "petal", y=-0.45, ridge=0.04)),
+        tool_kit=lambda r: bow(r, "bark_ghostwood", "leather", wrap="aether"),
+        accessory_kit=lambda r: amulet(r, "string", "gold", "petal", shape="feather"),
+    ),
+    "smithing": dict(
+        helmet_kit=lambda r: hood(r, "iron", "leather", gem="hot"),
+        chest_kit=lambda r: torso(r, "leather", "iron", kind="apron", extra=lambda r: [
+            ball(r, f"SM_Ember{i}", (x, z), 0.06, "hot", y=-0.09, squash=0.4) for i, (x, z) in
+            enumerate([(-0.3, 0.2), (0.4, -0.1), (-0.5, -0.85), (0.2, 0.45)])]),
+        legs_kit=lambda r: legs(r, "iron", "leather", kind="plate"),
+        boots_kit=lambda r: boots(r, "coal", "rust", sole="hot"),
+        tool_kit=lambda r: hammer(r, "metal", "wood", "gold", rune="hot"),
+        accessory_kit=forge_heart,
+    ),
+    "woodcutting": dict(
+        helmet_kit=lambda r: hood(r, "bark_oak", "greendark", leaf_key="mint"),
+        chest_kit=lambda r: torso(r, "thyme", "bark_oak", kind="coat"),
+        legs_kit=lambda r: legs(r, "greendark", "leather", extra=lambda r: [
+            leaf(r, f"SM_Fern{i}", (x, z), ang, 0.5, 0.13, "mint", y=-0.25, ridge=0.05) for i, (x, z, ang) in
+            enumerate([(-0.5, 0.6, 250), (0.45, 0.1, -60), (-0.35, -0.3, 260)])]),
+        boots_kit=lambda r: boots(r, "leather", "green", extra=lambda r: [
+            ball(r, f"SM_Moss{i}", (x, z), 0.12, "green", y=-0.42, squash=0.6) for i, (x, z) in
+            enumerate([(-0.3, 0.6), (0.05, 0.62), (0.25, -0.55)])]),
+        tool_kit=lambda r: axe(r, "metal", "bark_maple", sap="sap"),
+        accessory_kit=lambda r: ring(r, "bark_oak", "emerald", "gold", leaf_key="mint"),
+    ),
+    "woodworking": dict(
+        helmet_kit=lambda r: cap(r, "cloth_canvas", "wood", "flat"),
+        chest_kit=lambda r: torso(r, "cloth_canvas", "leather", kind="tunic"),
+        legs_kit=lambda r: legs(r, "cloth_canvas", "wood", extra=lambda r: [
+            ball(r, f"SM_Sawdust{i}", (x, z), 0.06, "end_pine", y=-0.23, squash=0.3) for i, (x, z) in
+            enumerate([(-0.45, 0.3), (0.3, 0.45), (0.4, -0.2), (-0.3, -0.5), (0.5, -0.65)])]),
+        boots_kit=lambda r: boots(r, "leather", "wood"),
+        tool_kit=lambda r: chisel(r, "metal", "bark_ghostwood", "copper"),
+        accessory_kit=lambda r: amulet(r, "string", "bark_oak", "end_oak", shape="woodgrain"),
+    ),
+}
+
+# item id -> prop, for everything that is not gathered: gear sets, the iron starter gear,
+# crops and their seeds, cooked fish, potions and monster drops.
+GEAR_PROPS = {f"{skill}_{slot}": build for skill, slots in GEAR.items() for slot, build in slots.items()}
+GEAR_PROPS.update({
+    "iron_helmet": lambda r: helm(r, "iron", "metal", face="visor"),
+    "iron_chestplate": lambda r: torso(r, "iron", "metal", kind="plate"),
+    "iron_leggings": lambda r: legs(r, "iron", "metal", kind="plate"),
+    "iron_boots": lambda r: boots(r, "iron", "metal", kind="plate"),
+    "iron_sword": lambda r: sword(r, "metal", "iron", "leather"),
+    "moonfang_blade": moonfang,
+    "iron_hatchet": lambda r: axe(r, "metal", "wood"),
+    "iron_pickaxe": lambda r: pickaxe(r, "metal", "wood"),
+    "iron_frying_pan": lambda r: pan(r, "iron", "wood", floor="dark"),
+    "oak_bow": lambda r: bow(r, "bark_oak", "leather"),
+    "rough_bow": lambda r: bow(r, "twig", "string"),
+    "ash_staff": lambda r: staff(r, "bark_ash", "hot"),
+    "iron_bar": lambda r: ingots(r, "metal"),
+    "dungeon_coins": lambda r: coin_pile(r, "gold"),
+    "bandit_token": lambda r: token(r, "bandit"),
+    "goblin_token": lambda r: token(r, "goblin"),
+    "hobgoblin_crest": crest,
+    "hobgoblin_sigil": sigil,
+    "crystal_shard": lambda r: shard(r, "aether"),
+    "ember_shard": lambda r: shard(r, "hot"),
+    "slime_core": slime_core,
+    "marsh_wolf_pelt": lambda r: pelt(r, "wolf"),
+    "cave_troll_hide": lambda r: pelt(r, "troll"),
+    "minor_tonic": lambda r: vial(r, "potion"),
+    "moonpetal_elixir": elixir,
+    "cabbage": cabbage, "carrot": carrot, "corn": corn, "potato": potato, "pumpkin": pumpkin, "wheat": wheat,
+})
+GEAR_PROPS.update({f"{crop}_seed": (lambda c: lambda r: seed_pouch(r, c))(crop) for crop in SEEDS})
+GEAR_PROPS.update({f"cooked_{f}": make_fish(f"raw_{f}", cooked=True)
+                   for f in ("minnow", "trout", "bass", "salmon", "pike", "tuna", "swordfish")})
+GEAR_PROPS.update({f"{tier}_health_potion": (lambda b, s: lambda r: health_potion(r, b, s))(build, span)
+                   for tier, build, span in HEALTH_POTIONS})
+
+
 def prop_farming(root):
     # A young sprout pushing out of a mound of dark soil: "growing" at a glance.
     mound = [(x, -0.95 + (z + 0.95) * 0.55) for x, z in arc(0, -0.95, 1.0, 0, 180, 16)]
@@ -969,10 +2195,10 @@ SKILL_PROPS = [
     ("ranged", prop_bow), ("magic", prop_staff), ("defence", prop_shield),
 ]
 
-# Output file stem -> prop. Skill icons, then the Camp and Bank buttons in the skill list.
+# Output file stem -> prop. Skill icons, then the Camp, Bank, Quests and Shop buttons in the skill list.
 PROPS = [(f"skill_{s}", build) for s, build in SKILL_PROPS] + [
-    ("nav_camp", prop_campfire), ("nav_bank", prop_chest),
-] + ITEM_PROPS
+    ("nav_camp", prop_campfire), ("nav_bank", prop_chest), ("nav_quests", prop_scroll), ("nav_shop", prop_purse),
+] + ITEM_PROPS + [(f"item_{i}", build) for i, build in GEAR_PROPS.items()]
 
 # --- passes -----------------------------------------------------------------------------
 ID_COLOURS = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)]
@@ -1112,7 +2338,7 @@ def build_icon(skill, roots_keys):
 
     # Glowing parts are lit from inside, not by the sun: fire runs pale at the base to orange
     # tips, the orb and the glowing flowers from a bright core to a deep rim.
-    for key in ("fire", "orb", "moon", "starbloom"):
+    for key in ("fire", "orb", "moon", "starbloom", "heal_glow"):
         ys, xs = np.nonzero(keymap == key)
         if len(ys) == 0:
             continue

@@ -284,6 +284,8 @@ namespace Pachari.Editor
             SetCampArt(mainScreen);
             SetReference(mainScreen, "campIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_camp.png"));
             SetReference(mainScreen, "bankIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_bank.png"));
+            SetReference(mainScreen, "questIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_quests.png"));
+            SetReference(mainScreen, "shopIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_shop.png"));
             SetReference(profileScreen, "game", manager);
         }
 

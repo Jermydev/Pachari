@@ -34,8 +34,11 @@ namespace Pachari.Skills
         [Tooltip("Optional second skill trained by this action, such as Defence in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
+        [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
+        [SerializeField] private string category;
 
         public string Id => id;
+        public string Category => category ?? "";
         public string DisplayName => displayName;
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
@@ -64,6 +67,8 @@ namespace Pachari.Skills
             secondaryXpSkill = secondSkill;
             secondaryXp = Mathf.Max(0, secondXp);
         }
+
+        public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
 
         public void EditorSetBalance(int newRequiredLevel, float newDuration, int newXp)
         { requiredLevel = newRequiredLevel; duration = newDuration; xp = newXp; }

@@ -12,7 +12,7 @@
     bottom: 0;
     flex-grow: 1;
     background-color: rgb(24, 26, 31);
-    padding: 16px 32px;
+    padding: 16px 20px;
 }
 
 /* Header ---------------------------------------------------------------- */
@@ -35,9 +35,10 @@
     color: rgb(170, 174, 186);
     margin-right: 16px;
 }
-/* Both sides the same width, so the status stays centred. */
+/* Both sides the same width, so the status stays centred. The left side holds the title and,
+   beside it, the Camp, Bank, Quests and Shop buttons. */
 .header__left {
-    width: 560px;
+    width: 700px;
     flex-direction: row;
     align-items: center;
 }
@@ -49,8 +50,25 @@
     background-image: url("../Art/Logo/pachari_campfire_logo.png");
     -unity-background-scale-mode: scale-to-fit;
 }
+/* The profile name sits between the logo and the Camp, Bank, Quests and Shop tiles. */
+.header__left .header__profile {
+    flex-shrink: 0;
+    margin-right: 22px;
+}
+.header-nav {
+    flex-direction: row;
+    align-items: stretch;
+    margin-top: 0;
+}
+.header-nav .nav-half {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: auto;
+    margin: 0 14px 0 0;
+}
 .header__right {
-    width: 560px;
+    width: 700px;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
@@ -401,8 +419,9 @@
 
 /* Skill list ------------------------------------------------------------- */
 .skill-list {
-    width: 520px;
-    margin-right: 24px;
+    width: 240px;
+    flex-shrink: 0;
+    margin-right: 14px;
 }
 .group-title {
     font-size: 16px;
@@ -414,7 +433,7 @@
 .skill-row {
     flex-direction: row;
     align-items: center;
-    padding: 3px 14px;
+    padding: 2px 10px;
     margin-bottom: 2px;
     border-radius: 8px;
     background-color: rgb(34, 37, 44);
@@ -430,19 +449,24 @@
 }
 .skill-row__text {
     flex-grow: 1;
-    margin-left: 12px;
+    margin-left: 10px;
 }
 .skill-row__top {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
+}
+/* A slim XP bar under each skill in the list. */
+.skill-row .bar {
+    height: 3px;
+    border-radius: 1px;
 }
 .skill-row__name {
-    font-size: 18px;
+    font-size: 16px;
     color: rgb(236, 236, 240);
 }
 .skill-row__level {
-    font-size: 18px;
+    font-size: 16px;
     -unity-font-style: bold;
     color: rgb(236, 236, 240);
 }
@@ -659,10 +683,20 @@
     font-size: 18px;
     color: rgb(120, 124, 136);
 }
+.actions__hint {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 4px 10px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(236, 214, 156);
+    border-radius: 4px;
+    background-color: rgba(13, 17, 19, 0.82);
+}
 .action-card {
-    width: 262px;
-    padding: 12px 14px;
-    margin: 0 10px 10px 0;
+    width: 240px;
+    padding: 7px 9px 6px 9px;
+    margin: 0 6px 6px 0;
     border-radius: 8px;
     background-color: rgb(44, 47, 56);
     border-width: 2px;
@@ -683,34 +717,55 @@
 .action-card__top {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
-/* A name too long for a narrow window is cut with "…" (the full name is its tooltip). */
+/* The item name wraps onto a second line rather than being cut short. */
 .action-card__name {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+/* "Lv 8 · 3s · 10 XP" with the banked count at its right; the count drops below if it can't fit. */
+.action-card__info-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+.action-card__info {
+    font-size: 13px;
+    color: rgb(170, 174, 186);
+    margin-right: 6px;
+}
+/* "[chest] 164": how many of the item are in the bank. */
+.action-card__owned {
+    flex-direction: row;
+    align-items: center;
+}
+.action-card__owned-count {
     flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 19px;
+    font-size: 13px;
     -unity-font-style: bold;
-    color: rgb(240, 236, 226);
-}
-.action-card__info {
-    font-size: 15px;
-    color: rgb(170, 174, 186);
-    margin-bottom: 2px;
-}
-.action-card__owned {
-    font-size: 15px;
     color: rgb(220, 222, 228);
-    margin-bottom: 8px;
+}
+.action-card__bank-symbol {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    margin-right: 3px;
 }
 .action-card__lock {
-    font-size: 15px;
+    font-size: 13px;
     -unity-font-style: bold;
     color: rgb(220, 120, 110);
-    margin-bottom: 8px;
+    margin: 2px 0 4px 0;
 }
 .skill-row--active .skill-row__name {
     color: rgb(214, 186, 112);
@@ -754,9 +809,11 @@
     flex-direction: row;
     flex-wrap: wrap;
 }
+/* Item tiles (bank, debug catalogue): the name in a two-line strip at the top, the icon below it
+   so the name never covers it, and the count in the icon's lower-right corner. */
 .bank-slot {
     width: 112px;
-    height: 100px;
+    height: 118px;
     margin: 0 8px 8px 0;
     padding: 8px;
     border-radius: 8px;
@@ -783,23 +840,30 @@
 .bank-slot--crafting  { border-top-color: rgb(230, 170, 80); }
 .bank-slot--combat    { border-top-color: rgb(220, 100, 95); }
 .bank-slot__name {
-    font-size: 14px;
+    height: 32px;
+    flex-shrink: 0;
+    overflow: hidden;
+    font-size: 12px;
     color: rgb(220, 222, 228);
     white-space: normal;
+    -unity-text-align: upper-center;
 }
 .bank-slot__count {
-    font-size: 18px;
+    position: absolute;
+    right: 6px;
+    bottom: 3px;
+    font-size: 16px;
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
     -unity-text-align: lower-right;
     /* Sits over the icon's corner. */
     text-shadow: 1px 1px 0 rgb(11, 12, 18);
 }
-/* 32x32 item icon at 2x, centred under the name. */
+/* 32x32 item icon at 2x, centred below the name strip. */
 .bank-slot__icon {
     position: absolute;
     left: 22px;
-    top: 24px;
+    top: 46px;
     width: 64px;
     height: 64px;
 }
@@ -986,13 +1050,51 @@
     font-size: 12px;
     margin-top: 3px;
 }
-.action-card__materials {
-    color: rgb(174, 193, 161);
-    font-size: 13px;
-    margin: 1px 0 5px 0;
+/* What one action uses: "[icon] 1 × Mint ... [chest] 2,586", the count red when short. */
+.action-card__needs {
+    margin: 3px 0 3px 0;
 }
-.action-card__materials--missing {
-    color: rgb(222, 157, 120);
+.action-card__needs-caption {
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    color: rgb(150, 154, 166);
+    margin-bottom: 1px;
+}
+.action-card__need {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1px;
+}
+.action-card__need-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+}
+.action-card__need-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    color: rgb(214, 222, 204);
+}
+.action-card__need .action-card__bank-symbol {
+    width: 14px;
+    height: 14px;
+    margin: 0 3px 0 6px;
+}
+.action-card__need-have {
+    flex-shrink: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(174, 193, 161);
+}
+.action-card__need--missing .action-card__need-have {
+    color: rgb(230, 120, 105);
 }
 
 /* Equipment drawer: only opens when requested from the selected skill. */
@@ -2128,6 +2230,16 @@
 }
 .nav-pair .skill-row__level {
     font-size: 11px;
+    color: rgb(170, 174, 186);
+}
+/* The narrow left bar leaves no room beside the name: the count ("0 active") goes under it. */
+.nav-pair .skill-row__top {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 0;
+}
+.nav-pair .skill-row__text {
+    margin-left: 0;
 }
 
 /* Output sprites are shown beside action names to make each tile readable at a glance. */
@@ -2203,11 +2315,53 @@
     width: 100%;
     height: 100%;
     min-width: 0;
-    padding: 28px 32px 104px 32px;
+    /* The padding sits inside the scrolled content, so the scrollbar runs down the panel's edge. */
+    padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
     background-image: none;
+}
+.skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    padding: 28px 24px 104px 32px;
+}
+
+/* Scrollbars: a slim dark track with a brass thumb, no arrow buttons, to match the panels. */
+.screen .unity-scroller--vertical {
+    width: 10px;
+    min-width: 10px;
+    margin: 4px 2px 4px 0;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.screen .unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+.screen .unity-scroller--vertical > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.screen .unity-scroller--vertical .unity-base-slider__input {
+    margin: 0;
+}
+.screen .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.screen .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 2px;
+    width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.screen .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.screen .unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
 }
 .action-ambient {
     display: none;
@@ -2535,4 +2689,183 @@
 .combat-equipment-slot {
     flex-direction: column;
     justify-content: center;
+}
+
+/* Debug item catalogue: the header's Debug button, category tiles, item tiles and the item pop-up. */
+.header__debug {
+    margin-right: 8px;
+    color: rgb(205, 178, 222);
+    border-color: rgb(92, 72, 108);
+}
+.header__debug--open {
+    border-color: rgb(214, 186, 112);
+}
+.catalog-view {
+    position: relative;
+}
+.catalog-categories {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.catalog-category {
+    width: 160px;
+    height: 136px;
+    margin: 0 10px 10px 0;
+    padding: 10px 8px;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 8px;
+    border-width: 2px;
+    border-top-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgb(44, 47, 56);
+}
+.catalog-category:hover {
+    background-color: rgb(52, 56, 67);
+    border-color: rgb(214, 186, 112);
+}
+.catalog-category__icon {
+    width: 64px;
+    height: 64px;
+}
+.catalog-category__letter {
+    width: 64px;
+    height: 64px;
+    font-size: 34px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(200, 190, 160);
+}
+.catalog-category__name {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(236, 228, 204);
+}
+.catalog-category__count {
+    font-size: 12px;
+    color: rgb(163, 167, 174);
+}
+.catalog-section__title {
+    margin: 14px 0 8px 0;
+    font-size: 13px;
+}
+.catalog-slot__note {
+    font-size: 12px;
+    color: rgb(214, 196, 140);
+}
+.catalog-popup {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(6, 7, 10, 0.66);
+}
+.catalog-popup__card {
+    width: 480px;
+    max-width: 92%;
+    padding: 18px 20px;
+    border-width: 2px;
+    border-radius: 4px;
+    border-color: rgb(128, 103, 52);
+    background-color: rgb(24, 26, 31);
+}
+.catalog-popup__head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+.catalog-popup__icon {
+    width: 64px;
+    min-width: 64px;
+    height: 64px;
+    margin-right: 14px;
+}
+.catalog-popup__names {
+    flex-shrink: 1;
+    min-width: 0;
+}
+.catalog-popup__name {
+    font-size: 21px;
+    -unity-font-style: bold;
+    color: rgb(238, 228, 199);
+    white-space: normal;
+}
+.catalog-popup__meta {
+    margin-top: 2px;
+    font-size: 12px;
+    color: rgb(140, 146, 156);
+    white-space: normal;
+}
+.catalog-popup__heading {
+    margin-top: 12px;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    color: rgb(158, 165, 146);
+}
+.catalog-popup__text {
+    font-size: 14px;
+    color: rgb(204, 207, 214);
+    white-space: normal;
+}
+.catalog-popup__value {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(232, 200, 110);
+    white-space: normal;
+}
+.catalog-popup__close {
+    margin-top: 16px;
+    align-self: flex-end;
+}
+
+/* Header tiles (Camp, Bank, Quests, Shop): the name on top, the icon underneath it, the count
+   ("4 active") below that, all centred on the icon. Only the icon is the button: no tile
+   background, no coloured fill. Hover lightens its frame, the open one is framed in gold. */
+.header-nav .skill-row.nav-tile,
+.header-nav .skill-row.nav-tile:hover,
+.header-nav .skill-row.nav-tile.skill-row--selected {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0;
+    margin-bottom: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.header-nav .nav-tile .nav-tile__name {
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    margin-bottom: 2px;
+}
+.header-nav .nav-tile .badge.nav-tile__badge {
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+}
+.header-nav .nav-tile .badge.nav-tile__badge:hover {
+    border-color: rgba(214, 186, 112, 0.45);
+    background-color: rgba(214, 186, 112, 0.08);
+}
+.header-nav .nav-tile.skill-row--selected .badge.nav-tile__badge {
+    border-color: rgb(214, 186, 112);
+}
+.header-nav .nav-tile .nav-tile__icon {
+    width: 52px;
+    height: 52px;
+}
+.header-nav .nav-tile .nav-tile__count {
+    font-size: 11px;
+    color: rgb(170, 174, 186);
+    -unity-text-align: middle-center;
+    margin-top: 1px;
 }

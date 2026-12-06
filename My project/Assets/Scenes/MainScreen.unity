@@ -292,6 +292,8 @@ MonoBehaviour:
     layout: {fileID: 4900000, guid: 27bd0e48289d5284689a878630fe7649, type: 3}
   campIcon: {fileID: 2800000, guid: 79ae2f278e002324387633e4ad1d3bde, type: 3}
   bankIcon: {fileID: 2800000, guid: 93a001d4f0696764391d8315080228f9, type: 3}
+  questIcon: {fileID: 2800000, guid: 72a0d2aaceb859e428c1ce64adf1c7bd, type: 3}
+  shopIcon: {fileID: 2800000, guid: 835020247a129cc42a81705600c4ed6f, type: 3}
 --- !u!114 &1039827454
 MonoBehaviour:
   m_ObjectHideFlags: 0

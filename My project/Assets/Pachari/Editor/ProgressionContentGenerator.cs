@@ -91,27 +91,12 @@ namespace Pachari.Editor
                 skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
             }
 
-            void Add(SkillDefinition owner, string id, string name, int level, float seconds, int xp, ItemDefinition output,
+            SkillAction Add(SkillDefinition owner, string id, string name, int level, float seconds, int xp, ItemDefinition output,
                 RecipeIngredient[] recipe = null, SkillDefinition secondary = null, int secondaryXp = 0, int quantity = 1)
             {
-                // Every action takes PachariSetup.ActionSeconds; the times and XP written below are the
-                // pacing reference, scaled so XP per second stays the same.
-                xp = PachariSetup.XpForActionSeconds(xp, seconds);
-                secondaryXp = PachariSetup.XpForActionSeconds(secondaryXp, seconds);
-                seconds = PachariSetup.ActionSeconds;
-                string folder = $"{ActionsRoot}/{owner.DisplayName}";
-                EnsureFolder(folder);
-                string path = $"{folder}/{name}.asset";
-                var action = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
-                if (action == null)
-                {
-                    action = ScriptableObject.CreateInstance<SkillAction>();
-                    action.EditorInit(id, name, owner, level, seconds, xp, output, quantity);
-                    AssetDatabase.CreateAsset(action, path);
-                }
-                action.EditorSetRecipe(recipe ?? Array.Empty<RecipeIngredient>(), secondary, secondaryXp);
-                EditorUtility.SetDirty(action);
+                var action = GetAction(owner, id, name, level, seconds, xp, output, recipe, secondary, secondaryXp, quantity);
                 generated[owner.Id].Add(action);
+                return action;
             }
 
             var smith = skills["smithing"];
@@ -184,8 +169,11 @@ namespace Pachari.Editor
 
             var alchemy = skills["alchemy"];
             var mint = Item("mint", "Mint"); var lavender = Item("lavender", "Lavender"); var moonpetal = Item("moonpetal", "Moonpetal");
-            Add(alchemy, "alchemy.minor_tonic", "Brew Minor Tonic", 1, 7, 24, Item("minor_tonic", "Minor Tonic", 6), new[] { new RecipeIngredient(mint, 2) });
-            Add(alchemy, "alchemy.moonbrew", "Brew Moonpetal Elixir", 25, 13, 70, Item("moonpetal_elixir", "Moonpetal Elixir", 18), new[] { new RecipeIngredient(moonpetal, 2), new RecipeIngredient(lavender, 1) });
+            Add(alchemy, "alchemy.minor_tonic", "Brew Minor Tonic", 1, 7, 24, Item("minor_tonic", "Minor Tonic", 6), new[] { new RecipeIngredient(mint, 2) })
+                .EditorSetCategory(PotionsCategory);
+            Add(alchemy, "alchemy.moonbrew", "Brew Moonpetal Elixir", 25, 13, 70, Item("moonpetal_elixir", "Moonpetal Elixir", 18), new[] { new RecipeIngredient(moonpetal, 2), new RecipeIngredient(lavender, 1) })
+                .EditorSetCategory(PotionsCategory);
+            generated["alchemy"].AddRange(BuildHealthPotions(alchemy, itemIndex));
 
             // A dungeon-only weapon and trophies feed back into the existing equipment and bank systems.
             var moonfang = Gear("moonfang_blade", "Moonfang Blade", "melee", EquipmentSlot.Tool, 6, 5, 0, 250);
@@ -250,6 +238,100 @@ namespace Pachari.Editor
             AssetDatabase.Refresh();
             database.ClearIndex();
             Debug.Log("Pachari progression content is ready: recipes, combat areas, dungeon rewards, item icons, skill kits and backdrops.");
+        }
+
+        // Alchemy's action list has a tab per category: the skill-boosting brews, then health potions.
+        public const string PotionsCategory = "Potions";
+        public const string HealthPotionsCategory = "Health Potions";
+
+        // Health potions, smallest first: unlock level, XP per brew (about 1.6x a herb picked at the
+        // same level, since every brew uses herbs), health restored, gold value and the herbs used.
+        // Item icons are Art/Icons/item_<id>.png, drawn by build_icons.py (health_potion()).
+        public static readonly (string name, int level, int xp, int heal, int value, (string herb, int count)[] herbs)[] HealthPotions =
+        {
+            ("Tiny",     1,    8,  10,   3, new[] { ("mint", 1) }),
+            ("Minor",    8,   10,  20,   6, new[] { ("mint", 1), ("nettle", 1) }),
+            ("Small",   16,   13,  35,  10, new[] { ("sage", 1), ("chamomile", 1) }),
+            ("Medium",  25,   16,  55,  15, new[] { ("chamomile", 1), ("thyme", 1) }),
+            ("Large",   35,   30,  80,  30, new[] { ("rosemary", 1), ("lavender", 1) }),
+            ("Greater", 45,   60, 110,  40, new[] { ("lavender", 1), ("wolfsbane", 1) }),
+            ("Superior",55,  130, 150,  52, new[] { ("wolfsbane", 1), ("moonpetal", 1) }),
+            ("Grand",   66,  600, 200,  90, new[] { ("nightshade", 1), ("bloodroot", 1) }),
+            ("Royal",   77, 1500, 260, 120, new[] { ("bloodroot", 1), ("ghostcap", 1) }),
+            ("Divine",  88, 4000, 340, 200, new[] { ("starbloom", 1), ("embervine", 1) }),
+        };
+
+        public static string HealthPotionId(string tier) => $"{Slug(tier)}_health_potion";
+
+        /// <summary>Creates or updates the health potion items and their Alchemy brewing actions.</summary>
+        private static List<SkillAction> BuildHealthPotions(SkillDefinition alchemy, Dictionary<string, ItemDefinition> itemIndex)
+        {
+            var actions = new List<SkillAction>();
+            foreach (var (tier, level, xp, heal, value, herbs) in HealthPotions)
+            {
+                var potion = GetItem(HealthPotionId(tier), $"{tier} Health Potion", value, itemIndex);
+                potion.EditorSetValue(value);
+                potion.EditorSetHealingAmount(heal);
+                EditorUtility.SetDirty(potion);
+                var recipe = herbs.Select(h => itemIndex.TryGetValue(h.herb, out var herb)
+                    ? new RecipeIngredient(herb, h.count)
+                    : throw new InvalidOperationException($"Health potions need the herb '{h.herb}': generate the gathering tiers first.")).ToArray();
+                var action = GetAction(alchemy, $"alchemy.{HealthPotionId(tier)}", $"Brew {tier} Health Potion", level,
+                    PachariSetup.ActionSeconds, xp, potion, recipe);
+                action.EditorSetBalance(level, PachariSetup.ActionSeconds, xp);
+                action.EditorSetCategory(HealthPotionsCategory);
+                actions.Add(action);
+            }
+            return actions;
+        }
+
+        /// <summary>Adds only the health potions to Alchemy, leaving the rest of the content alone.</summary>
+        [MenuItem("Pachari/Add Health Potions")]
+        public static void GenerateHealthPotions()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            var alchemy = database != null ? database.Skills.FirstOrDefault(s => s != null && s.Id == "alchemy") : null;
+            if (alchemy == null) { Debug.LogError("Create the default skills first."); return; }
+            var itemIndex = AssetDatabase.FindAssets("t:ItemDefinition", new[] { ItemsRoot, GearRoot })
+                .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ItemDefinition>)
+                .Where(i => i != null).GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First());
+            var potions = BuildHealthPotions(alchemy, itemIndex);
+            foreach (var action in alchemy.Actions.Where(a => a != null && string.IsNullOrEmpty(a.Category)))
+            {
+                action.EditorSetCategory(PotionsCategory);
+                EditorUtility.SetDirty(action);
+            }
+            var merged = alchemy.Actions.Where(a => a != null).Concat(potions)
+                .GroupBy(a => a.Id).Select(g => g.First()).OrderBy(a => a.RequiredLevel).ThenBy(a => a.DisplayName).ToList();
+            alchemy.EditorSetActions(merged);
+            EditorUtility.SetDirty(alchemy);
+            foreach (var potion in potions) EnsureItemIcon(potion.Item);
+            AssetDatabase.SaveAssets();
+            database.ClearIndex();
+            Debug.Log($"Alchemy now brews {potions.Count} health potions.");
+        }
+
+        private static SkillAction GetAction(SkillDefinition owner, string id, string name, int level, float seconds, int xp,
+            ItemDefinition output, RecipeIngredient[] recipe = null, SkillDefinition secondary = null, int secondaryXp = 0, int quantity = 1)
+        {
+            // Every action takes PachariSetup.ActionSeconds; the times and XP passed in are the
+            // pacing reference, scaled so XP per second stays the same.
+            xp = PachariSetup.XpForActionSeconds(xp, seconds);
+            secondaryXp = PachariSetup.XpForActionSeconds(secondaryXp, seconds);
+            seconds = PachariSetup.ActionSeconds;
+            string folder = $"{ActionsRoot}/{owner.DisplayName}";
+            EnsureFolder(folder);
+            string path = $"{folder}/{name}.asset";
+            var action = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
+            if (action == null)
+            {
+                action = ScriptableObject.CreateInstance<SkillAction>();
+                action.EditorInit(id, name, owner, level, seconds, xp, output, quantity);
+                AssetDatabase.CreateAsset(action, path);
+            }
+            action.EditorSetRecipe(recipe ?? Array.Empty<RecipeIngredient>(), secondary, secondaryXp);
+            EditorUtility.SetDirty(action);
+            return action;
         }
 
         private static (List<CombatAreaDefinition> areas, List<DungeonDefinition> dungeons) BuildCombatContent(

@@ -24,7 +24,9 @@ namespace Pachari.Tests
 
         [TestCase("nav_camp.png")]
         [TestCase("nav_bank.png")]
-        public void CampAndBankButtonsHaveCrispPixelIcons(string file)
+        [TestCase("nav_quests.png")]
+        [TestCase("nav_shop.png")]
+        public void NavButtonsHaveCrispPixelIcons(string file)
         {
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/" + file);
             Assert.IsNotNull(icon, $"{file} missing: run Art/Icons/build_icons.py");
@@ -49,6 +51,21 @@ namespace Pachari.Tests
                 var item = action.Item;
                 Assert.IsNotNull(item, action.DisplayName);
                 Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py, then Pachari/Create Gathering Actions");
+                Assert.AreEqual(32, item.Icon.width, item.DisplayName);
+                Assert.AreEqual(32, item.Icon.height, item.DisplayName);
+                Assert.AreEqual(FilterMode.Point, item.Icon.filterMode, item.DisplayName);
+            }
+        }
+
+        [Test]
+        public void EveryItemHasACrispPixelIcon()
+        {
+            var guids = AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" });
+            Assert.IsNotEmpty(guids);
+            foreach (var guid in guids)
+            {
+                var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py");
                 Assert.AreEqual(32, item.Icon.width, item.DisplayName);
                 Assert.AreEqual(32, item.Icon.height, item.DisplayName);
                 Assert.AreEqual(FilterMode.Point, item.Icon.filterMode, item.DisplayName);

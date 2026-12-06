@@ -42,6 +42,11 @@ namespace Pachari.Skills
             BuildIndex();
             return itemsById.TryGetValue(itemId, out var item) ? item : null;
         }
+        /// <summary>Every item the skills, crops and catalogue know about (combat drops excluded).</summary>
+        public IEnumerable<Items.ItemDefinition> AllItems
+        {
+            get { BuildIndex(); return itemsById.Values; }
+        }
         public CombatEnemyDefinition FindEnemy(string enemyId)
         {
             if (string.IsNullOrEmpty(enemyId)) return null;

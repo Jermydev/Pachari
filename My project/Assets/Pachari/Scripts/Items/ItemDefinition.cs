@@ -77,6 +77,7 @@ namespace Pachari.Items
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
+        public void EditorSetValue(int value) => baseValue = Mathf.Max(0, value);
 #endif
     }
 }
