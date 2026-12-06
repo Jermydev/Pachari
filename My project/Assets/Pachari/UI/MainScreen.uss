@@ -35,14 +35,88 @@
     color: rgb(170, 174, 186);
     margin-right: 16px;
 }
+/* Both sides the same width, so the status stays centred. */
 .header__left {
-    width: 420px;
+    width: 560px;
 }
 .header__right {
-    width: 420px;
+    width: 560px;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
+}
+.header__sound {
+    margin-right: 8px;
+}
+.header__sound--open {
+    border-color: rgb(214, 186, 112);
+}
+
+/* Sound settings: a small panel dropping down under the header's Sound button. */
+.sound-panel {
+    position: absolute;
+    top: 72px;
+    right: 120px;
+    width: 300px;
+    padding: 12px 14px 10px 14px;
+    display: none;
+    background-color: rgba(20, 22, 28, 0.98);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(70, 75, 88);
+}
+.sound-panel--open {
+    display: flex;
+}
+.sound-panel__row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.sound-panel__label {
+    width: 64px;
+    font-size: 16px;
+    color: rgb(200, 203, 212);
+}
+.sound-panel__toggle {
+    width: 56px;
+    padding: 6px 0;
+    -unity-text-align: middle-center;
+}
+.sound-panel__toggle--off {
+    color: rgb(130, 134, 146);
+}
+.sound-panel__note {
+    font-size: 13px;
+    color: rgb(130, 134, 146);
+}
+/* Volume: a slim slider in the UI colours, gold handle like the other accents. */
+.sound-panel__volume {
+    flex-grow: 1;
+    margin: 0 12px 0 0;
+}
+.sound-panel__volume--off {
+    opacity: 0.4;
+}
+/* Fill the slider's height so the track sits level with the button beside it. */
+.sound-panel__volume .unity-base-slider__input,
+.sound-panel__volume .unity-base-slider__drag-container {
+    height: 26px;
+}
+.sound-panel__volume .unity-base-slider__tracker {
+    background-color: rgb(44, 47, 56);
+    border-color: rgb(70, 75, 88);
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 3px;
+}
+.sound-panel__volume .unity-base-slider__dragger {
+    background-color: rgb(214, 186, 112);
+    border-color: rgb(120, 100, 56);
+    width: 12px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 3px;
 }
 .header__profile {
     font-size: 16px;

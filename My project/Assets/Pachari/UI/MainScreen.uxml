@@ -17,6 +17,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
                     <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
+                    <ui:Button name="sound-button" text="Sound" tooltip="Music and effects volume" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -101,6 +102,21 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
                 </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Sound settings: opened from the header's Sound button -->
+            <ui:VisualElement name="sound-panel" class="sound-panel">
+                <ui:VisualElement class="sound-panel__row">
+                    <ui:Label text="Music" class="sound-panel__label" />
+                    <ui:Slider name="music-volume" low-value="0" high-value="1" value="0.5" tooltip="Music volume" class="sound-panel__volume" />
+                    <ui:Button name="music-button" text="On" tooltip="Turn the music on or off" class="button sound-panel__toggle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="sound-panel__row">
+                    <ui:Label text="Effects" class="sound-panel__label" />
+                    <ui:Slider name="sfx-volume" low-value="0" high-value="1" value="0.6" tooltip="Action sound volume" class="sound-panel__volume" />
+                    <ui:Button name="sfx-button" text="On" tooltip="Turn action sounds on or off" class="button sound-panel__toggle" />
+                </ui:VisualElement>
+                <ui:Label text="Music plays at the camp fire." class="sound-panel__note" />
             </ui:VisualElement>
         </ui:VisualElement>
 

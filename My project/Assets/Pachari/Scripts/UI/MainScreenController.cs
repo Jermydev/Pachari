@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Audio;
 using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Items;
@@ -47,6 +48,9 @@ namespace Pachari.UI
         private VisualElement mainScreen, welcomeModal, skillDetail;
         private VisualElement equipmentDrawer, farmingPanel, farmingPlotList, actionsSection;
         private Button equipmentToggle;
+        private Button soundButton, musicButton, sfxButton;
+        private Slider musicVolume, sfxVolume;
+        private VisualElement soundPanel;
         private BankView bank;
         private CampView camp;
         private VisualElement campRow;
@@ -142,6 +146,12 @@ namespace Pachari.UI
             actionList = root.Q("action-list");
             actionsEmpty = root.Q<Label>("actions-empty");
             skillDetail = root.Q("skill-detail");
+            soundButton = root.Q<Button>("sound-button");
+            soundPanel = root.Q("sound-panel");
+            musicButton = root.Q<Button>("music-button");
+            musicVolume = root.Q<Slider>("music-volume");
+            sfxButton = root.Q<Button>("sfx-button");
+            sfxVolume = root.Q<Slider>("sfx-volume");
             bank = new BankView(root.Q("bank-view")) { Visible = false };
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
@@ -151,6 +161,24 @@ namespace Pachari.UI
             {
                 wiredRoot = root;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
+                if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
+                // Clicking anywhere outside the open sound panel closes it.
+                root.RegisterCallback<PointerDownEvent>(OnRootPointerDown, TrickleDown.TrickleDown);
+                if (musicButton != null) musicButton.clicked += () => MusicPlayer.Muted = !MusicPlayer.Muted;
+                if (sfxButton != null) sfxButton.clicked += () => SoundEffects.Muted = !SoundEffects.Muted;
+                // Dragging a slider sets the volume; moving it up from silence also unmutes.
+                musicVolume?.RegisterValueChangedCallback(e =>
+                {
+                    MusicPlayer.Volume = e.newValue;
+                    if (e.newValue > 0f && MusicPlayer.Muted) MusicPlayer.Muted = false;
+                });
+                sfxVolume?.RegisterValueChangedCallback(e =>
+                {
+                    SoundEffects.Volume = e.newValue;
+                    if (e.newValue > 0f && SoundEffects.Muted) SoundEffects.Muted = false;
+                });
+                // Let go of the effects slider: play a sound at the new level as a sample.
+                sfxVolume?.RegisterCallback<PointerCaptureOutEvent>(_ => SoundEffects.PlayAction(SampleSkillId));
                 root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
@@ -158,6 +186,13 @@ namespace Pachari.UI
             }
 
             welcomeModal.style.display = DisplayStyle.None;
+            SetSoundPanelOpen(false);
+            MusicPlayer.MutedChanged += OnMusicMutedChanged;
+            OnMusicMutedChanged(MusicPlayer.Muted);
+            musicVolume?.SetValueWithoutNotify(MusicPlayer.Volume);
+            SoundEffects.MutedChanged += OnSfxMutedChanged;
+            OnSfxMutedChanged(SoundEffects.Muted);
+            sfxVolume?.SetValueWithoutNotify(SoundEffects.Volume);
             game.SessionStarted += OnSessionStarted;
             game.SessionEnded += OnSessionEnded;
 
@@ -169,7 +204,10 @@ namespace Pachari.UI
         {
             camp?.Dispose();
             camp = null;
+            MusicPlayer.AtCamp = false;
             Unbind();
+            MusicPlayer.MutedChanged -= OnMusicMutedChanged;
+            SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
             game.SessionStarted -= OnSessionStarted;
             game.SessionEnded -= OnSessionEnded;
@@ -208,6 +246,46 @@ namespace Pachari.UI
             }
         }
 
+        // Sound ------------------------------------------------------------------------------
+
+        /// <summary>Skill whose sound plays as a sample when the effects slider is let go.</summary>
+        private string SampleSkillId => runner?.Current?.Skill != null ? runner.Current.Skill.Id
+            : selected != null ? selected.Id : "mining";
+
+        private bool IsSoundPanelOpen => soundPanel != null && soundPanel.ClassListContains("sound-panel--open");
+
+        private void SetSoundPanelOpen(bool open)
+        {
+            soundPanel?.EnableInClassList("sound-panel--open", open);
+            soundButton?.EnableInClassList("header__sound--open", open);
+        }
+
+        private void OnRootPointerDown(PointerDownEvent e)
+        {
+            if (!IsSoundPanelOpen || e.target is not VisualElement target) return;
+            if (soundPanel.Contains(target) || soundButton.Contains(target)) return;
+            SetSoundPanelOpen(false);
+        }
+
+        private void OnMusicMutedChanged(bool muted) => ShowMuted(musicButton, musicVolume, muted);
+
+        private void OnSfxMutedChanged(bool muted) => ShowMuted(sfxButton, sfxVolume, muted);
+
+        private static void ShowMuted(Button toggle, Slider volume, bool muted)
+        {
+            if (toggle != null)
+            {
+                toggle.text = muted ? "Off" : "On";
+                toggle.EnableInClassList("sound-panel__toggle--off", muted);
+            }
+            volume?.EnableInClassList("sound-panel__volume--off", muted);
+        }
+
+        private void OnActionCompleted(SkillAction action, int completions)
+        {
+            if (action?.Skill != null) SoundEffects.PlayAction(action.Skill.Id);
+        }
+
         // Session -----------------------------------------------------------------------------
 
         private void OnSessionStarted(GameSession session, OfflineReport report)
@@ -220,6 +298,8 @@ namespace Pachari.UI
         private void OnSessionEnded()
         {
             Unbind();
+            MusicPlayer.AtCamp = false;     // back at the profile list: no camp, no music
+            SetSoundPanelOpen(false);
             welcomeModal.style.display = DisplayStyle.None;
             mainScreen.style.display = DisplayStyle.None;
         }
@@ -237,6 +317,7 @@ namespace Pachari.UI
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
+            runner.Completed += OnActionCompleted;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
 
@@ -265,6 +346,7 @@ namespace Pachari.UI
             if (runner != null)
             {
                 runner.CurrentChanged -= OnCurrentActionChanged;
+                runner.Completed -= OnActionCompleted;
                 runner.BankFull -= OnBankFull;
                 runner.MaterialsMissing -= OnMaterialsMissing;
             }
@@ -496,6 +578,7 @@ namespace Pachari.UI
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
+            MusicPlayer.AtCamp = false;
         }
 
         private void ShowCamp()
@@ -503,6 +586,7 @@ namespace Pachari.UI
             ClearNavSelection();
             campRow.AddToClassList("skill-row--selected");
             camp.Visible = true;
+            MusicPlayer.AtCamp = true;      // the cave theme plays only by the fire
         }
 
         private void ShowBank()
