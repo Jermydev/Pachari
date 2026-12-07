@@ -22,6 +22,9 @@
                             <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
                             <ui:Button name="debug-max" text="Max level" class="button debug__button" />
                             <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
+                            <ui:Button name="debug-town-level-up" text="Level up" tooltip="Raise the selected building one level" class="button debug__button" style="display: none;" />
+                            <ui:Button name="debug-town-reset" text="Reset level" tooltip="Put the selected building back to its starting level" class="button debug__button" style="display: none;" />
+                            <ui:Button name="debug-town-reset-all" text="Reset town" tooltip="Put every building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -194,6 +197,29 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
+                </ui:VisualElement>
+                <ui:VisualElement name="town-view" class="detail town">
+                    <ui:VisualElement class="town__header">
+                        <ui:Label text="Town" class="detail__name" />
+                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Click a building to see it." class="town__note" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="town__body">
+                        <ui:VisualElement name="town-stage-host" class="town__stage-host" />
+                        <ui:VisualElement name="town-info" class="town-info">
+                            <ui:Label name="town-info-hint" text="Click a building to see it." class="town-info__hint" />
+                            <ui:VisualElement name="town-info-body" class="town-info__body" style="display: none;">
+                                <ui:Label name="town-info-name" text="Building" class="town-info__name" />
+                                <ui:Label name="town-info-description" class="town-info__description" />
+                                <ui:VisualElement class="town-info__level-row">
+                                    <ui:Label name="town-info-level" text="Level 0 / 5" class="town-info__level" />
+                                    <ui:VisualElement name="town-info-pips" class="town-info__pips" />
+                                </ui:VisualElement>
+                                <ui:Label name="town-info-state" class="town-info__state" />
+                                <ui:Label name="town-info-next" class="town-info__next" />
+                                <ui:Label text="Upgrades coming soon" class="town-info__soon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">
                     <ui:VisualElement class="side-view__header">

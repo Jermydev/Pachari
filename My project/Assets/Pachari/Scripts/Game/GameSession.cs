@@ -19,6 +19,7 @@ namespace Pachari.Game
         public CombatManager Combat { get; }
         public TravelingMerchant Merchant { get; }
         public QuestJournal Quests { get; }
+        public TownState Town { get; } = new();
         public ActionRunner Runner { get; }
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
@@ -63,6 +64,7 @@ namespace Pachari.Game
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
                 }
             session.Quests.Restore(data.quests);
+            session.Town.Restore(data.town);
             session.Farming = new PassiveFarming(session.Skills, session.Inventory, session.Equipment, database, data.farmingPlots);
             if (data.version < SaveData.CurrentVersion)
             {
@@ -131,6 +133,7 @@ namespace Pachari.Game
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
+            foreach (var building in Town.All) data.town.Add(building);
             return data;
         }
     }

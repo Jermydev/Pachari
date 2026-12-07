@@ -7,6 +7,7 @@ using Pachari.Game;
 using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
+using Pachari.Town;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,8 +26,12 @@ namespace Pachari.UI
         [Header("Camp art (Art/Camp/build_camp.py)")]
         [SerializeField] private CampArt campArt = new();
 
+        [Header("Town art (Art/Town/build_town.py)")]
+        [SerializeField] private TownArt townArt = new();
+
         [Header("Button icons (Art/Icons/build_icons.py)")]
         [SerializeField] private Texture2D campIcon;
+        [SerializeField] private Texture2D townIcon;
         [SerializeField] private Texture2D bankIcon;
         [SerializeField] private Texture2D questIcon;
         [SerializeField] private Texture2D shopIcon;
@@ -62,6 +67,9 @@ namespace Pachari.UI
         private VisualElement campRow;
         private Label campRowCount;
         private bool campPreviewFull;
+        private TownView town;
+        private VisualElement townRow;
+        private Label townRowCount;
         private string localName = "";
         private VisualElement bankRow;
         private Label bankRowCount;
@@ -78,7 +86,7 @@ namespace Pachari.UI
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
         private ScrollView skillList;
-        private VisualElement headerNav;   // Camp, Bank, Quests and Shop, beside the title
+        private VisualElement headerNav;   // Camp, Town, Bank, Quests and Shop, beside the title
         private VisualElement detailBadge;
         private Image detailBadgeIcon;
         private Label detailBadgeLetter, detailName, detailGroup, detailDescription, detailLevel, detailXp, detailNext;
@@ -268,6 +276,9 @@ namespace Pachari.UI
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Visible = false };
+            town?.Dispose();
+            town = new TownView(root.Q("town-view"), townArt) { Visible = false };
+            town.SelectionChanged += RefreshDebugTools;
 
             if (wiredRoot != root)
             {
@@ -308,7 +319,8 @@ namespace Pachari.UI
                 {
                     for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
                         if (ve is Button || ve.ClassListContains("skill-row") || ve.ClassListContains("action-card")
-                            || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge"))
+                            || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge")
+                            || ve.ClassListContains("town-building"))
                         {
                             SoundEffects.PlayAction("ui");
                             return;
@@ -335,6 +347,8 @@ namespace Pachari.UI
         {
             camp?.Dispose();
             camp = null;
+            town?.Dispose();
+            town = null;
             MusicPlayer.AtCamp = false;
             Unbind();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
@@ -513,6 +527,8 @@ namespace Pachari.UI
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
             session.Merchant.Changed += OnMerchantChanged;
+            session.Town.LevelChanged += OnTownLevelChanged;
+            town?.Bind(session.Town);
             wasMerchantPresent = session.Merchant.IsPresent;
             merchantToastTimer = 0;
             SetDisplay(merchantToast, false);
@@ -546,6 +562,8 @@ namespace Pachari.UI
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
+            if (currentSession != null) currentSession.Town.LevelChanged -= OnTownLevelChanged;
+            town?.Unbind();
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
@@ -619,12 +637,13 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp, Bank, Quests and Shop sit in the header beside the title, leaving the left bar
-            // to the skills. (Without the header slot they go back to the top of the list.)
+            // Camp, Town, Bank, Quests and Shop sit in the header beside the title, leaving the left
+            // bar to the skills. (Without the header slot they go back to the top of the list.)
             if (headerNav != null)
             {
                 headerNav.Clear();
                 headerNav.Add(CreateCampRow());
+                headerNav.Add(CreateTownRow());
                 headerNav.Add(CreateBankRow());
                 headerNav.Add(CreateQuestRow());
                 headerNav.Add(CreateShopRow());
@@ -634,10 +653,11 @@ namespace Pachari.UI
                 var nav = new VisualElement();
                 nav.AddToClassList("nav-pair");
                 nav.Add(CreateCampRow());
-                nav.Add(CreateBankRow());
+                nav.Add(CreateTownRow());
                 skillList.Add(nav);
                 var services = new VisualElement();
                 services.AddToClassList("nav-pair");
+                services.Add(CreateBankRow());
                 services.Add(CreateQuestRow());
                 services.Add(CreateShopRow());
                 skillList.Add(services);
@@ -779,6 +799,31 @@ namespace Pachari.UI
             return campRow;
         }
 
+        private VisualElement CreateTownRow()
+        {
+            townRow = CreateNavRow("T", "badge--town", "Town", townIcon, out townRowCount);
+            townRow.AddToClassList("nav-half");
+            townRow.AddToClassList("nav-half--left");
+            townRow.RegisterCallback<ClickEvent>(_ => ShowTown());
+            RefreshTownCount();
+            return townRow;
+        }
+
+        /// <summary>The Town tile's count: every building's level added up, out of the most there can be.</summary>
+        private void RefreshTownCount()
+        {
+            var state = currentSession?.Town;
+            if (townRowCount == null || state == null) return;
+            townRowCount.text = $"{state.TotalLevels} / {state.MaxTotalLevels}";
+            townRowCount.EnableInClassList("skill-row__level--max", state.TotalLevels >= state.MaxTotalLevels);
+        }
+
+        private void OnTownLevelChanged(string buildingId, int level)
+        {
+            RefreshTownCount();
+            RefreshDebugTools();
+        }
+
         /// <summary>A Camp / Bank button: its icon (or a letter if there is none), title and a count.</summary>
         private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, Texture2D icon,
             out Label right)
@@ -844,6 +889,7 @@ namespace Pachari.UI
             selected = null;
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
+            townRow?.RemoveFromClassList("skill-row--selected");
             questRow?.RemoveFromClassList("skill-row--selected");
             shopRow?.RemoveFromClassList("skill-row--selected");
             skillDetailHost.style.display = DisplayStyle.None;
@@ -862,12 +908,14 @@ namespace Pachari.UI
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
+            if (town != null) town.Visible = false;
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
             if (catalog != null) catalog.Visible = false;
             debugButton?.RemoveFromClassList("header__debug--open");
             MusicPlayer.AtCamp = false;
             combatPanel?.Hide();
+            RefreshDebugTools();    // the town's debug buttons go when the town does
         }
 
         private void ShowCamp()
@@ -876,6 +924,14 @@ namespace Pachari.UI
             campRow.AddToClassList("skill-row--selected");
             camp.Visible = true;
             MusicPlayer.AtCamp = true;      // the cave theme plays only by the fire
+        }
+
+        private void ShowTown()
+        {
+            ClearNavSelection();
+            townRow.AddToClassList("skill-row--selected");
+            town.Visible = true;
+            RefreshDebugTools();
         }
 
         private void ShowBank()
@@ -2237,25 +2293,70 @@ namespace Pachari.UI
             root.Q<Button>("debug-reset").clicked += ResetSelected;
             debugSpawnMerchantButton = root.Q<Button>("debug-spawn-merchant");
             if (debugSpawnMerchantButton != null) debugSpawnMerchantButton.clicked += SummonMerchant;
+            debugTownLevelUp = root.Q<Button>("debug-town-level-up");
+            debugTownReset = root.Q<Button>("debug-town-reset");
+            debugTownResetAll = root.Q<Button>("debug-town-reset-all");
+            if (debugTownLevelUp != null) debugTownLevelUp.clicked += LevelUpSelectedBuilding;
+            if (debugTownReset != null) debugTownReset.clicked += ResetSelectedBuilding;
+            if (debugTownResetAll != null) debugTownResetAll.clicked += () => currentSession?.Town.ResetAll();
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
             RefreshDebugTools();
         }
 
         // The header's Debug row works on the last skill picked, so it keeps working while the
-        // Bank, Camp, Quests or Shop is open.
+        // Bank, Camp, Quests or Shop is open. While the town is open it works on the selected
+        // building instead.
         private SkillDefinition debugSkill;
         private Label debugTitle;
         private VisualElement debugRow;
+        private Button debugTownLevelUp, debugTownReset, debugTownResetAll;
+
+        private bool IsTownDebugButton(Button button) =>
+            button == debugTownLevelUp || button == debugTownReset || button == debugTownResetAll;
 
         private void RefreshDebugTools()
         {
             if (debugTitle == null) return;
+            bool atTown = town != null && town.Visible;
+            if (debugRow != null)
+                foreach (var button in debugRow.Children().OfType<Button>())
+                    if (button != debugSpawnMerchantButton)
+                        SetDisplay(button, IsTownDebugButton(button) == atTown);
+
+            if (atTown)
+            {
+                var building = TownCatalog.Find(town.SelectedId);
+                var state = currentSession?.Town;
+                debugTitle.text = building != null ? $"DEBUG · {building.Name.ToUpperInvariant()}" : "DEBUG · PICK A BUILDING";
+                int level = building != null && state != null ? state.GetLevel(building.Id) : 0;
+                debugTownLevelUp?.SetEnabled(building != null && state != null && level < TownCatalog.MaxLevel);
+                debugTownReset?.SetEnabled(building != null && state != null && level != building.StartLevel);
+                debugTownResetAll?.SetEnabled(state != null);
+                return;
+            }
+
             debugTitle.text = debugSkill != null ? $"DEBUG · {debugSkill.DisplayName.ToUpperInvariant()}" : "DEBUG · PICK A SKILL";
             bool hasSkill = debugSkill != null;
             if (debugRow != null)
                 foreach (var button in debugRow.Children().OfType<Button>())
-                    if (button != debugSpawnMerchantButton) button.SetEnabled(hasSkill);
+                    if (button != debugSpawnMerchantButton && !IsTownDebugButton(button)) button.SetEnabled(hasSkill);
+        }
+
+        /// <summary>Debug: raises the selected building one level (the town redraws it).</summary>
+        private void LevelUpSelectedBuilding()
+        {
+            var state = currentSession?.Town;
+            string id = town?.SelectedId;
+            if (state == null || id == null) return;
+            state.SetLevel(id, state.GetLevel(id) + 1);
+        }
+
+        /// <summary>Debug: puts the selected building back to the level a new profile starts with.</summary>
+        private void ResetSelectedBuilding()
+        {
+            string id = town?.SelectedId;
+            if (id != null) currentSession?.Town.ResetLevel(id);
         }
 
         private void AddToSelected(long amount)

@@ -20,6 +20,7 @@ namespace Pachari.Editor
         private const string MainScreenUxmlPath = "Assets/Pachari/UI/MainScreen.uxml";
         private const string ScenePath = "Assets/Scenes/MainScreen.unity";
         private const string CampArtFolder = "Assets/Pachari/Art/Camp/";
+        private const string TownArtFolder = "Assets/Pachari/Art/Town/";
         private const string IconFolder = "Assets/Pachari/Art/Icons/";
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
@@ -282,7 +283,9 @@ namespace Pachari.Editor
             SetReference(manager, "database", database);
             SetReference(mainScreen, "game", manager);
             SetCampArt(mainScreen);
+            SetTownArt(mainScreen);
             SetReference(mainScreen, "campIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_camp.png"));
+            SetReference(mainScreen, "townIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_town.png"));
             SetReference(mainScreen, "bankIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_bank.png"));
             SetReference(mainScreen, "questIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_quests.png"));
             SetReference(mainScreen, "shopIcon", AssetDatabase.LoadAssetAtPath<Texture2D>(IconFolder + "nav_shop.png"));
@@ -304,6 +307,32 @@ namespace Pachari.Editor
             Set("figureFront", Tex("camp_figure.png"));
             Set("figureBack", Tex("camp_figure_back.png"));
             Set("layout", AssetDatabase.LoadAssetAtPath<TextAsset>(CampArtFolder + "camp_layout.json"));
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// Points the main screen at the layered town art (Art/Town/build_town.py): the backdrop
+        /// without buildings, the layout, and every building sprite and outline in
+        /// Art/Town/Buildings, which the town view looks up by texture name.
+        /// </summary>
+        private static void SetTownArt(MainScreenController mainScreen)
+        {
+            var so = new SerializedObject(mainScreen);
+            so.FindProperty("townArt.backdrop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(TownArtFolder + "town_bg.png");
+            so.FindProperty("townArt.layout").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(TownArtFolder + "town_layout.json");
+            var textures = new List<Texture2D>();
+            const string buildingsFolder = TownArtFolder + "Buildings";
+            if (AssetDatabase.IsValidFolder(buildingsFolder))
+                foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { buildingsFolder }))
+                {
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (texture != null) textures.Add(texture);
+                }
+            textures.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            var buildings = so.FindProperty("townArt.buildings");
+            buildings.arraySize = textures.Count;
+            for (int i = 0; i < textures.Count; i++)
+                buildings.GetArrayElementAtIndex(i).objectReferenceValue = textures[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

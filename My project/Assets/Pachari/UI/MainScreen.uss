@@ -564,6 +564,7 @@
 .badge--icon.group--combat    { background-color: rgb(20, 22, 28); border-color: rgb(220, 100, 95); }
 .badge--icon.badge--camp      { background-color: rgb(20, 22, 28); border-color: rgb(179, 86, 31); }
 .badge--icon.badge--bank      { background-color: rgb(20, 22, 28); border-color: rgb(214, 186, 112); }
+.badge--icon.badge--town      { background-color: rgb(20, 22, 28); border-color: rgb(99, 106, 128); }
 .badge__icon {
     width: 32px;
     height: 32px;
@@ -1003,6 +1004,128 @@
     color: rgb(99, 106, 128);
     -unity-font-style: italic;
     translate: -50% -100%;
+}
+
+/* Town ------------------------------------------------------------------- */
+.badge--town {
+    background-color: rgb(99, 106, 128);
+}
+.town {
+    background-color: rgb(11, 12, 18);
+}
+.town__header {
+    margin-bottom: 12px;
+}
+.town__note {
+    font-size: 16px;
+    color: rgb(150, 154, 168);
+    margin-top: 4px;
+}
+/* The picture on the left, the selected building's card on the right. */
+.town__body {
+    flex-grow: 1;
+    flex-direction: row;
+    min-height: 0;
+}
+.town__stage-host {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.town-stage {
+    flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* Buildings and their outlines sit at percentages of the stage (set in code), drawn texel-crisp. */
+.town-building, .town-outline {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.town-outlines {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The selected building. */
+.town-info {
+    width: 300px;
+    flex-shrink: 0;
+    margin-left: 16px;
+    padding: 16px 18px;
+    border-width: 1px;
+    border-color: rgba(223, 213, 183, 0.17);
+    border-radius: 8px;
+    background-color: rgba(17, 20, 24, 0.88);
+}
+.town-info__hint {
+    font-size: 16px;
+    color: rgb(150, 154, 168);
+    -unity-font-style: italic;
+    white-space: normal;
+}
+.town-info__name {
+    font-size: 24px;
+    color: rgb(238, 228, 199);
+    -unity-font-style: bold;
+}
+.town-info__description {
+    font-size: 15px;
+    color: rgb(169, 173, 181);
+    margin-top: 6px;
+    white-space: normal;
+}
+.town-info__level-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+.town-info__level {
+    font-size: 17px;
+    color: rgb(210, 190, 129);
+    -unity-font-style: bold;
+}
+.town-info__pips {
+    flex-direction: row;
+}
+.town-info__pip {
+    width: 14px;
+    height: 14px;
+    margin-left: 5px;
+    border-width: 1px;
+    border-color: rgb(128, 103, 52);
+    border-radius: 2px;
+    background-color: rgb(28, 27, 24);
+}
+.town-info__pip--filled {
+    border-color: rgb(245, 207, 120);
+    background-color: rgb(210, 170, 80);
+}
+.town-info__state {
+    font-size: 15px;
+    color: rgb(205, 200, 186);
+    margin-top: 10px;
+    white-space: normal;
+}
+.town-info__state--destroyed {
+    color: rgb(214, 128, 112);
+}
+.town-info__next {
+    font-size: 14px;
+    color: rgb(169, 173, 181);
+    margin-top: 8px;
+    white-space: normal;
+}
+.town-info__soon {
+    font-size: 13px;
+    color: rgb(120, 124, 136);
+    -unity-font-style: italic;
+    margin-top: 16px;
 }
 
 /* Debug tools (dev builds only) ------------------------------------------ */

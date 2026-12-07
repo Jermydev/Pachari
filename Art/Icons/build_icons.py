@@ -18,7 +18,7 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_bank.png, nav_quests.png,
+Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_town.png, nav_bank.png, nav_quests.png,
 nav_shop.png, item_<item id>.png (ores, logs, fish, herbs, gear sets, tools, crops and seeds, cooked fish,
 potions and monster drops) and Art/Icons/icons.blend.
 """
@@ -1993,6 +1993,51 @@ def prop_purse(root):
     return (10, 0, -8)
 
 
+def prop_inn(root):
+    # Town: a timber-framed inn under a steep slate roof, lit windows, a stone chimney and a
+    # gilt sign hanging from an iron-dark bracket.
+    front = -0.52
+    slab(root, "SM_Inn_Base", [(-0.68, -0.96), (0.68, -0.96), (0.68, -0.8), (-0.68, -0.8)], "rock", 1.1,
+         bevel=0.03)
+    slab(root, "SM_Inn_Body", [(-0.62, -0.82), (0.62, -0.82), (0.62, 0.16), (-0.62, 0.16)], "parchment", 1.0,
+         bevel=0.02)
+    slab(root, "SM_Inn_Gable", [(-0.62, 0.14), (0.62, 0.14), (0, 0.76)], "parchment", 1.0, bevel=0.02)
+    slab(root, "SM_Inn_Chimney", [(0.3, 0.3), (0.52, 0.3), (0.52, 1.08), (0.3, 1.08)], "rock", 0.26, y=0.18,
+         bevel=0.03)
+    roof = [(-0.92, 0.04), (0, 0.98), (0.92, 0.04), (0.7, 0.04), (0, 0.74), (-0.7, 0.04)]
+    slab(root, "SM_Inn_Roof", roof, "iron", 1.16, bevel=0.03)
+    # Dark oak beams on the plaster: sill, floor line, corner posts, braces and the king post.
+    beams = [
+        [(-0.66, 0.1), (0.66, 0.1), (0.66, 0.2), (-0.66, 0.2)],
+        [(-0.64, -0.84), (-0.52, -0.84), (-0.52, 0.12), (-0.64, 0.12)],
+        [(0.52, -0.84), (0.64, -0.84), (0.64, 0.12), (0.52, 0.12)],
+        [(-0.04, 0.18), (0.04, 0.18), (0.04, 0.72), (-0.04, 0.72)],
+        [(-0.5, -0.12), (-0.43, -0.12), (-0.2, 0.12), (-0.27, 0.12)],
+        [(0.43, -0.12), (0.5, -0.12), (0.27, 0.12), (0.2, 0.12)],
+    ]
+    for i, pts in enumerate(beams):
+        slab(root, f"SM_Inn_Beam{i}", pts, "bark_oak", 0.08, y=front, bevel=0.01)
+    # Arched door, its oak frame, and warm windows either side and in the gable.
+    door = [(-0.17, -0.8)] + [(0.17, -0.8)] + arc(0, -0.36, 0.17, 0, 180, 10)
+    slab(root, "SM_Inn_DoorFrame", [(x * 1.45, z if z < -0.79 else z + 0.06) for x, z in door], "bark_oak",
+         0.06, y=front - 0.01, bevel=0.01)
+    slab(root, "SM_Inn_Door", door, "dark", 0.06, y=front - 0.03, bevel=0)
+    for i, (x0, z0, x1, z1) in enumerate([(-0.44, -0.5, -0.24, -0.2), (0.24, -0.5, 0.44, -0.2),
+                                          (-0.12, 0.28, 0.12, 0.5)]):
+        slab(root, f"SM_Inn_WindowFrame{i}", [(x0 - 0.05, z0 - 0.05), (x1 + 0.05, z0 - 0.05),
+                                              (x1 + 0.05, z1 + 0.05), (x0 - 0.05, z1 + 0.05)],
+             "bark_oak", 0.06, y=front - 0.01, bevel=0.01)
+        slab(root, f"SM_Inn_Window{i}", [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], "hot", 0.06, y=front - 0.03,
+             bevel=0)
+    # The sign hangs off the left corner post.
+    rod(root, "SM_Inn_Bracket", (-0.6, 0.02), (-1.2, 0.02), 0.05, "bark_oak", y=front, segs=6)
+    slab(root, "SM_Inn_Sign", [(-1.16, -0.5), (-0.74, -0.5), (-0.74, -0.06), (-1.16, -0.06)], "gold", 0.06,
+         y=front, bevel=0.02)
+    slab(root, "SM_Inn_SignMug", [(-1.02, -0.38), (-0.9, -0.38), (-0.9, -0.18), (-1.02, -0.18)], "dark", 0.04,
+         y=front - 0.04, bevel=0)
+    return (6, 0, -18)
+
+
 GEAR = {
     "alchemy": dict(
         helmet_kit=lambda r: hood(r, "cloth_purple", "glass", gem="potion"),
@@ -2197,7 +2242,7 @@ SKILL_PROPS = [
 
 # Output file stem -> prop. Skill icons, then the Camp, Bank, Quests and Shop buttons in the skill list.
 PROPS = [(f"skill_{s}", build) for s, build in SKILL_PROPS] + [
-    ("nav_camp", prop_campfire), ("nav_bank", prop_chest), ("nav_quests", prop_scroll), ("nav_shop", prop_purse),
+    ("nav_camp", prop_campfire), ("nav_town", prop_inn), ("nav_bank", prop_chest), ("nav_quests", prop_scroll), ("nav_shop", prop_purse),
 ] + ITEM_PROPS + [(f"item_{i}", build) for i, build in GEAR_PROPS.items()]
 
 # --- passes -----------------------------------------------------------------------------
