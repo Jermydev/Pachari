@@ -97,23 +97,18 @@ namespace Pachari.Game
         {
             foreach (var quest in QuestDefinitions)
             {
-                var state = GetProgress(quest.Id);
+                // Read-only checks look at the live entry: GetProgress copies it for callers outside.
+                progress.TryGetValue(quest.Id, out var state);
                 if (state?.accepted == true && !state.claimed) yield return quest;
                 else if (state == null && IsActOpen(quest) && PrerequisiteClaimed(quest)) yield return quest;
             }
         }
 
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
-        {
-            var state = GetProgress(q.Id);
-            return state != null && state.accepted && state.claimed;
-        });
+            progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
 
         public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q =>
-        {
-            var state = GetProgress(q.Id);
-            return state != null && state.accepted && !state.claimed && state.progress >= q.Goal;
-        });
+            progress.TryGetValue(q.Id, out var state) && state.accepted && !state.claimed && state.progress >= q.Goal);
 
         public bool IsUnlocked(QuestDefinition quest) => quest != null && IsActOpen(quest) &&
             PrerequisiteClaimed(quest) && (string.IsNullOrEmpty(quest.RequiredSkillId) ||
@@ -164,8 +159,12 @@ namespace Pachari.Game
             {
                 if (quest.Objective == QuestObjectiveKind.SkillActions && quest.SkillId == action.Skill.Id)
                     changed |= Advance(quest, completions);
-                if (quest.Objective == QuestObjectiveKind.ItemProduced && action.Item != null && action.Item.Id == quest.TargetItemId)
+                if (quest.Objective != QuestObjectiveKind.ItemProduced) continue;
+                if (action.Item != null && action.Item.Id == quest.TargetItemId)
                     changed |= Advance(quest, (long)completions * action.Quantity);
+                foreach (var drop in action.Byproducts)
+                    if (drop.item != null && drop.item.Id == quest.TargetItemId)
+                        changed |= Advance(quest, (long)completions * Math.Max(1, drop.quantity));
             }
             if (changed) Changed?.Invoke();
         }

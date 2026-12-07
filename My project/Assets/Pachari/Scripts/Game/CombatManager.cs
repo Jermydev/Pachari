@@ -51,6 +51,7 @@ namespace Pachari.Game
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
+        public DungeonDefinition ActiveDungeon => activeDungeon;
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         public string LastMessage { get; private set; } = "Choose an area and enemy to begin.";
         public IReadOnlyList<CombatLootResult> ChestRewards => chestRewards;

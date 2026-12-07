@@ -140,6 +140,7 @@ namespace Pachari.UI
         // One action completion changes the bank several times (ingredients out, output in);
         // the panels that depend on it are refreshed once, on the next frame.
         private bool bankDirty;
+        private bool questsDirty;
         private float shownProgress = -1f;
 
         private sealed class SkillRow
@@ -187,6 +188,7 @@ namespace Pachari.UI
             public string ItemId;
             public int Quantity;
             public string Tooltip;
+            public bool IsDrop;     // something the action gives, never "missing"
         }
 
         private sealed class ItemToastState
@@ -427,6 +429,14 @@ namespace Pachari.UI
                 if (IsFarmingShown) RefreshFarmingPlots();
                 RefreshCards();
                 if (shopView != null && shopView.style.display == DisplayStyle.Flex) RefreshShopView();
+                if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
+                combatPanel?.Refresh();
+            }
+            if (questsDirty && currentSession != null)
+            {
+                questsDirty = false;
+                RefreshQuestNavigation();
+                if (questView != null && questView.style.display == DisplayStyle.Flex) RefreshQuestView();
             }
             if (runner != null)
             {
@@ -622,6 +632,7 @@ namespace Pachari.UI
             merchantToastTimer = 0;
             bank?.Unbind();
             bankDirty = false;
+            questsDirty = false;
             playerSkills = null;
             currentSession = null;
             inventory = null;
@@ -1269,12 +1280,7 @@ namespace Pachari.UI
                 card.Add(action);
                 questList.Add(card);
             }
-            if (questRowCount != null)
-            {
-                int active = journal.GetActiveOrAvailable().Count();
-                int ready = journal.GetReadyToClaim().Count();
-                questRowCount.text = ready > 0 ? $"{active} available · {ready} ready" : $"{active} available";
-            }
+            RefreshQuestNavigation();
         }
 
         private static string RewardSummary(QuestJournal journal, QuestDefinition definition)
@@ -1371,11 +1377,8 @@ namespace Pachari.UI
             RefreshShopView();
         }
 
-        private void OnQuestJournalChanged()
-        {
-            RefreshQuestNavigation();
-            if (questView != null && questView.style.display == DisplayStyle.Flex) RefreshQuestView();
-        }
+        // Quest progress moves on every action and kill: the board is redrawn once, next frame.
+        private void OnQuestJournalChanged() => questsDirty = true;
 
         private void Select(SkillDefinition skill)
         {
@@ -1663,7 +1666,7 @@ namespace Pachari.UI
             actionList.Clear();
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
-            bool craftingSkill = selected != null && (selected.Id == "smithing" || selected.Id == "woodworking" || selected.Id == "cooking");
+            bool craftingSkill = selected != null && (selected.Id == "smithing" || selected.Id == "woodworking" || selected.Id == "cooking" || selected.Id == "leatherworking");
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
             bool hasActions = false;
             // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
@@ -1713,7 +1716,7 @@ namespace Pachari.UI
         {
             "woodcutting" => "chopping", "mining" => "mining", "fishing" => "fishing", "herbalism" => "picking",
             "farming" => "farming", "smithing" => "smithing", "woodworking" => "carving", "cooking" => "cooking",
-            "alchemy" => "brewing", _ => "working",
+            "alchemy" => "brewing", "hunting" => "hunting", "leatherworking" => "stitching", _ => "working",
         };
 
         private VisualElement CreateCard(SkillAction action)
@@ -1727,8 +1730,9 @@ namespace Pachari.UI
             // the level leads the details line, and the output line below names the item.
             // Gathering and crafting cards are named after what they make ("Pine Logs", not "Chop Pine"),
             // the action's own name is the tooltip.
+            // An action with several drops (a hunt) is named after itself: "Hunt Chicken", not its leather.
             string cardName = action.Item != null && action.Skill != null && action.Skill.Group != SkillGroup.Combat
-                ? action.Item.DisplayName : action.DisplayName;
+                && action.Byproducts.Count == 0 ? action.Item.DisplayName : action.DisplayName;
             var name = new Label(cardName) { tooltip = action.DisplayName };
             name.AddToClassList("action-card__name");
             top.Add(name);
@@ -1787,6 +1791,35 @@ namespace Pachari.UI
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, Quantity = ingredient.quantity,
                     Tooltip = $"Each one uses {ingredient.quantity} {ingredient.item.DisplayName}" });
+            }
+
+            // What one action gives besides its item, such as a hunt's meat and feathers, in the same
+            // row style: "[icon] 1 × Raw Chicken" and how many are in the bank.
+            if (action.Byproducts.Count > 0)
+            {
+                var caption = new Label("ALSO GIVES");
+                caption.AddToClassList("action-card__needs-caption");
+                materials.Add(caption);
+            }
+            foreach (var drop in action.Byproducts)
+            {
+                if (drop.item == null) continue;
+                var row = new VisualElement();
+                row.AddToClassList("action-card__need");
+                var itemIcon = new Image { image = drop.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                itemIcon.AddToClassList("action-card__need-icon");
+                int each = Math.Max(1, drop.quantity);
+                var amount = new Label($"{each} × {drop.item.DisplayName}");
+                amount.AddToClassList("action-card__need-name");
+                var have = new Label();
+                have.AddToClassList("action-card__need-have");
+                row.Add(itemIcon);
+                row.Add(amount);
+                row.Add(BankSymbol());
+                row.Add(have);
+                materials.Add(row);
+                needs.Add(new NeedRow { Root = row, Have = have, ItemId = drop.item.Id, Quantity = each, IsDrop = true,
+                    Tooltip = $"Each one also gives {each} {drop.item.DisplayName}" });
             }
 
             // How many of the item are already in the bank, after the bank symbol.
@@ -2049,6 +2082,9 @@ namespace Pachari.UI
                     xpPerHour = xpPerCompletion * 3600.0 / seconds;
                     if (action.Item != null)
                         AddForecastOutput(outputs, action.Item, action.Quantity * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
+                    foreach (var drop in action.Byproducts)
+                        if (drop.item != null)
+                            AddForecastOutput(outputs, drop.item, Math.Max(1, drop.quantity) * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
                     method = $"{action.DisplayName} · {seconds:0.#} sec per action, with equipped bonuses.";
                 }
                 else method = "No unlocked action is available for this skill yet.";
@@ -2224,7 +2260,7 @@ namespace Pachari.UI
                 {
                     long have = inventory.Count(need.ItemId);
                     need.Have.text = $"{have:N0}";
-                    need.Root.EnableInClassList("action-card__need--missing", have < need.Quantity);
+                    need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
                 if (!active) SetMovingFill(card.BarFill, 0f);
@@ -2321,6 +2357,8 @@ namespace Pachari.UI
                 case "alchemy": left = 69f; top = 39f; width = 24f; height = 49f; break;
                 case "smithing": left = 67f; top = 38f; width = 26f; height = 50f; break;
                 case "woodworking": left = 67f; top = 40f; width = 26f; height = 48f; break;
+                case "hunting": left = 66f; top = 40f; width = 27f; height = 48f; break;
+                case "leatherworking": left = 67f; top = 39f; width = 25f; height = 49f; break;
                 case "melee":
                 case "ranged":
                 case "magic":
@@ -2362,9 +2400,8 @@ namespace Pachari.UI
 
         private void OnInventoryChanged(string itemId, long count)
         {
+            // One action can change several items at once: everything is redrawn once, next frame.
             bankDirty = true;
-            combatPanel?.Refresh();
-            if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
         private void OnItemAdded(string itemId, long amount, long newCount)

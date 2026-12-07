@@ -36,6 +36,8 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int secondaryXp;
         [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
         [SerializeField] private string category;
+        [Tooltip("Other items each completion also gives, such as the meat and feathers from a hunt. The equipment yield bonus applies to them too.")]
+        [SerializeField] private List<RecipeIngredient> byproducts = new();
 
         public string Id => id;
         public string Category => category ?? "";
@@ -48,6 +50,7 @@ namespace Pachari.Skills
         public int Quantity => quantity;
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();
         public IReadOnlyList<RecipeIngredient> Ingredients => ingredients != null ? (IReadOnlyList<RecipeIngredient>)ingredients : NoIngredients;
+        public IReadOnlyList<RecipeIngredient> Byproducts => byproducts != null ? (IReadOnlyList<RecipeIngredient>)byproducts : NoIngredients;
         public SkillDefinition SecondaryXpSkill => secondaryXpSkill;
         public int SecondaryXp => secondaryXp;
         public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel;
@@ -69,6 +72,9 @@ namespace Pachari.Skills
         }
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
+
+        public void EditorSetByproducts(IEnumerable<RecipeIngredient> drops) =>
+            byproducts = new List<RecipeIngredient>(drops ?? Array.Empty<RecipeIngredient>());
 
         public void EditorSetBalance(int newRequiredLevel, float newDuration, int newXp)
         { requiredLevel = newRequiredLevel; duration = newDuration; xp = newXp; }

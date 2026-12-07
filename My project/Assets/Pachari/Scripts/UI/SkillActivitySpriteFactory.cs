@@ -126,12 +126,19 @@ namespace Pachari.UI
                     DrawLine(pixels, tipX, tipY, tipX + 3, tipY + 2, metal);
                     DrawPixel(pixels, tipX + 3, tipY + 3, metal);
                     break;
+                case "leatherworking":
+                    DrawLine(pixels, tipX - 1, tipY - 2, tipX + 3, tipY + 3, outline);
+                    DrawLine(pixels, tipX, tipY - 1, tipX + 3, tipY + 3, metal);
+                    DrawPixel(pixels, tipX - 2, tipY, new Color32(168, 52, 46, 255));
+                    DrawPixel(pixels, tipX - 3, tipY + 2, new Color32(168, 52, 46, 255));
+                    break;
                 case "alchemy":
                     DrawRect(pixels, tipX, tipY, 6, 7, outline);
                     DrawRect(pixels, tipX + 1, tipY + 1, 4, 5, new Color32(121, 194, 175, 255));
                     DrawRect(pixels, tipX + 1, tipY + 5, 4, 1, new Color32(208, 191, 94, 255));
                     break;
                 case "ranged":
+                case "hunting":
                     DrawLine(pixels, tipX, tipY - 4, tipX + 2, tipY, outline);
                     DrawLine(pixels, tipX + 2, tipY, tipX, tipY + 4, outline);
                     DrawLine(pixels, tipX, tipY - 3, tipX + 1, tipY, new Color32(198, 145, 75, 255));

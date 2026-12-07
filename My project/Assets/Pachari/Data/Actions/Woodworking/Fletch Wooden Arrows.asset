@@ -23,6 +23,9 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: deada76f7b49299409727387ac317e67, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: daee210179f911547942c99bccc496a7, type: 2}
+    quantity: 2
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Arrows
+  byproducts: []

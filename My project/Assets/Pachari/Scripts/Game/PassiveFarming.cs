@@ -39,7 +39,9 @@ namespace Pachari.Game
             this.inventory = inventory;
             this.equipment = equipment;
             this.database = database;
-            var saved = (restored ?? Array.Empty<FarmingPlotEntry>()).ToDictionary(p => p.index, p => p);
+            // A damaged save could list a plot twice: the first entry wins instead of failing the load.
+            var saved = new Dictionary<int, FarmingPlotEntry>();
+            foreach (var entry in restored ?? Array.Empty<FarmingPlotEntry>()) saved.TryAdd(entry.index, entry);
             for (int i = 0; i < PlotCount; i++)
                 plots.Add(saved.TryGetValue(i, out var entry) ? entry : new FarmingPlotEntry { index = i });
         }
@@ -97,7 +99,7 @@ namespace Pachari.Game
                 if (string.IsNullOrEmpty(plot.cropId) || plot.nextHarvestUtcTicks <= 0 || nowTicks < plot.nextHarvestUtcTicks)
                     continue;
                 var crop = GetCrop(plot.cropId);
-                if (crop == null || crop.ProduceItem == null || crop.SeedItem == null || plot.nextHarvestUtcTicks <= 0 || nowTicks < plot.nextHarvestUtcTicks)
+                if (crop == null || crop.ProduceItem == null || crop.SeedItem == null)
                     continue;
 
                 long durationTicks = Math.Max(TimeSpan.TicksPerMinute, plot.growthDurationTicks > 0 ? plot.growthDurationTicks : TimeSpan.FromHours(crop.GrowthHours).Ticks);

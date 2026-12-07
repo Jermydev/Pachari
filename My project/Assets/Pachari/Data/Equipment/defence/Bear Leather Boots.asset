@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Bear Leather Boots
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: bear_leather_boots
+  displayName: Bear Leather Boots
+  baseValue: 74
+  icon: {fileID: 2800000, guid: b73b9cbcf7267e1428f1dd03580c137f, type: 3}
+  equipmentSkillId: defence
+  equipmentSlot: 3
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 2
+  yieldBonusPercent: 0
+  requiredSkillLevel: 51
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 17

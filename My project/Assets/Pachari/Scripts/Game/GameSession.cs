@@ -15,7 +15,7 @@ namespace Pachari.Game
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
         public EquipmentLoadout Equipment { get; } = new();
-        public PassiveFarming Farming { get; private set; }
+        public PassiveFarming Farming { get; }
         public CombatManager Combat { get; }
         public TravelingMerchant Merchant { get; }
         public QuestJournal Quests { get; }
@@ -29,12 +29,13 @@ namespace Pachari.Game
         public float FoodBuffRemainingSeconds { get; private set; }
         public event Action FoodBuffChanged;
 
-        private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
+        private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database,
+            System.Collections.Generic.IEnumerable<FarmingPlotEntry> farmingPlots = null)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent);
-            Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
+            Farming = new PassiveFarming(Skills, Inventory, Equipment, database, farmingPlots);
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner);
             Merchant = new TravelingMerchant(database);
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
@@ -55,7 +56,7 @@ namespace Pachari.Game
 
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
-            var session = new GameSession(slot, data.profileName, data.CreatedUtc, database);
+            var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             session.Gold = Math.Max(0, data.gold);
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
@@ -73,9 +74,6 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
-            session.Farming.Harvested -= session.Quests.RecordItemProduced;
-            session.Farming = new PassiveFarming(session.Skills, session.Inventory, session.Equipment, database, data.farmingPlots);
-            session.Farming.Harvested += session.Quests.RecordItemProduced;
             if (data.version < SaveData.CurrentVersion)
             {
                 var starterCrop = database?.Get("farming")?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");

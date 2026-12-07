@@ -25,6 +25,9 @@ MonoBehaviour:
     quantity: 1
   - item: {fileID: 11400000, guid: dd45d0569e7bf4f49befbb3d6430ce1b, type: 2}
     quantity: 1
+  - item: {fileID: 11400000, guid: 12c89828e501e10489e9f0164ac25a8a, type: 2}
+    quantity: 2
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Arrows
+  byproducts: []

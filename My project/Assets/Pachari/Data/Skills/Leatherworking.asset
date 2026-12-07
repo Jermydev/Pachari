@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 357387a0bce6d874fa750d7f0583e29e, type: 3}
+  m_Name: Leatherworking
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
+  id: leatherworking
+  displayName: Leatherworking
+  group: 1
+  description: Stitch hunted leather into light armour that trains Defence quickly.
+  icon: {fileID: 2800000, guid: 2532346fd96bce24b851434db75311cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 0aba08cd99ee1e2458d805a04924d9e2, type: 3}
+  actionCharacter: {fileID: 0}
+  actions:
+  - {fileID: 11400000, guid: 659d6f8b1a9b19d419b71cddfe64bdd3, type: 2}
+  - {fileID: 11400000, guid: 19970012c93fbb046af4df306af6f045, type: 2}
+  - {fileID: 11400000, guid: cba0e129e3be28c4bb403f7f37109b19, type: 2}
+  - {fileID: 11400000, guid: ab56b9ee47ebc0b4a966f49cd64c1faa, type: 2}
+  - {fileID: 11400000, guid: 38590359c83d7504ebc0b5e9dc07fe52, type: 2}
+  - {fileID: 11400000, guid: 28c95bad81ca2ae4bb1b7a47db9aff0f, type: 2}
+  - {fileID: 11400000, guid: 6aec08440110c5341ba5b178a2b62ca5, type: 2}
+  - {fileID: 11400000, guid: 2400d778a8391684693903895e224bcb, type: 2}
+  - {fileID: 11400000, guid: 34ecd97f8c9fa1f4092efd93d8c56b51, type: 2}
+  - {fileID: 11400000, guid: 9df7e152579c7cf43869fbfe9cf1a9bb, type: 2}
+  - {fileID: 11400000, guid: 36ef8791fda817949a31b1b544a91e3e, type: 2}
+  - {fileID: 11400000, guid: ca2e5473552771241b2e9aea7e797309, type: 2}
+  - {fileID: 11400000, guid: 46079d52e8a6cf44889e9684f3651cbb, type: 2}
+  - {fileID: 11400000, guid: 747ac42e51155654690f90e3d0ad819f, type: 2}
+  - {fileID: 11400000, guid: f32fc9f77788bbf4d964e0aa4be76930, type: 2}
+  - {fileID: 11400000, guid: cbaac35ab5846644597cd75150bef071, type: 2}
+  - {fileID: 11400000, guid: b0a1e92154a7607409cea3274aaa9958, type: 2}
+  - {fileID: 11400000, guid: 9876179ff059ff144bf9401211cedacb, type: 2}
+  - {fileID: 11400000, guid: 6ddda9cedf725314e82beeb2c3d38d9e, type: 2}
+  - {fileID: 11400000, guid: 2338ef440f9a3d94c8431a5a2f41184b, type: 2}
+  - {fileID: 11400000, guid: 58a327cdc47d61346bd0439f196e2236, type: 2}
+  - {fileID: 11400000, guid: add11c1e3a8f8fc43a6b5d52400f21ad, type: 2}
+  - {fileID: 11400000, guid: ac00746075844bb48943d279f3bc2af6, type: 2}
+  - {fileID: 11400000, guid: 933f25c1d2fe4fd40a532e6ad4f26c63, type: 2}
+  - {fileID: 11400000, guid: dacbe354f5f70204686d3425d4fd107b, type: 2}
+  - {fileID: 11400000, guid: 228fade40fed3f34f8f0c01297ab96e7, type: 2}
+  - {fileID: 11400000, guid: 01c39435acce3ef4798a7729bde437cb, type: 2}
+  - {fileID: 11400000, guid: 62823e078b63d994cb44bc71a6134977, type: 2}
+  - {fileID: 11400000, guid: ccdfd6532588e7245a0741685aa3d5d6, type: 2}
+  - {fileID: 11400000, guid: fbd16148bafd505479c61d9c3dff8ef5, type: 2}
+  - {fileID: 11400000, guid: 012dd0cc9db76b4449c942cedb68d0dd, type: 2}
+  - {fileID: 11400000, guid: 21c8e49d44557b44f9e9d0140f4bfd16, type: 2}
+  - {fileID: 11400000, guid: f3a4674ced2fd6c4b955e6f0a3f43f41, type: 2}
+  - {fileID: 11400000, guid: 5c289544d6b5a1d4894794e718de70d5, type: 2}
+  - {fileID: 11400000, guid: 825ea72d3a74ca344b3f0483089c2cde, type: 2}
+  - {fileID: 11400000, guid: 027f86ebe2ad1c44aa750f7b6bdc3ec9, type: 2}
+  - {fileID: 11400000, guid: 829bae8337595954f918f02236ea0939, type: 2}
+  - {fileID: 11400000, guid: d827e1e76757fa64397ae3daa7a17fdd, type: 2}
+  - {fileID: 11400000, guid: f41be5dc39ba51b4aa5f67c59dc4446c, type: 2}
+  - {fileID: 11400000, guid: ccd63c185ca69ab4c9e2e32ac11207e2, type: 2}
+  - {fileID: 11400000, guid: a94eac2a43092514fa7e0af31b4da538, type: 2}
+  - {fileID: 11400000, guid: 8a1599ecc9d796547a0f9777dca377fc, type: 2}
+  - {fileID: 11400000, guid: 1a824fe858622344ab67d5834a13647d, type: 2}
+  - {fileID: 11400000, guid: 4a83876dc1ccdaa428a5c58d9ee183e2, type: 2}
+  - {fileID: 11400000, guid: 047d91284e3e4434fb157ada8f867b50, type: 2}
+  - {fileID: 11400000, guid: 90517c9f78643a042b31ca9ecebed96e, type: 2}
+  - {fileID: 11400000, guid: 0b30cda018a80b74eb43bf7898672006, type: 2}
+  - {fileID: 11400000, guid: 04fd90aea34ca8c44b6711d61a89b3cd, type: 2}
+  - {fileID: 11400000, guid: 45f88fd5327d8204eaed4eb7fb615219, type: 2}
+  - {fileID: 11400000, guid: af87ebb99c0720e43a61a5f05d706210, type: 2}
+  - {fileID: 11400000, guid: f132e035939437e4f8d7b1345a9d8d8c, type: 2}
+  - {fileID: 11400000, guid: 41a50bc36cb299b46847e8cba2a0ebac, type: 2}
+  - {fileID: 11400000, guid: ec90764f2c6b06e44b5488b4e57095e2, type: 2}
+  - {fileID: 11400000, guid: c62cc2c4cf248824381c92f450b354cc, type: 2}
+  - {fileID: 11400000, guid: 91b379738d5796143afa9b427f3dfa2d, type: 2}
+  - {fileID: 11400000, guid: 27e0363add27535448291de24a03c199, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: c48f92ba565a07f4ba64bf0db0ace7ce, type: 2}
+  - {fileID: 11400000, guid: bde0ad43ca217b94980349a560687f46, type: 2}
+  - {fileID: 11400000, guid: 99d489021b9dc3e40adbb4c72ada2afc, type: 2}
+  - {fileID: 11400000, guid: a175c00042e3dd24b9f3e1d8a316e7f8, type: 2}
+  - {fileID: 11400000, guid: a3feb2edd5e8159419a1eac0c8f5c277, type: 2}
+  - {fileID: 11400000, guid: d5a97b90ca5f5c849907ca0e67a27314, type: 2}
+  crops: []

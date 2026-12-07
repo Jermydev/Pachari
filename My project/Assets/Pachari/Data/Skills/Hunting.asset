@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 357387a0bce6d874fa750d7f0583e29e, type: 3}
+  m_Name: Hunting
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillDefinition
+  id: hunting
+  displayName: Hunting
+  group: 0
+  description: Hunt animals for leather and meat; birds also drop feathers for arrows.
+  icon: {fileID: 2800000, guid: 22ee02c1e60aded49a2299cb3fc12edd, type: 3}
+  backdrop: {fileID: 2800000, guid: 0d1a61602c834144ab61bfdb5573254b, type: 3}
+  actionCharacter: {fileID: 0}
+  actions:
+  - {fileID: 11400000, guid: ef3a7149a3ca6c54bbc18e66c7f94f82, type: 2}
+  - {fileID: 11400000, guid: 58a116a6d1864d1499a65db024b12411, type: 2}
+  - {fileID: 11400000, guid: 9c9d5a26cc37cc24dbd37cfb83a6521e, type: 2}
+  - {fileID: 11400000, guid: f108e862e75632e4394dd417efc52c1a, type: 2}
+  - {fileID: 11400000, guid: e17059583bdc15d45891853411978ea7, type: 2}
+  - {fileID: 11400000, guid: 8ca9494ab60037f4e90899bd648eadd3, type: 2}
+  - {fileID: 11400000, guid: 22add6298f85e8645ab629f94e2271ce, type: 2}
+  - {fileID: 11400000, guid: 873351f2177ca394b964e39e3222ba8d, type: 2}
+  - {fileID: 11400000, guid: a19e9d5d82d65704db6499dc2bee0d41, type: 2}
+  - {fileID: 11400000, guid: 72127821cb432d8468961f6d4118aa43, type: 2}
+  - {fileID: 11400000, guid: 268b87a3ecbc40440a3feec5c5819f55, type: 2}
+  - {fileID: 11400000, guid: 793c40583fc916f42b7b350c7b7c184e, type: 2}
+  - {fileID: 11400000, guid: e4eb4c0c254e2244b9d133aa36132a8c, type: 2}
+  - {fileID: 11400000, guid: ad5e9ea7165c2154aa4cb9e3053afabc, type: 2}
+  equipmentItems:
+  - {fileID: 11400000, guid: fc01ed0d986b43a4fab26b7659bff65e, type: 2}
+  - {fileID: 11400000, guid: 31b06e95e9a72d142a9ae454045a519b, type: 2}
+  - {fileID: 11400000, guid: 883b6da46ad69974d9434c951989d57c, type: 2}
+  - {fileID: 11400000, guid: 9b08eaf6280a85f4086b9297af4e24f5, type: 2}
+  - {fileID: 11400000, guid: 8ec145ee7bac0bf4d9a0c692e5f942d6, type: 2}
+  - {fileID: 11400000, guid: c7dd3f6944506d547b7c4815e803e623, type: 2}
+  crops: []

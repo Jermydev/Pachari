@@ -133,7 +133,11 @@ namespace Pachari.Game
                         : skill.Group == SkillGroup.Gathering ? "Gathered" : "Made";
                     var made = new CatalogSection(Title(name));
                     foreach (var action in group.OrderBy(a => a.RequiredLevel))
+                    {
                         AddOnce(made, action.Item, $"Lv {action.RequiredLevel}");
+                        foreach (var drop in action.Byproducts)
+                            AddOnce(made, drop.item, $"Lv {action.RequiredLevel}");
+                    }
                     AddIfAny(category, made);
                 }
             }
@@ -209,6 +213,12 @@ namespace Pachari.Game
                         line += " from " + string.Join(", ", action.Ingredients.Where(i => i.item != null)
                             .Select(i => $"{i.quantity}× {i.item.DisplayName}"));
                     lines.Add(line + ".");
+                }
+                foreach (var action in skill.Actions.Where(a => a != null && a.Byproducts.Any(d => d.item == item)))
+                {
+                    int each = action.Byproducts.Where(d => d.item == item).Sum(d => Math.Max(1, d.quantity));
+                    lines.Add($"Also gathered with {skill.DisplayName} at level {action.RequiredLevel} ({action.DisplayName}): " +
+                              $"{each} every {action.Duration:0.#}s.");
                 }
                 foreach (var crop in skill.Crops.Where(c => c != null))
                 {

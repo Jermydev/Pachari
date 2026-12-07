@@ -28,3 +28,4 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Smelting
+  byproducts: []

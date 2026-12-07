@@ -30,10 +30,12 @@ namespace Pachari.Editor
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into food for combat and raids."),
             ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs and plants used to brew potions."),
             ("farming", "Farming", SkillGroup.Gathering, "Grow crops in real time while you work on other skills."),
+            ("hunting", "Hunting", SkillGroup.Gathering, "Hunt animals for leather and meat; birds also drop feathers for arrows."),
             ("smithing", "Smithing", SkillGroup.Crafting, "Forge ore into bars, weapons, armour and tools."),
             ("woodworking", "Woodworking", SkillGroup.Crafting, "Shape logs into bows, staves, shields and furniture."),
             ("cooking", "Cooking", SkillGroup.Crafting, "Turn raw fish and ingredients into healing food."),
             ("alchemy", "Alchemy", SkillGroup.Crafting, "Brew potions that boost skills and keep raids going."),
+            ("leatherworking", "Leatherworking", SkillGroup.Crafting, "Stitch hunted leather into light armour that trains Defence quickly."),
             ("melee", "Melee", SkillGroup.Combat, "Fight up close with swords, axes and maces. Strong against Ranged."),
             ("ranged", "Ranged", SkillGroup.Combat, "Attack from a distance with bows and thrown weapons. Strong against Magic."),
             ("magic", "Magic", SkillGroup.Combat, "Cast spells with staves and tomes. Strong against Melee."),
@@ -51,11 +53,11 @@ namespace Pachari.Editor
             xp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(xp * ActionSeconds / seconds));
 
         // Shared per-tier numbers for gathering: 14 tiers, tier n unlocks at TierLevels[n].
-        private static readonly int[] TierLevels = { 1, 5, 10, 15, 20, 27, 35, 42, 50, 57, 65, 72, 80, 90 };
+        internal static readonly int[] TierLevels = { 1, 5, 10, 15, 20, 27, 35, 42, 50, 57, 65, 72, 80, 90 };
         // XP per 3-second action, fitted with XpTable so levels 1-40 take ~1.25 days, 40-60 ~3.75,
         // 60-80 ~8.75 and 80-99 ~16.9 (~30 days to 99) when always using the best unlocked tier.
-        private static readonly int[] TierXp = { 5, 6, 7, 8, 9, 10, 18, 36, 78, 169, 382, 936, 2495, 6854 };
-        private static readonly int[] TierValue = { 1, 2, 3, 4, 6, 9, 12, 16, 20, 27, 35, 46, 60, 80 };
+        internal static readonly int[] TierXp = { 5, 6, 7, 8, 9, 10, 18, 36, 78, 169, 382, 936, 2495, 6854 };
+        internal static readonly int[] TierValue = { 1, 2, 3, 4, 6, 9, 12, 16, 20, 27, 35, 46, 60, 80 };
 
         private static float TierDuration(string skillId, int tier) => ActionSeconds;
 

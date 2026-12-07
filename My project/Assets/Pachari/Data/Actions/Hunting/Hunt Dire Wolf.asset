@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Hunt Dire Wolf
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: hunting.direwolf
+  displayName: Hunt Dire Wolf
+  skill: {fileID: 11400000, guid: 1bd1ad981761c1545a7379ae2148d308, type: 2}
+  requiredLevel: 65
+  duration: 3
+  xp: 382
+  item: {fileID: 11400000, guid: 47f7f1c0b70402c4b8aa082c7480936c, type: 2}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: 
+  byproducts:
+  - item: {fileID: 11400000, guid: 712859ebaefe4624fb52e5aa72cbd86d, type: 2}
+    quantity: 1

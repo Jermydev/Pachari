@@ -108,6 +108,12 @@ namespace Pachari.Skills
                     AddItem(action.Item, skill.Id);
                     if (action.Item != null && !string.IsNullOrEmpty(action.Item.Id))
                         sourceActionsByItemId.TryAdd(action.Item.Id, action);
+                    foreach (var drop in action.Byproducts)
+                    {
+                        AddItem(drop.item, skill.Id);
+                        if (drop.item != null && !string.IsNullOrEmpty(drop.item.Id))
+                            sourceActionsByItemId.TryAdd(drop.item.Id, action);
+                    }
                     foreach (var ingredient in action.Ingredients) AddItem(ingredient.item, null);
                 }
             }

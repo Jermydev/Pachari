@@ -89,6 +89,9 @@ namespace Pachari.Editor
             {
                 [smith.Id] = new(), [woodworking.Id] = new(), [cooking.Id] = new(),
             };
+            skills.TryGetValue("hunting", out var hunting);
+            skills.TryGetValue("leatherworking", out var leatherworking);
+            if (leatherworking != null) crafted[leatherworking.Id] = new();
             ItemDefinition Item(string id, string name, int value = 1) => GetItem(id, name, value, itemIndex);
             ItemDefinition Gear(string id, string name, string owner, EquipmentSlot slot, int level, int power, int guard, int value)
             {
@@ -111,12 +114,15 @@ namespace Pachari.Editor
             }
             RecipeIngredient Need(string id, string name, int count = 1) => new(Item(id, name), count);
 
+            // Hunting first: its feathers go into Woodworking's arrows.
+            if (hunting != null) BuildHunting(hunting, itemIndex);
             BuildBars(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
-            BuildWoodworking(woodworking, Gear, Item, Action, Need);
+            BuildWoodworking(woodworking, Gear, Item, Action, Need, hunting != null);
             BuildCooking(cooking, Item, Action, Need);
+            if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
 
-            foreach (var skill in new[] { smith, woodworking, cooking })
+            foreach (var skill in new[] { smith, woodworking, cooking, leatherworking }.Where(s => s != null))
             {
                 var ordered = skill.Actions.Concat(crafted[skill.Id]).Where(a => a != null)
                     .GroupBy(a => a.Id).Select(g => g.First())
@@ -210,8 +216,15 @@ namespace Pachari.Editor
         }
 
         private static void BuildWoodworking(SkillDefinition woodworking,
-            GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
+            GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need, bool feathered = false)
         {
+            // Arrows are fletched with the best feather hunted by their level (two per batch).
+            RecipeIngredient[] Fletch(int level, int count, RecipeIngredient[] recipe)
+            {
+                if (!feathered) return recipe;
+                var bird = FeatherForLevel(level);
+                return recipe.Append(need(bird.FeatherId, bird.Feather, count)).ToArray();
+            }
             for (int i = 0; i < WoodTiers.Length - 1; i++)
             {
                 var tier = WoodTiers[i];
@@ -260,7 +273,7 @@ namespace Pachari.Editor
                         ? new[] { need(logsId, logsName, 1), need("stone", "Stone") }
                         : new[] { need(logsId, logsName, 1), need(materialBar, $"{tier.name} Bar") };
                 action(woodworking, $"woodworking.{arrowId}", $"Fletch {arrowName}", level, CraftXp[i],
-                    arrows, "Arrows", 15, arrowRecipe);
+                    arrows, "Arrows", 15, Fletch(level, 2, arrowRecipe));
 
                 string boltId = $"{tier.name.ToLowerInvariant()}_bolts";
                 var bolts = item(boltId, $"{tier.name} Bolts", 1 + i);
@@ -286,7 +299,7 @@ namespace Pachari.Editor
             }
             var starArrows = item("starforged_arrows", "Starforged Arrows", 35);
             action(woodworking, "woodworking.starforged_arrows", "Fletch Starforged Arrows", 99, CraftXp[14] + 50,
-                starArrows, "Arrows", 25, need("elderwood_logs", "Elderwood Logs", 2), need("starforged_bar", "Starforged Bar"));
+                starArrows, "Arrows", 25, Fletch(99, 3, new[] { need("elderwood_logs", "Elderwood Logs", 2), need("starforged_bar", "Starforged Bar") }));
             var starBolts = item("starforged_bolts", "Starforged Bolts", 38);
             action(woodworking, "woodworking.starforged_bolts", "Fletch Starforged Bolts", 99, CraftXp[14] + 55,
                 starBolts, "Bolts", 20, need("elderwood_logs", "Elderwood Logs", 2), need("starforged_bar", "Starforged Bar"));
@@ -343,6 +356,7 @@ namespace Pachari.Editor
                     "Silver Gear", "Obsidian Gear", "Gold Gear", "Bloodstone Gear", "Cobalt Gear", "Voidstone Gear",
                     "Starmetal Gear", "Aetherite Gear", "Starforged Gear", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves" },
+                "leatherworking" => new[] { "Hoods", "Bodies", "Chaps", "Boots" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

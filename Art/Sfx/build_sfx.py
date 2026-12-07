@@ -652,6 +652,36 @@ def defence_heavy(r):
     return room(mix(0.5, (0, thud, 1.0), (0, boards, 0.5)), r, wet=0.35, seconds=0.6)
 
 
+# Hunting: a bow loosed, the arrow landing with a soft, fleshy thud, and the brush stirring.
+def hunt_shot(r, thud_f=140, rustle=0.25):
+    hit = strike(material("flesh", thud_f * r.uniform(0.9, 1.1), 15, r, q=(3, 8)), 2.0, 0.3, r)
+    brush = leaves(r, 0.3, density=700, lo=900, hi=5000, shake=6.0, swell=0.8)
+    return mix(0.75, (0, bow_twang(r), 0.45), (0.2, hit, 1.0), (0.24, brush, rustle))
+
+
+def hunt_snare(r):
+    snap = strike(material("wood", 900, 20, r, q=(15, 30)), 0.2, 0.08, r)
+    brush = leaves(r, 0.4, density=900, lo=900, hi=6000, shake=9.0, swell=0.5)
+    return mix(0.6, (0, snap, 0.6), (0.02, brush, 0.5))
+
+
+# Leatherworking: an awl punched through hide, then the waxed thread drawn tight.
+def thread_pull(r, seconds=0.22, lo=1500, hi=5000):
+    drive = stick_slip(seconds, lambda u: 260 + 200 * u, 0.4, r)
+    rasp = band(drive, lo, hi) * env(seconds, 0.04, seconds * 0.5)
+    hiss = band(r.standard_normal(n_of(seconds)), 2000, 7000) * env(seconds, 0.05, seconds * 0.4)
+    return rasp + 0.3 * hiss
+
+
+def leather_stitch(r, punch_f=220, pull=0.5):
+    punch = strike(material("flesh", punch_f * r.uniform(0.92, 1.08), 18, r, q=(4, 10)), 1.2, 0.18, r)
+    return mix(0.55, (0, punch, 1.0), (0.16, thread_pull(r), pull))
+
+
+def leather_two_pulls(r):
+    return mix(0.6, (0, thread_pull(r, 0.2), 0.8), (0.28, thread_pull(r, 0.24, 1300, 4500), 1.0))
+
+
 # Each skill's designs, in the order of its options file.
 DESIGNS = {
     # pickaxe on rock: as picked, deeper rock, brighter rock, more pick clink, crumblier
@@ -696,6 +726,10 @@ DESIGNS = {
     "ranged": [ranged_bow, ranged_whoosh, ranged_crossbow, ranged_target, ranged_sling],
     "magic": [magic_arcane, magic_fire, magic_ice, magic_zap, magic_dark],
     "defence": [defence_wood, defence_clang, defence_parry, defence_rattle, defence_heavy],
+    # bow, thud and rustle: as made, a deeper thud, more brush, a snare snapping shut
+    "hunting": [hunt_shot, v(hunt_shot, thud_f=110), v(hunt_shot, rustle=0.5), hunt_snare],
+    # awl through hide then the thread drawn: as made, a lighter punch, two pulls
+    "leatherworking": [leather_stitch, v(leather_stitch, punch_f=300, pull=0.7), leather_two_pulls],
 }
 
 SKILL_CHOICE = {"mining": 5, "woodcutting": 3, "fishing": 3, "cooking": 4, "smithing": 2,
@@ -754,13 +788,15 @@ def options(folder, skills=None):
     return report
 
 
-def build():
+def build(only=None):
+    """Writes every skill's takes, or only the skills named (SFX_ONLY = [...] before exec)."""
     os.makedirs(OUT_DIR, exist_ok=True)
     for skill in DESIGNS:
+        if only and skill not in only: continue
         for v in range(1, VARIANTS + 1):
             write(os.path.join(OUT_DIR, f"{skill}_{v}.ogg"), render(skill, SKILL_CHOICE.get(skill, 1), v))
     return {"skills": len(DESIGNS), "files": len(DESIGNS) * VARIANTS}
 
 
 if __name__ == "__main__":
-    result = options(SFX_OPTIONS_DIR) if globals().get("SFX_OPTIONS_DIR") else build()
+    result = options(SFX_OPTIONS_DIR) if globals().get("SFX_OPTIONS_DIR") else build(globals().get("SFX_ONLY"))

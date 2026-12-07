@@ -36,8 +36,10 @@ namespace Pachari.Editor
             new[] { ("Hawkeye Hood", "Hawkeye Hood"), ("Longshot Jerkin", "Longshot Jerkin"), ("Fletchers' Legguards", "Fletchers' Legguards"), ("Windstep Boots", "Windstep Boots"), ("Whisperwind Bow", "Whisperwind Bow"), ("Falconer's Charm", "Falconer's Charm") },
             new[] { ("Stargazer Cowl", "Stargazer Cowl"), ("Astral Mantle", "Astral Mantle"), ("Cometfall Leggings", "Cometfall Leggings"), ("Cloudwalk Shoes", "Cloudwalk Shoes"), ("Prismwood Staff", "Prismwood Staff"), ("Familiar's Orb", "Familiar's Orb") },
             new[] { ("Bastion Helm", "Bastion Helm"), ("Ironwall Plate", "Ironwall Plate"), ("Gatekeeper Greaves", "Gatekeeper Greaves"), ("Rampart Boots", "Rampart Boots"), ("Bulwark Shield", "Bulwark Shield"), ("Lastlight Medallion", "Lastlight Medallion") },
+            new[] { ("Stalker's Hood", "Stalker's Hood"), ("Trailhide Jerkin", "Trailhide Jerkin"), ("Brushguard Leggings", "Brushguard Leggings"), ("Silentstep Boots", "Silentstep Boots"), ("Tracker's Knife", "Tracker's Knife"), ("Hunter's Feather Charm", "Hunter's Feather Charm") },
+            new[] { ("Tanner's Cap", "Tanner's Cap"), ("Hidestitch Apron", "Hidestitch Apron"), ("Tanner's Breeches", "Tanner's Breeches"), ("Cobbler's Boots", "Cobbler's Boots"), ("Bone Awl", "Bone Awl"), ("Thimble of Patience", "Thimble of Patience") },
         };
-        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence" };
+        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
 
         [InitializeOnLoadMethod]
@@ -602,6 +604,7 @@ namespace Pachari.Editor
                 ["cooking"] = (C(77,48,37), C(132,88,52), C(63,43,34)), ["alchemy"] = (C(40,40,74), C(74,65,116), C(39,34,66)),
                 ["melee"] = (C(66,37,39), C(115,57,51), C(48,30,34)), ["ranged"] = (C(35,52,50), C(63,88,69), C(27,42,38)),
                 ["magic"] = (C(41,42,81), C(85,78,142), C(39,34,75)), ["defence"] = (C(45,51,62), C(78,89,101), C(35,42,53)),
+                ["hunting"] = (C(24,40,34), C(54,74,54), C(28,42,32)), ["leatherworking"] = (C(58,40,30), C(108,74,48), C(46,32,26)),
             };
             var palette = palettes.TryGetValue(id, out var value) ? value : palettes["woodcutting"];
             const int w = 640, h = 320;
@@ -630,7 +633,7 @@ namespace Pachari.Editor
                     for (int y = 0; y < top; y++) Blend(pixels, w, h, x, y, new Color(hill.r, hill.g, hill.b, .53f));
                 }
             }
-            if (id == "woodcutting" || id == "woodworking" || id == "ranged")
+            if (id == "woodcutting" || id == "woodworking" || id == "ranged" || id == "hunting")
             {
                 for (int i = 0; i < 8; i++)
                 {
@@ -682,6 +685,17 @@ namespace Pachari.Editor
             if (id == "woodworking")
             {
                 for (int x = 80; x < 590; x += 132) DrawRect(pixels, w, h, x, 48, x + 18, 155 + x % 3 * 14, new Color(.28f, .22f, .16f, .50f));
+            }
+            if (id == "leatherworking")
+            {
+                // Hides stretched on frames along a drying line.
+                DrawRect(pixels, w, h, 40, 196, 600, 200, new Color(.2f, .14f, .11f, .6f));
+                for (int i = 0; i < 5; i++)
+                {
+                    int x = 70 + i * 112; int bottom = 92 + (i * 31 % 40);
+                    DrawRect(pixels, w, h, x, bottom, x + 62, 196, new Color(.55f, .34f, .2f, .5f));
+                    DrawRect(pixels, w, h, x + 6, bottom + 6, x + 56, 190, new Color(.66f, .44f, .27f, .42f));
+                }
             }
             if (id == "melee" || id == "defence")
             {

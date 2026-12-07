@@ -33,7 +33,24 @@ namespace Pachari.Skills
             this.beforeStart = beforeStart; this.foodXpBonus = foodXpBonus; this.foodActionSpeedBonus = foodActionSpeedBonus;
         }
 
-        public bool HasRoomFor(SkillAction action) => action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
+        /// <summary>True if the bank can take everything one completion gives: the item and any byproducts.</summary>
+        public bool HasRoomFor(SkillAction action)
+        {
+            if (action == null) return true;
+            if (action.Byproducts.Count == 0) return action.Item == null || inventory.CanAdd(action.Item.Id);
+            // Each output the bank doesn't hold yet needs a free slot of its own.
+            int newSlots = 0;
+            if (action.Item != null && inventory.Count(action.Item.Id) == 0) newSlots++;
+            for (int i = 0; i < action.Byproducts.Count; i++)
+            {
+                var drop = action.Byproducts[i].item;
+                if (drop == null || drop == action.Item || inventory.Count(drop.Id) > 0) continue;
+                bool counted = false;
+                for (int j = 0; j < i; j++) counted |= action.Byproducts[j].item == drop;
+                if (!counted) newSlots++;
+            }
+            return newSlots <= inventory.Capacity - inventory.UsedSlots;
+        }
         public bool HasMaterials(SkillAction action)
         {
             if (action == null) return false;
@@ -90,18 +107,18 @@ namespace Pachari.Skills
                 skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(completions, action.SecondaryXp, secondaryBonus));
             }
 
-            if (action.Item != null)
-            {
-                int yieldPercent = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
-                long baseOutput = completions * action.Quantity;
-                long output = baseOutput + baseOutput * yieldPercent / 100;
-                inventory.Add(action.Item.Id, output);
-            }
+            int yieldPercent = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
+            if (action.Item != null) inventory.Add(action.Item.Id, WithYield(completions * action.Quantity, yieldPercent));
+            foreach (var drop in action.Byproducts)
+                if (drop.item != null)
+                    inventory.Add(drop.item.Id, WithYield(completions * System.Math.Max(1, drop.quantity), yieldPercent));
             Completed?.Invoke(action, (int)completions);
 
             if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
         }
+
+        private static long WithYield(long baseOutput, int yieldPercent) => baseOutput + baseOutput * yieldPercent / 100;
 
         private static long BoostedAmount(long completions, int xpPerCompletion, int bonusPercent) =>
             (long)System.Math.Round(completions * (double)xpPerCompletion * (100 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);

@@ -39,6 +39,7 @@ namespace Pachari.Tests
         [TestCase("woodcutting")]
         [TestCase("fishing")]
         [TestCase("herbalism")]
+        [TestCase("hunting")]
         public void GatheredItemsHaveCrispPixelIcons(string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");

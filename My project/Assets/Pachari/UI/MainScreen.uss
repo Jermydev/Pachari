@@ -735,19 +735,19 @@
 .actions-browser--crafting .action-tabs {
     width: 190px;
     min-width: 190px;
-    max-height: 470px;
+    /* No height cap: USS has no overflow-y, so a capped column hid Smithing's last tabs.
+       The column grows with its tabs and the skill page scrolls to reach them. */
     flex-shrink: 0;
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     margin: 0 12px 6px 0;
     padding: 6px;
-    overflow-y: auto;
 }
 .actions-browser--crafting .shop-category {
     width: 100%;
-    min-height: 34px;
-    margin: 0 0 5px 0;
+    min-height: 30px;
+    margin: 0 0 4px 0;
     -unity-text-align: middle-left;
 }
 .actions-browser--crafting .actions {

@@ -23,3 +23,5 @@ MonoBehaviour:
   ingredients: []
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  category: 
+  byproducts: []

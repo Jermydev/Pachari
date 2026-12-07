@@ -24,7 +24,7 @@ namespace Pachari.Tests
             (80, 99, 16.9),
         };
 
-        private static readonly string[] GatheringSkills = { "mining", "woodcutting", "fishing", "herbalism" };
+        private static readonly string[] GatheringSkills = { "mining", "woodcutting", "fishing", "herbalism", "hunting" };
 
         /// <summary>Seconds to go from one level to another, always using the fastest-XP unlocked action.</summary>
         private static double SecondsBetween(SkillDefinition skill, int fromLevel, int toLevel)

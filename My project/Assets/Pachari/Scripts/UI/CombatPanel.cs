@@ -71,6 +71,14 @@ namespace Pachari.UI
         private string playerPortraitStyle;
         private Texture2D playerPortraitTexture;
         private float hitPulse;
+        // Combat and bank events only mark the panel dirty; it is redrawn at most once a frame.
+        private bool refreshQueued;
+        // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
+        private string shownSlotsKey;
+        private CombatEnemyDefinition shownDetailsEnemy;
+        private Label enemyHealthStat;
+        private static readonly EquipmentSlot[] CombatSlots =
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory, EquipmentSlot.Charm, EquipmentSlot.Potion };
 
         private sealed class EnemyCardEntry
         {
@@ -146,10 +154,12 @@ namespace Pachari.UI
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
-            if (combat != null) { combat.Changed -= RefreshState; combat.Died -= ShowDeathModal; }
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
             combat = manager;
             database = skillDatabase;
-            if (combat != null) { combat.Changed += RefreshState; combat.Died += ShowDeathModal; }
+            if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; }
+            shownSlotsKey = null;
+            shownDetailsEnemy = null;
             BuildCombatView();
             BuildDungeonView();
             RefreshState();
@@ -157,8 +167,9 @@ namespace Pachari.UI
 
         public void Unbind()
         {
-            if (combat != null) { combat.Changed -= RefreshState; combat.Died -= ShowDeathModal; }
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
             combat = null;
+            refreshQueued = false;
             previousChestReady = false;
             Hide();
         }
@@ -221,10 +232,18 @@ namespace Pachari.UI
             if (combat.IsActive) combat.Stop(); else combat.Resume();
         }
 
-        public void Refresh() => RefreshState();
+        /// <summary>Asks for a redraw on the next frame. Many bank and combat events can land in one frame.</summary>
+        public void Refresh() => QueueRefresh();
+
+        private void QueueRefresh() => refreshQueued = true;
 
         public void UpdateAnimation(float time, float deltaTime)
         {
+            if (refreshQueued)
+            {
+                refreshQueued = false;
+                RefreshState();
+            }
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
             // isn't repainted on every other screen of the game.
@@ -505,9 +524,18 @@ namespace Pachari.UI
 
         private void RefreshEquipmentSlots(string style)
         {
+            // The buttons only change with the style, the gear and the potion count: rebuild them then.
+            var key = new System.Text.StringBuilder(style);
+            foreach (var slot in CombatSlots)
+                key.Append('|').Append(combat.GetEquippedItemId(EquipmentOwner(slot, style), slot));
+            string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            string slotsKey = key.ToString();
+            if (slotsKey == shownSlotsKey) return;
+            shownSlotsKey = slotsKey;
+
             combatEquipmentSlots.Clear();
-            EquipmentSlot[] slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory, EquipmentSlot.Charm, EquipmentSlot.Potion };
-            foreach (var slot in slots)
+            foreach (var slot in CombatSlots)
             {
                 string owner = EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
@@ -539,11 +567,19 @@ namespace Pachari.UI
 
         private void RefreshEnemyDetails(CombatEnemyDefinition enemy)
         {
+            // Every blow changes only the health line: the card is rebuilt when the enemy changes.
+            if (enemy != null && enemy == shownDetailsEnemy && enemyHealthStat != null)
+            {
+                enemyHealthStat.text = $"{combat.EnemyHealth} / {enemy.MaximumHealth}";
+                return;
+            }
+            shownDetailsEnemy = enemy;
+            enemyHealthStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
             if (enemy == null) return;
             AddEnemyStat("LEVEL", enemy.Level.ToString());
-            AddEnemyStat("HEALTH", $"{combat.EnemyHealth} / {enemy.MaximumHealth}");
+            enemyHealthStat = AddEnemyStat("HEALTH", $"{combat.EnemyHealth} / {enemy.MaximumHealth}");
             AddEnemyStat("ATTACK", $"{DamageLabel(enemy.AttackType)} · {enemy.AttackDamage}");
             AddEnemyStat("ARMOUR", enemy.Armour.ToString());
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
@@ -557,7 +593,7 @@ namespace Pachari.UI
                 enemyDropRows.Add(new Label("No regular drops"));
         }
 
-        private void AddEnemyStat(string name, string value)
+        private Label AddEnemyStat(string name, string value)
         {
             var row = new VisualElement();
             row.AddToClassList("combat-stat-row");
@@ -568,6 +604,7 @@ namespace Pachari.UI
             row.Add(nameLabel);
             row.Add(valueLabel);
             enemyStatRows.Add(row);
+            return valueLabel;
         }
 
         private void OpenEquipmentPicker(EquipmentSlot slot)
@@ -691,7 +728,8 @@ namespace Pachari.UI
             }
             else
             {
-                var dungeon = database.Dungeons.FirstOrDefault(d => d != null && d.Id == "hobgoblin_camp");
+                // Preview the cleared dungeon's own chest, not always the first dungeon's.
+                var dungeon = combat.ActiveDungeon;
                 if (dungeon != null)
                     foreach (var drop in dungeon.ChestDrops)
                         if (drop?.Item != null) chestRewards.Add(CreateDropChip(drop));

@@ -19,7 +19,8 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
 Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_town.png, nav_bank.png, nav_quests.png,
-nav_shop.png, item_<item id>.png (ores, logs, fish, herbs, gear sets, tools, crops and seeds, cooked fish,
+nav_shop.png, item_<item id>.png (ores, logs, fish, herbs, gear sets, tools, crops and seeds, cooked fish, hunting
+leathers, meat and feathers, leather armour,
 potions and monster drops) and Art/Icons/icons.blend.
 """
 import bpy, bmesh, math, os
@@ -2220,6 +2221,263 @@ GEAR_PROPS.update({f"{tier}_health_potion": (lambda b, s: lambda r: health_potio
                    for tier, build, span in HEALTH_POTIONS})
 
 
+# --- Hunting and Leatherworking ------------------------------------------------------------
+# Production brief (arjun988 blender-director / prop-artist / creature-artist / pixel-art-style /
+# dark-gritty-mood), same 32x32 pipeline as everything above:
+#   - Leathers: a tied roll of tanned hide, its rolled end turned to the viewer; each animal has
+#     its own leather ramp and, where it helps, a mark of the animal (cow patches, fawn dots,
+#     wyvern scales, phoenix embers, a boar's bristle ridge, a wolf's dark stripe).
+#   - Meat: a raw haunch on the bone for beasts, a drumstick for birds, pale to deep red by
+#     animal, purple for the wyvern, glowing for the phoenix.
+#   - Feathers: a vane on a pale quill, barred for turkey and hawk, a white tip for the eagle,
+#     gold for the griffin and a flame tip for the phoenix.
+#   - Leather armour: the shared hood / tunic / chaps / boots models in each animal's leather,
+#     birds' hoods carrying their feather, buckles going iron to silver to gold by tier.
+#   - Skill icons: Hunting is a stag skull with antlers over a hunting arrow; Leatherworking a
+#     hide swatch with a red-threaded needle working a seam.
+HUNT_RAMPS = {
+    "lth_chicken": (["#2a1e14", "#4a3624", "#6e5438", "#947452", "#b89870", "#d6bc94"], False, False),
+    "lth_rabbit":  (["#1e1a18", "#34302a", "#4e4840", "#6c645a", "#8c8476", "#aca496"], False, False),
+    "lth_pig":     (["#2a1614", "#4a2a24", "#704238", "#965e4e", "#b87e68", "#d4a088"], False, False),
+    "lth_turkey":  (["#1e120a", "#382212", "#56361c", "#784e28", "#966838", "#b4844c"], False, False),
+    "lth_cow":     (["#24160c", "#3e2816", "#5e4024", "#805a34", "#a07848", "#be9862"], False, False),
+    "lth_deer":    (["#2a140a", "#4a2410", "#72381a", "#9a5226", "#bc6e36", "#d88e50"], False, False),
+    "lth_boar":    (["#141010", "#221c1a", "#342a26", "#4a3c34", "#625044", "#7a6656"], False, False),
+    "lth_hawk":    (["#260e08", "#44180e", "#682816", "#8e3c20", "#b0542c", "#cc7040"], False, False),
+    "lth_bear":    (["#120a08", "#20120e", "#321c14", "#48281c", "#603626", "#784632"], False, False),
+    "lth_eagle":   (["#24160a", "#402810", "#62401a", "#865a26", "#a87836", "#c89a4c"], False, False),
+    "lth_wolf":    (["#101218", "#1c2028", "#2c323e", "#404856", "#58606e", "#747c8a"], False, False),
+    "lth_griffin": (["#2e1e08", "#4e340e", "#765018", "#9e7024", "#c49436", "#e0b654"], True, False),
+    "lth_wyvern":  (["#0a140e", "#122418", "#1c3824", "#2a4e32", "#3c6844", "#56845a"], True, False),
+    "lth_phoenix": (["#2a0808", "#4a0e0c", "#741812", "#9e281a", "#c44024", "#e0663a"], False, False),
+    "meat_pale":   (["#3a1a1c", "#5e2c2c", "#8a4442", "#b4645a", "#d28a7a", "#ecb4a0"], True, False),
+    "meat_red":    (["#2a080c", "#4a1016", "#741c20", "#9c2e2c", "#c04a40", "#dc7060"], True, False),
+    "meat_dark":   (["#1e0608", "#360c10", "#561418", "#782220", "#963630", "#b04e44"], True, False),
+    "meat_wyvern": (["#1a0a1a", "#2e1230", "#4a1e46", "#6a2e5c", "#8c4472", "#ac6088"], True, False),
+    "fat":         (["#5a4c48", "#8a7a72", "#bcaca0", "#e2d6c8"], False, False),
+    "bone":        (["#3a3428", "#625a48", "#8e846a", "#bab08e", "#ddd4b4", "#f2ecd4"], False, False),
+    "fth_chicken": (["#3a3836", "#62605a", "#8e8a80", "#bcb6a8", "#e0dacb", "#f6f2e6"], False, False),
+    "fth_turkey":  (["#160e08", "#2c1c0e", "#4a3016", "#6c4620", "#8e602c", "#b07e3c"], True, False),
+    "fth_hawk":    (["#2a1208", "#4a2010", "#70341a", "#984c26", "#b86634", "#d4864a"], False, False),
+    "fth_eagle":   (["#120c08", "#22160e", "#362416", "#4c3420", "#64462c", "#7e5c3a"], False, False),
+    "fth_griffin": (["#3a2408", "#644010", "#96641a", "#c48c2a", "#e6b440", "#fadc78"], True, False),
+    "fth_phoenix": (["#4a0e08", "#7a1c0e", "#b03a16", "#e0682a", "#f8a248", "#ffd890"], False, True),
+}
+RAMPS.update(HUNT_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in HUNT_RAMPS.items()})
+
+# animal id -> (leather ramp, meat ramp, meat item id, feather ramp or None, armour trim, buckle,
+# leather mark). The order is the Hunting tier order.
+ANIMALS = {
+    "chicken":  ("lth_chicken", "meat_pale",   "raw_chicken",      "fth_chicken", "leather", "iron", None),
+    "rabbit":   ("lth_rabbit",  "meat_pale",   "raw_rabbit",       None,          "leather", "iron", None),
+    "pig":      ("lth_pig",     "meat_pale",   "raw_pork",         None,          "leather", "iron", None),
+    "turkey":   ("lth_turkey",  "meat_pale",   "raw_turkey",       "fth_turkey",  "leather", "iron", None),
+    "cow":      ("lth_cow",     "meat_red",    "raw_beef",         None,          "leather", "iron", "patches"),
+    "deer":     ("lth_deer",    "meat_red",    "raw_venison",      None,          "leather", "bronze", "dots"),
+    "boar":     ("lth_boar",    "meat_red",    "raw_boar_meat",    None,          "bone",    "bronze", "ridge"),
+    "hawk":     ("lth_hawk",    "meat_dark",   "raw_hawk_meat",    "fth_hawk",    "leather", "silver", None),
+    "bear":     ("lth_bear",    "meat_dark",   "raw_bear_meat",    None,          "bone",    "silver", None),
+    "eagle":    ("lth_eagle",   "meat_dark",   "raw_eagle_meat",   "fth_eagle",   "leather", "silver", None),
+    "direwolf": ("lth_wolf",    "meat_dark",   "raw_wolf_meat",    None,          "bone",    "gold", "stripe"),
+    "griffin":  ("lth_griffin", "meat_red",    "raw_griffin_meat", "fth_griffin", "leather", "gold", "flecks"),
+    "wyvern":   ("lth_wyvern",  "meat_wyvern", "raw_wyvern_meat",  None,          "bone",    "gold", "scales"),
+    "phoenix":  ("lth_phoenix", "hot",         "raw_phoenix_meat", "fth_phoenix", "leather", "gold", "embers"),
+}
+
+
+def make_leather(animal):
+    lth, _, _, _, _, _, mark = ANIMALS[animal]
+
+    def prop(root):
+        # The roll lies along x; the root turns its right end, the rolled spiral, to the viewer.
+        cyl(root, "SM_Leather_Roll", (-0.85, 0, 0), (0.55, 0, 0), 0.42, lth, segs=20)
+        for i, (r, key) in enumerate([(0.36, "leather"), (0.29, lth), (0.2, "leather"), (0.13, lth),
+                                      (0.05, "leather")]):
+            x = 0.55 + 0.012 * (i + 1)
+            cyl(root, f"SM_Leather_Turn{i}", (x - 0.012, 0, 0.02 * i), (x, 0, 0.02 * i), r, key, segs=20)
+        # The loose end hangs down in front, its edge left ragged like a hide's.
+        flap = [(-0.85, -0.05), (0.42, -0.05), (0.5, -0.5), (0.28, -0.72), (-0.05, -0.6), (-0.4, -0.78),
+                (-0.78, -0.66), (-0.95, -0.4)]
+        slab(root, "SM_Leather_Flap", flap, lth, 0.08, y=-0.36, bevel=0.03)
+        for i, x in enumerate((-0.55, 0.1)):
+            cyl(root, f"SM_Leather_Tie{i}", (x, 0, 0), (x + 0.1, 0, 0), 0.45, "string", segs=20)
+        front = -0.43
+        if mark == "patches":
+            for i, (x, z, s) in enumerate([(-0.5, -0.32, 0.16), (0.1, -0.5, 0.13), (-0.2, 0.18, 0.12)]):
+                ball(root, f"SM_Leather_Patch{i}", (x, z), s, "furdark", y=front - 0.02 if z > 0 else -0.42,
+                     squash=0.3)
+        elif mark in ("dots", "flecks", "embers"):
+            key = {"dots": "fth_chicken", "flecks": "gold", "embers": "hot"}[mark]
+            for i, (x, z) in enumerate([(-0.62, -0.3), (-0.3, -0.48), (0.05, -0.36), (0.3, -0.55), (-0.35, 0.2),
+                                        (0.25, 0.22)]):
+                ball(root, f"SM_Leather_Dot{i}", (x, z), 0.06, key, y=-0.42 if z < 0 else front, squash=0.3)
+        elif mark == "scales":
+            for i, (x, z) in enumerate([(-0.65, -0.3), (-0.38, -0.3), (-0.1, -0.3), (0.18, -0.3), (-0.52, -0.52),
+                                        (-0.24, -0.52), (0.04, -0.52), (0.3, -0.5)]):
+                ball(root, f"SM_Leather_Scale{i}", (x, z), 0.1, "emerald", y=-0.41, squash=0.35)
+        elif mark == "ridge":
+            rod(root, "SM_Leather_Bristle", (-0.85, 0.36), (0.5, 0.36), 0.06, "furdark", y=-0.2)
+        elif mark == "stripe":
+            rod(root, "SM_Leather_Stripe", (-0.95, -0.42), (0.45, -0.3), 0.05, "furdark", y=-0.42)
+        return (14, 0, -34)
+    return prop
+
+
+def make_meat(animal):
+    _, meat, _, feather, _, _, _ = ANIMALS[animal]
+
+    def prop(root):
+        if feather:     # a drumstick: a rounded thigh tapering to a bare bone
+            blob(root, "SM_Meat_Thigh", (0.3, 0, 0), 0.52, meat, (1.05, 0.75, 0.85))
+            cyl(root, "SM_Meat_Shank", (-0.05, 0, 0), (-0.55, 0, 0), 0.34, meat, r1=0.13)
+            cyl(root, "SM_Meat_Bone", (-0.5, 0, 0), (-1.0, 0, 0), 0.085, "bone")
+            for side in (-1, 1):
+                ball(root, f"SM_Meat_Knob{side}", (-1.04, side * 0.09), 0.12, "bone")
+            ball(root, "SM_Meat_Skin", (0.42, 0.18), 0.16, "fat", y=-0.33, squash=0.35)
+        else:           # a haunch on the bone, a rind of fat over the top, marbled
+            blob(root, "SM_Meat_Haunch", (0.18, 0, 0), 0.62, meat, (1.15, 0.7, 0.85))
+            slab(root, "SM_Meat_Rind", arc(0.18, 0.0, 0.56, 20, 150, 12) + arc(0.18, 0.05, 0.42, 145, 25, 10),
+                 "fat", 0.5, bevel=0.04)
+            cyl(root, "SM_Meat_Bone", (-0.45, 0, -0.05), (-1.05, 0, -0.05), 0.11, "bone")
+            for side in (-1, 1):
+                ball(root, f"SM_Meat_Knob{side}", (-1.1, -0.05 + side * 0.11), 0.15, "bone")
+            for i, (x0, z0, x1, z1) in enumerate([(-0.1, -0.15, 0.25, -0.05), (0.3, -0.3, 0.55, -0.12),
+                                                  (0.0, -0.38, 0.2, -0.32)]):
+                rod(root, f"SM_Meat_Marble{i}", (x0, z0), (x1, z1), 0.03, "fat", y=-0.42, segs=6)
+        return 32
+    return prop
+
+
+def make_feather(bird):
+    key = ANIMALS[bird][3]
+
+    def prop(root):
+        rod(root, "SM_Feather_Quill", (0, -1.05), (0, 0.95), 0.04, "bone", y=0.0, segs=8)
+        leaf(root, "SM_Feather_Vane", (0, -0.62), 90, 1.62, 0.34, key, y=0.0, ridge=0.06, n=10)
+        if bird in ("turkey", "hawk"):
+            for i, z in enumerate((-0.25, 0.1, 0.45)):
+                rod(root, f"SM_Feather_Bar{i}", (-0.3, z), (0.3, z + 0.06), 0.035, "furdark", y=-0.07, segs=6)
+        if bird == "eagle":
+            leaf(root, "SM_Feather_Tip", (0, 0.55), 90, 0.46, 0.27, "fth_chicken", y=-0.03, ridge=0.04)
+        if bird == "griffin":
+            leaf(root, "SM_Feather_Inner", (0, -0.5), 90, 1.1, 0.16, "fth_hawk", y=-0.05, ridge=0.03)
+        if bird == "phoenix":
+            leaf(root, "SM_Feather_Flame", (0, 0.35), 90, 0.75, 0.3, "fire", y=-0.05, ridge=0.04)
+        return 38
+    return prop
+
+
+def make_leather_armour(animal, piece):
+    lth, _, _, feather, trim, buckle, mark = ANIMALS[animal]
+
+    def prop(root):
+        if piece == "hood":
+            return hood(root, lth, trim, feather=feather, gem="hot" if animal == "phoenix" else None)
+        if piece == "body":
+            extra = None
+            if mark == "patches":
+                extra = lambda r: [ball(r, f"SM_Patch{i}", (x, z), s, "furdark", y=-0.26, squash=0.3)
+                                   for i, (x, z, s) in enumerate([(-0.38, 0.3, 0.14), (0.4, -0.6, 0.12)])]
+            elif mark == "embers":
+                extra = lambda r: [ball(r, f"SM_Ember{i}", (x, z), 0.06, "hot", y=-0.26, squash=0.4)
+                                   for i, (x, z) in enumerate([(-0.35, 0.25), (0.42, 0.05), (-0.3, -0.7)])]
+            return torso(root, lth, trim, kind="tunic", belt="leather" if trim != "leather" else "dark",
+                         buckle=buckle, extra=extra)
+        if piece == "chaps":
+            return legs(root, lth, trim)
+        return boots(root, lth, trim)
+    return prop
+
+
+def antler(root, side):
+    s = side
+    pts = [(s * 0.12, -0.1), (s * 0.52, 0.3), (s * 0.72, 0.82), (s * 0.58, 1.25)]
+    for i in range(len(pts) - 1):
+        rod(root, f"SM_Antler{s}_{i}", pts[i], pts[i + 1], 0.075 - 0.01 * i, "bone", y=0.05)
+        ball(root, f"SM_Antler{s}_J{i}", pts[i + 1], 0.07 - 0.01 * i, "bone", y=0.05)
+    for i, (a, b) in enumerate([((s * 0.52, 0.3), (s * 0.3, 0.72)), ((s * 0.72, 0.82), (s * 1.04, 1.08)),
+                                ((s * 0.66, 0.6), (s * 1.05, 0.62))]):
+        rod(root, f"SM_Antler{s}_Tine{i}", a, b, 0.05, "bone", y=0.05)
+
+
+def prop_hunting(root):
+    # A hunting arrow behind a stag's skull and antlers.
+    rod(root, "SM_Hunt_Shaft", (-1.0, -1.0), (0.95, 0.75), 0.045, "wood", y=0.3, segs=8)
+    slab(root, "SM_Hunt_Head", shift([(0, 0.16), (0.3, 0), (0, -0.16)], 0.92, 0.72), "metal", 0.1, y=0.3)
+    for i, d in enumerate((0.0, 0.14)):
+        leaf(root, f"SM_Hunt_Fletch{i}", (-0.95 + d, -0.95 + d * 0.9), 222, 0.34, 0.12, "fth_hawk", y=0.28,
+             ridge=0.03)
+    for s in (-1, 1):
+        antler(root, s)
+    blob(root, "SM_Hunt_Skull", (0, -0.05, -0.32), 0.36, "bone", (0.78, 0.55, 1.15))
+    blob(root, "SM_Hunt_Snout", (0, -0.12, -0.72), 0.2, "bone", (0.8, 0.6, 1.0))
+    for s in (-1, 1):
+        ball(root, f"SM_Hunt_Eye{s}", (s * 0.13, -0.22), 0.08, "dark", y=-0.24, squash=0.4)
+    ball(root, "SM_Hunt_Nose", (0, -0.82), 0.06, "dark", y=-0.24, squash=0.4)
+    return 0
+
+
+def prop_leatherworking(root):
+    # A hide swatch with a seam half stitched and the needle still in it.
+    swatch = [(-0.95, 0.55), (-0.4, 0.75), (0.25, 0.62), (0.85, 0.8), (0.95, 0.2), (0.82, -0.45), (0.92, -0.9),
+              (0.2, -0.78), (-0.5, -0.95), (-0.9, -0.6), (-0.8, 0.0)]
+    slab(root, "SM_Lw_Swatch", swatch, "lth_deer", 0.12, bevel=0.04)
+    slab(root, "SM_Lw_Edge", [(-0.85, 0.4), (-0.7, 0.4), (0.62, -0.62), (0.52, -0.75)], "leather", 0.02, y=-0.07,
+         bevel=0)
+    for i in range(5):
+        t = i / 4
+        x, z = -0.72 + 1.2 * t, 0.3 - 0.95 * t
+        rod(root, f"SM_Lw_Stitch{i}", (x - 0.1, z - 0.1), (x + 0.1, z + 0.1), 0.035, "cloth_red", y=-0.08, segs=6)
+    rod(root, "SM_Lw_Needle", (0.45, -0.55), (1.05, 0.95), 0.05, "silver", y=-0.2, segs=8)
+    ball(root, "SM_Lw_Eye", (0.98, 0.78), 0.055, "dark", y=-0.26, squash=0.5)
+    thread = [(0.98, 0.78), (0.7, 0.95), (0.35, 0.88), (0.25, 0.5), (0.42, 0.2)]
+    for i in range(len(thread) - 1):
+        rod(root, f"SM_Lw_Thread{i}", thread[i], thread[i + 1], 0.035, "cloth_red", y=-0.22, segs=6)
+    return 0
+
+
+def knife(root, blade="metal", handle="bone"):
+    slab(root, "SM_Knife_Blade", [(-0.12, -0.15), (0.13, -0.15), (0.2, 0.45), (0.02, 1.0), (-0.1, 0.5)], blade, 0.08)
+    slab(root, "SM_Knife_Guard", [(-0.28, -0.26), (0.28, -0.26), (0.28, -0.14), (-0.28, -0.14)], "iron", 0.14)
+    rod(root, "SM_Knife_Handle", (0, -0.26), (0, -0.95), 0.1, handle)
+    for i, z in enumerate((-0.45, -0.7)):
+        rod(root, f"SM_Knife_Wrap{i}", (-0.11, z), (0.11, z - 0.04), 0.03, "leather", y=-0.1, segs=6)
+    return 40
+
+
+def thimble(root):
+    cyl(root, "SM_Thimble", (0, 0, -0.6), (0, 0, 0.45), 0.55, "silver", r1=0.45)
+    blob(root, "SM_Thimble_Top", (0, 0, 0.45), 0.45, "silver", (1, 1, 0.45))
+    for i, (x, z) in enumerate([(-0.2, 0.2), (0.12, 0.25), (-0.05, -0.05), (0.25, -0.05), (-0.3, -0.25),
+                                (0.05, -0.32)]):
+        blob(root, f"SM_Thimble_Dimple{i}", (x, -0.53 + 0.04 * abs(x), z), 0.05, "dark", (1, 0.4, 1))
+    torus(root, "SM_Thimble_Rim", (0, 0, -0.55), 0.55, 0.06, "gold", axis="z")
+    return (14, 0, 0)
+
+
+GEAR_PROPS.update({
+    "hunting_helmet_kit": lambda r: hood(r, "cloth_forest", "leather", feather="fth_hawk"),
+    "hunting_chest_kit": lambda r: torso(r, "lth_deer", "cloth_forest", kind="tunic", belt="leather",
+                                         buckle="bone"),
+    "hunting_legs_kit": lambda r: legs(r, "cloth_forest", "lth_deer"),
+    "hunting_boots_kit": lambda r: boots(r, "lth_rabbit", "fur"),
+    "hunting_tool_kit": lambda r: knife(r, "metal", "bone"),
+    "hunting_accessory_kit": lambda r: amulet(r, "string", "bone", "fth_eagle", shape="feather"),
+    "leatherworking_helmet_kit": lambda r: cap(r, "lth_cow", "leather", "flat"),
+    "leatherworking_chest_kit": lambda r: torso(r, "lth_cow", "leather", kind="apron"),
+    "leatherworking_legs_kit": lambda r: legs(r, "cloth_canvas", "lth_cow"),
+    "leatherworking_boots_kit": lambda r: boots(r, "lth_deer", "leather"),
+    "leatherworking_tool_kit": lambda r: chisel(r, "metal", "bone", "copper"),
+    "leatherworking_accessory_kit": thimble,
+})
+GEAR_PROPS.update({f"{a}_leather": make_leather(a) for a in ANIMALS})
+GEAR_PROPS.update({spec[2]: make_meat(a) for a, spec in ANIMALS.items()})
+GEAR_PROPS.update({f"{a}_feather": make_feather(a) for a, spec in ANIMALS.items() if spec[3]})
+GEAR_PROPS.update({f"{a}_leather_{p}": make_leather_armour(a, p) for a in ANIMALS
+                   for p in ("hood", "body", "chaps", "boots")})
+
+
 def prop_farming(root):
     # A young sprout pushing out of a mound of dark soil: "growing" at a glance.
     mound = [(x, -0.95 + (z + 0.95) * 0.55) for x, z in arc(0, -0.95, 1.0, 0, 180, 16)]
@@ -2238,6 +2496,7 @@ SKILL_PROPS = [
     ("herbalism", prop_herbs), ("farming", prop_farming), ("smithing", prop_anvil), ("woodworking", prop_saw),
     ("cooking", prop_pot), ("alchemy", prop_potion), ("melee", prop_sword),
     ("ranged", prop_bow), ("magic", prop_staff), ("defence", prop_shield),
+    ("hunting", prop_hunting), ("leatherworking", prop_leatherworking),
 ]
 
 # Output file stem -> prop. Skill icons, then the Camp, Bank, Quests and Shop buttons in the skill list.
