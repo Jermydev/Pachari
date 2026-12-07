@@ -11,7 +11,7 @@ namespace Pachari.Tests
     public class HuntingTests
     {
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
-        private static readonly string[] Birds = { "chicken", "turkey", "hawk", "eagle", "griffin", "phoenix" };
+        private static readonly string[] Birds = { "chicken", "duck", "turkey", "goose", "hawk", "owl", "eagle", "griffin", "phoenix", "thunderbird" };
 
         private static SkillDatabase Database()
         {
@@ -31,10 +31,10 @@ namespace Pachari.Tests
             Assert.IsNotNull(leatherworking, "Leatherworking missing: run Pachari/Create Default Skills");
             Assert.AreEqual(SkillGroup.Gathering, hunting.Group);
             Assert.AreEqual(SkillGroup.Crafting, leatherworking.Group);
-            Assert.AreEqual(14, hunting.Actions.Count);
-            Assert.AreEqual(90, hunting.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(56, leatherworking.Actions.Count);
-            Assert.AreEqual(93, leatherworking.Actions.Max(a => a.RequiredLevel));
+            Assert.AreEqual(25, hunting.Actions.Count);
+            Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
+            Assert.AreEqual(100, leatherworking.Actions.Count);
+            Assert.AreEqual(98, leatherworking.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
         }
 
@@ -84,7 +84,7 @@ namespace Pachari.Tests
                 Assert.GreaterOrEqual(bird, lastBird, $"{arrow.DisplayName} uses a worse feather than the arrow before it");
                 lastBird = bird;
             }
-            Assert.AreEqual("phoenix_feather", arrows.Last().Ingredients.Last().item.Id);
+            Assert.AreEqual("thunderbird_feather", arrows.Last().Ingredients.Last().item.Id);
             Assert.AreEqual(Birds.Length - 1, lastBird);
         }
 

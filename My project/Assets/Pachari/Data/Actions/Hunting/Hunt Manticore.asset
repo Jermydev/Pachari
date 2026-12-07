@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Hunt Manticore
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: hunting.manticore
+  displayName: Hunt Manticore
+  skill: {fileID: 11400000, guid: 1bd1ad981761c1545a7379ae2148d308, type: 2}
+  requiredLevel: 85
+  duration: 3
+  xp: 3067
+  item: {fileID: 11400000, guid: 72f0365b655cec840972e1eef78fa556, type: 2}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: 
+  byproducts:
+  - item: {fileID: 11400000, guid: 7d0144d28a22b13479a5a2e34ffa51f9, type: 2}
+    quantity: 1

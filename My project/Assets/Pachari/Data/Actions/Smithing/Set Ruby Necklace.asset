@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Set Ruby Necklace
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: smithing.ruby_necklace
+  displayName: Set Ruby Necklace
+  skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
+  requiredLevel: 78
+  duration: 3
+  xp: 499
+  item: {fileID: 11400000, guid: 95b6d7efc558c754faaac50715eb2c91, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: dd4ddc3b502bd6243b7894d2b2d0bd42, type: 2}
+    quantity: 2
+  - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Necklaces
+  byproducts: []

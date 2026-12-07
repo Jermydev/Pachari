@@ -227,7 +227,8 @@ namespace Pachari.UI
             var item = entry.Item;
             popupIcon.image = item.Icon;
             popupName.text = item.DisplayName;
-            string kind = item.IsEquipment ? $"{item.EquipmentSlot} · {database?.Get(item.EquipmentSkillId)?.DisplayName}" : "Item";
+            string kind = item.IsForAnySkill ? "Ring · any skill"
+                : item.IsEquipment ? $"{item.EquipmentSlot} · {database?.Get(item.EquipmentSkillId)?.DisplayName}" : "Item";
             popupMeta.text = $"{kind}  ·  id: {item.Id}" + (item.Icon == null ? "  ·  NO ICON" :
                 item.Icon.width != 32 || item.Icon.height != 32 ? $"  ·  icon {item.Icon.width}x{item.Icon.height}" : "");
             popupDescription.text = ItemCatalog.Describe(item, database);

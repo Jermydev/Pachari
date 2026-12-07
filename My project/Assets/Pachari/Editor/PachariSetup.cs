@@ -25,8 +25,8 @@ namespace Pachari.Editor
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
         {
-            ("woodcutting", "Woodcutting", SkillGroup.Gathering, "Fell trees for logs used in woodworking and camp buildings."),
-            ("mining", "Mining", SkillGroup.Gathering, "Dig ore and stone for smithing and camp buildings."),
+            ("woodcutting", "Woodcutting", SkillGroup.Gathering, "Fell trees for logs used in woodworking and camp buildings, and cut bushes for sticks."),
+            ("mining", "Mining", SkillGroup.Gathering, "Dig ore and stone for smithing and camp buildings, and gem veins for uncut gems."),
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into food for combat and raids."),
             ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs and plants used to brew potions."),
             ("farming", "Farming", SkillGroup.Gathering, "Grow crops in real time while you work on other skills."),
@@ -52,16 +52,49 @@ namespace Pachari.Editor
         public static int XpForActionSeconds(int xp, float seconds) =>
             xp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(xp * ActionSeconds / seconds));
 
-        // Shared per-tier numbers for gathering: 14 tiers, tier n unlocks at TierLevels[n].
+        // The 14 original gathering tiers: tier n unlocks at TierLevels[n]. Crafting tiers follow them.
         internal static readonly int[] TierLevels = { 1, 5, 10, 15, 20, 27, 35, 42, 50, 57, 65, 72, 80, 90 };
-        // XP per 3-second action, fitted with XpTable so levels 1-40 take ~1.25 days, 40-60 ~3.75,
-        // 60-80 ~8.75 and 80-99 ~16.9 (~30 days to 99) when always using the best unlocked tier.
-        internal static readonly int[] TierXp = { 5, 6, 7, 8, 9, 10, 18, 36, 78, 169, 382, 936, 2495, 6854 };
         internal static readonly int[] TierValue = { 1, 2, 3, 4, 6, 9, 12, 16, 20, 27, 35, 46, 60, 80 };
 
-        private static float TierDuration(string skillId, int tier) => ActionSeconds;
+        // Every gathering unlock level, the original tiers plus the extra actions between them
+        // (25-26 per skill), and the XP per 3-second action at each. Fitted with XpTable so levels
+        // 1-40 take ~1.25 days, 40-60 ~3.75, 60-80 ~8.75 and 80-99 ~16.9 (~30 days to 99) when always
+        // using the best unlocked action, whether a skill uses level 3 (Mining) or not.
+        internal static readonly int[] LadderLevels =
+            { 1, 3, 5, 8, 10, 15, 20, 24, 27, 31, 35, 38, 42, 46, 50, 53, 57, 61, 65, 68, 72, 76, 80, 85, 90, 95 };
+        internal static readonly int[] LadderXp =
+            { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 30, 45, 66, 92, 142, 190, 285, 419, 698, 1140, 1850, 3067, 5083, 8425 };
 
-        private static int TierXpFor(string skillId, int tier) => TierXp[tier];
+        /// <summary>XP per action for a gathering action unlocked at <paramref name="level"/> (a ladder level).</summary>
+        public static int GatheringXpAt(int level)
+        {
+            int i = System.Array.IndexOf(LadderLevels, level);
+            if (i < 0) throw new System.ArgumentException($"{level} is not a gathering ladder level", nameof(level));
+            return LadderXp[i];
+        }
+
+        /// <summary>Sell value of a gathered item unlocked at <paramref name="level"/>: TierValue, eased between tiers.</summary>
+        public static int GatheringValueAt(int level)
+        {
+            int i = System.Array.IndexOf(TierLevels, level);
+            if (i >= 0) return TierValue[i];
+            int hi = 1;
+            while (hi < TierLevels.Length - 1 && TierLevels[hi] < level) hi++;
+            int lo = hi - 1;
+            double t = (level - TierLevels[lo]) / (double)(TierLevels[hi] - TierLevels[lo]);
+            return Mathf.Max(1, Mathf.RoundToInt((float)(TierValue[lo] * System.Math.Pow(TierValue[hi] / (double)TierValue[lo], t))));
+        }
+
+        /// <summary>Where <paramref name="level"/> sits among the 14 original tiers, as a fraction (27 -> 5, 31 -> 5.5).</summary>
+        public static float TierPosition(int level)
+        {
+            if (level <= TierLevels[0]) return 0;
+            for (int i = 1; i < TierLevels.Length; i++)
+                if (level <= TierLevels[i])
+                    return i - 1 + (level - TierLevels[i - 1]) / (float)(TierLevels[i] - TierLevels[i - 1]);
+            int last = TierLevels.Length - 1;
+            return last + (level - TierLevels[last]) / (float)(TierLevels[last] - TierLevels[last - 1]);
+        }
 
         // skill id -> verb for action names, then one item per tier. Item icons are
         // Art/Icons/item_<id>.png, drawn by Art/Icons/build_icons.py in Blender.
@@ -79,6 +112,79 @@ namespace Pachari.Editor
                 "Wolfsbane", "Moonpetal", "Nightshade", "Bloodroot", "Ghostcap", "Starbloom", "Embervine" }),
         };
 
+        // The actions between (and above) the original tiers: (skill, unlock level from LadderLevels,
+        // item, action name). Mining: 19 ores in all plus 7 gem veins that give uncut gems.
+        // Woodcutting: trees give logs and bushes give sticks. Hunting's extra animals are in
+        // HuntingLeatherworkingGenerator.
+        private static readonly (string skillId, int level, string item, string action)[] ExtraGathering =
+        {
+            ("mining", 3, "Lead Ore", "Mine Lead Ore"),
+            ("mining", 8, "Uncut Jade", "Mine Jade Vein"),
+            ("mining", 24, "Zinc Ore", "Mine Zinc Ore"),
+            ("mining", 31, "Uncut Amethyst", "Mine Amethyst Vein"),
+            ("mining", 38, "Platinum Ore", "Mine Platinum Ore"),
+            ("mining", 46, "Uncut Topaz", "Mine Topaz Vein"),
+            ("mining", 53, "Uncut Sapphire", "Mine Sapphire Vein"),
+            ("mining", 61, "Moonsilver Ore", "Mine Moonsilver Ore"),
+            ("mining", 68, "Uncut Emerald", "Mine Emerald Vein"),
+            ("mining", 76, "Uncut Ruby", "Mine Ruby Vein"),
+            ("mining", 85, "Uncut Diamond", "Mine Diamond Vein"),
+            ("mining", 95, "Celestium Ore", "Mine Celestium Ore"),
+
+            ("woodcutting", 8, "Hazel Sticks", "Cut Hazel Bush"),
+            ("woodcutting", 24, "Juniper Sticks", "Cut Juniper Bush"),
+            ("woodcutting", 31, "Holly Sticks", "Cut Holly Bush"),
+            ("woodcutting", 38, "Hawthorn Sticks", "Cut Hawthorn Bush"),
+            ("woodcutting", 46, "Briar Sticks", "Cut Briar Bush"),
+            ("woodcutting", 53, "Boxwood Sticks", "Cut Boxwood Bush"),
+            ("woodcutting", 61, "Sumac Sticks", "Cut Sumac Bush"),
+            ("woodcutting", 68, "Duskthorn Sticks", "Cut Duskthorn Bush"),
+            ("woodcutting", 76, "Silverleaf Sticks", "Cut Silverleaf Bush"),
+            ("woodcutting", 85, "Emberbriar Sticks", "Cut Emberbriar Bush"),
+            ("woodcutting", 95, "Starthorn Sticks", "Cut Starthorn Bush"),
+
+            ("fishing", 8, "Raw Sardine", "Catch Sardine"),
+            ("fishing", 24, "Raw Herring", "Catch Herring"),
+            ("fishing", 31, "Raw Mackerel", "Catch Mackerel"),
+            ("fishing", 38, "Raw Cod", "Catch Cod"),
+            ("fishing", 46, "Raw Snapper", "Catch Snapper"),
+            ("fishing", 53, "Raw Halibut", "Catch Halibut"),
+            ("fishing", 61, "Raw Grouper", "Catch Grouper"),
+            ("fishing", 68, "Raw Anglerfish", "Catch Anglerfish"),
+            ("fishing", 76, "Raw Moonray", "Catch Moonray"),
+            ("fishing", 85, "Raw Stormfin", "Catch Stormfin"),
+            ("fishing", 95, "Raw Starscale", "Catch Starscale"),
+
+            ("herbalism", 8, "Clover", "Pick Clover"),
+            ("herbalism", 24, "Dandelion", "Pick Dandelion"),
+            ("herbalism", 31, "Yarrow", "Pick Yarrow"),
+            ("herbalism", 38, "Marigold", "Pick Marigold"),
+            ("herbalism", 46, "Valerian", "Pick Valerian"),
+            ("herbalism", 53, "Mandrake", "Pick Mandrake"),
+            ("herbalism", 61, "Foxglove", "Pick Foxglove"),
+            ("herbalism", 68, "Frostleaf", "Pick Frostleaf"),
+            ("herbalism", 76, "Spiritmoss", "Pick Spiritmoss"),
+            ("herbalism", 85, "Sunfire Lily", "Pick Sunfire Lily"),
+            ("herbalism", 95, "Dreamblossom", "Pick Dreamblossom"),
+        };
+
+        /// <summary>Every generated gathering action of a skill: the original tiers, then the extras.</summary>
+        internal static IEnumerable<(int level, string item, string action)> GatheringEntries(string skillId)
+        {
+            foreach (var (id, verb, items) in GatheringTiers)
+                if (id == skillId)
+                    for (int tier = 0; tier < items.Length; tier++)
+                        // "Mine Iron Ore" reads well; drop "Raw " and " Logs" for shorter action names.
+                        yield return (TierLevels[tier], items[tier],
+                            $"{verb} {items[tier].Replace("Raw ", "").Replace(" Logs", "")}");
+            foreach (var (id, level, item, action) in ExtraGathering)
+                if (id == skillId) yield return (level, item, action);
+        }
+
+        /// <summary>"Mine Jade Vein" -> mining.jade_vein.</summary>
+        private static string GatheringActionId(string skillId, string actionName) =>
+            $"{skillId}.{Slug(actionName.Substring(actionName.IndexOf(' ') + 1))}";
+
         [MenuItem("Pachari/Create Gathering Actions")]
         public static void CreateGatheringActions()
         {
@@ -89,7 +195,7 @@ namespace Pachari.Editor
                 return;
             }
 
-            foreach (var (skillId, verb, items) in GatheringTiers)
+            foreach (var (skillId, _, _) in GatheringTiers)
             {
                 var skill = database.Get(skillId);
                 if (skill == null) continue;
@@ -100,16 +206,17 @@ namespace Pachari.Editor
                 EnsureFolder(actionFolder);
 
                 var actions = new List<Pachari.Skills.SkillAction>();
-                for (int tier = 0; tier < items.Length; tier++)
+                foreach (var (level, itemName, actionName) in GatheringEntries(skillId))
                 {
-                    string itemName = items[tier];
                     string itemId = Slug(itemName);
                     string itemPath = $"{itemFolder}/{itemName}.asset";
                     var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(itemPath);
                     if (item == null)
                     {
+                        // Gems are worth twice an ore of the same level.
+                        int value = GatheringValueAt(level) * (itemName.StartsWith("Uncut ") ? 2 : 1);
                         item = ScriptableObject.CreateInstance<Pachari.Items.ItemDefinition>();
-                        item.EditorInit(itemId, itemName, TierValue[tier]);
+                        item.EditorInit(itemId, itemName, value);
                         AssetDatabase.CreateAsset(item, itemPath);
                     }
                     // item_<id>.png from Art/Icons/build_icons.py, where one has been made.
@@ -120,24 +227,20 @@ namespace Pachari.Editor
                         EditorUtility.SetDirty(item);
                     }
 
-                    // "Mine Iron Ore" reads well; drop "Raw " and " Logs" for shorter action names.
-                    string target = itemName.Replace("Raw ", "").Replace(" Logs", "");
-                    string actionName = $"{verb} {target}";
                     string actionPath = $"{actionFolder}/{actionName}.asset";
-                    float duration = TierDuration(skillId, tier);
-                    int xp = TierXpFor(skillId, tier);
+                    int xp = GatheringXpAt(level);
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
                     if (action == null)
                     {
                         action = ScriptableObject.CreateInstance<Pachari.Skills.SkillAction>();
-                        action.EditorInit($"{skillId}.{Slug(target)}", actionName, skill, TierLevels[tier],
-                            duration, xp, item);
+                        action.EditorInit(GatheringActionId(skillId, actionName), actionName, skill, level,
+                            ActionSeconds, xp, item);
                         AssetDatabase.CreateAsset(action, actionPath);
                     }
                     else
                     {
-                        // Existing actions follow the table too, so they keep the 3-second pacing.
-                        action.EditorSetBalance(TierLevels[tier], duration, xp);
+                        // Existing actions follow the ladder too, so they keep the 3-second pacing.
+                        action.EditorSetBalance(level, ActionSeconds, xp);
                         EditorUtility.SetDirty(action);
                     }
                     actions.Add(action);
@@ -154,26 +257,25 @@ namespace Pachari.Editor
 
         /// <summary>
         /// Re-applies the tier table (unlock level, seconds, XP) to the generated gathering actions.
-        /// Run after changing TierLevels or TierXp. Overwrites hand edits to the unlock level, seconds and XP.
+        /// Run after changing LadderLevels or LadderXp. Overwrites hand edits to the unlock level, seconds and XP.
         /// </summary>
         [MenuItem("Pachari/Apply Gathering Tier Balance")]
         public static int ApplyGatheringTierBalance()
         {
             int updated = 0;
-            foreach (var (skillId, verb, items) in GatheringTiers)
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            foreach (var (skillId, _, _) in GatheringTiers)
             {
-                for (int tier = 0; tier < items.Length; tier++)
+                var skill = database != null ? database.Get(skillId) : null;
+                if (skill == null) continue;
+                foreach (var (level, _, actionName) in GatheringEntries(skillId))
                 {
-                    string target = items[tier].Replace("Raw ", "").Replace(" Logs", "");
-                    var guids = AssetDatabase.FindAssets($"t:SkillAction \"{verb} {target}\"", new[] { ActionsFolder });
-                    foreach (var guid in guids)
-                    {
-                        var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(AssetDatabase.GUIDToAssetPath(guid));
-                        if (action == null || action.Id != $"{skillId}.{Slug(target)}") continue;
-                        action.EditorSetBalance(TierLevels[tier], TierDuration(skillId, tier), TierXpFor(skillId, tier));
-                        EditorUtility.SetDirty(action);
-                        updated++;
-                    }
+                    var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(
+                        $"{ActionsFolder}/{skill.DisplayName}/{actionName}.asset");
+                    if (action == null) continue;
+                    action.EditorSetBalance(level, ActionSeconds, GatheringXpAt(level));
+                    EditorUtility.SetDirty(action);
+                    updated++;
                 }
             }
             AssetDatabase.SaveAssets();
@@ -181,6 +283,9 @@ namespace Pachari.Editor
         }
 
         private static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '_');
+
+        /// <summary>Item id of a gathered item's name: "Hazel Sticks" -> hazel_sticks.</summary>
+        internal static string SlugId(string name) => Slug(name);
 
         [MenuItem("Pachari/Create Default Skills")]
         public static SkillDatabase CreateDefaultSkills()

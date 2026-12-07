@@ -15,25 +15,36 @@ MonoBehaviour:
   id: woodcutting
   displayName: Woodcutting
   group: 0
-  description: Fell trees for logs used in woodworking and camp buildings.
+  description: Fell trees for logs used in woodworking and camp buildings, and cut bushes for sticks.
   icon: {fileID: 2800000, guid: 83f35dd67e5fbaf4eb24670590150b0b, type: 3}
   backdrop: {fileID: 2800000, guid: 2307b2faaae94b8185daff095624d1cf, type: 3}
   actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: b9318ba2255fbb3408abb46118e9a25c, type: 2}
   - {fileID: 11400000, guid: 9ce6754e3f7ab374a9bab35d21c61787, type: 2}
+  - {fileID: 11400000, guid: 6129cf059cead674f82671a3cf99f151, type: 2}
   - {fileID: 11400000, guid: bd539528e62ff5d468902079fe3fb2cf, type: 2}
   - {fileID: 11400000, guid: cdd9922017e63a6439672b57b5ff6539, type: 2}
   - {fileID: 11400000, guid: 1637d1070a2f8bf4bbc913e443ed78a1, type: 2}
+  - {fileID: 11400000, guid: 3fa381e056c0c4545aed7b87678c4426, type: 2}
   - {fileID: 11400000, guid: 4abb64c037e037b438f1d7babafbd4b0, type: 2}
+  - {fileID: 11400000, guid: 1dd3a3e65586be9418c066a546cab06e, type: 2}
   - {fileID: 11400000, guid: c3a8c3f97675aa64190de01b643e83c0, type: 2}
+  - {fileID: 11400000, guid: 9ed828670c54b77429b5aee273ca5c22, type: 2}
   - {fileID: 11400000, guid: 51df4f01eade06e4ba49434dde6de245, type: 2}
+  - {fileID: 11400000, guid: 8320d98fbae5b804ebeac0619583a1fe, type: 2}
   - {fileID: 11400000, guid: b7fb8f4ff90d0354687ce7eccccd70bc, type: 2}
+  - {fileID: 11400000, guid: b4a1b5a1d5893c847a49314006b5df4e, type: 2}
   - {fileID: 11400000, guid: 97f0a3859639e4749b7ae0f500406db2, type: 2}
+  - {fileID: 11400000, guid: d147f70ffe619bb45ab3342cc821fcda, type: 2}
   - {fileID: 11400000, guid: d3a31b5a54313f64b9bd560c75563583, type: 2}
+  - {fileID: 11400000, guid: 4fadd3ecaf99d9a48881cdd1bae681a7, type: 2}
   - {fileID: 11400000, guid: f31bc409620888643a861426a757c4ab, type: 2}
+  - {fileID: 11400000, guid: fea2b2c8ad83e0344bb4500ccb26b238, type: 2}
   - {fileID: 11400000, guid: d9a2d5c3b79deb848b959af25c874658, type: 2}
+  - {fileID: 11400000, guid: 818e230a43a1bd745a4a6ec2f0c7e11b, type: 2}
   - {fileID: 11400000, guid: 266201ac9cdf43a40ab23c92bd67dc83, type: 2}
+  - {fileID: 11400000, guid: 0b0c177c4ecfe994eb24642e40931850, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: df2b22fba6a84bef8a8a1bc4b7be4208, type: 2}
   - {fileID: 11400000, guid: 42e97e974ffc4d87962086c638ae9307, type: 2}

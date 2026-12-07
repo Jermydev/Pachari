@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Pachari.Skills
@@ -64,10 +65,19 @@ namespace Pachari.Skills
             BuildIndex();
             return sourceActionsByItemId.TryGetValue(itemId, out var action) ? action : null;
         }
+        /// <summary>Gear made for this skill (Items.ItemDefinition.AnySkill gives the gear any skill can wear).</summary>
         public IEnumerable<Items.ItemDefinition> EquipmentFor(string skillId)
         {
             BuildIndex();
             return equipmentBySkill.TryGetValue(skillId ?? "", out var items) ? items : System.Array.Empty<Items.ItemDefinition>();
+        }
+
+        /// <summary>Everything this skill can wear: its own gear, then gear for any skill (rings).</summary>
+        public IEnumerable<Items.ItemDefinition> WearableBy(string skillId)
+        {
+            var own = EquipmentFor(skillId);
+            return skillId == Items.ItemDefinition.AnySkill || skillId == "combat"
+                ? own : own.Concat(EquipmentFor(Items.ItemDefinition.AnySkill));
         }
 
         public IEnumerable<Items.ItemDefinition> HealingItems

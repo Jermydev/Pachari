@@ -117,7 +117,7 @@ namespace Pachari.Game
                 return Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * 3600.0 / CurrentEnemy.AttackInterval
                     + Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * EstimatedKillsPerHour;
             if (skillId != ActiveSkillId) return 0;
-            int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
+            int bonus = CombatXpBonusPercent;
             double xpPerDefeat = System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             return xpPerDefeat * EstimatedKillsPerHour;
         }
@@ -317,6 +317,18 @@ namespace Pachari.Game
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
 
+        /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
+        private int CombatXpBonusPercent
+        {
+            get
+            {
+                int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
+                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
+                return bonus;
+            }
+        }
+
         private int EquippedPower
         {
             get
@@ -361,7 +373,7 @@ namespace Pachari.Game
         {
             string defeatedEnemyId = CurrentEnemy.Id;
             EnemyDefeated?.Invoke(defeatedEnemyId);
-            int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
+            int bonus = CombatXpBonusPercent;
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.ExperienceReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;

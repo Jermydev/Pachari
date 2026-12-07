@@ -163,7 +163,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="equipment-drawer" class="equipment-drawer">
                     <ui:VisualElement class="equipment-drawer__header">
-                        <ui:Label text="Equipment Loadout" class="equipment-drawer__title" />
+                        <ui:Label text="Loadout" class="equipment-drawer__title" />
                         <ui:Button name="equipment-close" text="×" class="equipment-drawer__close" />
                     </ui:VisualElement>
                     <ui:Label name="equipment-bonuses" text="No equipment bonuses" class="equipment__summary" />

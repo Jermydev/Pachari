@@ -193,7 +193,12 @@ namespace Pachari.Game
         {
             if (item == null) return "";
             var lines = new List<string>();
-            if (item.IsEquipment)
+            if (item.IsForAnySkill)
+            {
+                lines.Add($"A ring for either ring slot of any skill. Requires level {item.RequiredSkillLevel} " +
+                          "in the skill that wears it.");
+            }
+            else if (item.IsEquipment)
             {
                 var owner = database?.Get(item.EquipmentSkillId);
                 string skillName = owner != null ? owner.DisplayName : item.EquipmentSkillId;

@@ -22,18 +22,29 @@ MonoBehaviour:
   actions:
   - {fileID: 11400000, guid: 5f1ff935b71898842b4f354e48c7d7df, type: 2}
   - {fileID: 11400000, guid: 1ab62359b84f3744dab0b724d4dc8546, type: 2}
+  - {fileID: 11400000, guid: c33af2e62a0095241bad91adb96fd474, type: 2}
   - {fileID: 11400000, guid: 4cb80f0a93f6c0640a1cd0f8bb437451, type: 2}
   - {fileID: 11400000, guid: 6e2c1ac4b89a63242a7415307ed1e101, type: 2}
   - {fileID: 11400000, guid: 9cd8030dff278ab4581a56fcabd9a14f, type: 2}
+  - {fileID: 11400000, guid: 81d3fba1837d46444819e48da8382cfc, type: 2}
   - {fileID: 11400000, guid: 7ad433421d4fecd47b18473af7749041, type: 2}
+  - {fileID: 11400000, guid: 5a444e6131ce1aa488c00a257f733e35, type: 2}
   - {fileID: 11400000, guid: b70e8f32322f0104c96bb05a63e29867, type: 2}
+  - {fileID: 11400000, guid: f46077de08140394e8005f7b56bd69f3, type: 2}
   - {fileID: 11400000, guid: 6eb92a1b2aec33446ba646e9cf856f75, type: 2}
+  - {fileID: 11400000, guid: 7e1e3d766916d0744b0ebe5b4c627447, type: 2}
   - {fileID: 11400000, guid: 9082670ff5eca0741a12ea588ced7384, type: 2}
+  - {fileID: 11400000, guid: b41306eaf8fdf7d438e0a4a1ef3a7289, type: 2}
   - {fileID: 11400000, guid: 2987d03af7753314caa82c9872c8dce1, type: 2}
+  - {fileID: 11400000, guid: 40cfebeeaf5c7f842a64aa14f7b12535, type: 2}
   - {fileID: 11400000, guid: 1feb4f569581ba04695c528df49681ee, type: 2}
+  - {fileID: 11400000, guid: 576cbbeef68cb98489d4cf0a139b5639, type: 2}
   - {fileID: 11400000, guid: 6cc0b9fd8197a3b4f9112a6c014deab1, type: 2}
+  - {fileID: 11400000, guid: d9a3982514d1a2d489f3fa973d1ee477, type: 2}
   - {fileID: 11400000, guid: 94885c2b4440a07489d4bc45c566f59f, type: 2}
+  - {fileID: 11400000, guid: e24e095c39756864fb9eef00de8b9afe, type: 2}
   - {fileID: 11400000, guid: d5705eb9072a386408be01ac29270adc, type: 2}
+  - {fileID: 11400000, guid: dd84d18f4ea7c994097fe9eda9f6b25a, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: fba008f801ab4567b3ba8dcb2bbd7712, type: 2}
   - {fileID: 11400000, guid: feb8a344fc9b4642986b33c9243b97c0, type: 2}

@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Pachari.Items
 {
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion }
+    // Saves store a slot as its number: add new slots at the end only.
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2 }
 
     /// <summary>Static data for one bank item, including its optional icon and skill-specific bonuses.</summary>
     [CreateAssetMenu(menuName = "Pachari/Item Definition", fileName = "Item")]
@@ -55,7 +56,17 @@ namespace Pachari.Items
         public int CombatPower => combatPower;
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
-        public bool Fits(string skillId, EquipmentSlot slot) => IsEquipment && equipmentSkillId == skillId && equipmentSlot == slot;
+        /// <summary>Owner of gear that any skill can wear, such as rings.</summary>
+        public const string AnySkill = "any";
+        public bool IsForAnySkill => equipmentSkillId == AnySkill;
+        public static bool IsRingSlot(EquipmentSlot slot) => slot == EquipmentSlot.Ring1 || slot == EquipmentSlot.Ring2;
+
+        // A ring fits either ring slot. Gear for any skill fits every skill's loadout, but not the
+        // shared "combat" one (charms, necklaces and potions).
+        public bool Fits(string skillId, EquipmentSlot slot) =>
+            IsEquipment && !string.IsNullOrEmpty(skillId) &&
+            (equipmentSkillId == skillId || (IsForAnySkill && skillId != "combat")) &&
+            (equipmentSlot == slot || (IsRingSlot(equipmentSlot) && IsRingSlot(slot)));
 
         private static bool IsCombatSkill(string skillId) => skillId == "melee" || skillId == "ranged" || skillId == "magic" || skillId == "defence";
 

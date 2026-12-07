@@ -1363,13 +1363,11 @@
     position: absolute;
     top: 0;
     right: 0;
-    bottom: 0;
-    width: 330px;
-    max-width: 45%;
-    padding: 16px;
+    width: 254px;
+    padding: 10px 12px 12px 12px;
     display: none;
     overflow: hidden;
-    background-color: rgba(20, 22, 28, 0.98);
+    background-color: rgb(20, 22, 28);
     border-width: 1px;
     border-color: rgb(88, 96, 106);
     border-radius: 8px;
@@ -1381,7 +1379,7 @@
     margin-bottom: 8px;
 }
 .equipment-drawer__title {
-    font-size: 18px;
+    font-size: 16px;
     -unity-font-style: bold;
     color: rgb(238, 232, 212);
 }
@@ -1391,23 +1389,55 @@
     padding: 0;
     font-size: 20px;
 }
-.equipment-drawer .equipment__slot {
-    width: 100%;
-    min-width: 0;
-    margin: 0 0 6px 0;
-    padding: 7px 9px;
-    background-color: rgba(34, 38, 45, 0.94);
-}
-.equipment-drawer .equipment__button {
-    min-height: 30px;
-    font-size: 14px;
-}
-.equipment-drawer .equipment__bonus,
-.equipment-drawer .equipment__preview {
-    margin-top: 2px;
-}
 .equipment-drawer .equipment__summary {
-    margin-bottom: 6px;
+    font-size: 12px;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+/* Paper-doll loadout: head on top, chest, legs and boots below, gear and rings at the sides. */
+.equipment-doll {
+    align-items: center;
+}
+.equipment-doll__row {
+    flex-direction: row;
+    justify-content: center;
+}
+.equipment-doll__gap,
+.equipment-doll__slot {
+    width: 72px;
+    height: 72px;
+    margin: 0 3px 6px 3px;
+}
+.equipment-doll__slot {
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background-color: rgb(25, 28, 28);
+    border-width: 1px;
+    border-color: rgb(76, 85, 81);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(40, 47, 47);
+}
+.equipment-doll__slot:hover {
+    background-color: rgb(48, 52, 46);
+    border-color: rgb(194, 155, 84);
+}
+.equipment-doll__slot--filled {
+    border-color: rgb(171, 140, 78);
+    background-color: rgb(36, 36, 30);
+}
+.equipment-doll__icon {
+    width: 64px;
+    height: 64px;
+}
+.equipment-doll__info {
+    min-height: 34px;
+    margin-top: 2px;
+    color: rgb(176, 184, 181);
+    font-size: 12px;
+    white-space: normal;
+    -unity-text-align: upper-center;
 }
 
 /* Passive farming plots. */

@@ -2262,27 +2262,56 @@ HUNT_RAMPS = {
     "fth_eagle":   (["#120c08", "#22160e", "#362416", "#4c3420", "#64462c", "#7e5c3a"], False, False),
     "fth_griffin": (["#3a2408", "#644010", "#96641a", "#c48c2a", "#e6b440", "#fadc78"], True, False),
     "fth_phoenix": (["#4a0e08", "#7a1c0e", "#b03a16", "#e0682a", "#f8a248", "#ffd890"], False, True),
+    # The animals added between the original tiers.
+    "lth_duck":      (["#1a160e", "#2e2818", "#484026", "#665c38", "#86784c", "#a49866"], False, False),
+    "lth_goat":      (["#2a2420", "#463e36", "#6a6052", "#8e8472", "#b0a894", "#d2ccb8"], False, False),
+    "lth_goose":     (["#262624", "#40403c", "#62605a", "#86847c", "#aaa8a0", "#cccac2"], False, False),
+    "lth_fox":       (["#2e0e04", "#521c08", "#7e2e0e", "#aa4618", "#cc6424", "#e88a3e"], False, False),
+    "lth_owl":       (["#1e160e", "#342618", "#503c24", "#6e5434", "#8c6e46", "#ac8c5e"], False, False),
+    "lth_elk":       (["#22140a", "#3a2412", "#583a1e", "#78522c", "#966c3c", "#b48a52"], False, False),
+    "lth_lynx":      (["#2a2016", "#463626", "#6a543c", "#8e7254", "#b0926c", "#cab088"], False, False),
+    "lth_moose":     (["#140c08", "#22160e", "#342218", "#4a3224", "#624432", "#7c5842"], False, False),
+    "lth_basilisk":  (["#0e1406", "#1a260c", "#2a3c14", "#3e561e", "#56722a", "#76923a"], True, False),
+    "lth_manticore": (["#2a0c0c", "#481616", "#6e2420", "#94362c", "#b44c3a", "#d0684e"], False, False),
+    "lth_thunderbird": (["#0a1026", "#121c42", "#1e2e66", "#2c448e", "#4060b4", "#6488d6"], True, False),
+    "fth_duck":      (["#0c1a14", "#143024", "#1e4a36", "#2a684c", "#3a8a64", "#58ac84"], True, False),
+    "fth_goose":     (["#3a3c3e", "#5c5e60", "#828486", "#a8aaac", "#cecfd0", "#eeeeee"], False, False),
+    "fth_owl":       (["#2a1c10", "#44301c", "#62482a", "#82623c", "#a07e52", "#c09e70"], False, False),
+    "fth_thunderbird": (["#0a1438", "#14246a", "#2040a0", "#3466d0", "#5e96f0", "#a8d0ff"], True, True),
+    "storm":         (["#2a3a5a", "#4a6a9a", "#7aa4d8", "#b4d6fa", "#e6f4ff", "#ffffff"], False, True),
 }
 RAMPS.update(HUNT_RAMPS)
 RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in HUNT_RAMPS.items()})
 
 # animal id -> (leather ramp, meat ramp, meat item id, feather ramp or None, armour trim, buckle,
-# leather mark). The order is the Hunting tier order.
+# leather mark). The order is the Hunting level order (HuntAnimals in HuntingLeatherworkingGenerator.cs).
 ANIMALS = {
     "chicken":  ("lth_chicken", "meat_pale",   "raw_chicken",      "fth_chicken", "leather", "iron", None),
     "rabbit":   ("lth_rabbit",  "meat_pale",   "raw_rabbit",       None,          "leather", "iron", None),
+    "duck":     ("lth_duck",    "meat_pale",   "raw_duck",         "fth_duck",    "leather", "iron", None),
     "pig":      ("lth_pig",     "meat_pale",   "raw_pork",         None,          "leather", "iron", None),
     "turkey":   ("lth_turkey",  "meat_pale",   "raw_turkey",       "fth_turkey",  "leather", "iron", None),
     "cow":      ("lth_cow",     "meat_red",    "raw_beef",         None,          "leather", "iron", "patches"),
+    "goat":     ("lth_goat",    "meat_red",    "raw_goat_meat",    None,          "leather", "iron", None),
     "deer":     ("lth_deer",    "meat_red",    "raw_venison",      None,          "leather", "bronze", "dots"),
+    "goose":    ("lth_goose",   "meat_pale",   "raw_goose",        "fth_goose",   "leather", "bronze", None),
     "boar":     ("lth_boar",    "meat_red",    "raw_boar_meat",    None,          "bone",    "bronze", "ridge"),
+    "fox":      ("lth_fox",     "meat_red",    "raw_fox_meat",     None,          "leather", "bronze", "stripe"),
     "hawk":     ("lth_hawk",    "meat_dark",   "raw_hawk_meat",    "fth_hawk",    "leather", "silver", None),
+    "owl":      ("lth_owl",     "meat_dark",   "raw_owl_meat",     "fth_owl",     "leather", "silver", "dots"),
     "bear":     ("lth_bear",    "meat_dark",   "raw_bear_meat",    None,          "bone",    "silver", None),
+    "elk":      ("lth_elk",     "meat_red",    "raw_elk_meat",     None,          "bone",    "silver", None),
     "eagle":    ("lth_eagle",   "meat_dark",   "raw_eagle_meat",   "fth_eagle",   "leather", "silver", None),
+    "lynx":     ("lth_lynx",    "meat_dark",   "raw_lynx_meat",    None,          "leather", "silver", "patches"),
     "direwolf": ("lth_wolf",    "meat_dark",   "raw_wolf_meat",    None,          "bone",    "gold", "stripe"),
+    "moose":    ("lth_moose",   "meat_dark",   "raw_moose_meat",   None,          "bone",    "gold", None),
     "griffin":  ("lth_griffin", "meat_red",    "raw_griffin_meat", "fth_griffin", "leather", "gold", "flecks"),
+    "basilisk": ("lth_basilisk","meat_wyvern", "raw_basilisk_meat", None,         "bone",    "gold", "scales"),
     "wyvern":   ("lth_wyvern",  "meat_wyvern", "raw_wyvern_meat",  None,          "bone",    "gold", "scales"),
+    "manticore":("lth_manticore","meat_red",   "raw_manticore_meat", None,        "bone",    "gold", "ridge"),
     "phoenix":  ("lth_phoenix", "hot",         "raw_phoenix_meat", "fth_phoenix", "leather", "gold", "embers"),
+    "thunderbird": ("lth_thunderbird", "meat_dark", "raw_thunderbird_meat", "fth_thunderbird", "leather", "gold",
+                    "flecks"),
 }
 
 
@@ -2355,7 +2384,7 @@ def make_feather(bird):
     def prop(root):
         rod(root, "SM_Feather_Quill", (0, -1.05), (0, 0.95), 0.04, "bone", y=0.0, segs=8)
         leaf(root, "SM_Feather_Vane", (0, -0.62), 90, 1.62, 0.34, key, y=0.0, ridge=0.06, n=10)
-        if bird in ("turkey", "hawk"):
+        if bird in ("turkey", "hawk", "owl"):
             for i, z in enumerate((-0.25, 0.1, 0.45)):
                 rod(root, f"SM_Feather_Bar{i}", (-0.3, z), (0.3, z + 0.06), 0.035, "furdark", y=-0.07, segs=6)
         if bird == "eagle":
@@ -2364,6 +2393,16 @@ def make_feather(bird):
             leaf(root, "SM_Feather_Inner", (0, -0.5), 90, 1.1, 0.16, "fth_hawk", y=-0.05, ridge=0.03)
         if bird == "phoenix":
             leaf(root, "SM_Feather_Flame", (0, 0.35), 90, 0.75, 0.3, "fire", y=-0.05, ridge=0.04)
+        if bird == "duck":
+            # The mallard's bright speculum bar across the vane.
+            rod(root, "SM_Feather_Speculum", (-0.3, 0.05), (0.3, 0.12), 0.08, "cobalt", y=-0.07, segs=6)
+        if bird == "goose":
+            leaf(root, "SM_Feather_Tip", (0, 0.5), 90, 0.5, 0.28, "furdark", y=-0.03, ridge=0.04)
+        if bird == "thunderbird":
+            # A lightning-white tip and a crackle down the vane.
+            leaf(root, "SM_Feather_Bolt", (0, 0.4), 90, 0.6, 0.26, "storm", y=-0.05, ridge=0.04)
+            for i, (a, b) in enumerate([((0.15, -0.45), (-0.12, -0.1)), ((-0.12, -0.1), (0.12, 0.2))]):
+                rod(root, f"SM_Feather_Crackle{i}", a, b, 0.035, "storm", y=-0.07, segs=6)
         return 38
     return prop
 
@@ -2478,6 +2517,648 @@ GEAR_PROPS.update({f"{a}_leather_{p}": make_leather_armour(a, p) for a in ANIMAL
                    for p in ("hood", "body", "chaps", "boots")})
 
 
+# --- More gathering: Mining to 19 ores + 7 gem veins, Woodcutting's bushes, 11 more fish and herbs
+# Production brief (arjun988 prop-artist / vegetation-artist / pixel-art-style / dark-gritty-mood),
+# the same 32x32 pipeline and lantern grading as everything above:
+#   - New ores reuse make_ore: metal nuggets in host rock (lead, zinc, platinum) or crystals growing
+#     out of it (moonsilver, celestium, both glowing like the other late ores).
+#   - Uncut gems are the gem alone, no rock, each with its own silhouette so they read apart at
+#     32 texels: jade a smooth pebble, amethyst a cluster of points, topaz and ruby rough lumps,
+#     sapphire a six-sided bipyramid, emerald a long prism, diamond an octahedron.
+#   - Sticks are a bundle of three tied with twine, the bush shown by its leaves and berries
+#     (holly red, juniper blue, briar black, glowing embers or stars on the fantasy bushes).
+#   - Fish and herbs follow the existing species tables.
+MORE_RAMPS = {
+    # Ores:
+    "lead":       (["#28324a", "#3e4c6c", "#5a6e94", "#8094bc", "#b0c0e0"], True, False),
+    "zinc":       (["#4a5a5e", "#748a8e", "#a4bcbe", "#d4e6e6", "#f6ffff"], True, False),
+    "platinum":   (["#4a4844", "#76726a", "#a6a298", "#d2cec4", "#f4f2ea"], True, False),
+    "moonsilver": (["#1c2a44", "#34507a", "#5a84b4", "#8eb8e0", "#c8e4fa", "#f4fcff"], True, True),
+    "celestium":  (["#2a1a08", "#5a3a10", "#9a6c1c", "#d8a83a", "#f8dc7c", "#fffbe0"], True, True),
+    # Gems:
+    "gem_jade":     (["#0a2016", "#12382a", "#1e5a40", "#2e7e58", "#4ea474", "#86cca0"], True, False),
+    "gem_amethyst": (["#1a0a2a", "#2e1450", "#4a2280", "#6c38b0", "#9a62d8", "#c8a0f4"], True, False),
+    "gem_topaz":    (["#3a1a04", "#6a3208", "#a45a10", "#d8881e", "#f4b444", "#ffe08a"], True, False),
+    "gem_sapphire": (["#060c2a", "#0c1a52", "#142c86", "#2046bc", "#3a6ee6", "#8ab0ff"], True, False),
+    "gem_emerald":  (["#041a0c", "#08321a", "#0e542c", "#188044", "#2eac62", "#7ae09a"], True, False),
+    "gem_ruby":     (["#2a0408", "#4e0810", "#82101c", "#b81e2a", "#e23e44", "#ff8a86"], True, False),
+    "gem_diamond":  (["#3a4450", "#62707e", "#94a6b4", "#c4d4de", "#e8f2f6", "#ffffff"], True, False),
+    # Bushes: stick bark, then leaves and berries.
+    "stk_hazel":   (["#2a1e14", "#46342a", "#685040", "#8a6e58", "#ac9078"], False, False),
+    "stk_briar":   (["#1e0a0a", "#381414", "#5a2220", "#7c3430", "#9c4a40"], False, False),
+    "stk_boxwood": (["#3a2c14", "#5e4a24", "#8a6e3a", "#b49654", "#d8bc78"], False, False),
+    "stk_sumac":   (["#24120c", "#3e2016", "#5c3222", "#7c4830", "#9a6040"], False, False),
+    "stk_dusk":    (["#120a1a", "#22142e", "#361e48", "#4c2c62", "#643e7e"], False, False),
+    "stk_silver":  (["#2e3236", "#4c5258", "#727a82", "#9ca4ac", "#c8d0d6"], True, False),
+    "sumacleaf":   (["#3a0c06", "#621a0a", "#922c10", "#c4461a", "#e8702c"], False, False),
+    "berry_blue":  (["#141a2a", "#22304a", "#36486a", "#52668a", "#7a8eaa"], True, False),
+    # Fish:
+    "sardine":   (["#0e1626", "#18263c", "#28405c", "#3e5e7e", "#5e82a0", "#94b6cc"], True, False),
+    "herring":   (["#0c1420", "#162236", "#243852", "#385472", "#527494", "#80a0bc"], True, False),
+    "mackerel":  (["#0a1a16", "#122c26", "#1e443a", "#2e6050", "#447e6a", "#64a08a"], True, False),
+    "cod":       (["#1a1a0e", "#2c2c18", "#444226", "#5e5c36", "#7c7a4a", "#a09e66"], True, False),
+    "snapper":   (["#2a0a0a", "#4a1212", "#741e1a", "#a0302a", "#c84a3e", "#e8786a"], True, False),
+    "halibut":   (["#16120c", "#262016", "#3a3222", "#524830", "#6c6040", "#8a7e56"], True, False),
+    "grouper":   (["#1a120a", "#2e2012", "#46321c", "#624628", "#7e5e36", "#9e7a4a"], True, False),
+    "angler":    (["#120c08", "#1e1610", "#30241a", "#463626", "#5e4a34", "#7a6246"], True, False),
+    "moonray":   (["#101830", "#1a2a4e", "#2a4272", "#40609a", "#6488c0", "#9cc0e8"], True, False),
+    "stormfin":  (["#0e1218", "#1a2028", "#2a323e", "#3e4a5a", "#56667a", "#76889e"], True, False),
+    "starscale": (["#1a1206", "#30220c", "#4e3814", "#72541e", "#98722c", "#c09a44"], True, False),
+    # Herbs:
+    "clover":     (["#0c1a0c", "#142c14", "#1e4420", "#2c602c", "#3e7e3a", "#5a9e50"], False, False),
+    "cloverbloom":(["#3a1a2a", "#5e2c44", "#8a4664", "#b46a88", "#d898ae", "#f0c4d2"], False, False),
+    "dandelion":  (["#4a3006", "#7a520c", "#b07e16", "#e0ac22", "#f8d43c", "#fff08a"], False, False),
+    "marigold":   (["#3a1004", "#621c06", "#94320c", "#c84e14", "#ec7420", "#fca448"], False, False),
+    "pinkbloom":  (["#3a1424", "#5e2038", "#8a3454", "#b45276", "#d87c9c", "#f2aec4"], False, False),
+    "mandrake":   (["#2a1c10", "#44301c", "#64482c", "#86643e", "#a88454", "#c8a670"], False, False),
+    "foxglove":   (["#2a0a26", "#481240", "#702060", "#9a3484", "#c050a8", "#e07ccc"], False, False),
+    "frost":      (["#142838", "#24465e", "#3a6a88", "#5c94b2", "#8cc0d8", "#cceef8"], True, True),
+    "spiritmoss": (["#062a22", "#0c4a3a", "#147058", "#22987a", "#44c09e", "#8ae8cc"], False, True),
+    "dream":      (["#2a1238", "#46205c", "#6a3488", "#9450b4", "#bc7cdc", "#e4b4f6"], False, True),
+}
+RAMPS.update(MORE_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in MORE_RAMPS.items()})
+
+ORES.update({
+    "lead_ore":       ("rockdark", "lead", [(-0.4, 0.28, 0.28), (0.36, 0.34, 0.25), (0.05, -0.3, 0.27)]),
+    "zinc_ore":       ("rockdark", "zinc", [(-0.42, 0.22, 0.3), (0.32, 0.4, 0.28), (0.1, -0.32, 0.32)]),
+    "platinum_ore":   ("rockdark", "platinum", [(-0.38, 0.3, 0.3), (0.38, 0.3, 0.27), (0.0, -0.32, 0.29)]),
+    "moonsilver_ore": ("rockdark", None, []),
+    "celestium_ore":  ("rockdark", None, []),
+})
+CRYSTALS.update({"moonsilver_ore": "moonsilver", "celestium_ore": "celestium"})
+
+# gem id -> (ramp, shape)
+GEMS = {
+    "jade": ("gem_jade", "pebble"), "amethyst": ("gem_amethyst", "points"), "topaz": ("gem_topaz", "lump"),
+    "sapphire": ("gem_sapphire", "bipyramid"), "emerald": ("gem_emerald", "prism"),
+    "ruby": ("gem_ruby", "lump"), "diamond": ("gem_diamond", "octahedron"),
+}
+
+
+def make_gem(gem):
+    key, shape = GEMS[gem]
+
+    def prop(root):
+        if shape == "pebble":       # polished-smooth and rounded, with a smaller chip beside it
+            blob(root, "SM_Gem_Pebble", (0.0, 0, 0.05), 0.78, key, (1.15, 0.7, 0.85))
+            blob(root, "SM_Gem_Chip", (0.8, -0.3, -0.55), 0.32, key, (1.1, 0.8, 0.8))
+            return (10, 0, 0)
+        if shape == "points":       # a geode cluster: crystal points from a small dark base
+            rock(root, "SM_Gem_Base", (0, 0, -0.55), 0.55, "rockdark", (1.3, 0.8, 0.55), seed=4, subdiv=1)
+            for i, (dx, length, r, lean) in enumerate([(0.0, 1.35, 0.26, -4), (-0.45, 0.95, 0.2, -32),
+                                                      (0.45, 1.0, 0.21, 30), (-0.15, 0.7, 0.16, 58)]):
+                base = Vector((dx, -0.15, -0.45))
+                axis = Vector((math.sin(math.radians(lean)), -0.2, math.cos(math.radians(lean)))).normalized()
+                mid = base + axis * length * 0.68
+                cyl(root, f"SM_Gem_Point{i}", base, mid, r, key, segs=6, smooth=False)
+                cyl(root, f"SM_Gem_Tip{i}", mid, mid + axis * length * 0.32, r, key, r1=0.0, segs=6, smooth=False)
+            return (8, 0, 0)
+        if shape == "lump":         # a rough, faceted lump on its own (a chip beside it reads as meat)
+            seed = 21 if gem == "topaz" else 33
+            squash = (0.95, 0.8, 1.2) if gem == "topaz" else (1.15, 0.85, 0.9)
+            rock(root, "SM_Gem_Lump", (0, 0, 0), 0.92, key, squash, seed=seed, subdiv=1, jitter=(0.72, 1.22))
+            return (12, 0, 18)
+        if shape == "bipyramid":    # two six-sided cones point to point
+            cyl(root, "SM_Gem_Top", (0, 0, 0.0), (0, 0, 1.0), 0.62, key, r1=0.0, segs=6, smooth=False)
+            cyl(root, "SM_Gem_Bottom", (0, 0, 0.0), (0, 0, -1.0), 0.62, key, r1=0.0, segs=6, smooth=False)
+            return (12, 0, 20)
+        if shape == "prism":        # a long six-sided crystal, flat-ended, lying on the diagonal
+            cyl(root, "SM_Gem_Prism", (-0.7, 0, -0.7), (0.62, 0, 0.62), 0.38, key, segs=6, smooth=False)
+            cyl(root, "SM_Gem_Small", (0.15, -0.3, -0.85), (0.75, -0.3, -0.35), 0.2, key, segs=6, smooth=False)
+            return (10, 0, 20)
+        # octahedron: four-sided cones point to point, turned so a corner faces the viewer
+        cyl(root, "SM_Gem_Top", (0, 0, 0.0), (0, 0, 1.05), 0.78, key, r1=0.0, segs=4, smooth=False)
+        cyl(root, "SM_Gem_Bottom", (0, 0, 0.0), (0, 0, -1.05), 0.78, key, r1=0.0, segs=4, smooth=False)
+        return (14, 0, 30)
+    return prop
+
+
+# bush -> (stick bark, leaf ramp, berry ramp or None, thorns)
+BUSHES = {
+    "hazel":      ("stk_hazel", "green", None, False),
+    "juniper":    ("twig", "greendark", "berry_blue", False),
+    "holly":      ("twig", "greendark", "blood", False),
+    "hawthorn":   ("bark_blackthorn", "green", "blood", True),
+    "briar":      ("stk_briar", "nettle", "berry", True),
+    "boxwood":    ("stk_boxwood", "thyme", None, False),
+    "sumac":      ("stk_sumac", "sumacleaf", "blood", False),
+    "duskthorn":  ("stk_dusk", "night", "voidstone", True),
+    "silverleaf": ("stk_silver", "silver", None, False),
+    "emberbriar": ("twig", "fire", "hot", True),
+    "starthorn":  ("bark_elderwood", "aether", "starbloom", True),
+}
+
+
+def make_sticks(bush):
+    bark, leaf_key, berry, thorns = BUSHES[bush]
+
+    def prop(root):
+        # Three sticks fanned slightly, tied in the middle with twine.
+        sticks = [((-0.95, -0.72), (0.9, 0.62)), ((-0.9, -0.5), (0.95, 0.38)), ((-0.82, -0.88), (0.78, 0.8))]
+        for i, (a, b) in enumerate(sticks):
+            rod(root, f"SM_Stick{i}", a, b, 0.075, bark, y=0.04 * i, segs=8)
+        rod(root, "SM_Stick_Twine", (-0.12, 0.12), (0.14, -0.2), 0.1, "string", y=-0.12, segs=8)
+        if thorns:
+            for i, (x, z, ang) in enumerate([(-0.6, -0.48, 120), (-0.25, -0.18, 300), (0.35, 0.3, 120),
+                                             (0.62, 0.52, 300)]):
+                leaf(root, f"SM_Stick_Thorn{i}", (x, z), ang, 0.17, 0.05, bark, y=-0.06, ridge=0.02, n=4)
+        # A sprig of the bush's leaves at the top end of the bundle.
+        for i, (ang, ln, h) in enumerate([(60, 0.55, 0.2), (115, 0.5, 0.18), (165, 0.42, 0.15)]):
+            leaf(root, f"SM_Stick_Leaf{i}", (0.72, 0.58), ang, ln, h, leaf_key, y=-0.1, ridge=0.06)
+        if berry:
+            for i, (x, z) in enumerate([(0.88, 0.42), (1.02, 0.56), (0.8, 0.25)]):
+                ball(root, f"SM_Stick_Berry{i}", (x, z), 0.14, berry, y=-0.18)
+        return 0
+    return prop
+
+
+MORE_FISH = {
+    "raw_sardine":   dict(back="sardine", x=(-0.75, 0.78), top=0.22, bot=0.22, peak=0.55, tail=(0.34, 0.26, 0.2),
+                          dorsal=[(-0.1, 0.18), (0.12, 0.19), (-0.1, 0.36)], stripe=True, eye=0.6,
+                          spot_key="dark", spots=[(0.3, 0.06), (0.15, 0.06), (0.0, 0.06)]),
+    "raw_herring":   dict(back="herring", x=(-0.8, 0.8), top=0.24, bot=0.26, peak=0.5, tail=(0.36, 0.3, 0.22),
+                          dorsal=[(-0.12, 0.2), (0.12, 0.22), (-0.06, 0.42)], eye=0.62),
+    "raw_mackerel":  dict(back="mackerel", x=(-0.78, 0.8), top=0.26, bot=0.24, peak=0.55, tail=(0.4, 0.38, 0.26),
+                          dorsal=[(-0.05, 0.22), (0.18, 0.22), (0.0, 0.42)], finlets=True, eye=0.62,
+                          spots=[(-0.45, 0.14), (-0.25, 0.17), (-0.05, 0.17), (0.15, 0.17), (0.35, 0.14)]),
+    "raw_cod":       dict(back="cod", x=(-0.75, 0.8), top=0.32, bot=0.3, peak=0.6, tail=(0.32, 0.3, 0.05),
+                          dorsal=[(-0.5, 0.26), (0.35, 0.3), (0.2, 0.48), (-0.05, 0.4), (-0.25, 0.48)],
+                          whiskers=True, eye=0.58, spots=[(-0.4, 0.1), (-0.1, 0.16), (0.2, 0.1), (-0.25, -0.05)]),
+    "raw_snapper":   dict(back="snapper", x=(-0.7, 0.75), top=0.42, bot=0.34, peak=0.62, tail=(0.34, 0.34, 0.14),
+                          dorsal=[(-0.42, 0.32), (0.3, 0.38), (0.22, 0.6), (0.05, 0.52), (-0.1, 0.62),
+                                  (-0.28, 0.54)], mouth=True, eye=0.52),
+    "raw_halibut":   dict(back="halibut", x=(-0.68, 0.78), top=0.5, bot=0.48, peak=0.5, tail=(0.28, 0.36, 0.04),
+                          dorsal=[(-0.55, 0.36), (0.45, 0.4), (0.3, 0.54), (-0.45, 0.5)], eye=0.55,
+                          spot_key="petal", spots=[(-0.35, 0.2), (-0.05, -0.1), (0.25, 0.22), (0.1, 0.05)]),
+    "raw_grouper":   dict(back="grouper", x=(-0.7, 0.75), top=0.44, bot=0.4, peak=0.58, tail=(0.3, 0.32, 0.0),
+                          dorsal=[(-0.4, 0.32), (0.3, 0.4), (0.15, 0.58), (-0.25, 0.54)], blotches=True,
+                          mouth=True, eye=0.52),
+    "raw_anglerfish": dict(back="angler", x=(-0.6, 0.65), top=0.46, bot=0.44, peak=0.7, tail=(0.3, 0.3, 0.08),
+                           dorsal=[(-0.3, 0.3), (0.0, 0.38), (-0.2, 0.52)], mouth=True, lure=True, eye=0.42,
+                           spot_key="hot", spots=[]),
+    "raw_moonray":   dict(back="moonray", x=(-0.62, 0.62), top=0.56, bot=0.52, peak=0.5, tail=(0.6, 0.08, 0.0),
+                          dorsal=[(-0.1, 0.4), (0.1, 0.4), (0.0, 0.5)], eye=0.42, spot_key="moon",
+                          spots=[(-0.3, 0.2), (0.0, 0.3), (0.28, 0.18), (-0.15, -0.12), (0.15, -0.2)]),
+    "raw_stormfin":  dict(back="stormfin", x=(-0.72, 0.8), top=0.36, bot=0.32, peak=0.6, tail=(0.44, 0.52, 0.34),
+                          dorsal=[(-0.05, 0.3), (0.3, 0.3), (0.0, 0.78), (-0.12, 0.66)], finlets=True, eye=0.6,
+                          spot_key="storm", spots=[(-0.4, 0.05), (-0.2, 0.12), (0.0, 0.04), (0.2, 0.12)]),
+    "raw_starscale": dict(back="starscale", x=(-0.72, 0.78), top=0.38, bot=0.36, peak=0.58, tail=(0.38, 0.42, 0.22),
+                          dorsal=[(-0.15, 0.32), (0.25, 0.34), (0.02, 0.66)], eye=0.56, spot_key="starbloom",
+                          spots=[(-0.42, 0.12), (-0.18, 0.2), (0.08, 0.12), (0.3, 0.2), (-0.3, -0.06), (0.15, -0.08)]),
+}
+FISH.update(MORE_FISH)
+
+
+def prop_clover(root):
+    # Three heart-shaped leaflets on one stem, and a pink clover head on another.
+    rod(root, "SM_Clover_Stem", (-0.1, -1.0), (-0.15, 0.05), 0.04, "stem", y=0.06)
+    # Broad, round-tipped leaflets with a pale chevron, the clover's mark.
+    for i, ang in enumerate((90, 210, 330)):
+        leaf(root, f"SM_Clover_Leaf{i}", (-0.15, 0.05), ang, 0.58, 0.3, "clover", y=-0.02 * i, ridge=0.08)
+        a = math.radians(ang)
+        ball(root, f"SM_Clover_Mark{i}", (-0.15 + 0.28 * math.cos(a), 0.05 + 0.28 * math.sin(a)), 0.06, "petal",
+             y=-0.14, squash=0.4)
+    rod(root, "SM_Clover_FlowerStem", (0.0, -1.0), (0.52, 0.42), 0.035, "stem", y=0.04)
+    blob(root, "SM_Clover_Head", (0.55, -0.1, 0.55), 0.26, "cloverbloom", (0.9, 0.9, 1.1))
+    for i, (x, z) in enumerate([(0.45, 0.68), (0.66, 0.6), (0.5, 0.42)]):
+        ball(root, f"SM_Clover_Floret{i}", (x, z), 0.08, "cloverbloom", y=-0.28)
+    return 0
+
+
+def prop_dandelion(root):
+    # A bright yellow, many-petalled head over a rosette of jagged leaves.
+    rod(root, "SM_Dand_Stem", (0.0, -0.9), (0.05, 0.3), 0.045, "stem", y=0.06)
+    for i in range(16):
+        ln = 0.5 if i % 2 == 0 else 0.4
+        leaf(root, f"SM_Dand_Petal{i}", (0.05, 0.42), 11.25 + 22.5 * i, ln, 0.08, "dandelion", y=-0.05 - 0.005 * (i % 2),
+             ridge=0.03, n=6)
+    ball(root, "SM_Dand_Core", (0.05, 0.42), 0.15, "dandelion", y=-0.12)
+    for side in (-1, 1):
+        for k, (ln, ang) in enumerate([(0.75, 10), (0.55, 38)]):
+            leaf(root, f"SM_Dand_Leaf{side}{k}", (0.0, -0.9), 90 - side * (90 - ang), ln, 0.14, "nettle", y=0.02,
+                 ridge=0.06)
+    return 0
+
+
+def prop_yarrow(root):
+    # A flat-topped cluster of tiny white flowers on branching stems, feathery leaves below.
+    rod(root, "SM_Yarrow_Stem", (0, -1.0), (0, 0.3), 0.04, "stem", y=0.06)
+    for i, tx in enumerate((-0.5, -0.15, 0.2, 0.52)):
+        rod(root, f"SM_Yarrow_Branch{i}", (0, 0.1), (tx, 0.45), 0.03, "stem", y=0.04)
+    for i in range(11):
+        x = -0.62 + 0.124 * i
+        z = 0.52 + 0.08 * math.sin(i * 1.7)
+        ball(root, f"SM_Yarrow_Flower{i}", (x, z), 0.11, "petal", y=-0.06)
+    for side in (-1, 1):
+        for k in range(4):
+            z = -0.85 + 0.2 * k
+            leaf(root, f"SM_Yarrow_Leaf{side}{k}", (0, z), 90 - side * 60, 0.42 - 0.05 * k, 0.07, "thyme", y=0.02,
+                 ridge=0.03, n=6)
+    return 0
+
+
+def prop_marigold(root):
+    # A full, round orange bloom of layered petals on a leafy stem.
+    rod(root, "SM_Mari_Stem", (0, -1.0), (0, 0.1), 0.05, "stem", y=0.06)
+    for side in (-1, 1):
+        leaf(root, f"SM_Mari_Leaf{side}", (0.02, -0.55), 90 - side * 55, 0.6, 0.2, "green", y=0.04, ridge=0.08)
+    for ring, (n, ln, key) in enumerate([(12, 0.58, "marigold"), (10, 0.42, "dandelion"), (8, 0.26, "marigold")]):
+        for i in range(n):
+            leaf(root, f"SM_Mari_Petal{ring}{i}", (0, 0.38), (360 / n) * i + ring * 15, ln, 0.17, key,
+                 y=-0.05 - 0.05 * ring, ridge=0.05, n=6)
+    return 0
+
+
+def prop_valerian(root):
+    # The prize is the pale, stringy root bundle; a stem of tiny pink flowers above it.
+    for i, (ex, ez) in enumerate([(-0.55, -1.0), (-0.25, -1.05), (0.05, -1.0), (0.35, -0.98), (0.6, -0.85)]):
+        rod(root, f"SM_Val_Root{i}", (0.0, -0.3), (ex, ez), 0.05, "mandrake", y=0.02 * i, segs=8)
+    blob(root, "SM_Val_Crown", (0.0, 0, -0.3), 0.22, "mandrake", (1.2, 0.8, 0.8))
+    rod(root, "SM_Val_Stem", (0.0, -0.3), (0.0, 0.5), 0.04, "stem", y=-0.02)
+    for i in range(9):
+        a = math.radians(20 * i - 80)
+        ball(root, f"SM_Val_Flower{i}", (0.34 * math.sin(a), 0.62 + 0.18 * math.cos(a)), 0.1, "pinkbloom", y=-0.08)
+    for side in (-1, 1):
+        leaf(root, f"SM_Val_Leaf{side}", (0.0, 0.05), 90 - side * 55, 0.5, 0.11, "green", y=-0.02, ridge=0.05)
+    return 0
+
+
+def prop_mandrake(root):
+    # A forked, man-shaped root with a crown of broad leaves.
+    blob(root, "SM_Mand_Body", (0.0, 0, -0.25), 0.36, "mandrake", (0.85, 0.7, 1.25))
+    for side in (-1, 1):
+        rod(root, f"SM_Mand_Leg{side}", (side * 0.12, -0.6), (side * 0.32, -1.02), 0.1, "mandrake", y=0.0)
+        rod(root, f"SM_Mand_Arm{side}", (side * 0.22, -0.15), (side * 0.55, -0.45), 0.07, "mandrake", y=0.0)
+        ball(root, f"SM_Mand_Eye{side}", (side * 0.1, -0.05), 0.05, "dark", y=-0.28, squash=0.4)
+    for i, ang in enumerate((40, 70, 95, 120, 145)):
+        leaf(root, f"SM_Mand_Leaf{i}", (0.0, 0.2), ang, 0.72, 0.2, "greendark", y=0.05, ridge=0.08)
+    return 0
+
+
+def prop_foxglove(root):
+    # A tall spike of drooping purple-pink bells, buds at the tip.
+    rod(root, "SM_Fox_Stem", (0, -1.0), (0.03, 0.95), 0.045, "stem", y=0.06)
+    for i in range(5):
+        z = -0.35 + 0.25 * i
+        side = 1 if i % 2 else -1
+        r = 0.17 - 0.02 * i
+        cyl(root, f"SM_Fox_Bell{i}", (0.02, -0.05, z + 0.05), (0.02 + side * 0.32, -0.12, z - 0.12), r * 0.6,
+            "foxglove", r1=r, segs=10)
+    for i, z in enumerate((0.95, 0.82)):
+        ball(root, f"SM_Fox_Bud{i}", (0.03 + 0.06 * (-1) ** i, z), 0.07, "foxglove", y=-0.06)
+    for side in (-1, 1):
+        leaf(root, f"SM_Fox_Leaf{side}", (0, -0.85), 90 - side * 48, 0.62, 0.18, "sage", y=0.04, ridge=0.08)
+    return 0
+
+
+def prop_frostleaf(root):
+    # Three icy, pointed leaves rimed with frost, fanned from one stem.
+    rod(root, "SM_Frost_Stem", (0, -1.0), (0, -0.35), 0.05, "stem", y=0.06)
+    for i, (ang, ln) in enumerate([(130, 0.95), (90, 1.15), (50, 0.95)]):
+        leaf(root, f"SM_Frost_Leaf{i}", (0, -0.4), ang, ln, 0.26, "frost", y=-0.02 * i, ridge=0.1)
+    for i, (x, z) in enumerate([(-0.45, 0.25), (0.05, 0.65), (0.5, 0.25), (-0.2, -0.05)]):
+        ball(root, f"SM_Frost_Rime{i}", (x, z), 0.06, "petal", y=-0.14)
+    return 0
+
+
+def prop_spiritmoss(root):
+    # A glowing mound of moss with a few sprouting stalks tipped with light.
+    mound = [(x, -0.9 + (z + 0.9) * 0.7) for x, z in arc(0, -0.9, 1.0, 0, 180, 16)]
+    slab(root, "SM_Moss_Mound", mound, "spiritmoss", 0.6, bevel=0.08)
+    for i, (x, z) in enumerate([(-0.55, -0.55), (-0.1, -0.35), (0.4, -0.5), (0.15, -0.7), (-0.35, -0.75)]):
+        ball(root, f"SM_Moss_Tuft{i}", (x, z), 0.16, "greendark", y=-0.32, squash=0.5)
+    for i, (x, top) in enumerate([(-0.35, 0.35), (0.05, 0.6), (0.42, 0.25)]):
+        rod(root, f"SM_Moss_Stalk{i}", (x, -0.3), (x + 0.05, top), 0.03, "stem", y=-0.1)
+        ball(root, f"SM_Moss_Light{i}", (x + 0.05, top + 0.05), 0.1, "spiritmoss", y=-0.14)
+    return 0
+
+
+def prop_sunfire_lily(root):
+    # A lily of six swept-back, flame-tipped petals around long stamens.
+    rod(root, "SM_Lily_Stem", (0.05, -1.0), (0, 0.05), 0.05, "stem", y=0.08)
+    for side in (-1, 1):
+        leaf(root, f"SM_Lily_Leaf{side}", (0.03, -0.6), 90 - side * 58, 0.66, 0.14, "green", y=0.04, ridge=0.06)
+    for i in range(6):
+        ang = 90 + 60 * i
+        leaf(root, f"SM_Lily_Petal{i}", (0, 0.35), ang, 0.68, 0.2, "marigold", y=-0.05, ridge=0.1)
+        leaf(root, f"SM_Lily_Flame{i}", (0.42 * math.cos(math.radians(ang)), 0.35 + 0.42 * math.sin(math.radians(ang))),
+             ang, 0.32, 0.12, "fire", y=-0.09, ridge=0.04, n=6)
+    for i, ang in enumerate((60, 90, 120)):
+        a = math.radians(ang)
+        rod(root, f"SM_Lily_Stamen{i}", (0, 0.35), (0.5 * math.cos(a), 0.35 + 0.5 * math.sin(a)), 0.025, "hot",
+            y=-0.14)
+    return 0
+
+
+def prop_dreamblossom(root):
+    # A soft lilac bloom that glows, drifting sparkles of pollen around it.
+    rod(root, "SM_Dream_Stem", (-0.05, -1.0), (0, 0.1), 0.045, "stem", y=0.08)
+    for side in (-1, 1):
+        leaf(root, f"SM_Dream_Leaf{side}", (-0.02, -0.55), 90 - side * 52, 0.58, 0.2, "greendark", y=0.04,
+             ridge=0.08)
+    for i in range(5):
+        a = math.radians(90 + 72 * i)
+        blob(root, f"SM_Dream_Petal{i}", (0.3 * math.cos(a), -0.05, 0.4 + 0.3 * math.sin(a)), 0.27, "dream",
+             (1.0, 0.5, 1.0))
+    ball(root, "SM_Dream_Core", (0, 0.4), 0.13, "petal", y=-0.22)
+    for i, (x, z) in enumerate([(-0.7, 0.75), (0.68, 0.85), (0.75, 0.1), (-0.72, 0.05)]):
+        ball(root, f"SM_Dream_Spark{i}", (x, z), 0.06, "starbloom", y=-0.1)
+    return 0
+
+
+MORE_HERBS = {"clover": prop_clover, "dandelion": prop_dandelion, "yarrow": prop_yarrow, "marigold": prop_marigold,
+              "valerian": prop_valerian, "mandrake": prop_mandrake, "foxglove": prop_foxglove,
+              "frostleaf": prop_frostleaf, "spiritmoss": prop_spiritmoss, "sunfire_lily": prop_sunfire_lily,
+              "dreamblossom": prop_dreamblossom}
+
+GEAR_PROPS.update({o: make_ore(o) for o in ("lead_ore", "zinc_ore", "platinum_ore", "moonsilver_ore", "celestium_ore")})
+GEAR_PROPS.update({f"uncut_{g}": make_gem(g) for g in GEMS})
+GEAR_PROPS.update({f"{b}_sticks": make_sticks(b) for b in BUSHES})
+GEAR_PROPS.update({f: make_fish(f) for f in MORE_FISH})
+GEAR_PROPS.update(MORE_HERBS)
+
+
+# --- Crafted from the new gathering items: shortbows from sticks, the new metals' bars and gear,
+# gem rings and necklaces. Production brief (arjun988 prop-artist / hard-surface / pixel-art-style):
+#   - Shortbows are a compact recurve, its tips flicking forward, in the bush's stick bark, with
+#     the bush's berry or leaf colour as a tip bead so they read apart from the longer log bows.
+#   - Metal gear is the shared plate helm / chestplate / leggings / boots / sword in the metal's
+#     ramp with a contrasting trim; bars are the shared stacked ingots.
+#   - Rings are a band with the gem set on top; necklaces a gem on a medallion on a chain.
+def shortbow(root, wood, grip="leather", tip=None):
+    outer = arc(0.32, 0, 0.82, 118, 242, 12)
+    inner = arc(0.32, 0, 0.66, 238, 122, 10)
+    slab(root, "SM_Short_Bow", outer + inner, wood, 0.14)
+    # Recurved tips: a short kick forward at each end.
+    for i, (a, b) in enumerate([(outer[0], (outer[0][0] + 0.22, outer[0][1] + 0.12)),
+                                (outer[-1], (outer[-1][0] + 0.22, outer[-1][1] - 0.12))]):
+        rod(root, f"SM_Short_Tip{i}", a, b, 0.06, wood, segs=8)
+        if tip:
+            ball(root, f"SM_Short_Bead{i}", b, 0.1, tip, y=-0.05)
+    slab(root, "SM_Short_Grip", [(-0.56, -0.14), (-0.4, -0.14), (-0.4, 0.14), (-0.56, 0.14)], grip, 0.2)
+    rod(root, "SM_Short_String", (outer[0][0] + 0.2, outer[0][1] + 0.1), (outer[-1][0] + 0.2, outer[-1][1] - 0.1),
+        0.04, "string")
+    return 35
+
+
+# metal -> (main ramp, trim ramp)
+NEW_METALS = {"lead": ("lead", "iron"), "zinc": ("zinc", "iron"), "platinum": ("platinum", "gold"),
+              "moonsilver": ("moonsilver", "silver"), "celestium": ("celestium", "gold")}
+GEAR_PROPS.update({f"{m}_bar": (lambda k: lambda r: ingots(r, k))(main) for m, (main, _) in NEW_METALS.items()})
+for m, (main, trim) in NEW_METALS.items():
+    GEAR_PROPS.update({
+        f"{m}_helmet": (lambda a, b: lambda r: helm(r, a, b, face="visor"))(main, trim),
+        f"{m}_chestplate": (lambda a, b: lambda r: torso(r, a, b, kind="plate"))(main, trim),
+        f"{m}_leggings": (lambda a, b: lambda r: legs(r, a, b, kind="plate"))(main, trim),
+        f"{m}_boots": (lambda a, b: lambda r: boots(r, a, b, kind="plate"))(main, trim),
+        f"{m}_sword": (lambda a, b: lambda r: sword(r, a, b, "leather"))(main, trim),
+    })
+GEAR_PROPS.update({f"{b}_shortbow": (lambda spec: lambda r: shortbow(r, spec[0], "leather", spec[2] or spec[1]))(spec)
+                   for b, spec in BUSHES.items()})
+# gem -> band metal (the bar it is set in)
+JEWELLERY = {"sapphire": "silver", "emerald": "gold", "ruby": "gold", "diamond": "platinum"}
+GEAR_PROPS.update({f"{g}_ring": (lambda g, m: lambda r: ring(r, m, f"gem_{g}", m))(g, m) for g, m in JEWELLERY.items()})
+GEAR_PROPS.update({f"{g}_necklace": (lambda g, m: lambda r: amulet(r, m, m, f"gem_{g}", shape="medallion"))(g, m)
+                   for g, m in JEWELLERY.items()})
+
+
+# --- Blank equipment-slot silhouettes for the loadout grid: the same props as the gear, all in one
+# cool slate ramp (detail cut-outs in a deeper slate), so an empty slot shows what goes in it
+# without looking like an item you own. Written to Resources/Pachari/EquipmentSlots/<slot>.png.
+SLOT_RAMPS = {
+    "slot":      (["#1a1d24", "#262a33", "#343944", "#454b57", "#575e6b"], False, False),
+    "slot_dark": (["#101217", "#15181e", "#1b1f26"], False, False),
+}
+RAMPS.update(SLOT_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in SLOT_RAMPS.items()})
+SLOT_OUT = os.path.join(os.path.dirname(os.path.dirname(OUT)), "Resources", "Pachari", "EquipmentSlots")
+
+
+def blank(build):
+    """Builds a prop, then repaints every part in the slot ramp (dark details stay darker)."""
+    def make(root):
+        angle = build(root)
+        for o in root.children:
+            for s in o.material_slots:
+                s.material = mat("slot_dark" if s.material.name[4:] in ("dark", "string") else "slot")
+        return angle
+    return make
+
+
+SLOT_PROPS = [
+    ("slot_helmet", blank(lambda r: helm(r, "slot", "slot", face="visor"))),
+    ("slot_chest", blank(lambda r: torso(r, "slot", "slot", kind="plate"))),
+    ("slot_legs", blank(lambda r: legs(r, "slot", "slot", kind="plate"))),
+    ("slot_boots", blank(lambda r: boots(r, "slot", "slot", kind="plate"))),
+    ("slot_tool", blank(lambda r: sword(r, "slot", "slot", "slot"))),
+    ("slot_accessory", blank(lambda r: brooch(r, "slot", "slot"))),
+    ("slot_ring", blank(lambda r: ring(r, "slot", "slot", "slot"))),
+    ("slot_charm", blank(lambda r: amulet(r, "slot", "slot", "slot", shape="medallion"))),
+    ("slot_potion", blank(prop_potion)),
+]
+
+
+# --- Redraws of the flat placeholder icons from the crafting generator (Charlie's first pass):
+# every metal's bar and plate set, every wood's bow / crossbow / spear / staff / arrows / bolts,
+# the cooked meals and the late monster drops. Production brief (arjun988 prop-artist /
+# hard-surface / pixel-art-style), same 32x32 pipeline as above:
+#   - Metal sets reuse the plate helm / chestplate / leggings / boots / sword / ingots, the metal's
+#     ramp on the body and a contrasting trim so neighbouring tiers read apart.
+#   - Wood weapons are the wood's bark with one accent per wood (bow wraps, staff orb, spear
+#     binding, crossbow nut), so a tier reads by colour at a glance.
+#   - Arrows are a bundle of three, bolts a bundle of three shorter, thicker quarrels.
+#   - Meals are seen from above at an angle: a bowl of broth with chunks, a latticed pie, a
+#     crimped pasty or a roast on a platter.
+PLACEHOLDER_RAMPS = {
+    "starforged":   (["#3a2a1a", "#6e5434", "#a88a5a", "#d8c08a", "#f4e6bc", "#fffbe8"], True, False),
+    "bark_starwood": (["#0e0c22", "#1c1a3c", "#2e2c5a", "#46447e", "#6664a4", "#9290cc"], False, False),
+    "dragon":       (["#1a0806", "#341008", "#561a0c", "#7e2c12", "#a8461c", "#d47030"], True, False),
+    "broth":        (["#1e0e06", "#36200e", "#523418", "#6e4c24", "#8c6634"], True, False),
+}
+RAMPS.update(PLACEHOLDER_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in PLACEHOLDER_RAMPS.items()})
+
+
+def spear(root, wood, head="metal", band="leather"):
+    rod(root, "SM_Spear_Shaft", (0, -1.05), (0, 0.5), 0.055, wood, segs=8)
+    slab(root, "SM_Spear_Head", [(0, 1.14), (0.18, 0.74), (0.1, 0.5), (-0.1, 0.5), (-0.18, 0.74)], head, 0.08)
+    rod(root, "SM_Spear_Socket", (0, 0.36), (0, 0.52), 0.08, head, segs=8)
+    rod(root, "SM_Spear_Band", (0, 0.2), (0, 0.36), 0.075, band, segs=8)
+    ball(root, "SM_Spear_Butt", (0, -1.08), 0.075, head)
+    return 45
+
+
+def crossbow(root, wood, limb="iron", accent="gold"):
+    slab(root, "SM_Xbow_Stock", [(-0.09, -0.7), (0.09, -0.7), (0.11, 0.62), (-0.11, 0.62)], wood, 0.22)
+    slab(root, "SM_Xbow_Butt", [(-0.22, -1.05), (0.22, -1.05), (0.16, -0.62), (-0.16, -0.62)], wood, 0.28)
+    prod = arc(0, 1.75, 1.5, 228, 312, 16) + arc(0, 1.75, 1.33, 312, 228, 14)
+    slab(root, "SM_Xbow_Prod", prod, limb, 0.2)
+    tips = [(1.5 * math.cos(math.radians(a)), 1.75 + 1.5 * math.sin(math.radians(a))) for a in (228, 312)]
+    for i, tip in enumerate(tips):
+        rod(root, f"SM_Xbow_String{i}", tip, (0, -0.22), 0.03, "string", y=-0.06, segs=6)
+    rod(root, "SM_Xbow_Bolt", (0, -0.2), (0, 0.78), 0.04, limb, y=-0.12, segs=6)
+    ball(root, "SM_Xbow_Nut", (0, 0.18), 0.1, accent, y=-0.14)
+    slab(root, "SM_Xbow_Trigger", [(-0.05, -0.45), (0.05, -0.45), (0.04, -0.7), (-0.04, -0.7)], limb, 0.1,
+         y=0.08)
+    return 45
+
+
+def arrows(root, wood, head="iron", fletch="cloth_cream", bolt=False):
+    """A bundle of three arrows (or shorter, thicker crossbow bolts)."""
+    top, tail, r = (0.6, -0.78, 0.055) if bolt else (0.76, -1.0, 0.04)
+    for i, (x, dz) in enumerate([(-0.3, 0.06), (0.0, -0.06), (0.3, 0.02)]):
+        y = -0.12 * i
+        rod(root, f"SM_Arrow_Shaft{i}", (x, tail + dz), (x, top + dz), r, wood, y=y, segs=6)
+        if bolt:
+            tip = [(x - 0.1, top + dz), (x + 0.1, top + dz), (x + 0.07, top + 0.2 + dz), (x, top + 0.28 + dz),
+                   (x - 0.07, top + 0.2 + dz)]
+        else:
+            tip = [(x - 0.12, top - 0.02 + dz), (x + 0.12, top - 0.02 + dz), (x, top + 0.34 + dz)]
+        slab(root, f"SM_Arrow_Head{i}", tip, head, 0.08, y=y)
+        vane = 0.11 if bolt else 0.15
+        for side in (-1, 1):
+            slab(root, f"SM_Arrow_Vane{i}{side}", [(x, tail + 0.05 + dz), (x + side * vane, tail + dz),
+                                                  (x + side * vane, tail + 0.3 + dz), (x, tail + 0.38 + dz)],
+                 fletch, 0.04, y=y, bevel=0.01)
+    return 40
+
+
+def bowl(root, broth, bits, dish="wood"):
+    """A bowl seen from above at an angle, broth inside and (key, x, y, size) chunks in it."""
+    cyl(root, "SM_Bowl", (0, 0, -0.65), (0, 0, 0.05), 0.5, dish, r1=0.95)
+    torus(root, "SM_Bowl_Rim", (0, 0, 0.05), 0.92, 0.07, dish, axis="z")
+    cyl(root, "SM_Bowl_Broth", (0, 0, 0.04), (0, 0, 0.08), 0.86, broth, segs=24)
+    for i, (key, x, y, s) in enumerate(bits):
+        blob(root, f"SM_Bowl_Bit{i}", (x, y, 0.1), s, key, (1, 1, 0.6))
+    return (38, 0, 0)
+
+
+def pie(root, crust="crisp", filling="berry", dish="iron", vents=None):
+    cyl(root, "SM_Pie_Dish", (0, 0, -0.42), (0, 0, -0.12), 0.8, dish, r1=0.98)
+    cyl(root, "SM_Pie_Fill", (0, 0, -0.12), (0, 0, 0.02), 0.88, filling, segs=24)
+    torus(root, "SM_Pie_Rim", (0, 0, 0.02), 0.88, 0.1, crust, axis="z")
+    for i, t in enumerate((-0.42, 0.0, 0.42)):
+        cyl(root, f"SM_Pie_LatX{i}", (t, -0.8, 0.06), (t, 0.8, 0.06), 0.06, crust, segs=8)
+        cyl(root, f"SM_Pie_LatY{i}", (-0.8, t, 0.08), (0.8, t, 0.08), 0.06, crust, segs=8)
+    for i, (x, y) in enumerate(vents or []):
+        blob(root, f"SM_Pie_Vent{i}", (x, y, 0.1), 0.13, "fire", (1, 1, 0.5))
+    return (40, 0, 0)
+
+
+def pasty(root, crust="crisp", fleck=None):
+    half = arc(0, -0.4, 0.95, 0, 180, 16)
+    slab(root, "SM_Pasty", half, crust, 0.55, bevel=0.14)
+    for i, a in enumerate(range(12, 180, 21)):
+        c = (0.98 * math.cos(math.radians(a)), -0.4 + 0.98 * math.sin(math.radians(a)))
+        ball(root, f"SM_Pasty_Crimp{i}", c, 0.11, crust, squash=0.8)
+    for i, (x, z) in enumerate([(-0.3, 0.05), (0.15, 0.2), (0.38, -0.12), (-0.05, -0.18)] if fleck else []):
+        ball(root, f"SM_Pasty_Fleck{i}", (x, z), 0.07, fleck, y=-0.3)
+    return (12, 0, -10)
+
+
+def roast(root, meat="cooked", plate="silver", garnish="petal", glaze=None):
+    cyl(root, "SM_Roast_Plate", (0, 0, -0.55), (0, 0, -0.42), 1.02, plate, segs=24)
+    blob(root, "SM_Roast", (0, 0, -0.1), 0.62, meat, (1.25, 0.95, 0.75))
+    cyl(root, "SM_Roast_Bone", (0.62, 0, 0.0), (1.0, 0, 0.18), 0.08, "bone", segs=8)
+    ball(root, "SM_Roast_Knob", (1.02, 0.2), 0.12, "bone")
+    if glaze:
+        blob(root, "SM_Roast_Glaze", (-0.1, -0.1, 0.25), 0.3, glaze, (1.3, 0.9, 0.35))
+    for i, a in enumerate(range(200, 340, 35)):
+        x, y = 0.86 * math.cos(math.radians(a)), 0.86 * math.sin(math.radians(a))
+        blob(root, f"SM_Roast_Garnish{i}", (x, y, -0.36), 0.13, garnish, (1, 1, 0.6))
+    return (30, 0, 0)
+
+
+def dragon_scale(root):
+    shape = [(0, 1.0), (0.66, 0.55), (0.76, -0.15), (0.4, -0.7), (0, -1.0), (-0.4, -0.7), (-0.76, -0.15),
+             (-0.66, 0.55)]
+    slab(root, "SM_Scale", shape, "dragon", 0.24, bevel=0.08)
+    rod(root, "SM_Scale_Ridge", (0, -0.82), (0, 0.84), 0.06, "gold", y=-0.12, segs=8)
+    for i, side in enumerate((-1, 1)):
+        rod(root, f"SM_Scale_Vein{i}", (0, 0.1), (side * 0.48, 0.5), 0.035, "gold", y=-0.12, segs=6)
+        rod(root, f"SM_Scale_VeinLo{i}", (0, -0.35), (side * 0.5, -0.05), 0.035, "gold", y=-0.12, segs=6)
+    return (8, 0, -14)
+
+
+def starfall_core(root):
+    rock(root, "SM_Core_Crust", (0, 0, 0), 0.72, "rockdark", (1.05, 0.9, 1.0), seed=11)
+    for i, (dx, dz) in enumerate([(0, 1), (0.9, 0.35), (-0.85, 0.4), (0.5, -0.85), (-0.55, -0.8)]):
+        crystal(root, f"SM_Core_Spike{i}", (dx * 0.45, 0, dz * 0.45), (dx, -0.25, dz), 0.75, 0.16, "starmetal")
+    ball(root, "SM_Core_Heart", (0, 0.02), 0.34, "moon", y=-0.62)
+    return 0
+
+
+def void_essence(root):
+    blob(root, "SM_Void_Orb", (0, 0, 0), 0.62, "voidstone", (1, 1, 1.08))
+    torus(root, "SM_Void_Swirl", (0, 0, 0), 0.86, 0.06, "aether", axis="z")
+    for i, (x, z, r) in enumerate([(0.72, 0.62, 0.1), (-0.78, -0.55, 0.08), (-0.5, 0.78, 0.06)]):
+        ball(root, f"SM_Void_Mote{i}", (x, z), r, "starmetal", y=-0.2)
+    return (24, 0, 0)
+
+
+# metal -> (main ramp, trim ramp); the sword blade takes the main ramp.
+PLACEHOLDER_METALS = {
+    "stone": ("rock", "leather"), "copper": ("copper", "iron"), "tin": ("tin", "iron"),
+    "bronze": ("bronze", "copper"), "steel": ("metal", "iron"), "silver": ("silver", "gold"),
+    "gold": ("gold", "bronze"), "obsidian": ("obsidian", "silver"), "bloodstone": ("bloodstone", "gold"),
+    "cobalt": ("cobalt", "silver"), "voidstone": ("voidstone", "silver"), "starmetal": ("starmetal", "silver"),
+    "aetherite": ("aether", "silver"), "starforged": ("starforged", "gold"),
+}
+# wood -> (bark ramp, accent ramp)
+PLACEHOLDER_WOODS = {
+    "pine": ("bark_pine", "fire"), "oak": ("bark_oak", "gold"), "birch": ("bark_birch", "silver"),
+    "willow": ("bark_willow", "mint"), "elm": ("bark_elm", "copper"), "ash": ("bark_ash", "hot"),
+    "maple": ("bark_maple", "sap"), "yew": ("bark_yew", "emerald"), "cedar": ("bark_cedar", "bronze"),
+    "blackthorn": ("bark_blackthorn", "bloodstone"), "ironwood": ("bark_ironwood", "iron"),
+    "redwood": ("bark_redwood", "ruby"), "elderwood": ("bark_elderwood", "renewal"),
+    "ghostwood": ("bark_ghostwood", "ghost"), "starwood": ("bark_starwood", "starmetal"),
+}
+_placeholders = {}
+for m, (main, trim) in PLACEHOLDER_METALS.items():
+    _placeholders.update({
+        f"{m}_bar": (lambda k: lambda r: ingots(r, k))(main),
+        f"{m}_helmet": (lambda a, b: lambda r: helm(r, a, b, face="visor"))(main, trim),
+        f"{m}_chestplate": (lambda a, b: lambda r: torso(r, a, b, kind="plate"))(main, trim),
+        f"{m}_leggings": (lambda a, b: lambda r: legs(r, a, b, kind="plate"))(main, trim),
+        f"{m}_boots": (lambda a, b: lambda r: boots(r, a, b, kind="plate"))(main, trim),
+        f"{m}_sword": (lambda a, b: lambda r: sword(r, a, b, "leather"))(main, trim),
+    })
+for w, (bark, accent) in PLACEHOLDER_WOODS.items():
+    _placeholders.update({
+        f"{w}_bow": (lambda b, a: lambda r: bow(r, b, "leather", a))(bark, accent),
+        f"{w}_crossbow": (lambda b, a: lambda r: crossbow(r, b, "iron", a))(bark, accent),
+        f"{w}_spear": (lambda b, a: lambda r: spear(r, b, "metal", a))(bark, accent),
+        f"{w}_staff": (lambda b, a: lambda r: staff(r, b, a))(bark, accent),
+        f"{w}_arrows": (lambda b, a: lambda r: arrows(r, b, "iron", a))(bark, accent),
+        f"{w}_bolts": (lambda b: lambda r: arrows(r, b, "metal", "leather", bolt=True))(bark),
+    })
+_placeholders.update({
+    "starforged_arrows": lambda r: arrows(r, "starforged", "starmetal", "gold"),
+    "starforged_bolts": lambda r: arrows(r, "starforged", "starmetal", "gold", bolt=True),
+    "wood_arrow": lambda r: arrows(r, "twig", "rock", "cloth_cream"),
+    "wayfarers_stew": lambda r: bowl(r, "broth", [("carrot", -0.35, 0.1, 0.17), ("potato", 0.25, -0.2, 0.2),
+                                                  ("meat_red", 0.3, 0.35, 0.18), ("cabbage", -0.2, -0.4, 0.14)]),
+    "fishermans_chowder": lambda r: bowl(r, "cloth_cream", [("fish", -0.3, 0.2, 0.18), ("salmon", 0.3, -0.15, 0.18),
+                                                            ("potato", 0.05, 0.42, 0.15), ("husk", -0.25, -0.38, 0.1)]),
+    "harvest_medley": lambda r: bowl(r, "cabbage", [("carrot", -0.32, 0.15, 0.18), ("corn", 0.3, 0.2, 0.17),
+                                                    ("potato", 0.05, -0.3, 0.2), ("pumpkin", -0.35, -0.35, 0.15)],
+                                     dish="wicker"),
+    "forgefire_pie": lambda r: pie(r, "crisp", "meat_red", "iron", vents=[(-0.21, -0.21), (0.21, 0.21)]),
+    "miners_handpie": lambda r: pasty(r, "crisp", "coal"),
+    "fletchers_pasty": lambda r: pasty(r, "cooked", "mint"),
+    "moonpetal_roast": lambda r: roast(r, "cooked", "silver", "moon"),
+    "starfall_banquet": lambda r: roast(r, "crisp", "gold", "starmetal", glaze="sap"),
+    "ancient_dragon_scale": dragon_scale,
+    "starfall_core": starfall_core,
+    "stormglass_shard": lambda r: shard(r, "storm"),
+    "void_essence": void_essence,
+})
+# Only items the game has (their icon file already exists), and never over a hand-made prop.
+GEAR_PROPS.update({k: v for k, v in _placeholders.items()
+                   if k not in GEAR_PROPS and os.path.exists(os.path.join(OUT, f"item_{k}.png"))})
+
+
 def prop_farming(root):
     # A young sprout pushing out of a mound of dark soil: "growing" at a glance.
     mound = [(x, -0.95 + (z + 0.95) * 0.55) for x, z in arc(0, -0.95, 1.0, 0, 180, 16)]
@@ -2502,7 +3183,7 @@ SKILL_PROPS = [
 # Output file stem -> prop. Skill icons, then the Camp, Bank, Quests and Shop buttons in the skill list.
 PROPS = [(f"skill_{s}", build) for s, build in SKILL_PROPS] + [
     ("nav_camp", prop_campfire), ("nav_town", prop_inn), ("nav_bank", prop_chest), ("nav_quests", prop_scroll), ("nav_shop", prop_purse),
-] + ITEM_PROPS + [(f"item_{i}", build) for i, build in GEAR_PROPS.items()]
+] + ITEM_PROPS + [(f"item_{i}", build) for i, build in GEAR_PROPS.items()] + SLOT_PROPS
 
 # --- passes -----------------------------------------------------------------------------
 ID_COLOURS = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)]
@@ -2681,7 +3362,8 @@ def build_icon(skill, roots_keys):
         out[y, x, :3] = colour
         out[y, x, 3] = 1
 
-    path = os.path.join(OUT, f"{skill}.png")
+    path = os.path.join(SLOT_OUT if skill.startswith("slot_") and not PREVIEW else OUT, f"{skill}.png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     img = bpy.data.images.new(skill, ICON, ICON, alpha=True)
     img.colorspace_settings.name = "Non-Color"
     img.pixels[:] = out[::-1].ravel()

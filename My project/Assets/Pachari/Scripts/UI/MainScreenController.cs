@@ -154,9 +154,21 @@ namespace Pachari.UI
         private sealed class EquipmentCard
         {
             public Button Button;
-            public Label Bonus;
-            public Label Preview;
+            public Image Icon;
+            public string Info;
         }
+
+        // Paper-doll layout of a skill's loadout: head on top, then chest, legs and boots down the
+        // middle, the weapon/tool and accessory on the left, the two rings on the right.
+        private static readonly EquipmentSlot?[][] EquipmentLayout =
+        {
+            new EquipmentSlot?[] { null, EquipmentSlot.Helmet, null },
+            new EquipmentSlot?[] { EquipmentSlot.Tool, EquipmentSlot.Chest, EquipmentSlot.Ring1 },
+            new EquipmentSlot?[] { EquipmentSlot.Accessory, EquipmentSlot.Legs, EquipmentSlot.Ring2 },
+            new EquipmentSlot?[] { null, EquipmentSlot.Boots, null },
+        };
+        private Label equipmentInfo;
+        private EquipmentSlot? hoveredSlot;
 
         private sealed class FarmingPlotCard
         {
@@ -1434,6 +1446,7 @@ namespace Pachari.UI
             if (selected == null || equipmentDrawer == null) return;
             bool open = equipmentDrawer.style.display != DisplayStyle.Flex;
             equipmentDrawer.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
 
@@ -1441,34 +1454,49 @@ namespace Pachari.UI
         {
             equipmentList.Clear();
             equipmentCards.Clear();
-            foreach (EquipmentSlot slot in System.Enum.GetValues(typeof(EquipmentSlot)))
+            hoveredSlot = null;
+            var doll = new VisualElement();
+            doll.AddToClassList("equipment-doll");
+            foreach (var row in EquipmentLayout)
             {
-                if (slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion) continue;
-                var tile = new VisualElement();
-                tile.AddToClassList("equipment__slot");
-                var name = new Label(SlotName(slot));
-                name.AddToClassList("equipment__slot-name");
-                var button = new Button(() => CycleEquipment(slot));
-                button.AddToClassList("equipment__button");
-                var bonus = new Label();
-                bonus.AddToClassList("equipment__bonus");
-                var preview = new Label();
-                preview.AddToClassList("equipment__preview");
-                tile.Add(name);
-                tile.Add(button);
-                tile.Add(bonus);
-                tile.Add(preview);
-                equipmentList.Add(tile);
-                equipmentCards[slot] = new EquipmentCard { Button = button, Bonus = bonus, Preview = preview };
+                var line = new VisualElement();
+                line.AddToClassList("equipment-doll__row");
+                foreach (var cell in row)
+                {
+                    if (cell is not EquipmentSlot slot)
+                    {
+                        var gap = new VisualElement();
+                        gap.AddToClassList("equipment-doll__gap");
+                        line.Add(gap);
+                        continue;
+                    }
+                    var button = new Button(() => CycleEquipment(slot));
+                    button.AddToClassList("equipment-doll__slot");
+                    var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("equipment-doll__icon");
+                    button.Add(icon);
+                    var card = new EquipmentCard { Button = button, Icon = icon };
+                    button.RegisterCallback<PointerEnterEvent>(_ => { hoveredSlot = slot; equipmentInfo.text = card.Info; });
+                    button.RegisterCallback<PointerLeaveEvent>(_ => { hoveredSlot = null; equipmentInfo.text = EquipmentHint; });
+                    line.Add(button);
+                    equipmentCards[slot] = card;
+                }
+                doll.Add(line);
             }
+            equipmentList.Add(doll);
+            equipmentInfo = new Label(EquipmentHint);
+            equipmentInfo.AddToClassList("equipment-doll__info");
+            equipmentList.Add(equipmentInfo);
         }
+
+        private const string EquipmentHint = "Hover a slot for details · click to cycle the gear you own";
 
         private void CycleEquipment(EquipmentSlot slot)
         {
             if (selected == null || database == null) return;
             string currentId = equipment.GetItemId(selected.Id, slot);
             var owned = new List<ItemDefinition>();
-            foreach (var item in database.EquipmentFor(selected.Id))
+            foreach (var item in database.WearableBy(selected.Id))
             {
                 if (item == null || !item.Fits(selected.Id, slot)) continue;
                 if (inventory.Count(item.Id) > 0 || item.Id == currentId) owned.Add(item);
@@ -1508,16 +1536,21 @@ namespace Pachari.UI
                 ItemDefinition preview = null;
                 foreach (var item in selected.EquipmentItems)
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
-                card.Button.text = current != null ? current.DisplayName : "Empty slot";
-                card.Button.EnableInClassList("equipment__button--filled", current != null);
-                card.Bonus.text = current == null ? "" : BonusText(current);
-                card.Preview.text = current != null ? "Click to cycle gear" : preview != null ? $"Set piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}" : "No set piece yet";
-                card.Button.tooltip = current != null ? "Click to cycle to another owned item or unequip." : preview != null ? $"This skill's kit includes {preview.DisplayName}; requires {selected.DisplayName} level {preview.RequiredSkillLevel}." : "Find or craft gear for this slot.";
+                card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
+                card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
+                card.Info = current != null
+                    ? $"{SlotName(slot)}: {current.DisplayName}\n{BonusText(current)}"
+                    : preview != null
+                        ? $"{SlotName(slot)}: empty\nSet piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}"
+                        : $"{SlotName(slot)}: empty\nFind or craft gear for this slot";
+                card.Button.tooltip = current != null ? $"{current.DisplayName} · click to cycle or unequip" : $"{SlotName(slot)} · empty";
             }
+            if (equipmentInfo != null)
+                equipmentInfo.text = hoveredSlot is { } shown && equipmentCards.TryGetValue(shown, out var hovered) ? hovered.Info : EquipmentHint;
             int xp = equipment.SkillXpBonusPercent(selected.Id, database);
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
             int yield = equipment.YieldBonusPercent(selected.Id, database);
-            equipmentBonuses.text = xp + speed + yield == 0 ? "Six slots · gear is unique to each skill" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
+            equipmentBonuses.text = xp + speed + yield == 0 ? "No bonuses yet · gear is unique to each skill, rings fit any" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
         }
 
         private void BuildFarmingPlots()
@@ -1651,7 +1684,11 @@ namespace Pachari.UI
             RefreshCards();
         }
 
-        private static string SlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Weapon / Tool" : slot.ToString();
+        private static string SlotName(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Tool => "Weapon / Tool", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
+            _ => slot.ToString(),
+        };
         private static string BonusText(ItemDefinition item)
         {
             string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";

@@ -118,7 +118,10 @@ namespace Pachari.Editor
             if (hunting != null) BuildHunting(hunting, itemIndex);
             BuildBars(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
+            BuildNewMetals(smith, Gear, Item, Action, Need);
+            BuildJewellery(smith, itemIndex, Action, Need);
             BuildWoodworking(woodworking, Gear, Item, Action, Need, hunting != null);
+            BuildStickBows(woodworking, Gear, Action, Need);
             BuildCooking(cooking, Item, Action, Need);
             if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
 
@@ -352,9 +355,10 @@ namespace Pachari.Editor
         {
             string[] order = skillId switch
             {
-                "smithing" => new[] { "Smelting", "Stone Gear", "Copper Gear", "Bronze Gear", "Iron Gear", "Steel Gear",
-                    "Silver Gear", "Obsidian Gear", "Gold Gear", "Bloodstone Gear", "Cobalt Gear", "Voidstone Gear",
-                    "Starmetal Gear", "Aetherite Gear", "Starforged Gear", "Tools" },
+                "smithing" => new[] { "Smelting", "Stone Gear", "Lead Gear", "Copper Gear", "Bronze Gear", "Iron Gear",
+                    "Zinc Gear", "Steel Gear", "Silver Gear", "Platinum Gear", "Obsidian Gear", "Gold Gear",
+                    "Bloodstone Gear", "Moonsilver Gear", "Cobalt Gear", "Voidstone Gear", "Starmetal Gear",
+                    "Aetherite Gear", "Celestium Gear", "Starforged Gear", "Rings", "Necklaces", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves" },
                 "leatherworking" => new[] { "Hoods", "Bodies", "Chaps", "Boots" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },

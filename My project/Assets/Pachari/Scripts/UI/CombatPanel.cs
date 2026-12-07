@@ -78,7 +78,8 @@ namespace Pachari.UI
         private CombatEnemyDefinition shownDetailsEnemy;
         private Label enemyHealthStat;
         private static readonly EquipmentSlot[] CombatSlots =
-            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory, EquipmentSlot.Charm, EquipmentSlot.Potion };
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
+              EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
 
         private sealed class EnemyCardEntry
         {
@@ -539,17 +540,13 @@ namespace Pachari.UI
             {
                 string owner = EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
-                var candidates = slot == EquipmentSlot.Potion
-                    ? database?.HealingItems
-                    : database?.EquipmentFor(owner).Where(candidate => candidate != null && candidate.Fits(owner, slot));
-                var example = candidates?.FirstOrDefault();
                 var button = new Button(() => OpenEquipmentPicker(slot));
                 button.AddToClassList("combat-equipment-slot");
                 long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
                     ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at 10% HP · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {SlotName(slot)} from your bank";
-                var icon = new Image { image = item?.Icon ?? example?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = item?.Icon ?? EquipmentSlotIcons.For(slot), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
                 if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
                 var slotName = new Label(SlotName(slot).ToUpperInvariant());
@@ -619,7 +616,7 @@ namespace Pachari.UI
             var candidates = slot == EquipmentSlot.Potion
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
-                : database.EquipmentFor(owner).Where(item => item != null && item.Fits(owner, slot) && combat.GetItemCount(item.Id) > 0)
+                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
@@ -690,7 +687,11 @@ namespace Pachari.UI
             return slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : style;
         }
 
-        private static string SlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Weapon" : slot.ToString();
+        private static string SlotName(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
+            _ => slot.ToString(),
+        };
 
         private void RefreshEnemyGates()
         {

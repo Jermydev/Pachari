@@ -25,7 +25,7 @@ MonoBehaviour:
     quantity: 1
   - item: {fileID: 11400000, guid: dd4ddc3b502bd6243b7894d2b2d0bd42, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: 12c89828e501e10489e9f0164ac25a8a, type: 2}
+  - item: {fileID: 11400000, guid: f3e93b3689272164e9cd9915276f2404, type: 2}
     quantity: 2
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
