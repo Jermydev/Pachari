@@ -659,28 +659,133 @@ namespace Pachari.UI
         private void ShowWelcome(GameSession session, OfflineReport report)
         {
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
-            var text = new System.Text.StringBuilder();
-            text.Append($"You were away for {FormatDuration(report.TimeAway)}.");
-            if (report.Action == null)
+            welcomeBody.text = StopSummary(report);
+            welcomeBody.EnableInClassList("welcome__stop--warn",
+                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning);
+
+            // The summary lives in a box under the stop line, rebuilt each time.
+            var details = welcomeBody.parent.Q("welcome-details");
+            if (details == null)
             {
-                text.Append("\n\nNo action was running, so nothing was gathered.");
+                details = new VisualElement { name = "welcome-details" };
+                details.AddToClassList("welcome__details");
+                welcomeBody.parent.Insert(welcomeBody.parent.IndexOf(welcomeBody) + 1, details);
+                // Away / active sit above the stop line.
+                var times = new VisualElement { name = "welcome-times" };
+                times.AddToClassList("welcome__times");
+                welcomeBody.parent.Insert(welcomeBody.parent.IndexOf(welcomeBody), times);
             }
-            else
+            details.Clear();
+            var timesRow = welcomeBody.parent.Q("welcome-times");
+            timesRow.Clear();
+            timesRow.Add(WelcomeStat("AWAY", FormatDuration(report.TimeAway)));
+            timesRow.Add(WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : "ACTIVE",
+                report.Action != null ? FormatDuration(report.TimeActive) : "—"));
+
+            if (report.Action != null)
             {
-                string skill = report.Action.Skill.DisplayName;
-                text.Append($"\n\n{skill}: {report.Action.DisplayName} completed {report.Completions:N0} times.");
-                text.Append($"\n+{report.XpGained:N0} {skill} XP");
-                if (report.Action.Item != null)
-                    text.Append($"\n+{report.ItemsGained:N0} {report.Action.Item.DisplayName}");
-                if (report.LevelAfter > report.LevelBefore)
-                    text.Append($"\n{skill} level {report.LevelBefore} to {report.LevelAfter}!");
+                var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");
+                details.Add(action);
+                if (report.Produced.Count > 0)
+                {
+                    details.Add(WelcomeLine("MADE", "welcome__heading"));
+                    foreach (var (item, quantity) in report.Produced) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
+                }
+                if (report.Used.Count > 0)
+                {
+                    details.Add(WelcomeLine("USED", "welcome__heading"));
+                    foreach (var (item, quantity) in report.Used) details.Add(WelcomeItem(item, $"−{quantity:N0}", true));
+                }
+                if (report.XpGained > 0 || report.SecondaryXpGained > 0)
+                {
+                    details.Add(WelcomeLine("XP", "welcome__heading"));
+                    string skill = report.Action.Skill.DisplayName;
+                    string xp = $"+{report.XpGained:N0} {skill} XP";
+                    if (report.LevelAfter > report.LevelBefore) xp += $"   ·   level {report.LevelBefore} → {report.LevelAfter}!";
+                    details.Add(WelcomeLine(xp, "welcome__xp"));
+                    if (report.SecondaryXpGained > 0 && report.Action.SecondaryXpSkill != null)
+                        details.Add(WelcomeLine($"+{report.SecondaryXpGained:N0} {report.Action.SecondaryXpSkill.DisplayName} XP", "welcome__xp"));
+                }
             }
-            if (report.BankFull && report.Action?.Item != null)
-                text.Append($"\n\nYour bank was full, so {report.Action.DisplayName} stopped. Free a slot to gather {report.Action.Item.DisplayName} again.");
+            if (report.Harvests.Count > 0)
+            {
+                details.Add(WelcomeLine("FARM HARVESTS", "welcome__heading"));
+                foreach (var (itemId, quantity) in report.Harvests)
+                {
+                    var item = database?.FindItem(itemId);
+                    details.Add(item != null ? WelcomeItem(item, $"+{quantity:N0}", false)
+                        : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
+                }
+            }
             if (report.WasCapped)
-                text.Append($"\n\nOffline progress is limited to {OfflineProgress.MaxOfflineHours:0} hours.");
-            welcomeBody.text = text.ToString();
+                details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             welcomeModal.style.display = DisplayStyle.Flex;
+        }
+
+        /// <summary>One sentence on how long the action ran and why it stopped.</summary>
+        private string StopSummary(OfflineReport report)
+        {
+            if (report.Action == null)
+                return report.Harvests.Count > 0
+                    ? "No action was running, but your crops kept growing."
+                    : "No action was running, so nothing was gathered.";
+            string verb = report.Action.DisplayName;
+            string ran = FormatDuration(report.TimeActive);
+            switch (report.StopReason)
+            {
+                case OfflineStopReason.OutOfMaterials:
+                    string missing = report.MissingItem != null ? report.MissingItem.DisplayName : "materials";
+                    return report.Completions == 0
+                        ? $"{verb} didn't start: you're out of {missing}."
+                        : $"{verb} ran for {ran} before running out of {missing}.";
+                case OfflineStopReason.BankFull:
+                    return report.Completions == 0
+                        ? $"{verb} didn't start: your bank was full."
+                        : $"{verb} ran for {ran} before your bank filled up.";
+                case OfflineStopReason.ToolMissing:
+                    return $"{verb} didn't start: it needs {ToolNeeded(report.Action)}.";
+                default:
+                    return report.WasCapped
+                        ? $"{verb} ran for the full {OfflineProgress.MaxOfflineHours:0} hours and is still going."
+                        : $"{verb} ran the whole time and is still going.";
+            }
+        }
+
+        private static VisualElement WelcomeStat(string label, string value)
+        {
+            var stat = new VisualElement();
+            stat.AddToClassList("welcome__stat");
+            var top = new Label(label);
+            top.AddToClassList("welcome__stat-label");
+            var bottom = new Label(value);
+            bottom.AddToClassList("welcome__stat-value");
+            stat.Add(top);
+            stat.Add(bottom);
+            return stat;
+        }
+
+        private static Label WelcomeLine(string text, string className)
+        {
+            var label = new Label(text);
+            label.AddToClassList(className);
+            return label;
+        }
+
+        private static VisualElement WelcomeItem(ItemDefinition item, string amount, bool used)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("welcome__item");
+            var icon = new VisualElement();
+            icon.AddToClassList("welcome__item-icon");
+            if (item.Icon != null) icon.style.backgroundImage = new StyleBackground(item.Icon);
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("welcome__item-name");
+            var count = new Label(amount);
+            count.AddToClassList(used ? "welcome__item-count--used" : "welcome__item-count");
+            row.Add(icon);
+            row.Add(name);
+            row.Add(count);
+            return row;
         }
 
         private static string FormatDuration(TimeSpan t)
@@ -688,7 +793,7 @@ namespace Pachari.UI
             if (t.TotalDays >= 1) return $"{(int)t.TotalDays}d {t.Hours}h";
             if (t.TotalHours >= 1) return $"{(int)t.TotalHours}h {t.Minutes}m";
             if (t.TotalMinutes >= 1) return $"{(int)t.TotalMinutes}m";
-            return "less than a minute";
+            return t.TotalSeconds >= 1 ? $"{(int)t.TotalSeconds}s" : "0m";
         }
 
         // Skill list --------------------------------------------------------------------------
@@ -1708,19 +1813,29 @@ namespace Pachari.UI
             bool craftingSkill = selected != null && (selected.Id == "smithing" || selected.Id == "woodworking" || selected.Id == "cooking" || selected.Id == "leatherworking");
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
             bool hasActions = false;
+            // Only what the player has reached is shown; the next unlock is a hidden card that gives
+            // its level and nothing else, and anything after it isn't shown at all.
+            int level = playerSkills.GetLevel(selected.Id);
+            var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
+            var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
             // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
-            // shows a tab per category and only the picked tab's cards.
+            // shows a tab per category it has reached and only the picked tab's cards. Categories not
+            // reached yet share one "???" tab with the next of them.
             var categories = new List<string>();
-            foreach (var action in selected.Actions)
-                if (action != null && !categories.Contains(action.Category)) categories.Add(action.Category);
-            bool tabbed = categories.Count > 1 && actionTabs != null;
+            foreach (var action in reached)
+                if (!categories.Contains(action.Category)) categories.Add(action.Category);
+            var hiddenCategories = ahead.Where(a => !categories.Contains(a.Category)).ToList();
+            bool hasHiddenTab = hiddenCategories.Count > 0 && categories.Count > 0;
+            bool tabbed = (categories.Count > 1 || hasHiddenTab) && actionTabs != null;
             string shownCategory = null;
             if (tabbed)
             {
-                if (!actionCategoryBySkill.TryGetValue(selected.Id, out shownCategory) || !categories.Contains(shownCategory))
-                    shownCategory = runner?.Current != null && runner.Current.Skill == selected ? runner.Current.Category : categories[0];
+                var tabNames = new List<string>(categories);
+                if (hasHiddenTab) tabNames.Add(HiddenCategoryTab);
+                if (!actionCategoryBySkill.TryGetValue(selected.Id, out shownCategory) || !tabNames.Contains(shownCategory))
+                    shownCategory = runner?.Current != null && runner.Current.Skill == selected ? runner.Current.Category : tabNames[0];
                 actionTabs.Clear();
-                foreach (var category in categories)
+                foreach (var category in tabNames)
                 {
                     string name = category;
                     var tab = new Button(() => { actionCategoryBySkill[selected.Id] = name; BuildActionCards(); })
@@ -1731,11 +1846,20 @@ namespace Pachari.UI
                 }
             }
             if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
-            foreach (var action in selected.Actions)
+            if (tabbed && shownCategory == HiddenCategoryTab)
             {
-                if (action == null || (tabbed && action.Category != shownCategory)) continue;
-                actionList.Add(CreateCard(action));
+                AddNextUnlockCard(hiddenCategories);
                 hasActions = true;
+            }
+            else
+            {
+                foreach (var action in reached)
+                {
+                    if (tabbed && action.Category != shownCategory) continue;
+                    actionList.Add(CreateCard(action));
+                    hasActions = true;
+                }
+                hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             }
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
@@ -1748,6 +1872,37 @@ namespace Pachari.UI
                 actionsHint.style.display = showHint ? DisplayStyle.Flex : DisplayStyle.None;
             }
             RefreshCards();
+        }
+
+        private const string HiddenCategoryTab = "???";
+
+        /// <summary>A hidden card for the lowest-level action not reached yet: its level, never what it is.</summary>
+        private bool AddNextUnlockCard(IEnumerable<SkillAction> ahead)
+        {
+            var upcoming = ahead.Where(a => a != null).ToList();
+            if (upcoming.Count == 0) return false;
+            int next = upcoming.Min(a => a.RequiredLevel);
+            int count = upcoming.Count(a => a.RequiredLevel == next);
+            var card = new VisualElement { tooltip = "Reach this level to find out what it is." };
+            card.AddToClassList("action-card");
+            card.AddToClassList("action-card--mystery");
+            var mark = new Label("?");
+            mark.AddToClassList("action-card__mystery-mark");
+            var text = new VisualElement();
+            text.AddToClassList("action-card__labels");
+            var name = new Label(count > 1 ? $"{count} new unlocks" : "Next unlock");
+            name.AddToClassList("action-card__name");
+            var level = new Label($"Unlocks at level {next}");
+            level.AddToClassList("action-card__mystery-level");
+            text.Add(name);
+            text.Add(level);
+            var heading = new VisualElement();
+            heading.AddToClassList("action-card__heading");
+            heading.Add(mark);
+            heading.Add(text);
+            card.Add(heading);
+            actionList.Add(card);
+            return true;
         }
 
         // What the hint under the action cards calls working at a gathering or crafting skill.
@@ -2568,7 +2723,10 @@ namespace Pachari.UI
                 RefreshDetail();
                 if (oldLevel != newLevel)
                 {
-                    RefreshCards();
+                    // A level that reaches a hidden unlock reveals it: rebuild the cards.
+                    if (skill != null && skill.Actions.Any(a => a != null && a.RequiredLevel > oldLevel && a.RequiredLevel <= newLevel))
+                        BuildActionCards();
+                    else RefreshCards();
                     BuildSkillForecast();
                 }
                 else QueueForecastRefresh(); // XP lands on every blow and action: redraw once, later

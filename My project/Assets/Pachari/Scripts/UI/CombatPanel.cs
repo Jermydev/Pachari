@@ -58,6 +58,7 @@ namespace Pachari.UI
         private string selectedCombatSkill = "melee";
         private readonly List<CombatAreaDefinition> areas = new();
         private readonly List<Button> areaChoices = new();
+        private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
         private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<EnemyCardEntry> enemyCards = new();
@@ -161,6 +162,7 @@ namespace Pachari.UI
             if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; }
             shownSlotsKey = null;
             shownDetailsEnemy = null;
+            selectedAreaIndex = 0;
             BuildCombatView();
             BuildDungeonView();
             RefreshState();
@@ -271,7 +273,7 @@ namespace Pachari.UI
         {
             areas.Clear();
             areaChoices.Clear();
-            selectedAreaIndex = 0;
+            builtForLevel = combat?.CombatLevel ?? 1;
             previousEnemy = null;
             previousEnemyHealth = -1;
             enemyCards.Clear();
@@ -286,16 +288,35 @@ namespace Pachari.UI
 
             areaPicker = new VisualElement();
             areaPicker.AddToClassList("combat-area-picker");
+            // Only the areas the player has reached, then the next one hidden: its level, not its name.
+            CombatAreaDefinition nextArea = null;
             for (int i = 0; i < database.CombatAreas.Count; i++)
             {
                 var area = database.CombatAreas[i];
                 if (area == null) continue;
+                if (area.RequiredLevel > builtForLevel)
+                {
+                    if (nextArea == null || area.RequiredLevel < nextArea.RequiredLevel) nextArea = area;
+                    continue;
+                }
                 areas.Add(area);
                 int areaIndex = areas.Count - 1;
                 var choice = new Button(() => SelectArea(areaIndex)) { text = AreaChoiceText(area) };
                 choice.AddToClassList("combat-area-choice");
                 areaChoices.Add(choice);
                 areaPicker.Add(choice);
+            }
+            if (nextArea != null)
+            {
+                var hidden = new Button
+                {
+                    text = $"???\nUNLOCKS AT COMBAT LV {nextArea.RequiredLevel}",
+                    tooltip = "Reach this combat level to find out what lies here.",
+                };
+                hidden.AddToClassList("combat-area-choice");
+                hidden.AddToClassList("combat-area-choice--locked");
+                hidden.SetEnabled(false);
+                areaPicker.Add(hidden);
             }
             var browserLayout = new VisualElement();
             browserLayout.AddToClassList("combat-browser-layout");
@@ -318,9 +339,13 @@ namespace Pachari.UI
             head.Add(CombatModeLabel());
             dungeonView.Add(head);
 
+            // Only the dungeons the player has reached, then the next one hidden.
+            int combatLevel = combat?.CombatLevel ?? 1;
+            var nextDungeon = database.Dungeons.Where(d => d != null && d.RecommendedLevel > combatLevel)
+                .OrderBy(d => d.RecommendedLevel).FirstOrDefault();
             foreach (var dungeon in database.Dungeons)
             {
-                if (dungeon == null) continue;
+                if (dungeon == null || dungeon.RecommendedLevel > combatLevel) continue;
                 var card = new VisualElement();
                 card.AddToClassList("dungeon-card");
                 var top = new VisualElement();
@@ -376,6 +401,19 @@ namespace Pachari.UI
                 dungeonStartButtons.Add(start);
                 card.Add(start);
                 dungeonView.Add(card);
+            }
+            if (nextDungeon != null)
+            {
+                var hidden = new VisualElement { tooltip = "Reach this combat level to find out what waits below." };
+                hidden.AddToClassList("dungeon-card");
+                hidden.AddToClassList("dungeon-card--hidden");
+                var title = new Label("???");
+                title.AddToClassList("dungeon-card__title");
+                var unlock = new Label($"UNLOCKS AT COMBAT LV {nextDungeon.RecommendedLevel}");
+                unlock.AddToClassList("combat-region__level");
+                hidden.Add(title);
+                hidden.Add(unlock);
+                dungeonView.Add(hidden);
             }
             RefreshDungeonGates();
         }
@@ -459,6 +497,12 @@ namespace Pachari.UI
         private void RefreshState()
         {
             if (combat == null) return;
+            // A new combat level may reveal the next area or dungeon.
+            if (combat.CombatLevel != builtForLevel)
+            {
+                BuildCombatView();
+                BuildDungeonView();
+            }
             if (combat.CurrentEnemy != previousEnemy || (previousEnemyHealth >= 0 && combat.EnemyHealth < previousEnemyHealth)) hitPulse = .34f;
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;

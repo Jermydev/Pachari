@@ -173,5 +173,56 @@ namespace Pachari.Tests
             Assert.AreEqual(1, report.LevelBefore);
             Assert.Greater(report.LevelAfter, 1);
         }
+
+        // Return summary ------------------------------------------------------------------------
+
+        [Test]
+        public void ActionStillRunningWasActiveTheWholeTime()
+        {
+            var s = MiningStone();
+            var report = ApplyAway(s, TimeSpan.FromHours(6));
+            Assert.AreEqual(OfflineStopReason.StillRunning, report.StopReason);
+            Assert.AreEqual(TimeSpan.FromHours(6), report.TimeActive);
+            Assert.AreEqual(1, report.Produced.Count);
+            Assert.AreEqual(stone, report.Produced[0].item);
+            Assert.AreEqual(6 * 3600 / 3, report.Produced[0].quantity);
+            Assert.IsEmpty(report.Used);
+        }
+
+        [Test]
+        public void RunningOutOfMaterialsSaysHowLongItRanAndWhatRanOut()
+        {
+            // Crush 2 stone into 1 coal every 3s; 280 stone lasts 140 crafts = 7 minutes.
+            var crush = ScriptableObject.CreateInstance<SkillAction>();
+            try
+            {
+                crush.EditorInit("mining.crush", "Crush Stone", mining, 1, 3f, 2, coal);
+                crush.EditorSetRecipe(new[] { new RecipeIngredient(stone, 2) });
+                var s = GameSession.CreateNew(0, "P", T0);
+                s.Inventory.Add("stone", 280);
+                Assert.IsTrue(s.Runner.TryStart(crush));
+
+                var report = ApplyAway(s, TimeSpan.FromHours(6));
+                Assert.AreEqual(TimeSpan.FromHours(6), report.TimeAway);
+                Assert.AreEqual(OfflineStopReason.OutOfMaterials, report.StopReason);
+                Assert.AreEqual(stone, report.MissingItem);
+                Assert.AreEqual(140, report.Completions);
+                Assert.AreEqual(TimeSpan.FromMinutes(7), report.TimeActive);
+                Assert.AreEqual(coal, report.Produced[0].item);
+                Assert.AreEqual(140, report.Produced[0].quantity);
+                Assert.AreEqual(stone, report.Used[0].item);
+                Assert.AreEqual(280, report.Used[0].quantity);
+            }
+            finally { Object.DestroyImmediate(crush); }
+        }
+
+        [Test]
+        public void NothingRunningHasNoActiveTime()
+        {
+            var s = GameSession.CreateNew(0, "P", T0);
+            var report = ApplyAway(s, TimeSpan.FromHours(2));
+            Assert.AreEqual(OfflineStopReason.NothingRunning, report.StopReason);
+            Assert.AreEqual(TimeSpan.Zero, report.TimeActive);
+        }
     }
 }
