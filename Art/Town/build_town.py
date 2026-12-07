@@ -8,7 +8,7 @@ building at every level, and the plan map); add TOWN_SHEET = ["inn", ...] for ju
 level sheet, the quick way to work on one. The game's files and the .blend are left alone.
 
 The game draws the town in layers, so each building can be at its own level:
-  My project/Assets/Pachari/Art/Town/town_bg.png   480x270 backdrop: ground, forest and scenery,
+  PachariGame/Assets/Pachari/Art/Town/town_bg.png   480x270 backdrop: ground, forest and scenery,
         no buildings (x4 = 1920x1080), seen from high above at an angle
   .../Art/Town/Buildings/town_<id>_<level>.png      each building at each level (0-5), cut from a
         render of the town with only that building in it: the building, its shadow and lamplight
@@ -119,7 +119,7 @@ CLEAR_FALLOFF = 2.5        # metres over which the town's ground fades into the 
 # ===========================================================================
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, "My project", "Assets", "Pachari", "Art", "Town")
+OUT = os.path.join(REPO, "PachariGame", "Assets", "Pachari", "Art", "Town")
 PREVIEW = globals().get("TOWN_PREVIEW")
 os.makedirs(OUT, exist_ok=True)
 RES = (480, 270)       # texel resolution of the backdrop; Unity scales it by whole pixels

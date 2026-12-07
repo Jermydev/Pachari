@@ -16,7 +16,7 @@ design is built VARIANTS times with different random detail, so repeats don't so
 
 Run inside Blender (numpy, and its audio library writes OGG Vorbis):
     __file__ = r"...\\Art\\Sfx\\build_sfx.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Resources/Sfx/<skill>_<n>.ogg.
+Writes PachariGame/Assets/Pachari/Resources/Sfx/<skill>_<n>.ogg.
 Set SFX_OPTIONS_DIR instead to write <skill>_options.ogg: every design of a skill in turn,
 a little over a second apart, to choose from.
 """
@@ -25,7 +25,7 @@ import numpy as np
 import aud
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT_DIR = os.path.join(REPO, "My project", "Assets", "Pachari", "Resources", "Sfx")
+OUT_DIR = os.path.join(REPO, "PachariGame", "Assets", "Pachari", "Resources", "Sfx")
 
 SR = 44100
 VARIANTS = 3

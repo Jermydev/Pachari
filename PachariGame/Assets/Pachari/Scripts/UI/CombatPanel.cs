@@ -1,0 +1,905 @@
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>Builds the combat grounds and multi-wave dungeon views without touching Camp.</summary>
+    public sealed class CombatPanel
+    {
+        private readonly VisualElement combatStage;
+        private readonly VisualElement skillDetail;
+        private readonly VisualElement skillForecast;
+        private readonly VisualElement combatEquipmentSlots;
+        private readonly VisualElement enemyStatRows;
+        private readonly VisualElement enemyDropRows;
+        private readonly Image playerPortrait;
+        private readonly Image enemyPortrait;
+        private readonly Label playerName;
+        private readonly Label playerHealth;
+        private readonly VisualElement playerHealthFill;
+        private readonly Label enemyName;
+        private readonly Label enemyHealth;
+        private readonly VisualElement enemyHealthFill;
+        private readonly Label stageLocation;
+        private readonly Label stageMessage;
+        private readonly Label stageBlock;
+        private readonly Label stageRespawn;
+        private readonly Label loadoutNote;
+        private readonly Label enemyEmptyHint;
+        private readonly Button stagePause;
+        private readonly VisualElement encounterModal;
+        private readonly VisualElement equipmentModal;
+        private readonly ScrollView equipmentPickerItems;
+        private readonly Label equipmentPickerTitle;
+        private readonly Label equipmentPickerCaption;
+        private readonly Button encounterOpenButton;
+        private readonly Button encounterCloseButton;
+        private readonly Button equipmentCloseButton;
+        private readonly VisualElement combatTabs;
+        private readonly Button combatTabButton;
+        private readonly Button dungeonTabButton;
+        private readonly VisualElement combatView;
+        private readonly VisualElement dungeonView;
+        private readonly VisualElement chestModal;
+        private readonly VisualElement deathModal;
+        private readonly VisualElement chestRewards;
+        private readonly Label chestTitle;
+        private readonly Label chestDescription;
+        private readonly Button chestOpen;
+        private readonly Label deathDescription;
+        private readonly Button deathClose;
+        private CombatManager combat;
+        private SkillDatabase database;
+        private string selectedCombatSkill = "melee";
+        private readonly List<CombatAreaDefinition> areas = new();
+        private readonly List<Button> areaChoices = new();
+        private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
+        private readonly List<Button> dungeonStartButtons = new();
+        private readonly List<DungeonDefinition> dungeonChoices = new();
+        private readonly List<EnemyCardEntry> enemyCards = new();
+        private VisualElement areaPicker;
+        private VisualElement enemyBrowser;
+        private int selectedAreaIndex;
+        private EquipmentSlot pickerSlot;
+        private bool previousChestReady;
+        private int previousEnemyHealth = -1;
+        private CombatEnemyDefinition previousEnemy;
+        private string playerPortraitStyle;
+        private Texture2D playerPortraitTexture;
+        private float hitPulse;
+        private int shownRespawn = int.MinValue;   // what the respawn label last said (see UpdateAnimation)
+        // Combat and bank events only mark the panel dirty; it is redrawn at most once a frame.
+        private bool refreshQueued;
+        // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
+        private string shownSlotsKey;
+        private CombatEnemyDefinition shownDetailsEnemy;
+        private Label enemyHealthStat;
+        private static readonly EquipmentSlot[] CombatSlots =
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
+              EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
+
+        private sealed class EnemyCardEntry
+        {
+            public VisualElement Root;
+            public CombatAreaDefinition Area;
+            public CombatEnemyDefinition Enemy;
+            public Label Gate;
+            public Button Fight;
+        }
+
+        public CombatPanel(VisualElement root)
+        {
+            combatStage = root.Q("combat-stage");
+            skillDetail = root.Q("skill-detail");
+            skillForecast = root.Q("skill-forecast");
+            combatEquipmentSlots = root.Q("combat-equipment-slots");
+            enemyStatRows = root.Q("combat-stage-enemy-stats");
+            enemyDropRows = root.Q("combat-stage-enemy-drops");
+            playerPortrait = root.Q<Image>("combat-stage-player-portrait");
+            enemyPortrait = root.Q<Image>("combat-stage-enemy-portrait");
+            playerName = root.Q<Label>("combat-stage-player-name");
+            playerHealth = root.Q<Label>("combat-stage-player-health");
+            playerHealthFill = root.Q("combat-stage-player-fill");
+            enemyName = root.Q<Label>("combat-stage-enemy-name");
+            enemyHealth = root.Q<Label>("combat-stage-enemy-health");
+            enemyHealthFill = root.Q("combat-stage-enemy-fill");
+            stageLocation = root.Q<Label>("combat-stage-location");
+            stageMessage = root.Q<Label>("combat-stage-message");
+            stageBlock = root.Q<Label>("combat-stage-block");
+            stageRespawn = root.Q<Label>("combat-stage-respawn");
+            loadoutNote = root.Q<Label>("combat-stage-loadout-note");
+            enemyEmptyHint = root.Q<Label>("combat-stage-enemy-empty");
+            stagePause = root.Q<Button>("combat-stage-pause");
+            encounterModal = root.Q("encounter-modal");
+            equipmentModal = root.Q("combat-equipment-modal");
+            equipmentPickerItems = root.Q<ScrollView>("combat-equipment-picker-items");
+            equipmentPickerTitle = root.Q<Label>("combat-equipment-title");
+            equipmentPickerCaption = root.Q<Label>("combat-equipment-caption");
+            encounterOpenButton = root.Q<Button>("combat-stage-open-encounters");
+            encounterCloseButton = root.Q<Button>("encounter-modal-close");
+            equipmentCloseButton = root.Q<Button>("combat-equipment-close");
+            combatTabs = root.Q("combat-panel-tabs");
+            combatTabButton = root.Q<Button>("combat-areas-tab");
+            dungeonTabButton = root.Q<Button>("combat-dungeons-tab");
+            combatView = root.Q("combat-view");
+            dungeonView = root.Q("dungeon-view");
+            chestModal = root.Q("dungeon-chest-modal");
+            deathModal = root.Q("death-modal");
+            chestRewards = chestModal?.Q("dungeon-chest-rewards");
+            chestTitle = chestModal?.Q<Label>("dungeon-chest-title");
+            chestDescription = chestModal?.Q<Label>("dungeon-chest-description");
+            chestOpen = chestModal?.Q<Button>("dungeon-chest-open");
+            deathDescription = deathModal?.Q<Label>("death-description");
+            deathClose = deathModal?.Q<Button>("death-close");
+            this.combatTabs.style.display = DisplayStyle.None;
+            this.combatStage.style.display = DisplayStyle.None;
+            this.combatView.style.display = DisplayStyle.None;
+            this.dungeonView.style.display = DisplayStyle.None;
+            this.encounterModal.style.display = DisplayStyle.None;
+            this.equipmentModal.style.display = DisplayStyle.None;
+            this.chestModal.style.display = DisplayStyle.None;
+            this.deathModal.style.display = DisplayStyle.None;
+            this.combatTabButton.clicked += ShowCombat;
+            this.dungeonTabButton.clicked += ShowDungeons;
+            this.encounterOpenButton.clicked += ShowCombat;
+            this.encounterCloseButton.clicked += HideEncounters;
+            this.equipmentCloseButton.clicked += HideEquipmentPicker;
+            this.stagePause.clicked += ToggleCombat;
+            chestOpen.clicked += OpenChest;
+            chestModal.Q<Button>("dungeon-chest-close").clicked += CloseChest;
+            deathClose.clicked += () => this.deathModal.style.display = DisplayStyle.None;
+        }
+
+        public void Bind(CombatManager manager, SkillDatabase skillDatabase)
+        {
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
+            combat = manager;
+            database = skillDatabase;
+            if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; }
+            shownSlotsKey = null;
+            shownDetailsEnemy = null;
+            selectedAreaIndex = 0;
+            BuildCombatView();
+            BuildDungeonView();
+            RefreshState();
+        }
+
+        public void Unbind()
+        {
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
+            combat = null;
+            refreshQueued = false;
+            previousChestReady = false;
+            Hide();
+        }
+
+        public void Hide()
+        {
+            combatStage.style.display = DisplayStyle.None;
+            skillDetail.style.display = DisplayStyle.Flex;
+            skillForecast.style.display = DisplayStyle.Flex;
+            encounterModal.style.display = DisplayStyle.None;
+            equipmentModal.style.display = DisplayStyle.None;
+            combatTabs.style.display = DisplayStyle.None;
+            combatView.style.display = DisplayStyle.None;
+            dungeonView.style.display = DisplayStyle.None;
+            chestModal.style.display = DisplayStyle.None;
+            deathModal.style.display = DisplayStyle.None;
+        }
+
+        public void ShowCombat()
+        {
+            encounterModal.style.display = DisplayStyle.Flex;
+            combatTabs.style.display = DisplayStyle.Flex;
+            combatView.style.display = DisplayStyle.Flex;
+            dungeonView.style.display = DisplayStyle.None;
+            combatTabButton.EnableInClassList("combat-panel-tab--active", true);
+            dungeonTabButton.EnableInClassList("combat-panel-tab--active", false);
+            RefreshState();
+        }
+
+        public void ShowDungeons()
+        {
+            encounterModal.style.display = DisplayStyle.Flex;
+            combatTabs.style.display = DisplayStyle.Flex;
+            combatView.style.display = DisplayStyle.None;
+            dungeonView.style.display = DisplayStyle.Flex;
+            combatTabButton.EnableInClassList("combat-panel-tab--active", false);
+            dungeonTabButton.EnableInClassList("combat-panel-tab--active", true);
+            RefreshState();
+            if (combat?.DungeonChestReady == true && combat.ChestOpened == false)
+                chestModal.style.display = DisplayStyle.Flex;
+        }
+
+        public void ShowForSkill(string skillId)
+        {
+            selectedCombatSkill = skillId == "ranged" || skillId == "magic" ? skillId : "melee";
+            combatStage.style.display = DisplayStyle.Flex;
+            skillDetail.style.display = DisplayStyle.None;
+            skillForecast.style.display = DisplayStyle.None;
+            encounterModal.style.display = DisplayStyle.None;
+            equipmentModal.style.display = DisplayStyle.None;
+            RefreshState();
+        }
+
+        private void HideEncounters() => encounterModal.style.display = DisplayStyle.None;
+        private void HideEquipmentPicker() => equipmentModal.style.display = DisplayStyle.None;
+
+        private void ToggleCombat()
+        {
+            if (combat == null || combat.CurrentEnemy == null || combat.IsDead) return;
+            if (combat.IsActive) combat.Stop(); else combat.Resume();
+        }
+
+        /// <summary>Asks for a redraw on the next frame. Many bank and combat events can land in one frame.</summary>
+        public void Refresh() => QueueRefresh();
+
+        private void QueueRefresh() => refreshQueued = true;
+
+        public void UpdateAnimation(float time, float deltaTime)
+        {
+            if (refreshQueued)
+            {
+                refreshQueued = false;
+                RefreshState();
+            }
+            if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
+            // Called every frame: only move the portraits while one is on screen, so the panel
+            // isn't repainted on every other screen of the game.
+            bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
+            if (!shown) return;
+            if (stageRespawn != null)
+            {
+                // Only touch the label when what it says changes (once a second while counting down):
+                // a new string every frame is garbage, and each text change re-lays out the stage.
+                bool defeated = combat.IsEnemyDefeated;
+                int respawn = !defeated ? -2 : combat.IsEnemyRespawning ? Mathf.CeilToInt(combat.EnemyRespawnSecondsRemaining) : -1;
+                if (respawn != shownRespawn)
+                {
+                    shownRespawn = respawn;
+                    stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (defeated)
+                        stageRespawn.text = respawn >= 0 ? $"DEFEATED · RETURNS IN {respawn}s" : "DEFEATED · DUNGEON CLEARED";
+                }
+            }
+            float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
+            float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
+            if (playerPortrait != null)
+                playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
+            if (enemyPortrait != null)
+                enemyPortrait.style.scale = new Scale(new Vector2(-1f - breath * .026f - hit * .035f, 1f + breath * .026f - hit * .06f));
+        }
+
+        private void BuildCombatView()
+        {
+            areas.Clear();
+            areaChoices.Clear();
+            builtForLevel = combat?.CombatLevel ?? 1;
+            previousEnemy = null;
+            previousEnemyHealth = -1;
+            enemyCards.Clear();
+            combatView.Clear();
+            if (database.CombatBackdrop != null) combatView.style.backgroundImage = new StyleBackground(database.CombatBackdrop);
+            var head = Header("COMBAT GROUNDS", "Choose a region, study each creature's armor and ward, then exploit its weakness.");
+            head.Add(CombatModeLabel());
+            combatView.Add(head);
+            var selectionHint = new Label("ENCOUNTERS · Enemy drops enter your bank automatically");
+            selectionHint.AddToClassList("encounter-kicker");
+            combatView.Add(selectionHint);
+
+            areaPicker = new VisualElement();
+            areaPicker.AddToClassList("combat-area-picker");
+            // Only the areas the player has reached, then the next one hidden: its level, not its name.
+            CombatAreaDefinition nextArea = null;
+            for (int i = 0; i < database.CombatAreas.Count; i++)
+            {
+                var area = database.CombatAreas[i];
+                if (area == null) continue;
+                if (area.RequiredLevel > builtForLevel)
+                {
+                    if (nextArea == null || area.RequiredLevel < nextArea.RequiredLevel) nextArea = area;
+                    continue;
+                }
+                areas.Add(area);
+                int areaIndex = areas.Count - 1;
+                var choice = new Button(() => SelectArea(areaIndex)) { text = AreaChoiceText(area) };
+                choice.AddToClassList("combat-area-choice");
+                areaChoices.Add(choice);
+                areaPicker.Add(choice);
+            }
+            if (nextArea != null)
+            {
+                var hidden = new Button
+                {
+                    text = $"???\nUNLOCKS AT COMBAT LV {nextArea.RequiredLevel}",
+                    tooltip = "Reach this combat level to find out what lies here.",
+                };
+                hidden.AddToClassList("combat-area-choice");
+                hidden.AddToClassList("combat-area-choice--locked");
+                hidden.SetEnabled(false);
+                areaPicker.Add(hidden);
+            }
+            var browserLayout = new VisualElement();
+            browserLayout.AddToClassList("combat-browser-layout");
+            browserLayout.Add(areaPicker);
+            enemyBrowser = new VisualElement();
+            enemyBrowser.AddToClassList("combat-enemy-browser");
+            browserLayout.Add(enemyBrowser);
+            combatView.Add(browserLayout);
+            BuildSelectedArea();
+            RefreshAreaGates();
+        }
+
+        private void BuildDungeonView()
+        {
+            dungeonView.Clear();
+            dungeonChoices.Clear();
+            dungeonStartButtons.Clear();
+            if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
+            var head = Header("DUNGEON DESCENT", "Clear every wave to reveal a sealed cache. The cache rolls its rewards only when opened.");
+            head.Add(CombatModeLabel());
+            dungeonView.Add(head);
+
+            // Only the dungeons the player has reached, then the next one hidden.
+            int combatLevel = combat?.CombatLevel ?? 1;
+            var nextDungeon = database.Dungeons.Where(d => d != null && d.RecommendedLevel > combatLevel)
+                .OrderBy(d => d.RecommendedLevel).FirstOrDefault();
+            foreach (var dungeon in database.Dungeons)
+            {
+                if (dungeon == null || dungeon.RecommendedLevel > combatLevel) continue;
+                var card = new VisualElement();
+                card.AddToClassList("dungeon-card");
+                var top = new VisualElement();
+                top.AddToClassList("dungeon-card__header");
+                var title = new Label(dungeon.DisplayName);
+                title.AddToClassList("dungeon-card__title");
+                var level = new Label($"RECOMMENDED COMBAT LV {dungeon.RecommendedLevel}");
+                level.AddToClassList("combat-region__level");
+                top.Add(title);
+                top.Add(level);
+                card.Add(top);
+                var description = new Label(dungeon.Description);
+                description.AddToClassList("combat-region__description");
+                card.Add(description);
+                var waveList = new VisualElement();
+                waveList.AddToClassList("dungeon-waves");
+                int waveIndex = 0;
+                foreach (var wave in dungeon.Waves)
+                {
+                    waveIndex++;
+                    var waveRow = new VisualElement();
+                    waveRow.AddToClassList("dungeon-wave");
+                    var image = new Image { image = wave?.Enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    image.AddToClassList("dungeon-wave__icon");
+                    var waveText = new VisualElement();
+                    var waveName = new Label($"WAVE {waveIndex}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
+                    waveName.AddToClassList("dungeon-wave__name");
+                    var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
+                    waveInfo.AddToClassList("dungeon-wave__info");
+                    waveText.Add(waveName);
+                    waveText.Add(waveInfo);
+                    waveRow.Add(image);
+                    waveRow.Add(waveText);
+                    waveList.Add(waveRow);
+                }
+                card.Add(waveList);
+                var chestPreview = new VisualElement();
+                chestPreview.AddToClassList("dungeon-preview");
+                var chestHeading = new Label("SEALED CHEST · POSSIBLE REWARDS");
+                chestHeading.AddToClassList("encounter-kicker");
+                chestPreview.Add(chestHeading);
+                foreach (var drop in dungeon.ChestDrops)
+                    if (drop?.Item != null) chestPreview.Add(CreateDropChip(drop));
+                card.Add(chestPreview);
+                var start = new Button(() =>
+                {
+                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters();
+                }) { text = "Enter Dungeon" };
+                start.AddToClassList("button");
+                start.AddToClassList("button--primary");
+                start.AddToClassList("dungeon-start");
+                dungeonChoices.Add(dungeon);
+                dungeonStartButtons.Add(start);
+                card.Add(start);
+                dungeonView.Add(card);
+            }
+            if (nextDungeon != null)
+            {
+                var hidden = new VisualElement { tooltip = "Reach this combat level to find out what waits below." };
+                hidden.AddToClassList("dungeon-card");
+                hidden.AddToClassList("dungeon-card--hidden");
+                var title = new Label("???");
+                title.AddToClassList("dungeon-card__title");
+                var unlock = new Label($"UNLOCKS AT COMBAT LV {nextDungeon.RecommendedLevel}");
+                unlock.AddToClassList("combat-region__level");
+                hidden.Add(title);
+                hidden.Add(unlock);
+                dungeonView.Add(hidden);
+            }
+            RefreshDungeonGates();
+        }
+
+        private EnemyCardEntry CreateEnemyCard(CombatAreaDefinition area, CombatEnemyDefinition enemy)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("enemy-card");
+            var portraitFrame = new VisualElement();
+            portraitFrame.AddToClassList("enemy-card__portrait-frame");
+            var portrait = new Image { image = enemy.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            portrait.AddToClassList("enemy-card__portrait");
+            portraitFrame.Add(portrait);
+            var details = new VisualElement();
+            details.AddToClassList("enemy-card__details");
+            var title = new Label(enemy.DisplayName);
+            title.AddToClassList("enemy-card__title");
+            if (enemy.IsBoss) title.AddToClassList("enemy-card__title--boss");
+            var identity = new Label($"LEVEL {enemy.Level}  ·  {enemy.MaximumHealth} HP");
+            identity.AddToClassList("enemy-card__identity");
+            var defence = new Label($"ARMOUR {enemy.Armour}  ·  MAGIC WARD {enemy.MagicWard}");
+            defence.AddToClassList("enemy-card__stats");
+            var attack = new Label($"ATTACK {DamageLabel(enemy.AttackType)}  ·  {enemy.AttackDamage} power");
+            attack.AddToClassList("enemy-card__stats");
+            var matchup = new Label($"WEAK TO  {DamageLabel(enemy.Weakness)}     RESISTS  {DamageLabel(enemy.Resistance)}");
+            matchup.AddToClassList("enemy-card__matchup");
+            var requirement = new Label();
+            requirement.AddToClassList("enemy-card__gate");
+            var drops = new VisualElement();
+            drops.AddToClassList("enemy-card__drops");
+            foreach (var drop in enemy.Drops)
+                if (drop?.Item != null) drops.Add(CreateDropChip(drop));
+            var button = new Button(() =>
+            {
+                if (combat != null && combat.StartAreaCombat(area, enemy, selectedCombatSkill)) HideEncounters();
+            }) { text = "Fight this enemy" };
+            button.AddToClassList("button");
+            button.AddToClassList("button--primary");
+            button.AddToClassList("enemy-card__fight");
+            details.Add(title);
+            details.Add(identity);
+            details.Add(defence);
+            details.Add(attack);
+            details.Add(matchup);
+            details.Add(requirement);
+            details.Add(drops);
+            details.Add(button);
+            card.Add(portraitFrame);
+            card.Add(details);
+            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Fight = button };
+        }
+
+        private VisualElement CreateDropChip(CombatDropDefinition drop)
+        {
+            var chip = new VisualElement();
+            chip.AddToClassList("drop-chip");
+            var icon = new Image { image = drop.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("drop-chip__icon");
+            var text = new Label($"{drop.Item.DisplayName} · {drop.ChancePercent}%");
+            text.AddToClassList("drop-chip__text");
+            chip.Add(icon);
+            chip.Add(text);
+            return chip;
+        }
+
+        private VisualElement Header(string title, string description)
+        {
+            var header = new VisualElement();
+            header.AddToClassList("encounter-header");
+            var heading = new Label(title);
+            heading.AddToClassList("encounter-header__title");
+            var body = new Label(description);
+            body.AddToClassList("encounter-header__description");
+            header.Add(heading);
+            header.Add(body);
+            return header;
+        }
+
+        private static string DamageLabel(CombatDamageType type) => type == CombatDamageType.Neutral ? "NONE" : type.ToString().ToUpperInvariant();
+
+        private void RefreshState()
+        {
+            if (combat == null) return;
+            // A new combat level may reveal the next area or dungeon.
+            if (combat.CombatLevel != builtForLevel)
+            {
+                BuildCombatView();
+                BuildDungeonView();
+            }
+            if (combat.CurrentEnemy != previousEnemy || (previousEnemyHealth >= 0 && combat.EnemyHealth < previousEnemyHealth)) hitPulse = .34f;
+            previousEnemy = combat.CurrentEnemy;
+            previousEnemyHealth = combat.EnemyHealth;
+            RefreshCombatStage();
+            if (combat.DungeonChestReady && !previousChestReady)
+            {
+                chestModal.style.display = DisplayStyle.Flex;
+                chestTitle.text = $"{combat.ActiveLocationName} · Reward Cache";
+            }
+            previousChestReady = combat.DungeonChestReady;
+            RefreshAreaGates();
+            RefreshDungeonGates();
+            RefreshChest();
+        }
+
+        private void RefreshCombatStage()
+        {
+            var enemy = combat.CurrentEnemy;
+            bool hasEnemy = enemy != null;
+            string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
+            playerName.text = $"{StyleLabel(style)} · Combat Lv {combat.CombatLevel}";
+            playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
+            playerHealthFill.style.width = Length.Percent(combat.PlayerMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.PlayerHealth / (float)combat.PlayerMaximumHealth));
+            enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No foe selected";
+            enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose an encounter";
+            enemyHealthFill.style.width = Length.Percent(combat.EnemyMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.EnemyHealth / (float)combat.EnemyMaximumHealth));
+            stageLocation.text = hasEnemy
+                ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
+                : string.Empty;
+            stageMessage.text = combat.LastMessage;
+            stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
+            stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
+            stagePause.SetEnabled(hasEnemy && !combat.IsDead);
+            stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            stageLocation.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            stageMessage.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            if (playerPortraitStyle != style)
+            {
+                playerPortraitStyle = style;
+                playerPortraitTexture = Resources.Load<Texture2D>($"Pachari/SkillActors/{style}");
+                if (playerPortraitTexture == null && style != "melee")
+                    playerPortraitTexture = Resources.Load<Texture2D>("Pachari/SkillActors/melee");
+            }
+            playerPortrait.image = hasEnemy ? playerPortraitTexture : null;
+            playerPortrait.style.display = hasEnemy && playerPortraitTexture != null ? DisplayStyle.Flex : DisplayStyle.None;
+            enemyPortrait.image = enemy?.Icon;
+            enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            enemyPortrait.style.scale = new Scale(new Vector2(-1f, 1f));
+            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : Color.white;
+            enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
+            if (loadoutNote != null)
+            {
+                string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
+                var potion = database?.FindItem(potionId);
+                long count = potion != null ? combat.GetItemCount(potion.Id) : 0;
+                loadoutNote.text = potion != null && count > 0
+                    ? $"AUTO HEAL · {potion.DisplayName.ToUpperInvariant()} ×{count} · AT 10% HP"
+                    : "EQUIP A POTION TO ENABLE AUTO HEAL · TRIGGERS AT 10% HP";
+                loadoutNote.EnableInClassList("combat-loadout-panel__note--ready", potion != null && count > 0);
+            }
+            RefreshEquipmentSlots(style);
+            RefreshEnemyDetails(enemy);
+        }
+
+        private void RefreshEquipmentSlots(string style)
+        {
+            // The buttons only change with the style, the gear and the potion count: rebuild them then.
+            var key = new System.Text.StringBuilder(style);
+            foreach (var slot in CombatSlots)
+                key.Append('|').Append(combat.GetEquippedItemId(EquipmentOwner(slot, style), slot));
+            string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            string slotsKey = key.ToString();
+            if (slotsKey == shownSlotsKey) return;
+            shownSlotsKey = slotsKey;
+
+            combatEquipmentSlots.Clear();
+            foreach (var slot in CombatSlots)
+            {
+                string owner = EquipmentOwner(slot, style);
+                var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
+                var button = new Button(() => OpenEquipmentPicker(slot));
+                button.AddToClassList("combat-equipment-slot");
+                long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
+                button.tooltip = item != null
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at 10% HP · click to change" : $"{item.DisplayName} · click to change"
+                    : $"Choose a {SlotName(slot)} from your bank";
+                var icon = new Image { image = item?.Icon ?? EquipmentSlotIcons.For(slot), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("combat-equipment-slot__icon");
+                if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
+                var slotName = new Label(SlotName(slot).ToUpperInvariant());
+                slotName.AddToClassList("combat-equipment-slot__name");
+                var itemName = new Label(item != null
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName}\n×{count} in bank" : item.DisplayName
+                    : "Empty");
+                itemName.AddToClassList("combat-equipment-slot__item");
+                button.Add(icon);
+                button.Add(slotName);
+                button.Add(itemName);
+                combatEquipmentSlots.Add(button);
+            }
+        }
+
+        private void RefreshEnemyDetails(CombatEnemyDefinition enemy)
+        {
+            // Every blow changes only the health line: the card is rebuilt when the enemy changes.
+            if (enemy != null && enemy == shownDetailsEnemy && enemyHealthStat != null)
+            {
+                enemyHealthStat.text = $"{combat.EnemyHealth} / {enemy.MaximumHealth}";
+                return;
+            }
+            shownDetailsEnemy = enemy;
+            enemyHealthStat = null;
+            enemyStatRows.Clear();
+            enemyDropRows.Clear();
+            if (enemy == null) return;
+            AddEnemyStat("LEVEL", enemy.Level.ToString());
+            enemyHealthStat = AddEnemyStat("HEALTH", $"{combat.EnemyHealth} / {enemy.MaximumHealth}");
+            AddEnemyStat("ATTACK", $"{DamageLabel(enemy.AttackType)} · {enemy.AttackDamage}");
+            AddEnemyStat("ARMOUR", enemy.Armour.ToString());
+            AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
+            AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
+            AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
+            AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
+            if (enemy.Drops != null)
+                foreach (var drop in enemy.Drops)
+                    if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));
+            if (enemy.Drops == null || enemy.Drops.Count == 0)
+                enemyDropRows.Add(new Label("No regular drops"));
+        }
+
+        private Label AddEnemyStat(string name, string value)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("combat-stat-row");
+            var nameLabel = new Label(name);
+            nameLabel.AddToClassList("combat-stat-row__name");
+            var valueLabel = new Label(value);
+            valueLabel.AddToClassList("combat-stat-row__value");
+            row.Add(nameLabel);
+            row.Add(valueLabel);
+            enemyStatRows.Add(row);
+            return valueLabel;
+        }
+
+        private void OpenEquipmentPicker(EquipmentSlot slot)
+        {
+            if (combat == null || database == null) return;
+            pickerSlot = slot;
+            string style = combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill;
+            string owner = EquipmentOwner(slot, style);
+            equipmentPickerTitle.text = $"Choose {SlotName(slot)}";
+            equipmentPickerCaption.text = $"Showing {SlotName(slot).ToLowerInvariant()} items in your bank for {(owner == "defence" ? "Defence" : StyleLabel(owner))}.";
+            equipmentPickerItems.Clear();
+            var candidates = slot == EquipmentSlot.Potion
+                ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
+                    .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
+                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && combat.GetItemCount(item.Id) > 0)
+                    .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
+            if (candidates.Count == 0)
+            {
+                var empty = new Label(slot == EquipmentSlot.Potion
+                    ? "No healing potions are in your bank. Craft or buy potions, then equip a potion type here to enable auto-healing."
+                    : $"No compatible {SlotName(slot).ToLowerInvariant()} items are in your bank. Craft or buy one to equip it here.");
+                empty.AddToClassList("combat-equipment-empty");
+                equipmentPickerItems.Add(empty);
+            }
+            string equippedId = combat.GetEquippedItemId(owner, slot);
+            if (!string.IsNullOrEmpty(equippedId))
+            {
+                var clear = new Button(() =>
+                {
+                    if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
+                    else equipmentPickerCaption.text = combat.LastMessage;
+                }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {SlotName(slot)}" };
+                clear.AddToClassList("button");
+                clear.AddToClassList("combat-equipment-choice__clear");
+                equipmentPickerItems.Add(clear);
+            }
+            foreach (var item in candidates)
+            {
+                var choice = new Button(() =>
+                {
+                    if (combat.TryEquipItem(owner, pickerSlot, item)) HideEquipmentPicker();
+                    else equipmentPickerCaption.text = combat.LastMessage;
+                });
+                choice.AddToClassList("combat-equipment-choice");
+                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("combat-equipment-choice__icon");
+                var details = new VisualElement();
+                details.AddToClassList("combat-equipment-choice__details");
+                var name = new Label(item.DisplayName);
+                name.AddToClassList("combat-equipment-choice__name");
+                var info = new Label(EquipmentInfo(item));
+                info.AddToClassList("combat-equipment-choice__info");
+                details.Add(name);
+                details.Add(info);
+                var count = new Label(slot == EquipmentSlot.Potion
+                    ? $"×{combat.GetItemCount(item.Id)} · heals {item.HealingAmount} HP"
+                    : $"×{combat.GetItemCount(item.Id)}");
+                count.AddToClassList("combat-equipment-choice__count");
+                choice.Add(icon);
+                choice.Add(details);
+                choice.Add(count);
+                choice.SetEnabled(slot == EquipmentSlot.Potion || combat.GetSkillLevel(owner) >= item.RequiredSkillLevel);
+                equipmentPickerItems.Add(choice);
+            }
+            equipmentModal.style.display = DisplayStyle.Flex;
+        }
+
+        private static string EquipmentInfo(ItemDefinition item)
+        {
+            var parts = new List<string> { $"Requires level {item.RequiredSkillLevel}" };
+            if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
+            if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
+            if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
+            if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
+            if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} guard");
+            if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
+            return string.Join(" · ", parts);
+        }
+
+        private static string EquipmentOwner(EquipmentSlot slot, string style)
+        {
+            if (slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots) return "defence";
+            return slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : style;
+        }
+
+        private static string SlotName(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
+            _ => slot.ToString(),
+        };
+
+        private void RefreshEnemyGates()
+        {
+            foreach (var entry in enemyCards)
+            {
+                int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
+                bool unlocked = combat != null && combat.CanEnter(required);
+                entry.Fight.SetEnabled(unlocked);
+                entry.Fight.text = unlocked ? "Fight this enemy" : $"Unlock at Combat Lv {required}";
+                entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES COMBAT LEVEL {required}";
+            }
+        }
+
+        private void RefreshChest()
+        {
+            if (combat == null || chestRewards == null) return;
+            if (!combat.DungeonChestReady && !combat.ChestOpened) return;
+            bool revealed = combat.ChestRewards.Count > 0;
+            chestRewards.Clear();
+            if (revealed)
+            {
+                foreach (var reward in combat.ChestRewards)
+                {
+                    if (reward.item == null) continue;
+                    var row = new VisualElement();
+                    row.AddToClassList("chest-reward");
+                    var icon = new Image { image = reward.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("chest-reward__icon");
+                    var name = new Label($"{reward.item.DisplayName}  × {reward.quantity}");
+                    name.AddToClassList("chest-reward__name");
+                    row.Add(icon);
+                    row.Add(name);
+                    chestRewards.Add(row);
+                }
+            }
+            else
+            {
+                // Preview the cleared dungeon's own chest, not always the first dungeon's.
+                var dungeon = combat.ActiveDungeon;
+                if (dungeon != null)
+                    foreach (var drop in dungeon.ChestDrops)
+                        if (drop?.Item != null) chestRewards.Add(CreateDropChip(drop));
+            }
+            chestDescription.text = combat.ChestOpened
+                ? "Chest opened. Rewards were added to your bank."
+                : revealed ? $"{combat.LastMessage}\nThe rolled contents are shown above."
+                : "The final wave is defeated. Open the chest to roll its possible loot.";
+            chestOpen.text = combat.ChestOpened ? "Rewards collected" : revealed ? "Collect rewards" : "Open chest";
+            chestOpen.SetEnabled(!combat.ChestOpened);
+        }
+
+        private void OpenChest()
+        {
+            if (combat == null) return;
+            combat.TryOpenDungeonChest();
+        }
+
+        private void CloseChest()
+        {
+            if (combat?.ChestOpened == true) combat.CloseDungeonChest();
+            chestModal.style.display = DisplayStyle.None;
+        }
+
+        private VisualElement CombatModeLabel()
+        {
+            var label = new Label("Combat style comes from the weapon equipped for this fighting style.");
+            label.AddToClassList("combat-mode-note");
+            return label;
+        }
+
+        private void SelectArea(int index)
+        {
+            if (index < 0 || index >= areas.Count || combat == null) return;
+            selectedAreaIndex = index;
+            BuildSelectedArea();
+            RefreshAreaGates();
+        }
+
+        private void BuildSelectedArea()
+        {
+            if (enemyBrowser == null) return;
+            enemyBrowser.Clear();
+            enemyCards.Clear();
+            if (areas.Count == 0)
+            {
+                enemyBrowser.Add(new Label("No combat areas are available yet."));
+                return;
+            }
+
+            selectedAreaIndex = Mathf.Clamp(selectedAreaIndex, 0, areas.Count - 1);
+            var area = areas[selectedAreaIndex];
+            var areaHeader = new VisualElement();
+            areaHeader.AddToClassList("combat-enemy-browser__header");
+            var title = new Label(area.DisplayName);
+            title.AddToClassList("combat-region__title");
+            var level = new Label($"UNLOCKS AT COMBAT LEVEL {area.RequiredLevel}");
+            level.AddToClassList("combat-region__level");
+            areaHeader.Add(title);
+            areaHeader.Add(level);
+            enemyBrowser.Add(areaHeader);
+            var description = new Label(area.Description);
+            description.AddToClassList("combat-region__description");
+            enemyBrowser.Add(description);
+
+            var enemyGrid = new VisualElement();
+            enemyGrid.AddToClassList("enemy-grid");
+            foreach (var enemy in area.Enemies)
+            {
+                if (enemy == null) continue;
+                var entry = CreateEnemyCard(area, enemy);
+                entry.Fight.AddToClassList("enemy-card__fight");
+                entry.Gate.AddToClassList("enemy-card__gate");
+                entry.Root.AddToClassList("enemy-card--featured");
+                enemyGrid.Add(entry.Root);
+                enemyCards.Add(entry);
+            }
+            enemyBrowser.Add(enemyGrid);
+            RefreshEnemyGates();
+        }
+
+        private void RefreshAreaGates()
+        {
+            for (int i = 0; i < areaChoices.Count && i < areas.Count; i++)
+            {
+                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel);
+                areaChoices[i].text = AreaChoiceText(areas[i]);
+                areaChoices[i].SetEnabled(true);
+                areaChoices[i].EnableInClassList("combat-area-choice--selected", i == selectedAreaIndex);
+                areaChoices[i].EnableInClassList("combat-area-choice--locked", !unlocked);
+            }
+            RefreshEnemyGates();
+        }
+
+        private void RefreshDungeonGates()
+        {
+            for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
+            {
+                var dungeon = dungeonChoices[i];
+                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel);
+                dungeonStartButtons[i].SetEnabled(unlocked);
+                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : $"Unlock at Combat Lv {dungeon.RecommendedLevel}";
+            }
+        }
+
+        private string AreaChoiceText(CombatAreaDefinition area)
+        {
+            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel);
+            return unlocked ? $"{area.DisplayName}\nREADY · COMBAT LV {area.RequiredLevel}"
+                : $"{area.DisplayName}\nLOCKED · COMBAT LV {area.RequiredLevel}";
+        }
+
+        private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";
+
+        private void ShowDeathModal(long xpLost, string skillId)
+        {
+            if (deathDescription != null)
+                deathDescription.text = $"You lost {xpLost:N0} {StyleLabel(skillId)} XP. Equip a weapon and brew potions before returning.";
+            deathModal.style.display = DisplayStyle.Flex;
+        }
+    }
+}

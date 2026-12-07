@@ -18,7 +18,7 @@ Production brief (arjun988 blender-director / prop-artist / pixel-art-style / da
 
 Run inside Blender:
     __file__ = r"...\\Art\\Icons\\build_icons.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_town.png, nav_bank.png, nav_quests.png,
+Writes PachariGame/Assets/Pachari/Art/Icons/skill_<id>.png, nav_camp.png, nav_town.png, nav_bank.png, nav_quests.png,
 nav_shop.png, item_<item id>.png (ores, logs, fish, herbs, gear sets, tools, crops and seeds, cooked fish, hunting
 leathers, meat and feathers, leather armour,
 potions and monster drops) and Art/Icons/icons.blend.
@@ -28,7 +28,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, "My project", "Assets", "Pachari", "Art", "Icons")
+OUT = os.path.join(REPO, "PachariGame", "Assets", "Pachari", "Art", "Icons")
 os.makedirs(OUT, exist_ok=True)
 ICON = 32            # texels
 SS = 8               # supersampling: render at ICON*SS

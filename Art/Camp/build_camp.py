@@ -2,7 +2,7 @@
 
 Run inside Blender 5.3 (via the Blender MCP):
     __file__ = r"<repo>/Art/Camp/build_camp.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Outputs (into My project/Assets/Pachari/Art/Camp/):
+Outputs (into PachariGame/Assets/Pachari/Art/Camp/):
   camp_bg.png      480x270 pixel backdrop (x4 = 1920x1080) lit by the moon only (fire light off),
                    transparent outside the clearing
   camp_light_center/left/right.png  the same backdrop with the fire light on, the light sitting
@@ -25,7 +25,7 @@ from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, "My project", "Assets", "Pachari", "Art", "Camp")
+OUT = os.path.join(REPO, "PachariGame", "Assets", "Pachari", "Art", "Camp")
 os.makedirs(OUT, exist_ok=True)
 RES = (480, 270)       # texel resolution of the backdrop; Unity scales it by whole pixels
 FIG_RES = 96           # same texel density as the backdrop (6.4 m / 480 px)

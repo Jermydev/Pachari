@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Brew Tiny Health Potion
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: alchemy.tiny_health_potion
+  displayName: Brew Tiny Health Potion
+  skill: {fileID: 11400000, guid: bf81363667db2624b986cf03fb8f1056, type: 2}
+  requiredLevel: 1
+  duration: 3
+  xp: 8
+  item: {fileID: 11400000, guid: fc8a112eb1abd424ab28eee284ac287f, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Health Potions
+  requiredToolTier: 0
+  byproducts: []

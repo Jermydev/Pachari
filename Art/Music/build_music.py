@@ -19,7 +19,7 @@ around the end of the loop back to its start.
 
 Run inside Blender (it has numpy, and its audio library writes OGG Vorbis):
     __file__ = r"...\\Art\\Music\\build_music.py"; exec(compile(open(__file__).read(), __file__, "exec"))
-Writes My project/Assets/Pachari/Resources/Music/cave_theme.ogg.
+Writes PachariGame/Assets/Pachari/Resources/Music/cave_theme.ogg.
 Set MUSIC_PREVIEW_PATH before running to write somewhere else instead.
 """
 import math, os
@@ -28,7 +28,7 @@ import aud
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = globals().get("MUSIC_PREVIEW_PATH") or os.path.join(
-    REPO, "My project", "Assets", "Pachari", "Resources", "Music", "cave_theme.ogg")
+    REPO, "PachariGame", "Assets", "Pachari", "Resources", "Music", "cave_theme.ogg")
 
 SR = 44100
 BPM = 75
