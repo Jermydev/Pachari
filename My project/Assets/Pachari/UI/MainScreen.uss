@@ -43,8 +43,8 @@
     align-items: center;
 }
 .header__brand {
-    width: 116px;
-    height: 54px;
+    width: 138px;
+    height: 64px;
     flex-shrink: 0;
     margin-right: 16px;
     background-image: url("../Art/Logo/pachari_campfire_logo.png");
@@ -1887,7 +1887,7 @@
     border-bottom-color: rgb(44, 42, 37);
 }
 .combat-loadout-panel {
-    width: 245px;
+    width: 282px;
     margin-right: 12px;
 }
 .combat-enemy-sheet {
@@ -1908,17 +1908,20 @@
     margin-bottom: 11px;
 }
 .combat-equipment-slots {
+    flex-grow: 1;
     flex-direction: row;
     flex-wrap: wrap;
-    align-content: flex-start;
+    align-content: stretch;
+    justify-content: space-between;
 }
 .combat-equipment-slot {
-    width: 31%;
-    min-width: 64px;
-    height: 91px;
-    margin: 0 2% 8px 0;
-    padding: 5px 3px;
+    width: 31.5%;
+    min-width: 70px;
+    height: 122px;
+    margin: 0 0 8px 0;
+    padding: 6px 4px;
     align-items: center;
+    justify-content: center;
     background-color: rgb(25, 28, 28);
     border-width: 1px;
     border-color: rgb(93, 105, 106);
@@ -1930,17 +1933,22 @@
     border-color: rgb(194, 155, 84);
 }
 .combat-equipment-slot__icon {
-    width: 42px;
-    height: 42px;
-    margin-bottom: 2px;
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    margin-bottom: 3px;
+    padding: 3px;
+    background-color: rgb(33, 36, 34);
+    border-width: 1px;
+    border-color: rgb(76, 85, 81);
     -unity-background-scale-mode: scale-to-fit;
 }
 .combat-equipment-slot__icon--empty {
-    opacity: 0.36;
+    opacity: 0.58;
 }
 .combat-equipment-slot__name {
     color: rgb(208, 197, 171);
-    font-size: 10px;
+    font-size: 11px;
     -unity-font-style: bold;
 }
 .combat-equipment-slot__item {
@@ -1956,6 +1964,9 @@
     color: rgb(198, 159, 91);
     font-size: 12px;
     white-space: normal;
+}
+.combat-loadout-panel__note--ready {
+    color: rgb(141, 203, 113);
 }
 .combat-scene {
     position: relative;
@@ -1991,6 +2002,21 @@
     -unity-text-align: middle-center;
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgba(8, 12, 15, 0.85);
+}
+.combat-scene__respawn {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 42%;
+    padding: 10px 12px;
+    background-color: rgba(12, 14, 15, 0.88);
+    border-width: 2px;
+    border-color: rgb(110, 107, 91);
+    color: rgb(207, 202, 181);
+    font-size: 15px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 .combat-scene__message {
     position: absolute;
@@ -2751,6 +2777,190 @@
 .combat-equipment-slot {
     flex-direction: column;
     justify-content: center;
+}
+
+.shop-merchant-button {
+    min-width: 190px;
+    margin-left: 12px;
+    color: rgb(238, 212, 151);
+    background-color: rgb(58, 39, 24);
+    border-color: rgb(173, 126, 59);
+}
+.shop-merchant-button:hover {
+    background-color: rgb(83, 55, 30);
+    border-color: rgb(221, 180, 95);
+}
+
+.merchant-toast {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    width: 390px;
+    min-height: 86px;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 42px 8px 10px;
+    background-color: rgba(17, 18, 17, 0.98);
+    border-width: 2px;
+    border-color: rgb(174, 131, 65);
+    border-bottom-width: 5px;
+    border-bottom-color: rgb(80, 55, 31);
+}
+.merchant-toast__portrait {
+    width: 60px;
+    height: 66px;
+    margin-right: 9px;
+}
+.merchant-toast__content {
+    flex-grow: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 8px;
+}
+.merchant-toast__message {
+    color: rgb(239, 221, 183);
+    font-size: 13px;
+    white-space: normal;
+    -unity-font-style: bold;
+}
+.merchant-toast__shop {
+    min-width: 88px;
+    min-height: 34px;
+    margin-top: 7px;
+    padding: 4px 16px;
+    color: rgb(247, 225, 181);
+    background-color: rgb(91, 63, 27);
+    border-color: rgb(194, 151, 72);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(65, 44, 23);
+}
+.merchant-toast__shop:hover {
+    color: rgb(255, 208, 110);
+    background-color: rgb(121, 84, 34);
+    border-color: rgb(232, 190, 101);
+}
+.merchant-toast__close {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    width: 27px;
+    height: 27px;
+    color: rgb(203, 187, 158);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.merchant-modal__panel {
+    width: 760px;
+    max-width: 92%;
+    max-height: 86%;
+    padding: 20px;
+    background-color: rgb(20, 21, 20);
+    border-width: 3px;
+    border-color: rgb(157, 117, 58);
+    border-bottom-width: 6px;
+    border-bottom-color: rgb(70, 48, 27);
+}
+.merchant-modal__header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 13px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(183, 141, 70, 0.48);
+}
+.merchant-modal__portrait {
+    width: 118px;
+    height: 136px;
+    margin-right: 16px;
+    background-color: rgba(59, 44, 27, 0.42);
+    border-width: 1px;
+    border-color: rgb(102, 79, 47);
+}
+.merchant-modal__heading {
+    flex-grow: 1;
+    align-self: center;
+}
+.merchant-modal__title {
+    color: rgb(241, 216, 166);
+    font-size: 24px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+}
+.merchant-modal__subtitle {
+    margin-top: 5px;
+    color: rgb(183, 182, 168);
+    font-size: 13px;
+    white-space: normal;
+}
+.merchant-modal__countdown {
+    margin-top: 12px;
+    color: rgb(208, 156, 80);
+    font-size: 12px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+}
+.merchant-modal__wallet {
+    min-width: 95px;
+    align-items: flex-end;
+    margin-right: 12px;
+}
+.merchant-modal__status {
+    padding: 11px 4px 8px 4px;
+    color: rgb(192, 177, 146);
+    font-size: 13px;
+}
+.merchant-modal__goods {
+    flex-grow: 1;
+    min-height: 180px;
+    max-height: 460px;
+    background-color: rgba(9, 11, 11, 0.72);
+}
+.merchant-offer {
+    flex-direction: row;
+    align-items: center;
+    min-height: 106px;
+    margin: 7px;
+    padding: 10px;
+    background-color: rgb(29, 30, 28);
+    border-width: 1px;
+    border-color: rgb(87, 77, 57);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(53, 45, 34);
+}
+.merchant-offer__icon {
+    width: 58px;
+    height: 58px;
+    margin-right: 13px;
+}
+.merchant-offer__body {
+    flex-grow: 1;
+}
+.merchant-offer__name {
+    color: rgb(237, 221, 190);
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+.merchant-offer__rarity {
+    margin-top: 3px;
+    color: rgb(221, 174, 91);
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+}
+.merchant-offer__detail {
+    margin-top: 5px;
+    color: rgb(174, 179, 166);
+    font-size: 12px;
+    white-space: normal;
+}
+.merchant-offer__stock {
+    margin-top: 4px;
+    color: rgb(158, 188, 138);
+    font-size: 11px;
+}
+.merchant-offer__buy {
+    min-width: 145px;
+    min-height: 44px;
+    margin-left: 12px;
 }
 
 /* Debug item catalogue: the header's Debug button, category tiles, item tiles and the item pop-up. */

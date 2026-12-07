@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Pachari.Items
 {
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory }
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion }
 
     /// <summary>Static data for one bank item, including its optional icon and skill-specific bonuses.</summary>
     [CreateAssetMenu(menuName = "Pachari/Item Definition", fileName = "Item")]

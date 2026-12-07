@@ -67,6 +67,11 @@ namespace Pachari.UI
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
         private Label questRowCount, shopGold, shopStatus;
+        private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton;
+        private VisualElement merchantToast, merchantModal, merchantGoods;
+        private Image merchantPortrait, merchantToastPortrait;
+        private Label merchantGold, merchantStatus, merchantCountdown;
+        private Texture2D merchantPortraitTexture;
         private string shopSelectedCategory;
         private string shopPreferredCategory;
         private Label profileName, welcomeTitle, welcomeBody, goldBalance;
@@ -100,6 +105,9 @@ namespace Pachari.UI
         private GameSession currentSession;
         private float farmingRefreshTimer;
         private float forecastRefreshTimer;
+        private float merchantUiTimer;
+        private float merchantToastTimer;
+        private bool wasMerchantPresent;
         private bool forecastDirty;
         // The skill whose worker is on the scene (null: none). The stage is laid out only when it changes.
         private string ambientShownFor;
@@ -228,6 +236,21 @@ namespace Pachari.UI
             shopCategories = root.Q("shop-categories");
             shopGold = root.Q<Label>("shop-gold");
             shopStatus = root.Q<Label>("shop-status");
+            shopMerchantButton = root.Q<Button>("shop-merchant-button");
+            merchantToast = root.Q("merchant-toast");
+            merchantToastOpen = root.Q<Button>("merchant-toast-open");
+            merchantToastClose = root.Q<Button>("merchant-toast-close");
+            merchantToastPortrait = root.Q<Image>("merchant-toast-portrait");
+            merchantModal = root.Q("merchant-modal");
+            merchantPortrait = root.Q<Image>("merchant-portrait");
+            merchantGold = root.Q<Label>("merchant-gold");
+            merchantStatus = root.Q<Label>("merchant-status");
+            merchantCountdown = root.Q<Label>("merchant-countdown");
+            merchantGoods = root.Q("merchant-goods");
+            merchantClose = root.Q<Button>("merchant-close");
+            merchantPortraitTexture = Resources.Load<Texture2D>("Pachari/TravelingMerchant");
+            if (merchantPortrait != null) merchantPortrait.image = merchantPortraitTexture;
+            if (merchantToastPortrait != null) merchantToastPortrait.image = merchantPortraitTexture;
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             skillDetail = root.Q("skill-detail");
@@ -271,6 +294,10 @@ namespace Pachari.UI
                 // Let go of the effects slider: play a sound at the new level as a sample.
                 sfxVolume?.RegisterCallback<PointerCaptureOutEvent>(_ => SoundEffects.PlayAction(SampleSkillId));
                 root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
+                if (shopMerchantButton != null) shopMerchantButton.clicked += ShowMerchant;
+                if (merchantToastOpen != null) merchantToastOpen.clicked += ShowMerchant;
+                if (merchantToastClose != null) merchantToastClose.clicked += () => SetDisplay(merchantToast, false);
+                if (merchantClose != null) merchantClose.clicked += CloseMerchant;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
                 forecastActionPicker.RegisterValueChangedCallback(_ => OnForecastActionChanged());
@@ -366,6 +393,20 @@ namespace Pachari.UI
             }
             UpdateAmbientActivity();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime);
+            if (currentSession?.Merchant != null)
+            {
+                merchantUiTimer += Time.unscaledDeltaTime;
+                if (merchantUiTimer >= 1f)
+                {
+                    merchantUiTimer = 0;
+                    RefreshMerchantCountdown();
+                }
+            }
+            if (merchantToastTimer > 0)
+            {
+                merchantToastTimer -= Time.unscaledDeltaTime;
+                if (merchantToastTimer <= 0) SetDisplay(merchantToast, false);
+            }
             if (farming != null && IsFarmingShown)
             {
                 farmingRefreshTimer += Time.unscaledDeltaTime;
@@ -471,6 +512,11 @@ namespace Pachari.UI
             runner.Completed += OnActionCompleted;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
+            session.Merchant.Changed += OnMerchantChanged;
+            wasMerchantPresent = session.Merchant.IsPresent;
+            merchantToastTimer = 0;
+            SetDisplay(merchantToast, false);
+            SetDisplay(merchantModal, false);
             combatPanel?.Bind(session.Combat, database);
 
             profileName.text = session.ProfileName;
@@ -483,6 +529,7 @@ namespace Pachari.UI
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database));
             catalog.Bind(database, shopIcon);
             RefreshGold();
+            RefreshMerchantView();
             BuildSkillList();
             // Open on the skill that is running, otherwise the first one.
             var start = runner.Current != null ? runner.Current.Skill
@@ -498,6 +545,7 @@ namespace Pachari.UI
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
+            if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
@@ -509,6 +557,10 @@ namespace Pachari.UI
                 runner.MaterialsMissing -= OnMaterialsMissing;
             }
             combatPanel?.Unbind();
+            SetDisplay(merchantToast, false);
+            SetDisplay(merchantModal, false);
+            wasMerchantPresent = false;
+            merchantToastTimer = 0;
             bank?.Unbind();
             bankDirty = false;
             playerSkills = null;
@@ -856,6 +908,116 @@ namespace Pachari.UI
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
             RefreshShopView();
+            RefreshMerchantView();
+        }
+
+        private void ShowMerchant()
+        {
+            if (currentSession?.Merchant.IsPresent != true) return;
+            SetDisplay(merchantToast, false);
+            SetDisplay(merchantModal, true);
+            RefreshMerchantView();
+        }
+
+        private void CloseMerchant() => SetDisplay(merchantModal, false);
+
+        private void SummonMerchant()
+        {
+            if (currentSession?.Merchant == null) return;
+            currentSession.Merchant.ForceAppear();
+            // ForceAppear can happen while the merchant is already in town. In that case the
+            // presence transition won't fire again, so explicitly refresh the test notification.
+            ShowMerchantToast();
+            RefreshMerchantView();
+        }
+
+        private void ShowMerchantToast()
+        {
+            if (merchantToast == null) return;
+            merchantToastTimer = 12f;
+            SetDisplay(merchantToast, true);
+        }
+
+        private void OnMerchantChanged()
+        {
+            bool present = currentSession?.Merchant.IsPresent == true;
+            if (present && !wasMerchantPresent)
+                ShowMerchantToast();
+            wasMerchantPresent = present;
+            RefreshMerchantView();
+        }
+
+        private void RefreshMerchantView()
+        {
+            var merchant = currentSession?.Merchant;
+            bool present = merchant?.IsPresent == true;
+            bool shopOpen = shopView != null && shopView.style.display == DisplayStyle.Flex;
+            if (shopMerchantButton != null) SetDisplay(shopMerchantButton, present && shopOpen);
+            if (!present)
+            {
+                SetDisplay(merchantModal, false);
+                merchantGoods?.Clear();
+                if (merchantStatus != null) merchantStatus.text = "The peddler has moved on. Keep an ear out for the next visit.";
+                return;
+            }
+
+            if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
+            RefreshMerchantCountdown();
+            if (merchantStatus != null) merchantStatus.text = "The peddler's rare stock is limited. Purchases are delivered straight to your bank.";
+            if (merchantGoods == null) return;
+            merchantGoods.Clear();
+            foreach (var offer in merchant.Offers)
+            {
+                if (offer?.Item == null) continue;
+                var row = new VisualElement();
+                row.AddToClassList("merchant-offer");
+                var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("merchant-offer__icon");
+                var body = new VisualElement();
+                body.AddToClassList("merchant-offer__body");
+                var name = new Label(offer.Item.DisplayName);
+                name.AddToClassList("merchant-offer__name");
+                var rarity = new Label(offer.Rarity);
+                rarity.AddToClassList("merchant-offer__rarity");
+                var detail = new Label(offer.Detail);
+                detail.AddToClassList("merchant-offer__detail");
+                var stock = new Label(offer.StockRemaining > 0 ? $"IN STOCK · {offer.StockRemaining} REMAINING" : "SOLD OUT");
+                stock.AddToClassList("merchant-offer__stock");
+                body.Add(name);
+                body.Add(rarity);
+                body.Add(detail);
+                body.Add(stock);
+                bool owned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(entry => entry.itemId == offer.Item.Id));
+                bool bankCanAdd = inventory.CanAdd(offer.Item.Id);
+                bool canBuy = offer.StockRemaining > 0 && !owned && currentSession.Gold >= offer.GoldCost && bankCanAdd;
+                var buy = new Button(() => BuyMerchantOffer(offer.Item.Id))
+                {
+                    text = offer.StockRemaining <= 0 ? "Sold out" : owned ? "Owned" : !bankCanAdd ? "Bank full" : $"Buy · {offer.GoldCost:N0} gold"
+                };
+                buy.AddToClassList("button");
+                buy.AddToClassList("button--primary");
+                buy.AddToClassList("merchant-offer__buy");
+                buy.SetEnabled(canBuy);
+                row.Add(icon);
+                row.Add(body);
+                row.Add(buy);
+                merchantGoods.Add(row);
+            }
+        }
+
+        private void RefreshMerchantCountdown()
+        {
+            if (merchantCountdown == null || currentSession?.Merchant == null) return;
+            int seconds = Mathf.CeilToInt(currentSession.Merchant.SecondsRemaining);
+            merchantCountdown.text = $"DEPARTS IN {seconds / 60:00}:{seconds % 60:00}";
+        }
+
+        private void BuyMerchantOffer(string itemId)
+        {
+            if (currentSession == null) return;
+            bool bought = currentSession.Merchant.TryPurchase(itemId, currentSession);
+            if (!bought && merchantStatus != null) merchantStatus.text = "Purchase failed · check your gold, bank space and remaining stock.";
+            else if (bought && merchantStatus != null) merchantStatus.text = "A fine choice. Your goods have been sent to the bank.";
         }
 
         private void RefreshQuestView()
@@ -1073,6 +1235,7 @@ namespace Pachari.UI
             equipmentCards.Clear();
             foreach (EquipmentSlot slot in System.Enum.GetValues(typeof(EquipmentSlot)))
             {
+                if (slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion) continue;
                 var tile = new VisualElement();
                 tile.AddToClassList("equipment__slot");
                 var name = new Label(SlotName(slot));
@@ -1973,6 +2136,7 @@ namespace Pachari.UI
         {
             RefreshGold();
             if (shopGold != null) shopGold.text = amount.ToString("N0");
+            if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
         private void RefreshGold()
@@ -1984,6 +2148,7 @@ namespace Pachari.UI
         {
             bankDirty = true;
             combatPanel?.Refresh();
+            if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
         // Refresh -----------------------------------------------------------------------------
@@ -2070,6 +2235,8 @@ namespace Pachari.UI
             root.Q<Button>("debug-add-large").clicked += () => AddToSelected(10_000);
             root.Q<Button>("debug-max").clicked += () => AddToSelected(XpTable.MaxXp);
             root.Q<Button>("debug-reset").clicked += ResetSelected;
+            debugSpawnMerchantButton = root.Q<Button>("debug-spawn-merchant");
+            if (debugSpawnMerchantButton != null) debugSpawnMerchantButton.clicked += SummonMerchant;
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
             RefreshDebugTools();
@@ -2085,7 +2252,10 @@ namespace Pachari.UI
         {
             if (debugTitle == null) return;
             debugTitle.text = debugSkill != null ? $"DEBUG · {debugSkill.DisplayName.ToUpperInvariant()}" : "DEBUG · PICK A SKILL";
-            debugRow?.SetEnabled(debugSkill != null);
+            bool hasSkill = debugSkill != null;
+            if (debugRow != null)
+                foreach (var button in debugRow.Children().OfType<Button>())
+                    if (button != debugSpawnMerchantButton) button.SetEnabled(hasSkill);
         }
 
         private void AddToSelected(long amount)

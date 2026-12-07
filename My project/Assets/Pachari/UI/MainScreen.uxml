@@ -22,6 +22,7 @@
                             <ui:Button name="debug-add-large" text="+10,000 XP" class="button debug__button" />
                             <ui:Button name="debug-max" text="Max level" class="button debug__button" />
                             <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
+                            <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -76,9 +77,10 @@
                                 <ui:Label name="combat-stage-loadout-note" text="AUTO POTIONS · ALWAYS ON AT 10% HP" class="combat-loadout-panel__note" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-scene">
-                                <ui:Image name="combat-stage-player-portrait" class="combat-scene__fighter" scale-mode="scale-to-fit" picking-mode="Ignore" />
-                                <ui:Image name="combat-stage-enemy-portrait" class="combat-scene__enemy" scale-mode="scale-to-fit" picking-mode="Ignore" />
+                                <ui:Image name="combat-stage-player-portrait" class="combat-scene__fighter" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                                <ui:Image name="combat-stage-enemy-portrait" class="combat-scene__enemy" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                 <ui:Label name="combat-stage-location" text="" class="combat-scene__location" />
+                                <ui:Label name="combat-stage-respawn" text="DEFEATED · RETURNS IN 3s" class="combat-scene__respawn" style="display: none;" picking-mode="Ignore" />
                                 <ui:Label name="combat-stage-message" text="" class="combat-scene__message" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
@@ -213,6 +215,7 @@
                             <ui:Label text="GOLD" class="gold-wallet__caption" />
                             <ui:Label name="shop-gold" text="0" class="gold-wallet__amount" />
                         </ui:VisualElement>
+                        <ui:Button name="shop-merchant-button" text="Traveling Merchant · View Goods" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
                     <ui:Label name="shop-status" text="" class="side-view__status" />
                     <ui:Label text="BROWSE BY SKILL" class="shop-categories__heading" />
@@ -269,6 +272,35 @@
                     <ui:Button name="combat-equipment-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>
                 <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
+            <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
+            <ui:VisualElement class="merchant-toast__content">
+                <ui:Label text="The traveling merchant has appeared, check his goods!" class="merchant-toast__message" />
+                <ui:Button name="merchant-toast-open" text="Shop" class="button merchant-toast__shop" />
+            </ui:VisualElement>
+            <ui:Button name="merchant-toast-close" text="×" class="merchant-toast__close" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="merchant-modal" class="modal merchant-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel merchant-modal__panel">
+                <ui:VisualElement class="merchant-modal__header">
+                    <ui:Image name="merchant-portrait" class="merchant-modal__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                    <ui:VisualElement class="merchant-modal__heading">
+                        <ui:Label text="THE GLOAM PEDDLER" class="merchant-modal__title" />
+                        <ui:Label text="Rare wares for travelers with deep pockets. The visit is brief." class="merchant-modal__subtitle" />
+                        <ui:Label name="merchant-countdown" text="DEPARTS IN 02:30" class="merchant-modal__countdown" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="merchant-modal__wallet">
+                        <ui:Label text="YOUR GOLD" class="gold-wallet__caption" />
+                        <ui:Label name="merchant-gold" text="0" class="gold-wallet__amount" />
+                    </ui:VisualElement>
+                    <ui:Button name="merchant-close" text="×" class="button encounter-modal__close" />
+                </ui:VisualElement>
+                <ui:Label name="merchant-status" text="A cloaked figure waits beneath a lantern." class="merchant-modal__status" />
+                <ui:ScrollView name="merchant-goods" class="merchant-modal__goods" />
             </ui:VisualElement>
         </ui:VisualElement>
 

@@ -34,10 +34,20 @@ namespace Pachari.Skills
 
         public bool TryEquip(string skillId, EquipmentSlot slot, ItemDefinition item, Inventory inventory, int skillLevel = 1)
         {
-            if (item == null || !item.Fits(skillId, slot) || skillLevel < item.RequiredSkillLevel || inventory == null || inventory.Count(item.Id) < 1) return false;
+            bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
+            bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
+            if (!fits || skillLevel < item.RequiredSkillLevel || inventory == null || inventory.Count(item.Id) < 1) return false;
             string key = Key(skillId, slot);
             string old = GetItemId(skillId, slot);
             if (old == item.Id) return true;
+            // A potion slot selects which stack to use; it doesn't remove one bottle from that stack.
+            if (isPotionSelection)
+            {
+                equipped[key] = item.Id;
+                bonusCache.Clear();
+                Changed?.Invoke(skillId);
+                return true;
+            }
             // Removing the replacement frees its slot before the previous item returns to the bank.
             if (!inventory.TryRemove(item.Id, 1)) return false;
             if (!string.IsNullOrEmpty(old) && !inventory.Add(old, 1))
@@ -55,7 +65,8 @@ namespace Pachari.Skills
         {
             string key = Key(skillId, slot);
             if (!equipped.TryGetValue(key, out var old)) return true;
-            if (!inventory.Add(old, 1)) return false;
+            bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
+            if (!isPotionSelection && !inventory.Add(old, 1)) return false;
             equipped.Remove(key);
             bonusCache.Clear();
             Changed?.Invoke(skillId);
@@ -87,7 +98,9 @@ namespace Pachari.Skills
         public bool Restore(string skillId, EquipmentSlot slot, string itemId, SkillDatabase database, int skillLevel = 1)
         {
             var item = database != null ? database.FindItem(itemId) : null;
-            if (item == null || !item.Fits(skillId, slot) || skillLevel < item.RequiredSkillLevel) return false;
+            bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
+            bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
+            if (!fits || skillLevel < item.RequiredSkillLevel) return false;
             equipped[Key(skillId, slot)] = itemId;
             bonusCache.Clear();
             return true;

@@ -9,6 +9,7 @@ namespace Pachari.Game
     /// <summary>Idle combat loop for selectable area enemies and multi-wave dungeons.</summary>
     public sealed class CombatManager
     {
+        public const float EnemyRespawnDelaySeconds = 2.75f;
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
@@ -25,6 +26,8 @@ namespace Pachari.Game
         private double enemyAttackTimer;
         private int playerHealth;
         private int enemyHealth;
+        private float enemyRespawnRemaining;
+        private CombatEnemyDefinition queuedRespawnEnemy;
 
         public event System.Action Changed;
         public event System.Action<string> EnemyDefeated;
@@ -42,6 +45,9 @@ namespace Pachari.Game
         public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 2 + EquippedGuard * 2, 5, 60);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
+        public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
+        public bool IsEnemyRespawning => IsEnemyDefeated && queuedRespawnEnemy != null && enemyRespawnRemaining > 0;
+        public float EnemyRespawnSecondsRemaining => Mathf.Max(0, enemyRespawnRemaining);
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
@@ -65,14 +71,26 @@ namespace Pachari.Game
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
             bool isArmour = slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
-            string owner = isArmour ? "defence" : skillId;
-            if (item == null || equipment == null || inventory == null || skills == null || !item.Fits(owner, slot)) return false;
-            bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, skills.GetLevel(owner));
+            string owner = isArmour ? "defence" : slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : skillId;
+            bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
+            if (!validItem || equipment == null || inventory == null || skills == null) return false;
+            int level = owner == "combat" ? CombatLevel : skills.GetLevel(owner);
+            bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
             LastMessage = equippedItem
                 ? $"{item.DisplayName} equipped."
                 : $"Reach level {item.RequiredSkillLevel} and keep the item in your bank to equip it.";
             Changed?.Invoke();
             return equippedItem;
+        }
+
+        public bool TryUnequipItem(string skillId, EquipmentSlot slot)
+        {
+            bool isArmour = slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
+            string owner = isArmour ? "defence" : slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : skillId;
+            if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
+            LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
+            Changed?.Invoke();
+            return true;
         }
 
         public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
@@ -85,7 +103,7 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return 0;
                 int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
-                return 3600.0 / (hitsToDefeat * PlayerAttackInterval);
+                return 3600.0 / (hitsToDefeat * PlayerAttackInterval + EnemyRespawnDelaySeconds);
             }
         }
 
@@ -115,6 +133,7 @@ namespace Pachari.Game
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
             Changed?.Invoke(); return true;
         }
@@ -129,6 +148,7 @@ namespace Pachari.Game
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
@@ -145,10 +165,10 @@ namespace Pachari.Game
 
         public void Resume()
         {
-            if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive) return;
+            if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
             runner?.Stop();
             IsActive = true;
-            LastMessage = $"Fighting {CurrentEnemy.DisplayName}.";
+            LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
             Changed?.Invoke();
         }
 
@@ -160,18 +180,32 @@ namespace Pachari.Game
                 return;
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
+            if (enemyHealth <= 0)
+            {
+                if (queuedRespawnEnemy == null) return;
+                enemyRespawnRemaining = Mathf.Max(0, enemyRespawnRemaining - deltaSeconds);
+                if (enemyRespawnRemaining <= 0)
+                {
+                    var returningEnemy = queuedRespawnEnemy;
+                    queuedRespawnEnemy = null;
+                    SpawnEnemy(returningEnemy);
+                    LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
+                    Changed?.Invoke();
+                }
+                return;
+            }
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
             int playerBlows = 0, enemyBlows = 0;
-            while (IsActive && CurrentEnemy != null && playerAttackTimer >= PlayerAttackInterval && playerBlows++ < 8)
+            while (IsActive && CurrentEnemy != null && enemyHealth > 0 && playerAttackTimer >= PlayerAttackInterval && playerBlows++ < 8)
             {
                 playerAttackTimer -= PlayerAttackInterval;
                 enemyHealth -= PlayerDamage();
                 if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
             }
-            while (IsActive && CurrentEnemy != null && enemyAttackTimer >= CurrentEnemy.AttackInterval && enemyBlows++ < 8)
+            while (IsActive && CurrentEnemy != null && enemyHealth > 0 && enemyAttackTimer >= CurrentEnemy.AttackInterval && enemyBlows++ < 8)
             {
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 if (Random.Range(0, 100) < BlockChancePercent)
@@ -235,20 +269,17 @@ namespace Pachari.Game
         private void AutoDrinkPotions()
         {
             int threshold = Mathf.CeilToInt(PlayerMaximumHealth * .1f);
-            if (playerHealth <= 0 || playerHealth > threshold || database == null) return;
+            if (playerHealth <= 0 || playerHealth > threshold || database == null || inventory == null) return;
+            string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
+            var potion = database.FindItem(potionId);
+            if (potion == null || potion.HealingAmount <= 0) return;
             int missing = PlayerMaximumHealth - playerHealth;
-            foreach (var potion in database.HealingItems.OrderByDescending(item => item.HealingAmount))
-            {
-                if (potion == null || potion.HealingAmount <= 0) continue;
-                long needed = (missing + potion.HealingAmount - 1L) / potion.HealingAmount;
-                long used = System.Math.Min(needed, inventory.Count(potion.Id));
-                if (used <= 0 || !inventory.TryRemove(potion.Id, used)) continue;
-                int heal = (int)System.Math.Min(missing, used * potion.HealingAmount);
-                playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + heal);
-                missing = PlayerMaximumHealth - playerHealth;
-                LastMessage = $"Auto-used {used} {potion.DisplayName}{(used == 1 ? "" : "s")} · restored {heal} HP.";
-                if (missing <= 0) break;
-            }
+            long needed = (missing + potion.HealingAmount - 1L) / potion.HealingAmount;
+            long used = System.Math.Min(needed, inventory.Count(potion.Id));
+            if (used <= 0 || !inventory.TryRemove(potion.Id, used)) return;
+            int heal = (int)System.Math.Min(missing, used * potion.HealingAmount);
+            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + heal);
+            LastMessage = $"Auto-used {used} {potion.DisplayName}{(used == 1 ? "" : "s")} · restored {heal} HP.";
         }
 
         private void Die(string enemyName)
@@ -290,7 +321,10 @@ namespace Pachari.Game
             get
             {
                 var weapon = database?.FindItem(equipment?.GetItemId(ActiveSkillId, EquipmentSlot.Tool));
-                return weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
+                int power = weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
+                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
+                return power;
             }
         }
 
@@ -307,6 +341,8 @@ namespace Pachari.Game
                     var armour = database?.FindItem(equipment?.GetItemId("defence", slot));
                     if (armour != null && armour.Fits("defence", slot)) guard += armour.CombatGuard;
                 }
+                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
                 return guard;
             }
         }
@@ -315,6 +351,7 @@ namespace Pachari.Game
         {
             CurrentEnemy = enemy;
             enemyHealth = enemy != null ? enemy.MaximumHealth : 0;
+            enemyRespawnRemaining = 0;
             enemyAttackTimer = playerAttackTimer = 0;
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
         }
@@ -331,34 +368,37 @@ namespace Pachari.Game
             skills.AddXp(ActiveSkillId, xp);
             skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.ExperienceReward / 2));
             string defeatedName = CurrentEnemy.DisplayName;
+            var defeatedEnemy = CurrentEnemy;
+            enemyHealth = 0;
+            playerAttackTimer = enemyAttackTimer = 0;
             if (activeDungeon != null)
             {
                 enemiesLeftInWave--;
                 if (enemiesLeftInWave > 0)
                 {
-                    SpawnEnemy(activeDungeon.Waves[waveIndex].Enemy);
-                    LastMessage = $"Defeated {defeatedName} · +{gold} gold · {enemiesLeftInWave} remain in this wave.";
+                    queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
+                    enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                    LastMessage = $"Defeated {defeatedName} · +{gold} gold · {enemiesLeftInWave} remain. Respawning soon.";
                 }
                 else if (++waveIndex < activeDungeon.Waves.Count)
                 {
                     enemiesLeftInWave = activeDungeon.Waves[waveIndex].Count;
-                    SpawnEnemy(activeDungeon.Waves[waveIndex].Enemy);
-                    LastMessage = $"Wave {waveIndex} cleared · +{gold} gold · wave {waveIndex + 1} begins.";
+                    queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
+                    enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                    LastMessage = $"Wave {waveIndex} cleared · +{gold} gold · wave {waveIndex + 1} begins shortly.";
                 }
                 else
                 {
-                    IsActive = false; CurrentEnemy = null; DungeonChestReady = true; ChestOpened = false;
+                    IsActive = false; queuedRespawnEnemy = null; enemyRespawnRemaining = 0; DungeonChestReady = true; ChestOpened = false;
                     chestRewards.Clear(); LastMessage = $"{activeDungeon.DisplayName} cleared! +{gold} gold · your chest is ready.";
                 }
             }
             else
             {
-                RollEnemyDrops(CurrentEnemy);
-                if (IsActive)
-                {
-                    SpawnEnemy(CurrentEnemy);
-                    LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · fighting again.";
-                }
+                RollEnemyDrops(defeatedEnemy);
+                queuedRespawnEnemy = defeatedEnemy;
+                enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · returning in a moment.";
             }
             Changed?.Invoke();
         }

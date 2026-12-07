@@ -17,6 +17,7 @@ namespace Pachari.Game
         public EquipmentLoadout Equipment { get; } = new();
         public PassiveFarming Farming { get; private set; }
         public CombatManager Combat { get; }
+        public TravelingMerchant Merchant { get; }
         public QuestJournal Quests { get; }
         public ActionRunner Runner { get; }
         public long Gold { get; private set; }
@@ -28,6 +29,7 @@ namespace Pachari.Game
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop());
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner);
+            Merchant = new TravelingMerchant(database);
             Quests = new QuestJournal(Skills, AddGold);
             Runner.Completed += Quests.RecordAction;
             Combat.EnemyDefeated += Quests.RecordEnemyDefeat;
@@ -52,8 +54,9 @@ namespace Pachari.Game
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
-                    int level = session.Skills.GetLevel(entry.skillId);
+                    int level = entry.skillId == "combat" ? session.Combat.CombatLevel : session.Skills.GetLevel(entry.skillId);
                     if (session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database, level)) continue;
+                    if (entry.slot == EquipmentSlot.Potion) continue;
                     var item = database != null ? database.FindItem(entry.itemId) : null;
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.
                     if (item != null && item.Fits(entry.skillId, entry.slot))
@@ -96,6 +99,17 @@ namespace Pachari.Game
             long cost = (long)offer.GoldCost * purchaseCount;
             if (Gold < cost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
             Gold -= cost;
+            GoldChanged?.Invoke(Gold);
+            return true;
+        }
+
+        public bool BuyMerchantOffer(string itemId, int quantity, int goldCost, SkillDatabase database)
+        {
+            var item = database != null ? database.FindItem(itemId) : null;
+            if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0) return false;
+            if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId))) return false;
+            if (Gold < goldCost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
+            Gold -= goldCost;
             GoldChanged?.Invoke(Gold);
             return true;
         }

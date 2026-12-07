@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -94,6 +96,78 @@ namespace Pachari.Tests
             // times than once a frame.
             for (int frame = 0; frame < 240; frame++) combat.Tick(1f / 60f);
             Assert.That(redraws, Is.InRange(1, 20));
+        }
+
+        [Test]
+        public void AutoHealOnlyConsumesTheSelectedPotionFromTheBank()
+        {
+            var skills = new PlayerSkills();
+            var inventory = new Inventory();
+            var equipment = new EquipmentLoadout();
+            var combat = new CombatManager(skills, inventory, equipment, database);
+            var potion = database.FindItem("grand_health_potion");
+            Assert.IsNotNull(potion);
+            Assert.Greater(potion.HealingAmount, 0);
+            inventory.Add(potion.Id, 5);
+            typeof(CombatManager).GetField("playerHealth", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(combat, 9);
+            var autoHeal = typeof(CombatManager).GetMethod("AutoDrinkPotions", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            autoHeal.Invoke(combat, null);
+            Assert.AreEqual(9, combat.PlayerHealth, "Banked potions must not auto-heal until this potion type is equipped.");
+            Assert.AreEqual(5, inventory.Count(potion.Id));
+
+            Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Potion, potion));
+            Assert.AreEqual(5, inventory.Count(potion.Id), "Selecting a potion type should leave the stack in the bank.");
+            autoHeal.Invoke(combat, null);
+            Assert.AreEqual(combat.PlayerMaximumHealth, combat.PlayerHealth);
+            Assert.AreEqual(4, inventory.Count(potion.Id));
+        }
+
+        [Test]
+        public void DefeatedEnemyStaysAtZeroUntilItsRespawnDelayPasses()
+        {
+            var combat = new CombatManager(new PlayerSkills(), new Inventory(), new EquipmentLoadout(), database);
+            CombatAreaDefinition area = null;
+            foreach (var candidate in database.CombatAreas)
+                if (candidate != null && candidate.Enemies.Count > 0 && combat.CanEnter(candidate.RequiredLevel))
+                { area = candidate; break; }
+            Assert.IsNotNull(area);
+            var enemy = area.Enemies[0];
+            Assert.IsTrue(combat.StartAreaCombat(area, enemy, "melee"));
+
+            int guard = 0;
+            while (!combat.IsEnemyDefeated && combat.IsActive && guard++ < 2400) combat.Tick(.05f);
+            Assert.IsTrue(combat.IsEnemyDefeated, "The test enemy should be defeated before the timeout.");
+            Assert.AreEqual(0, combat.EnemyHealth);
+            Assert.IsTrue(combat.IsEnemyRespawning);
+
+            combat.Tick(1f);
+            Assert.AreEqual(0, combat.EnemyHealth, "The enemy should remain visibly defeated during the delay.");
+            combat.Tick(CombatManager.EnemyRespawnDelaySeconds);
+            Assert.IsFalse(combat.IsEnemyDefeated);
+            Assert.Greater(combat.EnemyHealth, 0);
+        }
+
+        [Test]
+        public void MerchantCharmHasLimitedStockAndChargesItsListedGoldPrice()
+        {
+            var save = new SaveData
+            {
+                profileName = "Merchant Test",
+                createdUtcTicks = System.DateTime.UtcNow.Ticks,
+                gold = 1_000_000
+            };
+            var session = GameSession.FromSave(0, save, database);
+            var charm = database.FindItem("gloamward_charm");
+            Assert.IsNotNull(charm, "The merchant-only charm must be in the item catalog.");
+            Assert.IsTrue(charm.Fits("combat", EquipmentSlot.Charm));
+            session.Merchant.ForceAppear();
+
+            Assert.IsTrue(session.Merchant.TryPurchase(charm.Id, session));
+            Assert.AreEqual(625_000, session.Gold);
+            Assert.AreEqual(1, session.Inventory.Count(charm.Id));
+            Assert.IsFalse(session.Merchant.TryPurchase(charm.Id, session), "One-of-a-kind stock must not be sold twice.");
+            Assert.AreEqual(0, System.Linq.Enumerable.First(session.Merchant.Offers, offer => offer.Item.Id == charm.Id).StockRemaining);
         }
     }
 }
