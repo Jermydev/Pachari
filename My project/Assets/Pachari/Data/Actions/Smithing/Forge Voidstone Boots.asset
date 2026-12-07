@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Forge Voidstone Boots
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: smithing.voidstone_boots
+  displayName: Forge Voidstone Boots
+  skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
+  requiredLevel: 88
+  duration: 3
+  xp: 104
+  item: {fileID: 11400000, guid: 77b7cd2e4f33de24c88be3ffbf775c9c, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: a0729006d0d61d4429280a9d218fdc66, type: 2}
+    quantity: 4
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Voidstone Gear

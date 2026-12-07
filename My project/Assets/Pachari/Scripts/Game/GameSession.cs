@@ -23,15 +23,22 @@ namespace Pachari.Game
         public ActionRunner Runner { get; }
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
+        public string FoodBuffSkillId { get; private set; } = "";
+        public int FoodBuffXpPercent { get; private set; }
+        public int FoodBuffActionSpeedPercent { get; private set; }
+        public float FoodBuffRemainingSeconds { get; private set; }
+        public event Action FoodBuffChanged;
 
         private GameSession(int slot, string profileName, DateTime createdUtc, SkillDatabase database)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
-            Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop());
+            Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
+                FoodXpBonusPercent, FoodActionSpeedBonusPercent);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database);
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner);
             Merchant = new TravelingMerchant(database);
-            Quests = new QuestJournal(Skills, AddGold);
+            Quests = new QuestJournal(Skills, Inventory, database, AddGold);
+            Farming.Harvested += Quests.RecordItemProduced;
             Runner.Completed += Quests.RecordAction;
             Combat.EnemyDefeated += Quests.RecordEnemyDefeat;
         }
@@ -50,6 +57,7 @@ namespace Pachari.Game
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database);
             session.Gold = Math.Max(0, data.gold);
+            session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
             if (data.equipment != null)
@@ -65,7 +73,9 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
+            session.Farming.Harvested -= session.Quests.RecordItemProduced;
             session.Farming = new PassiveFarming(session.Skills, session.Inventory, session.Equipment, database, data.farmingPlots);
+            session.Farming.Harvested += session.Quests.RecordItemProduced;
             if (data.version < SaveData.CurrentVersion)
             {
                 var starterCrop = database?.Get("farming")?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
@@ -85,6 +95,53 @@ namespace Pachari.Game
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
             return true;
+        }
+
+        public bool ConsumeFood(string itemId, SkillDatabase database)
+        {
+            var food = database != null ? database.FindItem(itemId) : null;
+            if (food == null || !food.HasSkillBuff || Inventory.Count(itemId) <= 0 || !Inventory.TryRemove(itemId, 1)) return false;
+            FoodBuffSkillId = food.SkillBuffSkillId;
+            FoodBuffXpPercent = food.SkillBuffXpPercent;
+            FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
+            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds;
+            FoodBuffChanged?.Invoke();
+            return true;
+        }
+
+        public void TickFoodBuff(float deltaSeconds)
+        {
+            if (FoodBuffRemainingSeconds <= 0 || deltaSeconds <= 0) return;
+            FoodBuffRemainingSeconds = Math.Max(0, FoodBuffRemainingSeconds - deltaSeconds);
+            if (FoodBuffRemainingSeconds > 0) return;
+            FoodBuffSkillId = "";
+            FoodBuffXpPercent = FoodBuffActionSpeedPercent = 0;
+            FoodBuffChanged?.Invoke();
+        }
+
+        public string FoodBuffSummary(SkillDatabase database)
+        {
+            if (FoodBuffRemainingSeconds <= 0 || string.IsNullOrEmpty(FoodBuffSkillId)) return "No active meal buff";
+            string skillName = database?.Get(FoodBuffSkillId)?.DisplayName ?? FoodBuffSkillId;
+            var remaining = TimeSpan.FromSeconds(Math.Ceiling(FoodBuffRemainingSeconds));
+            return $"Active meal: +{FoodBuffXpPercent}% {skillName} XP · {FoodBuffActionSpeedPercent}% faster · {remaining.Minutes:D2}:{remaining.Seconds:D2} left";
+        }
+
+        private int FoodXpBonusPercent(string skillId) =>
+            FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffXpPercent : 0;
+
+        private int FoodActionSpeedBonusPercent(string skillId) =>
+            FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffActionSpeedPercent : 0;
+
+        private void RestoreFoodBuff(SaveData data)
+        {
+            if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
+            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
+            FoodBuffRemainingSeconds = (float)Math.Max(0, data.foodBuffRemainingSeconds - elapsed);
+            if (FoodBuffRemainingSeconds <= 0) return;
+            FoodBuffSkillId = data.foodBuffSkillId;
+            FoodBuffXpPercent = Math.Max(0, data.foodBuffXpPercent);
+            FoodBuffActionSpeedPercent = Math.Max(0, data.foodBuffActionSpeedPercent);
         }
 
         public bool BuyShopOffer(string itemId, int purchaseCount, SkillDatabase database)
@@ -116,6 +173,9 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>Developer-only test grant; the UI that exposes this is hidden outside debug builds.</summary>
+        public void AddTestGold(long amount) => AddGold(amount);
+
         private void AddGold(long amount)
         {
             if (amount <= 0) return;
@@ -127,7 +187,8 @@ namespace Pachari.Game
         {
             var data = new SaveData { profileName = ProfileName, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
                 lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
-                actionElapsed = Runner.Elapsed };
+                actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
+                foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });
             foreach (var (id, count) in Inventory.All) data.items.Add(new ItemCountEntry { id = id, count = count });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);

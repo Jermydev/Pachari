@@ -21,5 +21,11 @@ MonoBehaviour:
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  healingAmount: 0
+  skillBuffSkillId: smithing
+  skillBuffXpPercent: 6
+  skillBuffActionSpeedPercent: 2
+  skillBuffDurationSeconds: 390
   combatPower: 0
   combatGuard: 0

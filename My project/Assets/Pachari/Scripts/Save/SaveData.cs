@@ -5,7 +5,7 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
@@ -20,6 +20,10 @@ namespace Pachari.Save
         public System.Collections.Generic.List<TownBuildingEntry> town = new();
         public string currentActionId;
         public double actionElapsed;
+        public string foodBuffSkillId;
+        public int foodBuffXpPercent;
+        public int foodBuffActionSpeedPercent;
+        public float foodBuffRemainingSeconds;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

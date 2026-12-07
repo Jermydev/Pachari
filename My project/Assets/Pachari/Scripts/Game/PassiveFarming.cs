@@ -18,6 +18,7 @@ namespace Pachari.Game
         private readonly List<FarmingPlotEntry> plots = new();
 
         public event Action Changed;
+        public event Action<string, long> Harvested;
         public int PlotCount => PlotUnlockLevels.Length;
         public IReadOnlyList<FarmingCropDefinition> Crops => database?.Get("farming")?.Crops ?? Array.Empty<FarmingCropDefinition>();
         public int UnlockedPlotCount
@@ -109,6 +110,7 @@ namespace Pachari.Game
                     continue; // Leave it ready so it automatically resumes when bank space is available.
 
                 inventory.Add(crop.ProduceItem.Id, produceAmount);
+                Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
                 if (seedAmount > 0) inventory.Add(crop.SeedItem.Id, seedAmount);
                 int xpPercent = Math.Clamp(equipment?.SkillXpBonusPercent("farming", database) ?? 0, 0, 100);
                 long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);

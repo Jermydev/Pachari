@@ -33,6 +33,9 @@ namespace Pachari.Items
         /// <summary>Raised after a count changes: (itemId, newCount).</summary>
         public event Action<string, long> Changed;
 
+        /// <summary>Raised only when items are added: (itemId, amountAdded, newCount).</summary>
+        public event Action<string, long, long> ItemAdded;
+
         public long Count(string itemId) =>
             itemId != null && counts.TryGetValue(itemId, out var n) ? n : 0;
 
@@ -59,6 +62,7 @@ namespace Pachari.Items
             long n = Count(itemId) + amount;
             counts[itemId] = n;
             Changed?.Invoke(itemId, n);
+            ItemAdded?.Invoke(itemId, amount, n);
             return true;
         }
 

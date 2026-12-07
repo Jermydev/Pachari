@@ -17,7 +17,7 @@ MonoBehaviour:
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
   requiredLevel: 1
   duration: 3
-  xp: 9
+  xp: 10
   item: {fileID: 11400000, guid: b00895962c5e447a8f03b3931bf856e9, type: 2}
   quantity: 1
   ingredients:
@@ -25,4 +25,4 @@ MonoBehaviour:
     quantity: 5
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: 
+  category: Bows

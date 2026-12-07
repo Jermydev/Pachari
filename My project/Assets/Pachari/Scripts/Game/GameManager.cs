@@ -95,6 +95,7 @@ namespace Pachari.Game
         private void Update()
         {
             if (Current == null) return;
+            Current.TickFoodBuff(Time.deltaTime);
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             Current.Combat.Tick(Time.deltaTime);

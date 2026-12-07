@@ -26,6 +26,7 @@
                             <ui:Button name="debug-town-reset" text="Reset level" tooltip="Put the selected building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-reset-all" text="Reset town" tooltip="Put every building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
+                            <ui:Button name="debug-add-gold" text="+1M Gold" tooltip="Developer test: add 1,000,000 gold" class="button debug__button debug__button--gold" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -132,8 +133,10 @@
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
-                        <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
-                        <ui:VisualElement name="action-list" class="actions" />
+                        <ui:VisualElement name="actions-browser" class="actions-browser">
+                            <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
+                            <ui:VisualElement name="action-list" class="actions" />
+                        </ui:VisualElement>
                         <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>
                     <ui:VisualElement name="farming-panel" class="farming-panel">
@@ -181,7 +184,11 @@
                             <ui:Label name="bank-item-name" text="" class="bank__item-name" />
                         </ui:VisualElement>
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
-                        <ui:Button name="bank-sell" text="Sell all" class="button button--primary bank__sell-button" />
+                        <ui:Label name="bank-food-buff" text="No active meal buff" class="bank__food-buff" />
+                        <ui:VisualElement class="bank__item-actions">
+                            <ui:Button name="bank-use-food" text="Eat for buff" class="button bank__use-food" style="display: none;" />
+                            <ui:Button name="bank-sell" text="Sell all" class="button button--primary bank__sell-button" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="camp-view" class="detail camp">
@@ -224,14 +231,33 @@
                 <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
-                            <ui:Label text="Quests" class="detail__name" />
-                            <ui:Label text="Accept a contract, make progress while you play, then claim its reward." class="side-view__intro" />
+                                <ui:Label text="Quest Board" class="detail__name" />
+                                <ui:Label text="Follow the chapters, prepare the settlement, and earn your place beyond the frontier." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>
-                    <ui:ScrollView name="quest-list" class="side-view__list" />
+                    <ui:VisualElement class="quest-board-sign">
+                        <ui:Label text="PACHARI GUILD  /  NOTICE BOARD" class="quest-board-sign__title" />
+                        <ui:Label text="Fresh contracts from across the Greenwood" class="quest-board-sign__subtitle" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="quest-board-frame">
+                        <ui:VisualElement class="quest-board-controls">
+                            <ui:Label name="quest-act-banner" text="ACT 1 / THE GREENWOOD PROMISE" class="quest-act-banner" />
+                            <ui:VisualElement class="quest-tabs">
+                                <ui:Button name="quest-tab-active" text="Active" class="quest-tab quest-tab--selected" />
+                                <ui:Button name="quest-tab-all" text="All Quests" class="quest-tab" />
+                                <ui:Button name="quest-tab-completed" text="Completed" class="quest-tab" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="quest-board-status" text="Your current trail is shown here. Finished contracts move to Completed." class="quest-board-status" />
+                        <ui:ScrollView name="quest-list" class="side-view__list quest-board-list" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="shop-view" class="detail side-view shop-view" style="display: none;">
+                    <ui:VisualElement class="shop-sign">
+                        <ui:Label text="WAYFARER'S" class="shop-sign__title" />
+                        <ui:Label text="SUPPLIES  ·  GEAR  ·  GOODS" class="shop-sign__subtitle" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                             <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
@@ -300,6 +326,8 @@
                 <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <ui:VisualElement name="item-toast-stack" class="item-toast-stack" picking-mode="Ignore" />
 
         <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
             <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />

@@ -21,7 +21,11 @@ MonoBehaviour:
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
-  requiredSkillLevel: 1
+  requiredSkillLevel: 50
   healingAmount: 0
-  combatPower: 5
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 18
   combatGuard: 0

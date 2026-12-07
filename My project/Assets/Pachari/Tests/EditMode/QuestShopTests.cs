@@ -49,15 +49,65 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Quests.TryAccept(questId));
             Assert.IsFalse(session.Quests.TryAccept(questId), "An accepted quest cannot be accepted twice");
             Assert.IsTrue(session.Runner.TryStart(chop));
-            Assert.AreEqual(5, session.Runner.Tick(5));
-            Assert.AreEqual(5, session.Quests.GetProgress(questId).progress);
+            Assert.AreEqual(20, session.Runner.Tick(20));
+            Assert.AreEqual(20, session.Quests.GetProgress(questId).progress);
+            Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == questId),
+                "A reward-ready quest stays in Active until its reward is claimed");
+            Assert.IsTrue(session.Quests.GetReadyToClaim().Any(q => q.Id == questId));
+            Assert.IsFalse(session.Quests.GetCompleted().Any(q => q.Id == questId),
+                "Completed is reserved for quests whose rewards have been claimed");
             Assert.IsTrue(session.Quests.TryClaim(questId));
+            Assert.IsFalse(session.Quests.GetActiveOrAvailable().Any(q => q.Id == questId));
+            Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == questId));
             Assert.IsFalse(session.Quests.TryClaim(questId), "Rewards cannot be claimed twice");
-            Assert.AreEqual(45, session.Gold);
+            Assert.AreEqual(110, session.Gold);
+            Assert.AreEqual(38, session.Inventory.Count(wood.Id), "The action output and quest reward are both banked");
 
             var restored = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
             Assert.IsTrue(restored.Quests.GetProgress(questId).claimed);
-            Assert.AreEqual(45, restored.Gold);
+            Assert.AreEqual(110, restored.Gold);
+        }
+
+        [Test]
+        public void QuestChainUnlocksInOrderAndActTwoWaitsForFinaleClaim()
+        {
+            var session = GameSession.CreateNew(0, "Quest chain test", DateTime.UtcNow, database);
+            const string first = "quest.woodcutting.first-chips";
+            const string second = "quest.mining.first-vein";
+            const string actTwo = "quest.act2.deep-veins";
+
+            Assert.IsTrue(session.Quests.TryAccept(first));
+            Assert.IsFalse(session.Quests.TryAccept(second), "The next chain step stays sealed until its prerequisite is claimed");
+            Assert.IsFalse(session.Quests.TryAccept(actTwo), "Act 2 stays sealed while Act 1 is in progress");
+
+            Assert.IsTrue(session.Runner.TryStart(chop));
+            Assert.AreEqual(20, session.Runner.Tick(20));
+            Assert.IsTrue(session.Quests.GetReadyToClaim().Any(q => q.Id == first));
+            Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == first));
+            Assert.IsFalse(session.Quests.GetCompleted().Any(q => q.Id == first));
+            Assert.IsTrue(session.Quests.TryClaim(first));
+            Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == first));
+            Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == second));
+            Assert.IsTrue(session.Quests.TryAccept(second));
+            Assert.AreEqual(1, session.Quests.CurrentActNumber);
+        }
+
+        [Test]
+        public void PreviouslyClaimedQuestStaysInCompletedAfterItsGoalChanges()
+        {
+            var session = GameSession.CreateNew(0, "Legacy quest test", DateTime.UtcNow, database);
+            var legacyEntry = new QuestProgressEntry
+            {
+                id = "quest.woodcutting.first-chips",
+                progress = 5,
+                accepted = true,
+                claimed = true
+            };
+            session.Quests.Restore(new[] { legacyEntry });
+
+            Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == legacyEntry.id),
+                "A claimed reward is the completion record even when a newer version raised the target");
+            Assert.IsFalse(session.Quests.GetActiveOrAvailable().Any(q => q.Id == legacyEntry.id));
         }
 
         [Test]

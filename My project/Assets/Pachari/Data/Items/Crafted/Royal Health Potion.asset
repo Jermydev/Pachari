@@ -23,5 +23,9 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   healingAmount: 260
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0

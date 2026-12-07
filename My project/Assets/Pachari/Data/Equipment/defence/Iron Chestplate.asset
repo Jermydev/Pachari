@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: iron_chestplate
   displayName: Iron Chestplate
-  baseValue: 18
+  baseValue: 44
   icon: {fileID: 2800000, guid: 81b0f3572d59dcb42845e744d8a06d9a, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
-  requiredSkillLevel: 1
+  requiredSkillLevel: 30
   healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
   combatPower: 0
-  combatGuard: 3
+  combatGuard: 13

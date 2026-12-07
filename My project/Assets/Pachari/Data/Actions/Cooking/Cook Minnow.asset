@@ -17,7 +17,7 @@ MonoBehaviour:
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 1
   duration: 3
-  xp: 12
+  xp: 14
   item: {fileID: 11400000, guid: eccc8fc2e3e147d1bd5ff9a44d9c51a2, type: 2}
   quantity: 1
   ingredients:
@@ -25,4 +25,4 @@ MonoBehaviour:
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: 
+  category: Simple Meals

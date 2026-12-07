@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>Creates the first usable crafting/combat loop, skill kits and soft skill backdrops.</summary>
-    public static class ProgressionContentGenerator
+    public static partial class ProgressionContentGenerator
     {
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
@@ -217,6 +217,7 @@ namespace Pachari.Editor
                 skill.EditorSetEquipment(equipment[skill.Id]);
                 EditorUtility.SetDirty(skill);
             }
+            GenerateCraftingContent(skills, itemIndex);
             if (skills.TryGetValue("fishing", out var fishingSkill))
             {
                 const string fisherPath = "Assets/Pachari/Art/Characters/fisherman.png";
@@ -477,9 +478,11 @@ namespace Pachari.Editor
             bool fish = id.Contains("fish") || id.StartsWith("raw_") || id.StartsWith("cooked_");
             bool crop = id.Contains("seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id);
             bool mineral = id.Contains("ore") || id.Contains("bar") || id.Contains("shard") || id.Contains("sigil");
+            bool projectile = id.Contains("arrow") || id.Contains("bolt");
+            bool heartyFood = new[] { "pie", "stew", "chowder", "roast", "banquet", "medley", "pasty" }.Any(id.Contains);
             bool wood = id.Contains("logs") || id.Contains("pelt") || id.Contains("hide");
-            bool gear = id.Contains("blade") || id.Contains("sword") || id.Contains("helmet") || id.Contains("helm") || id.Contains("chestplate") || id.Contains("leggings") || id.Contains("boots") || id.Contains("bow") || id.Contains("staff") || id.Contains("_kit") || id.Contains("coat") || id.Contains("hood") || id.Contains("tunic") || id.Contains("greaves") || id.Contains("hauberk") || id.Contains("apron");
-            Color primary = fish ? C(93, 166, 190) : crop ? C(204, 171, 70) : mineral ? C(126, 151, 176) : wood ? C(135, 88, 55) : gear ? C(202, 205, 211) : id.Contains("coin") || id.Contains("crest") ? C(224, 170, 67) : C(145, 168, 109);
+            bool gear = id.Contains("blade") || id.Contains("sword") || id.Contains("spear") || id.Contains("helmet") || id.Contains("helm") || id.Contains("chestplate") || id.Contains("leggings") || id.Contains("boots") || id.Contains("bow") || id.Contains("crossbow") || id.Contains("staff") || id.Contains("_kit") || id.Contains("coat") || id.Contains("hood") || id.Contains("tunic") || id.Contains("greaves") || id.Contains("hauberk") || id.Contains("apron");
+            Color primary = fish ? C(93, 166, 190) : heartyFood ? C(200, 130, 64) : crop ? C(204, 171, 70) : mineral ? C(126, 151, 176) : wood ? C(135, 88, 55) : gear ? C(202, 205, 211) : id.Contains("coin") || id.Contains("crest") ? C(224, 170, 67) : C(145, 168, 109);
             void Rect(int x0, int y0, int x1, int y1, Color color)
             { for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (x >= 0 && x < size && y >= 0 && y < size) pixels[y * size + x] = color; }
             if (fish)
@@ -493,6 +496,18 @@ namespace Pachari.Editor
                 Rect(14, 8, 18, 26, dark); Rect(15, 11, 17, 25, accent); Rect(8, 10, 15, 15, dark); Rect(9, 11, 14, 14, accent);
                 Rect(17, 8, 24, 13, dark); Rect(18, 9, 23, 12, accent); Rect(11, 23, 21, 27, mid);
                 Rect(12, 18, 20, 23, primary); Rect(13, 16, 19, 24, primary);
+            }
+            else if (projectile)
+            {
+                Rect(7, 15, 23, 18, dark); Rect(21, 13, 27, 16, dark); Rect(21, 17, 27, 20, dark);
+                Rect(9, 15, 23, 17, primary); Rect(7, 14, 10, 18, light);
+                Rect(13, 12, 15, 20, mid); Rect(16, 12, 18, 20, light);
+            }
+            else if (heartyFood)
+            {
+                Rect(7, 12, 25, 24, dark); Rect(9, 11, 23, 22, primary);
+                Rect(11, 9, 21, 13, light); Rect(13, 14, 18, 18, C(238, 194, 103));
+                Rect(8, 24, 24, 27, mid);
             }
             else if (mineral)
             {

@@ -1,3 +1,4 @@
+using System;
 using Pachari.Items;
 using UnityEngine;
 
@@ -11,10 +12,14 @@ namespace Pachari.Skills
         private readonly EquipmentLoadout equipment;
         private readonly SkillDatabase database;
         private readonly System.Action beforeStart;
+        private readonly Func<string, int> foodXpBonus;
+        private readonly Func<string, int> foodActionSpeedBonus;
 
         public SkillAction Current { get; private set; }
         public double Elapsed { get; private set; }
-        public float CurrentDuration => Current == null ? 0 : Mathf.Max(0.1f, Current.Duration * (1f - Mathf.Clamp(equipment?.ActionSpeedBonusPercent(Current.Skill.Id, database) ?? 0, 0, 80) / 100f));
+        public float CurrentDuration => Current == null ? 0 : Mathf.Max(0.1f, Current.Duration *
+            (1f - Mathf.Clamp((equipment?.ActionSpeedBonusPercent(Current.Skill.Id, database) ?? 0) +
+                              (foodActionSpeedBonus?.Invoke(Current.Skill.Id) ?? 0), 0, 80) / 100f));
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
         public event System.Action<SkillAction> CurrentChanged;
         public event System.Action<SkillAction, int> Completed;
@@ -22,8 +27,11 @@ namespace Pachari.Skills
         public event System.Action<SkillAction> MaterialsMissing;
 
         public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null,
-            System.Action beforeStart = null)
-        { this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database; this.beforeStart = beforeStart; }
+            System.Action beforeStart = null, Func<string, int> foodXpBonus = null, Func<string, int> foodActionSpeedBonus = null)
+        {
+            this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
+            this.beforeStart = beforeStart; this.foodXpBonus = foodXpBonus; this.foodActionSpeedBonus = foodActionSpeedBonus;
+        }
 
         public bool HasRoomFor(SkillAction action) => action == null || action.Item == null || inventory.CanAdd(action.Item.Id);
         public bool HasMaterials(SkillAction action)
@@ -72,11 +80,13 @@ namespace Pachari.Skills
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null) inventory.TryRemove(ingredient.item.Id, completions * System.Math.Max(1, ingredient.quantity));
 
-            int xpPercent = equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0;
+            int xpPercent = (equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0) +
+                            (foodXpBonus?.Invoke(action.Skill.Id) ?? 0);
             skills.AddXp(action.Skill.Id, BoostedAmount(completions, action.Xp, xpPercent));
             if (action.SecondaryXpSkill != null)
             {
-                int secondaryBonus = equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0;
+                int secondaryBonus = (equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0) +
+                                     (foodXpBonus?.Invoke(action.SecondaryXpSkill.Id) ?? 0);
                 skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(completions, action.SecondaryXp, secondaryBonus));
             }
 

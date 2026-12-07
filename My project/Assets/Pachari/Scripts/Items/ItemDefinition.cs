@@ -1,3 +1,4 @@
+using Pachari.Skills;
 using UnityEngine;
 
 namespace Pachari.Items
@@ -24,6 +25,10 @@ namespace Pachari.Items
         [SerializeField, Min(1)] private int requiredSkillLevel = 1;
         [Header("Consumable effects")]
         [SerializeField, Min(0)] private int healingAmount;
+        [SerializeField] private string skillBuffSkillId;
+        [SerializeField, Range(0, 50)] private int skillBuffXpPercent;
+        [SerializeField, Range(0, 40)] private int skillBuffActionSpeedPercent;
+        [SerializeField, Min(0)] private int skillBuffDurationSeconds;
         [Header("Combat stats (optional)")]
         [SerializeField, Min(0)] private int combatPower;
         [SerializeField, Min(0)] private int combatGuard;
@@ -41,6 +46,12 @@ namespace Pachari.Items
         public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
         public int HealingAmount => Mathf.Max(0, healingAmount);
+        public string SkillBuffSkillId => skillBuffSkillId ?? "";
+        public int SkillBuffXpPercent => Mathf.Max(0, skillBuffXpPercent);
+        public int SkillBuffActionSpeedPercent => Mathf.Max(0, skillBuffActionSpeedPercent);
+        public int SkillBuffDurationSeconds => Mathf.Max(0, skillBuffDurationSeconds);
+        public bool HasSkillBuff => !string.IsNullOrEmpty(SkillBuffSkillId) && SkillBuffDurationSeconds > 0 &&
+                                    (SkillBuffXpPercent > 0 || SkillBuffActionSpeedPercent > 0);
         public int CombatPower => combatPower;
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
@@ -58,6 +69,8 @@ namespace Pachari.Items
             skillXpBonusPercent = actionSpeedBonusPercent = yieldBonusPercent = 0;
             requiredSkillLevel = 1;
             healingAmount = 0;
+            skillBuffSkillId = "";
+            skillBuffXpPercent = skillBuffActionSpeedPercent = skillBuffDurationSeconds = 0;
             combatPower = combatGuard = 0;
         }
 
@@ -77,6 +90,14 @@ namespace Pachari.Items
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
+        public void EditorSetRequiredSkillLevel(int level) => requiredSkillLevel = Mathf.Clamp(level, 1, XpTable.MaxLevel);
+        public void EditorSetSkillBuff(string skillId, int xpPercent, int actionSpeedPercent, int durationSeconds)
+        {
+            skillBuffSkillId = skillId ?? "";
+            skillBuffXpPercent = Mathf.Clamp(xpPercent, 0, 50);
+            skillBuffActionSpeedPercent = Mathf.Clamp(actionSpeedPercent, 0, 40);
+            skillBuffDurationSeconds = Mathf.Max(0, durationSeconds);
+        }
         public void EditorSetValue(int value) => baseValue = Mathf.Max(0, value);
 #endif
     }

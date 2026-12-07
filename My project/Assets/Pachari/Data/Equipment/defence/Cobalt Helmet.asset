@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Cobalt Helmet
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: cobalt_helmet
+  displayName: Cobalt Helmet
+  baseValue: 116
+  icon: {fileID: 2800000, guid: fddb74e080d0519438f50ff3e7ab26b1, type: 3}
+  equipmentSkillId: defence
+  equipmentSlot: 0
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 3
+  yieldBonusPercent: 1
+  requiredSkillLevel: 80
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 37

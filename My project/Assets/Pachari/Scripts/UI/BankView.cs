@@ -17,7 +17,8 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button sellButton;
+        private readonly Button sellButton, useFoodButton;
+        private readonly Label foodBuffStatus;
         private readonly List<SlotView> slotViews = new();
 
         private sealed class SlotView
@@ -30,6 +31,8 @@ namespace Pachari.UI
         private Inventory inventory;
         private SkillDatabase database;
         private Func<string, long, bool> sellItem;
+        private Func<string, bool> useFood;
+        private Func<string> getFoodBuffSummary;
         private string selectedItemId;
 
         public BankView(VisualElement root)
@@ -42,6 +45,9 @@ namespace Pachari.UI
             itemName = root.Q<Label>("bank-item-name");
             itemInfo = root.Q<Label>("bank-item-info");
             itemIcon = root.Q<Image>("bank-item-icon");
+            foodBuffStatus = root.Q<Label>("bank-food-buff");
+            useFoodButton = root.Q<Button>("bank-use-food");
+            if (useFoodButton != null) useFoodButton.clicked += UseSelectedFood;
             sellButton = root.Q<Button>("bank-sell");
             sellButton.clicked += SellSelectedStack;
         }
@@ -52,12 +58,15 @@ namespace Pachari.UI
             set { root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (value) Refresh(); }
         }
 
-        public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null)
+        public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null,
+            Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null)
         {
             Unbind();
             inventory = newInventory;
             database = newDatabase;
             sellItem = onSellItem;
+            useFood = onUseFood;
+            getFoodBuffSummary = foodBuffSummary;
             selectedItemId = null;
             inventory.Changed += OnChanged;
 
@@ -93,6 +102,8 @@ namespace Pachari.UI
             if (inventory != null) inventory.Changed -= OnChanged;
             inventory = null;
             sellItem = null;
+            useFood = null;
+            getFoodBuffSummary = null;
         }
 
         // One action completion changes several counts (ingredients out, output in): the grid is
@@ -165,9 +176,11 @@ namespace Pachari.UI
 
         private void RefreshSelectedItem()
         {
+            RefreshFoodBuffStatus();
             if (selectedItemId == null)
             {
                 SetIcon(itemIcon, null);
+                if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
                 sellButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
@@ -189,7 +202,22 @@ namespace Pachari.UI
                 info += $"\nGathered with {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
                 info += $"\nGear for {owner.DisplayName}";
+            if (item != null && item.HasSkillBuff)
+            {
+                string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
+                info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
+            }
             itemInfo.text = info;
+            bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
+            if (useFoodButton != null)
+            {
+                useFoodButton.style.display = canUseFood ? DisplayStyle.Flex : DisplayStyle.None;
+                if (canUseFood)
+                {
+                    string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
+                    useFoodButton.text = $"Eat · {skillName} buff";
+                }
+            }
             bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null;
             sellButton.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
             if (!canSell || sellArmedFor != selectedItemId) sellArmedFor = null;
@@ -201,6 +229,20 @@ namespace Pachari.UI
                     ? $"Click again to sell {n:N0} for {total:N0} gold"
                     : $"Sell all · {total:N0} gold";
             }
+        }
+
+        public void RefreshFoodBuffStatus()
+        {
+            if (foodBuffStatus == null) return;
+            string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : "No active meal buff";
+            foodBuffStatus.text = summary;
+            foodBuffStatus.EnableInClassList("bank__food-buff--active", !string.IsNullOrEmpty(summary) && summary != "No active meal buff");
+        }
+
+        private void UseSelectedFood()
+        {
+            if (selectedItemId == null || useFood == null || !useFood(selectedItemId)) return;
+            Refresh();
         }
 
         // Selling can't be undone, so the first click only arms the button; a second click within

@@ -1,12 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    public enum QuestObjectiveKind { SkillActions, EnemyDefeats }
+    public enum QuestObjectiveKind { SkillActions, EnemyDefeats, ItemProduced }
+    public enum QuestJournalView { Active, All, Completed }
+
+    public sealed class QuestItemReward
+    {
+        public IReadOnlyList<string> ItemIds { get; }
+        public long Quantity { get; }
+
+        public QuestItemReward(long quantity, params string[] itemIds)
+        {
+            ItemIds = itemIds ?? Array.Empty<string>();
+            Quantity = Math.Max(1, quantity);
+        }
+    }
 
     public sealed class QuestDefinition
     {
@@ -15,51 +29,121 @@ namespace Pachari.Game
         public string Description { get; }
         public QuestObjectiveKind Objective { get; }
         public string SkillId { get; }
+        public string TargetItemId { get; }
+        public string TargetEnemyId { get; }
         public int Goal { get; }
+        public int ActNumber { get; }
+        public string ActTitle { get; }
+        public string Questline { get; }
+        public int Step { get; }
+        public string PrerequisiteQuestId { get; }
+        public string RequiredSkillId { get; }
+        public int RequiredSkillLevel { get; }
+        public bool IsActFinal { get; }
         public int GoldReward { get; }
         public string XpSkillId { get; }
         public int XpReward { get; }
+        public IReadOnlyList<QuestItemReward> ItemRewards { get; }
+        public int ActGoldReward { get; }
+        public string ActXpSkillId { get; }
+        public int ActXpReward { get; }
+        public IReadOnlyList<QuestItemReward> ActItemRewards { get; }
 
         public QuestDefinition(string id, string title, string description, QuestObjectiveKind objective,
-            string skillId, int goal, int goldReward, string xpSkillId, int xpReward)
+            string skillId, int goal, int goldReward, string xpSkillId, int xpReward,
+            int actNumber, string actTitle, string questline, int step, string prerequisiteQuestId = null,
+            string requiredSkillId = null, int requiredSkillLevel = 1, string targetItemId = null,
+            string targetEnemyId = null, bool isActFinal = false, QuestItemReward[] itemRewards = null,
+            int actGoldReward = 0, string actXpSkillId = null, int actXpReward = 0,
+            QuestItemReward[] actItemRewards = null)
         {
             Id = id; Title = title; Description = description; Objective = objective; SkillId = skillId;
-            Goal = Math.Max(1, goal); GoldReward = Math.Max(0, goldReward); XpSkillId = xpSkillId; XpReward = Math.Max(0, xpReward);
+            Goal = Math.Max(1, goal); GoldReward = Math.Max(0, goldReward); XpSkillId = xpSkillId;
+            XpReward = Math.Max(0, xpReward); ActNumber = Math.Max(1, actNumber); ActTitle = actTitle;
+            Questline = questline; Step = Math.Max(1, step); PrerequisiteQuestId = prerequisiteQuestId;
+            RequiredSkillId = requiredSkillId; RequiredSkillLevel = Math.Max(1, requiredSkillLevel);
+            TargetItemId = targetItemId; TargetEnemyId = targetEnemyId; IsActFinal = isActFinal;
+            ItemRewards = itemRewards ?? Array.Empty<QuestItemReward>(); ActGoldReward = Math.Max(0, actGoldReward);
+            ActXpSkillId = actXpSkillId; ActXpReward = Math.Max(0, actXpReward);
+            ActItemRewards = actItemRewards ?? Array.Empty<QuestItemReward>();
         }
     }
 
-    /// <summary>Small persistent starter quest journal driven by completed actions and combat defeats.</summary>
+    /// <summary>Persistent act-based quest chain, progressed by gathering/crafting, farming and combat.</summary>
     public sealed class QuestJournal
     {
-        private static readonly IReadOnlyList<QuestDefinition> StarterQuests = new[]
-        {
-            new QuestDefinition("quest.woodcutting.first-chips", "First Chips", "Complete 5 woodcutting actions.", QuestObjectiveKind.SkillActions, "woodcutting", 5, 45, "woodcutting", 160),
-            new QuestDefinition("quest.mining.first-vein", "A Vein of Your Own", "Complete 5 mining actions.", QuestObjectiveKind.SkillActions, "mining", 5, 45, "mining", 160),
-            new QuestDefinition("quest.fishing.cast-and-catch", "Cast and Catch", "Complete 5 fishing actions.", QuestObjectiveKind.SkillActions, "fishing", 5, 40, "fishing", 140),
-            new QuestDefinition("quest.smithing.first-shift", "A Smith's First Shift", "Complete 3 smithing actions.", QuestObjectiveKind.SkillActions, "smithing", 3, 55, "smithing", 200),
-            new QuestDefinition("quest.combat.goblins-at-the-gate", "Goblins at the Gate", "Defeat 3 enemies in combat.", QuestObjectiveKind.EnemyDefeats, null, 3, 65, "melee", 180)
-        };
-
+        private static readonly IReadOnlyList<QuestDefinition> QuestDefinitions = BuildQuests();
         private readonly Dictionary<string, QuestProgressEntry> progress = new();
         private readonly PlayerSkills skills;
+        private readonly Inventory inventory;
+        private readonly SkillDatabase database;
         private readonly Action<long> awardGold;
         public event Action Changed;
-        public IReadOnlyList<QuestDefinition> Definitions => StarterQuests;
+        public string LastMessage { get; private set; } = "Follow the trail to unlock the next contract.";
+        public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
+        public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
+        public int CurrentActNumber => QuestDefinitions.Where(q => q.IsActFinal).OrderBy(q => q.ActNumber)
+            .FirstOrDefault(q => !IsClaimed(q.Id))?.ActNumber ?? QuestDefinitions.Max(q => q.ActNumber);
+        public bool CurrentActComplete => QuestDefinitions.Where(q => q.ActNumber == CurrentActNumber && q.IsActFinal)
+            .All(q => IsClaimed(q.Id));
 
-        public QuestJournal(PlayerSkills skills, Action<long> awardGold)
-        { this.skills = skills; this.awardGold = awardGold; }
+        public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold)
+        { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; }
 
         public QuestProgressEntry GetProgress(string questId) =>
             progress.TryGetValue(questId ?? "", out var entry) ? entry.Copy() : null;
 
-        public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
+        public IEnumerable<QuestDefinition> GetActiveOrAvailable()
+        {
+            foreach (var quest in QuestDefinitions)
+            {
+                var state = GetProgress(quest.Id);
+                if (state?.accepted == true && !state.claimed) yield return quest;
+                else if (state == null && IsActOpen(quest) && PrerequisiteClaimed(quest)) yield return quest;
+            }
+        }
+
+        public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
+        {
+            var state = GetProgress(q.Id);
+            return state != null && state.accepted && state.claimed;
+        });
+
+        public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q =>
+        {
+            var state = GetProgress(q.Id);
+            return state != null && state.accepted && !state.claimed && state.progress >= q.Goal;
+        });
+
+        public bool IsUnlocked(QuestDefinition quest) => quest != null && IsActOpen(quest) &&
+            PrerequisiteClaimed(quest) && (string.IsNullOrEmpty(quest.RequiredSkillId) ||
+            skills.GetLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel);
+
+        public string UnlockReason(QuestDefinition quest)
+        {
+            if (quest == null) return "Unknown contract.";
+            if (!IsActOpen(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
+            if (!PrerequisiteClaimed(quest))
+            {
+                var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
+                return prerequisite == null ? "Complete the preceding contract." : $"Complete: {prerequisite.Title}";
+            }
+            if (!string.IsNullOrEmpty(quest.RequiredSkillId) && skills.GetLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
+            {
+                string name = database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
+                return $"Requires {name} level {quest.RequiredSkillLevel}";
+            }
+            return "Available to accept";
+        }
 
         public bool TryAccept(string questId)
         {
-            if (!StarterQuests.Any(q => q.Id == questId)) return false;
-            if (progress.TryGetValue(questId, out var current))
-                return current.accepted || current.claimed ? false : AcceptExisting(current);
+            var quest = QuestDefinitions.FirstOrDefault(q => q.Id == questId);
+            if (quest == null) return false;
+            if (!IsUnlocked(quest)) { LastMessage = UnlockReason(quest); Changed?.Invoke(); return false; }
+            if (progress.TryGetValue(questId, out var current)) return current.accepted || current.claimed ? false : AcceptExisting(current);
             progress.Add(questId, new QuestProgressEntry { id = questId, accepted = true });
+            LastMessage = $"Contract accepted: {quest.Title}";
             Changed?.Invoke();
             return true;
         }
@@ -67,6 +151,7 @@ namespace Pachari.Game
         private bool AcceptExisting(QuestProgressEntry entry)
         {
             entry.accepted = true;
+            LastMessage = "Contract accepted. Your progress is being tracked.";
             Changed?.Invoke();
             return true;
         }
@@ -75,40 +160,109 @@ namespace Pachari.Game
         {
             if (action?.Skill == null || completions <= 0) return;
             bool changed = false;
-            foreach (var quest in StarterQuests)
+            foreach (var quest in QuestDefinitions)
+            {
                 if (quest.Objective == QuestObjectiveKind.SkillActions && quest.SkillId == action.Skill.Id)
                     changed |= Advance(quest, completions);
+                if (quest.Objective == QuestObjectiveKind.ItemProduced && action.Item != null && action.Item.Id == quest.TargetItemId)
+                    changed |= Advance(quest, (long)completions * action.Quantity);
+            }
+            if (changed) Changed?.Invoke();
+        }
+
+        public void RecordItemProduced(string itemId, long quantity)
+        {
+            if (string.IsNullOrEmpty(itemId) || quantity <= 0) return;
+            bool changed = false;
+            foreach (var quest in QuestDefinitions)
+                if (quest.Objective == QuestObjectiveKind.ItemProduced && quest.TargetItemId == itemId)
+                    changed |= Advance(quest, quantity);
             if (changed) Changed?.Invoke();
         }
 
         public void RecordEnemyDefeat(string enemyId)
         {
             bool changed = false;
-            foreach (var quest in StarterQuests)
-                if (quest.Objective == QuestObjectiveKind.EnemyDefeats)
+            foreach (var quest in QuestDefinitions)
+                if (quest.Objective == QuestObjectiveKind.EnemyDefeats &&
+                    (string.IsNullOrEmpty(quest.TargetEnemyId) || quest.TargetEnemyId == enemyId))
                     changed |= Advance(quest, 1);
             if (changed) Changed?.Invoke();
         }
 
-        private bool Advance(QuestDefinition quest, int amount)
+        private bool Advance(QuestDefinition quest, long amount)
         {
             if (!progress.TryGetValue(quest.Id, out var entry) || !entry.accepted || entry.claimed || entry.progress >= quest.Goal)
                 return false;
-            entry.progress = (int)Math.Min(quest.Goal, (long)entry.progress + amount);
+            entry.progress = (int)Math.Min(quest.Goal, (long)entry.progress + Math.Max(0, amount));
+            if (entry.progress >= quest.Goal) LastMessage = $"Contract complete: {quest.Title}. Claim its reward from Active to file it in Completed.";
             return true;
         }
 
         public bool TryClaim(string questId)
         {
-            var quest = StarterQuests.FirstOrDefault(q => q.Id == questId);
+            var quest = QuestDefinitions.FirstOrDefault(q => q.Id == questId);
             if (quest == null || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
                 return false;
+
+            var rewards = ResolveItems(quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
+            if (rewards.Count != quest.ItemRewards.Count + (quest.IsActFinal ? quest.ActItemRewards.Count : 0))
+            {
+                LastMessage = "A reward item is missing from the item catalog. The claim was kept safe; please check the quest content.";
+                Changed?.Invoke();
+                return false;
+            }
+            int newSlots = rewards.Select(r => r.item.Id).Distinct().Count(id => inventory.Count(id) == 0);
+            if (inventory.UsedSlots + newSlots > inventory.Capacity)
+            {
+                LastMessage = "Bank full. Make room before claiming this reward.";
+                Changed?.Invoke();
+                return false;
+            }
+
             entry.claimed = true;
-            awardGold?.Invoke(quest.GoldReward);
+            awardGold?.Invoke((long)quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0));
             skills?.AddXp(quest.XpSkillId, quest.XpReward);
+            if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
+            foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
+            LastMessage = quest.IsActFinal
+                ? $"{quest.ActTitle} complete! The next act is now open."
+                : $"Rewards claimed for {quest.Title}.";
             Changed?.Invoke();
             return true;
         }
+
+        public IReadOnlyList<(ItemDefinition item, long quantity)> GetResolvedRewards(QuestDefinition quest, bool includeActReward = true) =>
+            ResolveItems((quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
+                .Concat(includeActReward && quest?.IsActFinal == true ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
+
+        private List<(ItemDefinition item, long quantity)> ResolveItems(IEnumerable<QuestItemReward> itemRewards)
+        {
+            var resolved = new List<(ItemDefinition item, long quantity)>();
+            foreach (var reward in itemRewards ?? Array.Empty<QuestItemReward>())
+            {
+                ItemDefinition item = null;
+                foreach (var itemId in reward.ItemIds)
+                {
+                    item = database?.FindItem(itemId);
+                    if (item != null) break;
+                }
+                if (item != null) resolved.Add((item, reward.Quantity));
+            }
+            return resolved;
+        }
+
+        private bool IsActOpen(QuestDefinition quest)
+        {
+            if (quest.ActNumber == 1) return true;
+            var previousFinal = QuestDefinitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber - 1 && q.IsActFinal);
+            return previousFinal != null && IsClaimed(previousFinal.Id);
+        }
+
+        private bool PrerequisiteClaimed(QuestDefinition quest) =>
+            string.IsNullOrEmpty(quest.PrerequisiteQuestId) || IsClaimed(quest.PrerequisiteQuestId);
+
+        private bool IsClaimed(string questId) => progress.TryGetValue(questId ?? "", out var state) && state.claimed;
 
         public void Restore(IEnumerable<QuestProgressEntry> entries)
         {
@@ -116,7 +270,7 @@ namespace Pachari.Game
             if (entries == null) return;
             foreach (var saved in entries)
             {
-                var quest = StarterQuests.FirstOrDefault(q => q.Id == saved?.id);
+                var quest = QuestDefinitions.FirstOrDefault(q => q.Id == saved?.id);
                 if (quest == null || (!saved.accepted && !saved.claimed)) continue;
                 progress[quest.Id] = new QuestProgressEntry
                 {
@@ -126,6 +280,93 @@ namespace Pachari.Game
                     claimed = saved.claimed
                 };
             }
+        }
+
+        private static QuestItemReward R(long count, params string[] ids) => new(count, ids);
+        private static IReadOnlyList<QuestDefinition> BuildQuests()
+        {
+            const string act1 = "The Greenwood Promise";
+            const string act2 = "The Ironbound Frontier";
+            var quests = new List<QuestDefinition>();
+            void Add(QuestDefinition quest) => quests.Add(quest);
+
+            Add(new QuestDefinition("quest.woodcutting.first-chips", "A Trail Through the Timber",
+                "Work the old pine stand until you have gathered 20 bundles of logs. The quartermaster needs reliable lumber before the road can reopen.",
+                QuestObjectiveKind.SkillActions, "woodcutting", 20, 110, "woodcutting", 700, 1, act1, act1, 1,
+                itemRewards: new[] { R(18, "pine_logs", "logs") }));
+            Add(new QuestDefinition("quest.mining.first-vein", "The First Vein",
+                "Complete 25 mining actions and bring the settlement enough ore to repair its tools.",
+                QuestObjectiveKind.SkillActions, "mining", 25, 140, "mining", 850, 1, act1, act1, 2,
+                "quest.woodcutting.first-chips", itemRewards: new[] { R(20, "copper_ore") }));
+            Add(new QuestDefinition("quest.fishing.cast-and-catch", "Food for the Road",
+                "Make 25 catches along the river. A full larder keeps the scouts moving.",
+                QuestObjectiveKind.SkillActions, "fishing", 25, 125, "fishing", 800, 1, act1, act1, 3,
+                "quest.mining.first-vein", itemRewards: new[] { R(16, "raw_minnow") }));
+            Add(new QuestDefinition("quest.herbalism.first-bundle", "The Healer's Satchel",
+                "Gather 20 herbalism finds for the camp medic. Keep the plants whole and the roots clean.",
+                QuestObjectiveKind.SkillActions, "herbalism", 20, 150, "herbalism", 900, 1, act1, act1, 4,
+                "quest.fishing.cast-and-catch", itemRewards: new[] { R(12, "nettle") }));
+            Add(new QuestDefinition("quest.farming.first-harvest", "A Plot Worth Keeping",
+                "Grow and harvest 18 wheat from your plots. Plant the seeds, then let the field work while you pursue other skills.",
+                QuestObjectiveKind.ItemProduced, null, 18, 125, "farming", 650, 1, act1, act1, 5,
+                "quest.herbalism.first-bundle", requiredSkillId: "farming", requiredSkillLevel: 1,
+                targetItemId: "wheat", itemRewards: new[] { R(18, "wheat_seed"), R(12, "wheat") }));
+            Add(new QuestDefinition("quest.cooking.first-supper", "Supper for the Scouts",
+                "Cook 18 meals to prepare the expedition's provisions. Each completed cooking action counts toward the order.",
+                QuestObjectiveKind.SkillActions, "cooking", 18, 170, "cooking", 1000, 1, act1, act1, 6,
+                "quest.farming.first-harvest", requiredSkillId: "cooking", requiredSkillLevel: 5,
+                itemRewards: new[] { R(8, "cooked_minnow") }));
+            Add(new QuestDefinition("quest.smithing.first-shift", "Iron for the Gate",
+                "Smelt 8 iron bars for the gate repairs. The ore must be mined first; the forge will not accept substitutes.",
+                QuestObjectiveKind.ItemProduced, null, 8, 240, "smithing", 1500, 1, act1, act1, 7,
+                "quest.cooking.first-supper", requiredSkillId: "mining", requiredSkillLevel: 20,
+                targetItemId: "iron_bar", itemRewards: new[] { R(8, "iron_bar") }));
+            Add(new QuestDefinition("quest.combat.goblins-at-the-gate", "Goblins at the Gate",
+                "Drive off 20 enemies threatening the settlement. Bring a weapon and keep healing potions in your combat loadout.",
+                QuestObjectiveKind.EnemyDefeats, null, 20, 300, "melee", 1800, 1, act1, act1, 8,
+                "quest.smithing.first-shift", requiredSkillId: "melee", requiredSkillLevel: 8,
+                itemRewards: new[] { R(5, "small_health_potion") }));
+            Add(new QuestDefinition("quest.act1.last-stand", "The Greenwood Last Stand",
+                "The camp is nearly secure. Defeat 45 enemies to rout the raiders and prove you are ready to cross the frontier.",
+                QuestObjectiveKind.EnemyDefeats, null, 45, 750, "melee", 3200, 1, act1, act1, 9,
+                "quest.combat.goblins-at-the-gate", requiredSkillId: "melee", requiredSkillLevel: 12,
+                isActFinal: true, itemRewards: new[] { R(12, "iron_bar"), R(8, "medium_health_potion") },
+                actGoldReward: 900, actXpSkillId: "defence", actXpReward: 2200,
+                actItemRewards: new[] { R(2, "crystal_shard") }));
+
+            Add(new QuestDefinition("quest.act2.deep-veins", "Below the Old Road",
+                "The next frontier needs iron. Complete 40 mining actions to uncover a safer route through the deep seams.",
+                QuestObjectiveKind.SkillActions, "mining", 40, 300, "mining", 2200, 2, act2, act2, 1,
+                "quest.act1.last-stand", requiredSkillId: "mining", requiredSkillLevel: 20,
+                itemRewards: new[] { R(30, "iron_ore") }));
+            Add(new QuestDefinition("quest.act2.fertile-ground", "The Frontier's First Field",
+                "Grow 30 carrots for the outpost. Your plot keeps producing while your attention is elsewhere.",
+                QuestObjectiveKind.ItemProduced, null, 30, 275, "farming", 2000, 2, act2, act2, 2,
+                "quest.act2.deep-veins", requiredSkillId: "farming", requiredSkillLevel: 10,
+                targetItemId: "carrot", itemRewards: new[] { R(24, "carrot_seed"), R(18, "carrot") }));
+            Add(new QuestDefinition("quest.act2.forge-armor", "A Suit of Iron",
+                "Forge an iron helmet for the outpost guard. A true armorer needs 20 mining and level 10 smithing.",
+                QuestObjectiveKind.ItemProduced, null, 1, 400, "smithing", 2600, 2, act2, act2, 3,
+                "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 10,
+                targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }));
+            Add(new QuestDefinition("quest.act2.potions-for-the-watch", "Bottles Before Battle",
+                "Brew 12 small healing potions for the frontier watch. Every bottle is counted as it leaves the bench.",
+                QuestObjectiveKind.ItemProduced, null, 12, 350, "alchemy", 2500, 2, act2, act2, 4,
+                "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 8,
+                targetItemId: "small_health_potion", itemRewards: new[] { R(8, "small_health_potion") }));
+            Add(new QuestDefinition("quest.act2.clear-the-highway", "Clear the High Road",
+                "Defeat 35 enemies along the highway so the supply wagons can reach the outpost.",
+                QuestObjectiveKind.EnemyDefeats, null, 35, 500, "melee", 3000, 2, act2, act2, 5,
+                "quest.act2.potions-for-the-watch", requiredSkillId: "melee", requiredSkillLevel: 20,
+                itemRewards: new[] { R(10, "large_health_potion"), R(12, "iron_ore") }));
+            Add(new QuestDefinition("quest.act2.stormglass-finale", "The Stormglass Warden",
+                "The frontier warden has rallied every remaining foe. Defeat 80 enemies and reach combat level 30 to secure the road.",
+                QuestObjectiveKind.EnemyDefeats, null, 80, 1200, "melee", 6000, 2, act2, act2, 6,
+                "quest.act2.clear-the-highway", requiredSkillId: "melee", requiredSkillLevel: 30,
+                isActFinal: true, itemRewards: new[] { R(20, "iron_bar"), R(12, "large_health_potion") },
+                actGoldReward: 1800, actXpSkillId: "defence", actXpReward: 5000,
+                actItemRewards: new[] { R(3, "crystal_shard"), R(1, "moonfang_blade") }));
+            return quests;
         }
     }
 }

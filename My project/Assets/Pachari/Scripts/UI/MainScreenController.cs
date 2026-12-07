@@ -74,9 +74,14 @@ namespace Pachari.UI
         private VisualElement bankRow;
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
-        private Label questRowCount, shopGold, shopStatus;
-        private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton;
+        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus;
+        private Button questActiveButton, questAllButton, questCompletedButton;
+        private QuestJournalView questViewMode = QuestJournalView.Active;
+        private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton, debugAddGoldButton;
         private VisualElement merchantToast, merchantModal, merchantGoods;
+        private VisualElement itemToastStack;
+        private readonly Dictionary<string, ItemToastState> itemToasts = new(StringComparer.Ordinal);
+        private readonly List<ItemToastState> itemToastOrder = new();
         private Image merchantPortrait, merchantToastPortrait;
         private Label merchantGold, merchantStatus, merchantCountdown;
         private Texture2D merchantPortraitTexture;
@@ -95,6 +100,7 @@ namespace Pachari.UI
         private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
         private VisualElement detailBarFill;
         private VisualElement actionList;
+        private VisualElement actionsBrowser;
         private VisualElement actionTabs;
         // Skill id -> the action tab last picked there (such as Alchemy's Health Potions).
         private readonly Dictionary<string, string> actionCategoryBySkill = new();
@@ -115,6 +121,7 @@ namespace Pachari.UI
         private float forecastRefreshTimer;
         private float merchantUiTimer;
         private float merchantToastTimer;
+        private float foodBuffUiTimer;
         private bool wasMerchantPresent;
         private bool forecastDirty;
         // The skill whose worker is on the scene (null: none). The stage is laid out only when it changes.
@@ -182,6 +189,17 @@ namespace Pachari.UI
             public string Tooltip;
         }
 
+        private sealed class ItemToastState
+        {
+            public string ItemId;
+            public VisualElement Root;
+            public Label Gain;
+            public Label BankCount;
+            public long AmountGained;
+            public float ExpiresAt;
+            public float RemoveAt;
+        }
+
         private void OnEnable()
         {
             if (game == null) game = GetComponent<GameManager>();
@@ -233,12 +251,18 @@ namespace Pachari.UI
             detailNext = root.Q<Label>("detail-next");
             detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
+            actionsBrowser = root.Q("actions-browser");
             actionTabs = root.Q("action-tabs");
             actionActorStage = root.Q("action-actor-stage");
             actionActorImage = root.Q<Image>("action-actor-image");
             if (actionActorImage != null) { actionActorImage.scaleMode = ScaleMode.ScaleToFit; actionActorImage.tintColor = Color.white; }
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
+            questActBanner = root.Q<Label>("quest-act-banner");
+            questBoardStatus = root.Q<Label>("quest-board-status");
+            questActiveButton = root.Q<Button>("quest-tab-active");
+            questAllButton = root.Q<Button>("quest-tab-all");
+            questCompletedButton = root.Q<Button>("quest-tab-completed");
             shopView = root.Q("shop-view");
             shopList = root.Q("shop-list");
             shopCategories = root.Q("shop-categories");
@@ -246,6 +270,7 @@ namespace Pachari.UI
             shopStatus = root.Q<Label>("shop-status");
             shopMerchantButton = root.Q<Button>("shop-merchant-button");
             merchantToast = root.Q("merchant-toast");
+            itemToastStack = root.Q("item-toast-stack");
             merchantToastOpen = root.Q<Button>("merchant-toast-open");
             merchantToastClose = root.Q<Button>("merchant-toast-close");
             merchantToastPortrait = root.Q<Image>("merchant-toast-portrait");
@@ -305,6 +330,9 @@ namespace Pachari.UI
                 // Let go of the effects slider: play a sound at the new level as a sample.
                 sfxVolume?.RegisterCallback<PointerCaptureOutEvent>(_ => SoundEffects.PlayAction(SampleSkillId));
                 root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
+                if (questActiveButton != null) questActiveButton.clicked += () => SetQuestView(QuestJournalView.Active);
+                if (questAllButton != null) questAllButton.clicked += () => SetQuestView(QuestJournalView.All);
+                if (questCompletedButton != null) questCompletedButton.clicked += () => SetQuestView(QuestJournalView.Completed);
                 if (shopMerchantButton != null) shopMerchantButton.clicked += ShowMerchant;
                 if (merchantToastOpen != null) merchantToastOpen.clicked += ShowMerchant;
                 if (merchantToastClose != null) merchantToastClose.clicked += () => SetDisplay(merchantToast, false);
@@ -384,6 +412,13 @@ namespace Pachari.UI
         private void Update()
         {
             RefreshClock();
+            UpdateItemToasts();
+            foodBuffUiTimer += Time.unscaledDeltaTime;
+            if (foodBuffUiTimer >= 1f)
+            {
+                foodBuffUiTimer = 0;
+                bank?.RefreshFoodBuffStatus();
+            }
             if (bankDirty && runner != null)
             {
                 bankDirty = false;
@@ -518,8 +553,10 @@ namespace Pachari.UI
             combat = session.Combat;
             playerSkills.XpChanged += OnXpChanged;
             session.GoldChanged += OnGoldChanged;
+            session.FoodBuffChanged += OnFoodBuffChanged;
             session.Quests.Changed += OnQuestJournalChanged;
             inventory.Changed += OnInventoryChanged;
+            inventory.ItemAdded += OnItemAdded;
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
@@ -542,7 +579,8 @@ namespace Pachari.UI
             selected = null;
             debugSkill = null;
             RefreshDebugTools();
-            bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database));
+            bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
+                itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database));
             catalog.Bind(database, shopIcon);
             RefreshGold();
             RefreshMerchantView();
@@ -560,11 +598,13 @@ namespace Pachari.UI
         {
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
+            if (currentSession != null) currentSession.FoodBuffChanged -= OnFoodBuffChanged;
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
             if (currentSession != null) currentSession.Town.LevelChanged -= OnTownLevelChanged;
             town?.Unbind();
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
+            if (inventory != null) inventory.ItemAdded -= OnItemAdded;
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)
@@ -577,6 +617,7 @@ namespace Pachari.UI
             combatPanel?.Unbind();
             SetDisplay(merchantToast, false);
             SetDisplay(merchantModal, false);
+            ClearItemToasts();
             wasMerchantPresent = false;
             merchantToastTimer = 0;
             bank?.Unbind();
@@ -773,13 +814,9 @@ namespace Pachari.UI
         private void RefreshQuestNavigation()
         {
             if (questRowCount == null || currentSession == null) return;
-            int active = currentSession.Quests.AllProgress.Count(q => q.accepted && !q.claimed);
-            int ready = currentSession.Quests.Definitions.Count(definition =>
-            {
-                var state = currentSession.Quests.GetProgress(definition.Id);
-                return state != null && state.accepted && !state.claimed && state.progress >= definition.Goal;
-            });
-            questRowCount.text = ready > 0 ? $"{active} active · {ready} ready" : $"{active} active";
+            int active = currentSession.Quests.GetActiveOrAvailable().Count();
+            int ready = currentSession.Quests.GetReadyToClaim().Count();
+            questRowCount.text = ready > 0 ? $"{active} available · {ready} ready" : $"{active} available";
         }
 
         private void RefreshBankRow()
@@ -956,6 +993,12 @@ namespace Pachari.UI
             RefreshQuestView();
         }
 
+        private void SetQuestView(QuestJournalView view)
+        {
+            questViewMode = view;
+            RefreshQuestView();
+        }
+
         private void ShowShop()
         {
             shopPreferredCategory = selected != null && selected.Group != SkillGroup.Combat ? selected.DisplayName : null;
@@ -1081,46 +1124,141 @@ namespace Pachari.UI
             if (questList == null || currentSession == null) return;
             questList.Clear();
             var journal = currentSession.Quests;
-            int active = 0;
-            foreach (var definition in journal.Definitions)
+            var actDefinition = journal.Definitions.FirstOrDefault(q => q.ActNumber == journal.CurrentActNumber);
+            if (questActBanner != null)
+            {
+                string actTitle = actDefinition?.ActTitle ?? "The Greenwood Promise";
+                questActBanner.text = journal.CurrentActComplete
+                    ? $"ACT {journal.CurrentActNumber} CLEARED  /  {actTitle.ToUpperInvariant()}"
+                    : $"ACT {journal.CurrentActNumber}  /  {actTitle.ToUpperInvariant()}";
+            }
+
+            questActiveButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.Active);
+            questAllButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.All);
+            questCompletedButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.Completed);
+
+            IEnumerable<QuestDefinition> visible = questViewMode switch
+            {
+                QuestJournalView.All => journal.Definitions,
+                QuestJournalView.Completed => journal.GetCompleted(),
+                _ => journal.GetActiveOrAvailable()
+            };
+            var quests = visible.ToList();
+            if (questBoardStatus != null)
+            {
+                string prefix = questViewMode == QuestJournalView.All ? "Every contract is recorded here, including sealed act chapters. "
+                    : questViewMode == QuestJournalView.Completed ? "Claimed contracts are filed here as your completed story record. "
+                    : "Your current trail is shown here. Claim rewards here to move finished contracts into Completed. ";
+                questBoardStatus.text = prefix + journal.LastMessage;
+            }
+            if (quests.Count == 0)
+            {
+                string emptyText = questViewMode == QuestJournalView.Active
+                    ? "No contracts are ready. Complete the previous chapter or meet its skill requirement."
+                    : questViewMode == QuestJournalView.Completed
+                        ? "No claimed contracts yet. Quest history appears here after you claim its rewards."
+                        : "The quest archive is empty.";
+                var empty = new Label(emptyText);
+                empty.AddToClassList("quest-empty");
+                questList.Add(empty);
+            }
+
+            foreach (var definition in quests)
             {
                 var state = journal.GetProgress(definition.Id);
-                if (state?.accepted == true && !state.claimed) active++;
+                bool objectiveComplete = state?.accepted == true && state.progress >= definition.Goal;
+                bool questComplete = objectiveComplete || state?.claimed == true;
+                bool unlocked = journal.IsUnlocked(definition);
                 var card = new VisualElement();
                 card.AddToClassList("quest-card");
+                if (definition.IsActFinal) card.AddToClassList("quest-card--finale");
+                if (!unlocked && !questComplete && state?.accepted != true) card.AddToClassList("quest-card--locked");
+                if (questComplete) card.AddToClassList("quest-card--complete");
                 var body = new VisualElement();
                 body.AddToClassList("quest-card__body");
+                var eyebrow = new Label($"ACT {definition.ActNumber}  /  STEP {definition.Step:00}  /  {definition.Questline.ToUpperInvariant()}");
+                eyebrow.AddToClassList("quest-card__eyebrow");
                 var title = new Label(definition.Title);
                 title.AddToClassList("quest-card__title");
                 var description = new Label(definition.Description);
                 description.AddToClassList("quest-card__description");
-                string progressText = state == null ? "Available" : state.claimed ? "Reward claimed" : state.accepted
-                    ? $"Progress {state.progress} / {definition.Goal}"
-                    : "Ready to accept";
-                var progressLabel = new Label($"{progressText} · Reward: {definition.GoldReward} gold + {definition.XpReward} {definition.XpSkillId} XP");
+                string progressText = state?.claimed == true ? "QUEST COMPLETE  ·  REWARD CLAIMED"
+                    : objectiveComplete ? "OBJECTIVE COMPLETE  ·  REWARD READY TO CLAIM"
+                    : state?.accepted == true ? $"IN PROGRESS  ·  {state.progress:N0} / {definition.Goal:N0}"
+                    : unlocked ? "NEW CONTRACT  ·  READY TO ACCEPT" : $"SEALED  ·  {journal.UnlockReason(definition)}";
+                var progressLabel = new Label(progressText);
                 progressLabel.AddToClassList("quest-card__progress");
+                if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
                 body.Add(title);
+                body.Insert(0, eyebrow);
                 body.Add(description);
                 body.Add(progressLabel);
+                if (state?.accepted == true)
+                {
+                    var bar = new VisualElement();
+                    bar.AddToClassList("quest-card__bar");
+                    var fill = new VisualElement();
+                    fill.AddToClassList("quest-card__bar-fill");
+                    float progressPercent = questComplete ? 100f : Mathf.Clamp(100f * state.progress / definition.Goal, 0f, 100f);
+                    fill.style.width = Length.Percent(progressPercent);
+                    bar.Add(fill);
+                    body.Add(bar);
+                }
+
+                var rewardSummary = new Label(RewardSummary(journal, definition));
+                rewardSummary.AddToClassList("quest-card__rewards");
+                body.Add(rewardSummary);
+                var rewardItems = journal.GetResolvedRewards(definition);
+                if (rewardItems.Count > 0)
+                {
+                    var rewardStrip = new VisualElement();
+                    rewardStrip.AddToClassList("quest-reward-strip");
+                    foreach (var reward in rewardItems)
+                    {
+                        var rewardChip = new VisualElement();
+                        rewardChip.AddToClassList("quest-reward-chip");
+                        if (reward.item.Icon != null)
+                        {
+                            var icon = new Image { image = reward.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                            icon.AddToClassList("quest-reward-chip__icon");
+                            rewardChip.Add(icon);
+                        }
+                        var itemName = new Label($"{reward.quantity:N0} × {reward.item.DisplayName}");
+                        itemName.AddToClassList("quest-reward-chip__name");
+                        rewardChip.Add(itemName);
+                        rewardStrip.Add(rewardChip);
+                    }
+                    body.Add(rewardStrip);
+                }
                 var action = new Button();
                 action.AddToClassList("button");
                 action.AddToClassList("quest-card__action");
-                if (state == null || !state.accepted)
+                if (state?.claimed == true)
                 {
-                    action.text = "Accept";
+                    action.text = "Filed";
+                    action.SetEnabled(false);
+                }
+                else if (objectiveComplete)
+                {
+                    action.text = "Claim rewards";
+                    action.AddToClassList("button--primary");
+                    action.clicked += () => journal.TryClaim(definition.Id);
+                }
+                else if (state?.accepted != true && unlocked)
+                {
+                    action.text = "Accept contract";
                     action.AddToClassList("button--primary");
                     action.clicked += () => journal.TryAccept(definition.Id);
                 }
-                else if (state.claimed)
+                else if (state?.accepted == true)
                 {
-                    action.text = "Completed";
+                    action.text = "In progress";
                     action.SetEnabled(false);
                 }
-                else if (state.progress >= definition.Goal)
+                else if (!unlocked)
                 {
-                    action.text = "Claim reward";
-                    action.AddToClassList("button--primary");
-                    action.clicked += () => journal.TryClaim(definition.Id);
+                    action.text = "Sealed";
+                    action.SetEnabled(false);
                 }
                 else
                 {
@@ -1131,12 +1269,23 @@ namespace Pachari.UI
                 card.Add(action);
                 questList.Add(card);
             }
-            int ready = journal.Definitions.Count(definition =>
+            if (questRowCount != null)
             {
-                var state = journal.GetProgress(definition.Id);
-                return state != null && state.accepted && !state.claimed && state.progress >= definition.Goal;
-            });
-            if (questRowCount != null) questRowCount.text = ready > 0 ? $"{active} active · {ready} ready" : $"{active} active";
+                int active = journal.GetActiveOrAvailable().Count();
+                int ready = journal.GetReadyToClaim().Count();
+                questRowCount.text = ready > 0 ? $"{active} available · {ready} ready" : $"{active} available";
+            }
+        }
+
+        private static string RewardSummary(QuestJournal journal, QuestDefinition definition)
+        {
+            long gold = (long)definition.GoldReward + (definition.IsActFinal ? definition.ActGoldReward : 0);
+            long xp = (long)definition.XpReward + (definition.IsActFinal ? definition.ActXpReward : 0);
+            string xpSkill = definition.IsActFinal && definition.ActXpSkillId != definition.XpSkillId
+                ? $"{definition.XpSkillId} + {definition.ActXpSkillId}" : definition.XpSkillId;
+            string summary = $"REWARDS   {gold:N0} gold  ·  {xp:N0} {xpSkill} XP";
+            if (definition.IsActFinal) summary += $"  ·  ACT {definition.ActNumber} CHAPTER BONUS";
+            return summary;
         }
 
         private void RefreshShopView()
@@ -1514,6 +1663,8 @@ namespace Pachari.UI
             actionList.Clear();
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
+            bool craftingSkill = selected != null && (selected.Id == "smithing" || selected.Id == "woodworking" || selected.Id == "cooking");
+            actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
             bool hasActions = false;
             // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
             // shows a tab per category and only the picked tab's cards.
@@ -1656,6 +1807,13 @@ namespace Pachari.UI
 
             card.Add(heading);
             card.Add(materials);
+            if (action.Item != null && action.Item.HasSkillBuff)
+            {
+                string skillName = database?.Get(action.Item.SkillBuffSkillId)?.DisplayName ?? action.Item.SkillBuffSkillId;
+                var buff = new Label($"Meal buff: +{action.Item.SkillBuffXpPercent}% {skillName} XP · {action.Item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(action.Item.SkillBuffDurationSeconds).TotalMinutes:0} min");
+                buff.AddToClassList("action-card__buff");
+                card.Add(buff);
+            }
             infoRow.Add(ownedRow);
             card.Add(lockLabel);
             card.Add(bar);
@@ -2195,6 +2353,8 @@ namespace Pachari.UI
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
+        private void OnFoodBuffChanged() => bank?.RefreshFoodBuffStatus();
+
         private void RefreshGold()
         {
             if (goldBalance != null && currentSession != null) goldBalance.text = currentSession.Gold.ToString("N0");
@@ -2205,6 +2365,107 @@ namespace Pachari.UI
             bankDirty = true;
             combatPanel?.Refresh();
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
+        }
+
+        private void OnItemAdded(string itemId, long amount, long newCount)
+        {
+            var item = database?.FindItem(itemId);
+            if (itemToastStack == null || item == null || amount <= 0) return;
+
+            float now = Time.unscaledTime;
+            if (itemToasts.TryGetValue(itemId, out var existing))
+            {
+                existing.AmountGained += amount;
+                existing.Gain.text = $"+{existing.AmountGained:N0} {item.DisplayName}";
+                existing.BankCount.text = $"{newCount:N0} in Bank";
+                existing.ExpiresAt = now + 3.4f;
+                existing.RemoveAt = 0f;
+                existing.Root.RemoveFromClassList("item-toast--leaving");
+                existing.Root.AddToClassList("item-toast--visible");
+                return;
+            }
+
+            while (itemToastOrder.Count >= 4) DismissItemToast(itemToastOrder[0]);
+
+            var toast = new VisualElement();
+            toast.AddToClassList("item-toast");
+            toast.pickingMode = PickingMode.Ignore;
+
+            var iconFrame = new VisualElement();
+            iconFrame.AddToClassList("item-toast__icon-frame");
+            if (item.Icon != null)
+            {
+                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("item-toast__icon");
+                iconFrame.Add(icon);
+            }
+            else
+            {
+                string initial = string.IsNullOrWhiteSpace(item.DisplayName) ? "·" : item.DisplayName.Substring(0, 1).ToUpperInvariant();
+                var fallback = new Label(initial);
+                fallback.AddToClassList("item-toast__icon-fallback");
+                iconFrame.Add(fallback);
+            }
+
+            var content = new VisualElement();
+            content.AddToClassList("item-toast__content");
+            var gain = new Label($"+{amount:N0} {item.DisplayName}");
+            gain.AddToClassList("item-toast__gain");
+            var bankCount = new Label($"{newCount:N0} in Bank");
+            bankCount.AddToClassList("item-toast__bank-count");
+            content.Add(gain);
+            content.Add(bankCount);
+            toast.Add(iconFrame);
+            toast.Add(content);
+            itemToastStack.Add(toast);
+            var state = new ItemToastState
+            {
+                ItemId = itemId,
+                Root = toast,
+                Gain = gain,
+                BankCount = bankCount,
+                AmountGained = amount,
+                ExpiresAt = now + 3.4f
+            };
+            itemToasts[itemId] = state;
+            itemToastOrder.Add(state);
+            toast.AddToClassList("item-toast--visible");
+        }
+
+        private void UpdateItemToasts()
+        {
+            if (itemToastOrder.Count == 0) return;
+            float now = Time.unscaledTime;
+            for (int i = itemToastOrder.Count - 1; i >= 0; i--)
+            {
+                var toast = itemToastOrder[i];
+                if (toast.RemoveAt > 0f)
+                {
+                    if (now >= toast.RemoveAt) DismissItemToast(toast);
+                }
+                else if (now >= toast.ExpiresAt)
+                {
+                    toast.Root.AddToClassList("item-toast--leaving");
+                    toast.RemoveAt = now + 0.22f;
+                }
+            }
+        }
+
+        private void DismissItemToast(ItemToastState toast)
+        {
+            if (toast == null) return;
+            if (itemToasts.TryGetValue(toast.ItemId, out var current) && current == toast)
+                itemToasts.Remove(toast.ItemId);
+            itemToastOrder.Remove(toast);
+            toast.Root?.RemoveFromHierarchy();
+        }
+
+        private void ClearItemToasts()
+        {
+            foreach (var toast in itemToastOrder) toast.Root?.RemoveFromHierarchy();
+            itemToasts.Clear();
+            itemToastOrder.Clear();
+            itemToastStack?.Clear();
         }
 
         // Refresh -----------------------------------------------------------------------------
@@ -2299,6 +2560,8 @@ namespace Pachari.UI
             if (debugTownLevelUp != null) debugTownLevelUp.clicked += LevelUpSelectedBuilding;
             if (debugTownReset != null) debugTownReset.clicked += ResetSelectedBuilding;
             if (debugTownResetAll != null) debugTownResetAll.clicked += () => currentSession?.Town.ResetAll();
+            debugAddGoldButton = root.Q<Button>("debug-add-gold");
+            if (debugAddGoldButton != null) debugAddGoldButton.clicked += () => currentSession?.AddTestGold(1_000_000);
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
             RefreshDebugTools();
@@ -2340,7 +2603,7 @@ namespace Pachari.UI
             bool hasSkill = debugSkill != null;
             if (debugRow != null)
                 foreach (var button in debugRow.Children().OfType<Button>())
-                    if (button != debugSpawnMerchantButton && !IsTownDebugButton(button)) button.SetEnabled(hasSkill);
+                    if (button != debugSpawnMerchantButton && button != debugAddGoldButton && !IsTownDebugButton(button)) button.SetEnabled(hasSkill);
         }
 
         /// <summary>Debug: raises the selected building one level (the town redraws it).</summary>
