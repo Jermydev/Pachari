@@ -33,7 +33,7 @@ namespace Pachari.Tests
             Assert.AreEqual(SkillGroup.Crafting, leatherworking.Group);
             Assert.AreEqual(25, hunting.Actions.Count);
             Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(100, leatherworking.Actions.Count);
+            Assert.AreEqual(106, leatherworking.Actions.Count, "100 armour pieces and 6 twines");
             Assert.AreEqual(98, leatherworking.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
         }

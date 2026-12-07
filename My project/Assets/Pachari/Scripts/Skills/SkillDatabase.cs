@@ -80,6 +80,12 @@ namespace Pachari.Skills
                 ? own : own.Concat(EquipmentFor(Items.ItemDefinition.AnySkill));
         }
 
+        /// <summary>The lowest-tier tool of this skill that is good enough for the tier (for "needs a Willow Rod").</summary>
+        public Items.ItemDefinition ToolForTier(string skillId, int tier) =>
+            tier <= 0 ? null : EquipmentFor(skillId)
+                .Where(item => item != null && item.EquipmentSlot == Items.EquipmentSlot.Tool && item.ToolTier >= tier)
+                .OrderBy(item => item.ToolTier).ThenBy(item => item.RequiredSkillLevel).FirstOrDefault();
+
         public IEnumerable<Items.ItemDefinition> HealingItems
         {
             get

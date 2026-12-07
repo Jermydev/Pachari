@@ -24,6 +24,7 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: 
+  requiredToolTier: 0
   byproducts:
   - item: {fileID: 11400000, guid: 20e933a1d4e7b8d419ad287e3acfa9a0, type: 2}
     quantity: 1

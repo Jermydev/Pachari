@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Maple Rod
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: maple_rod
+  displayName: Maple Rod
+  baseValue: 96
+  icon: {fileID: 2800000, guid: ee8fd989197a4be4b106800e5cd3ce38, type: 3}
+  equipmentSkillId: fishing
+  equipmentSlot: 4
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 38
+  toolTier: 4
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0

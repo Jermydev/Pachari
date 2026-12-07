@@ -26,4 +26,5 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Bodies
+  requiredToolTier: 0
   byproducts: []

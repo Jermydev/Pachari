@@ -23,7 +23,10 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 75eb0da7a8f632140a380f0d61c39666, type: 2}
     quantity: 8
+  - item: {fileID: 11400000, guid: 9baa014b09d1f1743ae2db200f70d286, type: 2}
+    quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Bows
+  requiredToolTier: 0
   byproducts: []

@@ -22,6 +22,7 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 1
+  toolTier: 0
   healingAmount: 0
   skillBuffSkillId: farming
   skillBuffXpPercent: 4

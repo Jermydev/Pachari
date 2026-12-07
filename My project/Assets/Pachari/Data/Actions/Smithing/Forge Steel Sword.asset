@@ -26,4 +26,5 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Steel Gear
+  requiredToolTier: 0
   byproducts: []

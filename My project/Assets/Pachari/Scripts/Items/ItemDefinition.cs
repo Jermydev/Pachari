@@ -24,6 +24,8 @@ namespace Pachari.Items
         [SerializeField, Range(0, 40)] private int actionSpeedBonusPercent;
         [SerializeField, Range(0, 50)] private int yieldBonusPercent;
         [SerializeField, Min(1)] private int requiredSkillLevel = 1;
+        [Tooltip("Tier of a tool such as a fishing rod: actions needing tier N need this tool at N or higher in the Tool slot.")]
+        [SerializeField, Min(0)] private int toolTier;
         [Header("Consumable effects")]
         [SerializeField, Min(0)] private int healingAmount;
         [SerializeField] private string skillBuffSkillId;
@@ -46,6 +48,7 @@ namespace Pachari.Items
         // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
         public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
+        public int ToolTier => Mathf.Max(0, toolTier);
         public int HealingAmount => Mathf.Max(0, healingAmount);
         public string SkillBuffSkillId => skillBuffSkillId ?? "";
         public int SkillBuffXpPercent => Mathf.Max(0, skillBuffXpPercent);
@@ -79,6 +82,7 @@ namespace Pachari.Items
             equipmentSkillId = "";
             skillXpBonusPercent = actionSpeedBonusPercent = yieldBonusPercent = 0;
             requiredSkillLevel = 1;
+            toolTier = 0;
             healingAmount = 0;
             skillBuffSkillId = "";
             skillBuffXpPercent = skillBuffActionSpeedPercent = skillBuffDurationSeconds = 0;
@@ -110,6 +114,7 @@ namespace Pachari.Items
             skillBuffDurationSeconds = Mathf.Max(0, durationSeconds);
         }
         public void EditorSetValue(int value) => baseValue = Mathf.Max(0, value);
+        public void EditorSetToolTier(int tier) => toolTier = Mathf.Max(0, tier);
 #endif
     }
 }

@@ -22,6 +22,7 @@ MonoBehaviour:
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 1
   requiredSkillLevel: 95
+  toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

@@ -20,6 +20,12 @@ MonoBehaviour:
   backdrop: {fileID: 2800000, guid: 0aba08cd99ee1e2458d805a04924d9e2, type: 3}
   actionCharacter: {fileID: 0}
   actions:
+  - {fileID: 11400000, guid: 43d7095f75e23a141985bdfae5ea6722, type: 2}
+  - {fileID: 11400000, guid: 528a856555b9f0c47a2bc895d97220f6, type: 2}
+  - {fileID: 11400000, guid: 8669f1d988d579d4db55cc59712d6025, type: 2}
+  - {fileID: 11400000, guid: bee22ee6fffbbf346951cdbc9d4596db, type: 2}
+  - {fileID: 11400000, guid: df79df71dc08d694b99cde673cc99810, type: 2}
+  - {fileID: 11400000, guid: 1e7cc4b67fa1de3438fcd4f0c2c604fd, type: 2}
   - {fileID: 11400000, guid: 659d6f8b1a9b19d419b71cddfe64bdd3, type: 2}
   - {fileID: 11400000, guid: 19970012c93fbb046af4df306af6f045, type: 2}
   - {fileID: 11400000, guid: 0067455ea547c8c46bfc19ea35240cab, type: 2}

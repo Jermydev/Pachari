@@ -26,4 +26,5 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Aetherite Gear
+  requiredToolTier: 0
   byproducts: []

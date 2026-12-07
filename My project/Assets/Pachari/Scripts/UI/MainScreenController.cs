@@ -585,6 +585,7 @@ namespace Pachari.UI
             runner.Completed += OnActionCompleted;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
+            runner.ToolMissing += OnToolMissing;
             session.Merchant.Changed += OnMerchantChanged;
             session.Town.LevelChanged += OnTownLevelChanged;
             town?.Bind(session.Town);
@@ -635,6 +636,7 @@ namespace Pachari.UI
                 runner.Completed -= OnActionCompleted;
                 runner.BankFull -= OnBankFull;
                 runner.MaterialsMissing -= OnMaterialsMissing;
+                runner.ToolMissing -= OnToolMissing;
             }
             combatPanel?.Unbind();
             SetDisplay(merchantToast, false);
@@ -1951,6 +1953,7 @@ namespace Pachari.UI
             if (!action.IsUnlocked(playerSkills)) return;
             SetForecastAction(action);
             if (runner.Current == action) { runner.Stop(); return; }
+            if (!runner.HasTool(action)) { OnToolMissing(action); return; }
             if (!runner.HasRoomFor(action)) { OnBankFull(action); return; }
             if (!runner.HasMaterials(action))
             {
@@ -2261,6 +2264,14 @@ namespace Pachari.UI
             statusText.text = $"Bank full: no free slot for {item}";
         }
         private void OnMaterialsMissing(SkillAction action) => statusText.text = $"Out of materials for {action.DisplayName}";
+        private void OnToolMissing(SkillAction action) => statusText.text = $"{action.DisplayName} needs {ToolNeeded(action)} in the Tool slot";
+
+        /// <summary>"a Willow Rod or better" for an action that needs a tool tier.</summary>
+        private string ToolNeeded(SkillAction action)
+        {
+            var tool = database?.ToolForTier(action.Skill?.Id, action.RequiredToolTier);
+            return tool != null ? $"a {tool.DisplayName} or better" : $"a tier {action.RequiredToolTier} tool";
+        }
 
         private string FormatIngredients(SkillAction action, bool includeCounts)
         {
@@ -2282,7 +2293,10 @@ namespace Pachari.UI
                 bool active = runner.Current == action;
                 card.Root.EnableInClassList("action-card--locked", !unlocked);
                 card.Root.EnableInClassList("action-card--active", active);
-                card.Lock.style.display = unlocked ? DisplayStyle.None : DisplayStyle.Flex;
+                // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
+                bool hasTool = runner.HasTool(action);
+                card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Requires level {action.RequiredLevel}";
+                card.Lock.style.display = unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
                 bool showOwned = unlocked && action.Item != null;
                 card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
                 if (showOwned)

@@ -36,6 +36,8 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int secondaryXp;
         [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
         [SerializeField] private string category;
+        [Tooltip("Tool tier needed in the skill's Tool slot (fishing rods); 0 needs no tool.")]
+        [SerializeField, Min(0)] private int requiredToolTier;
         [Tooltip("Other items each completion also gives, such as the meat and feathers from a hunt. The equipment yield bonus applies to them too.")]
         [SerializeField] private List<RecipeIngredient> byproducts = new();
 
@@ -44,6 +46,7 @@ namespace Pachari.Skills
         public string DisplayName => displayName;
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
+        public int RequiredToolTier => Mathf.Max(0, requiredToolTier);
         public float Duration => duration;
         public int Xp => xp;
         public ItemDefinition Item => item;
@@ -72,6 +75,7 @@ namespace Pachari.Skills
         }
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
+        public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
 
         public void EditorSetByproducts(IEnumerable<RecipeIngredient> drops) =>
             byproducts = new List<RecipeIngredient>(drops ?? Array.Empty<RecipeIngredient>());

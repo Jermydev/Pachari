@@ -158,25 +158,25 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 26942c00c41d4a54a8404083dca94bf7, type: 2}
   - {fileID: 11400000, guid: d5c67b4c940dddf4e8df9df033417775, type: 2}
   - {fileID: 11400000, guid: a8f32efe21db89a4aae682a040d56a71, type: 2}
-  - {fileID: 11400000, guid: 17ce998d785b5aa4fb739117cae87714, type: 2}
-  - {fileID: 11400000, guid: cac5ab7120200c44681aa8cf9b1d90bc, type: 2}
   - {fileID: 11400000, guid: 0aa7684a2ce7ccb4c9ae60ade53b77eb, type: 2}
   - {fileID: 11400000, guid: 6b1d47018b29ec747802d2c5d1f3872e, type: 2}
+  - {fileID: 11400000, guid: db29ac7a9f6915a42adaf1a4400c9dc7, type: 2}
   - {fileID: 11400000, guid: 22e618bf8e172c7419076790128f2061, type: 2}
-  - {fileID: 11400000, guid: 9159959d311483c479938b92b520daaf, type: 2}
   - {fileID: 11400000, guid: 0c6a0c107fbfbf54694875e8887fd692, type: 2}
+  - {fileID: 11400000, guid: f3d51c3ff3072324dab4dbc9da25a8a8, type: 2}
   - {fileID: 11400000, guid: 6b26857c8ad73b34b8c905710fd781fd, type: 2}
-  - {fileID: 11400000, guid: a537d7213c948a840863ae32910a3128, type: 2}
-  - {fileID: 11400000, guid: 30feb8687bccfe94b915103ce8e94d40, type: 2}
   - {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
   - {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+  - {fileID: 11400000, guid: ed4977ae17e401745983e34f5ed774fc, type: 2}
   - {fileID: 11400000, guid: a0b319ef652cf1849b10c3b9ec2d3e1b, type: 2}
   - {fileID: 11400000, guid: 0290fe067923fd9459c752207a3abce7, type: 2}
   - {fileID: 11400000, guid: a9e8d98d58533dc418d598581e12b8e2, type: 2}
   - {fileID: 11400000, guid: 8c07d4a95210bc440a53aa56468d7f2c, type: 2}
+  - {fileID: 11400000, guid: 9832fb2c5908dee40b403d24e7ea9071, type: 2}
+  - {fileID: 11400000, guid: 6b8cbb1c64883e7479caad31714fad72, type: 2}
   - {fileID: 11400000, guid: fe7808ad83259da46bf80408e9c730fe, type: 2}
   - {fileID: 11400000, guid: 37fea126350198140827549274aca2f2, type: 2}
-  - {fileID: 11400000, guid: 14d32e709f2bd0a4ba86f77cbe1e53e2, type: 2}
+  - {fileID: 11400000, guid: 954c7f0729c14f04982fa574dd48a336, type: 2}
   - {fileID: 11400000, guid: 3737488ae71add24498a790d357c65c9, type: 2}
   - {fileID: 11400000, guid: fe3606989de991f45aa9ea9efdae7240, type: 2}
   - {fileID: 11400000, guid: 1587c9193b9a2d24299fb298bb4b7a5b, type: 2}
@@ -660,6 +660,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c935aab2aece4acb8755217e65c747cd, type: 2}
   - {fileID: 11400000, guid: 745b95d382bb4ec288c5e7d41717f2de, type: 2}
   - {fileID: 11400000, guid: ca8e49236ca84d7e9a9e4dacc2bb77dd, type: 2}
+  - {fileID: 11400000, guid: d6e2da798da0cca4690e7613b8f2a0e3, type: 2}
+  - {fileID: 11400000, guid: 9baa014b09d1f1743ae2db200f70d286, type: 2}
+  - {fileID: 11400000, guid: ba7566832a8b73044b16c3ee31b1e05e, type: 2}
+  - {fileID: 11400000, guid: ac80b5bdc26ddaf49a6a328439cf198a, type: 2}
+  - {fileID: 11400000, guid: 45a60776672c6034183e35a12ca6d110, type: 2}
+  - {fileID: 11400000, guid: 30786ebbb992c5844ad7044fedde8500, type: 2}
+  - {fileID: 11400000, guid: 41db81a358d87cf4b84b6c0d77ebdef9, type: 2}
+  - {fileID: 11400000, guid: 49b390ccf9e4a004e950caff24e8251f, type: 2}
+  - {fileID: 11400000, guid: 2128d5a76d6f6b34a84e5032e8788cae, type: 2}
+  - {fileID: 11400000, guid: 4ae971d68f20f594da5382a7a510e4c3, type: 2}
+  - {fileID: 11400000, guid: c82090efeb4f81143b18e0a11cd97f5e, type: 2}
+  - {fileID: 11400000, guid: 2d27331bf62c8df498c1613517a36199, type: 2}
+  - {fileID: 11400000, guid: 6ffcbc15f5832664bbe87c3ae6005cba, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest

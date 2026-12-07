@@ -25,7 +25,10 @@ MonoBehaviour:
     quantity: 7
   - item: {fileID: 11400000, guid: 086378d664c60a94a94a0b09d6454745, type: 2}
     quantity: 2
+  - item: {fileID: 11400000, guid: ac80b5bdc26ddaf49a6a328439cf198a, type: 2}
+    quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Crossbows
+  requiredToolTier: 0
   byproducts: []

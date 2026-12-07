@@ -26,4 +26,5 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Simple Meals
+  requiredToolTier: 0
   byproducts: []

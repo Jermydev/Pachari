@@ -30,4 +30,5 @@ MonoBehaviour:
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Hearty Recipes
+  requiredToolTier: 0
   byproducts: []

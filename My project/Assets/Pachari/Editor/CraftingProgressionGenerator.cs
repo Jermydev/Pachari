@@ -91,6 +91,7 @@ namespace Pachari.Editor
             };
             skills.TryGetValue("hunting", out var hunting);
             skills.TryGetValue("leatherworking", out var leatherworking);
+            skills.TryGetValue("fishing", out var fishing);
             if (leatherworking != null) crafted[leatherworking.Id] = new();
             ItemDefinition Item(string id, string name, int value = 1) => GetItem(id, name, value, itemIndex);
             ItemDefinition Gear(string id, string name, string owner, EquipmentSlot slot, int level, int power, int guard, int value)
@@ -105,6 +106,7 @@ namespace Pachari.Editor
             SkillAction Action(SkillDefinition owner, string id, string name, int level, int xp, ItemDefinition output,
                 string category, int quantity = 1, params RecipeIngredient[] ingredients)
             {
+                ingredients = WithTwine(owner.Id, category, level, ingredients, Need);
                 var result = GetAction(owner, id, name, level, PachariSetup.ActionSeconds, xp, output, ingredients, null, 0, quantity);
                 result.EditorSetBalance(level, PachariSetup.ActionSeconds, xp);
                 result.EditorSetCategory(category);
@@ -124,6 +126,8 @@ namespace Pachari.Editor
             BuildStickBows(woodworking, Gear, Action, Need);
             BuildCooking(cooking, Item, Action, Need);
             if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
+            if (leatherworking != null) BuildTwine(leatherworking, Item, Action, Need);
+            BuildFishingRods(woodworking, fishing, itemIndex, Action, Need);
 
             foreach (var skill in new[] { smith, woodworking, cooking, leatherworking }.Where(s => s != null))
             {
@@ -359,8 +363,8 @@ namespace Pachari.Editor
                     "Zinc Gear", "Steel Gear", "Silver Gear", "Platinum Gear", "Obsidian Gear", "Gold Gear",
                     "Bloodstone Gear", "Moonsilver Gear", "Cobalt Gear", "Voidstone Gear", "Starmetal Gear",
                     "Aetherite Gear", "Celestium Gear", "Starforged Gear", "Rings", "Necklaces", "Tools" },
-                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves" },
-                "leatherworking" => new[] { "Hoods", "Bodies", "Chaps", "Boots" },
+                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
+                "leatherworking" => new[] { TwineCategory, "Hoods", "Bodies", "Chaps", "Boots" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

@@ -25,6 +25,7 @@ namespace Pachari.Skills
         public event System.Action<SkillAction, int> Completed;
         public event System.Action<SkillAction> BankFull;
         public event System.Action<SkillAction> MaterialsMissing;
+        public event System.Action<SkillAction> ToolMissing;
 
         public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null,
             System.Action beforeStart = null, Func<string, int> foodXpBonus = null, Func<string, int> foodActionSpeedBonus = null)
@@ -59,9 +60,18 @@ namespace Pachari.Skills
             return true;
         }
 
+        /// <summary>True if the action needs no tool, or the skill's Tool slot holds one of a high enough tier.</summary>
+        public bool HasTool(SkillAction action)
+        {
+            if (action == null || action.RequiredToolTier <= 0) return true;
+            if (equipment == null || database == null || action.Skill == null) return false;
+            var tool = database.FindItem(equipment.GetItemId(action.Skill.Id, EquipmentSlot.Tool));
+            return tool != null && tool.ToolTier >= action.RequiredToolTier;
+        }
+
         public bool TryStart(SkillAction action)
         {
-            if (action == null || !HasRoomFor(action) || !HasMaterials(action)) return false;
+            if (action == null || !HasRoomFor(action) || !HasMaterials(action) || !HasTool(action)) return false;
             return Begin(action, 0);
         }
         public bool TryResume(SkillAction action, double elapsed) => action != null && Begin(action, System.Math.Clamp(elapsed, 0, action.Duration));
@@ -84,6 +94,7 @@ namespace Pachari.Skills
             Elapsed += deltaSeconds;
             double duration = CurrentDuration;
             if (Elapsed < duration) return 0;
+            if (!HasTool(Current)) { var blocked = Current; Stop(); ToolMissing?.Invoke(blocked); return 0; }
             if (!HasRoomFor(Current)) { var blocked = Current; Stop(); BankFull?.Invoke(blocked); return 0; }
 
             var action = Current;

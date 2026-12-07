@@ -2710,37 +2710,6 @@ MORE_FISH = {
 FISH.update(MORE_FISH)
 
 
-def prop_clover(root):
-    # Three heart-shaped leaflets on one stem, and a pink clover head on another.
-    rod(root, "SM_Clover_Stem", (-0.1, -1.0), (-0.15, 0.05), 0.04, "stem", y=0.06)
-    # Broad, round-tipped leaflets with a pale chevron, the clover's mark.
-    for i, ang in enumerate((90, 210, 330)):
-        leaf(root, f"SM_Clover_Leaf{i}", (-0.15, 0.05), ang, 0.58, 0.3, "clover", y=-0.02 * i, ridge=0.08)
-        a = math.radians(ang)
-        ball(root, f"SM_Clover_Mark{i}", (-0.15 + 0.28 * math.cos(a), 0.05 + 0.28 * math.sin(a)), 0.06, "petal",
-             y=-0.14, squash=0.4)
-    rod(root, "SM_Clover_FlowerStem", (0.0, -1.0), (0.52, 0.42), 0.035, "stem", y=0.04)
-    blob(root, "SM_Clover_Head", (0.55, -0.1, 0.55), 0.26, "cloverbloom", (0.9, 0.9, 1.1))
-    for i, (x, z) in enumerate([(0.45, 0.68), (0.66, 0.6), (0.5, 0.42)]):
-        ball(root, f"SM_Clover_Floret{i}", (x, z), 0.08, "cloverbloom", y=-0.28)
-    return 0
-
-
-def prop_dandelion(root):
-    # A bright yellow, many-petalled head over a rosette of jagged leaves.
-    rod(root, "SM_Dand_Stem", (0.0, -0.9), (0.05, 0.3), 0.045, "stem", y=0.06)
-    for i in range(16):
-        ln = 0.5 if i % 2 == 0 else 0.4
-        leaf(root, f"SM_Dand_Petal{i}", (0.05, 0.42), 11.25 + 22.5 * i, ln, 0.08, "dandelion", y=-0.05 - 0.005 * (i % 2),
-             ridge=0.03, n=6)
-    ball(root, "SM_Dand_Core", (0.05, 0.42), 0.15, "dandelion", y=-0.12)
-    for side in (-1, 1):
-        for k, (ln, ang) in enumerate([(0.75, 10), (0.55, 38)]):
-            leaf(root, f"SM_Dand_Leaf{side}{k}", (0.0, -0.9), 90 - side * (90 - ang), ln, 0.14, "nettle", y=0.02,
-                 ridge=0.06)
-    return 0
-
-
 def prop_yarrow(root):
     # A flat-topped cluster of tiny white flowers on branching stems, feathery leaves below.
     rod(root, "SM_Yarrow_Stem", (0, -1.0), (0, 0.3), 0.04, "stem", y=0.06)
@@ -2758,18 +2727,6 @@ def prop_yarrow(root):
     return 0
 
 
-def prop_marigold(root):
-    # A full, round orange bloom of layered petals on a leafy stem.
-    rod(root, "SM_Mari_Stem", (0, -1.0), (0, 0.1), 0.05, "stem", y=0.06)
-    for side in (-1, 1):
-        leaf(root, f"SM_Mari_Leaf{side}", (0.02, -0.55), 90 - side * 55, 0.6, 0.2, "green", y=0.04, ridge=0.08)
-    for ring, (n, ln, key) in enumerate([(12, 0.58, "marigold"), (10, 0.42, "dandelion"), (8, 0.26, "marigold")]):
-        for i in range(n):
-            leaf(root, f"SM_Mari_Petal{ring}{i}", (0, 0.38), (360 / n) * i + ring * 15, ln, 0.17, key,
-                 y=-0.05 - 0.05 * ring, ridge=0.05, n=6)
-    return 0
-
-
 def prop_valerian(root):
     # The prize is the pale, stringy root bundle; a stem of tiny pink flowers above it.
     for i, (ex, ez) in enumerate([(-0.55, -1.0), (-0.25, -1.05), (0.05, -1.0), (0.35, -0.98), (0.6, -0.85)]):
@@ -2781,18 +2738,6 @@ def prop_valerian(root):
         ball(root, f"SM_Val_Flower{i}", (0.34 * math.sin(a), 0.62 + 0.18 * math.cos(a)), 0.1, "pinkbloom", y=-0.08)
     for side in (-1, 1):
         leaf(root, f"SM_Val_Leaf{side}", (0.0, 0.05), 90 - side * 55, 0.5, 0.11, "green", y=-0.02, ridge=0.05)
-    return 0
-
-
-def prop_mandrake(root):
-    # A forked, man-shaped root with a crown of broad leaves.
-    blob(root, "SM_Mand_Body", (0.0, 0, -0.25), 0.36, "mandrake", (0.85, 0.7, 1.25))
-    for side in (-1, 1):
-        rod(root, f"SM_Mand_Leg{side}", (side * 0.12, -0.6), (side * 0.32, -1.02), 0.1, "mandrake", y=0.0)
-        rod(root, f"SM_Mand_Arm{side}", (side * 0.22, -0.15), (side * 0.55, -0.45), 0.07, "mandrake", y=0.0)
-        ball(root, f"SM_Mand_Eye{side}", (side * 0.1, -0.05), 0.05, "dark", y=-0.28, squash=0.4)
-    for i, ang in enumerate((40, 70, 95, 120, 145)):
-        leaf(root, f"SM_Mand_Leaf{i}", (0.0, 0.2), ang, 0.72, 0.2, "greendark", y=0.05, ridge=0.08)
     return 0
 
 
@@ -2812,16 +2757,6 @@ def prop_foxglove(root):
     return 0
 
 
-def prop_frostleaf(root):
-    # Three icy, pointed leaves rimed with frost, fanned from one stem.
-    rod(root, "SM_Frost_Stem", (0, -1.0), (0, -0.35), 0.05, "stem", y=0.06)
-    for i, (ang, ln) in enumerate([(130, 0.95), (90, 1.15), (50, 0.95)]):
-        leaf(root, f"SM_Frost_Leaf{i}", (0, -0.4), ang, ln, 0.26, "frost", y=-0.02 * i, ridge=0.1)
-    for i, (x, z) in enumerate([(-0.45, 0.25), (0.05, 0.65), (0.5, 0.25), (-0.2, -0.05)]):
-        ball(root, f"SM_Frost_Rime{i}", (x, z), 0.06, "petal", y=-0.14)
-    return 0
-
-
 def prop_spiritmoss(root):
     # A glowing mound of moss with a few sprouting stalks tipped with light.
     mound = [(x, -0.9 + (z + 0.9) * 0.7) for x, z in arc(0, -0.9, 1.0, 0, 180, 16)]
@@ -2831,23 +2766,6 @@ def prop_spiritmoss(root):
     for i, (x, top) in enumerate([(-0.35, 0.35), (0.05, 0.6), (0.42, 0.25)]):
         rod(root, f"SM_Moss_Stalk{i}", (x, -0.3), (x + 0.05, top), 0.03, "stem", y=-0.1)
         ball(root, f"SM_Moss_Light{i}", (x + 0.05, top + 0.05), 0.1, "spiritmoss", y=-0.14)
-    return 0
-
-
-def prop_sunfire_lily(root):
-    # A lily of six swept-back, flame-tipped petals around long stamens.
-    rod(root, "SM_Lily_Stem", (0.05, -1.0), (0, 0.05), 0.05, "stem", y=0.08)
-    for side in (-1, 1):
-        leaf(root, f"SM_Lily_Leaf{side}", (0.03, -0.6), 90 - side * 58, 0.66, 0.14, "green", y=0.04, ridge=0.06)
-    for i in range(6):
-        ang = 90 + 60 * i
-        leaf(root, f"SM_Lily_Petal{i}", (0, 0.35), ang, 0.68, 0.2, "marigold", y=-0.05, ridge=0.1)
-        leaf(root, f"SM_Lily_Flame{i}", (0.42 * math.cos(math.radians(ang)), 0.35 + 0.42 * math.sin(math.radians(ang))),
-             ang, 0.32, 0.12, "fire", y=-0.09, ridge=0.04, n=6)
-    for i, ang in enumerate((60, 90, 120)):
-        a = math.radians(ang)
-        rod(root, f"SM_Lily_Stamen{i}", (0, 0.35), (0.5 * math.cos(a), 0.35 + 0.5 * math.sin(a)), 0.025, "hot",
-            y=-0.14)
     return 0
 
 
@@ -2867,10 +2785,8 @@ def prop_dreamblossom(root):
     return 0
 
 
-MORE_HERBS = {"clover": prop_clover, "dandelion": prop_dandelion, "yarrow": prop_yarrow, "marigold": prop_marigold,
-              "valerian": prop_valerian, "mandrake": prop_mandrake, "foxglove": prop_foxglove,
-              "frostleaf": prop_frostleaf, "spiritmoss": prop_spiritmoss, "sunfire_lily": prop_sunfire_lily,
-              "dreamblossom": prop_dreamblossom}
+MORE_HERBS = {"yarrow": prop_yarrow, "valerian": prop_valerian, "foxglove": prop_foxglove,
+              "spiritmoss": prop_spiritmoss, "dreamblossom": prop_dreamblossom}
 
 GEAR_PROPS.update({o: make_ore(o) for o in ("lead_ore", "zinc_ore", "platinum_ore", "moonsilver_ore", "celestium_ore")})
 GEAR_PROPS.update({f"uncut_{g}": make_gem(g) for g in GEMS})
@@ -2921,6 +2837,138 @@ JEWELLERY = {"sapphire": "silver", "emerald": "gold", "ruby": "gold", "diamond":
 GEAR_PROPS.update({f"{g}_ring": (lambda g, m: lambda r: ring(r, m, f"gem_{g}", m))(g, m) for g, m in JEWELLERY.items()})
 GEAR_PROPS.update({f"{g}_necklace": (lambda g, m: lambda r: amulet(r, m, m, f"gem_{g}", shape="medallion"))(g, m)
                    for g, m in JEWELLERY.items()})
+
+
+# --- Fibre plants (Herbalism), twine (Leatherworking) and fishing rods (Woodworking). Production
+# brief (arjun988 prop-artist / vegetation-artist / pixel-art-style):
+#   - Fibre plants are a harvested sheaf tied with a band, each read by its head: flax's blue
+#     flowers, hemp's fan leaves, silkgrass's long silver blades, moonreed's glowing cattails,
+#     spidervine's coil draped in silk, starsilk's open golden boll of white fluff.
+#   - Twine is a wooden spool wound in the fibre's colour with a loose end.
+#   - Rods are a tapered pole in the rod's wood, the line in its twine's colour; from the Willow
+#     Rod up a reel and a lure, both getting finer by tier. The Wooden Rod is a bare stick and line.
+FIBRE_RAMPS = {
+    "flax":        (["#2a2410", "#4a4020", "#706232", "#988a48", "#bcae66"], False, False),
+    "flax_blue":   (["#141c3a", "#22305e", "#36508e", "#5a7cc0", "#8eaee6"], False, False),
+    "hemp":        (["#0e1a0c", "#1a2e14", "#2a4620", "#3e622c", "#56803c", "#76a050"], False, False),
+    "silkgrass":   (["#2a3230", "#46524c", "#687a70", "#90a496", "#bccabe", "#e2ece2"], False, False),
+    "moonreed":    (["#141c2a", "#223044", "#344a62", "#4c6884", "#6a88a6"], False, False),
+    "spidervine":  (["#140a1a", "#24122e", "#381c46", "#502a62", "#6c3c80"], False, False),
+    "silk":        (["#5a5a66", "#8a8a98", "#b8b8c6", "#e0e0ea", "#fafaff"], True, False),
+    "starsilk":    (["#3a2a0a", "#624a14", "#94721e", "#c49c2e", "#e8c44c"], True, False),
+    "twine_flax":       (["#3a2c18", "#5e4a2a", "#8a7044", "#b49a66", "#d8c48e"], False, False),
+    "twine_hemp":       (["#1e2210", "#363c1c", "#545c2c", "#767e40", "#9aa258"], False, False),
+    "twine_silkgrass":  (["#3a4240", "#5e6a66", "#8a9890", "#b6c4bc", "#dee8e2"], True, False),
+    "twine_moonreed":   (["#16223a", "#283c60", "#40608c", "#6488b8", "#94b6e0"], True, False),
+    "twine_spidervine": (["#2e2238", "#4e3e5e", "#7a6a8e", "#aa9cbe", "#dcd2ea"], True, False),
+    "twine_starsilk":   (["#4a3816", "#7a6228", "#ae9442", "#dcc472", "#f8ecb4"], True, False),
+}
+RAMPS.update(FIBRE_RAMPS)
+RAMP_RGB.update({k: grade([hexc(c) for c in v[0]]) for k, v in FIBRE_RAMPS.items()})
+
+
+def sheaf(root, stalk, n=5, spread=0.42, length=1.7, r=0.04, band="string"):
+    """Stalks fanned out from a tie near the bottom; returns the stalk tips."""
+    tips = []
+    for i in range(n):
+        t = i / (n - 1) - 0.5
+        tip = (t * spread * 2, -0.95 + length + abs(t) * -0.25)
+        rod(root, f"SM_Sheaf_Stalk{i}", (t * 0.18, -0.98), tip, r, stalk, y=0.04 * (i % 2), segs=6)
+        tips.append(tip)
+    cyl(root, "SM_Sheaf_Band", (0, 0, -0.52), (0, 0, -0.38), 0.2, band, segs=12)
+    return tips
+
+
+def prop_flax(root):
+    for i, tip in enumerate(sheaf(root, "flax")):
+        ball(root, f"SM_Flax_Flower{i}", tip, 0.13, "flax_blue", y=-0.08, squash=0.8)
+    return 8
+
+
+def prop_hemp(root):
+    tips = sheaf(root, "hemp", n=3, spread=0.36, length=1.35, r=0.06)
+    for i, (x, z) in enumerate(tips):
+        for j, ang in enumerate((40, 70, 90, 110, 140)):
+            leaf(root, f"SM_Hemp_Leaf{i}{j}", (x, z - 0.05), ang, 0.62 if ang == 90 else 0.5, 0.12, "hemp",
+                 y=-0.05 - 0.01 * j, ridge=0.04)
+    return 6
+
+
+def prop_silkgrass(root):
+    for i, ang in enumerate((62, 74, 86, 98, 110, 122)):
+        leaf(root, f"SM_Silkgrass_Blade{i}", (0, -0.95), ang, 1.9 - abs(ang - 92) * 0.008, 0.09, "silkgrass",
+             y=0.02 * (i % 2), ridge=0.03)
+    cyl(root, "SM_Silkgrass_Band", (0, 0, -0.6), (0, 0, -0.46), 0.18, "string", segs=12)
+    return 4
+
+
+def prop_moonreed(root):
+    for i, tip in enumerate(sheaf(root, "moonreed", n=4, spread=0.34, length=1.55, r=0.045)):
+        x, z = tip
+        cyl(root, f"SM_Moonreed_Head{i}", (x, 0, z - 0.42), (x, 0, z - 0.06), 0.1, "moon", segs=10)
+        rod(root, f"SM_Moonreed_Spike{i}", (x, z - 0.06), (x, z + 0.1), 0.02, "moonreed", segs=6)
+    return 6
+
+
+def prop_spidervine(root):
+    pts = [(0.55 * math.cos(a) * (1 - a / 30), 0.55 * math.sin(a) * (1 - a / 30) - 0.1)
+           for a in [i * 0.45 for i in range(30)]]
+    for i in range(len(pts) - 1):
+        rod(root, f"SM_Spidervine_Coil{i}", pts[i], pts[i + 1], 0.075, "spidervine", y=0.01 * (i % 3), segs=6)
+    for i, (a, b) in enumerate([((-0.6, 0.5), (0.5, -0.55)), ((-0.45, -0.6), (0.62, 0.42)), ((-0.7, 0.0), (0.7, 0.05))]):
+        rod(root, f"SM_Spidervine_Silk{i}", a, b, 0.025, "silk", y=-0.12, segs=6)
+    for i, (x, z) in enumerate([(0.4, 0.6), (-0.62, -0.42)]):
+        leaf(root, f"SM_Spidervine_Leaf{i}", (x * 0.8, z * 0.8), math.degrees(math.atan2(z, x)), 0.36, 0.14,
+             "spidervine", y=-0.05, ridge=0.05)
+    return 0
+
+
+def prop_starsilk(root):
+    for i, ang in enumerate(range(0, 360, 72)):
+        leaf(root, f"SM_Starsilk_Husk{i}", (0, -0.15), ang + 54, 0.72, 0.3, "starsilk", y=0.12, ridge=0.08)
+    for i, (x, z, r) in enumerate([(0, 0.05, 0.34), (-0.3, -0.22, 0.27), (0.3, -0.24, 0.27), (-0.18, 0.3, 0.22),
+                                   (0.2, 0.3, 0.22)]):
+        ball(root, f"SM_Starsilk_Fluff{i}", (x, z), r, "silk", y=-0.05 - 0.04 * i)
+    ball(root, "SM_Starsilk_Glint", (0.08, 0.12), 0.08, "starmetal", y=-0.42)
+    rod(root, "SM_Starsilk_Stem", (0, -0.62), (0.12, -1.0), 0.05, "stem")
+    return 0
+
+
+def spool(root, twine):
+    for i, z in enumerate((-0.72, 0.62)):
+        cyl(root, f"SM_Spool_End{i}", (0, 0, z), (0, 0, z + 0.12), 0.62, "wood", segs=20)
+    cyl(root, "SM_Spool_Wound", (0, 0, -0.6), (0, 0, 0.62), 0.5, twine, segs=20)
+    for i, z in enumerate((-0.42, -0.14, 0.14, 0.42)):
+        torus(root, f"SM_Spool_Wrap{i}", (0, 0, z), 0.5, 0.05, twine, axis="z")
+    rod(root, "SM_Spool_End", (0.45, 0.25), (0.92, -0.78), 0.035, twine, y=-0.42, segs=6)
+    return (18, 0, -14)
+
+
+def rod_pole(root, wood, line, reel=None, lure=None):
+    cyl(root, "SM_Pole", (0, 0, -1.0), (0, 0, 1.05), 0.1, wood, r1=0.045)
+    cyl(root, "SM_Pole_Grip", (0, 0, -1.0), (0, 0, -0.55), 0.125, "leather" if reel else wood)
+    if reel:
+        cyl(root, "SM_Pole_Reel", (-0.08, 0, -0.45), (-0.26, 0, -0.45), 0.17, reel)
+    rod(root, "SM_Pole_Line", (0, 1.05), (0.82, 0.12), 0.04, line, y=-0.02, segs=6)
+    ball(root, "SM_Pole_Lure", (0.82, 0.06), 0.11 if lure else 0.08, lure or "wood", y=-0.02)
+    return 40
+
+
+FIBRES = {"flax": prop_flax, "hemp": prop_hemp, "silkgrass": prop_silkgrass, "moonreed": prop_moonreed,
+          "spidervine": prop_spidervine, "starsilk": prop_starsilk}
+GEAR_PROPS.update(FIBRES)
+GEAR_PROPS.update({f"{f}_twine": (lambda k: lambda r: spool(r, k))(f"twine_{f}") for f in FIBRES})
+# rod -> (wood, line, reel, lure)
+FISHING_RODS = {
+    "wooden_rod": ("twig", "string", None, None),
+    "willow_rod": ("bark_willow", "twine_flax", "iron", "cloth_red"),
+    "oak_rod": ("bark_oak", "twine_hemp", "iron", "gold"),
+    "maple_rod": ("bark_maple", "twine_silkgrass", "silver", "sap"),
+    "ash_rod": ("bark_ash", "twine_moonreed", "silver", "moon"),
+    "cedar_rod": ("bark_cedar", "twine_spidervine", "gold", "emerald"),
+    "ironwood_rod": ("bark_ironwood", "twine_starsilk", "gold", "starmetal"),
+}
+GEAR_PROPS.update({k: (lambda s: lambda r: rod_pole(r, *s))(spec) for k, spec in FISHING_RODS.items()})
 
 
 # --- Blank equipment-slot silhouettes for the loadout grid: the same props as the gear, all in one
