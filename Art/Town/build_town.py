@@ -66,47 +66,54 @@ TOWN_PLAN = [
     # Buildings: a `name` makes a plot a building the player can select and upgrade. `kind` is one
     # of BUILDING_KINDS (town_buildings.py); `start` is its level in a new game (0 = destroyed);
     # extra keys are options for that kind. Each id must also be in the game's TownCatalog.cs.
-    dict(id="inn",        name="Inn",        kind="inn",        at=(0.0, 4.4),    turn=0, start=1),
-    dict(id="town_hall",  name="Town Hall",  kind="town_hall",  at=(-10.4, 5.0),  turn=6),
-    dict(id="library",    name="Library",    kind="library",    at=(10.2, 5.0),   turn=-7),
-    dict(id="blacksmith", name="Blacksmith", kind="blacksmith", at=(-9.6, -1.4),  turn=5),
-    dict(id="tavern",     name="Tavern",     kind="tavern",     at=(10.2, -1.2),  turn=-5),
-    dict(id="apothecary", name="Apothecary", kind="apothecary", at=(-6.0, -6.8),  turn=12),
-    dict(id="bakery",     name="Bakery",     kind="bakery",     at=(5.6, -7.3),   turn=-6),
-    dict(id="market",     name="Market",     kind="market",     at=(-12.8, -7.4), turn=8),
-    dict(id="chapel",     name="Chapel",     kind="chapel",     at=(12.2, -7.4),  turn=-8),
-    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(14.6, 3.8),   forest=True),
+    # The town is laid out along two streets, like a stage: Main Street across the back, with the
+    # big halls lining it and the square (the well and the market) on it, and Lower Street across
+    # the front, with the smaller trades lining it, their doors facing the viewer. The road in
+    # comes up from the south between them to the square. The front row stands in the gaps
+    # between the halls behind, and well forward of them, so no building hides another.
+    dict(id="library",    name="Library",    kind="library",    at=(-12.6, 8.4),  turn=10),
+    dict(id="town_hall",  name="Town Hall",  kind="town_hall",  at=(-3.4, 9.4),   turn=2),
+    dict(id="inn",        name="Inn",        kind="inn",        at=(6.4, 9.0),    turn=-3, start=1),
+    dict(id="chapel",     name="Chapel",     kind="chapel",     at=(16.8, 7.8),   turn=-12),
+    dict(id="market",     name="Market",     kind="market",     at=(2.2, 1.0),    turn=-6),
+    dict(id="tavern",     name="Tavern",     kind="tavern",     at=(-16.2, -6.8), turn=12),
+    dict(id="apothecary", name="Apothecary", kind="apothecary", at=(-8.0, -7.2),  turn=6),
+    dict(id="bakery",     name="Bakery",     kind="bakery",     at=(7.6, -7.2),   turn=-6),
+    dict(id="blacksmith", name="Blacksmith", kind="blacksmith", at=(15.6, -6.6),  turn=-12),
+    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(-20.4, 13.0), forest=True),
     # A new building is one more line, e.g. (pick a free spot on town_plan.png; ids must be unique):
     # dict(id="cottage", name="Cottage", kind="house", at=(14.0, 9.0), turn=-8,
     #      walls="plank", roof="slate", width=3.6),
     # Scenery: no name, so it is part of the backdrop. A tree of your own goes here too, e.g.
     # dict(id="big_oak", kind="tree", at=(x, y), tree="oak", height=4.5),   # oak | pine | dead | stump
-    dict(id="well",       kind="well",       at=(0.0, -1.4)),
-    dict(id="cart",       kind="cart",       at=(-2.9, -6.0),  turn=25),
-    dict(id="graveyard",  kind="graveyard",  at=(15.6, -2.6),  turn=-8, forest=True),
+    dict(id="well",       kind="well",       at=(-2.6, 1.4)),
+    dict(id="cart",       kind="cart",       at=(6.6, -0.2),  turn=30),
+    dict(id="graveyard",  kind="graveyard",  at=(20.6, 0.4),  turn=-14, forest=True),
 ]
 
 # Streets: polylines of (x, y) points with a width. Footpaths from the doors are added for you.
 STREETS = [
-    dict(points=[(0.5, -18.0), (1.0, -10.4), (0.0, -4.4)], width=2.2),     # the road in from the forest
-    dict(points=[(-21.0, -0.2), (-8.0, 0.8), (-2.0, 1.0)], width=1.9),     # main street, west
-    dict(points=[(2.0, 1.0), (8.6, 0.9), (21.0, 1.8)], width=1.9),         # main street, east
-    dict(points=[(-4.2, -3.4), (-8.6, -4.2), (-12.6, -4.6)], width=1.4),   # lane to the market
-    dict(points=[(4.2, -3.4), (8.6, -4.2), (12.4, -4.4)], width=1.4),      # lane to the chapel
+    dict(points=[(1.2, -24.0), (1.6, -14.0), (1.8, -2.0)], width=2.2),     # the road in from the forest
+    dict(points=[(-22.0, 3.6), (-12.0, 4.4), (-3.6, 4.4)], width=1.9),     # Main Street, west of the square
+    dict(points=[(5.4, 4.4), (12.0, 4.4), (22.0, 3.2)], width=1.9),        # Main Street, east of the square
+    dict(points=[(-22.0, -11.6), (-10.0, -10.8), (0.8, -10.6),
+                 (11.0, -10.8), (22.0, -11.8)], width=1.7),                # Lower Street, across the front
 ]
-SQUARE = dict(at=(0.0, -1.4), radius=(3.4, 2.6))   # the trodden ground round the well
+SQUARE = dict(at=(1.2, 1.2), radius=(5.8, 3.4))   # the trodden ground round the well and the market
 
 # The town was cut out of the forest, and the forest is still in it: trees, bushes and the stumps
 # of felled trees are scattered between the buildings (never on a street, a footpath or a door, and
 # never where they would hide a building). Set a count to 0 for none. Seeded, so re-running gives
 # the same ones until the plan changes.
-TOWN_TREES = 16
+TOWN_TREES = 6
 TOWN_BUSHES = 34
 TOWN_STUMPS = 12
 
-VIEW_WIDTH = 33.0          # metres of ground across the picture (smaller = closer in)
-VIEW_CENTER = (0.0, 0.6)   # the ground point in the middle of the picture
-PITCH = 55                 # camera angle above the ground in degrees (90 = straight down)
+VIEW_WIDTH = 42.0          # metres across the picture (smaller = closer in)
+VIEW_CENTER = (0.0, 8.0)   # the ground point in the middle of the picture (the town sits below it:
+                           # the camera is low, so the buildings rise into the upper half)
+PITCH = 28                 # camera angle above the ground in degrees (90 = straight down): low,
+                           # a street-level view where the fronts and silhouettes carry the town
 CLEAR_MARGIN = 0.4         # bare ground kept round every building before the forest starts
 CLEAR_FALLOFF = 2.5        # metres over which the town's ground fades into the forest floor
 # ===========================================================================
@@ -1101,7 +1108,8 @@ def to_ui(p):
 # Eyes in the dark between the trees: pairs of dim amber pixels, stamped after quantizing so each
 # eye is exactly one texel. Each pair goes in the darkest spot of the forest near its target
 # (0-1 image coordinates, top-left origin), so it always glints out of deep shadow.
-EYE_TARGETS = [(0.04, 0.2), (0.95, 0.28), (0.06, 0.7), (0.94, 0.66), (0.3, 0.05), (0.72, 0.06)]
+EYE_TARGETS = [(0.04, 0.2), (0.95, 0.28), (0.06, 0.7), (0.94, 0.66), (0.3, 0.05), (0.72, 0.06),
+               (0.03, 0.9), (0.97, 0.86), (0.2, 0.94), (0.82, 0.95)]   # the dark forest at the edges
 EYE_COLOUR = np.array(hexrgb("#e0923a"))
 
 
@@ -1121,7 +1129,7 @@ def stamp_eyes(out, avoid=None):
                 dark = lum[y - 2:y + 3, x - 2:x + 5].max()
                 if best is None or dark < best[0]:
                     best = (dark, x, y)
-        if best is None or best[0] > 0.2:   # nowhere dark enough: no eyes here
+        if best is None or best[0] > 0.3:   # nowhere dark enough: no eyes here
             continue
         _, x, y = best
         row = h - 1 - y                     # image rows are bottom-up

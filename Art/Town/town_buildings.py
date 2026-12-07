@@ -486,6 +486,108 @@ def hall(r, name, level, w, d, h=2.2, storeys=1, walls="plaster", upper=None, ro
     return info
 
 
+def gable_hall(r, name, level, w, d, h=2.1, storeys=1, walls="plaster", upper=None, roof_kind="thatch",
+               fine_roof=None, grand_roof="tile", pitch=48, at=(0.0, 0.0), turn=0.0, door_x=0.0, door_w=0.9,
+               windows=(), upper_windows=None, win=(0.56, 0.7), chimney_y=None, timber=False, jetty=0.0,
+               attic=True, twist=0.0):
+    """A hall turned end-on: its gable faces the street (front, -y) and its ridge runs back, like a
+    town house or a church. Upper storeys can jut out over the one below (`jetty`, metres per
+    storey), and the top one can be a little askew (`twist`, degrees) for a crooked old house.
+    Windows and the door go on the gable front; an attic window sits in the gable. Same levels as
+    hall(); returns the same info (face is the ground floor's front)."""
+    g = group(r, f"GRP_{name}", at, turn)
+    n = lambda part: f"SM_{name}_{part}"
+    W, D, H = w / 2, d / 2, h * storeys
+    wmat, umat = WALLS[walls], WALLS[upper or walls]
+    face = -D - 0.15
+    info = dict(g=g, W=W, D=D, H=H, face=face, ridge=H)
+    # The body is built in a frame turned 90 degrees, so ring() and hall_roof() put the gables on
+    # the ends: there local x runs back along the ridge (world y) and local y across (world -x).
+    if level <= 0:
+        body = group(g, f"GRP_{name}_Body", (0, 0), 90)
+        ruin(body, n, D, W, wmat, storeys, chimney_y)
+        return info
+    rise = W * math.tan(math.radians(pitch))
+    broken = 1.0 if level == 1 else 0.0
+    top_body = None
+    for s in range(storeys):
+        last = s == storeys - 1
+        # A jettied storey reaches further forward; its back wall stays over the one below.
+        body = group(g, f"GRP_{name}_Storey{s}", (0, -jetty * s / 2), 90 + (twist if last and s else 0.0), z=s * h)
+        ring(body, n, f"S{s}", 0, h, D + jetty * s / 2, W + 0.02 * s, wmat if s == 0 else umat,
+             rise if last else 0, broken if last else broken * 0.2, thick=0.26 if s == 0 else 0.24)
+        if s:
+            box(g, n(f"Jetty{s}"), (w + 0.25, 0.22, 0.22), (0, face - jetty * s + 0.05, s * h), MAT_TIMBER)
+            for k, x in enumerate((-W + 0.1, W - 0.1)):
+                box(g, n(f"Jetty{s}_Bracket{k}"), (0.12, 0.12, 0.6), (x, face - jetty * s + 0.2, s * h - 0.25),
+                    MAT_TIMBER, rot=(-35, 0, 0))
+        top_body = body
+    box(g, n("Floor"), (w - 0.2, d - 0.2, 0.04), (0, 0, 0.03), MAT_FLOOR)
+    if level >= 3 and walls != "stone":
+        wall(g, n("Footing"), -W - 0.05, W + 0.05, [0.4, 0.4], MAT_STONE, at=-D - 0.03, thick=0.32)
+    kind = grand_roof if level >= 5 else (fine_roof or FINE_ROOF.get(roof_kind, roof_kind)) if level == 4 else roof_kind
+    roof_mat = ROOFS[kind]
+    roof_frame = group(top_body, f"GRP_{name}_Roof", (0, 0), 0, z=-(storeys - 1) * h)
+    ridge = hall_roof(roof_frame, n, level, D + jetty * (storeys - 1) / 2, W + 0.02 * (storeys - 1), H, pitch, roof_mat)
+    info.update(ridge=ridge, roof_mat=roof_mat)
+    if chimney_y is not None:
+        chimney(roof_frame, n, level, chimney_y, W * 0.4, ridge + 0.5)
+    if door_x is not None:
+        door(g, n, level, door_x, face, w=door_w)
+    ww, wh = win
+    z_low = min(h * 0.6, 1.3)
+    for i, x in enumerate(windows):
+        lit = level >= 3 or (level == 2 and i == len(windows) - 1)
+        window(g, lambda p, i=i: n(f"Win{i}_{p}"), level, x, z_low, face, ww, wh, lit=lit,
+               boarded=level in (1, 2) and i == 0, shutters=level >= 4)
+        if level >= 4 and walls != "stone":
+            flower_box(g, n(f"Win{i}_Flowers"), x, z_low - wh / 2 - 0.12, face, ww)
+    for s in range(1, storeys):
+        f_s = face - jetty * s - 0.02
+        for i, x in enumerate(windows if upper_windows is None else upper_windows):
+            lit = level >= 3 or (level == 2 and i == 0 and s == 1)
+            window(g, lambda p, i=i, s=s: n(f"Up{s}_{i}_{p}"), level, x, s * h + h * 0.55, f_s, ww, wh * 0.92,
+                   lit=lit, boarded=level == 1 and (i + s) % 2 == 0, shutters=level >= 4)
+    f_top = face - jetty * (storeys - 1) - 0.02
+    if attic:
+        za = H + rise * 0.32
+        window(g, lambda p: n(f"Attic_{p}"), level, 0.0, za, f_top, ww * 0.8, wh * 0.75, lit=level >= 4,
+               boarded=level == 2)
+    if (upper or walls) == "plaster" and (timber and level >= 2 or level >= 4):
+        for s in range(storeys):
+            if WALLS[walls if s == 0 else (upper or walls)] is MAT_PLASTER:
+                timbers(g, lambda p, s=s: n(f"S{s}_{p}"), W, s * h, h, face - jetty * s - 0.01)
+    if level == 1:
+        debris(g, n("Debris"), (W * 0.7, -D - 0.95), 0.7)
+        box(g, n("Prop_Beam"), (0.14, 0.14, h * 1.1), (-W * 0.4, face - 0.55, h * 0.5), MAT_TIMBER, rot=(-26, 0, 0))
+    elif level == 2:
+        scaffold(g, n("Scaffold"), -W + 0.2, W * 0.2, face - 0.45 - jetty * (storeys - 1), h * min(storeys, 2))
+        lumber(g, n("Lumber"), W + 0.9, -D - 0.6, 5)
+    return info
+
+
+def buttress(parent, name, x, face, h, depth=0.55):
+    """A stone buttress against a front wall: a pier that steps in near the top."""
+    box(parent, f"{name}", (0.34, depth, h * 0.72), (x, face - depth / 2 + 0.05, h * 0.36), MAT_STONE)
+    box(parent, f"{name}_Top", (0.3, depth * 0.6, h * 0.3), (x, face - depth * 0.3 + 0.05, h * 0.86), MAT_STONE,
+        rot=(-14, 0, 0))
+
+
+def lancet(parent, name, level, x, z, face, w=0.46, h=1.9):
+    """A tall pointed window: dark, then boarded, then lit; a stone surround from level 3."""
+    lit = level >= 3
+    mat = MAT_GLOW if level >= 4 else (MAT_GLOW_DIM if lit else MAT_HOLE)
+    box(parent, f"{name}_Glass", (w, 0.05, h), (x, face, z), mat)
+    box(parent, f"{name}_Point", (w * 0.72, 0.05, w * 0.72), (x, face, z + h / 2), mat, rot=(0, 45, 0))
+    if level in (1, 2):
+        for k, a in enumerate((18, -18)):
+            box(parent, f"{name}_Board{k}", (w * 1.3, 0.05, 0.12), (x, face - 0.05, z - 0.2 + k * 0.5), MAT_PLANK,
+                rot=(0, a, 0))
+    if level >= 3:
+        box(parent, f"{name}_Sill", (w + 0.2, 0.16, 0.1), (x, face - 0.05, z - h / 2 - 0.05), MAT_STONE)
+        box(parent, f"{name}_Mullion", (0.06, 0.06, h), (x, face - 0.04, z), MAT_STONE)
+
+
 # =========================================================================== the buildings
 def build_inn(r, prefix, level):
     """The heart of the town, and the one building still standing when the game starts (level 1):
@@ -524,70 +626,357 @@ def build_inn(r, prefix, level):
 
 
 def build_town_hall(r, prefix, level):
-    """Where the town is run from: a broad two-storey stone hall with double doors; a clock tower
-    rises from it when it is grand."""
-    main = hall(r, f"{prefix}_Main", level, 5.6, 3.6, h=2.0, storeys=2, walls="stone", roof_kind="slate", grand_roof="slate_fine",
-                pitch=42, at=(0.0, 0.3), door_x=0.0, door_w=1.3, windows=(-1.9, -1.05, 1.05, 1.9),
-                upper_windows=(-1.9, -0.95, 0.0, 0.95, 1.9), chimney_x=2.1)
-    face = 0.3 + main["face"]
+    """Where the town is run from: a broad two-storey stone hall with a clock tower rising from
+    its front. The tower carries the levels: a stump, a broken shaft, a shaft in scaffolding, a
+    roofed tower with a dark clock, a lit clock and banners, and at its grandest a belfry, a tall
+    spire and flags. A covered arcade of stone piers runs along the front once it is restored."""
+    main = hall(r, f"{prefix}_Main", level, 6.2, 3.6, h=2.0, storeys=2, walls="stone", roof_kind="slate",
+                fine_roof="slate_fine", grand_roof="slate_fine", pitch=44, at=(0.0, 0.5), door_x=None,
+                windows=(-2.3, -1.45, 1.45, 2.3), upper_windows=(-2.3, -1.4, 1.4, 2.3), chimney_x=2.4)
+    face = 0.5 + main["face"]
+    ridge = main["ridge"] if level else 4.0
+    t = group(r, f"GRP_{prefix}_Tower", (0.0, face - 0.55))
+    s = 0.85                                   # half the tower's width
+    tf = -s - 0.15                             # the tower's front face
     if level == 0:
-        return footprint(6.6, 5.0, door=(0.0, -1.5))
-    if level >= 3:   # the town's crest over the door, a notice board
-        box(r, f"SM_{prefix}_Crest", (0.5, 0.06, 0.58), (0.0, face - 0.06, 2.45), MAT_CLOTH)
-        box(r, f"SM_{prefix}_Crest_Boss", (0.16, 0.08, 0.16), (0.0, face - 0.1, 2.45), MAT_GOLD)
+        for k, (at, axis) in enumerate([(-s, "x"), (s, "x"), (-s, "y"), (s, "y")]):
+            wall(t, f"SM_{prefix}_Tower_Stub{k}", -s, s, [round(random.uniform(0.4, 2.0), 2) for _ in range(3)],
+                 MAT_STONE, at=at, axis=axis, thick=0.32)
+        rubble(t, f"SM_{prefix}_Tower_Rubble", (0.4, -1.0), 1.0, 12, height=0.6, planks=2)
+        box(t, f"SM_{prefix}_Clock_Fallen", (0.8, 0.8, 0.08), (-1.0, -1.3, 0.1), MAT_IRON, rot=(8, 0, 30))
+        return footprint(6.8, 6.0, door=(0.0, -3.0))
+    top = {1: ridge * 0.85, 2: ridge + 0.8}.get(level, ridge + 2.0)
+    jag = [top, top * 0.78, top * 0.6, top * 0.7] if level == 1 else [top, top]
+    for k, (at, axis) in enumerate([(-s, "x"), (s, "x"), (-s, "y"), (s, "y")]):
+        wall(t, f"SM_{prefix}_Tower_Wall{k}", -s, s, jag if k in (0, 3) else [top, top], MAT_STONE, at=at,
+             axis=axis, thick=0.32)
+    door(t, lambda p: f"SM_{prefix}_Tower_{p}", level, 0.0, tf, w=1.2, h=2.0)
+    for k, z in enumerate((2.9, 4.1)):
+        if z < top - 1.0:
+            window(t, lambda p, k=k: f"SM_{prefix}_Tower_Win{k}_{p}", level, 0.0, z, tf - 0.01, 0.4, 0.7,
+                   lit=level >= 3, boarded=level == 1)
+    if level == 2:
+        scaffold(t, f"SM_{prefix}_Tower_Scaffold", -s - 0.2, s + 0.2, tf - 0.45, top - 0.4)
+    if level >= 3:     # roofed, with its clock: dark until it is kept (4), then lit and gilded
+        box(t, f"SM_{prefix}_Tower_Band", (2 * s + 0.2, 2 * s + 0.2, 0.18), (0, 0, top - 0.05), MAT_STONE)
+        clock = MAT_GOLD if level >= 4 else MAT_IRON
+        cyl(t, f"SM_{prefix}_Clock", 0.5, 0.06, (0, tf - 0.02, top - 0.75), clock, rot=(90, 0, 0), segs=12)
+        cyl(t, f"SM_{prefix}_Clock_Face", 0.4, 0.06, (0, tf - 0.05, top - 0.75),
+            MAT_GLOW if level >= 4 else MAT_PLASTER, rot=(90, 0, 0), segs=12)
+        box(t, f"SM_{prefix}_Clock_Hand", (0.05, 0.04, 0.34), (0, tf - 0.09, top - 0.66), MAT_IRON)
+        box(t, f"SM_{prefix}_Clock_Hand2", (0.26, 0.04, 0.05), (0.1, tf - 0.09, top - 0.75), MAT_IRON)
+        if level >= 5:  # an open belfry above the clock, then a tall spire
+            for k, (x, y) in enumerate([(-s, -s), (s, -s), (-s, s), (s, s)]):
+                box(t, f"SM_{prefix}_Belfry_Post{k}", (0.28, 0.28, 1.3), (x * 0.9, y * 0.9, top + 0.65), MAT_STONE)
+            cyl(t, f"SM_{prefix}_Bell", 0.3, 0.45, (0, 0, top + 0.6), MAT_GOLD, r2=0.12, segs=8)
+            box(t, f"SM_{prefix}_Belfry_Cap", (2 * s + 0.3, 2 * s + 0.3, 0.2), (0, 0, top + 1.35), MAT_STONE)
+            cyl(t, f"SM_{prefix}_Spire", 1.25, 3.2, (0, 0, top + 3.0), MAT_SLATE_FINE, r2=0.0, segs=4, rot=(0, 0, 45))
+            cyl(t, f"SM_{prefix}_Finial", 0.08, 0.5, (0, 0, top + 4.8), MAT_GOLD, segs=6)
+        else:
+            cyl(t, f"SM_{prefix}_Tower_Roof", 1.3, 1.6, (0, 0, top + 0.8), MAT_SLATE_FINE if level >= 4 else MAT_SLATE,
+                r2=0.0, segs=4, rot=(0, 0, 45))
+    if level <= 2:
+        debris(r, f"SM_{prefix}_Debris_Front", (-2.3, face - 0.9), 0.6)
+    if level >= 3:     # the arcade: stone piers carrying a lean-to roof along the front
+        for side in (-1, 1):
+            for k, x in enumerate((1.25, 2.15, 3.05)):
+                box(r, f"SM_{prefix}_Pier{side}{k}", (0.3, 0.3, 1.9), (side * x, face - 0.9, 0.95), MAT_STONE)
+            box(r, f"SM_{prefix}_Arcade_Beam{side}", (2.2, 0.32, 0.22), (side * 2.15, face - 0.9, 1.95), MAT_STONE)
+            box(r, f"SM_{prefix}_Arcade_Roof{side}", (2.3, 1.2, 0.12), (side * 2.15, face - 0.45, 2.2),
+                MAT_SLATE_FINE if level >= 4 else MAT_SLATE, rot=(-22, 0, 0))
         for k, dx in enumerate((-0.5, 0.5)):
-            box(r, f"SM_{prefix}_Notice_Post{k}", (0.1, 0.1, 1.6), (-2.7 + dx, face - 0.9, 0.8), MAT_TIMBER)
-        box(r, f"SM_{prefix}_Notice_Board", (1.2, 0.08, 0.7), (-2.7, face - 0.92, 1.25), MAT_PLANK)
-    else:
-        debris(r, f"SM_{prefix}_Debris_Front", (-2.2, face - 0.9), 0.6)
+            box(r, f"SM_{prefix}_Notice_Post{k}", (0.1, 0.1, 1.6), (-3.6 + dx, face - 1.6, 0.8), MAT_TIMBER)
+        box(r, f"SM_{prefix}_Notice_Board", (1.2, 0.08, 0.7), (-3.6, face - 1.62, 1.25), MAT_PLANK)
     if level >= 4:
-        for k, x in enumerate((-1.45, 1.45)):
-            banner(r, f"SM_{prefix}_Banner{k}", x, face - 0.02, 3.85, length=1.35)
-    if level >= 5:   # the clock tower
-        t = group(r, f"GRP_{prefix}_Tower", (0.0, 0.5))
-        top = main["ridge"] + 1.15
-        box(t, f"SM_{prefix}_Tower", (1.6, 1.6, top), (0, 0, top / 2), MAT_STONE)
-        box(t, f"SM_{prefix}_Tower_Band", (1.75, 1.75, 0.16), (0, 0, top - 0.05), MAT_STONE)
-        cyl(t, f"SM_{prefix}_Tower_Roof", 1.25, 1.3, (0, 0, top + 0.65), MAT_SLATE_FINE, r2=0.0, segs=4,
-            rot=(0, 0, 45))
-        cyl(t, f"SM_{prefix}_Clock", 0.42, 0.06, (0, -0.83, top - 0.75), MAT_GOLD, rot=(90, 0, 0), segs=12)
-        box(t, f"SM_{prefix}_Clock_Hand", (0.05, 0.04, 0.32), (0, -0.87, top - 0.65), MAT_IRON)
-        cyl(t, f"SM_{prefix}_Finial", 0.08, 0.35, (0, 0, top + 1.45), MAT_GOLD, segs=6)
-        for k, x in enumerate((-2.9, 2.9)):
-            flag(r, f"SM_{prefix}_Flag{k}", (x, face - 0.6, 0.0), 3.6)
-    return footprint(6.6, 5.0, door=(0.0, -1.5))
+        for k, x in enumerate((-0.45, 0.45)):
+            banner(t, f"SM_{prefix}_Banner{k}", x, tf, top - 1.35, length=1.5, gold=level >= 5)
+        for k, sx in enumerate((-1, 1)):
+            lamp_post(r, f"SM_{prefix}_LampPost{k}", sx * 1.3, face - 2.0)
+    if level >= 5:
+        forecourt(r, f"SM_{prefix}_Forecourt", 0.0, face - 1.9, 3.4, 1.4)
+        for k, x in enumerate((-3.3, 3.3)):
+            flag(r, f"SM_{prefix}_Flag{k}", (x, face - 1.4, 0.0), 3.8)
+    return footprint(6.8, 6.0, door=(0.0, -3.0))
 
 
 def build_library(r, prefix, level):
-    """Books and learning: a tall stone hall with tall, narrow windows; a round reading tower with
-    a spire when it is grand."""
-    main = hall(r, f"{prefix}_Main", level, 5.0, 3.4, h=2.0, storeys=2, walls="stone", roof_kind="slate", grand_roof="slate_fine",
-                pitch=45, at=(0.25, 0.3), door_x=0.0, windows=(-1.6, 1.6), upper_windows=(-1.6, -0.55, 0.55, 1.6),
-                win=(0.46, 1.0), chimney_x=1.7)
-    face = 0.3 + main["face"]
-    hanging_sign(r, f"SM_{prefix}_Sign", level, "book", -1.15, face, z=2.55)
+    """Books and learning: a tall stone hall held up by buttresses, with tall pointed windows
+    between them and a steep roof; a little lantern cupola on the ridge once it is restored; and
+    at its grandest a round observatory tower with a dome and a telescope."""
+    main = hall(r, f"{prefix}_Main", level, 6.0, 3.4, h=3.4, storeys=1, walls="stone", roof_kind="slate",
+                fine_roof="slate_fine", grand_roof="slate_fine", pitch=55, at=(0.3, 0.4), door_x=None,
+                windows=(), chimney_x=None)
+    face = 0.4 + main["face"]
+    hgt = 3.4
     if level == 0:
-        return footprint(6.2, 5.0, door=(0.25, -1.4))
-    if level <= 2:   # ruined books in the mud
-        for k in range(5):
-            box(r, f"SM_{prefix}_Book{k}", (0.26, 0.2, 0.06), (random.uniform(-2.0, 2.4), face - random.uniform(0.6, 1.3), 0.03),
+        for k in range(6):
+            box(r, f"SM_{prefix}_Book{k}", (0.26, 0.2, 0.06), (random.uniform(-2.0, 2.4), face - random.uniform(0.6, 1.4), 0.03),
                 MAT_CLOTH if k % 2 else MAT_PLANK, rot=(0, 0, random.uniform(0, 180)))
-    else:
-        crate(r, f"SM_{prefix}_BookCrate", 2.45, face - 0.6, 0.5, turn=12)
-        bench(r, f"SM_{prefix}_Bench", 1.4, face - 0.55, 1.1)
+        return footprint(8.6, 5.2, door=(0.3, -1.9))
+    for k, x in enumerate((-2.7, -0.95, 1.55, 3.3)):
+        if level == 1 and k == 3:
+            continue
+        buttress(r, f"SM_{prefix}_Buttress{k}", x, face + 0.05, hgt * (0.75 if level == 1 and k == 2 else 1.0))
+    for k, x in enumerate((-1.85, 2.4)):
+        lancet(r, f"SM_{prefix}_Lancet{k}", level, x, 1.7, face - 0.01, h=2.0)
+    # A stone porch with its own small gable over the door.
+    px = 0.3
+    door(r, lambda p: f"SM_{prefix}_{p}", level, px, face, w=1.0, h=2.0)
+    if level >= 2:
+        for k, dx in enumerate((-0.75, 0.75)):
+            box(r, f"SM_{prefix}_Porch_Pier{k}", (0.28, 0.9, 2.3), (px + dx, face - 0.45, 1.15), MAT_STONE)
+        roof(r, f"SM_{prefix}_Porch_Roof", 3.05, 0.95, 40, MAT_SLATE_FINE if level >= 4 else MAT_SLATE,
+             front=[(px - 1.05, px + 1.05, 0)] if level >= 3 else [(px - 1.05, px + 0.1, 6)],
+             back=[(px - 1.05, px + 1.05, 0)], y_ridge=face - 0.45)
+    hanging_sign(r, f"SM_{prefix}_Sign", level, "book", -0.85, face, z=2.6)
+    if level <= 2:
+        for k in range(5):
+            box(r, f"SM_{prefix}_Book{k}", (0.26, 0.2, 0.06), (random.uniform(-2.0, 2.4), face - random.uniform(0.7, 1.3), 0.03),
+                MAT_CLOTH if k % 2 else MAT_PLANK, rot=(0, 0, random.uniform(0, 180)))
+    else:              # the lantern cupola on the ridge
+        cx, cz = 0.9, main["ridge"]
+        cyl(r, f"SM_{prefix}_Cupola", 0.5, 0.9, (cx, 0.4, cz + 0.35), MAT_STONE, segs=8)
+        for k in range(3):
+            a = math.radians(-90 + (k - 1) * 45)
+            box(r, f"SM_{prefix}_Cupola_Win{k}", (0.18, 0.05, 0.42),
+                (cx + math.cos(a) * 0.5, 0.4 + math.sin(a) * 0.5, cz + 0.4), MAT_GLOW if level >= 4 else MAT_GLOW_DIM,
+                rot=(0, 0, math.degrees(a) + 90))
+        cyl(r, f"SM_{prefix}_Cupola_Roof", 0.68, 0.8, (cx, 0.4, cz + 1.2), MAT_SLATE_FINE, r2=0.0, segs=8)
+        cyl(r, f"SM_{prefix}_Cupola_Finial", 0.05, 0.3, (cx, 0.4, cz + 1.7), MAT_GOLD if level >= 5 else MAT_IRON, segs=6)
+        crate(r, f"SM_{prefix}_BookCrate", 3.4, face - 0.8, 0.5, turn=12)
     if level >= 4:
-        for k, x in enumerate((-0.6, 1.1)):
-            banner(r, f"SM_{prefix}_Banner{k}", x, face - 0.02, 3.8, length=1.2, gold=True)
-    if level >= 5:   # the round tower
-        t = group(r, f"GRP_{prefix}_Tower", (-2.45, 0.55))
-        top = main["ridge"] + 0.7
-        cyl(t, f"SM_{prefix}_Tower", 0.95, top, (0, 0, top / 2), MAT_STONE, segs=12)
-        cyl(t, f"SM_{prefix}_Tower_Band", 1.05, 0.16, (0, 0, top - 0.05), MAT_STONE, segs=12)
-        cyl(t, f"SM_{prefix}_Spire", 1.15, 1.7, (0, 0, top + 0.85), MAT_SLATE_FINE, r2=0.0, segs=12)
-        cyl(t, f"SM_{prefix}_Finial", 0.07, 0.4, (0, 0, top + 1.9), MAT_GOLD, segs=6)
-        for k, z in enumerate((1.4, 3.2)):
-            box(t, f"SM_{prefix}_Tower_Slit{k}", (0.22, 0.06, 0.6), (0, -0.96, z), MAT_GLOW)
-    return footprint(6.2, 5.0, door=(0.25, -1.4))
+        for k, x in enumerate((-1.85, 2.4)):
+            banner(r, f"SM_{prefix}_Banner{k}", x, face - 0.02, 3.35, length=0.6, width=0.44, gold=True)
+    if level >= 5:     # the observatory: a round tower with a dome and a telescope
+        t = group(r, f"GRP_{prefix}_Tower", (-3.4, 0.9))
+        top = main["ridge"] + 0.4
+        cyl(t, f"SM_{prefix}_Tower", 1.05, top, (0, 0, top / 2), MAT_STONE, segs=12)
+        cyl(t, f"SM_{prefix}_Tower_Band", 1.15, 0.18, (0, 0, top - 0.05), MAT_STONE, segs=12)
+        bm = bmesh.new()
+        tag(bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.05), 0)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS")
+        mesh_obj(f"SM_{prefix}_Dome", bm, [MAT_SLATE_FINE], COL_RUINS, t, loc=(0, 0, top))
+        box(t, f"SM_{prefix}_Dome_Slot", (0.3, 0.6, 0.9), (0, -0.75, top + 0.45), MAT_HOLE, rot=(30, 0, 0))
+        cyl(t, f"SM_{prefix}_Telescope", 0.12, 1.4, (0.0, -0.95, top + 1.0), MAT_GOLD, rot=(-50, 0, 0), segs=8)
+        for k, z in enumerate((1.4, 3.0)):
+            box(t, f"SM_{prefix}_Tower_Slit{k}", (0.22, 0.06, 0.6), (0, -1.06, z), MAT_GLOW)
+    return footprint(8.6, 5.2, door=(0.3, -1.9))
+
+
+def build_tavern(r, prefix, level):
+    """The bar: a squat, end-on alehouse with a jettied upper floor leaning over the street, ale
+    barrels stacked down its side, tables out front, and when it is fine, lanterns strung over the
+    tables; a vine-hung pergola when it is grand."""
+    main = gable_hall(r, f"{prefix}_Main", level, 4.2, 4.4, h=2.0, storeys=2, walls="plank", upper="plaster",
+                      roof_kind="thatch", pitch=46, at=(0.0, 0.6), door_x=-0.8, door_w=1.0, windows=(1.0,),
+                      upper_windows=(-1.0, 1.0), chimney_y=1.0, timber=True, jetty=0.4)
+    face = 0.6 + main["face"]
+    hanging_sign(r, f"SM_{prefix}_Sign", level, "mug", 2.45, face - 0.4, z=2.4)
+    if level == 0:
+        for k in range(2):
+            barrel(r, f"SM_{prefix}_Barrel{k}", 2.7, -0.2 + k * 0.9, tipped=True, turn=30 + k * 60)
+        return footprint(6.4, 7.4, door=(-0.8, -1.75))
+    for k, (x, y, z) in enumerate([(2.65, -0.6, 0), (2.65, 0.15, 0), (2.65, 0.9, 0), (2.65, -0.22, 0.8)]):
+        if level == 1 and k == 3:
+            continue
+        if z:
+            cyl(r, f"SM_{prefix}_Barrel{k}", 0.3, 0.8, (x, y + 0.15, 0.9), MAT_PLANK, rot=(90, 0, 0))
+        else:
+            barrel(r, f"SM_{prefix}_Barrel{k}", x, y, tipped=level == 1 and k == 1, turn=90 if level == 1 and k == 1 else 0)
+    if level >= 2:     # the cellar hatch
+        box(r, f"SM_{prefix}_Hatch", (0.9, 0.7, 0.1), (1.1, face - 0.45, 0.06), MAT_PLANK, rot=(10, 0, 0))
+    if level >= 3:
+        table_set(r, f"SM_{prefix}_Table", 0.4, face - 1.2)
+    elif level == 2:
+        box(r, f"SM_{prefix}_Table_Top", (1.3, 0.7, 0.08), (0.4, face - 1.2, 0.76), MAT_PLANK, rot=(0, 0, 8))
+        box(r, f"SM_{prefix}_Table_Leg", (0.1, 0.5, 0.72), (-0.05, face - 1.2, 0.36), MAT_TIMBER)
+    if level >= 4:     # a string of lanterns over the tables
+        for k, x in enumerate((-1.5, 2.0)):
+            box(r, f"SM_{prefix}_String_Post{k}", (0.12, 0.12, 2.3), (x, face - 1.95, 1.15), MAT_TIMBER)
+        for k in range(5):
+            t = k / 4
+            box(r, f"SM_{prefix}_String_Lamp{k}", (0.13, 0.13, 0.15),
+                (-1.5 + t * 3.5, face - 1.95, 2.15 - math.sin(t * math.pi) * 0.3), MAT_FLAME)
+        glow_light(r, f"{prefix}_String", (0.2, face - 1.7, 1.8), energy=50, color=(1.0, 0.6, 0.3))
+    if level >= 5:     # a pergola with a vine over a second table
+        for k, x in enumerate((-2.9, -1.3)):
+            for j, y in enumerate((face - 0.3, face - 1.5)):
+                box(r, f"SM_{prefix}_Pergola_Post{k}{j}", (0.12, 0.12, 2.2), (x, y, 1.1), MAT_TIMBER)
+        for k in range(4):
+            box(r, f"SM_{prefix}_Pergola_Slat{k}", (0.1, 1.5, 0.1), (-2.9 + k * 0.53, face - 0.9, 2.24), MAT_TIMBER)
+        for k in range(4):
+            bush(f"SM_{prefix}_Vine{k}", (-2.9 + k * 0.53, face - 0.9 + random.uniform(-0.5, 0.5), 2.0), 0.4, parent=r)
+        bench(r, f"SM_{prefix}_Bench2", -2.1, face - 0.9, 1.3, turn=90)
+    return footprint(6.4, 7.4, door=(-0.8, -1.75))
+
+
+def build_apothecary(r, prefix, level):
+    """Herbs and potions: a tall, narrow, crooked house of three jettied storeys, its top floor
+    askew, with a herb garden by the door; a glasshouse grows on its side as it is restored, lit
+    green-gold inside at its grandest, with a little oriel turret on the corner."""
+    main = gable_hall(r, f"{prefix}_Main", level, 2.6, 2.8, h=1.85, storeys=3, walls="plaster", upper="plaster",
+                      roof_kind="thatch", fine_roof="slate_fine", grand_roof="slate_fine", pitch=56, at=(-0.2, 0.4),
+                      door_x=-0.45, door_w=0.8, windows=(0.6,), upper_windows=(0.0,), chimney_y=0.5,
+                      timber=True, jetty=0.25, twist=-4)
+    face = 0.4 + main["face"]
+    hanging_sign(r, f"SM_{prefix}_Sign", level, "potion", -1.55, face - 0.25, z=2.3)
+    if level == 0:
+        return footprint(5.0, 4.6, door=(-0.65, -1.4))
+    # The herb garden, in front of the door's left: dead, then weedy, then tended rows.
+    gx, gy = -1.9, face - 0.9
+    if level <= 1:
+        for k in range(3):
+            bush(f"SM_{prefix}_Weed{k}", (gx + random.uniform(-0.5, 0.5), gy + random.uniform(-0.3, 0.3), 0), 0.4,
+                 parent=r)
+    else:
+        for row in range(2):
+            for col in range(3 if level >= 3 else 2):
+                bush(f"SM_{prefix}_Herb{row}{col}", (gx - 0.45 + col * 0.45, gy - 0.25 + row * 0.45, 0),
+                     0.3 if level >= 3 else 0.24, parent=r)
+        for k in range(4 if level >= 3 else 2):
+            box(r, f"SM_{prefix}_Fence{k}", (0.07, 0.07, 0.55), (gx - 0.75 + k * 0.5, gy - 0.6, 0.27), MAT_TIMBER)
+        if level >= 3:
+            box(r, f"SM_{prefix}_Fence_Rail", (1.6, 0.05, 0.07), (gx, gy - 0.6, 0.42), MAT_TIMBER)
+    if level >= 3:     # herbs drying under the jetty
+        for k in range(3):
+            box(r, f"SM_{prefix}_Drying{k}", (0.12, 0.08, 0.3), (0.1 + k * 0.3, face - 0.3, 1.6), MAT_BUSH)
+    # The glasshouse on the right side: a frame, then glazed, then lit.
+    if level >= 2:
+        gh = group(r, f"GRP_{prefix}_Glasshouse", (1.75, 0.3))
+        for k, (x, y) in enumerate([(-0.65, -1.0), (0.65, -1.0), (-0.65, 1.0), (0.65, 1.0)]):
+            box(gh, f"SM_{prefix}_GH_Post{k}", (0.08, 0.08, 1.7), (x, y, 0.85), MAT_TIMBER)
+        if level >= 3:
+            glass = MAT_WATER
+            box(gh, f"SM_{prefix}_GH_Front", (1.3, 0.04, 1.5), (0, -1.0, 0.8), glass)
+            box(gh, f"SM_{prefix}_GH_Side", (0.04, 2.0, 1.5), (0.65, 0, 0.8), glass)
+            box(gh, f"SM_{prefix}_GH_Roof", (1.5, 2.2, 0.04), (0, 0, 1.95), glass, rot=(0, -24, 0))
+            for k in range(3):
+                box(gh, f"SM_{prefix}_GH_Bar{k}", (0.05, 0.06, 1.5), (-0.32 + k * 0.32, -1.03, 0.8), MAT_TIMBER)
+            for k in range(3):
+                bush(f"SM_{prefix}_GH_Plant{k}", (-0.3 + k * 0.3, -0.5 + k * 0.4, 0.3), 0.35, parent=gh)
+            if level >= 5:
+                glow_light(gh, f"{prefix}_Glasshouse", (0, -1.3, 1.0), energy=20, color=(0.9, 0.75, 0.4))
+        else:
+            box(gh, f"SM_{prefix}_GH_Beam", (1.5, 0.08, 0.08), (0, -1.0, 1.7), MAT_TIMBER)
+    if level >= 4:
+        for k in range(5):
+            box(r, f"SM_{prefix}_Bloom{k}", (0.08, 0.08, 0.08),
+                (gx + random.uniform(-0.7, 0.7), gy + random.uniform(-0.4, 0.3), 0.38), MAT_FLOWER)
+    if level >= 5:     # an oriel turret on the front left corner of the upper floors
+        t = group(r, f"GRP_{prefix}_Turret", (-1.45, face - 0.35))
+        z0, top = 1.9, main["H"] + 0.6
+        cyl(t, f"SM_{prefix}_Turret_Corbel", 0.5, 0.5, (0, 0, z0 - 0.2), MAT_STONE, r2=0.12, segs=10, rot=(180, 0, 0))
+        cyl(t, f"SM_{prefix}_Turret", 0.5, top - z0, (0, 0, (z0 + top) / 2), MAT_PLASTER, segs=10)
+        box(t, f"SM_{prefix}_Turret_Window", (0.22, 0.06, 0.4), (0, -0.5, top - 0.7), MAT_GLOW)
+        cyl(t, f"SM_{prefix}_Turret_Roof", 0.68, 1.4, (0, 0, top + 0.7), MAT_SLATE_FINE, r2=0.0, segs=10)
+        cyl(t, f"SM_{prefix}_Turret_Finial", 0.05, 0.3, (0, 0, top + 1.5), MAT_GOLD, segs=6)
+    return footprint(5.0, 4.6, door=(-0.65, -1.4))
+
+
+def build_bakery(r, prefix, level):
+    """Bread for the town: a cottage with a big domed oven built on to its side and a tall flue;
+    an awning over the bread rack when it is fine, and at its grandest its own little windmill
+    behind, to grind the flour."""
+    main = hall(r, f"{prefix}_Main", level, 3.4, 2.6, h=2.1, walls="plaster", roof_kind="thatch", pitch=42,
+                at=(0.55, 0.3), door_x=0.55, windows=(-0.7,), chimney_x=1.2, timber=True)
+    face = 0.3 + main["face"]
+    hanging_sign(r, f"SM_{prefix}_Sign", level, "bread", 2.0, face, z=2.15)
+    # The oven: half a dome of stone with its mouth to the front and a flue.
+    bm = bmesh.new()
+    squash = 0.45 if level == 0 else 0.85
+    tag(bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.95,
+                                  matrix=Matrix.Diagonal((1, 1, squash, 1))), 0)
+    mesh_obj(f"SM_{prefix}_Oven", bm, [MAT_STONE], COL_RUINS, r, loc=(-1.85, 0.4, 0))
+    if level == 0:
+        rubble(r, f"SM_{prefix}_Oven_Rubble", (-1.6, 0.0), 0.8, 9, height=0.45)
+        return footprint(6.4, 5.0, door=(1.1, -1.0))
+    box(r, f"SM_{prefix}_Oven_Mouth", (0.5, 0.08, 0.4), (-1.85, -0.52, 0.32),
+        MAT_HOLE if level == 1 else (MAT_GLOW_DIM if level == 2 else MAT_FLAME))
+    flue = {1: 0.7, 2: 1.6}.get(level, 3.2)
+    box(r, f"SM_{prefix}_Oven_Flue", (0.36, 0.36, flue), (-1.85, 0.85, 0.6 + flue / 2), MAT_STONE)
+    if level >= 3:
+        box(r, f"SM_{prefix}_Oven_Flue_Cap", (0.5, 0.5, 0.1), (-1.85, 0.85, 0.65 + flue), MAT_STONE)
+        glow_light(r, f"{prefix}_Oven", (-1.85, -0.9, 0.5), energy=25)
+        sacks(r, f"SM_{prefix}_Flour", 2.3, face - 0.35, 2)
+        box(r, f"SM_{prefix}_Rack", (1.0, 0.4, 0.06), (-0.1, face - 0.55, 0.8), MAT_PLANK)
+        for k in range(3):
+            cyl(r, f"SM_{prefix}_Loaf{k}", 0.13, 0.12, (-0.45 + k * 0.33, face - 0.55, 0.9), MAT_BREAD,
+                rot=(0, 90, 0), segs=8)
+        box(r, f"SM_{prefix}_Woodpile", (0.9, 0.5, 0.5), (-1.85, -1.1, 0.25), MAT_CUTWOOD)
+    if level >= 4:     # a striped awning over the window and rack
+        for k in range(4):
+            box(r, f"SM_{prefix}_Awning{k}", (0.3, 0.85, 0.05), (-0.55 + k * 0.3, face - 0.42, 2.0),
+                MAT_CLOTH if k % 2 == 0 else MAT_CLOTH_GOLD, rot=(-22, 0, 0))
+    if level >= 5:     # the windmill: a tapered stone tower with a cap and four sails
+        m = group(r, f"GRP_{prefix}_Mill", (2.7, 1.8))
+        top = 4.6
+        cyl(m, f"SM_{prefix}_Mill_Tower", 0.95, top, (0, 0, top / 2), MAT_PLASTER, r2=0.7, segs=10)
+        cyl(m, f"SM_{prefix}_Mill_Cap", 0.85, 0.9, (0, 0, top + 0.4), MAT_THATCH, r2=0.2, segs=10)
+        box(m, f"SM_{prefix}_Mill_Window", (0.24, 0.06, 0.38), (0, -0.82, 2.6), MAT_GLOW)
+        hub = (0, -1.0, top - 0.1)
+        cyl(m, f"SM_{prefix}_Mill_Hub", 0.14, 0.3, hub, MAT_IRON, rot=(90, 0, 0), segs=8)
+        for k in range(4):
+            a = 20 + k * 90
+            d = Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+            c = Vector(hub) + d * 1.25 + Vector((0, -0.05, 0))
+            box(m, f"SM_{prefix}_Mill_Sail{k}", (2.3, 0.05, 0.5), tuple(c), MAT_PLANK if k % 2 else MAT_SACK,
+                rot=(0, -a, 0))
+        banner(r, f"SM_{prefix}_Banner", 1.35, face - 0.02, 1.95, length=1.0, gold=True)
+    return footprint(6.4, 5.0, door=(1.1, -1.0))
+
+
+def build_chapel(r, prefix, level):
+    """A stone chapel turned end-on to the street: its gable front with the door, buttresses at the
+    corners and a round window high up; a square bell tower beside it, which gains a spire when
+    the chapel is grand."""
+    nave = gable_hall(r, f"{prefix}_Nave", level, 3.4, 5.2, h=3.0, walls="stone", roof_kind="slate",
+                      fine_roof="slate_fine", grand_roof="slate_fine", pitch=56, at=(0.8, 0.4), door_x=0.0,
+                      door_w=1.1, windows=(), attic=False)
+    face = 0.4 + nave["face"]
+    # The tower: stubs, then broken, then an open belfry, then roofed, then a spire.
+    t = group(r, f"GRP_{prefix}_Tower", (-1.55, 0.1))
+    s = 0.72
+    if level == 0:
+        for k, (u0, u1, at, axis) in enumerate([(-s, s, -s, "x"), (-s, s, s, "x"), (-s, s, -s, "y"), (-s, s, s, "y")]):
+            wall(t, f"SM_{prefix}_Tower_Stub{k}", u0, u1, [round(random.uniform(0.3, 1.6), 2) for _ in range(3)],
+                 MAT_STONE, at=at, axis=axis, thick=0.3)
+        rubble(t, f"SM_{prefix}_Tower_Rubble", (0.2, -0.8), 0.8, 10, height=0.5)
+        return footprint(5.2, 6.4, door=(0.8, -2.8))
+    top = {1: 3.4, 2: 4.8}.get(level, 5.4)
+    jag = [top, top * 0.8, top * 0.55] if level == 1 else [top, top]
+    for k, (at, axis) in enumerate([(-s, "x"), (s, "x"), (-s, "y"), (s, "y")]):
+        wall(t, f"SM_{prefix}_Tower_Wall{k}", -s, s, jag if k in (0, 3) else [top, top], MAT_STONE, at=at,
+             axis=axis, thick=0.3)
+    if level >= 2:     # the belfry openings, and the bell from level 3
+        opening(t, f"SM_{prefix}_Belfry", 0.0, top - 0.75, 0.6, 0.8, -s - 0.16)
+    if level >= 3:
+        cyl(t, f"SM_{prefix}_Bell", 0.22, 0.34, (0, -s - 0.05, top - 0.8), MAT_GOLD, r2=0.08, segs=8)
+        if level >= 5:
+            cyl(t, f"SM_{prefix}_Spire", 1.0, 3.4, (0, 0, top + 1.7), MAT_SLATE_FINE, r2=0.0, segs=4, rot=(0, 0, 45))
+            cyl(t, f"SM_{prefix}_Finial", 0.07, 0.45, (0, 0, top + 3.6), MAT_GOLD, segs=6)
+        else:
+            cyl(t, f"SM_{prefix}_Tower_Roof", 1.05, 1.3, (0, 0, top + 0.65), MAT_SLATE_FINE if level >= 4 else MAT_SLATE,
+                r2=0.0, segs=4, rot=(0, 0, 45))
+    # The gable front: corner buttresses, a round window, and lancets either side of the door.
+    for k, x in enumerate((-0.95, 2.55)):
+        buttress(r, f"SM_{prefix}_Buttress{k}", x, face + 0.05, 3.0 * (0.7 if level == 1 and k else 1.0))
+    rz = nave["ridge"] - 1.3 if level >= 1 else 3.0
+    if level >= 3:
+        cyl(r, f"SM_{prefix}_Rose_Ring", 0.46, 0.06, (0.8, face - 0.03, rz), MAT_STONE, rot=(90, 0, 0), segs=12)
+        cyl(r, f"SM_{prefix}_Rose", 0.36, 0.06, (0.8, face - 0.06, rz), MAT_GLOW if level >= 4 else MAT_GLOW_DIM,
+            rot=(90, 0, 0), segs=12)
+    else:
+        cyl(r, f"SM_{prefix}_Rose", 0.36, 0.05, (0.8, face - 0.03, rz), MAT_HOLE, rot=(90, 0, 0), segs=10)
+    for k, x in enumerate((0.1, 1.5)):
+        lancet(r, f"SM_{prefix}_Lancet{k}", level, x, 1.4, face - 0.01, w=0.3, h=1.2)
+    if level >= 5:
+        for k, x in enumerate((0.1, 1.5)):
+            banner(r, f"SM_{prefix}_Banner{k}", x, face - 0.02, 2.65, length=0.5, width=0.4, gold=True)
+    if level == 1:
+        debris(r, f"SM_{prefix}_Debris", (2.0, face - 0.9), 0.6)
+    elif level == 2:
+        lumber(r, f"SM_{prefix}_Lumber", 2.2, face - 1.0, 4)
+    return footprint(5.2, 6.4, door=(0.8, -2.8))
 
 
 def build_blacksmith(r, prefix, level):
@@ -644,159 +1033,6 @@ def build_blacksmith(r, prefix, level):
         cyl(r, f"SM_{prefix}_Grindstone", 0.42, 0.14, (0.15, face - 1.0, 0.5), MAT_STONE, rot=(0, 90, 0), segs=12)
         banner(r, f"SM_{prefix}_Banner", -0.6, face - 0.02, 2.3, length=1.0)
     return footprint(6.2, 5.0, door=(-0.8, -1.1))
-
-
-def build_tavern(r, prefix, level):
-    """The bar: plank and plaster, ale barrels by the wall, tables out front, and when it is fine,
-    lanterns strung over the tables."""
-    main = hall(r, f"{prefix}_Main", level, 4.6, 3.2, h=2.0, storeys=2, walls="plank", upper="plaster",
-                roof_kind="thatch", pitch=40, at=(-0.3, 0.6), door_x=-0.9, windows=(0.6, 1.6),
-                upper_windows=(-1.5, -0.3, 0.9), chimney_x=1.6, timber=True)
-    face = 0.6 + main["face"]
-    hanging_sign(r, f"SM_{prefix}_Sign", level, "barrel", -2.15, face, z=2.5)
-    if level == 0:
-        return footprint(6.0, 5.0, door=(-1.2, -1.0))
-    for k, (x, y, tip) in enumerate([(2.6, -0.5, False), (2.6, 0.25, level == 1), (2.6, 1.0, False)]):
-        barrel(r, f"SM_{prefix}_Barrel{k}", x, y, tipped=tip, turn=90 if tip else 0)
-    if level >= 3:
-        table_set(r, f"SM_{prefix}_Table", 1.05, face - 1.05)
-    elif level == 2:
-        box(r, f"SM_{prefix}_Table_Top", (1.3, 0.7, 0.08), (1.05, face - 1.05, 0.76), MAT_PLANK, rot=(0, 0, 8))
-        box(r, f"SM_{prefix}_Table_Leg", (0.1, 0.5, 0.72), (0.6, face - 1.05, 0.36), MAT_TIMBER)
-    if level >= 4:   # a string of lanterns over the tables
-        for k, x in enumerate((-0.2, 2.5)):
-            box(r, f"SM_{prefix}_String_Post{k}", (0.12, 0.12, 2.3), (x, face - 1.9, 1.15), MAT_TIMBER)
-        for k in range(5):
-            t = k / 4
-            box(r, f"SM_{prefix}_String_Lamp{k}", (0.13, 0.13, 0.15),
-                (-0.2 + t * 2.7, face - 1.9, 2.15 - math.sin(t * math.pi) * 0.3), MAT_FLAME)
-        glow_light(r, f"{prefix}_String", (1.15, face - 1.7, 1.8), energy=50, color=(1.0, 0.6, 0.3))
-    if level >= 5:   # a pergola over the tables, a second table, a banner
-        for k, (x, y) in enumerate([(-0.2, face - 0.35), (2.5, face - 0.35)]):
-            box(r, f"SM_{prefix}_Pergola_Post{k}", (0.12, 0.12, 2.3), (x, y, 1.15), MAT_TIMBER)
-        for k in range(5):
-            box(r, f"SM_{prefix}_Pergola_Slat{k}", (0.1, 1.7, 0.1), (-0.2 + k * 0.675, face - 1.1, 2.32), MAT_TIMBER)
-        table_set(r, f"SM_{prefix}_Table2", -1.6, face - 1.2)
-        banner(r, f"SM_{prefix}_Banner", 0.25, face - 0.02, 3.75, length=1.1, gold=True)
-    return footprint(6.0, 5.0, door=(-1.2, -1.0))
-
-
-def build_apothecary(r, prefix, level):
-    """Herbs and potions: a small cottage with a herb garden in front; a little turret when grand."""
-    main = hall(r, f"{prefix}_Main", level, 3.2, 2.4, h=2.1, walls="plaster", roof_kind="thatch", pitch=44,
-                at=(0.4, 0.4), door_x=-0.5, windows=(0.8,), chimney_x=-1.1)
-    face = 0.4 + main["face"]
-    hanging_sign(r, f"SM_{prefix}_Sign", level, "potion", 1.85, face, z=2.15)
-    if level == 0:
-        return footprint(4.8, 4.2, door=(-0.1, -0.8))
-    # The herb garden, beside the door: dead, then weedy, then tended rows.
-    gx, gy = -1.45, face - 0.9
-    if level <= 1:
-        for k in range(3):
-            bush(f"SM_{prefix}_Weed{k}", (gx + random.uniform(-0.6, 0.6), gy + random.uniform(-0.4, 0.4), 0), 0.45,
-                 parent=r)
-    else:
-        for row in range(2):
-            for col in range(3 if level >= 3 else 2):
-                bush(f"SM_{prefix}_Herb{row}{col}", (gx - 0.55 + col * 0.55, gy - 0.3 + row * 0.5, 0),
-                     0.34 if level >= 3 else 0.28, parent=r)
-        for k in range(4 if level >= 3 else 2):
-            box(r, f"SM_{prefix}_Fence{k}", (0.07, 0.07, 0.6), (gx - 0.9 + k * 0.6, gy - 0.7, 0.3), MAT_TIMBER)
-        if level >= 3:
-            box(r, f"SM_{prefix}_Fence_Rail", (1.9, 0.05, 0.07), (gx, gy - 0.7, 0.45), MAT_TIMBER)
-    if level >= 3:   # herbs drying under the eaves
-        for k in range(4):
-            box(r, f"SM_{prefix}_Drying{k}", (0.12, 0.08, 0.3), (0.0 + k * 0.32, face - 0.3, 1.85), MAT_BUSH)
-    if level >= 4:
-        for k in range(5):
-            box(r, f"SM_{prefix}_Bloom{k}", (0.08, 0.08, 0.08),
-                (gx + random.uniform(-0.9, 0.9), gy + random.uniform(-0.5, 0.4), 0.42), MAT_FLOWER)
-    if level >= 5:   # the turret
-        t = group(r, f"GRP_{prefix}_Turret", (1.95, 1.2))
-        top = main["ridge"] + 0.9
-        cyl(t, f"SM_{prefix}_Turret", 0.68, top, (0, 0, top / 2), MAT_PLASTER, segs=10)
-        cyl(t, f"SM_{prefix}_Turret_Roof", 0.9, 1.4, (0, 0, top + 0.7), MAT_TILE, r2=0.0, segs=10)
-        box(t, f"SM_{prefix}_Turret_Window", (0.26, 0.06, 0.4), (0, -0.69, top - 0.7), MAT_GLOW)
-        cyl(t, f"SM_{prefix}_Turret_Finial", 0.06, 0.3, (0, 0, top + 1.5), MAT_GOLD, segs=6)
-    return footprint(4.8, 4.2, door=(-0.1, -0.8))
-
-
-def build_bakery(r, prefix, level):
-    """Bread for the town: a cottage with a big domed oven built on to its side."""
-    main = hall(r, f"{prefix}_Main", level, 3.4, 2.6, h=2.1, walls="plaster", roof_kind="thatch", pitch=42,
-                at=(0.55, 0.3), door_x=0.55, windows=(-0.7,), chimney_x=1.2)
-    face = 0.3 + main["face"]
-    hanging_sign(r, f"SM_{prefix}_Sign", level, "bread", 2.0, face, z=2.15)
-    # The oven: half a dome of stone with its mouth to the front and a stubby flue.
-    bm = bmesh.new()
-    squash = 0.45 if level == 0 else 0.8
-    tag(bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=0.85,
-                                  matrix=Matrix.Diagonal((1, 1, squash, 1))), 0)
-    mesh_obj(f"SM_{prefix}_Oven", bm, [MAT_STONE], COL_RUINS, r, loc=(-1.75, 0.5, 0))
-    if level == 0:
-        rubble(r, f"SM_{prefix}_Oven_Rubble", (-1.6, 0.1), 0.8, 9, height=0.45)
-        return footprint(5.0, 4.2, door=(1.1, -1.0))
-    box(r, f"SM_{prefix}_Oven_Mouth", (0.46, 0.08, 0.36), (-1.75, -0.33, 0.3),
-        MAT_HOLE if level == 1 else (MAT_GLOW_DIM if level == 2 else MAT_FLAME))
-    box(r, f"SM_{prefix}_Oven_Flue", (0.3, 0.3, 1.1 if level >= 2 else 0.6), (-1.75, 0.95, 0.95), MAT_STONE)
-    if level >= 3:
-        glow_light(r, f"{prefix}_Oven", (-1.75, -0.7, 0.5), energy=25)
-        sacks(r, f"SM_{prefix}_Flour", 2.3, face - 0.35, 2)
-        box(r, f"SM_{prefix}_Rack", (1.0, 0.4, 0.06), (-0.1, face - 0.55, 0.8), MAT_PLANK)
-        for k in range(3):
-            cyl(r, f"SM_{prefix}_Loaf{k}", 0.13, 0.12, (-0.45 + k * 0.33, face - 0.55, 0.9), MAT_BREAD,
-                rot=(0, 90, 0), segs=8)
-    if level >= 4:   # a striped awning over the window and rack
-        for k in range(4):
-            box(r, f"SM_{prefix}_Awning{k}", (0.3, 0.85, 0.05), (-0.55 + k * 0.3, face - 0.42, 2.0),
-                MAT_CLOTH if k % 2 == 0 else MAT_CLOTH_GOLD, rot=(-22, 0, 0))
-    if level >= 5:
-        banner(r, f"SM_{prefix}_Banner", 1.35, face - 0.02, 1.95, length=1.0, gold=True)
-        for k in range(2):
-            flag(r, f"SM_{prefix}_Flag{k}", (-2.35 + k * 4.6, face - 0.6, 0), 2.6)
-    return footprint(5.0, 4.2, door=(1.1, -1.0))
-
-
-def build_chapel(r, prefix, level):
-    """A small stone chapel with a square bell tower at its front; a tall spire when it is grand."""
-    nave = hall(r, f"{prefix}_Nave", level, 3.4, 2.6, h=2.6, walls="stone", roof_kind="slate", grand_roof="slate_fine", pitch=52,
-                at=(0.75, 0.35), door_x=None, windows=(-0.6, 0.9), win=(0.36, 1.1))
-    # The tower: stubs, then broken, then an open belfry, then roofed, then a spire.
-    t = group(r, f"GRP_{prefix}_Tower", (-1.55, -0.15))
-    s = 0.7
-    if level == 0:
-        for k, (u0, u1, at, axis) in enumerate([(-s, s, -s, "x"), (-s, s, s, "x"), (-s, s, -s, "y"), (-s, s, s, "y")]):
-            wall(t, f"SM_{prefix}_Tower_Stub{k}", u0, u1, [round(random.uniform(0.3, 1.6), 2) for _ in range(3)],
-                 MAT_STONE, at=at, axis=axis, thick=0.3)
-        rubble(t, f"SM_{prefix}_Tower_Rubble", (0.2, -0.6), 0.8, 10, height=0.5)
-        return footprint(5.0, 4.4, door=(-1.55, -0.85))
-    top = {1: 3.2, 2: 4.2}.get(level, 4.5)
-    jag = [top, top * 0.8, top * 0.55] if level == 1 else [top, top]
-    for k, (at, axis) in enumerate([(-s, "x"), (s, "x"), (-s, "y"), (s, "y")]):
-        wall(t, f"SM_{prefix}_Tower_Wall{k}", -s, s, jag if k in (0, 3) else [top, top], MAT_STONE, at=at,
-             axis=axis, thick=0.3)
-    door(t, lambda p: f"SM_{prefix}_Tower_{p}", level, 0.0, -s - 0.15, w=0.8, h=1.7)
-    if level >= 2:   # the belfry openings, and the bell from level 3
-        opening(t, f"SM_{prefix}_Belfry", 0.0, top - 0.75, 0.6, 0.8, -s - 0.16)
-    if level >= 3:
-        cyl(t, f"SM_{prefix}_Bell", 0.22, 0.34, (0, -s - 0.05, top - 0.8), MAT_GOLD, r2=0.08, segs=8)
-        if level >= 5:
-            cyl(t, f"SM_{prefix}_Spire", 1.0, 3.0, (0, 0, top + 1.5), MAT_SLATE_FINE, r2=0.0, segs=4, rot=(0, 0, 45))
-            cyl(t, f"SM_{prefix}_Finial", 0.07, 0.45, (0, 0, top + 3.2), MAT_GOLD, segs=6)
-        else:
-            cyl(t, f"SM_{prefix}_Tower_Roof", 1.05, 1.3, (0, 0, top + 0.65), MAT_SLATE_FINE if level >= 4 else MAT_SLATE, r2=0.0, segs=4, rot=(0, 0, 45))
-    if level >= 4:   # a round window of coloured glass over the door
-        cyl(t, f"SM_{prefix}_Rose", 0.26, 0.05, (0, -s - 0.16, 2.35), MAT_GLOW, rot=(90, 0, 0), segs=10)
-        lamp(t, f"{prefix}_Lamp", (0.62, -s - 0.2, 1.6))
-    if level >= 5:
-        face = 0.35 + nave["face"]
-        for k, x in enumerate((0.15, 1.6)):
-            banner(r, f"SM_{prefix}_Banner{k}", x, face - 0.02, 2.35, length=1.0, gold=True)
-    if level == 1:
-        debris(r, f"SM_{prefix}_Debris", (0.9, -1.75), 0.6)
-    elif level == 2:
-        lumber(r, f"SM_{prefix}_Lumber", 1.2, -1.85, 4)
-    return footprint(5.0, 4.4, door=(-1.55, -0.85))
 
 
 def stall(r, name, level, x, y, turn, cloth):
