@@ -54,7 +54,15 @@ namespace Pachari.Items
         }
 
         /// <summary>Adds items. Returns false and changes nothing if the bank has no slot for a new item.</summary>
-        public bool Add(string itemId, long amount)
+        public bool Add(string itemId, long amount) => AddCore(itemId, amount, true);
+
+        /// <summary>
+        /// Returns an already-owned item to the bank without raising ItemAdded. Use for transfers
+        /// such as unequipping gear so the obtained-item toast is reserved for genuine gains.
+        /// </summary>
+        public bool AddSilently(string itemId, long amount) => AddCore(itemId, amount, false);
+
+        private bool AddCore(string itemId, long amount, bool notifyAsNew)
         {
             if (amount <= 0 || string.IsNullOrEmpty(itemId)) return false;
             if (!CanAdd(itemId)) return false;
@@ -62,7 +70,7 @@ namespace Pachari.Items
             long n = Count(itemId) + amount;
             counts[itemId] = n;
             Changed?.Invoke(itemId, n);
-            ItemAdded?.Invoke(itemId, amount, n);
+            if (notifyAsNew) ItemAdded?.Invoke(itemId, amount, n);
             return true;
         }
 

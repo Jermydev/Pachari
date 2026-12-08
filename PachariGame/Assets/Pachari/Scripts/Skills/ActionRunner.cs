@@ -1,9 +1,20 @@
 using System;
+using System.Collections.Generic;
 using Pachari.Items;
 using UnityEngine;
 
 namespace Pachari.Skills
 {
+    /// <summary>Exact item quantities consumed and produced by one completed action batch.</summary>
+    public readonly struct ActionResourceDelta
+    {
+        public long Consumed { get; }
+        public long Gained { get; }
+
+        public ActionResourceDelta(long consumed, long gained)
+        { Consumed = consumed; Gained = gained; }
+    }
+
     /// <summary>Runs the active action, applying its recipe and the selected skill's equipment bonuses.</summary>
     public class ActionRunner
     {
@@ -17,12 +28,11 @@ namespace Pachari.Skills
 
         public SkillAction Current { get; private set; }
         public double Elapsed { get; private set; }
-        public float CurrentDuration => Current == null ? 0 : Mathf.Max(0.1f, Current.Duration *
-            (1f - Mathf.Clamp((equipment?.ActionSpeedBonusPercent(Current.Skill.Id, database) ?? 0) +
-                              (foodActionSpeedBonus?.Invoke(Current.Skill.Id) ?? 0), 0, 80) / 100f));
+        public float CurrentDuration => DurationFor(Current);
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
         public event System.Action<SkillAction> CurrentChanged;
         public event System.Action<SkillAction, int> Completed;
+        public event System.Action<SkillAction, int, System.Collections.Generic.IReadOnlyDictionary<string, ActionResourceDelta>> ResourcesChanged;
         public event System.Action<SkillAction> BankFull;
         public event System.Action<SkillAction> MaterialsMissing;
         public event System.Action<SkillAction> ToolMissing;
@@ -32,6 +42,32 @@ namespace Pachari.Skills
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
             this.beforeStart = beforeStart; this.foodXpBonus = foodXpBonus; this.foodActionSpeedBonus = foodActionSpeedBonus;
+        }
+
+        /// <summary>The effective interval for an action with the player's current bonuses.</summary>
+        public float DurationFor(SkillAction action)
+        {
+            if (action?.Skill == null) return 0;
+            int speed = (equipment?.ActionSpeedBonusPercent(action.Skill.Id, database) ?? 0) +
+                        (foodActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0);
+            return Mathf.Max(0.1f, action.Duration * (1f - Mathf.Clamp(speed, 0, 80) / 100f));
+        }
+
+        /// <summary>XP awarded for one or more completions using the same bonus calculation as Tick.</summary>
+        public long ExperienceFor(SkillAction action, long completions = 1)
+        {
+            if (action?.Skill == null || completions <= 0) return 0;
+            int bonus = (equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0) +
+                        (foodXpBonus?.Invoke(action.Skill.Id) ?? 0);
+            return BoostedAmount(completions, action.Xp, bonus);
+        }
+
+        /// <summary>Output quantity for one action, including the currently equipped yield bonus.</summary>
+        public long OutputQuantityFor(SkillAction action, int quantity)
+        {
+            if (action?.Skill == null || quantity <= 0) return 0;
+            int yield = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
+            return WithYield(quantity, yield);
         }
 
         /// <summary>True if the bank can take everything one completion gives: the item and any byproducts.</summary>
@@ -105,12 +141,16 @@ namespace Pachari.Skills
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
 
             Elapsed = System.Math.Max(0, Elapsed - completions * duration);
+            var resourceDeltas = new Dictionary<string, ActionResourceDelta>();
             foreach (var ingredient in action.Ingredients)
-                if (ingredient.item != null) inventory.TryRemove(ingredient.item.Id, completions * System.Math.Max(1, ingredient.quantity));
+                if (ingredient.item != null)
+                {
+                    long consumed = completions * System.Math.Max(1, ingredient.quantity);
+                    if (inventory.TryRemove(ingredient.item.Id, consumed))
+                        AddConsumed(resourceDeltas, ingredient.item.Id, consumed);
+                }
 
-            int xpPercent = (equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0) +
-                            (foodXpBonus?.Invoke(action.Skill.Id) ?? 0);
-            skills.AddXp(action.Skill.Id, BoostedAmount(completions, action.Xp, xpPercent));
+            skills.AddXp(action.Skill.Id, ExperienceFor(action, completions));
             if (action.SecondaryXpSkill != null)
             {
                 int secondaryBonus = (equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0) +
@@ -119,17 +159,37 @@ namespace Pachari.Skills
             }
 
             int yieldPercent = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
-            if (action.Item != null) inventory.Add(action.Item.Id, WithYield(completions * action.Quantity, yieldPercent));
+            if (action.Item != null)
+            {
+                long gained = WithYield(completions * action.Quantity, yieldPercent);
+                if (inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
+            }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
-                    inventory.Add(drop.item.Id, WithYield(completions * System.Math.Max(1, drop.quantity), yieldPercent));
+                {
+                    long gained = WithYield(completions * System.Math.Max(1, drop.quantity), yieldPercent);
+                    if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
+                }
             Completed?.Invoke(action, (int)completions);
+            if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
             if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
         }
 
         private static long WithYield(long baseOutput, int yieldPercent) => baseOutput + baseOutput * yieldPercent / 100;
+
+        private static void AddConsumed(Dictionary<string, ActionResourceDelta> changes, string itemId, long amount)
+        {
+            changes.TryGetValue(itemId, out var current);
+            changes[itemId] = new ActionResourceDelta(current.Consumed + amount, current.Gained);
+        }
+
+        private static void AddGained(Dictionary<string, ActionResourceDelta> changes, string itemId, long amount)
+        {
+            changes.TryGetValue(itemId, out var current);
+            changes[itemId] = new ActionResourceDelta(current.Consumed, current.Gained + amount);
+        }
 
         private static long BoostedAmount(long completions, int xpPerCompletion, int bonusPercent) =>
             (long)System.Math.Round(completions * (double)xpPerCompletion * (100 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);

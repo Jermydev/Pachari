@@ -138,6 +138,40 @@
                         <ui:VisualElement name="actions-browser" class="actions-browser">
                             <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
                             <ui:VisualElement name="action-list" class="actions" />
+                            <ui:VisualElement name="crafting-panels" class="crafting-panels" style="display: none;">
+                                <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
+                                    <ui:Label text="Selected" class="crafting-panel__heading" />
+                                    <ui:VisualElement class="crafting-panel__item-head">
+                                        <ui:Image name="crafting-selected-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                                        <ui:VisualElement class="crafting-panel__item-copy">
+                                            <ui:Label name="crafting-selected-name" text="Select a recipe" class="crafting-panel__item-name" />
+                                            <ui:Label name="crafting-selected-summary" text="Choose a recipe to see its materials and rewards." class="crafting-panel__summary" />
+                                        </ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:Label name="crafting-selected-status" text="Select a recipe to begin." class="crafting-panel__status" />
+                                    <ui:Label text="INPUT" class="crafting-panel__section" />
+                                    <ui:VisualElement name="crafting-inputs" class="crafting-panel__items" />
+                                    <ui:Label text="OUTPUT" class="crafting-panel__section" />
+                                    <ui:VisualElement name="crafting-outputs" class="crafting-panel__items" />
+                                    <ui:Button name="crafting-create" text="Create" class="button button--primary crafting-panel__create" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="crafting-active-panel" class="crafting-panel crafting-panel--active" style="display: none;">
+                                    <ui:Label text="Creating" class="crafting-panel__heading" />
+                                    <ui:VisualElement class="crafting-panel__item-head">
+                                        <ui:Image name="crafting-active-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                                        <ui:VisualElement class="crafting-panel__item-copy">
+                                            <ui:Label name="crafting-active-name" text="Nothing is being crafted" class="crafting-panel__item-name" />
+                                            <ui:Label name="crafting-active-skill" text="" class="crafting-panel__summary" />
+                                        </ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:Label name="crafting-active-status" text="Choose a recipe and press Create." class="crafting-panel__status" />
+                                    <ui:VisualElement class="bar crafting-panel__progress">
+                                        <ui:VisualElement name="crafting-progress-fill" class="bar__fill" />
+                                    </ui:VisualElement>
+                                    <ui:Label name="crafting-progress-time" text="" class="crafting-panel__progress-time" />
+                                    <ui:Button name="crafting-stop" text="Stop crafting" class="button crafting-panel__stop" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>
@@ -147,21 +181,6 @@
                         <ui:VisualElement name="farming-plot-list" class="farming-plots" />
                     </ui:VisualElement>
                 </ui:ScrollView>
-                    <ui:VisualElement name="skill-forecast" class="skill-forecast">
-                        <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
-                        <ui:DropdownField name="forecast-action" label="Estimate action" class="skill-forecast__picker" style="display: none;" />
-                        <ui:DropdownField name="forecast-target" label="Goal level" class="skill-forecast__picker skill-forecast__picker--goal" />
-                        <ui:VisualElement class="skill-forecast__metric">
-                            <ui:Label text="XP RATE" class="skill-forecast__metric-caption" />
-                            <ui:Label name="forecast-xp-rate" text="— XP / hr" class="skill-forecast__metric-value" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="skill-forecast__metric skill-forecast__metric--eta">
-                            <ui:Label text="TIME TO GOAL" class="skill-forecast__metric-caption" />
-                            <ui:Label name="forecast-eta" text="Choose an action to estimate" class="skill-forecast__metric-value" />
-                        </ui:VisualElement>
-                        <ui:Label name="forecast-method" text="" class="skill-forecast__method" style="display: none;" />
-                        <ui:VisualElement name="forecast-output-list" class="skill-forecast__items" />
-                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="equipment-drawer" class="equipment-drawer">
                     <ui:VisualElement class="equipment-drawer__header">
@@ -283,6 +302,28 @@
                 <ui:VisualElement name="catalog-view" class="detail side-view catalog-view" style="display: none;" />
             </ui:VisualElement>
 
+            <ui:VisualElement name="resource-change-bar" class="resource-change-bar" style="display: none;">
+                <ui:VisualElement name="skill-forecast" class="skill-forecast skill-forecast--bottom">
+                    <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
+                    <ui:DropdownField name="forecast-action" label="Estimate action" class="skill-forecast__picker" style="display: none;" />
+                    <ui:DropdownField name="forecast-target" label="Goal level" class="skill-forecast__picker skill-forecast__picker--goal" />
+                    <ui:VisualElement class="skill-forecast__metric">
+                        <ui:Label text="XP RATE" class="skill-forecast__metric-caption" />
+                        <ui:Label name="forecast-xp-rate" text="— XP / hr" class="skill-forecast__metric-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="skill-forecast__metric skill-forecast__metric--eta">
+                        <ui:Label text="TIME TO GOAL" class="skill-forecast__metric-caption" />
+                        <ui:Label name="forecast-eta" text="Choose an action to estimate" class="skill-forecast__metric-value" />
+                    </ui:VisualElement>
+                    <ui:Label name="forecast-method" text="" class="skill-forecast__method" style="display: none;" />
+                    <ui:VisualElement name="forecast-output-list" class="skill-forecast__items" />
+                </ui:VisualElement>
+                <ui:VisualElement name="resource-change-row" class="resource-change-bar__row" style="display: none;">
+                    <ui:Label name="resource-change-title" text="LAST ACTION" class="resource-change-bar__title" />
+                    <ui:VisualElement name="resource-change-items" class="resource-change-bar__items" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
             <!-- Sound settings: opened from the header's Sound button -->
             <ui:VisualElement name="sound-panel" class="sound-panel">
                 <ui:VisualElement class="sound-panel__row">
@@ -329,6 +370,26 @@
                     <ui:Button name="combat-equipment-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>
                 <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="skill-equipment-modal" class="modal skill-equipment-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel skill-equipment-modal__panel">
+                <ui:VisualElement class="encounter-modal__header">
+                    <ui:VisualElement>
+                        <ui:Label name="skill-equipment-title" text="Choose Equipment" class="encounter-modal__title" />
+                        <ui:Label name="skill-equipment-caption" text="Only compatible items in your bank are shown." class="encounter-modal__subtitle" />
+                    </ui:VisualElement>
+                    <ui:Button name="skill-equipment-close" text="×" class="button encounter-modal__close" />
+                </ui:VisualElement>
+                <ui:VisualElement class="skill-equipment-modal__toolbar">
+                    <ui:TextField name="skill-equipment-search" label="Search" class="skill-equipment-modal__search" />
+                    <ui:Label name="skill-equipment-count" text="0 items in bank" class="skill-equipment-modal__count" />
+                </ui:VisualElement>
+                <ui:ScrollView name="skill-equipment-picker-items" class="skill-equipment-modal__items" />
+                <ui:VisualElement class="skill-equipment-modal__footer">
+                    <ui:Button name="skill-equipment-unequip" text="Unequip" class="button skill-equipment-modal__unequip" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

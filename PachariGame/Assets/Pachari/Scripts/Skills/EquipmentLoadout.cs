@@ -50,9 +50,9 @@ namespace Pachari.Skills
             }
             // Removing the replacement frees its slot before the previous item returns to the bank.
             if (!inventory.TryRemove(item.Id, 1)) return false;
-            if (!string.IsNullOrEmpty(old) && !inventory.Add(old, 1))
+            if (!string.IsNullOrEmpty(old) && !inventory.AddSilently(old, 1))
             {
-                inventory.Add(item.Id, 1);
+                inventory.AddSilently(item.Id, 1);
                 return false;
             }
             equipped[key] = item.Id;
@@ -66,7 +66,7 @@ namespace Pachari.Skills
             string key = Key(skillId, slot);
             if (!equipped.TryGetValue(key, out var old)) return true;
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
-            if (!isPotionSelection && !inventory.Add(old, 1)) return false;
+            if (!isPotionSelection && !inventory.AddSilently(old, 1)) return false;
             equipped.Remove(key);
             bonusCache.Clear();
             Changed?.Invoke(skillId);

@@ -13,14 +13,140 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The equipment drawer: the paper-doll slots and cycling what is worn.</summary>
+    /// <summary>The equipment drawer, bank-backed item picker, and equipped slot display.</summary>
     public partial class MainScreenController
     {
+        private VisualElement equipmentTooltip, equipmentTooltipHost, equipmentTooltipStats;
+        private Image equipmentTooltipIcon;
+        private Label equipmentTooltipName, equipmentTooltipRarity, equipmentTooltipDescription;
+        private VisualElement equipmentTooltipAnchor;
+
+        private void BuildEquipmentTooltip(VisualElement root)
+        {
+            if (root == null || equipmentTooltipHost == root) return;
+            equipmentTooltipHost = root;
+            equipmentTooltip = new VisualElement { pickingMode = PickingMode.Ignore };
+            equipmentTooltip.AddToClassList("equipment-tooltip");
+            var header = new VisualElement();
+            header.AddToClassList("equipment-tooltip__header");
+            equipmentTooltipIcon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            equipmentTooltipIcon.AddToClassList("equipment-tooltip__icon");
+            var title = new VisualElement();
+            title.AddToClassList("equipment-tooltip__title");
+            equipmentTooltipName = new Label();
+            equipmentTooltipName.AddToClassList("equipment-tooltip__name");
+            equipmentTooltipRarity = new Label();
+            equipmentTooltipRarity.AddToClassList("equipment-tooltip__rarity");
+            title.Add(equipmentTooltipName);
+            title.Add(equipmentTooltipRarity);
+            header.Add(equipmentTooltipIcon);
+            header.Add(title);
+            equipmentTooltipStats = new VisualElement();
+            equipmentTooltipStats.AddToClassList("equipment-tooltip__stats");
+            equipmentTooltipDescription = new Label();
+            equipmentTooltipDescription.AddToClassList("equipment-tooltip__description");
+            equipmentTooltip.Add(header);
+            equipmentTooltip.Add(equipmentTooltipStats);
+            equipmentTooltip.Add(equipmentTooltipDescription);
+            equipmentTooltip.style.position = Position.Absolute;
+            equipmentTooltip.style.display = DisplayStyle.None;
+            root.Add(equipmentTooltip);
+            root.RegisterCallback<GeometryChangedEvent>(_ => PositionEquipmentTooltip());
+        }
+
+        private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
+        {
+            if (item == null || anchor == null || equipmentTooltip == null)
+            {
+                HideEquipmentTooltip();
+                return;
+            }
+            equipmentTooltipAnchor = anchor;
+            equipmentTooltipIcon.image = item.Icon;
+            equipmentTooltipName.text = item.DisplayName;
+            equipmentTooltipRarity.text = item.Rarity;
+            SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));
+            equipmentTooltipStats.Clear();
+            AddEquipmentTooltipStat("Required level", item.RequiredSkillLevel.ToString());
+            if (item.BaseValue > 0) AddEquipmentTooltipStat("Value", $"{item.BaseValue:N0} gp");
+            if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("Skill experience", $"+{item.SkillXpBonusPercent}%");
+            if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
+            if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
+            if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
+            if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
+            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
+            if (item.HealingAmount > 0) AddEquipmentTooltipStat("Healing", $"{item.HealingAmount} HP");
+            if (item.HasSkillBuff)
+            {
+                string buffSkill = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
+                string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
+                if (item.SkillBuffActionSpeedPercent > 0)
+                    parts += (parts.Length > 0 ? " · " : "") + $"−{item.SkillBuffActionSpeedPercent}% time";
+                AddEquipmentTooltipStat($"{buffSkill} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
+            }
+            equipmentTooltipDescription.text = item.Description;
+            SetDisplay(equipmentTooltipDescription, !string.IsNullOrWhiteSpace(item.Description));
+            equipmentTooltip.style.display = DisplayStyle.Flex;
+            equipmentTooltip.BringToFront();
+            equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
+        }
+
+        private void AddEquipmentTooltipStat(string label, string value)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("equipment-tooltip__stat");
+            var name = new Label(label);
+            name.AddToClassList("equipment-tooltip__stat-name");
+            var amount = new Label(value);
+            amount.AddToClassList("equipment-tooltip__stat-value");
+            row.Add(name);
+            row.Add(amount);
+            equipmentTooltipStats.Add(row);
+        }
+
+        private void PositionEquipmentTooltip()
+        {
+            if (equipmentTooltip?.style.display != DisplayStyle.Flex || equipmentTooltipAnchor == null) return;
+            var anchorPosition = equipmentTooltipHost.WorldToLocal(equipmentTooltipAnchor.worldBound.position);
+            float width = Mathf.Max(280, equipmentTooltip.resolvedStyle.width);
+            float height = Mathf.Max(100, equipmentTooltip.resolvedStyle.height);
+            float hostWidth = equipmentTooltipHost.contentRect.width;
+            float hostHeight = equipmentTooltipHost.contentRect.height;
+            float left = anchorPosition.x + equipmentTooltipAnchor.worldBound.width + 10;
+            if (left + width > hostWidth - 8) left = anchorPosition.x - width - 10;
+            float top = anchorPosition.y;
+            if (top + height > hostHeight - 8) top = hostHeight - height - 8;
+            equipmentTooltip.style.left = Mathf.Clamp(left, 8, Mathf.Max(8, hostWidth - width - 8));
+            equipmentTooltip.style.top = Mathf.Clamp(top, 8, Mathf.Max(8, hostHeight - height - 8));
+        }
+
+        private void HideEquipmentTooltip()
+        {
+            if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
+            equipmentTooltipAnchor = null;
+        }
+
+        private void ShowSkillEquipmentTooltip(EquipmentSlot slot, VisualElement anchor)
+        {
+            if (selected == null || equipment == null || database == null)
+            {
+                HideEquipmentTooltip();
+                return;
+            }
+            ShowEquipmentTooltip(database.FindItem(equipment.GetItemId(selected.Id, slot)), anchor);
+        }
+
         private void ToggleEquipmentDrawer()
         {
             if (selected == null || equipmentDrawer == null) return;
             bool open = equipmentDrawer.style.display != DisplayStyle.Flex;
             equipmentDrawer.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!open)
+            {
+                CloseSkillEquipmentPicker();
+                hoveredSlot = null;
+                HideEquipmentTooltip();
+            }
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
@@ -45,14 +171,24 @@ namespace Pachari.UI
                         line.Add(gap);
                         continue;
                     }
-                    var button = new Button(() => CycleEquipment(slot));
+                    var button = new Button(() => OpenSkillEquipmentPicker(slot));
                     button.AddToClassList("equipment-doll__slot");
                     var icon = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                     icon.AddToClassList("equipment-doll__icon");
                     button.Add(icon);
                     var card = new EquipmentCard { Button = button, Icon = icon };
-                    button.RegisterCallback<PointerEnterEvent>(_ => { hoveredSlot = slot; equipmentInfo.text = card.Info; });
-                    button.RegisterCallback<PointerLeaveEvent>(_ => { hoveredSlot = null; equipmentInfo.text = EquipmentHint; });
+                    button.RegisterCallback<PointerEnterEvent>(_ =>
+                    {
+                        hoveredSlot = slot;
+                        equipmentInfo.text = card.Info;
+                        ShowSkillEquipmentTooltip(slot, button);
+                    });
+                    button.RegisterCallback<PointerLeaveEvent>(_ =>
+                    {
+                        hoveredSlot = null;
+                        equipmentInfo.text = EquipmentHint;
+                        HideEquipmentTooltip();
+                    });
                     line.Add(button);
                     equipmentCards[slot] = card;
                 }
@@ -64,41 +200,128 @@ namespace Pachari.UI
             equipmentList.Add(equipmentInfo);
         }
 
-        private const string EquipmentHint = "Hover a slot for details · click to cycle the gear you own";
+        private const string EquipmentHint = "Hover a slot for details · click to choose gear from your bank";
 
-        private void CycleEquipment(EquipmentSlot slot)
+        private void OpenSkillEquipmentPicker(EquipmentSlot slot)
         {
-            if (selected == null || database == null) return;
-            string currentId = equipment.GetItemId(selected.Id, slot);
-            var owned = new List<ItemDefinition>();
-            foreach (var item in database.WearableBy(selected.Id))
+            if (selected == null || database == null || inventory == null || IsCombatSkill(selected.Id)
+                || skillEquipmentModal == null) return;
+            HideEquipmentTooltip();
+            skillEquipmentPickerSlot = slot;
+            skillEquipmentTitle.text = $"{selected.DisplayName} {PickerSlotName(slot)}";
+            skillEquipmentCaption.text = "Only compatible items in your bank are shown. Gear above your level is locked.";
+            if (skillEquipmentSearch != null) skillEquipmentSearch.value = string.Empty;
+            skillEquipmentModal.style.display = DisplayStyle.Flex;
+            skillEquipmentModal.BringToFront();
+            RefreshSkillEquipmentPicker();
+        }
+
+        private void RefreshSkillEquipmentPicker()
+        {
+            if (skillEquipmentModal?.style.display != DisplayStyle.Flex || selected == null || database == null
+                || inventory == null || skillEquipmentPickerSlot is not EquipmentSlot slot
+                || skillEquipmentPickerItems == null) return;
+
+            skillEquipmentPickerDirty = false;
+            skillEquipmentPickerItems.Clear();
+            var candidates = new List<(ItemDefinition Item, long Count)>();
+            foreach (var entry in inventory.All)
             {
-                if (item == null || !item.Fits(selected.Id, slot)) continue;
-                if (inventory.Count(item.Id) > 0 || item.Id == currentId) owned.Add(item);
+                if (entry.Value <= 0) continue;
+                var item = database.FindItem(entry.Key);
+                if (item != null && item.Fits(selected.Id, slot)) candidates.Add((item, entry.Value));
             }
-            int index = owned.FindIndex(item => item.Id == currentId);
-            bool changed;
-            if (owned.Count == 0)
+            candidates.Sort((a, b) =>
             {
-                statusText.text = $"No {SlotName(slot).ToLowerInvariant()} in your bank yet";
-                return;
-            }
+                int levelOrder = a.Item.RequiredSkillLevel.CompareTo(b.Item.RequiredSkillLevel);
+                return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
+            });
+
+            string query = skillEquipmentSearch?.value?.Trim() ?? string.Empty;
             int level = playerSkills.GetLevel(selected.Id);
-            var eligible = owned.Where(item => item.RequiredSkillLevel <= level).ToList();
-            if (eligible.Count == 0)
+            int shown = 0;
+            foreach (var candidate in candidates)
             {
-                int required = owned.Min(item => item.RequiredSkillLevel);
-                statusText.text = $"Requires {selected.DisplayName} level {required} to equip this gear";
+                var item = candidate.Item;
+                if (!string.IsNullOrEmpty(query) && item.DisplayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                shown++;
+                var choice = new Button(() => EquipFromSkillEquipmentPicker(item));
+                choice.AddToClassList("skill-equipment-choice");
+                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("skill-equipment-choice__icon");
+                var details = new VisualElement();
+                details.AddToClassList("skill-equipment-choice__details");
+                var name = new Label(item.DisplayName);
+                name.AddToClassList("skill-equipment-choice__name");
+                string requirement = item.RequiredSkillLevel > level
+                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
+                    : $"Requires level {item.RequiredSkillLevel}";
+                var info = new Label($"{requirement} · {BonusText(item)}");
+                info.AddToClassList("skill-equipment-choice__info");
+                details.Add(name);
+                details.Add(info);
+                var count = new Label($"×{candidate.Count}");
+                count.AddToClassList("skill-equipment-choice__count");
+                choice.Add(icon);
+                choice.Add(details);
+                choice.Add(count);
+                choice.tooltip = item.RequiredSkillLevel > level
+                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
+                    : $"Equip {item.DisplayName}";
+                choice.SetEnabled(item.RequiredSkillLevel <= level);
+                skillEquipmentPickerItems.Add(choice);
+            }
+
+            if (skillEquipmentCount != null)
+                skillEquipmentCount.text = $"{shown} {(shown == 1 ? "item" : "items")} in bank";
+            string equippedId = equipment?.GetItemId(selected.Id, slot);
+            if (skillEquipmentUnequip != null) skillEquipmentUnequip.SetEnabled(!string.IsNullOrEmpty(equippedId));
+        }
+
+        private void EquipFromSkillEquipmentPicker(ItemDefinition item)
+        {
+            if (selected == null || item == null || skillEquipmentPickerSlot is not EquipmentSlot slot
+                || inventory == null || equipment == null || database == null) return;
+            int level = playerSkills.GetLevel(selected.Id);
+            if (!item.Fits(selected.Id, slot) || inventory.Count(item.Id) < 1)
+            {
+                skillEquipmentCaption.text = "That item is no longer available in your bank.";
+                RefreshSkillEquipmentPicker();
                 return;
             }
-            index = eligible.FindIndex(item => item.Id == currentId);
-            if (index < 0) changed = equipment.TryEquip(selected.Id, slot, eligible[0], inventory, level);
-            else if (index + 1 < eligible.Count) changed = equipment.TryEquip(selected.Id, slot, eligible[index + 1], inventory, level);
-            else changed = equipment.Unequip(selected.Id, slot, inventory);
-            if (!changed) statusText.text = "Bank is full; make room before changing gear";
-            else statusText.text = $"{selected.DisplayName} {SlotName(slot)} updated";
-            RefreshEquipment();
-            RefreshCards();
+            if (!equipment.TryEquip(selected.Id, slot, item, inventory, level))
+            {
+                skillEquipmentCaption.text = item.RequiredSkillLevel > level
+                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}."
+                    : "Your bank is full; make room before swapping this gear.";
+                return;
+            }
+            statusText.text = $"{item.DisplayName} equipped for {selected.DisplayName}";
+            CloseSkillEquipmentPicker();
+        }
+
+        private void UnequipFromSkillEquipmentPicker()
+        {
+            if (selected == null || skillEquipmentPickerSlot is not EquipmentSlot slot || equipment == null || inventory == null) return;
+            if (!equipment.Unequip(selected.Id, slot, inventory))
+            {
+                skillEquipmentCaption.text = "Your bank is full; make room before unequipping this gear.";
+                return;
+            }
+            statusText.text = $"{selected.DisplayName} {PickerSlotName(slot)} unequipped";
+            CloseSkillEquipmentPicker();
+        }
+
+        private void CloseSkillEquipmentPicker()
+        {
+            if (skillEquipmentModal != null) skillEquipmentModal.style.display = DisplayStyle.None;
+            skillEquipmentPickerSlot = null;
+            skillEquipmentPickerDirty = false;
+        }
+
+        private void OnSkillEquipmentModalPointerDown(PointerDownEvent evt)
+        {
+            if (evt.target == skillEquipmentModal) CloseSkillEquipmentPicker();
         }
 
         private void RefreshEquipment()
@@ -118,10 +341,15 @@ namespace Pachari.UI
                     : preview != null
                         ? $"{SlotName(slot)}: empty\nSet piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}"
                         : $"{SlotName(slot)}: empty\nFind or craft gear for this slot";
-                card.Button.tooltip = current != null ? $"{current.DisplayName} · click to cycle or unequip" : $"{SlotName(slot)} · empty";
+                card.Button.tooltip = current != null ? $"{current.DisplayName} · click to choose gear or unequip" : $"{SlotName(slot)} · click to choose gear from your bank";
             }
             if (equipmentInfo != null)
                 equipmentInfo.text = hoveredSlot is { } shown && equipmentCards.TryGetValue(shown, out var hovered) ? hovered.Info : EquipmentHint;
+            if (hoveredSlot is { } tooltipSlot && equipmentCards.TryGetValue(tooltipSlot, out var tooltipCard))
+            {
+                if (skillEquipmentModal?.style.display == DisplayStyle.Flex) HideEquipmentTooltip();
+                else ShowSkillEquipmentTooltip(tooltipSlot, tooltipCard.Button);
+            }
             int xp = equipment.SkillXpBonusPercent(selected.Id, database);
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
             int yield = equipment.YieldBonusPercent(selected.Id, database);
@@ -134,9 +362,11 @@ namespace Pachari.UI
             {
                 RefreshEquipment();
                 QueueForecastRefresh();
+                if (skillEquipmentModal?.style.display == DisplayStyle.Flex) skillEquipmentPickerDirty = true;
             }
             combatPanel?.Refresh();
             RefreshCards();
+            RefreshCraftingPanels();
         }
 
         private static string SlotName(EquipmentSlot slot) => slot switch
@@ -144,6 +374,7 @@ namespace Pachari.UI
             EquipmentSlot.Tool => "Weapon / Tool", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
             _ => slot.ToString(),
         };
+        private static string PickerSlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Tool" : SlotName(slot);
         private static string BonusText(ItemDefinition item)
         {
             string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";

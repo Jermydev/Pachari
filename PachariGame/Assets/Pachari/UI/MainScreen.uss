@@ -2588,6 +2588,96 @@
     height: auto;
     max-height: 78%;
 }
+.skill-equipment-modal__panel {
+    width: 520px;
+    height: auto;
+    max-height: 78%;
+    padding: 15px 17px 13px 17px;
+    background-color: rgb(23, 25, 25);
+    border-radius: 4px;
+    border-width: 3px;
+    border-color: rgb(145, 115, 66);
+    border-bottom-width: 6px;
+    border-bottom-color: rgb(62, 49, 33);
+}
+.skill-equipment-modal__toolbar {
+    flex-direction: row;
+    align-items: flex-end;
+    margin-bottom: 8px;
+}
+.skill-equipment-modal__search {
+    flex-grow: 1;
+    margin-right: 10px;
+}
+.skill-equipment-modal__count {
+    min-width: 118px;
+    margin-bottom: 8px;
+    color: rgb(210, 185, 121);
+    font-size: 12px;
+    -unity-text-align: middle-right;
+}
+.skill-equipment-modal__items {
+    min-height: 260px;
+    max-height: 480px;
+    background-color: rgba(12, 15, 15, 0.82);
+    border-width: 1px;
+    border-color: rgb(52, 55, 50);
+}
+.skill-equipment-modal__items > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    flex-grow: 1;
+}
+.skill-equipment-modal__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 9px;
+}
+.skill-equipment-modal__unequip {
+    min-width: 125px;
+}
+.skill-equipment-choice {
+    flex-direction: row;
+    align-items: center;
+    min-height: 68px;
+    margin: 6px;
+    padding: 8px 10px;
+    background-color: rgb(34, 37, 35);
+    border-width: 1px;
+    border-color: rgb(81, 87, 77);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(39, 42, 39);
+}
+.skill-equipment-choice:hover {
+    background-color: rgb(51, 59, 42);
+    border-color: rgb(190, 154, 83);
+}
+.skill-equipment-choice:disabled {
+    opacity: 0.55;
+}
+.skill-equipment-choice__icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 11px;
+}
+.skill-equipment-choice__details {
+    flex-grow: 1;
+    min-width: 0;
+    align-items: flex-start;
+}
+.skill-equipment-choice__name {
+    color: rgb(233, 222, 195);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+.skill-equipment-choice__info {
+    color: rgb(174, 178, 164);
+    font-size: 12px;
+    white-space: normal;
+}
+.skill-equipment-choice__count {
+    color: rgb(219, 187, 111);
+    font-size: 13px;
+    margin-left: 9px;
+}
 .combat-equipment-picker__items {
     max-height: 540px;
     min-height: 120px;
@@ -3762,4 +3852,297 @@
 /* The next dungeon, hidden: only the level it opens at. */
 .dungeon-card--hidden {
     opacity: 0.6;
+}
+
+/* Crafting stations ------------------------------------------------------ */
+.actions-browser--crafting .crafting-panels {
+    width: 292px;
+    min-width: 260px;
+    flex-shrink: 0;
+    flex-direction: column;
+    margin-left: 8px;
+}
+.crafting-panel {
+    padding: 12px;
+    margin-bottom: 10px;
+    background-color: rgba(25, 27, 27, 0.96);
+    border-width: 1px;
+    border-color: rgb(92, 78, 55);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(55, 44, 31);
+}
+.crafting-panel--active {
+    background-color: rgba(26, 31, 27, 0.98);
+    border-color: rgb(110, 127, 79);
+}
+.crafting-panel__heading {
+    margin-bottom: 8px;
+    color: rgb(218, 185, 111);
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+}
+.crafting-panel__item-head {
+    flex-direction: row;
+    align-items: center;
+    min-height: 58px;
+    margin-bottom: 8px;
+}
+.crafting-panel__icon {
+    width: 52px;
+    height: 52px;
+    margin-right: 10px;
+    background-color: rgba(5, 8, 9, 0.55);
+    border-width: 1px;
+    border-color: rgb(76, 83, 76);
+}
+.crafting-panel__item-copy {
+    flex-grow: 1;
+    min-width: 0;
+}
+.crafting-panel__item-name {
+    color: rgb(242, 232, 207);
+    font-size: 16px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.crafting-panel__summary {
+    margin-top: 3px;
+    color: rgb(173, 179, 166);
+    font-size: 11px;
+    white-space: normal;
+}
+.crafting-panel__status {
+    margin: 4px 0 8px 0;
+    color: rgb(200, 187, 150);
+    font-size: 11px;
+    white-space: normal;
+}
+.crafting-panel__section {
+    margin-top: 7px;
+    margin-bottom: 4px;
+    color: rgb(144, 153, 141);
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+.crafting-panel__items {
+    flex-direction: column;
+}
+.crafting-panel__note {
+    padding: 5px 0;
+    color: rgb(160, 164, 156);
+    font-size: 11px;
+}
+.crafting-item-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 38px;
+    padding: 3px 5px;
+    margin-bottom: 3px;
+    background-color: rgba(8, 11, 12, 0.62);
+    border-left-width: 2px;
+    border-left-color: rgb(74, 81, 71);
+}
+.crafting-item-row--missing {
+    border-left-color: rgb(172, 76, 65);
+}
+.crafting-item-row__icon {
+    width: 30px;
+    height: 30px;
+    margin-right: 7px;
+}
+.crafting-item-row__details {
+    flex-grow: 1;
+    min-width: 0;
+}
+.crafting-item-row__name {
+    color: rgb(228, 224, 207);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+.crafting-item-row__amount {
+    color: rgb(151, 160, 151);
+    font-size: 10px;
+}
+.crafting-item-row--missing .crafting-item-row__amount {
+    color: rgb(228, 123, 103);
+}
+.crafting-panel__create,
+.crafting-panel__stop {
+    margin-top: 9px;
+}
+.crafting-panel__progress {
+    height: 12px;
+    margin: 5px 0;
+}
+.crafting-panel__progress-time {
+    color: rgb(217, 206, 171);
+    font-size: 11px;
+}
+.recipe-category {
+    width: 100%;
+    margin: 0 0 8px 0;
+    padding: 5px 8px;
+    background-color: rgba(18, 21, 22, 0.86);
+    border-width: 1px;
+    border-color: rgb(64, 71, 67);
+}
+.recipe-category > .unity-foldout__toggle {
+    min-height: 28px;
+    color: rgb(223, 208, 165);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+.recipe-category__tiles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-top: 5px;
+}
+.action-card--selected {
+    border-color: rgb(215, 180, 101);
+    background-color: rgb(54, 48, 35);
+}
+
+/* Skill forecast and latest inventory delta, grouped into one bottom bar. */
+.resource-change-bar {
+    width: 100%;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3px 10px 5px 10px;
+    margin-top: 6px;
+    background-color: rgba(11, 14, 15, 0.96);
+    border-top-width: 1px;
+    border-top-color: rgb(96, 83, 57);
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(128, 97, 53);
+}
+.resource-change-bar .skill-forecast {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    height: 74px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 0 4px 0;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+}
+.resource-change-bar__row {
+    min-height: 34px;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 4px;
+    border-top-width: 1px;
+    border-top-color: rgba(96, 83, 57, 0.65);
+}
+.resource-change-bar__title {
+    min-width: 110px;
+    max-width: 180px;
+    margin-right: 9px;
+    color: rgb(202, 181, 132);
+    font-size: 10px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.resource-change-bar__items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    flex-grow: 1;
+}
+.resource-change-entry {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 10px 2px 0;
+}
+.resource-change-entry__icon {
+    width: 22px;
+    height: 22px;
+    margin-right: 4px;
+}
+.resource-change-entry__loss,
+.resource-change-entry__gain {
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+.resource-change-entry__loss {
+    margin-right: 5px;
+    color: rgb(228, 108, 95);
+}
+.resource-change-entry__gain {
+    color: rgb(127, 214, 117);
+}
+
+/* Shared, data-driven equipment hover card. */
+.equipment-tooltip {
+    width: 300px;
+    max-width: 360px;
+    padding: 10px 12px;
+    background-color: rgba(14, 16, 17, 0.98);
+    border-width: 2px;
+    border-color: rgb(139, 111, 67);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(73, 56, 35);
+}
+.equipment-tooltip__header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 7px;
+    margin-bottom: 5px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(63, 66, 59);
+}
+.equipment-tooltip__icon {
+    width: 46px;
+    height: 46px;
+    margin-right: 9px;
+}
+.equipment-tooltip__title {
+    flex-grow: 1;
+    min-width: 0;
+}
+.equipment-tooltip__name {
+    color: rgb(239, 226, 194);
+    font-size: 15px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.equipment-tooltip__rarity {
+    margin-top: 2px;
+    color: rgb(215, 179, 103);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+.equipment-tooltip__stats {
+    flex-direction: column;
+}
+.equipment-tooltip__stat {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(91, 91, 79, 0.42);
+}
+.equipment-tooltip__stat-name {
+    color: rgb(159, 165, 155);
+    font-size: 11px;
+}
+.equipment-tooltip__stat-value {
+    color: rgb(225, 208, 164);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+}
+.equipment-tooltip__description {
+    margin-top: 7px;
+    color: rgb(182, 184, 173);
+    font-size: 11px;
+    white-space: normal;
 }

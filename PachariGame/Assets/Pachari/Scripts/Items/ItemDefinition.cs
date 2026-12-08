@@ -13,6 +13,9 @@ namespace Pachari.Items
         [Tooltip("Stable save-file key. Never change it once players have saves.")]
         [SerializeField] private string id;
         [SerializeField] private string displayName;
+        [Header("Item details (optional)")]
+        [SerializeField] private string rarity;
+        [SerializeField, TextArea(2, 4)] private string description;
         [Tooltip("Gold value. Used for selling and for the trade fee.")]
         [SerializeField, Min(0)] private int baseValue;
         [Tooltip("32x32 pixel-art icon (Art/Icons/build_icons.py), shown at 2x in the bank.")]
@@ -38,6 +41,8 @@ namespace Pachari.Items
 
         public string Id => id;
         public string DisplayName => displayName;
+        public string Rarity => rarity ?? "";
+        public string Description => description ?? "";
         public int BaseValue => baseValue;
         public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;

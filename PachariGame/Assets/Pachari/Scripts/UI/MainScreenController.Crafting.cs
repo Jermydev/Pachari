@@ -1,0 +1,390 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    public partial class MainScreenController
+    {
+        private VisualElement craftingPanels, craftingActivePanel, craftingInputs, craftingOutputs;
+        private VisualElement resourceChangeBar, resourceChangeItems, resourceChangeRow;
+        private readonly Dictionary<string, ActionResourceDelta> pendingResourceChanges = new(StringComparer.Ordinal);
+        private Label craftingSelectedName, craftingSelectedSummary, craftingSelectedStatus;
+        private Label craftingActiveName, craftingActiveSkill, craftingActiveStatus, craftingProgressTime;
+        private Label resourceChangeTitle;
+        private Image craftingSelectedIcon, craftingActiveIcon;
+        private VisualElement craftingProgressFill;
+        private string pendingResourceTitle;
+        private int pendingResourceCompletions;
+        private float resourceChangeFlushTimer;
+        private bool resourceChangesDirty;
+        private const float ResourceChangeRefreshInterval = 1.25f;
+        private Button craftingCreateButton, craftingStopButton;
+        private VisualElement craftingUiRoot;
+        private SkillAction selectedCraftingRecipe;
+        private readonly Dictionary<string, string> selectedCraftingRecipeIds = new(StringComparer.Ordinal);
+
+        private void InitializeCraftingUi(VisualElement root)
+        {
+            craftingPanels = root.Q("crafting-panels");
+            craftingActivePanel = root.Q("crafting-active-panel");
+            craftingInputs = root.Q("crafting-inputs");
+            craftingOutputs = root.Q("crafting-outputs");
+            craftingSelectedIcon = root.Q<Image>("crafting-selected-icon");
+            craftingSelectedName = root.Q<Label>("crafting-selected-name");
+            craftingSelectedSummary = root.Q<Label>("crafting-selected-summary");
+            craftingSelectedStatus = root.Q<Label>("crafting-selected-status");
+            craftingActiveIcon = root.Q<Image>("crafting-active-icon");
+            craftingActiveName = root.Q<Label>("crafting-active-name");
+            craftingActiveSkill = root.Q<Label>("crafting-active-skill");
+            craftingActiveStatus = root.Q<Label>("crafting-active-status");
+            craftingProgressFill = root.Q("crafting-progress-fill");
+            craftingProgressTime = root.Q<Label>("crafting-progress-time");
+            craftingCreateButton = root.Q<Button>("crafting-create");
+            craftingStopButton = root.Q<Button>("crafting-stop");
+            resourceChangeBar = root.Q("resource-change-bar");
+            resourceChangeItems = root.Q("resource-change-items");
+            resourceChangeRow = root.Q("resource-change-row");
+            resourceChangeTitle = root.Q<Label>("resource-change-title");
+
+            if (craftingUiRoot == root) return;
+            craftingUiRoot = root;
+            if (craftingCreateButton != null) craftingCreateButton.clicked += StartSelectedCraftingRecipe;
+            if (craftingStopButton != null) craftingStopButton.clicked += () => runner?.Stop();
+        }
+
+        private static bool IsCraftingSkill(SkillDefinition skill) => skill != null && skill.Group == SkillGroup.Crafting;
+
+        /// <summary>Builds all recipe tiles as category foldouts, including level-locked recipes.</summary>
+        private void BuildCraftingRecipeList()
+        {
+            actionTabs?.Clear();
+            if (actionTabs != null) actionTabs.style.display = DisplayStyle.None;
+            actionList.Clear();
+            SetDisplay(craftingPanels, true);
+
+            var recipes = selected.Actions.Where(action => action != null).ToList();
+            RestoreSelectedCraftingRecipe(recipes);
+            if (recipes.Count == 0)
+            {
+                actionsEmpty.text = "No recipes are available for this skill yet.";
+                actionsEmpty.style.display = DisplayStyle.Flex;
+                if (actionsHint != null) actionsHint.style.display = DisplayStyle.None;
+                RefreshCraftingPanels();
+                return;
+            }
+
+            var categories = new List<(string Name, List<SkillAction> Recipes)>();
+            foreach (var recipe in recipes)
+            {
+                string name = string.IsNullOrWhiteSpace(recipe.Category) ? "Recipes" : recipe.Category;
+                int index = categories.FindIndex(category => string.Equals(category.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (index < 0)
+                {
+                    categories.Add((name, new List<SkillAction> { recipe }));
+                }
+                else categories[index].Recipes.Add(recipe);
+            }
+
+            for (int i = 0; i < categories.Count; i++)
+            {
+                var category = categories[i];
+                var foldout = new Foldout { text = $"{category.Name}  ·  {category.Recipes.Count}", value = i == 0 || category.Recipes.Contains(selectedCraftingRecipe) };
+                foldout.AddToClassList("recipe-category");
+                var tiles = new VisualElement();
+                tiles.AddToClassList("recipe-category__tiles");
+                foreach (var recipe in category.Recipes) tiles.Add(CreateCard(recipe));
+                foldout.contentContainer.Add(tiles);
+                actionList.Add(foldout);
+            }
+
+            actionsEmpty.style.display = DisplayStyle.None;
+            if (actionsHint != null)
+            {
+                actionsHint.text = "Select a recipe to review its materials; Create starts repeating crafting.";
+                actionsHint.style.display = DisplayStyle.Flex;
+            }
+            RefreshCards();
+            RefreshCraftingPanels();
+        }
+
+        private void RestoreSelectedCraftingRecipe(List<SkillAction> recipes)
+        {
+            selectedCraftingRecipe = null;
+            if (recipes.Count == 0) return;
+            if (runner?.Current != null && runner.Current.Skill == selected)
+                selectedCraftingRecipe = runner.Current;
+            if (selectedCraftingRecipe == null && selectedCraftingRecipeIds.TryGetValue(selected.Id, out var recipeId))
+                selectedCraftingRecipe = recipes.FirstOrDefault(action => action.Id == recipeId);
+            if (selectedCraftingRecipe == null)
+                selectedCraftingRecipe = recipes.FirstOrDefault(action => action.IsUnlocked(playerSkills)) ?? recipes[0];
+            selectedCraftingRecipeIds[selected.Id] = selectedCraftingRecipe.Id;
+        }
+
+        private void SelectCraftingRecipe(SkillAction action)
+        {
+            if (!IsCraftingSkill(selected) || action == null || action.Skill != selected) return;
+            selectedCraftingRecipe = action;
+            selectedCraftingRecipeIds[selected.Id] = action.Id;
+            SetForecastAction(action);
+            RefreshCards();
+            RefreshCraftingPanels();
+        }
+
+        private void StartSelectedCraftingRecipe()
+        {
+            var action = selectedCraftingRecipe;
+            if (action == null || runner == null) return;
+            if (runner.Current == action)
+            {
+                runner.Stop();
+                return;
+            }
+            if (!action.IsUnlocked(playerSkills))
+            {
+                craftingSelectedStatus.text = $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}.";
+                return;
+            }
+            if (!runner.HasTool(action))
+            {
+                craftingSelectedStatus.text = $"Equip {ToolNeeded(action)} to create this recipe.";
+                return;
+            }
+            if (!runner.HasMaterials(action))
+            {
+                craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
+                return;
+            }
+            if (!runner.HasRoomFor(action))
+            {
+                craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
+                return;
+            }
+            if (!runner.TryStart(action))
+            {
+                RefreshCraftingPanels();
+                return;
+            }
+            SetForecastAction(action);
+        }
+
+        private void RefreshCraftingPanels()
+        {
+            if (!IsCraftingSkill(selected))
+            {
+                SetDisplay(craftingPanels, false);
+                return;
+            }
+            SetDisplay(craftingPanels, true);
+            if (selectedCraftingRecipe == null)
+            {
+                craftingSelectedIcon.image = null;
+                craftingSelectedName.text = "Select a recipe";
+                craftingSelectedSummary.text = "Choose a recipe to see its materials and rewards.";
+                craftingSelectedStatus.text = "Select a recipe to begin.";
+                craftingInputs.Clear();
+                craftingOutputs.Clear();
+                craftingCreateButton.SetEnabled(false);
+                craftingCreateButton.text = "Create";
+                UpdateCraftingProgress();
+                return;
+            }
+
+            var action = selectedCraftingRecipe;
+            ItemDefinition primaryOutput = action.Item;
+            ItemDefinition firstOutput = primaryOutput ?? action.Byproducts.FirstOrDefault(drop => drop.item != null).item;
+            craftingSelectedIcon.image = firstOutput != null ? firstOutput.Icon : null;
+            craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
+
+            long outputQuantity = primaryOutput != null ? runner.OutputQuantityFor(action, action.Quantity) : 0;
+            string summary = $"+{runner.ExperienceFor(action):N0} XP · {runner.DurationFor(action):0.00}s interval";
+            if (primaryOutput != null)
+            {
+                summary += $" · {outputQuantity:N0} per action";
+                summary += $" · value {primaryOutput.BaseValue:N0} gp each";
+            }
+            craftingSelectedSummary.text = summary;
+
+            craftingInputs.Clear();
+            if (action.Ingredients.Count == 0) AddCraftingNote(craftingInputs, "No materials required.");
+            else
+                foreach (var ingredient in action.Ingredients)
+                    if (ingredient.item != null)
+                        AddCraftingItemRow(craftingInputs, ingredient.item, ingredient.quantity,
+                            inventory.Count(ingredient.item.Id), true);
+
+            craftingOutputs.Clear();
+            if (primaryOutput != null)
+                AddCraftingItemRow(craftingOutputs, primaryOutput, (int)Math.Min(int.MaxValue, outputQuantity),
+                    inventory.Count(primaryOutput.Id), false);
+            foreach (var drop in action.Byproducts)
+                if (drop.item != null)
+                {
+                    long quantity = runner.OutputQuantityFor(action, Math.Max(1, drop.quantity));
+                    AddCraftingItemRow(craftingOutputs, drop.item, (int)Math.Min(int.MaxValue, quantity),
+                        inventory.Count(drop.item.Id), false);
+                }
+            if (primaryOutput == null && action.Byproducts.Count == 0) AddCraftingNote(craftingOutputs, "No item output.");
+
+            bool unlocked = action.IsUnlocked(playerSkills);
+            bool hasTool = runner.HasTool(action);
+            bool hasMaterials = runner.HasMaterials(action);
+            bool hasRoom = runner.HasRoomFor(action);
+            if (!unlocked) craftingSelectedStatus.text = $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}.";
+            else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
+            else if (!hasMaterials) craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
+            else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
+            else craftingSelectedStatus.text = "Ready · materials are consumed when each action completes.";
+            craftingCreateButton.SetEnabled(unlocked && hasTool && hasMaterials && hasRoom);
+            craftingCreateButton.text = runner.Current == action ? "Stop" : "Create";
+            UpdateCraftingProgress();
+        }
+
+        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("crafting-item-row");
+            bool missing = input && owned < quantity;
+            row.EnableInClassList("crafting-item-row--missing", missing);
+            var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("crafting-item-row__icon");
+            var details = new VisualElement();
+            details.AddToClassList("crafting-item-row__details");
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("crafting-item-row__name");
+            var quantityText = input ? $"Required: {quantity:N0} · You have: {owned:N0}" : $"Per action: {quantity:N0} · You have: {owned:N0}";
+            var amount = new Label(quantityText);
+            amount.AddToClassList("crafting-item-row__amount");
+            details.Add(name);
+            details.Add(amount);
+            row.Add(icon);
+            row.Add(details);
+            container.Add(row);
+        }
+
+        private static void AddCraftingNote(VisualElement container, string message)
+        {
+            var note = new Label(message);
+            note.AddToClassList("crafting-panel__note");
+            container.Add(note);
+        }
+
+        private void UpdateCraftingProgress()
+        {
+            var current = runner?.Current;
+            bool active = current != null && IsCraftingSkill(current.Skill);
+            SetDisplay(craftingActivePanel, active);
+            if (!active)
+            {
+                craftingStopButton?.SetEnabled(false);
+                return;
+            }
+
+            ItemDefinition output = current.Item ?? current.Byproducts.FirstOrDefault(drop => drop.item != null).item;
+            craftingActiveIcon.image = output != null ? output.Icon : null;
+            craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
+            craftingActiveSkill.text = current.Skill.DisplayName;
+            craftingActiveStatus.text = "Crafting is repeating automatically.";
+            float remaining = Mathf.Max(0, runner.CurrentDuration - (float)runner.Elapsed);
+            craftingProgressTime.text = $"{runner.Progress:P0} complete · {remaining:0.0}s until next action";
+            SetMovingFill(craftingProgressFill, runner.Progress);
+            craftingStopButton?.SetEnabled(true);
+        }
+
+        private void OnActionResourcesChanged(SkillAction action, int completions,
+            IReadOnlyDictionary<string, ActionResourceDelta> changes)
+        {
+            if (action == null || changes == null || changes.Count == 0 || resourceChangeItems == null) return;
+            string title = $"{action.Skill.DisplayName} · {action.DisplayName}";
+            if (pendingResourceChanges.Count > 0 && !string.Equals(pendingResourceTitle, title, StringComparison.Ordinal))
+                FlushActionResourceChanges();
+            pendingResourceTitle = title;
+            pendingResourceCompletions += completions;
+            foreach (var pair in changes)
+            {
+                pendingResourceChanges.TryGetValue(pair.Key, out var current);
+                pendingResourceChanges[pair.Key] = new ActionResourceDelta(
+                    current.Consumed + pair.Value.Consumed, current.Gained + pair.Value.Gained);
+            }
+            resourceChangesDirty = true;
+            if (resourceChangeFlushTimer >= ResourceChangeRefreshInterval || resourceChangeItems.childCount == 0)
+                FlushActionResourceChanges();
+        }
+
+        private void TickResourceChangeTracker(float deltaSeconds)
+        {
+            resourceChangeFlushTimer += deltaSeconds;
+            if (resourceChangesDirty && resourceChangeFlushTimer >= ResourceChangeRefreshInterval)
+                FlushActionResourceChanges();
+        }
+
+        private void FlushActionResourceChanges()
+        {
+            resourceChangeItems.Clear();
+            if (resourceChangeTitle != null)
+            {
+                resourceChangeTitle.text = pendingResourceCompletions > 1
+                    ? $"{pendingResourceTitle} · {pendingResourceCompletions} actions"
+                    : pendingResourceTitle ?? "LAST ACTION";
+            }
+            foreach (var pair in pendingResourceChanges
+                         .Select(change => (Change: change.Value, Item: database?.FindItem(change.Key), Id: change.Key))
+                         .OrderBy(change => change.Item?.DisplayName ?? change.Id, StringComparer.OrdinalIgnoreCase))
+            {
+                var row = new VisualElement();
+                row.AddToClassList("resource-change-entry");
+                if (pair.Item?.Icon != null)
+                {
+                    var icon = new Image { image = pair.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("resource-change-entry__icon");
+                    row.Add(icon);
+                }
+                string name = pair.Item?.DisplayName ?? pair.Id;
+                if (pair.Change.Consumed > 0)
+                {
+                    var loss = new Label($"−{pair.Change.Consumed:N0} {name}");
+                    loss.AddToClassList("resource-change-entry__loss");
+                    row.Add(loss);
+                }
+                if (pair.Change.Gained > 0)
+                {
+                    var gain = new Label($"+{pair.Change.Gained:N0} {name}");
+                    gain.AddToClassList("resource-change-entry__gain");
+                    row.Add(gain);
+                }
+                resourceChangeItems.Add(row);
+            }
+            RefreshBottomBarVisibility();
+            pendingResourceChanges.Clear();
+            pendingResourceCompletions = 0;
+            resourceChangesDirty = false;
+            resourceChangeFlushTimer = 0;
+            pendingResourceTitle = null;
+        }
+
+        private void RefreshBottomBarVisibility()
+        {
+            bool hasResourceChanges = resourceChangeItems != null && resourceChangeItems.childCount > 0;
+            if (resourceChangeRow != null) SetDisplay(resourceChangeRow, hasResourceChanges);
+            if (resourceChangeBar != null) SetDisplay(resourceChangeBar, IsForecastShown || hasResourceChanges);
+        }
+
+        private void ResetCraftingUi()
+        {
+            selectedCraftingRecipe = null;
+            selectedCraftingRecipeIds.Clear();
+            resourceChangeItems?.Clear();
+            pendingResourceChanges.Clear();
+            pendingResourceCompletions = 0;
+            resourceChangesDirty = false;
+            resourceChangeFlushTimer = 0;
+            SetDisplay(resourceChangeRow, false);
+            SetDisplay(craftingPanels, false);
+            SetDisplay(resourceChangeBar, false);
+        }
+    }
+}

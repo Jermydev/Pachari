@@ -83,6 +83,9 @@ namespace Pachari.UI
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
 
+        public event System.Action<ItemDefinition, VisualElement> EquipmentHovered;
+        public event System.Action EquipmentHoverEnded;
+
         private sealed class EnemyCardEntry
         {
             public VisualElement Root;
@@ -149,6 +152,10 @@ namespace Pachari.UI
             this.encounterOpenButton.clicked += ShowCombat;
             this.encounterCloseButton.clicked += HideEncounters;
             this.equipmentCloseButton.clicked += HideEquipmentPicker;
+            this.equipmentModal.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.target == this.equipmentModal) HideEquipmentPicker();
+            });
             this.stagePause.clicked += ToggleCombat;
             chestOpen.clicked += OpenChest;
             chestModal.Q<Button>("dungeon-chest-close").clicked += CloseChest;
@@ -185,6 +192,7 @@ namespace Pachari.UI
             skillForecast.style.display = DisplayStyle.Flex;
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
+            EquipmentHoverEnded?.Invoke();
             combatTabs.style.display = DisplayStyle.None;
             combatView.style.display = DisplayStyle.None;
             dungeonView.style.display = DisplayStyle.None;
@@ -224,6 +232,7 @@ namespace Pachari.UI
             skillForecast.style.display = DisplayStyle.None;
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
+            EquipmentHoverEnded?.Invoke();
             RefreshState();
         }
 
@@ -585,6 +594,7 @@ namespace Pachari.UI
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
 
+            EquipmentHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
             foreach (var slot in CombatSlots)
             {
@@ -608,6 +618,11 @@ namespace Pachari.UI
                 button.Add(icon);
                 button.Add(slotName);
                 button.Add(itemName);
+                button.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    if (item != null) EquipmentHovered?.Invoke(item, button);
+                });
+                button.RegisterCallback<PointerLeaveEvent>(_ => EquipmentHoverEnded?.Invoke());
                 combatEquipmentSlots.Add(button);
             }
         }
@@ -657,6 +672,7 @@ namespace Pachari.UI
         private void OpenEquipmentPicker(EquipmentSlot slot)
         {
             if (combat == null || database == null) return;
+            EquipmentHoverEnded?.Invoke();
             pickerSlot = slot;
             string style = combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill;
             string owner = EquipmentOwner(slot, style);
@@ -717,6 +733,7 @@ namespace Pachari.UI
                 equipmentPickerItems.Add(choice);
             }
             equipmentModal.style.display = DisplayStyle.Flex;
+            equipmentModal.BringToFront();
         }
 
         private static string EquipmentInfo(ItemDefinition item)

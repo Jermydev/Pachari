@@ -55,8 +55,13 @@ namespace Pachari.UI
         // add the click handlers a second time (each click would then fire twice).
         private VisualElement wiredRoot;
         private VisualElement mainScreen, welcomeModal, skillDetail, skillDetailHost, skillBackdrop;
-        private VisualElement equipmentDrawer, farmingPanel, farmingPlotList, actionsSection, skillForecast, forecastOutputList;
+        private VisualElement equipmentDrawer, skillEquipmentModal, skillEquipmentPickerItems;
+        private VisualElement farmingPanel, farmingPlotList, actionsSection, skillForecast, forecastOutputList;
         private Button equipmentToggle;
+        private Button skillEquipmentClose, skillEquipmentUnequip;
+        private Label skillEquipmentTitle, skillEquipmentCaption, skillEquipmentCount;
+        private TextField skillEquipmentSearch;
+        private EquipmentSlot? skillEquipmentPickerSlot;
         private Button soundButton, musicButton, sfxButton;
         private Slider musicVolume, sfxVolume;
         private VisualElement soundPanel;
@@ -140,6 +145,7 @@ namespace Pachari.UI
         // One action completion changes the bank several times (ingredients out, output in);
         // the panels that depend on it are refreshed once, on the next frame.
         private bool bankDirty;
+        private bool skillEquipmentPickerDirty;
         private bool questsDirty;
         private float shownProgress = -1f;
 
@@ -239,6 +245,14 @@ namespace Pachari.UI
             equipmentList = root.Q("equipment-list");
             equipmentDrawer = root.Q("equipment-drawer");
             equipmentToggle = root.Q<Button>("equipment-toggle");
+            skillEquipmentModal = root.Q("skill-equipment-modal");
+            skillEquipmentTitle = root.Q<Label>("skill-equipment-title");
+            skillEquipmentCaption = root.Q<Label>("skill-equipment-caption");
+            skillEquipmentCount = root.Q<Label>("skill-equipment-count");
+            skillEquipmentSearch = root.Q<TextField>("skill-equipment-search");
+            skillEquipmentPickerItems = root.Q("skill-equipment-picker-items");
+            skillEquipmentClose = root.Q<Button>("skill-equipment-close");
+            skillEquipmentUnequip = root.Q<Button>("skill-equipment-unequip");
             farmingPanel = root.Q("farming-panel");
             farmingPlotList = root.Q("farming-plot-list");
             actionsSection = root.Q("actions-section");
@@ -300,6 +314,8 @@ namespace Pachari.UI
             if (merchantToastPortrait != null) merchantToastPortrait.image = merchantPortraitTexture;
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
+            InitializeCraftingUi(root);
+            BuildEquipmentTooltip(root);
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
@@ -323,6 +339,8 @@ namespace Pachari.UI
             {
                 wiredRoot = root;
                 combatPanel = new CombatPanel(root);
+                combatPanel.EquipmentHovered += ShowEquipmentTooltip;
+                combatPanel.EquipmentHoverEnded += HideEquipmentTooltip;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 if (debugButton != null) debugButton.clicked += ShowCatalog;
@@ -353,6 +371,10 @@ namespace Pachari.UI
                 if (merchantClose != null) merchantClose.clicked += CloseMerchant;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
+                if (skillEquipmentClose != null) skillEquipmentClose.clicked += CloseSkillEquipmentPicker;
+                if (skillEquipmentUnequip != null) skillEquipmentUnequip.clicked += UnequipFromSkillEquipmentPicker;
+                skillEquipmentSearch?.RegisterValueChangedCallback(_ => RefreshSkillEquipmentPicker());
+                skillEquipmentModal?.RegisterCallback<PointerDownEvent>(OnSkillEquipmentModalPointerDown);
                 forecastActionPicker.RegisterValueChangedCallback(_ => OnForecastActionChanged());
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
@@ -429,6 +451,7 @@ namespace Pachari.UI
             UpdatePhoneLayout();
             RefreshClock();
             UpdateItemToasts();
+            TickResourceChangeTracker(Time.unscaledDeltaTime);
             foodBuffUiTimer += Time.unscaledDeltaTime;
             if (foodBuffUiTimer >= 1f)
             {
@@ -442,9 +465,15 @@ namespace Pachari.UI
                 RefreshEquipment();
                 if (IsFarmingShown) RefreshFarmingPlots();
                 RefreshCards();
+                RefreshCraftingPanels();
                 if (shopView != null && shopView.style.display == DisplayStyle.Flex) RefreshShopView();
                 if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
                 combatPanel?.Refresh();
+            }
+            if (skillEquipmentPickerDirty)
+            {
+                skillEquipmentPickerDirty = false;
+                RefreshSkillEquipmentPicker();
             }
             if (questsDirty && currentSession != null)
             {
@@ -454,6 +483,7 @@ namespace Pachari.UI
             }
             if (runner != null)
             {
+                UpdateCraftingProgress();
                 // Styles are only touched when the bar moves (each change re-lays out the panel).
                 float progress = runner.Progress * 100f;
                 if (!Mathf.Approximately(progress, shownProgress))
@@ -585,6 +615,7 @@ namespace Pachari.UI
             farming.Changed += OnFarmingChanged;
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
+            runner.ResourcesChanged += OnActionResourcesChanged;
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
             runner.ToolMissing += OnToolMissing;
@@ -595,6 +626,7 @@ namespace Pachari.UI
             merchantToastTimer = 0;
             SetDisplay(merchantToast, false);
             SetDisplay(merchantModal, false);
+            CloseSkillEquipmentPicker();
             combatPanel?.Bind(session.Combat, database);
 
             profileName.text = session.ProfileName;
@@ -636,18 +668,23 @@ namespace Pachari.UI
             {
                 runner.CurrentChanged -= OnCurrentActionChanged;
                 runner.Completed -= OnActionCompleted;
+                runner.ResourcesChanged -= OnActionResourcesChanged;
                 runner.BankFull -= OnBankFull;
                 runner.MaterialsMissing -= OnMaterialsMissing;
                 runner.ToolMissing -= OnToolMissing;
             }
             combatPanel?.Unbind();
+            CloseSkillEquipmentPicker();
             SetDisplay(merchantToast, false);
             SetDisplay(merchantModal, false);
             ClearItemToasts();
+            ResetCraftingUi();
+            HideEquipmentTooltip();
             wasMerchantPresent = false;
             merchantToastTimer = 0;
             bank?.Unbind();
             bankDirty = false;
+            skillEquipmentPickerDirty = false;
             questsDirty = false;
             playerSkills = null;
             currentSession = null;
@@ -913,6 +950,7 @@ namespace Pachari.UI
 
         private void ClearNavSelection()
         {
+            CloseSkillEquipmentPicker();
             if (selected != null && rows.TryGetValue(selected.Id, out var old))
                 old.Root.RemoveFromClassList("skill-row--selected");
             selected = null;
@@ -1068,8 +1106,15 @@ namespace Pachari.UI
             actionList.Clear();
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
-            bool craftingSkill = selected != null && (selected.Id == "smithing" || selected.Id == "woodworking" || selected.Id == "cooking" || selected.Id == "leatherworking");
+            bool craftingSkill = IsCraftingSkill(selected);
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);
+            if (craftingSkill)
+            {
+                BuildCraftingRecipeList();
+                return;
+            }
+            selectedCraftingRecipe = null;
+            SetDisplay(craftingPanels, false);
             bool hasActions = false;
             // Only what the player has reached is shown; the next unlock is a hidden card that gives
             // its level and nothing else, and anything after it isn't shown at all.
@@ -1363,6 +1408,11 @@ namespace Pachari.UI
 
         private void OnCardClicked(SkillAction action)
         {
+            if (IsCraftingSkill(selected))
+            {
+                SelectCraftingRecipe(action);
+                return;
+            }
             if (!action.IsUnlocked(playerSkills)) return;
             SetForecastAction(action);
             if (runner.Current == action) { runner.Stop(); return; }
@@ -1411,11 +1461,12 @@ namespace Pachari.UI
                 bool active = runner.Current == action;
                 card.Root.EnableInClassList("action-card--locked", !unlocked);
                 card.Root.EnableInClassList("action-card--active", active);
+                card.Root.EnableInClassList("action-card--selected", IsCraftingSkill(action.Skill) && action == selectedCraftingRecipe);
                 // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
                 bool hasTool = runner.HasTool(action);
                 card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Requires level {action.RequiredLevel}";
                 card.Lock.style.display = unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
-                bool showOwned = unlocked && action.Item != null;
+                bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));
                 card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;
                 if (showOwned)
                 {
@@ -1457,6 +1508,7 @@ namespace Pachari.UI
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();
+            RefreshCraftingPanels();
             UpdateAmbientActivity();
             if (action != null && selected != null && action.Skill.Id == selected.Id)
                 SetForecastAction(action);
@@ -1471,15 +1523,16 @@ namespace Pachari.UI
         /// </summary>
         private void UpdateAmbientActivity()
         {
-            if (actionActorStage == null) return;
             bool combatScreen = selected != null && IsCombatSkill(selected.Id);
             string shownFor = !combatScreen && IsAmbientActivityActive() ? selected.Id : null;
+            bool active = shownFor != null;
+            if (skillForecast != null) SetDisplay(skillForecast, active);
+            RefreshBottomBarVisibility();
+            if (actionActorStage == null) return;
             if (shownFor != ambientShownFor)
             {
                 ambientShownFor = shownFor;
-                bool active = shownFor != null;
                 skillDetail?.EnableInClassList("detail--activity-running", active);
-                if (skillForecast != null) SetDisplay(skillForecast, active && !combatScreen);
                 if (active) QueueForecastRefresh();
 
                 Texture2D texture = null;
@@ -1498,7 +1551,6 @@ namespace Pachari.UI
                 else if (actionActorImage != null) actionActorImage.image = null;
                 SetDisplay(actionActorStage, texture != null);
             }
-            if (combatScreen && skillForecast != null) SetDisplay(skillForecast, false);
             if (ambientShownFor == null || actionActorStage.style.display != DisplayStyle.Flex) return;
 
             // A restrained pulse keeps the cutout alive without turning the scene into a UI panel.
@@ -1560,7 +1612,11 @@ namespace Pachari.UI
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 
-        private void OnFoodBuffChanged() => bank?.RefreshFoodBuffStatus();
+        private void OnFoodBuffChanged()
+        {
+            bank?.RefreshFoodBuffStatus();
+            RefreshCraftingPanels();
+        }
 
         private void RefreshGold()
         {
@@ -1571,6 +1627,7 @@ namespace Pachari.UI
         {
             // One action can change several items at once: everything is redrawn once, next frame.
             bankDirty = true;
+            if (skillEquipmentModal?.style.display == DisplayStyle.Flex) skillEquipmentPickerDirty = true;
         }
 
         // Refresh -----------------------------------------------------------------------------
@@ -1583,6 +1640,8 @@ namespace Pachari.UI
             if (selected != null && selected.Id == skillId)
             {
                 RefreshDetail();
+                RefreshCraftingPanels();
+                if (skillEquipmentModal?.style.display == DisplayStyle.Flex) skillEquipmentPickerDirty = true;
                 if (oldLevel != newLevel)
                 {
                     // A level that reaches a hidden unlock reveals it: rebuild the cards.
