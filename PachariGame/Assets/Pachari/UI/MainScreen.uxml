@@ -1,5 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="MainScreen.uss" />
+    <Style src="MainScreen.PhoneFonts.uss" />
+    <Style src="MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
 
         <!-- Main screen: skills and actions for the loaded profile -->
@@ -177,7 +179,10 @@
                             <ui:Label name="bank-value" text="Value 0 gold" class="bank__stat" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="bank-grid" class="bank__grid" />
+                    <!-- Scrolls only when the grid is taller than the room left (a phone); on a monitor it all fits. -->
+                    <ui:ScrollView name="bank-scroll" class="bank__scroll" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden">
+                        <ui:VisualElement name="bank-grid" class="bank__grid" />
+                    </ui:ScrollView>
                     <ui:VisualElement name="bank-item" class="bank__item">
                         <ui:VisualElement class="bank__item-head">
                             <ui:Image name="bank-item-icon" class="bank__item-icon" picking-mode="Ignore" />

@@ -1001,6 +1001,17 @@
     color: rgb(220, 120, 110);
     -unity-font-style: bold;
 }
+/* The grid's scroll area takes only the height the grid needs, shrinking (and scrolling) when the
+   screen is too short for it, so the header and the item panel always stay in view. */
+.bank__scroll {
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-height: 0;
+}
+.bank__header,
+.bank__item {
+    flex-shrink: 0;
+}
 .bank__grid {
     flex-direction: row;
     flex-wrap: wrap;

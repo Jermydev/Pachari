@@ -356,6 +356,7 @@ namespace Pachari.UI
                 forecastActionPicker.RegisterValueChangedCallback(_ => OnForecastActionChanged());
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
+                SetUpPhoneLayout(root);
                 // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
                 root.RegisterCallback<ClickEvent>(e =>
                 {
@@ -425,6 +426,7 @@ namespace Pachari.UI
 
         private void Update()
         {
+            UpdatePhoneLayout();
             RefreshClock();
             UpdateItemToasts();
             foodBuffUiTimer += Time.unscaledDeltaTime;
