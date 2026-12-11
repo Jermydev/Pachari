@@ -4082,27 +4082,28 @@
 
 /* Shared, data-driven equipment hover card. */
 .equipment-tooltip {
-    width: 300px;
-    max-width: 360px;
-    padding: 10px 12px;
-    background-color: rgba(14, 16, 17, 0.98);
+    width: 360px;
+    max-width: 390px;
+    max-height: 300px;
+    padding: 7px 9px;
+    background-color: rgba(17, 18, 19, 0.98);
     border-width: 2px;
-    border-color: rgb(139, 111, 67);
-    border-bottom-width: 4px;
-    border-bottom-color: rgb(73, 56, 35);
+    border-color: rgb(105, 91, 66);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(62, 49, 34);
 }
 .equipment-tooltip__header {
     flex-direction: row;
     align-items: center;
-    padding-bottom: 7px;
-    margin-bottom: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 3px;
     border-bottom-width: 1px;
-    border-bottom-color: rgb(63, 66, 59);
+    border-bottom-color: rgb(73, 72, 65);
 }
 .equipment-tooltip__icon {
-    width: 46px;
-    height: 46px;
-    margin-right: 9px;
+    width: 35px;
+    height: 35px;
+    margin-right: 7px;
 }
 .equipment-tooltip__title {
     flex-grow: 1;
@@ -4110,39 +4111,129 @@
 }
 .equipment-tooltip__name {
     color: rgb(239, 226, 194);
-    font-size: 15px;
+    font-size: 13px;
     -unity-font-style: bold;
     white-space: normal;
 }
 .equipment-tooltip__rarity {
-    margin-top: 2px;
+    margin-top: 1px;
     color: rgb(215, 179, 103);
-    font-size: 11px;
+    font-size: 9px;
+    -unity-font-style: bold;
+}
+.equipment-tooltip__value {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 24px;
+    margin-left: 8px;
+    padding: 0 5px;
+    background-color: rgba(46, 41, 31, 0.88);
+    border-width: 1px;
+    border-color: rgb(92, 79, 55);
+}
+.equipment-tooltip__coin {
+    width: 11px;
+    height: 11px;
+    margin-right: 4px;
+    background-color: rgb(236, 184, 46);
+    border-width: 2px;
+    border-color: rgb(255, 225, 105);
+    border-radius: 50%;
+}
+.equipment-tooltip__value-label {
+    color: rgb(245, 218, 137);
+    font-size: 10px;
     -unity-font-style: bold;
 }
 .equipment-tooltip__stats {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 1px 0 3px;
 }
 .equipment-tooltip__stat {
     flex-direction: row;
-    justify-content: space-between;
-    padding: 2px 0;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(91, 91, 79, 0.42);
+    align-items: center;
+    margin: 2px 4px 1px 0;
+    padding: 2px 5px;
+    background-color: rgba(49, 48, 42, 0.86);
+    border-width: 1px;
+    border-color: rgba(106, 99, 80, 0.72);
+    border-radius: 2px;
 }
 .equipment-tooltip__stat-name {
-    color: rgb(159, 165, 155);
-    font-size: 11px;
+    margin-right: 4px;
+    color: rgb(175, 174, 162);
+    font-size: 9px;
 }
 .equipment-tooltip__stat-value {
-    color: rgb(225, 208, 164);
-    font-size: 11px;
+    color: rgb(232, 209, 150);
+    font-size: 9px;
     -unity-font-style: bold;
-    -unity-text-align: middle-right;
 }
 .equipment-tooltip__description {
-    margin-top: 7px;
+    max-height: 28px;
+    margin-top: 1px;
+    margin-bottom: 3px;
     color: rgb(182, 184, 173);
-    font-size: 11px;
+    font-size: 9px;
     white-space: normal;
+}
+.equipment-tooltip__details {
+    max-height: 150px;
+    flex-grow: 0;
+    flex-shrink: 1;
+    margin-top: 1px;
+    padding-right: 2px;
+    overflow: hidden;
+}
+.equipment-tooltip__section {
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 24px;
+    padding: 2px 0;
+    border-top-width: 1px;
+    border-top-color: rgba(91, 91, 79, 0.4);
+}
+.equipment-tooltip__section-title {
+    width: 74px;
+    flex-shrink: 0;
+    padding-top: 4px;
+    color: rgb(167, 162, 147);
+    font-size: 9px;
+    -unity-font-style: bold;
+}
+.equipment-tooltip__section-icons {
+    flex-grow: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+}
+.equipment-tooltip__source-chip {
+    width: 23px;
+    height: 23px;
+    align-items: center;
+    justify-content: center;
+    margin: 1px 3px 1px 0;
+    background-color: rgba(38, 40, 39, 0.95);
+    border-width: 1px;
+    border-color: rgb(67, 72, 67);
+    border-bottom-color: rgb(97, 81, 56);
+}
+.equipment-tooltip__source-icon {
+    width: 19px;
+    height: 19px;
+}
+.equipment-tooltip__source-fallback {
+    color: rgb(226, 187, 86);
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+.equipment-tooltip__section-empty {
+    padding-top: 4px;
+    color: rgb(125, 127, 120);
+    font-size: 9px;
 }

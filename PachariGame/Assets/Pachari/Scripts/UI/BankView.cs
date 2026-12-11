@@ -33,7 +33,10 @@ namespace Pachari.UI
         private Func<string, long, bool> sellItem;
         private Func<string, bool> useFood;
         private Func<string> getFoodBuffSummary;
+        private Action<ItemDefinition, VisualElement> itemHovered;
+        private Action itemHoverEnded;
         private string selectedItemId;
+        private int? hoveredIndex;
 
         public BankView(VisualElement root)
         {
@@ -59,7 +62,8 @@ namespace Pachari.UI
         }
 
         public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null,
-            Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null)
+            Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null,
+            Action<ItemDefinition, VisualElement> onItemHovered = null, Action onItemHoverEnded = null)
         {
             Unbind();
             inventory = newInventory;
@@ -67,7 +71,10 @@ namespace Pachari.UI
             sellItem = onSellItem;
             useFood = onUseFood;
             getFoodBuffSummary = foodBuffSummary;
+            itemHovered = onItemHovered;
+            itemHoverEnded = onItemHoverEnded;
             selectedItemId = null;
+            hoveredIndex = null;
             inventory.Changed += OnChanged;
 
             grid.Clear();
@@ -91,6 +98,13 @@ namespace Pachari.UI
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);
                 view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
+                view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index), TrickleDown.TrickleDown);
+                view.Root.RegisterCallback<PointerLeaveEvent>(_ =>
+                {
+                    if (hoveredIndex != index) return;
+                    hoveredIndex = null;
+                    itemHoverEnded?.Invoke();
+                }, TrickleDown.TrickleDown);
                 grid.Add(view.Root);
                 slotViews.Add(view);
             }
@@ -104,6 +118,9 @@ namespace Pachari.UI
             sellItem = null;
             useFood = null;
             getFoodBuffSummary = null;
+            itemHovered = null;
+            itemHoverEnded = null;
+            hoveredIndex = null;
         }
 
         // One action completion changes several counts (ingredients out, output in): the grid is
@@ -172,6 +189,21 @@ namespace Pachari.UI
             slotsLabel.EnableInClassList("bank__stat--full", inventory.IsFull);
             valueLabel.text = $"Value {totalValue:N0} gold";
             RefreshSelectedItem();
+            if (hoveredIndex.HasValue) HoverSlot(hoveredIndex.Value);
+        }
+
+        private void HoverSlot(int index)
+        {
+            if (inventory == null || index < 0 || index >= inventory.UsedSlots)
+            {
+                hoveredIndex = null;
+                itemHoverEnded?.Invoke();
+                return;
+            }
+            hoveredIndex = index;
+            var item = database?.FindItem(inventory.Slots[index]);
+            if (item != null) itemHovered?.Invoke(item, slotViews[index].Root);
+            else itemHoverEnded?.Invoke();
         }
 
         private void RefreshSelectedItem()

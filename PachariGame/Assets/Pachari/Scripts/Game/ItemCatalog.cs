@@ -43,6 +43,55 @@ namespace Pachari.Game
         }
     }
 
+    /// <summary>A visible item relationship group used by item detail and hover interfaces.</summary>
+    public sealed class ItemProvenanceSection
+    {
+        public string Title { get; }
+        public IReadOnlyList<string> Lines { get; }
+
+        public ItemProvenanceSection(string title, IEnumerable<string> lines)
+        {
+            Title = title ?? string.Empty;
+            Lines = (lines ?? Array.Empty<string>()).Where(line => !string.IsNullOrWhiteSpace(line)).ToList();
+        }
+    }
+
+    /// <summary>An icon chip for the compact item hover panel.</summary>
+    public sealed class ItemProvenanceVisual
+    {
+        private readonly List<string> details = new();
+        public Texture2D Icon { get; }
+        public string Name { get; }
+        public IReadOnlyList<string> Details => details;
+
+        public ItemProvenanceVisual(Texture2D icon, string name, string detail)
+        {
+            Icon = icon;
+            Name = name ?? string.Empty;
+            AddDetail(detail);
+        }
+
+        internal void AddDetail(string detail)
+        {
+            if (!string.IsNullOrWhiteSpace(detail) && !details.Contains(detail)) details.Add(detail);
+        }
+    }
+
+    /// <summary>A compact, icon-first item relationship row for the hover panel.</summary>
+    public sealed class ItemProvenanceVisualGroup
+    {
+        public string Title { get; }
+        public IReadOnlyList<ItemProvenanceVisual> Entries { get; }
+        public string EmptyText { get; }
+
+        public ItemProvenanceVisualGroup(string title, IEnumerable<ItemProvenanceVisual> entries, string emptyText)
+        {
+            Title = title ?? string.Empty;
+            Entries = (entries ?? Array.Empty<ItemProvenanceVisual>()).ToList();
+            EmptyText = emptyText ?? string.Empty;
+        }
+    }
+
     /// <summary>
     /// Debug item catalogue: lists every item in the game by where it comes from, and describes any
     /// item (its sources, uses, stats) from the game data, so every item and icon can be checked.
@@ -193,6 +242,7 @@ namespace Pachari.Game
         {
             if (item == null) return "";
             var lines = new List<string>();
+            if (!string.IsNullOrWhiteSpace(item.Description)) lines.Add(item.Description.Trim());
             if (item.IsForAnySkill)
             {
                 lines.Add($"A ring for either ring slot of any skill. Requires level {item.RequiredSkillLevel} " +
@@ -205,58 +255,187 @@ namespace Pachari.Game
                 lines.Add($"{skillName} equipment for the {item.EquipmentSlot.ToString().ToLowerInvariant()} slot. " +
                           $"Requires {skillName} level {item.RequiredSkillLevel}.");
             }
-            if (database == null) return string.Join("\n", lines);
-
-            foreach (var skill in database.Skills.Where(s => s != null))
+            if (database != null)
             {
-                foreach (var action in skill.Actions.Where(a => a != null && a.Item == item))
+                foreach (var section in GetProvenance(item, database))
+                    lines.Add(section.Title + ":\n" + string.Join("\n", section.Lines));
+                var offer = ShopCatalog.FindOffer(item.Id, database);
+                if (offer != null) lines.Add($"Shop: {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");
+            }
+            if (lines.Count == 0) lines.Add("No source in the game data yet.");
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>
+        /// Resolves item origins and uses from the live skill, recipe, enemy, dungeon and shop data.
+        /// Permanent skill upgrades are not yet represented by a game data system, so the tooltip
+        /// explicitly says that no upgrade uses are configured rather than suggesting a fake list.
+        /// </summary>
+        public static List<ItemProvenanceSection> GetProvenance(ItemDefinition item, SkillDatabase database)
+        {
+            if (item == null) return new List<ItemProvenanceSection>();
+
+            var origins = new List<string>();
+            var producers = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            var craftedFrom = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (database != null)
+            {
+                if (item.IsEquipment && database.Get(item.EquipmentSkillId) is { } equipmentSkill)
                 {
-                    string verb = skill.Group == SkillGroup.Gathering ? "Gathered" : "Made";
-                    string line = $"{verb} with {skill.DisplayName} at level {action.RequiredLevel} ({action.DisplayName}): " +
-                                  $"{action.Quantity} every {action.Duration:0.#}s for {action.Xp:N0} XP";
-                    if (action.Ingredients.Count > 0)
-                        line += " from " + string.Join(", ", action.Ingredients.Where(i => i.item != null)
-                            .Select(i => $"{i.quantity}× {i.item.DisplayName}"));
-                    lines.Add(line + ".");
+                    origins.Add($"Part of the {equipmentSkill.DisplayName} equipment set ({item.EquipmentSlot}).");
+                    producers.Add(equipmentSkill.DisplayName);
                 }
-                foreach (var action in skill.Actions.Where(a => a != null && a.Byproducts.Any(d => d.item == item)))
+
+                foreach (var skill in database.Skills.Where(skill => skill != null))
                 {
-                    int each = action.Byproducts.Where(d => d.item == item).Sum(d => Math.Max(1, d.quantity));
-                    lines.Add($"Also gathered with {skill.DisplayName} at level {action.RequiredLevel} ({action.DisplayName}): " +
-                              $"{each} every {action.Duration:0.#}s.");
-                }
-                foreach (var crop in skill.Crops.Where(c => c != null))
-                {
-                    if (crop.ProduceItem == item)
-                        lines.Add($"Grown with {skill.DisplayName} at level {crop.RequiredLevel}: {crop.HarvestQuantity} per " +
-                                  $"harvest after {crop.GrowthHours:0.#} hours, {crop.Xp:N0} XP.");
-                    if (crop.SeedItem == item)
-                        lines.Add($"Plant to grow {crop.DisplayName} ({skill.DisplayName} level {crop.RequiredLevel}, " +
-                                  $"{crop.GrowthHours:0.#} hours). Harvests return {crop.SeedReturn} seed(s).");
+                    foreach (var action in skill.Actions.Where(action => action != null))
+                    {
+                        if (action.Item == item)
+                        {
+                            origins.Add($"{skill.DisplayName}: {action.DisplayName} (level {action.RequiredLevel}).");
+                            producers.Add(skill.DisplayName);
+                        }
+                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item == item))
+                        {
+                            origins.Add($"{skill.DisplayName}: also produced by {action.DisplayName} (level {action.RequiredLevel}).");
+                            producers.Add(skill.DisplayName);
+                        }
+
+                        if (!action.Ingredients.Any(ingredient => ingredient.item == item)) continue;
+                        string recipeSkill = action.Skill?.DisplayName ?? skill.DisplayName;
+                        if (action.Item != null)
+                            craftedFrom.Add($"{action.Item.DisplayName} — {recipeSkill} · {action.DisplayName}");
+                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item != null))
+                            craftedFrom.Add($"{byproduct.item.DisplayName} — {recipeSkill} · {action.DisplayName} (byproduct)");
+                    }
+
+                    foreach (var crop in skill.Crops.Where(crop => crop != null))
+                    {
+                        if (crop.ProduceItem == item)
+                        {
+                            origins.Add($"{skill.DisplayName}: grown as {crop.DisplayName} at level {crop.RequiredLevel} " +
+                                        $"({crop.GrowthHours:0.#} hour(s) per harvest).");
+                            producers.Add(skill.DisplayName);
+                        }
+                        if (crop.SeedItem == item)
+                        {
+                            origins.Add($"{skill.DisplayName}: used as seed for {crop.DisplayName} (level {crop.RequiredLevel}).");
+                            producers.Add(skill.DisplayName);
+                        }
+                    }
                 }
             }
 
-            var droppedBy = EnemyDrops(database).Where(d => d.Drop.Item == item).ToList();
-            foreach (var (enemy, drop) in droppedBy.Take(4))
-                lines.Add($"Dropped by {enemy.DisplayName} (level {enemy.Level}{(enemy.IsBoss ? ", boss" : "")}): " +
-                          $"{drop.ChancePercent}% for {Range(drop)}.");
-            if (droppedBy.Count > 4) lines.Add($"Dropped by {droppedBy.Count - 4} more enemies.");
-            foreach (var dungeon in database.Dungeons)
-                foreach (var drop in dungeon.ChestDrops.Where(d => d?.Item == item))
-                    lines.Add($"Found in the {dungeon.DisplayName} chest: {drop.ChancePercent}% for {Range(drop)}.");
+            if (origins.Count == 0) origins.Add("No skill source is configured for this item.");
+
+            var combatDrops = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (database != null)
+            {
+                foreach (var (enemy, drop) in EnemyDrops(database).Where(entry => entry.Drop.Item == item))
+                    combatDrops.Add($"{enemy.DisplayName} (level {enemy.Level}{(enemy.IsBoss ? ", boss" : "")}) — {drop.ChancePercent}% · {Range(drop)}");
+                foreach (var dungeon in database.Dungeons)
+                    foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
+                        combatDrops.Add($"{dungeon.DisplayName} chest — {drop.ChancePercent}% · {Range(drop)}");
+            }
+            if (combatDrops.Count == 0) combatDrops.Add("Not currently listed as a combat or dungeon drop.");
+
+            var sections = new List<ItemProvenanceSection>
+            {
+                new("Skill origin", origins),
+                new("Combat drops", combatDrops),
+                new("Produced by skills", producers.Count > 0
+                    ? new[] { string.Join(", ", producers) }
+                    : new[] { "No skill production is configured." }),
+                new("Permanent upgrades", new[] { "No permanent skill-upgrade uses are configured in the current game data." }),
+                new("Crafted from this", craftedFrom.Count > 0
+                    ? craftedFrom
+                    : new[] { "No recipe currently uses this item as an ingredient." }),
+            };
 
             var offer = ShopCatalog.FindOffer(item.Id, database);
             if (offer != null)
-                lines.Add($"Sold in the shop: {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");
+                sections.Add(new ItemProvenanceSection("Shop", new[] { $"{offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold." }));
+            return sections;
+        }
 
-            var uses = database.Skills.Where(s => s != null).SelectMany(s => s.Actions)
-                .Where(a => a != null && a.Ingredients.Any(i => i.item == item)).ToList();
-            if (uses.Count > 0)
-                lines.Add("Used in: " + string.Join(", ", uses.Take(5).Select(a => $"{a.DisplayName} ({a.Skill?.DisplayName})")) +
-                          (uses.Count > 5 ? $" and {uses.Count - 5} more" : "") + ".");
+        /// <summary>Icon-first relationships used by the compact hover card; built from the same game data.</summary>
+        public static List<ItemProvenanceVisualGroup> GetVisualProvenance(ItemDefinition item, SkillDatabase database)
+        {
+            var found = new List<ItemProvenanceVisual>();
+            var used = new List<ItemProvenanceVisual>();
 
-            if (lines.Count == 0) lines.Add("No source in the game data yet.");
-            return string.Join("\n", lines);
+            if (item != null && database != null)
+            {
+                if (item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
+                    AddVisual(found, owner.Icon, owner.DisplayName, "Part of this skill's equipment set.");
+
+                foreach (var skill in database.Skills.Where(skill => skill != null))
+                {
+                    foreach (var action in skill.Actions.Where(action => action != null))
+                    {
+                        if (action.Item == item)
+                        {
+                            string detail = $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel}";
+                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
+                        }
+
+                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item == item))
+                        {
+                            string detail = $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} (byproduct)";
+                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
+                        }
+
+                        if (!action.Ingredients.Any(ingredient => ingredient.item == item)) continue;
+                        AddVisual(used, skill.Icon, skill.DisplayName, $"Used by {action.DisplayName} · level {action.RequiredLevel}.");
+                        if (action.Item != null)
+                            AddVisual(used, action.Item.Icon, action.Item.DisplayName,
+                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel}");
+                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item != null))
+                            AddVisual(used, byproduct.item.Icon, byproduct.item.DisplayName,
+                                $"{skill.DisplayName}: {action.DisplayName} (byproduct)");
+                    }
+
+                    foreach (var crop in skill.Crops.Where(crop => crop != null))
+                    {
+                        if (crop.ProduceItem == item)
+                        {
+                            string detail = $"{skill.DisplayName}: {crop.DisplayName} harvest · {crop.GrowthHours:0.#} hour(s)";
+                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
+                        }
+                        if (crop.SeedItem == item)
+                            AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}.");
+                    }
+                }
+
+                foreach (var (enemy, drop) in EnemyDrops(database).Where(entry => entry.Drop.Item == item))
+                    AddVisual(found, enemy.Icon, enemy.DisplayName,
+                        $"Combat drop · {drop.ChancePercent}% chance · {Range(drop)} per drop{(enemy.IsBoss ? " · boss" : "")}");
+
+                foreach (var dungeon in database.Dungeons)
+                    foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
+                        AddVisual(found, null, "Dungeon chest",
+                            $"{dungeon.DisplayName} · {drop.ChancePercent}% chance · {Range(drop)} per chest");
+
+                var offer = ShopCatalog.FindOffer(item.Id, database);
+                if (offer != null)
+                    AddVisual(found, null, "Shop",
+                        $"Shop stock · {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");
+            }
+
+            return new List<ItemProvenanceVisualGroup>
+            {
+                new("Found in", found, "No skill, combat or shop source is configured."),
+                new("Used in", used, "No recipe, crop or permanent skill upgrade uses this item."),
+            };
+        }
+
+        private static void AddVisual(List<ItemProvenanceVisual> entries, Texture2D icon, string name, string detail)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            var existing = entries.FirstOrDefault(entry => string.Equals(entry.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (existing == null) entries.Add(new ItemProvenanceVisual(icon, name, detail));
+            else existing.AddDetail(detail);
         }
 
         private static string Range(CombatDropDefinition drop) =>

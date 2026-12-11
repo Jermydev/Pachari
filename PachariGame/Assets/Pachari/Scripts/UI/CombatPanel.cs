@@ -83,8 +83,8 @@ namespace Pachari.UI
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
 
-        public event System.Action<ItemDefinition, VisualElement> EquipmentHovered;
-        public event System.Action EquipmentHoverEnded;
+        public event System.Action<ItemDefinition, VisualElement> ItemHovered;
+        public event System.Action ItemHoverEnded;
 
         private sealed class EnemyCardEntry
         {
@@ -192,7 +192,7 @@ namespace Pachari.UI
             skillForecast.style.display = DisplayStyle.Flex;
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
-            EquipmentHoverEnded?.Invoke();
+            ItemHoverEnded?.Invoke();
             combatTabs.style.display = DisplayStyle.None;
             combatView.style.display = DisplayStyle.None;
             dungeonView.style.display = DisplayStyle.None;
@@ -232,7 +232,7 @@ namespace Pachari.UI
             skillForecast.style.display = DisplayStyle.None;
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
-            EquipmentHoverEnded?.Invoke();
+            ItemHoverEnded?.Invoke();
             RefreshState();
         }
 
@@ -491,6 +491,8 @@ namespace Pachari.UI
             text.AddToClassList("drop-chip__text");
             chip.Add(icon);
             chip.Add(text);
+            chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
+            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
             return chip;
         }
 
@@ -594,7 +596,7 @@ namespace Pachari.UI
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
 
-            EquipmentHoverEnded?.Invoke();
+            ItemHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
             foreach (var slot in CombatSlots)
             {
@@ -620,9 +622,9 @@ namespace Pachari.UI
                 button.Add(itemName);
                 button.RegisterCallback<PointerEnterEvent>(_ =>
                 {
-                    if (item != null) EquipmentHovered?.Invoke(item, button);
-                });
-                button.RegisterCallback<PointerLeaveEvent>(_ => EquipmentHoverEnded?.Invoke());
+                    if (item != null) ItemHovered?.Invoke(item, button);
+                }, TrickleDown.TrickleDown);
+                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
                 combatEquipmentSlots.Add(button);
             }
         }
@@ -672,7 +674,7 @@ namespace Pachari.UI
         private void OpenEquipmentPicker(EquipmentSlot slot)
         {
             if (combat == null || database == null) return;
-            EquipmentHoverEnded?.Invoke();
+            ItemHoverEnded?.Invoke();
             pickerSlot = slot;
             string style = combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill;
             string owner = EquipmentOwner(slot, style);
@@ -729,6 +731,8 @@ namespace Pachari.UI
                 choice.Add(icon);
                 choice.Add(details);
                 choice.Add(count);
+                choice.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, choice), TrickleDown.TrickleDown);
+                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
                 choice.SetEnabled(slot == EquipmentSlot.Potion || combat.GetSkillLevel(owner) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }
@@ -791,6 +795,8 @@ namespace Pachari.UI
                     name.AddToClassList("chest-reward__name");
                     row.Add(icon);
                     row.Add(name);
+                    row.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(reward.item, row), TrickleDown.TrickleDown);
+                    row.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
                     chestRewards.Add(row);
                 }
             }

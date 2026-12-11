@@ -140,6 +140,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public Image Icon;
             public Label Fallback, Name, Rate;
+            public ItemDefinition Item;
         }
         private bool updatingForecastPickers;
         // One action completion changes the bank several times (ingredients out, output in);
@@ -325,6 +326,8 @@ namespace Pachari.UI
             sfxVolume = root.Q<Slider>("sfx-volume");
             bank = new BankView(root.Q("bank-view")) { Visible = false };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
+            catalog.ItemHovered += ShowEquipmentTooltip;
+            catalog.ItemHoverEnded += ScheduleEquipmentTooltipHide;
             debugButton = root.Q<Button>("debug-button");
             // A developer tool: shown in the editor and development builds only.
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
@@ -339,8 +342,8 @@ namespace Pachari.UI
             {
                 wiredRoot = root;
                 combatPanel = new CombatPanel(root);
-                combatPanel.EquipmentHovered += ShowEquipmentTooltip;
-                combatPanel.EquipmentHoverEnded += HideEquipmentTooltip;
+                combatPanel.ItemHovered += ShowEquipmentTooltip;
+                combatPanel.ItemHoverEnded += ScheduleEquipmentTooltipHide;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 if (debugButton != null) debugButton.clicked += ShowCatalog;
@@ -637,7 +640,8 @@ namespace Pachari.UI
             debugSkill = null;
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
-                itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database));
+                itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
+                ShowEquipmentTooltip, ScheduleEquipmentTooltipHide);
             catalog.Bind(database, shopIcon);
             RefreshGold();
             RefreshMerchantView();
@@ -1218,8 +1222,9 @@ namespace Pachari.UI
 
         private VisualElement CreateCard(SkillAction action)
         {
-            var card = new VisualElement();
+            var card = new VisualElement { pickingMode = PickingMode.Position };
             card.AddToClassList("action-card");
+            RegisterItemTooltip(card, action.Item);
 
             var top = new VisualElement();
             top.AddToClassList("action-card__top");
@@ -1285,6 +1290,7 @@ namespace Pachari.UI
                 row.Add(amount);
                 row.Add(BankSymbol());
                 row.Add(have);
+                RegisterItemTooltip(row, ingredient.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, Quantity = ingredient.quantity,
                     Tooltip = $"Each one uses {ingredient.quantity} {ingredient.item.DisplayName}" });
@@ -1314,6 +1320,7 @@ namespace Pachari.UI
                 row.Add(amount);
                 row.Add(BankSymbol());
                 row.Add(have);
+                RegisterItemTooltip(row, drop.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = drop.item.Id, Quantity = each, IsDrop = true,
                     Tooltip = $"Each one also gives {each} {drop.item.DisplayName}" });

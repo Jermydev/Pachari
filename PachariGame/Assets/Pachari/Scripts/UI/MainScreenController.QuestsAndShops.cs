@@ -96,6 +96,7 @@ namespace Pachari.UI
                 row.Add(icon);
                 row.Add(body);
                 row.Add(buy);
+                RegisterItemTooltip(row, offer.Item);
                 merchantGoods.Add(row);
             }
         }
@@ -222,6 +223,7 @@ namespace Pachari.UI
                         var itemName = new Label($"{reward.quantity:N0} × {reward.item.DisplayName}");
                         itemName.AddToClassList("quest-reward-chip__name");
                         rewardChip.Add(itemName);
+                        RegisterItemTooltip(rewardChip, reward.item);
                         rewardStrip.Add(rewardChip);
                     }
                     body.Add(rewardStrip);
@@ -350,6 +352,7 @@ namespace Pachari.UI
                 button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {offer.GoldCost} gold" : "Bank full";
                 button.SetEnabled(canBuy);
                 row.Add(button);
+                RegisterItemTooltip(row, offer.Item);
                 shopList.Add(row);
             }
         }

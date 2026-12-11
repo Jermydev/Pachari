@@ -273,9 +273,14 @@ namespace Pachari.UI
             return row;
         }
 
-        private static void FillForecastRow(ForecastRow row, ItemDefinition item, double rate)
+        private void FillForecastRow(ForecastRow row, ItemDefinition item, double rate)
         {
             SetDisplay(row.Root, true);
+            if (row.Item != item)
+            {
+                row.Item = item;
+                RegisterItemTooltip(row.Root, item);
+            }
             bool hasIcon = item.Icon != null;
             if (row.Icon.image != item.Icon) row.Icon.image = item.Icon;
             SetDisplay(row.Icon, hasIcon);

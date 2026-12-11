@@ -53,5 +53,32 @@ namespace Pachari.Tests
                 Assert.IsNotEmpty(ItemCatalog.Stats(item), item.DisplayName);
             }
         }
+
+        [Test]
+        public void ProvenanceShowsSkillProductionRecipeUsesAndAllRequestedSections()
+        {
+            var database = LoadDatabase();
+            var recipe = database.Skills.Where(skill => skill != null).SelectMany(skill => skill.Actions)
+                .FirstOrDefault(action => action?.Item != null && action.Ingredients.Any(ingredient => ingredient.item != null));
+            Assert.IsNotNull(recipe, "Test data should contain at least one recipe with an item input and output.");
+
+            var outputSections = ItemCatalog.GetProvenance(recipe.Item, database);
+            CollectionAssert.AreEqual(new[] { "Skill origin", "Combat drops", "Produced by skills", "Permanent upgrades", "Crafted from this" },
+                outputSections.Take(5).Select(section => section.Title).ToArray());
+            StringAssert.Contains(recipe.Skill.DisplayName, outputSections.Single(section => section.Title == "Produced by skills").Lines[0]);
+
+            var ingredient = recipe.Ingredients.First(value => value.item != null).item;
+            StringAssert.Contains(recipe.Item.DisplayName,
+                string.Join("\n", ItemCatalog.GetProvenance(ingredient, database).Single(section => section.Title == "Crafted from this").Lines));
+
+            var combatDrop = database.CombatAreas.SelectMany(area => area.Enemies).Where(enemy => enemy != null)
+                .SelectMany(enemy => enemy.Drops.Where(drop => drop?.Item != null).Select(drop => (enemy, drop)))
+                .FirstOrDefault();
+            Assert.IsNotNull(combatDrop.drop, "Test data should include a regular combat drop.");
+            StringAssert.Contains(combatDrop.enemy.DisplayName,
+                string.Join("\n", ItemCatalog.GetProvenance(combatDrop.drop.Item, database).Single(section => section.Title == "Combat drops").Lines));
+            StringAssert.Contains("No permanent skill-upgrade uses are configured",
+                ItemCatalog.GetProvenance(ingredient, database).Single(section => section.Title == "Permanent upgrades").Lines[0]);
+        }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pachari.Game;
 using Pachari.Items;
@@ -26,6 +27,9 @@ namespace Pachari.UI
         private Texture2D shopIcon;
         private List<CatalogCategory> categories;
         private CatalogCategory open;
+
+        public event Action<ItemDefinition, VisualElement> ItemHovered;
+        public event Action ItemHoverEnded;
 
         public ItemCatalogView(VisualElement root)
         {
@@ -219,11 +223,14 @@ namespace Pachari.UI
             tile.Add(note);
             tile.tooltip = item.DisplayName;
             tile.RegisterCallback<ClickEvent>(_ => OpenPopup(entry));
+            tile.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, tile), TrickleDown.TrickleDown);
+            tile.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
             return tile;
         }
 
         private void OpenPopup(CatalogEntry entry)
         {
+            ItemHoverEnded?.Invoke();
             var item = entry.Item;
             popupIcon.image = item.Icon;
             popupName.text = item.DisplayName;

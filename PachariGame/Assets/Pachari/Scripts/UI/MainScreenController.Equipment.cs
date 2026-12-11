@@ -17,15 +17,18 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private VisualElement equipmentTooltip, equipmentTooltipHost, equipmentTooltipStats;
+        private VisualElement equipmentTooltipDetails;
         private Image equipmentTooltipIcon;
-        private Label equipmentTooltipName, equipmentTooltipRarity, equipmentTooltipDescription;
+        private Label equipmentTooltipName, equipmentTooltipRarity;
+        private Label equipmentTooltipValue;
         private VisualElement equipmentTooltipAnchor;
+        private IVisualElementScheduledItem equipmentTooltipHideSchedule;
 
         private void BuildEquipmentTooltip(VisualElement root)
         {
             if (root == null || equipmentTooltipHost == root) return;
             equipmentTooltipHost = root;
-            equipmentTooltip = new VisualElement { pickingMode = PickingMode.Ignore };
+            equipmentTooltip = new VisualElement { pickingMode = PickingMode.Position };
             equipmentTooltip.AddToClassList("equipment-tooltip");
             var header = new VisualElement();
             header.AddToClassList("equipment-tooltip__header");
@@ -39,19 +42,43 @@ namespace Pachari.UI
             equipmentTooltipRarity.AddToClassList("equipment-tooltip__rarity");
             title.Add(equipmentTooltipName);
             title.Add(equipmentTooltipRarity);
+            var value = new VisualElement();
+            value.AddToClassList("equipment-tooltip__value");
+            var coin = new VisualElement();
+            coin.AddToClassList("equipment-tooltip__coin");
+            equipmentTooltipValue = new Label();
+            equipmentTooltipValue.AddToClassList("equipment-tooltip__value-label");
+            value.Add(coin);
+            value.Add(equipmentTooltipValue);
             header.Add(equipmentTooltipIcon);
             header.Add(title);
+            header.Add(value);
             equipmentTooltipStats = new VisualElement();
             equipmentTooltipStats.AddToClassList("equipment-tooltip__stats");
-            equipmentTooltipDescription = new Label();
-            equipmentTooltipDescription.AddToClassList("equipment-tooltip__description");
+            equipmentTooltipDetails = new VisualElement();
+            equipmentTooltipDetails.AddToClassList("equipment-tooltip__details");
             equipmentTooltip.Add(header);
             equipmentTooltip.Add(equipmentTooltipStats);
-            equipmentTooltip.Add(equipmentTooltipDescription);
+            equipmentTooltip.Add(equipmentTooltipDetails);
             equipmentTooltip.style.position = Position.Absolute;
             equipmentTooltip.style.display = DisplayStyle.None;
+            equipmentTooltip.RegisterCallback<PointerEnterEvent>(_ => CancelEquipmentTooltipHide());
+            equipmentTooltip.RegisterCallback<PointerLeaveEvent>(_ => ScheduleEquipmentTooltipHide());
             root.Add(equipmentTooltip);
             root.RegisterCallback<GeometryChangedEvent>(_ => PositionEquipmentTooltip());
+        }
+
+        private void RegisterItemTooltip(VisualElement element, ItemDefinition item)
+        {
+            if (element == null || item == null) return;
+            element.RegisterCallback<PointerEnterEvent>(_ => ShowEquipmentTooltip(item, element), TrickleDown.TrickleDown);
+            element.RegisterCallback<PointerLeaveEvent>(_ => ScheduleEquipmentTooltipHide(), TrickleDown.TrickleDown);
+            // Game-view input can arrive through the mouse event path on some platforms,
+            // while bank and editor-hosted UI use pointer events. Support both paths.
+            element.RegisterCallback<MouseEnterEvent>(_ => ShowEquipmentTooltip(item, element), TrickleDown.TrickleDown);
+            element.RegisterCallback<MouseLeaveEvent>(_ => ScheduleEquipmentTooltipHide(), TrickleDown.TrickleDown);
+            element.RegisterCallback<PointerMoveEvent>(_ => ShowEquipmentTooltip(item, element));
+            element.RegisterCallback<MouseMoveEvent>(_ => ShowEquipmentTooltip(item, element));
         }
 
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
@@ -61,15 +88,19 @@ namespace Pachari.UI
                 HideEquipmentTooltip();
                 return;
             }
+            if (equipmentTooltipAnchor == anchor && equipmentTooltip.style.display == DisplayStyle.Flex) return;
+            CancelEquipmentTooltipHide();
             equipmentTooltipAnchor = anchor;
             equipmentTooltipIcon.image = item.Icon;
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = item.Rarity;
             SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));
+            equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "—";
+            equipmentTooltipValue.parent.tooltip = item.BaseValue > 0 ? $"Worth {item.BaseValue:N0} gold" : "No shop value";
             equipmentTooltipStats.Clear();
-            AddEquipmentTooltipStat("Required level", item.RequiredSkillLevel.ToString());
-            if (item.BaseValue > 0) AddEquipmentTooltipStat("Value", $"{item.BaseValue:N0} gp");
-            if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("Skill experience", $"+{item.SkillXpBonusPercent}%");
+            if (item.IsEquipment && item.RequiredSkillLevel > 0)
+                AddEquipmentTooltipStat("Level", item.RequiredSkillLevel.ToString());
+            if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
@@ -84,8 +115,30 @@ namespace Pachari.UI
                     parts += (parts.Length > 0 ? " · " : "") + $"−{item.SkillBuffActionSpeedPercent}% time";
                 AddEquipmentTooltipStat($"{buffSkill} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
             }
-            equipmentTooltipDescription.text = item.Description;
-            SetDisplay(equipmentTooltipDescription, !string.IsNullOrWhiteSpace(item.Description));
+            equipmentTooltipDetails.Clear();
+            foreach (var section in ItemCatalog.GetVisualProvenance(item, database))
+            {
+                var group = new VisualElement();
+                group.AddToClassList("equipment-tooltip__section");
+                var heading = new Label(section.Title);
+                heading.AddToClassList("equipment-tooltip__section-title");
+                var entries = new VisualElement();
+                entries.AddToClassList("equipment-tooltip__section-icons");
+                group.Add(heading);
+                if (section.Entries.Count == 0)
+                {
+                    var empty = new Label(section.EmptyText);
+                    empty.AddToClassList("equipment-tooltip__section-empty");
+                    entries.Add(empty);
+                }
+                else
+                {
+                    foreach (var entry in section.Entries)
+                        AddEquipmentTooltipProvenanceChip(entries, entry);
+                }
+                group.Add(entries);
+                equipmentTooltipDetails.Add(group);
+            }
             equipmentTooltip.style.display = DisplayStyle.Flex;
             equipmentTooltip.BringToFront();
             equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
@@ -102,6 +155,35 @@ namespace Pachari.UI
             row.Add(name);
             row.Add(amount);
             equipmentTooltipStats.Add(row);
+        }
+
+        private static void AddEquipmentTooltipProvenanceChip(VisualElement container, ItemProvenanceVisual entry)
+        {
+            var chip = new VisualElement { tooltip = BuildProvenanceTooltip(entry) };
+            chip.AddToClassList("equipment-tooltip__source-chip");
+            if (entry.Icon != null)
+            {
+                var icon = new Image { image = entry.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("equipment-tooltip__source-icon");
+                chip.Add(icon);
+            }
+            else
+            {
+                string glyph = entry.Name.IndexOf("shop", StringComparison.OrdinalIgnoreCase) >= 0 ? "G" :
+                    entry.Name.IndexOf("chest", StringComparison.OrdinalIgnoreCase) >= 0 ? "C" : "?";
+                var fallback = new Label(glyph) { pickingMode = PickingMode.Ignore };
+                fallback.AddToClassList("equipment-tooltip__source-fallback");
+                chip.Add(fallback);
+            }
+            container.Add(chip);
+        }
+
+        private static string BuildProvenanceTooltip(ItemProvenanceVisual entry)
+        {
+            if (entry == null) return string.Empty;
+            var details = entry.Details.Where(detail => !string.IsNullOrWhiteSpace(detail));
+            string joined = string.Join("\n", details);
+            return string.IsNullOrWhiteSpace(joined) ? entry.Name : $"{entry.Name}\n{joined}";
         }
 
         private void PositionEquipmentTooltip()
@@ -122,8 +204,26 @@ namespace Pachari.UI
 
         private void HideEquipmentTooltip()
         {
+            CancelEquipmentTooltipHide();
             if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
             equipmentTooltipAnchor = null;
+        }
+
+        private void ScheduleEquipmentTooltipHide()
+        {
+            if (equipmentTooltip == null) return;
+            CancelEquipmentTooltipHide();
+            equipmentTooltipHideSchedule = equipmentTooltip.schedule.Execute(() =>
+            {
+                equipmentTooltipHideSchedule = null;
+                HideEquipmentTooltip();
+            }).StartingIn(180);
+        }
+
+        private void CancelEquipmentTooltipHide()
+        {
+            equipmentTooltipHideSchedule?.Pause();
+            equipmentTooltipHideSchedule = null;
         }
 
         private void ShowSkillEquipmentTooltip(EquipmentSlot slot, VisualElement anchor)
@@ -182,13 +282,13 @@ namespace Pachari.UI
                         hoveredSlot = slot;
                         equipmentInfo.text = card.Info;
                         ShowSkillEquipmentTooltip(slot, button);
-                    });
+                    }, TrickleDown.TrickleDown);
                     button.RegisterCallback<PointerLeaveEvent>(_ =>
                     {
                         hoveredSlot = null;
                         equipmentInfo.text = EquipmentHint;
-                        HideEquipmentTooltip();
-                    });
+                        ScheduleEquipmentTooltipHide();
+                    }, TrickleDown.TrickleDown);
                     line.Add(button);
                     equipmentCards[slot] = card;
                 }
@@ -265,6 +365,7 @@ namespace Pachari.UI
                 choice.Add(icon);
                 choice.Add(details);
                 choice.Add(count);
+                RegisterItemTooltip(choice, item);
                 choice.tooltip = item.RequiredSkillLevel > level
                     ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
                     : $"Equip {item.DisplayName}";

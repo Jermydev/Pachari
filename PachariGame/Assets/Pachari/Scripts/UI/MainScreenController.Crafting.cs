@@ -263,6 +263,7 @@ namespace Pachari.UI
             details.Add(amount);
             row.Add(icon);
             row.Add(details);
+            RegisterItemTooltip(row, item);
             container.Add(row);
         }
 
