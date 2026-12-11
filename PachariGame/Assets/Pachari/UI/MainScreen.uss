@@ -2609,6 +2609,32 @@
     flex-grow: 1;
     margin-right: 10px;
 }
+/* The search box matches the profile name box: dark input, readable label. */
+.skill-equipment-modal__search > .unity-base-field__label {
+    min-width: 0;
+    margin-right: 8px;
+    color: rgb(183, 187, 178);
+    -unity-text-align: middle-left;
+}
+.skill-equipment-modal__search > .unity-base-text-field__input {
+    padding: 6px 10px;
+    background-color: rgb(11, 15, 16);
+    border-color: rgb(78, 83, 72);
+    color: rgb(236, 228, 205);
+}
+/* The title block wraps its caption instead of running under the close button. */
+.skill-equipment-modal .encounter-modal__header > VisualElement {
+    flex-shrink: 1;
+    margin-right: 12px;
+}
+.skill-equipment-modal .encounter-modal__subtitle {
+    white-space: normal;
+}
+.skill-equipment-modal .encounter-modal__header,
+.skill-equipment-modal__toolbar,
+.skill-equipment-modal__footer {
+    flex-shrink: 0;
+}
 .skill-equipment-modal__count {
     min-width: 118px;
     margin-bottom: 8px;

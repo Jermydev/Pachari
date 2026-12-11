@@ -204,13 +204,17 @@
 }
 .phone .bank-slot {
     width: 96px;
-    height: 104px;
+    height: 112px;
     margin: 0 6px 6px 0;
     padding: 6px;
 }
+/* Names take two lines at the phone font size, so the icon sits below them. */
+.phone .bank-slot__name {
+    height: 38px;
+}
 .phone .bank-slot__icon {
     left: 20px;
-    top: 42px;
+    top: 48px;
     width: 48px;
     height: 48px;
 }
@@ -294,4 +298,9 @@
 .phone .equipment-toggle {
     flex-shrink: 0;
     margin-left: 8px;
+}
+
+/* Equipment picker: the list gives up height so the window fits the phone's 540-unit height. */
+.phone .skill-equipment-modal__items {
+    min-height: 120px;
 }
