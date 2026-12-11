@@ -12,14 +12,17 @@ namespace Pachari.UI
     /// The town screen: the town seen from high above at an angle, pre-rendered as pixel art in
     /// Blender (Art/Town/build_town.py). The backdrop is the forest and its paths; every building
     /// is its own sprite on top, one per upgrade level (0 destroyed to 5 grand), so the town shows
-    /// each building at the level the profile has rebuilt it to. Hovering a building outlines it,
-    /// clicking selects it and shows it in the info panel. Only the building's own texels take
-    /// the pointer (the layout's mask), not its shadow or the ground around it.
+    /// each building at the level the profile has rebuilt it to. Hovering a building outlines it and
+    /// shows its card beside it; clicking (or tapping, on a phone) selects it, and the card stays on
+    /// the selected building while nothing is hovered. Only the building's own texels take the
+    /// pointer (the layout's mask), not its shadow or the ground around it.
     /// </summary>
     public class TownView : IDisposable
     {
         private static readonly Color HoverTint = new Color32(245, 207, 120, 255);
         private static readonly Color SelectedTint = Color.white;
+        /// <summary>The soft outline every building always has, so the buildings stand out from the forest.</summary>
+        private static readonly Color MarkTint = new Color(1f, 0.93f, 0.75f, 0.38f);
 
         private readonly VisualElement root;
         private readonly VisualElement host;
@@ -30,9 +33,15 @@ namespace Pachari.UI
         private readonly TownArt art;
         private readonly Vector2 size;
         private readonly Dictionary<string, BuildingElement> buildings = new();
+        private readonly Dictionary<string, VisualElement> marks = new();
+        private readonly Dictionary<string, Label> tags = new();
         private readonly HashSet<string> reportedMissing = new();
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
 
+        private const float CardGap = 12f;
+
+        private readonly VisualElement body;
+        private readonly VisualElement info;
         private readonly Label infoHint;
         private readonly VisualElement infoBody;
         private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext;
@@ -40,6 +49,10 @@ namespace Pachari.UI
 
         private TownState state;
         private string hoveredId;
+        /// <summary>Top of the part of the picture the host shows, as a fraction of its height (the rest is cropped).</summary>
+        private float visibleTop;
+        /// <summary>Half a name tag's height as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
+        private float tagHalf;
 
         /// <summary>The selected building's id, or null.</summary>
         public string SelectedId { get; private set; }
@@ -52,6 +65,8 @@ namespace Pachari.UI
             this.root = root;
             this.art = art;
             host = root.Q("town-stage-host");
+            body = root.Q(className: "town__body");
+            info = root.Q("town-info");
             infoHint = root.Q<Label>("town-info-hint");
             infoBody = root.Q("town-info-body");
             infoName = root.Q<Label>("town-info-name");
@@ -60,6 +75,14 @@ namespace Pachari.UI
             infoPips = root.Q("town-info-pips");
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
+            // The card floats over the picture; it must not take the pointer, or moving onto it
+            // would count as leaving the building under it.
+            if (info != null)
+            {
+                info.pickingMode = PickingMode.Ignore;
+                foreach (var child in info.Query<VisualElement>().ToList()) child.pickingMode = PickingMode.Ignore;
+                info.RegisterCallback<GeometryChangedEvent>(_ => PlaceCard());
+            }
             if (infoPips != null)
             {
                 infoPips.Clear();
@@ -115,11 +138,30 @@ namespace Pachari.UI
             // Outlines draw above every building, so a building behind another still shows its whole shape.
             var outlines = new VisualElement { name = "town-outlines", pickingMode = PickingMode.Ignore };
             outlines.AddToClassList("town-outlines");
+            foreach (var id in buildings.Keys)
+            {
+                var mark = NewOutline(MarkTint);
+                mark.AddToClassList("town-outline--mark");
+                marks[id] = mark;
+                outlines.Add(mark);
+            }
             selectedOutline = NewOutline(SelectedTint);
             hoverOutline = NewOutline(HoverTint);
             outlines.Add(selectedOutline);
             outlines.Add(hoverOutline);
             stage.Add(outlines);
+
+            // A name tag on every building, above the outlines, so it is clear what each one is.
+            var tagLayer = new VisualElement { name = "town-tags", pickingMode = PickingMode.Ignore };
+            tagLayer.AddToClassList("town-outlines");
+            foreach (var id in buildings.Keys)
+            {
+                var tag = new Label(TownCatalog.Find(id)?.Name ?? id) { pickingMode = PickingMode.Ignore };
+                tag.AddToClassList("town-tag");
+                tags[id] = tag;
+                tagLayer.Add(tag);
+            }
+            stage.Add(tagLayer);
 
             foreach (var element in buildings.Values) ShowLevel(element);
             RefreshOutlines();
@@ -175,7 +217,7 @@ namespace Pachari.UI
         {
             if (buildings.TryGetValue(id, out var element)) ShowLevel(element);
             RefreshOutlines();
-            if (id == SelectedId) RefreshInfo();
+            if (id == SelectedId || id == hoveredId) RefreshInfo();
         }
 
         private void OnStageClicked(ClickEvent evt)
@@ -188,6 +230,7 @@ namespace Pachari.UI
             if (hoveredId == id) return;
             hoveredId = id;
             RefreshOutlines();
+            RefreshInfo();
         }
 
         /// <summary>Puts a building's sprite and click mask for its current level in place.</summary>
@@ -200,6 +243,32 @@ namespace Pachari.UI
             if ((entry == null || sprite == null) && reportedMissing.Add(spriteName))
                 Debug.LogWarning($"Town art is missing {spriteName}: rebuild the town art, then run Pachari/Update Main Screen Scene.");
             element.Show(sprite, entry, size);
+            if (marks.TryGetValue(element.Id, out var mark)) PlaceOutline(mark, element.Id);
+            PlaceTag(element);
+        }
+
+        /// <summary>Puts a building's name tag centred on the top of the building itself (its mask), not its sprite's box.</summary>
+        private void PlaceTag(BuildingElement element)
+        {
+            if (!tags.TryGetValue(element.Id, out var tag)) return;
+            var entry = element.Entry.Get(LevelOf(element.Id));
+            if (!element.Shown || entry == null)
+            {
+                tag.style.display = DisplayStyle.None;
+                return;
+            }
+            // A building at the picture's side edge gets its tag lined up with that edge instead of
+            // centred, so the tag is not cut off.
+            float centre = (entry.X + entry.Width * 0.5f) / size.x;
+            bool atLeft = centre < 0.08f, atRight = centre > 0.92f;
+            tag.EnableInClassList("town-tag--left", atLeft);
+            tag.EnableInClassList("town-tag--right", atRight);
+            float x = atLeft ? Mathf.Max(0f, entry.X / size.x) : atRight ? Mathf.Min(1f, (entry.X + entry.Width) / size.x) : centre;
+            tag.style.left = Length.Percent(x * 100f);
+            // A roofline in the cropped-off top still gets its tag, just at the top of what is shown.
+            float top = Mathf.Max((entry.Y + entry.Height * element.TopFraction) / size.y, visibleTop + tagHalf);
+            tag.style.top = Length.Percent(top * 100f);
+            tag.style.display = DisplayStyle.Flex;
         }
 
         private static VisualElement NewOutline(Color tint)
@@ -214,6 +283,8 @@ namespace Pachari.UI
         private void RefreshOutlines()
         {
             if (selectedOutline == null) return;
+            // The pointed-at or selected building's tag lights up gold, like its outline.
+            foreach (var pair in tags) pair.Value.EnableInClassList("town-tag--active", pair.Key == SelectedId || pair.Key == hoveredId);
             PlaceOutline(selectedOutline, SelectedId);
             // A selected building keeps its selected outline while hovered.
             PlaceOutline(hoverOutline, hoveredId != SelectedId ? hoveredId : null);
@@ -239,15 +310,20 @@ namespace Pachari.UI
             outline.style.display = DisplayStyle.Flex;
         }
 
+        /// <summary>The building the card shows: the one under the pointer, else the selected one.</summary>
+        private string CardId => hoveredId ?? SelectedId;
+
         private void RefreshInfo()
         {
-            var building = TownCatalog.Find(SelectedId);
+            var building = TownCatalog.Find(CardId);
+            // With no building drawn at all the card explains why; otherwise it shows only for a building.
+            bool noArt = buildings.Count == 0;
+            SetDisplay(info, building != null || noArt);
             SetDisplay(infoHint, building == null);
             SetDisplay(infoBody, building != null);
             if (building == null)
             {
-                if (infoHint != null)
-                    infoHint.text = buildings.Count > 0 ? "Click a building to see it." : "The town's buildings are not drawn yet.";
+                if (infoHint != null) infoHint.text = "The town's buildings are not drawn yet.";
                 return;
             }
 
@@ -267,21 +343,63 @@ namespace Pachari.UI
                 infoNext.text = level >= TownCatalog.MaxLevel
                     ? "Fully upgraded"
                     : $"Next: {TownCatalog.LevelName(level + 1)} (level {level + 1})";
+            PlaceCard();
         }
 
         /// <summary>
-        /// Fits the picture in its host, keeping its aspect. The buildings and outlines sit at
-        /// percentages of the stage, so they scale with it. Point filtering keeps the texels crisp
-        /// at any size, as on the camp screen.
+        /// Puts the card beside its building: to the right if it fits, else to the left, level with the
+        /// building's middle, and always inside the town area.
+        /// </summary>
+        private void PlaceCard()
+        {
+            if (info == null || body == null || info.style.display == DisplayStyle.None) return;
+            string id = CardId;
+            if (id == null || !buildings.TryGetValue(id, out var element) || !element.Shown) return;
+
+            Rect area = body.layout;
+            Rect building = body.WorldToLocal(element.worldBound);
+            float w = info.layout.width, h = info.layout.height;
+            if (float.IsNaN(w) || w <= 0) w = info.resolvedStyle.width;
+            if (float.IsNaN(h) || h < 0) h = 0;
+            if (float.IsNaN(area.width) || float.IsNaN(building.x) || float.IsNaN(w)) return;
+
+            float x = building.xMax + CardGap;
+            if (x + w > area.width) x = building.xMin - CardGap - w;
+            x = Mathf.Clamp(x, 0f, Mathf.Max(0f, area.width - w));
+            float y = Mathf.Clamp(building.center.y - h / 2f, 0f, Mathf.Max(0f, area.height - h));
+
+            // Moving the card fires its geometry event again; only move it when it is really somewhere else.
+            if (Mathf.Abs(info.resolvedStyle.left - x) > 0.5f) info.style.left = x;
+            if (Mathf.Abs(info.resolvedStyle.top - y) > 0.5f) info.style.top = y;
+        }
+
+        /// <summary>
+        /// Fills the host with the picture, keeping its aspect: the picture is scaled to cover the
+        /// whole area and the overflow (forest at the edges) is cropped. Vertically most is cropped
+        /// from the top (treetops) than the bottom, where buildings sit near the edge. The buildings
+        /// and outlines sit at percentages of the stage, so they scale with it. Point filtering
+        /// keeps the texels crisp at any size, as on the camp screen.
         /// </summary>
         private void Arrange()
         {
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            float scale = Mathf.Min(w / size.x, h / size.y);
-            stage.style.width = size.x * scale;
-            stage.style.height = size.y * scale;
+            float scale = Mathf.Max(w / size.x, h / size.y);
+            float sw = size.x * scale, sh = size.y * scale;
+            stage.style.width = sw;
+            stage.style.height = sh;
+            // The host centres the stage (half the crop off each edge); move it up so about 75% comes off the top (treetops), keeping the inn roof and the bottom ruins.
+            float shiftY = -Mathf.Max(0f, sh - h) * 0.25f;
+            stage.style.translate = new Translate(0, shiftY);
+            float newTop = (Mathf.Max(0f, sh - h) / 2f - shiftY) / sh, newHalf = 14f / sh;
+            if (Mathf.Abs(newTop - visibleTop) > 0.001f || Mathf.Abs(newHalf - tagHalf) > 0.001f)
+            {
+                visibleTop = newTop;
+                tagHalf = newHalf;
+                foreach (var element in buildings.Values) PlaceTag(element);
+            }
+            PlaceCard();
         }
 
         /// <summary>Places an element over a rect of the backdrop, in percentages of the stage.</summary>
@@ -307,6 +425,8 @@ namespace Pachari.UI
             missingArt?.RemoveFromHierarchy();
             infoPips?.Clear();
             buildings.Clear();
+            marks.Clear();
+            tags.Clear();
             SelectionChanged = null;
         }
 
@@ -322,6 +442,8 @@ namespace Pachari.UI
 
             public string Id => Entry.id;
             public bool Shown => mask != null;
+            /// <summary>How far down the sprite's box the building's first texel is (0 top, 1 bottom).</summary>
+            public float TopFraction { get; private set; }
 
             public BuildingElement(TownLayout.Building entry)
             {
@@ -342,6 +464,8 @@ namespace Pachari.UI
                 mask = level.DecodeMask();
                 maskWidth = level.Width;
                 maskHeight = level.Height;
+                int first = mask != null ? Array.IndexOf(mask, true) : -1;
+                TopFraction = first >= 0 && maskWidth > 0 && maskHeight > 0 ? (first / maskWidth) / (float)maskHeight : 0f;
                 style.backgroundImage = sprite;
                 Position(this, level, backdropSize);
                 style.display = DisplayStyle.Flex;

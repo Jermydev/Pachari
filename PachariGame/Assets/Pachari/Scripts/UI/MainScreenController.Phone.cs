@@ -30,6 +30,9 @@ namespace Pachari.UI
         private Rect appliedSafeArea;
         private Vector2 appliedPanelSize;
         private float safeAreaTimer;
+        private float phoneMenuClosedAt = float.NegativeInfinity, phoneMenuToggledAt = float.NegativeInfinity;
+        /// <summary>Seconds within which a second open/close from the same tap is ignored.</summary>
+        private const float PhoneMenuTapWindow = 0.3f;
 
         /// <summary>True on a phone-sized mobile screen, or in the editor while the preview is on.</summary>
         private static bool WantsPhoneLayout()
@@ -49,7 +52,7 @@ namespace Pachari.UI
             layoutRoot = root.Q("root");
             if (phoneMenuButton == null)
             {
-                phoneMenuButton = new Button(() => SetPhoneMenuOpen(!IsPhoneMenuOpen)) { name = "phone-menu-button", tooltip = "Skills" };
+                phoneMenuButton = new Button(TogglePhoneMenu) { name = "phone-menu-button", tooltip = "Skills" };
                 phoneMenuButton.AddToClassList("button");
                 phoneMenuButton.AddToClassList("phone-menu-button");
                 for (int i = 0; i < 3; i++)
@@ -72,12 +75,28 @@ namespace Pachari.UI
             root.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (!IsPhoneMenuOpen || e.target is not VisualElement target) return;
-                if (skillList.Contains(target) || phoneMenuButton.Contains(target)) return;
+                // A touch can land on the button without the button being the event's target, so its
+                // area is checked by position too; otherwise this would close the menu and the button
+                // would open it again on the same tap.
+                if (skillList.Contains(target) || phoneMenuButton.Contains(target)
+                    || phoneMenuButton.worldBound.Contains(e.position)) return;
                 SetPhoneMenuOpen(false);
+                phoneMenuClosedAt = Time.unscaledTime;
             }, TrickleDown.TrickleDown);
 
             phoneLayout = !WantsPhoneLayout(); // force the first apply to run in full
             ApplyPhoneLayout();
+        }
+
+        /// <summary>The menu button: opens the skill menu, or closes it when it is open.</summary>
+        private void TogglePhoneMenu()
+        {
+            // One tap, one change: ignore a click that follows a close on the same tap, or a repeat
+            // click delivered twice for one touch.
+            float now = Time.unscaledTime;
+            if (now - phoneMenuClosedAt < PhoneMenuTapWindow || now - phoneMenuToggledAt < PhoneMenuTapWindow) return;
+            phoneMenuToggledAt = now;
+            SetPhoneMenuOpen(!IsPhoneMenuOpen);
         }
 
         private bool IsPhoneMenuOpen => documentRoot != null && documentRoot.ClassListContains(PhoneMenuOpenClass);
@@ -112,6 +131,7 @@ namespace Pachari.UI
             if (modeChanged)
             {
                 SetPhoneMenuOpen(false);
+                RefreshBottomBarVisibility(); // the "last action" row is desktop-only
                 // The menu slides over the content, so it is drawn last; on the desktop it is the first column.
                 if (phone) skillList?.BringToFront();
                 else skillList?.SendToBack();

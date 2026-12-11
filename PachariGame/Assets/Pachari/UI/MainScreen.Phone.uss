@@ -304,3 +304,84 @@
 .phone .skill-equipment-modal__items {
     min-height: 120px;
 }
+
+/* Decluttering ------------------------------------------------------------ */
+/* The skill menu is clipped to the content area: closed, it can't show in the gap left for the camera notch. */
+.phone .body {
+    overflow: hidden;
+}
+
+/* Skill page heading: one compact row. The skill's group and description are flavour the phone can't spare,
+   and "to level N" is what the bar already shows. */
+.phone .detail__group,
+.phone .detail__description,
+.phone .skill-stat-strip__next {
+    display: none;
+}
+.phone .detail__heading {
+    margin-bottom: 2px;
+}
+.phone .skill-stat-strip {
+    padding: 3px 8px;
+}
+.phone .skill-stat-strip__level {
+    min-width: 64px;
+    padding: 2px 8px;
+}
+.phone .skill-stat-strip__level-value {
+    font-size: 18px;
+}
+.phone .section-title {
+    margin: 4px 0 6px 0;
+}
+
+/* Activity bar: one slim row. The current action is already in the header, so its name goes; the
+   "last action" row is skipped in code on phones (MainScreenController.Crafting.cs). */
+.phone .resource-change-bar {
+    padding: 2px 8px 3px 8px;
+    margin-top: 4px;
+}
+.phone .resource-change-bar .skill-forecast {
+    height: 54px;
+    padding: 0;
+}
+.phone .skill-forecast__action,
+.phone .skill-forecast__picker > .unity-base-field__label {
+    display: none;
+}
+.phone .skill-forecast__picker {
+    width: 150px;
+    min-width: 130px;
+}
+.phone .skill-forecast__metric {
+    width: 130px;
+    padding: 2px 8px;
+}
+.phone .skill-forecast__metric--eta {
+    width: 210px;
+}
+.phone .skill-forecast__metric-caption {
+    font-size: 11px;
+}
+.phone .skill-forecast__items {
+    height: 52px;
+}
+
+/* Town: the picture gets the whole area (the Town tile in the header already says where you are), and the
+   building card is narrower. */
+.phone .town__header {
+    display: none;
+}
+.phone .town-info {
+    width: 240px;
+    padding: 10px 12px;
+}
+/* The town picture runs edge to edge. */
+.phone .town {
+    padding: 0;
+    overflow: hidden;
+}
+.phone .item-toast-stack--top {
+    top: 88px;
+    bottom: auto;
+}

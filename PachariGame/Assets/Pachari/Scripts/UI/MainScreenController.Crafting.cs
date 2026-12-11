@@ -369,7 +369,8 @@ namespace Pachari.UI
 
         private void RefreshBottomBarVisibility()
         {
-            bool hasResourceChanges = resourceChangeItems != null && resourceChangeItems.childCount > 0;
+            // Phones skip the "last action" row: the item pop-ups already show what each action gave.
+            bool hasResourceChanges = !phoneLayout && resourceChangeItems != null && resourceChangeItems.childCount > 0;
             if (resourceChangeRow != null) SetDisplay(resourceChangeRow, hasResourceChanges);
             if (resourceChangeBar != null) SetDisplay(resourceChangeBar, IsForecastShown || hasResourceChanges);
         }

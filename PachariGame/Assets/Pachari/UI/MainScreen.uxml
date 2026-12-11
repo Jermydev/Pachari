@@ -232,12 +232,12 @@
                 <ui:VisualElement name="town-view" class="detail town">
                     <ui:VisualElement class="town__header">
                         <ui:Label text="Town" class="detail__name" />
-                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Click a building to see it." class="town__note" />
+                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Point at or tap a building to see it." class="town__note" />
                     </ui:VisualElement>
                     <ui:VisualElement class="town__body">
                         <ui:VisualElement name="town-stage-host" class="town__stage-host" />
-                        <ui:VisualElement name="town-info" class="town-info">
-                            <ui:Label name="town-info-hint" text="Click a building to see it." class="town-info__hint" />
+                        <ui:VisualElement name="town-info" class="town-info" style="display: none;">
+                            <ui:Label name="town-info-hint" class="town-info__hint" />
                             <ui:VisualElement name="town-info-body" class="town-info__body" style="display: none;">
                                 <ui:Label name="town-info-name" text="Building" class="town-info__name" />
                                 <ui:Label name="town-info-description" class="town-info__description" />

@@ -80,7 +80,7 @@ TOWN_PLAN = [
     dict(id="apothecary", name="Apothecary", kind="apothecary", at=(-8.0, -7.2),  turn=6),
     dict(id="bakery",     name="Bakery",     kind="bakery",     at=(7.6, -7.2),   turn=-6),
     dict(id="blacksmith", name="Blacksmith", kind="blacksmith", at=(15.6, -6.6),  turn=-12),
-    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(-20.4, 13.0), forest=True),
+    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(-17.6, 13.6), forest=True),
     # A new building is one more line, e.g. (pick a free spot on town_plan.png; ids must be unique):
     # dict(id="cottage", name="Cottage", kind="house", at=(14.0, 9.0), turn=-8,
     #      walls="plank", roof="slate", width=3.6),

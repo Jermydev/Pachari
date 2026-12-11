@@ -980,6 +980,7 @@ namespace Pachari.UI
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
             if (town != null) town.Visible = false;
+            itemToastStack?.RemoveFromClassList("item-toast-stack--top");
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
             if (catalog != null) catalog.Visible = false;
@@ -1002,6 +1003,8 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
+            // The town's buildings run along the bottom; item pop-ups go to the forest at the top instead.
+            itemToastStack?.AddToClassList("item-toast-stack--top");
             RefreshDebugTools();
         }
 

@@ -1208,7 +1208,7 @@
     color: rgb(150, 154, 168);
     margin-top: 4px;
 }
-/* The picture on the left, the selected building's card on the right. */
+/* The picture fills the area; the building card floats over it, beside the building (placed in code). */
 .town__body {
     flex-grow: 1;
     flex-direction: row;
@@ -1237,17 +1237,42 @@
     right: 0;
     bottom: 0;
 }
-
-/* The selected building. */
-.town-info {
-    width: 300px;
-    flex-shrink: 0;
-    margin-left: 16px;
-    padding: 16px 18px;
+/* Each building's name, centred on its roofline. */
+.town-tag {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 2px 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(238, 228, 199);
+    background-color: rgba(14, 15, 21, 0.78);
     border-width: 1px;
-    border-color: rgba(223, 213, 183, 0.17);
+    border-color: rgba(223, 213, 183, 0.35);
+    border-radius: 4px;
+    white-space: nowrap;
+}
+.town-tag--left {
+    translate: 4px -50%;
+}
+.town-tag--right {
+    translate: -100% -50%;
+}
+.town-tag--active {
+    color: rgb(245, 207, 120);
+    border-color: rgb(245, 207, 120);
+}
+
+/* The card for the building under the pointer (or the selected one). */
+.town-info {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 280px;
+    padding: 14px 16px;
+    border-width: 1px;
+    border-color: rgba(223, 213, 183, 0.35);
     border-radius: 8px;
-    background-color: rgba(17, 20, 24, 0.88);
+    background-color: rgb(17, 20, 24);
 }
 .town-info__hint {
     font-size: 16px;
@@ -3442,6 +3467,11 @@
     width: 282px;
     flex-direction: column;
     align-items: flex-end;
+}
+/* On the town screen the pop-ups sit at the top right, over the forest, clear of the buildings. */
+.item-toast-stack--top {
+    top: 300px;
+    bottom: auto;
 }
 .item-toast {
     flex-direction: row;
