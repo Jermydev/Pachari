@@ -80,7 +80,7 @@ TOWN_PLAN = [
     dict(id="apothecary", name="Apothecary", kind="apothecary", at=(-8.0, -7.2),  turn=6),
     dict(id="bakery",     name="Bakery",     kind="bakery",     at=(7.6, -7.2),   turn=-6),
     dict(id="blacksmith", name="Blacksmith", kind="blacksmith", at=(15.6, -6.6),  turn=-12),
-    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(-17.6, 13.6), forest=True),
+    dict(id="watchtower", name="Watchtower", kind="watchtower", at=(-21.2, 12.2), forest=True),
     # A new building is one more line, e.g. (pick a free spot on town_plan.png; ids must be unique):
     # dict(id="cottage", name="Cottage", kind="house", at=(14.0, 9.0), turn=-8,
     #      walls="plank", roof="slate", width=3.6),
@@ -109,7 +109,7 @@ TOWN_TREES = 6
 TOWN_BUSHES = 34
 TOWN_STUMPS = 12
 
-VIEW_WIDTH = 42.0          # metres across the picture (smaller = closer in)
+VIEW_WIDTH = 48.0          # metres across the picture (smaller = closer in)
 VIEW_CENTER = (0.0, 8.0)   # the ground point in the middle of the picture (the town sits below it:
                            # the camera is low, so the buildings rise into the upper half)
 PITCH = 28                 # camera angle above the ground in degrees (90 = straight down): low,
