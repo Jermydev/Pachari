@@ -434,6 +434,12 @@ namespace Pachari.UI
                     var gain = new Label($"+{pair.Change.Gained:N0} {name}");
                     gain.AddToClassList("resource-change-entry__gain");
                     row.Add(gain);
+                    if (inventory != null)
+                    {
+                        var banked = new Label($"{inventory.Count(pair.Id):N0} in Bank");
+                        banked.AddToClassList("resource-change-entry__bank");
+                        row.Add(banked);
+                    }
                 }
                 resourceChangeItems.Add(row);
             }

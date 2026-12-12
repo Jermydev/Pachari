@@ -188,7 +188,14 @@ namespace Pachari.UI
         {
             pickingMode = PickingMode.Ignore;
             style.flexShrink = 0;
-            style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            StretchBackground(this);
+        }
+
+        /// <summary>Stretches an element's background image to fill it (the old StretchToFill scale mode).</summary>
+        public static void StretchBackground(VisualElement element)
+        {
+            element.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
+            element.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
         }
 
         public void SetText(string text, PixelText.Palette palette)

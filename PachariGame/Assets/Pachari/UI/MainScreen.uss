@@ -4564,6 +4564,11 @@
 .resource-change-entry__gain {
     color: rgb(127, 214, 117);
 }
+.resource-change-entry__bank {
+    margin-left: 5px;
+    font-size: 11px;
+    color: rgb(190, 196, 204);
+}
 
 /* Shared, data-driven equipment hover card. */
 .equipment-tooltip {
@@ -5624,7 +5629,7 @@
 .scene-smithing .station-tab--selected { border-color: rgb(236, 116, 51); }
 .actions-browser--crafting .actions { flex-basis: 0; align-content: flex-start; }
 .action-card__name, .crafting-panel__heading { -unity-text-align: middle-left; }
-.equipment-toggle { align-self: center; }
+.equipment-toggle, .skill-mastery-button { align-self: center; }
 .scene-woodcutting .landscape { height: 136px; -unity-background-image-tint-color: rgb(134, 143, 143); }
 .scene-woodcutting .landscape__subject { height: 97%; margin-bottom: 0; }
 .scene-mining .landscape { height: 107px; }

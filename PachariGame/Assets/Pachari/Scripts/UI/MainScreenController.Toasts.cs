@@ -16,9 +16,8 @@ namespace Pachari.UI
     /// <summary>The item toasts that pop up when items reach the bank.</summary>
     public partial class MainScreenController
     {
-<<<<<<< Updated upstream
         private const float ItemToastLifetime = 3.4f;
-=======
+
         // Use the space above the entire animation, not the bounds of a single pose.
         // Coordinate in the overlay parent's units so window resizing and panel scaling agree.
         private void PositionItemToasts()
@@ -51,13 +50,15 @@ namespace Pachari.UI
             itemToastStack.style.right = Mathf.Ceil(overlay.xMax - rightEdge);
             itemToastStack.style.bottom = Mathf.Ceil(overlay.yMax - bottomEdge + 10f);
         }
->>>>>>> Stashed changes
 
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
             if (!GameSettings.ItemNotifications) return;
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;
+            // While a skill is being worked on desktop, its outputs are listed in the bottom bar
+            // (with the bank total) instead of popping up over the scene.
+            if (!phoneLayout && ambientShownFor != null && IsCurrentActionOutput(itemId)) return;
 
             float now = Time.unscaledTime;
             if (itemToasts.TryGetValue(itemId, out var existing))
@@ -153,6 +154,17 @@ namespace Pachari.UI
                     toast.RemoveAt = now + 0.26f;
                 }
             }
+        }
+
+        private bool IsCurrentActionOutput(string itemId)
+        {
+            var action = runner?.Current;
+            if (action == null) return false;
+            if (action.Item != null && action.Item.Id == itemId) return true;
+            if (action.Byproducts == null) return false;
+            foreach (var drop in action.Byproducts)
+                if (drop.item != null && drop.item.Id == itemId) return true;
+            return false;
         }
 
         private void DismissItemToast(ItemToastState toast)

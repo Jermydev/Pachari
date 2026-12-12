@@ -14,13 +14,14 @@ namespace Pachari.Editor
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
         private const string BackdropFolder = ArtFolder + "SkillBackdrops/";
+        private const string FrontierFolder = "Assets/Pachari/Resources/Pachari/Frontier/";
 
         // The character sheets include a very faint rectangular matte. Clear
         // the low-alpha floor at import, then ease into the existing edge alpha.
         // This keeps dark outlines and magic effects without fading the entire actor.
         private void OnPostprocessTexture(Texture2D texture)
         {
-            if (!assetPath.StartsWith("Assets/Pachari/Resources/Pachari/Frontier/") ||
+            if (!assetPath.StartsWith(FrontierFolder) ||
                 texture.width <= 32 || texture.width != texture.height) return;
 
             var pixels = texture.GetPixels32();
@@ -38,8 +39,23 @@ namespace Pachari.Editor
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(ArtFolder)) return;
             var importer = (TextureImporter)assetImporter;
+            if (assetPath.StartsWith(FrontierFolder))
+            {
+                // The painted scenes, animals and worker poses are far larger than the icons.
+                // Uncompressed they add ~90 MB to the build (Resources always ships), so compress
+                // them at high quality. Sides must be multiples of 4 for that to take effect.
+                importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+                // Icons are capped at 32 px and stay uncompressed so every texel stays exact.
+                bool large = Mathf.Min(width, importer.maxTextureSize) > 64;
+                importer.textureCompression = large
+                    ? TextureImporterCompression.CompressedHQ
+                    : TextureImporterCompression.Uncompressed;
+                if (large && (width % 4 != 0 || height % 4 != 0))
+                    Debug.LogWarning($"{assetPath} is {width}x{height}: sides that are not multiples of 4 stay uncompressed.");
+                return;
+            }
+            if (!assetPath.StartsWith(ArtFolder)) return;
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.alphaIsTransparency = true;

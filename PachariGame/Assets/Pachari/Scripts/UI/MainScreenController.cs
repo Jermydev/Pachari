@@ -1799,10 +1799,7 @@ namespace Pachari.UI
 
         private void RefreshTotal()
         {
-<<<<<<< Updated upstream
             // The language can finish loading before a profile is open: nothing to total yet.
-=======
->>>>>>> Stashed changes
             if (database == null || playerSkills == null || totalLevel == null) return;
             int max = database.Skills.Count * XpTable.MaxLevel;
             totalLevel.text = $"Total level {playerSkills.TotalLevel(database.Skills)} / {max}";

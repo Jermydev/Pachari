@@ -171,7 +171,7 @@ namespace Pachari.UI
             {
                 logoFire = new VisualElement { pickingMode = PickingMode.Ignore };
                 logoFire.AddToClassList("title-fx__logo-fire");
-                logoFire.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+                PixelLabel.StretchBackground(logoFire);
                 logo.Add(logoFire);
                 logo.RegisterCallback<GeometryChangedEvent>(_ => PlaceLogoFire());
             }
@@ -444,7 +444,7 @@ namespace Pachari.UI
             layer.AddToClassList("title-fx__layer");
             layer.AddToClassList(className);
             layer.style.backgroundImage = new StyleBackground(texture);
-            layer.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            PixelLabel.StretchBackground(layer);
             return layer;
         }
 
