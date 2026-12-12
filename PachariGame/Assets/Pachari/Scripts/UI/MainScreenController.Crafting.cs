@@ -97,6 +97,7 @@ namespace Pachari.UI
                 foldout.AddToClassList("recipe-category");
                 var tiles = new VisualElement();
                 tiles.AddToClassList("recipe-category__tiles");
+                tiles.RegisterCallback<GeometryChangedEvent>(_ => FitCardsToWidth(tiles));
                 foreach (var recipe in category.Recipes) tiles.Add(CreateCard(recipe));
                 foldout.contentContainer.Add(tiles);
                 actionList.Add(foldout);

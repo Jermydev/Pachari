@@ -280,6 +280,7 @@ namespace Pachari.UI
             detailNext = root.Q<Label>("detail-next");
             detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
+            actionList.RegisterCallback<GeometryChangedEvent>(_ => FitCardsToWidth(actionList));
             actionsBrowser = root.Q("actions-browser");
             actionTabs = root.Q("action-tabs");
             actionActorStage = root.Q("action-actor-stage");
@@ -1186,6 +1187,28 @@ namespace Pachari.UI
 
         private const string HiddenCategoryTab = "???";
 
+        // Cards are at least this wide; on PC each row stretches its cards to fill the space, so
+        // there is no empty strip at the right of the grid. Each card also has a 6px right margin.
+        private const float CardMinWidth = 240f;
+        private const float CardGap = 6f;
+
+        /// <summary>Sizes the action cards directly inside <paramref name="container"/> so a whole number of
+        /// them fills its width. The phone keeps its fixed card width.</summary>
+        private void FitCardsToWidth(VisualElement container)
+        {
+            container.EnableInClassList("actions--wide", !phoneLayout);
+            float width = container.contentRect.width;
+            if (float.IsNaN(width) || width <= 0f) return;
+            int columns = Mathf.Max(1, Mathf.FloorToInt(width / (CardMinWidth + CardGap)));
+            float cardWidth = Mathf.Floor(width / columns - CardGap);
+            foreach (var child in container.Children())
+            {
+                if (!child.ClassListContains("action-card")) continue;
+                var wanted = phoneLayout ? new StyleLength(StyleKeyword.Null) : new StyleLength(cardWidth);
+                if (child.style.width != wanted) child.style.width = wanted;
+            }
+        }
+
         /// <summary>A hidden card for the lowest-level action not reached yet: its level, never what it is.</summary>
         private bool AddNextUnlockCard(IEnumerable<SkillAction> ahead)
         {
@@ -1267,17 +1290,12 @@ namespace Pachari.UI
             heading.Add(iconFrame);
             heading.Add(labels);
 
-            // What one action uses: a row per ingredient, "[icon] 1 × Mint" on the left and how
-            // many are in the bank on the right (red when there aren't enough).
+            // What one action uses: a slim row per ingredient, "[icon] 1 × Mint" on the left and how
+            // many are in the bank on the right (red when there aren't enough). No caption: the rows
+            // read as costs on their own, which keeps crafting cards compact.
             var materials = new VisualElement();
             materials.AddToClassList("action-card__needs");
             var needs = new List<NeedRow>();
-            if (action.Ingredients.Count > 0)
-            {
-                var caption = new Label("NEEDS");
-                caption.AddToClassList("action-card__needs-caption");
-                materials.Add(caption);
-            }
             foreach (var ingredient in action.Ingredients)
             {
                 if (ingredient.item == null) continue;

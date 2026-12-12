@@ -306,7 +306,7 @@
                 <ui:VisualElement name="skill-forecast" class="skill-forecast skill-forecast--bottom">
                     <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
                     <ui:DropdownField name="forecast-action" label="Estimate action" class="skill-forecast__picker" style="display: none;" />
-                    <ui:DropdownField name="forecast-target" label="Goal level" class="skill-forecast__picker skill-forecast__picker--goal" />
+                    <ui:DropdownField name="forecast-target" label="GOAL LEVEL" class="skill-forecast__picker skill-forecast__picker--goal" />
                     <ui:VisualElement class="skill-forecast__metric">
                         <ui:Label text="XP RATE" class="skill-forecast__metric-caption" />
                         <ui:Label name="forecast-xp-rate" text="— XP / hr" class="skill-forecast__metric-value" />

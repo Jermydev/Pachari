@@ -1454,26 +1454,31 @@
     margin-top: 3px;
 }
 /* What one action uses: "[icon] 1 × Mint ... [chest] 2,586", the count red when short. */
+/* Compact: a thin divider under the card's heading, then one 23px line per item. */
 .action-card__needs {
-    margin: 3px 0 3px 0;
+    margin: 4px 0 2px 0;
+    padding-top: 3px;
+    border-top-width: 1px;
+    border-top-color: rgba(223, 213, 183, 0.1);
 }
 .action-card__needs-caption {
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 1px;
     -unity-font-style: bold;
     color: rgb(150, 154, 166);
-    margin-bottom: 1px;
+    margin: 2px 0 0 0;
 }
 .action-card__need {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 1px;
+    min-height: 23px;
+    margin: 0;
 }
 .action-card__need-icon {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin-right: 4px;
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
 }
 .action-card__need-name {
     flex-grow: 1;
@@ -1482,7 +1487,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 13px;
+    font-size: 14px;
     color: rgb(214, 222, 204);
 }
 .action-card__need .action-card__bank-symbol {
@@ -1492,9 +1497,21 @@
 }
 .action-card__need-have {
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: 14px;
     -unity-font-style: bold;
     color: rgb(174, 193, 161);
+}
+/* Unity gives every label ~4px padding and margin; on these lines that doubled their height. */
+.action-card__need-name,
+.action-card__need-have,
+.action-card__needs-caption {
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.action-card__needs-caption {
+    margin-top: 2px;
+    margin-bottom: 1px;
 }
 .action-card__need--missing .action-card__need-have {
     color: rgb(230, 120, 105);
@@ -2861,6 +2878,21 @@
     border-color: rgb(12, 15, 17);
     background-color: rgb(13, 16, 18);
 }
+/* PC (the grid gets .actions--wide from code): bigger item icons on every skill's cards. */
+.actions--wide .action-card__icon-frame,
+.actions--wide .action-card__mystery-mark {
+    width: 66px;
+    height: 66px;
+    margin-right: 12px;
+}
+.actions--wide .action-card__icon-frame .action-card__icon {
+    width: 62px;
+    height: 62px;
+}
+.actions--wide .action-card__icon-stamp {
+    width: 20px;
+    height: 20px;
+}
 
 /* Fixed layered scene for skills: scenery first, then the worker, then all skill UI. */
 .skill-detail-host {
@@ -4061,12 +4093,13 @@
 }
 
 /* Skill forecast and latest inventory delta, grouped into one bottom bar. */
+/* One compact row: the forecast on the left, the last action's gains on the right. */
 .resource-change-bar {
     width: 100%;
     flex-shrink: 0;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 3px 10px 5px 10px;
+    flex-direction: row;
+    align-items: center;
+    padding: 3px 10px 3px 10px;
     margin-top: 6px;
     background-color: rgba(11, 14, 15, 0.96);
     border-top-width: 1px;
@@ -4080,35 +4113,143 @@
     right: auto;
     top: auto;
     bottom: auto;
-    width: 100%;
-    height: 74px;
-    flex-shrink: 0;
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    height: 52px;
     margin: 0;
-    padding: 0 0 4px 0;
+    padding: 0;
     background-color: transparent;
     border-width: 0;
     border-radius: 0;
 }
 .resource-change-bar__row {
-    min-height: 34px;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 40%;
+    overflow: hidden;
     flex-direction: row;
     align-items: center;
-    padding-top: 4px;
-    border-top-width: 1px;
-    border-top-color: rgba(96, 83, 57, 0.65);
+    margin-left: 8px;
+    padding-left: 10px;
+    border-left-width: 1px;
+    border-left-color: rgba(96, 83, 57, 0.65);
 }
 .resource-change-bar__title {
-    min-width: 110px;
-    max-width: 180px;
+    min-width: 0;
+    max-width: 150px;
     margin-right: 9px;
     color: rgb(202, 181, 132);
     font-size: 10px;
     -unity-font-style: bold;
     white-space: normal;
+    flex-shrink: 0;
+}
+/* Every box in the bar is the same height, centred on one line with the same gap between, styled
+   like the skill page's stat strip: dark panel, thin grey border, small rounded corners, grey caps
+   captions over bright values. Boxes size to their text, so big numbers never clip. */
+.resource-change-bar .skill-forecast {
+    align-items: center;
+}
+.resource-change-bar .skill-forecast__action {
+    width: auto;
+    min-width: 80px;
+    max-width: 150px;
+    max-height: 40px;
+    flex-shrink: 1;
+    margin-right: 10px;
+}
+.resource-change-bar .skill-forecast__picker,
+.resource-change-bar .skill-forecast__metric,
+.resource-change-bar .skill-forecast__item {
+    height: 44px;
+    min-height: 0;
+    margin: 0 6px 0 0;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: rgb(24, 28, 34);
+    border-width: 1px;
+    border-color: rgb(62, 69, 78);
+    border-left-width: 1px;
+    border-left-color: rgb(62, 69, 78);
+    border-radius: 5px;
+}
+.resource-change-bar .skill-forecast__metric {
+    width: auto;
+    min-width: 110px;
+    padding: 0 12px;
+}
+.resource-change-bar .skill-forecast__metric--eta {
+    flex-grow: 0;
+    min-width: 170px;
+}
+.resource-change-bar .skill-forecast__metric-caption,
+.resource-change-bar .skill-forecast__picker > .unity-base-field__label {
+    color: rgb(151, 160, 169);
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin: 0 0 2px 0;
+}
+.resource-change-bar .skill-forecast__metric-value {
+    color: rgb(230, 232, 224);
+    font-size: 13px;
+    white-space: nowrap;
+}
+/* The time to the goal is the number that matters most: gold, like the level on the stat strip. */
+.resource-change-bar .skill-forecast__metric--eta .skill-forecast__metric-value {
+    color: rgb(240, 225, 171);
+}
+.resource-change-bar .skill-forecast__picker {
+    width: 150px;
+    padding: 0 8px;
+}
+.resource-change-bar .skill-forecast__picker > .unity-base-field__input {
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 6px;
+    background-color: rgb(31, 36, 42);
+    border-color: rgb(70, 77, 84);
+}
+.resource-change-bar .skill-forecast__picker .unity-base-popup-field__text {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    -unity-text-align: middle-left;
+}
+.resource-change-bar .skill-forecast__picker > .unity-base-field__label {
+    margin: 0 0 1px 0;
+}
+.resource-change-bar .skill-forecast__items {
+    height: 44px;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+.resource-change-bar .skill-forecast__item {
+    min-width: 0;
+    padding: 0 10px 0 8px;
+}
+.resource-change-bar .skill-forecast__item-icon,
+.resource-change-bar .skill-forecast__item-fallback {
+    width: 26px;
+    height: 26px;
+    margin-right: 7px;
+}
+.resource-change-bar .skill-forecast__item-name {
+    font-size: 11px;
+    white-space: nowrap;
+}
+.resource-change-bar .skill-forecast__item-rate {
+    font-size: 11px;
+    white-space: nowrap;
 }
 .resource-change-bar__items {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow: hidden;
     align-items: center;
     min-width: 0;
     flex-grow: 1;
