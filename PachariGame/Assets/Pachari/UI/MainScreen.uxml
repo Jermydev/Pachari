@@ -81,9 +81,10 @@
                                 <ui:Label text="EQUIPMENT" class="combat-panel-heading" />
                                 <ui:Label text="Click a slot to choose gear from your bank." class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-equipment-slots" class="combat-equipment-slots" />
-                                <ui:Label name="combat-stage-loadout-note" text="AUTO POTIONS · ALWAYS ON AT 10% HP" class="combat-loadout-panel__note" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-scene">
+                                <ui:VisualElement class="combat-shadow combat-shadow--player" picking-mode="Ignore" />
+                                <ui:VisualElement class="combat-shadow combat-shadow--enemy" picking-mode="Ignore" />
                                 <ui:Image name="combat-stage-player-portrait" class="combat-scene__fighter" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                 <ui:Image name="combat-stage-enemy-portrait" class="combat-scene__enemy" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                 <ui:Label name="combat-stage-location" text="" class="combat-scene__location" />
@@ -114,22 +115,6 @@
                             <ui:Label name="detail-name" text="Skill" class="detail__name" />
                             <ui:Label name="detail-group" text="Group" class="detail__group" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="skill-stat-strip">
-                            <ui:VisualElement class="skill-stat-strip__progress">
-                                <ui:VisualElement class="skill-stat-strip__xp-row">
-                                    <ui:Label text="SKILL XP" class="skill-stat-strip__caption" />
-                                    <ui:Label name="detail-xp" text="0 / 230 XP" class="skill-stat-strip__xp" />
-                                </ui:VisualElement>
-                                <ui:VisualElement class="bar skill-stat-strip__bar">
-                                    <ui:VisualElement name="detail-bar-fill" class="bar__fill skill-stat-strip__fill" />
-                                </ui:VisualElement>
-                                <ui:Label name="detail-next" text="230 XP to level 2" class="skill-stat-strip__next" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="skill-stat-strip__level">
-                                <ui:Label text="LEVEL" class="skill-stat-strip__level-caption" />
-                                <ui:Label name="detail-level" text="1 / 99" class="skill-stat-strip__level-value" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
                         <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Earn permanent bonuses by reaching skill milestones" class="button skill-mastery-button" />
                     </ui:VisualElement>
@@ -137,8 +122,10 @@
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
                         <ui:Label name="actions-empty" text="Coming soon." class="actions__empty" />
+                        <ui:VisualElement name="station-tabs" class="station-tabs" style="display: none;" />
                         <ui:VisualElement name="actions-browser" class="actions-browser">
                             <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
+                            <ui:ScrollView name="crafting-sidebar" class="crafting-sidebar" horizontal-scroller-visibility="Hidden" style="display: none;" />
                             <ui:VisualElement name="action-list" class="actions" />
                             <ui:VisualElement name="crafting-panels" class="crafting-panels" style="display: none;">
                                 <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
@@ -153,7 +140,7 @@
                                     <ui:Label name="crafting-selected-status" text="Select a recipe to begin." class="crafting-panel__status" />
                                     <ui:Label text="INPUT" class="crafting-panel__section" />
                                     <ui:VisualElement name="crafting-inputs" class="crafting-panel__items" />
-                                    <ui:Label text="OUTPUT" class="crafting-panel__section" />
+                                    <ui:Label text="OUTPUT" class="crafting-panel__section crafting-panel__output-caption" />
                                     <ui:VisualElement name="crafting-outputs" class="crafting-panel__items" />
                                     <ui:Button name="crafting-create" text="Create" class="button button--primary crafting-panel__create" />
                                 </ui:VisualElement>
@@ -225,6 +212,7 @@
                         <ui:Label name="bank-item-info" text="" class="bank__item-info" />
                         <ui:Label name="bank-food-buff" text="No active meal buff" class="bank__food-buff" />
                         <ui:VisualElement class="bank__item-actions">
+                            <ui:Button name="bank-open-chest" text="Open one chest" class="button button--primary bank__use-food" style="display: none;" />
                             <ui:Button name="bank-use-food" text="Eat for buff" class="button bank__use-food" style="display: none;" />
                             <ui:Button name="bank-sell" text="Sell all" class="button button--primary bank__sell-button" />
                         </ui:VisualElement>
@@ -380,7 +368,7 @@
                 <ui:Toggle name="settings-action-animation" label="Action animations" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-item-notifications" label="Item notifications" class="settings-panel__toggle" />
                 <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />
-                <ui:DropdownField name="settings-language" label="Language" class="settings-panel__field" />
+                <ui:DropdownField name="settings-language" label="Language" class="settings-panel__field settings-language-field" />
                 </ui:ScrollView>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -519,17 +507,7 @@
         </ui:VisualElement>
 
         <!-- Reward results are revealed when the player opens the cleared dungeon chest. -->
-        <ui:VisualElement name="dungeon-chest-modal" class="modal dungeon-chest-modal">
-            <ui:VisualElement class="modal__panel dungeon-chest-modal__panel">
-                <ui:Label name="dungeon-chest-title" text="Sealed Reward Chest" class="modal__title" />
-                <ui:Label name="dungeon-chest-description" text="The final wave is defeated. Open the chest to roll its loot." class="modal__body" />
-                <ui:VisualElement name="dungeon-chest-rewards" class="dungeon-chest-rewards" />
-                <ui:VisualElement class="dungeon-chest-actions">
-                    <ui:Button name="dungeon-chest-close" text="Close" class="button" />
-                    <ui:Button name="dungeon-chest-open" text="Open chest" class="button button--primary" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
+
 
         <ui:VisualElement name="death-modal" class="modal death-modal" style="display: none;">
             <ui:VisualElement class="modal__panel death-modal__panel">
@@ -576,5 +554,18 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="skill-hover-tooltip" class="skill-hover-tooltip" style="display: none;" picking-mode="Ignore">
+            <ui:VisualElement class="skill-hover-tooltip__header" picking-mode="Ignore">
+                <ui:Image name="skill-hover-icon" class="skill-hover-tooltip__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                <ui:VisualElement class="skill-hover-tooltip__heading" picking-mode="Ignore">
+                    <ui:Label name="skill-hover-name" text="" class="skill-hover-tooltip__name" picking-mode="Ignore" />
+                    <ui:Label name="skill-hover-level" text="" class="skill-hover-tooltip__level" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
+            <ui:VisualElement class="skill-hover-tooltip__track" picking-mode="Ignore">
+                <ui:VisualElement name="skill-hover-progress-fill" class="skill-hover-tooltip__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

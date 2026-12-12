@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
@@ -33,8 +34,8 @@ namespace Pachari.Tests
             Assert.AreEqual(SkillGroup.Crafting, leatherworking.Group);
             Assert.AreEqual(25, hunting.Actions.Count);
             Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(106, leatherworking.Actions.Count, "100 armour pieces and 6 twines");
-            Assert.AreEqual(98, leatherworking.Actions.Max(a => a.RequiredLevel));
+            Assert.AreEqual(47, leatherworking.Actions.Count, "40 armour pieces, 6 twines and the Sunstone Pendant");
+            Assert.AreEqual(90, leatherworking.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
         }
 
@@ -74,7 +75,7 @@ namespace Pachari.Tests
         {
             var woodworking = Database().Get("woodworking");
             var arrows = woodworking.Actions.Where(a => a.Category == "Arrows").OrderBy(a => a.RequiredLevel).ToList();
-            Assert.AreEqual(15, arrows.Count);
+            Assert.AreEqual(16, arrows.Count);
             int lastBird = -1;
             foreach (var arrow in arrows)
             {
@@ -88,27 +89,59 @@ namespace Pachari.Tests
             Assert.AreEqual(Birds.Length - 1, lastBird);
         }
 
-        [Test]
-        public void EveryLeatherMakesLighterArmourThanSmithedArmour()
+        [TestCase("smithing")]
+        [TestCase("leatherworking")]
+        public void ArmourUnlocksAsTenCompleteSetsWithAvailableMaterials(string skill)
         {
             var database = Database();
-            var leatherworking = database.Get("leatherworking");
-            foreach (var leather in database.Get("hunting").Actions.Select(a => a.Item))
+            var sets = database.Get(skill).Actions.Where(a => a.Item.EquipmentSkillId == "defence")
+                .GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key).ToArray();
+            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90 }, sets.Select(g => g.Key));
+            int lastGuard = 0;
+            foreach (var set in sets)
             {
-                var made = leatherworking.Actions.Where(a => a.Ingredients.Any(i => i.item == leather)).ToList();
-                Assert.AreEqual(4, made.Count, $"{leather.DisplayName} should make a hood, body, chaps and boots");
-                foreach (var piece in made)
+                CollectionAssert.AreEquivalent(new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots },
+                    set.Select(a => a.Item.EquipmentSlot), $"Level {set.Key}");
+                int guard = set.Sum(a => a.Item.CombatGuard);
+                Assert.Greater(guard, lastGuard, $"Level {set.Key}");
+                lastGuard = guard;
+                foreach (var recipe in set)
                 {
-                    Assert.IsTrue(piece.Item.Fits("defence", piece.Item.EquipmentSlot), piece.DisplayName);
-                    Assert.Greater(piece.Item.CombatGuard, 0, piece.DisplayName);
-                    Assert.LessOrEqual(piece.Item.RequiredSkillLevel, 99, piece.DisplayName);
+                    Assert.AreEqual("Armor", recipe.Category, recipe.Id);
+                    Assert.AreEqual(set.Key, recipe.Item.RequiredSkillLevel, recipe.Id);
+                    Assert.IsNotNull(recipe.Item.Icon, recipe.Id);
+                    Assert.IsNotEmpty(recipe.Ingredients, recipe.Id);
+                    foreach (var need in recipe.Ingredients)
+                    {
+                        var source = database.FindSourceAction(need.item.Id);
+                        Assert.IsNotNull(source, need.item.Id);
+                        Assert.LessOrEqual(source.RequiredLevel, set.Key, recipe.Id + " needs " + need.item.Id);
+                    }
                 }
             }
-            // Bear leather (body at level 53) guards less than silver plate (level 50).
-            var silverChest = database.FindItem("silver_chestplate");
-            var bearBody = database.FindItem("bear_leather_body");
-            Assert.IsNotNull(silverChest); Assert.IsNotNull(bearBody);
-            Assert.Less(bearBody.CombatGuard, silverChest.CombatGuard, "leather is light armour");
+        }
+
+        [Test]
+        public void SecondaryHidesSupplyLightArmour()
+        {
+            var database = Database();
+            var armour = database.Get("leatherworking").Actions.Where(a => a.Category == "Armor");
+            Assert.AreEqual(24, armour.SelectMany(a => a.Ingredients).Select(i => i.item.Id).Distinct().Count());
+            Assert.Less(database.FindItem("bear_leather_body").CombatGuard, database.FindItem("obsidian_chestplate").CombatGuard);
+        }
+
+        [TestCase("gold_helmet")]
+        [TestCase("rabbit_leather_body")]
+        public void RetiredRecipesKeepTheirBankItems(string id)
+        {
+            var database = Database();
+            Assert.IsNull(database.FindSourceAction(id));
+            Assert.AreEqual("defence", database.FindItem(id).EquipmentSkillId);
+            var now = System.DateTime.UtcNow;
+            var session = GameSession.CreateNew(-1, "Armour", now, database);
+            session.Inventory.Set(id, 1);
+            var restored = GameSession.FromSave(-1, session.ToSaveData(now), database);
+            Assert.AreEqual(1, restored.Inventory.Count(id));
         }
 
         [Test]

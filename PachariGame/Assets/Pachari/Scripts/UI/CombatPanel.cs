@@ -29,7 +29,6 @@ namespace Pachari.UI
         private readonly Label stageMessage;
         private readonly Label stageBlock;
         private readonly Label stageRespawn;
-        private readonly Label loadoutNote;
         private readonly Label enemyEmptyHint;
         private readonly Button stagePause;
         private readonly VisualElement encounterModal;
@@ -45,12 +44,7 @@ namespace Pachari.UI
         private readonly Button dungeonTabButton;
         private readonly VisualElement combatView;
         private readonly VisualElement dungeonView;
-        private readonly VisualElement chestModal;
         private readonly VisualElement deathModal;
-        private readonly VisualElement chestRewards;
-        private readonly Label chestTitle;
-        private readonly Label chestDescription;
-        private readonly Button chestOpen;
         private readonly Label deathDescription;
         private readonly Button deathClose;
         private CombatManager combat;
@@ -66,12 +60,14 @@ namespace Pachari.UI
         private VisualElement enemyBrowser;
         private int selectedAreaIndex;
         private EquipmentSlot pickerSlot;
-        private bool previousChestReady;
         private int previousEnemyHealth = -1;
         private CombatEnemyDefinition previousEnemy;
         private string playerPortraitStyle;
-        private Texture2D playerPortraitTexture;
+        private Texture2D[] playerPoses;
         private float hitPulse;
+        private const float BlockDuration = .52f;
+        private float blockRemaining;
+        private Texture2D[] guardPoses;
         private int shownRespawn = int.MinValue;   // what the respawn label last said (see UpdateAnimation)
         // Combat and bank events only mark the panel dirty; it is redrawn at most once a frame.
         private bool refreshQueued;
@@ -82,6 +78,15 @@ namespace Pachari.UI
         private static readonly EquipmentSlot[] CombatSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
+        // Reserve empty cells to arrange equipment like a body silhouette: head, torso, legs, feet.
+        private static readonly EquipmentSlot?[] CombatSlotLayout =
+        {
+            null, EquipmentSlot.Helmet, null,
+            EquipmentSlot.Ring1, EquipmentSlot.Charm, EquipmentSlot.Accessory,
+            EquipmentSlot.Tool, EquipmentSlot.Chest, EquipmentSlot.Potion,
+            null, EquipmentSlot.Legs, EquipmentSlot.Ring2,
+            null, EquipmentSlot.Boots, null
+        };
 
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action ItemHoverEnded;
@@ -101,10 +106,30 @@ namespace Pachari.UI
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");
             combatEquipmentSlots = root.Q("combat-equipment-slots");
+            combatEquipmentSlots.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                float h = evt.newRect.height;
+                combatEquipmentSlots.EnableInClassList("combat-equipment-slots--compact", h > 0 && h < 430);
+                combatEquipmentSlots.EnableInClassList("combat-equipment-slots--small", h > 0 && h < 345);
+            });
             enemyStatRows = root.Q("combat-stage-enemy-stats");
             enemyDropRows = root.Q("combat-stage-enemy-drops");
             playerPortrait = root.Q<Image>("combat-stage-player-portrait");
             enemyPortrait = root.Q<Image>("combat-stage-enemy-portrait");
+            playerPortrait.tintColor = new Color(.96f, .91f, .88f);
+            // Both characters stand on the same floor. Leave room for the attack
+            // frames, the combat log and the opposite character on narrow screens.
+            playerPortrait.parent.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                float half = evt.newRect.width * .5f;
+                float size = Mathf.Min(half * .98f, evt.newRect.height * 1.055f);
+                float inset = (half - size) * .5f;
+                playerPortrait.style.width = playerPortrait.style.height = size;
+                playerPortrait.style.left = inset;
+                float foeSize = Mathf.Min(half * .95f, evt.newRect.height * .915f);
+                enemyPortrait.style.width = enemyPortrait.style.height = foeSize;
+                enemyPortrait.style.right = (half - foeSize) * .5f;
+            });
             playerName = root.Q<Label>("combat-stage-player-name");
             playerHealth = root.Q<Label>("combat-stage-player-health");
             playerHealthFill = root.Q("combat-stage-player-fill");
@@ -115,7 +140,6 @@ namespace Pachari.UI
             stageMessage = root.Q<Label>("combat-stage-message");
             stageBlock = root.Q<Label>("combat-stage-block");
             stageRespawn = root.Q<Label>("combat-stage-respawn");
-            loadoutNote = root.Q<Label>("combat-stage-loadout-note");
             enemyEmptyHint = root.Q<Label>("combat-stage-enemy-empty");
             stagePause = root.Q<Button>("combat-stage-pause");
             encounterModal = root.Q("encounter-modal");
@@ -131,12 +155,7 @@ namespace Pachari.UI
             dungeonTabButton = root.Q<Button>("combat-dungeons-tab");
             combatView = root.Q("combat-view");
             dungeonView = root.Q("dungeon-view");
-            chestModal = root.Q("dungeon-chest-modal");
             deathModal = root.Q("death-modal");
-            chestRewards = chestModal?.Q("dungeon-chest-rewards");
-            chestTitle = chestModal?.Q<Label>("dungeon-chest-title");
-            chestDescription = chestModal?.Q<Label>("dungeon-chest-description");
-            chestOpen = chestModal?.Q<Button>("dungeon-chest-open");
             deathDescription = deathModal?.Q<Label>("death-description");
             deathClose = deathModal?.Q<Button>("death-close");
             this.combatTabs.style.display = DisplayStyle.None;
@@ -145,7 +164,6 @@ namespace Pachari.UI
             this.dungeonView.style.display = DisplayStyle.None;
             this.encounterModal.style.display = DisplayStyle.None;
             this.equipmentModal.style.display = DisplayStyle.None;
-            this.chestModal.style.display = DisplayStyle.None;
             this.deathModal.style.display = DisplayStyle.None;
             this.combatTabButton.clicked += ShowCombat;
             this.dungeonTabButton.clicked += ShowDungeons;
@@ -157,17 +175,16 @@ namespace Pachari.UI
                 if (evt.target == this.equipmentModal) HideEquipmentPicker();
             });
             this.stagePause.clicked += ToggleCombat;
-            chestOpen.clicked += OpenChest;
-            chestModal.Q<Button>("dungeon-chest-close").clicked += CloseChest;
             deathClose.clicked += () => this.deathModal.style.display = DisplayStyle.None;
         }
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
-            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = manager;
+            blockRemaining = 0;
             database = skillDatabase;
-            if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; }
+            if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; combat.AttackBlocked += OnAttackBlocked; }
             shownSlotsKey = null;
             shownDetailsEnemy = null;
             selectedAreaIndex = 0;
@@ -178,10 +195,9 @@ namespace Pachari.UI
 
         public void Unbind()
         {
-            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; }
+            if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = null;
             refreshQueued = false;
-            previousChestReady = false;
             Hide();
         }
 
@@ -196,7 +212,6 @@ namespace Pachari.UI
             combatTabs.style.display = DisplayStyle.None;
             combatView.style.display = DisplayStyle.None;
             dungeonView.style.display = DisplayStyle.None;
-            chestModal.style.display = DisplayStyle.None;
             deathModal.style.display = DisplayStyle.None;
         }
 
@@ -220,8 +235,6 @@ namespace Pachari.UI
             combatTabButton.EnableInClassList("combat-panel-tab--active", false);
             dungeonTabButton.EnableInClassList("combat-panel-tab--active", true);
             RefreshState();
-            if (combat?.DungeonChestReady == true && combat.ChestOpened == false)
-                chestModal.style.display = DisplayStyle.Flex;
         }
 
         public void ShowForSkill(string skillId)
@@ -250,6 +263,11 @@ namespace Pachari.UI
 
         private void QueueRefresh() => refreshQueued = true;
 
+        private void OnAttackBlocked()
+        {
+            if (combatStage.style.display == DisplayStyle.Flex) blockRemaining = BlockDuration;
+        }
+
         public void UpdateAnimation(float time, float deltaTime, bool animate = true)
         {
             if (refreshQueued)
@@ -257,6 +275,7 @@ namespace Pachari.UI
                 refreshQueued = false;
                 RefreshState();
             }
+            if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
             // isn't repainted on every other screen of the game.
@@ -276,13 +295,22 @@ namespace Pachari.UI
                         stageRespawn.text = respawn >= 0 ? $"DEFEATED · RETURNS IN {respawn}s" : "DEFEATED · DUNGEON CLEARED";
                 }
             }
-              if (!animate) return;
+            if (playerPoses != null && playerPortrait != null)
+            {
+                bool moving = animate && combat.IsActive && !combat.IsEnemyDefeated;
+                bool guarding = moving && blockRemaining > 0;
+                var sequence = guarding ? (guardPoses ??= SkillPoses.Load("defence")) : playerPoses;
+                float progress = guarding ? 1f - blockRemaining / BlockDuration : combat.AttackProgress;
+                int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
+                if (playerPortrait.image != sequence[pose]) playerPortrait.image = sequence[pose];
+            }
+            if (!animate) return;
             float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
             float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
             if (playerPortrait != null)
                 playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
             if (enemyPortrait != null)
-                enemyPortrait.style.scale = new Scale(new Vector2(-1f - breath * .026f - hit * .035f, 1f + breath * .026f - hit * .06f));
+                enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .026f + hit * .035f, 1f + breath * .026f - hit * .06f));
         }
 
         private void BuildCombatView()
@@ -351,7 +379,7 @@ namespace Pachari.UI
             dungeonChoices.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
-            var head = Header("DUNGEON DESCENT", "Clear every wave to reveal a sealed cache. The cache rolls its rewards only when opened.");
+            var head = Header("DUNGEON DESCENT", "Defeat the final elite to bank a sealed chest. Hover for odds, then open it for one reward.");
             head.Add(CombatModeLabel());
             dungeonView.Add(head);
 
@@ -387,7 +415,9 @@ namespace Pachari.UI
                     var image = new Image { image = wave?.Enemy?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                     image.AddToClassList("dungeon-wave__icon");
                     var waveText = new VisualElement();
-                    var waveName = new Label($"WAVE {waveIndex}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
+                    waveText.style.flexShrink = 1;
+                    waveText.style.minWidth = 0;
+                    var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "ELITE" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
                     waveName.AddToClassList("dungeon-wave__name");
                     var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
                     waveInfo.AddToClassList("dungeon-wave__info");
@@ -400,7 +430,7 @@ namespace Pachari.UI
                 card.Add(waveList);
                 var chestPreview = new VisualElement();
                 chestPreview.AddToClassList("dungeon-preview");
-                var chestHeading = new Label("SEALED CHEST · POSSIBLE REWARDS");
+                var chestHeading = new Label($"{dungeon.Chest?.DisplayName ?? "Sealed chest"}  ·  ONE REWARD");
                 chestHeading.AddToClassList("encounter-kicker");
                 chestPreview.Add(chestHeading);
                 foreach (var drop in dungeon.ChestDrops)
@@ -525,21 +555,15 @@ namespace Pachari.UI
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
             RefreshCombatStage();
-            if (combat.DungeonChestReady && !previousChestReady)
-            {
-                chestModal.style.display = DisplayStyle.Flex;
-                chestTitle.text = $"{combat.ActiveLocationName} · Reward Cache";
-            }
-            previousChestReady = combat.DungeonChestReady;
             RefreshAreaGates();
             RefreshDungeonGates();
-            RefreshChest();
         }
 
         private void RefreshCombatStage()
         {
             var enemy = combat.CurrentEnemy;
             bool hasEnemy = enemy != null;
+            playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{StyleLabel(style)} · Combat Lv {combat.CombatLevel}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
@@ -556,31 +580,24 @@ namespace Pachari.UI
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             stageLocation.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
-            stageMessage.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
+            stageMessage.style.display = !string.IsNullOrEmpty(combat.LastMessage) ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!hasEnemy && stageRespawn != null)
+            {
+                stageRespawn.style.display = DisplayStyle.None;
+                shownRespawn = -2;
+            }
             if (playerPortraitStyle != style)
             {
                 playerPortraitStyle = style;
-                playerPortraitTexture = Resources.Load<Texture2D>($"Pachari/SkillActors/{style}");
-                if (playerPortraitTexture == null && style != "melee")
-                    playerPortraitTexture = Resources.Load<Texture2D>("Pachari/SkillActors/melee");
+                playerPoses = SkillPoses.Load(style);
             }
-            playerPortrait.image = hasEnemy ? playerPortraitTexture : null;
-            playerPortrait.style.display = hasEnemy && playerPortraitTexture != null ? DisplayStyle.Flex : DisplayStyle.None;
+            playerPortrait.image = hasEnemy ? playerPoses[0] : null;
+            playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.image = enemy?.Icon;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
-            enemyPortrait.style.scale = new Scale(new Vector2(-1f, 1f));
-            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : Color.white;
+            enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
+            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : new Color(.96f, .93f, .91f);
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
-            if (loadoutNote != null)
-            {
-                string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
-                var potion = database?.FindItem(potionId);
-                long count = potion != null ? combat.GetItemCount(potion.Id) : 0;
-                loadoutNote.text = potion != null && count > 0
-                    ? $"AUTO HEAL · {potion.DisplayName.ToUpperInvariant()} ×{count} · AT 10% HP"
-                    : "EQUIP A POTION TO ENABLE AUTO HEAL · TRIGGERS AT 10% HP";
-                loadoutNote.EnableInClassList("combat-loadout-panel__note--ready", potion != null && count > 0);
-            }
             RefreshEquipmentSlots(style);
             RefreshEnemyDetails(enemy);
         }
@@ -599,12 +616,22 @@ namespace Pachari.UI
 
             ItemHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
-            foreach (var slot in CombatSlots)
+            foreach (var position in CombatSlotLayout)
             {
+                if (!position.HasValue)
+                {
+                    var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
+                    spacer.AddToClassList("combat-equipment-spacer");
+                    combatEquipmentSlots.Add(spacer);
+                    continue;
+                }
+
+                var slot = position.Value;
                 string owner = EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var button = new Button(() => OpenEquipmentPicker(slot));
                 button.AddToClassList("combat-equipment-slot");
+                if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
                     ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at 10% HP · click to change" : $"{item.DisplayName} · click to change"
@@ -615,7 +642,7 @@ namespace Pachari.UI
                 var slotName = new Label(SlotName(slot).ToUpperInvariant());
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName}\n×{count} in bank" : item.DisplayName
+                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : item.DisplayName
                     : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
@@ -775,58 +802,6 @@ namespace Pachari.UI
                 entry.Fight.text = unlocked ? "Fight this enemy" : $"Unlock at Combat Lv {required}";
                 entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES COMBAT LEVEL {required}";
             }
-        }
-
-        private void RefreshChest()
-        {
-            if (combat == null || chestRewards == null) return;
-            if (!combat.DungeonChestReady && !combat.ChestOpened) return;
-            bool revealed = combat.ChestRewards.Count > 0;
-            chestRewards.Clear();
-            if (revealed)
-            {
-                foreach (var reward in combat.ChestRewards)
-                {
-                    if (reward.item == null) continue;
-                    var row = new VisualElement();
-                    row.AddToClassList("chest-reward");
-                    var icon = new Image { image = reward.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    icon.AddToClassList("chest-reward__icon");
-                    var name = new Label($"{reward.item.DisplayName}  × {reward.quantity}");
-                    name.AddToClassList("chest-reward__name");
-                    row.Add(icon);
-                    row.Add(name);
-                    row.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(reward.item, row), TrickleDown.TrickleDown);
-                    row.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
-                    chestRewards.Add(row);
-                }
-            }
-            else
-            {
-                // Preview the cleared dungeon's own chest, not always the first dungeon's.
-                var dungeon = combat.ActiveDungeon;
-                if (dungeon != null)
-                    foreach (var drop in dungeon.ChestDrops)
-                        if (drop?.Item != null) chestRewards.Add(CreateDropChip(drop));
-            }
-            chestDescription.text = combat.ChestOpened
-                ? "Chest opened. Rewards were added to your bank."
-                : revealed ? $"{combat.LastMessage}\nThe rolled contents are shown above."
-                : "The final wave is defeated. Open the chest to roll its possible loot.";
-            chestOpen.text = combat.ChestOpened ? "Rewards collected" : revealed ? "Collect rewards" : "Open chest";
-            chestOpen.SetEnabled(!combat.ChestOpened);
-        }
-
-        private void OpenChest()
-        {
-            if (combat == null) return;
-            combat.TryOpenDungeonChest();
-        }
-
-        private void CloseChest()
-        {
-            if (combat?.ChestOpened == true) combat.CloseDungeonChest();
-            chestModal.style.display = DisplayStyle.None;
         }
 
         private VisualElement CombatModeLabel()

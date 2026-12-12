@@ -124,6 +124,7 @@ namespace Pachari.Game
             foreach (var drop in AreaDrops(database)) AddOnce(drops, drop.Item);
             AddIfAny(combat, drops);
             var dungeon = new CatalogSection("Dungeon rewards");
+            foreach (var location in database.Dungeons) if (location.Chest != null) AddOnce(dungeon, location.Chest);
             foreach (var drop in DungeonDrops(database)) AddOnce(dungeon, drop.Item);
             AddIfAny(combat, dungeon);
             var combatMade = new CatalogSection("Other combat items");
@@ -335,6 +336,8 @@ namespace Pachari.Game
             {
                 foreach (var (enemy, drop) in EnemyDrops(database).Where(entry => entry.Drop.Item == item))
                     combatDrops.Add($"{enemy.DisplayName} (level {enemy.Level}{(enemy.IsBoss ? ", boss" : "")}) — {drop.ChancePercent}% · {Range(drop)}");
+                if (database.DungeonForChest(item.Id) is { } cleared)
+                    combatDrops.Add($"{cleared.DisplayName} · defeat the final elite · 100%");
                 foreach (var dungeon in database.Dungeons)
                     foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
                         combatDrops.Add($"{dungeon.DisplayName} chest — {drop.ChancePercent}% · {Range(drop)}");
@@ -417,9 +420,16 @@ namespace Pachari.Game
 
                 foreach (var dungeon in database.Dungeons)
                     foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
-                        AddVisual(found, null, "Dungeon chest",
+                        AddVisual(found, dungeon.Chest?.Icon, dungeon.Chest?.DisplayName ?? "Dungeon chest",
                             $"{dungeon.DisplayName} · {drop.ChancePercent}% chance · {Range(drop)} per chest");
 
+                if (database.DungeonForChest(item.Id) is { } cleared)
+                {
+                    var elite = cleared.Waves.Last().Enemy;
+                    AddVisual(found, elite.Icon, elite.DisplayName, $"{cleared.DisplayName} · guaranteed on victory");
+                    foreach (var drop in cleared.ChestDrops)
+                        AddVisual(used, drop.Item.Icon, drop.Item.DisplayName, $"{drop.ChancePercent}% · {Range(drop)}");
+                }
                 var offer = ShopCatalog.FindOffer(item.Id, database);
                 if (offer != null)
                     AddVisual(found, null, "Shop",
@@ -429,7 +439,10 @@ namespace Pachari.Game
             return new List<ItemProvenanceVisualGroup>
             {
                 new("Found in", found, "No skill, combat or shop source is configured."),
-                new("Used in", used, "No recipe or crop uses this item; skill mastery does not consume materials."),
+                new("Used in", used, item != null && item.BaseValue > 0 && !item.IsEquipment &&
+                    !item.HasSkillBuff && item.HealingAmount == 0
+                        ? $"No recipes. Sell at the bank for {item.BaseValue:N0} gold each."
+                        : "No recipe or crop uses this item."),
             };
         }
 

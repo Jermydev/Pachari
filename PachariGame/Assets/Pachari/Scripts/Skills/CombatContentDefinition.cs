@@ -65,6 +65,9 @@ namespace Pachari.Skills
         public Texture2D Icon => icon;
         public IReadOnlyList<CombatDropDefinition> Drops => drops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
 
+#if UNITY_EDITOR
+        public void EditorSetIcon(Texture2D art) => icon = art;
+#endif
         public CombatEnemyDefinition(string id, string displayName, int level, int health, int attack, int armour, int ward,
             CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float attackInterval,
             int xp, Texture2D icon, IEnumerable<CombatDropDefinition> drops = null, bool boss = false)
@@ -112,6 +115,8 @@ namespace Pachari.Skills
         [SerializeField, Range(1, 99)] private int recommendedLevel = 1;
         [SerializeField] private string description;
         [SerializeField] private List<DungeonWaveDefinition> waves = new();
+        [SerializeField] private ItemDefinition chest;
+        public ItemDefinition Chest => chest;
         [SerializeField] private List<CombatDropDefinition> chestDrops = new();
         public string Id => id;
         public string DisplayName => displayName;
@@ -120,11 +125,49 @@ namespace Pachari.Skills
         public IReadOnlyList<DungeonWaveDefinition> Waves => waves ?? (IReadOnlyList<DungeonWaveDefinition>)System.Array.Empty<DungeonWaveDefinition>();
         public IReadOnlyList<CombatDropDefinition> ChestDrops => chestDrops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
         public DungeonDefinition(string id, string displayName, int recommendedLevel, string description,
-            IEnumerable<DungeonWaveDefinition> waves, IEnumerable<CombatDropDefinition> chestDrops)
+            IEnumerable<DungeonWaveDefinition> waves, IEnumerable<CombatDropDefinition> chestDrops, ItemDefinition chest = null)
         {
             this.id = id; this.displayName = displayName; this.recommendedLevel = recommendedLevel;
             this.description = description; this.waves = new List<DungeonWaveDefinition>(waves);
+            this.chest = chest;
             this.chestDrops = new List<CombatDropDefinition>(chestDrops);
+            this.chestDrops.Sort((a, b) => b.ChancePercent.CompareTo(a.ChancePercent));
+        }
+
+        // A single ticket in [0, 100). The same percentages drive the bank tooltip.
+        public CombatDropDefinition RewardAt(int ticket)
+        {
+            if (ticket < 0 || ticket >= 100) return null;
+            foreach (var drop in ChestDrops)
+            {
+                ticket -= drop.ChancePercent;
+                if (ticket < 0) return drop;
+            }
+            return null;
+        }
+
+        public bool CanOpen(Inventory bank)
+        {
+            if (Chest == null || bank == null || bank.Count(Chest.Id) < 1) return false;
+            int total = 0;
+            foreach (var drop in ChestDrops)
+            {
+                if (drop?.Item == null || drop.Item == Chest || drop.ChancePercent < 1) return false;
+                // Check every possible result before rolling. A full bank must never bias the odds.
+                if (!bank.CanAdd(drop.Item.Id) && (bank.Count(Chest.Id) > 1 || bank.UsedSlots > bank.Capacity)) return false;
+                total += drop.ChancePercent;
+            }
+            return total == 100;
+        }
+
+        public bool TryOpen(Inventory bank)
+        {
+            if (!CanOpen(bank)) return false;
+            var drop = RewardAt(Random.Range(0, 100));
+            if (drop == null || !bank.TryRemove(Chest.Id, 1)) return false;
+            if (bank.Add(drop.Item.Id, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1))) return true;
+            bank.AddSilently(Chest.Id, 1);
+            return false;
         }
     }
 

@@ -56,11 +56,13 @@ namespace Pachari.UI
             if (qualityPicker != null) qualityPicker.choices = (QualitySettings.names.Length > 0 ? QualitySettings.names : new[] { "Default" }).ToList();
             BuildResolutionChoices();
             LoadSettingsValues();
+            RefreshSettingsDropdownText();
             BindSettingsStrings(root);
             PachariLocalization.Initialize();
             PachariLocalization.LocaleChanged -= OnPachariLocaleChanged;
             PachariLocalization.LocaleChanged += OnPachariLocaleChanged;
             PachariLocalization.ApplyFont(root);
+            RefreshSettingsDropdownText();
             if (!GameSettings.HasSelectedLanguage) SetDisplay(firstLanguageModal, true);
             else SetDisplay(firstLanguageModal, false);
         }
@@ -161,6 +163,23 @@ namespace Pachari.UI
             ApplyUiScale(GameSettings.UiScale);
         }
 
+        private void RefreshSettingsDropdownText()
+        {
+            SetDropdownText(resolutionPicker);
+            SetDropdownText(displayModePicker);
+            SetDropdownText(qualityPicker);
+            SetDropdownText(frameRatePicker);
+            SetDropdownText(languagePicker);
+            SetDropdownText(firstLanguagePicker);
+        }
+
+        private static void SetDropdownText(DropdownField picker)
+        {
+            if (picker == null) return;
+            var text = picker.Q<TextElement>(className: "unity-base-popup-field__text");
+            if (text != null) text.text = picker.value;
+        }
+
         private void ApplyResolutionChoice(string choice)
         {
             var resolution = screenResolutions.FirstOrDefault(entry => entry.text == choice);
@@ -206,7 +225,8 @@ namespace Pachari.UI
             if (displayModePicker != null) displayModePicker.choices = BuildDisplayModeChoices();
             if (qualityPicker != null) qualityPicker.label = PachariLocalization.Get("settings.quality", "Quality");
             if (frameRatePicker != null) frameRatePicker.label = PachariLocalization.Get("settings.frame_rate", "Frame cap");
-            if (languagePicker != null) languagePicker.label = PachariLocalization.Get("settings.language", "Language");
+            // The settings section already has a LANGUAGE heading, so a second inline label is redundant.
+            if (languagePicker != null) languagePicker.label = string.Empty;
             if (firstLanguagePicker != null) firstLanguagePicker.label = PachariLocalization.Get("settings.language", "Language");
             if (uiScaleSlider != null) uiScaleSlider.label = PachariLocalization.Get("settings.ui_scale", "UI scale");
             if (vsyncToggle != null) vsyncToggle.label = PachariLocalization.Get("settings.vsync", "Vertical sync");
@@ -229,8 +249,9 @@ namespace Pachari.UI
             BindSettingsStrings(settingsRoot);
             if (languagePicker != null) languagePicker.SetValueWithoutNotify(PachariLocalization.LanguageName(GameSettings.Language));
             if (firstLanguagePicker != null) firstLanguagePicker.SetValueWithoutNotify(PachariLocalization.LanguageName(GameSettings.Language));
+            RefreshSettingsDropdownText();
             PachariLocalization.ApplyFont(settingsRoot);
-            if (database != null)
+            if (database != null && currentSession != null && playerSkills != null)
             {
                 if (selected != null) Select(database.Get(selected.Id) ?? selected);
                 else BuildSkillList();

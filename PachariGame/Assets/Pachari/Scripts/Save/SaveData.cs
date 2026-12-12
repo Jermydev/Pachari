@@ -13,6 +13,7 @@ namespace Pachari.Save
         public long gold;
         public System.Collections.Generic.List<SkillXpEntry> skills = new();
         public System.Collections.Generic.List<ItemCountEntry> items = new();
+        public System.Collections.Generic.List<ItemCountEntry> pendingCombatLoot = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
         public System.Collections.Generic.List<QuestProgressEntry> quests = new();

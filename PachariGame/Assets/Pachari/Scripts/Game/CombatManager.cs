@@ -20,7 +20,6 @@ namespace Pachari.Game
         private readonly System.Func<string, int> rewardXpBonus;
         private readonly System.Func<string, int> extraActionSpeedBonus;
         private readonly List<CombatLootResult> pendingLoot = new();
-        private readonly List<CombatLootResult> chestRewards = new();
         private CombatAreaDefinition activeArea;
         private DungeonDefinition activeDungeon;
         private int waveIndex;
@@ -33,13 +32,12 @@ namespace Pachari.Game
         private CombatEnemyDefinition queuedRespawnEnemy;
 
         public event System.Action Changed;
+        public event System.Action AttackBlocked;
         public event System.Action<string> EnemyDefeated;
         public event System.Action<long, string> Died;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
-        public bool DungeonChestReady { get; private set; }
-        public bool ChestOpened { get; private set; }
         public bool IsDead { get; private set; }
         public long LastDeathXpLoss { get; private set; }
         public string LastDeathSkillId { get; private set; }
@@ -57,7 +55,6 @@ namespace Pachari.Game
         public DungeonDefinition ActiveDungeon => activeDungeon;
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         public string LastMessage { get; private set; } = "Choose an area and enemy to begin.";
-        public IReadOnlyList<CombatLootResult> ChestRewards => chestRewards;
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
@@ -134,7 +131,7 @@ namespace Pachari.Game
 
         public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
         {
-            if (area == null || enemy == null || activeDungeon != null && DungeonChestReady) return false;
+            if (area == null || enemy == null) return false;
             if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
             if (!CanEnter(area.RequiredLevel)) { LastMessage = $"This area requires combat level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
             if (!CanEnter(enemy.Level)) { LastMessage = $"This enemy requires combat level {enemy.Level}."; Changed?.Invoke(); return false; }
@@ -151,7 +148,7 @@ namespace Pachari.Game
 
         public bool StartDungeon(DungeonDefinition dungeon, string skillId)
         {
-            if (dungeon == null || dungeon.Waves.Count == 0 || DungeonChestReady) return false;
+            if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
             if (!CanEnter(dungeon.RecommendedLevel)) { LastMessage = $"This dungeon requires combat level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             string style = ValidStyle(skillId);
@@ -185,10 +182,16 @@ namespace Pachari.Game
 
         public void Tick(float deltaSeconds)
         {
-            if (!FlushPendingLoot())
+            bool waitingForSpace = pendingLoot.Count > 0;
+            if (waitingForSpace && !FlushPendingLoot())
             {
                 if (IsActive) { IsActive = false; LastMessage = "Bank full · free a slot to collect combat loot and resume."; Changed?.Invoke(); }
                 return;
+            }
+            if (waitingForSpace)
+            {
+                LastMessage = CurrentEnemy == null ? "Combat loot delivered to your bank." : "Combat loot delivered. Ready to resume.";
+                Changed?.Invoke();
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
             if (enemyHealth <= 0)
@@ -223,6 +226,7 @@ namespace Pachari.Game
                 {
                     skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), CombatXpBonusFor("defence", true)));
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
+                    AttackBlocked?.Invoke();
                     continue;
                 }
                 playerHealth -= Mathf.Max(1, CurrentEnemy.AttackDamage - skills.GetLevel("defence") / 3 - EquippedGuard);
@@ -238,34 +242,9 @@ namespace Pachari.Game
             if (playerBlows + enemyBlows > 0) Changed?.Invoke();
         }
 
-        public bool TryOpenDungeonChest()
+        internal void RestoreLoot(ItemDefinition item, int quantity)
         {
-            if (!DungeonChestReady || activeDungeon == null) return false;
-            if (chestRewards.Count == 0)
-                foreach (var drop in activeDungeon.ChestDrops)
-                    if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
-                        chestRewards.Add(new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1)));
-
-            int newSlots = chestRewards.Where(r => r.item != null && inventory.Count(r.item.Id) == 0).Select(r => r.item.Id).Distinct().Count();
-            if (inventory.UsedSlots + newSlots > inventory.Capacity)
-            {
-                LastMessage = $"The chest is ready, but you need {inventory.UsedSlots + newSlots - inventory.Capacity} more bank slot(s).";
-                Changed?.Invoke(); return false;
-            }
-            foreach (var reward in chestRewards)
-                if (reward.item != null) inventory.Add(reward.item.Id, reward.quantity);
-            ChestOpened = true;
-            LastMessage = "The dungeon chest is open. Rewards were added to your bank.";
-            Changed?.Invoke(); return true;
-        }
-
-        public void CloseDungeonChest()
-        {
-            if (!ChestOpened) return;
-            DungeonChestReady = false; ChestOpened = false; activeDungeon = null;
-            chestRewards.Clear(); CurrentEnemy = null;
-            LastMessage = "Choose another area or dungeon.";
-            Changed?.Invoke();
+            if (item != null && quantity > 0) pendingLoot.Add(new CombatLootResult(item, quantity));
         }
 
         private string ValidStyle(string id) => id == "ranged" || id == "magic" ? id : "melee";
@@ -306,6 +285,8 @@ namespace Pachari.Game
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
             Changed?.Invoke();
         }
+        public float AttackProgress => Mathf.Clamp01((float)(playerAttackTimer / PlayerAttackInterval));
+
         private float PlayerAttackInterval
         {
             get
@@ -419,16 +400,24 @@ namespace Pachari.Game
                 }
                 else
                 {
-                    IsActive = false; queuedRespawnEnemy = null; enemyRespawnRemaining = 0; DungeonChestReady = true; ChestOpened = false;
-                    chestRewards.Clear(); LastMessage = $"{activeDungeon.DisplayName} cleared! +{gold} gold · your chest is ready.";
+                    var chest = activeDungeon.Chest;
+                    IsActive = false;
+                    queuedRespawnEnemy = null;
+                    enemyRespawnRemaining = 0;
+                    activeDungeon = null;
+                    CurrentEnemy = null;
+                    pendingLoot.Add(new CombatLootResult(chest, 1));
+                    LastMessage = FlushPendingLoot()
+                        ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
+                        : $"Bank full · free one slot to collect {chest.DisplayName}.";
                 }
             }
             else
             {
-                RollEnemyDrops(defeatedEnemy);
                 queuedRespawnEnemy = defeatedEnemy;
                 enemyRespawnRemaining = EnemyRespawnDelaySeconds;
                 LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · returning in a moment.";
+                RollEnemyDrops(defeatedEnemy);
             }
             Changed?.Invoke();
         }

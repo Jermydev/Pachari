@@ -55,12 +55,10 @@ namespace Pachari.Editor
             }
         }
 
-        /// <summary>Bars from the new ores, and a helmet, chestplate, leggings, boots and sword from each.</summary>
+        /// <summary>Additional ores retain their bar and sword recipes between armor milestones.</summary>
         private static void BuildNewMetals(SkillDefinition smith, GearFactory gear, ItemFactory item, CraftAction action,
             IngredientFactory need)
         {
-            string[] pieces = { "Helmet", "Chestplate", "Leggings", "Boots", "Sword" };
-            EquipmentSlot[] slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool };
             foreach (var (name, oreId, barId, barLevel, gearLevel, tier) in NewMetals)
             {
                 var bar = item(barId, $"{name} Bar", 6 + barLevel / 3);
@@ -68,20 +66,13 @@ namespace Pachari.Editor
                     Mathf.RoundToInt(CraftXpAt(PachariSetup.TierPosition(barLevel))) + 8, bar, "Smelting", 1,
                     need(oreId, $"{name} Ore", 2), need("coal", "Coal"));
 
-                int power = 2 + Mathf.RoundToInt(tier * 3), guard = 1 + Mathf.RoundToInt(tier * 4);
                 int value = 8 + Mathf.RoundToInt(tier * 12);
-                for (int p = 0; p < pieces.Length; p++)
-                {
-                    string id = $"{name.ToLowerInvariant()}_{pieces[p].ToLowerInvariant()}";
-                    bool sword = p == 4;
-                    var output = gear(id, $"{name} {pieces[p]}", sword ? "melee" : "defence", slots[p], gearLevel,
-                        sword ? power + 3 : 0, sword ? 0 : guard, value);
-                    output.EditorSetValue(value);
-                    int cost = p switch { 1 => 8, 2 => 6, 4 => 5, _ => 4 };
-                    int xp = Mathf.RoundToInt(CraftXpAt(tier) * (p == 1 ? 3 : sword ? 2 : 1));
-                    action(smith, $"smithing.{id}", $"Forge {name} {pieces[p]}", gearLevel, xp, output, $"{name} Gear", 1,
-                        need(barId, $"{name} Bar", cost));
-                }
+                string id = $"{name.ToLowerInvariant()}_sword";
+                var sword = gear(id, $"{name} Sword", "melee", EquipmentSlot.Tool, gearLevel,
+                    5 + Mathf.RoundToInt(tier * 3), 0, value);
+                sword.EditorSetValue(value);
+                action(smith, $"smithing.{id}", $"Forge {name} Sword", gearLevel,
+                    Mathf.RoundToInt(CraftXpAt(tier) * 2), sword, "Swords", 1, need(barId, $"{name} Bar", 5));
             }
         }
 

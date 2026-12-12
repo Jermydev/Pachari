@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEditor;
+using static Pachari.Skills.CombatDamageType;
+
+namespace Pachari.Editor
+{
+    public static partial class ProgressionContentGenerator
+    {
+        [MenuItem("Pachari/Refresh Frontier Encounters and Recipes")]
+        public static void RefreshFrontier()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            BuildFrontier(db);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Frontier ready: " + db.CombatAreas.Sum(a => a.Enemies.Count) + " enemies and " + db.Dungeons.Count + " elite caches.");
+        }
+
+        // Also applied by the existing full and crafting-only generators. Reuse authored
+        // assets, combat stats, quest IDs, area gates and the original dungeon approach waves.
+        private static void BuildFrontier(SkillDatabase db)
+        {
+            var items = db.AllItems.ToDictionary(i => i.Id);
+            var added = new List<ItemDefinition>();
+            Texture2D Art(string id) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{id}.png")
+                ?? throw new InvalidOperationException("Missing artwork: " + id);
+
+            ItemDefinition Make(string id, string name, int value, string style = null, int level = 1, int power = 0)
+            {
+                string path = $"{ItemsRoot}/{id}.asset";
+                if (!items.TryGetValue(id, out var item)) item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                if (item == null)
+                {
+                    item = ScriptableObject.CreateInstance<ItemDefinition>();
+                    AssetDatabase.CreateAsset(item, path);
+                }
+                if (style == null) item.EditorInit(id, name, value);
+                else
+                {
+                    item.EditorInitEquipment(id, name, value, style, style == "combat" ? EquipmentSlot.Charm : EquipmentSlot.Tool,
+                        4 + level / 15, 3 + level / 20, 0);
+                    item.EditorSetCombatStats(power, style == "combat" ? 4 : 0);
+                    item.EditorSetRequiredSkillLevel(level);
+                }
+                item.EditorSetIcon(Art(id));
+                EditorUtility.SetDirty(item);
+                items[id] = item;
+                added.Add(item);
+                return item;
+            }
+
+            var silk = Make("rift_silk", "Rift Silk", 95);
+            var moon = items["moonfang_blade"];
+            moon.EditorSetIcon(Art(moon.Id));
+            EditorUtility.SetDirty(moon);
+            var plume = items["phoenix_feather"];
+            plume.EditorSetIcon(Art(plume.Id));
+            EditorUtility.SetDirty(plume);
+            var foes = db.CombatAreas.SelectMany(a => a.Enemies)
+                .Concat(db.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)))
+                .GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
+            CombatEnemyDefinition Beast(string id, string name, int level, CombatDamageType type,
+                CombatDamageType weak, string material, string bonus, bool elite = false)
+            {
+                int armour = level / 6 + (type == Melee ? 2 : 0);
+                int ward = level / 6 + (type == Magic ? 3 : 0);
+                var foe = new CombatEnemyDefinition(id, name, level, (25 + 6 * level) * (elite ? 2 : 1),
+                    2 + level / 3 + (elite ? 2 : 0), armour, ward, type, weak, type,
+                    (elite ? 3.7f : 2.6f) + (level % 4) * .18f, (20 + level * 5 + level * level / 6) * (elite ? 2 : 1),
+                    Art(id), elite ? null : new[] { new CombatDropDefinition(items[material], 65, 1, 3),
+                        new CombatDropDefinition(items[bonus], 16, 1, 2) }, elite);
+                foes[id] = foe;
+                return foe;
+            }
+            var areas = new List<CombatAreaDefinition>();
+            void Area(string id, params CombatEnemyDefinition[] group)
+            {
+                var a = db.CombatAreas.First(x => x.Id == id);
+                foreach (var enemy in group) enemy.EditorSetIcon(Art(enemy.Id));
+                areas.Add(new CombatAreaDefinition(id, a.DisplayName, a.RequiredLevel, a.Description, group.OrderBy(e => e.Level)));
+            }
+            Area("goblin_forest", foes["goblin_scout"], foes["mind_goblin"],
+                Beast("duskcap", "Duskcap", 2, Magic, Ranged, "mint", "minor_tonic"),
+                Beast("thorn_boar", "Briar Tusk", 4, Melee, Magic, "boar_leather", "raw_boar_meat"),
+                Beast("moss_beetle", "Mossback Beetle", 5, Earth, Melee, "stone", "copper_ore"));
+            Area("bandit_trail", foes["bandit_scout"], foes["hobgoblin_brute"],
+                Beast("trail_archer", "Pinewatch Archer", 6, Ranged, Melee, "pine_logs", "wood_arrow"),
+                Beast("iron_hound", "Ironjaw Hound", 8, Melee, Ranged, "marsh_wolf_pelt", "iron_ore"),
+                Beast("scarlet_duelist", "Scarlet Duelist", 10, Melee, Magic, "bandit_token", "iron_bar"));
+            Area("misty_marsh", foes["marsh_wolf"], foes["ember_wisp"], foes["boglurker"],
+                Beast("bloodwing", "Bloodwing", 14, Ranged, Melee, "flax", "small_health_potion"),
+                Beast("mire_toad", "Mire Toad", 19, Earth, Magic, "raw_trout", "minor_tonic"));
+            Area("ancient_caves", foes["cave_troll"], foes["crystal_golem"],
+                Beast("echo_bat", "Echo Bat", 21, Ranged, Melee, "iron_ore", "crystal_shard"),
+                Beast("garnet_sting", "Garnet Stinger", 25, Melee, Magic, "coal", "silver_ore"),
+                Beast("blind_maw", "The Blind Maw", 29, Earth, Ranged, "cave_troll_hide", "steel_bar"));
+            Area("ember_crater", foes["ash_drake"], foes["ash_elemental"],
+                Beast("cinder_ram", "Cinderhorn Ram", 30, Melee, Magic, "coal", "ember_shard"),
+                Beast("kilnback", "Kilnback", 34, Fire, Ranged, "obsidian", "gold_ore"),
+                Beast("ash_harpy", "Pyre Harpy", 39, Ranged, Melee, "ember_shard", "hawk_feather"));
+            Area("sunken_ruins", foes["reef_marauder"], foes["tide_serpent"],
+                Beast("bell_crab", "Bell Tower Crab", 40, Melee, Magic, "iron_ore", "stormglass_shard"),
+                Beast("veil_jelly", "Veil Jelly", 44, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
+                Beast("tide_guard", "Tideguard", 49, Ranged, Melee, "stormglass_shard", "gold_bar"));
+            Area("spiritwood", foes["thorn_treant"], foes["moon_stag"],
+                Beast("dusk_bloom", "Nightbloom", 50, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
+                Beast("briar_ranger", "Briar Ranger", 55, Ranged, Melee, "ghostwood_logs", "maple_arrows"),
+                Beast("frost_owl", "Frostveil Owl", 59, Magic, Ranged, "owl_feather", "owl_leather"));
+            Area("obsidian_citadel", foes["obsidian_golem"], foes["blackguard"], foes["dusk_wraith"],
+                Beast("basalt_gargoyle", "Basalt Gargoyle", 64, Earth, Melee, "obsidian", "obsidian_bar"),
+                Beast("brass_bull", "Brass Minotaur", 74, Melee, Magic, "cobalt_bar", "void_essence"));
+            Area("voidreach", foes["void_stalker"], foes["night_drake"],
+                Beast("rift_eye", "Rift Watcher", 75, Magic, Ranged, "void_essence", "moonpetal_elixir"),
+                Beast("veil_magus", "Veil Magus", 81, Ranged, Melee, "voidstone", "voidstone_bar"),
+                Beast("void_weaver", "Abyss Weaver", 88, Melee, Magic, "rift_silk", "starfall_core"));
+            Area("starfall_summit", foes["star_tyrant"], foes["ancient_dragon"],
+                Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, Melee, "griffin_feather", "griffin_leather"),
+                Beast("star_sentinel", "Astral Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
+                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "celestium_ore", "starforged_bar"));
+
+            var dungeons = new List<DungeonDefinition>();
+            void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
+                CombatDamageType weak, string common, string supply, string uncommon, string rare, ItemDefinition relic)
+            {
+                var original = db.Dungeons.Single(d => d.Id == id);
+                var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
+                var waves = original.Waves.Take(original.Waves.Count - 1)
+                    .Select(w => new DungeonWaveDefinition(foes[w.Enemy.Id], w.Count)).ToList();
+                waves.Add(new DungeonWaveDefinition(boss, 1));
+                var chest = Make(id + "_chest", title, 0);
+                var drops = new[] { new CombatDropDefinition(items[common], 46, 4, 9),
+                    new CombatDropDefinition(items[supply], 30, 3, 6), new CombatDropDefinition(items[uncommon], 16, 2, 4),
+                    new CombatDropDefinition(items[rare], 7, 1, 2), new CombatDropDefinition(relic, 1) };
+                dungeons.Add(new DungeonDefinition(id, original.DisplayName, original.RecommendedLevel,
+                    $"Defeat {bossName} to bank the {title}.", waves, drops, chest));
+            }
+            Vault("hobgoblin_camp", "Warband Chest", "hobgoblin_chief", "Ghelbak, the Hob Chief", 12, Melee, Magic,
+                "dungeon_coins", "iron_bar", "hobgoblin_crest", "hobgoblin_sigil", moon);
+            Vault("sunken_mine", "Geode Strongbox", "geode_warden", "The Lantern Warden", 25, Earth, Magic,
+                "iron_bar", "cave_troll_hide", "crystal_shard", "steel_bar", Make("deepstrike", "Deepstrike", 1200, "melee", 15, 14));
+            Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire, Ranged,
+                "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Staff of Embers", 2200, "magic", 30, 19));
+            Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
+                "stormglass_shard", "dungeon_coins", "gold_bar", "large_health_potion", Make("coral_bow", "Tidecall", 3800, "ranged", 45, 25));
+            Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "The Hollow Hart", 68, Earth, Melee,
+                "ghostwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
+            Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "Veyra, Eclipse Queen", 85, Magic, Ranged,
+                "void_essence", "rift_silk", "voidstone_bar", "ancient_dragon_scale", Make("eclipse_fang", "Eclipse Fang", 7800, "melee", 75, 38));
+            Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
+                "starfall_core", "ancient_dragon_scale", "starforged_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
+
+            void Recipe(string owner, ItemDefinition product, int level, string category, int amount, params RecipeIngredient[] costs)
+            {
+                string id = owner + "." + product.Id;
+                string path = $"{ActionsRoot}/{id}.asset";
+                var action = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
+                if (action == null)
+                {
+                    action = ScriptableObject.CreateInstance<SkillAction>();
+                    AssetDatabase.CreateAsset(action, path);
+                }
+                var skill = db.Get(owner);
+                action.EditorInit(id, product.DisplayName, skill, level, PachariSetup.ActionSeconds, 10 + level + level * level / 55, product, amount);
+                action.EditorSetRecipe(costs);
+                action.EditorSetCategory(category);
+                skill.EditorSetActions(skill.Actions.Where(a => a != null && a.Id != id).Append(action));
+                EditorUtility.SetDirty(action);
+                EditorUtility.SetDirty(skill);
+            }
+            RecipeIngredient Cost(string id, int amount) => new(items[id], amount);
+            var arrows = Make("sunflare_arrows", "Sunflare Arrows", 48);
+            Recipe("woodworking", arrows, 90, "Arrows", 12, Cost("phoenix_feather", 2),
+                Cost("ghostwood_logs", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
+            var charm = Make("sunstone_pendant", "Sunstone Pendant", 4400, "combat", 85, 5);
+            Recipe("leatherworking", charm, 88, "Charms", 1, Cost("rift_silk", 4), Cost("starfall_core", 2),
+                Cost("ancient_dragon_scale", 3), Cost("sunflare_arrows", 12), Cost("manticore_leather", 3));
+
+            string[] meals = {
+                "Hearth Chicken", "Rabbit Pot Pie", "Honey Duck", "Crisp Pork Belly", "Stuffed Turkey",
+                "Seared Steak", "Goat Curry", "Venison Skewers", "Goose Stew", "Smoked Boar Ribs",
+                "Pepper Sausage", "Herb-Roasted Hawk", "Midnight Broth", "Bear Roast", "Elk Dumplings",
+                "Golden Wings", "Trail Chili", "Wolf Jerky", "Moose Pie", "Griffin Satay",
+                "Basilisk Stew", "Wyvern Steak", "Manticore Kebab", "Phoenix Roast", "Thunder Wings"
+            };
+            string[] buffs = { "woodcutting", "hunting", "fishing", "mining", "herbalism", "woodworking", "leatherworking", "smithing", "alchemy" };
+            string[] sides = { "mint", "wheat", "potato", "carrot", "corn" };
+            for (int i = 0; i < HuntAnimals.Length; i++)
+            {
+                var animal = HuntAnimals[i];
+                var dish = Make(animal.id + "_supper", meals[i], 10 + animal.level * 2);
+                dish.EditorSetSkillBuff(buffs[i % buffs.Length], 3 + i / 4, 1 + i / 8, 300 + i * 15);
+                Recipe("cooking", dish, animal.level, i < 10 ? "Hearth Meals" : i < 20 ? "Wild Game" : "Mythic Feasts",
+                    1, Cost(animal.meatId, 1), Cost(sides[i % sides.Length], 1));
+            }
+            db.EditorSetCombatContent(db.EditorCatalog.Concat(added).Distinct(), areas, dungeons, db.CombatBackdrop, db.DungeonBackdrop);
+        }
+    }
+}

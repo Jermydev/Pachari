@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: hawk_supper
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: hawk_supper
+  displayName: Herb-Roasted Hawk
+  rarity: 
+  description: 
+  baseValue: 94
+  icon: {fileID: 2800000, guid: d3e214d047644feab4031858893603ac, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  healingAmount: 0
+  skillBuffSkillId: fishing
+  skillBuffXpPercent: 5
+  skillBuffActionSpeedPercent: 2
+  skillBuffDurationSeconds: 465
+  combatPower: 0
+  combatGuard: 0

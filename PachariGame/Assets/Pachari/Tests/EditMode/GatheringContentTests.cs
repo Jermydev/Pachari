@@ -84,15 +84,14 @@ namespace Pachari.Tests
         }
 
         [TestCase("lead"), TestCase("zinc"), TestCase("platinum"), TestCase("moonsilver"), TestCase("celestium")]
-        public void NewOresSmeltIntoBarsForWeaponsAndArmour(string metal)
+        public void NewOresSmeltIntoBarsForSwordsBetweenArmourTiers(string metal)
         {
             var smithing = Database().Get("smithing");
             var smelt = smithing.Actions.Single(a => a.Item.Id == $"{metal}_bar");
             Assert.IsTrue(smelt.Ingredients.Any(i => i.item.Id == $"{metal}_ore"), smelt.DisplayName);
             var gear = smithing.Actions.Where(a => a.Ingredients.Any(i => i.item == smelt.Item)).Select(a => a.Item)
                 .Where(i => i.EquipmentSkillId == "defence" || i.EquipmentSkillId == "melee").ToList();
-            Assert.AreEqual(5, gear.Count, $"{metal}: helmet, chestplate, leggings, boots and sword");
-            Assert.AreEqual(4, gear.Count(g => g.EquipmentSkillId == "defence" && g.CombatGuard > 0));
+            Assert.AreEqual(1, gear.Count, $"{metal} should add just a sword");
             Assert.AreEqual(1, gear.Count(g => g.EquipmentSkillId == "melee" && g.CombatPower > 0));
             Assert.IsTrue(gear.All(g => g.Icon != null), $"{metal} gear icons");
         }

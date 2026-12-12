@@ -237,6 +237,7 @@ namespace Pachari.Editor
             ConfigureBackdropImporter($"{CombatRoot}/combat_backdrop.png");
             ConfigureBackdropImporter($"{CombatRoot}/dungeon_backdrop.png");
             database.EditorSetCombatContent(itemIndex.Values, enemies.areas, enemies.dungeons, combatBackdrop, dungeonBackdrop);
+            BuildFrontier(database);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

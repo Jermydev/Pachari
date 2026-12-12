@@ -64,6 +64,10 @@ namespace Pachari.UI
             equipmentTooltip.style.display = DisplayStyle.None;
             equipmentTooltip.RegisterCallback<PointerEnterEvent>(_ => CancelEquipmentTooltipHide());
             equipmentTooltip.RegisterCallback<PointerLeaveEvent>(_ => ScheduleEquipmentTooltipHide());
+            equipmentTooltip.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                if (evt.newRect.size != evt.oldRect.size) PositionEquipmentTooltip();
+            });
             root.Add(equipmentTooltip);
             root.RegisterCallback<GeometryChangedEvent>(_ => PositionEquipmentTooltip());
         }
@@ -115,39 +119,65 @@ namespace Pachari.UI
                     parts += (parts.Length > 0 ? " · " : "") + $"−{item.SkillBuffActionSpeedPercent}% time";
                 AddEquipmentTooltipStat($"{buffSkill} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
             }
-            equipmentTooltipDetails.Clear();
-            foreach (var section in ItemCatalog.GetVisualProvenance(item, database))
+            var dungeon = database?.DungeonForChest(item.Id);
+            if (dungeon != null)
             {
-                var group = new VisualElement();
-                group.AddToClassList("equipment-tooltip__section");
-                var heading = new Label(section.Title);
-                heading.AddToClassList("equipment-tooltip__section-title");
-                var entries = new VisualElement();
-                entries.AddToClassList("equipment-tooltip__section-icons");
-                group.Add(heading);
-                if (section.Entries.Count == 0)
+                AddEquipmentTooltipStat("From", dungeon.DisplayName);
+                AddEquipmentTooltipStat("Open in bank", "One reward");
+                foreach (var drop in dungeon.ChestDrops)
                 {
-                    var empty = new Label(section.EmptyText);
-                    empty.AddToClassList("equipment-tooltip__section-empty");
-                    entries.Add(empty);
+                    string amount = drop.MinimumQuantity == drop.MaximumQuantity
+                        ? $"×{drop.MinimumQuantity}" : $"×{drop.MinimumQuantity}–{drop.MaximumQuantity}";
+                    AddEquipmentTooltipStat($"{drop.Item.DisplayName}  {amount}", $"{drop.ChancePercent}%", drop.Item.Icon);
                 }
-                else
+            }
+
+            equipmentTooltipDetails.Clear();
+            // The chest rows already show the dungeon and every possible result.
+            SetDisplay(equipmentTooltipDetails, dungeon == null);
+            SetDisplay(equipmentTooltipValue.parent, dungeon == null || item.BaseValue > 0);
+            if (dungeon == null)
+            {
+                foreach (var section in ItemCatalog.GetVisualProvenance(item, database))
                 {
-                    foreach (var entry in section.Entries)
-                        AddEquipmentTooltipProvenanceChip(entries, entry);
+                    var group = new VisualElement();
+                    group.AddToClassList("equipment-tooltip__section");
+                    var heading = new Label(section.Title);
+                    heading.AddToClassList("equipment-tooltip__section-title");
+                    var entries = new VisualElement();
+                    entries.AddToClassList("equipment-tooltip__section-icons");
+                    group.Add(heading);
+                    if (section.Entries.Count == 0)
+                    {
+                        var empty = new Label(section.EmptyText);
+                        empty.AddToClassList("equipment-tooltip__section-empty");
+                        entries.Add(empty);
+                    }
+                    else
+                    {
+                        foreach (var entry in section.Entries)
+                            AddEquipmentTooltipProvenanceChip(entries, entry);
+                    }
+                    group.Add(entries);
+                    equipmentTooltipDetails.Add(group);
                 }
-                group.Add(entries);
-                equipmentTooltipDetails.Add(group);
             }
             equipmentTooltip.style.display = DisplayStyle.Flex;
             equipmentTooltip.BringToFront();
             equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
         }
 
-        private void AddEquipmentTooltipStat(string label, string value)
+        private void AddEquipmentTooltipStat(string label, string value, Texture2D rewardIcon = null)
         {
             var row = new VisualElement();
             row.AddToClassList("equipment-tooltip__stat");
+            if (rewardIcon != null)
+            {
+                row.AddToClassList("equipment-tooltip__stat--drop");
+                var icon = new Image { image = rewardIcon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("equipment-tooltip__drop-icon");
+                row.Add(icon);
+            }
             var name = new Label(label);
             name.AddToClassList("equipment-tooltip__stat-name");
             var amount = new Label(value);
@@ -194,9 +224,17 @@ namespace Pachari.UI
             float height = Mathf.Max(100, equipmentTooltip.resolvedStyle.height);
             float hostWidth = equipmentTooltipHost.contentRect.width;
             float hostHeight = equipmentTooltipHost.contentRect.height;
+            if (!float.IsFinite(width) || !float.IsFinite(height)) return;
             float left = anchorPosition.x + equipmentTooltipAnchor.worldBound.width + 10;
             if (left + width > hostWidth - 8) left = anchorPosition.x - width - 10;
             float top = anchorPosition.y;
+            if (left < 8)
+            {
+                // A wide action or bank footer leaves room above or below instead.
+                left = anchorPosition.x;
+                top = anchorPosition.y >= height + 12 ? anchorPosition.y - height - 5
+                    : anchorPosition.y + equipmentTooltipAnchor.worldBound.height + 5;
+            }
             if (top + height > hostHeight - 8) top = hostHeight - height - 8;
             equipmentTooltip.style.left = Mathf.Clamp(left, 8, Mathf.Max(8, hostWidth - width - 8));
             equipmentTooltip.style.top = Mathf.Clamp(top, 8, Mathf.Max(8, hostHeight - height - 8));

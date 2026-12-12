@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: woodworking.sunflare_arrows
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: woodworking.sunflare_arrows
+  displayName: Sunflare Arrows
+  skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
+  requiredLevel: 90
+  duration: 3
+  xp: 247
+  item: {fileID: 11400000, guid: a96211be2759e1141b1bebefdfb4bc06, type: 2}
+  quantity: 12
+  ingredients:
+  - item: {fileID: 11400000, guid: 93d519e214a4e8a4090a89b9f0b02697, type: 2}
+    quantity: 2
+  - item: {fileID: 11400000, guid: c42fa99b423c41a488c1e4c1fe9568a0, type: 2}
+    quantity: 2
+  - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
+    quantity: 3
+  - item: {fileID: 11400000, guid: 1d0dbef16dd076f42b1c58c482a0b1ac, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Arrows
+  requiredToolTier: 0
+  byproducts: []

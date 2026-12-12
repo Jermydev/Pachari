@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 5
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Gold Gear
+  category: Swords
   requiredToolTier: 0
   byproducts: []

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.steel_helmet
   displayName: Forge Steel Helmet
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 40
+  requiredLevel: 30
   duration: 3
   xp: 24
   item: {fileID: 11400000, guid: fe57b1b5761448c47bb6ccb424c14fb1, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 4
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Steel Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eagle_leather_hood
   displayName: Eagle Leather Hood
-  baseValue: 82
+  baseValue: 85
   icon: {fileID: 2800000, guid: 7e1cfe24027a8d249b11f13892fabcbe, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
   skillXpBonusPercent: 4
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
-  requiredSkillLevel: 57
+  requiredSkillLevel: 60
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
@@ -29,4 +29,4 @@ MonoBehaviour:
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
   combatPower: 0
-  combatGuard: 19
+  combatGuard: 20

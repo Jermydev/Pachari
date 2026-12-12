@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moonfang_blade
   displayName: Moonfang Blade
+  rarity: 
+  description: 
   baseValue: 250
-  icon: {fileID: 2800000, guid: 37aa266a8c49e5c41b9b5c1c00d25dcf, type: 3}
+  icon: {fileID: 2800000, guid: bb41b43a3b6d4d6bbe1a2077125e673e, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
   skillXpBonusPercent: 6

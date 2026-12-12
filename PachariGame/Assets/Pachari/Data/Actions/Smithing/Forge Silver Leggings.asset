@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.silver_leggings
   displayName: Forge Silver Leggings
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 50
+  requiredLevel: 40
   duration: 3
   xp: 30
   item: {fileID: 11400000, guid: d9c16db88c4a0a34e989f8ee102cb818, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 6
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Silver Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

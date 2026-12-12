@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: cooking.goat_supper
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: cooking.goat_supper
+  displayName: Goat Curry
+  skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
+  requiredLevel: 24
+  duration: 3
+  xp: 44
+  item: {fileID: 11400000, guid: c933b3f173843844bb2ba001ebd25123, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: f25a6bef04f34c844b7a8375cbd309e2, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 564939125fb5ce14e8e9543c1343fec4, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Hearth Meals
+  requiredToolTier: 0
+  byproducts: []

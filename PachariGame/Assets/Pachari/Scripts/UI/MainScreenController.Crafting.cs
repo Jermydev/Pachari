@@ -30,6 +30,8 @@ namespace Pachari.UI
 
         private void InitializeCraftingUi(VisualElement root)
         {
+            stationTabs = root.Q("station-tabs");
+            craftingSidebar = root.Q<ScrollView>("crafting-sidebar");
             craftingPanels = root.Q("crafting-panels");
             craftingActivePanel = root.Q("crafting-active-panel");
             craftingInputs = root.Q("crafting-inputs");
@@ -53,13 +55,27 @@ namespace Pachari.UI
 
             if (craftingUiRoot == root) return;
             craftingUiRoot = root;
+            skillDetailHost.RegisterCallback<GeometryChangedEvent>(_ => FitCraftingSidebar());
+            actionsBrowser.RegisterCallback<GeometryChangedEvent>(_ => FitCraftingSidebar());
             if (craftingCreateButton != null) craftingCreateButton.clicked += StartSelectedCraftingRecipe;
             if (craftingStopButton != null) craftingStopButton.clicked += () => runner?.Stop();
         }
 
         private static bool IsCraftingSkill(SkillDefinition skill) => skill != null && skill.Group == SkillGroup.Crafting;
 
-        /// <summary>Builds all recipe tiles as category foldouts, including level-locked recipes.</summary>
+        private VisualElement stationTabs;
+        private ScrollView craftingSidebar;
+
+        // The list scrolls independently, so picking a late tier keeps the recipes and Create in view.
+        private void FitCraftingSidebar()
+        {
+            if (craftingSidebar.style.display != DisplayStyle.Flex || skillDetail is not ScrollView detail) return;
+            float header = actionsBrowser.worldBound.yMin - detail.contentContainer.worldBound.yMin;
+            float room = detail.contentViewport.layout.height - header - 10f;
+            if (!float.IsNaN(room)) craftingSidebar.style.maxHeight = Mathf.Max(200f, Mathf.Floor(room));
+        }
+
+        /// <summary>Only build tiles for the chosen category. The active job is independent of browsing.</summary>
         private void BuildCraftingRecipeList()
         {
             actionTabs?.Clear();
@@ -90,27 +106,85 @@ namespace Pachari.UI
                 else categories[index].Recipes.Add(recipe);
             }
 
-            for (int i = 0; i < categories.Count; i++)
+            bool hasArmour = categories.Any(c => c.Name == "Armor");
+            SetDisplay(stationTabs, !hasArmour);
+            SetDisplay(craftingSidebar, hasArmour);
+            VisualElement menu = hasArmour ? craftingSidebar.contentContainer : stationTabs;
+            if (hasArmour) craftingSidebar.scrollOffset = Vector2.zero;
+
+            void ShowRecipes(List<SkillAction> group, Button button, bool armour)
             {
-                var category = categories[i];
-                var foldout = new Foldout { text = $"{category.Name}  ·  {category.Recipes.Count}", value = i == 0 || category.Recipes.Contains(selectedCraftingRecipe) };
-                foldout.AddToClassList("recipe-category");
-                var tiles = new VisualElement();
-                tiles.AddToClassList("recipe-category__tiles");
-                tiles.RegisterCallback<GeometryChangedEvent>(_ => FitCardsToWidth(tiles));
-                foreach (var recipe in category.Recipes) tiles.Add(CreateCard(recipe));
-                foldout.contentContainer.Add(tiles);
-                actionList.Add(foldout);
+                foreach (var child in menu.Children())
+                    child.EnableInClassList("station-tab--selected", child == button);
+                actionList.EnableInClassList("armor-recipes", armour);
+                craftingPanels.EnableInClassList("armor-panel", armour);
+                cards.Clear();
+                actionList.Clear();
+                shownProgress = -1;
+                foreach (var recipe in group.OrderBy(r => r.RequiredLevel))
+                    actionList.Add(CreateCard(recipe));
+                SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group[0]);
+                FitCardsToWidth(actionList);
+                if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
             }
 
-            actionsEmpty.style.display = DisplayStyle.None;
-            if (actionsHint != null)
+            void AddChoice(string name, List<SkillAction> group, SkillAction body = null)
             {
-                actionsHint.text = "Select a recipe to review its materials; Create starts repeating crafting.";
-                actionsHint.style.display = DisplayStyle.Flex;
+                bool armour = body != null;
+                var button = new Button();
+                button.AddToClassList("station-tab");
+                var icon = new Image { image = (body ?? group[0]).Item?.Icon, scaleMode = ScaleMode.ScaleToFit,
+                    pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("station-tab__art");
+                button.Add(icon);
+                var label = new Label(name) { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("station-tab__name");
+                button.Add(label);
+                if (armour)
+                {
+                    int level = body.RequiredLevel;
+                    button.AddToClassList("armor-tier");
+                    button.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
+                    var gate = new Label($"Lv {level}") { pickingMode = PickingMode.Ignore };
+                    gate.AddToClassList("armor-tier__level");
+                    button.Add(gate);
+                    button.tooltip = $"{name} · {selected.DisplayName} {level} · {group.Sum(p => p.Item.CombatGuard)} total guard";
+                }
+                else button.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
+                menu.Add(button);
+                button.clicked += () => ShowRecipes(group, button, armour);
+                if (!group.Contains(selectedCraftingRecipe)) return;
+                ShowRecipes(group, button, armour);
+                if (hasArmour)
+                    button.schedule.Execute(() =>
+                    {
+                        if (button.ClassListContains("station-tab--selected") && button.parent == craftingSidebar.contentContainer)
+                            craftingSidebar.ScrollTo(button);
+                    });
             }
-            RefreshCards();
-            RefreshCraftingPanels();
+
+            foreach (var category in categories)
+            {
+                if (category.Name != "Armor")
+                {
+                    AddChoice(category.Name, category.Recipes);
+                    continue;
+                }
+
+                var title = new Label("ARMOR") { pickingMode = PickingMode.Ignore };
+                title.AddToClassList("crafting-sidebar__heading");
+                menu.Add(title);
+                foreach (var set in category.Recipes.GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key))
+                {
+                    var pieces = set.OrderBy(a => a.Item.EquipmentSlot).ToList();
+                    var body = pieces.FirstOrDefault(p => p.Item.EquipmentSlot == EquipmentSlot.Chest) ?? pieces[0];
+                    string name = body.Ingredients.FirstOrDefault().item?.DisplayName ?? body.Item.DisplayName;
+                    if (name.EndsWith(" Bar", StringComparison.Ordinal)) name = name.Substring(0, name.Length - 4);
+                    AddChoice(name, pieces, body);
+                }
+            }
+            SetDisplay(actionsEmpty, false);
+            SetDisplay(actionsHint, false);
         }
 
         private void RestoreSelectedCraftingRecipe(List<SkillAction> recipes)
@@ -120,7 +194,7 @@ namespace Pachari.UI
             if (runner?.Current != null && runner.Current.Skill == selected)
                 selectedCraftingRecipe = runner.Current;
             if (selectedCraftingRecipe == null && selectedCraftingRecipeIds.TryGetValue(selected.Id, out var recipeId))
-                selectedCraftingRecipe = recipes.FirstOrDefault(action => action.Id == recipeId);
+                selectedCraftingRecipe = recipes.FirstOrDefault(action => action.Id == recipeId && action.IsUnlocked(playerSkills));
             if (selectedCraftingRecipe == null)
                 selectedCraftingRecipe = recipes.FirstOrDefault(action => action.IsUnlocked(playerSkills)) ?? recipes[0];
             selectedCraftingRecipeIds[selected.Id] = selectedCraftingRecipe.Id;
@@ -131,7 +205,8 @@ namespace Pachari.UI
             if (!IsCraftingSkill(selected) || action == null || action.Skill != selected) return;
             selectedCraftingRecipe = action;
             selectedCraftingRecipeIds[selected.Id] = action.Id;
-            SetForecastAction(action);
+            // Browsing another station must not change the rates for work still in progress.
+            if (runner?.Current == null) SetForecastAction(action);
             RefreshCards();
             RefreshCraftingPanels();
         }
@@ -208,6 +283,8 @@ namespace Pachari.UI
                 summary += $" · {outputQuantity:N0} per action";
                 summary += $" · value {primaryOutput.BaseValue:N0} gp each";
             }
+            if (action.Category == "Armor" && primaryOutput != null)
+                summary += $"\n+{primaryOutput.CombatGuard} guard · Defence {primaryOutput.RequiredSkillLevel}";
             craftingSelectedSummary.text = summary;
 
             craftingInputs.Clear();

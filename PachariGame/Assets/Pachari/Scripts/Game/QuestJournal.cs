@@ -344,9 +344,9 @@ namespace Pachari.Game
                 "quest.act2.deep-veins", requiredSkillId: "farming", requiredSkillLevel: 10,
                 targetItemId: "carrot", itemRewards: new[] { R(24, "carrot_seed"), R(18, "carrot") }));
             Add(new QuestDefinition("quest.act2.forge-armor", "A Suit of Iron",
-                "Forge an iron helmet for the outpost guard. A true armorer needs 20 mining and level 10 smithing.",
+                "Forge an iron helmet for the outpost guard. Mine iron at Mining level 20 and forge the helmet at Smithing level 20.",
                 QuestObjectiveKind.ItemProduced, null, 1, 400, "smithing", 2600, 2, act2, act2, 3,
-                "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 10,
+                "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 20,
                 targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }));
             Add(new QuestDefinition("quest.act2.potions-for-the-watch", "Bottles Before Battle",
                 "Brew 12 small healing potions for the frontier watch. Every bottle is counted as it leaves the bench.",

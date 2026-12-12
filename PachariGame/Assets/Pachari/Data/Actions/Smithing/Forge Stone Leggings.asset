@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 6
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Stone Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

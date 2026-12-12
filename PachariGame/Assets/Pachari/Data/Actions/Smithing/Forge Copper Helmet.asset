@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.copper_helmet
   displayName: Forge Copper Helmet
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 8
+  requiredLevel: 10
   duration: 3
   xp: 12
   item: {fileID: 11400000, guid: 10f1467105427084bbe058863b2b3635, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 4
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Copper Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

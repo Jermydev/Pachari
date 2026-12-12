@@ -14,14 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: phoenix_feather
   displayName: Phoenix Feather
+  rarity: 
+  description: 
   baseValue: 5
-  icon: {fileID: 2800000, guid: dc203dbee0656cc48855491d3dd80f79, type: 3}
+  icon: {fileID: 2800000, guid: 34345597b55843ce8d84d3501dd6afca, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 1
+  toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: cooking.cow_supper
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: cooking.cow_supper
+  displayName: Seared Steak
+  skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
+  requiredLevel: 20
+  duration: 3
+  xp: 37
+  item: {fileID: 11400000, guid: 7d858ce4dee9d0c4da03cb732d35c343, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: d68af558109246f4ba263cf4f8bedced, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Hearth Meals
+  requiredToolTier: 0
+  byproducts: []

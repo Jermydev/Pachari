@@ -153,6 +153,10 @@
     min-height: 44px;
     padding: 4px 8px;
 }
+.phone .item-toast-stack--working { width: 460px; }
+.phone .item-toast-stack--working .item-toast { width: 49%; }
+.phone .item-toast-stack--beside-loadout { width: 230px; }
+.phone .item-toast-stack--beside-loadout .item-toast { width: 100%; }
 .phone .item-toast__icon-frame {
     width: 32px;
     height: 32px;
@@ -257,7 +261,11 @@
     display: none;
 }
 /* Ten slots as two rows of five icons; the icon already shows what the slot is for. */
+.phone .combat-equipment-spacer {
+    display: none;
+}
 .phone .combat-equipment-slots {
+    margin: 0;
     flex-grow: 0;
     justify-content: flex-start;
 }
@@ -271,7 +279,8 @@
 .phone .combat-equipment-slot__icon {
     width: 44px;
     height: 44px;
-    margin-bottom: 0;
+    top: 4px;
+    margin: 0 0 0 -22px;
 }
 .phone .combat-equipment-slot__name,
 .phone .combat-equipment-slot__item {

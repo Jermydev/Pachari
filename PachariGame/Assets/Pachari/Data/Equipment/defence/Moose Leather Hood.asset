@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moose_leather_hood
   displayName: Moose Leather Hood
-  baseValue: 93
+  baseValue: 96
   icon: {fileID: 2800000, guid: 9e5d9c66d4193014189246a235c07ce6, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
   skillXpBonusPercent: 5
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
-  requiredSkillLevel: 68
+  requiredSkillLevel: 70
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 

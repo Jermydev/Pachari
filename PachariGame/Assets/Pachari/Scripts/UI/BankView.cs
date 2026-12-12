@@ -17,7 +17,7 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button sellButton, useFoodButton;
+        private readonly Button sellButton, useFoodButton, openChestButton;
         private readonly Label foodBuffStatus;
         private readonly List<SlotView> slotViews = new();
 
@@ -51,6 +51,14 @@ namespace Pachari.UI
             foodBuffStatus = root.Q<Label>("bank-food-buff");
             useFoodButton = root.Q<Button>("bank-use-food");
             if (useFoodButton != null) useFoodButton.clicked += UseSelectedFood;
+            openChestButton = root.Q<Button>("bank-open-chest");
+            openChestButton.clicked += () =>
+            {
+                var dungeon = database?.DungeonForChest(selectedItemId);
+                if (dungeon == null || !dungeon.TryOpen(inventory)) return;
+                itemHoverEnded?.Invoke();
+                Refresh();
+            };
             sellButton = root.Q<Button>("bank-sell");
             sellButton.clicked += SellSelectedStack;
         }
@@ -209,6 +217,14 @@ namespace Pachari.UI
         private void RefreshSelectedItem()
         {
             RefreshFoodBuffStatus();
+            var dungeon = database?.DungeonForChest(selectedItemId);
+            openChestButton.style.display = dungeon == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (dungeon != null)
+            {
+                bool ready = dungeon.CanOpen(inventory);
+                openChestButton.SetEnabled(ready);
+                openChestButton.text = ready ? "Open one chest" : "Free a bank slot";
+            }
             if (selectedItemId == null)
             {
                 SetIcon(itemIcon, null);
@@ -228,7 +244,7 @@ namespace Pachari.UI
             itemName.text = item != null ? item.DisplayName : selectedItemId;
             SetIcon(itemIcon, item != null ? item.Icon : null);
             string info = $"Owned: {n:N0}";
-            if (item != null)
+            if (item != null && dungeon == null)
                 info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
             if (source != null && source.Skill != null)
                 info += $"\nGathered with {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
@@ -239,6 +255,7 @@ namespace Pachari.UI
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
                 info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
             }
+            if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             itemInfo.text = info;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
             if (useFoodButton != null)
@@ -335,6 +352,7 @@ namespace Pachari.UI
             foreach (var dungeon in database.Dungeons)
             {
                 if (dungeon == null) continue;
+                if (dungeon.Chest == item) return database.Get("melee");
                 foreach (var drop in dungeon.ChestDrops)
                     if (drop?.Item == item) return database.Get("melee");
             }

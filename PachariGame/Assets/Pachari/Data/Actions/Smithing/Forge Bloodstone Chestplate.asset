@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.bloodstone_chestplate
   displayName: Forge Bloodstone Chestplate
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 72
+  requiredLevel: 60
   duration: 3
   xp: 186
   item: {fileID: 11400000, guid: c05f5773fc34a714cadca83df5de642e, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 8
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Bloodstone Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 2
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Hoods
+  category: Armor
   requiredToolTier: 0
   byproducts: []

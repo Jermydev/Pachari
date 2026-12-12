@@ -46,6 +46,23 @@ namespace Pachari.Editor
             new("Aetherite", "aetherite_ore", "aetherite_bar", 90),
         };
 
+        // Both crafting stations use the same milestones. Secondary hides become
+        // linings for bodies and boots instead of adding a set for every hide.
+        private static readonly (int level, string metal, string leather, string lining, string soles)[] ArmourTiers =
+        {
+            ( 1, "Stone",      "chicken", null,        null),
+            (10, "Copper",     "pig",     "rabbit",    "duck"),
+            (20, "Iron",       "cow",     "turkey",    null),
+            (30, "Steel",      "deer",    "goat",      null),
+            (40, "Silver",     "fox",     "boar",      "goose"),
+            (50, "Obsidian",   "bear",    "owl",       "hawk"),
+            (60, "Bloodstone", "eagle",   "elk",       null),
+            (70, "Cobalt",     "moose",   "direwolf",  "lynx"),
+            (80, "Starmetal",  "wyvern",  "griffin",   "basilisk"),
+            (90, "Aetherite",  "phoenix", "manticore", null)
+        };
+
+        // Preserve sword unlocks and the original material stat curve.
         private static readonly CraftTier[] GearTiers =
         {
             new("Stone", "stone", "", 1),
@@ -131,7 +148,10 @@ namespace Pachari.Editor
 
             foreach (var skill in new[] { smith, woodworking, cooking, leatherworking }.Where(s => s != null))
             {
-                var ordered = skill.Actions.Concat(crafted[skill.Id]).Where(a => a != null)
+                // Replace our generated armour recipes so retired sets cannot
+                // reappear on regeneration. Keep item assets in the saved-game catalog.
+                var previous = skill.Actions.Where(a => a != null && !IsGeneratedArmour(skill.Id, a));
+                var ordered = previous.Concat(crafted[skill.Id])
                     .GroupBy(a => a.Id).Select(g => g.First())
                     .OrderBy(a => CraftCategoryOrder(skill.Id, a.Category))
                     .ThenBy(a => a.RequiredLevel).ThenBy(a => a.DisplayName).ToList();
@@ -170,6 +190,14 @@ namespace Pachari.Editor
                 starBar, "Smelting", 1, need("aetherite_bar", "Aetherite Bar", 2), need("starfall_core", "Starfall Core"));
         }
 
+        private static bool IsGeneratedArmour(string skill, SkillAction action)
+        {
+            if (action.Item == null || action.Item.EquipmentSkillId != "defence") return false;
+            if (skill == "leatherworking") return action.Item.Id.Contains("_leather_");
+            if (skill != "smithing") return false;
+            return action.Category == "Armor" || action.Category.EndsWith(" Gear", StringComparison.Ordinal);
+        }
+
         private static void BuildSmithingGear(SkillDefinition smith,
             GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
         {
@@ -180,11 +208,13 @@ namespace Pachari.Editor
                 int guard = 1 + index * 4;
                 string material = tier.name.ToLowerInvariant();
                 string barId = tier.barId;
-                string category = $"{tier.name} Gear";
+                int armourLevel = ArmourTiers.FirstOrDefault(t => t.metal == tier.name).level;
                 string[] pieces = { "Helmet", "Chestplate", "Leggings", "Boots", "Sword" };
                 EquipmentSlot[] slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool };
                 for (int p = 0; p < pieces.Length; p++)
                 {
+                    if (p != 4 && armourLevel == 0) continue;
+                    int unlock = p == 4 ? tier.level : armourLevel;
                     string id;
                     if (tier.name == "Iron") id = pieces[p] switch
                     {
@@ -194,7 +224,7 @@ namespace Pachari.Editor
                     else id = $"{material}_{pieces[p].ToLowerInvariant()}";
                     string display = $"{tier.name} {pieces[p]}";
                     string owner = p == 4 ? "melee" : "defence";
-                    var output = gear(id, display, owner, slots[p], tier.level,
+                    var output = gear(id, display, owner, slots[p], unlock,
                         p == 4 ? power + 3 : 0, p == 4 ? 0 : guard, 8 + index * 12);
                     output.EditorSetValue(8 + index * 12);
                     int cost = p switch { 1 => 8, 2 => 6, 4 => 5, _ => 4 };
@@ -204,7 +234,7 @@ namespace Pachari.Editor
                     string actionId = $"smithing.{id}";
                     string actionName = p == 4 ? $"Forge {tier.name} Sword" : $"Forge {display}";
                     int xp = CraftXp[Math.Min(index, CraftXp.Length - 1)] * (p == 1 ? 3 : p == 4 ? 2 : 1);
-                    action(smith, actionId, actionName, tier.level, xp, output, category, 1, recipe);
+                    action(smith, actionId, actionName, unlock, xp, output, p == 4 ? "Swords" : "Armor", 1, recipe);
                 }
             }
 
@@ -359,12 +389,9 @@ namespace Pachari.Editor
         {
             string[] order = skillId switch
             {
-                "smithing" => new[] { "Smelting", "Stone Gear", "Lead Gear", "Copper Gear", "Bronze Gear", "Iron Gear",
-                    "Zinc Gear", "Steel Gear", "Silver Gear", "Platinum Gear", "Obsidian Gear", "Gold Gear",
-                    "Bloodstone Gear", "Moonsilver Gear", "Cobalt Gear", "Voidstone Gear", "Starmetal Gear",
-                    "Aetherite Gear", "Celestium Gear", "Starforged Gear", "Rings", "Necklaces", "Tools" },
+                "smithing" => new[] { "Smelting", "Armor", "Swords", "Rings", "Necklaces", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
-                "leatherworking" => new[] { TwineCategory, "Hoods", "Bodies", "Chaps", "Boots" },
+                "leatherworking" => new[] { TwineCategory, "Armor", "Charms" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);
@@ -387,6 +414,7 @@ namespace Pachari.Editor
             foreach (var item in items.Values) EnsureItemIcon(item);
             database.EditorSetCombatContent(items.Values, database.CombatAreas, database.Dungeons,
                 database.CombatBackdrop, database.DungeonBackdrop);
+            BuildFrontier(database);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

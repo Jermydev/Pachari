@@ -10,7 +10,7 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// Hunting (a gathering skill: each hunt gives the animal's leather, its meat and, for birds,
-    /// feathers) and Leatherworking (stitches each leather into light Defence armour). Feathers
+    /// feathers) and Leatherworking (stitches hides into tiered light Defence armour). Feathers
     /// also go into Woodworking's arrows. Item icons are Art/Icons/item_&lt;id&gt;.png, drawn by
     /// Art/Icons/build_icons.py (ANIMALS there lists the same animals).
     /// </summary>
@@ -69,16 +69,13 @@ namespace Pachari.Editor
             new(95, "thunderbird", "Thunderbird", "Thunderbird Leather", "raw_thunderbird_meat", "Raw Thunderbird Meat", 2),
         };
 
-        // Leather armour pieces: name, slot, leather used, levels after the animal's level,
-        // XP multiplier (x2 = 2, as halves), tab.
-        private static readonly (string piece, EquipmentSlot slot, int leather, int levelOffset, int xpHalves, string category)[]
-            LeatherPieces =
-            {
-                ("Hood", EquipmentSlot.Helmet, 2, 0, 2, "Hoods"),
-                ("Boots", EquipmentSlot.Boots, 2, 1, 2, "Boots"),
-                ("Chaps", EquipmentSlot.Legs, 3, 2, 3, "Chaps"),
-                ("Body", EquipmentSlot.Chest, 4, 3, 4, "Bodies"),
-            };
+        private static readonly (string piece, EquipmentSlot slot, int leather, int xpHalves)[] LeatherPieces =
+        {
+            ("Hood", EquipmentSlot.Helmet, 2, 2),
+            ("Boots", EquipmentSlot.Boots, 2, 2),
+            ("Chaps", EquipmentSlot.Legs, 3, 3),
+            ("Body", EquipmentSlot.Chest, 4, 4)
+        };
 
         public static string LeatherArmourId(HuntAnimal animal, string piece) => $"{animal.id}_leather_{piece.ToLowerInvariant()}";
 
@@ -136,18 +133,17 @@ namespace Pachari.Editor
             EditorUtility.SetDirty(hunting);
         }
 
-        /// <summary>Leather armour: a hood, boots, chaps and body from each leather.</summary>
+        /// <summary>Leather armour unlocks a full set at each milestone.</summary>
         private static void BuildLeatherworking(SkillDefinition leatherworking, Dictionary<string, ItemDefinition> itemIndex,
             ItemFactory item, CraftAction action, IngredientFactory need)
         {
-            foreach (var animal in HuntAnimals)
+            foreach (var set in ArmourTiers)
             {
-                // Stats follow the animal's place among the 14 original tiers, so the animals added
-                // between them sit between their neighbours (tier 5.5 for a level-31 goose).
-                float tier = PachariSetup.TierPosition(animal.level);
-                foreach (var (piece, slot, leather, offset, xpHalves, category) in LeatherPieces)
+                var animal = HuntAnimals.Single(a => a.id == set.leather);
+                int level = set.level;
+                float tier = PachariSetup.TierPosition(level);
+                foreach (var (piece, slot, leather, xpHalves) in LeatherPieces)
                 {
-                    int level = Math.Min(99, animal.level + offset);
                     string id = LeatherArmourId(animal, piece);
                     // Lighter than metal: less guard than smithed armour of the same level, but it
                     // trains Defence faster while worn.
@@ -160,8 +156,15 @@ namespace Pachari.Editor
                     armour.EditorSetValue(value);
                     EditorUtility.SetDirty(armour);
                     int xp = Mathf.RoundToInt(CraftXpAt(tier) * xpHalves / 2f);
+                    var materials = new List<RecipeIngredient> { need(animal.LeatherId, animal.leather, leather) };
+                    string extra = slot == EquipmentSlot.Chest ? set.lining : slot == EquipmentSlot.Boots ? set.soles : null;
+                    if (extra != null)
+                    {
+                        var lining = HuntAnimals.Single(a => a.id == extra);
+                        materials.Add(need(lining.LeatherId, lining.leather));
+                    }
                     action(leatherworking, $"leatherworking.{id}", $"Stitch {animal.leather} {piece}", level, xp, armour,
-                        category, 1, need(animal.LeatherId, animal.leather, leather));
+                        "Armor", 1, materials.ToArray());
                 }
             }
         }

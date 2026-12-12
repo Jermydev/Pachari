@@ -16,7 +16,42 @@ namespace Pachari.UI
     /// <summary>The item toasts that pop up when items reach the bank.</summary>
     public partial class MainScreenController
     {
+<<<<<<< Updated upstream
         private const float ItemToastLifetime = 3.4f;
+=======
+        // Use the space above the entire animation, not the bounds of a single pose.
+        // Coordinate in the overlay parent's units so window resizing and panel scaling agree.
+        private void PositionItemToasts()
+        {
+            if (itemToastStack?.parent == null) return;
+            bool working = ambientShownFor != null;
+            bool drawer = working && equipmentDrawer.style.display == DisplayStyle.Flex;
+            itemToastStack.EnableInClassList("item-toast-stack--working", working);
+            itemToastStack.EnableInClassList("item-toast-stack--beside-loadout", drawer);
+            if (!working)
+            {
+                itemToastStack.style.bottom = StyleKeyword.Null;
+                itemToastStack.style.right = StyleKeyword.Null;
+                itemToastStack.style.maxWidth = StyleKeyword.Null;
+                return;
+            }
+
+            var overlay = itemToastStack.parent.worldBound;
+            var stage = actionActorStage.worldBound;
+            if (stage.height <= 0 || float.IsNaN(stage.yMin)) return;
+            float rightEdge = stage.xMax;
+            float bottomEdge = stage.yMin;
+            if (drawer)
+            {
+                // The drawer shrinks the worker but leaves its outer stage unchanged.
+                rightEdge = Mathf.Min(rightEdge, equipmentDrawer.worldBound.xMin - 8f);
+                bottomEdge = Mathf.Max(stage.yMin, actionActorImage.worldBound.yMin);
+            }
+            itemToastStack.style.maxWidth = Mathf.Max(drawer ? 194f : 388f, Mathf.Floor(rightEdge - stage.xMin));
+            itemToastStack.style.right = Mathf.Ceil(overlay.xMax - rightEdge);
+            itemToastStack.style.bottom = Mathf.Ceil(overlay.yMax - bottomEdge + 10f);
+        }
+>>>>>>> Stashed changes
 
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
@@ -47,6 +82,7 @@ namespace Pachari.UI
             toast.pickingMode = PickingMode.Ignore;
 
             var iconFrame = new VisualElement();
+            iconFrame.pickingMode = PickingMode.Ignore;
             iconFrame.AddToClassList("item-toast__icon-frame");
             if (item.Icon != null)
             {
@@ -58,15 +94,18 @@ namespace Pachari.UI
             {
                 string initial = string.IsNullOrWhiteSpace(item.DisplayName) ? "·" : item.DisplayName.Substring(0, 1).ToUpperInvariant();
                 var fallback = new Label(initial);
+                fallback.pickingMode = PickingMode.Ignore;
                 fallback.AddToClassList("item-toast__icon-fallback");
                 iconFrame.Add(fallback);
             }
 
-            var content = new VisualElement();
+            var content = new VisualElement { pickingMode = PickingMode.Ignore };
             content.AddToClassList("item-toast__content");
             var gain = new Label($"+{amount:N0} {item.DisplayName}");
+            gain.pickingMode = PickingMode.Ignore;
             gain.AddToClassList("item-toast__gain");
             var bankCount = new Label($"{newCount:N0} in Bank");
+            bankCount.pickingMode = PickingMode.Ignore;
             bankCount.AddToClassList("item-toast__bank-count");
             content.Add(gain);
             content.Add(bankCount);

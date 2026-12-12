@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moose_leather_boots
   displayName: Moose Leather Boots
-  baseValue: 93
+  baseValue: 96
   icon: {fileID: 2800000, guid: 53614970ca633f848ad755468ccacf0c, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3
   skillXpBonusPercent: 5
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
-  requiredSkillLevel: 69
+  requiredSkillLevel: 70
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 

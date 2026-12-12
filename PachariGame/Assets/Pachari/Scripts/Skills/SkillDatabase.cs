@@ -43,10 +43,17 @@ namespace Pachari.Skills
             BuildIndex();
             return itemsById.TryGetValue(itemId, out var item) ? item : null;
         }
-        /// <summary>Every item the skills, crops and catalogue know about (combat drops excluded).</summary>
+        /// <summary>Every item the skills, crops and catalogue know about including combat drops.</summary>
         public IEnumerable<Items.ItemDefinition> AllItems
         {
             get { BuildIndex(); return itemsById.Values; }
+        }
+        public DungeonDefinition DungeonForChest(string itemId)
+        {
+            if (!string.IsNullOrEmpty(itemId))
+                foreach (var dungeon in Dungeons)
+                    if (dungeon?.Chest?.Id == itemId) return dungeon;
+            return null;
         }
         public CombatEnemyDefinition FindEnemy(string enemyId)
         {
@@ -104,6 +111,14 @@ namespace Pachari.Skills
             sourceActionsByItemId = new Dictionary<string, SkillAction>();
             itemsById = new Dictionary<string, Items.ItemDefinition>();
             equipmentBySkill = new Dictionary<string, List<Items.ItemDefinition>>();
+            foreach (var area in CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    foreach (var drop in enemy.Drops) AddItem(drop?.Item, null);
+            foreach (var dungeon in Dungeons)
+            {
+                AddItem(dungeon.Chest, null);
+                foreach (var drop in dungeon.ChestDrops) AddItem(drop?.Item, null);
+            }
             if (catalogItems != null)
                 foreach (var item in catalogItems) AddItem(item, null);
             foreach (var skill in skills)
@@ -151,6 +166,7 @@ namespace Pachari.Skills
 #if UNITY_EDITOR
         private void OnValidate() => ClearIndex();
         public void EditorSetSkills(IEnumerable<SkillDefinition> newSkills) { skills = new List<SkillDefinition>(newSkills); ClearIndex(); }
+        public IEnumerable<Items.ItemDefinition> EditorCatalog => catalogItems;
         public void EditorSetCombatContent(IEnumerable<Items.ItemDefinition> items, IEnumerable<CombatAreaDefinition> areas,
             IEnumerable<DungeonDefinition> newDungeons, Texture2D areaBackdrop, Texture2D dungeonBackground)
         {

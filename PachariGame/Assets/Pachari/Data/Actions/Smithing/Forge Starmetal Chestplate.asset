@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.starmetal_chestplate
   displayName: Forge Starmetal Chestplate
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 92
+  requiredLevel: 80
   duration: 3
   xp: 408
   item: {fileID: 11400000, guid: 63ae758c2c0b90645b74eba1c834f379, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 8
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Starmetal Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

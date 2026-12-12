@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.copper_leggings
   displayName: Forge Copper Leggings
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 8
+  requiredLevel: 10
   duration: 3
   xp: 12
   item: {fileID: 11400000, guid: 33f20e9796e32864eaca6b0013b13b01, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 6
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Copper Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

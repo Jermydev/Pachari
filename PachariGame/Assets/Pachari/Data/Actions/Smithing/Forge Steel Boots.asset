@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.steel_boots
   displayName: Forge Steel Boots
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 40
+  requiredLevel: 30
   duration: 3
   xp: 24
   item: {fileID: 11400000, guid: 157b8d3b1449cca40a3132ab790b261d, type: 2}
@@ -25,6 +25,6 @@ MonoBehaviour:
     quantity: 4
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Steel Gear
+  category: Armor
   requiredToolTier: 0
   byproducts: []

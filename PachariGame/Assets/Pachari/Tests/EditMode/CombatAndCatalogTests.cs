@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
@@ -68,6 +69,77 @@ namespace Pachari.Tests
                 checkedItems++;
             }
             Assert.Greater(checkedItems, 50);
+        }
+
+        [Test]
+        public void AreasHaveDistinctIllustratedEnemies()
+        {
+            var enemies = database.CombatAreas.SelectMany(area => area.Enemies).ToList();
+            Assert.GreaterOrEqual(enemies.Count, 40);
+            foreach (var area in database.CombatAreas)
+                Assert.That(area.Enemies.Count, Is.InRange(5, 6), area.DisplayName);
+            Assert.IsTrue(enemies.All(enemy => enemy.Icon != null));
+            Assert.AreEqual(enemies.Count, enemies.Select(enemy => enemy.Icon).Distinct().Count());
+        }
+
+        [Test]
+        public void EliteChestsMatchEveryDisplayedPercentageAndAwardOneStack()
+        {
+            Assert.IsNotEmpty(database.Dungeons);
+            foreach (var dungeon in database.Dungeons)
+            {
+                Assert.IsTrue(dungeon.Waves.Last().Enemy.IsBoss, dungeon.Id);
+                Assert.IsNotNull(dungeon.Chest, dungeon.Id);
+                Assert.AreSame(dungeon, database.DungeonForChest(dungeon.Chest.Id));
+                Assert.AreSame(dungeon.Chest, database.FindItem(dungeon.Chest.Id));
+                var tickets = Enumerable.Range(0, 100).Select(dungeon.RewardAt).ToArray();
+                Assert.IsFalse(tickets.Contains(null), dungeon.Id);
+                int previous = 100;
+                foreach (var drop in dungeon.ChestDrops)
+                {
+                    Assert.IsNotNull(drop.Item.Icon, drop.Item.Id);
+                    Assert.LessOrEqual(drop.ChancePercent, previous);
+                    Assert.AreEqual(drop.ChancePercent, tickets.Count(t => t == drop), drop.Item.Id);
+                    previous = drop.ChancePercent;
+                }
+                var bank = new Inventory(1);
+                bank.Add(dungeon.Chest.Id, 2);
+                Assert.IsFalse(dungeon.TryOpen(bank), "No free slot for a new stack");
+                Assert.AreEqual(2, bank.Count(dungeon.Chest.Id));
+                bank.TryRemove(dungeon.Chest.Id, 1);
+                Assert.IsTrue(dungeon.TryOpen(bank), "The last chest frees its own slot");
+                Assert.AreEqual(0, bank.Count(dungeon.Chest.Id));
+                Assert.AreEqual(1, bank.UsedSlots);
+                Assert.IsTrue(dungeon.ChestDrops.Any(d => bank.Count(d.Item.Id) >= d.MinimumQuantity &&
+                    bank.Count(d.Item.Id) <= d.MaximumQuantity));
+                Assert.IsFalse(dungeon.TryOpen(bank));
+            }
+        }
+
+        [Test]
+        public void FullBankHoldsAnEliteChestAcrossSavesAndDeliversOnlyOnce()
+        {
+            var now = System.DateTime.UtcNow;
+            var session = GameSession.CreateNew(-1, "Chest test", now, database);
+            string chestId = database.Dungeons.First().Chest.Id;
+            foreach (var item in database.AllItems)
+            {
+                if (session.Inventory.IsFull) break;
+                if (item.Id != chestId) session.Inventory.Set(item.Id, 1);
+            }
+            Assert.IsTrue(session.Inventory.IsFull);
+            var save = session.ToSaveData(now);
+            save.pendingCombatLoot.Add(new ItemCountEntry { id = chestId, count = 1 });
+            var full = GameSession.FromSave(-1, save, database);
+            full.Combat.Tick(1f);
+            Assert.AreEqual(0, full.Inventory.Count(chestId));
+            Assert.AreEqual(1, full.Combat.PendingLoot.Count);
+            var reloaded = GameSession.FromSave(-1, full.ToSaveData(now), database);
+            reloaded.Inventory.Set(reloaded.Inventory.Slots[0], 0);
+            reloaded.Combat.Tick(1f);
+            reloaded.Combat.Tick(1f);
+            Assert.AreEqual(1, reloaded.Inventory.Count(chestId));
+            Assert.AreEqual(0, reloaded.Combat.PendingLoot.Count);
         }
 
         [Test]

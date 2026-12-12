@@ -96,15 +96,18 @@ namespace Pachari.UI
         private Label profileName, welcomeTitle, welcomeBody, goldBalance;
         private Label totalLevel, statusText;
         private VisualElement statusBarFill;
+        private VisualElement uiRoot, skillHoverTooltip, skillHoverProgressFill;
+        private Image skillHoverIcon;
+        private Label skillHoverName, skillHoverLevel, skillHoverRemaining;
+        private SkillDefinition hoveredSkill;
         private ScrollView skillList;
         private VisualElement headerNav;   // Camp, Town, Bank, Quests and Shop, beside the title
         private VisualElement detailBadge;
         private Image detailBadgeIcon;
-        private Label detailBadgeLetter, detailName, detailGroup, detailDescription, detailLevel, detailXp, detailNext;
+        private Label detailBadgeLetter, detailName, detailGroup, detailDescription;
         private Label equipmentBonuses;
         private VisualElement equipmentList;
         private readonly Dictionary<EquipmentSlot, EquipmentCard> equipmentCards = new();
-        private VisualElement detailBarFill;
         private VisualElement actionList;
         private VisualElement actionsBrowser;
         private VisualElement actionTabs;
@@ -121,7 +124,6 @@ namespace Pachari.UI
         private readonly Dictionary<string, string> forecastActionBySkill = new();
         private readonly Dictionary<string, int> forecastGoalBySkill = new();
         private readonly Dictionary<string, Texture2D> actionStampCache = new();
-        private readonly Dictionary<string, Texture2D> ambientActorTextures = new();
         private GameSession currentSession;
         private float farmingRefreshTimer;
         private float forecastRefreshTimer;
@@ -239,6 +241,7 @@ namespace Pachari.UI
             if (game == null) game = GetComponent<GameManager>();
 
             var root = GetComponent<UIDocument>().rootVisualElement;
+            uiRoot = root;
             mainScreen = root.Q("main-screen");
             welcomeModal = root.Q("welcome-modal");
             welcomeTitle = root.Q<Label>("welcome-title");
@@ -251,6 +254,12 @@ namespace Pachari.UI
             statusText = root.Q<Label>("status-text");
             statusBarFill = root.Q("status-bar-fill");
             skillList = root.Q<ScrollView>("skill-list");
+            skillHoverTooltip = root.Q("skill-hover-tooltip");
+            skillHoverIcon = root.Q<Image>("skill-hover-icon");
+            skillHoverName = root.Q<Label>("skill-hover-name");
+            skillHoverLevel = root.Q<Label>("skill-hover-level");
+            skillHoverRemaining = root.Q<Label>("skill-hover-remaining");
+            skillHoverProgressFill = root.Q("skill-hover-progress-fill");
             headerNav = root.Q("header-nav");
             detailBadge = root.Q("detail-badge");
             detailBadgeLetter = root.Q<Label>("detail-badge-letter");
@@ -288,16 +297,14 @@ namespace Pachari.UI
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
-            detailLevel = root.Q<Label>("detail-level");
-            detailXp = root.Q<Label>("detail-xp");
-            detailNext = root.Q<Label>("detail-next");
-            detailBarFill = root.Q("detail-bar-fill");
             actionList = root.Q("action-list");
             actionList.RegisterCallback<GeometryChangedEvent>(_ => FitCardsToWidth(actionList));
             actionsBrowser = root.Q("actions-browser");
             actionTabs = root.Q("action-tabs");
             actionActorStage = root.Q("action-actor-stage");
             actionActorImage = root.Q<Image>("action-actor-image");
+            actionActorStage.RegisterCallback<GeometryChangedEvent>(_ => FitWorkerToScene());
+            equipmentDrawer.RegisterCallback<GeometryChangedEvent>(_ => FitWorkerToScene());
             if (actionActorImage != null) { actionActorImage.scaleMode = ScaleMode.ScaleToFit; actionActorImage.tintColor = Color.white; }
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
@@ -314,6 +321,10 @@ namespace Pachari.UI
             shopMerchantButton = root.Q<Button>("shop-merchant-button");
             merchantToast = root.Q("merchant-toast");
             itemToastStack = root.Q("item-toast-stack");
+            actionActorStage.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
+            actionActorImage.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
+            skillDetailHost.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
+            equipmentDrawer.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
             merchantToastOpen = root.Q<Button>("merchant-toast-open");
             merchantToastClose = root.Q<Button>("merchant-toast-close");
             merchantToastPortrait = root.Q<Image>("merchant-toast-portrait");
@@ -786,6 +797,8 @@ namespace Pachari.UI
         {
             var row = new VisualElement();
             row.AddToClassList("skill-row");
+            row.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, row));
+            row.RegisterCallback<PointerLeaveEvent>(_ => HideSkillHoverTooltip(skill));
 
             row.Add(CreateBadge(skill));
 
@@ -1009,6 +1022,8 @@ namespace Pachari.UI
             if (camp != null) camp.Visible = false;
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
+            PositionItemToasts();
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
             if (catalog != null) catalog.Visible = false;
@@ -1117,12 +1132,13 @@ namespace Pachari.UI
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;
-            RefreshDetail();
+            StyleSkillScene(skill);
             BuildActionCards();
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
             {
+                itemToastStack?.AddToClassList("item-toast-stack--combat");
                 combatPanel?.ShowForSkill(skill.Id);
                 if (equipmentDrawer != null) equipmentDrawer.style.display = DisplayStyle.None;
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";
@@ -1142,6 +1158,11 @@ namespace Pachari.UI
         private void BuildActionCards()
         {
             actionList.Clear();
+            stationTabs.Clear();
+            craftingSidebar.Clear();
+            SetDisplay(craftingSidebar, false);
+            actionList.RemoveFromClassList("armor-recipes");
+            SetDisplay(stationTabs, false);
             cards.Clear();
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             bool craftingSkill = IsCraftingSkill(selected);
@@ -1153,9 +1174,13 @@ namespace Pachari.UI
             }
             selectedCraftingRecipe = null;
             SetDisplay(craftingPanels, false);
+            if (selected.Id == "hunting")
+            {
+                BuildTrails();
+                return;
+            }
             bool hasActions = false;
-            // Only what the player has reached is shown; the next unlock is a hidden card that gives
-            // its level and nothing else, and anything after it isn't shown at all.
+            // The next gathering milestones keep their names hidden until unlocked.
             int level = playerSkills.GetLevel(selected.Id);
             var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
             var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
@@ -1228,8 +1253,16 @@ namespace Pachari.UI
             container.EnableInClassList("actions--wide", !phoneLayout);
             float width = container.contentRect.width;
             if (float.IsNaN(width) || width <= 0f) return;
-            int columns = Mathf.Max(1, Mathf.FloorToInt(width / (CardMinWidth + CardGap)));
-            float cardWidth = Mathf.Floor(width / columns - CardGap);
+            float minWidth = selected?.Id switch
+            {
+                "hunting" => 290, "fishing" => 335, "mining" => 315, "cooking" => 276,
+                "leatherworking" => 286, "woodworking" => 300, _ => CardMinWidth
+            };
+            int columns = Mathf.Max(1, Mathf.FloorToInt(width / (minWidth + CardGap)));
+            if (container.ClassListContains("armor-recipes")) columns = Mathf.Clamp(columns, 1, 2);
+            // Widths are pixel-rounded by UI Toolkit on scaled panels. Keep a small
+            // allowance so the last card cannot wrap onto its own row.
+            float cardWidth = Mathf.Floor(width / columns - CardGap - 2f);
             foreach (var child in container.Children())
             {
                 if (!child.ClassListContains("action-card")) continue;
@@ -1243,6 +1276,21 @@ namespace Pachari.UI
         {
             var upcoming = ahead.Where(a => a != null).ToList();
             if (upcoming.Count == 0) return false;
+            if (selected.Id is "woodcutting" or "mining" or "herbalism" or "fishing")
+            {
+                foreach (var milestone in upcoming.OrderBy(a => a.RequiredLevel).GroupBy(a => a.RequiredLevel).Take(3))
+                {
+                    var preview = new VisualElement { pickingMode = PickingMode.Ignore };
+                    preview.AddToClassList("action-card");
+                    preview.AddToClassList("action-card--mystery");
+                    GatherLandscape(preview, milestone.First(), true);
+                    var caption = new Label($"Undiscovered  ·  Lv {milestone.Key}");
+                    caption.AddToClassList("action-card__name");
+                    preview.Add(caption);
+                    actionList.Add(preview);
+                }
+                return true;
+            }
             int next = upcoming.Min(a => a.RequiredLevel);
             int count = upcoming.Count(a => a.RequiredLevel == next);
             var card = new VisualElement { tooltip = "Reach this level to find out what it is." };
@@ -1316,6 +1364,12 @@ namespace Pachari.UI
             infoRow.AddToClassList("action-card__info-row");
             infoRow.Add(info);
             labels.Add(infoRow);
+            if (action.Category == "Armor" && action.Item != null)
+            {
+                var guard = new Label($"+{action.Item.CombatGuard} guard  ·  Defence {action.Item.RequiredSkillLevel}");
+                guard.AddToClassList("armor-guard");
+                labels.Add(guard);
+            }
             heading.Add(iconFrame);
             heading.Add(labels);
 
@@ -1392,6 +1446,7 @@ namespace Pachari.UI
             bar.AddToClassList("bar");
             bar.Add(fill);
 
+            AddScenery(card, action, icon);
             card.Add(heading);
             card.Add(materials);
             if (action.Item != null && action.Item.HasSkillBuff)
@@ -1571,6 +1626,7 @@ namespace Pachari.UI
                 SetForecastAction(action);
             else
                 QueueForecastRefresh();
+            if (IsForecastShown) RefreshSkillForecast();
         }
 
         /// <summary>
@@ -1592,61 +1648,23 @@ namespace Pachari.UI
                 skillDetail?.EnableInClassList("detail--activity-running", active);
                 if (active) QueueForecastRefresh();
 
-                Texture2D texture = null;
-                if (active && actionActorImage != null && !ambientActorTextures.TryGetValue(shownFor, out texture))
+                SetDisplay(actionActorStage, active);
+                PositionItemToasts();
+                if (active)
                 {
-                    texture = Resources.Load<Texture2D>($"Pachari/SkillActors/{shownFor}");
-                    if (texture == null) texture = selected.ActionCharacter;
-                    if (texture != null) ambientActorTextures[shownFor] = texture;
+                    actionActorImage.tintColor = shownFor switch
+                    {
+                        "fishing" or "hunting" => new Color(.83f, .88f, .98f),
+                        "mining" => new Color(.93f, .88f, .94f),
+                        "woodcutting" or "herbalism" => new Color(.91f, .92f, .81f),
+                        _ => new Color(.97f, .88f, .78f)
+                    };
                 }
-                if (texture != null)
-                {
-                    ConfigureAmbientActor(shownFor);
-                    actionActorImage.image = texture;
-                    actionActorImage.tintColor = new Color(0.9f, 0.87f, 0.8f, 0.94f);
-                }
-                else if (actionActorImage != null) actionActorImage.image = null;
-                SetDisplay(actionActorStage, texture != null);
+                else actionActorImage.image = null;
             }
-            if (ambientShownFor == null || actionActorStage.style.display != DisplayStyle.Flex) return;
-
-            // A restrained pulse keeps the cutout alive without turning the scene into a UI panel.
-            float phase = runner?.Current?.Skill?.Id == selected.Id
-                ? runner.Progress * Mathf.PI * 2f
-                : Time.unscaledTime * 2.8f;
-            float breathe = GameSettings.BackgroundMotion && GameSettings.ActionAnimations ? Mathf.Sin(phase) * 0.012f : 0f;
-            actionActorImage.style.scale = new Scale(new Vector2(1f + breathe, 1f - breathe));
+            DrawWorker(shownFor);
         }
 
-        private void ConfigureAmbientActor(string skillId)
-        {
-            float left = 68f;
-            float top = 39f;
-            float width = 24f;
-            float height = 48f;
-            switch (skillId)
-            {
-                case "fishing": left = 70f; top = 47f; width = 27f; height = 43f; break;
-                case "woodcutting": left = 67f; top = 39f; width = 26f; height = 49f; break;
-                case "mining": left = 69f; top = 38f; width = 25f; height = 50f; break;
-                case "herbalism": left = 69f; top = 41f; width = 24f; height = 47f; break;
-                case "farming": left = 61f; top = 43f; width = 25f; height = 45f; break;
-                case "cooking": left = 65f; top = 38f; width = 25f; height = 50f; break;
-                case "alchemy": left = 69f; top = 39f; width = 24f; height = 49f; break;
-                case "smithing": left = 67f; top = 38f; width = 26f; height = 50f; break;
-                case "woodworking": left = 67f; top = 40f; width = 26f; height = 48f; break;
-                case "hunting": left = 66f; top = 40f; width = 27f; height = 48f; break;
-                case "leatherworking": left = 67f; top = 39f; width = 25f; height = 49f; break;
-                case "melee":
-                case "ranged":
-                case "magic":
-                case "defence": left = 64f; top = 39f; width = 28f; height = 50f; break;
-            }
-            actionActorStage.style.left = Length.Percent(left);
-            actionActorStage.style.top = Length.Percent(top);
-            actionActorStage.style.width = Length.Percent(width);
-            actionActorStage.style.height = Length.Percent(height);
-        }
         private bool IsAmbientActivityActive()
         {
             if (selected == null) return false;
@@ -1697,7 +1715,6 @@ namespace Pachari.UI
             if (newLevel > oldLevel) SoundEffects.PlayAction("levelup");
             if (selected != null && selected.Id == skillId)
             {
-                RefreshDetail();
                 RefreshCraftingPanels();
                 if (skillEquipmentModal?.style.display == DisplayStyle.Flex) skillEquipmentPickerDirty = true;
                 if (oldLevel != newLevel)
@@ -1732,25 +1749,60 @@ namespace Pachari.UI
             row.Percent.text = maxed ? "MAX" : $"{Mathf.Min(99, Mathf.FloorToInt(progress * 100f))}%";
             row.Percent.tooltip = maxed ? "Max level" : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";
             row.Percent.EnableInClassList("skill-row__percent--max", maxed);
+            if (hoveredSkill != null && hoveredSkill.Id == skill.Id)
+                UpdateSkillHoverTooltip(skill, row.Root);
         }
 
-        private void RefreshDetail()
+        private void ShowSkillHoverTooltip(SkillDefinition skill, VisualElement rowRoot)
         {
-            if (selected == null) return;
-            long xp = playerSkills.GetXp(selected.Id);
+            if (skill == null || rowRoot == null || skillHoverTooltip == null || playerSkills == null) return;
+            hoveredSkill = skill;
+            UpdateSkillHoverTooltip(skill, rowRoot);
+            SetDisplay(skillHoverTooltip, true);
+            skillHoverTooltip.BringToFront();
+        }
+
+        private void HideSkillHoverTooltip(SkillDefinition skill)
+        {
+            if (skill == null || hoveredSkill == null || hoveredSkill.Id != skill.Id) return;
+            hoveredSkill = null;
+            SetDisplay(skillHoverTooltip, false);
+        }
+
+        private void UpdateSkillHoverTooltip(SkillDefinition skill, VisualElement rowRoot)
+        {
+            if (skill == null || rowRoot == null || uiRoot == null || skillHoverTooltip == null || playerSkills == null) return;
+
+            long xp = playerSkills.GetXp(skill.Id);
             int level = XpTable.LevelForXp(xp);
-            detailLevel.text = $"{level} / {XpTable.MaxLevel}";
-            detailBarFill.style.width = Length.Percent(XpTable.ProgressInLevel(xp) * 100f);
-            long nextLevelXp = level >= XpTable.MaxLevel ? XpTable.MaxXp : XpTable.XpForLevel(level + 1);
-            detailXp.text = $"{xp:N0} / {nextLevelXp:N0} XP";
-            detailNext.text = level >= XpTable.MaxLevel
-                ? "Max level"
-                : $"{XpTable.XpToNextLevel(xp):N0} XP to level {level + 1}";
+            bool maxed = level >= XpTable.MaxLevel;
+
+            if (skillHoverIcon != null) skillHoverIcon.image = skill.Icon;
+            if (skillHoverName != null) skillHoverName.text = skill.DisplayName;
+            if (skillHoverLevel != null) skillHoverLevel.text = maxed ? "MAX LEVEL" : $"LEVEL {level} / {XpTable.MaxLevel}";
+            if (skillHoverRemaining != null)
+                skillHoverRemaining.text = maxed ? "All skill levels mastered" : $"{XpTable.XpToNextLevel(xp):N0} XP left to level {level + 1}";
+            if (skillHoverProgressFill != null)
+                skillHoverProgressFill.style.width = Length.Percent(maxed ? 100f : XpTable.ProgressInLevel(xp) * 100f);
+
+            Rect rootBounds = uiRoot.worldBound;
+            Rect rowBounds = rowRoot.worldBound;
+            const float tooltipWidth = 264f;
+            const float tooltipHeight = 96f;
+            float left = rowBounds.xMax - rootBounds.xMin + 10f;
+            if (left + tooltipWidth > rootBounds.width - 8f)
+                left = rowBounds.xMin - rootBounds.xMin - tooltipWidth - 10f;
+            float top = rowBounds.yMin - rootBounds.yMin;
+            skillHoverTooltip.style.left = Mathf.Clamp(left, 8f, Mathf.Max(8f, rootBounds.width - tooltipWidth - 8f));
+            skillHoverTooltip.style.top = Mathf.Clamp(top, 8f, Mathf.Max(8f, rootBounds.height - tooltipHeight - 8f));
         }
 
         private void RefreshTotal()
         {
+<<<<<<< Updated upstream
             // The language can finish loading before a profile is open: nothing to total yet.
+=======
+>>>>>>> Stashed changes
             if (database == null || playerSkills == null || totalLevel == null) return;
             int max = database.Skills.Count * XpTable.MaxLevel;
             totalLevel.text = $"Total level {playerSkills.TotalLevel(database.Skills)} / {max}";

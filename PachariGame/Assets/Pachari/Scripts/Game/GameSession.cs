@@ -74,6 +74,9 @@ namespace Pachari.Game
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
+            if (data.pendingCombatLoot != null)
+                foreach (var entry in data.pendingCombatLoot)
+                    session.Combat.RestoreLoot(database?.FindItem(entry.id), (int)Math.Min(int.MaxValue, entry.count));
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
@@ -254,6 +257,8 @@ namespace Pachari.Game
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });
             foreach (var (id, count) in Inventory.All) data.items.Add(new ItemCountEntry { id = id, count = count });
+            foreach (var pending in Combat.PendingLoot)
+                data.pendingCombatLoot.Add(new ItemCountEntry { id = pending.item.Id, count = pending.quantity });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
