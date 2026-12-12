@@ -500,10 +500,11 @@
             <ui:VisualElement class="profile-screen__content">
                 <ui:VisualElement class="profile-screen__logo" picking-mode="Ignore" />
                 <ui:Label text="GATHER · CRAFT · ADVENTURE" class="profile-screen__eyebrow" />
-                <ui:Label text="Choose your profile" class="profile-screen__title" />
-                <ui:Label text="Your next journey begins by the fire." class="profile-screen__subtitle" />
+                <!-- Pixel-font title and a rotating splash line, drawn by TitleScreenFx. -->
+                <ui:VisualElement name="title-pixel" class="profile-screen__title" picking-mode="Ignore" />
+                <ui:VisualElement name="title-splash" class="splash" picking-mode="Ignore" />
                 <ui:VisualElement name="slot-list" class="slots" />
-                <ui:Label text="A WORLD THAT KEEPS MOVING WHILE YOU’RE AWAY" class="profile-screen__footer" />
+                <ui:VisualElement name="title-footer" class="profile-screen__footer" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
 

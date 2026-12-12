@@ -267,9 +267,11 @@
     justify-content: center;
 }
 .profile-screen__logo {
-    width: 456px;
-    height: 304px;
-    margin-bottom: -18px;
+    width: 600px;
+    height: 400px;
+    margin-top: -24px;
+    margin-bottom: -26px;
+    flex-shrink: 0;
     background-image: url("../Art/Logo/pachari_campfire_logo.png");
     -unity-background-scale-mode: scale-to-fit;
 }
@@ -281,24 +283,90 @@
     -unity-font-style: bold;
 }
 .profile-screen__title {
-    margin-bottom: 5px;
-    color: rgb(241, 232, 205);
-    font-size: 34px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-.profile-screen__subtitle {
-    margin-bottom: 8px;
-    color: rgb(181, 184, 174);
-    font-size: 17px;
-    -unity-text-align: middle-center;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+    flex-shrink: 0;
 }
 .profile-screen__footer {
-    margin-top: 12px;
-    color: rgb(133, 146, 133);
-    font-size: 11px;
-    letter-spacing: 2px;
-    -unity-font-style: bold;
+    margin-top: 14px;
+    align-items: center;
+    flex-shrink: 0;
+}
+/* Rotating splash line under the title: typed out, tilted, throbbing (TitleScreenFx). */
+.splash {
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+.splash__clip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+.splash__cursor {
+    position: absolute;
+    background-color: rgb(255, 214, 72);
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-color: rgb(34, 16, 6);
+}
+/* Title screen ambience layers (TitleScreenFx). */
+.title-fx__layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+.title-fx__glow {
+    left: 8%;
+    right: 8%;
+    top: 22%;
+    bottom: -12%;
+}
+.title-fx__roll {
+    top: 0;
+    bottom: auto;
+    height: 22%;
+    opacity: 0.018;
+}
+.title-fx__halo {
+    right: auto;
+    bottom: auto;
+}
+.title-fx__logo-fire {
+    position: absolute;
+}
+.title-fx__ember {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+.title-fx__fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 1;
+}
+.title-fx__fade--out {
+    opacity: 0;
+    transition: opacity 0.9s ease-out;
+}
+/* Save slots rise in one after another when the screen opens. */
+.slot {
+    transition: opacity 0.35s ease-out, translate 0.45s ease-out-back, border-color 0.15s, background-color 0.15s;
+}
+.slot--enter {
+    opacity: 0;
+    translate: 0 36px;
+}
+.slot:hover {
+    translate: 0 -3px;
 }
 .slots {
     flex-direction: row;

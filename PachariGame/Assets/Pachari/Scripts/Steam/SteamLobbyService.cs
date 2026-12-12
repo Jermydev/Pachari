@@ -129,6 +129,14 @@ namespace Pachari.Steam
             if (instance == this) instance = null;
             if (!initialized) return;
             Leave();
+            // Unhook Steam's callbacks while Steam is still up; disposing them after shutdown throws.
+            onLobbyCreated?.Dispose();
+            onLobbyEnter?.Dispose();
+            onLobbyChatUpdate?.Dispose();
+            onLobbyDataUpdate?.Dispose();
+            onJoinRequested?.Dispose();
+            onPersonaChange?.Dispose();
+            onSessionRequest?.Dispose();
             SteamAPI.Shutdown();
             initialized = false;
         }

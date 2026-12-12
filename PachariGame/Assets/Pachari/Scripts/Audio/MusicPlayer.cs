@@ -6,12 +6,14 @@ namespace Pachari.Audio
 {
     /// <summary>
     /// Background music: loops the cave theme (Art/Music/build_music.py) while the camp screen is
-    /// showing, fading in on arrival and out on leaving. Starts itself after the first scene loads, so no
+    /// showing, and the title theme (Art/Music/build_title_theme.py) on the title screen, fading
+    /// in on arrival and out on leaving. Starts itself after the first scene loads, so no
     /// scene setup is needed. Mute and volume are remembered between sessions.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
     {
         public const string ClipResource = "Music/cave_theme";
+        public const string TitleClipResource = "Music/title_theme";
         public const float DefaultVolume = 0.5f;
         private const string MutedKey = "pachari.music.muted";
         private const string VolumeKey = "pachari.music.volume";
@@ -19,11 +21,12 @@ namespace Pachari.Audio
         [Tooltip("Seconds to fade in on arriving at camp or unmuting.")]
         [SerializeField, Min(0f)] private float fadeSeconds = 3f;
 
+        [Tooltip("Seconds to fade the title theme in on the title screen.")]
+        [SerializeField, Min(0f)] private float titleFadeSeconds = 0.8f;
+
         [Tooltip("Seconds to fade out on leaving camp or muting.")]
         [SerializeField, Min(0f)] private float fadeOutSeconds = 1f;
 
-        private AudioSource source;
-        private bool started;      // played at least once, so a later visit resumes rather than restarts
         private bool snapToVolume; // the slider moved: follow it at once rather than fading
 
         public static MusicPlayer Instance { get; private set; }
@@ -76,12 +79,19 @@ namespace Pachari.Audio
         /// </summary>
         public static bool AtCamp { get; set; }
 
+        /// <summary>
+        /// Whether the title (profile select) screen is showing. Its own upbeat theme plays
+        /// there, from the top each time, and crossfades with the camp theme.
+        /// </summary>
+        public static bool AtTitle { get; set; }
+
         // Static state survives entering Play Mode when domain reload is turned off.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             Instance = null;
             AtCamp = false;
+            AtTitle = false;
             MutedChanged = null;
             VolumeChanged = null;
         }
@@ -90,16 +100,35 @@ namespace Pachari.Audio
         private static void Bootstrap()
         {
             if (Instance != null) return;
-            var clip = Resources.Load<AudioClip>(ClipResource);
-            if (clip == null)
-            {
-                Debug.LogWarning($"Music clip Resources/{ClipResource} not found: run Art/Music/build_music.py.");
-                return;
-            }
+            var camp = Resources.Load<AudioClip>(ClipResource);
+            var title = Resources.Load<AudioClip>(TitleClipResource);
+            if (camp == null) Debug.LogWarning($"Music clip Resources/{ClipResource} not found: run Art/Music/build_music.py.");
+            if (title == null) Debug.LogWarning($"Music clip Resources/{TitleClipResource} not found: run Art/Music/build_title_theme.py.");
+            if (camp == null && title == null) return;
             var go = new GameObject("Music");
             DontDestroyOnLoad(go);
-            go.AddComponent<MusicPlayer>().Play(clip);
+            var player = go.AddComponent<MusicPlayer>();
+            player.Play(camp);
+            player.title.SetClip(title);
         }
+
+        /// <summary>One looping theme with its own fade.</summary>
+        private sealed class Track
+        {
+            public AudioSource Source;
+            public bool Started;    // played at least once, so a later visit resumes rather than restarts
+            public bool Restart;    // start from the top next time (the title theme opens with its build-up)
+
+            public void SetClip(AudioClip clip)
+            {
+                Source.Stop();
+                Source.clip = clip;
+                Source.volume = 0f; // always fades in
+                Started = false;
+            }
+        }
+
+        private Track camp, title;
 
         private void Awake()
         {
@@ -109,15 +138,22 @@ namespace Pachari.Audio
                 return;
             }
             Instance = this;
-            source = gameObject.AddComponent<AudioSource>();
-            source.loop = true;
-            source.playOnAwake = false;
-            source.spatialBlend = 0f;   // plain stereo, not positioned in the world
-            source.priority = 0;        // never dropped for other sounds
-            source.volume = 0f;
+            camp = new Track { Source = CreateSource() };
+            title = new Track { Source = CreateSource(), Restart = true };
             // The UI-only scene has no camera listener; without one nothing is heard.
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             VolumeChanged += OnVolumeChanged;
+        }
+
+        private AudioSource CreateSource()
+        {
+            var s = gameObject.AddComponent<AudioSource>();
+            s.loop = true;
+            s.playOnAwake = false;
+            s.spatialBlend = 0f;   // plain stereo, not positioned in the world
+            s.priority = 0;        // never dropped for other sounds
+            s.volume = 0f;
+            return s;
         }
 
         private void OnDestroy()
@@ -133,51 +169,53 @@ namespace Pachari.Audio
 
         private void OnApplicationQuit() => PlayerPrefs.Save();
 
-        /// <summary>Sets the theme to play; it starts (fading in) once the player is at camp.</summary>
-        public void Play(AudioClip clip)
-        {
-            source.Stop();
-            source.clip = clip;
-            source.volume = 0f;         // always fades in
-            started = false;
-        }
+        /// <summary>Sets the camp theme; it starts (fading in) once the player is at camp.</summary>
+        public void Play(AudioClip clip) => camp.SetClip(clip);
 
         private void OnVolumeChanged(float _) => snapToVolume = true;
 
         private void Update()
         {
-            if (source.clip == null) return;
-            bool audible = AtCamp && !Muted && !GameSettings.MasterMuted;
-            float target = audible ? Gain(Volume) * GameSettings.MasterVolume : 0f;
+            bool snap = snapToVolume;
+            snapToVolume = false;
+            bool audible = !Muted && !GameSettings.MasterMuted;
+            float level = Gain(Volume) * GameSettings.MasterVolume;
+            // The two themes crossfade: the title's fades out as the camp's fades in, and back.
+            UpdateTrack(camp, audible && AtCamp ? level : 0f, level, snap, fadeSeconds);
+            UpdateTrack(title, audible && AtTitle && !AtCamp ? level : 0f, level, snap, titleFadeSeconds);
+        }
 
-            if (target > 0f && !source.isPlaying)
+        private void UpdateTrack(Track track, float target, float level, bool snap, float fadeIn)
+        {
+            var s = track.Source;
+            if (s.clip == null) return;
+            if (target > 0f && !s.isPlaying)
             {
-                // First visit starts at the intro; later visits carry on where the music paused.
-                if (started) source.UnPause();
-                else { source.Play(); started = true; }
+                // First visit starts at the top; the camp theme later carries on where it paused.
+                if (track.Started && !track.Restart) s.UnPause();
+                else { s.Play(); track.Started = true; }
             }
 
-            if (snapToVolume)
+            if (snap && target > 0f)
             {
-                snapToVolume = false;
-                if (audible)
-                {
-                    source.volume = target;     // the slider moved: follow it at once
-                    return;
-                }
+                s.volume = target;     // the slider moved: follow it at once
+                return;
             }
 
-            if (!Mathf.Approximately(source.volume, target))
+            if (!Mathf.Approximately(s.volume, target))
             {
                 // Fades take the same time whatever the volume setting: in slowly, out quickly.
-                float seconds = target > source.volume ? fadeSeconds : fadeOutSeconds;
+                float seconds = target > s.volume ? fadeIn : fadeOutSeconds;
                 float step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
-                source.volume = Mathf.MoveTowards(source.volume, target,
-                    step * Mathf.Max(Gain(Volume) * GameSettings.MasterVolume, 0.01f));
+                s.volume = Mathf.MoveTowards(s.volume, target, step * Mathf.Max(level, 0.01f));
             }
 
             // Silent and meant to stay that way: stop decoding the stream until needed again.
-            if (target <= 0f && source.volume <= 0f && source.isPlaying) source.Pause();
+            if (target <= 0f && s.volume <= 0f && s.isPlaying)
+            {
+                if (track.Restart) s.Stop();
+                else s.Pause();
+            }
         }
     }
 }

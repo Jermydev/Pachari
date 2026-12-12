@@ -18,6 +18,7 @@ namespace Pachari.UI
 
         private VisualElement profileScreen;
         private VisualElement slotList;
+        private TitleScreenFx fx;
 
         private void OnEnable()
         {
@@ -25,6 +26,7 @@ namespace Pachari.UI
             var root = GetComponent<UIDocument>().rootVisualElement;
             profileScreen = root.Q("profile-screen");
             slotList = root.Q("slot-list");
+            fx ??= new TitleScreenFx(profileScreen);
 
             game.SessionStarted += OnSessionStarted;
             game.SessionEnded += ShowScreen;
@@ -43,15 +45,34 @@ namespace Pachari.UI
             game.SessionEnded -= ShowScreen;
         }
 
+        private void OnDestroy()
+        {
+            fx?.Dispose();
+            fx = null;
+        }
+
         private void OnSessionStarted(GameSession session, OfflineReport report)
         {
             profileScreen.style.display = DisplayStyle.None;
+            fx?.Hide();
+            Pachari.Audio.MusicPlayer.AtTitle = false;
         }
 
         private void ShowScreen()
         {
             Refresh();
             profileScreen.style.display = DisplayStyle.Flex;
+            Pachari.Audio.MusicPlayer.AtTitle = true;   // the title theme plays here
+            fx?.SetExtraLines(MomentLines());
+            fx?.Show();
+            // The cards rise in one after another.
+            int i = 0;
+            foreach (var card in slotList.Children())
+            {
+                card.AddToClassList("slot--enter");
+                var c = card;
+                card.schedule.Execute(() => c.RemoveFromClassList("slot--enter")).ExecuteLater(350 + i++ * 110);
+            }
         }
 
         private void Refresh()
@@ -59,6 +80,32 @@ namespace Pachari.UI
             slotList.Clear();
             for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
                 slotList.Add(CreateSlotCard(slot));
+        }
+
+        /// <summary>Splash lines for right now: a welcome for the last profile played, the hour.</summary>
+        private System.Collections.Generic.List<string> MomentLines()
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            SaveData latest = null;
+            for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
+            {
+                var data = game.Saves.Load(slot);
+                if (data != null && (latest == null || data.LastSavedUtc > latest.LastSavedUtc)) latest = data;
+            }
+            if (latest != null && IsPlainName(latest.profileName))
+                lines.Add($"WELCOME BACK, {latest.profileName.Trim().ToUpperInvariant()}!");
+            int hour = DateTime.Now.Hour;
+            if (hour >= 0 && hour < 5) lines.Add("BURNING THE MIDNIGHT OIL?");
+            else if (hour < 9) lines.Add("EARLY BIRD GETS THE ORE");
+            return lines;
+        }
+
+        private static bool IsPlainName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name.Length > 16) return false;
+            foreach (char c in name)
+                if (!(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or ' ')) return false;
+            return true;
         }
 
         private VisualElement CreateSlotCard(int slot)
