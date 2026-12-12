@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starfall_banquet
   displayName: Starfall Banquet
+  rarity: 
+  description: 
   baseValue: 192
   icon: {fileID: 2800000, guid: efaa004a64e68a04786a83c0f71ea5ef, type: 3}
   equipmentSkillId: 

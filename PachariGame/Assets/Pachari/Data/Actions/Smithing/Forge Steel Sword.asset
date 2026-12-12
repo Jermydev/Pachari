@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.steel_sword
   displayName: Forge Steel Sword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 40
+  requiredLevel: 30
   duration: 3
   xp: 48
   item: {fileID: 11400000, guid: 42a2bf31415cefa4c8e016a386e61765, type: 2}

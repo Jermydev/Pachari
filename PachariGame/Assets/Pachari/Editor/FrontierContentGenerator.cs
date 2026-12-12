@@ -100,27 +100,27 @@ namespace Pachari.Editor
                 Beast("blind_maw", "The Blind Maw", 29, Earth, Ranged, "cave_troll_hide", "steel_bar"));
             Area("ember_crater", foes["ash_drake"], foes["ash_elemental"],
                 Beast("cinder_ram", "Cinderhorn Ram", 30, Melee, Magic, "coal", "ember_shard"),
-                Beast("kilnback", "Kilnback", 34, Fire, Ranged, "obsidian", "gold_ore"),
+                Beast("kilnback", "Kilnback", 34, Fire, Ranged, "obsidian", "silver_ore"),
                 Beast("ash_harpy", "Pyre Harpy", 39, Ranged, Melee, "ember_shard", "hawk_feather"));
             Area("sunken_ruins", foes["reef_marauder"], foes["tide_serpent"],
                 Beast("bell_crab", "Bell Tower Crab", 40, Melee, Magic, "iron_ore", "stormglass_shard"),
                 Beast("veil_jelly", "Veil Jelly", 44, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("tide_guard", "Tideguard", 49, Ranged, Melee, "stormglass_shard", "gold_bar"));
+                Beast("tide_guard", "Tideguard", 49, Ranged, Melee, "stormglass_shard", "silver_bar"));
             Area("spiritwood", foes["thorn_treant"], foes["moon_stag"],
                 Beast("dusk_bloom", "Nightbloom", 50, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("briar_ranger", "Briar Ranger", 55, Ranged, Melee, "ghostwood_logs", "maple_arrows"),
+                Beast("briar_ranger", "Briar Ranger", 55, Ranged, Melee, "redwood_logs", "maple_arrows"),
                 Beast("frost_owl", "Frostveil Owl", 59, Magic, Ranged, "owl_feather", "owl_leather"));
             Area("obsidian_citadel", foes["obsidian_golem"], foes["blackguard"], foes["dusk_wraith"],
                 Beast("basalt_gargoyle", "Basalt Gargoyle", 64, Earth, Melee, "obsidian", "obsidian_bar"),
                 Beast("brass_bull", "Brass Minotaur", 74, Melee, Magic, "cobalt_bar", "void_essence"));
             Area("voidreach", foes["void_stalker"], foes["night_drake"],
                 Beast("rift_eye", "Rift Watcher", 75, Magic, Ranged, "void_essence", "moonpetal_elixir"),
-                Beast("veil_magus", "Veil Magus", 81, Ranged, Melee, "voidstone", "voidstone_bar"),
+                Beast("veil_magus", "Veil Magus", 81, Ranged, Melee, "cobalt_ore", "cobalt_bar"),
                 Beast("void_weaver", "Abyss Weaver", 88, Melee, Magic, "rift_silk", "starfall_core"));
             Area("starfall_summit", foes["star_tyrant"], foes["ancient_dragon"],
                 Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, Melee, "griffin_feather", "griffin_leather"),
                 Beast("star_sentinel", "Astral Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
-                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "celestium_ore", "starforged_bar"));
+                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "starforged_bar"));
 
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
@@ -145,11 +145,11 @@ namespace Pachari.Editor
             Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire, Ranged,
                 "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Staff of Embers", 2200, "magic", 30, 19));
             Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
-                "stormglass_shard", "dungeon_coins", "gold_bar", "large_health_potion", Make("coral_bow", "Tidecall", 3800, "ranged", 45, 25));
+                "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall", 3800, "ranged", 45, 25));
             Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "The Hollow Hart", 68, Earth, Melee,
-                "ghostwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
+                "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
             Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "Veyra, Eclipse Queen", 85, Magic, Ranged,
-                "void_essence", "rift_silk", "voidstone_bar", "ancient_dragon_scale", Make("eclipse_fang", "Eclipse Fang", 7800, "melee", 75, 38));
+                "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Eclipse Fang", 7800, "melee", 75, 38));
             Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
                 "starfall_core", "ancient_dragon_scale", "starforged_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
 
@@ -174,7 +174,7 @@ namespace Pachari.Editor
             RecipeIngredient Cost(string id, int amount) => new(items[id], amount);
             var arrows = Make("sunflare_arrows", "Sunflare Arrows", 48);
             Recipe("woodworking", arrows, 90, "Arrows", 12, Cost("phoenix_feather", 2),
-                Cost("ghostwood_logs", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
+                Cost("elderwood_logs", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
             var charm = Make("sunstone_pendant", "Sunstone Pendant", 4400, "combat", 85, 5);
             Recipe("leatherworking", charm, 88, "Charms", 1, Cost("rift_silk", 4), Cost("starfall_core", 2),
                 Cost("ancient_dragon_scale", 3), Cost("sunflare_arrows", 12), Cost("manticore_leather", 3));

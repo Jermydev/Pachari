@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: iron_hatchet
   displayName: Iron Hatchet
+  rarity: 
+  description: 
   baseValue: 18
   icon: {fileID: 2800000, guid: 95d892a44f5d4454bad0f76f142f7996, type: 3}
   equipmentSkillId: woodcutting

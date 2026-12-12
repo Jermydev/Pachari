@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cow_leather_chaps
   displayName: Cow Leather Chaps
+  rarity: 
+  description: 
   baseValue: 44
   icon: {fileID: 2800000, guid: a02977136f16b8145b88fa22f2fff16c, type: 3}
   equipmentSkillId: defence

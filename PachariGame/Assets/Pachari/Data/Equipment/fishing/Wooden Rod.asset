@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: wooden_rod
   displayName: Wooden Rod
+  rarity: 
+  description: 
   baseValue: 6
   icon: {fileID: 2800000, guid: b210272aec5843dfaa057ddc6d1d9d4f, type: 3}
   equipmentSkillId: fishing

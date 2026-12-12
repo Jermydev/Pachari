@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: birch_spear
   displayName: Birch Spear
+  rarity: 
+  description: 
   baseValue: 26
   icon: {fileID: 2800000, guid: b8ee74d5a8ceb5347b9b7ebe3d64c129, type: 3}
   equipmentSkillId: melee

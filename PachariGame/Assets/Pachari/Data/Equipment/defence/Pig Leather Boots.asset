@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pig_leather_boots
   displayName: Pig Leather Boots
+  rarity: 
+  description: 
   baseValue: 26
   icon: {fileID: 2800000, guid: 2efed3f440cd07740951423b726e82be, type: 3}
   equipmentSkillId: defence

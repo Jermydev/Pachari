@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: wyvern_leather_body
   displayName: Wyvern Leather Body
+  rarity: 
+  description: 
   baseValue: 110
   icon: {fileID: 2800000, guid: ec2a9d26e598a204cbac462131b6ad82, type: 3}
   equipmentSkillId: defence

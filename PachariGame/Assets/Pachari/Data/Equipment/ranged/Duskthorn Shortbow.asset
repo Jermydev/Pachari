@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: duskthorn_shortbow
   displayName: Duskthorn Shortbow
+  rarity: 
+  description: 
   baseValue: 106
   icon: {fileID: 2800000, guid: 00097c02fb5a6b34d80bd5942305e744, type: 3}
   equipmentSkillId: ranged

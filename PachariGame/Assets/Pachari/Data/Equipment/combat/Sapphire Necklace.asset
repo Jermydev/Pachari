@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: sapphire_necklace
   displayName: Sapphire Necklace
+  rarity: 
+  description: 
   baseValue: 184
   icon: {fileID: 2800000, guid: bc983683d0d2c784a9948b5ead427596, type: 3}
   equipmentSkillId: combat

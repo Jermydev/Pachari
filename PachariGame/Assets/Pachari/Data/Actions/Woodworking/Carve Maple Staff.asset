@@ -15,9 +15,9 @@ MonoBehaviour:
   id: woodworking.maple_staff
   displayName: Carve Maple Staff
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 35
+  requiredLevel: 40
   duration: 3
-  xp: 38
+  xp: 48
   item: {fileID: 11400000, guid: fb2faf496c5db5b40b53fccfde4d6859, type: 2}
   quantity: 1
   ingredients:

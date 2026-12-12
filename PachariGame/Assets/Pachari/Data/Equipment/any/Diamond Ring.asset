@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: diamond_ring
   displayName: Diamond Ring
+  rarity: 
+  description: 
   baseValue: 414
   icon: {fileID: 2800000, guid: 6ea01326cfa79a942bba1493f40accd7, type: 3}
   equipmentSkillId: any

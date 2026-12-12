@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: wyvern_leather_hood
   displayName: Wyvern Leather Hood
+  rarity: 
+  description: 
   baseValue: 106
   icon: {fileID: 2800000, guid: e15dfa3de08ac7c49b29528f033b382c, type: 3}
   equipmentSkillId: defence

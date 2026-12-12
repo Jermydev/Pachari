@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: fox_leather_hood
   displayName: Fox Leather Hood
+  rarity: 
+  description: 
   baseValue: 64
   icon: {fileID: 2800000, guid: afca54a1cb056ce46902580c1448ef73, type: 3}
   equipmentSkillId: defence

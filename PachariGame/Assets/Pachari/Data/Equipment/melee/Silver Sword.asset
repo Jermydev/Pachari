@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: silver_sword
   displayName: Silver Sword
+  rarity: 
+  description: 
   baseValue: 68
   icon: {fileID: 2800000, guid: 93cb84ee41e7205458b3338fbdcb3eba, type: 3}
   equipmentSkillId: melee
@@ -21,12 +23,12 @@ MonoBehaviour:
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 1
-  requiredSkillLevel: 50
+  requiredSkillLevel: 40
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 20
+  combatPower: 17
   combatGuard: 0

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: fletchers_pasty
   displayName: Fletcher's Pasty
+  rarity: 
+  description: 
   baseValue: 92
   icon: {fileID: 2800000, guid: 2af35c7c8e3f6af428ac884be8a8c10d, type: 3}
   equipmentSkillId: 

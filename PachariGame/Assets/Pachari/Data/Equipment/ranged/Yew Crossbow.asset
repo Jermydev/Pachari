@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: yew_crossbow
   displayName: Yew Crossbow
+  rarity: 
+  description: 
   baseValue: 64
   icon: {fileID: 2800000, guid: ee8a014a675095e42ab35b44d1776453, type: 3}
   equipmentSkillId: ranged
@@ -21,7 +23,7 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
-  requiredSkillLevel: 27
+  requiredSkillLevel: 30
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 

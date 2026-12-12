@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starmetal_leggings
   displayName: Starmetal Leggings
+  rarity: 
+  description: 
   baseValue: 140
   icon: {fileID: 2800000, guid: 8ff8b59800f875c4a9f9ebebb76e1f90, type: 3}
   equipmentSkillId: defence

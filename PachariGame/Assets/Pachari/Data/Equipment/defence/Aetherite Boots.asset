@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: aetherite_boots
   displayName: Aetherite Boots
+  rarity: 
+  description: 
   baseValue: 152
   icon: {fileID: 2800000, guid: c1d6a25ead986a642b15c622d9c7c7f8, type: 3}
   equipmentSkillId: defence

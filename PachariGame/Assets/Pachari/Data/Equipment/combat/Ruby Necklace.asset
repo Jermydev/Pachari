@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ruby_necklace
   displayName: Ruby Necklace
+  rarity: 
+  description: 
   baseValue: 424
   icon: {fileID: 2800000, guid: 4010c65c8f005ad44a2df32d271458bb, type: 3}
   equipmentSkillId: combat

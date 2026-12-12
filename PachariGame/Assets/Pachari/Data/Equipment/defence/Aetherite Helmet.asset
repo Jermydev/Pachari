@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: aetherite_helmet
   displayName: Aetherite Helmet
+  rarity: 
+  description: 
   baseValue: 152
   icon: {fileID: 2800000, guid: 1c912a18ecb19604e9ba05a2c8154463, type: 3}
   equipmentSkillId: defence

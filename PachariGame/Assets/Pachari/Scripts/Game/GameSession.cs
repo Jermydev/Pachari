@@ -73,7 +73,14 @@ namespace Pachari.Game
             session.Gold = Math.Max(0, data.gold);
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
-            if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
+            if (data.items != null)
+                foreach (var entry in data.items)
+                {
+                    // Retired materials and gear are sold on load for what they were worth.
+                    if (RetiredItems.Contains(entry.id) && database?.FindItem(entry.id) == null)
+                        session.AddGold(Math.Max(0, entry.count) * RetiredItems.ValueOf(entry.id));
+                    else session.Inventory.Set(entry.id, entry.count);
+                }
             if (data.pendingCombatLoot != null)
                 foreach (var entry in data.pendingCombatLoot)
                     session.Combat.RestoreLoot(database?.FindItem(entry.id), (int)Math.Min(int.MaxValue, entry.count));
@@ -87,6 +94,11 @@ namespace Pachari.Game
                 {
                     int level = entry.skillId == "combat" ? session.Combat.CombatLevel : session.Skills.GetLevel(entry.skillId);
                     if (session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database, level)) continue;
+                    if (RetiredItems.Contains(entry.itemId) && database?.FindItem(entry.itemId) == null)
+                    {
+                        session.AddGold(RetiredItems.ValueOf(entry.itemId));
+                        continue;
+                    }
                     if (entry.slot == EquipmentSlot.Potion) continue;
                     var item = database != null ? database.FindItem(entry.itemId) : null;
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.

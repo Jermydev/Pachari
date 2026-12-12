@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: silverleaf_shortbow
   displayName: Silverleaf Shortbow
+  rarity: 
+  description: 
   baseValue: 116
   icon: {fileID: 2800000, guid: 6d76a8270a947934f95cd008b8f3ef51, type: 3}
   equipmentSkillId: ranged

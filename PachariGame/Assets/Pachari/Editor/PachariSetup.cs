@@ -73,6 +73,36 @@ namespace Pachari.Editor
             return LadderXp[i];
         }
 
+        /// <summary>
+        /// XP per action for one of <paramref name="skillId"/>'s gathering actions. Where the skill skips
+        /// ladder levels after this one (retired ores and logs), the action earns at the rate that crosses
+        /// the gap in the full ladder's time, so the ~30-day pace to 99 holds (BalanceTests).
+        /// </summary>
+        public static int GatheringXpFor(string skillId, int level)
+        {
+            // Early XP is a handful of points, too coarse to tune, and those levels take hours.
+            if (level < 35) return GatheringXpAt(level);
+            // Just under 40 a gap reaches past it, so the action makes up only part of it: the full
+            // rate would speed up levels 1-40 more than it slows 40 and up.
+            double share = level < 40 ? 0.75 : 1;
+            int next = GatheringEntries(skillId).Select(e => e.level).Where(l => l > level).DefaultIfEmpty(99).Min();
+            next = System.Math.Min(next, 99);
+            double xpNeeded = 0, ladderSeconds = 0;
+            for (int j = 0; j < LadderLevels.Length; j++)
+            {
+                int from = System.Math.Max(LadderLevels[j], level);
+                int to = System.Math.Min(j + 1 < LadderLevels.Length ? LadderLevels[j + 1] : 99, next);
+                if (to <= from) continue;
+                double xp = Pachari.Skills.XpTable.XpForLevel(to) - Pachari.Skills.XpTable.XpForLevel(from);
+                xpNeeded += xp;
+                ladderSeconds += xp / LadderXp[j];
+            }
+            int ladder = GatheringXpAt(level);
+            if (ladderSeconds <= 0) return ladder;
+            double gapRate = xpNeeded / ladderSeconds;
+            return Mathf.Max(ladder, Mathf.FloorToInt((float)(ladder + (gapRate - ladder) * share)));
+        }
+
         /// <summary>Sell value of a gathered item unlocked at <paramref name="level"/>: TierValue, eased between tiers.</summary>
         public static int GatheringValueAt(int level)
         {
@@ -100,10 +130,11 @@ namespace Pachari.Editor
         // Art/Icons/item_<id>.png, drawn by Art/Icons/build_icons.py in Blender.
         private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
         {
-            ("mining", "Mine", new[] { "Stone", "Copper Ore", "Coal", "Tin Ore", "Iron Ore", "Quartz", "Silver Ore",
-                "Obsidian", "Gold Ore", "Bloodstone", "Cobalt Ore", "Voidstone", "Starmetal Ore", "Aetherite Ore" }),
-            ("woodcutting", "Chop", new[] { "Pine Logs", "Willow Logs", "Birch Logs", "Elm Logs", "Oak Logs", "Yew Logs",
-                "Maple Logs", "Blackthorn Logs", "Ash Logs", "Redwood Logs", "Cedar Logs", "Ghostwood Logs",
+            // null: a tier whose item was retired (RetiredItems); the others keep their levels.
+            ("mining", "Mine", new[] { "Stone", "Copper Ore", "Coal", null, "Iron Ore", "Quartz", "Silver Ore",
+                "Obsidian", null, "Bloodstone", "Cobalt Ore", null, "Starmetal Ore", "Aetherite Ore" }),
+            ("woodcutting", "Chop", new[] { "Pine Logs", null, "Birch Logs", null, "Oak Logs", "Yew Logs",
+                "Maple Logs", null, "Ash Logs", "Redwood Logs", "Cedar Logs", null,
                 "Ironwood Logs", "Elderwood Logs" }),
             ("fishing", "Catch", new[] { "Raw Minnow", "Raw Perch", "Raw Trout", "Raw Carp", "Raw Bass", "Raw Eel",
                 "Raw Salmon", "Raw Catfish", "Raw Pike", "Raw Sturgeon", "Raw Tuna", "Raw Marlin", "Raw Swordfish",
@@ -118,18 +149,13 @@ namespace Pachari.Editor
         // HuntingLeatherworkingGenerator.
         private static readonly (string skillId, int level, string item, string action)[] ExtraGathering =
         {
-            ("mining", 3, "Lead Ore", "Mine Lead Ore"),
             ("mining", 8, "Uncut Jade", "Mine Jade Vein"),
-            ("mining", 24, "Zinc Ore", "Mine Zinc Ore"),
             ("mining", 31, "Uncut Amethyst", "Mine Amethyst Vein"),
-            ("mining", 38, "Platinum Ore", "Mine Platinum Ore"),
             ("mining", 46, "Uncut Topaz", "Mine Topaz Vein"),
             ("mining", 53, "Uncut Sapphire", "Mine Sapphire Vein"),
-            ("mining", 61, "Moonsilver Ore", "Mine Moonsilver Ore"),
             ("mining", 68, "Uncut Emerald", "Mine Emerald Vein"),
             ("mining", 76, "Uncut Ruby", "Mine Ruby Vein"),
             ("mining", 85, "Uncut Diamond", "Mine Diamond Vein"),
-            ("mining", 95, "Celestium Ore", "Mine Celestium Ore"),
 
             ("woodcutting", 8, "Hazel Sticks", "Cut Hazel Bush"),
             ("woodcutting", 24, "Juniper Sticks", "Cut Juniper Bush"),
@@ -175,7 +201,7 @@ namespace Pachari.Editor
                 if (id == skillId)
                     for (int tier = 0; tier < items.Length; tier++)
                         // "Mine Iron Ore" reads well; drop "Raw " and " Logs" for shorter action names.
-                        yield return (TierLevels[tier], items[tier],
+                        if (items[tier] != null) yield return (TierLevels[tier], items[tier],
                             $"{verb} {items[tier].Replace("Raw ", "").Replace(" Logs", "")}");
             foreach (var (id, level, item, action) in ExtraGathering)
                 if (id == skillId) yield return (level, item, action);
@@ -228,7 +254,7 @@ namespace Pachari.Editor
                     }
 
                     string actionPath = $"{actionFolder}/{actionName}.asset";
-                    int xp = GatheringXpAt(level);
+                    int xp = GatheringXpFor(skillId, level);
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
                     if (action == null)
                     {
@@ -247,7 +273,8 @@ namespace Pachari.Editor
                 }
 
                 // Keep hand-made actions too, after the generated tiers.
-                var merged = actions.Concat(skill.Actions.Where(a => a != null && !actions.Contains(a)))
+                var merged = actions.Concat(skill.Actions.Where(a => a != null && !actions.Contains(a) &&
+                        !ProgressionContentGenerator.UsesRetiredItem(a)))
                     .OrderBy(a => a.RequiredLevel).ToList();
                 skill.EditorSetActions(merged);
                 EditorUtility.SetDirty(skill);
@@ -273,7 +300,7 @@ namespace Pachari.Editor
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(
                         $"{ActionsFolder}/{skill.DisplayName}/{actionName}.asset");
                     if (action == null) continue;
-                    action.EditorSetBalance(level, ActionSeconds, GatheringXpAt(level));
+                    action.EditorSetBalance(level, ActionSeconds, GatheringXpFor(skillId, level));
                     EditorUtility.SetDirty(action);
                     updated++;
                 }

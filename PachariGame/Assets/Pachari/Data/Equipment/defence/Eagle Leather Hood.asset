@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eagle_leather_hood
   displayName: Eagle Leather Hood
+  rarity: 
+  description: 
   baseValue: 85
   icon: {fileID: 2800000, guid: 7e1cfe24027a8d249b11f13892fabcbe, type: 3}
   equipmentSkillId: defence

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pine_spear
   displayName: Pine Spear
+  rarity: 
+  description: 
   baseValue: 10
   icon: {fileID: 2800000, guid: cb988b094dcf3c24ca02a6f703dcf229, type: 3}
   equipmentSkillId: melee

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pig_leather_body
   displayName: Pig Leather Body
+  rarity: 
+  description: 
   baseValue: 30
   icon: {fileID: 2800000, guid: 62e6329e6f968bd46b5aabc7ca5bb197, type: 3}
   equipmentSkillId: defence

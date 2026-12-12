@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: oak_crossbow
   displayName: Oak Crossbow
+  rarity: 
+  description: 
   baseValue: 54
   icon: {fileID: 2800000, guid: 8d3e7d493f3bf33439a1fef8fcd01434, type: 3}
   equipmentSkillId: ranged

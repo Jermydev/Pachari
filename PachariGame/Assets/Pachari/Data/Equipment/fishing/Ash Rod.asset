@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ash_rod
   displayName: Ash Rod
+  rarity: 
+  description: 
   baseValue: 124
   icon: {fileID: 2800000, guid: 90ec71ec74e54a489c0d23b2690edc3a, type: 3}
   equipmentSkillId: fishing

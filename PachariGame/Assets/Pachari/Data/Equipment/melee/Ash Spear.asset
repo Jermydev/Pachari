@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ash_spear
   displayName: Ash Spear
+  rarity: 
+  description: 
   baseValue: 74
   icon: {fileID: 2800000, guid: c0dc98c3c9c23544386e1eb22441806d, type: 3}
   equipmentSkillId: melee

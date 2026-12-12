@@ -15,15 +15,15 @@ MonoBehaviour:
   id: woodworking.maple_bow
   displayName: Carve Maple Bow
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 35
+  requiredLevel: 40
   duration: 3
-  xp: 38
+  xp: 48
   item: {fileID: 11400000, guid: 51cb4c5c3a4ab384f939eda11dbcc8ea, type: 2}
   quantity: 1
   ingredients:
   - item: {fileID: 11400000, guid: fc9054740a0e23443b3f6bfbe64f1cf2, type: 2}
     quantity: 8
-  - item: {fileID: 11400000, guid: 9baa014b09d1f1743ae2db200f70d286, type: 2}
+  - item: {fileID: 11400000, guid: ba7566832a8b73044b16c3ee31b1e05e, type: 2}
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0

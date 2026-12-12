@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.yew_spear
   displayName: Carve Yew Spear
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 27
+  requiredLevel: 30
   duration: 3
   xp: 30
   item: {fileID: 11400000, guid: 3801acb3a43641d4d9fe17b759478460, type: 2}

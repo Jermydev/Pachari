@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: sumac_shortbow
   displayName: Sumac Shortbow
+  rarity: 
+  description: 
   baseValue: 98
   icon: {fileID: 2800000, guid: 016cdea892593bb468c0c97b326b1e13, type: 3}
   equipmentSkillId: ranged

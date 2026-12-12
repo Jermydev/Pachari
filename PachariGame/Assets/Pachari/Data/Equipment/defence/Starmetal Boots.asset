@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starmetal_boots
   displayName: Starmetal Boots
+  rarity: 
+  description: 
   baseValue: 140
   icon: {fileID: 2800000, guid: 8d31d42ff64f226429cd00e082aa8cab, type: 3}
   equipmentSkillId: defence

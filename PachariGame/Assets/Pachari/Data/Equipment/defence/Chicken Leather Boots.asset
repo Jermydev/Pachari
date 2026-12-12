@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: chicken_leather_boots
   displayName: Chicken Leather Boots
+  rarity: 
+  description: 
   baseValue: 10
   icon: {fileID: 2800000, guid: 3a3bba53aaa3fec4cb0f2a11dc7bd918, type: 3}
   equipmentSkillId: defence

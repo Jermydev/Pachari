@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ruby_ring
   displayName: Ruby Ring
+  rarity: 
+  description: 
   baseValue: 318
   icon: {fileID: 2800000, guid: adbf0794e4970d846b16b15e083271e0, type: 3}
   equipmentSkillId: any

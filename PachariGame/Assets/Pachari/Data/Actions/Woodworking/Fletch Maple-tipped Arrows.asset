@@ -15,9 +15,9 @@ MonoBehaviour:
   id: woodworking.maple_arrows
   displayName: Fletch Maple-tipped Arrows
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 35
+  requiredLevel: 40
   duration: 3
-  xp: 38
+  xp: 48
   item: {fileID: 11400000, guid: e51e3524235057847a138c2db558c6cd, type: 2}
   quantity: 15
   ingredients:

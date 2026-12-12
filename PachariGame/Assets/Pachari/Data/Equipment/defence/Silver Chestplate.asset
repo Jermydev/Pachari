@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: silver_chestplate
   displayName: Silver Chestplate
+  rarity: 
+  description: 
   baseValue: 68
   icon: {fileID: 2800000, guid: 81f8bb84e7e603045899c53476607a7e, type: 3}
   equipmentSkillId: defence

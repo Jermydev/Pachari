@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: fox_leather_body
   displayName: Fox Leather Body
+  rarity: 
+  description: 
   baseValue: 68
   icon: {fileID: 2800000, guid: 7d6a26e48f43f62408523907b9ad926c, type: 3}
   equipmentSkillId: defence

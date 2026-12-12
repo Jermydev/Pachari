@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_bow
   displayName: Starwood Longbow
+  rarity: 
+  description: 
   baseValue: 300
   icon: {fileID: 2800000, guid: 02b8eebb95a639542b3731fc7080b1e3, type: 3}
   equipmentSkillId: ranged

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: fishing_tool_kit
   displayName: Moonlit Rod
+  rarity: 
+  description: 
   baseValue: 14
   icon: {fileID: 2800000, guid: a20664d4fb3720842bcbd0f25e1d4968, type: 3}
   equipmentSkillId: fishing

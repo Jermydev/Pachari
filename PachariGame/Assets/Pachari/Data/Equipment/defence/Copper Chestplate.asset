@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: copper_chestplate
   displayName: Copper Chestplate
+  rarity: 
+  description: 
   baseValue: 20
   icon: {fileID: 2800000, guid: 111561a8ad9e96d42817b41ba66c948a, type: 3}
   equipmentSkillId: defence

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: elderwood_spear
   displayName: Elderwood Spear
+  rarity: 
+  description: 
   baseValue: 114
   icon: {fileID: 2800000, guid: 35f11c79ece642749940c5c562f7cb37, type: 3}
   equipmentSkillId: melee

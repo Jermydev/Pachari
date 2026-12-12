@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: holly_shortbow
   displayName: Holly Shortbow
+  rarity: 
+  description: 
   baseValue: 62
   icon: {fileID: 2800000, guid: 154bbe6ec41aada44a5ab86f7b057afd, type: 3}
   equipmentSkillId: ranged

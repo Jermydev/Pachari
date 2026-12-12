@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: elderwood_bow
   displayName: Elderwood Bow
+  rarity: 
+  description: 
   baseValue: 129
   icon: {fileID: 2800000, guid: fdbfc76ec8423994a8c4a08ba6176137, type: 3}
   equipmentSkillId: ranged

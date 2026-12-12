@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cow_leather_hood
   displayName: Cow Leather Hood
+  rarity: 
+  description: 
   baseValue: 42
   icon: {fileID: 2800000, guid: 2a8acd616980810419b04925ab654f02, type: 3}
   equipmentSkillId: defence

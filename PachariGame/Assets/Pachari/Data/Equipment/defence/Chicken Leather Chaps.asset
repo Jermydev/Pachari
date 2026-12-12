@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: chicken_leather_chaps
   displayName: Chicken Leather Chaps
+  rarity: 
+  description: 
   baseValue: 12
   icon: {fileID: 2800000, guid: 83611e098662d5b43974797c43e7ef85, type: 3}
   equipmentSkillId: defence

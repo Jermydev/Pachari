@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moose_leather_body
   displayName: Moose Leather Body
+  rarity: 
+  description: 
   baseValue: 100
   icon: {fileID: 2800000, guid: a9f44f9f7fabf2f4a9a12dc98440c2a0, type: 3}
   equipmentSkillId: defence

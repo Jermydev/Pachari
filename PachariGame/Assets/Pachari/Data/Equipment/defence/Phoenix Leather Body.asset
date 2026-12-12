@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: phoenix_leather_body
   displayName: Phoenix Leather Body
+  rarity: 
+  description: 
   baseValue: 118
   icon: {fileID: 2800000, guid: efd88ce69beed264fa6fb2a0c9d4daaf, type: 3}
   equipmentSkillId: defence

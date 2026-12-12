@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cooked_pike
   displayName: Cooked Pike
+  rarity: 
+  description: 
   baseValue: 8
   icon: {fileID: 2800000, guid: bd1eaf2598d510346a1f6a84c4087fce, type: 3}
   equipmentSkillId: 

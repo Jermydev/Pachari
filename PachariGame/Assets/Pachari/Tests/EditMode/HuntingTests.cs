@@ -75,7 +75,7 @@ namespace Pachari.Tests
         {
             var woodworking = Database().Get("woodworking");
             var arrows = woodworking.Actions.Where(a => a.Category == "Arrows").OrderBy(a => a.RequiredLevel).ToList();
-            Assert.AreEqual(16, arrows.Count);
+            Assert.AreEqual(12, arrows.Count);
             int lastBird = -1;
             foreach (var arrow in arrows)
             {

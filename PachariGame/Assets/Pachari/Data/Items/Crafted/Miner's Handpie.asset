@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: miners_handpie
   displayName: Miner's Handpie
+  rarity: 
+  description: 
   baseValue: 52
   icon: {fileID: 2800000, guid: e5c0e0dca6eb72549ba6cef37c523873, type: 3}
   equipmentSkillId: 

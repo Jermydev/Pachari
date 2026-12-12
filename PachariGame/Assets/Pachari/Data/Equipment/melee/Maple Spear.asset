@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: maple_spear
   displayName: Maple Spear
+  rarity: 
+  description: 
   baseValue: 58
   icon: {fileID: 2800000, guid: 42fd8a8c77fc6ab4f8bc9a209cfa8c4b, type: 3}
   equipmentSkillId: melee
@@ -21,12 +23,12 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
-  requiredSkillLevel: 35
+  requiredSkillLevel: 40
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 15
+  combatPower: 17
   combatGuard: 0

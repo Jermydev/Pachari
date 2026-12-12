@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.yew_bow
   displayName: Carve Yew Bow
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 27
+  requiredLevel: 30
   duration: 3
   xp: 30
   item: {fileID: 11400000, guid: 0b413d4a6239cc74ebe5bd56c339febb, type: 2}

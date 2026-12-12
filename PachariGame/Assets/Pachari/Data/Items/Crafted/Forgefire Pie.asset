@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: forgefire_pie
   displayName: Forgefire Pie
+  rarity: 
+  description: 
   baseValue: 72
   icon: {fileID: 2800000, guid: 6189734062607b04a98c9e51681d3990, type: 3}
   equipmentSkillId: 

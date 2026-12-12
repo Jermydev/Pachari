@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: phoenix_leather_boots
   displayName: Phoenix Leather Boots
+  rarity: 
+  description: 
   baseValue: 114
   icon: {fileID: 2800000, guid: b30d540cc37345f4ab714fdff4974c65, type: 3}
   equipmentSkillId: defence

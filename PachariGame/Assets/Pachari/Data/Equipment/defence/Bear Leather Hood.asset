@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: bear_leather_hood
   displayName: Bear Leather Hood
+  rarity: 
+  description: 
   baseValue: 74
   icon: {fileID: 2800000, guid: ac2b60e73d4a6f643875bdb2dabacb70, type: 3}
   equipmentSkillId: defence

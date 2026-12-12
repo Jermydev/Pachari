@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: rough_bow
   displayName: Roughwood Bow
+  rarity: 
+  description: 
   baseValue: 12
   icon: {fileID: 2800000, guid: 51f06ad6fcfbe204189fe0609f7ceb70, type: 3}
   equipmentSkillId: ranged

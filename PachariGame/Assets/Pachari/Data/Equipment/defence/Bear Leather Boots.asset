@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: bear_leather_boots
   displayName: Bear Leather Boots
+  rarity: 
+  description: 
   baseValue: 74
   icon: {fileID: 2800000, guid: b73b9cbcf7267e1428f1dd03580c137f, type: 3}
   equipmentSkillId: defence

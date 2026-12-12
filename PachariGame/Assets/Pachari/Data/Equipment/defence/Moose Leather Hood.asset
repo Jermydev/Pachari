@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moose_leather_hood
   displayName: Moose Leather Hood
+  rarity: 
+  description: 
   baseValue: 96
   icon: {fileID: 2800000, guid: 9e5d9c66d4193014189246a235c07ce6, type: 3}
   equipmentSkillId: defence

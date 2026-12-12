@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: steel_sword
   displayName: Steel Sword
+  rarity: 
+  description: 
   baseValue: 56
   icon: {fileID: 2800000, guid: 19b73e77323cf9c4f90abdd92115ecad, type: 3}
   equipmentSkillId: melee
@@ -21,12 +23,12 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
-  requiredSkillLevel: 40
+  requiredSkillLevel: 30
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 17
+  combatPower: 14
   combatGuard: 0

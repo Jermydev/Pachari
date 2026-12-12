@@ -15,9 +15,9 @@ MonoBehaviour:
   id: woodworking.maple_crossbow
   displayName: Assemble Maple Crossbow
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 35
+  requiredLevel: 40
   duration: 3
-  xp: 41
+  xp: 51
   item: {fileID: 11400000, guid: bc4ee1bb38df01841be7328d63bf8933, type: 2}
   quantity: 1
   ingredients:
@@ -25,7 +25,7 @@ MonoBehaviour:
     quantity: 6
   - item: {fileID: 11400000, guid: a1b927cebe3c69041a282c86306ef228, type: 2}
     quantity: 2
-  - item: {fileID: 11400000, guid: 9baa014b09d1f1743ae2db200f70d286, type: 2}
+  - item: {fileID: 11400000, guid: ba7566832a8b73044b16c3ee31b1e05e, type: 2}
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0

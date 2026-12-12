@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: willow_rod
   displayName: Willow Rod
+  rarity: 
+  description: 
   baseValue: 28
   icon: {fileID: 2800000, guid: 555b3173c22c48a1b301fa3359bebb36, type: 3}
   equipmentSkillId: fishing

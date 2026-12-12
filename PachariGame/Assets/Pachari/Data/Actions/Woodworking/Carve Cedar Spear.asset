@@ -15,9 +15,9 @@ MonoBehaviour:
   id: woodworking.cedar_spear
   displayName: Carve Cedar Spear
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 65
+  requiredLevel: 70
   duration: 3
-  xp: 104
+  xp: 136
   item: {fileID: 11400000, guid: 8c6f9e258e5203a4e94e32533324ffe0, type: 2}
   quantity: 1
   ingredients:

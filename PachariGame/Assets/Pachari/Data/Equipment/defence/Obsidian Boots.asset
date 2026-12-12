@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: obsidian_boots
   displayName: Obsidian Boots
+  rarity: 
+  description: 
   baseValue: 80
   icon: {fileID: 2800000, guid: 9f56b3b0ae92ce249b4e6966845911a1, type: 3}
   equipmentSkillId: defence

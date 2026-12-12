@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ironwood_staff
   displayName: Ironwood Staff
+  rarity: 
+  description: 
   baseValue: 120
   icon: {fileID: 2800000, guid: b8462cbac8c747146b0be913e08d6466, type: 3}
   equipmentSkillId: magic

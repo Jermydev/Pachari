@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cobalt_leggings
   displayName: Cobalt Leggings
+  rarity: 
+  description: 
   baseValue: 116
   icon: {fileID: 2800000, guid: 8312c17bc6480c144b95af2a13ecec5f, type: 3}
   equipmentSkillId: defence

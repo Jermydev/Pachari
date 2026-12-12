@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: bloodstone_chestplate
   displayName: Bloodstone Chestplate
+  rarity: 
+  description: 
   baseValue: 104
   icon: {fileID: 2800000, guid: 22e6f8c19c544d04b87baf96d4685ac3, type: 3}
   equipmentSkillId: defence

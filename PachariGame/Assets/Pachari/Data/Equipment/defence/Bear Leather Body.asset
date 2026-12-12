@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: bear_leather_body
   displayName: Bear Leather Body
+  rarity: 
+  description: 
   baseValue: 78
   icon: {fileID: 2800000, guid: 8233da50d7493f5478fd70834b277fdc, type: 3}
   equipmentSkillId: defence

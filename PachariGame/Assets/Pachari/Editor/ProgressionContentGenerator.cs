@@ -379,7 +379,7 @@ namespace Pachari.Editor
             var tideSerpent = Foe("tide_serpent", "Tide Serpent", 47, 306, 18, 7, 10, CombatDamageType.Ranged, CombatDamageType.Melee,
                 CombatDamageType.Ranged, 3.1f, 476, "marsh_wolf", new[] { new CombatDropDefinition(stormglass, 68, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 16) });
             var thornTreant = Foe("thorn_treant", "Thorn Treant", 52, 338, 19, 13, 7, CombatDamageType.Earth, CombatDamageType.Fire,
-                CombatDamageType.Earth, 3.8f, 560, "cave_troll", new[] { new CombatDropDefinition(ItemFrom(itemIndex, "ghostwood_logs"), 58, 1, 3), new CombatDropDefinition(starCore, 8) });
+                CombatDamageType.Earth, 3.8f, 560, "cave_troll", new[] { new CombatDropDefinition(ItemFrom(itemIndex, "redwood_logs"), 58, 1, 3), new CombatDropDefinition(starCore, 8) });
             var moonStag = Foe("moon_stag", "Moonlit Stag", 58, 372, 20, 8, 12, CombatDamageType.Magic, CombatDamageType.Melee,
                 CombatDamageType.Magic, 3.3f, 680, "marsh_wolf", new[] { new CombatDropDefinition(stormglass, 52), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal"), 48, 1, 3) });
             var obsidianGolem = Foe("obsidian_golem", "Obsidian Golem", 62, 410, 21, 18, 9, CombatDamageType.Earth, CombatDamageType.Magic,
@@ -430,7 +430,7 @@ namespace Pachari.Editor
                 new[] { new CombatDropDefinition(stormglass, 100, 3, 8), new CombatDropDefinition(dungeonCoin, 100, 90, 180), new CombatDropDefinition(moonfang, 4) }),
             new DungeonDefinition("spiritwood_hollow", "Spiritwood Hollow", 60, "A sacred grove guarded by treants and the moonlit stag.",
                 new[] { new DungeonWaveDefinition(thornTreant, 2), new DungeonWaveDefinition(moonStag, 1), new DungeonWaveDefinition(thornTreant, 1) },
-                new[] { new CombatDropDefinition(starCore, 45), new CombatDropDefinition(ItemFrom(itemIndex, "ghostwood_logs"), 100, 4, 12), new CombatDropDefinition(moonfang, 5) }),
+                new[] { new CombatDropDefinition(starCore, 45), new CombatDropDefinition(ItemFrom(itemIndex, "redwood_logs"), 100, 4, 12), new CombatDropDefinition(moonfang, 5) }),
             new DungeonDefinition("void_citadel", "Void Citadel", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
                 new[] { new DungeonWaveDefinition(blackguard, 2), new DungeonWaveDefinition(duskWraith, 1), new DungeonWaveDefinition(voidStalker, 1), new DungeonWaveDefinition(nightDrake, 1) },
                 new[] { new CombatDropDefinition(voidEssence, 100, 3, 10), new CombatDropDefinition(dragonScale, 45, 1, 3), new CombatDropDefinition(moonfang, 6) }),
@@ -539,6 +539,7 @@ namespace Pachari.Editor
 
         private static ItemDefinition GetItem(string id, string name, int value, Dictionary<string, ItemDefinition> index)
         {
+            if (Pachari.Game.RetiredItems.Contains(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
             if (index.TryGetValue(id, out var existing)) return existing;
             string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : id.EndsWith("_seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id) ? $"{ItemsRoot}/Farming" : $"{ItemsRoot}/Crafted";
             EnsureFolder(folder);
@@ -563,6 +564,7 @@ namespace Pachari.Editor
         private static ItemDefinition GetGear(string id, string name, string skillId, EquipmentSlot slot, int xp, int speed,
             int yield, int value, Dictionary<string, ItemDefinition> index)
         {
+            if (Pachari.Game.RetiredItems.Contains(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
             if (index.TryGetValue(id, out var existing)) return existing;
             string folder = $"{GearRoot}/{skillId}";
             EnsureFolder(folder);

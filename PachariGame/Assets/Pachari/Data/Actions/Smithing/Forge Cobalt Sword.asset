@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.cobalt_sword
   displayName: Forge Cobalt Sword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 80
+  requiredLevel: 70
   duration: 3
   xp: 160
   item: {fileID: 11400000, guid: cd62d91681fdec340a145c502b556fe3, type: 2}

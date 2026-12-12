@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cow_leather_boots
   displayName: Cow Leather Boots
+  rarity: 
+  description: 
   baseValue: 42
   icon: {fileID: 2800000, guid: 36df1af5c02c5a342a89cfc2e2fc7fd2, type: 3}
   equipmentSkillId: defence

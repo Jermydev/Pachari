@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: deer_leather_chaps
   displayName: Deer Leather Chaps
+  rarity: 
+  description: 
   baseValue: 55
   icon: {fileID: 2800000, guid: 74ba19f2a375fa94aa02414125923994, type: 3}
   equipmentSkillId: defence

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: stone_boots
   displayName: Stone Boots
+  rarity: 
+  description: 
   baseValue: 8
   icon: {fileID: 2800000, guid: b3f4d34554f4ee5488edd9609d8d7165, type: 3}
   equipmentSkillId: defence

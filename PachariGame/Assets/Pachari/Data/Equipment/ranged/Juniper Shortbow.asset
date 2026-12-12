@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: juniper_shortbow
   displayName: Juniper Shortbow
+  rarity: 
+  description: 
   baseValue: 53
   icon: {fileID: 2800000, guid: f9a78e2abaac4dc4abc04678afe41195, type: 3}
   equipmentSkillId: ranged

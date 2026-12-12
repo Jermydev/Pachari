@@ -221,6 +221,27 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void RetiredItemsInAnOldSaveAreSoldOnLoad()
+        {
+            var save = new SaveData { profileName = "Retired Test", createdUtcTicks = System.DateTime.UtcNow.Ticks, gold = 100 };
+            save.items.Add(new ItemCountEntry { id = "lead_ore", count = 728 });
+            save.items.Add(new ItemCountEntry { id = "gold_bar", count = 2 });
+            save.items.Add(new ItemCountEntry { id = "copper_ore", count = 5 });
+            save.equipment.Add(new EquipmentEntry { skillId = "ranged", slot = EquipmentSlot.Tool, itemId = "willow_bow" });
+            var session = GameSession.FromSave(0, save, database);
+            long expected = 100 + 728 * RetiredItems.ValueOf("lead_ore") + 2 * RetiredItems.ValueOf("gold_bar")
+                + RetiredItems.ValueOf("willow_bow");
+            Assert.AreEqual(expected, session.Gold);
+            Assert.AreEqual(0, session.Inventory.Count("lead_ore"));
+            Assert.AreEqual(0, session.Inventory.Count("gold_bar"));
+            Assert.AreEqual(5, session.Inventory.Count("copper_ore"), "kept items stay in the bank");
+            Assert.IsFalse(session.Equipment.All.Any(e => e.itemId == "willow_bow"));
+            // The converted save no longer mentions them.
+            var resaved = session.ToSaveData(System.DateTime.UtcNow);
+            Assert.IsFalse(resaved.items.Any(e => RetiredItems.Contains(e.id)));
+        }
+
+        [Test]
         public void MerchantCharmHasLimitedStockAndChargesItsListedGoldPrice()
         {
             var save = new SaveData

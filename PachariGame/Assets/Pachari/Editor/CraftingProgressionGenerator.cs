@@ -29,19 +29,16 @@ namespace Pachari.Editor
             { this.name = name; this.itemId = itemId; this.barId = barId; this.level = level; }
         }
 
+        // Only the metals the 10-level gear tiers use (see RetiredItems for the ones taken out).
         private static readonly CraftTier[] SmithingBars =
         {
             new("Copper", "copper_ore", "copper_bar", 5),
-            new("Tin", "tin_ore", "tin_bar", 15),
-            new("Bronze", "", "bronze_bar", 20),
             new("Iron", "iron_ore", "iron_bar", 20),
             new("Steel", "iron_bar", "steel_bar", 27),
             new("Silver", "silver_ore", "silver_bar", 35),
             new("Obsidian", "obsidian", "obsidian_bar", 42),
-            new("Gold", "gold_ore", "gold_bar", 50),
             new("Bloodstone", "bloodstone", "bloodstone_bar", 57),
             new("Cobalt", "cobalt_ore", "cobalt_bar", 65),
-            new("Voidstone", "voidstone", "voidstone_bar", 72),
             new("Starmetal", "starmetal_ore", "starmetal_bar", 80),
             new("Aetherite", "aetherite_ore", "aetherite_bar", 90),
         };
@@ -62,34 +59,61 @@ namespace Pachari.Editor
             (90, "Aetherite",  "phoenix", "manticore", null)
         };
 
-        // Preserve sword unlocks and the original material stat curve.
+        // Swords share the armour milestones (1, 10, 20 ... 90) plus Starforged at 99. The array
+        // order is the armour stat curve, so it stays as it was; the level here is unused.
         private static readonly CraftTier[] GearTiers =
         {
             new("Stone", "stone", "", 1),
-            new("Copper", "copper_bar", "copper_bar", 8),
-            new("Bronze", "bronze_bar", "bronze_bar", 20),
-            new("Iron", "iron_bar", "iron_bar", 30),
-            new("Steel", "steel_bar", "steel_bar", 40),
-            new("Silver", "silver_bar", "silver_bar", 50),
-            new("Obsidian", "obsidian_bar", "obsidian_bar", 57),
-            new("Gold", "gold_bar", "gold_bar", 65),
-            new("Bloodstone", "bloodstone_bar", "bloodstone_bar", 72),
-            new("Cobalt", "cobalt_bar", "cobalt_bar", 80),
-            new("Voidstone", "voidstone_bar", "voidstone_bar", 88),
-            new("Starmetal", "starmetal_bar", "starmetal_bar", 92),
-            new("Aetherite", "aetherite_bar", "aetherite_bar", 96),
+            new("Copper", "copper_bar", "copper_bar", 10),
+            new("Bronze", "bronze_bar", "bronze_bar", 0),      // retired: keeps the curve's place
+            new("Iron", "iron_bar", "iron_bar", 20),
+            new("Steel", "steel_bar", "steel_bar", 30),
+            new("Silver", "silver_bar", "silver_bar", 40),
+            new("Obsidian", "obsidian_bar", "obsidian_bar", 50),
+            new("Gold", "gold_bar", "gold_bar", 0),            // retired
+            new("Bloodstone", "bloodstone_bar", "bloodstone_bar", 60),
+            new("Cobalt", "cobalt_bar", "cobalt_bar", 70),
+            new("Voidstone", "voidstone_bar", "voidstone_bar", 0), // retired
+            new("Starmetal", "starmetal_bar", "starmetal_bar", 80),
+            new("Aetherite", "aetherite_bar", "aetherite_bar", 90),
             new("Starforged", "aetherite_bar", "starforged_bar", 99),
         };
 
+        // Sword attack by unlock level, from the old sword ladder (Stone 1 ... Starforged 99), so a
+        // sword is as strong as the old ones around its level were.
+        private static readonly (int level, int power)[] SwordCurve =
+        {
+            (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
+            (72, 29), (80, 32), (88, 35), (92, 38), (96, 41), (99, 44),
+        };
+
+        private static int SwordPower(int level)
+        {
+            if (level <= SwordCurve[0].level) return SwordCurve[0].power;
+            for (int i = 1; i < SwordCurve.Length; i++)
+                if (level <= SwordCurve[i].level)
+                {
+                    var (l0, p0) = SwordCurve[i - 1];
+                    var (l1, p1) = SwordCurve[i];
+                    return Mathf.RoundToInt(Mathf.Lerp(p0, p1, (level - l0) / (float)(l1 - l0)));
+                }
+            return SwordCurve[SwordCurve.Length - 1].power;
+        }
+
+        // One wood per 10-level tier. The logs keep their Woodcutting level; the weapons made
+        // from them unlock at the tier. Stats follow the level (TierPosition), as before.
         private static readonly CraftTier[] WoodTiers =
         {
-            new("Pine", "pine_logs", "", 1), new("Willow", "willow_logs", "stone", 5),
-            new("Birch", "birch_logs", "copper_bar", 10), new("Elm", "elm_logs", "bronze_bar", 15),
-            new("Oak", "oak_logs", "iron_bar", 20), new("Yew", "yew_logs", "steel_bar", 27),
-            new("Maple", "maple_logs", "silver_bar", 35), new("Blackthorn", "blackthorn_logs", "obsidian_bar", 42),
-            new("Ash", "ash_logs", "gold_bar", 50), new("Redwood", "redwood_logs", "bloodstone_bar", 57),
-            new("Cedar", "cedar_logs", "cobalt_bar", 65), new("Ghostwood", "ghostwood_logs", "voidstone_bar", 72),
-            new("Ironwood", "ironwood_logs", "starmetal_bar", 80), new("Elderwood", "elderwood_logs", "aetherite_bar", 90),
+            new("Pine", "pine_logs", "", 1),
+            new("Birch", "birch_logs", "copper_bar", 10),
+            new("Oak", "oak_logs", "iron_bar", 20),
+            new("Yew", "yew_logs", "steel_bar", 30),
+            new("Maple", "maple_logs", "silver_bar", 40),
+            new("Ash", "ash_logs", "obsidian_bar", 50),
+            new("Redwood", "redwood_logs", "bloodstone_bar", 60),
+            new("Cedar", "cedar_logs", "cobalt_bar", 70),
+            new("Ironwood", "ironwood_logs", "starmetal_bar", 80),
+            new("Elderwood", "elderwood_logs", "aetherite_bar", 90),
             new("Starwood", "elderwood_logs", "starforged_bar", 99),
         };
 
@@ -137,7 +161,6 @@ namespace Pachari.Editor
             if (hunting != null) BuildHunting(hunting, itemIndex);
             BuildBars(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
-            BuildNewMetals(smith, Gear, Item, Action, Need);
             BuildJewellery(smith, itemIndex, Action, Need);
             BuildWoodworking(woodworking, Gear, Item, Action, Need, hunting != null);
             BuildStickBows(woodworking, Gear, Action, Need);
@@ -150,7 +173,8 @@ namespace Pachari.Editor
             {
                 // Replace our generated armour recipes so retired sets cannot
                 // reappear on regeneration. Keep item assets in the saved-game catalog.
-                var previous = skill.Actions.Where(a => a != null && !IsGeneratedArmour(skill.Id, a));
+                // Retired materials and gear go too, with every recipe that made or used them.
+                var previous = skill.Actions.Where(a => a != null && !IsGeneratedArmour(skill.Id, a) && !UsesRetiredItem(a));
                 var ordered = previous.Concat(crafted[skill.Id])
                     .GroupBy(a => a.Id).Select(g => g.First())
                     .OrderBy(a => CraftCategoryOrder(skill.Id, a.Category))
@@ -167,15 +191,13 @@ namespace Pachari.Editor
             {
                 var bar = item(tier.barId, $"{tier.name} Bar", 6 + tier.level / 3);
                 RecipeIngredient[] recipe;
-                if (tier.name == "Bronze")
-                    recipe = new[] { need("copper_bar", "Copper Bar"), need("tin_bar", "Tin Bar") };
-                else if (tier.name == "Steel")
+                if (tier.name == "Steel")
                     recipe = new[] { need("iron_bar", "Iron Bar"), need("coal", "Coal", 2) };
                 else
                 {
                     string oreName = tier.name switch
                     {
-                        "Obsidian" => "Obsidian", "Bloodstone" => "Bloodstone", "Voidstone" => "Voidstone",
+                        "Obsidian" => "Obsidian", "Bloodstone" => "Bloodstone",
                         "Starmetal" => "Starmetal Ore", "Aetherite" => "Aetherite Ore", _ => $"{tier.name} Ore",
                     };
                     recipe = new[] { need(tier.itemId, oreName, 2), need("coal", "Coal") };
@@ -189,6 +211,11 @@ namespace Pachari.Editor
             action(smith, "smithing.starforged_bar", "Forge Starforged Bar", 99, CraftXp[14] + 100,
                 starBar, "Smelting", 1, need("aetherite_bar", "Aetherite Bar", 2), need("starfall_core", "Starfall Core"));
         }
+
+        internal static bool UsesRetiredItem(SkillAction action) =>
+            (action.Item != null && Pachari.Game.RetiredItems.Contains(action.Item.Id)) ||
+            action.Ingredients.Any(i => i.item != null && Pachari.Game.RetiredItems.Contains(i.item.Id)) ||
+            action.Byproducts.Any(i => i.item != null && Pachari.Game.RetiredItems.Contains(i.item.Id));
 
         private static bool IsGeneratedArmour(string skill, SkillAction action)
         {
@@ -211,10 +238,12 @@ namespace Pachari.Editor
                 int armourLevel = ArmourTiers.FirstOrDefault(t => t.metal == tier.name).level;
                 string[] pieces = { "Helmet", "Chestplate", "Leggings", "Boots", "Sword" };
                 EquipmentSlot[] slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool };
+                if (tier.level == 0) continue; // retired metal
                 for (int p = 0; p < pieces.Length; p++)
                 {
                     if (p != 4 && armourLevel == 0) continue;
                     int unlock = p == 4 ? tier.level : armourLevel;
+                    if (p == 4) power = SwordPower(unlock) - 3;
                     string id;
                     if (tier.name == "Iron") id = pieces[p] switch
                     {
@@ -262,12 +291,14 @@ namespace Pachari.Editor
                 var bird = FeatherForLevel(level);
                 return recipe.Append(need(bird.FeatherId, bird.Feather, count)).ToArray();
             }
-            for (int i = 0; i < WoodTiers.Length - 1; i++)
+            for (int w = 0; w < WoodTiers.Length - 1; w++)
             {
-                var tier = WoodTiers[i];
+                var tier = WoodTiers[w];
                 string logsName = $"{tier.name} Logs";
                 string logsId = tier.itemId;
                 int level = tier.level;
+                // Stat step from the level, so the curve is the same as the old 14-wood ladder.
+                int i = Mathf.RoundToInt(PachariSetup.TierPosition(level));
                 string materialBar = tier.barId;
 
                 string bowId = i == 0 ? "rough_bow" : i == 4 ? "oak_bow" : $"{tier.name.ToLowerInvariant()}_bow";

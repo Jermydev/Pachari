@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: diamond_necklace
   displayName: Diamond Necklace
+  rarity: 
+  description: 
   baseValue: 552
   icon: {fileID: 2800000, guid: 35180c7a1b54e524d9426ea548b61828, type: 3}
   equipmentSkillId: combat

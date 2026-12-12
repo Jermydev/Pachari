@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starthorn_shortbow
   displayName: Starthorn Shortbow
+  rarity: 
+  description: 
   baseValue: 134
   icon: {fileID: 2800000, guid: efda5abe3f987834e9bcd7a794385a3b, type: 3}
   equipmentSkillId: ranged

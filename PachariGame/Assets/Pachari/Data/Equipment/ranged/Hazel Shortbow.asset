@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: hazel_shortbow
   displayName: Hazel Shortbow
+  rarity: 
+  description: 
   baseValue: 26
   icon: {fileID: 2800000, guid: e7e6bde92b3ad3f48a54c615b1f382f0, type: 3}
   equipmentSkillId: ranged

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cooked_tuna
   displayName: Cooked Tuna
+  rarity: 
+  description: 
   baseValue: 9
   icon: {fileID: 2800000, guid: a20bcc5ebac9d20479f2ac71627d9155, type: 3}
   equipmentSkillId: 

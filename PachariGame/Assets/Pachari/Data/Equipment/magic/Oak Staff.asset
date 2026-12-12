@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: oak_staff
   displayName: Oak Staff
+  rarity: 
+  description: 
   baseValue: 48
   icon: {fileID: 2800000, guid: 28a950751f06bb54082e78a509b9f156, type: 3}
   equipmentSkillId: magic

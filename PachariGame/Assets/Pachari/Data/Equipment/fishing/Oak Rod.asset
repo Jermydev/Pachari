@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: oak_rod
   displayName: Oak Rod
+  rarity: 
+  description: 
   baseValue: 70
   icon: {fileID: 2800000, guid: de38f33574b04d478a9a6c82a4e217d5, type: 3}
   equipmentSkillId: fishing

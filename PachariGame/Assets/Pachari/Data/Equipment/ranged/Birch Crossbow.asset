@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: birch_crossbow
   displayName: Birch Crossbow
+  rarity: 
+  description: 
   baseValue: 34
   icon: {fileID: 2800000, guid: bf8cd422c798fbe4b8b15ab8b414b4ff, type: 3}
   equipmentSkillId: ranged

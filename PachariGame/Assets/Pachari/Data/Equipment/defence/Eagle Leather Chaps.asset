@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eagle_leather_chaps
   displayName: Eagle Leather Chaps
+  rarity: 
+  description: 
   baseValue: 87
   icon: {fileID: 2800000, guid: e91a777021490ad4e91119cb955bdb9d, type: 3}
   equipmentSkillId: defence

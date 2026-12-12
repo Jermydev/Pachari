@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cow_leather_body
   displayName: Cow Leather Body
+  rarity: 
+  description: 
   baseValue: 46
   icon: {fileID: 2800000, guid: c11522341b9621a4781866d3dc04ddf4, type: 3}
   equipmentSkillId: defence

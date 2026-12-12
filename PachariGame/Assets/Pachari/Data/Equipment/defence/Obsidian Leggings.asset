@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: obsidian_leggings
   displayName: Obsidian Leggings
+  rarity: 
+  description: 
   baseValue: 80
   icon: {fileID: 2800000, guid: 61197a2f1cdfcc14bb11bcf9b17c708e, type: 3}
   equipmentSkillId: defence

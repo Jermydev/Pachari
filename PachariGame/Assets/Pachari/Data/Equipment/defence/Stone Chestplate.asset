@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: stone_chestplate
   displayName: Stone Chestplate
+  rarity: 
+  description: 
   baseValue: 8
   icon: {fileID: 2800000, guid: a7b177146bae98c4ca20aec5ae9833ce, type: 3}
   equipmentSkillId: defence

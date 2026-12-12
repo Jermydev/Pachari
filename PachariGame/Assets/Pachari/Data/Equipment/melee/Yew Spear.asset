@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: yew_spear
   displayName: Yew Spear
+  rarity: 
+  description: 
   baseValue: 50
   icon: {fileID: 2800000, guid: c7e1bc6ead6340b4a8bea0577876941a, type: 3}
   equipmentSkillId: melee
@@ -21,7 +23,7 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
-  requiredSkillLevel: 27
+  requiredSkillLevel: 30
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 

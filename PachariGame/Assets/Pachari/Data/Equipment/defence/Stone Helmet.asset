@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: stone_helmet
   displayName: Stone Helmet
+  rarity: 
+  description: 
   baseValue: 8
   icon: {fileID: 2800000, guid: 15900305c9de12c469cb4e97f18f97dd, type: 3}
   equipmentSkillId: defence

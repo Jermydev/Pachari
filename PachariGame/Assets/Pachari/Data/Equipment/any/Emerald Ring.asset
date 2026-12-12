@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: emerald_ring
   displayName: Emerald Ring
+  rarity: 
+  description: 
   baseValue: 234
   icon: {fileID: 2800000, guid: 8abf2fa98040bdc4a97fc2d8e97447e5, type: 3}
   equipmentSkillId: any

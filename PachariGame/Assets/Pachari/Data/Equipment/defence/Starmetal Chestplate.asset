@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starmetal_chestplate
   displayName: Starmetal Chestplate
+  rarity: 
+  description: 
   baseValue: 140
   icon: {fileID: 2800000, guid: 905899f1159610f43899a001b8c0fd4c, type: 3}
   equipmentSkillId: defence

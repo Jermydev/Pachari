@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: harvest_medley
   displayName: Harvest Medley
+  rarity: 
+  description: 
   baseValue: 42
   icon: {fileID: 2800000, guid: 484e130afb0eb4a4bb805e0f5d66ab67, type: 3}
   equipmentSkillId: 

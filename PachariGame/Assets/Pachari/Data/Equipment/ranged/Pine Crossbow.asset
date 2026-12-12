@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pine_crossbow
   displayName: Pine Crossbow
+  rarity: 
+  description: 
   baseValue: 14
   icon: {fileID: 2800000, guid: 6f719da43a251b249b89a7b193ccb4fa, type: 3}
   equipmentSkillId: ranged

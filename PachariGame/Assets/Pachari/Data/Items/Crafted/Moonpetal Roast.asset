@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moonpetal_roast
   displayName: Moonpetal Roast
+  rarity: 
+  description: 
   baseValue: 122
   icon: {fileID: 2800000, guid: 29085f7bfe193fc47bb87a6a9d672c9e, type: 3}
   equipmentSkillId: 

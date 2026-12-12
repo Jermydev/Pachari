@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: birch_bow
   displayName: Birch Bow
+  rarity: 
+  description: 
   baseValue: 30
   icon: {fileID: 2800000, guid: cb620ec57ae61334f8e87290d08dc816, type: 3}
   equipmentSkillId: ranged

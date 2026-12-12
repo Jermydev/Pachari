@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cobalt_boots
   displayName: Cobalt Boots
+  rarity: 
+  description: 
   baseValue: 116
   icon: {fileID: 2800000, guid: 917059f01c0ba2d41bd30b4f043bd254, type: 3}
   equipmentSkillId: defence

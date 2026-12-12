@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: aetherite_sword
   displayName: Aetherite Sword
+  rarity: 
+  description: 
   baseValue: 152
   icon: {fileID: 2800000, guid: 1105dcbdb2b036a48aef96a53e081093, type: 3}
   equipmentSkillId: melee
@@ -21,12 +23,12 @@ MonoBehaviour:
   skillXpBonusPercent: 4
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 1
-  requiredSkillLevel: 96
+  requiredSkillLevel: 90
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 41
+  combatPower: 36
   combatGuard: 0

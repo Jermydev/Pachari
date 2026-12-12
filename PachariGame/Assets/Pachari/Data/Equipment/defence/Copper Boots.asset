@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: copper_boots
   displayName: Copper Boots
+  rarity: 
+  description: 
   baseValue: 20
   icon: {fileID: 2800000, guid: f5eb0302e6ad8f349bc1b59d81e70dd1, type: 3}
   equipmentSkillId: defence

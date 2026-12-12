@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: silver_leggings
   displayName: Silver Leggings
+  rarity: 
+  description: 
   baseValue: 68
   icon: {fileID: 2800000, guid: 9f74067fe47738e47a0d5f10c9e0947b, type: 3}
   equipmentSkillId: defence

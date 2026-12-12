@@ -15,7 +15,7 @@ MonoBehaviour:
   id: woodworking.redwood_crossbow
   displayName: Assemble Redwood Crossbow
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
-  requiredLevel: 57
+  requiredLevel: 60
   duration: 3
   xp: 83
   item: {fileID: 11400000, guid: 27bbade518625424f9fb7b24524f15a9, type: 2}

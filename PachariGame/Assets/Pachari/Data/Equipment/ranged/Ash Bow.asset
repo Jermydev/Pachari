@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ash_bow
   displayName: Ash Bow
+  rarity: 
+  description: 
   baseValue: 84
   icon: {fileID: 2800000, guid: e66373587fa01f047acbb43e5336fcbd, type: 3}
   equipmentSkillId: ranged

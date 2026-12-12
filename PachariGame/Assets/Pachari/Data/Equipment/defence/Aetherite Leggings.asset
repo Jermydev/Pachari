@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: aetherite_leggings
   displayName: Aetherite Leggings
+  rarity: 
+  description: 
   baseValue: 152
   icon: {fileID: 2800000, guid: c14244262fe63154e97af41b0a6feab1, type: 3}
   equipmentSkillId: defence

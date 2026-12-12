@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: stone_sword
   displayName: Stone Sword
+  rarity: 
+  description: 
   baseValue: 8
   icon: {fileID: 2800000, guid: 269dc1c350a08df47911c398c6af4130, type: 3}
   equipmentSkillId: melee

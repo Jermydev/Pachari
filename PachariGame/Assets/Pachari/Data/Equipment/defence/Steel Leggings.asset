@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: steel_leggings
   displayName: Steel Leggings
+  rarity: 
+  description: 
   baseValue: 56
   icon: {fileID: 2800000, guid: da14e392cb845d744ac1dee3d0d8561d, type: 3}
   equipmentSkillId: defence

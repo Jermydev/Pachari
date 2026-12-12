@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pig_leather_hood
   displayName: Pig Leather Hood
+  rarity: 
+  description: 
   baseValue: 26
   icon: {fileID: 2800000, guid: 81e9e7e736d0c3f44b5a98e438fb1de7, type: 3}
   equipmentSkillId: defence

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cedar_staff
   displayName: Cedar Staff
+  rarity: 
+  description: 
   baseValue: 102
   icon: {fileID: 2800000, guid: 1fbf09568eb94bc4892e1f33c0029c1e, type: 3}
   equipmentSkillId: magic
@@ -21,12 +23,12 @@ MonoBehaviour:
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 1
-  requiredSkillLevel: 65
+  requiredSkillLevel: 70
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 22
+  combatPower: 24
   combatGuard: 0

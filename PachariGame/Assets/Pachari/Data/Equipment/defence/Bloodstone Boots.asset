@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: bloodstone_boots
   displayName: Bloodstone Boots
+  rarity: 
+  description: 
   baseValue: 104
   icon: {fileID: 2800000, guid: 9a143f710faa9bb4791916b4841fbec8, type: 3}
   equipmentSkillId: defence

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ironwood_bow
   displayName: Ironwood Bow
+  rarity: 
+  description: 
   baseValue: 120
   icon: {fileID: 2800000, guid: ee4979af36c4fef419469b93d8e07eac, type: 3}
   equipmentSkillId: ranged

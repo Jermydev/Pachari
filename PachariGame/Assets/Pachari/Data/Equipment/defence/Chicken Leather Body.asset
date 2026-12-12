@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: chicken_leather_body
   displayName: Chicken Leather Body
+  rarity: 
+  description: 
   baseValue: 14
   icon: {fileID: 2800000, guid: 9bd0780297c1d414b809bd30378ce386, type: 3}
   equipmentSkillId: defence

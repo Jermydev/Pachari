@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cobalt_chestplate
   displayName: Cobalt Chestplate
+  rarity: 
+  description: 
   baseValue: 116
   icon: {fileID: 2800000, guid: dc30d43b20e125b4e8dd6f41acece86d, type: 3}
   equipmentSkillId: defence

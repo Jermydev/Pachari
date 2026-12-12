@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: yew_bow
   displayName: Yew Bow
+  rarity: 
+  description: 
   baseValue: 57
   icon: {fileID: 2800000, guid: 5c7640403b9426e409b854bdf4b2bfc1, type: 3}
   equipmentSkillId: ranged
@@ -21,7 +23,7 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
-  requiredSkillLevel: 27
+  requiredSkillLevel: 30
   toolTier: 0
   healingAmount: 0
   skillBuffSkillId: 

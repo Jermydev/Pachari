@@ -10,23 +10,13 @@ namespace Pachari.Editor
 {
     /// <summary>
     /// Uses for the gathering items added between the original tiers: Woodcutting's sticks carve
-    /// shortbows, the new ores smelt into bars for new weapon and armour sets, and the gems from
+    /// shortbows, and the gems from
     /// level 50 up are set into rings (two ring slots on every skill) and necklaces (the combat
     /// charm slot). Jade, Amethyst and Topaz are below 50 and are only sold. Icons are
     /// Art/Icons/item_&lt;id&gt;.png from Art/Icons/build_icons.py.
     /// </summary>
     public static partial class ProgressionContentGenerator
     {
-        // New metals: name, ore, bar, smelting level, gear level, place among GearTiers (fractional,
-        // so a metal between two tiers gets stats between theirs).
-        private static readonly (string name, string oreId, string barId, int barLevel, int gearLevel, float tier)[] NewMetals =
-        {
-            ("Lead", "lead_ore", "lead_bar", 3, 4, 0.5f),
-            ("Zinc", "zinc_ore", "zinc_bar", 24, 35, 3.5f),
-            ("Platinum", "platinum_ore", "platinum_bar", 38, 53, 5.5f),
-            ("Moonsilver", "moonsilver_ore", "moonsilver_bar", 61, 76, 8.5f),
-            ("Celestium", "celestium_ore", "celestium_bar", 95, 98, 12.5f),
-        };
 
         // Gems used for jewellery (level 50 and up): gem, its mining level, the bar it is set in,
         // the ring's XP % and output %, the necklace's power and guard and its XP %.
@@ -34,9 +24,9 @@ namespace Pachari.Editor
             int necklaceStat, int necklaceXp)[] JewelleryGems =
         {
             ("Sapphire", 53, "silver_bar", "Silver Bar", 1, 0, 16, 1),
-            ("Emerald", 68, "gold_bar", "Gold Bar", 2, 1, 20, 2),
-            ("Ruby", 76, "gold_bar", "Gold Bar", 3, 2, 23, 3),
-            ("Diamond", 85, "platinum_bar", "Platinum Bar", 4, 3, 27, 4),
+            ("Emerald", 68, "cobalt_bar", "Cobalt Bar", 2, 1, 20, 2),
+            ("Ruby", 76, "cobalt_bar", "Cobalt Bar", 3, 2, 23, 3),
+            ("Diamond", 85, "starmetal_bar", "Starmetal Bar", 4, 3, 27, 4),
         };
 
         /// <summary>A shortbow from each bush's sticks, at the bush's level, between the log bows around it.</summary>
@@ -55,26 +45,6 @@ namespace Pachari.Editor
             }
         }
 
-        /// <summary>Additional ores retain their bar and sword recipes between armor milestones.</summary>
-        private static void BuildNewMetals(SkillDefinition smith, GearFactory gear, ItemFactory item, CraftAction action,
-            IngredientFactory need)
-        {
-            foreach (var (name, oreId, barId, barLevel, gearLevel, tier) in NewMetals)
-            {
-                var bar = item(barId, $"{name} Bar", 6 + barLevel / 3);
-                action(smith, $"smithing.{barId}", $"Smelt {name} Bar", barLevel,
-                    Mathf.RoundToInt(CraftXpAt(PachariSetup.TierPosition(barLevel))) + 8, bar, "Smelting", 1,
-                    need(oreId, $"{name} Ore", 2), need("coal", "Coal"));
-
-                int value = 8 + Mathf.RoundToInt(tier * 12);
-                string id = $"{name.ToLowerInvariant()}_sword";
-                var sword = gear(id, $"{name} Sword", "melee", EquipmentSlot.Tool, gearLevel,
-                    5 + Mathf.RoundToInt(tier * 3), 0, value);
-                sword.EditorSetValue(value);
-                action(smith, $"smithing.{id}", $"Forge {name} Sword", gearLevel,
-                    Mathf.RoundToInt(CraftXpAt(tier) * 2), sword, "Swords", 1, need(barId, $"{name} Bar", 5));
-            }
-        }
 
         /// <summary>A ring and a necklace from each gem from level 50 up.</summary>
         private static void BuildJewellery(SkillDefinition smith, Dictionary<string, ItemDefinition> itemIndex,

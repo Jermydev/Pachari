@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starforged_sword
   displayName: Starforged Sword
+  rarity: 
+  description: 
   baseValue: 164
   icon: {fileID: 2800000, guid: 0244b0bc5a0dc0b428685843db507819, type: 3}
   equipmentSkillId: melee

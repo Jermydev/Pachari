@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_spear
   displayName: Starwood Spear
+  rarity: 
+  description: 
   baseValue: 300
   icon: {fileID: 2800000, guid: 46217b29ed1701144a22879c04212f77, type: 3}
   equipmentSkillId: melee

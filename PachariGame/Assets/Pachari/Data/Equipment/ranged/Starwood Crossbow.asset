@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starwood_crossbow
   displayName: Starwood Crossbow
+  rarity: 
+  description: 
   baseValue: 300
   icon: {fileID: 2800000, guid: f2496766d55e78646bcf81e6a9d5f094, type: 3}
   equipmentSkillId: ranged

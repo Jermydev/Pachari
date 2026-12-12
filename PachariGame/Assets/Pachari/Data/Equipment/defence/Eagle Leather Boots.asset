@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eagle_leather_boots
   displayName: Eagle Leather Boots
+  rarity: 
+  description: 
   baseValue: 85
   icon: {fileID: 2800000, guid: 0c6c1cf3743a837499f82af7b2d56d18, type: 3}
   equipmentSkillId: defence

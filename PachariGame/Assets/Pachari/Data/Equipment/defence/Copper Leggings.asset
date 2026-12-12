@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: copper_leggings
   displayName: Copper Leggings
+  rarity: 
+  description: 
   baseValue: 20
   icon: {fileID: 2800000, guid: bbf77712e8dfd894ea6b2a45afcaadad, type: 3}
   equipmentSkillId: defence

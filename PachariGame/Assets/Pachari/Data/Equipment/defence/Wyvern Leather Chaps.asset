@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: wyvern_leather_chaps
   displayName: Wyvern Leather Chaps
+  rarity: 
+  description: 
   baseValue: 108
   icon: {fileID: 2800000, guid: a577892fbf8e6c54c91cd41c06654f2a, type: 3}
   equipmentSkillId: defence

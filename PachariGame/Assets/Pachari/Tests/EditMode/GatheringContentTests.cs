@@ -5,7 +5,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>Every gathering skill (except Farming, which grows crops in plots) has 25+ things to do.</summary>
+    /// <summary>Every gathering skill (except Farming, which grows crops in plots) has 18+ things to do.</summary>
     public class GatheringContentTests
     {
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
@@ -22,10 +22,10 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EachGatheringSkillHasAtLeast25Actions([ValueSource(nameof(Skills))] string skillId)
+        public void EachGatheringSkillHasAtLeast18Actions([ValueSource(nameof(Skills))] string skillId)
         {
             var skill = Skill(skillId);
-            Assert.GreaterOrEqual(skill.Actions.Count, 25, skill.DisplayName);
+            Assert.GreaterOrEqual(skill.Actions.Count, 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Id));
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Item.Id));
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
@@ -38,12 +38,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MiningHas19OresAnd7GemVeins()
+        public void MiningHas11OresAnd7GemVeins()
         {
             var mining = Skill("mining");
             var veins = mining.Actions.Where(a => a.DisplayName.EndsWith(" Vein")).ToList();
             Assert.AreEqual(7, veins.Count);
-            Assert.AreEqual(19, mining.Actions.Count - veins.Count);
+            Assert.AreEqual(11, mining.Actions.Count - veins.Count);
             foreach (var vein in veins)
                 Assert.IsTrue(vein.Item.DisplayName.StartsWith("Uncut "), $"{vein.DisplayName} gives {vein.Item.DisplayName}");
         }
@@ -54,7 +54,7 @@ namespace Pachari.Tests
             var woodcutting = Skill("woodcutting");
             var trees = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_logs")).ToList();
             var bushes = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_sticks")).ToList();
-            Assert.AreEqual(14, trees.Count);
+            Assert.AreEqual(10, trees.Count);
             Assert.GreaterOrEqual(bushes.Count, 11);
             Assert.AreEqual(woodcutting.Actions.Count, trees.Count + bushes.Count);
             foreach (var bush in bushes)
@@ -83,17 +83,38 @@ namespace Pachari.Tests
             }
         }
 
-        [TestCase("lead"), TestCase("zinc"), TestCase("platinum"), TestCase("moonsilver"), TestCase("celestium")]
-        public void NewOresSmeltIntoBarsForSwordsBetweenArmourTiers(string metal)
+        [Test]
+        public void LogAndMetalWeaponsComeEveryTenLevels()
         {
-            var smithing = Database().Get("smithing");
-            var smelt = smithing.Actions.Single(a => a.Item.Id == $"{metal}_bar");
-            Assert.IsTrue(smelt.Ingredients.Any(i => i.item.Id == $"{metal}_ore"), smelt.DisplayName);
-            var gear = smithing.Actions.Where(a => a.Ingredients.Any(i => i.item == smelt.Item)).Select(a => a.Item)
-                .Where(i => i.EquipmentSkillId == "defence" || i.EquipmentSkillId == "melee").ToList();
-            Assert.AreEqual(1, gear.Count, $"{metal} should add just a sword");
-            Assert.AreEqual(1, gear.Count(g => g.EquipmentSkillId == "melee" && g.CombatPower > 0));
-            Assert.IsTrue(gear.All(g => g.Icon != null), $"{metal} gear icons");
+            var database = Database();
+            var weapons = database.Get("smithing").Actions.Where(a => a.Category == "Swords")
+                .Concat(database.Get("woodworking").Actions.Where(a =>
+                    a.Category is "Bows" or "Crossbows" or "Spears" or "Staves" or "Arrows" or "Bolts"))
+                // Stick shortbows follow their bush's level; the Frontier's Sunflare Arrows are a set piece.
+                .Where(a => !a.Item.Id.EndsWith("_shortbow") && a.Item.Id != "sunflare_arrows").ToList();
+            Assert.Greater(weapons.Count, 50);
+            foreach (var action in weapons)
+            {
+                int level = action.RequiredLevel;
+                bool crossbowStart = action.Category is "Crossbows" or "Bolts" && level == 5;
+                Assert.IsTrue(level == 1 || level == 99 || level % 10 == 0 || crossbowStart,
+                    $"{action.DisplayName} unlocks at {level}");
+            }
+        }
+
+        [Test]
+        public void NoActionUsesARetiredItem()
+        {
+            var database = Database();
+            foreach (var skill in database.Skills.Where(s => s != null))
+            foreach (var action in skill.Actions.Where(a => a != null))
+            {
+                Assert.IsFalse(Pachari.Game.RetiredItems.Contains(action.Item?.Id), $"{action.DisplayName} makes a retired item");
+                foreach (var part in action.Ingredients.Concat(action.Byproducts))
+                    Assert.IsFalse(Pachari.Game.RetiredItems.Contains(part.item?.Id), $"{action.DisplayName} uses {part.item?.Id}");
+            }
+            foreach (var id in Pachari.Game.RetiredItems.Ids)
+                Assert.IsNull(database.FindItem(id), $"{id} is still in the item catalog");
         }
 
         [Test]

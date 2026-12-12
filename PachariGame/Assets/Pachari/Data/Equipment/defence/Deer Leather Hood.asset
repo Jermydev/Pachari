@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: deer_leather_hood
   displayName: Deer Leather Hood
+  rarity: 
+  description: 
   baseValue: 53
   icon: {fileID: 2800000, guid: 6d559229e3df9ec4bb243e5a10f524a2, type: 3}
   equipmentSkillId: defence

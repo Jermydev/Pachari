@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.silver_sword
   displayName: Forge Silver Sword
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 50
+  requiredLevel: 40
   duration: 3
   xp: 60
   item: {fileID: 11400000, guid: 4942cf31ec23dcc4dbc2e598ae7e1acb, type: 2}

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: phoenix_leather_hood
   displayName: Phoenix Leather Hood
+  rarity: 
+  description: 
   baseValue: 114
   icon: {fileID: 2800000, guid: 3dba0f78d38990140b79138dc73e0aea, type: 3}
   equipmentSkillId: defence

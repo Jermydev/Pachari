@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eagle_leather_body
   displayName: Eagle Leather Body
+  rarity: 
+  description: 
   baseValue: 89
   icon: {fileID: 2800000, guid: dfc61798789b32f4ab9fd825d02538bb, type: 3}
   equipmentSkillId: defence

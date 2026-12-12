@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: briar_shortbow
   displayName: Briar Shortbow
+  rarity: 
+  description: 
   baseValue: 80
   icon: {fileID: 2800000, guid: 19259b04b2e64d144b3d6fd00848da77, type: 3}
   equipmentSkillId: ranged

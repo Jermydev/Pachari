@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: steel_helmet
   displayName: Steel Helmet
+  rarity: 
+  description: 
   baseValue: 56
   icon: {fileID: 2800000, guid: 25a2cf247561ca840a58a13078602570, type: 3}
   equipmentSkillId: defence

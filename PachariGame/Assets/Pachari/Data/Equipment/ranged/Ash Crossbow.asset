@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: ash_crossbow
   displayName: Ash Crossbow
+  rarity: 
+  description: 
   baseValue: 94
   icon: {fileID: 2800000, guid: ed796f4437bd5dc40acbe5fb2480e4e7, type: 3}
   equipmentSkillId: ranged

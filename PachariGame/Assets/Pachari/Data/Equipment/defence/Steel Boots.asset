@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: steel_boots
   displayName: Steel Boots
+  rarity: 
+  description: 
   baseValue: 56
   icon: {fileID: 2800000, guid: dba342e5be208d04f9237f3592c5d5b6, type: 3}
   equipmentSkillId: defence
