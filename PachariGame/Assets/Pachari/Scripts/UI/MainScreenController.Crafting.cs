@@ -328,7 +328,7 @@ namespace Pachari.UI
             row.AddToClassList("crafting-item-row");
             bool missing = input && owned < quantity;
             row.EnableInClassList("crafting-item-row--missing", missing);
-            var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var icon = new Image { image = ItemImage(item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("crafting-item-row__icon");
             var details = new VisualElement();
             details.AddToClassList("crafting-item-row__details");
@@ -416,9 +416,10 @@ namespace Pachari.UI
             {
                 var row = new VisualElement();
                 row.AddToClassList("resource-change-entry");
-                if (pair.Item?.Icon != null)
+                var picture = ItemImage(pair.Item);
+                if (picture != null)
                 {
-                    var icon = new Image { image = pair.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                     icon.AddToClassList("resource-change-entry__icon");
                     row.Add(icon);
                 }

@@ -176,6 +176,8 @@ namespace Pachari.Audio
 
         private void Update()
         {
+            // A script reload during Play Mode (editor only) drops the tracks but keeps their sources.
+            if (camp == null && !RebuildTracks()) return;
             bool snap = snapToVolume;
             snapToVolume = false;
             bool audible = !Muted && !GameSettings.MasterMuted;
@@ -183,6 +185,15 @@ namespace Pachari.Audio
             // The two themes crossfade: the title's fades out as the camp's fades in, and back.
             UpdateTrack(camp, audible && AtCamp ? level : 0f, level, snap, fadeSeconds);
             UpdateTrack(title, audible && AtTitle && !AtCamp ? level : 0f, level, snap, titleFadeSeconds);
+        }
+
+        private bool RebuildTracks()
+        {
+            var sources = GetComponents<AudioSource>();
+            if (sources.Length < 2) return false;
+            camp = new Track { Source = sources[0], Started = sources[0].time > 0f };
+            title = new Track { Source = sources[1], Restart = true };
+            return true;
         }
 
         private void UpdateTrack(Track track, float target, float level, bool snap, float fadeIn)

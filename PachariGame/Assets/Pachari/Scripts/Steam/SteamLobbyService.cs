@@ -33,7 +33,10 @@ namespace Pachari.Steam
 
         private static SteamLobbyService instance;
 
-        private bool initialized;
+        // Not kept across a script reload during Play Mode (editor only): Steam.NET's callback
+        // dispatcher is reset by the reload, so pumping it afterwards throws every frame.
+        // Steam then stays off until Play Mode restarts.
+        [NonSerialized] private bool initialized;
         private string status = "";
         private string platformName = "";
         private string profileName = "";

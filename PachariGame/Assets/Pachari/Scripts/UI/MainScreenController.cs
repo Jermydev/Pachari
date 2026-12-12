@@ -352,7 +352,7 @@ namespace Pachari.UI
             SetupGameSettingsUi(root);
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
             catalog.ItemHoverEnded += ScheduleEquipmentTooltipHide;
@@ -1384,7 +1384,7 @@ namespace Pachari.UI
                 if (ingredient.item == null) continue;
                 var row = new VisualElement();
                 row.AddToClassList("action-card__need");
-                var itemIcon = new Image { image = ingredient.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var itemIcon = new Image { image = ItemImage(ingredient.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
                 var amount = new Label($"{ingredient.quantity} × {ingredient.item.DisplayName}");
                 amount.AddToClassList("action-card__need-name");
@@ -1413,7 +1413,7 @@ namespace Pachari.UI
                 if (drop.item == null) continue;
                 var row = new VisualElement();
                 row.AddToClassList("action-card__need");
-                var itemIcon = new Image { image = drop.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
                 int each = Math.Max(1, drop.quantity);
                 var amount = new Label($"{each} × {drop.item.DisplayName}");

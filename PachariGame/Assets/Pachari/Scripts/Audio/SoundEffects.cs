@@ -23,6 +23,7 @@ namespace Pachari.Audio
         private const float SameSkillGap = 0.08f;      // seconds: a burst of completions plays once
 
         private readonly Dictionary<string, AudioClip[]> takes = new();
+        private readonly Dictionary<string, float> hitOffsets = new();
         private readonly Dictionary<string, int> lastTake = new();
         private readonly Dictionary<string, float> lastPlayed = new();
         private readonly AudioSource[] voices = new AudioSource[Voices];
@@ -101,6 +102,28 @@ namespace Pachari.Audio
         /// <summary>Whether a skill has any completion sound.</summary>
         public bool HasSound(string skillId) => takes.ContainsKey(skillId);
 
+        /// <summary>
+        /// Seconds from the start of a skill's completion sound to its loudest moment (the chop,
+        /// the clink, the twang), averaged over its takes. The worker's impact pose lands here.
+        /// </summary>
+        public static float HitOffset(string skillId) =>
+            Instance != null && skillId != null && Instance.hitOffsets.TryGetValue(skillId, out float t) ? t : 0f;
+
+        private static float PeakTime(AudioClip clip)
+        {
+            if (clip.loadType != AudioClipLoadType.DecompressOnLoad || clip.channels <= 0) return 0f;
+            var data = new float[clip.samples * clip.channels];
+            if (!clip.GetData(data, 0)) return 0f;
+            float peak = 0f;
+            int at = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float a = Math.Abs(data[i]);
+                if (a > peak) { peak = a; at = i; }
+            }
+            return at / (float)(clip.frequency * clip.channels);
+        }
+
         // Static state survives entering Play Mode when domain reload is turned off.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -139,6 +162,9 @@ namespace Pachari.Audio
             {
                 pair.Value.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                 takes[pair.Key] = pair.Value.ToArray();
+                float sum = 0f;
+                foreach (var clip in pair.Value) sum += PeakTime(clip);
+                hitOffsets[pair.Key] = sum / pair.Value.Count;
             }
             if (takes.Count == 0) Debug.LogWarning($"No action sounds in Resources/{ClipFolder}: run Art/Sfx/build_sfx.py.");
 

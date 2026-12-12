@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Pachari.Audio;
+using Pachari.Items;
 using Pachari.Skills;
 using Pachari.Game;
 using UnityEngine;
@@ -18,12 +20,47 @@ namespace Pachari.UI
             return poses;
         }
 
-        public static int Pose(string skillId, float progress)
+        // Each skill's impact pose (the axe in the stump, the hammer on the anvil, the arrow
+        // loosed) and how long each pose holds, starting from the impact and going round
+        // the four poses in order. The lengths are fractions of one action and add up to 1.
+        // Read every frame, so the tables are built once.
+        private static readonly float[] Even = { .25f, .25f, .25f, .25f };
+        private static readonly float[] Swing = { .20f, .30f, .32f, .18f };   // hit, recover, raised, swing
+        private static readonly float[] Pick = { .22f, .30f, .28f, .20f };    // pull, basket, reach, cut
+        private static readonly float[] Bow = { .20f, .25f, .25f, .30f };     // loose, nock, aim, full draw
+        private static readonly float[] Hammer = { .22f, .28f, .25f, .25f };  // strike, rest, lift, raised
+        private static readonly float[] Cast = { .15f, .10f, .10f, .65f };    // catch, rest, cast, line out
+        private static readonly float[] Stir = { .30f, .25f, .25f, .20f };
+        private static readonly float[] Pour = { .28f, .27f, .25f, .20f };
+        private static (int impact, float[] holds) Timing(string skillId) => skillId switch
         {
-            if (skillId == "fishing") return progress < .10f ? 0 : progress < .21f ? 1 : progress < .83f ? 2 : 3;
-            if (skillId == "woodworking") return Mathf.FloorToInt(progress * 12) % 4;
-            if (skillId == "hunting" || skillId == "smithing") return progress < .26f ? 0 : progress < .46f ? 1 : progress < .79f ? 2 : 3;
-            return progress < .24f ? 0 : progress < .41f ? 1 : progress < .69f ? 2 : 3;
+            "woodcutting" or "mining" => (2, Swing),
+            "herbalism" => (2, Pick),
+            "hunting" => (3, Bow),
+            "smithing" => (3, Hammer),
+            "fishing" => (3, Cast),
+            "cooking" => (2, Stir),
+            "alchemy" => (2, Pour),
+            _ => (2, Even)
+        };
+
+        /// <summary>
+        /// The pose for a point in the action. <paramref name="hitPhase"/> is where the completion
+        /// sound's hit falls, as a fraction of the action after it completes: the impact pose
+        /// starts there, so what you see lands with what you hear.
+        /// </summary>
+        public static int Pose(string skillId, float progress, float hitPhase)
+        {
+            float u = Mathf.Repeat(progress - hitPhase, 1f);
+            // Sawing is a steady back-and-forth: three strokes per action, kept in step with the sound.
+            if (skillId == "woodworking") return (2 + Mathf.FloorToInt(u * 12)) % 4;
+            var (impact, holds) = Timing(skillId);
+            for (int i = 0; i < holds.Length; i++)
+            {
+                if (u < holds[i]) return (impact + i) % 4;
+                u -= holds[i];
+            }
+            return (impact + 3) % 4;
         }
     }
 
@@ -44,6 +81,35 @@ namespace Pachari.UI
         };
 
         private static string Species(SkillAction action) => action.Id.Substring(action.Id.LastIndexOf('.') + 1);
+
+        private static readonly string[] SceneGatheringSkills = { "woodcutting", "mining", "fishing", "herbalism" };
+        private Dictionary<string, Texture2D> itemSceneArt;
+
+        /// <summary>
+        /// The picture to show for an item in tooltips, the bottom bar and pop-ups. Gathered items
+        /// use the same painted art as their skill card (the stone pile, the log, the fish), so the
+        /// item looks the same everywhere; everything else keeps its icon.
+        /// </summary>
+        private Texture2D ItemImage(ItemDefinition item)
+        {
+            if (item == null) return null;
+            if (itemSceneArt == null && database != null)
+            {
+                itemSceneArt = new Dictionary<string, Texture2D>();
+                foreach (var skillId in SceneGatheringSkills)
+                {
+                    var skill = database.Get(skillId);
+                    if (skill == null) continue;
+                    foreach (var action in skill.Actions)
+                    {
+                        if (action?.Item == null || itemSceneArt.ContainsKey(action.Item.Id)) continue;
+                        var art = Resources.Load<Texture2D>($"Pachari/Frontier/{skillId}_{Species(action)}");
+                        if (art != null) itemSceneArt[action.Item.Id] = art;
+                    }
+                }
+            }
+            return itemSceneArt != null && itemSceneArt.TryGetValue(item.Id, out var picture) ? picture : item.Icon;
+        }
 
         private void StyleSkillScene(SkillDefinition skill)
         {
@@ -166,8 +232,13 @@ namespace Pachari.UI
             if (!workSequences.TryGetValue(id, out var sequence))
                 workSequences[id] = sequence = SkillPoses.Load(id);
             bool animate = GameSettings.BackgroundMotion && GameSettings.ActionAnimations;
-            float t = runner?.Current?.Skill?.Id == id ? runner.Progress : Mathf.Repeat(Time.unscaledTime * .4f, 1);
-            int pose = animate ? SkillPoses.Pose(id, t) : 0;
+            bool working = runner?.Current?.Skill?.Id == id;
+            float t = working ? runner.Progress : Mathf.Repeat(Time.unscaledTime * .4f, 1);
+            // The sound starts when the action completes; its hit comes a moment later.
+            float hitPhase = working && runner.CurrentDuration > 0f
+                ? Mathf.Min(.5f, SoundEffects.HitOffset(id) / runner.CurrentDuration)
+                : 0f;
+            int pose = animate ? SkillPoses.Pose(id, t, hitPhase) : 0;
             var image = sequence[pose] ?? selected.ActionCharacter;
             if (actionActorImage.image != image) actionActorImage.image = image;
         }

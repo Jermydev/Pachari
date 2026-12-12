@@ -85,9 +85,10 @@ namespace Pachari.UI
             var iconFrame = new VisualElement();
             iconFrame.pickingMode = PickingMode.Ignore;
             iconFrame.AddToClassList("item-toast__icon-frame");
-            if (item.Icon != null)
+            var picture = ItemImage(item);
+            if (picture != null)
             {
-                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("item-toast__icon");
                 iconFrame.Add(icon);
             }

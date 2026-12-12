@@ -95,7 +95,7 @@ namespace Pachari.UI
             if (equipmentTooltipAnchor == anchor && equipmentTooltip.style.display == DisplayStyle.Flex) return;
             CancelEquipmentTooltipHide();
             equipmentTooltipAnchor = anchor;
-            equipmentTooltipIcon.image = item.Icon;
+            equipmentTooltipIcon.image = ItemImage(item);
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = item.Rarity;
             SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));

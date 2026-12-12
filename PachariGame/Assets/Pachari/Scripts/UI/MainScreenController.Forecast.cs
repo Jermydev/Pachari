@@ -287,8 +287,9 @@ namespace Pachari.UI
                 row.Item = item;
                 RegisterItemTooltip(row.Root, item);
             }
-            bool hasIcon = item.Icon != null;
-            if (row.Icon.image != item.Icon) row.Icon.image = item.Icon;
+            var picture = ItemImage(item);
+            bool hasIcon = picture != null;
+            if (row.Icon.image != picture) row.Icon.image = picture;
             SetDisplay(row.Icon, hasIcon);
             SetDisplay(row.Fallback, !hasIcon);
             if (!hasIcon) row.Fallback.text = string.IsNullOrEmpty(item.DisplayName) ? "?" : item.DisplayName.Substring(0, 1);

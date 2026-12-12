@@ -38,6 +38,9 @@ namespace Pachari.UI
         private string selectedItemId;
         private int? hoveredIndex;
 
+        /// <summary>Picture shown for an item (the controller matches gathered items to their card art).</summary>
+        public Func<ItemDefinition, UnityEngine.Texture2D> ImageFor { get; set; } = item => item?.Icon;
+
         public BankView(VisualElement root)
         {
             this.root = root;
@@ -180,7 +183,7 @@ namespace Pachari.UI
                     slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
                     name.text = item != null ? item.DisplayName : id;
                     count.text = ShortCount(n);
-                    SetIcon(view.Icon, item != null ? item.Icon : null);
+                    SetIcon(view.Icon, item != null ? ImageFor(item) : null);
                 }
                 else
                 {
@@ -242,7 +245,7 @@ namespace Pachari.UI
             var item = database != null ? database.FindItem(selectedItemId) : null;
             long n = inventory.Count(selectedItemId);
             itemName.text = item != null ? item.DisplayName : selectedItemId;
-            SetIcon(itemIcon, item != null ? item.Icon : null);
+            SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"Owned: {n:N0}";
             if (item != null && dungeon == null)
                 info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
