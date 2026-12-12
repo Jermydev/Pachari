@@ -77,7 +77,7 @@ namespace Pachari.Tests
             Assert.IsNotNull(combatDrop.drop, "Test data should include a regular combat drop.");
             StringAssert.Contains(combatDrop.enemy.DisplayName,
                 string.Join("\n", ItemCatalog.GetProvenance(combatDrop.drop.Item, database).Single(section => section.Title == "Combat drops").Lines));
-            StringAssert.Contains("No permanent skill-upgrade uses are configured",
+            StringAssert.Contains("Skill mastery bonuses unlock at level milestones",
                 ItemCatalog.GetProvenance(ingredient, database).Single(section => section.Title == "Permanent upgrades").Lines[0]);
         }
     }
