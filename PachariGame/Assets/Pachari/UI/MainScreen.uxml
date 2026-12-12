@@ -65,6 +65,9 @@
                                 <ui:Label name="combat-stage-player-name" text="Wayfarer · Lv 1" class="combat-health-card__name" />
                                 <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--player">
                                     <ui:VisualElement name="combat-stage-player-fill" class="combat-health-card__fill combat-health-card__fill--player" />
+                                    <ui:VisualElement name="combat-potion-threshold" class="combat-potion-threshold" picking-mode="Ignore">
+                                        <ui:Label name="combat-potion-caption" class="combat-potion-caption" picking-mode="Ignore" />
+                                    </ui:VisualElement>
                                     <ui:Label name="combat-stage-player-health" text="100 / 100 HP" class="combat-health-card__value" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
@@ -409,9 +412,8 @@
                     <ui:Button name="combat-areas-tab" text="Combat Areas" class="combat-panel-tab combat-panel-tab--active" />
                     <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
                 </ui:VisualElement>
-                <ui:ScrollView class="encounter-modal__scroll">
-                    <ui:VisualElement name="combat-view" class="combat-view" />
-                    <ui:VisualElement name="dungeon-view" class="dungeon-view" />
+                <ui:VisualElement name="combat-view" class="combat-view" />
+                <ui:ScrollView name="dungeon-view" class="encounter-modal__scroll dungeon-view">
                 </ui:ScrollView>
             </ui:VisualElement>
         </ui:VisualElement>

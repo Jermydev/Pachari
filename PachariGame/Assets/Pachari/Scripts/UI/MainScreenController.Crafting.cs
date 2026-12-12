@@ -144,6 +144,7 @@ namespace Pachari.UI
                 {
                     int level = body.RequiredLevel;
                     button.AddToClassList("armor-tier");
+                    if (SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(button, body.Item);
                     button.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
                     var gate = new Label($"Lv {level}") { pickingMode = PickingMode.Ignore };
                     gate.AddToClassList("armor-tier__level");
@@ -285,6 +286,8 @@ namespace Pachari.UI
             }
             if (action.Category == "Armor" && primaryOutput != null)
                 summary += $"\n+{primaryOutput.CombatGuard} guard · Defence {primaryOutput.RequiredSkillLevel}";
+            var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
+            if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;
 
             craftingInputs.Clear();
