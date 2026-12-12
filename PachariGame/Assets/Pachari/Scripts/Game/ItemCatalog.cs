@@ -268,8 +268,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// Resolves item origins and uses from the live skill, recipe, enemy, dungeon and shop data.
-        /// Permanent skill upgrades are not yet represented by a game data system, so the tooltip
-        /// explicitly says that no upgrade uses are configured rather than suggesting a fake list.
+        /// Skill mastery is level-based and does not consume items, so its materials are not listed here.
         /// </summary>
         public static List<ItemProvenanceSection> GetProvenance(ItemDefinition item, SkillDatabase database)
         {
@@ -278,6 +277,7 @@ namespace Pachari.Game
             var origins = new List<string>();
             var producers = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
             var craftedFrom = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            var upgradeUses = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (database != null)
             {
@@ -325,6 +325,7 @@ namespace Pachari.Game
                         }
                     }
                 }
+
             }
 
             if (origins.Count == 0) origins.Add("No skill source is configured for this item.");
@@ -347,7 +348,9 @@ namespace Pachari.Game
                 new("Produced by skills", producers.Count > 0
                     ? new[] { string.Join(", ", producers) }
                     : new[] { "No skill production is configured." }),
-                new("Permanent upgrades", new[] { "No permanent skill-upgrade uses are configured in the current game data." }),
+                new("Permanent upgrades", upgradeUses.Count > 0
+                    ? upgradeUses
+                    : new[] { "Skill mastery bonuses unlock at level milestones and do not consume items." }),
                 new("Crafted from this", craftedFrom.Count > 0
                     ? craftedFrom
                     : new[] { "No recipe currently uses this item as an ingredient." }),
@@ -426,7 +429,7 @@ namespace Pachari.Game
             return new List<ItemProvenanceVisualGroup>
             {
                 new("Found in", found, "No skill, combat or shop source is configured."),
-                new("Used in", used, "No recipe, crop or permanent skill upgrade uses this item."),
+                new("Used in", used, "No recipe or crop uses this item; skill mastery does not consume materials."),
             };
         }
 

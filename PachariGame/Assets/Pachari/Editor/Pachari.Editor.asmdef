@@ -2,7 +2,10 @@
     "name": "Pachari.Editor",
     "rootNamespace": "Pachari.Editor",
     "references": [
-        "Pachari"
+        "Pachari",
+        "Unity.Localization.Editor",
+        "Unity.Localization",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [
         "Editor"

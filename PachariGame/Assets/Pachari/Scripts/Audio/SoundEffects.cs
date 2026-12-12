@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pachari.Game;
 using UnityEngine;
 
 namespace Pachari.Audio
@@ -16,6 +17,8 @@ namespace Pachari.Audio
         public const float DefaultVolume = 0.6f;
         private const string MutedKey = "pachari.sfx.muted";
         private const string VolumeKey = "pachari.sfx.volume";
+        private const string UiMutedKey = "pachari.sfx.ui.muted";
+        private const string UiVolumeKey = "pachari.sfx.ui.volume";
         private const int Voices = 4;                  // overlapping sounds before the oldest is cut
         private const float SameSkillGap = 0.08f;      // seconds: a burst of completions plays once
 
@@ -23,6 +26,8 @@ namespace Pachari.Audio
         private readonly Dictionary<string, int> lastTake = new();
         private readonly Dictionary<string, float> lastPlayed = new();
         private readonly AudioSource[] voices = new AudioSource[Voices];
+        private readonly float[] voiceGains = new float[Voices];
+        private readonly bool[] voiceIsUi = new bool[Voices];
         private int nextVoice;
 
         public static SoundEffects Instance { get; private set; }
@@ -59,6 +64,22 @@ namespace Pachari.Audio
             }
         }
 
+        public static bool UiMuted
+        {
+            get => PlayerPrefs.GetInt(UiMutedKey, 0) == 1;
+            set
+            {
+                if (value == UiMuted) return;
+                PlayerPrefs.SetInt(UiMutedKey, value ? 1 : 0);
+            }
+        }
+
+        public static float UiVolume
+        {
+            get => Mathf.Clamp01(PlayerPrefs.GetFloat(UiVolumeKey, 0.5f));
+            set => PlayerPrefs.SetFloat(UiVolumeKey, Mathf.Clamp01(value));
+        }
+
         /// <summary>The clip name's skill: "mining_2" -> "mining".</summary>
         public static string SkillOf(string clipName)
         {
@@ -69,7 +90,12 @@ namespace Pachari.Audio
         /// <summary>Plays the completion sound for a skill, if it has one and sound is on.</summary>
         public static void PlayAction(string skillId)
         {
-            if (Instance != null && !string.IsNullOrEmpty(skillId)) Instance.Play(skillId);
+            if (Instance != null && !string.IsNullOrEmpty(skillId)) Instance.Play(skillId, Volume, Muted || GameSettings.MasterMuted);
+        }
+
+        public static void PlayUi()
+        {
+            if (Instance != null) Instance.Play("ui", UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
         /// <summary>Whether a skill has any completion sound.</summary>
@@ -133,10 +159,21 @@ namespace Pachari.Audio
             if (Instance == this) Instance = null;
         }
 
-        private void Play(string skillId)
+        private void Update()
         {
-            if (Muted || !takes.TryGetValue(skillId, out var clips) || clips.Length == 0) return;
-            float gain = MusicPlayer.Gain(Volume);
+            for (int i = 0; i < voices.Length; i++)
+            {
+                var voice = voices[i];
+                if (voice == null) continue;
+                voice.mute = GameSettings.MasterMuted || (voiceIsUi[i] ? UiMuted : Muted);
+                voice.volume = voiceGains[i] * GameSettings.MasterVolume;
+            }
+        }
+
+        private void Play(string skillId, float categoryVolume, bool categoryMuted)
+        {
+            if (categoryMuted || !takes.TryGetValue(skillId, out var clips) || clips.Length == 0) return;
+            float gain = MusicPlayer.Gain(categoryVolume);
             if (gain <= 0f) return;
 
             float now = Time.unscaledTime;
@@ -150,11 +187,15 @@ namespace Pachari.Audio
             lastTake[skillId] = take;
 
             var voice = voices[nextVoice];
+            int index = nextVoice;
             nextVoice = (nextVoice + 1) % Voices;
             voice.Stop();
             voice.clip = clips[take];
             voice.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
-            voice.volume = gain * UnityEngine.Random.Range(0.88f, 1f);
+            voiceGains[index] = gain * UnityEngine.Random.Range(0.88f, 1f);
+            voiceIsUi[index] = skillId == "ui";
+            voice.mute = GameSettings.MasterMuted || categoryMuted;
+            voice.volume = voiceGains[index] * GameSettings.MasterVolume;
             voice.Play();
         }
 

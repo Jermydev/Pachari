@@ -16,18 +16,65 @@ namespace Pachari.UI
     /// <summary>The farming plots: planting, growing and harvesting.</summary>
     public partial class MainScreenController
     {
+        private Image farmingHeaderIcon;
+        private Label farmingOverview;
+
         private void BuildFarmingPlots()
         {
             farmingPlotList.Clear();
             farmPlotCards.Clear();
             if (farming == null || inventory == null) return;
+            farmingHeaderIcon ??= farmingPanel?.Q<Image>("farming-header-icon");
+            farmingOverview ??= farmingPanel?.Q<Label>("farming-overview");
+            if (farmingHeaderIcon != null) farmingHeaderIcon.image = database?.Get("farming")?.Icon;
             for (int i = 0; i < farming.PlotCount; i++)
             {
                 int plotIndex = i;
                 var card = new FarmingPlotCard { Root = new VisualElement() };
                 card.Root.AddToClassList("farm-plot");
+
+                card.Header = new VisualElement();
+                card.Header.AddToClassList("farm-plot__header");
                 card.Heading = new Label();
                 card.Heading.AddToClassList("farm-plot__heading");
+                card.State = new Label();
+                card.State.AddToClassList("farm-plot__state");
+                card.Header.Add(card.Heading);
+                card.Header.Add(card.State);
+
+                card.ArtPanel = new VisualElement();
+                card.ArtPanel.AddToClassList("farm-plot__scene");
+                card.ArtImage = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                card.ArtImage.AddToClassList("farm-plot__crop-art");
+                card.ArtName = new Label { pickingMode = PickingMode.Ignore };
+                card.ArtName.AddToClassList("farm-plot__crop-name");
+                card.Soil = new VisualElement();
+                card.Soil.AddToClassList("farm-plot__soil");
+                for (int tileIndex = 0; tileIndex < 8; tileIndex++)
+                {
+                    var soilTile = new VisualElement { pickingMode = PickingMode.Ignore };
+                    soilTile.AddToClassList("farm-plot__soil-tile");
+                    soilTile.AddToClassList($"farm-plot__soil-tile--{tileIndex % 4 + 1}");
+                    card.Soil.Add(soilTile);
+                }
+                card.ArtPanel.Add(card.ArtImage);
+                card.ArtPanel.Add(card.ArtName);
+                card.ArtPanel.Add(card.Soil);
+
+                var growthRow = new VisualElement();
+                growthRow.AddToClassList("farm-plot__growth-row");
+                card.GrowthCaption = new Label();
+                card.GrowthCaption.AddToClassList("farm-plot__growth-caption");
+                card.GrowthTime = new Label();
+                card.GrowthTime.AddToClassList("farm-plot__growth-time");
+                growthRow.Add(card.GrowthCaption);
+                growthRow.Add(card.GrowthTime);
+                card.ProgressTrack = new VisualElement();
+                card.ProgressTrack.AddToClassList("farm-plot__progress-track");
+                card.ProgressFill = new VisualElement();
+                card.ProgressFill.AddToClassList("farm-plot__progress-fill");
+                card.ProgressTrack.Add(card.ProgressFill);
+
                 card.Status = new Label();
                 card.Status.AddToClassList("farm-plot__status");
                 card.Supplies = new Label();
@@ -38,7 +85,10 @@ namespace Pachari.UI
                 card.Plant.AddToClassList("button");
                 card.Plant.AddToClassList("button--primary");
                 card.Plant.AddToClassList("farm-plot__button");
-                card.Root.Add(card.Heading);
+                card.Root.Add(card.Header);
+                card.Root.Add(card.ArtPanel);
+                card.Root.Add(growthRow);
+                card.Root.Add(card.ProgressTrack);
                 card.Root.Add(card.Status);
                 card.Root.Add(card.Supplies);
                 card.Root.Add(card.Crop);
@@ -70,6 +120,7 @@ namespace Pachari.UI
             if (farming == null || inventory == null || farmPlotCards.Count == 0) return;
             int level = playerSkills.GetLevel("farming");
             int unlockedPlots = farming.UnlockedPlotCount;
+            if (farmingOverview != null) farmingOverview.text = $"{unlockedPlots} / {farming.PlotCount} PLOTS · FARMING LV {level}";
             // The crops on offer are the same for every plot: worked out once per refresh (this
             // runs every second while the farming page is open), not once per plot.
             var crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
@@ -80,6 +131,14 @@ namespace Pachari.UI
                 bool unlocked = index < unlockedPlots;
                 var plot = farming.GetPlot(index);
                 card.Root.EnableInClassList("farm-plot--locked", !unlocked);
+                bool planted = !string.IsNullOrEmpty(plot.cropId);
+                long remainingTicks = planted ? plot.nextHarvestUtcTicks - DateTime.UtcNow.Ticks : 0;
+                bool ready = planted && remainingTicks <= 0;
+                card.Root.EnableInClassList("farm-plot--planted", unlocked && planted);
+                card.Root.EnableInClassList("farm-plot--ripe", unlocked && ready);
+                card.State.text = !unlocked ? "LOCKED" : ready ? "RIPE" : planted ? "GROWING" : "OPEN";
+                card.State.EnableInClassList("farm-plot__state--locked", !unlocked);
+                card.State.EnableInClassList("farm-plot__state--ready", unlocked && ready);
                 card.Heading.text = unlocked ? $"Plot {index + 1}" : $"Plot {index + 1} · unlocks at level {farming.UnlockLevelFor(index)}";
                 card.Crops = crops;
                 if (!cropOptions.SequenceEqual(card.Crop.choices))
@@ -88,8 +147,21 @@ namespace Pachari.UI
                     card.Crop.index = 0;
                 }
 
-                bool planted = !string.IsNullOrEmpty(plot.cropId);
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
+                card.ArtName.text = !unlocked ? "A field for later" : crop?.DisplayName ?? "Choose a crop";
+                card.ArtImage.image = unlocked ? crop?.ProduceItem?.Icon : null;
+                card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
+                card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
+                card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : "GROWING IN THE FIELD" : "SOIL READY";
+                card.GrowthTime.text = !unlocked ? $"LEVEL {farming.UnlockLevelFor(index)}" : planted
+                    ? ready ? "COLLECTING" : FormatDuration(TimeSpan.FromTicks(remainingTicks))
+                    : crop != null ? $"{crop.GrowthHours:0.#}H CYCLE" : "NO SEEDS";
+                float progress = planted
+                    ? ready ? 1f : 1f - Mathf.Clamp01((float)remainingTicks / Math.Max(1, plot.growthDurationTicks))
+                    : 0f;
+                card.ProgressFill.style.width = Length.Percent(progress * 100f);
+                card.ProgressFill.EnableInClassList("farm-plot__progress-fill--ripe", ready);
+                card.ProgressTrack.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 card.Crop.style.display = unlocked && !planted ? DisplayStyle.Flex : DisplayStyle.None;
                 card.Plant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!unlocked)
@@ -101,7 +173,6 @@ namespace Pachari.UI
                 }
                 else if (planted && crop != null)
                 {
-                    long remainingTicks = plot.nextHarvestUtcTicks - DateTime.UtcNow.Ticks;
                     if (remainingTicks > 0)
                     {
                         card.Status.text = $"Growing · ready in {FormatDuration(TimeSpan.FromTicks(remainingTicks))}";

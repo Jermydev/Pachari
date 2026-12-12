@@ -1,4 +1,5 @@
 using Pachari.Skills;
+using Pachari.Localization;
 using UnityEngine;
 
 namespace Pachari.Items
@@ -40,9 +41,9 @@ namespace Pachari.Items
         [SerializeField, Min(0)] private int combatGuard;
 
         public string Id => id;
-        public string DisplayName => displayName;
+        public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
         public string Rarity => rarity ?? "";
-        public string Description => description ?? "";
+        public string Description => PachariLocalization.Get($"item.{id}.description", description ?? "");
         public int BaseValue => baseValue;
         public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;

@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pachari UI_es-ES
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-ES
+  m_SharedData: {fileID: 11400000, guid: e4751ed30c209d34d8a7b008b5b8311d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3889631232
+    m_Localized: AJUSTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185664
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185665
+    m_Localized: Maestro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185666
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379968
+    m_Localized: Efectos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379969
+    m_Localized: Sonidos de interfaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379970
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379971
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379972
+    m_Localized: Silenciar todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379973
+    m_Localized: PANTALLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379974
+    m_Localized: "Resoluci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379975
+    m_Localized: Modo de pantalla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379976
+    m_Localized: Pantalla completa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379977
+    m_Localized: Pantalla completa sin bordes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379978
+    m_Localized: Ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379979
+    m_Localized: Calidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379980
+    m_Localized: "L\xEDmite de FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379981
+    m_Localized: "Sincronizaci\xF3n vertical"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379982
+    m_Localized: INTERFAZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379983
+    m_Localized: Escala de interfaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379984
+    m_Localized: "Abreviar n\xFAmeros grandes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379985
+    m_Localized: Movimiento del fondo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379986
+    m_Localized: Animaciones de acciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379987
+    m_Localized: Avisos de objetos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379988
+    m_Localized: IDIOMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379989
+    m_Localized: ELIGE TU IDIOMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379990
+    m_Localized: "Puedes cambiarlo despu\xE9s en Ajustes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379991
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379992
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379993
+    m_Localized: "Maestr\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379994
+    m_Localized: Impulso de habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379995
+    m_Localized: Tala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379996
+    m_Localized: "Miner\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379997
+    m_Localized: Pesca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379998
+    m_Localized: Agricultura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379999
+    m_Localized: Cocina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380000
+    m_Localized: "Herrer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380001
+    m_Localized: "Carpinter\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380002
+    m_Localized: "Curtidur\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380003
+    m_Localized: Alquimia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380004
+    m_Localized: "Herborister\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380005
+    m_Localized: Caza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380006
+    m_Localized: Cuerpo a cuerpo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380007
+    m_Localized: A distancia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380008
+    m_Localized: Magia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380009
+    m_Localized: Defensa
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

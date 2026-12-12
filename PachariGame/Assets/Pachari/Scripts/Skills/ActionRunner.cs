@@ -25,6 +25,10 @@ namespace Pachari.Skills
         private readonly System.Action beforeStart;
         private readonly Func<string, int> foodXpBonus;
         private readonly Func<string, int> foodActionSpeedBonus;
+        private readonly Func<string, int> extraXpBonus;
+        private readonly Func<string, int> rewardXpBonus;
+        private readonly Func<string, int> extraActionSpeedBonus;
+        private readonly Func<string, int> extraYieldBonus;
 
         public SkillAction Current { get; private set; }
         public double Elapsed { get; private set; }
@@ -38,10 +42,14 @@ namespace Pachari.Skills
         public event System.Action<SkillAction> ToolMissing;
 
         public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null,
-            System.Action beforeStart = null, Func<string, int> foodXpBonus = null, Func<string, int> foodActionSpeedBonus = null)
+            System.Action beforeStart = null, Func<string, int> foodXpBonus = null, Func<string, int> foodActionSpeedBonus = null,
+            Func<string, int> extraXpBonus = null, Func<string, int> extraActionSpeedBonus = null, Func<string, int> extraYieldBonus = null,
+            Func<string, int> rewardXpBonus = null)
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
             this.beforeStart = beforeStart; this.foodXpBonus = foodXpBonus; this.foodActionSpeedBonus = foodActionSpeedBonus;
+            this.extraXpBonus = extraXpBonus; this.extraActionSpeedBonus = extraActionSpeedBonus; this.extraYieldBonus = extraYieldBonus;
+            this.rewardXpBonus = rewardXpBonus;
         }
 
         /// <summary>The effective interval for an action with the player's current bonuses.</summary>
@@ -49,16 +57,24 @@ namespace Pachari.Skills
         {
             if (action?.Skill == null) return 0;
             int speed = (equipment?.ActionSpeedBonusPercent(action.Skill.Id, database) ?? 0) +
-                        (foodActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0);
+                        (foodActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0) +
+                        (extraActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0);
             return Mathf.Max(0.1f, action.Duration * (1f - Mathf.Clamp(speed, 0, 80) / 100f));
         }
 
-        /// <summary>XP awarded for one or more completions using the same bonus calculation as Tick.</summary>
+        /// <summary>Expected XP for one or more completions, used by forecasts.</summary>
         public long ExperienceFor(SkillAction action, long completions = 1)
+            => ExperienceFor(action, completions, extraXpBonus);
+
+        private long ExperienceForReward(SkillAction action, long completions) =>
+            ExperienceFor(action, completions, rewardXpBonus ?? extraXpBonus);
+
+        private long ExperienceFor(SkillAction action, long completions, Func<string, int> bonusProvider)
         {
             if (action?.Skill == null || completions <= 0) return 0;
             int bonus = (equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0) +
-                        (foodXpBonus?.Invoke(action.Skill.Id) ?? 0);
+                        (foodXpBonus?.Invoke(action.Skill.Id) ?? 0) +
+                        (bonusProvider?.Invoke(action.Skill.Id) ?? 0);
             return BoostedAmount(completions, action.Xp, bonus);
         }
 
@@ -66,7 +82,8 @@ namespace Pachari.Skills
         public long OutputQuantityFor(SkillAction action, int quantity)
         {
             if (action?.Skill == null || quantity <= 0) return 0;
-            int yield = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
+            int yield = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
+                        (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
             return WithYield(quantity, yield);
         }
 
@@ -150,15 +167,18 @@ namespace Pachari.Skills
                         AddConsumed(resourceDeltas, ingredient.item.Id, consumed);
                 }
 
-            skills.AddXp(action.Skill.Id, ExperienceFor(action, completions));
+            skills.AddXp(action.Skill.Id, ExperienceForReward(action, completions));
             if (action.SecondaryXpSkill != null)
             {
+                var rewardBonusProvider = rewardXpBonus ?? extraXpBonus;
                 int secondaryBonus = (equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0) +
-                                     (foodXpBonus?.Invoke(action.SecondaryXpSkill.Id) ?? 0);
+                                     (foodXpBonus?.Invoke(action.SecondaryXpSkill.Id) ?? 0) +
+                                     (rewardBonusProvider?.Invoke(action.SecondaryXpSkill.Id) ?? 0);
                 skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(completions, action.SecondaryXp, secondaryBonus));
             }
 
-            int yieldPercent = equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0;
+            int yieldPercent = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
+                               (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
             if (action.Item != null)
             {
                 long gained = WithYield(completions * action.Quantity, yieldPercent);

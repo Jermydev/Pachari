@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pachari.Items;
+using Pachari.Localization;
 using UnityEngine;
 
 namespace Pachari.Skills
@@ -43,7 +44,7 @@ namespace Pachari.Skills
 
         public string Id => id;
         public string Category => category ?? "";
-        public string DisplayName => displayName;
+        public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
         public int RequiredToolTier => Mathf.Max(0, requiredToolTier);

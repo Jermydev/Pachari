@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pachari UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: e4751ed30c209d34d8a7b008b5b8311d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3889631232
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185664
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185665
+    m_Localized: Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185666
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379968
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379969
+    m_Localized: UI sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379970
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379971
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379972
+    m_Localized: Mute all audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379973
+    m_Localized: DISPLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379974
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379975
+    m_Localized: Display mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379976
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379977
+    m_Localized: Borderless fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379978
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379979
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379980
+    m_Localized: Frame cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379981
+    m_Localized: Vertical sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379982
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379983
+    m_Localized: UI scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379984
+    m_Localized: Compact large numbers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379985
+    m_Localized: Background motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379986
+    m_Localized: Action animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379987
+    m_Localized: Item notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379988
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379989
+    m_Localized: CHOOSE YOUR LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379990
+    m_Localized: You can change this later in Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379991
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379992
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379993
+    m_Localized: Mastery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379994
+    m_Localized: Skill Surge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379995
+    m_Localized: Woodcutting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379996
+    m_Localized: Mining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379997
+    m_Localized: Fishing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379998
+    m_Localized: Farming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379999
+    m_Localized: Cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380000
+    m_Localized: Smithing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380001
+    m_Localized: Woodworking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380002
+    m_Localized: Leatherworking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380003
+    m_Localized: Alchemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380004
+    m_Localized: Herbalism
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380005
+    m_Localized: Hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380006
+    m_Localized: Melee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380007
+    m_Localized: Ranged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380008
+    m_Localized: Magic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380009
+    m_Localized: Defence
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

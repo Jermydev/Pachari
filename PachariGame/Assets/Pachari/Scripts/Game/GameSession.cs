@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
@@ -21,8 +22,14 @@ namespace Pachari.Game
         public QuestJournal Quests { get; }
         public TownState Town { get; } = new();
         public ActionRunner Runner { get; }
+        public SkillEventManager SkillEvents { get; }
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
+        public event Action SkillMasteryChanged;
+        private readonly SkillDatabase skillDatabase;
+        private readonly HashSet<string> earnedSkillMasteryIds = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, (int xp, int speed, int yield)> skillMasteryBonuses = new(StringComparer.Ordinal);
+        public IReadOnlyCollection<string> EarnedSkillMasteryIds => earnedSkillMasteryIds;
         public string FoodBuffSkillId { get; private set; } = "";
         public int FoodBuffXpPercent { get; private set; }
         public int FoodBuffActionSpeedPercent { get; private set; }
@@ -33,10 +40,16 @@ namespace Pachari.Game
             System.Collections.Generic.IEnumerable<FarmingPlotEntry> farmingPlots = null)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
+            skillDatabase = database;
+            Skills.XpChanged += OnSkillXpChanged;
+            SkillEvents = new SkillEventManager(database);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
-                FoodXpBonusPercent, FoodActionSpeedBonusPercent);
-            Farming = new PassiveFarming(Skills, Inventory, Equipment, database, farmingPlots);
-            Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner);
+                FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
+                ExtraYieldBonusPercent, RewardXpBonusPercent);
+            Farming = new PassiveFarming(Skills, Inventory, Equipment, database, farmingPlots,
+                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, ExtraYieldBonusPercent, RewardXpBonusPercent);
+            Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner,
+                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, RewardXpBonusPercent);
             Merchant = new TravelingMerchant(database);
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
@@ -61,6 +74,11 @@ namespace Pachari.Game
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null) foreach (var entry in data.items) session.Inventory.Set(entry.id, entry.count);
+            session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
+            double awaySeconds = data.lastSavedUtcTicks > 0
+                ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
+            session.SkillEvents.Restore(data.activeSkillEventId, data.activeSkillEventRemainingSeconds,
+                data.activeSkillEventDurationSeconds, awaySeconds, data.activeSkillEventSpeedBonusPercent);
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
@@ -131,6 +149,53 @@ namespace Pachari.Game
         private int FoodActionSpeedBonusPercent(string skillId) =>
             FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffActionSpeedPercent : 0;
 
+        public bool HasSkillMastery(string milestoneId) =>
+            !string.IsNullOrEmpty(milestoneId) && earnedSkillMasteryIds.Contains(milestoneId);
+
+        private void OnSkillXpChanged(string skillId, int oldLevel, int newLevel)
+        {
+            if (newLevel <= oldLevel || skillDatabase == null) return;
+            bool earnedNewMilestone = false;
+            foreach (var milestone in SkillMasteryCatalog.ForSkill(skillDatabase, skillId))
+            {
+                if (milestone.RequiredLevel > newLevel || !earnedSkillMasteryIds.Add(milestone.Id)) continue;
+                AddMasteryBonus(milestone);
+                earnedNewMilestone = true;
+            }
+            if (earnedNewMilestone) SkillMasteryChanged?.Invoke();
+        }
+
+        private void RestoreEarnedSkillMastery(IEnumerable<string> legacyEarnedIds)
+        {
+            if (legacyEarnedIds == null || skillDatabase == null) return;
+            foreach (string id in legacyEarnedIds)
+            {
+                var milestone = SkillMasteryCatalog.Find(skillDatabase, id);
+                if (milestone == null || !earnedSkillMasteryIds.Add(milestone.Id)) continue;
+                AddMasteryBonus(milestone);
+            }
+        }
+
+        private void AddMasteryBonus(SkillMasteryMilestone milestone)
+        {
+            skillMasteryBonuses.TryGetValue(milestone.SkillId, out var current);
+            skillMasteryBonuses[milestone.SkillId] = (current.xp + milestone.XpBonusPercent,
+                current.speed + milestone.SpeedBonusPercent, current.yield + milestone.YieldBonusPercent);
+        }
+
+        public int ExtraXpBonusPercent(string skillId) =>
+            SkillEvents.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
+
+        /// <summary>Uses a fresh surge roll when awarding XP; forecasts use ExtraXpBonusPercent instead.</summary>
+        public int RewardXpBonusPercent(string skillId) =>
+            SkillEvents.RollXpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
+
+        public int ExtraActionSpeedBonusPercent(string skillId) =>
+            SkillEvents.SpeedBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0);
+
+        public int ExtraYieldBonusPercent(string skillId) =>
+            skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0;
+
         private void RestoreFoodBuff(SaveData data)
         {
             if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
@@ -193,6 +258,15 @@ namespace Pachari.Game
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);
+            // Keep the original JSON key so existing profiles retain previously earned milestones.
+            data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
+            if (SkillEvents.Current != null)
+            {
+                data.activeSkillEventId = SkillEvents.Current.SkillId;
+                data.activeSkillEventDurationSeconds = SkillEvents.Current.DurationSeconds;
+                data.activeSkillEventRemainingSeconds = SkillEvents.Current.RemainingSeconds;
+                data.activeSkillEventSpeedBonusPercent = SkillEvents.Current.SpeedBonusPercent;
+            }
             return data;
         }
     }

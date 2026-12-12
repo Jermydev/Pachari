@@ -113,9 +113,12 @@ namespace Pachari.UI
 
             if (selected.Id == "farming")
             {
-                int speedBonus = Mathf.Clamp(equipment?.ActionSpeedBonusPercent("farming", database) ?? 0, 0, 80);
-                int xpBonus = Mathf.Clamp(equipment?.SkillXpBonusPercent("farming", database) ?? 0, 0, 100);
-                int yieldBonus = Mathf.Clamp(equipment?.YieldBonusPercent("farming", database) ?? 0, 0, 100);
+                int speedBonus = Mathf.Clamp((equipment?.ActionSpeedBonusPercent("farming", database) ?? 0) +
+                    (currentSession?.ExtraActionSpeedBonusPercent("farming") ?? 0), 0, 80);
+                int xpBonus = Mathf.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
+                    (currentSession?.ExtraXpBonusPercent("farming") ?? 0), 0, 100);
+                int yieldBonus = Mathf.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
+                    (currentSession?.ExtraYieldBonusPercent("farming") ?? 0), 0, 100);
                 int plantedPlots = 0;
                 for (int i = 0; farming != null && i < farming.PlotCount; i++)
                 {
@@ -167,9 +170,12 @@ namespace Pachari.UI
 
                 if (action != null)
                 {
-                    int speedBonus = Mathf.Clamp(equipment?.ActionSpeedBonusPercent(selected.Id, database) ?? 0, 0, 80);
-                    int xpBonus = equipment?.SkillXpBonusPercent(selected.Id, database) ?? 0;
-                    int yieldBonus = equipment?.YieldBonusPercent(selected.Id, database) ?? 0;
+                    int speedBonus = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(selected.Id, database) ?? 0) +
+                        (currentSession?.ExtraActionSpeedBonusPercent(selected.Id) ?? 0), 0, 80);
+                    int xpBonus = (equipment?.SkillXpBonusPercent(selected.Id, database) ?? 0) +
+                        (currentSession?.ExtraXpBonusPercent(selected.Id) ?? 0);
+                    int yieldBonus = (equipment?.YieldBonusPercent(selected.Id, database) ?? 0) +
+                        (currentSession?.ExtraYieldBonusPercent(selected.Id) ?? 0);
                     double seconds = Math.Max(0.1, action.Duration * (1.0 - speedBonus / 100.0));
                     double xpPerCompletion = Math.Round(action.Xp * (100.0 + xpBonus) / 100.0, MidpointRounding.AwayFromZero);
                     xpPerHour = xpPerCompletion * 3600.0 / seconds;
@@ -293,6 +299,8 @@ namespace Pachari.UI
         private static string FormatForecastRate(double rate)
         {
             if (rate < 0.1) return "<0.1";
+            if (GameSettings.CompactNumbers && rate >= 1_000_000) return $"{rate / 1_000_000.0:0.##}M";
+            if (GameSettings.CompactNumbers && rate >= 1_000) return $"{rate / 1_000.0:0.##}K";
             return rate < 10 ? rate.ToString("0.0") : rate.ToString("N0");
         }
 

@@ -16,6 +16,9 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly System.Action<long> awardGold;
         private readonly ActionRunner runner;
+        private readonly System.Func<string, int> extraXpBonus;
+        private readonly System.Func<string, int> rewardXpBonus;
+        private readonly System.Func<string, int> extraActionSpeedBonus;
         private readonly List<CombatLootResult> pendingLoot = new();
         private readonly List<CombatLootResult> chestRewards = new();
         private CombatAreaDefinition activeArea;
@@ -58,10 +61,13 @@ namespace Pachari.Game
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
-            System.Action<long> awardGold = null, ActionRunner runner = null)
+            System.Action<long> awardGold = null, ActionRunner runner = null, System.Func<string, int> extraXpBonus = null,
+            System.Func<string, int> extraActionSpeedBonus = null, System.Func<string, int> rewardXpBonus = null)
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
-            this.awardGold = awardGold; this.runner = runner;
+            this.awardGold = awardGold; this.runner = runner; this.extraXpBonus = extraXpBonus;
+            this.extraActionSpeedBonus = extraActionSpeedBonus;
+            this.rewardXpBonus = rewardXpBonus;
             playerHealth = PlayerMaximumHealth;
         }
 
@@ -114,8 +120,12 @@ namespace Pachari.Game
             if (!IsActive || CurrentEnemy == null) return 0;
             // Defence earns XP from each blow taken and from each defeat, as in Tick and OnEnemyDefeated.
             if (skillId == "defence")
-                return Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * 3600.0 / CurrentEnemy.AttackInterval
-                    + Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * EstimatedKillsPerHour;
+            {
+                int defenceBonus = CombatXpBonusFor("defence");
+                double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), defenceBonus);
+                double perDefeat = BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), defenceBonus);
+                return perBlow * 3600.0 / CurrentEnemy.AttackInterval + perDefeat * EstimatedKillsPerHour;
+            }
             if (skillId != ActiveSkillId) return 0;
             int bonus = CombatXpBonusPercent;
             double xpPerDefeat = System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
@@ -211,12 +221,12 @@ namespace Pachari.Game
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 if (Random.Range(0, 100) < BlockChancePercent)
                 {
-                    skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.AttackDamage / 3));
+                    skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), CombatXpBonusFor("defence", true)));
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
                     continue;
                 }
                 playerHealth -= Mathf.Max(1, CurrentEnemy.AttackDamage - skills.GetLevel("defence") / 3 - EquippedGuard);
-                skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.AttackDamage / 3));
+                skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), CombatXpBonusFor("defence", true)));
                 if (playerHealth <= 0)
                 {
                     Die(CurrentEnemy.DisplayName);
@@ -301,7 +311,8 @@ namespace Pachari.Game
             get
             {
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
-                int speed = Mathf.Clamp(equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0, 0, 80);
+                int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
+                    (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 return baseTime * (1f - speed / 100f);
             }
         }
@@ -318,16 +329,22 @@ namespace Pachari.Game
         }
 
         /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
-        private int CombatXpBonusPercent
+        private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);
+
+        private int CombatXpBonusFor(string skillId, bool reward = false)
         {
-            get
+            int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
+            if (skillId == ActiveSkillId)
             {
-                int bonus = equipment?.SkillXpBonusPercent(ActiveSkillId, database) ?? 0;
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
-                return bonus;
             }
+            var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
+            return bonus + (bonusProvider?.Invoke(skillId) ?? 0);
         }
+
+        private static long BoostXp(int amount, int bonusPercent) =>
+            (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
 
         private int EquippedPower
         {
@@ -373,13 +390,13 @@ namespace Pachari.Game
         {
             string defeatedEnemyId = CurrentEnemy.Id;
             EnemyDefeated?.Invoke(defeatedEnemyId);
-            int bonus = CombatXpBonusPercent;
+            int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.ExperienceReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
             awardGold?.Invoke(gold);
             skills.AddXp(ActiveSkillId, xp);
-            skills.AddXp("defence", Mathf.Max(1, CurrentEnemy.ExperienceReward / 2));
+            skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
             enemyHealth = 0;

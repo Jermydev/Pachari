@@ -5,6 +5,7 @@ using Pachari.Audio;
 using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Localization;
 using Pachari.Save;
 using Pachari.Skills;
 using Pachari.Town;
@@ -152,8 +153,9 @@ namespace Pachari.UI
 
         private sealed class SkillRow
         {
+            public SkillDefinition Skill;
             public VisualElement Root;
-            public Label Level;
+            public Label Name, Level;
             public VisualElement BarFill;
             public Label Percent;
         }
@@ -180,6 +182,16 @@ namespace Pachari.UI
         private sealed class FarmingPlotCard
         {
             public VisualElement Root;
+            public VisualElement Header;
+            public VisualElement ArtPanel;
+            public VisualElement Soil;
+            public VisualElement ProgressTrack;
+            public VisualElement ProgressFill;
+            public Image ArtImage;
+            public Label State;
+            public Label ArtName;
+            public Label GrowthCaption;
+            public Label GrowthTime;
             public Label Heading;
             public Label Status;
             public Label Supplies;
@@ -325,6 +337,8 @@ namespace Pachari.UI
             musicVolume = root.Q<Slider>("music-volume");
             sfxButton = root.Q<Button>("sfx-button");
             sfxVolume = root.Q<Slider>("sfx-volume");
+            SetupGameSettingsUi(root);
+            SetupSkillExpansionUi(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
@@ -347,6 +361,8 @@ namespace Pachari.UI
                 combatPanel.ItemHoverEnded += ScheduleEquipmentTooltipHide;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
+                HookGameSettingsUi();
+                HookSkillExpansionUi();
                 if (debugButton != null) debugButton.clicked += ShowCatalog;
                 // Clicking anywhere outside the open sound panel closes it.
                 root.RegisterCallback<PointerDownEvent>(OnRootPointerDown, TrickleDown.TrickleDown);
@@ -391,7 +407,7 @@ namespace Pachari.UI
                             || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge")
                             || ve.ClassListContains("town-building"))
                         {
-                            SoundEffects.PlayAction("ui");
+                            SoundEffects.PlayUi();
                             return;
                         }
                 }, TrickleDown.TrickleDown);
@@ -429,6 +445,8 @@ namespace Pachari.UI
 
         private void OnDestroy()
         {
+            ClearSettingsHooks();
+            PachariLocalization.ClearLabels();
             foreach (var stamp in actionStampCache.Values)
                 if (stamp != null) Destroy(stamp);
             actionStampCache.Clear();
@@ -453,6 +471,7 @@ namespace Pachari.UI
         private void Update()
         {
             UpdatePhoneLayout();
+            TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
             TickResourceChangeTracker(Time.unscaledDeltaTime);
@@ -499,7 +518,7 @@ namespace Pachari.UI
                 }
             }
             UpdateAmbientActivity();
-            combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime);
+            combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime, GameSettings.ActionAnimations);
             if (currentSession?.Merchant != null)
             {
                 merchantUiTimer += Time.unscaledDeltaTime;
@@ -570,7 +589,7 @@ namespace Pachari.UI
         {
             if (toggle != null)
             {
-                toggle.text = muted ? "Off" : "On";
+                toggle.text = PachariLocalization.Get(muted ? "settings.off" : "settings.on", muted ? "Off" : "On");
                 toggle.EnableInClassList("sound-panel__toggle--off", muted);
             }
             volume?.EnableInClassList("sound-panel__volume--off", muted);
@@ -603,6 +622,7 @@ namespace Pachari.UI
         {
             Unbind();
             currentSession = session;
+            BindSkillExpansionSession(session);
             playerSkills = session.Skills;
             inventory = session.Inventory;
             equipment = session.Equipment;
@@ -658,6 +678,7 @@ namespace Pachari.UI
 
         private void Unbind()
         {
+            UnbindSkillExpansionSession();
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
             if (currentSession != null) currentSession.FoodBuffChanged -= OnFoodBuffChanged;
@@ -793,7 +814,7 @@ namespace Pachari.UI
 
             row.RegisterCallback<ClickEvent>(_ => Select(skill));
 
-            rows[skill.Id] = new SkillRow { Root = row, Level = level, BarFill = fill, Percent = percent };
+            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent };
             RefreshRow(skill);
             return row;
         }
@@ -1060,12 +1081,15 @@ namespace Pachari.UI
 
         private void Select(SkillDefinition skill)
         {
+            CloseSkillMastery();
             ClearNavSelection();
             skillDetailHost.style.display = DisplayStyle.Flex;
             skillDetail.style.display = DisplayStyle.Flex;
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             selected = skill;
+            SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
+            RefreshSkillSurgePopup();
             debugSkill = skill;
             RefreshDebugTools();
             if (rows.TryGetValue(skill.Id, out var row))
@@ -1178,9 +1202,8 @@ namespace Pachari.UI
             actionsEmpty.style.display = hasActions ? DisplayStyle.None : DisplayStyle.Flex;
             if (actionsHint != null)
             {
-                bool showHint = hasActions && selected.Group != SkillGroup.Combat;
-                actionsHint.text = showHint ? $"Click an item to start {ActionVerb(selected.Id)}, and click it again to stop." : "";
-                actionsHint.style.display = showHint ? DisplayStyle.Flex : DisplayStyle.None;
+                actionsHint.text = "";
+                actionsHint.style.display = DisplayStyle.None;
             }
             RefreshCards();
         }
@@ -1585,7 +1608,7 @@ namespace Pachari.UI
             float phase = runner?.Current?.Skill?.Id == selected.Id
                 ? runner.Progress * Mathf.PI * 2f
                 : Time.unscaledTime * 2.8f;
-            float breathe = Mathf.Sin(phase) * 0.012f;
+            float breathe = GameSettings.BackgroundMotion && GameSettings.ActionAnimations ? Mathf.Sin(phase) * 0.012f : 0f;
             actionActorImage.style.scale = new Scale(new Vector2(1f + breathe, 1f - breathe));
         }
 
@@ -1662,6 +1685,7 @@ namespace Pachari.UI
 
         private void OnXpChanged(string skillId, int oldLevel, int newLevel)
         {
+            RefreshSkillMasteryIfOpen();
             var skill = database.Get(skillId);
             if (skill != null) RefreshRow(skill);
             if (newLevel > oldLevel) SoundEffects.PlayAction("levelup");
@@ -1688,7 +1712,8 @@ namespace Pachari.UI
 
         private void RefreshRow(SkillDefinition skill)
         {
-            if (!rows.TryGetValue(skill.Id, out var row)) return;
+            if (skill == null || playerSkills == null || !rows.TryGetValue(skill.Id, out var row) || row == null ||
+                row.Level == null || row.BarFill == null || row.Percent == null) return;
             long xp = playerSkills.GetXp(skill.Id);
             int level = XpTable.LevelForXp(xp);
             bool maxed = level >= XpTable.MaxLevel;

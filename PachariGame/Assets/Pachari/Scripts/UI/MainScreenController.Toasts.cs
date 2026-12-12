@@ -18,6 +18,7 @@ namespace Pachari.UI
     {
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
+            if (!GameSettings.ItemNotifications) return;
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;
 

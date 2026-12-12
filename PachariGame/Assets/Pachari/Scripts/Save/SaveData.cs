@@ -5,7 +5,7 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 9;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
@@ -24,6 +24,13 @@ namespace Pachari.Save
         public int foodBuffXpPercent;
         public int foodBuffActionSpeedPercent;
         public float foodBuffRemainingSeconds;
+        // Legacy JSON key retained; it now stores skill mastery milestones earned automatically.
+        public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
+        // A surge uses remaining time so it continues naturally across a save/load boundary.
+        public string activeSkillEventId;
+        public float activeSkillEventRemainingSeconds;
+        public float activeSkillEventDurationSeconds;
+        public int activeSkillEventSpeedBonusPercent;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

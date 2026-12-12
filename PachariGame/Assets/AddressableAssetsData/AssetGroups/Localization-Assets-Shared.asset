@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Shared
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-Assets-Shared
+  m_GUID: 96fe0d98d2acfad4abf468bd04ae84a1
+  m_SerializeEntries:
+  - m_GUID: e4751ed30c209d34d8a7b008b5b8311d
+    m_Address: Assets/Pachari/Localization/Tables/Pachari UI Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 8a589bb64dfb3634bb72a64c2f9968a3, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f345f31106ecc78459965b8654e11a00, type: 2}
+    - {fileID: 11400000, guid: 4484e009059402a4d9d9cf1561b3afc4, type: 2}
+    - {fileID: 11400000, guid: 349395a720a696542ada67d3da1ac128, type: 2}

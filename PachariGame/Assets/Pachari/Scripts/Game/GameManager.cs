@@ -99,6 +99,10 @@ namespace Pachari.Game
         private void Update()
         {
             if (Current == null) return;
+            string activeSkill = Current.Runner.Current?.Skill?.Id;
+            if (string.IsNullOrEmpty(activeSkill) && Current.Combat.IsActive) activeSkill = Current.Combat.ActiveSkillId;
+            if (string.IsNullOrEmpty(activeSkill) && Current.Farming.HasPlantedPlots) activeSkill = "farming";
+            Current.SkillEvents.Tick(Time.deltaTime, activeSkill);
             Current.TickFoodBuff(Time.deltaTime);
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);

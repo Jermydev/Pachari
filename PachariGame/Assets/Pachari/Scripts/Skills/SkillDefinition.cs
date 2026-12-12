@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pachari.Items;
+using Pachari.Localization;
 using UnityEngine;
 
 namespace Pachari.Skills
@@ -21,9 +22,9 @@ namespace Pachari.Skills
         [SerializeField] private List<FarmingCropDefinition> crops = new();
 
         public string Id => id;
-        public string DisplayName => displayName;
+        public string DisplayName => PachariLocalization.Get($"skill.{id}", displayName);
         public SkillGroup Group => group;
-        public string Description => description;
+        public string Description => PachariLocalization.Get($"skill.{id}.description", description);
         public Texture2D Icon => icon;
         public Texture2D Backdrop => backdrop;
         public Texture2D ActionCharacter => actionCharacter;

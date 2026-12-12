@@ -15,11 +15,24 @@ namespace Pachari.Game
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
         private readonly SkillDatabase database;
+        private readonly Func<string, int> extraXpBonus;
+        private readonly Func<string, int> rewardXpBonus;
+        private readonly Func<string, int> extraActionSpeedBonus;
+        private readonly Func<string, int> extraYieldBonus;
         private readonly List<FarmingPlotEntry> plots = new();
 
         public event Action Changed;
         public event Action<string, long> Harvested;
         public int PlotCount => PlotUnlockLevels.Length;
+        public bool HasPlantedPlots
+        {
+            get
+            {
+                for (int i = 0; i < plots.Count; i++)
+                    if (!string.IsNullOrEmpty(plots[i].cropId)) return true;
+                return false;
+            }
+        }
         public IReadOnlyList<FarmingCropDefinition> Crops => database?.Get("farming")?.Crops ?? Array.Empty<FarmingCropDefinition>();
         public int UnlockedPlotCount
         {
@@ -33,12 +46,18 @@ namespace Pachari.Game
         }
 
         public PassiveFarming(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
-            IEnumerable<FarmingPlotEntry> restored = null)
+            IEnumerable<FarmingPlotEntry> restored = null, Func<string, int> extraXpBonus = null,
+            Func<string, int> extraActionSpeedBonus = null, Func<string, int> extraYieldBonus = null,
+            Func<string, int> rewardXpBonus = null)
         {
             this.skills = skills;
             this.inventory = inventory;
             this.equipment = equipment;
             this.database = database;
+            this.extraXpBonus = extraXpBonus;
+            this.rewardXpBonus = rewardXpBonus;
+            this.extraActionSpeedBonus = extraActionSpeedBonus;
+            this.extraYieldBonus = extraYieldBonus;
             // A damaged save could list a plot twice: the first entry wins instead of failing the load.
             var saved = new Dictionary<int, FarmingPlotEntry>();
             foreach (var entry in restored ?? Array.Empty<FarmingPlotEntry>()) saved.TryAdd(entry.index, entry);
@@ -66,7 +85,8 @@ namespace Pachari.Game
             if (crop == null || crop.SeedItem == null || crop.ProduceItem == null || skills.GetLevel("farming") < crop.RequiredLevel)
                 return false;
             if (!inventory.TryRemove(crop.SeedItem.Id, 1)) return false;
-            int speedPercent = Math.Clamp(equipment?.ActionSpeedBonusPercent("farming", database) ?? 0, 0, 80);
+            int speedPercent = Math.Clamp((equipment?.ActionSpeedBonusPercent("farming", database) ?? 0) +
+                (extraActionSpeedBonus?.Invoke("farming") ?? 0), 0, 80);
             long growthTicks = TimeSpan.FromHours(Math.Max(0.1f, crop.GrowthHours * (1f - speedPercent / 100f))).Ticks;
             plots[index] = new FarmingPlotEntry
             {
@@ -104,7 +124,8 @@ namespace Pachari.Game
 
                 long durationTicks = Math.Max(TimeSpan.TicksPerMinute, plot.growthDurationTicks > 0 ? plot.growthDurationTicks : TimeSpan.FromHours(crop.GrowthHours).Ticks);
                 long cycles = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
-                int yieldPercent = Math.Clamp(equipment?.YieldBonusPercent("farming", database) ?? 0, 0, 100);
+                int yieldPercent = Math.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
+                    (extraYieldBonus?.Invoke("farming") ?? 0), 0, 100);
                 long baseProduce = Math.Max(1, crop.HarvestQuantity) * cycles;
                 long produceAmount = baseProduce + baseProduce * yieldPercent / 100;
                 long seedAmount = Math.Max(0, crop.SeedReturn) * cycles;
@@ -114,7 +135,8 @@ namespace Pachari.Game
                 inventory.Add(crop.ProduceItem.Id, produceAmount);
                 Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
                 if (seedAmount > 0) inventory.Add(crop.SeedItem.Id, seedAmount);
-                int xpPercent = Math.Clamp(equipment?.SkillXpBonusPercent("farming", database) ?? 0, 0, 100);
+                int xpPercent = Math.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
+                    ((rewardXpBonus ?? extraXpBonus)?.Invoke("farming") ?? 0), 0, 100);
                 long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);
                 skills.AddXp("farming", boostedXp);
                 plot.nextHarvestUtcTicks += durationTicks * cycles;

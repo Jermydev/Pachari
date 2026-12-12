@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pachari UI_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: e4751ed30c209d34d8a7b008b5b8311d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3889631232
+    m_Localized: USTAWIENIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185664
+    m_Localized: "D\u0179WI\u0118K"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185665
+    m_Localized: "G\u0142\xF3wna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185666
+    m_Localized: Muzyka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379968
+    m_Localized: Efekty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379969
+    m_Localized: "D\u017Awi\u0119ki interfejsu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379970
+    m_Localized: "W\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379971
+    m_Localized: "Wy\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379972
+    m_Localized: "Wycisz ca\u0142y d\u017Awi\u0119k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379973
+    m_Localized: EKRAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379974
+    m_Localized: "Rozdzielczo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379975
+    m_Localized: "Tryb wy\u015Bwietlania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379976
+    m_Localized: "Pe\u0142ny ekran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379977
+    m_Localized: "Pe\u0142ny ekran bez ramek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379978
+    m_Localized: Okno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379979
+    m_Localized: "Jako\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379980
+    m_Localized: Limit klatek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379981
+    m_Localized: Synchronizacja pionowa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379982
+    m_Localized: INTERFEJS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379983
+    m_Localized: Skala interfejsu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379984
+    m_Localized: "Skracaj du\u017Ce liczby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379985
+    m_Localized: "Ruch t\u0142a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379986
+    m_Localized: Animacje akcji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379987
+    m_Localized: Powiadomienia o przedmiotach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379988
+    m_Localized: "J\u0118ZYK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379989
+    m_Localized: "WYBIERZ J\u0118ZYK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379990
+    m_Localized: "Mo\u017Cesz zmieni\u0107 to p\xF3\u017Aniej w Ustawieniach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379991
+    m_Localized: Dalej
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379992
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379993
+    m_Localized: Mistrzostwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379994
+    m_Localized: "Zryw umiej\u0119tno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379995
+    m_Localized: Drwalnictwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379996
+    m_Localized: "G\xF3rnictwo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379997
+    m_Localized: "W\u0119dkarstwo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379998
+    m_Localized: Rolnictwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379999
+    m_Localized: Gotowanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380000
+    m_Localized: Kowalstwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380001
+    m_Localized: Stolarstwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380002
+    m_Localized: Garbarstwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380003
+    m_Localized: Alchemia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380004
+    m_Localized: Zielarstwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380005
+    m_Localized: "\u0141owiectwo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380006
+    m_Localized: "Walka wr\u0119cz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380007
+    m_Localized: Walka dystansowa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380008
+    m_Localized: Magia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380009
+    m_Localized: Obrona
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,4 +1,5 @@
 using System;
+using Pachari.Game;
 using UnityEngine;
 
 namespace Pachari.Audio
@@ -146,8 +147,8 @@ namespace Pachari.Audio
         private void Update()
         {
             if (source.clip == null) return;
-            bool audible = AtCamp && !Muted;
-            float target = audible ? Gain(Volume) : 0f;
+            bool audible = AtCamp && !Muted && !GameSettings.MasterMuted;
+            float target = audible ? Gain(Volume) * GameSettings.MasterVolume : 0f;
 
             if (target > 0f && !source.isPlaying)
             {
@@ -172,7 +173,7 @@ namespace Pachari.Audio
                 float seconds = target > source.volume ? fadeSeconds : fadeOutSeconds;
                 float step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
                 source.volume = Mathf.MoveTowards(source.volume, target,
-                    step * Mathf.Max(Gain(Volume), 0.01f));
+                    step * Mathf.Max(Gain(Volume) * GameSettings.MasterVolume, 0.01f));
             }
 
             // Silent and meant to stay that way: stop decoding the stream until needed again.

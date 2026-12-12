@@ -250,7 +250,7 @@ namespace Pachari.UI
 
         private void QueueRefresh() => refreshQueued = true;
 
-        public void UpdateAnimation(float time, float deltaTime)
+        public void UpdateAnimation(float time, float deltaTime, bool animate = true)
         {
             if (refreshQueued)
             {
@@ -276,6 +276,7 @@ namespace Pachari.UI
                         stageRespawn.text = respawn >= 0 ? $"DEFEATED · RETURNS IN {respawn}s" : "DEFEATED · DUNGEON CLEARED";
                 }
             }
+              if (!animate) return;
             float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
             float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
             if (playerPortrait != null)

@@ -28,6 +28,7 @@
                             <ui:Button name="debug-town-reset" text="Reset level" tooltip="Put the selected building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-reset-all" text="Reset town" tooltip="Put every building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
+                            <ui:Button name="debug-start-skill-event" text="Summon skill surge" tooltip="Developer test: start a temporary event for the selected skill" class="button debug__button" />
                             <ui:Button name="debug-add-gold" text="+1M Gold" tooltip="Developer test: add 1,000,000 gold" class="button debug__button debug__button--gold" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -42,7 +43,7 @@
                     </ui:VisualElement>
                     <ui:Label name="total-level" text="Total level 12 / 1188" class="header__total" />
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
-                    <ui:Button name="sound-button" text="Sound" tooltip="Music and effects volume" class="button header__sound" />
+                    <ui:Button name="sound-button" text="Settings" tooltip="Audio, display, interface and language settings" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
                     <ui:VisualElement class="header__clock" picking-mode="Ignore">
                         <ui:Label name="clock-time" text="12:00 PM" class="header__clock-time" />
@@ -130,6 +131,7 @@
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
+                        <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Earn permanent bonuses by reaching skill milestones" class="button skill-mastery-button" />
                     </ui:VisualElement>
                     <ui:Label name="detail-description" text="" class="detail__description" />
                     <ui:VisualElement name="actions-section">
@@ -176,8 +178,21 @@
                         <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>
                     <ui:VisualElement name="farming-panel" class="farming-panel">
-                        <ui:Label text="PASSIVE FARMING" class="section-title farming-panel__heading" />
-                        <ui:Label text="Plots grow in real time while you train other skills. Harvests and XP are collected automatically; wheat takes 1 hour, potatoes 2 hours, and later crops take longer." class="farming-panel__intro" />
+                        <ui:VisualElement class="farming-panel__hero">
+                            <ui:VisualElement class="farming-panel__hero-mark">
+                                <ui:Image name="farming-header-icon" class="farming-panel__hero-icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="farming-panel__hero-copy">
+                                <ui:Label text="THE EVERGROVE" class="farming-panel__eyebrow" />
+                                <ui:Label text="A field that grows while you roam" class="farming-panel__title" />
+                                <ui:Label text="Plant a seed, then head back to your adventures. Crops grow in real time and harvest automatically when ready." class="farming-panel__intro" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="farming-panel__hero-stats">
+                                <ui:Label name="farming-overview" text="1 / 6 PLOTS · FARMING LV 1" class="farming-panel__overview" />
+                                <ui:Label text="PASSIVE HARVESTS" class="farming-panel__passive-tag" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label text="FIELD PLOTS" class="farming-panel__section-title" />
                         <ui:VisualElement name="farming-plot-list" class="farming-plots" />
                     </ui:VisualElement>
                 </ui:ScrollView>
@@ -326,17 +341,68 @@
 
             <!-- Sound settings: opened from the header's Sound button -->
             <ui:VisualElement name="sound-panel" class="sound-panel">
+                <ui:ScrollView class="settings-panel__scroll" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden">
+                <ui:Label text="SETTINGS" class="settings-panel__title" />
+                <ui:Label text="AUDIO" class="settings-panel__section" name="settings-audio-heading" />
                 <ui:VisualElement class="sound-panel__row">
-                    <ui:Label text="Music" class="sound-panel__label" />
+                    <ui:Label text="Master" class="sound-panel__label" name="settings-master-label" />
+                    <ui:Slider name="master-volume" low-value="0" high-value="1" value="1" tooltip="Master volume" class="sound-panel__volume" />
+                    <ui:Button name="master-button" text="On" tooltip="Mute all audio" class="button sound-panel__toggle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="sound-panel__row">
+                    <ui:Label text="Music" class="sound-panel__label" name="settings-music-label" />
                     <ui:Slider name="music-volume" low-value="0" high-value="1" value="0.5" tooltip="Music volume" class="sound-panel__volume" />
                     <ui:Button name="music-button" text="On" tooltip="Turn the music on or off" class="button sound-panel__toggle" />
                 </ui:VisualElement>
                 <ui:VisualElement class="sound-panel__row">
-                    <ui:Label text="Effects" class="sound-panel__label" />
+                    <ui:Label text="Effects" class="sound-panel__label" name="settings-effects-label" />
                     <ui:Slider name="sfx-volume" low-value="0" high-value="1" value="0.6" tooltip="Action sound volume" class="sound-panel__volume" />
                     <ui:Button name="sfx-button" text="On" tooltip="Turn action sounds on or off" class="button sound-panel__toggle" />
                 </ui:VisualElement>
+                <ui:VisualElement class="sound-panel__row">
+                    <ui:Label text="UI sounds" class="sound-panel__label" name="settings-ui-sounds-label" />
+                    <ui:Slider name="ui-volume" low-value="0" high-value="1" value="0.5" tooltip="Interface sound volume" class="sound-panel__volume" />
+                    <ui:Button name="ui-button" text="On" tooltip="Turn interface sounds on or off" class="button sound-panel__toggle" />
+                </ui:VisualElement>
                 <ui:Label text="Music plays at the camp fire." class="sound-panel__note" />
+                <ui:Label text="DISPLAY" class="settings-panel__section" name="settings-display-heading" />
+                <ui:DropdownField name="settings-resolution" label="Resolution" class="settings-panel__field" />
+                <ui:DropdownField name="settings-display-mode" label="Display mode" class="settings-panel__field" />
+                <ui:DropdownField name="settings-quality" label="Quality" class="settings-panel__field" />
+                <ui:DropdownField name="settings-frame-rate" label="Frame cap" class="settings-panel__field" />
+                <ui:Toggle name="settings-vsync" label="Vertical sync" class="settings-panel__toggle" />
+                <ui:Label text="INTERFACE" class="settings-panel__section" name="settings-interface-heading" />
+                <ui:Slider name="settings-ui-scale" label="UI scale" low-value="0.8" high-value="1.2" value="1" class="settings-panel__field" />
+                <ui:Toggle name="settings-compact-numbers" label="Compact large numbers" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-background-motion" label="Background motion" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-action-animation" label="Action animations" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-item-notifications" label="Item notifications" class="settings-panel__toggle" />
+                <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />
+                <ui:DropdownField name="settings-language" label="Language" class="settings-panel__field" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="language-first-run-modal" class="modal language-first-run-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel language-first-run-modal__panel">
+                <ui:Label name="language-first-run-title" text="CHOOSE YOUR LANGUAGE" class="modal__title" />
+                <ui:Label name="language-first-run-copy" text="You can change this later in Settings." class="language-first-run-modal__copy" />
+                <ui:DropdownField name="language-first-run-choice" label="Language" class="settings-panel__field" />
+                <ui:Button name="language-first-run-confirm" text="Continue" class="button button--primary language-first-run-modal__confirm" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="skill-mastery-modal" class="modal skill-mastery-modal" style="display: none;">
+            <ui:VisualElement class="modal__panel skill-mastery-modal__panel">
+                <ui:VisualElement class="skill-mastery-modal__header">
+                    <ui:VisualElement>
+                        <ui:Label name="skill-mastery-title" text="Skill Mastery" class="modal__title" />
+                        <ui:Label name="skill-mastery-summary" text="Reach skill milestones to earn permanent bonuses automatically." class="skill-mastery-modal__summary" />
+                    </ui:VisualElement>
+                    <ui:Button name="skill-mastery-close" text="×" class="button skill-mastery-modal__close" />
+                </ui:VisualElement>
+                <ui:ScrollView name="skill-mastery-list" class="skill-mastery-modal__list" />
+                <ui:Label name="skill-mastery-status" text="Milestone bonuses are permanent once earned." class="skill-mastery-modal__status" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -466,6 +532,39 @@
                 <ui:Label name="death-title" text="You Died!" class="modal__title death-modal__title" />
                 <ui:Label name="death-description" text="You lost 0 Combat XP." class="modal__body" />
                 <ui:Button name="death-close" text="Return to combat" class="button button--primary modal__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="skill-surge-popup" class="skill-surge-popup" style="display: none;" picking-mode="Ignore">
+            <ui:VisualElement class="skill-surge-popup__ribbon" picking-mode="Ignore">
+                <ui:Label text="✦  WORLD SKILL SURGE  ✦" class="skill-surge-popup__eyebrow" picking-mode="Ignore" />
+                <ui:Label name="skill-event-roll" text="NEXT ACTION ROLLS XP BONUS" class="skill-surge-popup__roll" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="skill-surge-popup__header" picking-mode="Ignore">
+                <ui:VisualElement class="skill-surge-popup__icon-frame" picking-mode="Ignore">
+                    <ui:Image name="skill-event-icon" class="skill-surge-popup__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="skill-surge-popup__heading" picking-mode="Ignore">
+                    <ui:Label name="skill-event-title" text="Woodcutting Surge" class="skill-surge-popup__title" picking-mode="Ignore" />
+                    <ui:Label text="BOOSTS ACTIVE" class="skill-surge-popup__subtitle" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="skill-surge-popup__clock" picking-mode="Ignore">
+                    <ui:Label text="TIME LEFT" class="skill-surge-popup__clock-label" picking-mode="Ignore" />
+                    <ui:Label name="skill-event-timer" text="10:00" class="skill-surge-popup__timer" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="skill-surge-popup__bonuses" picking-mode="Ignore">
+                <ui:VisualElement class="skill-surge-popup__bonus skill-surge-popup__bonus--xp" picking-mode="Ignore">
+                    <ui:Label text="XP PER ACTION" class="skill-surge-popup__bonus-label" picking-mode="Ignore" />
+                    <ui:Label name="skill-event-xp" text="+10–40%" class="skill-surge-popup__bonus-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="skill-surge-popup__bonus skill-surge-popup__bonus--speed" picking-mode="Ignore">
+                    <ui:Label text="ACTION SPEED" class="skill-surge-popup__bonus-label" picking-mode="Ignore" />
+                    <ui:Label name="skill-event-speed" text="−25% interval" class="skill-surge-popup__bonus-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="skill-surge-popup__timer-track" picking-mode="Ignore">
+                <ui:VisualElement name="skill-event-progress" class="skill-surge-popup__timer-fill" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
 

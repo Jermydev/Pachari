@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Polski
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Polski
+  m_GUID: 8af69ef5ca3cf7246bfc32944855659f
+  m_SerializeEntries:
+  - m_GUID: 846b3ab01e9372a45bce12ff99483cf2
+    m_Address: Pachari UI_pl
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-pl
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 8a589bb64dfb3634bb72a64c2f9968a3, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 11174d99953b5314ba819a6323f4ffd5, type: 2}
+    - {fileID: 11400000, guid: 7dea9547fd8a5c84f9f7f141263803df, type: 2}
+    - {fileID: 11400000, guid: b2e77bc4873b7c84086a6cc0b3dcd2f8, type: 2}

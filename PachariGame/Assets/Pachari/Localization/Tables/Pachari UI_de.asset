@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Pachari UI_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: e4751ed30c209d34d8a7b008b5b8311d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3889631232
+    m_Localized: EINSTELLUNGEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185664
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185665
+    m_Localized: "Gesamtlautst\xE4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3923185666
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379968
+    m_Localized: Effekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379969
+    m_Localized: "UI-Kl\xE4nge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379970
+    m_Localized: Ein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379971
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379972
+    m_Localized: Gesamten Ton stummschalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379973
+    m_Localized: ANZEIGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379974
+    m_Localized: "Aufl\xF6sung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379975
+    m_Localized: Anzeigemodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379976
+    m_Localized: Vollbild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379977
+    m_Localized: Randloses Vollbild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379978
+    m_Localized: Fenster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379979
+    m_Localized: "Qualit\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379980
+    m_Localized: Bildratenlimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379981
+    m_Localized: Vertikale Synchronisation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379982
+    m_Localized: "OBERFL\xC4CHE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379983
+    m_Localized: UI-Skalierung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379984
+    m_Localized: "Gro\xDFe Zahlen k\xFCrzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379985
+    m_Localized: Hintergrundbewegung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379986
+    m_Localized: Aktionsanimationen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379987
+    m_Localized: Gegenstandsmeldungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379988
+    m_Localized: SPRACHE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379989
+    m_Localized: "SPRACHE W\xC4HLEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379990
+    m_Localized: "Du kannst dies sp\xE4ter in den Einstellungen \xE4ndern."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379991
+    m_Localized: Weiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379992
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379993
+    m_Localized: Meisterschaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379994
+    m_Localized: "F\xE4higkeitsschub"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379995
+    m_Localized: "Holzf\xE4llerei"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379996
+    m_Localized: Bergbau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379997
+    m_Localized: Angeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379998
+    m_Localized: Landwirtschaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927379999
+    m_Localized: Kochen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380000
+    m_Localized: Schmieden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380001
+    m_Localized: Holzverarbeitung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380002
+    m_Localized: Lederverarbeitung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380003
+    m_Localized: Alchemie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380004
+    m_Localized: "Kr\xE4uterkunde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380005
+    m_Localized: Jagd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380006
+    m_Localized: Nahkampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380007
+    m_Localized: Fernkampf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380008
+    m_Localized: Magie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3927380009
+    m_Localized: Verteidigung
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
