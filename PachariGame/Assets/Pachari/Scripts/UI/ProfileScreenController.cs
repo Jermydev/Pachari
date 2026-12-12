@@ -1,4 +1,5 @@
 using System;
+using Pachari.Audio;
 using Pachari.Game;
 using Pachari.Save;
 using Pachari.Skills;
@@ -19,6 +20,7 @@ namespace Pachari.UI
         private VisualElement profileScreen;
         private VisualElement slotList;
         private TitleScreenFx fx;
+        private Button musicButton;
 
         private void OnEnable()
         {
@@ -27,6 +29,11 @@ namespace Pachari.UI
             profileScreen = root.Q("profile-screen");
             slotList = root.Q("slot-list");
             fx ??= new TitleScreenFx(profileScreen);
+            musicButton = root.Q<Button>("title-music");
+            if (musicButton != null) musicButton.clicked += ToggleMusic;
+            MusicPlayer.MutedChanged += OnMusicSettingChanged;
+            GameSettings.MasterMutedChanged += RefreshMusicButton;
+            RefreshMusicButton();
 
             game.SessionStarted += OnSessionStarted;
             game.SessionEnded += ShowScreen;
@@ -40,9 +47,42 @@ namespace Pachari.UI
 
         private void OnDisable()
         {
+            if (musicButton != null) musicButton.clicked -= ToggleMusic;
+            MusicPlayer.MutedChanged -= OnMusicSettingChanged;
+            GameSettings.MasterMutedChanged -= RefreshMusicButton;
             if (game == null) return;
             game.SessionStarted -= OnSessionStarted;
             game.SessionEnded -= ShowScreen;
+        }
+
+        /// <summary>
+        /// The title screen's music switch: the same setting as Settings > Music. Turning it on
+        /// also lifts a master mute or a zero volume, so it is heard straight away.
+        /// </summary>
+        private void ToggleMusic()
+        {
+            if (MusicAudible()) MusicPlayer.Muted = true;
+            else
+            {
+                MusicPlayer.Muted = false;
+                GameSettings.MasterMuted = false;
+                if (MusicPlayer.Volume <= 0f) MusicPlayer.Volume = MusicPlayer.DefaultVolume;
+                if (GameSettings.MasterVolume <= 0f) GameSettings.MasterVolume = 1f;
+            }
+            RefreshMusicButton();
+        }
+
+        private static bool MusicAudible() => !MusicPlayer.Muted && !GameSettings.MasterMuted
+            && MusicPlayer.Volume > 0f && GameSettings.MasterVolume > 0f;
+
+        private void OnMusicSettingChanged(bool _) => RefreshMusicButton();
+
+        private void RefreshMusicButton()
+        {
+            if (musicButton == null) return;
+            bool on = MusicAudible();
+            musicButton.text = on ? "♪ MUSIC ON" : "♪ MUSIC OFF";
+            musicButton.EnableInClassList("title-music--off", !on);
         }
 
         private void OnDestroy()
@@ -63,6 +103,7 @@ namespace Pachari.UI
             Refresh();
             profileScreen.style.display = DisplayStyle.Flex;
             Pachari.Audio.MusicPlayer.AtTitle = true;   // the title theme plays here
+            RefreshMusicButton();
             fx?.SetExtraLines(MomentLines());
             fx?.Show();
             // The cards rise in one after another.

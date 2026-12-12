@@ -357,6 +357,31 @@
     opacity: 0;
     transition: opacity 0.9s ease-out;
 }
+/* Music on/off in the title screen's top-right corner. */
+.title-music {
+    position: absolute;
+    top: 34px;
+    right: 34px;
+    min-width: 150px;
+    padding: 8px 14px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+    color: rgb(240, 210, 130);
+    background-color: rgba(16, 21, 23, 0.9);
+    border-width: 2px;
+    border-radius: 2px;
+    border-color: rgb(143, 103, 48);
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.title-music:hover {
+    background-color: rgba(40, 33, 22, 0.95);
+    border-color: rgb(220, 161, 63);
+}
+.title-music--off {
+    color: rgb(140, 144, 132);
+    border-color: rgb(82, 82, 65);
+}
 /* Save slots rise in one after another when the screen opens. */
 .slot {
     transition: opacity 0.35s ease-out, translate 0.45s ease-out-back, border-color 0.15s, background-color 0.15s;

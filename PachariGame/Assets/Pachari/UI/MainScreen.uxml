@@ -506,6 +506,7 @@
                 <ui:VisualElement name="slot-list" class="slots" />
                 <ui:VisualElement name="title-footer" class="profile-screen__footer" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Button name="title-music" text="♪ MUSIC ON" tooltip="Turn the music on or off" class="button title-music" />
         </ui:VisualElement>
 
         <!-- Welcome back: offline progress summary -->
