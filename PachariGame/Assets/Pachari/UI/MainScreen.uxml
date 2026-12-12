@@ -235,11 +235,13 @@
                         <ui:VisualElement class="camp__title">
                             <ui:Label text="Camp" class="detail__name" />
                             <ui:Label name="camp-note" text="" class="camp__note" />
+                            <ui:Label name="camp-online" text="" class="camp__online" />
                         </ui:VisualElement>
                         <ui:VisualElement class="camp__actions">
                             <ui:Label name="camp-count" text="1 / 4 at the fire" class="bank__stat camp__count" />
                             <ui:Button name="camp-debug-fill" text="Preview full camp" class="button camp__button" />
-                            <ui:Button name="camp-invite" text="Invite friends (coming soon)" enabled="false" class="button camp__button" />
+                            <ui:Button name="camp-host" text="Host camp" class="button button--primary camp__button" />
+                            <ui:Button name="camp-invite" text="Invite friends" enabled="false" class="button camp__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
@@ -535,6 +537,10 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:Button name="event-button" text="" tooltip="Active events" class="event-button" style="display: none;">
+            <ui:Image name="event-button-icon" class="event-button__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
+            <ui:Label name="event-button-time" text="10:00" class="event-button__time" picking-mode="Ignore" />
+        </ui:Button>
         <ui:VisualElement name="skill-surge-popup" class="skill-surge-popup" style="display: none;" picking-mode="Ignore">
             <ui:VisualElement class="skill-surge-popup__ribbon" picking-mode="Ignore">
                 <ui:Label text="✦  WORLD SKILL SURGE  ✦" class="skill-surge-popup__eyebrow" picking-mode="Ignore" />

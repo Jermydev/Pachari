@@ -16,6 +16,8 @@ namespace Pachari.UI
     /// <summary>The item toasts that pop up when items reach the bank.</summary>
     public partial class MainScreenController
     {
+        private const float ItemToastLifetime = 3.4f;
+
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
             if (!GameSettings.ItemNotifications) return;
@@ -28,10 +30,13 @@ namespace Pachari.UI
                 existing.AmountGained += amount;
                 existing.Gain.text = $"+{existing.AmountGained:N0} {item.DisplayName}";
                 existing.BankCount.text = $"{newCount:N0} in Bank";
-                existing.ExpiresAt = now + 3.4f;
+                existing.ExpiresAt = now + ItemToastLifetime;
                 existing.RemoveAt = 0f;
                 existing.Root.RemoveFromClassList("item-toast--leaving");
                 existing.Root.AddToClassList("item-toast--visible");
+                // A quick bump each time more of the same item arrives.
+                existing.Root.AddToClassList("item-toast--bump");
+                existing.Root.schedule.Execute(() => existing.Root.RemoveFromClassList("item-toast--bump")).StartingIn(130);
                 return;
             }
 
@@ -65,8 +70,14 @@ namespace Pachari.UI
             bankCount.AddToClassList("item-toast__bank-count");
             content.Add(gain);
             content.Add(bankCount);
+            var timerTrack = new VisualElement { pickingMode = PickingMode.Ignore };
+            timerTrack.AddToClassList("item-toast__timer");
+            var timer = new VisualElement { pickingMode = PickingMode.Ignore };
+            timer.AddToClassList("item-toast__timer-fill");
+            timerTrack.Add(timer);
             toast.Add(iconFrame);
             toast.Add(content);
+            toast.Add(timerTrack);
             itemToastStack.Add(toast);
             var state = new ItemToastState
             {
@@ -75,11 +86,13 @@ namespace Pachari.UI
                 Gain = gain,
                 BankCount = bankCount,
                 AmountGained = amount,
-                ExpiresAt = now + 3.4f
+                ExpiresAt = now + ItemToastLifetime,
+                Timer = timer
             };
             itemToasts[itemId] = state;
             itemToastOrder.Add(state);
-            toast.AddToClassList("item-toast--visible");
+            // Added a frame later so the slide-in transition has a starting point to run from.
+            toast.schedule.Execute(() => toast.AddToClassList("item-toast--visible")).StartingIn(16);
         }
 
         private void UpdateItemToasts()
@@ -89,6 +102,8 @@ namespace Pachari.UI
             for (int i = itemToastOrder.Count - 1; i >= 0; i--)
             {
                 var toast = itemToastOrder[i];
+                if (toast.Timer != null)
+                    toast.Timer.style.width = Length.Percent(Mathf.Clamp01((toast.ExpiresAt - now) / ItemToastLifetime) * 100f);
                 if (toast.RemoveAt > 0f)
                 {
                     if (now >= toast.RemoveAt) DismissItemToast(toast);
@@ -96,7 +111,7 @@ namespace Pachari.UI
                 else if (now >= toast.ExpiresAt)
                 {
                     toast.Root.AddToClassList("item-toast--leaving");
-                    toast.RemoveAt = now + 0.22f;
+                    toast.RemoveAt = now + 0.26f;
                 }
             }
         }

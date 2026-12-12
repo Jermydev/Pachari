@@ -231,6 +231,7 @@ namespace Pachari.UI
             public long AmountGained;
             public float ExpiresAt;
             public float RemoveAt;
+            public VisualElement Timer;   // thin bar along the bottom that runs down until it leaves
         }
 
         private void OnEnable()
@@ -339,6 +340,7 @@ namespace Pachari.UI
             sfxVolume = root.Q<Slider>("sfx-volume");
             SetupGameSettingsUi(root);
             SetupSkillExpansionUi(root);
+            SetupOnlineUi(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
@@ -436,6 +438,7 @@ namespace Pachari.UI
             town = null;
             MusicPlayer.AtCamp = false;
             Unbind();
+            UnbindLobby();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -611,6 +614,7 @@ namespace Pachari.UI
 
         private void OnSessionEnded()
         {
+            OnOnlineSessionEnded();
             Unbind();
             MusicPlayer.AtCamp = false;     // back at the profile list: no camp, no music
             SetSoundPanelOpen(false);
@@ -656,6 +660,7 @@ namespace Pachari.UI
             profileName.text = session.ProfileName;
             localName = session.ProfileName;
             campPreviewFull = false;
+            OnOnlineSessionStarted();
             RefreshCamp();
             selected = null;
             debugSkill = null;
@@ -959,12 +964,13 @@ namespace Pachari.UI
             return row;
         }
 
-        /// <summary>Who is at the fire. Only the local player until lobbies exist.</summary>
+        /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you
+        /// (or, from the debug button, you and three pretend players).</summary>
         private void RefreshCamp()
         {
             if (camp == null) return;
-            var members = new List<CampMember> { new(localName, true) };
-            if (campPreviewFull)
+            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true) };
+            if (campPreviewFull && members.Count == 1)
             {
                 members.Add(new CampMember("Wren", false));
                 members.Add(new CampMember("Bramble", false));
@@ -1744,7 +1750,8 @@ namespace Pachari.UI
 
         private void RefreshTotal()
         {
-            if (database == null) return;
+            // The language can finish loading before a profile is open: nothing to total yet.
+            if (database == null || playerSkills == null || totalLevel == null) return;
             int max = database.Skills.Count * XpTable.MaxLevel;
             totalLevel.text = $"Total level {playerSkills.TotalLevel(database.Skills)} / {max}";
         }

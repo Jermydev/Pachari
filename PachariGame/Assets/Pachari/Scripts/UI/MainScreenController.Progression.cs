@@ -16,6 +16,12 @@ namespace Pachari.UI
         private Label skillMasteryTitle, skillMasterySummary, skillMasteryStatus;
         private Label skillEventTitle, skillEventTimer, skillEventXp, skillEventSpeed, skillEventRoll;
         private float skillEventUiTimer;
+        // The events button on the right shows while an event runs; the event card opens only
+        // when the player clicks it, and closes on a second click.
+        private Button eventButton;
+        private Image eventButtonIcon;
+        private Label eventButtonTime;
+        private bool eventsOpen;
 
         private void SetupSkillExpansionUi(VisualElement root)
         {
@@ -35,6 +41,11 @@ namespace Pachari.UI
             skillEventIcon = root.Q<Image>("skill-event-icon");
             skillEventProgressFill = root.Q("skill-event-progress");
             debugStartSkillEvent = root.Q<Button>("debug-start-skill-event");
+            eventButton = root.Q<Button>("event-button");
+            eventButtonIcon = root.Q<Image>("event-button-icon");
+            eventButtonTime = root.Q<Label>("event-button-time");
+            SetDisplay(eventButton, false);
+            SetupEventFx();
             SetDisplay(skillMasteryModal, false);
             SetDisplay(skillSurgePopup, false);
         }
@@ -43,6 +54,7 @@ namespace Pachari.UI
         {
             if (skillMasteryButton != null) skillMasteryButton.clicked += ShowSkillMastery;
             if (skillMasteryClose != null) skillMasteryClose.clicked += CloseSkillMastery;
+            if (eventButton != null) eventButton.clicked += () => { eventsOpen = !eventsOpen; RefreshSkillSurgePopup(); };
             if (debugStartSkillEvent != null)
             {
                 SetDisplay(debugStartSkillEvent, Debug.isDebugBuild);
@@ -68,13 +80,18 @@ namespace Pachari.UI
             }
             SetDisplay(skillMasteryModal, false);
             SetDisplay(skillSurgePopup, false);
+            SetDisplay(eventButton, false);
+            eventsOpen = false;
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", false);
+            SetEventFx(false, null);
+            SetSurgeRow(null);
             skillEventUiTimer = 0f;
         }
 
         private void TickSkillExpansionUi(float deltaSeconds)
         {
             if (currentSession?.SkillEvents == null) return;
+            TickEventFx(deltaSeconds);
             UpdateSkillEventProgress();
             skillEventUiTimer -= deltaSeconds;
             if (skillEventUiTimer > 0f) return;
@@ -85,12 +102,18 @@ namespace Pachari.UI
         private void RefreshSkillSurgePopup()
         {
             var active = currentSession?.SkillEvents?.Current;
-            bool shown = active != null && active.RemainingSeconds > 0f;
+            bool running = active != null && active.RemainingSeconds > 0f;
+            if (!running) eventsOpen = false;
+            bool shown = running && eventsOpen;
+            SetDisplay(eventButton, running);
+            eventButton?.EnableInClassList("event-button--open", shown);
             SetDisplay(skillSurgePopup, shown);
             skillSurgePopup?.EnableInClassList("skill-surge-popup--active", shown);
-            bool themeActive = shown && selected != null && selected.Id == active.SkillId;
+            bool themeActive = running && selected != null && selected.Id == active.SkillId;
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", themeActive);
-            if (!shown) return;
+            SetEventFx(themeActive, active);
+            SetSurgeRow(running ? active.SkillId : null);
+            if (!running) return;
 
             string name = database?.Get(active.SkillId)?.DisplayName ?? active.SkillId;
             skillEventIcon.image = database?.Get(active.SkillId)?.Icon;
@@ -102,6 +125,9 @@ namespace Pachari.UI
                 : $"EACH ACTION · ROLL +{active.MinimumXpBonusPercent}–{active.MaximumXpBonusPercent}% XP";
             int seconds = Mathf.CeilToInt(active.RemainingSeconds);
             skillEventTimer.text = $"{seconds / 60:00}:{seconds % 60:00}";
+            if (eventButtonTime != null) eventButtonTime.text = skillEventTimer.text;
+            if (eventButtonIcon != null) eventButtonIcon.image = skillEventIcon.image;
+            if (eventButton != null) eventButton.tooltip = $"{name} {PachariLocalization.Get("event.surge", "Skill Surge")} · click to {(eventsOpen ? "hide" : "show")}";
             skillSurgePopup.tooltip = $"{name} surge · each completed action rolls +{active.MinimumXpBonusPercent}–{active.MaximumXpBonusPercent}% XP · action interval reduced by {active.SpeedBonusPercent}% · {seconds / 60}m {seconds % 60}s remaining";
             UpdateSkillEventProgress();
         }
