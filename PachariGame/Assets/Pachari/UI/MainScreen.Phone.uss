@@ -55,10 +55,11 @@
     max-width: 80%;
 }
 .phone .gold-wallet {
-    min-width: 0;
     margin-right: 8px;
-    padding: 4px 8px;
+    padding: 3px 10px 3px 4px;
 }
+.phone .gold-wallet__coin { width: 34px; height: 34px; margin-right: 6px; }
+.phone .gold-wallet__text { min-width: 0; }
 .phone .header__right .button {
     padding: 8px 12px;
     margin-left: 6px;

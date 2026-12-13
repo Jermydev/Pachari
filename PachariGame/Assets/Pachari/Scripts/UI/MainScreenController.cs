@@ -94,9 +94,9 @@ namespace Pachari.UI
         private string shopSelectedCategory;
         private string shopPreferredCategory;
         private Label profileName, welcomeTitle, welcomeBody, goldBalance;
-        private Label totalLevel, statusText;
-        private VisualElement totalLevelBadge, totalLevelFill;
-        private Label totalLevelRank, totalLevelPercent, totalLevelCaption;
+        private Label statusText;
+        private VisualElement totalLevelBadge;
+        private Label totalLevelPercent;
         private IVisualElementScheduledItem noticeHide;
         private VisualElement uiRoot, skillHoverTooltip, skillHoverProgressFill;
         private Image skillHoverIcon;
@@ -256,12 +256,8 @@ namespace Pachari.UI
             goldBalance = root.Q<Label>("gold-balance");
             clockTime = root.Q<Label>("clock-time");
             clockDate = root.Q<Label>("clock-date");
-            totalLevel = root.Q<Label>("total-level");
             statusText = root.Q<Label>("status-text");
             totalLevelBadge = root.Q("total-level-badge");
-            totalLevelFill = root.Q("total-level-fill");
-            totalLevelRank = root.Q<Label>("total-level-rank");
-            totalLevelCaption = root.Q<Label>("total-level-caption");
             totalLevelPercent = root.Q<Label>("total-level-percent");
             statusText?.BringToFront();
             skillList = root.Q<ScrollView>("skill-list");
@@ -1744,7 +1740,24 @@ namespace Pachari.UI
 
         private void RefreshGold()
         {
-            if (goldBalance != null && currentSession != null) goldBalance.text = currentSession.Gold.ToString("N0");
+            if (goldBalance == null || currentSession == null) return;
+            long gold = currentSession.Gold;
+            goldBalance.text = WalletAmount(gold);
+            // The exact amount on hover once the wallet shortens it.
+            goldBalance.parent.parent.tooltip = gold >= WalletShortFrom ? $"{gold:N0} gold" : "";
+        }
+
+        // The wallet shows the full amount up to 99,999,999; past that it shortens (123.4M, 4.56B) so
+        // the header never runs out of room.
+        private const long WalletShortFrom = 100_000_000;
+
+        private static string WalletAmount(long gold)
+        {
+            if (gold < WalletShortFrom) return gold.ToString("N0");
+            if (gold < 1_000_000_000L) return (gold / 1e6).ToString("0.#") + "M";
+            if (gold < 1_000_000_000_000L) return (gold / 1e9).ToString(gold < 10_000_000_000L ? "0.##" : "0.#") + "B";
+            if (gold < 1_000_000_000_000_000L) return (gold / 1e12).ToString("0.##") + "T";
+            return (gold / 1e15).ToString("0.#") + "Q";
         }
 
         private void OnInventoryChanged(string itemId, long count)
@@ -1867,25 +1880,19 @@ namespace Pachari.UI
         private void RefreshTotal()
         {
             // The language can finish loading before a profile is open: nothing to total yet.
-            if (database == null || playerSkills == null || totalLevel == null) return;
+            if (database == null || playerSkills == null || totalLevelPercent == null) return;
             int skills = database.Skills.Count;
             int max = skills * XpTable.MaxLevel;
             int total = playerSkills.TotalLevel(database.Skills);
 
             float percent = CompletionPercent(total, skills, max);
-            int tier = 0;
-            while (tier < TotalLevelRanks.Length - 1 && percent >= TotalLevelRanks[tier + 1].from) tier++;
+            int tier = RankTier(percent);
             var rank = TotalLevelRanks[tier];
 
-            totalLevel.text = total.ToString("N0");
-            if (totalLevelRank != null) totalLevelRank.text = PachariLocalization.Get($"rank.{rank.id}", rank.name).ToUpperInvariant();
-            if (totalLevelPercent != null) totalLevelPercent.text = $"{percent:0.0}%";
-            if (totalLevelCaption != null) totalLevelCaption.text = $"Total level {total:N0} / {max:N0}";
-            if (totalLevelFill != null) SetMovingFill(totalLevelFill, percent / 100f);
+            // The badge shows the journal and the percent; the rank and total level are on hover.
+            totalLevelPercent.text = $"{percent:0.0}%";
             if (totalLevelBadge != null)
             {
-                for (int i = 0; i < TotalLevelRanks.Length; i++)
-                    totalLevelBadge.EnableInClassList($"total-badge--tier{i}", i == tier);
                 string range = tier < TotalLevelRanks.Length - 1
                     ? $"{rank.name}: {rank.from:0.0}% to {TotalLevelRanks[tier + 1].from - 0.1f:0.0}%. Next: {TotalLevelRanks[tier + 1].name} at {TotalLevelRanks[tier + 1].from:0.0}%."
                     : "Legend: every skill is at 99.";
@@ -1893,6 +1900,13 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>Which rank (Novice ... Legend) a completion percent has earned.</summary>
+        private static int RankTier(float percent)
+        {
+            int tier = 0;
+            while (tier < TotalLevelRanks.Length - 1 && percent >= TotalLevelRanks[tier + 1].from) tier++;
+            return tier;
+        }
         /// <summary>A short message under the header ("Bank full", "Out of materials") that fades after a few seconds.</summary>
         private void ShowNotice(string message)
         {

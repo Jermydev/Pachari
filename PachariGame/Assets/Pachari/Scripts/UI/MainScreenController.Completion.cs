@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pachari.Localization;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -137,9 +138,9 @@ namespace Pachari.UI
             int max = skills * XpTable.MaxLevel;
             int total = playerSkills.TotalLevel(database.Skills);
             float percent = CompletionPercent(total, skills, max);
-            int tier = 0;
-            while (tier < TotalLevelRanks.Length - 1 && percent >= TotalLevelRanks[tier + 1].from) tier++;
-            completionRank.text = totalLevelRank != null ? totalLevelRank.text : TotalLevelRanks[tier].name.ToUpperInvariant();
+            int tier = RankTier(percent);
+            var rank = TotalLevelRanks[tier];
+            completionRank.text = PachariLocalization.Get($"rank.{rank.id}", rank.name).ToUpperInvariant();
             completionPercent.text = $"{percent:0.0}% complete";
 
             long xpSum = 0;

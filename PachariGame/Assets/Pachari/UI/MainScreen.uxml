@@ -14,27 +14,16 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
                     <ui:VisualElement class="gold-wallet">
-                        <ui:VisualElement picking-mode="Ignore" style="width: 25px; height: 25px; margin-right: 9px; background-image: url('../Art/Icons/nav_gold.png'); -unity-background-scale-mode: scale-to-fit;" />
+                        <ui:VisualElement class="gold-wallet__coin" picking-mode="Ignore" />
                         <ui:VisualElement class="gold-wallet__text">
                             <ui:Label text="GOLD" class="gold-wallet__caption" />
                             <ui:Label name="gold-balance" text="0" class="gold-wallet__amount" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <!-- Total level: a crest, a rank title (Novice ... Legend), game completion in percent and a bar to 99 in everything. -->
+                    <!-- Game completion: a journal and the percent complete. Click it for every skill's progress to 99. -->
                     <ui:VisualElement name="total-level-badge" class="total-badge">
-                        <ui:VisualElement name="total-level-crest" class="total-badge__crest" picking-mode="Ignore">
-                            <ui:Label name="total-level" text="12" class="total-badge__level" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="total-badge__text" picking-mode="Ignore">
-                            <ui:VisualElement class="total-badge__head" picking-mode="Ignore">
-                                <ui:Label name="total-level-rank" text="Novice" class="total-badge__rank" picking-mode="Ignore" />
-                                <ui:Label name="total-level-percent" text="0.0%" class="total-badge__percent" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="total-badge__bar" picking-mode="Ignore">
-                                <ui:VisualElement name="total-level-fill" class="total-badge__fill" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                            <ui:Label name="total-level-caption" text="12 / 1188" class="total-badge__caption" picking-mode="Ignore" />
-                        </ui:VisualElement>
+                        <ui:VisualElement class="total-badge__icon" picking-mode="Ignore" />
+                        <ui:Label name="total-level-percent" text="0.0%" class="total-badge__percent" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="debug-skills-button" text="Debug Skills" tooltip="Developer tools for the selected skill or building: XP, levels, merchant, skill surge, gold" class="button header__debug header__debug-skills" />

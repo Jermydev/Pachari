@@ -30,102 +30,38 @@
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
-/* Total level: a crest holding the number, the rank title it has earned (Novice ... Legend),
-   and a thin bar towards 99 in every skill. MainScreenController sets .total-badge--tier0-8,
-   which warms the crest from grey through bronze and gold to a bright Legend. */
+/* Game completion: a journal icon and the percent complete, styled like the gold wallet beside
+   it. The rank, total level and per-skill progress are in its tooltip and drop-down menu. */
 .total-badge {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
     margin-right: 14px;
-    padding: 4px 12px 4px 5px;
+    padding: 4px 14px 4px 6px;
     border-width: 1px;
     border-radius: 6px;
     border-color: rgb(70, 66, 56);
     background-color: rgba(30, 29, 26, 0.94);
 }
-.total-badge__crest {
-    width: 42px;
-    height: 42px;
-    margin-right: 10px;
-    align-items: center;
-    justify-content: center;
-    border-width: 2px;
-    border-radius: 21px;
-    border-color: rgb(110, 104, 92);
-    background-color: rgb(44, 40, 34);
-}
-.total-badge__level {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(240, 232, 212);
-    -unity-text-align: middle-center;
-    margin: 0;
-    padding: 0;
-}
-.total-badge__text {
-    width: 196px;
-}
-/* Rank title on the left, completion percent on the right. */
-.total-badge__head {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 3px;
+.total-badge__icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    /* Placeholder art until the real journal icon is drawn. */
+    background-image: url('../Art/Icons/nav_journal_temp.png');
+    -unity-background-scale-mode: scale-to-fit;
 }
 .total-badge__percent {
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(236, 230, 214);
+    min-width: 70px;
     margin: 0;
     padding: 0;
-}
-.total-badge__rank {
-    font-size: 15px;
+    font-size: 21px;
     -unity-font-style: bold;
-    letter-spacing: 1px;
-    color: rgb(214, 186, 112);
-    margin: 0;
-    padding: 0;
+    white-space: nowrap;
+    color: rgb(240, 232, 212);
+    text-shadow: 0 2px 2px rgba(0, 0, 0, 0.85);
 }
-.total-badge__bar {
-    height: 5px;
-    border-radius: 3px;
-    overflow: hidden;
-    background-color: rgb(52, 49, 43);
-}
-.total-badge__fill {
-    height: 100%;
-    border-radius: 3px;
-    background-color: rgb(226, 150, 62);
-}
-.total-badge__caption {
-    font-size: 11px;
-    color: rgb(150, 148, 140);
-    margin: 3px 0 0 0;
-    padding: 0;
-}
-.total-badge--tier0 .total-badge__crest { border-color: rgb(96, 92, 86); background-color: rgb(40, 38, 35); }
-.total-badge--tier0 .total-badge__rank { color: rgb(176, 168, 152); }
-.total-badge--tier1 .total-badge__crest { border-color: rgb(140, 96, 60); background-color: rgb(52, 36, 26); }
-.total-badge--tier1 .total-badge__rank { color: rgb(204, 150, 100); }
-.total-badge--tier2 .total-badge__crest { border-color: rgb(186, 98, 48); background-color: rgb(64, 32, 20); }
-.total-badge--tier2 .total-badge__rank { color: rgb(230, 132, 72); }
-.total-badge--tier3 .total-badge__crest { border-color: rgb(214, 128, 52); background-color: rgb(72, 40, 18); }
-.total-badge--tier3 .total-badge__rank { color: rgb(240, 160, 78); }
-.total-badge--tier4 .total-badge__crest { border-color: rgb(230, 156, 58); background-color: rgb(80, 48, 18); }
-.total-badge--tier4 .total-badge__rank { color: rgb(246, 182, 88); }
-.total-badge--tier5 .total-badge__crest { border-color: rgb(240, 182, 70); background-color: rgb(88, 56, 20); }
-.total-badge--tier5 .total-badge__rank { color: rgb(252, 204, 104); }
-.total-badge--tier6 .total-badge__crest { border-color: rgb(246, 206, 98); background-color: rgb(92, 66, 24); }
-.total-badge--tier6 .total-badge__rank { color: rgb(255, 222, 130); }
-.total-badge--tier7 .total-badge__crest { border-color: rgb(255, 228, 150); background-color: rgb(104, 76, 30); }
-.total-badge--tier7 .total-badge__rank { color: rgb(255, 236, 170); }
-.total-badge--tier7 .total-badge__fill { background-color: rgb(246, 200, 92); }
-.total-badge--tier8 .total-badge__crest { border-color: rgb(255, 250, 226); background-color: rgb(70, 82, 120); }
-.total-badge--tier8 .total-badge__rank { color: rgb(220, 232, 255); }
-.total-badge--tier8 .total-badge__fill { background-color: rgb(180, 210, 255); }
-
 /* The total level badge opens the skill completion menu. */
 .total-badge:hover {
     border-color: rgb(150, 128, 78);
@@ -405,34 +341,51 @@
     margin-top: -8px;
     border-radius: 3px;
 }
+/* Gold wallet: the coin on its own, a
+   small GOLD caption and the amount large and bright. The text column keeps a steady width so the
+   header doesn't shift as gold changes; huge amounts are shortened in code (123.4M). */
 .gold-wallet {
     flex-direction: row;
     align-items: center;
-    min-width: 152px;
     flex-shrink: 0;
-    padding: 5px 11px;
+    padding: 4px 14px 4px 5px;
     margin-right: 12px;
-    background-color: rgba(31, 30, 25, 0.94);
+    background-color: rgba(38, 31, 18, 0.96);
     border-width: 1px;
-    border-color: rgb(128, 103, 52);
+    border-color: rgb(166, 128, 52);
+    border-top-color: rgb(214, 172, 86);
+    border-bottom-color: rgb(110, 84, 36);
     border-radius: 6px;
+}
+.gold-wallet__coin {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    background-image: url('../Art/Icons/nav_gold.png');
+    -unity-background-scale-mode: scale-to-fit;
 }
 .gold-wallet__text {
     flex-direction: column;
+    min-width: 122px;
 }
 .gold-wallet__caption {
-    color: rgb(163, 147, 104);
-    font-size: 9px;
+    margin: 0;
+    padding: 0;
+    color: rgb(201, 164, 88);
+    font-size: 10px;
     -unity-font-style: bold;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
 }
 .gold-wallet__amount {
-    color: rgb(249, 224, 151);
-    font-size: 16px;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 222, 128);
+    font-size: 21px;
     -unity-font-style: bold;
-}
-
-.header__profile {
+    white-space: nowrap;
+    text-shadow: 0 2px 2px rgba(0, 0, 0, 0.85);
+}.header__profile {
     font-size: 16px;
     color: rgb(150, 154, 166);
 }
