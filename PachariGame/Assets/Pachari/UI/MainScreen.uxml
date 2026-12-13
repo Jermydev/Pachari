@@ -219,10 +219,11 @@
                             <ui:Label name="bank-value" text="Value 0 gold" class="bank__stat" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <!-- Scrolls only when the grid is taller than the room left (a phone); on a monitor it all fits. -->
+                    <!-- One tab per skill, plus All and Other; scrolls sideways when they don't fit. -->
                     <ui:ScrollView mode="Horizontal" class="bank__tabs-scroll" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden">
                         <ui:VisualElement name="bank-tabs" class="bank__tabs" />
                     </ui:ScrollView>
+                    <!-- Scrolls only when the grid is taller than the room left (a phone); on a monitor it all fits. -->
                     <ui:ScrollView name="bank-scroll" class="bank__scroll" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden">
                         <ui:Label name="bank-tab-empty" text="No items in this tab yet." style="display: none;" />
                         <ui:VisualElement name="bank-grid" class="bank__grid" />

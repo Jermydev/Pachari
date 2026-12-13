@@ -106,7 +106,7 @@ namespace Pachari.Tests
             var weapons = database.Get("smithing").Actions.Where(a => a.Category == "Swords")
                 .Concat(database.Get("woodworking").Actions.Where(a =>
                     a.Category is "Bows" or "Crossbows" or "Spears" or "Staves" or "Arrows" or "Bolts"))
-                // Stick shortbows follow their bush's level; the Frontier's Sunflare Arrows are a set piece.
+                // Stick shortbows have their own levels; the Frontier's Sunflare Arrows are a set piece.
                 .Where(a => !a.Item.Id.EndsWith("_shortbow") && a.Item.Id != "sunflare_arrows").ToList();
             Assert.Greater(weapons.Count, 50);
             foreach (var action in weapons)

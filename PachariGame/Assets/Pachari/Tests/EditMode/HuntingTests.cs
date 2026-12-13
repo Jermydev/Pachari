@@ -94,8 +94,19 @@ namespace Pachari.Tests
         public void ArmourUnlocksAsTenCompleteSetsWithAvailableMaterials(string skill)
         {
             var database = Database();
-            var sets = database.Get(skill).Actions.Where(a => a.Item.EquipmentSkillId == "defence")
-                .GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key).ToArray();
+            var defence = database.Get(skill).Actions.Where(a => a.Item.EquipmentSkillId == "defence").ToList();
+            // Shields go in Defence's tool slot and sit beside the armour sets, not in them.
+            var shields = defence.Where(a => a.Item.EquipmentSlot == EquipmentSlot.Tool).ToList();
+            foreach (var shield in shields)
+            {
+                Assert.AreEqual("Shields", shield.Category, shield.Id);
+                Assert.LessOrEqual(shield.Item.RequiredSkillLevel, shield.RequiredLevel, shield.Id + ": wearable once it can be made");
+                Assert.IsNotNull(shield.Item.Icon, shield.Id);
+                Assert.IsNotEmpty(shield.Ingredients, shield.Id);
+                foreach (var need in shield.Ingredients)
+                    Assert.LessOrEqual(database.FindSourceAction(need.item.Id)?.RequiredLevel ?? int.MaxValue, shield.RequiredLevel, shield.Id + " needs " + need.item.Id);
+            }
+            var sets = defence.Except(shields).GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key).ToArray();
             CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90 }, sets.Select(g => g.Key));
             int lastGuard = 0;
             foreach (var set in sets)
