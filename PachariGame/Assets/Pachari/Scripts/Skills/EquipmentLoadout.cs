@@ -5,6 +5,54 @@ using Pachari.Save;
 
 namespace Pachari.Skills
 {
+    public sealed class SmithingArmourSet
+    {
+        public readonly string Name;
+        public readonly int Guard, DamagePercent, SpeedPercent, XpPercent;
+        public readonly string Effect;
+        private readonly string[] itemIds;
+        private static readonly EquipmentSlot[] Slots =
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+        private static readonly Dictionary<string, SmithingArmourSet> ByPiece = new();
+
+        static SmithingArmourSet()
+        {
+            Register(new SmithingArmourSet("Obsidian", "+3 guard", guard: 3));
+            Register(new SmithingArmourSet("Bloodstone", "+3% damage", damage: 3));
+            Register(new SmithingArmourSet("Cobalt", "3% shorter attack interval", speed: 3));
+            Register(new SmithingArmourSet("Starmetal", "+5% combat XP", xp: 5));
+            Register(new SmithingArmourSet("Aetherite", "+2 guard, +3% damage", guard: 2, damage: 3));
+        }
+
+        private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0)
+        {
+            Name = name;
+            Effect = effect;
+            Guard = guard;
+            DamagePercent = damage;
+            SpeedPercent = speed;
+            XpPercent = xp;
+            string metal = name.ToLowerInvariant();
+            itemIds = new[] { metal + "_helmet", metal + "_chestplate", metal + "_leggings", metal + "_boots" };
+        }
+
+        private static void Register(SmithingArmourSet set)
+        {
+            foreach (string id in set.itemIds) ByPiece.Add(id, set);
+        }
+
+        public static SmithingArmourSet ForPiece(string id) =>
+            id != null && ByPiece.TryGetValue(id, out var set) ? set : null;
+
+        public int CountWorn(EquipmentLoadout equipment)
+        {
+            int count = 0;
+            for (int i = 0; i < Slots.Length; i++)
+                if (equipment?.GetItemId("defence", Slots[i]) == itemIds[i]) count++;
+            return count;
+        }
+    }
+
     /// <summary>One independent loadout per skill. Equipped items are removed from the bank.</summary>
     [Serializable]
     public class EquipmentLoadout
@@ -13,6 +61,26 @@ namespace Pachari.Skills
         private readonly Dictionary<string, string> equipped = new();
         // Bonus totals per skill, read every frame by the action progress bar. Cleared when gear changes.
         private readonly Dictionary<string, (int xp, int speed, int yield)> bonusCache = new();
+        private SmithingArmourSet activeArmourSet;
+        private bool armourSetChecked;
+        public SmithingArmourSet ActiveArmourSet
+        {
+            get
+            {
+                if (!armourSetChecked)
+                {
+                    var set = SmithingArmourSet.ForPiece(GetItemId("defence", EquipmentSlot.Helmet));
+                    activeArmourSet = set?.CountWorn(this) == 4 ? set : null;
+                    armourSetChecked = true;
+                }
+                return activeArmourSet;
+            }
+        }
+        private void InvalidateBonuses()
+        {
+            bonusCache.Clear();
+            armourSetChecked = false;
+        }
         public event Action<string> Changed;
 
         private static string Key(string skillId, EquipmentSlot slot) => $"{skillId}:{(int)slot}";
@@ -45,7 +113,7 @@ namespace Pachari.Skills
             if (isStackSelection)
             {
                 equipped[key] = item.Id;
-                bonusCache.Clear();
+                InvalidateBonuses();
                 Changed?.Invoke(skillId);
                 return true;
             }
@@ -57,7 +125,7 @@ namespace Pachari.Skills
                 return false;
             }
             equipped[key] = item.Id;
-            bonusCache.Clear();
+            InvalidateBonuses();
             Changed?.Invoke(skillId);
             return true;
         }
@@ -70,7 +138,7 @@ namespace Pachari.Skills
             bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait;
             if (!isStackSelection && !inventory.AddSilently(old, 1)) return false;
             equipped.Remove(key);
-            bonusCache.Clear();
+            InvalidateBonuses();
             Changed?.Invoke(skillId);
             return true;
         }
@@ -104,7 +172,7 @@ namespace Pachari.Skills
             bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
             if (!fits || skillLevel < item.RequiredSkillLevel) return false;
             equipped[Key(skillId, slot)] = itemId;
-            bonusCache.Clear();
+            InvalidateBonuses();
             return true;
         }
     }

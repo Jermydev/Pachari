@@ -22,6 +22,7 @@ namespace Pachari.UI
         private readonly Label playerName;
         private readonly Label playerHealth;
         private readonly VisualElement playerHealthFill;
+        private readonly VisualElement potionThreshold;
         private readonly Label enemyName;
         private readonly Label enemyHealth;
         private readonly VisualElement enemyHealthFill;
@@ -57,7 +58,7 @@ namespace Pachari.UI
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<EnemyCardEntry> enemyCards = new();
         private VisualElement areaPicker;
-        private VisualElement enemyBrowser;
+        private ScrollView enemyBrowser;
         private int selectedAreaIndex;
         private EquipmentSlot pickerSlot;
         private int previousEnemyHealth = -1;
@@ -133,6 +134,8 @@ namespace Pachari.UI
             playerName = root.Q<Label>("combat-stage-player-name");
             playerHealth = root.Q<Label>("combat-stage-player-health");
             playerHealthFill = root.Q("combat-stage-player-fill");
+            potionThreshold = root.Q("combat-potion-threshold");
+            root.Q<Label>("combat-potion-caption").text = $"Potion {CombatManager.AutoPotionPercent}%";
             enemyName = root.Q<Label>("combat-stage-enemy-name");
             enemyHealth = root.Q<Label>("combat-stage-enemy-health");
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
@@ -326,11 +329,9 @@ namespace Pachari.UI
             var head = Header("COMBAT GROUNDS", "Choose a region, study each creature's armor and ward, then exploit its weakness.");
             head.Add(CombatModeLabel());
             combatView.Add(head);
-            var selectionHint = new Label("ENCOUNTERS · Enemy drops enter your bank automatically");
-            selectionHint.AddToClassList("encounter-kicker");
-            combatView.Add(selectionHint);
+            // Each column scrolls independently inside the encounter window.
 
-            areaPicker = new VisualElement();
+            areaPicker = new ScrollView(ScrollViewMode.Vertical);
             areaPicker.AddToClassList("combat-area-picker");
             // Only the areas the player has reached, then the next one hidden: its level, not its name.
             CombatAreaDefinition nextArea = null;
@@ -365,7 +366,7 @@ namespace Pachari.UI
             var browserLayout = new VisualElement();
             browserLayout.AddToClassList("combat-browser-layout");
             browserLayout.Add(areaPicker);
-            enemyBrowser = new VisualElement();
+            enemyBrowser = new ScrollView(ScrollViewMode.Vertical);
             enemyBrowser.AddToClassList("combat-enemy-browser");
             browserLayout.Add(enemyBrowser);
             combatView.Add(browserLayout);
@@ -567,6 +568,8 @@ namespace Pachari.UI
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{StyleLabel(style)} · Combat Lv {combat.CombatLevel}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
+            potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
+            playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock.";
             playerHealthFill.style.width = Length.Percent(combat.PlayerMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.PlayerHealth / (float)combat.PlayerMaximumHealth));
             enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No foe selected";
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose an encounter";
@@ -634,7 +637,7 @@ namespace Pachari.UI
                 if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at 10% HP · click to change" : $"{item.DisplayName} · click to change"
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {CombatManager.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {SlotName(slot)} from your bank";
                 var icon = new Image { image = item?.Icon ?? EquipmentSlotIcons.For(slot), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
@@ -822,6 +825,7 @@ namespace Pachari.UI
         private void BuildSelectedArea()
         {
             if (enemyBrowser == null) return;
+            enemyBrowser.scrollOffset = Vector2.zero;
             enemyBrowser.Clear();
             enemyCards.Clear();
             if (areas.Count == 0)

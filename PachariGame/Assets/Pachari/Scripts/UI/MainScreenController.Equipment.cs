@@ -112,6 +112,13 @@ namespace Pachari.UI
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
             if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
+            var armourSet = SmithingArmourSet.ForPiece(item.Id);
+            if (armourSet != null)
+            {
+                int worn = armourSet.CountWorn(equipment);
+                AddEquipmentTooltipStat($"{armourSet.Name} set", $"{worn}/4 equipped");
+                AddEquipmentTooltipStat(worn == 4 ? "Active bonus" : "Full set bonus", armourSet.Effect);
+            }
             if (item.HealingAmount > 0) AddEquipmentTooltipStat("Healing", $"{item.HealingAmount} HP");
             if (item.HasSkillBuff)
             {

@@ -18,12 +18,14 @@ namespace Pachari.UI
     {
         private const float ItemToastLifetime = 3.4f;
 
+        private bool UseCornerPickupStack => ambientShownFor is "mining" or "woodcutting";
+
         // Use the space above the entire animation, not the bounds of a single pose.
         // Coordinate in the overlay parent's units so window resizing and panel scaling agree.
         private void PositionItemToasts()
         {
             if (itemToastStack?.parent == null) return;
-            bool working = ambientShownFor != null;
+            bool working = ambientShownFor != null && !UseCornerPickupStack;
             bool drawer = working && equipmentDrawer.style.display == DisplayStyle.Flex;
             itemToastStack.EnableInClassList("item-toast-stack--working", working);
             itemToastStack.EnableInClassList("item-toast-stack--beside-loadout", drawer);
@@ -58,7 +60,7 @@ namespace Pachari.UI
             if (itemToastStack == null || item == null || amount <= 0) return;
             // While a skill is being worked on desktop, its outputs are listed in the bottom bar
             // (with the bank total) instead of popping up over the scene.
-            if (!phoneLayout && ambientShownFor != null && IsCurrentActionOutput(itemId)) return;
+            if (!phoneLayout && ambientShownFor != null && !UseCornerPickupStack && IsCurrentActionOutput(itemId)) return;
 
             float now = Time.unscaledTime;
             if (itemToasts.TryGetValue(itemId, out var existing))

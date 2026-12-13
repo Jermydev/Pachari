@@ -41,6 +41,8 @@ namespace Pachari.Game
         public bool IsDead { get; private set; }
         public long LastDeathXpLoss { get; private set; }
         public string LastDeathSkillId { get; private set; }
+        public const int AutoPotionPercent = 10;
+        public int AutoPotionHealth => (PlayerMaximumHealth * AutoPotionPercent + 99) / 100;
         public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
         public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 2 + EquippedGuard * 2, 5, 60);
@@ -258,7 +260,7 @@ namespace Pachari.Game
 
         private void AutoDrinkPotions()
         {
-            int threshold = Mathf.CeilToInt(PlayerMaximumHealth * .1f);
+            int threshold = AutoPotionHealth;
             if (playerHealth <= 0 || playerHealth > threshold || database == null || inventory == null) return;
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
@@ -294,7 +296,7 @@ namespace Pachari.Game
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
-                return baseTime * (1f - speed / 100f);
+                return baseTime * (1f - speed / 100f) * (1f - (equipment?.ActiveArmourSet?.SpeedPercent ?? 0) / 100f);
             }
         }
 
@@ -306,6 +308,7 @@ namespace Pachari.Game
             float damage = Mathf.Max(1f, 4f + level * 2.3f + EquippedPower - defence * 0.35f);
             if (CurrentEnemy.Weakness == type) damage *= 1.65f;
             if (CurrentEnemy.Resistance == type) damage *= 0.55f;
+            damage *= 1f + (equipment?.ActiveArmourSet?.DamagePercent ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
 
@@ -321,7 +324,7 @@ namespace Pachari.Game
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
             }
             var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (bonusProvider?.Invoke(skillId) ?? 0);
+            return bonus + (equipment?.ActiveArmourSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
         }
 
         private static long BoostXp(int amount, int bonusPercent) =>
@@ -354,7 +357,7 @@ namespace Pachari.Game
                 }
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-                return guard;
+                return guard + (equipment?.ActiveArmourSet?.Guard ?? 0);
             }
         }
 

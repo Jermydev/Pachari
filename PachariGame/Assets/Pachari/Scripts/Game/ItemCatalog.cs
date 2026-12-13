@@ -149,14 +149,20 @@ namespace Pachari.Game
             // Anything the skills, combat and shop tabs do not show.
             var shown = new HashSet<ItemDefinition>(categories.SelectMany(c => c.Items));
             var other = new CatalogCategory(OtherKey, "Other", null, null);
-            var rest = new CatalogSection("Items not listed under a skill");
-            foreach (var item in database.AllItems.OrderBy(i => i.DisplayName))
-                if (!shown.Contains(item)) rest.Entries.Add(new CatalogEntry(item));
-            if (rest.Entries.Count > 0)
+            var ingredients = new HashSet<ItemDefinition>(database.Skills.Where(skill => skill != null)
+                .SelectMany(skill => skill.Actions).Where(action => action != null)
+                .SelectMany(action => action.Ingredients).Select(ingredient => ingredient.item));
+            foreach (var group in database.AllItems.Where(item => !shown.Contains(item))
+                         .OrderBy(item => item.DisplayName)
+                         .GroupBy(item => item.HealingAmount > 0 ? "Healing supplies" :
+                             item.HasSkillBuff ? "Skill buffs" : item.IsEquipment ? "Equipment" :
+                             ingredients.Contains(item) ? "Crafting ingredients" : "Other materials and valuables"))
             {
-                other.Sections.Add(rest);
-                categories.Add(other);
+                var section = new CatalogSection(group.Key);
+                foreach (var item in group) section.Entries.Add(new CatalogEntry(item));
+                other.Sections.Add(section);
             }
+            if (other.Sections.Count > 0) categories.Add(other);
             return categories;
         }
 

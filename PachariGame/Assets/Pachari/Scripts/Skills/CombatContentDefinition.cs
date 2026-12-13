@@ -50,8 +50,8 @@ namespace Pachari.Skills
         public string DisplayName => displayName;
         public int Level => level;
         // Authored enemy values are the level-one baseline for that creature. Higher-level
-        // variants gain 1.5% per level while keeping their own armor, ward, and attack profile.
-        private float LevelScale => 1f + Mathf.Max(0, level - 1) * 0.015f;
+        // variants gain 2% per level while keeping their own armor, ward, and attack profile.
+        private float LevelScale => 1f + Mathf.Max(0, level - 1) * 0.02f;
         public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt(maximumHealth * LevelScale));
         public int AttackDamage => Mathf.Max(0, Mathf.CeilToInt(attackDamage * LevelScale));
         public int Armour => Mathf.Max(0, Mathf.CeilToInt(armour * LevelScale));
