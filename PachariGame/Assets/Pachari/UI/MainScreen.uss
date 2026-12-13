@@ -766,13 +766,6 @@
     padding: 10px 28px;
 }
 
-/* Outside Play Mode the layout shows the welcome window; it sits under the title logo there, on
-   a lighter shade, so the title screen stays visible. The game removes this class on start. */
-.modal.welcome-modal--preview {
-    justify-content: flex-start;
-    padding-top: 590px;
-    background-color: rgba(10, 11, 14, 0.35);
-}
 /* Welcome back: away / active times, stop line, what was made and used. */
 #welcome-body {
     margin-bottom: 8px;
@@ -7204,4 +7197,9 @@
 .fishing-area--locked .fishing-area__name {
     font-size: 19px;
     letter-spacing: 3px;
+}
+/* A rod you haven't discovered yet (Woodworking too low to carve it): red question marks. */
+.fishing-spot--unknown .fishing-spot__rod {
+    color: rgb(222, 64, 56);
+    letter-spacing: 2px;
 }

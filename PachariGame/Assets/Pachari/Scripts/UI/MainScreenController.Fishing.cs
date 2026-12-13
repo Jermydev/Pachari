@@ -458,12 +458,15 @@ namespace Pachari.UI
             {
                 var chosen = rod;
                 var recipe = woodworking?.Actions.FirstOrDefault(a => a != null && a.Item == rod);
-                FishingMenuRow(menu, rod.Icon, rod.DisplayName, Detail(rod),
+                bool known = RodKnown(rod);
+                FishingMenuRow(menu, rod.Icon, RodLabel(rod), Detail(rod),
                     recipe != null ? $"Woodworking {recipe.RequiredLevel}" : "Not owned", fishingPreviewRodId == rod.Id, false, () =>
                     {
                         fishingPreviewRodId = chosen.Id;
                         RefreshFishingPanel(force: true);
                     });
+                if (!known && menu.childCount > 0)
+                    foreach (var image in menu[menu.childCount - 1].Query<Image>().ToList()) image.tintColor = UnknownRodTint;
             }
             int more = allOthers.Count - others.Count;
             if (more > 0) AddFishingMenuSection(menu, $"+ {more} more rods to carve in Woodworking");
@@ -560,8 +563,17 @@ namespace Pachari.UI
                     bool owned = spot.RequiredToolTier <= ownedTier;
                     chip.EnableInClassList("fishing-spot--blocked", !ready);
                     chip.EnableInClassList("fishing-spot--missing", !ready && !owned);
-                    chip.tooltip = $"{spot.DisplayName}: needs {SuitedRodName(spot)} or better (Fishing {spot.RequiredLevel})" +
-                                   (ready ? "" : owned ? ". You have one: equip it with the Rod picker." : ". You don't have one yet: carve it in Woodworking.");
+                    var needed = database?.ToolForTier("fishing", spot.RequiredToolTier);
+                    bool known = RodKnown(needed);
+                    var rodLabel = chip.Q<Label>(className: "fishing-spot__rod");
+                    if (rodLabel != null) rodLabel.text = RodLabel(needed);
+                    var rodIcon = chip.Q<Image>(className: "fishing-spot__icon");
+                    if (rodIcon != null) rodIcon.tintColor = known ? Color.white : UnknownRodTint;
+                    chip.EnableInClassList("fishing-spot--unknown", !known);
+                    chip.tooltip = $"{spot.DisplayName}: needs {SuitedRodName(spot)}" + (known ? " or better" : "") + $" (Fishing {spot.RequiredLevel})" +
+                                   (ready ? "" : owned ? ". You have one: equip it with the Rod picker."
+                                   : known ? ". You don't have one yet: carve it in Woodworking."
+                                   : ". Raise your Woodworking level to discover it.");
                 }
             }
             // The pickers: what is on now.
@@ -626,7 +638,8 @@ namespace Pachari.UI
             title.AddToClassList("fishing-table__title");
             titles.Add(title);
             var table = fishingCast.CatchTableFor(rod.ToolTier);
-            var sub = new Label($"{rod.DisplayName}  ·  bite every {BiteSecondsFor(rod, bait):0.#}s  ·  ~{CatchOdds.ExpectedXp(table, bait):N0} XP per catch");
+            if (!RodKnown(rod)) icon.tintColor = UnknownRodTint;
+            var sub = new Label($"{RodLabel(rod)}  ·  bite every {BiteSecondsFor(rod, bait):0.#}s  ·  ~{CatchOdds.ExpectedXp(table, bait):N0} XP per catch");
             sub.AddToClassList("fishing-table__sub");
             titles.Add(sub);
             if (bait != null)
@@ -641,7 +654,7 @@ namespace Pachari.UI
 
             if (tooWeak != null)
             {
-                var weak = new Label($"Your {tooWeak.DisplayName} can't reach {fishingCast.DisplayName}: it needs {SuitedRodName(fishingCast)} or better. This is what {WithArticle(rod.DisplayName)} would catch here.");
+                var weak = new Label($"Your {tooWeak.DisplayName} can't reach {fishingCast.DisplayName}: it needs {SuitedRodName(fishingCast)} or better. This is what {(RodKnown(rod) ? WithArticle(rod.DisplayName) : "that rod")} would catch here.");
                 weak.AddToClassList("fishing-table__weak");
                 fishingTable.Add(weak);
             }
@@ -754,12 +767,26 @@ namespace Pachari.UI
             return state;
         }
 
-        // The rod a spot needs, such as "a Yew Rod".
+        // The rod a spot needs, such as "a Yew Rod" (or an undiscovered rod, while its name is hidden).
         private string SuitedRodName(SkillAction area)
         {
             var rod = database?.ToolForTier("fishing", area.RequiredToolTier);
-            return rod != null ? WithArticle(rod.DisplayName) : "a better rod";
+            return rod == null ? "a better rod" : RodKnown(rod) ? WithArticle(rod.DisplayName) : "a rod you haven't discovered yet";
         }
+
+        // A rod is discovered once you own one or your Woodworking level can carve it; until then
+        // its name shows as "? ? ?" and its icon as a black silhouette.
+        private bool RodKnown(ItemDefinition rod)
+        {
+            if (rod == null) return false;
+            if (rod == EquippedFishingRod() || inventory.Count(rod.Id) > 0) return true;
+            var carve = database?.FindSourceAction(rod.Id);
+            return carve == null || carve.Skill == null || playerSkills.GetLevel(carve.Skill.Id) >= carve.RequiredLevel;
+        }
+
+        private string RodLabel(ItemDefinition rod) => rod == null ? "a better rod" : RodKnown(rod) ? rod.DisplayName : "? ? ?";
+
+        private static readonly Color UnknownRodTint = new(0f, 0f, 0f, 0.9f);
 
         // The cast card: the equipped rod's bite time and XP, the water it fishes and the biggest fish it can catch.
         private void UpdateCastCard(ItemDefinition rod, ItemDefinition bait)

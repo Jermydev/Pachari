@@ -526,12 +526,11 @@
                 <ui:VisualElement name="slot-list" class="slots" />
                 <ui:VisualElement name="title-footer" class="profile-screen__footer" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Button name="title-music" text="♪ MUSIC ON" tooltip="Turn the music on or off" class="button title-music" />
+            <ui:Button name="title-music" text="♪ MUSIC ON" tooltip="Turn the music on or off" class="button title-music" style="display: none;" />
         </ui:VisualElement>
 
         <!-- Welcome back: offline progress summary -->
-        <!-- The preview class only places it under the title logo while the editor is not playing; the game drops it on start. -->
-        <ui:VisualElement name="welcome-modal" class="modal welcome-modal--preview">
+        <ui:VisualElement name="welcome-modal" class="modal" style="display: none;">
             <ui:VisualElement class="modal__panel">
                 <ui:Label name="welcome-title" text="Welcome back" class="modal__title" />
                 <ui:Label name="welcome-body" text="" class="modal__body" />

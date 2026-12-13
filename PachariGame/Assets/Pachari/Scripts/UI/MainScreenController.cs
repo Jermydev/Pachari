@@ -442,7 +442,6 @@ namespace Pachari.UI
                 }, TrickleDown.TrickleDown);
             }
 
-            welcomeModal.RemoveFromClassList("welcome-modal--preview"); // editor-preview placement only
             welcomeModal.style.display = DisplayStyle.None;
             SetSoundPanelOpen(false);
             MusicPlayer.MutedChanged += OnMusicMutedChanged;

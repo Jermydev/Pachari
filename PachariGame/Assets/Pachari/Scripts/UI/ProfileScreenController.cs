@@ -30,7 +30,8 @@ namespace Pachari.UI
             slotList = root.Q("slot-list");
             fx ??= new TitleScreenFx(profileScreen);
             musicButton = root.Q<Button>("title-music");
-            if (musicButton != null) musicButton.clicked += ToggleMusic;
+            // Hidden in the layout so it doesn't show over the title art outside Play Mode; the game shows it here.
+            if (musicButton != null) { musicButton.style.display = DisplayStyle.Flex; musicButton.clicked += ToggleMusic; }
             MusicPlayer.MutedChanged += OnMusicSettingChanged;
             GameSettings.MasterMutedChanged += RefreshMusicButton;
             RefreshMusicButton();
