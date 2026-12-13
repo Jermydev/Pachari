@@ -58,6 +58,8 @@ namespace Pachari.UI
             if (debugTownResetAll != null) debugTownResetAll.clicked += () => currentSession?.Town.ResetAll();
             debugAddGoldButton = root.Q<Button>("debug-add-gold");
             if (debugAddGoldButton != null) debugAddGoldButton.clicked += () => currentSession?.AddTestGold(1_000_000);
+            debugFishingRodsButton = root.Q<Button>("debug-fishing-rods");
+            if (debugFishingRodsButton != null) debugFishingRodsButton.clicked += GiveAllFishingRods;
             debugTitle = root.Q<Label>("debug-title");
             debugRow = tools.Q(className: "debug__row");
             RefreshDebugTools();
@@ -81,7 +83,7 @@ namespace Pachari.UI
         private SkillDefinition debugSkill;
         private Label debugTitle;
         private VisualElement debugRow;
-        private Button debugTownLevelUp, debugTownReset, debugTownResetAll;
+        private Button debugTownLevelUp, debugTownReset, debugTownResetAll, debugFishingRodsButton;
 
         private bool IsTownDebugButton(Button button) =>
             button == debugTownLevelUp || button == debugTownReset || button == debugTownResetAll;
@@ -94,6 +96,8 @@ namespace Pachari.UI
                 foreach (var button in debugRow.Children().OfType<Button>())
                     if (button != debugSpawnMerchantButton)
                         SetDisplay(button, IsTownDebugButton(button) == atTown);
+            // Only shown while Fishing is the debug skill.
+            if (debugFishingRodsButton != null) SetDisplay(debugFishingRodsButton, !atTown && debugSkill?.Id == "fishing");
 
             if (atTown)
             {
@@ -128,6 +132,23 @@ namespace Pachari.UI
         {
             string id = town?.SelectedId;
             if (id != null) currentSession?.Town.ResetLevel(id);
+        }
+
+        /// <summary>Debug: puts one of every fishing rod you don't have yet in the bank, so every spot can be tried.</summary>
+        private void GiveAllFishingRods()
+        {
+            if (inventory == null) return;
+            int added = 0, noRoom = 0;
+            var equipped = EquippedFishingRod();
+            foreach (var rod in FishingRods())
+            {
+                if (rod == equipped || inventory.Count(rod.Id) > 0) continue;
+                if (inventory.CanAdd(rod.Id) && inventory.AddSilently(rod.Id, 1)) added++;
+                else noRoom++;
+            }
+            ShowNotice(noRoom > 0 ? $"Added {added} fishing rods; {noRoom} didn't fit, the bank is full"
+                : added > 0 ? $"Added {added} fishing rods to the bank" : "You already have every fishing rod");
+            if (selected != null && selected.Id == "fishing") BuildActionCards();
         }
 
         private void AddToSelected(long amount)

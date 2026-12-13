@@ -72,6 +72,7 @@
                             <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
                             <ui:Button name="debug-start-skill-event" text="Summon skill surge" tooltip="Developer test: start a temporary event for the selected skill" class="button debug__button" />
                             <ui:Button name="debug-add-gold" text="+1M Gold" tooltip="Developer test: add 1,000,000 gold" class="button debug__button debug__button--gold" />
+                        <ui:Button name="debug-fishing-rods" text="All fishing rods" tooltip="Developer test: put one of every fishing rod in the bank" class="button debug__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
             </ui:VisualElement>

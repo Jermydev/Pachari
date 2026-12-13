@@ -566,7 +566,8 @@ namespace Pachari.UI
                     var needed = database?.ToolForTier("fishing", spot.RequiredToolTier);
                     bool known = RodKnown(needed);
                     var rodLabel = chip.Q<Label>(className: "fishing-spot__rod");
-                    if (rodLabel != null) rodLabel.text = RodLabel(needed);
+                    // The rod icon is beside it, so the row drops the word "Rod" ("Elderwood"): the long names fit.
+                    if (rodLabel != null) rodLabel.text = SpotRodLabel(needed);
                     var rodIcon = chip.Q<Image>(className: "fishing-spot__icon");
                     if (rodIcon != null) rodIcon.tintColor = known ? Color.white : UnknownRodTint;
                     chip.EnableInClassList("fishing-spot--unknown", !known);
@@ -785,6 +786,12 @@ namespace Pachari.UI
         }
 
         private string RodLabel(ItemDefinition rod) => rod == null ? "a better rod" : RodKnown(rod) ? rod.DisplayName : "? ? ?";
+
+        private string SpotRodLabel(ItemDefinition rod)
+        {
+            string label = RodLabel(rod);
+            return label.EndsWith(" Rod") ? label.Substring(0, label.Length - 4) : label;
+        }
 
         private static readonly Color UnknownRodTint = new(0f, 0f, 0f, 0.9f);
 
