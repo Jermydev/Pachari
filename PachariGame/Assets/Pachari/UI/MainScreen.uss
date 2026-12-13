@@ -7271,17 +7271,24 @@
     margin-top: 10px;
     background-color: rgba(12, 13, 16, 0.94);
 }
-.fishing-side {
-    width: 300px;
+/* PC fishing, left column: the pickers and Start button. There is no spot box (the catch table
+   names the spot, rod, bite and XP); only its progress bar stays, as a slim line under Start
+   Fishing while fishing. */
+.fishing-side { width: 300px; }
+.fishing-side .fishing__cast { width: 300px; margin: 0; }
+.fishing-side .fishing__cast .action-card {
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
 }
-.fishing-side .fishing__cast {
-    width: 300px;
-    margin: 10px 0 0 0;
+.fishing-side .fishing__cast .action-card > * { display: none; }
+.fishing-side .fishing__cast .action-card--active > .bar {
+    display: flex;
+    height: 5px;
+    margin: 4px 2px 0 2px;
 }
-.fishing-side .fishing__cast .landscape { height: 150px; }
-.fishing-side .fishing__cast .action-card__name { font-size: 18px; }
-.fishing-side .fishing__cast .action-card__info { font-size: 13px; }
-.fishing-side .fishing__about, .fishing-side .fishing__hint { font-size: 13px; }
 .actions--fishing-header .section-title { display: none; }
 
 /* Every item tooltip: what it's for under the name, and named skills in Found in / Used in. */
@@ -7311,3 +7318,57 @@
 .equipment-tooltip--large .equipment-tooltip__details { max-height: 360px; }
 .equipment-tooltip__section-title { font-size: 11px; width: 70px; }
 .equipment-tooltip__section-empty { font-size: 11px; }
+
+/* The water's lore (bottom left) and the fishing tip (bottom right), fixed to the screen's corners. */
+.fishing-corner {
+    position: absolute;
+    bottom: 18px;
+    width: 300px;
+}
+.fishing-corner--left { left: 32px; }
+.fishing-corner--right { right: 28px; width: 270px; }
+.fishing-corner .fishing__about, .fishing-corner .fishing__hint { font-size: 13px; margin: 0; }
+
+/* Catch table header: the water's name on top, then the rod in its own box (picture, name, bite
+   and XP, and the Equipped badge or Equip button), so the picture clearly belongs to the rod. */
+.fishing-table__header--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 8px;
+}
+.fishing-table__rod-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+    padding: 6px 12px 6px 8px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgba(122, 209, 229, 0.35);
+    background-color: rgba(13, 29, 40, 0.9);
+}
+.fishing-table__rod-row .fishing-table__rod-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+.fishing-table__rod-row .fishing-table__titles {
+    flex-grow: 1;
+    margin-left: 12px;
+}
+.fishing-table__rod-caption {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(231, 179, 86);
+}
+.fishing-table__rod-name {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(244, 240, 230);
+}
+.fishing-table__header--stacked .fishing-table__bait { margin-top: 6px; }
