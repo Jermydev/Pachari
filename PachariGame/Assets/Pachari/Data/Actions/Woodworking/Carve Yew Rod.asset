@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Carve Yew Rod
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: woodworking.yew_rod
+  displayName: Carve Yew Rod
+  skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
+  requiredLevel: 31
+  duration: 3
+  xp: 52
+  item: {fileID: 11400000, guid: 193ca4476949eb24d9a2d5f56f821ac5, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 3d455d78a1f6055498f685e7099b1af0, type: 2}
+    quantity: 5
+  - item: {fileID: 11400000, guid: 9baa014b09d1f1743ae2db200f70d286, type: 2}
+    quantity: 2
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Fishing
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0

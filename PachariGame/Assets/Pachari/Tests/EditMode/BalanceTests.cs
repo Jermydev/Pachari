@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -26,17 +27,30 @@ namespace Pachari.Tests
 
         private static readonly string[] GatheringSkills = { "mining", "woodcutting", "fishing", "herbalism", "hunting" };
 
+        /// <summary>
+        /// The fastest XP per second at a level. Fishing waters count with the best rod the player can
+        /// hold there (no bait); bait recipes are crafting, not gathering, and are left out.
+        /// </summary>
+        private static double BestRate(SkillDefinition skill, int level)
+        {
+            double best = 0;
+            foreach (var action in skill.Actions)
+            {
+                if (action == null || action.RequiredLevel > level || (action.Item != null && action.Item.IsBait)) continue;
+                if (!action.CatchesFromTool) { best = System.Math.Max(best, action.Xp / (double)action.Duration); continue; }
+                foreach (var rod in skill.EquipmentItems.Where(i => i != null && i.IsFishingRod && !i.Id.EndsWith("_kit")
+                                                                   && i.RequiredSkillLevel <= level && i.ToolTier >= action.RequiredToolTier))
+                    best = System.Math.Max(best, CatchOdds.ExpectedXp(action.CatchTableFor(rod.ToolTier), null) / rod.BiteSeconds);
+            }
+            return best;
+        }
+
         /// <summary>Seconds to go from one level to another, always using the fastest-XP unlocked action.</summary>
         private static double SecondsBetween(SkillDefinition skill, int fromLevel, int toLevel)
         {
             double seconds = 0;
             for (int level = fromLevel; level < toLevel; level++)
-            {
-                double bestRate = skill.Actions
-                    .Where(a => a != null && a.RequiredLevel <= level)
-                    .Max(a => a.Xp / (double)a.Duration);
-                seconds += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / bestRate;
-            }
+                seconds += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / BestRate(skill, level);
             return seconds;
         }
 
@@ -76,13 +90,21 @@ namespace Pachari.Tests
         public void EachTierGivesMoreXpPerSecond()
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            foreach (var skillId in GatheringSkills)
+            foreach (var skillId in GatheringSkills.Where(id => id != "fishing"))
             {
                 var rates = database.Get(skillId).Actions.OrderBy(a => a.RequiredLevel)
                     .Select(a => a.Xp / (double)a.Duration).ToArray();
                 for (int i = 1; i < rates.Length; i++)
                     Assert.Greater(rates[i], rates[i - 1], $"{skillId} tier {i + 1}");
             }
+
+            // Fishing: every better rod and every new water raises the best rate the day it unlocks.
+            var fishing = database.Get("fishing");
+            var unlocks = fishing.EquipmentItems.Where(i => i != null && i.IsFishingRod && !i.Id.EndsWith("_kit")).Select(i => i.RequiredSkillLevel)
+                .Concat(fishing.Actions.Where(a => a != null && a.CatchesFromTool).Select(a => a.RequiredLevel))
+                .Where(level => level > 1).Distinct();
+            foreach (int level in unlocks)
+                Assert.Greater(BestRate(fishing, level), BestRate(fishing, level - 1), $"fishing level {level}");
         }
     }
 }

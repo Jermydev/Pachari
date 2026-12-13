@@ -135,6 +135,7 @@ namespace Pachari.UI
                 // The menu slides over the content, so it is drawn last; on the desktop it is the first column.
                 if (phone) skillList?.BringToFront();
                 else skillList?.SendToBack();
+                ApplySkillListCollapsed(); // the collapsed list is desktop-only
             }
 
             var style = layoutRoot.style;

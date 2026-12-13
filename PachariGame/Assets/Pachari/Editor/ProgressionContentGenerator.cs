@@ -18,7 +18,8 @@ namespace Pachari.Editor
         private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
         private const string IconRoot = "Assets/Pachari/Art/Icons";
         private const string CombatRoot = "Assets/Pachari/Art/Combat";
-        private const string EnemyRoot = "Assets/Pachari/Art/Enemies";
+        // Enemy portraits are the Frontier pictures, one per enemy id (the old Art/Enemies set is gone).
+        private const string EnemyRoot = "Assets/Pachari/Resources/Pachari/Frontier";
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
 
         private static readonly (string id, string name)[][] KitNames =
@@ -42,18 +43,8 @@ namespace Pachari.Editor
         private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
 
-        [InitializeOnLoadMethod]
-        private static void GenerateOnFirstProjectImport()
-        {
-            string key = "Pachari.CombatContentGenerated.v4." + Application.dataPath;
-            if (EditorPrefs.GetBool(key, false) || AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath) == null) return;
-            EditorApplication.delayCall += () =>
-            {
-                if (EditorPrefs.GetBool(key, false)) return;
-                try { Generate(); EditorPrefs.SetBool(key, true); }
-                catch (Exception exception) { Debug.LogException(exception); }
-            };
-        }
+        // This used to run Generate() by itself the first time a copy of the project opened. The content
+        // is in the repository now and later tools have changed it, so it only runs from the menu.
         [MenuItem("Pachari/Generate Skill Progression Content")]
         public static void Generate()
         {
@@ -226,8 +217,6 @@ namespace Pachari.Editor
                 ConfigurePixelArtImporter(fisherPath);
                 fishingSkill.EditorSetActionCharacter(AssetDatabase.LoadAssetAtPath<Texture2D>(fisherPath));
             }
-            foreach (string enemyArt in new[] { "goblin_scout", "mind_goblin", "marsh_wolf", "ember_wisp", "hobgoblin_brute", "goblin_chief", "cave_troll" })
-                ConfigurePixelArtImporter($"{EnemyRoot}/{enemyArt}.png");
 
             var enemies = BuildCombatContent(itemIndex, goblinToken, wolfPelt, emberShard, trollHide, hobCrest, dungeonSigil,
                 dungeonCoin, moonfang, stormglass, voidEssence, starCore, dragonScale);
@@ -348,7 +337,7 @@ namespace Pachari.Editor
             CombatEnemyDefinition Foe(string id, string name, int level, int health, int attack, int armour, int ward,
                 CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float interval,
                 int xp, string art, CombatDropDefinition[] drops = null, bool boss = false) =>
-                new(id, name, level, health, attack, armour, ward, attackType, weakness, resistance, interval, xp, Art(art), drops, boss);
+                new(id, name, level, health, attack, armour, ward, attackType, weakness, resistance, interval, xp, Art(id), drops, boss);
 
             var scout = Foe("goblin_scout", "Goblin Scout", 1, 30, 3, 1, 0, CombatDamageType.Melee, CombatDamageType.Magic,
                 CombatDamageType.Melee, 2.8f, 24, "goblin_scout", new[] { new CombatDropDefinition(goblinToken, 42, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "iron_ore"), 12, 1, 2) });

@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pachari.Skills;
 using UnityEditor;
@@ -47,9 +48,12 @@ namespace Pachari.Tests
             var skill = database.Get(skillId);
             Assert.IsNotNull(skill, skillId);
             Assert.IsNotEmpty(skill.Actions);
-            foreach (var action in skill.Actions)
+            // A fishing water has no single item: everything its rods can catch must have an icon.
+            var gathered = skill.Actions.SelectMany(action => action.CatchesFromTool
+                ? action.RodTables.SelectMany(t => t.catches).Select(c => (action, c.item))
+                : new[] { (action, action.Item) }).Distinct();
+            foreach (var (action, item) in gathered)
             {
-                var item = action.Item;
                 Assert.IsNotNull(item, action.DisplayName);
                 Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py, then Pachari/Create Gathering Actions");
                 Assert.AreEqual(32, item.Icon.width, item.DisplayName);

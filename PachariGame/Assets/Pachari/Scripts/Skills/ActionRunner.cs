@@ -31,6 +31,8 @@ namespace Pachari.Skills
         private readonly Func<string, int> extraYieldBonus;
 
         public SkillAction Current { get; private set; }
+        /// <summary>Dice for catch tables. Tests can swap in a seeded one.</summary>
+        public System.Random Random { get; set; } = new();
         public double Elapsed { get; private set; }
         public float CurrentDuration => DurationFor(Current);
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
@@ -59,7 +61,11 @@ namespace Pachari.Skills
             int speed = (equipment?.ActionSpeedBonusPercent(action.Skill.Id, database) ?? 0) +
                         (foodActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0) +
                         (extraActionSpeedBonus?.Invoke(action.Skill.Id) ?? 0);
-            return Mathf.Max(0.1f, action.Duration * (1f - Mathf.Clamp(speed, 0, 80) / 100f));
+            // A cast lasts as long as the rod waits for a bite; bait can make fish bite sooner.
+            float baseDuration = action.CatchesFromTool
+                ? CatchOdds.BiteSeconds(CatchToolFor(action), BaitFor(action), action.Duration)
+                : action.Duration;
+            return Mathf.Max(0.1f, baseDuration * (1f - Mathf.Clamp(speed, 0, 80) / 100f));
         }
 
         /// <summary>Expected XP for one or more completions, used by forecasts.</summary>
@@ -72,10 +78,63 @@ namespace Pachari.Skills
         private long ExperienceFor(SkillAction action, long completions, Func<string, int> bonusProvider)
         {
             if (action?.Skill == null || completions <= 0) return 0;
-            int bonus = (equipment?.SkillXpBonusPercent(action.Skill.Id, database) ?? 0) +
-                        (foodXpBonus?.Invoke(action.Skill.Id) ?? 0) +
-                        (bonusProvider?.Invoke(action.Skill.Id) ?? 0);
+            int bonus = XpBonusPercent(action.Skill.Id, bonusProvider);
+            // A cast gives the XP of whatever it catches, so forecasts use the rod's average.
+            if (action.CatchesFromTool)
+                return (long)Math.Round(completions * CatchOdds.ExpectedXp(CatchTableFor(action), BaitFor(action)) * (100 + bonus) / 100.0,
+                    MidpointRounding.AwayFromZero);
             return BoostedAmount(completions, action.Xp, bonus);
+        }
+
+        private int XpBonusPercent(string skillId, Func<string, int> bonusProvider) =>
+            (equipment?.SkillXpBonusPercent(skillId, database) ?? 0) +
+            (foodXpBonus?.Invoke(skillId) ?? 0) +
+            (bonusProvider?.Invoke(skillId) ?? 0);
+
+        /// <summary>The tool in the action's Tool slot, or null.</summary>
+        public ItemDefinition EquippedTool(SkillAction action)
+        {
+            if (action?.Skill == null || equipment == null || database == null) return null;
+            return database.FindItem(equipment.GetItemId(action.Skill.Id, EquipmentSlot.Tool));
+        }
+
+        /// <summary>For a cast: the equipped tool, when it has a catch table.</summary>
+        public ItemDefinition CatchToolFor(SkillAction action)
+        {
+            if (action == null || !action.CatchesFromTool) return null;
+            var tool = EquippedTool(action);
+            return tool != null && tool.IsFishingRod && tool.ToolTier >= action.RequiredToolTier ? tool : null;
+        }
+
+        /// <summary>For a cast: what the equipped rod can bring up here, or an empty table.</summary>
+        public IReadOnlyList<CatchEntry> CatchTableFor(SkillAction action)
+        {
+            var tool = CatchToolFor(action);
+            return tool != null ? action.CatchTableFor(tool.ToolTier) : Array.Empty<CatchEntry>();
+        }
+
+        /// <summary>For a cast: the bait in the skill's Bait slot, while the bank still holds some.</summary>
+        public ItemDefinition BaitFor(SkillAction action)
+        {
+            if (action == null || !action.CatchesFromTool || equipment == null || database == null || action.Skill == null) return null;
+            var bait = database.FindItem(equipment.GetItemId(action.Skill.Id, EquipmentSlot.Bait));
+            return bait != null && bait.IsBait && inventory.Count(bait.Id) > 0 ? bait : null;
+        }
+
+        /// <summary>Everything the action can put in the bank: its item, byproducts and possible catches.</summary>
+        public IEnumerable<ItemDefinition> OutputsOf(SkillAction action)
+        {
+            if (action == null) yield break;
+            var seen = new HashSet<ItemDefinition>();
+            if (action.Item != null && seen.Add(action.Item)) yield return action.Item;
+            foreach (var drop in action.Byproducts)
+                if (drop.item != null && seen.Add(drop.item)) yield return drop.item;
+            foreach (var drop in action.ChanceDrops)
+                if (drop.item != null && seen.Add(drop.item)) yield return drop.item;
+            foreach (var table in action.RodTables)
+                if (table?.catches != null)
+                    foreach (var entry in table.catches)
+                    if (entry.item != null && seen.Add(entry.item)) yield return entry.item;
         }
 
         /// <summary>Output quantity for one action, including the currently equipped yield bonus.</summary>
@@ -91,6 +150,15 @@ namespace Pachari.Skills
         public bool HasRoomFor(SkillAction action)
         {
             if (action == null) return true;
+            if (action.CatchesFromTool)
+            {
+                // A cast can bring up anything on the table: it can start while there's a free slot,
+                // or while everything it could catch already has one.
+                if (inventory.UsedSlots < inventory.Capacity) return true;
+                foreach (var entry in CatchTableFor(action))
+                    if (entry.item != null && inventory.Count(entry.item.Id) == 0) return false;
+                return true;
+            }
             if (action.Byproducts.Count == 0) return action.Item == null || inventory.CanAdd(action.Item.Id);
             // Each output the bank doesn't hold yet needs a free slot of its own.
             int newSlots = 0;
@@ -118,8 +186,10 @@ namespace Pachari.Skills
         {
             if (action == null || action.RequiredToolTier <= 0) return true;
             if (equipment == null || database == null || action.Skill == null) return false;
-            var tool = database.FindItem(equipment.GetItemId(action.Skill.Id, EquipmentSlot.Tool));
-            return tool != null && tool.ToolTier >= action.RequiredToolTier;
+            var tool = EquippedTool(action);
+            if (tool == null || tool.ToolTier < action.RequiredToolTier) return false;
+            // A cast also needs a rod with something to catch.
+            return !action.CatchesFromTool || CatchTableFor(action).Count > 0;
         }
 
         public bool TryStart(SkillAction action)
@@ -127,7 +197,7 @@ namespace Pachari.Skills
             if (action == null || !HasRoomFor(action) || !HasMaterials(action) || !HasTool(action)) return false;
             return Begin(action, 0);
         }
-        public bool TryResume(SkillAction action, double elapsed) => action != null && Begin(action, System.Math.Clamp(elapsed, 0, action.Duration));
+        public bool TryResume(SkillAction action, double elapsed) => action != null && Begin(action, System.Math.Clamp(elapsed, 0, System.Math.Max(action.Duration, DurationFor(action))));
 
         private bool Begin(SkillAction action, double elapsed)
         {
@@ -156,6 +226,7 @@ namespace Pachari.Skills
                 if (ingredient.item != null)
                     completions = System.Math.Min(completions, inventory.Count(ingredient.item.Id) / System.Math.Max(1, ingredient.quantity));
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
+            if (action.CatchesFromTool) return TickCatches(action, completions, duration);
 
             Elapsed = System.Math.Max(0, Elapsed - completions * duration);
             var resourceDeltas = new Dictionary<string, ActionResourceDelta>();
@@ -190,11 +261,98 @@ namespace Pachari.Skills
                     long gained = WithYield(completions * System.Math.Max(1, drop.quantity), yieldPercent);
                     if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
                 }
+            // Lucky finds: each completion rolls once. They never stop the action; a full bank just misses them.
+            foreach (var drop in action.ChanceDrops)
+            {
+                if (drop.item == null || drop.chancePercent <= 0) continue;
+                long found = 0;
+                for (long i = 0; i < completions; i++)
+                    if (Random.NextDouble() * 100.0 < drop.chancePercent) found++;
+                if (found > 0 && inventory.CanAdd(drop.item.Id) && inventory.Add(drop.item.Id, found))
+                    AddGained(resourceDeltas, drop.item.Id, found);
+            }
             Completed?.Invoke(action, (int)completions);
             if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
             if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
+        }
+
+        // A cast: each completion rolls one line of the rod's table. Catches are counted first and
+        // banked together; when a catch needs a bank slot that isn't free, fishing stops there.
+        private int TickCatches(SkillAction action, long completions, double duration)
+        {
+            var tool = CatchToolFor(action);
+            if (tool == null) { Stop(); ToolMissing?.Invoke(action); return 0; }
+            var table = CatchTableFor(action);
+            if (table.Count == 0) { Stop(); ToolMissing?.Invoke(action); return 0; }
+            var bait = BaitFor(action);
+            long baitLeft = bait != null ? inventory.Count(bait.Id) : 0;
+            // One set of weights with the bait and one without, for when the bait runs out mid-batch.
+            var plain = new float[table.Count];
+            var baited = new float[table.Count];
+            for (int i = 0; i < table.Count; i++)
+            {
+                plain[i] = CatchOdds.Weight(table, i, null);
+                baited[i] = CatchOdds.Weight(table, i, bait);
+            }
+            float plainTotal = 0, baitedTotal = 0;
+            for (int i = 0; i < table.Count; i++) { plainTotal += plain[i]; baitedTotal += baited[i]; }
+            long baitUsed = 0;
+            var caught = new Dictionary<ItemDefinition, long>();
+            int freeSlots = inventory.Capacity - inventory.UsedSlots;
+            double xp = 0;
+            long done = 0;
+            bool bankFull = false;
+            for (; done < completions; done++)
+            {
+                bool useBait = baitUsed < baitLeft;
+                var entry = Roll(table, useBait ? baited : plain, useBait ? baitedTotal : plainTotal);
+                if (entry.item == null) continue;
+                if (!caught.ContainsKey(entry.item) && inventory.Count(entry.item.Id) == 0)
+                {
+                    if (freeSlots <= 0) { bankFull = true; break; }
+                    freeSlots--;
+                }
+                caught.TryGetValue(entry.item, out long count);
+                caught[entry.item] = count + 1;
+                xp += entry.xp;
+                if (useBait) baitUsed++;
+            }
+
+            Elapsed = System.Math.Max(0, Elapsed - done * duration);
+            var resourceDeltas = new Dictionary<string, ActionResourceDelta>();
+            if (baitUsed > 0 && inventory.TryRemove(bait.Id, baitUsed)) AddConsumed(resourceDeltas, bait.Id, baitUsed);
+            if (done > 0)
+            {
+                int bonus = XpBonusPercent(action.Skill.Id, rewardXpBonus ?? extraXpBonus);
+                skills.AddXp(action.Skill.Id, (long)System.Math.Round(xp * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero));
+                int yieldPercent = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
+                                   (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
+                foreach (var (item, count) in caught)
+                {
+                    long gained = WithYield(count, yieldPercent);
+                    if (inventory.Add(item.Id, gained)) AddGained(resourceDeltas, item.Id, gained);
+                }
+                Completed?.Invoke(action, (int)done);
+                if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)done, resourceDeltas);
+            }
+            if (bankFull) { Stop(); BankFull?.Invoke(action); }
+            return (int)done;
+        }
+
+        private CatchEntry Roll(IReadOnlyList<CatchEntry> table, float[] weights, float total)
+        {
+            double pick = Random.NextDouble() * total;
+            CatchEntry last = default;
+            for (int i = 0; i < table.Count; i++)
+            {
+                if (table[i].item == null || weights[i] <= 0) continue;
+                last = table[i];
+                pick -= weights[i];
+                if (pick < 0) return table[i];
+            }
+            return last;
         }
 
         private static long WithYield(long baseOutput, int yieldPercent) => baseOutput + baseOutput * yieldPercent / 100;

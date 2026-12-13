@@ -12,7 +12,7 @@
     bottom: 0;
     flex-grow: 1;
     background-color: rgb(24, 26, 31);
-    padding: 16px 20px;
+    padding: 10px 20px 16px 20px;
 }
 
 /* Header ---------------------------------------------------------------- */
@@ -20,8 +20,8 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 10px;
-    margin-bottom: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
     border-bottom-width: 1px;
     border-bottom-color: rgb(52, 56, 66);
 }
@@ -30,10 +30,266 @@
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
-.header__total {
+/* Total level: a crest holding the number, the rank title it has earned (Novice ... Legend),
+   and a thin bar towards 99 in every skill. MainScreenController sets .total-badge--tier0-8,
+   which warms the crest from grey through bronze and gold to a bright Legend. */
+.total-badge {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 14px;
+    padding: 4px 12px 4px 5px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(70, 66, 56);
+    background-color: rgba(30, 29, 26, 0.94);
+}
+.total-badge__crest {
+    width: 42px;
+    height: 42px;
+    margin-right: 10px;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-radius: 21px;
+    border-color: rgb(110, 104, 92);
+    background-color: rgb(44, 40, 34);
+}
+.total-badge__level {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(240, 232, 212);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+.total-badge__text {
+    width: 196px;
+}
+/* Rank title on the left, completion percent on the right. */
+.total-badge__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3px;
+}
+.total-badge__percent {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(236, 230, 214);
+    margin: 0;
+    padding: 0;
+}
+.total-badge__rank {
+    font-size: 15px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(214, 186, 112);
+    margin: 0;
+    padding: 0;
+}
+.total-badge__bar {
+    height: 5px;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: rgb(52, 49, 43);
+}
+.total-badge__fill {
+    height: 100%;
+    border-radius: 3px;
+    background-color: rgb(226, 150, 62);
+}
+.total-badge__caption {
+    font-size: 11px;
+    color: rgb(150, 148, 140);
+    margin: 3px 0 0 0;
+    padding: 0;
+}
+.total-badge--tier0 .total-badge__crest { border-color: rgb(96, 92, 86); background-color: rgb(40, 38, 35); }
+.total-badge--tier0 .total-badge__rank { color: rgb(176, 168, 152); }
+.total-badge--tier1 .total-badge__crest { border-color: rgb(140, 96, 60); background-color: rgb(52, 36, 26); }
+.total-badge--tier1 .total-badge__rank { color: rgb(204, 150, 100); }
+.total-badge--tier2 .total-badge__crest { border-color: rgb(186, 98, 48); background-color: rgb(64, 32, 20); }
+.total-badge--tier2 .total-badge__rank { color: rgb(230, 132, 72); }
+.total-badge--tier3 .total-badge__crest { border-color: rgb(214, 128, 52); background-color: rgb(72, 40, 18); }
+.total-badge--tier3 .total-badge__rank { color: rgb(240, 160, 78); }
+.total-badge--tier4 .total-badge__crest { border-color: rgb(230, 156, 58); background-color: rgb(80, 48, 18); }
+.total-badge--tier4 .total-badge__rank { color: rgb(246, 182, 88); }
+.total-badge--tier5 .total-badge__crest { border-color: rgb(240, 182, 70); background-color: rgb(88, 56, 20); }
+.total-badge--tier5 .total-badge__rank { color: rgb(252, 204, 104); }
+.total-badge--tier6 .total-badge__crest { border-color: rgb(246, 206, 98); background-color: rgb(92, 66, 24); }
+.total-badge--tier6 .total-badge__rank { color: rgb(255, 222, 130); }
+.total-badge--tier7 .total-badge__crest { border-color: rgb(255, 228, 150); background-color: rgb(104, 76, 30); }
+.total-badge--tier7 .total-badge__rank { color: rgb(255, 236, 170); }
+.total-badge--tier7 .total-badge__fill { background-color: rgb(246, 200, 92); }
+.total-badge--tier8 .total-badge__crest { border-color: rgb(255, 250, 226); background-color: rgb(70, 82, 120); }
+.total-badge--tier8 .total-badge__rank { color: rgb(220, 232, 255); }
+.total-badge--tier8 .total-badge__fill { background-color: rgb(180, 210, 255); }
+
+/* The total level badge opens the skill completion menu. */
+.total-badge:hover {
+    border-color: rgb(150, 128, 78);
+    background-color: rgba(40, 37, 30, 0.96);
+}
+.total-badge--open {
+    border-color: rgb(214, 186, 112);
+}
+
+/* Skill completion: the total level badge's drop-down, every skill's XP towards 99. */
+.completion-panel {
+    position: absolute;
+    top: 82px;
+    right: 500px;
+    width: 440px;
+    max-height: 80%;
+    padding: 14px 16px 10px 16px;
+    display: none;
+    background-color: rgba(20, 22, 28, 0.98);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(128, 103, 52);
+}
+.completion-panel--open {
+    display: flex;
+}
+.completion-panel__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+.completion-panel__rank {
     font-size: 20px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(214, 186, 112);
+    margin: 0;
+    padding: 0;
+}
+.completion-panel__percent {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(236, 230, 214);
+    margin: 0;
+    padding: 0;
+}
+.completion-panel__summary {
+    font-size: 12px;
+    color: rgb(150, 148, 140);
+    margin: 4px 0 8px 0;
+    padding: 0 0 8px 0;
+    white-space: normal;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(52, 56, 66);
+}
+.completion-panel__list {
+    flex-shrink: 1;
+}
+.completion-panel__group {
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(150, 154, 166);
+    margin: 8px 0 4px 2px;
+}
+.completion-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 6px;
+    margin-bottom: 2px;
+    border-radius: 5px;
+}
+.completion-row:hover {
+    background-color: rgb(36, 38, 46);
+}
+.completion-row__body {
+    flex-grow: 1;
+    margin-left: 10px;
+}
+.completion-row__top {
+    flex-direction: row;
+    align-items: flex-end;
+}
+.completion-row__name {
+    flex-grow: 1;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(226, 222, 210);
+    margin: 0;
+    padding: 0;
+}
+.completion-row__level {
+    font-size: 13px;
     color: rgb(170, 174, 186);
-    margin-right: 16px;
+    margin: 0 12px 0 0;
+    padding: 0;
+}
+.completion-row__percent {
+    width: 58px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: lower-right;
+    color: rgb(236, 230, 214);
+    margin: 0;
+    padding: 0;
+}
+.completion-row__percent--maxed {
+    color: rgb(255, 222, 130);
+}
+.completion-row__bar {
+    margin: 4px 0 2px 0;
+}
+.completion-row__bar .bar__fill.group--gathering { background-color: rgb(110, 190, 120); }
+.completion-row__bar .bar__fill.group--crafting  { background-color: rgb(230, 170, 80); }
+.completion-row__bar .bar__fill.group--combat    { background-color: rgb(220, 100, 95); }
+.completion-row__xp {
+    font-size: 11px;
+    color: rgb(130, 134, 146);
+    margin: 0;
+    padding: 0;
+}
+
+/* Short messages under the header ("Bank full", "Out of materials"): fade in, then out. */
+.status-notice {
+    position: absolute;
+    top: 84px;
+    left: 50%;
+    translate: -50% 0;
+    max-width: 640px;
+    padding: 8px 18px;
+    font-size: 16px;
+    color: rgb(244, 226, 180);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    background-color: rgba(26, 24, 20, 0.96);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(160, 128, 62);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+.status-notice--shown {
+    opacity: 1;
+}
+
+/* Debug Skills: the header button's drop-down with the skill and building tools (dev builds). */
+.debug-skills-panel {
+    position: absolute;
+    top: 82px;
+    right: 220px;
+    width: 360px;
+    padding: 12px 14px;
+    display: none;
+    background-color: rgba(20, 22, 28, 0.98);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(92, 72, 108);
+}
+.debug-skills-panel--open {
+    display: flex;
+}
+.header__debug-skills {
+    margin-right: 8px;
 }
 /* Both sides the same width, so the status stays centred. The left side holds the title and,
    beside it, the Camp, Bank, Quests and Shop buttons. */
@@ -43,8 +299,8 @@
     align-items: center;
 }
 .header__brand {
-    width: 138px;
-    height: 64px;
+    width: 112px;
+    height: 52px;
     flex-shrink: 0;
     margin-right: 16px;
     background-image: url("../Art/Logo/pachari_campfire_logo.png");
@@ -60,15 +316,18 @@
     align-items: stretch;
     margin-top: 0;
 }
+/* Every tile the same width, so a long count ("3 available") can't push its neighbours apart. */
 .header-nav .nav-half {
     flex-grow: 0;
     flex-shrink: 0;
     flex-basis: auto;
-    width: auto;
-    margin: 0 14px 0 0;
+    width: 56px;
+    margin: 0 12px 0 0;
 }
 .header__right {
-    width: 700px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
@@ -505,6 +764,13 @@
     padding: 10px 28px;
 }
 
+/* Outside Play Mode the layout shows the welcome window; it sits under the title logo there, on
+   a lighter shade, so the title screen stays visible. The game removes this class on start. */
+.modal.welcome-modal--preview {
+    justify-content: flex-start;
+    padding-top: 590px;
+    background-color: rgba(10, 11, 14, 0.35);
+}
 /* Welcome back: away / active times, stop line, what was made and used. */
 #welcome-body {
     margin-bottom: 8px;
@@ -698,6 +964,145 @@
     color: rgb(214, 186, 112);
 }
 
+/* Skill list header: "SKILLS" and the arrow that folds the list down (desktop only). */
+.skill-list__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 2px 2px 4px;
+}
+.skill-list__title {
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(120, 124, 136);
+    margin: 0;
+    padding: 0;
+}
+.skill-list__toggle {
+    width: 26px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+/* A "<" made of a turned square's left and bottom borders; it points right while collapsed. */
+.skill-list__chevron {
+    width: 8px;
+    height: 8px;
+    margin-left: 3px;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+    border-color: rgb(214, 186, 112);
+    rotate: 45deg;
+}
+.skill-list--collapsed .skill-list__chevron {
+    margin-left: 0;
+    margin-right: 3px;
+    rotate: -135deg;
+}
+.phone .skill-list__head {
+    display: none;
+}
+
+/* Collapsed skill list: just each skill's icon, larger, with its level in a chip at the top-left
+   corner, the percent to the next level in a chip at the bottom-right, and a thin XP bar along the
+   bottom edge. The chips are small and dark so the icon's middle stays clear. Names and group
+   titles give way (the hover card still names the skill). */
+.skill-list.skill-list--collapsed {
+    width: 78px;
+}
+.skill-list--collapsed .skill-list__head {
+    justify-content: center;
+    margin: 0 0 2px 0;
+}
+.skill-list--collapsed .skill-list__title {
+    display: none;
+}
+.skill-list--collapsed .group-title {
+    height: 1px;
+    margin: 5px 10px;
+    padding: 0;
+    overflow: hidden;
+    color: rgba(0, 0, 0, 0);
+    background-color: rgb(58, 62, 72);
+}
+.skill-list--collapsed .skill-row {
+    align-self: center;
+    padding: 0;
+    margin-bottom: 3px;
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0);
+}
+.skill-list--collapsed .skill-row .badge--icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+}
+.skill-list--collapsed .skill-row .badge__icon {
+    width: 46px;
+    height: 46px;
+}
+/* The level, bar and percent lie over the icon instead of beside it. */
+.skill-list--collapsed .skill-row__text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+}
+.skill-list--collapsed .skill-row__name {
+    display: none;
+}
+.skill-list--collapsed .skill-row__top {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    margin: 0;
+}
+.skill-list--collapsed .skill-row__top .skill-row__level {
+    width: auto;
+    min-width: 20px;
+    height: 19px;
+    padding: 0 4px;
+    font-size: 15px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: rgb(92, 98, 112);
+    border-radius: 4px;
+    background-color: rgb(16, 18, 23);
+}
+.skill-list--collapsed .skill-row__bar-row {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 2px;
+    height: 3px;
+    padding-right: 0;
+}
+.skill-list--collapsed .skill-row__bar-row .bar {
+    height: 3px;
+    background-color: rgba(10, 12, 16, 0.8);
+}
+.skill-list--collapsed .skill-row__percent {
+    top: -9px;
+    right: -10px;
+    width: auto;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(240, 242, 246);
+    border-width: 1px;
+    border-color: rgb(92, 98, 112);
+    border-radius: 4px;
+    background-color: rgb(16, 18, 23);
+}
+
 /* Badge: a coloured circle with the skill's first letter ------------------ */
 .badge {
     width: 28px;
@@ -817,20 +1222,6 @@
     -unity-text-align: middle-right;
 }
 
-/* Header status: the running action ------------------------------------- */
-.status {
-    width: 420px;
-    align-items: center;
-}
-.status__text {
-    font-size: 18px;
-    color: rgb(214, 186, 112);
-    margin-bottom: 6px;
-}
-.status__bar {
-    width: 100%;
-}
-
 /* Action cards ----------------------------------------------------------- */
 .section-title {
     font-size: 16px;
@@ -947,7 +1338,7 @@
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
-/* "Lv 8 · 3s · 10 XP" with the banked count at its right; the count drops below if it can't fit. */
+/* "Lv 8 Â· 3s Â· 10 XP" with the banked count at its right; the count drops below if it can't fit. */
 .action-card__info-row {
     flex-direction: row;
     flex-wrap: wrap;
@@ -969,10 +1360,31 @@
     font-size: 11px;
     white-space: normal;
 }
-/* "[chest] 164": how many of the item are in the bank. */
+/* "[chest] 164 in bank": how many of the item are in the bank, as a small framed tag (the made
+   item on the level line, each ingredient on its own row). */
 .action-card__owned {
     flex-direction: row;
     align-items: center;
+}
+.action-card__bank-pill {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 1px 7px 1px 4px;
+    margin-left: 6px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(214, 186, 112, 0.35);
+    background-color: rgba(18, 17, 14, 0.78);
+}
+.action-card__bank-pill .action-card__owned-count,
+.action-card__bank-pill .action-card__need-have {
+    margin: 0;
+    padding: 0;
+}
+.action-card__owned.action-card__bank-pill {
+    flex-shrink: 1;
+    min-width: 0;
 }
 .action-card__owned-count {
     flex-shrink: 1;
@@ -986,9 +1398,9 @@
 }
 .action-card__bank-symbol {
     flex-shrink: 0;
-    width: 14px;
-    height: 14px;
-    margin-right: 3px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
 }
 .action-card__lock {
     font-size: 13px;
@@ -1177,7 +1589,7 @@
     color: rgb(150, 154, 168);
     margin-top: 4px;
 }
-/* Where the camp lobby stands: "Signed in to Steam as ...", "Hosting your camp · 2 / 4". */
+/* Where the camp lobby stands: "Signed in to Steam as ...", "Hosting your camp Â· 2 / 4". */
 .camp__online {
     font-size: 13px;
     color: rgb(214, 186, 112);
@@ -1398,25 +1810,27 @@
 .debug__button {
     margin-right: 8px;
 }
-/* The Debug row lives in the header, under the activity bar, and works on the last skill picked. */
-.debug.debug--header {
-    margin: 8px 0 0 0;
+/* The debug tools in the Debug Skills drop-down; they work on the last skill picked. */
+.debug.debug--panel {
+    margin: 0;
     padding: 0;
     border-top-width: 0;
-    align-items: center;
 }
-.debug--header .debug__title {
-    font-size: 11px;
+.debug--panel .debug__title {
+    font-size: 12px;
     letter-spacing: 1px;
-    color: rgb(130, 134, 146);
-    margin: 0 0 3px 0;
+    color: rgb(190, 170, 210);
+    margin: 0 0 8px 0;
 }
-.debug--header .debug__button {
-    font-size: 13px;
-    padding: 3px 9px;
-    margin: 0 3px;
+.debug--panel .debug__row {
+    justify-content: flex-start;
 }
-.debug--header .debug__button--gold {
+.debug--panel .debug__button {
+    font-size: 14px;
+    padding: 5px 10px;
+    margin: 0 6px 6px 0;
+}
+.debug--panel .debug__button--gold {
     color: rgb(255, 224, 139);
     border-color: rgb(141, 104, 43);
     background-color: rgb(57, 43, 24);
@@ -1492,7 +1906,7 @@
     font-size: 12px;
     margin-top: 3px;
 }
-/* What one action uses: "[icon] 1 × Mint ... [chest] 2,586", the count red when short. */
+/* What one action uses: "[icon] 1 Ã— Mint ... [chest] 2,586", the count red when short. */
 /* Compact: a thin divider under the card's heading, then one 23px line per item. */
 .action-card__needs {
     margin: 4px 0 2px 0;
@@ -1530,9 +1944,9 @@
     color: rgb(214, 222, 204);
 }
 .action-card__need .action-card__bank-symbol {
-    width: 14px;
-    height: 14px;
-    margin: 0 3px 0 6px;
+    width: 16px;
+    height: 16px;
+    margin: 0 4px 0 0;
 }
 .action-card__need-have {
     flex-shrink: 0;
@@ -3125,16 +3539,6 @@
     height: 46px;
     margin-right: 0;
 }
-.action-card__icon-stamp {
-    position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 16px;
-    height: 16px;
-    border-width: 1px;
-    border-color: rgb(12, 15, 17);
-    background-color: rgb(13, 16, 18);
-}
 /* PC (the grid gets .actions--wide from code): bigger item icons on every skill's cards. */
 .actions--wide .action-card__icon-frame,
 .actions--wide .action-card__mystery-mark {
@@ -3145,10 +3549,6 @@
 .actions--wide .action-card__icon-frame .action-card__icon {
     width: 62px;
     height: 62px;
-}
-.actions--wide .action-card__icon-stamp {
-    width: 20px;
-    height: 20px;
 }
 
 /* Fixed layered scene for skills: scenery first, then the worker, then all skill UI. */
@@ -4192,13 +4592,14 @@
     background-color: rgba(0, 0, 0, 0);
 }
 .header-nav .nav-tile .nav-tile__name {
-    font-size: 14px;
+    font-size: 13px;
     -unity-text-align: middle-center;
-    margin-bottom: 2px;
+    margin: 0;
+    padding: 0;
 }
 .header-nav .nav-tile .badge.nav-tile__badge {
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     margin: 0;
     border-width: 2px;
     border-radius: 6px;
@@ -4213,14 +4614,22 @@
     border-color: rgb(214, 186, 112);
 }
 .header-nav .nav-tile .nav-tile__icon {
-    width: 52px;
-    height: 52px;
+    width: 40px;
+    height: 40px;
 }
 .header-nav .nav-tile .nav-tile__count {
+    flex-shrink: 0;
+    white-space: nowrap;
+    align-self: center;
     font-size: 11px;
     color: rgb(170, 174, 186);
     -unity-text-align: middle-center;
-    margin-top: 1px;
+    margin: 0;
+    padding: 0;
+}
+.header-nav .nav-tile .nav-tile__count--ready {
+    color: rgb(255, 214, 120);
+    -unity-font-style: bold;
 }
 
 /* Header clock: local time with the date underneath, at the far right of the header. */
@@ -5317,14 +5726,40 @@
     padding: 26px;
     align-self: center;
 }
+/* The heading wraps inside the box in every language (French is the longest). */
+.language-first-run-modal__title {
+    font-size: 24px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    margin-bottom: 4px;
+}
 .language-first-run-modal__copy {
     margin: 8px 0 18px 0;
     color: rgb(170, 174, 176);
+    font-size: 15px;
     white-space: normal;
+    -unity-text-align: upper-center;
+}
+/* First thing a new player reads: a larger picker than the compact Settings one. */
+.language-first-run-modal .settings-panel__field > .unity-base-field__label {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+.language-first-run-modal .settings-panel__field > .unity-base-field__input {
+    min-height: 40px;
+    padding-left: 12px;
+    padding-right: 10px;
+}
+.language-first-run-modal .settings-panel__field .unity-base-popup-field__text {
+    font-size: 18px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
 }
 .language-first-run-modal__confirm {
     min-height: 42px;
     margin-top: 16px;
+    font-size: 17px;
 }
 
 /* Work sites. Keep the right side of the painted scene free of controls, including
@@ -5392,10 +5827,6 @@
 }
 .action-card__icon-frame, .skill-equipment-choice, .combat-equipment-choice {
     overflow: hidden;
-}
-.action-card__icon-stamp {
-    right: 1px;
-    bottom: 1px;
 }
 .action-card__heading, .action-card__labels, .action-card__top, .action-card__info-row,
 .crafting-panel__item-copy, .crafting-item-row__details {
@@ -5465,18 +5896,19 @@
 .scene-hunting .landscape { height: 144px; }
 .scene-hunting .action-card__icon-frame { width: 46px; height: 46px; margin-right: 9px; }
 .scene-hunting .action-card__icon-frame .action-card__icon { width: 40px; height: 40px; }
-.scene-hunting .action-card__icon-stamp { display: none; }
 .scene-hunting .action-card__needs-caption { color: rgb(184, 155, 100); }
 .scene-woodcutting .landscape { height: 106px; border-bottom-color: rgb(93, 126, 76); }
 .scene-woodcutting .landscape__subject { height: 68%; }
 .scene-woodcutting .action-card { background-color: rgba(21, 32, 26, .96); border-radius: 12px 2px 12px 2px; }
-.scene-mining .action-card { background-color: rgb(23, 26, 33); border-left-width: 4px; border-left-color: rgb(144, 111, 77); }
-.scene-mining .landscape { height: 80px; align-items: flex-start; border-bottom-color: rgb(105, 128, 155); }
-.scene-mining .landscape__subject { width: 100px; margin-left: 10px; }
-.scene-mining .landscape__ground { left: 20px; width: 80px; }
+.scene-mining .action-card { background-color: rgb(23, 26, 33); }
+.scene-mining .landscape { height: 80px; border-bottom-color: rgb(105, 128, 155); }
+.scene-mining .landscape__subject { width: 100px; }
+.scene-mining .landscape__ground { left: 32%; width: 36%; }
 .scene-fishing .action-card { border-radius: 3px 15px 3px 15px; background-color: rgb(13, 29, 40); }
 .scene-fishing .landscape { height: 125px; border-bottom-color: rgb(68, 141, 155); }
 .scene-fishing .landscape__ground { height: 4px; background-color: rgba(122, 209, 229, .54); }
+/* A fishing card shows only the water: what it holds is listed in the catch table. */
+.scene-fishing .landscape__subject { display: none; }
 .scene-fishing .action-card__name { color: rgb(163, 225, 229); }
 .scene-herbalism .action-card { align-items: center; background-color: rgb(29, 29, 31); }
 .scene-herbalism .landscape { width: 118px; height: 118px; border-radius: 59px; margin: 4px 0 9px; border-width: 2px; border-color: rgb(133, 152, 96); }
@@ -5493,7 +5925,6 @@
 .scene-cooking .action-card__labels { width: 100%; }
 .scene-cooking .action-card__icon-frame { width: 100%; height: 90px; background-color: rgba(55, 32, 20, .75); margin: 0 0 7px; border-width: 0; }
 .scene-cooking .action-card__icon-frame .action-card__icon { width: 88px; height: 88px; background-color: rgba(0, 0, 0, 0); }
-.scene-cooking .action-card__icon-stamp { display: none; }
 .scene-alchemy .action-card { background-color: rgb(29, 24, 41); border-radius: 18px 2px; }
 .scene-alchemy .action-card__icon-frame { border-radius: 40px; border-color: rgb(115, 84, 158); }
 .scene-alchemy .action-card__name { color: rgb(207, 179, 240); }
@@ -5558,51 +5989,46 @@
     flex-shrink: 1;
     -unity-font-style: bold;
 }
-.crafting-sidebar {
-    width: 20%;
-    min-width: 206px;
-    max-width: 264px;
-    flex-shrink: 0;
-    margin-right: 10px;
-    padding: 5px;
-    background-color: rgba(14, 16, 18, .96);
-    border-width: 1px;
-    border-color: rgb(87, 73, 55);
-    border-radius: 4px;
-}
-.crafting-sidebar__heading {
-    margin: 4px 4px 6px;
-    color: rgb(224, 182, 111);
-    font-size: 12px;
-    -unity-font-style: bold;
-    letter-spacing: 1.5px;
-    -unity-text-align: middle-center;
-}
-.crafting-sidebar .station-tab {
-    min-height: 36px;
-    margin: 0 0 3px;
-    padding: 0 6px;
-    flex-shrink: 0;
-    background-color: rgb(31, 30, 29);
-    border-left-width: 3px;
-    border-color: rgb(72, 65, 54);
-    border-bottom-color: rgb(9, 11, 13);
-}
-.crafting-sidebar .station-tab__name { flex-grow: 1; margin: 0; padding: 0; }
-.crafting-sidebar .station-tab__art { width: 28px; height: 28px; margin-right: 6px; }
 .armor-tier__level { flex-shrink: 0; margin: 0 0 0 3px; padding: 0; font-size: 12px; color: rgb(228, 187, 108); }
 .armor-tier--locked .station-tab__art { opacity: .52; }
 .armor-tier--locked .station-tab__name { color: rgb(175, 168, 157); }
 .armor-tier--locked .armor-tier__level { color: rgb(221, 138, 108); }
-.crafting-sidebar .station-tab:hover { background-color: rgb(66, 54, 40); border-color: rgb(147, 119, 76); }
-.crafting-sidebar .station-tab--selected {
-    border-color: rgb(197, 138, 69);
-    border-left-color: rgb(255, 211, 116);
-    background-color: rgb(75, 48, 28);
+/* Armor sets (Smithing, Leatherworking): a second row under the tabs while Armor is picked, one
+   tile per set with the chest piece's art, the material's name and the level it unlocks at. */
+.armor-set-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: -2px 0 8px 0;
+    padding: 6px 6px 1px 6px;
+    background-color: rgba(14, 16, 18, .9);
+    border-width: 1px;
+    border-color: rgb(87, 73, 55);
+    border-radius: 4px;
 }
-.crafting-sidebar .station-tab--selected .station-tab__name { color: rgb(255, 227, 172); }
-.phone .crafting-sidebar { min-width: 158px; margin-right: 5px; }
-.phone .crafting-sidebar .station-tab__art { width: 22px; height: 22px; margin-right: 3px; }
+.armor-set-tabs .station-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 76px;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 5px 5px 0;
+    padding: 5px 4px 4px 4px;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+}
+.armor-set-tabs .station-tab__art { width: 36px; height: 36px; margin: 0 0 3px 0; }
+.armor-set-tabs .station-tab__name {
+    font-size: 13px;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+.armor-set-tabs .armor-tier__level { margin: 1px 0 0 0; font-size: 12px; }
+.phone .armor-set-tabs .station-tab { min-width: 62px; }
+.phone .armor-set-tabs .station-tab__art { width: 28px; height: 28px; }
 .armor-panel .crafting-panel--selected { padding: 8px; }
 .armor-panel .crafting-panel__output-caption, .armor-panel #crafting-outputs,
 .armor-panel .crafting-panel--selected .crafting-panel__heading { display: none; }
@@ -5612,7 +6038,6 @@
 .armor-panel .crafting-item-row { padding: 2px 4px; margin-bottom: 2px; }
 .armor-panel .crafting-panel__create { margin-top: 4px; }
 .scene-smithing .action-card { background-color: rgb(30, 31, 36); }
-.armor-recipes .action-card__icon-stamp { display: none; }
 .armor-recipes .action-card__icon-frame { width: 88px; height: 88px; border-color: rgb(153, 115, 71); }
 .armor-recipes .action-card__icon-frame .action-card__icon { width: 76px; height: 76px; }
 .armor-guard { color: rgb(135, 210, 178); font-size: 13px; white-space: normal; margin-top: 3px; }
@@ -5630,10 +6055,10 @@
 .actions-browser--crafting .actions { flex-basis: 0; align-content: flex-start; }
 .action-card__name, .crafting-panel__heading { -unity-text-align: middle-left; }
 .equipment-toggle, .skill-mastery-button { align-self: center; }
-.scene-woodcutting .landscape { height: 136px; -unity-background-image-tint-color: rgb(134, 143, 143); }
+.scene-woodcutting .landscape { height: 136px; -unity-background-image-tint-color: rgb(78, 86, 88); }
 .scene-woodcutting .landscape__subject { height: 97%; margin-bottom: 0; }
-.scene-mining .landscape { height: 107px; }
-.scene-mining .landscape__subject { width: 145px; }
+.scene-mining .landscape { height: 136px; -unity-background-image-tint-color: rgb(128, 134, 148); }
+.scene-mining .landscape__subject { width: 185px; height: 82%; }
 .scene-herbalism .landscape { -unity-background-image-tint-color: rgb(124, 136, 135); }
 .scene-woodcutting .action-ambient { bottom: 3%; }
 .scene-hunting .action-ambient { bottom: 9%; right: 2%; }
@@ -5642,7 +6067,768 @@
 .scene-smithing .action-ambient { bottom: 12%; }
 .scene-woodworking .action-ambient { bottom: 3%; }
 .scene-leatherworking .action-ambient { bottom: 5%; }
-.scene-fishing .action-ambient { bottom: 3%; right: 2%; }
+/* Fishing: raised so his boots rest on the dock planks. */
+.scene-fishing .action-ambient { bottom: 12%; right: 2%; }
 .phone .combat-equipment-slots { flex-basis: auto; }
 .phone .combat-equipment-slot { height: 56px; min-height: 56px; }
 .phone .combat-equipment-slot__icon { width: 42px; height: 42px; margin-left: -21px; top: 5px; }
+
+/* Fishing: the cast, the shown rod's catch table and the row of rods ----------------------------- */
+.fishing {
+    width: 100%;
+    flex-direction: column;
+}
+.fishing__top {
+    flex-direction: row;
+    align-items: flex-start;
+}
+.fishing__cast {
+    width: 330px;
+    flex-shrink: 0;
+    margin-right: 16px;
+}
+.fishing__cast .action-card {
+    width: 100%;
+    margin: 0;
+}
+.fishing__hint {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: normal;
+    border-radius: 6px;
+    color: rgb(190, 194, 204);
+    background-color: rgba(18, 17, 14, 0.78);
+}
+.fishing__table {
+    flex-grow: 1;
+    max-width: 660px;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: rgba(214, 186, 112, 0.35);
+    background-color: rgba(18, 17, 14, 0.86);
+}
+.fishing-table__header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+.fishing-table__rod-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+}
+.fishing-table__titles {
+    flex-grow: 1;
+    margin-left: 10px;
+}
+.fishing-table__title {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.fishing-table__sub {
+    margin: 2px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(170, 174, 186);
+}
+.fishing-table__state {
+    padding: 4px 10px;
+    font-size: 13px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(70, 75, 88);
+    color: rgb(190, 194, 204);
+    background-color: rgb(30, 32, 38);
+}
+.fishing-table__state--equipped {
+    -unity-font-style: bold;
+    border-color: rgb(214, 186, 112);
+    color: rgb(214, 186, 112);
+}
+.fishing-table__equip {
+    padding: 6px 18px;
+    font-size: 15px;
+}
+.fishing-catch__caption {
+    flex-direction: row;
+    margin-top: 10px;
+    padding: 0 4px 3px 4px;
+    border-bottom-width: 1px;
+    border-color: rgb(58, 62, 72);
+}
+.fishing-catch__caption > Label {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(130, 134, 146);
+}
+.fishing-catch {
+    flex-direction: row;
+    align-items: center;
+    height: 27px;
+    padding: 0 4px;
+    border-radius: 4px;
+}
+.fishing-catch:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+.fishing-catch__name {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+}
+.fishing-catch__icon {
+    width: 22px;
+    height: 22px;
+}
+.fishing-catch__label {
+    margin: 0 0 0 7px;
+    padding: 0;
+    font-size: 15px;
+    color: rgb(236, 236, 240);
+}
+.fishing-catch__chance,
+.fishing-catch__xp,
+.fishing-catch__bank {
+    width: 76px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+}
+.fishing-catch__chance {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.fishing-catch__xp {
+    font-size: 14px;
+    color: rgb(150, 206, 140);
+}
+.fishing-catch__bank {
+    font-size: 13px;
+    color: rgb(150, 154, 166);
+}
+.fishing-catch--junk .fishing-catch__label,
+.fishing-catch--junk .fishing-catch__chance {
+    color: rgb(150, 154, 166);
+}
+.fishing-catch--rare .fishing-catch__label,
+.fishing-catch--rare .fishing-catch__chance {
+    color: rgb(232, 196, 104);
+}
+.fishing-table__summary {
+    margin-top: 10px;
+    font-size: 13px;
+    color: rgb(170, 174, 186);
+    -unity-text-align: middle-right;
+}
+.fishing__heading {
+    margin: 18px 0 8px 0;
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(214, 186, 112);
+}
+.fishing__rods {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.fishing-rod {
+    width: 92px;
+    margin: 0 6px 6px 0;
+    padding: 6px 4px;
+    align-items: center;
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(18, 17, 14, 0.82);
+}
+.fishing-rod:hover {
+    background-color: rgba(44, 42, 36, 0.92);
+}
+.fishing-rod__icon {
+    width: 40px;
+    height: 40px;
+}
+.fishing-rod__name {
+    margin: 2px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(236, 236, 240);
+}
+.fishing-rod__level {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(150, 154, 166);
+}
+.fishing-rod--owned {
+    border-color: rgba(120, 190, 110, 0.55);
+}
+.fishing-rod--equipped {
+    border-color: rgb(214, 186, 112);
+    background-color: rgba(70, 58, 30, 0.9);
+}
+.fishing-rod--shown {
+    border-color: rgb(236, 236, 240);
+}
+.fishing-rod--equipped.fishing-rod--shown {
+    border-color: rgb(244, 214, 132);
+}
+.fishing-rod--locked {
+    opacity: 0.5;
+}
+.phone .fishing__top {
+    flex-direction: column;
+    align-items: stretch;
+}
+.phone .fishing__cast {
+    width: auto;
+    margin: 0 0 10px 0;
+}
+
+/* Fishing bait: what is on the hook, and each bait's recipe, effect and Use button */
+.fishing__bait-status {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: normal;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(58, 62, 72);
+    color: rgb(170, 174, 186);
+    background-color: rgba(18, 17, 14, 0.82);
+}
+.fishing__bait-status--on {
+    border-color: rgba(120, 190, 110, 0.6);
+    color: rgb(190, 230, 180);
+}
+.fishing-table__bait {
+    margin: 2px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(150, 206, 140);
+}
+.fishing-catch__chance--up {
+    color: rgb(150, 220, 130);
+}
+.fishing-catch__chance--down {
+    color: rgb(140, 144, 156);
+}
+.fishing__baits {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.fishing-bait {
+    width: 300px;
+    margin: 0 10px 10px 0;
+    padding-bottom: 8px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(18, 17, 14, 0.6);
+}
+.fishing-bait > .action-card {
+    width: auto;
+    margin: 0;
+}
+.fishing-bait--on {
+    border-color: rgb(150, 206, 140);
+}
+.fishing-bait__effect {
+    margin: 8px 10px 4px 10px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+    color: rgb(150, 206, 140);
+}
+.fishing-bait__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 10px;
+}
+.fishing-bait__left {
+    font-size: 13px;
+    color: rgb(170, 174, 186);
+}
+.fishing-bait__use {
+    padding: 4px 14px;
+    font-size: 14px;
+}
+
+/* Fishing waters: a picture tile per area */
+.fishing__areas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0 -4px 6px -4px;
+}
+.fishing-area {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 118px;
+    height: 118px;
+    margin: 0 4px 8px 4px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgb(30, 40, 50);
+    -unity-background-scale-mode: scale-and-crop;
+    overflow: hidden;
+}
+.fishing-area {
+    justify-content: flex-end;
+}
+.fishing-area__shade {
+    padding: 6px 10px 7px 10px;
+    background-color: rgba(10, 12, 16, 0.82);
+}
+.fishing-area:hover .fishing-area__shade {
+    background-color: rgba(10, 12, 16, 0.65);
+}
+.fishing-area__name {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(244, 240, 230);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 14);
+}
+.fishing-area__need {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(240, 222, 160);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 10, 14);
+}
+.fishing-area--shown {
+    border-color: rgb(244, 214, 132);
+}
+.fishing-area--active .fishing-area__name {
+    color: rgb(150, 230, 140);
+}
+/* A locked water: the picture darkened to a silhouette, a padlock and the level it opens at. */
+.fishing-area__lock {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+}
+.fishing-area--locked .fishing-area__lock {
+    display: flex;
+}
+.fishing-area__padlock {
+    width: 22px;
+    height: 24px;
+}
+.fishing-area__shackle {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    width: 14px;
+    height: 11px;
+    border-width: 3px 3px 0 3px;
+    border-color: rgb(196, 190, 172);
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+}
+.fishing-area__lock-body {
+    margin-top: 9px;
+    width: 22px;
+    height: 15px;
+    border-radius: 3px;
+    background-color: rgb(196, 190, 172);
+    border-bottom-width: 2px;
+    border-color: rgb(120, 114, 100);
+}
+.fishing-area__lock-level {
+    margin: 0 0 0 6px;
+    padding: 1px 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(240, 222, 160);
+    border-radius: 4px;
+    background-color: rgba(10, 12, 16, 0.7);
+}
+.fishing-area--locked {
+    -unity-background-image-tint-color: rgb(78, 86, 112);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+.fishing-area--locked .fishing-area__name {
+    color: rgb(150, 152, 160);
+}
+.fishing-area--locked .fishing-area__need {
+    color: rgb(200, 184, 130);
+    -unity-font-style: normal;
+}
+.fishing-area--locked:hover .fishing-area__shade {
+    background-color: rgba(10, 12, 16, 0.82);
+}
+.fishing__about {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    -unity-font-style: italic;
+    white-space: normal;
+    border-radius: 6px;
+    color: rgb(214, 218, 226);
+    background-color: rgba(18, 17, 14, 0.78);
+}
+.fishing-rod--weak {
+    border-color: rgba(220, 130, 80, 0.55);
+}
+.fishing-table__weak {
+    margin: 4px 0 6px 0;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: normal;
+    border-radius: 6px;
+    color: rgb(244, 200, 150);
+    background-color: rgba(150, 70, 40, 0.28);
+    border-left-width: 3px;
+    border-color: rgb(220, 130, 80);
+}
+/* The "No Bait" choice: same box as a bait, with a title and a line instead of a recipe card. */
+.fishing-bait--none {
+    justify-content: space-between;
+    padding: 10px 12px 8px 12px;
+    border-radius: 3px 15px 3px 15px;
+    background-color: rgb(13, 29, 40);
+}
+.fishing-bait__none-title {
+    margin: 4px 0 4px 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(163, 225, 229);
+}
+.fishing-bait__none-text {
+    flex-grow: 1;
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(196, 204, 200);
+}
+
+/* Rod and bait pickers under the waters; each opens a menu to switch in one click. */
+.fishing__gear {
+    flex-direction: row;
+    margin: 2px -5px 12px -5px;
+}
+.fishing-picker {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 5px;
+    padding: 8px 12px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgba(122, 209, 229, 0.35);
+    background-color: rgba(13, 29, 40, 0.94);
+}
+.fishing-picker:hover {
+    border-color: rgba(122, 209, 229, 0.8);
+    background-color: rgba(20, 42, 56, 0.96);
+}
+.fishing-picker--open {
+    border-color: rgb(244, 214, 132);
+}
+.fishing-picker--weak {
+    border-color: rgba(220, 130, 80, 0.75);
+}
+.fishing-picker--on {
+    border-color: rgba(130, 220, 140, 0.7);
+}
+.fishing-picker__icon {
+    width: 42px;
+    height: 42px;
+    margin-right: 12px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+.fishing-picker__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.fishing-picker__caption {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(231, 179, 86);
+}
+.fishing-picker__name {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(244, 240, 230);
+}
+.fishing-picker__sub {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    white-space: normal;
+    color: rgb(184, 193, 183);
+}
+.fishing-picker__arrow {
+    margin-left: 8px;
+    font-size: 20px;
+    color: rgb(163, 225, 229);
+}
+
+.fishing-menu {
+    position: absolute;
+    width: 480px;
+    padding: 8px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgb(244, 214, 132);
+    background-color: rgb(14, 22, 30);
+}
+.fishing-menu__title {
+    margin: 0 0 6px 4px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(231, 179, 86);
+}
+.fishing-menu__section {
+    margin: 8px 0 4px 4px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(150, 156, 170);
+}
+.fishing-menu__row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 2px;
+    padding: 5px 8px;
+    border-radius: 6px;
+}
+.fishing-menu__row:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.fishing-menu__row--current {
+    background-color: rgba(122, 209, 229, 0.14);
+}
+.fishing-menu__row--muted {
+    opacity: 0.6;
+}
+.fishing-menu__icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+.fishing-menu__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.fishing-menu__name {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+}
+.fishing-menu__detail {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    white-space: normal;
+    color: rgb(178, 186, 178);
+}
+.fishing-menu__state {
+    margin-left: 10px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(240, 222, 160);
+}
+.fishing-menu__state--current {
+    color: rgb(150, 230, 140);
+}
+.fishing-menu__empty {
+    padding: 6px 4px;
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(196, 204, 200);
+}
+
+/* PC: the waters sit in the skill header row, between the title and the Equipment button. */
+.fishing-header {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-items: center;
+    margin: 0 16px;
+}
+.fishing-header__caption {
+    margin: 0 0 4px 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(231, 179, 86);
+}
+.fishing__areas--header {
+    flex-wrap: nowrap;
+    margin: 0;
+}
+.fishing__areas--header .fishing-area {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 134px;
+    min-width: 0;
+    height: 96px;
+    margin: 0 3px;
+}
+.fishing__areas--header .fishing-area__name {
+    font-size: 14px;
+}
+.fishing__areas--header .fishing-area__need {
+    font-size: 12px;
+}
+.fishing__areas--header .fishing-area__lock {
+    top: 12px;
+}
+
+/* The cast card and catch table, larger: same width (the table stops short of the dock in the
+   background), with taller rows, bigger text and icons, and a taller picture of the water. */
+.fishing__cast {
+    width: 340px;
+    margin-right: 14px;
+}
+.fishing__cast .landscape {
+    height: 180px;
+}
+.fishing__cast .action-card__name {
+    font-size: 21px;
+}
+.fishing__cast .action-card__info {
+    font-size: 15px;
+}
+.fishing__about, .fishing__hint {
+    font-size: 15px;
+}
+.fishing__table {
+    padding: 14px 18px;
+}
+.fishing-table__rod-icon {
+    width: 62px;
+    height: 62px;
+}
+.fishing-table__title {
+    font-size: 24px;
+}
+.fishing-table__sub, .fishing-table__bait {
+    font-size: 15px;
+}
+.fishing-table__state {
+    font-size: 15px;
+    padding: 5px 12px;
+}
+.fishing-table__equip {
+    font-size: 17px;
+}
+.fishing-table__weak {
+    font-size: 15px;
+}
+.fishing-catch__caption {
+    margin-top: 12px;
+    padding-bottom: 4px;
+}
+.fishing-catch__caption > Label {
+    font-size: 12px;
+}
+.fishing-catch {
+    height: 36px;
+}
+.fishing-catch__icon {
+    width: 30px;
+    height: 30px;
+}
+.fishing-catch__label {
+    margin-left: 10px;
+    font-size: 18px;
+}
+.fishing-catch__chance {
+    font-size: 18px;
+}
+.fishing-catch__xp {
+    font-size: 17px;
+}
+.fishing-catch__bank {
+    font-size: 16px;
+}
+.fishing-table__summary {
+    margin-top: 12px;
+    font-size: 15px;
+}
+.fishing-catch__chance,
+.fishing-catch__xp,
+.fishing-catch__bank {
+    width: 90px;
+}
+/* PC: the rod and bait pickers sit in the header, under the water tiles and as wide as them. */
+.fishing-header .fishing__gear {
+    align-self: stretch;
+    margin: 8px 3px 0 3px;
+}
+/* Fishing's header row holds the waters and pickers, so it is tall: keep the rest at its top. */
+.detail__heading--fishing {
+    align-items: flex-start;
+}
+
+/* Skill header: the icon and name, then the description in a dark box right under them, on
+   every skill. The Equipment and Mastery buttons stay level with the icon. */
+.detail__identity {
+    flex-shrink: 0;
+    max-width: 600px;
+}
+.detail__identity-row {
+    flex-direction: row;
+    align-items: center;
+}
+.detail__identity .detail__description {
+    width: auto;
+    align-self: flex-start;
+    margin: 8px 0 0 0;
+    padding: 6px 12px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgba(214, 186, 112, 0.35);
+    font-size: 16px;
+    color: rgb(240, 236, 224);
+    -unity-text-outline-width: 0;
+    background-color: rgba(14, 15, 18, 0.94);
+}
+.detail__heading {
+    align-items: flex-start;
+}
+.equipment-toggle, .skill-mastery-button {
+    align-self: flex-start;
+    margin-top: 22px;
+}
+/* Fishing: the waters sit beside it, so the description wraps narrower. */
+.detail__heading--fishing .detail__identity {
+    max-width: 300px;
+}
+.phone .detail__heading { align-items: center; }
+.phone .equipment-toggle, .phone .skill-mastery-button { align-self: center; margin-top: 0; }

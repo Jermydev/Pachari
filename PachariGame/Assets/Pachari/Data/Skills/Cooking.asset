@@ -60,6 +60,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c2d5c632bd5e0ac49a437cd55e85a943, type: 2}
   - {fileID: 11400000, guid: 9984ec9515638a7439a7b9873b894ad1, type: 2}
   - {fileID: 11400000, guid: d590f7616b630224ab441be00f59936a, type: 2}
+  - {fileID: 11400000, guid: de322524bb413fe4691b09b7f5c6a025, type: 2}
+  - {fileID: 11400000, guid: 5b57da1fafaf3d943997112351da2f5e, type: 2}
+  - {fileID: 11400000, guid: 97d85c419c4ad8c409d5db282bb772be, type: 2}
+  - {fileID: 11400000, guid: 02013e7411d24cc4ba09d1cf7f0a9394, type: 2}
+  - {fileID: 11400000, guid: 5e6b8308e18ea044dac4d7b542d6123d, type: 2}
+  - {fileID: 11400000, guid: 1f6e4116d42d51744a24925df14eb69f, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: a793a62fdf9e4c4a9d15aadc3ab7c900, type: 2}
   - {fileID: 11400000, guid: 12927c34018d44dca3b217e4e5318acf, type: 2}

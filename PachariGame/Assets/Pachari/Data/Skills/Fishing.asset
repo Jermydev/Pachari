@@ -20,31 +20,13 @@ MonoBehaviour:
   backdrop: {fileID: 2800000, guid: 4f5c5d0ee54b4bab86b88785c4db853e, type: 3}
   actionCharacter: {fileID: 2800000, guid: e40972bd786944140b69ef286004b300, type: 3}
   actions:
-  - {fileID: 11400000, guid: 5f1ff935b71898842b4f354e48c7d7df, type: 2}
-  - {fileID: 11400000, guid: 1ab62359b84f3744dab0b724d4dc8546, type: 2}
-  - {fileID: 11400000, guid: c33af2e62a0095241bad91adb96fd474, type: 2}
-  - {fileID: 11400000, guid: 4cb80f0a93f6c0640a1cd0f8bb437451, type: 2}
-  - {fileID: 11400000, guid: 6e2c1ac4b89a63242a7415307ed1e101, type: 2}
-  - {fileID: 11400000, guid: 9cd8030dff278ab4581a56fcabd9a14f, type: 2}
-  - {fileID: 11400000, guid: 81d3fba1837d46444819e48da8382cfc, type: 2}
-  - {fileID: 11400000, guid: 7ad433421d4fecd47b18473af7749041, type: 2}
-  - {fileID: 11400000, guid: 5a444e6131ce1aa488c00a257f733e35, type: 2}
-  - {fileID: 11400000, guid: b70e8f32322f0104c96bb05a63e29867, type: 2}
-  - {fileID: 11400000, guid: f46077de08140394e8005f7b56bd69f3, type: 2}
-  - {fileID: 11400000, guid: 6eb92a1b2aec33446ba646e9cf856f75, type: 2}
-  - {fileID: 11400000, guid: 7e1e3d766916d0744b0ebe5b4c627447, type: 2}
-  - {fileID: 11400000, guid: 9082670ff5eca0741a12ea588ced7384, type: 2}
-  - {fileID: 11400000, guid: b41306eaf8fdf7d438e0a4a1ef3a7289, type: 2}
-  - {fileID: 11400000, guid: 2987d03af7753314caa82c9872c8dce1, type: 2}
-  - {fileID: 11400000, guid: 40cfebeeaf5c7f842a64aa14f7b12535, type: 2}
-  - {fileID: 11400000, guid: 1feb4f569581ba04695c528df49681ee, type: 2}
-  - {fileID: 11400000, guid: 576cbbeef68cb98489d4cf0a139b5639, type: 2}
-  - {fileID: 11400000, guid: 6cc0b9fd8197a3b4f9112a6c014deab1, type: 2}
-  - {fileID: 11400000, guid: d9a3982514d1a2d489f3fa973d1ee477, type: 2}
-  - {fileID: 11400000, guid: 94885c2b4440a07489d4bc45c566f59f, type: 2}
-  - {fileID: 11400000, guid: e24e095c39756864fb9eef00de8b9afe, type: 2}
-  - {fileID: 11400000, guid: d5705eb9072a386408be01ac29270adc, type: 2}
-  - {fileID: 11400000, guid: dd84d18f4ea7c994097fe9eda9f6b25a, type: 2}
+  - {fileID: 11400000, guid: 8d4ebb08bd5a02a4fb02cf104ec05850, type: 2}
+  - {fileID: 11400000, guid: abfd2bb02cecf4b428419beeabbbb43e, type: 2}
+  - {fileID: 11400000, guid: 579be9259d0e0044c9efda9caf396861, type: 2}
+  - {fileID: 11400000, guid: 2c6753a118682544698dab0ca970eae0, type: 2}
+  - {fileID: 11400000, guid: cd3c425ae131af24a8ed73facdafbd80, type: 2}
+  - {fileID: 11400000, guid: dedc51fc5a8aa8740b2ef8b8f723633f, type: 2}
+  - {fileID: 11400000, guid: 012b0951d4f201847b961ba9dc261149, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: fba008f801ab4567b3ba8dcb2bbd7712, type: 2}
   - {fileID: 11400000, guid: feb8a344fc9b4642986b33c9243b97c0, type: 2}
@@ -52,4 +34,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 621a7a5bc5124f76bab6523dc2abed21, type: 2}
   - {fileID: 11400000, guid: 436b1d90bc794d35b0488d1b586daa59, type: 2}
   - {fileID: 11400000, guid: 12c29b3796b541baba2a8beb858e97f1, type: 2}
+  - {fileID: 11400000, guid: 41db81a358d87cf4b84b6c0d77ebdef9, type: 2}
+  - {fileID: 11400000, guid: 49b390ccf9e4a004e950caff24e8251f, type: 2}
+  - {fileID: 11400000, guid: ab6aa739f982adf42ba6ba118aac6ecf, type: 2}
+  - {fileID: 11400000, guid: 2128d5a76d6f6b34a84e5032e8788cae, type: 2}
+  - {fileID: 11400000, guid: 193ca4476949eb24d9a2d5f56f821ac5, type: 2}
+  - {fileID: 11400000, guid: 4ae971d68f20f594da5382a7a510e4c3, type: 2}
+  - {fileID: 11400000, guid: 3c2bc65bbd4fb0b4d9481ca969fd8ed2, type: 2}
+  - {fileID: 11400000, guid: c82090efeb4f81143b18e0a11cd97f5e, type: 2}
+  - {fileID: 11400000, guid: 8cdcc38c738a7e74fbe80fcc191c769b, type: 2}
+  - {fileID: 11400000, guid: 2d27331bf62c8df498c1613517a36199, type: 2}
+  - {fileID: 11400000, guid: aa36c65d38e797948a4fef5610d1bd8e, type: 2}
+  - {fileID: 11400000, guid: 6ffcbc15f5832664bbe87c3ae6005cba, type: 2}
+  - {fileID: 11400000, guid: 0e90d7ce77f1a12498af809c636c58b7, type: 2}
+  - {fileID: 11400000, guid: bfc29e74c40753446b65b722cea910e4, type: 2}
+  - {fileID: 11400000, guid: 958a4e9ddc5134d4681a4106d37b2765, type: 2}
+  - {fileID: 11400000, guid: 3fefa65e89e03a14097d4b88eda9ca13, type: 2}
+  - {fileID: 11400000, guid: 37660cad9d6bd0549905051d1dd17803, type: 2}
+  - {fileID: 11400000, guid: 8fc00b3ada9160a46b841eafaee5e290, type: 2}
+  - {fileID: 11400000, guid: cb2a11862eb30b940896e2ded8730c43, type: 2}
   crops: []

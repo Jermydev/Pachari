@@ -151,11 +151,11 @@ namespace Pachari.UI
             if (string.IsNullOrEmpty(skillId) && selected?.Id == "farming" && farming?.HasPlantedPlots == true) skillId = "farming";
             if (string.IsNullOrEmpty(skillId))
             {
-                statusText.text = "Start a skill action before summoning a skill surge.";
+                ShowNotice("Start a skill action before summoning a skill surge.");
                 return;
             }
             currentSession.SkillEvents.Start(skillId);
-            statusText.text = $"A skill surge has begun for {database?.Get(skillId)?.DisplayName ?? skillId}.";
+            ShowNotice($"A skill surge has begun for {database?.Get(skillId)?.DisplayName ?? skillId}.");
         }
 
         private void ShowSkillMastery()

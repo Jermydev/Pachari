@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ash_rod
   displayName: Ash Rod
   rarity: 
-  description: 
+  description: 'A tier 8 rod: fish bite every 7.8s, with a 3.2% chance of a rare find each cast.'
   baseValue: 124
   icon: {fileID: 2800000, guid: 90ec71ec74e54a489c0d23b2690edc3a, type: 3}
   equipmentSkillId: fishing
@@ -24,7 +24,12 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 53
-  toolTier: 5
+  toolTier: 8
+  biteSeconds: 7.8
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1

@@ -15,6 +15,7 @@ namespace Pachari.Game
         private const string VSyncKey = "pachari.settings.vsync";
         private const string UiScaleKey = "pachari.settings.ui-scale";
         private const string CompactNumbersKey = "pachari.settings.compact-numbers";
+        private const string SkillListCollapsedKey = "pachari.settings.skill-list-collapsed";
         private const string BackgroundMotionKey = "pachari.settings.background-motion";
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
@@ -89,6 +90,12 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(CompactNumbersKey, 0) == 1;
             set => PlayerPrefs.SetInt(CompactNumbersKey, value ? 1 : 0);
+        }
+        /// <summary>Desktop: the skill list folded down to icons, levels and percents.</summary>
+        public static bool SkillListCollapsed
+        {
+            get => PlayerPrefs.GetInt(SkillListCollapsedKey, 0) == 1;
+            set => PlayerPrefs.SetInt(SkillListCollapsedKey, value ? 1 : 0);
         }
         public static bool BackgroundMotion
         {

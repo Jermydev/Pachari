@@ -5,7 +5,49 @@ using UnityEngine;
 namespace Pachari.Items
 {
     // Saves store a slot as its number: add new slots at the end only.
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2 }
+    // Saves store the number: add new slots at the end only.
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait }
+
+    /// <summary>
+    /// One line of a tool's catch table (a fishing rod): what can come up, its weight and the XP it gives.
+    /// Weights are percents by convention; a table is normalised when rolled, so they need not add to 100.
+    /// </summary>
+    [System.Serializable]
+    public struct CatchEntry
+    {
+        public ItemDefinition item;
+        [Min(0)] public float weight;
+        [Min(0)] public int xp;
+        [Tooltip("Junk: a weak catch, shown apart from the fish.")] public bool junk;
+        [Tooltip("A rare find, shown in gold.")] public bool rare;
+
+        public CatchEntry(ItemDefinition item, float weight, int xp, bool junk = false, bool rare = false)
+        { this.item = item; this.weight = weight; this.xp = xp; this.junk = junk; this.rare = rare; }
+    }
+
+    /// <summary>A catch table for one rod tier: an area's table for rods of this tier and up (to the next table).</summary>
+    [System.Serializable]
+    public class RodCatchTable
+    {
+        [Min(1)] public int rodTier = 1;
+        public System.Collections.Generic.List<CatchEntry> catches = new();
+
+        public RodCatchTable(int rodTier, System.Collections.Generic.IEnumerable<CatchEntry> catches)
+        { this.rodTier = rodTier; this.catches = new System.Collections.Generic.List<CatchEntry>(catches); }
+    }
+
+    /// <summary>One possible result of opening a chest: the item, its chance and how many.</summary>
+    [System.Serializable]
+    public struct ChestDrop
+    {
+        public ItemDefinition item;
+        [Range(0, 100)] public float chancePercent;
+        [Min(1)] public int minimum;
+        [Min(1)] public int maximum;
+
+        public ChestDrop(ItemDefinition item, float chancePercent, int minimum = 1, int maximum = 1)
+        { this.item = item; this.chancePercent = chancePercent; this.minimum = Mathf.Max(1, minimum); this.maximum = Mathf.Max(this.minimum, maximum); }
+    }
 
     /// <summary>Static data for one bank item, including its optional icon and skill-specific bonuses.</summary>
     [CreateAssetMenu(menuName = "Pachari/Item Definition", fileName = "Item")]
@@ -30,6 +72,17 @@ namespace Pachari.Items
         [SerializeField, Min(1)] private int requiredSkillLevel = 1;
         [Tooltip("Tier of a tool such as a fishing rod: actions needing tier N need this tool at N or higher in the Tool slot.")]
         [SerializeField, Min(0)] private int toolTier;
+        [Tooltip("For a rod: seconds between bites. Better rods wait longer for bigger fish.")]
+        [SerializeField, Min(0)] private float biteSeconds;
+        [Header("Fishing bait (optional, for the Bait slot)")]
+        [Tooltip("Junk weight change, in percent: -50 halves the chance of junk.")]
+        [SerializeField, Range(-100, 0)] private int baitJunkPercent;
+        [Tooltip("Weight change for the two best fish on the rod's table, in percent.")]
+        [SerializeField, Range(0, 300)] private int baitBigFishPercent;
+        [Tooltip("Weight change for rare finds, in percent.")]
+        [SerializeField, Range(0, 500)] private int baitRarePercent;
+        [Tooltip("How much sooner fish bite, in percent of the rod's wait.")]
+        [SerializeField, Range(0, 60)] private int baitBitePercent;
         [Header("Consumable effects")]
         [SerializeField, Min(0)] private int healingAmount;
         [SerializeField] private string skillBuffSkillId;
@@ -55,6 +108,70 @@ namespace Pachari.Items
         public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
         public int ToolTier => Mathf.Max(0, toolTier);
+        /// <summary>A fishing rod: a tool with a tier and a wait between bites.</summary>
+        public bool IsFishingRod => equipmentSlot == EquipmentSlot.Tool && toolTier > 0 && biteSeconds > 0;
+        [Header("Chest (optional): opened from the bank")]
+        [Tooltip("What opening one can give; the chances add up to 100.")]
+        [SerializeField] private System.Collections.Generic.List<ChestDrop> chestLoot = new();
+        [Tooltip("How many times the loot is rolled per chest.")]
+        [SerializeField, Min(1)] private int chestRolls = 1;
+        private static readonly ChestDrop[] NoLoot = System.Array.Empty<ChestDrop>();
+        public System.Collections.Generic.IReadOnlyList<ChestDrop> ChestLoot =>
+            chestLoot != null ? (System.Collections.Generic.IReadOnlyList<ChestDrop>)chestLoot : NoLoot;
+        public bool IsChest => ChestLoot.Count > 0;
+        public int ChestRolls => Mathf.Max(1, chestRolls);
+
+        /// <summary>True when the bank holds one and can take any result of every roll.</summary>
+        public bool CanOpenChest(Inventory bank)
+        {
+            if (!IsChest || bank == null || bank.Count(id) < 1) return false;
+            // Opening the last one frees its slot. Each roll may need a new slot of its own.
+            int free = bank.Capacity - bank.UsedSlots + (bank.Count(id) == 1 ? 1 : 0);
+            int newKinds = 0;
+            foreach (var drop in ChestLoot)
+                if (drop.item != null && bank.Count(drop.item.Id) == 0) newKinds++;
+            return free >= System.Math.Min(newKinds, ChestRolls);
+        }
+
+        /// <summary>Opens one chest: rolls the loot <see cref="ChestRolls"/> times and banks the results.</summary>
+        public System.Collections.Generic.List<(ItemDefinition item, int count)> OpenChest(Inventory bank, System.Random random)
+        {
+            var results = new System.Collections.Generic.List<(ItemDefinition, int)>();
+            if (!CanOpenChest(bank) || !bank.TryRemove(id, 1)) return results;
+            for (int roll = 0; roll < ChestRolls; roll++)
+            {
+                double ticket = random.NextDouble() * 100.0;
+                foreach (var drop in ChestLoot)
+                {
+                    if (drop.item == null) continue;
+                    ticket -= drop.chancePercent;
+                    if (ticket >= 0) continue;
+                    int count = random.Next(drop.minimum, drop.maximum + 1);
+                    if (bank.Add(drop.item.Id, count)) results.Add((drop.item, count));
+                    break;
+                }
+            }
+            return results;
+        }        /// <summary>A rod's wait between bites, in seconds (0: the cast action's own time).</summary>
+        public float BiteSeconds => Mathf.Max(0, biteSeconds);
+        public bool IsBait => equipmentSlot == EquipmentSlot.Bait && IsEquipment;
+        public int BaitJunkPercent => Mathf.Clamp(baitJunkPercent, -100, 0);
+        public int BaitBigFishPercent => Mathf.Max(0, baitBigFishPercent);
+        public int BaitRarePercent => Mathf.Max(0, baitRarePercent);
+        public int BaitBitePercent => Mathf.Clamp(baitBitePercent, 0, 60);
+        /// <summary>What a bait does, in a few words: "−50% junk · bites 25% sooner".</summary>
+        public string BaitEffectText
+        {
+            get
+            {
+                var parts = new System.Collections.Generic.List<string>();
+                if (BaitBitePercent > 0) parts.Add($"bites {BaitBitePercent}% sooner");
+                if (BaitBigFishPercent > 0) parts.Add($"+{BaitBigFishPercent}% best fish");
+                if (BaitRarePercent > 0) parts.Add($"+{BaitRarePercent}% rare finds");
+                if (BaitJunkPercent < 0) parts.Add($"{BaitJunkPercent}% junk".Replace("-", "−"));
+                return string.Join(" · ", parts);
+            }
+        }
         public int HealingAmount => Mathf.Max(0, healingAmount);
         public string SkillBuffSkillId => skillBuffSkillId ?? "";
         public int SkillBuffXpPercent => Mathf.Max(0, skillBuffXpPercent);
@@ -121,6 +238,87 @@ namespace Pachari.Items
         }
         public void EditorSetValue(int value) => baseValue = Mathf.Max(0, value);
         public void EditorSetToolTier(int tier) => toolTier = Mathf.Max(0, tier);
+        public void EditorSetChest(System.Collections.Generic.IEnumerable<ChestDrop> loot, int rolls)
+        {
+            chestLoot = new System.Collections.Generic.List<ChestDrop>(loot ?? NoLoot);
+            chestRolls = Mathf.Max(1, rolls);
+        }
+        public void EditorSetBonuses(int xpPercent, int speedPercent, int yieldPercent)
+        { skillXpBonusPercent = xpPercent; actionSpeedBonusPercent = speedPercent; yieldBonusPercent = yieldPercent; }
+        public void EditorSetBiteSeconds(float seconds) => biteSeconds = Mathf.Max(0, seconds);
+        public void EditorSetBait(int junkPercent, int bigFishPercent, int rarePercent, int bitePercent)
+        {
+            baitJunkPercent = junkPercent; baitBigFishPercent = bigFishPercent;
+            baitRarePercent = rarePercent; baitBitePercent = bitePercent;
+        }
+        public void EditorSetRarity(string newRarity) => rarity = newRarity ?? "";
+        public void EditorSetDescription(string text) => description = text ?? "";
 #endif
+    }
+
+    /// <summary>
+    /// Catch odds for a table with a bait on: the one place the game, the forecast and the fishing screen
+    /// work them out, so what the player reads is what the dice use.
+    /// </summary>
+    public static class CatchOdds
+    {
+        private static readonly CatchEntry[] Empty = System.Array.Empty<CatchEntry>();
+
+        /// <summary>The weight of line <paramref name="index"/>, changed by the bait.</summary>
+        public static float Weight(System.Collections.Generic.IReadOnlyList<CatchEntry> table, int index, ItemDefinition bait)
+        {
+            table ??= Empty;
+            if (index < 0 || index >= table.Count) return 0;
+            var entry = table[index];
+            if (entry.item == null) return 0;
+            float weight = Mathf.Max(0, entry.weight);
+            if (bait == null || !bait.IsBait) return weight;
+            if (entry.junk) return weight * (100 + bait.BaitJunkPercent) / 100f;
+            if (entry.rare) return weight * (100 + bait.BaitRarePercent) / 100f;
+            return IsBestFish(table, index) ? weight * (100 + bait.BaitBigFishPercent) / 100f : weight;
+        }
+
+        /// <summary>True for the two biggest fish on a table (the last two fish lines).</summary>
+        public static bool IsBestFish(System.Collections.Generic.IReadOnlyList<CatchEntry> table, int index)
+        {
+            var entry = table[index];
+            if (entry.junk || entry.rare) return false;
+            int fishAfter = 0;
+            for (int i = index + 1; i < table.Count; i++)
+                if (table[i].item != null && !table[i].junk && !table[i].rare) fishAfter++;
+            return fishAfter < 2;
+        }
+
+        public static float Total(System.Collections.Generic.IReadOnlyList<CatchEntry> table, ItemDefinition bait)
+        {
+            float total = 0;
+            if (table == null) return 0;
+            for (int i = 0; i < table.Count; i++) total += Weight(table, i, bait);
+            return total;
+        }
+
+        /// <summary>Chance (0-100) of line <paramref name="index"/> coming up on one cast.</summary>
+        public static float Percent(System.Collections.Generic.IReadOnlyList<CatchEntry> table, int index, ItemDefinition bait)
+        {
+            float total = Total(table, bait);
+            return total <= 0 ? 0 : Weight(table, index, bait) * 100f / total;
+        }
+
+        /// <summary>Average XP of one cast.</summary>
+        public static double ExpectedXp(System.Collections.Generic.IReadOnlyList<CatchEntry> table, ItemDefinition bait)
+        {
+            float total = Total(table, bait);
+            if (total <= 0) return 0;
+            double xp = 0;
+            for (int i = 0; i < table.Count; i++) xp += Weight(table, i, bait) * (double)table[i].xp;
+            return xp / total;
+        }
+
+        /// <summary>Seconds between bites before speed bonuses, or <paramref name="fallback"/> for a rod without a wait.</summary>
+        public static float BiteSeconds(ItemDefinition rod, ItemDefinition bait, float fallback)
+        {
+            float wait = rod != null && rod.BiteSeconds > 0 ? rod.BiteSeconds : fallback;
+            return bait != null && bait.IsBait ? wait * (100 - bait.BaitBitePercent) / 100f : wait;
+        }
     }
 }

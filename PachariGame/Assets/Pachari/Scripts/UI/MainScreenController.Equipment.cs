@@ -108,6 +108,8 @@ namespace Pachari.UI
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
+            if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
+            if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
             if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
             if (item.HealingAmount > 0) AddEquipmentTooltipStat("Healing", $"{item.HealingAmount} HP");
@@ -129,6 +131,15 @@ namespace Pachari.UI
                     string amount = drop.MinimumQuantity == drop.MaximumQuantity
                         ? $"×{drop.MinimumQuantity}" : $"×{drop.MinimumQuantity}–{drop.MaximumQuantity}";
                     AddEquipmentTooltipStat($"{drop.Item.DisplayName}  {amount}", $"{drop.ChancePercent}%", drop.Item.Icon);
+                }
+            }
+            else if (item.IsChest)
+            {
+                AddEquipmentTooltipStat("Open in bank", item.ChestRolls > 1 ? $"{item.ChestRolls} finds, each rolled" : "One find");
+                foreach (var drop in item.ChestLoot.Where(d => d.item != null).OrderByDescending(d => d.chancePercent))
+                {
+                    string amount = drop.minimum == drop.maximum ? $"×{drop.minimum}" : $"×{drop.minimum}–{drop.maximum}";
+                    AddEquipmentTooltipStat($"{drop.item.DisplayName}  {amount}", $"{drop.chancePercent:0.#}%", drop.item.Icon);
                 }
             }
 
@@ -296,7 +307,7 @@ namespace Pachari.UI
             hoveredSlot = null;
             var doll = new VisualElement();
             doll.AddToClassList("equipment-doll");
-            foreach (var row in EquipmentLayout)
+            foreach (var row in selected?.Id == "fishing" ? FishingEquipmentLayout : EquipmentLayout)
             {
                 var line = new VisualElement();
                 line.AddToClassList("equipment-doll__row");
@@ -435,7 +446,7 @@ namespace Pachari.UI
                     : "Your bank is full; make room before swapping this gear.";
                 return;
             }
-            statusText.text = $"{item.DisplayName} equipped for {selected.DisplayName}";
+            ShowNotice($"{item.DisplayName} equipped for {selected.DisplayName}");
             CloseSkillEquipmentPicker();
         }
 
@@ -447,7 +458,7 @@ namespace Pachari.UI
                 skillEquipmentCaption.text = "Your bank is full; make room before unequipping this gear.";
                 return;
             }
-            statusText.text = $"{selected.DisplayName} {PickerSlotName(slot)} unequipped";
+            ShowNotice($"{selected.DisplayName} {PickerSlotName(slot)} unequipped");
             CloseSkillEquipmentPicker();
         }
 
@@ -475,11 +486,15 @@ namespace Pachari.UI
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
                 card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
-                card.Info = current != null
+                card.Info = current != null && current.IsBait
+                    ? $"Bait: {current.DisplayName} · {inventory.Count(current.Id):N0} left (one per cast)\n{BonusText(current)}"
+                    : current != null
                     ? $"{SlotName(slot)}: {current.DisplayName}\n{BonusText(current)}"
                     : preview != null
                         ? $"{SlotName(slot)}: empty\nSet piece: {preview.DisplayName} · requires level {preview.RequiredSkillLevel}"
-                        : $"{SlotName(slot)}: empty\nFind or craft gear for this slot";
+                        : slot == EquipmentSlot.Bait
+                            ? "Bait: none (optional)\nCook bait in Cooking (Bait tab) from worms and raw meat"
+                            : $"{SlotName(slot)}: empty\nFind or craft gear for this slot";
                 card.Button.tooltip = current != null ? $"{current.DisplayName} · click to choose gear or unequip" : $"{SlotName(slot)} · click to choose gear from your bank";
             }
             if (equipmentInfo != null)
@@ -516,6 +531,7 @@ namespace Pachari.UI
         private static string PickerSlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Tool" : SlotName(slot);
         private static string BonusText(ItemDefinition item)
         {
+            if (item.IsBait) return item.BaitEffectText;
             string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
             if (item.CombatPower > 0) bonuses += $" · +{item.CombatPower} combat power";
             if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} guard";

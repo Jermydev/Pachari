@@ -25,8 +25,24 @@ namespace Pachari.Tests
         public void EachGatheringSkillHasAtLeast18Actions([ValueSource(nameof(Skills))] string skillId)
         {
             var skill = Skill(skillId);
-            Assert.GreaterOrEqual(skill.Actions.Count, 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Id));
+            var waters = skill.Actions.Where(a => a.CatchesFromTool).ToList();
+            if (waters.Count > 0)
+            {
+                // Fishing is a few waters, each with many fish, rather than one action per fish.
+                Assert.GreaterOrEqual(waters.Count, 5, skill.DisplayName);
+                CollectionAssert.AllItemsAreUnique(waters.Select(a => a.RequiredLevel), "one water per level");
+                var fish = waters.SelectMany(w => w.RodTables).SelectMany(t => t.catches)
+                    .Where(c => !c.junk && !c.rare).Select(c => c.item).Distinct().ToList();
+                Assert.GreaterOrEqual(fish.Count, 18, "kinds of fish");
+                foreach (var item in fish)
+                {
+                    Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon");
+                    Assert.Greater(item.BaseValue, 0, item.DisplayName);
+                }
+                return;
+            }
+            Assert.GreaterOrEqual(skill.Actions.Count, 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Item.Id));
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
             foreach (var action in skill.Actions)
@@ -75,7 +91,8 @@ namespace Pachari.Tests
             var woodworking = database.Get("woodworking");
             foreach (var bush in database.Get("woodcutting").Actions.Where(a => a.Item.Id.EndsWith("_sticks")))
             {
-                var bows = woodworking.Actions.Where(a => a.Ingredients.Any(i => i.item == bush.Item)).ToList();
+                // Some sticks also carve a fishing rod; each still makes exactly one shortbow.
+                var bows = woodworking.Actions.Where(a => a.Ingredients.Any(i => i.item == bush.Item) && !a.Item.IsFishingRod).ToList();
                 Assert.AreEqual(1, bows.Count, bush.Item.DisplayName);
                 Assert.IsTrue(bows[0].Item.Fits("ranged", Pachari.Items.EquipmentSlot.Tool), bows[0].DisplayName);
                 Assert.AreEqual(bush.RequiredLevel, bows[0].RequiredLevel, bows[0].DisplayName);

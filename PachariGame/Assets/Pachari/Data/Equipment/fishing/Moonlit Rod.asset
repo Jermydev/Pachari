@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 2
+  biteSeconds: 5.4
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1

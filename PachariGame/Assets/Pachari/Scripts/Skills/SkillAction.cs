@@ -15,6 +15,16 @@ namespace Pachari.Skills
         public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; }
     }
 
+    /// <summary>An item a completion may also find, such as a worm turned up while picking herbs.</summary>
+    [Serializable]
+    public struct ChanceDrop
+    {
+        public ItemDefinition item;
+        [Range(0, 100)] public float chancePercent;
+
+        public ChanceDrop(ItemDefinition item, float chancePercent) { this.item = item; this.chancePercent = chancePercent; }
+    }
+
     /// <summary>One thing a skill can do. Actions can consume recipe inputs, grant loot and award combat XP.</summary>
     [CreateAssetMenu(menuName = "Pachari/Skill Action", fileName = "Action")]
     public class SkillAction : ScriptableObject
@@ -41,6 +51,18 @@ namespace Pachari.Skills
         [SerializeField, Min(0)] private int requiredToolTier;
         [Tooltip("Other items each completion also gives, such as the meat and feathers from a hunt. The equipment yield bonus applies to them too.")]
         [SerializeField] private List<RecipeIngredient> byproducts = new();
+        [Tooltip("Each completion rolls one line of the catch table on the tool in the skill's Tool slot (fishing): the item and XP come from that line instead of this action.")]
+        [SerializeField] private bool catchesFromTool;
+        [Tooltip("Items each completion has a chance to find as well, rolled once per completion.")]
+        [SerializeField] private List<ChanceDrop> chanceDrops = new();
+        [Header("Fishing area (when catches come from the tool)")]
+        [Tooltip("What a cast here can bring up, one table per rod tier: a rod uses the table of the highest tier it reaches.")]
+        [SerializeField] private List<RodCatchTable> rodTables = new();
+        [Tooltip("Backdrop picture in Resources/Pachari/Frontier, such as lake.")]
+        [SerializeField] private string areaScene;
+        [SerializeField, TextArea(1, 3)] private string areaDescription;
+        [Tooltip("The rod tier this water is meant for. Any rod can fish here; weaker ones bring up much more junk.")]
+        [SerializeField, Min(0)] private int suitedRodTier;
 
         public string Id => id;
         public string Category => category ?? "";
@@ -57,6 +79,26 @@ namespace Pachari.Skills
         public IReadOnlyList<RecipeIngredient> Byproducts => byproducts != null ? (IReadOnlyList<RecipeIngredient>)byproducts : NoIngredients;
         public SkillDefinition SecondaryXpSkill => secondaryXpSkill;
         public int SecondaryXp => secondaryXp;
+        /// <summary>The catch comes from the equipped tool's catch table (a fishing cast).</summary>
+        public bool CatchesFromTool => catchesFromTool;
+        public string AreaScene => areaScene ?? "";
+        public string AreaDescription => PachariLocalization.Get($"action.{id}.description", areaDescription ?? "");
+        /// <summary>The rod tier this water suits; below it, casts bring up much more junk.</summary>
+        public int SuitedRodTier => Mathf.Max(RequiredToolTier, suitedRodTier);
+        public IReadOnlyList<RodCatchTable> RodTables => rodTables != null ? (IReadOnlyList<RodCatchTable>)rodTables : Array.Empty<RodCatchTable>();
+        private static readonly CatchEntry[] NoCatches = Array.Empty<CatchEntry>();
+
+        /// <summary>The catch table for a rod of this tier: the highest table at or below it, or empty.</summary>
+        public IReadOnlyList<CatchEntry> CatchTableFor(int rodTier)
+        {
+            RodCatchTable best = null;
+            foreach (var table in RodTables)
+                if (table != null && table.rodTier <= rodTier && (best == null || table.rodTier > best.rodTier)) best = table;
+            return best?.catches != null ? (IReadOnlyList<CatchEntry>)best.catches : NoCatches;
+        }
+
+        private static readonly ChanceDrop[] NoChanceDrops = Array.Empty<ChanceDrop>();
+        public IReadOnlyList<ChanceDrop> ChanceDrops => chanceDrops != null ? (IReadOnlyList<ChanceDrop>)chanceDrops : NoChanceDrops;
         public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel;
 
 #if UNITY_EDITOR
@@ -77,6 +119,15 @@ namespace Pachari.Skills
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
+        public void EditorSetCatchesFromTool(bool value) => catchesFromTool = value;
+        public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0)
+        {
+            rodTables = new List<RodCatchTable>(tables ?? Array.Empty<RodCatchTable>());
+            areaScene = scene ?? ""; areaDescription = description ?? "";
+            suitedRodTier = Mathf.Max(0, suitedTier);
+        }
+        public void EditorSetChanceDrops(IEnumerable<ChanceDrop> drops) =>
+            chanceDrops = new List<ChanceDrop>(drops ?? Array.Empty<ChanceDrop>());
 
         public void EditorSetByproducts(IEnumerable<RecipeIngredient> drops) =>
             byproducts = new List<RecipeIngredient>(drops ?? Array.Empty<RecipeIngredient>());

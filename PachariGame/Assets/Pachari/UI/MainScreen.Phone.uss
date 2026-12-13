@@ -39,20 +39,20 @@
 }
 .phone .header__brand,
 .phone .header__profile,
-.phone .header__total,
+.phone .total-badge,
 .phone .header__clock,
-.phone .debug--header {
+.phone .header__debug-skills,
+.phone .debug-skills-panel,
+.phone .completion-panel {
     display: none;
 }
 .phone .header-nav .nav-half {
     margin-right: 8px;
+    width: 50px;
 }
-.phone .status {
-    flex-grow: 1;
-    flex-shrink: 1;
-    width: auto;
-    min-width: 120px;
-    margin: 0 10px;
+.phone .status-notice {
+    top: 62px;
+    max-width: 80%;
 }
 .phone .gold-wallet {
     min-width: 0;

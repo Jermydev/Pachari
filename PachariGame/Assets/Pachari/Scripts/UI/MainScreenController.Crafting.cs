@@ -31,7 +31,7 @@ namespace Pachari.UI
         private void InitializeCraftingUi(VisualElement root)
         {
             stationTabs = root.Q("station-tabs");
-            craftingSidebar = root.Q<ScrollView>("crafting-sidebar");
+            armorSetTabs = root.Q("armor-set-tabs");
             craftingPanels = root.Q("crafting-panels");
             craftingActivePanel = root.Q("crafting-active-panel");
             craftingInputs = root.Q("crafting-inputs");
@@ -55,8 +55,6 @@ namespace Pachari.UI
 
             if (craftingUiRoot == root) return;
             craftingUiRoot = root;
-            skillDetailHost.RegisterCallback<GeometryChangedEvent>(_ => FitCraftingSidebar());
-            actionsBrowser.RegisterCallback<GeometryChangedEvent>(_ => FitCraftingSidebar());
             if (craftingCreateButton != null) craftingCreateButton.clicked += StartSelectedCraftingRecipe;
             if (craftingStopButton != null) craftingStopButton.clicked += () => runner?.Stop();
         }
@@ -64,16 +62,7 @@ namespace Pachari.UI
         private static bool IsCraftingSkill(SkillDefinition skill) => skill != null && skill.Group == SkillGroup.Crafting;
 
         private VisualElement stationTabs;
-        private ScrollView craftingSidebar;
-
-        // The list scrolls independently, so picking a late tier keeps the recipes and Create in view.
-        private void FitCraftingSidebar()
-        {
-            if (craftingSidebar.style.display != DisplayStyle.Flex || skillDetail is not ScrollView detail) return;
-            float header = actionsBrowser.worldBound.yMin - detail.contentContainer.worldBound.yMin;
-            float room = detail.contentViewport.layout.height - header - 10f;
-            if (!float.IsNaN(room)) craftingSidebar.style.maxHeight = Mathf.Max(200f, Mathf.Floor(room));
-        }
+        private VisualElement armorSetTabs;
 
         /// <summary>Only build tiles for the chosen category. The active job is independent of browsing.</summary>
         private void BuildCraftingRecipeList()
@@ -106,16 +95,22 @@ namespace Pachari.UI
                 else categories[index].Recipes.Add(recipe);
             }
 
-            bool hasArmour = categories.Any(c => c.Name == "Armor");
-            SetDisplay(stationTabs, !hasArmour);
-            SetDisplay(craftingSidebar, hasArmour);
-            VisualElement menu = hasArmour ? craftingSidebar.contentContainer : stationTabs;
-            if (hasArmour) craftingSidebar.scrollOffset = Vector2.zero;
+            // Categories sit in a row of tabs above the recipes, as in Woodworking and Cooking. Armor
+            // (Smithing, Leatherworking) is one of those tabs; picking it shows a second row with
+            // one tile per armor set, each with the level it unlocks at.
+            SetDisplay(stationTabs, true);
+            armorSetTabs.Clear();
+            SetDisplay(armorSetTabs, false);
+            var openers = new List<(List<SkillAction> Recipes, Action Open)>();
 
-            void ShowRecipes(List<SkillAction> group, Button button, bool armour)
+            void Highlight(VisualElement row, VisualElement chosen)
             {
-                foreach (var child in menu.Children())
-                    child.EnableInClassList("station-tab--selected", child == button);
+                foreach (var child in row.Children())
+                    child.EnableInClassList("station-tab--selected", child == chosen);
+            }
+
+            void ShowRecipes(List<SkillAction> group, bool armour)
+            {
                 actionList.EnableInClassList("armor-recipes", armour);
                 craftingPanels.EnableInClassList("armor-panel", armour);
                 cards.Clear();
@@ -128,61 +123,90 @@ namespace Pachari.UI
                 if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
             }
 
-            void AddChoice(string name, List<SkillAction> group, SkillAction body = null)
+            Button Tab(string name, Texture2D art, string extraClass = null)
             {
-                bool armour = body != null;
                 var button = new Button();
                 button.AddToClassList("station-tab");
-                var icon = new Image { image = (body ?? group[0]).Item?.Icon, scaleMode = ScaleMode.ScaleToFit,
-                    pickingMode = PickingMode.Ignore };
+                if (extraClass != null) button.AddToClassList(extraClass);
+                var icon = new Image { image = art, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("station-tab__art");
                 button.Add(icon);
                 var label = new Label(name) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("station-tab__name");
                 button.Add(label);
-                if (armour)
-                {
-                    int level = body.RequiredLevel;
-                    button.AddToClassList("armor-tier");
-                    button.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
-                    var gate = new Label($"Lv {level}") { pickingMode = PickingMode.Ignore };
-                    gate.AddToClassList("armor-tier__level");
-                    button.Add(gate);
-                    button.tooltip = $"{name} · {selected.DisplayName} {level} · {group.Sum(p => p.Item.CombatGuard)} total guard";
-                }
-                else button.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
-                menu.Add(button);
-                button.clicked += () => ShowRecipes(group, button, armour);
-                if (!group.Contains(selectedCraftingRecipe)) return;
-                ShowRecipes(group, button, armour);
-                if (hasArmour)
-                    button.schedule.Execute(() =>
-                    {
-                        if (button.ClassListContains("station-tab--selected") && button.parent == craftingSidebar.contentContainer)
-                            craftingSidebar.ScrollTo(button);
-                    });
+                return button;
             }
 
             foreach (var category in categories)
             {
                 if (category.Name != "Armor")
                 {
-                    AddChoice(category.Name, category.Recipes);
+                    var group = category.Recipes;
+                    var tab = Tab(category.Name, group[0].Item?.Icon);
+                    tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
+                    void OpenCategory()
+                    {
+                        Highlight(stationTabs, tab);
+                        SetDisplay(armorSetTabs, false);
+                        ShowRecipes(group, false);
+                    }
+                    tab.clicked += OpenCategory;
+                    stationTabs.Add(tab);
+                    openers.Add((group, OpenCategory));
                     continue;
                 }
 
-                var title = new Label("ARMOR") { pickingMode = PickingMode.Ignore };
-                title.AddToClassList("crafting-sidebar__heading");
-                menu.Add(title);
+                // One tile per armor set: the chest piece's art, the material's name, the level.
+                var sets = new List<(Button Tile, List<SkillAction> Pieces, SkillAction Body)>();
                 foreach (var set in category.Recipes.GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key))
                 {
                     var pieces = set.OrderBy(a => a.Item.EquipmentSlot).ToList();
                     var body = pieces.FirstOrDefault(p => p.Item.EquipmentSlot == EquipmentSlot.Chest) ?? pieces[0];
                     string name = body.Ingredients.FirstOrDefault().item?.DisplayName ?? body.Item.DisplayName;
-                    if (name.EndsWith(" Bar", StringComparison.Ordinal)) name = name.Substring(0, name.Length - 4);
-                    AddChoice(name, pieces, body);
+                    foreach (var suffix in new[] { " Bar", " Leather" })
+                        if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
+                    var tile = Tab(name, body.Item?.Icon, "armor-tier");
+                    tile.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
+                    var gate = new Label($"Lv {body.RequiredLevel}") { pickingMode = PickingMode.Ignore };
+                    gate.AddToClassList("armor-tier__level");
+                    tile.Add(gate);
+                    tile.tooltip = $"{name} · {selected.DisplayName} {body.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard";
+                    armorSetTabs.Add(tile);
+                    sets.Add((tile, pieces, body));
                 }
+                if (sets.Count == 0) continue;
+
+                // The Armor tab shows the best set the player can make.
+                var best = sets.LastOrDefault(s => s.Body.IsUnlocked(playerSkills));
+                if (best.Tile == null) best = sets[0];
+                var armorTab = Tab("Armor", best.Body.Item?.Icon);
+                armorTab.tooltip = $"{sets.Count(s => s.Body.IsUnlocked(playerSkills))} / {sets.Count} armor sets unlocked";
+                stationTabs.Add(armorTab);
+                foreach (var entry in sets)
+                {
+                    var (tile, pieces, _) = entry;
+                    void OpenSet()
+                    {
+                        Highlight(stationTabs, armorTab);
+                        SetDisplay(armorSetTabs, true);
+                        Highlight(armorSetTabs, tile);
+                        ShowRecipes(pieces, true);
+                    }
+                    tile.clicked += OpenSet;
+                    openers.Add((pieces, OpenSet));
+                }
+                // Picking Armor reopens the set looked at last, or the best one unlocked.
+                armorTab.clicked += () =>
+                {
+                    var shown = sets.FirstOrDefault(s => s.Tile.ClassListContains("station-tab--selected"));
+                    var target = shown.Tile != null ? shown : sets.FirstOrDefault(s => s.Pieces.Contains(selectedCraftingRecipe));
+                    if (target.Tile == null) target = best;
+                    openers.First(o => o.Recipes == target.Pieces).Open();
+                };
             }
+
+            // Open the category (or armor set) holding the recipe picked last time.
+            (openers.FirstOrDefault(o => o.Recipes.Contains(selectedCraftingRecipe)).Open ?? openers.FirstOrDefault().Open)?.Invoke();
             SetDisplay(actionsEmpty, false);
             SetDisplay(actionsHint, false);
         }

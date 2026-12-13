@@ -1,2 +1,29 @@
-@import url("unity-theme://default");
+﻿@import url("unity-theme://default");
 VisualElement {}
+
+/* Dropdown option lists open outside the screen's layout, so MainScreen.uss does not
+   reach them: style them here. Larger, readable rows on the game's dark panel colours. */
+.unity-base-dropdown__container-outer {
+    background-color: rgb(34, 37, 44);
+    border-color: rgb(214, 186, 112);
+    border-width: 1px;
+    border-radius: 4px;
+}
+.unity-base-dropdown__container-inner {
+    background-color: rgb(34, 37, 44);
+}
+.unity-base-dropdown__item {
+    min-height: 34px;
+    padding: 0 10px 0 4px;
+}
+.unity-base-dropdown__label {
+    font-size: 18px;
+    color: rgb(224, 219, 202);
+    -unity-text-align: middle-left;
+}
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: rgb(214, 186, 112);
+}
+.unity-base-dropdown__item:hover {
+    background-color: rgb(58, 56, 46);
+}

@@ -176,9 +176,24 @@ namespace Pachari.UI
                         (currentSession?.ExtraXpBonusPercent(selected.Id) ?? 0);
                     int yieldBonus = (equipment?.YieldBonusPercent(selected.Id, database) ?? 0) +
                         (currentSession?.ExtraYieldBonusPercent(selected.Id) ?? 0);
-                    double seconds = Math.Max(0.1, action.Duration * (1.0 - speedBonus / 100.0));
-                    double xpPerCompletion = Math.Round(action.Xp * (100.0 + xpBonus) / 100.0, MidpointRounding.AwayFromZero);
+                    // A fishing cast earns whatever it catches: the rod's average per cast, with the bait on.
+                    var catchTool = runner?.CatchToolFor(action);
+                    var bait = runner?.BaitFor(action);
+                    double baseDuration = action.CatchesFromTool ? CatchOdds.BiteSeconds(catchTool, bait, action.Duration) : action.Duration;
+                    double seconds = Math.Max(0.1, baseDuration * (1.0 - speedBonus / 100.0));
+                    var catchTable = runner?.CatchTableFor(action);
+                    double baseXp = action.CatchesFromTool ? CatchOdds.ExpectedXp(catchTable, bait) : action.Xp;
+                    double xpPerCompletion = action.CatchesFromTool
+                        ? baseXp * (100.0 + xpBonus) / 100.0
+                        : Math.Round(baseXp * (100.0 + xpBonus) / 100.0, MidpointRounding.AwayFromZero);
                     xpPerHour = xpPerCompletion * 3600.0 / seconds;
+                    if (catchTable != null)
+                        for (int i = 0; i < catchTable.Count; i++)
+                            if (catchTable[i].item != null)
+                                AddForecastOutput(outputs, catchTable[i].item, CatchOdds.Percent(catchTable, i, bait) / 100.0 * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
+                    foreach (var drop in action.ChanceDrops)
+                        if (drop.item != null)
+                            AddForecastOutput(outputs, drop.item, drop.chancePercent / 100.0 * 3600.0 / seconds);
                     if (action.Item != null)
                         AddForecastOutput(outputs, action.Item, action.Quantity * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
                     foreach (var drop in action.Byproducts)

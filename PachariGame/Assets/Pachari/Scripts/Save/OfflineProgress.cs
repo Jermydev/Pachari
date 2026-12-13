@@ -91,10 +91,8 @@ namespace Pachari.Save
             report.LevelBefore = XpTable.LevelForXp(xpBefore);
 
             // Bank counts before, for what was made and used.
-            var outputs = new List<ItemDefinition>();
-            if (action.Item != null) outputs.Add(action.Item);
-            foreach (var drop in action.Byproducts)
-                if (drop.item != null && !outputs.Contains(drop.item)) outputs.Add(drop.item);
+            // Its item, byproducts and, for a fishing cast, everything the rod can catch.
+            var outputs = new List<ItemDefinition>(runner.OutputsOf(action));
             var inputs = new List<ItemDefinition>();
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null && !inputs.Contains(ingredient.item)) inputs.Add(ingredient.item);

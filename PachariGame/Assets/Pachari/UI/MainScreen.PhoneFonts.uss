@@ -27,8 +27,6 @@
 .phone .town-info__next { font-size: 15px; }
 .phone .town-info__soon { font-size: 15px; }
 .phone .debug__title { font-size: 15px; }
-.phone .debug--header .debug__title { font-size: 14px; }
-.phone .debug--header .debug__button { font-size: 15px; }
 .phone .equipment__summary { font-size: 16px; }
 .phone .equipment__slot-name { font-size: 15px; }
 .phone .equipment__button { font-size: 16px; }

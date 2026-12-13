@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Barnacled Treasure Chest
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: barnacled_chest
+  displayName: Barnacled Treasure Chest
+  rarity: Chest
+  description: A treasure chest crusted with barnacles. Two finds inside. Open it in the bank.
+  baseValue: 200
+  icon: {fileID: 2800000, guid: 8e584a55d0a3ae346b5455ae6d6030f9, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  chestLoot:
+  - item: {fileID: 11400000, guid: adeb31a6c76d9f64c84e69cb0bd7e35f, type: 2}
+    chancePercent: 24
+    minimum: 2
+    maximum: 5
+  - item: {fileID: 11400000, guid: a2fafbc05908fa8439a14d1867432a74, type: 2}
+    chancePercent: 13
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 5bf5e1e76cfe1dd498745ec67feace60, type: 2}
+    chancePercent: 12
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+    chancePercent: 10
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+    chancePercent: 9
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: cc0ed91666be7d2448d0b7f118e20527, type: 2}
+    chancePercent: 9
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 1557cb2dfc19b3d4ebfaf9351e953052, type: 2}
+    chancePercent: 5
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 40de6973e9ace2344ab435951db02e0a, type: 2}
+    chancePercent: 4
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: dd3cdbd44a3d22346b7cbfd10a9389c6, type: 2}
+    chancePercent: 4
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 207c3157094673e409d31f841a5bc2f0, type: 2}
+    chancePercent: 3
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 14c1adec9915c834d99aa715fb970912, type: 2}
+    chancePercent: 3
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 48aec8bbc15340c4b994af8d0d441114, type: 2}
+    chancePercent: 2.5
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 7ccf242f63fcfb645862c69e3a9b8687, type: 2}
+    chancePercent: 1.5
+    minimum: 1
+    maximum: 1
+  chestRolls: 2

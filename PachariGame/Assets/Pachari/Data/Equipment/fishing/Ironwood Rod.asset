@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ironwood_rod
   displayName: Ironwood Rod
   rarity: 
-  description: 
+  description: 'A tier 12 rod: fish bite every 9.4s, with a 4.8% chance of a rare find each cast.'
   baseValue: 181
   icon: {fileID: 2800000, guid: 058bee089da24597b32fe8075196b6a1, type: 3}
   equipmentSkillId: fishing
@@ -24,7 +24,12 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 85
-  toolTier: 7
+  toolTier: 12
+  biteSeconds: 9.4
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1

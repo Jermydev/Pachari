@@ -15,7 +15,7 @@ MonoBehaviour:
   id: maple_rod
   displayName: Maple Rod
   rarity: 
-  description: 
+  description: 'A tier 6 rod: fish bite every 7s, with a 2.4% chance of a rare find each cast.'
   baseValue: 96
   icon: {fileID: 2800000, guid: ee8fd989197a4be4b106800e5cd3ce38, type: 3}
   equipmentSkillId: fishing
@@ -24,7 +24,12 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 38
-  toolTier: 4
+  toolTier: 6
+  biteSeconds: 7
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1

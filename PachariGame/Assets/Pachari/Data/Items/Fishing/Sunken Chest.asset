@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Sunken Chest
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: sunken_chest
+  displayName: Sunken Chest
+  rarity: Chest
+  description: An iron-bound chest from a wreck. Two finds inside. Open it in the bank.
+  baseValue: 60
+  icon: {fileID: 2800000, guid: a36e46bab00d2b04c806186874104494, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  chestLoot:
+  - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+    chancePercent: 20
+    minimum: 3
+    maximum: 8
+  - item: {fileID: 11400000, guid: adeb31a6c76d9f64c84e69cb0bd7e35f, type: 2}
+    chancePercent: 16
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: fafd877671e24804aa6f6cc207ebb193, type: 2}
+    chancePercent: 13
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 4222760c50247da43b8f1bcb71393a39, type: 2}
+    chancePercent: 11
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 989c4bc6ada365749ac8d0f52b04303c, type: 2}
+    chancePercent: 10
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+    chancePercent: 9
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: 5bf5e1e76cfe1dd498745ec67feace60, type: 2}
+    chancePercent: 7
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: ccd3190c12ad0aa45898651901d05a82, type: 2}
+    chancePercent: 6
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: 0f29e42e19bcae24ab92059e455c5f95, type: 2}
+    chancePercent: 2.5
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 6702aa5952501bd4888eb6fcbeb2f338, type: 2}
+    chancePercent: 2.5
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: cc0ed91666be7d2448d0b7f118e20527, type: 2}
+    chancePercent: 2
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: 9eeabd808c252be4aa2a3a9cfef9317f, type: 2}
+    chancePercent: 1
+    minimum: 1
+    maximum: 1
+  chestRolls: 2

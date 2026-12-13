@@ -19,7 +19,6 @@ namespace Pachari.UI
         private Label settingsTitle, settingsAudioHeading, settingsDisplayHeading, settingsInterfaceHeading, settingsLanguageHeading;
         private string pendingFirstLanguage = "en";
         private readonly List<(int width, int height, string text)> screenResolutions = new();
-        private static readonly string[] DisplayModeChoices = { "Fullscreen", "Borderless fullscreen", "Windowed" };
         private static readonly string[] FrameRateChoices = { "30 FPS", "60 FPS", "120 FPS", "144 FPS", "Unlimited" };
 
         private void SetupGameSettingsUi(VisualElement root)
@@ -265,8 +264,6 @@ namespace Pachari.UI
             PachariLocalization.Get("settings.borderless", "Borderless fullscreen"),
             PachariLocalization.Get("settings.windowed", "Windowed")
         };
-
-        private void OnSettingsSessionEnded() => SetDisplay(firstLanguageModal, false);
 
         private void ClearSettingsHooks()
         {

@@ -162,6 +162,9 @@ namespace Pachari.UI
             var action = runner?.Current;
             if (action == null) return false;
             if (action.Item != null && action.Item.Id == itemId) return true;
+            if (action.CatchesFromTool)
+                foreach (var output in runner.OutputsOf(action))
+                    if (output.Id == itemId) return true;
             if (action.Byproducts == null) return false;
             foreach (var drop in action.Byproducts)
                 if (drop.item != null && drop.item.Id == itemId) return true;

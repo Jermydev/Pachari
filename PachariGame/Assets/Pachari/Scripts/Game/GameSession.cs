@@ -54,6 +54,13 @@ namespace Pachari.Game
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
             Runner.Completed += Quests.RecordAction;
+            // A cast's catch isn't its action's item, so "catch N trout" quests count what came up.
+            Runner.ResourcesChanged += (action, _, deltas) =>
+            {
+                if (action == null || !action.CatchesFromTool) return;
+                foreach (var change in deltas)
+                    if (change.Value.Gained > 0) Quests.RecordItemProduced(change.Key, change.Value.Gained);
+            };
             Combat.EnemyDefeated += Quests.RecordEnemyDefeat;
         }
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
@@ -113,9 +120,22 @@ namespace Pachari.Game
                 if (starterCrop?.SeedItem != null && session.Inventory.Count(starterCrop.SeedItem.Id) == 0 && session.Inventory.CanAdd(starterCrop.SeedItem.Id))
                     session.Inventory.Add(starterCrop.SeedItem.Id, 10);
             }
-            var action = database != null ? database.FindAction(data.currentActionId) : null;
+            var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             return session;
+        }
+
+        /// <summary>
+        /// An action a save was running that no longer exists: fishing used to be one action per fish
+        /// ("fishing.trout"), and those saves carry on casting with whatever rod is equipped.
+        /// </summary>
+        internal static SkillAction ReplacementFor(string actionId, SkillDatabase database)
+        {
+            if (database == null || string.IsNullOrEmpty(actionId)) return null;
+            int dot = actionId.IndexOf('.');
+            if (dot <= 0) return null;
+            var skill = database.Get(actionId.Substring(0, dot));
+            return skill?.Actions.FirstOrDefault(a => a != null && a.CatchesFromTool);
         }
 
         public bool SellItem(string itemId, long quantity, SkillDatabase database)

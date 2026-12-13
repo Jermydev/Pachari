@@ -26,3 +26,11 @@ MonoBehaviour:
   category: 
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops:
+  - item: {fileID: 11400000, guid: ccd3190c12ad0aa45898651901d05a82, type: 2}
+    chancePercent: 4
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0

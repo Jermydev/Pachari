@@ -20,12 +20,23 @@ namespace Pachari.UI
         {
             var tools = root.Q("debug-tools");
             var campFill = root.Q<Button>("camp-debug-fill");
+            debugSkillsPanel = root.Q("debug-skills-panel");
+            debugSkillsButton = root.Q<Button>("debug-skills-button");
             if (!Debug.isDebugBuild)
             {
-                tools.style.display = DisplayStyle.None;
+                if (debugSkillsButton != null) debugSkillsButton.style.display = DisplayStyle.None;
+                if (debugSkillsPanel != null) debugSkillsPanel.style.display = DisplayStyle.None;
                 campFill.style.display = DisplayStyle.None;
                 return;
             }
+            // The drop-down sits over the screen, so it must draw above the body.
+            debugSkillsPanel?.BringToFront();
+            if (debugSkillsButton != null)
+                debugSkillsButton.clicked += () =>
+                {
+                    SetDebugSkillsOpen(!IsDebugSkillsOpen);
+                    if (IsDebugSkillsOpen) SetSoundPanelOpen(false);
+                };
             // Lobbies don't exist yet: preview what a full camp looks like.
             campFill.clicked += () =>
             {
@@ -52,7 +63,19 @@ namespace Pachari.UI
             RefreshDebugTools();
         }
 
-        // The header's Debug row works on the last skill picked, so it keeps working while the
+        private VisualElement debugSkillsPanel;
+        private Button debugSkillsButton;
+        private bool IsDebugSkillsOpen => debugSkillsPanel != null && debugSkillsPanel.ClassListContains("debug-skills-panel--open");
+
+        private void SetDebugSkillsOpen(bool open)
+        {
+            if (open) PlaceUnder(debugSkillsPanel, debugSkillsButton);
+            debugSkillsPanel?.EnableInClassList("debug-skills-panel--open", open);
+            debugSkillsButton?.EnableInClassList("header__debug--open", open);
+            if (open) RefreshDebugTools();
+        }
+
+        // The Debug Skills tools work on the last skill picked, so they keep working while the
         // Bank, Camp, Quests or Shop is open. While the town is open it works on the selected
         // building instead.
         private SkillDefinition debugSkill;

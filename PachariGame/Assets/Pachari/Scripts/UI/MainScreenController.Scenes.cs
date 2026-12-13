@@ -113,6 +113,7 @@ namespace Pachari.UI
 
         private void StyleSkillScene(SkillDefinition skill)
         {
+            if (skill.Id != "fishing") RemoveFishingHeaderWaters();
             if (sceneClass != null) skillDetailHost.RemoveFromClassList(sceneClass);
             sceneClass = "scene-" + skill.Id;
             skillDetailHost.AddToClassList(sceneClass);
@@ -167,7 +168,8 @@ namespace Pachari.UI
                 Landscape(card, location.landscape, location.place, portrait);
                 return;
             }
-            if (id == "woodcutting" || id == "fishing" || id == "herbalism" || id == "mining")
+            // Gathering is shown as a place; making something there (bait) is a plain crafting card.
+            if ((id == "woodcutting" || id == "fishing" || id == "herbalism" || id == "mining") && action.Ingredients.Count == 0)
             {
                 GatherLandscape(card, action);
                 icon.parent.style.display = DisplayStyle.None;

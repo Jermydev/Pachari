@@ -37,9 +37,28 @@ namespace Pachari.Editor
             if (changed) texture.SetPixels32(pixels);
         }
 
+        // Big paintings outside Art (the title logo's flame frames, the merchant portrait) are loaded
+        // from Resources, which always ships, so they get the same high-quality compression.
+        private const string LogoFireFolder = "Assets/Pachari/Resources/LogoFire/";
+        private const string MerchantPortrait = "Assets/Pachari/Resources/Pachari/TravelingMerchant.png";
+
+        // A full painting (a backdrop, the logo) rather than a small sprite: compressing it at high
+        // quality looks the same at its size and takes a quarter of the memory. Block compression
+        // needs both sides to be multiples of 4; anything else stays uncompressed.
+        private static bool IsLargePainting(TextureImporter importer)
+        {
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            return Mathf.Min(width, height) >= 360 && width % 4 == 0 && height % 4 == 0;
+        }
+
         private void OnPreprocessTexture()
         {
             var importer = (TextureImporter)assetImporter;
+            if (assetPath.StartsWith(LogoFireFolder) || assetPath == MerchantPortrait)
+            {
+                if (IsLargePainting(importer)) importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
             if (assetPath.StartsWith(FrontierFolder))
             {
                 // The painted scenes, animals and worker poses are far larger than the icons.
@@ -62,7 +81,7 @@ namespace Pachari.Editor
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Point;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = assetPath.StartsWith(BackdropFolder)
+            importer.textureCompression = assetPath.StartsWith(BackdropFolder) || (IsLargePainting(importer) && !assetPath.StartsWith(CampFolder))
                 ? TextureImporterCompression.CompressedHQ
                 : TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;

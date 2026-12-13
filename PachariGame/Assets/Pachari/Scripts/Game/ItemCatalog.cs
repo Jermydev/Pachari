@@ -392,6 +392,19 @@ namespace Pachari.Game
                             AddVisual(found, skill.Icon, skill.DisplayName, detail);
                         }
 
+                        foreach (var drop in action.ChanceDrops.Where(drop => drop.item == item))
+                            AddVisual(found, skill.Icon, skill.DisplayName,
+                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} · {drop.chancePercent:0.#}% chance");
+
+                        // Fishing waters: the first rod tier that catches it there.
+                        var firstTable = action.RodTables.FirstOrDefault(table => table.catches.Any(c => c.item == item));
+                        if (firstTable != null)
+                        {
+                            var rod = database.ToolForTier(skill.Id, firstTable.rodTier);
+                            AddVisual(found, skill.Icon, skill.DisplayName,
+                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} · {rod?.DisplayName ?? $"tier {firstTable.rodTier} rod"} or better");
+                        }
+
                         if (!action.Ingredients.Any(ingredient => ingredient.item == item)) continue;
                         AddVisual(used, skill.Icon, skill.DisplayName, $"Used by {action.DisplayName} · level {action.RequiredLevel}.");
                         if (action.Item != null)
@@ -422,6 +435,14 @@ namespace Pachari.Game
                     foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
                         AddVisual(found, dungeon.Chest?.Icon, dungeon.Chest?.DisplayName ?? "Dungeon chest",
                             $"{dungeon.DisplayName} · {drop.ChancePercent}% chance · {Range(drop)} per chest");
+
+                foreach (var chest in database.AllItems.Where(chest => chest != null && chest.IsChest))
+                    foreach (var drop in chest.ChestLoot.Where(drop => drop.item == item))
+                        AddVisual(found, chest.Icon, chest.DisplayName,
+                            $"{drop.chancePercent:0.#}% chance per find · {(drop.maximum > drop.minimum ? $"{drop.minimum}–{drop.maximum}" : $"{drop.minimum}")}");
+                if (item.IsChest)
+                    foreach (var drop in item.ChestLoot.Where(drop => drop.item != null))
+                        AddVisual(used, drop.item.Icon, drop.item.DisplayName, $"{drop.chancePercent:0.#}% per find");
 
                 if (database.DungeonForChest(item.Id) is { } cleared)
                 {

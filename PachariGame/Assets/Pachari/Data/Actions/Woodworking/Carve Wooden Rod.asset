@@ -25,6 +25,12 @@ MonoBehaviour:
     quantity: 3
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Fishing Rods
+  category: Fishing
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0

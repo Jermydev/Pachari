@@ -139,6 +139,12 @@ namespace Pachari.Skills
                     AddItem(action.Item, skill.Id);
                     if (action.Item != null && !string.IsNullOrEmpty(action.Item.Id))
                         sourceActionsByItemId.TryAdd(action.Item.Id, action);
+                    foreach (var drop in action.ChanceDrops)
+                    {
+                        AddItem(drop.item, skill.Id);
+                        if (drop.item != null && !string.IsNullOrEmpty(drop.item.Id))
+                            sourceActionsByItemId.TryAdd(drop.item.Id, action);
+                    }
                     foreach (var drop in action.Byproducts)
                     {
                         AddItem(drop.item, skill.Id);
@@ -146,6 +152,17 @@ namespace Pachari.Skills
                             sourceActionsByItemId.TryAdd(drop.item.Id, action);
                     }
                     foreach (var ingredient in action.Ingredients) AddItem(ingredient.item, null);
+                    // A fishing area's catches, for every rod, are its outputs too.
+                    foreach (var table in action.RodTables)
+                    {
+                        if (table?.catches == null) continue;
+                        foreach (var entry in table.catches)
+                        {
+                            if (entry.item == null || string.IsNullOrEmpty(entry.item.Id)) continue;
+                            AddItem(entry.item, skill.Id);
+                            sourceActionsByItemId.TryAdd(entry.item.Id, action);
+                        }
+                    }
                 }
             }
         }
@@ -153,7 +170,9 @@ namespace Pachari.Skills
         private void AddItem(Items.ItemDefinition item, string skillFallback)
         {
             if (item == null || string.IsNullOrEmpty(item.Id)) return;
-            itemsById.TryAdd(item.Id, item);
+            // A chest's loot is known as soon as the chest is (the first time it is seen).
+            if (itemsById.TryAdd(item.Id, item))
+                foreach (var drop in item.ChestLoot) AddItem(drop.item, null);
             if (!item.IsEquipment) return;
             string owner = string.IsNullOrEmpty(item.EquipmentSkillId) ? skillFallback : item.EquipmentSkillId;
             if (string.IsNullOrEmpty(owner)) return;

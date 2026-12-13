@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine.UIElements;
@@ -18,6 +19,9 @@ namespace Pachari.UI
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
         private readonly Button sellButton, useFoodButton, openChestButton;
+        private static readonly System.Random ChestRandom = new();
+        // What the last item chest held, shown until another item is picked.
+        private string lastChestFinds, lastChestId;
         private readonly Label foodBuffStatus;
         private readonly List<SlotView> slotViews = new();
 
@@ -58,7 +62,20 @@ namespace Pachari.UI
             openChestButton.clicked += () =>
             {
                 var dungeon = database?.DungeonForChest(selectedItemId);
-                if (dungeon == null || !dungeon.TryOpen(inventory)) return;
+                var chestItem = database?.FindItem(selectedItemId);
+                if (dungeon != null)
+                {
+                    if (!dungeon.TryOpen(inventory)) return;
+                }
+                else if (chestItem != null && chestItem.IsChest)
+                {
+                    var found = chestItem.OpenChest(inventory, ChestRandom);
+                    if (found.Count == 0) return;
+                    lastChestFinds = $"{chestItem.DisplayName} opened: " +
+                        string.Join(", ", found.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
+                    lastChestId = chestItem.Id;
+                }
+                else return;
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
@@ -221,13 +238,16 @@ namespace Pachari.UI
         {
             RefreshFoodBuffStatus();
             var dungeon = database?.DungeonForChest(selectedItemId);
-            openChestButton.style.display = dungeon == null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (dungeon != null)
+            var chest = dungeon == null ? database?.FindItem(selectedItemId) : null;
+            if (chest != null && !chest.IsChest) chest = null;
+            openChestButton.style.display = dungeon == null && chest == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (dungeon != null || chest != null)
             {
-                bool ready = dungeon.CanOpen(inventory);
+                bool ready = dungeon != null ? dungeon.CanOpen(inventory) : chest.CanOpenChest(inventory);
                 openChestButton.SetEnabled(ready);
-                openChestButton.text = ready ? "Open one chest" : "Free a bank slot";
+                openChestButton.text = ready ? "Open one chest" : inventory.Count(selectedItemId) < 1 ? "None left" : "Free a bank slot";
             }
+            if (lastChestId != null && selectedItemId != null && lastChestId != selectedItemId) lastChestFinds = lastChestId = null;
             if (selectedItemId == null)
             {
                 SetIcon(itemIcon, null);
@@ -235,9 +255,9 @@ namespace Pachari.UI
                 sellButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
-                itemInfo.text = inventory.UsedSlots == 0
+                itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
                     ? "Items you gather are stored here. Each different item uses one slot."
-                    : "Click an item to see how many you have and what it's worth.";
+                    : "Click an item to see how many you have and what it's worth.");
                 return;
             }
 
@@ -259,6 +279,8 @@ namespace Pachari.UI
                 info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
             }
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
+            if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
+            if (lastChestFinds != null) info += $"\n{lastChestFinds}";
             itemInfo.text = info;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
             if (useFoodButton != null)

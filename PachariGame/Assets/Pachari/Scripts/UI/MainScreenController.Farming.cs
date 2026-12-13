@@ -111,7 +111,7 @@ namespace Pachari.UI
             }
             if (card.Crops.Count == 0 || card.Crop.index < 0 || card.Crop.index >= card.Crops.Count) return;
             if (!farming.TryPlant(index, card.Crops[card.Crop.index].Id, DateTime.UtcNow))
-                statusText.text = "You need the selected seeds in your bank to plant this plot";
+                ShowNotice("You need the selected seeds in your bank to plant this plot");
             RefreshFarmingPlots();
         }
 
