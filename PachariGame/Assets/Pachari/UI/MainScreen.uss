@@ -6864,3 +6864,43 @@
 }
 .phone .detail__heading { align-items: center; }
 .phone .equipment-toggle, .phone .skill-mastery-button { align-self: center; margin-top: 0; }
+
+/* Header waters, easier to see: the strip sits on a dark gold-edged panel, each tile has a clear
+   border and a solid name band, and the water being looked at is outlined in bright gold. */
+.fishing__areas--header {
+    padding: 6px 5px;
+    border-width: 1px;
+    border-radius: 10px;
+    border-color: rgba(214, 186, 112, 0.45);
+    background-color: rgba(10, 12, 16, 0.88);
+}
+.fishing-header__caption {
+    padding: 2px 10px;
+    border-radius: 4px;
+    background-color: rgba(10, 12, 16, 0.85);
+}
+.fishing__areas--header .fishing-area {
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+.fishing__areas--header .fishing-area:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+.fishing__areas--header .fishing-area__shade {
+    padding: 5px 8px 6px 8px;
+    background-color: rgba(8, 9, 12, 0.92);
+}
+.fishing__areas--header .fishing-area__name {
+    font-size: 15px;
+    color: rgb(250, 246, 236);
+}
+.fishing__areas--header .fishing-area--shown {
+    border-width: 3px;
+    border-color: rgb(255, 255, 255);
+}
+.fishing__areas--header .fishing-area--locked {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.fishing__areas--header .fishing-area {
+    width: 144px;
+}
