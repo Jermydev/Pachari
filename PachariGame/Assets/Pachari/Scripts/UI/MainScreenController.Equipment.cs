@@ -111,6 +111,7 @@ namespace Pachari.UI
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
+            if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
             if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
             var armourSet = SmithingArmourSet.ForPiece(item.Id);
             if (armourSet != null)

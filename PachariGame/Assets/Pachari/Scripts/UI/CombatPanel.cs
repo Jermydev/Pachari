@@ -23,12 +23,14 @@ namespace Pachari.UI
         private readonly Label playerHealth;
         private readonly VisualElement playerHealthFill;
         private readonly VisualElement potionThreshold;
+        private readonly Label potionCaption;
         private readonly Label enemyName;
         private readonly Label enemyHealth;
         private readonly VisualElement enemyHealthFill;
         private readonly Label stageLocation;
         private readonly Label stageMessage;
         private readonly Label stageBlock;
+        private readonly Button stanceButton, shieldButton;
         private readonly Label stageRespawn;
         private readonly Label enemyEmptyHint;
         private readonly Button stagePause;
@@ -135,13 +137,24 @@ namespace Pachari.UI
             playerHealth = root.Q<Label>("combat-stage-player-health");
             playerHealthFill = root.Q("combat-stage-player-fill");
             potionThreshold = root.Q("combat-potion-threshold");
-            root.Q<Label>("combat-potion-caption").text = $"Potion {CombatManager.AutoPotionPercent}%";
+            potionCaption = root.Q<Label>("combat-potion-caption");
             enemyName = root.Q<Label>("combat-stage-enemy-name");
             enemyHealth = root.Q<Label>("combat-stage-enemy-health");
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
             stageLocation = root.Q<Label>("combat-stage-location");
             stageMessage = root.Q<Label>("combat-stage-message");
             stageBlock = root.Q<Label>("combat-stage-block");
+            stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
+            stanceButton.AddToClassList("button");
+            stageBlock.parent.Add(stanceButton);
+            shieldButton = new Button(() =>
+            {
+                if (combat == null) return;
+                if (combat.ShieldEquipped) combat.TryUnequipItem("defence", EquipmentSlot.Tool);
+                else combat.TryEquipItem("defence", EquipmentSlot.Tool, database.FindItem("defence_tool_kit"));
+            });
+            shieldButton.AddToClassList("button");
+            stageBlock.parent.Add(shieldButton);
             stageRespawn = root.Q<Label>("combat-stage-respawn");
             enemyEmptyHint = root.Q<Label>("combat-stage-enemy-empty");
             stagePause = root.Q<Button>("combat-stage-pause");
@@ -178,7 +191,11 @@ namespace Pachari.UI
                 if (evt.target == this.equipmentModal) HideEquipmentPicker();
             });
             this.stagePause.clicked += ToggleCombat;
-            deathClose.clicked += () => this.deathModal.style.display = DisplayStyle.None;
+            deathClose.clicked += () =>
+            {
+                combat?.Respawn();
+                this.deathModal.style.display = DisplayStyle.None;
+            };
         }
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
@@ -568,8 +585,10 @@ namespace Pachari.UI
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{StyleLabel(style)} · Combat Lv {combat.CombatLevel}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
+            potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
             potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
-            playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock.";
+            playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
+                (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
             playerHealthFill.style.width = Length.Percent(combat.PlayerMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.PlayerHealth / (float)combat.PlayerMaximumHealth));
             enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No foe selected";
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose an encounter";
@@ -579,6 +598,11 @@ namespace Pachari.UI
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
             stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
+            bool guarded = combat.IsGuarded(style);
+            stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
+            stanceButton.tooltip = "Switch stance. Guard and Ward improve block and Defence XP at the cost of damage.";
+            shieldButton.text = combat.ShieldEquipped ? "Remove shield" : "Equip shield";
+            shieldButton.tooltip = "Equip the Bulwark Shield from your bank for additional guard, block and Defence XP.";
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -613,7 +637,7 @@ namespace Pachari.UI
                 key.Append('|').Append(combat.GetEquippedItemId(EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
-            string slotsKey = key.ToString();
+            string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
 
@@ -637,7 +661,7 @@ namespace Pachari.UI
                 if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {CombatManager.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {SlotName(slot)} from your bank";
                 var icon = new Image { image = item?.Icon ?? EquipmentSlotIcons.For(slot), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
@@ -901,7 +925,8 @@ namespace Pachari.UI
         private void ShowDeathModal(long xpLost, string skillId)
         {
             if (deathDescription != null)
-                deathDescription.text = $"You lost {xpLost:N0} {StyleLabel(skillId)} XP. Equip a weapon and brew potions before returning.";
+                deathDescription.text = $"You lost {xpLost:N0} {StyleLabel(skillId)} XP. " +
+                    (combat.LastDeathItemId == null ? "Your gear survived." : $"Equipment lost: {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.");
             deathModal.style.display = DisplayStyle.Flex;
         }
     }

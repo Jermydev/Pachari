@@ -184,6 +184,12 @@ namespace Pachari.Skills
         /// <summary>True if the action needs no tool, or the skill's Tool slot holds one of a high enough tier.</summary>
         public bool HasTool(SkillAction action)
         {
+            if (action?.Skill?.Id == "magic")
+            {
+                var weapon = database?.FindItem(equipment?.GetItemId("magic", EquipmentSlot.Tool));
+                return weapon != null && weapon.EquipmentSkillId == "magic" && weapon.CombatPower > 0
+                    && weapon.ToolTier >= action.RequiredToolTier;
+            }
             if (action == null || action.RequiredToolTier <= 0) return true;
             if (equipment == null || database == null || action.Skill == null) return false;
             var tool = EquippedTool(action);
@@ -197,7 +203,9 @@ namespace Pachari.Skills
             if (action == null || !HasRoomFor(action) || !HasMaterials(action) || !HasTool(action)) return false;
             return Begin(action, 0);
         }
-        public bool TryResume(SkillAction action, double elapsed) => action != null && Begin(action, System.Math.Clamp(elapsed, 0, System.Math.Max(action.Duration, DurationFor(action))));
+        public bool TryResume(SkillAction action, double elapsed) => action != null
+            && (action.Skill?.Id != "magic" || HasTool(action))
+            && Begin(action, System.Math.Clamp(elapsed, 0, System.Math.Max(action.Duration, DurationFor(action))));
 
         private bool Begin(SkillAction action, double elapsed)
         {

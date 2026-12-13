@@ -92,6 +92,7 @@ namespace Pachari.Items
         [Header("Combat stats (optional)")]
         [SerializeField, Min(0)] private int combatPower;
         [SerializeField, Min(0)] private int combatGuard;
+        [SerializeField, Min(0)] private int autoPotionThresholdBonus;
 
         public string Id => id;
         public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
@@ -180,6 +181,7 @@ namespace Pachari.Items
         public bool HasSkillBuff => !string.IsNullOrEmpty(SkillBuffSkillId) && SkillBuffDurationSeconds > 0 &&
                                     (SkillBuffXpPercent > 0 || SkillBuffActionSpeedPercent > 0);
         public int CombatPower => combatPower;
+        public int AutoPotionThresholdBonus => Mathf.Max(0, autoPotionThresholdBonus);
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
         /// <summary>Owner of gear that any skill can wear, such as rings.</summary>

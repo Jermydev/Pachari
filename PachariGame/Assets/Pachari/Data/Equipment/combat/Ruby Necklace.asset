@@ -32,3 +32,4 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 23
   combatGuard: 23
+  autoPotionThresholdBonus: 5

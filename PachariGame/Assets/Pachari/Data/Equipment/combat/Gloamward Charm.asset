@@ -25,3 +25,4 @@ MonoBehaviour:
   healingAmount: 0
   combatPower: 12
   combatGuard: 14
+  autoPotionThresholdBonus: 2

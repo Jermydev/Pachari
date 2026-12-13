@@ -155,7 +155,7 @@ namespace Pachari.UI
             card.AddToClassList("slot");
 
             var top = new VisualElement();
-            var label = new Label($"SLOT {slot + 1}");
+            var label = new Label($"SAVE  /  {slot + 1:00}");
             label.AddToClassList("slot__label");
             top.Add(label);
             card.Add(top);
@@ -167,7 +167,9 @@ namespace Pachari.UI
             if (data != null)
             {
                 AddText(top, data.profileName, "slot__name");
-                AddText(top, $"Total level {TotalLevel(data)}", "slot__line");
+                int level = TotalLevel(data, out string strongest);
+                AddText(top, $"Total level {level:N0}   ·   {data.gold:N0} gold", "slot__stats");
+                if (strongest != null) AddText(top, strongest, "slot__line");
                 AddText(top, $"Last played {data.LastSavedUtc.ToLocalTime():d MMM yyyy, HH:mm}", "slot__line");
                 AddText(top, CurrentActivity(data), "slot__line");
 
@@ -234,17 +236,25 @@ namespace Pachari.UI
             return action == null ? "Idle" : $"{action.Skill.DisplayName}: {action.DisplayName}";
         }
 
-        private int TotalLevel(SaveData data)
+        private int TotalLevel(SaveData data, out string strongest)
         {
+            strongest = null;
+            long bestXp = 0;
             if (game.Database == null) return 0;
             int total = 0;
             foreach (var skill in game.Database.Skills)
             {
                 if (skill == null) continue;
                 long xp = 0;
-                foreach (var entry in data.skills)
+                if (data.skills != null) foreach (var entry in data.skills)
                     if (entry.id == skill.Id) { xp = entry.xp; break; }
-                total += XpTable.LevelForXp(xp);
+                int level = XpTable.LevelForXp(xp);
+                total += level;
+                if (xp > bestXp)
+                {
+                    bestXp = xp;
+                    strongest = $"Top skill   {skill.DisplayName} · Lv {level}";
+                }
             }
             return total;
         }
