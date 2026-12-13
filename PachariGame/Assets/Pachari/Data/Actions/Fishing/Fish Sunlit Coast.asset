@@ -390,7 +390,7 @@ MonoBehaviour:
       xp: 78
       junk: 0
       rare: 1
-  areaScene: lake
+  areaScene: water_coast
   areaDescription: 'Warm shallows off the beach. Shoals of sea fish, and whatever the tide brings in. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 6
   waterName: Sunlit Coast

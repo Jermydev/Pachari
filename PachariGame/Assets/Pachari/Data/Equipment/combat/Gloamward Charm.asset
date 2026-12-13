@@ -15,7 +15,7 @@ MonoBehaviour:
   id: gloamward_charm
   displayName: Gloamward Charm
   baseValue: 10000
-  icon: {fileID: 2800000, guid: 67f591673853f7042a48c059bb6408f8, type: 3}
+  icon: {fileID: 2800000, guid: a614e1f30e6e4100b437f0ce0cbf6f73, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6
   skillXpBonusPercent: 0

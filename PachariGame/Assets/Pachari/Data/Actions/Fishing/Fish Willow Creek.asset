@@ -515,7 +515,7 @@ MonoBehaviour:
       xp: 9
       junk: 0
       rare: 1
-  areaScene: lake
+  areaScene: water_creek
   areaDescription: 'A clear, shallow creek under the willows. Small fish and easy casting. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 1
   waterName: Willow Creek

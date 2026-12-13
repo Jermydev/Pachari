@@ -115,8 +115,6 @@ namespace Pachari.UI
         private VisualElement actionTabs;
         // Skill id -> the action tab last picked there (such as Alchemy's Health Potions).
         private readonly Dictionary<string, string> actionCategoryBySkill = new();
-        private VisualElement actionActorStage;
-        private Image actionActorImage;
         private Label actionsEmpty;
         private Label actionsHint;
         private DropdownField forecastActionPicker, forecastTargetPicker;
@@ -133,8 +131,7 @@ namespace Pachari.UI
         private float foodBuffUiTimer;
         private bool wasMerchantPresent;
         private bool forecastDirty;
-        // The skill whose worker is on the scene (null: none). The stage is laid out only when it changes.
-        private string ambientShownFor;
+        private string forecastSkillId;
         private readonly List<ForecastRow> forecastRows = new();
         private Label forecastEmpty;
         private static readonly List<string> GoalLevelChoices = BuildGoalLevelChoices();
@@ -307,7 +304,7 @@ namespace Pachari.UI
             forecastOutputList?.Clear();
             forecastRows.Clear();
             forecastEmpty = null;
-            ambientShownFor = null;
+            forecastSkillId = null;
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");
             detailDescription = root.Q<Label>("detail-description");
@@ -315,11 +312,6 @@ namespace Pachari.UI
             actionList.RegisterCallback<GeometryChangedEvent>(_ => FitCardsToWidth(actionList));
             actionsBrowser = root.Q("actions-browser");
             actionTabs = root.Q("action-tabs");
-            actionActorStage = root.Q("action-actor-stage");
-            actionActorImage = root.Q<Image>("action-actor-image");
-            actionActorStage.RegisterCallback<GeometryChangedEvent>(_ => FitWorkerToScene());
-            equipmentDrawer.RegisterCallback<GeometryChangedEvent>(_ => FitWorkerToScene());
-            if (actionActorImage != null) { actionActorImage.scaleMode = ScaleMode.ScaleToFit; actionActorImage.tintColor = Color.white; }
             questView = root.Q("quest-view");
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
@@ -335,10 +327,6 @@ namespace Pachari.UI
             shopMerchantButton = root.Q<Button>("shop-merchant-button");
             merchantToast = root.Q("merchant-toast");
             itemToastStack = root.Q("item-toast-stack");
-            actionActorStage.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
-            actionActorImage.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
-            skillDetailHost.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
-            equipmentDrawer.RegisterCallback<GeometryChangedEvent>(_ => PositionItemToasts());
             merchantToastOpen = root.Q<Button>("merchant-toast-open");
             merchantToastClose = root.Q<Button>("merchant-toast-close");
             merchantToastPortrait = root.Q<Image>("merchant-toast-portrait");
@@ -544,7 +532,7 @@ namespace Pachari.UI
                         SetMovingFill(card.BarFill, progress / 100f);
                 }
             }
-            UpdateAmbientActivity();
+            UpdateForecastVisibility();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime, GameSettings.ActionAnimations);
             if (currentSession?.Merchant != null)
             {
@@ -675,7 +663,7 @@ namespace Pachari.UI
         {
             OnOnlineSessionEnded();
             Unbind();
-            MusicPlayer.AtCamp = false;     // back at the profile list: no camp, no music
+            MusicPlayer.AtCamp = false;
             SetSoundPanelOpen(false);
             welcomeModal.style.display = DisplayStyle.None;
             mainScreen.style.display = DisplayStyle.None;
@@ -685,6 +673,7 @@ namespace Pachari.UI
         {
             Unbind();
             currentSession = session;
+            MusicPlayer.InSession = true;
             BindSkillExpansionSession(session);
             playerSkills = session.Skills;
             inventory = session.Inventory;
@@ -743,6 +732,7 @@ namespace Pachari.UI
 
         private void Unbind()
         {
+            MusicPlayer.InSession = false;
             UnbindSkillExpansionSession();
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
@@ -1094,16 +1084,7 @@ namespace Pachari.UI
             shopRow?.RemoveFromClassList("skill-row--selected");
             skillDetailHost.style.display = DisplayStyle.None;
             skillForecast.style.display = DisplayStyle.None;
-            // Reset the complete ambient layer during navigation. Leaving only the id null made
-            // the next inactive skill look like it was still using the previous skill's worker.
-            ambientShownFor = null;
-            if (actionActorImage != null)
-            {
-                actionActorImage.image = null;
-                actionActorImage.tintColor = Color.white;
-            }
-            SetDisplay(actionActorStage, false);
-            skillDetail?.EnableInClassList("detail--activity-running", false);
+            forecastSkillId = null;
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             bank.Visible = false;
@@ -1111,7 +1092,6 @@ namespace Pachari.UI
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
-            PositionItemToasts();
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
             if (catalog != null) catalog.Visible = false;
@@ -1213,7 +1193,6 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            // Keep the painted scene behind both the worker and the transparent skill controls.
             skillBackdrop.style.backgroundImage = skill.Backdrop != null
                 ? new StyleBackground(skill.Backdrop)
                 : new StyleBackground(StyleKeyword.None);
@@ -1232,7 +1211,7 @@ namespace Pachari.UI
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";
             }
             else combatPanel?.Hide();
-            UpdateAmbientActivity();
+            UpdateForecastVisibility();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;
             if (isFarming) BuildFarmingPlots();
@@ -1707,7 +1686,7 @@ namespace Pachari.UI
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();
             RefreshCraftingPanels();
-            UpdateAmbientActivity();
+            UpdateForecastVisibility();
             if (action != null && selected != null && action.Skill.Id == selected.Id)
                 SetForecastAction(action);
             else
@@ -1715,40 +1694,14 @@ namespace Pachari.UI
             if (IsForecastShown) RefreshSkillForecast();
         }
 
-        /// <summary>
-        /// Runs every frame. The worker and the forecast strip are only shown, hidden and laid out
-        /// when the running skill changes; on other frames only the worker's pulse is updated
-        /// (a scale change repaints, a display or size change re-lays out the panel).
-        /// </summary>
-        private void UpdateAmbientActivity()
+        private void UpdateForecastVisibility()
         {
-            bool combatScreen = selected != null && IsCombatSkill(selected.Id);
-            string shownFor = !combatScreen && IsAmbientActivityActive() ? selected.Id : null;
-            bool active = shownFor != null;
-            if (skillForecast != null) SetDisplay(skillForecast, active);
+            string shownFor = selected != null && !IsCombatSkill(selected.Id) && IsAmbientActivityActive() ? selected.Id : null;
+            if (skillForecast != null) SetDisplay(skillForecast, shownFor != null);
             RefreshBottomBarVisibility();
-            if (actionActorStage == null) return;
-            if (shownFor != ambientShownFor)
-            {
-                ambientShownFor = shownFor;
-                skillDetail?.EnableInClassList("detail--activity-running", active);
-                if (active) QueueForecastRefresh();
-
-                SetDisplay(actionActorStage, active);
-                PositionItemToasts();
-                if (active)
-                {
-                    actionActorImage.tintColor = shownFor switch
-                    {
-                        "fishing" or "hunting" => new Color(.83f, .88f, .98f),
-                        "mining" => new Color(.93f, .88f, .94f),
-                        "woodcutting" or "herbalism" => new Color(.91f, .92f, .81f),
-                        _ => new Color(.97f, .88f, .78f)
-                    };
-                }
-                else actionActorImage.image = null;
-            }
-            DrawWorker(shownFor);
+            if (forecastSkillId == shownFor) return;
+            forecastSkillId = shownFor;
+            if (shownFor != null) QueueForecastRefresh();
         }
 
         private bool IsAmbientActivityActive()

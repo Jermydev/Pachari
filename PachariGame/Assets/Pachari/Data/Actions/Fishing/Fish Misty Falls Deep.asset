@@ -425,7 +425,7 @@ MonoBehaviour:
       xp: 58
       junk: 0
       rare: 1
-  areaScene: peaks
+  areaScene: water_falls
   areaDescription: 'A waterfall in the mountains, its pool always half hidden in spray. Old, wary fish live under it. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 6
   waterName: Misty Falls

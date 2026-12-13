@@ -80,10 +80,6 @@
                 <ui:ScrollView name="skill-list" class="skill-list" />
                 <ui:VisualElement name="skill-detail-host" class="skill-detail-host" style="display: none;">
                     <ui:VisualElement name="skill-backdrop" class="skill-detail-host__backdrop" picking-mode="Ignore" />
-                    <ui:VisualElement name="action-actor-stage" class="action-ambient" picking-mode="Ignore">
-                        <ui:VisualElement class="action-ambient__shadow" picking-mode="Ignore" />
-                        <ui:Image name="action-actor-image" class="action-ambient__actor" picking-mode="Ignore" />
-                    </ui:VisualElement>
                     <ui:VisualElement name="combat-stage" class="combat-stage" style="display: none;">
                         <ui:VisualElement class="combat-stage__health-row">
                             <ui:VisualElement class="combat-health-card">
@@ -388,7 +384,6 @@
                     <ui:Slider name="ui-volume" low-value="0" high-value="1" value="0.5" tooltip="Interface sound volume" class="sound-panel__volume" />
                     <ui:Button name="ui-button" text="On" tooltip="Turn interface sounds on or off" class="button sound-panel__toggle" />
                 </ui:VisualElement>
-                <ui:Label text="Music plays at the camp fire." class="sound-panel__note" />
                 <ui:Label text="DISPLAY" class="settings-panel__section" name="settings-display-heading" />
                 <ui:DropdownField name="settings-resolution" label="Resolution" class="settings-panel__field" />
                 <ui:DropdownField name="settings-display-mode" label="Display mode" class="settings-panel__field" />

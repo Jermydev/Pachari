@@ -5,15 +5,14 @@ using UnityEngine;
 namespace Pachari.Audio
 {
     /// <summary>
-    /// Background music: loops the cave theme (Art/Music/build_music.py) while the camp screen is
-    /// showing, and the title theme (Art/Music/build_title_theme.py) on the title screen, fading
-    /// in on arrival and out on leaving. Starts itself after the first scene loads, so no
-    /// scene setup is needed. Mute and volume are remembered between sessions.
+    /// Crossfades between the title, camp and gameplay themes. The gameplay loop
+    /// continues across skill and menu changes within the same profile.
     /// </summary>
     public class MusicPlayer : MonoBehaviour
     {
         public const string ClipResource = "Music/cave_theme";
         public const string TitleClipResource = "Music/title_theme";
+        public const string GameplayClipResource = "Music/lantern_road";
         public const float DefaultVolume = 0.5f;
         private const string MutedKey = "pachari.music.muted";
         private const string VolumeKey = "pachari.music.volume";
@@ -74,7 +73,7 @@ namespace Pachari.Audio
         public static float Gain(float volumeSetting) => volumeSetting * volumeSetting * volumeSetting;
 
         /// <summary>
-        /// Whether the camp screen is showing. The music only plays there: it fades out (and
+        /// Whether the camp screen is showing. Its theme fades out (and
         /// pauses) when the player leaves, and picks up where it left off when they come back.
         /// </summary>
         public static bool AtCamp { get; set; }
@@ -84,6 +83,7 @@ namespace Pachari.Audio
         /// there, from the top each time, and crossfades with the camp theme.
         /// </summary>
         public static bool AtTitle { get; set; }
+        public static bool InSession { get; set; }
 
         // Static state survives entering Play Mode when domain reload is turned off.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -92,6 +92,7 @@ namespace Pachari.Audio
             Instance = null;
             AtCamp = false;
             AtTitle = false;
+            InSession = false;
             MutedChanged = null;
             VolumeChanged = null;
         }
@@ -102,14 +103,17 @@ namespace Pachari.Audio
             if (Instance != null) return;
             var camp = Resources.Load<AudioClip>(ClipResource);
             var title = Resources.Load<AudioClip>(TitleClipResource);
+            var gameplay = Resources.Load<AudioClip>(GameplayClipResource);
             if (camp == null) Debug.LogWarning($"Music clip Resources/{ClipResource} not found: run Art/Music/build_music.py.");
             if (title == null) Debug.LogWarning($"Music clip Resources/{TitleClipResource} not found: run Art/Music/build_title_theme.py.");
-            if (camp == null && title == null) return;
+            if (gameplay == null) Debug.LogWarning($"Music clip Resources/{GameplayClipResource} missing.");
+            if (camp == null && title == null && gameplay == null) return;
             var go = new GameObject("Music");
             DontDestroyOnLoad(go);
             var player = go.AddComponent<MusicPlayer>();
             player.Play(camp);
             player.title.SetClip(title);
+            player.gameplay.SetClip(gameplay);
         }
 
         /// <summary>One looping theme with its own fade.</summary>
@@ -128,7 +132,7 @@ namespace Pachari.Audio
             }
         }
 
-        private Track camp, title;
+        private Track camp, title, gameplay;
 
         private void Awake()
         {
@@ -140,6 +144,7 @@ namespace Pachari.Audio
             Instance = this;
             camp = new Track { Source = CreateSource() };
             title = new Track { Source = CreateSource(), Restart = true };
+            gameplay = new Track { Source = CreateSource() };
             // The UI-only scene has no camera listener; without one nothing is heard.
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             VolumeChanged += OnVolumeChanged;
@@ -182,9 +187,9 @@ namespace Pachari.Audio
             snapToVolume = false;
             bool audible = !Muted && !GameSettings.MasterMuted;
             float level = Gain(Volume) * GameSettings.MasterVolume;
-            // The two themes crossfade: the title's fades out as the camp's fades in, and back.
             UpdateTrack(camp, audible && AtCamp ? level : 0f, level, snap, fadeSeconds);
             UpdateTrack(title, audible && AtTitle && !AtCamp ? level : 0f, level, snap, titleFadeSeconds);
+            UpdateTrack(gameplay, audible && InSession && !AtTitle && !AtCamp ? level : 0f, level, snap, fadeSeconds);
         }
 
         private bool RebuildTracks()
@@ -193,6 +198,9 @@ namespace Pachari.Audio
             if (sources.Length < 2) return false;
             camp = new Track { Source = sources[0], Started = sources[0].time > 0f };
             title = new Track { Source = sources[1], Restart = true };
+            gameplay = new Track { Source = sources.Length >= 3 ? sources[2] : CreateSource() };
+            if (gameplay.Source.clip == null) gameplay.SetClip(Resources.Load<AudioClip>(GameplayClipResource));
+            gameplay.Started = gameplay.Source.time > 0f;
             return true;
         }
 

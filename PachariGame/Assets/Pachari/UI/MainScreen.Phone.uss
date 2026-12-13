@@ -153,10 +153,6 @@
     min-height: 44px;
     padding: 4px 8px;
 }
-.phone .item-toast-stack--working { width: 460px; }
-.phone .item-toast-stack--working .item-toast { width: 49%; }
-.phone .item-toast-stack--beside-loadout { width: 230px; }
-.phone .item-toast-stack--beside-loadout .item-toast { width: 100%; }
 .phone .item-toast__icon-frame {
     width: 32px;
     height: 32px;

@@ -217,7 +217,7 @@ MonoBehaviour:
       xp: 2147
       junk: 0
       rare: 1
-  areaScene: garden
+  areaScene: water_reef
   areaDescription: 'A bright reef in clear warm water, crowded with colourful fish and the things that hunt them. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 10
   waterName: Coral Reef

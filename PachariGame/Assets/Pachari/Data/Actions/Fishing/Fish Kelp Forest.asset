@@ -301,7 +301,7 @@ MonoBehaviour:
       xp: 341
       junk: 0
       rare: 1
-  areaScene: lake
+  areaScene: water_kelp
   areaDescription: 'Tall kelp sways under the waves off a rocky shore. Lobsters hide among the holdfasts. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 8
   waterName: Kelp Forest

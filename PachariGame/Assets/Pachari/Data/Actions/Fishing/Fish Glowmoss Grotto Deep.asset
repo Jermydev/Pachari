@@ -331,7 +331,7 @@ MonoBehaviour:
       xp: 305
       junk: 0
       rare: 1
-  areaScene: geode
+  areaScene: water_grotto
   areaDescription: 'A still pool deep in a cave, lit by glowing moss. Pale, strange fish live in the dark. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 8
   waterName: Glowmoss Grotto

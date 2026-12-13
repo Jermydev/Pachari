@@ -511,7 +511,7 @@ MonoBehaviour:
       xp: 18
       junk: 0
       rare: 1
-  areaScene: marsh
+  areaScene: water_pond
   areaDescription: 'Still water thick with lily pads. Fat, lazy fish feed in the shade. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 3
   waterName: Lily Pond

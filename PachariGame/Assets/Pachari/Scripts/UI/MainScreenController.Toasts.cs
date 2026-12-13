@@ -18,41 +18,6 @@ namespace Pachari.UI
     {
         private const float ItemToastLifetime = 3.4f;
 
-        private bool UseCornerPickupStack => ambientShownFor is "mining" or "woodcutting";
-
-        // Use the space above the entire animation, not the bounds of a single pose.
-        // Coordinate in the overlay parent's units so window resizing and panel scaling agree.
-        private void PositionItemToasts()
-        {
-            if (itemToastStack?.parent == null) return;
-            bool working = ambientShownFor != null && !UseCornerPickupStack;
-            bool drawer = working && equipmentDrawer.style.display == DisplayStyle.Flex;
-            itemToastStack.EnableInClassList("item-toast-stack--working", working);
-            itemToastStack.EnableInClassList("item-toast-stack--beside-loadout", drawer);
-            if (!working)
-            {
-                itemToastStack.style.bottom = StyleKeyword.Null;
-                itemToastStack.style.right = StyleKeyword.Null;
-                itemToastStack.style.maxWidth = StyleKeyword.Null;
-                return;
-            }
-
-            var overlay = itemToastStack.parent.worldBound;
-            var stage = actionActorStage.worldBound;
-            if (stage.height <= 0 || float.IsNaN(stage.yMin)) return;
-            float rightEdge = stage.xMax;
-            float bottomEdge = stage.yMin;
-            if (drawer)
-            {
-                // The drawer shrinks the worker but leaves its outer stage unchanged.
-                rightEdge = Mathf.Min(rightEdge, equipmentDrawer.worldBound.xMin - 8f);
-                bottomEdge = Mathf.Max(stage.yMin, actionActorImage.worldBound.yMin);
-            }
-            itemToastStack.style.maxWidth = Mathf.Max(drawer ? 194f : 388f, Mathf.Floor(rightEdge - stage.xMin));
-            itemToastStack.style.right = Mathf.Ceil(overlay.xMax - rightEdge);
-            itemToastStack.style.bottom = Mathf.Ceil(overlay.yMax - bottomEdge + 10f);
-        }
-
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
             if (!GameSettings.ItemNotifications) return;
@@ -60,7 +25,7 @@ namespace Pachari.UI
             if (itemToastStack == null || item == null || amount <= 0) return;
             // While a skill is being worked on desktop, its outputs are listed in the bottom bar
             // (with the bank total) instead of popping up over the scene.
-            if (!phoneLayout && ambientShownFor != null && !UseCornerPickupStack && IsCurrentActionOutput(itemId)) return;
+            if (!phoneLayout && forecastSkillId != null && forecastSkillId != "mining" && forecastSkillId != "woodcutting" && IsCurrentActionOutput(itemId)) return;
 
             float now = Time.unscaledTime;
             if (itemToasts.TryGetValue(itemId, out var existing))

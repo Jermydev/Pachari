@@ -123,7 +123,7 @@ MonoBehaviour:
       xp: 14593
       junk: 0
       rare: 1
-  areaScene: caldera
+  areaScene: water_trench
   areaDescription: 'Black water above a crack in the sea floor. Whatever lives down there has never seen light. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 12
   waterName: Abyssal Trench

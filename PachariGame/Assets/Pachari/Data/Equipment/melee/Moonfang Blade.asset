@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 
   description: 
   baseValue: 250
-  icon: {fileID: 2800000, guid: bb41b43a3b6d4d6bbe1a2077125e673e, type: 3}
+  icon: {fileID: 2800000, guid: 6396c28c6f404744bbdca21c48e090bd, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
   skillXpBonusPercent: 6

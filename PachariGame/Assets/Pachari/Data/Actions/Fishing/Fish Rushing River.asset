@@ -474,7 +474,7 @@ MonoBehaviour:
       xp: 23
       junk: 0
       rare: 1
-  areaScene: forest
+  areaScene: water_river
   areaDescription: 'Cold, fast water through the forest. Salmon run here, and pike wait in the pools. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 4
   waterName: Rushing River

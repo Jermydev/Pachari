@@ -673,7 +673,7 @@ MonoBehaviour:
       xp: 13
       junk: 0
       rare: 1
-  areaScene: lake
+  areaScene: water_creek
   areaDescription: 'A clear, shallow creek under the willows. Small fish and easy casting. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 2
   waterName: Willow Creek

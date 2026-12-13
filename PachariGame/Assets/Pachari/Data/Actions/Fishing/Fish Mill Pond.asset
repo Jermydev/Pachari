@@ -498,7 +498,7 @@ MonoBehaviour:
       xp: 14
       junk: 0
       rare: 1
-  areaScene: pasture
+  areaScene: water_millpond
   areaDescription: 'A quiet pond behind the old water mill. Roach and rudd shoal under the wheel. Wade in along the bank: the water''s smaller fish, and a little more junk.'
   suitedRodTier: 2
   waterName: Mill Pond

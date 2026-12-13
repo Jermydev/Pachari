@@ -109,11 +109,14 @@ namespace Pachari.UI
             int rodTier = EquippedFishingRod()?.ToolTier ?? 0;
             // The picked spot (any spot in a water that is open), else the one being fished, else the best
             // spot the equipped rod can fish.
-            fishingCast = areas.FirstOrDefault(a => a.Id == fishingAreaId && a.RequiredLevel <= fishingLevel && a.RequiredToolTier <= rodTier)
+            fishingCast = areas.FirstOrDefault(a => a.Id == fishingAreaId && a.RequiredLevel <= fishingLevel)
                 ?? (runner?.Current != null && areas.Contains(runner.Current) ? runner.Current : null)
                 ?? areas.Where(a => a.RequiredLevel <= fishingLevel && a.RequiredToolTier <= rodTier)
                     .OrderBy(a => a.RequiredToolTier).ThenBy(a => !a.IsDeepSpot).LastOrDefault()
                 ?? areas[0];
+
+            var sceneArt = Resources.Load<Texture2D>("Pachari/Frontier/" + fishingCast.AreaScene);
+            skillBackdrop.style.backgroundImage = new StyleBackground(sceneArt != null ? sceneArt : selected.Backdrop);
 
             fishingPanel = new VisualElement();
             fishingPanel.AddToClassList("fishing");
@@ -182,7 +185,7 @@ namespace Pachari.UI
                 {
                     if (shallows.RequiredLevel > playerSkills.GetLevel("fishing")) return;
                     if (deep != null && CanFishSpot(deep, notify: false)) ShowFishingSpot(deep);
-                    else if (CanFishSpot(shallows, notify: true)) ShowFishingSpot(shallows);
+                    else ShowFishingSpot(shallows);
                 });
                 entry.Tile = tile;
                 entry.Name = name;
@@ -305,7 +308,8 @@ namespace Pachari.UI
             chip.RegisterCallback<ClickEvent>(evt =>
             {
                 evt.StopPropagation();
-                if (CanFishSpot(spot, notify: true)) ShowFishingSpot(spot);
+                if (spot.RequiredLevel <= playerSkills.GetLevel("fishing")) ShowFishingSpot(spot);
+                else CanFishSpot(spot, notify: true);
             });
             row.Add(chip);
             return chip;

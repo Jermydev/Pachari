@@ -133,7 +133,7 @@ MonoBehaviour:
       xp: 11923
       junk: 0
       rare: 1
-  areaScene: marsh
+  areaScene: water_lagoon
   areaDescription: 'A lagoon where a star once fell. The water glows at night, and so do the fish. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 12
   waterName: Starfall Lagoon
