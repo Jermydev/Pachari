@@ -417,19 +417,6 @@
     border-color: rgb(128, 103, 52);
     border-radius: 6px;
 }
-.gold-wallet__icon {
-    width: 25px;
-    height: 25px;
-    color: rgb(64, 47, 19);
-    font-size: 14px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    background-color: rgb(221, 180, 79);
-    border-width: 2px;
-    border-color: rgb(244, 215, 133);
-    border-radius: 99px;
-    margin-right: 9px;
-}
 .gold-wallet__text {
     flex-direction: column;
 }
@@ -4998,14 +4985,13 @@
     border-width: 1px;
     border-color: rgb(92, 79, 55);
 }
+/* The value coin: the same gold picture as the header's wallet. */
 .equipment-tooltip__coin {
-    width: 11px;
-    height: 11px;
+    width: 14px;
+    height: 14px;
     margin-right: 4px;
-    background-color: rgb(236, 184, 46);
-    border-width: 2px;
-    border-color: rgb(255, 225, 105);
-    border-radius: 50%;
+    background-image: url('../Art/Icons/nav_gold.png');
+    -unity-background-scale-mode: scale-to-fit;
 }
 .equipment-tooltip__value-label {
     color: rgb(245, 218, 137);
@@ -7127,7 +7113,7 @@
 .equipment-tooltip--large .equipment-tooltip__name { font-size: 20px; }
 .equipment-tooltip--large .equipment-tooltip__rarity { font-size: 12px; }
 .equipment-tooltip--large .equipment-tooltip__value { height: 32px; min-width: 56px; padding: 0 8px; }
-.equipment-tooltip--large .equipment-tooltip__coin { width: 15px; height: 15px; }
+.equipment-tooltip--large .equipment-tooltip__coin { width: 18px; height: 18px; }
 .equipment-tooltip--large .equipment-tooltip__value-label { font-size: 15px; }
 .equipment-tooltip--large .equipment-tooltip__stat { padding: 4px 8px; margin: 3px 5px 2px 0; }
 .equipment-tooltip--large .equipment-tooltip__stat-name { font-size: 13px; }
