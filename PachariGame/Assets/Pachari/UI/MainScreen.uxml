@@ -14,7 +14,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
                     <ui:VisualElement class="gold-wallet">
-                        <ui:Label text="G" class="gold-wallet__icon" />
+                        <ui:VisualElement picking-mode="Ignore" style="width: 25px; height: 25px; margin-right: 9px; background-image: url('../Art/Icons/nav_gold.png'); -unity-background-scale-mode: scale-to-fit;" />
                         <ui:VisualElement class="gold-wallet__text">
                             <ui:Label text="GOLD" class="gold-wallet__caption" />
                             <ui:Label name="gold-balance" text="0" class="gold-wallet__amount" />
