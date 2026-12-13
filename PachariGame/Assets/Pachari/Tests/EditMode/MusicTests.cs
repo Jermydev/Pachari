@@ -24,46 +24,45 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MuteIsRememberedAndAnnounced()
+        public void MuteAndVolumeAreRememberedClampedAndAnnounced()
         {
-            bool original = MusicPlayer.Muted;
-            bool? announced = null;
-            void OnChanged(bool muted) => announced = muted;
-            MusicPlayer.MutedChanged += OnChanged;
-            try
             {
-                MusicPlayer.Muted = !original;
-                Assert.AreEqual(!original, MusicPlayer.Muted);
-                Assert.AreEqual(!original, announced, "listeners hear about the change");
+                bool original = MusicPlayer.Muted;
+                bool? announced = null;
+                void OnChanged(bool muted) => announced = muted;
+                MusicPlayer.MutedChanged += OnChanged;
+                try
+                {
+                    MusicPlayer.Muted = !original;
+                    Assert.AreEqual(!original, MusicPlayer.Muted);
+                    Assert.AreEqual(!original, announced, "listeners hear about the change");
+                }
+                finally
+                {
+                    MusicPlayer.MutedChanged -= OnChanged;
+                    MusicPlayer.Muted = original;   // leave the player's setting as it was
+                }
             }
-            finally
             {
-                MusicPlayer.MutedChanged -= OnChanged;
-                MusicPlayer.Muted = original;   // leave the player's setting as it was
-            }
-        }
-
-        [Test]
-        public void VolumeIsClampedRememberedAndAnnounced()
-        {
-            float original = MusicPlayer.Volume;
-            float? announced = null;
-            void OnChanged(float v) => announced = v;
-            MusicPlayer.VolumeChanged += OnChanged;
-            try
-            {
-                MusicPlayer.Volume = 0.25f;
-                Assert.AreEqual(0.25f, MusicPlayer.Volume, 1e-5f);
-                Assert.AreEqual(0.25f, announced.Value, 1e-5f, "listeners hear about the change");
-                MusicPlayer.Volume = 3f;
-                Assert.AreEqual(1f, MusicPlayer.Volume, 1e-5f, "clamped to 0-1");
-                MusicPlayer.Volume = -1f;
-                Assert.AreEqual(0f, MusicPlayer.Volume, 1e-5f);
-            }
-            finally
-            {
-                MusicPlayer.VolumeChanged -= OnChanged;
-                MusicPlayer.Volume = original;
+                float original = MusicPlayer.Volume;
+                float? announced = null;
+                void OnChanged(float v) => announced = v;
+                MusicPlayer.VolumeChanged += OnChanged;
+                try
+                {
+                    MusicPlayer.Volume = 0.25f;
+                    Assert.AreEqual(0.25f, MusicPlayer.Volume, 1e-5f);
+                    Assert.AreEqual(0.25f, announced.Value, 1e-5f, "listeners hear about the change");
+                    MusicPlayer.Volume = 3f;
+                    Assert.AreEqual(1f, MusicPlayer.Volume, 1e-5f, "clamped to 0-1");
+                    MusicPlayer.Volume = -1f;
+                    Assert.AreEqual(0f, MusicPlayer.Volume, 1e-5f);
+                }
+                finally
+                {
+                    MusicPlayer.VolumeChanged -= OnChanged;
+                    MusicPlayer.Volume = original;
+                }
             }
         }
 

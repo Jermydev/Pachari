@@ -29,9 +29,9 @@ namespace Pachari.Tests
             var waters = skill.Actions.Where(a => a.CatchesFromTool).ToList();
             if (waters.Count > 0)
             {
-                // Fishing is a few waters, each with many fish, rather than one action per fish.
+                // Fishing is a few waters (a shallows and a deep spot each), each with many fish, rather than one action per fish.
                 Assert.GreaterOrEqual(waters.Count, 5, skill.DisplayName);
-                CollectionAssert.AllItemsAreUnique(waters.Select(a => a.RequiredLevel), "one water per level");
+                CollectionAssert.AllItemsAreUnique(waters.Select(a => (a.RequiredLevel, a.IsDeepSpot)), "one shallows and one deep per level at most");
                 var fish = waters.SelectMany(w => w.RodTables).SelectMany(t => t.catches)
                     .Where(c => !c.junk && !c.rare).Select(c => c.item).Distinct().ToList();
                 Assert.GreaterOrEqual(fish.Count, 18, "kinds of fish");

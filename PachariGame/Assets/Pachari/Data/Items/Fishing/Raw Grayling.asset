@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Grayling
   rarity: 
   description: A fish from Rushing River.
-  baseValue: 20
+  baseValue: 25
   icon: {fileID: 2800000, guid: 1e9470370ea2dab48bd974e3ebbb5241, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

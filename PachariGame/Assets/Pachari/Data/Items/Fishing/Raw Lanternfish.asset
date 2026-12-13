@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Lanternfish
   rarity: 
   description: A fish from Glowmoss Grotto.
-  baseValue: 49
+  baseValue: 48
   icon: {fileID: 2800000, guid: 36ed087974e0458469bad64705b05a54, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

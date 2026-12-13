@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Blind Cavefish
   rarity: 
   description: A fish from Glowmoss Grotto.
-  baseValue: 43
+  baseValue: 46
   icon: {fileID: 2800000, guid: 2ac3b5f7718c08240ac7c0621ed57b29, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

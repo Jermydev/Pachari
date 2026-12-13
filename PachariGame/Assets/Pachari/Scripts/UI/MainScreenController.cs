@@ -699,6 +699,7 @@ namespace Pachari.UI
             runner.BankFull += OnBankFull;
             runner.MaterialsMissing += OnMaterialsMissing;
             runner.ToolMissing += OnToolMissing;
+            runner.ToolSwapped += OnToolSwapped;
             session.Merchant.Changed += OnMerchantChanged;
             session.Town.LevelChanged += OnTownLevelChanged;
             town?.Bind(session.Town);
@@ -755,6 +756,7 @@ namespace Pachari.UI
                 runner.BankFull -= OnBankFull;
                 runner.MaterialsMissing -= OnMaterialsMissing;
                 runner.ToolMissing -= OnToolMissing;
+            runner.ToolSwapped -= OnToolSwapped;
             }
             combatPanel?.Unbind();
             CloseSkillEquipmentPicker();
@@ -1617,13 +1619,18 @@ namespace Pachari.UI
         }
         private void OnMaterialsMissing(SkillAction action) => ShowNotice($"Out of materials for {action.DisplayName}");
         private void OnToolMissing(SkillAction action) => ShowNotice($"{action.DisplayName} needs {ToolNeeded(action)} in the Tool slot");
+        private void OnToolSwapped(SkillAction action) => ShowNotice($"Rod swapped: stopped fishing at {action.DisplayName}. Start again to fish with the new rod.");
 
         /// <summary>"a Willow Rod or better" for an action that needs a tool tier.</summary>
         private string ToolNeeded(SkillAction action)
         {
             var tool = database?.ToolForTier(action.Skill?.Id, action.RequiredToolTier);
-            return tool != null ? $"a {tool.DisplayName} or better" : $"a tier {action.RequiredToolTier} tool";
+            return tool != null ? $"{WithArticle(tool.DisplayName)} or better" : $"a tier {action.RequiredToolTier} tool";
         }
+
+        /// <summary>"an Oak Rod", "a Willow Rod".</summary>
+        private static string WithArticle(string name) =>
+            string.IsNullOrEmpty(name) ? name : ("AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an " : "a ") + name;
 
         private string FormatIngredients(SkillAction action, bool includeCounts)
         {

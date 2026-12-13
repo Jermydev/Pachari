@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Fish Starfall Lagoon Deep
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: fishing.lagoon.deep
+  displayName: Starfall Lagoon Deep
+  skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
+  requiredLevel: 85
+  duration: 9.4
+  xp: 0
+  item: {fileID: 0}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Waters
+  requiredToolTier: 12
+  byproducts: []
+  catchesFromTool: 1
+  chanceDrops: []
+  rodTables:
+  - rodTier: 12
+    catches:
+    - item: {fileID: 11400000, guid: d9b91f4b09fc6634f85f4f2848b5ed60, type: 2}
+      weight: 24.78
+      xp: 7959
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 2f6959be469071a42b5c6067f085fc8b, type: 2}
+      weight: 33.99
+      xp: 9741
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 53ae93bf97465674cb4a433d21f343a9, type: 2}
+      weight: 31.41
+      xp: 11923
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 0.88
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 65d2956fe4e89d84ab2fe1cdfd6599b3, type: 2}
+      weight: 0.88
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 0.88
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 2.16
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 2.16
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fd5fc0b30984cb640b0efcdbdb2c1f89, type: 2}
+      weight: 1.44
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 25d63d057c642554d9f7d307c671bcc3, type: 2}
+      weight: 1.44
+      xp: 11923
+      junk: 0
+      rare: 1
+  - rodTier: 13
+    catches:
+    - item: {fileID: 11400000, guid: d9b91f4b09fc6634f85f4f2848b5ed60, type: 2}
+      weight: 24.72
+      xp: 7959
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 2f6959be469071a42b5c6067f085fc8b, type: 2}
+      weight: 33.9
+      xp: 9741
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 53ae93bf97465674cb4a433d21f343a9, type: 2}
+      weight: 31.33
+      xp: 11923
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 0.75
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 65d2956fe4e89d84ab2fe1cdfd6599b3, type: 2}
+      weight: 0.75
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 0.75
+      xp: 1990
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 2.34
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 2.34
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fd5fc0b30984cb640b0efcdbdb2c1f89, type: 2}
+      weight: 1.56
+      xp: 11923
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 25d63d057c642554d9f7d307c671bcc3, type: 2}
+      weight: 1.56
+      xp: 11923
+      junk: 0
+      rare: 1
+  areaScene: marsh
+  areaDescription: 'A lagoon where a star once fell. The water glows at night, and so do the fish. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
+  suitedRodTier: 12
+  waterName: Starfall Lagoon
+  deepSpot: 1

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: raw_bluegill
   displayName: Raw Bluegill
   rarity: 
-  description: A fish from Lily Pond.
-  baseValue: 10
+  description: A fish from Mill Pond.
+  baseValue: 14
   icon: {fileID: 2800000, guid: 83156187b7c673c4b8eba7b0f8cfd63f, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

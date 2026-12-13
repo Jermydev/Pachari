@@ -9,7 +9,7 @@ namespace Pachari.Tests
 {
     /// <summary>
     /// Fibre plants (Herbalism) spin into twine (Leatherworking); twine strings bows, crossbows and
-    /// fishing rods (Woodworking); a rod in Fishing's Tool slot decides what can be caught in each water,
+    /// fishing rods (Woodworking); a rod in Fishing's Tool slot decides which spots (each water's shallows and deep) it can fish and what comes up,
     /// bait shifts the odds, and chests fished up are opened in the bank.
     /// </summary>
     public class FishingRodTests
@@ -62,8 +62,9 @@ namespace Pachari.Tests
         private static List<ItemDefinition> Rods(SkillDatabase database) => database.EquipmentFor("fishing")
             .Where(i => i.IsFishingRod && !i.Id.EndsWith("_kit")).OrderBy(i => i.ToolTier).ToList();
 
+        // Every fishing spot, in rod order: each water's shallows, then its deep spot.
         private static List<SkillAction> Waters(SkillDatabase database) =>
-            database.Get("fishing").Actions.Where(a => a.CatchesFromTool).OrderBy(a => a.RequiredLevel).ToList();
+            database.Get("fishing").Actions.Where(a => a.CatchesFromTool).OrderBy(a => a.RequiredToolTier).ThenBy(a => a.IsDeepSpot).ToList();
 
         [Test]
         public void ThirteenRodsEachCarvedWaitLongerForBetterFish()
@@ -90,37 +91,73 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EachWaterHasItsOwnFishAndATableForEveryRod()
+        public void EachRodOpensTheDeepWhereYouAreAndTheNextShallows()
         {
             var database = Database();
-            var waters = Waters(database);
-            Assert.GreaterOrEqual(waters.Count, 7);
             var rods = Rods(database);
-            foreach (var water in waters)
+            var spots = Waters(database);
+            var waters = spots.GroupBy(s => s.WaterName).ToList();
+            Assert.AreEqual(rods.Count - 1, waters.Count, "one water per rod, the last rod for the last deep spot");
+            for (int k = 0; k < waters.Count; k++)
             {
-                Assert.IsFalse(string.IsNullOrEmpty(water.AreaDescription), water.DisplayName);
-                Assert.AreEqual(1, water.RequiredToolTier, $"{water.DisplayName}: any rod can fish here");
-                var suited = database.ToolForTier("fishing", water.SuitedRodTier);
-                Assert.LessOrEqual(suited.RequiredSkillLevel, water.RequiredLevel, $"{water.DisplayName}: its rod is wearable by then");
-                double suitedRate = CatchOdds.ExpectedXp(water.CatchTableFor(suited.ToolTier), null) / suited.BiteSeconds;
+                var shallows = waters[k].Single(s => !s.IsDeepSpot);
+                var deep = waters[k].Single(s => s.IsDeepSpot);
+                Assert.AreEqual(k + 1, shallows.RequiredToolTier, shallows.DisplayName);
+                Assert.AreEqual(k + 2, deep.RequiredToolTier, deep.DisplayName);
+                foreach (var spot in new[] { shallows, deep })
+                {
+                    var rod = rods[spot.RequiredToolTier - 1];
+                    Assert.AreEqual(rod.RequiredSkillLevel, spot.RequiredLevel, $"{spot.DisplayName} opens with the {rod.DisplayName}");
+                    Assert.IsFalse(string.IsNullOrEmpty(spot.AreaDescription), spot.DisplayName);
+                }
+            }
+            // The chain: the Wooden Rod fishes one spot; every other rod but the last opens two, the last one.
+            for (int tier = 1; tier <= rods.Count; tier++)
+            {
+                var opened = spots.Where(s => s.RequiredToolTier == tier).ToList();
+                Assert.AreEqual(tier == 1 || tier == rods.Count ? 1 : 2, opened.Count, $"tier {tier}");
+                if (opened.Count == 2) Assert.AreEqual(1, opened.Count(s => s.IsDeepSpot), $"tier {tier}: a deep spot and a shallows");
+            }
+            Assert.AreEqual("fishing.creek", spots[0].Id, "the creek shallows keep the creek's old id");
+        }
+
+        [Test]
+        public void EverySpotHasATableForItsRodAndBetterOnly()
+        {
+            var database = Database();
+            var spots = Waters(database);
+            var rods = Rods(database);
+            foreach (var spot in spots)
+            {
                 foreach (var rod in rods)
                 {
-                    var table = water.CatchTableFor(rod.ToolTier);
-                    Assert.Greater(table.Count, 0, $"{water.DisplayName} / {rod.DisplayName}");
-                    Assert.AreEqual(100f, CatchOdds.Total(table, null), .5f, $"{water.DisplayName} / {rod.DisplayName}: chances add up");
-                    Assert.IsTrue(table.Any(c => c.junk), $"{water.DisplayName} / {rod.DisplayName}: some junk");
-                    Assert.IsTrue(table.Any(c => !c.junk && !c.rare), $"{water.DisplayName} / {rod.DisplayName}: some fish");
+                    var table = spot.CatchTableFor(rod.ToolTier);
+                    if (rod.ToolTier < spot.RequiredToolTier)
+                    {
+                        Assert.AreEqual(0, table.Count, $"{spot.DisplayName} / {rod.DisplayName}: too weak to fish here");
+                        continue;
+                    }
+                    Assert.Greater(table.Count, 0, $"{spot.DisplayName} / {rod.DisplayName}");
+                    Assert.AreEqual(100f, CatchOdds.Total(table, null), .5f, $"{spot.DisplayName} / {rod.DisplayName}: chances add up");
+                    Assert.IsTrue(table.Any(c => c.junk), $"{spot.DisplayName} / {rod.DisplayName}: some junk");
+                    Assert.IsTrue(table.Any(c => !c.junk && !c.rare), $"{spot.DisplayName} / {rod.DisplayName}: some fish");
                     Assert.IsTrue(table.All(c => c.item != null && c.item.Icon != null && c.xp > 0));
-                    if (rod.ToolTier >= water.SuitedRodTier) continue;
-                    // A weaker rod still fishes here, but snags more junk and never earns XP faster.
-                    Assert.Less(CatchOdds.ExpectedXp(table, null) / rod.BiteSeconds, suitedRate, $"{water.DisplayName} / {rod.DisplayName}: slower than the {suited.DisplayName}");
-                    var suitedTable = water.CatchTableFor(suited.ToolTier);
-                    Assert.Greater(table.Where(c => c.junk).Sum(c => c.weight), suitedTable.Where(c => c.junk).Sum(c => c.weight), $"{water.DisplayName} / {rod.DisplayName}: more junk");
                 }
-                // Each water has fish found nowhere else.
-                var own = water.RodTables.SelectMany(t => t.catches).Where(c => !c.junk && !c.rare).Select(c => c.item).Distinct()
-                    .Where(fish => waters.Where(w => w != water).All(w => w.RodTables.All(t => t.catches.All(c => c.item != fish))));
-                Assert.GreaterOrEqual(own.Count(), 4, water.DisplayName);
+            }
+            // Each water has fish found nowhere else; its deep spot has less junk and more rare finds.
+            float Share(IReadOnlyList<CatchEntry> table, System.Func<CatchEntry, bool> which) =>
+                Enumerable.Range(0, table.Count).Where(i => which(table[i])).Sum(i => CatchOdds.Percent(table, i, null));
+            foreach (var water in spots.GroupBy(s => s.WaterName))
+            {
+                var own = water.SelectMany(s => s.RodTables).SelectMany(t => t.catches).Where(c => !c.junk && !c.rare).Select(c => c.item).Distinct()
+                    .Where(fish => spots.Where(s => s.WaterName != water.Key).All(s => s.RodTables.All(t => t.catches.All(c => c.item != fish))));
+                Assert.GreaterOrEqual(own.Count(), 5, water.Key);
+                var shallows = water.Single(s => !s.IsDeepSpot);
+                var deep = water.Single(s => s.IsDeepSpot);
+                var shallowTable = shallows.CatchTableFor(deep.RequiredToolTier);
+                var deepTable = deep.CatchTableFor(deep.RequiredToolTier);
+                Assert.Less(Share(deepTable, c => c.junk), Share(shallowTable, c => c.junk), $"{water.Key}: less junk in the deep");
+                Assert.Greater(Share(deepTable, c => c.rare), Share(shallowTable, c => c.rare), $"{water.Key}: more finds in the deep");
             }
         }
 
@@ -142,23 +179,24 @@ namespace Pachari.Tests
             Assert.Less(Share(best, c => c.junk), Share(wooden, c => c.junk));
             Assert.Greater(Share(best, c => c.rare), 0);
 
-            // Every water: XP per catch never drops as the rod improves.
-            foreach (var water in Waters(database))
-                for (int i = 1; i < water.RodTables.Count; i++)
-                    Assert.GreaterOrEqual(CatchOdds.ExpectedXp(water.RodTables[i].catches, null),
-                        CatchOdds.ExpectedXp(water.RodTables[i - 1].catches, null) - .01, $"{water.DisplayName} tier {water.RodTables[i].rodTier}");
+            // Every spot: XP per catch never drops as the rod improves.
+            foreach (var spot in Waters(database))
+                for (int i = 1; i < spot.RodTables.Count; i++)
+                    Assert.GreaterOrEqual(CatchOdds.ExpectedXp(spot.RodTables[i].catches, null),
+                        CatchOdds.ExpectedXp(spot.RodTables[i - 1].catches, null) - .01, $"{spot.DisplayName} tier {spot.RodTables[i].rodTier}");
         }
 
         [Test]
-        public void RunnerFishesAnyOpenWaterWithARodAndUsesBait()
+        public void RunnerFishesOnlySpotsTheRodReachesAndUsesBait()
         {
             var database = Database();
-            var waters = Waters(database);
-            var creek = waters[0];
-            var pond = waters.First(a => a.SuitedRodTier == 2);
-            var river = waters.First(a => a.RequiredLevel > pond.RequiredLevel);
+            var spots = Waters(database);
+            var creek = spots[0];
+            var creekDeep = spots.Single(s => s.WaterName == creek.WaterName && s.IsDeepSpot);
+            var millShallows = spots.Single(s => s.RequiredToolTier == 2 && !s.IsDeepSpot);
+            var next = spots.First(s => s.RequiredToolTier == 3);
             var skills = new PlayerSkills();
-            skills.AddXp("fishing", XpTable.XpForLevel(pond.RequiredLevel));
+            skills.AddXp("fishing", XpTable.XpForLevel(creekDeep.RequiredLevel));
             var inventory = new Inventory(80);
             var loadout = new EquipmentLoadout();
             var runner = new ActionRunner(skills, inventory, loadout, database) { Random = new System.Random(7) };
@@ -167,8 +205,8 @@ namespace Pachari.Tests
             inventory.Add("wooden_rod", 1);
             Assert.IsTrue(loadout.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("wooden_rod"), inventory, 99));
             Assert.IsTrue(runner.TryStart(creek));
-            Assert.IsTrue(runner.TryStart(pond), "a Wooden Rod can fish the Lily Pond, junk and all");
-            Assert.IsFalse(runner.TryStart(river), "the river opens at a higher Fishing level");
+            Assert.IsFalse(runner.TryStart(creekDeep), "the Wooden Rod can't reach the deep water");
+            Assert.IsFalse(runner.TryStart(millShallows), "nor the next water");
 
             // Worm bait: one used per cast, half the junk.
             var bait = database.FindItem("worm_bait");
@@ -184,6 +222,25 @@ namespace Pachari.Tests
             Assert.AreEqual(7, inventory.Count(bait.Id));
             Assert.AreEqual(3, table.Where(c => c.item != null).Sum(c => inventory.Count(c.item.Id)), "three things caught");
 
+            // The next rod opens the creek's deep water and the next water's shallows, not the one after.
+            runner.Stop();
+            inventory.Add("willow_rod", 1);
+            Assert.IsTrue(loadout.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("willow_rod"), inventory, 99));
+            Assert.IsTrue(runner.TryStart(creekDeep));
+            Assert.IsTrue(runner.TryStart(millShallows));
+            Assert.IsTrue(runner.TryStart(creek), "a better rod still fishes the shallows behind it");
+            Assert.IsFalse(runner.TryStart(next), "the next spots need the next rod (and level)");
+
+            // Swapping rods mid-cast stops fishing at once, even to a rod that could fish here.
+            Assert.IsTrue(runner.TryStart(creek));
+            bool swappedOut = false;
+            runner.ToolSwapped += _ => swappedOut = true;
+            Assert.IsTrue(loadout.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("wooden_rod"), inventory, 99));
+            Assert.AreEqual(0, runner.Tick(.01));
+            Assert.IsTrue(swappedOut);
+            Assert.IsNull(runner.Current, "the cast stopped when the rod changed");
+            Assert.IsTrue(loadout.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("willow_rod"), inventory, 99));
+
             runner.TryStart(creek);
             loadout.Unequip("fishing", EquipmentSlot.Tool, inventory);
             bool stopped = false;
@@ -192,7 +249,6 @@ namespace Pachari.Tests
             Assert.IsTrue(stopped);
             Assert.IsNull(runner.Current);
         }
-
         [Test]
         public void SixBaitsCookedFromWormsThatHerbalismTurnsUp()
         {

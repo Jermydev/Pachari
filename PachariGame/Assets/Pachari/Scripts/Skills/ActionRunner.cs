@@ -42,6 +42,10 @@ namespace Pachari.Skills
         public event System.Action<SkillAction> BankFull;
         public event System.Action<SkillAction> MaterialsMissing;
         public event System.Action<SkillAction> ToolMissing;
+        /// <summary>A cast stopped because the rod in the Tool slot was swapped while fishing.</summary>
+        public event System.Action<SkillAction> ToolSwapped;
+        // The rod a cast started with: swapping it stops the cast.
+        private string startedToolId;
 
         public ActionRunner(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment = null, SkillDatabase database = null,
             System.Action beforeStart = null, Func<string, int> foodXpBonus = null, Func<string, int> foodActionSpeedBonus = null,
@@ -203,6 +207,7 @@ namespace Pachari.Skills
         {
             if (action == null || action.Skill == null || !action.IsUnlocked(skills)) return false;
             beforeStart?.Invoke();
+            startedToolId = action.CatchesFromTool ? EquippedTool(action)?.Id : null;
             Current = action; Elapsed = elapsed; CurrentChanged?.Invoke(Current); return true;
         }
         public void Stop()
@@ -214,6 +219,17 @@ namespace Pachari.Skills
         public int Tick(double deltaSeconds)
         {
             if (Current == null || deltaSeconds <= 0) return 0;
+            // Swapping rods mid-cast stops fishing straight away; the next cast starts with the new rod.
+            if (Current.CatchesFromTool)
+            {
+                string nowId = EquippedTool(Current)?.Id;
+                if (nowId != startedToolId)
+                {
+                    var stopped = Current; Stop();
+                    if (nowId == null) ToolMissing?.Invoke(stopped); else ToolSwapped?.Invoke(stopped);
+                    return 0;
+                }
+            }
             Elapsed += deltaSeconds;
             double duration = CurrentDuration;
             if (Elapsed < duration) return 0;

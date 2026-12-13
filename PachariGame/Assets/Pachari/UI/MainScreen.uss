@@ -6904,3 +6904,277 @@
 .fishing__areas--header .fishing-area {
     width: 144px;
 }
+
+/* Spots: each water tile has a Shallows chip and a Deep chip, each with the icon of the rod it needs.
+   Chips the equipped rod can fish are bright with a green edge; the others are dimmed; the shown
+   spot is outlined in white. */
+.fishing-spots {
+    flex-direction: row;
+    margin: 3px -2px 0 -2px;
+}
+.fishing-spot {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 2px;
+    padding: 1px 4px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.04);
+    opacity: 0.5;
+}
+.fishing-spot:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.fishing-spot--ready {
+    opacity: 1;
+    border-color: rgba(150, 220, 130, 0.55);
+}
+.fishing-spot--on {
+    opacity: 1;
+    border-color: rgb(255, 255, 255);
+    background-color: rgba(255, 255, 255, 0.2);
+}
+.fishing-spot__icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-right: 3px;
+}
+.fishing-spot__name {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(236, 236, 240);
+}
+.fishing-spot--active .fishing-spot__name {
+    color: rgb(150, 230, 140);
+}
+/* Header: twelve waters in two rows of six. */
+.fishing__areas--header {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 924px;
+}
+.fishing__areas--header .fishing-area {
+    height: 92px;
+    margin: 3px;
+}
+.fishing__areas--header .fishing-area__shade {
+    padding: 4px 6px 5px 6px;
+}
+.fishing__areas--header .fishing-area__lock {
+    top: 10px;
+}
+.fishing-spot {
+    justify-content: center;
+    padding: 1px 2px;
+}
+.fishing-spot__icon {
+    width: 12px;
+    height: 12px;
+    margin-right: 2px;
+}
+
+/* Spot rows: stacked under the water's name, each "Shallow  [rod] Wooden Rod". The rod name is green
+   when the equipped rod can fish there and orange when it can't. */
+.fishing-spots {
+    flex-direction: column;
+    margin: 3px 0 0 0;
+}
+.fishing-spot {
+    flex-grow: 0;
+    flex-basis: auto;
+    justify-content: flex-start;
+    margin: 1px 0 0 0;
+    padding: 1px 4px;
+    opacity: 1;
+}
+.fishing-spot__name {
+    width: 46px;
+    flex-shrink: 0;
+    font-size: 11px;
+}
+.fishing-spot__icon {
+    width: 12px;
+    height: 12px;
+    margin-right: 3px;
+}
+.fishing-spot__rod {
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: rgb(150, 220, 130);
+    overflow: hidden;
+}
+.fishing-spot--blocked {
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(0, 0, 0, 0.25);
+}
+.fishing-spot--blocked .fishing-spot__name {
+    color: rgb(150, 152, 160);
+}
+.fishing-spot--blocked .fishing-spot__rod {
+    color: rgb(226, 150, 90);
+}
+.fishing-spot--blocked .fishing-spot__icon {
+    opacity: 0.5;
+}
+.fishing__areas--header .fishing-area {
+    height: 108px;
+}
+/* The table header: the spot's name wraps instead of running under the EQUIPPED badge. */
+.fishing-table__titles {
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: 10px;
+}
+.fishing-table__title {
+    white-space: normal;
+}
+.fishing-table__state, .fishing-table__equip {
+    flex-shrink: 0;
+}
+
+/* Start / Stop fishing: the big button beside the rod and bait pickers. */
+.fishing-start {
+    width: 210px;
+    flex-shrink: 0;
+    margin: 0 5px;
+    padding: 6px 10px;
+    justify-content: center;
+    align-items: center;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: rgb(244, 214, 132);
+    background-color: rgb(196, 150, 58);
+}
+.fishing-start:hover {
+    background-color: rgb(220, 172, 72);
+}
+.fishing-start__title {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(28, 20, 8);
+}
+.fishing-start__sub {
+    margin: 1px 0 0 0;
+    padding: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(52, 38, 14);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.fishing-start--running {
+    border-color: rgb(240, 150, 130);
+    background-color: rgb(150, 52, 40);
+}
+.fishing-start--running:hover {
+    background-color: rgb(176, 64, 48);
+}
+.fishing-start--running .fishing-start__title,
+.fishing-start--running .fishing-start__sub {
+    color: rgb(255, 236, 228);
+}
+.fishing-start--blocked {
+    border-color: rgba(255, 255, 255, 0.15);
+    background-color: rgb(46, 48, 54);
+}
+.fishing-start--blocked:hover {
+    background-color: rgb(52, 54, 60);
+}
+.fishing-start--blocked .fishing-start__title {
+    color: rgb(170, 172, 180);
+    font-size: 15px;
+}
+.fishing-start--blocked .fishing-start__sub {
+    color: rgb(226, 150, 90);
+}
+.fishing__areas--header {
+    max-width: 990px;
+}
+.fishing__areas--header .fishing-area {
+    width: 157px;
+}
+.fishing-spot__rod {
+    font-size: 11px;
+}
+.fishing-spot--on {
+    border-color: rgb(255, 255, 255);
+    background-color: rgba(8, 9, 12, 0.9);
+}
+/* Not owned at all: the rod name in red. (Owned but not equipped stays orange.) */
+.fishing-spot--missing .fishing-spot__rod {
+    color: rgb(236, 92, 80);
+}
+
+/* Settings, readable at every resolution: the list scrolls in the whole panel (it was capped at
+   80% of it, hiding the rest behind empty space), dropdowns have a fixed height with their text
+   centred (a 100% height on auto collapsed it to a few pixels), and labels are a size up. */
+.settings-panel__scroll {
+    max-height: none;
+    flex-shrink: 1;
+}
+.settings-panel__section {
+    font-size: 11px;
+}
+.settings-panel__field > .unity-base-field__label {
+    font-size: 13px;
+    color: rgb(190, 194, 190);
+}
+.settings-panel__field > .unity-base-field__input {
+    height: 32px;
+    min-height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    padding-right: 6px;
+}
+.settings-panel__field .unity-base-popup-field__text {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.settings-panel__toggle {
+    margin: 5px 0;
+}
+.settings-panel__toggle > .unity-base-field__label {
+    min-width: 0;
+    flex-grow: 1;
+    font-size: 13px;
+    color: rgb(207, 208, 199);
+}
+.settings-panel__scroll .sound-panel__note {
+    font-size: 12px;
+}
+/* The dropdown text gets a full line of height, and every checkbox lines up on the right. */
+.settings-panel__field .unity-base-popup-field__text {
+    min-height: 20px;
+}
+.settings-panel__toggle {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.settings-panel__toggle > .unity-base-field__label {
+    width: auto;
+    flex-basis: 0;
+}
+.settings-panel__toggle > .unity-base-field__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: auto;
+    min-width: 24px;
+    margin-right: 6px;
+}

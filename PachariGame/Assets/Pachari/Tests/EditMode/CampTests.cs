@@ -18,29 +18,28 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void LayoutHasFourSeatsTwoInFront()
+        public void FourSeatsSurroundTheFireTwoInFront()
         {
-            var layout = LoadLayout();
-            Assert.AreEqual(4, layout.seats.Length);
-            CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3 }, layout.seats.Select(s => s.index));
-            Assert.AreEqual(2, layout.seats.Count(s => s.front));
-            // Front-row seats are lower on screen than the back row.
-            float backY = layout.seats.Where(s => !s.front).Max(s => s.pos[1]);
-            float frontY = layout.seats.Where(s => s.front).Min(s => s.pos[1]);
-            Assert.Greater(frontY, backY);
-        }
-
-        [Test]
-        public void SeatsSurroundTheFire()
-        {
-            var layout = LoadLayout();
-            Assert.That(layout.fire[0], Is.InRange(0.4f, 0.6f));
-            Assert.AreEqual(2, layout.seats.Count(s => s.pos[0] < layout.fire[0]));
-            Assert.AreEqual(2, layout.seats.Count(s => s.pos[0] > layout.fire[0]));
-            foreach (var s in layout.seats)
             {
-                Assert.That(s.pos[0], Is.InRange(0f, 1f));
-                Assert.That(s.pos[1], Is.InRange(0f, 1f));
+                var layout = LoadLayout();
+                Assert.AreEqual(4, layout.seats.Length);
+                CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3 }, layout.seats.Select(s => s.index));
+                Assert.AreEqual(2, layout.seats.Count(s => s.front));
+                // Front-row seats are lower on screen than the back row.
+                float backY = layout.seats.Where(s => !s.front).Max(s => s.pos[1]);
+                float frontY = layout.seats.Where(s => s.front).Min(s => s.pos[1]);
+                Assert.Greater(frontY, backY);
+            }
+            {
+                var layout = LoadLayout();
+                Assert.That(layout.fire[0], Is.InRange(0.4f, 0.6f));
+                Assert.AreEqual(2, layout.seats.Count(s => s.pos[0] < layout.fire[0]));
+                Assert.AreEqual(2, layout.seats.Count(s => s.pos[0] > layout.fire[0]));
+                foreach (var s in layout.seats)
+                {
+                    Assert.That(s.pos[0], Is.InRange(0f, 1f));
+                    Assert.That(s.pos[1], Is.InRange(0f, 1f));
+                }
             }
         }
 
@@ -100,38 +99,37 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void FlamesLeanWithTheSway()
+        public void FlamesLeanWithTheSwayAndStayCentredWithout()
         {
-            float MeanX(float sway)
             {
-                using var fire = new PixelFire(seed: 4);
-                for (int i = 0; i < 30; i++) fire.Step(0.8f, sway);
-                var px = fire.Texture.GetPixels32();
+                float MeanX(float sway)
+                {
+                    using var fire = new PixelFire(seed: 4);
+                    for (int i = 0; i < 30; i++) fire.Step(0.8f, sway);
+                    var px = fire.Texture.GetPixels32();
+                    double sum = 0;
+                    int n = 0;
+                    for (int y = 20; y < fire.FlameHeight; y++) // upper part of the flame
+                    for (int x = 0; x < fire.Width; x++)
+                        if (px[y * fire.Width + x].a > 0) { sum += x; n++; }
+                    return n == 0 ? fire.Width / 2f : (float)(sum / n);
+                }
+                Assert.Greater(MeanX(1f), MeanX(-1f) + 2f);
+            }
+            {
+                using var fire = new PixelFire(seed: 6);
                 double sum = 0;
                 int n = 0;
-                for (int y = 20; y < fire.FlameHeight; y++) // upper part of the flame
-                for (int x = 0; x < fire.Width; x++)
-                    if (px[y * fire.Width + x].a > 0) { sum += x; n++; }
-                return n == 0 ? fire.Width / 2f : (float)(sum / n);
+                for (int i = 0; i < 60; i++)
+                {
+                    fire.Step(0.8f, 0f);
+                    var px = fire.Texture.GetPixels32();
+                    for (int y = 10; y < fire.FlameHeight; y++)
+                    for (int x = 0; x < fire.Width; x++)
+                        if (px[y * fire.Width + x].a > 0) { sum += x; n++; }
+                }
+                Assert.That(sum / n, Is.EqualTo((fire.Width - 1) / 2.0).Within(1.5), "no drift to one side");
             }
-            Assert.Greater(MeanX(1f), MeanX(-1f) + 2f);
-        }
-
-        [Test]
-        public void FlameStaysCentredWithoutSway()
-        {
-            using var fire = new PixelFire(seed: 6);
-            double sum = 0;
-            int n = 0;
-            for (int i = 0; i < 60; i++)
-            {
-                fire.Step(0.8f, 0f);
-                var px = fire.Texture.GetPixels32();
-                for (int y = 10; y < fire.FlameHeight; y++)
-                for (int x = 0; x < fire.Width; x++)
-                    if (px[y * fire.Width + x].a > 0) { sum += x; n++; }
-            }
-            Assert.That(sum / n, Is.EqualTo((fire.Width - 1) / 2.0).Within(1.5), "no drift to one side");
         }
 
         [Test]
@@ -250,39 +248,39 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void FireSideIsLitAndFarSideShaded()
+        public void FireLightsFacesAndRimsTurnedBacks()
         {
-            var sprite = Disc();
-            using var lit = FireLighting.Build(sprite, new Vector2(1, 0), facesFire: true); // fire to the right
-            Assert.Greater(SumAlpha(lit.Light, 10, 16), SumAlpha(lit.Light, 0, 6), "lit on the fire side");
-            Assert.Greater(SumAlpha(lit.Shadow, 0, 6), SumAlpha(lit.Shadow, 10, 16), "shaded on the far side");
-            var src = sprite.GetPixels32();
-            var light = lit.Light.GetPixels32();
-            var shadow = lit.Shadow.GetPixels32();
-            for (int i = 0; i < src.Length; i++)
             {
-                if (src[i].a != 0) continue;
-                Assert.AreEqual(0, light[i].a, "no light outside the sprite");
-                Assert.AreEqual(0, shadow[i].a, "no shadow outside the sprite");
+                var sprite = Disc();
+                using var lit = FireLighting.Build(sprite, new Vector2(1, 0), facesFire: true); // fire to the right
+                Assert.Greater(SumAlpha(lit.Light, 10, 16), SumAlpha(lit.Light, 0, 6), "lit on the fire side");
+                Assert.Greater(SumAlpha(lit.Shadow, 0, 6), SumAlpha(lit.Shadow, 10, 16), "shaded on the far side");
+                var src = sprite.GetPixels32();
+                var light = lit.Light.GetPixels32();
+                var shadow = lit.Shadow.GetPixels32();
+                for (int i = 0; i < src.Length; i++)
+                {
+                    if (src[i].a != 0) continue;
+                    Assert.AreEqual(0, light[i].a, "no light outside the sprite");
+                    Assert.AreEqual(0, shadow[i].a, "no shadow outside the sprite");
+                }
+                Assert.LessOrEqual(shadow.Max(p => p.a), Mathf.CeilToInt(FireLighting.ShadowStrength * 255),
+                    "shadows never go fully dark");
+                Object.DestroyImmediate(sprite);
             }
-            Assert.LessOrEqual(shadow.Max(p => p.a), Mathf.CeilToInt(FireLighting.ShadowStrength * 255),
-                "shadows never go fully dark");
-            Object.DestroyImmediate(sprite);
+            {
+                var sprite = Disc();
+                using var lit = FireLighting.Build(sprite, new Vector2(1, 0), facesFire: false);
+                var light = lit.Light.GetPixels32();
+                var shadow = lit.Shadow.GetPixels32();
+                int centre = 8 * 16 + 7;
+                Assert.AreEqual(0, light[centre].a, "middle of the back stays unlit");
+                Assert.Greater(shadow[centre].a, 0, "and is in shadow");
+                Assert.Greater(SumAlpha(lit.Light, 12, 16), 0, "rim on the fire side");
+                Assert.AreEqual(0, SumAlpha(lit.Light, 0, 4), "no light on the far edge");
+                Object.DestroyImmediate(sprite);
+            }
         }
 
-        [Test]
-        public void BackTurnedToTheFireGetsARimLight()
-        {
-            var sprite = Disc();
-            using var lit = FireLighting.Build(sprite, new Vector2(1, 0), facesFire: false);
-            var light = lit.Light.GetPixels32();
-            var shadow = lit.Shadow.GetPixels32();
-            int centre = 8 * 16 + 7;
-            Assert.AreEqual(0, light[centre].a, "middle of the back stays unlit");
-            Assert.Greater(shadow[centre].a, 0, "and is in shadow");
-            Assert.Greater(SumAlpha(lit.Light, 12, 16), 0, "rim on the fire side");
-            Assert.AreEqual(0, SumAlpha(lit.Light, 0, 4), "no light on the far edge");
-            Object.DestroyImmediate(sprite);
-        }
     }
 }

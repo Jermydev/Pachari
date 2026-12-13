@@ -66,14 +66,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void NewProfileHasADefaultTown()
-        {
-            var session = GameSession.CreateNew(0, "T", T0);
-            Assert.AreEqual(1, session.Town.GetLevel("inn"));
-            Assert.AreEqual(0, session.Town.GetLevel("library"));
-        }
-
-        [Test]
         public void SetLevelClampsAndReportsChanges()
         {
             var town = new TownState();
@@ -152,7 +144,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void SaveWithoutATownGetsTheDefaultTown()
+        public void NewProfilesAndOldSavesGetTheDefaultTown()
         {
             var data = GameSession.CreateNew(0, "T", T0).ToSaveData(T0);
             data.town = null;
@@ -175,6 +167,10 @@ namespace Pachari.Tests
             var oldSession = GameSession.FromSave(1, old, null);
             Assert.AreEqual(1, oldSession.Town.GetLevel("inn"));
             Assert.AreEqual(0, oldSession.Town.GetLevel("market"));
+
+            var session = GameSession.CreateNew(0, "T", T0);
+            Assert.AreEqual(1, session.Town.GetLevel("inn"));
+            Assert.AreEqual(0, session.Town.GetLevel("library"));
         }
 
         [Test]

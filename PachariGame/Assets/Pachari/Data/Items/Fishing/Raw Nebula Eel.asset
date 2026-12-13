@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Nebula Eel
   rarity: 
   description: A fish from Starfall Lagoon.
-  baseValue: 93
+  baseValue: 83
   icon: {fileID: 2800000, guid: ac5bae1a5be159f44a3f5a698126cfa3, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

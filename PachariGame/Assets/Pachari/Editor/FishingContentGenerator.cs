@@ -10,10 +10,11 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// Fishing by area and rod. Each fishing area (a creek, a pond, a river, the coast, a cave pool, the
-    /// open sea, a starlit lagoon) is a cast action with a catch table for every rod tier: better rods
-    /// reach that water's bigger fish and stop catching its smallest, with less junk and more rare finds
-    /// (trophy fish, valuables, rare gear and chests). Baits change the odds; rods set the wait between
+    /// Fishing by water, spot and rod. Twelve waters (a creek up to an abyssal trench) each have shallows
+    /// and a deep spot, and every spot needs a rod tier: rod N fishes water N's shallows and water N-1's
+    /// deep, so each new rod opens two spots. Each spot has a catch table for its rod and every better one:
+    /// better rods reach its bigger fish, with less junk and more rare finds (trophy fish, valuables, rare
+    /// gear and chests), and the deep has more of those. Baits change the odds; rods set the wait between
     /// bites. Fish XP is tuned here so Fishing keeps the gathering pace in BalanceTests.
     /// Safe to run again: it updates what exists and only creates what is missing.
     /// </summary>
@@ -62,81 +63,158 @@ namespace Pachari.Editor
         // --- Fish ---------------------------------------------------------------------------------
 
         // Every fish and the Fishing level it belongs to. A name means a new fish (its icon is a placeholder
-        // until it is painted); no name means the fish already exists.
+        // until it is painted); no name means the fish already exists. A water's shallows fish sit a little
+        // above its rod's level, so they pay a bit more XP than the deep spot the same rod opens upstream.
         private static readonly (string id, int level, string name, int hue)[] Fish =
         {
             // Willow Creek
             ("raw_minnow", 1, null, 0), ("raw_stickleback", 3, "Raw Stickleback", 95), ("raw_perch", 5, null, 0),
-            ("raw_crayfish", 8, "Raw Crayfish", 8), ("raw_trout", 11, null, 0), ("raw_chub", 14, "Raw Chub", 40),
-            ("raw_brook_char", 18, "Raw Brook Char", 20),
+            ("raw_crayfish", 8, "Raw Crayfish", 8), ("raw_trout", 10, null, 0), ("raw_brook_char", 12, "Raw Brook Char", 20),
+            // Mill Pond
+            ("raw_roach", 10, "Raw Roach", 350), ("raw_chub", 12, "Raw Chub", 40), ("raw_rudd", 14, "Raw Rudd", 30),
+            ("raw_bluegill", 15, "Raw Bluegill", 205), ("raw_bream", 17, "Raw Bream", 50), ("raw_carp", 20, null, 0),
             // Lily Pond
-            ("raw_bluegill", 10, "Raw Bluegill", 205), ("raw_carp", 15, null, 0), ("raw_bass", 20, null, 0),
-            ("raw_tench", 25, "Raw Tench", 75), ("raw_koi", 32, "Raw Koi", 25), ("raw_catfish", 42, null, 0),
+            ("raw_pumpkinseed", 17, "Raw Pumpkinseed", 25), ("raw_bass", 19, null, 0), ("raw_tench", 22, "Raw Tench", 75),
+            ("raw_koi", 24, "Raw Koi", 25), ("raw_catfish", 26, null, 0), ("raw_gar", 28, "Raw Gar", 100),
             // Rushing River
-            ("raw_grayling", 21, "Raw Grayling", 230), ("raw_eel", 27, null, 0), ("raw_salmon", 35, null, 0),
-            ("raw_pike", 48, null, 0), ("raw_sturgeon", 57, null, 0), ("raw_taimen", 64, "Raw Taimen", 0),
+            ("raw_grayling", 26, "Raw Grayling", 230), ("raw_dace", 28, "Raw Dace", 210), ("raw_eel", 30, null, 0),
+            ("raw_salmon", 31, null, 0), ("raw_pike", 33, null, 0), ("raw_steelhead", 35, "Raw Steelhead", 220),
+            // Misty Falls
+            ("raw_whitefish", 33, "Raw Whitefish", 190), ("raw_cutthroat", 35, "Raw Cutthroat Trout", 10), ("raw_stone_loach", 37, "Raw Stone Loach", 40),
+            ("raw_sturgeon", 38, null, 0), ("raw_taimen", 40, "Raw Taimen", 0), ("raw_mistfin", 42, "Raw Mistfin", 180),
             // Sunlit Coast
-            ("raw_sardine", 30, null, 0), ("raw_herring", 33, null, 0), ("raw_mackerel", 37, null, 0),
-            ("raw_cod", 41, null, 0), ("raw_snapper", 47, null, 0), ("raw_halibut", 54, null, 0),
+            ("raw_sardine", 40, null, 0), ("raw_herring", 42, null, 0), ("raw_mackerel", 45, null, 0),
+            ("raw_cod", 46, null, 0), ("raw_snapper", 48, null, 0), ("raw_halibut", 50, null, 0),
             // Glowmoss Grotto
-            ("raw_cavefish", 45, "Raw Blind Cavefish", 300), ("raw_lanternfish", 52, "Raw Lanternfish", 160),
-            ("raw_crystal_shrimp", 58, "Raw Crystal Shrimp", 185), ("raw_anglerfish", 66, null, 0), ("raw_gloomfin", 82, null, 0),
+            ("raw_cavefish", 48, "Raw Blind Cavefish", 300), ("raw_lanternfish", 50, "Raw Lanternfish", 160), ("raw_crystal_shrimp", 52, "Raw Crystal Shrimp", 185),
+            ("raw_anglerfish", 53, null, 0), ("raw_gloomfin", 55, null, 0), ("raw_glow_crab", 57, "Raw Glow Crab", 150),
+            // Kelp Forest
+            ("raw_kelp_bass", 55, "Raw Kelp Bass", 120), ("raw_sea_bream", 57, "Raw Sea Bream", 340), ("raw_wrasse", 60, "Raw Wrasse", 280),
+            ("raw_lobster", 61, "Raw Lobster", 5), ("raw_sheepshead", 63, "Raw Sheepshead", 60), ("raw_lingcod", 65, "Raw Lingcod", 140),
             // Open Sea
-            ("raw_grouper", 61, null, 0), ("raw_tuna", 65, null, 0), ("raw_marlin", 71, null, 0),
-            ("raw_sailfish", 76, "Raw Sailfish", 215), ("raw_swordfish", 80, null, 0), ("raw_giant_squid", 87, "Raw Giant Squid", 345),
+            ("raw_grouper", 63, null, 0), ("raw_tuna", 65, null, 0), ("raw_mahi_mahi", 67, "Raw Mahi-Mahi", 80),
+            ("raw_marlin", 68, null, 0), ("raw_sailfish", 70, "Raw Sailfish", 215), ("raw_swordfish", 73, null, 0),
+            // Coral Reef
+            ("raw_parrotfish", 70, "Raw Parrotfish", 170), ("raw_angelfish", 72, "Raw Angelfish", 55), ("raw_triggerfish", 75, "Raw Triggerfish", 260),
+            ("raw_barracuda", 76, "Raw Barracuda", 200), ("raw_moray_eel", 78, "Raw Moray Eel", 90), ("raw_reef_shark", 81, "Raw Reef Shark", 215),
             // Starfall Lagoon
-            ("raw_moonray", 80, null, 0), ("raw_stormfin", 85, null, 0), ("raw_comet_carp", 90, "Raw Comet Carp", 50),
-            ("raw_starscale", 95, null, 0), ("raw_nebula_eel", 98, "Raw Nebula Eel", 275),
+            ("raw_moonray", 78, null, 0), ("raw_stormfin", 80, null, 0), ("raw_comet_carp", 83, "Raw Comet Carp", 50),
+            ("raw_starscale", 85, null, 0), ("raw_nebula_eel", 87, "Raw Nebula Eel", 275), ("raw_aurora_fish", 89, "Raw Aurora Fish", 300),
+            // Abyssal Trench
+            ("raw_gulper_eel", 87, "Raw Gulper Eel", 260), ("raw_giant_squid", 89, "Raw Giant Squid", 345), ("raw_viperfish", 91, "Raw Viperfish", 240),
+            ("raw_coelacanth", 92, "Raw Coelacanth", 230), ("raw_frilled_shark", 95, "Raw Frilled Shark", 20), ("raw_abyssal_kraken", 98, "Raw Abyssal Kraken", 320),
         };
         private static readonly Dictionary<string, int> FishLevel = Fish.ToDictionary(f => f.id, f => f.level);
 
-        // --- Areas --------------------------------------------------------------------------------
+        // --- Waters and spots ---------------------------------------------------------------------
 
-        private sealed class Area
+        // Twelve waters, each with two spots. The rods form a chain: rod N fishes water N's shallows and
+        // water N-1's deep spot, so every new rod opens two spots (the Wooden Rod only the first shallows).
+        // Shallows: smaller fish and more junk. Deep: bigger fish, fewer snags, more rare finds and chests.
+        private sealed class Water
         {
-            public string Id, Name, Scene, Description; public int Level, SuitedTier;
-            public string[] Fish, Junk; public (string id, float weight, int minTier)[] Rares;
+            public string Id, Name, Scene, Description;
+            public string[] Shallows, Deep, Junk;
+            public (string id, float weight)[] ShallowRares, DeepRares;
         }
 
-        private static readonly Area[] Areas =
+        private static readonly Water[] Waters =
         {
-            new() { Id = "fishing.creek", Name = "Willow Creek", Level = 1, SuitedTier = 1, Scene = "lake",
+            new() { Id = "creek", Name = "Willow Creek", Scene = "lake",
                 Description = "A clear, shallow creek under the willows. Small fish and easy casting.",
-                Fish = new[] { "raw_minnow", "raw_stickleback", "raw_perch", "raw_crayfish", "raw_trout", "raw_chub", "raw_brook_char" },
+                Shallows = new[] { "raw_minnow", "raw_stickleback", "raw_perch" }, Deep = new[] { "raw_crayfish", "raw_trout", "raw_brook_char" },
                 Junk = new[] { "old_boot", "driftwood", "tangled_line" },
-                Rares = new[] { ("waterlogged_crate", 5f, 2), ("uncut_jade", 3f, 2), ("pearl", 1.5f, 2), ("rainbow_trout", 2f, 3), ("message_in_a_bottle", 1f, 3) } },
-            new() { Id = "fishing.pond", Name = "Lily Pond", Level = 10, SuitedTier = 2, Scene = "marsh",
-                Description = "Still water thick with lily pads. Fat, lazy fish feed in the shade.",
-                Fish = new[] { "raw_bluegill", "raw_carp", "raw_bass", "raw_tench", "raw_koi", "raw_catfish" },
+                ShallowRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f) },
+                DeepRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f), ("pearl", 2f), ("rainbow_trout", 2f), ("message_in_a_bottle", 1f) } },
+            new() { Id = "millpond", Name = "Mill Pond", Scene = "pasture",
+                Description = "A quiet pond behind the old water mill. Roach and rudd shoal under the wheel.",
+                Shallows = new[] { "raw_roach", "raw_chub", "raw_rudd" }, Deep = new[] { "raw_bluegill", "raw_bream", "raw_carp" },
                 Junk = new[] { "old_boot", "rusty_tin", "tangled_line" },
-                Rares = new[] { ("waterlogged_crate", 5f, 2), ("uncut_jade", 3f, 2), ("uncut_amethyst", 3f, 4), ("pearl", 2f, 2), ("golden_koi", 2f, 3) } },
-            new() { Id = "fishing.river", Name = "Rushing River", Level = 20, SuitedTier = 3, Scene = "forest",
+                ShallowRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f) },
+                DeepRares = new[] { ("waterlogged_crate", 5f), ("uncut_amethyst", 3f), ("old_coin", 3f), ("pearl", 2f), ("rainbow_trout", 1f) } },
+            new() { Id = "pond", Name = "Lily Pond", Scene = "marsh",
+                Description = "Still water thick with lily pads. Fat, lazy fish feed in the shade.",
+                Shallows = new[] { "raw_pumpkinseed", "raw_bass", "raw_tench" }, Deep = new[] { "raw_koi", "raw_catfish", "raw_gar" },
+                Junk = new[] { "old_boot", "rusty_tin", "tangled_line" },
+                ShallowRares = new[] { ("waterlogged_crate", 5f), ("uncut_jade", 3f), ("pearl", 2f) },
+                DeepRares = new[] { ("waterlogged_crate", 4f), ("uncut_amethyst", 3f), ("pearl", 2f), ("golden_koi", 2f), ("silver_locket", 1f) } },
+            new() { Id = "river", Name = "Rushing River", Scene = "forest",
                 Description = "Cold, fast water through the forest. Salmon run here, and pike wait in the pools.",
-                Fish = new[] { "raw_grayling", "raw_eel", "raw_salmon", "raw_pike", "raw_sturgeon", "raw_taimen" },
+                Shallows = new[] { "raw_grayling", "raw_dace", "raw_eel" }, Deep = new[] { "raw_salmon", "raw_pike", "raw_steelhead" },
                 Junk = new[] { "driftwood", "old_boot", "tangled_line" },
-                Rares = new[] { ("waterlogged_crate", 4f, 3), ("sunken_chest", 3f, 5), ("uncut_amethyst", 3f, 3), ("uncut_topaz", 3f, 5), ("ghost_pike", 2f, 5), ("message_in_a_bottle", 2f, 4) } },
-            new() { Id = "fishing.coast", Name = "Sunlit Coast", Level = 30, SuitedTier = 4, Scene = "lake",
+                ShallowRares = new[] { ("waterlogged_crate", 4f), ("uncut_amethyst", 3f), ("message_in_a_bottle", 2f) },
+                DeepRares = new[] { ("waterlogged_crate", 3f), ("sunken_chest", 3f), ("uncut_topaz", 3f), ("ghost_pike", 2f), ("message_in_a_bottle", 2f) } },
+            new() { Id = "falls", Name = "Misty Falls", Scene = "peaks",
+                Description = "A waterfall in the mountains, its pool always half hidden in spray. Old, wary fish live under it.",
+                Shallows = new[] { "raw_whitefish", "raw_cutthroat", "raw_stone_loach" }, Deep = new[] { "raw_sturgeon", "raw_taimen", "raw_mistfin" },
+                Junk = new[] { "driftwood", "old_boot", "tangled_line" },
+                ShallowRares = new[] { ("waterlogged_crate", 4f), ("uncut_topaz", 3f), ("pearl", 2f) },
+                DeepRares = new[] { ("sunken_chest", 4f), ("uncut_topaz", 3f), ("uncut_sapphire", 2f), ("ghost_pike", 1.5f) } },
+            new() { Id = "coast", Name = "Sunlit Coast", Scene = "lake",
                 Description = "Warm shallows off the beach. Shoals of sea fish, and whatever the tide brings in.",
-                Fish = new[] { "raw_sardine", "raw_herring", "raw_mackerel", "raw_cod", "raw_snapper", "raw_halibut" },
+                Shallows = new[] { "raw_sardine", "raw_herring", "raw_mackerel" }, Deep = new[] { "raw_cod", "raw_snapper", "raw_halibut" },
                 Junk = new[] { "seaweed", "rusty_tin", "old_boot" },
-                Rares = new[] { ("sunken_chest", 4f, 4), ("pearl", 4f, 4), ("message_in_a_bottle", 3f, 4), ("uncut_topaz", 3f, 4), ("uncut_sapphire", 3f, 6), ("pearlfish", 2f, 5), ("barnacled_chest", 2f, 7) } },
-            new() { Id = "fishing.grotto", Name = "Glowmoss Grotto", Level = 45, SuitedTier = 6, Scene = "geode",
+                ShallowRares = new[] { ("pearl", 4f), ("message_in_a_bottle", 3f), ("uncut_topaz", 3f) },
+                DeepRares = new[] { ("sunken_chest", 4f), ("pearl", 3f), ("uncut_sapphire", 3f), ("pearlfish", 2f), ("barnacled_chest", 1.5f) } },
+            new() { Id = "grotto", Name = "Glowmoss Grotto", Scene = "geode",
                 Description = "A still pool deep in a cave, lit by glowing moss. Pale, strange fish live in the dark.",
-                Fish = new[] { "raw_cavefish", "raw_lanternfish", "raw_crystal_shrimp", "raw_anglerfish", "raw_gloomfin" },
+                Shallows = new[] { "raw_cavefish", "raw_lanternfish", "raw_crystal_shrimp" }, Deep = new[] { "raw_anglerfish", "raw_gloomfin", "raw_glow_crab" },
                 Junk = new[] { "rusty_tin", "driftwood", "tangled_line" },
-                Rares = new[] { ("sunken_chest", 4f, 6), ("uncut_sapphire", 3f, 6), ("uncut_emerald", 3f, 8), ("albino_cavefish", 2f, 7), ("abyssal_coffer", 1.5f, 9), ("uncut_diamond", 1f, 11) } },
-            new() { Id = "fishing.sea", Name = "Open Sea", Level = 60, SuitedTier = 8, Scene = "lake",
+                ShallowRares = new[] { ("sunken_chest", 3f), ("uncut_sapphire", 3f) },
+                DeepRares = new[] { ("sunken_chest", 3f), ("uncut_emerald", 3f), ("albino_cavefish", 2f), ("abyssal_coffer", 1f) } },
+            new() { Id = "kelp", Name = "Kelp Forest", Scene = "lake",
+                Description = "Tall kelp sways under the waves off a rocky shore. Lobsters hide among the holdfasts.",
+                Shallows = new[] { "raw_kelp_bass", "raw_sea_bream", "raw_wrasse" }, Deep = new[] { "raw_lobster", "raw_sheepshead", "raw_lingcod" },
+                Junk = new[] { "seaweed", "rusty_tin", "tangled_line" },
+                ShallowRares = new[] { ("pearl", 4f), ("sunken_chest", 3f), ("uncut_emerald", 2f) },
+                DeepRares = new[] { ("barnacled_chest", 3f), ("uncut_emerald", 3f), ("black_pearl", 2f), ("pearlfish", 1.5f) } },
+            new() { Id = "sea", Name = "Open Sea", Scene = "lake",
                 Description = "Deep blue water far from land. Big game fish, and wrecks on the sea floor.",
-                Fish = new[] { "raw_grouper", "raw_tuna", "raw_marlin", "raw_sailfish", "raw_swordfish", "raw_giant_squid" },
+                Shallows = new[] { "raw_grouper", "raw_tuna", "raw_mahi_mahi" }, Deep = new[] { "raw_marlin", "raw_sailfish", "raw_swordfish" },
                 Junk = new[] { "seaweed", "rusty_tin", "old_boot" },
-                Rares = new[] { ("barnacled_chest", 4f, 8), ("pearl", 4f, 8), ("black_pearl", 3f, 8), ("message_in_a_bottle", 3f, 8), ("uncut_ruby", 2f, 9), ("kraken_tentacle", 2f, 9), ("abyssal_coffer", 1.5f, 10) } },
-            new() { Id = "fishing.lagoon", Name = "Starfall Lagoon", Level = 80, SuitedTier = 11, Scene = "marsh",
+                ShallowRares = new[] { ("barnacled_chest", 3f), ("pearl", 4f), ("message_in_a_bottle", 3f) },
+                DeepRares = new[] { ("barnacled_chest", 4f), ("black_pearl", 3f), ("uncut_ruby", 2f), ("kraken_tentacle", 2f), ("abyssal_coffer", 1f) } },
+            new() { Id = "reef", Name = "Coral Reef", Scene = "garden",
+                Description = "A bright reef in clear warm water, crowded with colourful fish and the things that hunt them.",
+                Shallows = new[] { "raw_parrotfish", "raw_angelfish", "raw_triggerfish" }, Deep = new[] { "raw_barracuda", "raw_moray_eel", "raw_reef_shark" },
+                Junk = new[] { "seaweed", "rusty_tin", "old_boot" },
+                ShallowRares = new[] { ("pearl", 4f), ("black_pearl", 2f), ("uncut_ruby", 2f) },
+                DeepRares = new[] { ("barnacled_chest", 4f), ("uncut_ruby", 3f), ("black_pearl", 3f), ("abyssal_coffer", 1.5f) } },
+            new() { Id = "lagoon", Name = "Starfall Lagoon", Scene = "marsh",
                 Description = "A lagoon where a star once fell. The water glows at night, and so do the fish.",
-                Fish = new[] { "raw_moonray", "raw_stormfin", "raw_comet_carp", "raw_starscale", "raw_nebula_eel" },
+                Shallows = new[] { "raw_moonray", "raw_stormfin", "raw_comet_carp" }, Deep = new[] { "raw_starscale", "raw_nebula_eel", "raw_aurora_fish" },
                 Junk = new[] { "seaweed", "driftwood", "tangled_line" },
-                Rares = new[] { ("abyssal_coffer", 3f, 11), ("barnacled_chest", 3f, 11), ("black_pearl", 3f, 11), ("uncut_diamond", 2f, 11), ("comet_koi", 2f, 12) } },
+                ShallowRares = new[] { ("barnacled_chest", 3f), ("black_pearl", 3f), ("uncut_diamond", 1.5f) },
+                DeepRares = new[] { ("abyssal_coffer", 3f), ("black_pearl", 3f), ("uncut_diamond", 2f), ("comet_koi", 2f) } },
+            new() { Id = "trench", Name = "Abyssal Trench", Scene = "caldera",
+                Description = "Black water above a crack in the sea floor. Whatever lives down there has never seen light.",
+                Shallows = new[] { "raw_gulper_eel", "raw_giant_squid", "raw_viperfish" }, Deep = new[] { "raw_coelacanth", "raw_frilled_shark", "raw_abyssal_kraken" },
+                Junk = new[] { "seaweed", "rusty_tin", "tangled_line" },
+                ShallowRares = new[] { ("abyssal_coffer", 3f), ("black_pearl", 3f), ("uncut_diamond", 2f) },
+                DeepRares = new[] { ("abyssal_coffer", 4f), ("uncut_diamond", 3f), ("kraken_tentacle", 2f), ("comet_koi", 1f) } },
         };
 
+        /// <summary>One place to cast: a water's shallows or its deep spot, and the rod tier it needs.</summary>
+        private sealed class Spot
+        {
+            public Water Water; public bool Deep; public int Tier;
+            public int Level => Rods[Tier - 1].Level;
+            // The shallows keep the water's old action id, so saves that were fishing there still resume.
+            public string Id => Deep ? $"fishing.{Water.Id}.deep" : $"fishing.{Water.Id}";
+            public string Name => $"{Water.Name} {(Deep ? "Deep" : "Shallows")}";
+            public string AssetName => Deep ? $"Fish {Water.Name} Deep" : $"Fish {Water.Name}";
+            public string[] Fish => Deep ? Water.Deep : Water.Shallows;
+            public (string id, float weight)[] Rares => Deep ? Water.DeepRares : Water.ShallowRares;
+            public string Description => Water.Description + (Deep
+                ? " Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests."
+                : " Wade in along the bank: the water's smaller fish, and a little more junk.");
+        }
+
+        private static readonly Spot[] Spots = Waters.SelectMany((water, k) => new[]
+        {
+            new Spot { Water = water, Deep = false, Tier = k + 1 },
+            new Spot { Water = water, Deep = true, Tier = k + 2 },
+        }).ToArray();
         // --- Finds --------------------------------------------------------------------------------
 
         // Junk: (id, name, value, description).
@@ -263,26 +341,24 @@ namespace Pachari.Editor
         }
 
         /// <summary>
-        /// What rod <paramref name="rodIndex"/> catches in an area: the area's fish it reaches (up to 8 levels
-        /// above the rod, 4 for the Wooden Rod), minus the ones far below it (28 levels), keeping at least two;
-        /// the rod's junk share split over the area's junk; its rare share over the area's rare finds it can reach.
+        /// What rod <paramref name="rodIndex"/> catches at a spot it can fish (its tier or higher): the spot's
+        /// fish it reaches (up to 8 levels above the rod, 2 for the Wooden Rod), minus the ones far below it
+        /// (28 levels), keeping at least two; the rod's junk share split over the water's junk (less in the
+        /// deep); its rare share over the spot's rare finds (much more in the deep).
         /// </summary>
-        private static List<Line> BuildTable(Area area, int rodIndex, IReadOnlyDictionary<string, int> fishXp)
+        private static List<Line> BuildTable(Spot spot, int rodIndex, IReadOnlyDictionary<string, int> fishXp)
         {
             var rod = Rods[rodIndex];
-            int tier = rodIndex + 1;
             int reach = rod.Level + (rodIndex == 0 ? 2 : 8);
-            var pool = area.Fish.OrderBy(id => FishLevel[id]).ToList();
+            var pool = spot.Fish.OrderBy(id => FishLevel[id]).ToList();
             var reachable = pool.Where(id => FishLevel[id] <= reach).ToList();
             if (reachable.Count == 0) reachable = pool.Take(1).ToList();
             var window = reachable.Where(id => FishLevel[id] >= rod.Level - 28).ToList();
             if (window.Count < 2) window = reachable.Skip(Math.Max(0, reachable.Count - 2)).ToList();
 
-            var rares = area.Rares.Where(r => tier >= r.minTier).ToList();
-            float rareShare = rares.Count > 0 ? rod.Rare : 0;
-            // Any rod can fish any water, but one below the water's tier mostly snags junk:
-            // 12% more junk per tier short, up to 80%, so it never out-earns the rod the water suits.
-            float junkShare = Mathf.Min(80f, rod.Junk + 12f * Mathf.Max(0, area.SuitedTier - tier));
+            var rares = spot.Rares;
+            float rareShare = rares.Length > 0 ? rod.Rare * (spot.Deep ? 1.5f : .6f) : 0;
+            float junkShare = rod.Junk * (spot.Deep ? .75f : 1f);
             float fishShare = 100f - junkShare - rareShare;
             // Most catches come from the upper-middle of what the rod reaches; the Wooden Rod mostly lands its smallest fish.
             float peak = rodIndex == 0 ? 0f : .62f;
@@ -293,14 +369,14 @@ namespace Pachari.Editor
                 lines.Add(new Line(window[i], Round(fishShare * weights[i] / weightSum), fishXp[window[i]]));
             int smallestXp = fishXp[window[0]], biggestXp = fishXp[window[^1]];
             int junkXp = Mathf.Max(1, Mathf.RoundToInt(smallestXp / 4f));
-            foreach (var junk in area.Junk)
-                lines.Add(new Line(junk, Round(junkShare / area.Junk.Length), junkXp, junk: true));
+            foreach (var junk in spot.Water.Junk)
+                lines.Add(new Line(junk, Round(junkShare / spot.Water.Junk.Length), junkXp, junk: true));
             float rareSum = rares.Sum(r => r.weight);
-            foreach (var rare in rares)
-                lines.Add(new Line(rare.id, Round(rareShare * rare.weight / rareSum), biggestXp, rare: true));
+            if (rareShare > 0)
+                foreach (var rare in rares)
+                    lines.Add(new Line(rare.id, Round(rareShare * rare.weight / rareSum), biggestXp, rare: true));
             return lines;
         }
-
         private static float Round(float percent) => Mathf.Round(percent * 100f) / 100f;
 
         private static double ExpectedXp(List<Line> lines)
@@ -343,17 +419,17 @@ namespace Pachari.Editor
             return best;
         }
 
-        /// <summary>The best XP per second at a level: the best rod the player can hold, in the best water open to them.</summary>
+        /// <summary>The best XP per second at a level: any rod the player can hold, at any spot it can fish.</summary>
         private static double BestRate(int level, IReadOnlyDictionary<string, int> fishXp)
         {
             double best = 0;
-            foreach (var area in Areas)
+            foreach (var spot in Spots)
             {
-                if (area.Level > level) continue;
-                for (int r = 0; r < Rods.Length; r++)
+                if (spot.Level > level) continue;
+                for (int r = spot.Tier - 1; r < Rods.Length; r++)
                 {
                     if (Rods[r].Level > level) continue;
-                    best = Math.Max(best, ExpectedXp(BuildTable(area, r, fishXp)) / BiteSeconds(r));
+                    best = Math.Max(best, ExpectedXp(BuildTable(spot, r, fishXp)) / BiteSeconds(r));
                 }
             }
             return best;
@@ -426,7 +502,9 @@ namespace Pachari.Editor
             foreach (var trophy in Trophies)
                 items[trophy.id] = EnsureItem(trophy.id, trophy.name, trophy.value, "Trophy", trophy.description, items,
                     () => EnsureFishIcon(trophy.id, trophy.hue, trophy: true));
-            var homes = Areas.SelectMany(a => a.Fish.Select(f => (f, a))).GroupBy(p => p.f).ToDictionary(g => g.Key, g => g.First().a);
+            var homes = Spots.SelectMany(s => s.Fish.Select(f => (f, s.Water))).GroupBy(p => p.f).ToDictionary(g => g.Key, g => g.First().Item2);
+            var unhomed = Fish.Where(f => !homes.ContainsKey(f.id)).Select(f => f.id).ToList();
+            if (unhomed.Count > 0) throw new Exception("Fish in no water: " + string.Join(", ", unhomed));
             foreach (var fish in Fish.Where(f => f.name != null))
             {
                 int value = Mathf.Max(1, Mathf.RoundToInt(fish.level * .95f));
@@ -545,31 +623,31 @@ namespace Pachari.Editor
                 EditorUtility.SetDirty(kitRod);
             }
 
-            // Areas: a cast action each, with a catch table for every rod tier that may fish there.
+            // Spots: a cast action each (a water's shallows and its deep spot), needing its rod tier,
+            // with a catch table for that rod and every better one.
             var areaActions = new List<SkillAction>();
-            foreach (var area in Areas)
+            foreach (var spot in Spots)
             {
-                string path = $"{FishingActions}/Fish {area.Name}.asset";
+                string path = $"{FishingActions}/{spot.AssetName}.asset";
                 var action = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
                 if (action == null)
                 {
                     action = ScriptableObject.CreateInstance<SkillAction>();
                     AssetDatabase.CreateAsset(action, path);
-                    log.AppendLine($"new area {area.Name}");
+                    log.AppendLine($"new spot {spot.Name}");
                 }
-                action.EditorInit(area.Id, area.Name, fishing, area.Level, BiteSeconds(area.SuitedTier - 1), 0, null);
-                action.EditorSetRequiredToolTier(1);
+                action.EditorInit(spot.Id, spot.Name, fishing, spot.Level, BiteSeconds(spot.Tier - 1), 0, null);
+                action.EditorSetRequiredToolTier(spot.Tier);
                 action.EditorSetCatchesFromTool(true);
                 action.EditorSetCategory("Waters");
                 var tables = new List<RodCatchTable>();
-                for (int r = 0; r < Rods.Length; r++)
-                    tables.Add(new RodCatchTable(r + 1, BuildTable(area, r, fishXp)
+                for (int r = spot.Tier - 1; r < Rods.Length; r++)
+                    tables.Add(new RodCatchTable(r + 1, BuildTable(spot, r, fishXp)
                         .Select(l => new CatchEntry(Find(l.Id), l.Weight, l.Xp, l.Junk, l.Rare))));
-                action.EditorSetArea(tables, area.Scene, area.Description, area.SuitedTier);
+                action.EditorSetArea(tables, spot.Water.Scene, spot.Description, spot.Tier, spot.Water.Name, spot.Deep);
                 EditorUtility.SetDirty(action);
                 areaActions.Add(action);
             }
-
             // Fishing: the areas, then the bait recipes; the rods in tier order, then the baits, in its gear list.
             var keep = new HashSet<SkillAction>(areaActions);
             var oldActions = fishing.Actions.Where(a => a != null && !keep.Contains(a)).ToList();
@@ -616,7 +694,7 @@ namespace Pachari.Editor
             AssetDatabase.SaveAssets();
             EnsureBaitSlotIcon();
 
-            // A summary: each area with its first and best rod.
+            // A summary: each spot with its first and best rod.
             foreach (var area in areaActions)
             {
                 foreach (var table in new[] { area.RodTables.First(), area.RodTables.Last() })

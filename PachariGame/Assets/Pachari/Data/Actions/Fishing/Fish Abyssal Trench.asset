@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Fish Abyssal Trench
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: fishing.trench
+  displayName: Abyssal Trench Shallows
+  skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
+  requiredLevel: 85
+  duration: 9.4
+  xp: 0
+  item: {fileID: 0}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Waters
+  requiredToolTier: 12
+  byproducts: []
+  catchesFromTool: 1
+  chanceDrops: []
+  rodTables:
+  - rodTier: 12
+    catches:
+    - item: {fileID: 11400000, guid: 16dc213fe50f77741a62860a16da57cc, type: 2}
+      weight: 25.72
+      xp: 9741
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 914f8ce0693e1a1409bf574ca3866509, type: 2}
+      weight: 35.29
+      xp: 11923
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a6a3f04423d84a6498482b8c4e8c07e5, type: 2}
+      weight: 32.61
+      xp: 14593
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 1.17
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1.17
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1.17
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 1.08
+      xp: 14593
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 1.08
+      xp: 14593
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fd5fc0b30984cb640b0efcdbdb2c1f89, type: 2}
+      weight: 0.72
+      xp: 14593
+      junk: 0
+      rare: 1
+  - rodTier: 13
+    catches:
+    - item: {fileID: 11400000, guid: 16dc213fe50f77741a62860a16da57cc, type: 2}
+      weight: 25.8
+      xp: 9741
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 914f8ce0693e1a1409bf574ca3866509, type: 2}
+      weight: 35.38
+      xp: 11923
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a6a3f04423d84a6498482b8c4e8c07e5, type: 2}
+      weight: 32.7
+      xp: 14593
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 1
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1
+      xp: 2435
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 1.17
+      xp: 14593
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 1.17
+      xp: 14593
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fd5fc0b30984cb640b0efcdbdb2c1f89, type: 2}
+      weight: 0.78
+      xp: 14593
+      junk: 0
+      rare: 1
+  areaScene: caldera
+  areaDescription: 'Black water above a crack in the sea floor. Whatever lives down there has never seen light. Wade in along the bank: the water''s smaller fish, and a little more junk.'
+  suitedRodTier: 12
+  waterName: Abyssal Trench
+  deepSpot: 0

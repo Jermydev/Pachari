@@ -15,8 +15,8 @@ MonoBehaviour:
   id: raw_giant_squid
   displayName: Raw Giant Squid
   rarity: 
-  description: A fish from Open Sea.
-  baseValue: 83
+  description: A fish from Abyssal Trench.
+  baseValue: 85
   icon: {fileID: 2800000, guid: 7d48bbdad6cbf9e41a68334d61dd54ac, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

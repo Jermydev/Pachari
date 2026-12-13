@@ -6,21 +6,6 @@ namespace Pachari.Tests
     public class XpTableTests
     {
         [Test]
-        public void NewSkillStartsAtLevelOne()
-        {
-            Assert.AreEqual(1, XpTable.LevelForXp(0));
-            Assert.AreEqual(0, XpTable.XpForLevel(1));
-        }
-
-        [Test]
-        public void LevelTwoNeedsBaseXp()
-        {
-            Assert.AreEqual((long)XpTable.BaseXp, XpTable.XpForLevel(2));
-            Assert.AreEqual(1, XpTable.LevelForXp((long)XpTable.BaseXp - 1));
-            Assert.AreEqual(2, XpTable.LevelForXp((long)XpTable.BaseXp));
-        }
-
-        [Test]
         public void EveryLevelCostsMoreThanTheLast()
         {
             long previousCost = 0;
@@ -33,7 +18,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void LevelForXpMatchesEveryThreshold()
+        public void LevelsStartAtOneAndMatchEveryThreshold()
         {
             for (int level = 1; level <= XpTable.MaxLevel; level++)
             {
@@ -42,6 +27,13 @@ namespace Pachari.Tests
                 if (level > 1)
                     Assert.AreEqual(level - 1, XpTable.LevelForXp(xp - 1), $"just below {level}");
             }
+
+            Assert.AreEqual(1, XpTable.LevelForXp(0));
+            Assert.AreEqual(0, XpTable.XpForLevel(1));
+
+            Assert.AreEqual((long)XpTable.BaseXp, XpTable.XpForLevel(2));
+            Assert.AreEqual(1, XpTable.LevelForXp((long)XpTable.BaseXp - 1));
+            Assert.AreEqual(2, XpTable.LevelForXp((long)XpTable.BaseXp));
         }
 
         [Test]
@@ -55,12 +47,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void PlayerSkillsCapXpAtMax()
+        public void PlayerSkillsKeepXpBetweenZeroAndMax()
         {
             var skills = new PlayerSkills();
             skills.AddXp("mining", XpTable.MaxXp * 2);
-            Assert.AreEqual(XpTable.MaxXp, skills.GetXp("mining"));
+            Assert.AreEqual(XpTable.MaxXp, skills.GetXp("mining"), "XP stops at the level 99 cap");
             Assert.AreEqual(99, skills.GetLevel("mining"));
+
+            skills.AddXp("cooking", 500);
+            skills.AddXp("cooking", -100);
+            Assert.AreEqual(500, skills.GetXp("cooking"), "negative XP is ignored");
         }
 
         [Test]
@@ -74,13 +70,5 @@ namespace Pachari.Tests
             Assert.AreEqual(2, newLevel);
         }
 
-        [Test]
-        public void PlayerSkillsIgnoreNegativeXp()
-        {
-            var skills = new PlayerSkills();
-            skills.AddXp("cooking", 500);
-            skills.AddXp("cooking", -100);
-            Assert.AreEqual(500, skills.GetXp("cooking"));
-        }
     }
 }

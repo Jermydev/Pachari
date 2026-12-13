@@ -55,7 +55,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void GatheringSkillsHitTheLevelTimeTargets([ValueSource(nameof(GatheringSkills))] string skillId)
+        public void EachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             Assert.IsNotNull(database, "SkillDatabase asset missing");
@@ -68,14 +68,9 @@ namespace Pachari.Tests
                 Assert.That(actualDays, Is.EqualTo(days).Within(days * Tolerance),
                     $"{skill.DisplayName} {from}-{to}: {actualDays:0.00} days, target {days} days");
             }
-        }
-
-        [Test]
-        public void LevelOneTo99TakesAbout30Days([ValueSource(nameof(GatheringSkills))] string skillId)
-        {
-            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            double days = SecondsBetween(database.Get(skillId), 1, 99) / Day;
-            Assert.That(days, Is.EqualTo(30).Within(30 * 0.05), $"{skillId}: {days:0.00} days to 99");
+            // The whole climb is held tighter than each band: 30 days, within 5%.
+            double total = SecondsBetween(skill, 1, 99) / Day;
+            Assert.That(total, Is.EqualTo(30).Within(30 * 0.05), $"{skill.DisplayName}: {total:0.00} days to 99");
         }
 
         [Test]

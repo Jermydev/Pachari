@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Brook Char
   rarity: 
   description: A fish from Willow Creek.
-  baseValue: 17
+  baseValue: 11
   icon: {fileID: 2800000, guid: 302795118ba5487478af13f6fead023e, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Koi
   rarity: 
   description: A fish from Lily Pond.
-  baseValue: 30
+  baseValue: 23
   icon: {fileID: 2800000, guid: ddf9b6c8965f7664f82c94748327d56f, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

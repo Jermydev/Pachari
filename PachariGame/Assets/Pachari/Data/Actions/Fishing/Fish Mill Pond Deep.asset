@@ -1,0 +1,628 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Fish Mill Pond Deep
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: fishing.millpond.deep
+  displayName: Mill Pond Deep
+  skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
+  requiredLevel: 15
+  duration: 5.8
+  xp: 0
+  item: {fileID: 0}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Waters
+  requiredToolTier: 3
+  byproducts: []
+  catchesFromTool: 1
+  chanceDrops: []
+  rodTables:
+  - rodTier: 3
+    catches:
+    - item: {fileID: 11400000, guid: 09a45952f31c94f4f8958f67c10b2c09, type: 2}
+      weight: 24.3
+      xp: 15
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 33.34
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 30.81
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 3.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 3.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 3.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 0.64
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 0.39
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 0.39
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.26
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.13
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 4
+    catches:
+    - item: {fileID: 11400000, guid: 09a45952f31c94f4f8958f67c10b2c09, type: 2}
+      weight: 24.55
+      xp: 15
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 33.68
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 31.12
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 2.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 2.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 2.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 0.86
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 0.51
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 0.51
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.34
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.17
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 5
+    catches:
+    - item: {fileID: 11400000, guid: 09a45952f31c94f4f8958f67c10b2c09, type: 2}
+      weight: 24.8
+      xp: 15
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 34.02
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 31.44
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 2.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 2.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 2.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 1.07
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 0.64
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 0.64
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.43
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.21
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 6
+    catches:
+    - item: {fileID: 11400000, guid: 09a45952f31c94f4f8958f67c10b2c09, type: 2}
+      weight: 24.84
+      xp: 15
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 34.07
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 31.49
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 2
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 2
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 2
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 1.29
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 0.77
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 0.77
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.51
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.26
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 7
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.34
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.21
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 1.5
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 0.9
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 0.9
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.6
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.3
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 8
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.4
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.3
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1.5
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1.5
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1.5
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 1.71
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.03
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.03
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.69
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.34
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 9
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.47
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.38
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1.25
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 1.93
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.16
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.16
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.77
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.39
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 10
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.37
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.26
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1.12
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1.12
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1.12
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 2.14
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.29
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.29
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.86
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.43
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 11
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.27
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.13
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 1
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 2.36
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.41
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.41
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 0.94
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.47
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 12
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.17
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 50.01
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 0.88
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 0.88
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 0.88
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 2.57
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.54
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.54
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 1.03
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.51
+      xp: 17
+      junk: 0
+      rare: 1
+  - rodTier: 13
+    catches:
+    - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+      weight: 40.07
+      xp: 16
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+      weight: 49.88
+      xp: 17
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 0.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 0.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: dd9c918d330bd4f4496254b032cecc87, type: 2}
+      weight: 0.75
+      xp: 4
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: cb877bee7fffbf44e9ca6de9461cb692, type: 2}
+      weight: 2.79
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+      weight: 1.67
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 617845e7b0d1cee43b533d12d684a668, type: 2}
+      weight: 1.67
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 6d97092274133ba48894ae4ca56184c6, type: 2}
+      weight: 1.11
+      xp: 17
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: fade6ea7ab91fc24c98ae2ed06d81ff5, type: 2}
+      weight: 0.56
+      xp: 17
+      junk: 0
+      rare: 1
+  areaScene: pasture
+  areaDescription: 'A quiet pond behind the old water mill. Roach and rudd shoal under the wheel. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
+  suitedRodTier: 3
+  waterName: Mill Pond
+  deepSpot: 1

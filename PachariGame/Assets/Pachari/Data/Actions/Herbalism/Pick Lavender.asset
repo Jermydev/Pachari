@@ -34,3 +34,5 @@ MonoBehaviour:
   areaScene: 
   areaDescription: 
   suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

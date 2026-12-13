@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Fish Coral Reef Deep
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: fishing.reef.deep
+  displayName: Coral Reef Deep
+  skill: {fileID: 11400000, guid: b28d8b7f6f4572f49a7c0f1b9f3a9240, type: 2}
+  requiredLevel: 76
+  duration: 9
+  xp: 0
+  item: {fileID: 0}
+  quantity: 1
+  ingredients: []
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Waters
+  requiredToolTier: 11
+  byproducts: []
+  catchesFromTool: 1
+  chanceDrops: []
+  rodTables:
+  - rodTier: 11
+    catches:
+    - item: {fileID: 11400000, guid: 3b5c763d5c8ce7a49bb812438658fa5e, type: 2}
+      weight: 24.84
+      xp: 2540
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a86f7dddd89ddbc4babac8155bf31a82, type: 2}
+      weight: 34.07
+      xp: 3236
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 22b4100abd55c264e91e0200af689d1f, type: 2}
+      weight: 31.49
+      xp: 5086
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 1
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 1
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 1
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 3a6b87b8948bd0042be37a0b55fd6a8c, type: 2}
+      weight: 2.3
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+      weight: 1.72
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 1.72
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 0.86
+      xp: 5086
+      junk: 0
+      rare: 1
+  - rodTier: 12
+    catches:
+    - item: {fileID: 11400000, guid: 3b5c763d5c8ce7a49bb812438658fa5e, type: 2}
+      weight: 24.78
+      xp: 2540
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a86f7dddd89ddbc4babac8155bf31a82, type: 2}
+      weight: 33.99
+      xp: 3236
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 22b4100abd55c264e91e0200af689d1f, type: 2}
+      weight: 31.41
+      xp: 5086
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 0.88
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 0.88
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 0.88
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 3a6b87b8948bd0042be37a0b55fd6a8c, type: 2}
+      weight: 2.5
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+      weight: 1.88
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 1.88
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 0.94
+      xp: 5086
+      junk: 0
+      rare: 1
+  - rodTier: 13
+    catches:
+    - item: {fileID: 11400000, guid: 3b5c763d5c8ce7a49bb812438658fa5e, type: 2}
+      weight: 24.72
+      xp: 2540
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a86f7dddd89ddbc4babac8155bf31a82, type: 2}
+      weight: 33.9
+      xp: 3236
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: 22b4100abd55c264e91e0200af689d1f, type: 2}
+      weight: 31.33
+      xp: 5086
+      junk: 0
+      rare: 0
+    - item: {fileID: 11400000, guid: a395237d5dce62945bdb107398796f72, type: 2}
+      weight: 0.75
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 09faac0bc24461548b9468dd53a911b6, type: 2}
+      weight: 0.75
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 07fee06c18146ae4ba09ddc07b57d560, type: 2}
+      weight: 0.75
+      xp: 635
+      junk: 1
+      rare: 0
+    - item: {fileID: 11400000, guid: 3a6b87b8948bd0042be37a0b55fd6a8c, type: 2}
+      weight: 2.71
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+      weight: 2.03
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: db5b991ec668104468d695fa5a149c29, type: 2}
+      weight: 2.03
+      xp: 5086
+      junk: 0
+      rare: 1
+    - item: {fileID: 11400000, guid: 192473d4a1062e141b70a94f629e053a, type: 2}
+      weight: 1.02
+      xp: 5086
+      junk: 0
+      rare: 1
+  areaScene: garden
+  areaDescription: 'A bright reef in clear warm water, crowded with colourful fish and the things that hunt them. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
+  suitedRodTier: 11
+  waterName: Coral Reef
+  deepSpot: 1

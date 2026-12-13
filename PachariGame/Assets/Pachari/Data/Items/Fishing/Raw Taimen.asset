@@ -15,8 +15,8 @@ MonoBehaviour:
   id: raw_taimen
   displayName: Raw Taimen
   rarity: 
-  description: A fish from Rushing River.
-  baseValue: 61
+  description: A fish from Misty Falls.
+  baseValue: 38
   icon: {fileID: 2800000, guid: d07fe7bca34c0cc409394a32f76f86dd, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

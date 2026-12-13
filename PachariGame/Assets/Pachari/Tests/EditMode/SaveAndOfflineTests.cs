@@ -159,12 +159,14 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void NoRunningActionGivesNothing()
+        public void NothingRunningGivesNothingAndNoActiveTime()
         {
             var s = GameSession.CreateNew(0, "P", T0);
             var report = ApplyAway(s, TimeSpan.FromHours(5));
             Assert.IsNull(report.Action);
             Assert.AreEqual(0, report.Completions);
+            Assert.AreEqual(OfflineStopReason.NothingRunning, report.StopReason);
+            Assert.AreEqual(TimeSpan.Zero, report.TimeActive);
         }
 
         [Test]
@@ -218,13 +220,5 @@ namespace Pachari.Tests
             finally { Object.DestroyImmediate(crush); }
         }
 
-        [Test]
-        public void NothingRunningHasNoActiveTime()
-        {
-            var s = GameSession.CreateNew(0, "P", T0);
-            var report = ApplyAway(s, TimeSpan.FromHours(2));
-            Assert.AreEqual(OfflineStopReason.NothingRunning, report.StopReason);
-            Assert.AreEqual(TimeSpan.Zero, report.TimeActive);
-        }
     }
 }

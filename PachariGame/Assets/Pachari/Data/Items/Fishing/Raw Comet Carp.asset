@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Comet Carp
   rarity: 
   description: A fish from Starfall Lagoon.
-  baseValue: 86
+  baseValue: 79
   icon: {fileID: 2800000, guid: a8f0596674764144ea1d350b3eac6b2e, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

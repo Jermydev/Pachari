@@ -45,15 +45,11 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void LockedActionCannotStart()
+        public void ActionIsLockedUntilItsRequiredLevel()
         {
             Assert.IsFalse(runner.TryStart(mineCoal));
             Assert.IsNull(runner.Current);
-        }
 
-        [Test]
-        public void ActionUnlocksAtRequiredLevel()
-        {
             skills.AddXp("mining", XpTable.XpForLevel(10));
             Assert.IsTrue(runner.TryStart(mineCoal));
             Assert.AreEqual(mineCoal, runner.Current);

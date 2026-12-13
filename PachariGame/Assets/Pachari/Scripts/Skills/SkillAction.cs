@@ -61,8 +61,12 @@ namespace Pachari.Skills
         [Tooltip("Backdrop picture in Resources/Pachari/Frontier, such as lake.")]
         [SerializeField] private string areaScene;
         [SerializeField, TextArea(1, 3)] private string areaDescription;
-        [Tooltip("The rod tier this water is meant for. Any rod can fish here; weaker ones bring up much more junk.")]
+        [Tooltip("The rod tier this spot is meant for (the tier it needs).")]
         [SerializeField, Min(0)] private int suitedRodTier;
+        [Tooltip("The water this spot is in, such as Willow Creek: its shallows and deep spot share one tile.")]
+        [SerializeField] private string waterName;
+        [Tooltip("The water's deep spot (needs the next rod up); otherwise its shallows.")]
+        [SerializeField] private bool deepSpot;
 
         public string Id => id;
         public string Category => category ?? "";
@@ -83,8 +87,12 @@ namespace Pachari.Skills
         public bool CatchesFromTool => catchesFromTool;
         public string AreaScene => areaScene ?? "";
         public string AreaDescription => PachariLocalization.Get($"action.{id}.description", areaDescription ?? "");
-        /// <summary>The rod tier this water suits; below it, casts bring up much more junk.</summary>
+        /// <summary>The rod tier this spot suits: the tier it needs, or higher.</summary>
         public int SuitedRodTier => Mathf.Max(RequiredToolTier, suitedRodTier);
+        /// <summary>The water a fishing spot is in; its own name when it has none.</summary>
+        public string WaterName => string.IsNullOrEmpty(waterName) ? DisplayName : PachariLocalization.Get($"water.{waterName}", waterName);
+        /// <summary>True for a water's deep spot, false for its shallows.</summary>
+        public bool IsDeepSpot => deepSpot;
         public IReadOnlyList<RodCatchTable> RodTables => rodTables != null ? (IReadOnlyList<RodCatchTable>)rodTables : Array.Empty<RodCatchTable>();
         private static readonly CatchEntry[] NoCatches = Array.Empty<CatchEntry>();
 
@@ -120,11 +128,13 @@ namespace Pachari.Skills
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
         public void EditorSetCatchesFromTool(bool value) => catchesFromTool = value;
-        public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0)
+        public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0,
+            string water = null, bool deep = false)
         {
             rodTables = new List<RodCatchTable>(tables ?? Array.Empty<RodCatchTable>());
             areaScene = scene ?? ""; areaDescription = description ?? "";
             suitedRodTier = Mathf.Max(0, suitedTier);
+            waterName = water ?? ""; deepSpot = deep;
         }
         public void EditorSetChanceDrops(IEnumerable<ChanceDrop> drops) =>
             chanceDrops = new List<ChanceDrop>(drops ?? Array.Empty<ChanceDrop>());

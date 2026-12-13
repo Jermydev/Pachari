@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Tench
   rarity: 
   description: A fish from Lily Pond.
-  baseValue: 24
+  baseValue: 21
   icon: {fileID: 2800000, guid: 0f24305578c915d4ab5a4d6890a6f4ff, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

@@ -21,12 +21,29 @@ MonoBehaviour:
   actionCharacter: {fileID: 2800000, guid: e40972bd786944140b69ef286004b300, type: 3}
   actions:
   - {fileID: 11400000, guid: 8d4ebb08bd5a02a4fb02cf104ec05850, type: 2}
+  - {fileID: 11400000, guid: 4b0323bc777778443acbdce11042fd3a, type: 2}
+  - {fileID: 11400000, guid: 9aef365705082d84da4d9a7e8ef76588, type: 2}
+  - {fileID: 11400000, guid: daa67b8be9cfea946a9745a60c8c97bb, type: 2}
   - {fileID: 11400000, guid: abfd2bb02cecf4b428419beeabbbb43e, type: 2}
+  - {fileID: 11400000, guid: 1f38765099e09f7488cbb2324463dd41, type: 2}
   - {fileID: 11400000, guid: 579be9259d0e0044c9efda9caf396861, type: 2}
+  - {fileID: 11400000, guid: d2e42229c5579da42a03bdf7f23499f8, type: 2}
+  - {fileID: 11400000, guid: fcfe5c37077f8ef41b4bcd6149b393fe, type: 2}
+  - {fileID: 11400000, guid: d713a03b82926814dbf8558b18b12f10, type: 2}
   - {fileID: 11400000, guid: 2c6753a118682544698dab0ca970eae0, type: 2}
+  - {fileID: 11400000, guid: f35b56ca210ed5043915f45bc1e487ca, type: 2}
   - {fileID: 11400000, guid: cd3c425ae131af24a8ed73facdafbd80, type: 2}
+  - {fileID: 11400000, guid: f226b800b6cabaa4a8662e8ac390599c, type: 2}
+  - {fileID: 11400000, guid: 82d64426c4955f546b1090749d4fa437, type: 2}
+  - {fileID: 11400000, guid: fd3b0d0fecd352b47b63a45ee87e2bd5, type: 2}
   - {fileID: 11400000, guid: dedc51fc5a8aa8740b2ef8b8f723633f, type: 2}
+  - {fileID: 11400000, guid: 0599d0fc846422d45a76f211018f6e54, type: 2}
+  - {fileID: 11400000, guid: f89775071fdc0ae479ed59e4d4cef2d8, type: 2}
+  - {fileID: 11400000, guid: e672ab0f2f3bf6346b1502e3d52d2fcf, type: 2}
   - {fileID: 11400000, guid: 012b0951d4f201847b961ba9dc261149, type: 2}
+  - {fileID: 11400000, guid: 28d159b181db899468c90062336f4253, type: 2}
+  - {fileID: 11400000, guid: b2dec607389c8844089043d4c5883347, type: 2}
+  - {fileID: 11400000, guid: 945d795b77533f24c82aa13f26e55f0f, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: fba008f801ab4567b3ba8dcb2bbd7712, type: 2}
   - {fileID: 11400000, guid: feb8a344fc9b4642986b33c9243b97c0, type: 2}

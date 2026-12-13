@@ -15,8 +15,8 @@ MonoBehaviour:
   id: raw_chub
   displayName: Raw Chub
   rarity: 
-  description: A fish from Willow Creek.
-  baseValue: 13
+  description: A fish from Mill Pond.
+  baseValue: 11
   icon: {fileID: 2800000, guid: 27a49e6f593cd4f40ba8c4b95fa566a0, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

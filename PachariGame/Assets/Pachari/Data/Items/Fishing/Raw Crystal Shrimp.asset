@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Raw Crystal Shrimp
   rarity: 
   description: A fish from Glowmoss Grotto.
-  baseValue: 55
+  baseValue: 49
   icon: {fileID: 2800000, guid: b98970925ec36d64aa2aa82afe87ab72, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
