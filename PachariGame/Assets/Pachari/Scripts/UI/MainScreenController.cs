@@ -408,7 +408,9 @@ namespace Pachari.UI
                 });
                 // Let go of the effects slider: play a sound at the new level as a sample.
                 sfxVolume?.RegisterCallback<PointerCaptureOutEvent>(_ => SoundEffects.PlayAction(SampleSkillId));
-                root.Q<Button>("welcome-close").clicked += () => welcomeModal.style.display = DisplayStyle.None;
+                root.Q<Button>("welcome-close").clicked += CloseWelcome;
+            // A click anywhere on the welcome-back screen (box or backdrop) closes it.
+            welcomeModal.RegisterCallback<ClickEvent>(_ => CloseWelcome());
                 if (questActiveButton != null) questActiveButton.clicked += () => SetQuestView(QuestJournalView.Active);
                 if (questAllButton != null) questAllButton.clicked += () => SetQuestView(QuestJournalView.All);
                 if (questCompletedButton != null) questCompletedButton.clicked += () => SetQuestView(QuestJournalView.Completed);
@@ -580,6 +582,12 @@ namespace Pachari.UI
             }
         }
 
+        private void CloseWelcome()
+        {
+            if (welcomeModal == null || welcomeModal.style.display == DisplayStyle.None) return;
+            welcomeModal.style.display = DisplayStyle.None;
+            HideEquipmentTooltip();
+        }
         private bool IsForecastShown => skillForecast != null && skillForecast.style.display == DisplayStyle.Flex;
 
         /// <summary>Asks for a forecast redraw on a coming frame instead of straight away.</summary>
