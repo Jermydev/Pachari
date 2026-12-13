@@ -7180,3 +7180,28 @@
     min-width: 24px;
     margin-right: 6px;
 }
+
+/* Undiscovered waters: the picture is a near-black silhouette (its shapes still faintly show),
+   the name is red question marks. */
+.fishing-area--locked {
+    -unity-background-image-tint-color: rgb(30, 32, 42);
+    background-color: rgb(4, 5, 8);
+}
+.fishing-area--locked .fishing-area__shade {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+.fishing-area--locked .fishing-area__name {
+    color: rgb(222, 64, 56);
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}
+.fishing-area--locked .fishing-area__need {
+    color: rgb(140, 120, 120);
+}
+.fishing-area--locked .fishing-area__lock-level {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+.fishing-area--locked .fishing-area__name {
+    font-size: 19px;
+    letter-spacing: 3px;
+}

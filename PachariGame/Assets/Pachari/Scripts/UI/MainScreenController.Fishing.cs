@@ -22,7 +22,7 @@ namespace Pachari.UI
         private string fishingAreaId;
         private sealed class FishingWaterTile
         {
-            public SkillAction Shallows, Deep; public VisualElement Tile, ShallowChip, DeepChip; public Label Need;
+            public SkillAction Shallows, Deep; public VisualElement Tile, ShallowChip, DeepChip; public Label Name, Need;
         }
         private readonly List<FishingWaterTile> fishingWaterTiles = new();
         // The rod whose table is shown: null follows the equipped rod.
@@ -180,6 +180,7 @@ namespace Pachari.UI
                     else if (CanFishSpot(shallows, notify: true)) ShowFishingSpot(shallows);
                 });
                 entry.Tile = tile;
+                entry.Name = name;
                 entry.Need = need;
                 waters.Add(tile);
                 fishingWaterTiles.Add(entry);
@@ -539,10 +540,12 @@ namespace Pachari.UI
                 water.Tile.EnableInClassList("fishing-area--shown", isShown);
                 water.Tile.EnableInClassList("fishing-area--active", runner?.Current == water.Shallows || runner?.Current == water.Deep);
                 water.Tile.EnableInClassList("fishing-area--locked", locked);
-                water.Need.text = locked ? "Locked" : "";
+                // An undiscovered water: its name stays hidden until the Fishing level opens it.
+                water.Name.text = locked ? "? ? ?" : water.Shallows.WaterName;
+                water.Need.text = locked ? "Undiscovered" : "";
                 water.Need.style.display = locked ? DisplayStyle.Flex : DisplayStyle.None;
                 water.Tile.tooltip = locked
-                    ? $"{water.Shallows.WaterName} is locked. Reach Fishing level {water.Shallows.RequiredLevel} to fish here."
+                    ? $"An undiscovered water. Reach Fishing level {water.Shallows.RequiredLevel} to find out what it is."
                     : $"{water.Shallows.WaterName}: shallows need {SuitedRodName(water.Shallows)}" +
                       (water.Deep != null ? $", the deep needs {SuitedRodName(water.Deep)}." : ".");
                 foreach (var (spot, chip) in new[] { (water.Shallows, water.ShallowChip), (water.Deep, water.DeepChip) })
