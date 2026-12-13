@@ -133,7 +133,7 @@ namespace Pachari.UI
             return label;
         }
 
-        private static VisualElement WelcomeItem(ItemDefinition item, string amount, bool used)
+        private VisualElement WelcomeItem(ItemDefinition item, string amount, bool used)
         {
             var row = new VisualElement();
             row.AddToClassList("welcome__item");
@@ -147,6 +147,7 @@ namespace Pachari.UI
             row.Add(icon);
             row.Add(name);
             row.Add(count);
+            RegisterItemTooltip(row, item);
             return row;
         }
 

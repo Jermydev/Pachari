@@ -10,6 +10,8 @@ namespace Pachari.UI
 {
     public partial class MainScreenController
     {
+        // The items shown in the crafting panel's big icons, for their tooltips.
+        private ItemDefinition craftingSelectedItem, craftingActiveItem;
         private VisualElement craftingPanels, craftingActivePanel, craftingInputs, craftingOutputs;
         private VisualElement resourceChangeBar, resourceChangeItems, resourceChangeRow;
         private readonly Dictionary<string, ActionResourceDelta> pendingResourceChanges = new(StringComparer.Ordinal);
@@ -37,10 +39,12 @@ namespace Pachari.UI
             craftingInputs = root.Q("crafting-inputs");
             craftingOutputs = root.Q("crafting-outputs");
             craftingSelectedIcon = root.Q<Image>("crafting-selected-icon");
+            RegisterItemTooltip(craftingSelectedIcon, () => craftingSelectedItem);
             craftingSelectedName = root.Q<Label>("crafting-selected-name");
             craftingSelectedSummary = root.Q<Label>("crafting-selected-summary");
             craftingSelectedStatus = root.Q<Label>("crafting-selected-status");
             craftingActiveIcon = root.Q<Image>("crafting-active-icon");
+            RegisterItemTooltip(craftingActiveIcon, () => craftingActiveItem);
             craftingActiveName = root.Q<Label>("crafting-active-name");
             craftingActiveSkill = root.Q<Label>("crafting-active-skill");
             craftingActiveStatus = root.Q<Label>("crafting-active-status");
@@ -320,6 +324,7 @@ namespace Pachari.UI
             if (!action.IsUnlocked(playerSkills))
             {
                 craftingSelectedIcon.image = null;
+                craftingSelectedItem = null;
                 craftingSelectedName.text = "???";
                 craftingSelectedSummary.text = $"Unlocks at {action.Skill.DisplayName} level {action.RequiredLevel}.";
                 craftingSelectedStatus.text = string.Empty;
@@ -333,6 +338,7 @@ namespace Pachari.UI
             ItemDefinition primaryOutput = action.Item;
             ItemDefinition firstOutput = primaryOutput ?? action.Byproducts.FirstOrDefault(drop => drop.item != null).item;
             craftingSelectedIcon.image = firstOutput != null ? firstOutput.Icon : null;
+            craftingSelectedItem = firstOutput;
             craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
 
             long outputQuantity = primaryOutput != null ? runner.OutputQuantityFor(action, action.Quantity) : 0;
@@ -420,12 +426,14 @@ namespace Pachari.UI
             SetDisplay(craftingActivePanel, active);
             if (!active)
             {
+                craftingActiveItem = null;
                 craftingStopButton?.SetEnabled(false);
                 return;
             }
 
             ItemDefinition output = current.Item ?? current.Byproducts.FirstOrDefault(drop => drop.item != null).item;
             craftingActiveIcon.image = output != null ? output.Icon : null;
+            craftingActiveItem = output;
             craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
             craftingActiveSkill.text = current.Skill.DisplayName;
             craftingActiveStatus.text = "Crafting is repeating automatically.";

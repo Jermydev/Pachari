@@ -58,6 +58,9 @@ namespace Pachari.UI
                     card.Soil.Add(soilTile);
                 }
                 card.ArtPanel.Add(card.ArtImage);
+                // The crop picture shows its harvest's tooltip.
+                var cropArt = card.ArtImage;
+                RegisterItemTooltip(cropArt, () => cropArt.userData as ItemDefinition);
                 card.ArtPanel.Add(card.ArtName);
                 card.ArtPanel.Add(card.Soil);
 
@@ -150,6 +153,7 @@ namespace Pachari.UI
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
                 card.ArtName.text = !unlocked ? "A field for later" : crop?.DisplayName ?? "Choose a crop";
                 card.ArtImage.image = unlocked ? crop?.ProduceItem?.Icon : null;
+                card.ArtImage.userData = unlocked ? crop?.ProduceItem : null;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
                 card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : "GROWING IN THE FIELD" : "SOIL READY";

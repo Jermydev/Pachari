@@ -372,6 +372,8 @@ namespace Pachari.Game
         }
 
         /// <summary>Icon-first relationships used by the compact hover card; built from the same game data.</summary>
+        // The item tooltip names only skills: the skills an item comes from (combat counts as one,
+        // and the shop is kept as a place to buy it) and the skills that use it.
         public static List<ItemProvenanceVisualGroup> GetVisualProvenance(ItemDefinition item, SkillDatabase database)
         {
             var found = new List<ItemProvenanceVisual>();
@@ -379,88 +381,55 @@ namespace Pachari.Game
 
             if (item != null && database != null)
             {
-                if (item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
-                    AddVisual(found, owner.Icon, owner.DisplayName, "Part of this skill's equipment set.");
-
-                foreach (var skill in database.Skills.Where(skill => skill != null))
+                var combatIcon = database.Get("melee")?.Icon;
+                void AddSources(ItemDefinition target, string via)
                 {
-                    foreach (var action in skill.Actions.Where(action => action != null))
+                    foreach (var skill in database.Skills.Where(skill => skill != null))
                     {
-                        if (action.Item == item)
+                        foreach (var action in skill.Actions.Where(action => action != null))
                         {
-                            string detail = $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel}";
-                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
+                            bool makes = action.Item == target
+                                || action.Byproducts.Any(drop => drop.item == target)
+                                || action.ChanceDrops.Any(drop => drop.item == target)
+                                || action.RodTables.Any(table => table.catches.Any(c => c.item == target));
+                            if (makes) AddVisual(found, skill.Icon, skill.DisplayName, $"{action.DisplayName} · level {action.RequiredLevel}{via}");
                         }
-
-                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item == item))
-                        {
-                            string detail = $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} (byproduct)";
-                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
-                        }
-
-                        foreach (var drop in action.ChanceDrops.Where(drop => drop.item == item))
-                            AddVisual(found, skill.Icon, skill.DisplayName,
-                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} · {drop.chancePercent:0.#}% chance");
-
-                        // Fishing waters: the first rod tier that catches it there.
-                        var firstTable = action.RodTables.FirstOrDefault(table => table.catches.Any(c => c.item == item));
-                        if (firstTable != null)
-                        {
-                            var rod = database.ToolForTier(skill.Id, firstTable.rodTier);
-                            AddVisual(found, skill.Icon, skill.DisplayName,
-                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel} · {rod?.DisplayName ?? $"tier {firstTable.rodTier} rod"} or better");
-                        }
-
-                        if (!action.Ingredients.Any(ingredient => ingredient.item == item)) continue;
-                        AddVisual(used, skill.Icon, skill.DisplayName, $"Used by {action.DisplayName} · level {action.RequiredLevel}.");
-                        if (action.Item != null)
-                            AddVisual(used, action.Item.Icon, action.Item.DisplayName,
-                                $"{skill.DisplayName}: {action.DisplayName} · level {action.RequiredLevel}");
-                        foreach (var byproduct in action.Byproducts.Where(drop => drop.item != null))
-                            AddVisual(used, byproduct.item.Icon, byproduct.item.DisplayName,
-                                $"{skill.DisplayName}: {action.DisplayName} (byproduct)");
+                        foreach (var crop in skill.Crops.Where(crop => crop != null && crop.ProduceItem == target))
+                            AddVisual(found, skill.Icon, skill.DisplayName, $"{crop.DisplayName} harvest{via}");
                     }
-
-                    foreach (var crop in skill.Crops.Where(crop => crop != null))
-                    {
-                        if (crop.ProduceItem == item)
-                        {
-                            string detail = $"{skill.DisplayName}: {crop.DisplayName} harvest · {crop.GrowthHours:0.#} hour(s)";
-                            AddVisual(found, skill.Icon, skill.DisplayName, detail);
-                        }
-                        if (crop.SeedItem == item)
-                            AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}.");
-                    }
+                    foreach (var (enemy, _) in EnemyDrops(database).Where(entry => entry.Drop.Item == target))
+                        AddVisual(found, combatIcon, "Combat", $"Dropped by {enemy.DisplayName}{via}");
+                    foreach (var dungeon in database.Dungeons.Where(d => d.ChestDrops.Any(drop => drop?.Item == target)))
+                        AddVisual(found, combatIcon, "Combat", $"{dungeon.DisplayName} chest{via}");
+                    if (database.DungeonForChest(target.Id) is { } cleared)
+                        AddVisual(found, combatIcon, "Combat", $"Clearing {cleared.DisplayName}{via}");
                 }
 
-                foreach (var (enemy, drop) in EnemyDrops(database).Where(entry => entry.Drop.Item == item))
-                    AddVisual(found, enemy.Icon, enemy.DisplayName,
-                        $"Combat drop · {drop.ChancePercent}% chance · {Range(drop)} per drop{(enemy.IsBoss ? " · boss" : "")}");
-
-                foreach (var dungeon in database.Dungeons)
-                    foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
-                        AddVisual(found, dungeon.Chest?.Icon, dungeon.Chest?.DisplayName ?? "Dungeon chest",
-                            $"{dungeon.DisplayName} · {drop.ChancePercent}% chance · {Range(drop)} per chest");
-
-                foreach (var chest in database.AllItems.Where(chest => chest != null && chest.IsChest))
-                    foreach (var drop in chest.ChestLoot.Where(drop => drop.item == item))
-                        AddVisual(found, chest.Icon, chest.DisplayName,
-                            $"{drop.chancePercent:0.#}% chance per find · {(drop.maximum > drop.minimum ? $"{drop.minimum}–{drop.maximum}" : $"{drop.minimum}")}");
-                if (item.IsChest)
-                    foreach (var drop in item.ChestLoot.Where(drop => drop.item != null))
-                        AddVisual(used, drop.item.Icon, drop.item.DisplayName, $"{drop.chancePercent:0.#}% per find");
-
-                if (database.DungeonForChest(item.Id) is { } cleared)
-                {
-                    var elite = cleared.Waves.Last().Enemy;
-                    AddVisual(found, elite.Icon, elite.DisplayName, $"{cleared.DisplayName} · guaranteed on victory");
-                    foreach (var drop in cleared.ChestDrops)
-                        AddVisual(used, drop.Item.Icon, drop.Item.DisplayName, $"{drop.ChancePercent}% · {Range(drop)}");
-                }
+                AddSources(item, "");
+                // Found inside a chest: named by the skills that chest comes from.
+                foreach (var chest in database.AllItems.Where(chest => chest != null && chest.IsChest && chest != item))
+                    if (chest.ChestLoot.Any(drop => drop.item == item))
+                        AddSources(chest, $" (in a {chest.DisplayName})");
                 var offer = ShopCatalog.FindOffer(item.Id, database);
                 if (offer != null)
-                    AddVisual(found, null, "Shop",
-                        $"Shop stock · {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");
+                    AddVisual(found, null, "Shop", $"{offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");
+
+                // Gear is used in the skill that equips it; food in combat; a boost in its skill.
+                if (item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
+                    AddVisual(used, owner.Icon, owner.DisplayName, $"Equipped in {owner.DisplayName}.");
+                if (item.IsForAnySkill)
+                    AddVisual(used, null, "Any skill", "Worn in any skill's equipment.");
+                if (item.HealingAmount > 0)
+                    AddVisual(used, combatIcon, "Combat", $"Eaten in combat · heals {item.HealingAmount} HP.");
+                if (item.HasSkillBuff && database.Get(item.SkillBuffSkillId) is { } boosted)
+                    AddVisual(used, boosted.Icon, boosted.DisplayName, $"Boosts {boosted.DisplayName} for {item.SkillBuffDurationSeconds / 60} min.");
+                foreach (var skill in database.Skills.Where(skill => skill != null))
+                {
+                    foreach (var action in skill.Actions.Where(action => action != null && action.Ingredients.Any(i => i.item == item)))
+                        AddVisual(used, skill.Icon, skill.DisplayName, $"{action.DisplayName} · level {action.RequiredLevel}");
+                    foreach (var crop in skill.Crops.Where(crop => crop != null && crop.SeedItem == item))
+                        AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}");
+                }
             }
 
             return new List<ItemProvenanceVisualGroup>
@@ -468,11 +437,10 @@ namespace Pachari.Game
                 new("Found in", found, "No skill, combat or shop source is configured."),
                 new("Used in", used, item != null && item.BaseValue > 0 && !item.IsEquipment &&
                     !item.HasSkillBuff && item.HealingAmount == 0
-                        ? $"No recipes. Sell at the bank for {item.BaseValue:N0} gold each."
-                        : "No recipe or crop uses this item."),
+                        ? $"No skill uses it. Sell at the bank for {item.BaseValue:N0} gold each."
+                        : "No skill uses this item."),
             };
         }
-
         private static void AddVisual(List<ItemProvenanceVisual> entries, Texture2D icon, string name, string detail)
         {
             if (string.IsNullOrWhiteSpace(name)) return;

@@ -34,12 +34,17 @@ namespace Pachari.UI
         private VisualElement fishingRodPicker, fishingBaitPicker, fishingMenu;
         // On PC the waters sit in the skill's header row, top and centre; this is that strip.
         private VisualElement fishingHeaderWaters;
+        // On PC the rod, bait and start button sit in the header's left column, under the skill's description.
+        private VisualElement fishingSideGear;
 
         private void RemoveFishingHeaderWaters()
         {
             fishingHeaderWaters?.parent?.RemoveFromClassList("detail__heading--fishing");
             fishingHeaderWaters?.RemoveFromHierarchy();
             fishingHeaderWaters = null;
+            fishingSideGear?.RemoveFromHierarchy();
+            fishingSideGear = null;
+            actionsSection?.RemoveFromClassList("actions--fishing-header");
         }
         // The big Start / Stop fishing button beside the pickers.
         private Button fishingStartButton;
@@ -194,6 +199,9 @@ namespace Pachari.UI
             fishingBaitPicker = FishingPicker("BAIT", out fishingBaitPickIcon, out fishingBaitPickName, out fishingBaitPickSub, OpenBaitMenu);
             gear.Add(fishingRodPicker);
             gear.Add(fishingBaitPicker);
+            // Hovering a picker shows the rod or bait that's on now.
+            RegisterItemTooltip(fishingRodPicker, () => EquippedFishingRod());
+            RegisterItemTooltip(fishingBaitPicker, () => EquippedBait());
             // Start / Stop fishing at the shown spot: the same as clicking its cast card, but easy to find.
             fishingStartButton = new Button(() =>
             {
@@ -210,8 +218,19 @@ namespace Pachari.UI
             fishingStartSub.AddToClassList("fishing-start__sub");
             fishingStartButton.Add(fishingStartSub);
             gear.Add(fishingStartButton);
-            // On PC the pickers sit in the header too, right under the water tiles.
-            if (inHeader) fishingHeaderWaters.Add(gear);
+            // On PC they sit in the header's left column, compact, under the skill's description, so the
+            // catch table below can sit higher. Phones keep them full width in the panel.
+            var identity = inHeader ? heading.Q(className: "detail__identity") : null;
+            if (identity != null)
+            {
+                gear.AddToClassList("fishing__gear--side");
+                // The left column: rod, bait and Start, then the shown spot's picture card (added below).
+                fishingSideGear = new VisualElement();
+                fishingSideGear.AddToClassList("fishing-side");
+                fishingSideGear.Add(gear);
+                identity.Add(fishingSideGear);
+            }
+            else if (inHeader) fishingHeaderWaters.Add(gear);
             else fishingPanel.Add(gear);
             fishingMenu = null;
             // A click anywhere else on the fishing screen closes an open menu.
@@ -226,6 +245,7 @@ namespace Pachari.UI
             }
             fishingPanel.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
             fishingHeaderWaters?.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
+            fishingSideGear?.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
 
             var top = new VisualElement();
             top.AddToClassList("fishing__top");
@@ -241,11 +261,23 @@ namespace Pachari.UI
             var castHint = new Label("Each water has shallows and a deep spot, and each spot needs a rod: every new rod opens the deep water where you are and the shallows of the next water. Better rods wait a little longer for a bite, but reach bigger fish and bring up less junk and more treasure.");
             castHint.AddToClassList("fishing__hint");
             castColumn.Add(castHint);
-            top.Add(castColumn);
             fishingTable = new VisualElement();
             fishingTable.AddToClassList("fishing__table");
-            top.Add(fishingTable);
-            fishingPanel.Add(top);
+            if (fishingSideGear != null)
+            {
+                // PC: the catch table sits right under the waters, centred; the spot card goes in the left
+                // column, so the section below has nothing left (its title is hidden too).
+                fishingTable.AddToClassList("fishing__table--header");
+                fishingHeaderWaters.Add(fishingTable);
+                fishingSideGear.Add(castColumn);
+                actionsSection?.AddToClassList("actions--fishing-header");
+            }
+            else
+            {
+                top.Add(castColumn);
+                top.Add(fishingTable);
+                fishingPanel.Add(top);
+            }
 
             actionList.Add(fishingPanel);
             RefreshFishingPanel(force: true);
@@ -267,6 +299,9 @@ namespace Pachari.UI
             var rodName = new Label(rod != null ? rod.DisplayName : $"Tier {spot.RequiredToolTier} rod") { pickingMode = PickingMode.Ignore };
             rodName.AddToClassList("fishing-spot__rod");
             chip.Add(rodName);
+            // The rod's icon and name show the rod's tooltip, once the rod is discovered.
+            RegisterItemTooltip(icon, () => rod != null && RodKnown(rod) ? rod : null);
+            RegisterItemTooltip(rodName, () => rod != null && RodKnown(rod) ? rod : null);
             chip.RegisterCallback<ClickEvent>(evt =>
             {
                 evt.StopPropagation();
@@ -329,6 +364,7 @@ namespace Pachari.UI
 
         private void CloseFishingMenu()
         {
+            if (fishingMenu != null) HideEquipmentTooltip();
             fishingMenu?.RemoveFromHierarchy();
             fishingMenu = null;
             fishingRodPicker?.RemoveFromClassList("fishing-picker--open");
@@ -342,6 +378,7 @@ namespace Pachari.UI
             CloseFishingMenu();
             if (wasOpen) return null;
             picker.AddToClassList("fishing-picker--open");
+            HideEquipmentTooltip();
             fishingMenu = new VisualElement();
             fishingMenu.AddToClassList("fishing-menu");
             var local = fishingPanel.WorldToLocal(new Vector2(picker.worldBound.xMin, picker.worldBound.yMax));
@@ -355,7 +392,7 @@ namespace Pachari.UI
         }
 
         // One menu line: icon, name, a detail line and a state on the right.
-        private void FishingMenuRow(VisualElement menu, Texture2D icon, string name, string detail, string state,
+        private void FishingMenuRow(VisualElement menu, ItemDefinition item, Texture2D icon, string name, string detail, string state,
             bool current, bool usable, System.Action pick)
         {
             var row = new VisualElement { pickingMode = PickingMode.Position };
@@ -378,6 +415,7 @@ namespace Pachari.UI
             tag.AddToClassList("fishing-menu__state");
             tag.EnableInClassList("fishing-menu__state--current", current);
             row.Add(tag);
+            RegisterItemTooltip(row, item);
             row.RegisterCallback<ClickEvent>(_ =>
             {
                 CloseFishingMenu();
@@ -414,7 +452,7 @@ namespace Pachari.UI
             {
                 var chosen = rod;
                 bool tooLow = rod.RequiredSkillLevel > level;
-                FishingMenuRow(menu, rod.Icon, rod.DisplayName, Detail(rod),
+                FishingMenuRow(menu, rod, rod.Icon, rod.DisplayName, Detail(rod),
                     rod == equipped ? "EQUIPPED" : tooLow ? $"Needs Lv {rod.RequiredSkillLevel}" : "Equip",
                     rod == equipped, !tooLow, () =>
                     {
@@ -459,7 +497,7 @@ namespace Pachari.UI
                 var chosen = rod;
                 var recipe = woodworking?.Actions.FirstOrDefault(a => a != null && a.Item == rod);
                 bool known = RodKnown(rod);
-                FishingMenuRow(menu, rod.Icon, RodLabel(rod), Detail(rod),
+                FishingMenuRow(menu, known ? rod : null, rod.Icon, RodLabel(rod), Detail(rod),
                     recipe != null ? $"Woodworking {recipe.RequiredLevel}" : "Not owned", fishingPreviewRodId == rod.Id, false, () =>
                     {
                         fishingPreviewRodId = chosen.Id;
@@ -479,7 +517,7 @@ namespace Pachari.UI
             if (menu == null) return;
             var onHook = EquippedBait();
             int level = playerSkills.GetLevel("fishing");
-            FishingMenuRow(menu, null, "No bait", "Fish with the rod alone. Bait only changes the odds.",
+            FishingMenuRow(menu, null, null, "No bait", "Fish with the rod alone. Bait only changes the odds.",
                 onHook == null ? "IN USE" : "Use", onHook == null, true, () => { if (EquippedBait() != null) ToggleBait(null); });
             var baits = database.EquipmentFor("fishing").Where(i => i != null && i.IsBait)
                 .OrderBy(b => b.RequiredSkillLevel).ToList();
@@ -489,7 +527,7 @@ namespace Pachari.UI
                 long count = inventory.Count(bait.Id);
                 bool tooLow = bait.RequiredSkillLevel > level;
                 string state = bait == onHook ? "IN USE" : tooLow ? $"Needs Lv {bait.RequiredSkillLevel}" : count > 0 ? "Use" : "Cook some";
-                FishingMenuRow(menu, bait.Icon, $"{bait.DisplayName}  ·  {(count > 0 ? $"{count:N0} ready" : "none made")}", bait.BaitEffectText,
+                FishingMenuRow(menu, bait, bait.Icon, $"{bait.DisplayName}  ·  {(count > 0 ? $"{count:N0} ready" : "none made")}", bait.BaitEffectText,
                     state, bait == onHook, !tooLow && count > 0, () =>
                     {
                         if (chosen == EquippedBait()) return;
@@ -633,6 +671,8 @@ namespace Pachari.UI
             var icon = new Image { image = rod.Icon, scaleMode = ScaleMode.ScaleToFit };
             icon.AddToClassList("fishing-table__rod-icon");
             header.Add(icon);
+            var headerRod = rod;
+            RegisterItemTooltip(icon, () => RodKnown(headerRod) ? headerRod : null);
             var titles = new VisualElement();
             titles.AddToClassList("fishing-table__titles");
             var title = new Label(fishingCast.DisplayName);
@@ -694,7 +734,7 @@ namespace Pachari.UI
                 var row = new VisualElement();
                 row.AddToClassList("fishing-catch");
                 if (!string.IsNullOrEmpty(rowClass)) row.AddToClassList(rowClass);
-                RegisterItemTooltip(row, entry.item);
+                RegisterCursorItemTooltip(row, entry.item);
                 var nameBox = new VisualElement();
                 nameBox.AddToClassList("fishing-catch__name");
                 var icon = new Image { image = ItemImage(entry.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
