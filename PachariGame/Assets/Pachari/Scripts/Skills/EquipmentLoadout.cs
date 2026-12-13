@@ -130,6 +130,13 @@ namespace Pachari.Skills
             return true;
         }
 
+        internal void DestroyEquipped(string owner, EquipmentSlot slot)
+        {
+            if (!equipped.Remove(Key(owner, slot))) return;
+            InvalidateBonuses();
+            Changed?.Invoke(owner);
+        }
+
         public bool Unequip(string skillId, EquipmentSlot slot, Inventory inventory)
         {
             string key = Key(skillId, slot);

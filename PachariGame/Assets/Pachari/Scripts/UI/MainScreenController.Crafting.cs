@@ -117,7 +117,25 @@ namespace Pachari.UI
                 actionList.Clear();
                 shownProgress = -1;
                 foreach (var recipe in group.OrderBy(r => r.RequiredLevel))
-                    actionList.Add(CreateCard(recipe));
+                {
+                    if (recipe.IsUnlocked(playerSkills)) actionList.Add(CreateCard(recipe));
+                    else
+                    {
+                        var hidden = new Button(() => SelectCraftingRecipe(recipe));
+                        var heading = new VisualElement { pickingMode = PickingMode.Ignore };
+                        heading.AddToClassList("action-card__heading");
+                        var mark = new Label("?") { pickingMode = PickingMode.Ignore };
+                        mark.AddToClassList("action-card__mystery-mark");
+                        var level = new Label($"Unlocks at level {recipe.RequiredLevel}") { pickingMode = PickingMode.Ignore };
+                        level.AddToClassList("action-card__mystery-level");
+                        heading.Add(mark);
+                        heading.Add(level);
+                        hidden.Add(heading);
+                        hidden.AddToClassList("action-card");
+                        hidden.AddToClassList("action-card--mystery");
+                        actionList.Add(hidden);
+                    }
+                }
                 SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group[0]);
                 FitCardsToWidth(actionList);
                 if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
@@ -165,13 +183,16 @@ namespace Pachari.UI
                     string name = body.Ingredients.FirstOrDefault().item?.DisplayName ?? body.Item.DisplayName;
                     foreach (var suffix in new[] { " Bar", " Leather" })
                         if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
-                    var tile = Tab(name, body.Item?.Icon, "armor-tier");
-                    if (SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, body.Item);
+                    bool unlocked = body.IsUnlocked(playerSkills);
+                    var tile = Tab(unlocked ? name : "???", unlocked ? body.Item?.Icon : null, "armor-tier");
+                    if (unlocked && SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, body.Item);
                     tile.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
                     var gate = new Label($"Lv {body.RequiredLevel}") { pickingMode = PickingMode.Ignore };
                     gate.AddToClassList("armor-tier__level");
                     tile.Add(gate);
-                    tile.tooltip = $"{name} · {selected.DisplayName} {body.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard";
+                    tile.tooltip = unlocked
+                        ? $"{name} · {selected.DisplayName} {body.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard"
+                        : $"Unlocks at {selected.DisplayName} level {body.RequiredLevel}";
                     armorSetTabs.Add(tile);
                     sets.Add((tile, pieces, body));
                 }
@@ -231,7 +252,7 @@ namespace Pachari.UI
             selectedCraftingRecipe = action;
             selectedCraftingRecipeIds[selected.Id] = action.Id;
             // Browsing another station must not change the rates for work still in progress.
-            if (runner?.Current == null) SetForecastAction(action);
+            if (runner?.Current == null) SetForecastAction(action.IsUnlocked(playerSkills) ? action : null);
             RefreshCards();
             RefreshCraftingPanels();
         }
@@ -296,6 +317,19 @@ namespace Pachari.UI
             }
 
             var action = selectedCraftingRecipe;
+            if (!action.IsUnlocked(playerSkills))
+            {
+                craftingSelectedIcon.image = null;
+                craftingSelectedName.text = "???";
+                craftingSelectedSummary.text = $"Unlocks at {action.Skill.DisplayName} level {action.RequiredLevel}.";
+                craftingSelectedStatus.text = string.Empty;
+                craftingInputs.Clear();
+                craftingOutputs.Clear();
+                craftingCreateButton.text = "Locked";
+                craftingCreateButton.SetEnabled(false);
+                UpdateCraftingProgress();
+                return;
+            }
             ItemDefinition primaryOutput = action.Item;
             ItemDefinition firstOutput = primaryOutput ?? action.Byproducts.FirstOrDefault(drop => drop.item != null).item;
             craftingSelectedIcon.image = firstOutput != null ? firstOutput.Icon : null;

@@ -661,6 +661,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c935aab2aece4acb8755217e65c747cd, type: 2}
   - {fileID: 11400000, guid: 745b95d382bb4ec288c5e7d41717f2de, type: 2}
   - {fileID: 11400000, guid: ca8e49236ca84d7e9a9e4dacc2bb77dd, type: 2}
+  - {fileID: 11400000, guid: 7dd09892ae8248098535dd70bc4f8fb3, type: 2}
+  - {fileID: 11400000, guid: 16356d6feaeb41879f6081d60051c9e9, type: 2}
+  - {fileID: 11400000, guid: cb5198b2c88344188914abaeb325b033, type: 2}
+  - {fileID: 11400000, guid: 4e812b0a063546598381b28a33995b96, type: 2}
+  - {fileID: 11400000, guid: 5f8c788744c2443fb1f714b88a529e61, type: 2}
+  - {fileID: 11400000, guid: f889c1255bea45e0ace06a90bd8a31d5, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest

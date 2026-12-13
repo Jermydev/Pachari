@@ -41,11 +41,34 @@ namespace Pachari.Game
         public bool IsDead { get; private set; }
         public long LastDeathXpLoss { get; private set; }
         public string LastDeathSkillId { get; private set; }
-        public const int AutoPotionPercent = 10;
-        public int AutoPotionHealth => (PlayerMaximumHealth * AutoPotionPercent + 99) / 100;
+        public const int PotionMilestoneBonus = 4;
+        private static readonly int[] PotionMilestones = { 10, 25, 50, 75, 99 };
+        public int NextPotionMilestone => System.Array.Find(PotionMilestones, level => level > skills.GetLevel("defence"));
+        public int AutoPotionPercent
+        {
+            get
+            {
+                int defence = skills.GetLevel("defence");
+                int bonus = 0;
+                foreach (int level in PotionMilestones)
+                    if (defence >= level) bonus += PotionMilestoneBonus;
+                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+                return 14 + bonus + (charm?.AutoPotionThresholdBonus ?? 0);
+            }
+        }
+        public int AutoPotionHealth => PlayerMaximumHealth * AutoPotionPercent / 100;
         public int PlayerHealth => playerHealth;
         public int PlayerMaximumHealth => 100 + Mathf.Max(0, skills.GetLevel("defence") - 1) * 5;
-        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 2 + EquippedGuard * 2, 5, 60);
+        private readonly System.Collections.Generic.HashSet<string> guardedStyles = new();
+        public bool IsGuarded(string style) => guardedStyles.Contains(style);
+        public void ToggleStance(string style)
+        {
+            if (!guardedStyles.Remove(style)) guardedStyles.Add(style);
+            Changed?.Invoke();
+        }
+        public bool ShieldEquipped => equipment?.GetItemId("defence", EquipmentSlot.Tool) == "defence_tool_kit";
+        private bool Guarding => IsGuarded(ActiveSkillId);
+        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 5 + EquippedGuard / 2 + (Guarding ? 8 : 0) + (ShieldEquipped ? 4 : 0), 5, 50);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
@@ -121,7 +144,7 @@ namespace Pachari.Game
             if (skillId == "defence")
             {
                 int defenceBonus = CombatXpBonusFor("defence");
-                double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), defenceBonus);
+                double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), defenceBonus);
                 double perDefeat = BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), defenceBonus);
                 return perBlow * 3600.0 / CurrentEnemy.AttackInterval + perDefeat * EstimatedKillsPerHour;
             }
@@ -176,6 +199,7 @@ namespace Pachari.Game
         public void Resume()
         {
             if (CurrentEnemy == null || IsDead || playerHealth <= 0 || IsActive || (enemyHealth <= 0 && queuedRespawnEnemy == null)) return;
+            if (!HasRequiredWeapon(ActiveSkillId)) { LastMessage = $"Equip a {ActiveSkillId} weapon to resume."; Changed?.Invoke(); return; }
             runner?.Stop();
             IsActive = true;
             LastMessage = enemyHealth <= 0 ? $"Waiting for {CurrentEnemy.DisplayName} to return." : $"Fighting {CurrentEnemy.DisplayName}.";
@@ -210,29 +234,40 @@ namespace Pachari.Game
                 }
                 return;
             }
+            if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
             int playerBlows = 0, enemyBlows = 0;
-            while (IsActive && CurrentEnemy != null && enemyHealth > 0 && playerAttackTimer >= PlayerAttackInterval && playerBlows++ < 8)
+            while (IsActive && CurrentEnemy != null && enemyHealth > 0)
             {
-                playerAttackTimer -= PlayerAttackInterval;
-                enemyHealth -= PlayerDamage();
-                if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
-            }
-            while (IsActive && CurrentEnemy != null && enemyHealth > 0 && enemyAttackTimer >= CurrentEnemy.AttackInterval && enemyBlows++ < 8)
-            {
+                float interval = PlayerAttackInterval;
+                double playerDue = playerAttackTimer - interval;
+                double enemyDue = enemyAttackTimer - CurrentEnemy.AttackInterval;
+                bool playerReady = playerDue >= 0 && playerBlows < 8;
+                bool enemyReady = enemyDue >= 0 && enemyBlows < 8;
+                if (!playerReady && !enemyReady) break;
+                if (playerReady && (!enemyReady || playerDue >= enemyDue))
+                {
+                    playerAttackTimer -= interval;
+                    playerBlows++;
+                    enemyHealth -= PlayerDamage();
+                    if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
+                    continue;
+                }
+                enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 if (Random.Range(0, 100) < BlockChancePercent)
                 {
-                    skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), CombatXpBonusFor("defence", true)));
+                    skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
                     AttackBlocked?.Invoke();
                     continue;
                 }
-                playerHealth -= Mathf.Max(1, CurrentEnemy.AttackDamage - skills.GetLevel("defence") / 3 - EquippedGuard);
-                skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3), CombatXpBonusFor("defence", true)));
+                int incomingDamage = Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * (1f + Mathf.Clamp(CurrentEnemy.Level - skills.GetLevel("defence"), 0, 35) * .012f) * ArmourMultiplier(EquippedGuard + skills.GetLevel("defence") / 3f + (Guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0), CurrentEnemy.Level)));
+                playerHealth -= incomingDamage;
+                skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                 if (playerHealth <= 0)
                 {
                     Die(CurrentEnemy.DisplayName);
@@ -255,13 +290,19 @@ namespace Pachari.Game
         {
             if (style == "melee") return true; // unarmed melee is the entry-level fallback
             var weapon = database?.FindItem(equipment?.GetItemId(style, EquipmentSlot.Tool));
-            return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0;
+            return weapon != null && weapon.Fits(style, EquipmentSlot.Tool) && weapon.CombatPower > 0
+                && (style != "magic" || weapon.EquipmentSkillId == "magic");
         }
 
         private void AutoDrinkPotions()
         {
             int threshold = AutoPotionHealth;
-            if (playerHealth <= 0 || playerHealth > threshold || database == null || inventory == null) return;
+            if (playerHealth > 0 && playerHealth <= threshold) DrinkToFull();
+        }
+
+        private void DrinkToFull()
+        {
+            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return;
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
             if (potion == null || potion.HealingAmount <= 0) return;
@@ -274,14 +315,43 @@ namespace Pachari.Game
             LastMessage = $"Auto-used {used} {potion.DisplayName}{(used == 1 ? "" : "s")} · restored {heal} HP.";
         }
 
+        public string LastDeathItemId { get; private set; }
+
+        public void Respawn()
+        {
+            if (!IsDead) return;
+            IsDead = false;
+            playerHealth = PlayerMaximumHealth;
+            CurrentEnemy = queuedRespawnEnemy = null;
+            activeDungeon = null;
+            activeArea = null;
+            playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
+            LastMessage = "Respawned. Choose an encounter when ready.";
+            Changed?.Invoke();
+        }
+
         private void Die(string enemyName)
         {
+            if (IsDead) return;
             playerHealth = 0;
             IsActive = false;
             IsDead = true;
             LastDeathSkillId = ActiveSkillId;
             long currentXp = skills.GetXp(ActiveSkillId);
-            LastDeathXpLoss = System.Math.Min(currentXp, System.Math.Max(5L, (long)System.Math.Ceiling(currentXp * .02)));
+            long levelProgress = currentXp - XpTable.XpForLevel(skills.GetLevel(ActiveSkillId));
+            LastDeathXpLoss = (System.Math.Max(0L, levelProgress) + 3) / 4;
+            LastDeathItemId = null;
+            if (equipment != null && Random.Range(0, 5) == 0)
+            {
+                var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion &&
+                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || entry.skillId == "defence")).ToList();
+                if (candidates.Count > 0)
+                {
+                    var lost = candidates[Random.Range(0, candidates.Count)];
+                    LastDeathItemId = lost.itemId;
+                    equipment.DestroyEquipped(lost.skillId, lost.slot);
+                }
+            }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
             LastMessage = $"You were defeated by {enemyName}.";
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
@@ -296,8 +366,15 @@ namespace Pachari.Game
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
+                if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .85f;
                 return baseTime * (1f - speed / 100f) * (1f - (equipment?.ActiveArmourSet?.SpeedPercent ?? 0) / 100f);
             }
+        }
+
+        private static float ArmourMultiplier(float guard, int attackerLevel)
+        {
+            float penetration = 20f + attackerLevel;
+            return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
         private int PlayerDamage()
@@ -305,9 +382,10 @@ namespace Pachari.Game
             var type = ActiveSkillId == "magic" ? CombatDamageType.Magic : ActiveSkillId == "ranged" ? CombatDamageType.Ranged : CombatDamageType.Melee;
             int level = skills.GetLevel(ActiveSkillId);
             int defence = type == CombatDamageType.Magic ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
-            float damage = Mathf.Max(1f, 4f + level * 2.3f + EquippedPower - defence * 0.35f);
-            if (CurrentEnemy.Weakness == type) damage *= 1.65f;
-            if (CurrentEnemy.Resistance == type) damage *= 0.55f;
+            float damage = (5f + level * 1.6f + EquippedPower * .8f) * ArmourMultiplier(defence, level);
+            if (CurrentEnemy.Weakness == type) damage *= 1.3f;
+            if (CurrentEnemy.Resistance == type) damage *= .8f;
+            if (Guarding) damage *= .86f;
             damage *= 1f + (equipment?.ActiveArmourSet?.DamagePercent ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }

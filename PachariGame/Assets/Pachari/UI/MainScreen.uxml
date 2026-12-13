@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="MainScreen.uss" />
-    <Style src="MainScreen.PhoneFonts.uss" />
-    <Style src="MainScreen.Phone.uss" />
+    <Style src="project://database/Assets/Pachari/UI/MainScreen.uss" />
+    <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
+    <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
 
         <!-- Main screen: skills and actions for the loaded profile -->
@@ -546,7 +546,7 @@
             <ui:VisualElement class="modal__panel death-modal__panel">
                 <ui:Label name="death-title" text="You Died!" class="modal__title death-modal__title" />
                 <ui:Label name="death-description" text="You lost 0 Combat XP." class="modal__body" />
-                <ui:Button name="death-close" text="Return to combat" class="button button--primary modal__button" />
+                <ui:Button name="death-close" text="OK - Respawn" class="button button--primary modal__button" />
             </ui:VisualElement>
         </ui:VisualElement>
 

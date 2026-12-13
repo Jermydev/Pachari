@@ -181,7 +181,7 @@
     height: 40px;
 }
 
-/* Profile screen: a smaller logo and title, and no footer, so three filled-in slots fit the height. */
+/* Profile screen: a smaller logo and title, so three filled-in slots fit the height. */
 .phone .profile-screen__content {
     padding: 2px 24px 10px 24px;
 }
@@ -196,7 +196,7 @@
     margin-bottom: 2px;
 }
 .phone .profile-screen__footer {
-    display: none;
+    margin-top: 4px;
 }
 
 /* Bank: smaller tiles, so more fit across. */

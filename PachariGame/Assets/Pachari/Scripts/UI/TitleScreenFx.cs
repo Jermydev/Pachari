@@ -194,7 +194,7 @@ namespace Pachari.UI
             splashBox?.Add(cursor);
 
             footer = new PixelLabel();
-            footer.SetText("A WORLD THAT KEEPS MOVING WHILE YOU'RE AWAY", PixelText.Ash);
+            footer.SetText("A WORLD THAT KEEPS MOVING WHILE YOU'RE AWAY", PixelText.Gold);
             screen.Q("title-footer")?.Add(footer);
 
             screen.RegisterCallback<GeometryChangedEvent>(OnGeometry);
@@ -229,8 +229,7 @@ namespace Pachari.UI
             while (scale > 1 && title.TexelWidth * scale > width * 0.9f) scale--;
             title.Scale = scale;
             splashScale = Mathf.Max(2, scale - 1);
-            int footScale = Mathf.Max(1, scale - 2);
-            footer.Scale = footScale;
+            footer.Scale = width - 72f >= footer.TexelWidth * 2 ? 2 : 1;
             LayoutSplash();
         }
 
@@ -357,7 +356,6 @@ namespace Pachari.UI
             }
             float warm = 0.88f + flicker * 0.12f;
             title.style.unityBackgroundImageTintColor = new Color(1f, 0.93f + 0.07f * warm, 0.85f + 0.15f * warm, 1f);
-            footer.style.opacity = 0.6f + 0.25f * Mathf.Sin(time * 1.2f);
 
             // Rolling CRT band.
             float rollY = Mathf.Repeat(time * 0.11f, 1.3f) - 0.15f;
