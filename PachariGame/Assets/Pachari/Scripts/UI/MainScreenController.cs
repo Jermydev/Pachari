@@ -1312,13 +1312,19 @@ namespace Pachari.UI
                 actionsHint.style.display = DisplayStyle.None;
             }
             RefreshCards();
+            // Size the new cards now and once laid out: switching skills keeps the list's width, so no
+            // geometry change would re-fit them.
+            FitCardsToWidth(actionList);
+            actionList.schedule.Execute(() => FitCardsToWidth(actionList));
         }
 
         private const string HiddenCategoryTab = "???";
 
         // Cards are at least this wide; on PC each row stretches its cards to fill the space, so
         // there is no empty strip at the right of the grid. Each card also has a 6px right margin.
-        private const float CardMinWidth = 240f;
+        private const float CardMinWidth = 285f;
+        // A short row (fewer cards than fit) spreads its cards out, up to this width each.
+        private const float CardMaxWidth = 420f;
         private const float CardGap = 6f;
 
         /// <summary>Sizes the action cards directly inside <paramref name="container"/> so a whole number of
@@ -1335,6 +1341,10 @@ namespace Pachari.UI
             };
             int columns = Mathf.Max(1, Mathf.FloorToInt(width / (minWidth + CardGap)));
             if (container.ClassListContains("armor-recipes")) columns = Mathf.Clamp(columns, 1, 2);
+            // Fewer cards than columns: use fewer, wider columns so the row reaches the right side.
+            int cardCount = container.Children().Count(child => child.ClassListContains("action-card"));
+            if (cardCount > 0 && cardCount < columns)
+                columns = Mathf.Max(cardCount, Mathf.CeilToInt(width / (CardMaxWidth + CardGap)));
             // Widths are pixel-rounded by UI Toolkit on scaled panels. Keep a small
             // allowance so the last card cannot wrap onto its own row.
             float cardWidth = Mathf.Floor(width / columns - CardGap - 2f);

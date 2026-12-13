@@ -5728,9 +5728,12 @@
     font-size: 17px;
 }
 
-/* Work sites. Keep the right side of the painted scene free of controls, including
-   while scrolling the recipes. All scene decoration ignores pointer events. */
-#actions-section, #farming-panel, .skill-detail-scroll .detail__description {
+/* Work sites fill the width now that no worker stands on the right of the scene.
+   All scene decoration ignores pointer events. */
+#actions-section, #farming-panel {
+    width: 100%;
+}
+.skill-detail-scroll .detail__description {
     width: 76%;
 }
 .phone #actions-section, .phone #farming-panel, .phone .skill-detail-scroll .detail__description {
