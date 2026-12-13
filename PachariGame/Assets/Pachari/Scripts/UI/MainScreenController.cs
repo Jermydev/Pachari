@@ -1515,7 +1515,10 @@ namespace Pachari.UI
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(drop.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
-                var amount = new Label($"{drop.chancePercent:0.#}% {drop.item.DisplayName}");
+                string quantity = drop.Minimum == drop.Maximum
+                    ? (drop.Minimum == 1 ? "" : $"{drop.Minimum} ")
+                    : $"{drop.Minimum}–{drop.Maximum} ";
+                var amount = new Label($"{drop.chancePercent:0.#}% {quantity}{drop.item.DisplayName}");
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
                 have.AddToClassList("action-card__need-have");
@@ -1525,7 +1528,7 @@ namespace Pachari.UI
                 RegisterItemTooltip(row, drop.item);
                 materials.Add(row);
                 needs.Add(new NeedRow { Root = row, Have = have, ItemId = drop.item.Id, Quantity = 1, IsDrop = true,
-                    Tooltip = $"Each one has a {drop.chancePercent:0.#}% chance to find {drop.item.DisplayName}" });
+                    Tooltip = $"Each completion has a {drop.chancePercent:0.#}% chance to find {quantity}{drop.item.DisplayName}" });
             }
 
             // How many of the item are already in the bank, after the bank symbol.

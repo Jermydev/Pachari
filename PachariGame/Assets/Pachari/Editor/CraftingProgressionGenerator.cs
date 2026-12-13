@@ -161,6 +161,8 @@ namespace Pachari.Editor
             if (hunting != null) BuildHunting(hunting, itemIndex);
             BuildBars(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
+            Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", 20, 19,
+                itemIndex["defence_tool_kit"], "Shields", 1, Need("iron_bar", "Iron Bar", 4));
             BuildJewellery(smith, itemIndex, Action, Need);
             BuildWoodworking(woodworking, Gear, Item, Action, Need, hunting != null);
             BuildStickBows(woodworking, Gear, Action, Need);

@@ -5,18 +5,18 @@ using UnityEngine;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Blank grey outlines of what goes in each equipment slot, shown while the slot is empty.
-    /// Drawn by Art/Icons/build_icons.py into Resources/Pachari/EquipmentSlots.
+    /// Pixel art markers for empty equipment slots.
     /// </summary>
     public static class EquipmentSlotIcons
     {
-        private static readonly Dictionary<EquipmentSlot, Texture2D> Cache = new();
+        private static readonly Dictionary<string, Texture2D> Cache = new();
 
-        public static Texture2D For(EquipmentSlot slot)
+        public static Texture2D For(EquipmentSlot slot, bool combat = false)
         {
-            if (Cache.TryGetValue(slot, out var texture) && texture != null) return texture;
             string file = ItemDefinition.IsRingSlot(slot) ? "ring" : slot.ToString().ToLowerInvariant();
-            return Cache[slot] = Resources.Load<Texture2D>($"Pachari/EquipmentSlots/{file}");
+            if (combat && slot == EquipmentSlot.Tool) file = "weapon";
+            if (Cache.TryGetValue(file, out var texture) && texture != null) return texture;
+            return Cache[file] = Resources.Load<Texture2D>($"Pachari/EquipmentSlots/{file}");
         }
     }
 }

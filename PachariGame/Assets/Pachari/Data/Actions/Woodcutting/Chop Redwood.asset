@@ -26,3 +26,8 @@ MonoBehaviour:
   category: 
   requiredToolTier: 0
   byproducts: []
+  chanceDrops:
+  - item: {fileID: 11400000, guid: c5d5b53fdfba6e646aa4990f62fcb486, type: 2}
+    chancePercent: 25
+    minimum: 2
+    maximum: 4

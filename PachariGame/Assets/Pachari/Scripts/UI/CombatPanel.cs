@@ -30,7 +30,7 @@ namespace Pachari.UI
         private readonly Label stageLocation;
         private readonly Label stageMessage;
         private readonly Label stageBlock;
-        private readonly Button stanceButton, shieldButton;
+        private readonly Button stanceButton;
         private readonly Label stageRespawn;
         private readonly Label enemyEmptyHint;
         private readonly Button stagePause;
@@ -86,8 +86,8 @@ namespace Pachari.UI
         {
             null, EquipmentSlot.Helmet, null,
             EquipmentSlot.Ring1, EquipmentSlot.Charm, EquipmentSlot.Accessory,
-            EquipmentSlot.Tool, EquipmentSlot.Chest, EquipmentSlot.Potion,
-            null, EquipmentSlot.Legs, EquipmentSlot.Ring2,
+            EquipmentSlot.Tool, EquipmentSlot.Chest, null, // Shield uses the existing Defence tool loadout.
+            EquipmentSlot.Potion, EquipmentSlot.Legs, EquipmentSlot.Ring2,
             null, EquipmentSlot.Boots, null
         };
 
@@ -147,14 +147,6 @@ namespace Pachari.UI
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
             stanceButton.AddToClassList("button");
             stageBlock.parent.Add(stanceButton);
-            shieldButton = new Button(() =>
-            {
-                if (combat == null) return;
-                if (combat.ShieldEquipped) combat.TryUnequipItem("defence", EquipmentSlot.Tool);
-                else combat.TryEquipItem("defence", EquipmentSlot.Tool, database.FindItem("defence_tool_kit"));
-            });
-            shieldButton.AddToClassList("button");
-            stageBlock.parent.Add(shieldButton);
             stageRespawn = root.Q<Label>("combat-stage-respawn");
             enemyEmptyHint = root.Q<Label>("combat-stage-enemy-empty");
             stagePause = root.Q<Button>("combat-stage-pause");
@@ -601,8 +593,6 @@ namespace Pachari.UI
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
             stanceButton.tooltip = "Switch stance. Guard and Ward improve block and Defence XP at the cost of damage.";
-            shieldButton.text = combat.ShieldEquipped ? "Remove shield" : "Equip shield";
-            shieldButton.tooltip = "Equip the Bulwark Shield from your bank for additional guard, block and Defence XP.";
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -633,6 +623,7 @@ namespace Pachari.UI
         {
             // The buttons only change with the style, the gear and the potion count: rebuild them then.
             var key = new System.Text.StringBuilder(style);
+            key.Append('|').Append(combat.GetEquippedItemId("defence", EquipmentSlot.Tool));
             foreach (var slot in CombatSlots)
                 key.Append('|').Append(combat.GetEquippedItemId(EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
@@ -643,9 +634,11 @@ namespace Pachari.UI
 
             ItemHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
-            foreach (var position in CombatSlotLayout)
+            for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                if (!position.HasValue)
+                var position = CombatSlotLayout[i];
+                bool shield = i == 8;
+                if (!position.HasValue && !shield)
                 {
                     var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
                     spacer.AddToClassList("combat-equipment-spacer");
@@ -653,20 +646,22 @@ namespace Pachari.UI
                     continue;
                 }
 
-                var slot = position.Value;
-                string owner = EquipmentOwner(slot, style);
+                var slot = position ?? EquipmentSlot.Tool;
+                string slotLabel = shield ? "Shield" : SlotName(slot);
+                string owner = shield ? "defence" : EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
-                var button = new Button(() => OpenEquipmentPicker(slot));
+                var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
                 if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
                     ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
-                    : $"Choose a {SlotName(slot)} from your bank";
-                var icon = new Image { image = item?.Icon ?? EquipmentSlotIcons.For(slot), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    : $"Choose a {slotLabel} from your bank";
+                var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
+                var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
                 if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
-                var slotName = new Label(SlotName(slot).ToUpperInvariant());
+                var slotName = new Label(slotLabel.ToUpperInvariant());
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
                     ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : item.DisplayName
@@ -726,26 +721,27 @@ namespace Pachari.UI
             return valueLabel;
         }
 
-        private void OpenEquipmentPicker(EquipmentSlot slot)
+        private void OpenEquipmentPicker(EquipmentSlot slot, bool shield = false)
         {
             if (combat == null || database == null) return;
             ItemHoverEnded?.Invoke();
             pickerSlot = slot;
             string style = combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill;
-            string owner = EquipmentOwner(slot, style);
-            equipmentPickerTitle.text = $"Choose {SlotName(slot)}";
-            equipmentPickerCaption.text = $"Showing {SlotName(slot).ToLowerInvariant()} items in your bank for {(owner == "defence" ? "Defence" : StyleLabel(owner))}.";
+            string owner = shield ? "defence" : EquipmentOwner(slot, style);
+            string slotLabel = shield ? "Shield" : SlotName(slot);
+            equipmentPickerTitle.text = $"Choose {slotLabel}";
+            equipmentPickerCaption.text = $"Showing {slotLabel.ToLowerInvariant()} items in your bank for {(owner == "defence" ? "Defence" : StyleLabel(owner))}.";
             equipmentPickerItems.Clear();
             var candidates = slot == EquipmentSlot.Potion
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
-                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && combat.GetItemCount(item.Id) > 0)
+                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && (!shield || item.Id == "defence_tool_kit") && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
                 var empty = new Label(slot == EquipmentSlot.Potion
                     ? "No healing potions are in your bank. Craft or buy potions, then equip a potion type here to enable auto-healing."
-                    : $"No compatible {SlotName(slot).ToLowerInvariant()} items are in your bank. Craft or buy one to equip it here.");
+                    : $"No compatible {slotLabel.ToLowerInvariant()} items are in your bank. Craft or buy one to equip it here.");
                 empty.AddToClassList("combat-equipment-empty");
                 equipmentPickerItems.Add(empty);
             }
@@ -756,7 +752,7 @@ namespace Pachari.UI
                 {
                     if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {SlotName(slot)}" };
+                }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {slotLabel}" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 equipmentPickerItems.Add(clear);

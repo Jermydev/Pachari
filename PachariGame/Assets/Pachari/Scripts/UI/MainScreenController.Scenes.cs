@@ -110,7 +110,19 @@ namespace Pachari.UI
             string place = id switch
             {
                 "woodcutting" => action.RequiredLevel < 35 ? "oakwood" : "forest",
-                "mining" => action.RequiredLevel < 35 ? "mine" : "geode",
+                "mining" => Species(action) switch
+                {
+                    "stone" or "quartz" => "quarry_terraces",
+                    "copper_ore" or "topaz_vein" => "quarry_canyon",
+                    "jade_vein" or "emerald_vein" => "quarry_grotto",
+                    "coal" => "quarry_lanterns",
+                    "iron_ore" or "bloodstone" => "quarry_rail",
+                    "amethyst_vein" or "diamond_vein" => "quarry_cathedral",
+                    "obsidian" or "ruby_vein" => "quarry_caldera",
+                    "silver_ore" or "sapphire_vein" or "cobalt_ore" => "quarry_depths",
+                    "starmetal_ore" or "aetherite_ore" => "quarry_crater",
+                    _ => "mine"
+                },
                 "fishing" => action.RequiredLevel < 35 ? "lake" : "marsh",
                 _ => "garden"
             };

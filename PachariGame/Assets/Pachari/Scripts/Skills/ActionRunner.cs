@@ -291,7 +291,8 @@ namespace Pachari.Skills
                 if (drop.item == null || drop.chancePercent <= 0) continue;
                 long found = 0;
                 for (long i = 0; i < completions; i++)
-                    if (Random.NextDouble() * 100.0 < drop.chancePercent) found++;
+                    if (Random.NextDouble() * 100.0 < drop.chancePercent)
+                        found += drop.Minimum == drop.Maximum ? drop.Minimum : Random.Next(drop.Minimum, drop.Maximum + 1);
                 if (found > 0 && inventory.CanAdd(drop.item.Id) && inventory.Add(drop.item.Id, found))
                     AddGained(resourceDeltas, drop.item.Id, found);
             }

@@ -7311,3 +7311,7 @@
     color: rgb(244, 240, 230);
 }
 .fishing-table__header--stacked .fishing-table__bait { margin-top: 6px; }
+.bank__tabs-scroll { height: 58px; flex-shrink: 0; }
+.bank__tabs { flex-direction: row; align-items: center; }
+.bank__tab { flex-shrink: 0; height: 32px; margin-right: 3px; }
+.bank__tab--active { background-color: rgb(67, 51, 32); border-color: rgb(213, 166, 83); color: rgb(255, 222, 162); }

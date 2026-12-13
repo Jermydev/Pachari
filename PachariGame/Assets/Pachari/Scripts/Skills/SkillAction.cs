@@ -22,7 +22,17 @@ namespace Pachari.Skills
         public ItemDefinition item;
         [Range(0, 100)] public float chancePercent;
 
-        public ChanceDrop(ItemDefinition item, float chancePercent) { this.item = item; this.chancePercent = chancePercent; }
+        [SerializeField, Min(1)] private int minimum, maximum;
+        public int Minimum => Mathf.Max(1, minimum);
+        public int Maximum => Mathf.Max(Minimum, maximum);
+
+        public ChanceDrop(ItemDefinition item, float chancePercent, int minimum = 1, int maximum = 1)
+        {
+            this.item = item;
+            this.chancePercent = chancePercent;
+            this.minimum = minimum;
+            this.maximum = maximum;
+        }
     }
 
     /// <summary>One thing a skill can do. Actions can consume recipe inputs, grant loot and award combat XP.</summary>

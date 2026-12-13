@@ -42,7 +42,7 @@ namespace Pachari.Tests
                 }
                 return;
             }
-            Assert.GreaterOrEqual(skill.Actions.Count, 18, skill.DisplayName);
+            Assert.GreaterOrEqual(skill.Actions.Count, skillId == "woodcutting" ? 10 : 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Item.Id));
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
             foreach (var action in skill.Actions)
@@ -65,16 +65,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WoodcuttingHasTreesForLogsAndBushesForSticks()
+        public void WoodcuttingTreesGiveLogsAndCanDropEveryStick()
         {
             var woodcutting = Skill("woodcutting");
             var trees = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_logs")).ToList();
-            var bushes = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_sticks")).ToList();
             Assert.AreEqual(10, trees.Count);
-            Assert.GreaterOrEqual(bushes.Count, 11);
-            Assert.AreEqual(woodcutting.Actions.Count, trees.Count + bushes.Count);
-            foreach (var bush in bushes)
-                Assert.IsTrue(bush.DisplayName.StartsWith("Cut ") && bush.DisplayName.EndsWith(" Bush"), bush.DisplayName);
+            Assert.AreEqual(trees.Count, woodcutting.Actions.Count);
+            var drops = trees.SelectMany(t => t.ChanceDrops).Where(d => d.item.Id.EndsWith("_sticks")).ToList();
+            Assert.AreEqual(11, drops.Select(d => d.item.Id).Distinct().Count());
+            foreach (var tree in trees)
+                Assert.AreEqual(25f, tree.ChanceDrops.Where(d => d.item.Id.EndsWith("_sticks")).Sum(d => d.chancePercent));
         }
 
         private static SkillDatabase Database()
@@ -89,13 +89,12 @@ namespace Pachari.Tests
         {
             var database = Database();
             var woodworking = database.Get("woodworking");
-            foreach (var bush in database.Get("woodcutting").Actions.Where(a => a.Item.Id.EndsWith("_sticks")))
+            foreach (var stick in database.Get("woodcutting").Actions.SelectMany(a => a.ChanceDrops).Select(d => d.item).Where(i => i.Id.EndsWith("_sticks")).Distinct())
             {
                 // Some sticks also carve a fishing rod; each still makes exactly one shortbow.
-                var bows = woodworking.Actions.Where(a => a.Ingredients.Any(i => i.item == bush.Item) && !a.Item.IsFishingRod).ToList();
-                Assert.AreEqual(1, bows.Count, bush.Item.DisplayName);
+                var bows = woodworking.Actions.Where(a => a.Ingredients.Any(i => i.item == stick) && !a.Item.IsFishingRod).ToList();
+                Assert.AreEqual(1, bows.Count, stick.DisplayName);
                 Assert.IsTrue(bows[0].Item.Fits("ranged", Pachari.Items.EquipmentSlot.Tool), bows[0].DisplayName);
-                Assert.AreEqual(bush.RequiredLevel, bows[0].RequiredLevel, bows[0].DisplayName);
                 Assert.IsNotNull(bows[0].Item.Icon, bows[0].Item.DisplayName);
             }
         }

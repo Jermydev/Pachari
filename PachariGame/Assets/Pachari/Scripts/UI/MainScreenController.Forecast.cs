@@ -193,7 +193,7 @@ namespace Pachari.UI
                                 AddForecastOutput(outputs, catchTable[i].item, CatchOdds.Percent(catchTable, i, bait) / 100.0 * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
                     foreach (var drop in action.ChanceDrops)
                         if (drop.item != null)
-                            AddForecastOutput(outputs, drop.item, drop.chancePercent / 100.0 * 3600.0 / seconds);
+                            AddForecastOutput(outputs, drop.item, (drop.Minimum + drop.Maximum) * 0.5 * drop.chancePercent / 100.0 * 3600.0 / seconds);
                     if (action.Item != null)
                         AddForecastOutput(outputs, action.Item, action.Quantity * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
                     foreach (var drop in action.Byproducts)

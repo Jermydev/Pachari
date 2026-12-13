@@ -15,6 +15,8 @@ namespace Pachari.UI
     {
         private readonly VisualElement root;
         private readonly VisualElement grid;
+        private readonly VisualElement tabs, emptyTab;
+        private string activeTab;
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
@@ -28,6 +30,7 @@ namespace Pachari.UI
         private sealed class SlotView
         {
             public VisualElement Root;
+            public string ItemId;
             public Image Icon;
             public Label Name, Count;
         }
@@ -49,6 +52,8 @@ namespace Pachari.UI
         {
             this.root = root;
             grid = root.Q("bank-grid");
+            tabs = root.Q("bank-tabs");
+            emptyTab = root.Q("bank-tab-empty");
             slotsLabel = root.Q<Label>("bank-slots");
             valueLabel = root.Q<Label>("bank-value");
             itemPanel = root.Q("bank-item");
@@ -104,6 +109,16 @@ namespace Pachari.UI
             selectedItemId = null;
             hoveredIndex = null;
             inventory.Changed += OnChanged;
+            activeTab = null;
+            if (tabs != null)
+            {
+                tabs.Clear();
+                AddTab(null, "All");
+                if (database != null)
+                    foreach (var skill in database.Skills)
+                        if (skill != null) AddTab(skill.Id, skill.DisplayName);
+                AddTab("other", "Other");
+            }
 
             grid.Clear();
             slotViews.Clear();
@@ -151,6 +166,25 @@ namespace Pachari.UI
             hoveredIndex = null;
         }
 
+        private void AddTab(string id, string title)
+        {
+            var button = new Button(() =>
+            {
+                activeTab = id;
+                selectedItemId = sellArmedFor = lastChestFinds = lastChestId = null;
+                hoveredIndex = null;
+                itemHoverEnded?.Invoke();
+                root.Q<ScrollView>("bank-scroll").scrollOffset = UnityEngine.Vector2.zero;
+                foreach (var tab in tabs.Children())
+                    tab.EnableInClassList("bank__tab--active", Equals(tab.userData, id));
+                Refresh();
+            }) { text = title, userData = id };
+            button.AddToClassList("button");
+            button.AddToClassList("bank__tab");
+            button.EnableInClassList("bank__tab--active", id == null);
+            tabs.Add(button);
+        }
+
         // One action completion changes several counts (ingredients out, output in): the grid is
         // redrawn once, on the next frame, instead of once per change.
         private bool refreshQueued;
@@ -168,8 +202,9 @@ namespace Pachari.UI
 
         private void OnSlotClicked(int index)
         {
-            if (inventory == null || index >= inventory.UsedSlots) return;
-            selectedItemId = inventory.Slots[index];
+            var id = slotViews[index].ItemId;
+            if (inventory == null || id == null || inventory.Count(id) == 0) return;
+            selectedItemId = id;
             Refresh();
         }
 
@@ -179,41 +214,39 @@ namespace Pachari.UI
             if (selectedItemId != null && inventory.Count(selectedItemId) == 0) selectedItemId = null;
 
             long totalValue = 0;
-            for (int i = 0; i < slotViews.Count; i++)
+            int matching = 0;
+            foreach (var id in inventory.Slots)
+            {
+                var n = inventory.Count(id);
+                var item = database?.FindItem(id);
+                if (item != null) totalValue += item.BaseValue * n;
+                var skill = SkillFor(id, item);
+                if (activeTab != null && activeTab != (skill?.Id ?? "other")) continue;
+
+                var view = slotViews[matching++];
+                var slot = view.Root;
+                view.ItemId = id;
+                slot.RemoveFromClassList("bank-slot--empty");
+                SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
+                slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
+                view.Name.text = item != null ? item.DisplayName : id;
+                view.Count.text = ShortCount(n);
+                SetIcon(view.Icon, item != null ? ImageFor(item) : null);
+            }
+            for (int i = matching; i < slotViews.Count; i++)
             {
                 var view = slotViews[i];
-                var slot = view.Root;
-                var name = view.Name;
-                var count = view.Count;
-
-                if (i < inventory.UsedSlots)
-                {
-                    string id = inventory.Slots[i];
-                    long n = inventory.Count(id);
-
-                    var item = database != null ? database.FindItem(id) : null;
-                    if (item != null) totalValue += item.BaseValue * n;
-                    var skill = SkillFor(id, item);
-
-                    slot.RemoveFromClassList("bank-slot--empty");
-                    SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
-                    slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
-                    name.text = item != null ? item.DisplayName : id;
-                    count.text = ShortCount(n);
-                    SetIcon(view.Icon, item != null ? ImageFor(item) : null);
-                }
-                else
-                {
-                    SetGroupClass(slot, null);
-                    slot.AddToClassList("bank-slot--empty");
-                    slot.RemoveFromClassList("bank-slot--selected");
-                    name.text = "";
-                    count.text = "";
-                    SetIcon(view.Icon, null);
-                }
+                view.ItemId = null;
+                SetGroupClass(view.Root, null);
+                view.Root.AddToClassList("bank-slot--empty");
+                view.Root.RemoveFromClassList("bank-slot--selected");
+                view.Name.text = "";
+                view.Count.text = "";
+                SetIcon(view.Icon, null);
             }
 
             slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
+            if (emptyTab != null) emptyTab.style.display = matching == 0 && activeTab != null ? DisplayStyle.Flex : DisplayStyle.None;
             slotsLabel.EnableInClassList("bank__stat--full", inventory.IsFull);
             valueLabel.text = $"Value {totalValue:N0} gold";
             RefreshSelectedItem();
@@ -222,14 +255,14 @@ namespace Pachari.UI
 
         private void HoverSlot(int index)
         {
-            if (inventory == null || index < 0 || index >= inventory.UsedSlots)
+            if (inventory == null || index < 0 || index >= slotViews.Count || slotViews[index].ItemId == null)
             {
                 hoveredIndex = null;
                 itemHoverEnded?.Invoke();
                 return;
             }
             hoveredIndex = index;
-            var item = database?.FindItem(inventory.Slots[index]);
+            var item = database?.FindItem(slotViews[index].ItemId);
             if (item != null) itemHovered?.Invoke(item, slotViews[index].Root);
             else itemHoverEnded?.Invoke();
         }

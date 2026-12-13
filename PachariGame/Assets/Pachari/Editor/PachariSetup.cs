@@ -25,7 +25,7 @@ namespace Pachari.Editor
 
         private static readonly (string id, string name, SkillGroup group, string description)[] DefaultSkills =
         {
-            ("woodcutting", "Woodcutting", SkillGroup.Gathering, "Fell trees for logs used in woodworking and camp buildings, and cut bushes for sticks."),
+            ("woodcutting", "Woodcutting", SkillGroup.Gathering, "Fell trees for logs used in woodworking and camp buildings. Each chop can also yield sticks."),
             ("mining", "Mining", SkillGroup.Gathering, "Dig ore and stone for smithing and camp buildings, and gem veins for uncut gems."),
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into food for combat and raids."),
             ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs for potions, and fibre plants for twine."),
@@ -145,7 +145,7 @@ namespace Pachari.Editor
 
         // The actions between (and above) the original tiers: (skill, unlock level from LadderLevels,
         // item, action name). Mining: 19 ores in all plus 7 gem veins that give uncut gems.
-        // Woodcutting: trees give logs and bushes give sticks. Hunting's extra animals are in
+        // Woodcutting: trees give logs and can also yield sticks. Hunting's extra animals are in
         // HuntingLeatherworkingGenerator.
         private static readonly (string skillId, int level, string item, string action)[] ExtraGathering =
         {
@@ -253,6 +253,8 @@ namespace Pachari.Editor
                         EditorUtility.SetDirty(item);
                     }
 
+                    if (skillId == "woodcutting" && itemName.EndsWith(" Sticks")) continue;
+
                     string actionPath = $"{actionFolder}/{actionName}.asset";
                     int xp = GatheringXpFor(skillId, level);
                     var action = AssetDatabase.LoadAssetAtPath<Pachari.Skills.SkillAction>(actionPath);
@@ -272,8 +274,38 @@ namespace Pachari.Editor
                     actions.Add(action);
                 }
 
+                if (skillId == "woodcutting")
+                {
+                    var treeDrops = new (string tree, string[] sticks)[]
+                    {
+                        ("Chop Pine", new[] { "Hazel Sticks" }),
+                        ("Chop Birch", new[] { "Juniper Sticks" }),
+                        ("Chop Oak", new[] { "Holly Sticks" }),
+                        ("Chop Yew", new[] { "Hawthorn Sticks" }),
+                        ("Chop Maple", new[] { "Briar Sticks" }),
+                        ("Chop Ash", new[] { "Boxwood Sticks" }),
+                        ("Chop Redwood", new[] { "Sumac Sticks" }),
+                        ("Chop Cedar", new[] { "Duskthorn Sticks", "Silverleaf Sticks" }),
+                        ("Chop Ironwood", new[] { "Emberbriar Sticks" }),
+                        ("Chop Elderwood", new[] { "Starthorn Sticks" }),
+                    };
+                    foreach (var (tree, sticks) in treeDrops)
+                    {
+                        var action = actions.Single(a => a.Id == GatheringActionId(skillId, tree));
+                        var drops = action.ChanceDrops.Where(d => d.item != null && !d.item.Id.EndsWith("_sticks")).ToList();
+                        foreach (var stick in sticks)
+                        {
+                            var material = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>($"{itemFolder}/{stick}.asset");
+                            drops.Add(new ChanceDrop(material, 25f / sticks.Length, 2, 4));
+                        }
+                        action.EditorSetChanceDrops(drops);
+                        EditorUtility.SetDirty(action);
+                    }
+                }
+
                 // Keep hand-made actions too, after the generated tiers.
                 var merged = actions.Concat(skill.Actions.Where(a => a != null && !actions.Contains(a) &&
+                        !(skillId == "woodcutting" && a.Item != null && a.Item.Id.EndsWith("_sticks")) &&
                         !ProgressionContentGenerator.UsesRetiredItem(a)))
                     .OrderBy(a => a.RequiredLevel).ToList();
                 skill.EditorSetActions(merged);
