@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: grand_health_potion
   displayName: Grand Health Potion
+  rarity: 
+  description: 
   baseValue: 90
   icon: {fileID: 2800000, guid: aea3a5066d9ebcd40ba1c32b1335e6d5, type: 3}
   equipmentSkillId: 
@@ -23,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 200
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -30,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1

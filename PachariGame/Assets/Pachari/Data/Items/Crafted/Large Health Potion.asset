@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: large_health_potion
   displayName: Large Health Potion
+  rarity: 
+  description: 
   baseValue: 30
   icon: {fileID: 2800000, guid: cc5e7fe05593c4144b49e27e46ec6c2f, type: 3}
   equipmentSkillId: 
@@ -23,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 80
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -30,3 +37,5 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  chestLoot: []
+  chestRolls: 1
