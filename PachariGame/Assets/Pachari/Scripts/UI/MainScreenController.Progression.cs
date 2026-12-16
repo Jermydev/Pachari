@@ -10,18 +10,10 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private Button skillMasteryButton;
-        private VisualElement skillMasteryModal, skillMasteryList, skillSurgePopup, skillEventProgressFill;
-        private Image skillEventIcon;
+        private VisualElement skillMasteryModal, skillMasteryList;
         private Button skillMasteryClose, debugStartSkillEvent;
         private Label skillMasteryTitle, skillMasterySummary, skillMasteryStatus;
-        private Label skillEventTitle, skillEventTimer, skillEventXp, skillEventSpeed, skillEventRoll;
         private float skillEventUiTimer;
-        // The events button on the right shows while an event runs; the event card opens only
-        // when the player clicks it, and closes on a second click.
-        private Button eventButton;
-        private Image eventButtonIcon;
-        private Label eventButtonTime;
-        private bool eventsOpen;
 
         private void SetupSkillExpansionUi(VisualElement root)
         {
@@ -32,29 +24,15 @@ namespace Pachari.UI
             skillMasterySummary = root.Q<Label>("skill-mastery-summary");
             skillMasteryStatus = root.Q<Label>("skill-mastery-status");
             skillMasteryClose = root.Q<Button>("skill-mastery-close");
-            skillSurgePopup = root.Q("skill-surge-popup");
-            skillEventTitle = root.Q<Label>("skill-event-title");
-            skillEventTimer = root.Q<Label>("skill-event-timer");
-            skillEventXp = root.Q<Label>("skill-event-xp");
-            skillEventSpeed = root.Q<Label>("skill-event-speed");
-            skillEventRoll = root.Q<Label>("skill-event-roll");
-            skillEventIcon = root.Q<Image>("skill-event-icon");
-            skillEventProgressFill = root.Q("skill-event-progress");
             debugStartSkillEvent = root.Q<Button>("debug-start-skill-event");
-            eventButton = root.Q<Button>("event-button");
-            eventButtonIcon = root.Q<Image>("event-button-icon");
-            eventButtonTime = root.Q<Label>("event-button-time");
-            SetDisplay(eventButton, false);
             SetupEventFx();
             SetDisplay(skillMasteryModal, false);
-            SetDisplay(skillSurgePopup, false);
         }
 
         private void HookSkillExpansionUi()
         {
             if (skillMasteryButton != null) skillMasteryButton.clicked += ShowSkillMastery;
             if (skillMasteryClose != null) skillMasteryClose.clicked += CloseSkillMastery;
-            if (eventButton != null) eventButton.clicked += () => { eventsOpen = !eventsOpen; RefreshSkillSurgePopup(); };
             if (debugStartSkillEvent != null)
             {
                 SetDisplay(debugStartSkillEvent, Debug.isDebugBuild);
@@ -68,7 +46,7 @@ namespace Pachari.UI
             session.SkillMasteryChanged += OnSkillMasteryChanged;
             session.SkillEvents.Changed += OnSkillEventsChanged;
             skillEventUiTimer = 0f;
-            RefreshSkillSurgePopup();
+            RefreshSkillSurge();
         }
 
         private void UnbindSkillExpansionSession()
@@ -79,9 +57,6 @@ namespace Pachari.UI
                 currentSession.SkillEvents.Changed -= OnSkillEventsChanged;
             }
             SetDisplay(skillMasteryModal, false);
-            SetDisplay(skillSurgePopup, false);
-            SetDisplay(eventButton, false);
-            eventsOpen = false;
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", false);
             SetEventFx(false, null);
             SetSurgeRow(null);
@@ -92,75 +67,36 @@ namespace Pachari.UI
         {
             if (currentSession?.SkillEvents == null) return;
             TickEventFx(deltaSeconds);
-            UpdateSkillEventProgress();
             skillEventUiTimer -= deltaSeconds;
             if (skillEventUiTimer > 0f) return;
             skillEventUiTimer = 0.25f;
-            RefreshSkillSurgePopup();
+            RefreshSkillSurge();
         }
 
-        private void RefreshSkillSurgePopup()
+        private void RefreshSkillSurge()
         {
             var active = currentSession?.SkillEvents?.Current;
             bool running = active != null && active.RemainingSeconds > 0f;
-            if (!running) eventsOpen = false;
-            bool shown = running && eventsOpen;
-            SetDisplay(eventButton, running);
-            eventButton?.EnableInClassList("event-button--open", shown);
-            SetDisplay(skillSurgePopup, shown);
-            skillSurgePopup?.EnableInClassList("skill-surge-popup--active", shown);
             bool themeActive = running && selected != null && selected.Id == active.SkillId;
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", themeActive);
             SetEventFx(themeActive, active);
             SetSurgeRow(running ? active.SkillId : null);
-            if (!running) return;
-
-            string name = database?.Get(active.SkillId)?.DisplayName ?? active.SkillId;
-            skillEventIcon.image = database?.Get(active.SkillId)?.Icon;
-            skillEventTitle.text = $"{name} {PachariLocalization.Get("event.surge", "Skill Surge")}";
-            skillEventXp.text = $"+{active.MinimumXpBonusPercent}–{active.MaximumXpBonusPercent}%";
-            skillEventSpeed.text = $"−{active.SpeedBonusPercent}% interval";
-            skillEventRoll.text = active.LastXpBonusPercent > 0
-                ? $"LAST ACTION · +{active.LastXpBonusPercent}% XP"
-                : $"EACH ACTION · ROLL +{active.MinimumXpBonusPercent}–{active.MaximumXpBonusPercent}% XP";
-            int seconds = Mathf.CeilToInt(active.RemainingSeconds);
-            skillEventTimer.text = $"{seconds / 60:00}:{seconds % 60:00}";
-            if (eventButtonTime != null) eventButtonTime.text = skillEventTimer.text;
-            if (eventButtonIcon != null) eventButtonIcon.image = skillEventIcon.image;
-            if (eventButton != null) eventButton.tooltip = $"{name} {PachariLocalization.Get("event.surge", "Skill Surge")} · click to {(eventsOpen ? "hide" : "show")}";
-            skillSurgePopup.tooltip = $"{name} surge · each completed action rolls +{active.MinimumXpBonusPercent}–{active.MaximumXpBonusPercent}% XP · action interval reduced by {active.SpeedBonusPercent}% · {seconds / 60}m {seconds % 60}s remaining";
-            UpdateSkillEventProgress();
-        }
-
-        private void UpdateSkillEventProgress()
-        {
-            var active = currentSession?.SkillEvents?.Current;
-            if (active == null || active.DurationSeconds <= 0f || skillEventProgressFill == null) return;
-            float remaining = Mathf.Clamp01(active.RemainingSeconds / active.DurationSeconds);
-            skillEventProgressFill.style.width = Length.Percent(remaining * 100f);
-            skillEventProgressFill.EnableInClassList("skill-surge-popup__timer-fill--urgent", remaining <= 0.15f);
         }
 
         private void OnSkillEventsChanged()
         {
             var surge = currentSession?.SkillEvents.Current;
-            if (surge != null) notifications.AddMessage($"{database?.Get(surge.SkillId)?.DisplayName ?? surge.SkillId} skill surge began", System.DateTime.Now);
-            RefreshSkillSurgePopup();
+            if (surge != null) notifications.AddEvent($"{database?.Get(surge.SkillId)?.DisplayName ?? surge.SkillId} skill surge began", System.DateTime.Now);
+            speedBonusesDirty = true; // the action times on the cards change with the surge
+            RefreshSkillSurge();
         }
 
+        /// <summary>Debug: starts a surge for the skill the debug panel names, the last one opened, busy or not.</summary>
         private void SummonSkillSurge()
         {
-            if (!Debug.isDebugBuild || currentSession?.SkillEvents == null) return;
-            string skillId = runner?.Current?.Skill?.Id;
-            if (string.IsNullOrEmpty(skillId) && combat?.IsActive == true) skillId = combat.ActiveSkillId;
-            if (string.IsNullOrEmpty(skillId) && selected?.Id == "farming" && farming?.HasPlantedPlots == true) skillId = "farming";
-            if (string.IsNullOrEmpty(skillId))
-            {
-                ShowNotice("Start a skill action before summoning a skill surge.");
-                return;
-            }
-            currentSession.SkillEvents.Start(skillId);
-            ShowNotice($"A skill surge has begun for {database?.Get(skillId)?.DisplayName ?? skillId}.", listed: false); // the surge lists itself
+            if (!Debug.isDebugBuild || currentSession?.SkillEvents == null || debugSkill == null) return;
+            currentSession.SkillEvents.Start(debugSkill.Id);
+            ShowNotice($"A skill surge has begun for {debugSkill.DisplayName}.", listed: false); // the surge lists itself
         }
 
         private void ShowSkillMastery()

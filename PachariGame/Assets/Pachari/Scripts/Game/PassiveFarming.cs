@@ -85,9 +85,7 @@ namespace Pachari.Game
             if (crop == null || crop.SeedItem == null || crop.ProduceItem == null || skills.GetLevel("farming") < crop.RequiredLevel)
                 return false;
             if (!inventory.TryRemove(crop.SeedItem.Id, 1)) return false;
-            int speedPercent = Math.Clamp((equipment?.ActionSpeedBonusPercent("farming", database) ?? 0) +
-                (extraActionSpeedBonus?.Invoke("farming") ?? 0), 0, 80);
-            long growthTicks = TimeSpan.FromHours(Math.Max(0.1f, crop.GrowthHours * (1f - speedPercent / 100f))).Ticks;
+            long growthTicks = GrowthTicks(crop);
             plots[index] = new FarmingPlotEntry
             {
                 index = index,
@@ -97,6 +95,44 @@ namespace Pachari.Game
             };
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>One harvest's growing time with the player's gear and Mastery. A surge is never part of it.</summary>
+        public long GrowthTicks(FarmingCropDefinition crop)
+        {
+            int speedPercent = Math.Clamp((equipment?.ActionSpeedBonusPercent("farming", database) ?? 0) +
+                (extraActionSpeedBonus?.Invoke("farming") ?? 0), 0, 80);
+            return TimeSpan.FromHours(Math.Max(0.1f, crop.GrowthHours * (1f - speedPercent / 100f))).Ticks;
+        }
+
+        /// <summary>
+        /// A farming surge ran for this long: every planted crop grew at <paramref name="rate"/> times its
+        /// normal speed meanwhile, so its harvest comes that much sooner. Nothing carries on after it.
+        /// </summary>
+        public void GrowDuringSurge(double seconds, double rate)
+        {
+            if (seconds <= 0 || rate <= 1) return;
+            long extraTicks = (long)(seconds * (rate - 1) * TimeSpan.TicksPerSecond);
+            for (int i = 0; i < plots.Count; i++)
+            {
+                var plot = plots[i];
+                if (string.IsNullOrEmpty(plot.cropId) || plot.nextHarvestUtcTicks <= extraTicks) continue;
+                plot.nextHarvestUtcTicks -= extraTicks;
+                plots[i] = plot;
+            }
+        }
+
+        /// <summary>Crops planted in a surge used to keep its speed for good: their next ones grow at the normal speed.</summary>
+        internal void DropOldSurgeSpeed()
+        {
+            for (int i = 0; i < plots.Count; i++)
+            {
+                var plot = plots[i];
+                var crop = GetCrop(plot.cropId);
+                if (crop == null || plot.growthDurationTicks <= 0) continue;
+                plot.growthDurationTicks = Math.Max(plot.growthDurationTicks, GrowthTicks(crop));
+                plots[i] = plot;
+            }
         }
 
         public bool ClearPlot(int index)

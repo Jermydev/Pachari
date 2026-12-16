@@ -5,7 +5,7 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
@@ -32,6 +32,8 @@ namespace Pachari.Save
         public float activeSkillEventRemainingSeconds;
         public float activeSkillEventDurationSeconds;
         public int activeSkillEventSpeedBonusPercent;
+        public int activeSkillEventXpBonusPercent;
+        public int activeSkillEventDamageBonusPercent;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

@@ -540,46 +540,12 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:Button name="event-button" text="" tooltip="Active events" class="event-button" style="display: none;">
-            <ui:Image name="event-button-icon" class="event-button__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
-            <ui:Label name="event-button-time" text="10:00" class="event-button__time" picking-mode="Ignore" />
-        </ui:Button>
-        <ui:VisualElement name="skill-surge-popup" class="skill-surge-popup" style="display: none;" picking-mode="Ignore">
-            <ui:VisualElement class="skill-surge-popup__ribbon" picking-mode="Ignore">
-                <ui:Label text="✦  WORLD SKILL SURGE  ✦" class="skill-surge-popup__eyebrow" picking-mode="Ignore" />
-                <ui:Label name="skill-event-roll" text="NEXT ACTION ROLLS XP BONUS" class="skill-surge-popup__roll" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement class="skill-surge-popup__header" picking-mode="Ignore">
-                <ui:VisualElement class="skill-surge-popup__icon-frame" picking-mode="Ignore">
-                    <ui:Image name="skill-event-icon" class="skill-surge-popup__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:VisualElement class="skill-surge-popup__heading" picking-mode="Ignore">
-                    <ui:Label name="skill-event-title" text="Woodcutting Surge" class="skill-surge-popup__title" picking-mode="Ignore" />
-                    <ui:Label text="BOOSTS ACTIVE" class="skill-surge-popup__subtitle" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:VisualElement class="skill-surge-popup__clock" picking-mode="Ignore">
-                    <ui:Label text="TIME LEFT" class="skill-surge-popup__clock-label" picking-mode="Ignore" />
-                    <ui:Label name="skill-event-timer" text="10:00" class="skill-surge-popup__timer" picking-mode="Ignore" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement class="skill-surge-popup__bonuses" picking-mode="Ignore">
-                <ui:VisualElement class="skill-surge-popup__bonus skill-surge-popup__bonus--xp" picking-mode="Ignore">
-                    <ui:Label text="XP PER ACTION" class="skill-surge-popup__bonus-label" picking-mode="Ignore" />
-                    <ui:Label name="skill-event-xp" text="+10–40%" class="skill-surge-popup__bonus-value" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:VisualElement class="skill-surge-popup__bonus skill-surge-popup__bonus--speed" picking-mode="Ignore">
-                    <ui:Label text="ACTION SPEED" class="skill-surge-popup__bonus-label" picking-mode="Ignore" />
-                    <ui:Label name="skill-event-speed" text="−25% interval" class="skill-surge-popup__bonus-value" picking-mode="Ignore" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement class="skill-surge-popup__timer-track" picking-mode="Ignore">
-                <ui:VisualElement name="skill-event-progress" class="skill-surge-popup__timer-fill" picking-mode="Ignore" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <!-- Past pop-ups, newest first, each listed once; filled in by MainScreenController.Notifications.
-             Here rather than by the header so it draws over the surge timer above. -->
+        <!-- Past pop-ups, newest first, each listed once; filled in by MainScreenController.Notifications. -->
         <ui:VisualElement name="notifications-panel" class="notifications-panel">
-            <ui:Label text="NOTIFICATIONS" class="notifications-panel__title" />
+            <ui:VisualElement class="notifications-panel__head">
+                <ui:Label text="NOTIFICATIONS" class="notifications-panel__title" />
+                <ui:Button name="notifications-clear" text="Clear all" tooltip="Remove every notification" class="button notifications-panel__clear" />
+            </ui:VisualElement>
             <ui:ScrollView name="notifications-list" horizontal-scroller-visibility="Hidden" class="notifications-panel__list" />
         </ui:VisualElement>
 

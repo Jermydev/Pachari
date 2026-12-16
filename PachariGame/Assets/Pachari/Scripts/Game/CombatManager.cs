@@ -19,6 +19,7 @@ namespace Pachari.Game
         private readonly System.Func<string, int> extraXpBonus;
         private readonly System.Func<string, int> rewardXpBonus;
         private readonly System.Func<string, int> extraActionSpeedBonus;
+        private readonly System.Func<string, int> extraDamageBonus;
         private readonly List<CombatLootResult> pendingLoot = new();
         private CombatAreaDefinition activeArea;
         private DungeonDefinition activeDungeon;
@@ -84,12 +85,14 @@ namespace Pachari.Game
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
             System.Action<long> awardGold = null, ActionRunner runner = null, System.Func<string, int> extraXpBonus = null,
-            System.Func<string, int> extraActionSpeedBonus = null, System.Func<string, int> rewardXpBonus = null)
+            System.Func<string, int> extraActionSpeedBonus = null, System.Func<string, int> rewardXpBonus = null,
+            System.Func<string, int> extraDamageBonus = null)
         {
             this.skills = skills; this.inventory = inventory; this.equipment = equipment; this.database = database;
             this.awardGold = awardGold; this.runner = runner; this.extraXpBonus = extraXpBonus;
             this.extraActionSpeedBonus = extraActionSpeedBonus;
             this.rewardXpBonus = rewardXpBonus;
+            this.extraDamageBonus = extraDamageBonus;
             playerHealth = PlayerMaximumHealth;
         }
 
@@ -381,7 +384,8 @@ namespace Pachari.Game
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
-        private int PlayerDamage()
+        /// <summary>What one of the player's hits takes off the current enemy.</summary>
+        public int PlayerDamage()
         {
             var type = ActiveSkillId == "magic" ? CombatDamageType.Magic : ActiveSkillId == "ranged" ? CombatDamageType.Ranged : CombatDamageType.Melee;
             int level = skills.GetLevel(ActiveSkillId);
@@ -392,6 +396,7 @@ namespace Pachari.Game
             if (Guarding) damage *= .86f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             damage *= 1f + (equipment?.ActiveArmourSet?.DamagePercent ?? 0) / 100f;
+            damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
 

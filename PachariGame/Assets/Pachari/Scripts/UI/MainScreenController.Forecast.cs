@@ -113,8 +113,6 @@ namespace Pachari.UI
 
             if (selected.Id == "farming")
             {
-                int speedBonus = Mathf.Clamp((equipment?.ActionSpeedBonusPercent("farming", database) ?? 0) +
-                    (currentSession?.ExtraActionSpeedBonusPercent("farming") ?? 0), 0, 80);
                 int xpBonus = Mathf.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
                     (currentSession?.ExtraXpBonusPercent("farming") ?? 0), 0, 100);
                 int yieldBonus = Mathf.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
@@ -127,9 +125,8 @@ namespace Pachari.UI
                     var crop = farming.GetCrop(plot.cropId);
                     if (crop?.ProduceItem == null) continue;
                     plantedPlots++;
-                    double hours = plot.growthDurationTicks > 0
-                        ? TimeSpan.FromTicks(plot.growthDurationTicks).TotalHours
-                        : Math.Max(0.1, crop.GrowthHours * (1.0 - speedBonus / 100.0));
+                    double hours = TimeSpan.FromTicks(plot.growthDurationTicks > 0 ? plot.growthDurationTicks : farming.GrowthTicks(crop)).TotalHours
+                        / (currentSession?.CropGrowthRate ?? 1);
                     if (hours <= 0) continue;
                     xpPerHour += crop.Xp * (100.0 + xpBonus) / 100.0 / hours;
                     double producePerHarvest = crop.HarvestQuantity * (100.0 + yieldBonus) / 100.0;

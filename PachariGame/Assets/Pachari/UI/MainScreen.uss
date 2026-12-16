@@ -4637,12 +4637,28 @@
 .notifications-panel--open {
     display: flex;
 }
+.notifications-panel__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
+.notifications-panel__clear {
+    height: 26px;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 13px;
+}
+.notifications-panel__clear:disabled {
+    opacity: 0.45;
+}
 .notifications-panel__title {
     font-size: 16px;
     -unity-font-style: bold;
     letter-spacing: 1px;
     color: rgb(214, 186, 112);
-    margin: 0 0 8px 0;
+    margin: 0;
     padding: 0;
     flex-shrink: 0;
 }
@@ -4688,6 +4704,38 @@
     padding: 0;
     font-size: 12px;
     color: rgb(150, 154, 166);
+}
+/* Special events (the merchant, a skill surge): gold text in a gold frame. */
+.notification-row--event {
+    margin: 4px 0;
+    padding: 4px 4px 4px 9px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgb(214, 174, 82);
+    background-color: rgb(46, 38, 22);
+}
+.notification-row--event .notification-row__text {
+    -unity-font-style: bold;
+    color: rgb(250, 208, 104);
+}
+.notification-row--event .notification-row__time {
+    color: rgb(204, 178, 120);
+}
+.notification-row__remove {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    font-size: 16px;
+    color: rgb(150, 154, 166);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 4px;
+}
+.notification-row__remove:hover {
+    color: rgb(255, 255, 255);
+    background-color: rgb(120, 44, 40);
 }
 
 /* The next dungeon, hidden: only the level it opens at. */
@@ -5277,195 +5325,6 @@
     color: rgb(218, 188, 119);
 }
 
-/* A bold, pixel-edged surge toast sits in the lower-right reward stack. */
-/* Active events: a small button on the right edge (shown while an event runs) opens the
-   event card beside it. Both use the skill page's panel style: dark panel, thin grey border,
-   grey capital captions, bright values, gold for time. */
-.event-button {
-    position: absolute;
-    right: 44px;
-    top: 290px;
-    width: 52px;
-    height: 56px;
-    margin: 0;
-    padding: 4px 0 3px 0;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: rgb(20, 22, 28);
-    border-width: 1px;
-    border-color: rgb(132, 102, 52);
-    border-radius: 6px;
-}
-.event-button:hover {
-    background-color: rgb(31, 36, 42);
-}
-.event-button--open {
-    border-color: rgb(214, 186, 112);
-    background-color: rgb(31, 36, 42);
-}
-.event-button__icon {
-    width: 28px;
-    height: 28px;
-}
-.event-button__time {
-    margin: 2px 0 0 0;
-    padding: 0;
-    font-size: 10px;
-    -unity-font-style: bold;
-    color: rgb(240, 225, 171);
-    -unity-text-align: middle-center;
-}
-.skill-surge-popup {
-    position: absolute;
-    right: 104px;
-    top: 290px;
-    width: 340px;
-    max-width: 90%;
-    flex-direction: column;
-    padding: 10px 12px 12px 12px;
-    opacity: 0;
-    background-color: rgb(20, 22, 28);
-    border-width: 1px;
-    border-color: rgb(62, 69, 78);
-    border-radius: 6px;
-    transition-property: opacity;
-    transition-duration: 200ms;
-    transition-timing-function: ease-out;
-}
-.skill-surge-popup--active {
-    opacity: 1;
-}
-.skill-surge-popup__ribbon {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 7px;
-    margin-bottom: 8px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(223, 213, 183, 0.1);
-}
-.skill-surge-popup__eyebrow {
-    color: rgb(151, 160, 169);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-surge-popup__roll {
-    margin-left: 6px;
-    color: rgb(240, 225, 171);
-    font-size: 10px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-right;
-}
-.skill-surge-popup__header {
-    flex-direction: row;
-    align-items: center;
-}
-.skill-surge-popup__icon-frame {
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
-    justify-content: center;
-    align-items: center;
-    margin-right: 10px;
-    background-color: rgba(8, 12, 15, 0.82);
-    border-width: 1px;
-    border-color: rgb(79, 83, 72);
-}
-.skill-surge-popup__icon {
-    width: 44px;
-    height: 44px;
-}
-.skill-surge-popup__heading {
-    flex-grow: 1;
-    flex-direction: column;
-    min-width: 0;
-}
-.skill-surge-popup__title {
-    color: rgb(230, 232, 224);
-    font-size: 16px;
-    -unity-font-style: bold;
-    white-space: normal;
-}
-.skill-surge-popup__subtitle {
-    margin-top: 2px;
-    color: rgb(151, 160, 169);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-surge-popup__clock {
-    min-width: 74px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 5px 8px;
-    margin-left: 8px;
-    background-color: rgb(31, 36, 42);
-    border-width: 1px;
-    border-color: rgb(70, 77, 84);
-    border-radius: 5px;
-}
-.skill-surge-popup__clock-label {
-    color: rgb(151, 160, 169);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-surge-popup__timer {
-    margin-top: 1px;
-    color: rgb(240, 225, 171);
-    font-size: 20px;
-    -unity-font-style: bold;
-}
-.skill-surge-popup__bonuses {
-    flex-direction: row;
-    margin-top: 10px;
-}
-.skill-surge-popup__bonus {
-    flex-grow: 1;
-    flex-basis: 0;
-    flex-direction: column;
-    padding: 6px 10px;
-    background-color: rgba(15, 18, 23, 0.82);
-    border-width: 1px;
-    border-color: rgb(62, 69, 78);
-    border-radius: 5px;
-}
-.skill-surge-popup__bonus--xp {
-    margin-right: 6px;
-}
-.skill-surge-popup__bonus-label {
-    color: rgb(151, 160, 169);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-.skill-surge-popup__bonus-value {
-    margin-top: 2px;
-    color: rgb(230, 232, 224);
-    font-size: 15px;
-    -unity-font-style: bold;
-}
-.skill-surge-popup__bonus--xp .skill-surge-popup__bonus-value {
-    color: rgb(174, 193, 161);
-}
-.skill-surge-popup__timer-track {
-    height: 6px;
-    margin-top: 10px;
-    background-color: rgb(31, 36, 42);
-    border-radius: 3px;
-    overflow: hidden;
-}
-.skill-surge-popup__timer-fill {
-    width: 100%;
-    height: 100%;
-    background-color: rgb(214, 186, 112);
-}
-.skill-surge-popup__timer-fill--urgent {
-    background-color: rgb(230, 120, 105);
-}
 /* A skill surge on this skill's page (MainScreenController.EventFx.cs): no dimming, the scene
    stays as it is. A gold frame pulses round the page with a soft glow inside it, embers drift
    up, the page flashes gold as the surge begins, and a shining banner sits above the actions.
@@ -5574,6 +5433,14 @@
     border-width: 2px;
     border-color: rgb(214, 170, 77);
     border-radius: 6px;
+}
+/* On a combat page: between the equipment and enemy panels, under the area's name. */
+.event-banner--combat {
+    position: absolute;
+    left: 312px;
+    right: 290px;
+    top: 154px;
+    margin: 0;
 }
 .event-banner__shine {
     position: absolute;

@@ -20,6 +20,7 @@ namespace Pachari.UI
         private VisualElement eventFx, eventFxFrame, eventFxGlow, eventFxFlash;
         private VisualElement eventBanner, eventBannerShine;
         private Label eventBannerBonus, eventBannerTime;
+        private VisualElement eventBannerPage, eventBannerBelow, combatStage; // where the banner goes on skill and combat pages
         private readonly VisualElement[] eventSparks = new VisualElement[EventSparkCount];
         private readonly Vector4[] eventSparkState = new Vector4[EventSparkCount]; // x, height, speed, phase
         // Gold stars that pop and fade at random spots, the four corner gems, and the two lights
@@ -108,12 +109,14 @@ namespace Pachari.UI
                 eventBanner.Add(eventBannerBonus);
                 eventBanner.Add(eventBannerTime);
                 eventBanner.style.display = DisplayStyle.None;
-                var parent = actionsSection.parent;
-                parent.Insert(parent.IndexOf(actionsSection), eventBanner);
+                eventBannerPage = actionsSection.parent;
+                eventBannerBelow = actionsSection;
+                combatStage = skillDetailHost.Q("combat-stage");
+                eventBannerPage.Insert(eventBannerPage.IndexOf(actionsSection), eventBanner);
             }
         }
 
-        /// <summary>Turns the page effect on or off and fills the banner; called with the surge popup's refresh.</summary>
+        /// <summary>Turns the page effect on or off and fills the banner; called with the surge refresh.</summary>
         private void SetEventFx(bool active, ActiveSkillEvent surge)
         {
             if (eventFx == null) return;
@@ -132,10 +135,27 @@ namespace Pachari.UI
             eventFx.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
             if (eventBanner != null) eventBanner.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
             if (!active || surge == null) return;
+            PlaceEventBanner(IsCombatSkill(surge.SkillId));
             int seconds = Mathf.CeilToInt(surge.RemainingSeconds);
             if (eventBannerBonus != null)
-                eventBannerBonus.text = $"+{surge.MinimumXpBonusPercent}–{surge.MaximumXpBonusPercent}% XP   ·   −{surge.SpeedBonusPercent}% action time";
+                eventBannerBonus.text = $"+{surge.XpBonusPercent}% XP" + surge.SkillId switch
+                {
+                    "defence" => "", // attacks take their speed from the fighting style, never Defence
+                    "farming" => $"   ·   crops grow {surge.GrowthRate:0.0#}x as fast",
+                    "melee" or "ranged" or "magic" => $"   ·   +{surge.DamageBonusPercent}% damage   ·   −{surge.SpeedBonusPercent}% attack time",
+                    _ => $"   ·   −{surge.SpeedBonusPercent}% action time"
+                };
             if (eventBannerTime != null) eventBannerTime.text = $"{seconds / 60:00}:{seconds % 60:00}";
+        }
+
+        /// <summary>Above the actions on a skill's page; across the top of the fight on a combat page.</summary>
+        private void PlaceEventBanner(bool combatPage)
+        {
+            if (eventBanner == null || combatStage == null || eventBanner.ClassListContains("event-banner--combat") == combatPage) return;
+            eventBanner.EnableInClassList("event-banner--combat", combatPage);
+            eventBanner.RemoveFromHierarchy();
+            if (combatPage) combatStage.parent.Insert(combatStage.parent.IndexOf(combatStage) + 1, eventBanner);
+            else eventBannerPage.Insert(eventBannerPage.IndexOf(eventBannerBelow), eventBanner);
         }
 
         /// <summary>Marks the surge skill's row in the skill list (null for none).</summary>

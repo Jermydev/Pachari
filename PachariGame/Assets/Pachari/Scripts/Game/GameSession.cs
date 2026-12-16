@@ -48,11 +48,11 @@ namespace Pachari.Game
             Camp = new CampTraining(Skills, database);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
-                ExtraYieldBonusPercent, RewardXpBonusPercent);
+                ExtraYieldBonusPercent);
             Farming = new PassiveFarming(Skills, Inventory, Equipment, database, farmingPlots,
-                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, ExtraYieldBonusPercent, RewardXpBonusPercent);
+                ExtraXpBonusPercent, MasterySpeedBonusPercent, ExtraYieldBonusPercent); // a surge speeds up growing crops itself
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner,
-                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, RewardXpBonusPercent);
+                ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor);
             Merchant = new TravelingMerchant(database);
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
@@ -100,7 +100,12 @@ namespace Pachari.Game
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
             session.SkillEvents.Restore(data.activeSkillEventId, data.activeSkillEventRemainingSeconds,
-                data.activeSkillEventDurationSeconds, awaySeconds, data.activeSkillEventSpeedBonusPercent);
+                data.activeSkillEventDurationSeconds, awaySeconds, data.activeSkillEventSpeedBonusPercent,
+                data.activeSkillEventXpBonusPercent, data.activeSkillEventDamageBonusPercent);
+            // Crops kept growing faster for as much of a farming surge as passed while away.
+            if (data.activeSkillEventId == "farming")
+                session.Farming.GrowDuringSurge(Math.Min(awaySeconds, data.activeSkillEventRemainingSeconds),
+                    ActiveSkillEvent.GrowthRateFor(data.activeSkillEventSpeedBonusPercent));
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
@@ -119,7 +124,8 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
-            if (data.version < SaveData.CurrentVersion)
+            if (data.version < 10) session.Farming.DropOldSurgeSpeed();
+            if (data.version < 9)
             {
                 var starterCrop = database?.Get("farming")?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
                 if (starterCrop?.SeedItem != null && session.Inventory.Count(starterCrop.SeedItem.Id) == 0 && session.Inventory.CanAdd(starterCrop.SeedItem.Id))
@@ -249,12 +255,33 @@ namespace Pachari.Game
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
 
-        /// <summary>Uses a fresh surge roll when awarding XP; forecasts use ExtraXpBonusPercent instead.</summary>
-        public int RewardXpBonusPercent(string skillId) =>
-            SkillEvents.RollXpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
-
         public int ExtraActionSpeedBonusPercent(string skillId) =>
-            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0);
+            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId);
+
+        private int MasterySpeedBonusPercent(string skillId) =>
+            skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0;
+
+        /// <summary>Moves the surge on; in a farming surge the planted crops grow faster for exactly as long as it runs.</summary>
+        public void TickSkillEvents(float deltaSeconds, string activeSkillId)
+        {
+            var surge = SkillEvents.Current;
+            float before = surge?.RemainingSeconds ?? 0f;
+            SkillEvents.Tick(deltaSeconds, activeSkillId);
+            if (surge?.SkillId == "farming") Farming.GrowDuringSurge(before - surge.RemainingSeconds, surge.GrowthRate);
+        }
+
+        /// <summary>How many times as fast crops are growing right now (1 without a farming surge).</summary>
+        public double CropGrowthRate => SkillEvents.IsActive && SkillEvents.Current.SkillId == "farming" ? SkillEvents.Current.GrowthRate : 1;
+
+        /// <summary>Real time until a plot is ripe, allowing for the surge ending first.</summary>
+        public TimeSpan TimeUntilRipe(int plotIndex, DateTime nowUtc)
+        {
+            double growth = TimeSpan.FromTicks(Farming.GetPlot(plotIndex).nextHarvestUtcTicks - nowUtc.ToUniversalTime().Ticks).TotalSeconds;
+            double rate = CropGrowthRate;
+            if (growth <= 0 || rate <= 1) return TimeSpan.FromSeconds(Math.Max(0, growth));
+            double surge = SkillEvents.Current.RemainingSeconds;
+            return TimeSpan.FromSeconds(growth <= surge * rate ? growth / rate : growth - surge * (rate - 1));
+        }
 
         /// <summary>Why actions in this skill are faster than normal, in plain words: "Mastery", "gear", "campmate"...</summary>
         public List<string> SpeedBonusSources(string skillId)
@@ -343,6 +370,8 @@ namespace Pachari.Game
                 data.activeSkillEventDurationSeconds = SkillEvents.Current.DurationSeconds;
                 data.activeSkillEventRemainingSeconds = SkillEvents.Current.RemainingSeconds;
                 data.activeSkillEventSpeedBonusPercent = SkillEvents.Current.SpeedBonusPercent;
+                data.activeSkillEventXpBonusPercent = SkillEvents.Current.XpBonusPercent;
+                data.activeSkillEventDamageBonusPercent = SkillEvents.Current.DamageBonusPercent;
             }
             return data;
         }

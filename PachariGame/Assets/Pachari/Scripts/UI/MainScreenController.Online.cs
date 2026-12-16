@@ -20,7 +20,7 @@ namespace Pachari.UI
         private Label campOnlineLabel;
         private ILobbyService boundLobby;
         private CampSync campLink;
-        private bool campBonusesDirty;
+        private bool speedBonusesDirty;
 
         private void SetupOnlineUi(VisualElement root)
         {
@@ -114,13 +114,13 @@ namespace Pachari.UI
             foreach (var row in rows.Values) RefreshCampTags(row);
         }
 
-        private void OnCampBonusesChanged() => campBonusesDirty = true;
+        private void OnCampBonusesChanged() => speedBonusesDirty = true;
 
-        /// <summary>Action times shown on screen follow the working-together speed bonus.</summary>
-        private void UpdateCampBonuses()
+        /// <summary>Action times shown on screen follow the working-together and skill surge speed bonuses.</summary>
+        private void UpdateActionTimes()
         {
-            if (!campBonusesDirty) return;
-            campBonusesDirty = false;
+            if (!speedBonusesDirty) return;
+            speedBonusesDirty = false;
             if (runner == null) return;
             RefreshCards();
             RefreshCraftingPanels();

@@ -28,6 +28,33 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void RemovingOneLineLeavesTheOthersAndItStartsOverIfItPopsUpAgain()
+        {
+            var log = new NotificationLog();
+            log.AddItem("stone", "Stone", 10, Noon);
+            log.AddMessage("Bank full", Noon);
+            log.AddItem("pine_logs", "Pine Logs", 3, Noon);
+            log.Remove(log.Entries[2]);
+            CollectionAssert.AreEqual(new[] { "Pine Logs", "Bank full" }, log.Entries.Select(e => e.Text));
+            log.Remove(null);
+            Assert.AreEqual(2, log.Entries.Count);
+            log.AddItem("stone", "Stone", 1, Noon);
+            Assert.AreEqual(1, log.Entries[0].Amount);
+        }
+
+        [Test]
+        public void OnlyEventsAreMarkedForGold()
+        {
+            var log = new NotificationLog();
+            log.AddItem("stone", "Stone", 1, Noon);
+            log.AddMessage("Bank full", Noon);
+            log.AddEvent("The traveling merchant has arrived", Noon);
+            log.AddEvent("The traveling merchant has arrived", Noon.AddHours(1));
+            CollectionAssert.AreEqual(new[] { true, false, false }, log.Entries.Select(e => e.IsEvent));
+            Assert.AreEqual(2, log.Entries[0].Times);
+        }
+
+        [Test]
         public void TheOldestLineGoesWhenTheListIsFullAndEmptyOnesAreIgnored()
         {
             var log = new NotificationLog();

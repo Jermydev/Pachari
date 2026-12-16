@@ -137,6 +137,8 @@ namespace Pachari.UI
                 bool planted = !string.IsNullOrEmpty(plot.cropId);
                 long remainingTicks = planted ? plot.nextHarvestUtcTicks - DateTime.UtcNow.Ticks : 0;
                 bool ready = planted && remainingTicks <= 0;
+                var timeLeft = planted ? currentSession?.TimeUntilRipe(index, DateTime.UtcNow) ?? TimeSpan.FromTicks(remainingTicks) : TimeSpan.Zero;
+                double growthRate = currentSession?.CropGrowthRate ?? 1;
                 card.Root.EnableInClassList("farm-plot--planted", unlocked && planted);
                 card.Root.EnableInClassList("farm-plot--ripe", unlocked && ready);
                 card.State.text = !unlocked ? "LOCKED" : ready ? "RIPE" : planted ? "GROWING" : "OPEN";
@@ -156,9 +158,9 @@ namespace Pachari.UI
                 card.ArtImage.userData = unlocked ? crop?.ProduceItem : null;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
-                card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : "GROWING IN THE FIELD" : "SOIL READY";
+                card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : growthRate > 1 ? $"SURGE · GROWING {growthRate:0.0#}x AS FAST" : "GROWING IN THE FIELD" : "SOIL READY";
                 card.GrowthTime.text = !unlocked ? $"LEVEL {farming.UnlockLevelFor(index)}" : planted
-                    ? ready ? "COLLECTING" : FormatDuration(TimeSpan.FromTicks(remainingTicks))
+                    ? ready ? "COLLECTING" : FormatDuration(timeLeft)
                     : crop != null ? $"{crop.GrowthHours:0.#}H CYCLE" : "NO SEEDS";
                 float progress = planted
                     ? ready ? 1f : 1f - Mathf.Clamp01((float)remainingTicks / Math.Max(1, plot.growthDurationTicks))
@@ -179,7 +181,7 @@ namespace Pachari.UI
                 {
                     if (remainingTicks > 0)
                     {
-                        card.Status.text = $"Growing · ready in {FormatDuration(TimeSpan.FromTicks(remainingTicks))}";
+                        card.Status.text = $"Growing · ready in {FormatDuration(timeLeft)}";
                         card.Supplies.text = $"Harvest: {crop.HarvestQuantity} {crop.ProduceItem.DisplayName} · +{crop.Xp} Farming XP";
                     }
                     else

@@ -492,7 +492,7 @@ namespace Pachari.UI
             RefreshClock();
             UpdateItemToasts();
             UpdateNotifications();
-            UpdateCampBonuses();
+            UpdateActionTimes();
             TickResourceChangeTracker(Time.unscaledDeltaTime);
             foodBuffUiTimer += Time.unscaledDeltaTime;
             if (foodBuffUiTimer >= 1f)
@@ -1195,7 +1195,7 @@ namespace Pachari.UI
             equipmentToggle.text = "Equipment";
             selected = skill;
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
-            RefreshSkillSurgePopup();
+            RefreshSkillSurge();
             debugSkill = skill;
             RefreshDebugTools();
             if (rows.TryGetValue(skill.Id, out var row))

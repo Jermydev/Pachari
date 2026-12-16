@@ -10,27 +10,35 @@ namespace Pachari.Game
         public string SkillId { get; }
         public float DurationSeconds { get; }
         public float RemainingSeconds { get; private set; }
-        /// <summary>Expected XP bonus, exposed for forecasts; each real reward gets its own roll.</summary>
+        /// <summary>The XP bonus rolled when the surge began; the same for every action until it ends.</summary>
         public int XpBonusPercent { get; }
-        public int MinimumXpBonusPercent { get; }
-        public int MaximumXpBonusPercent { get; }
-        public int LastXpBonusPercent { get; private set; }
         public int SpeedBonusPercent { get; }
+        /// <summary>Extra damage dealt while fighting with the surging style; 0 for every other skill.</summary>
+        public int DamageBonusPercent { get; }
 
         internal ActiveSkillEvent(string skillId, float durationSeconds, float remainingSeconds,
-            int minimumXpBonusPercent, int maximumXpBonusPercent, int speedBonusPercent)
+            int xpBonusPercent, int speedBonusPercent, int damageBonusPercent)
         {
             SkillId = skillId;
             DurationSeconds = Mathf.Max(1f, durationSeconds);
             RemainingSeconds = Mathf.Clamp(remainingSeconds, 0f, DurationSeconds);
-            MinimumXpBonusPercent = Mathf.Max(0, minimumXpBonusPercent);
-            MaximumXpBonusPercent = Mathf.Max(MinimumXpBonusPercent, maximumXpBonusPercent);
-            XpBonusPercent = Mathf.RoundToInt((MinimumXpBonusPercent + MaximumXpBonusPercent) * 0.5f);
-            SpeedBonusPercent = Mathf.Clamp(speedBonusPercent, 10, 50);
+            XpBonusPercent = Mathf.Clamp(xpBonusPercent, SkillEventManager.MinimumSurgeXpBonusPercent, SkillEventManager.MaximumSurgeXpBonusPercent);
+            SpeedBonusPercent = ClampSpeed(speedBonusPercent);
+            DamageBonusPercent = SkillEventManager.IsFightingStyle(skillId)
+                ? Mathf.Clamp(damageBonusPercent, SkillEventManager.MinimumDamageBonusPercent, SkillEventManager.MaximumDamageBonusPercent) : 0;
         }
 
-        internal void RecordXpBonusRoll(int bonusPercent) =>
-            LastXpBonusPercent = Mathf.Clamp(bonusPercent, MinimumXpBonusPercent, MaximumXpBonusPercent);
+        /// <summary>How many times as fast crops grow in a farming surge: the speed roll spread over 1.5x to 3x.</summary>
+        public double GrowthRate => GrowthRateFor(SpeedBonusPercent);
+        internal static double GrowthRateFor(int speedBonusPercent)
+        {
+            double roll = (ClampSpeed(speedBonusPercent) - SkillEventManager.MinimumIntervalReductionPercent) /
+                (double)(SkillEventManager.MaximumIntervalReductionPercent - SkillEventManager.MinimumIntervalReductionPercent);
+            // Two decimals, so the number on screen is exactly the one used.
+            return Math.Round(SkillEventManager.MinimumCropGrowthRate +
+                (SkillEventManager.MaximumCropGrowthRate - SkillEventManager.MinimumCropGrowthRate) * roll, 2);
+        }
+        private static int ClampSpeed(int percent) => Mathf.Clamp(percent, SkillEventManager.MinimumIntervalReductionPercent, SkillEventManager.MaximumIntervalReductionPercent);
 
         internal void Advance(float seconds) => RemainingSeconds = Mathf.Max(0f, RemainingSeconds - seconds);
     }
@@ -47,8 +55,14 @@ namespace Pachari.Game
         public const float MaximumDurationSeconds = 25f * 60f;
         public const int MinimumSurgeXpBonusPercent = 10;
         public const int MaximumSurgeXpBonusPercent = 40;
+        public const int MinimumDamageBonusPercent = 10;
+        public const int MaximumDamageBonusPercent = 40;
+        // For a surge saved before its XP or damage bonus was rolled once and kept: the middle of the range.
+        private const int LegacyBonusPercent = 25;
         public const int MinimumIntervalReductionPercent = 10;
         public const int MaximumIntervalReductionPercent = 50;
+        public const double MinimumCropGrowthRate = 1.5;
+        public const double MaximumCropGrowthRate = 3;
 
         private readonly SkillDatabase database;
         private readonly Func<float> random01;
@@ -65,18 +79,10 @@ namespace Pachari.Game
         }
 
         public int XpBonusFor(string skillId) => IsActive && Current.SkillId == skillId ? Current.XpBonusPercent : 0;
+        public int DamageBonusFor(string skillId) => IsActive && Current.SkillId == skillId ? Current.DamageBonusPercent : 0;
+        /// <summary>The skills that deal damage. Defence is a combat skill, but never attacks.</summary>
+        internal static bool IsFightingStyle(string skillId) => skillId == "melee" || skillId == "ranged" || skillId == "magic";
         public int SpeedBonusFor(string skillId) => IsActive && Current.SkillId == skillId ? Current.SpeedBonusPercent : 0;
-
-        /// <summary>Rolls the per-action surge boost. The expected bonus above remains stable for forecasts.</summary>
-        public int RollXpBonusFor(string skillId)
-        {
-            if (!IsActive || Current.SkillId != skillId) return 0;
-            int width = Current.MaximumXpBonusPercent - Current.MinimumXpBonusPercent + 1;
-            int offset = Mathf.Min(width - 1, Mathf.FloorToInt(Mathf.Clamp01(random01()) * width));
-            int roll = Current.MinimumXpBonusPercent + offset;
-            Current.RecordXpBonusRoll(roll);
-            return roll;
-        }
 
         public void Tick(float deltaSeconds, string activeSkillId = null)
         {
@@ -109,14 +115,20 @@ namespace Pachari.Game
                 : Mathf.Lerp(MinimumDurationSeconds, MaximumDurationSeconds, Mathf.Clamp01(random01()));
             int intervalReduction = Mathf.RoundToInt(Mathf.Lerp(MinimumIntervalReductionPercent,
                 MaximumIntervalReductionPercent, Mathf.Clamp01(random01())));
-            Current = new ActiveSkillEvent(skillId, duration, duration,
-                MinimumSurgeXpBonusPercent, MaximumSurgeXpBonusPercent, intervalReduction);
+            int xpBonus = RollPercent(MinimumSurgeXpBonusPercent, MaximumSurgeXpBonusPercent);
+            int damageBonus = IsFightingStyle(skillId) ? RollPercent(MinimumDamageBonusPercent, MaximumDamageBonusPercent) : 0;
+            Current = new ActiveSkillEvent(skillId, duration, duration, xpBonus, intervalReduction, damageBonus);
             Changed?.Invoke();
             return true;
         }
 
+        /// <summary>A whole percentage, every value from the lowest to the highest equally likely.</summary>
+        private int RollPercent(int minimum, int maximum) =>
+            Mathf.Min(maximum, minimum + Mathf.FloorToInt(Mathf.Clamp01(random01()) * (maximum - minimum + 1)));
+
         /// <summary>Restores a saved surge after accounting for time away.</summary>
-        public void Restore(string skillId, float savedRemaining, float savedDuration, double timeAwaySeconds, int intervalReductionPercent = 15)
+        public void Restore(string skillId, float savedRemaining, float savedDuration, double timeAwaySeconds, int intervalReductionPercent = 15,
+            int xpBonusPercent = 0, int damageBonusPercent = 0)
         {
             Current = null;
             if (database?.Get(skillId) == null || savedRemaining <= 0f) return;
@@ -124,7 +136,8 @@ namespace Pachari.Game
             if (remaining <= 0f) return;
             float duration = Mathf.Max(remaining, savedDuration);
             Current = new ActiveSkillEvent(skillId, duration, remaining,
-                MinimumSurgeXpBonusPercent, MaximumSurgeXpBonusPercent, intervalReductionPercent);
+                xpBonusPercent > 0 ? xpBonusPercent : LegacyBonusPercent, intervalReductionPercent,
+                damageBonusPercent > 0 ? damageBonusPercent : LegacyBonusPercent);
             Changed?.Invoke();
         }
     }

@@ -23,6 +23,8 @@ namespace Pachari.UI
             public long Amount { get; internal set; }
             /// <summary>How many times it popped up.</summary>
             public int Times { get; internal set; }
+            /// <summary>A special event, such as the merchant or a skill surge: shown in gold.</summary>
+            public bool IsEvent { get; internal set; }
             public DateTime When { get; internal set; }
         }
 
@@ -47,6 +49,22 @@ namespace Pachari.UI
             if (string.IsNullOrEmpty(message)) return;
             Bump("message:" + message, now).Text = message;
             Changed?.Invoke();
+        }
+
+        /// <summary>A special event: the merchant arriving, a skill surge starting.</summary>
+        public void AddEvent(string message, DateTime now)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            var entry = Bump("event:" + message, now);
+            entry.Text = message;
+            entry.IsEvent = true;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Takes one line off the list. It comes back if the same thing pops up again, counting from zero.</summary>
+        public void Remove(Entry entry)
+        {
+            if (entries.Remove(entry)) Changed?.Invoke();
         }
 
         public void Clear()

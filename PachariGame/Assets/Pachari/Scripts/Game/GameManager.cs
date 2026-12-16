@@ -134,7 +134,7 @@ namespace Pachari.Game
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
             if (Current == null) return;
-            Current.SkillEvents.Tick(Time.deltaTime, activeSkill);
+            Current.TickSkillEvents(Time.deltaTime, activeSkill);
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
             Current.Runner.Tick(Time.deltaTime);
