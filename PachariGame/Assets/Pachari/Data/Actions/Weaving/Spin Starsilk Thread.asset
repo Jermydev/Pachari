@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Spin Starsilk Thread
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: weaving.starsilk_thread
+  displayName: Spin Starsilk Thread
+  skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
+  requiredLevel: 85
+  duration: 3
+  xp: 204
+  item: {fileID: 11400000, guid: 1ba49593edb4e7d44aa1b44d3bf5e5ff, type: 2}
+  quantity: 2
+  ingredients:
+  - item: {fileID: 11400000, guid: 954c7f0729c14f04982fa574dd48a336, type: 2}
+    quantity: 2
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Thread
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

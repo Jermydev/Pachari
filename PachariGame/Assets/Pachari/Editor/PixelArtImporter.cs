@@ -15,6 +15,7 @@ namespace Pachari.Editor
         private const string CampFolder = ArtFolder + "Camp/";
         private const string BackdropFolder = ArtFolder + "SkillBackdrops/";
         private const string FrontierFolder = "Assets/Pachari/Resources/Pachari/Frontier/";
+        private const string SlotFolder = "Assets/Pachari/Resources/Pachari/EquipmentSlots/";
 
         // The character sheets include a very faint rectangular matte. Clear
         // the low-alpha floor at import, then ease into the existing edge alpha.
@@ -74,7 +75,7 @@ namespace Pachari.Editor
                     Debug.LogWarning($"{assetPath} is {width}x{height}: sides that are not multiples of 4 stay uncompressed.");
                 return;
             }
-            if (!assetPath.StartsWith(ArtFolder)) return;
+            if (!assetPath.StartsWith(ArtFolder) && !assetPath.StartsWith(SlotFolder)) return;
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.alphaIsTransparency = true;

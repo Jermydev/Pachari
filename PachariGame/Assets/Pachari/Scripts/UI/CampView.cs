@@ -19,6 +19,8 @@ namespace Pachari.UI
         private const long FrameMs = 33; // ~30 fps drawing; the flames themselves move at PixelFire.StepInterval
         /// <summary>The fire's light centre sits this many texels above its base.</summary>
         private const float FireLightHeight = 22f;
+        /// <summary>A front-row name tag starts this many texels below the seat, clear of the figure.</summary>
+        private const float FrontTagDrop = 19f;
 
         private sealed class SeatView
         {
@@ -95,6 +97,7 @@ namespace Pachari.UI
                 var sprite = data.front ? art.figureBack : art.figureFront;
                 seat.Figure.SetSprite(sprite, DirectionToFire(data), facesFire: !data.front);
                 seat.Name.AddToClassList("camp-name");
+                seat.Name.EnableInClassList("camp-name--below", data.front);
                 seat.Name.pickingMode = PickingMode.Ignore;
                 seat.Name.enableRichText = false; // names come from other players
                 seat.Empty.AddToClassList("camp-empty");
@@ -210,9 +213,10 @@ namespace Pachari.UI
                 // Sink the figure a couple of texels into the log so it sits on it.
                 float top = sy - layout.figure.anchor[1] * size + 2 * scale;
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
-                // Name tag just above the hood (the hood starts ~8 texels into the sprite).
+                // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
+                // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.Name.style.left = sx;
-                seat.Name.style.top = top + 4 * scale;
+                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top + 4 * scale;
                 seat.Empty.style.left = sx;
                 seat.Empty.style.top = sy - 6 * scale;
             }

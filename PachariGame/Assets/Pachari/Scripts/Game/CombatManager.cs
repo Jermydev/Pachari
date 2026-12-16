@@ -78,7 +78,6 @@ namespace Pachari.Game
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
-        public DungeonDefinition ActiveDungeon => activeDungeon;
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         public string LastMessage { get; private set; } = "Choose an area and enemy to begin.";
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
@@ -98,7 +97,6 @@ namespace Pachari.Game
 
         public string GetEquippedItemId(string skillId, EquipmentSlot slot) => equipment?.GetItemId(skillId, slot);
         public long GetItemCount(string itemId) => inventory?.Count(itemId) ?? 0;
-        public int GetSkillLevel(string skillId) => skills?.GetLevel(skillId) ?? 1;
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
             slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
@@ -433,6 +431,12 @@ namespace Pachari.Game
                 int power = weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
+                // Cloth armour strengthens spells; forged and leather armour has no power of its own.
+                foreach (var slot in ArmourSlots)
+                {
+                    var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
+                    if (armour != null && armour.Fits(ActiveSkillId, slot)) power += armour.CombatPower;
+                }
                 return power;
             }
         }

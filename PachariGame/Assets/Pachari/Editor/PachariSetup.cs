@@ -28,7 +28,7 @@ namespace Pachari.Editor
             ("woodcutting", "Woodcutting", SkillGroup.Gathering, "Fell trees for logs used in woodworking and camp buildings. Each chop can also yield sticks."),
             ("mining", "Mining", SkillGroup.Gathering, "Dig ore and stone for smithing and camp buildings, and gem veins for uncut gems."),
             ("fishing", "Fishing", SkillGroup.Gathering, "Catch fish to cook into food for combat and raids."),
-            ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs for potions, and fibre plants for twine."),
+            ("herbalism", "Herbalism", SkillGroup.Gathering, "Gather herbs for potions, and fibre plants to spin into thread."),
             ("farming", "Farming", SkillGroup.Gathering, "Grow crops in real time while you work on other skills."),
             ("hunting", "Hunting", SkillGroup.Gathering, "Hunt animals for leather and meat; birds also drop feathers for arrows."),
             ("smithing", "Smithing", SkillGroup.Crafting, "Forge ore into bars, weapons, armour and tools."),
@@ -36,6 +36,7 @@ namespace Pachari.Editor
             ("cooking", "Cooking", SkillGroup.Crafting, "Turn raw fish and ingredients into healing food."),
             ("alchemy", "Alchemy", SkillGroup.Crafting, "Brew potions that boost skills and keep raids going."),
             ("leatherworking", "Leatherworking", SkillGroup.Crafting, "Stitch hunted leather into light armour that trains Defence quickly."),
+            ("weaving", "Weaving", SkillGroup.Crafting, "Spin plants into thread for bowstrings and cloth, and sew cloth into armour for mages."),
             ("melee", "Melee", SkillGroup.Combat, "Fight up close with swords, axes and maces. Strong against Ranged."),
             ("ranged", "Ranged", SkillGroup.Combat, "Attack from a distance with bows and thrown weapons. Strong against Magic."),
             ("magic", "Magic", SkillGroup.Combat, "Cast spells with staves and tomes. Strong against Melee."),
@@ -130,7 +131,8 @@ namespace Pachari.Editor
         // Art/Icons/item_<id>.png, drawn by Art/Icons/build_icons.py in Blender.
         private static readonly (string skillId, string verb, string[] items)[] GatheringTiers =
         {
-            // null: a tier whose item was retired (RetiredItems); the others keep their levels.
+            // null: a tier whose item was retired (RetiredItems) or, in Herbalism, makes room for a fibre
+            // plant (Thyme and Rosemary are in ExtraGathering); the others keep their levels.
             ("mining", "Mine", new[] { "Stone", "Copper Ore", "Coal", null, "Iron Ore", "Quartz", "Silver Ore",
                 "Obsidian", null, "Bloodstone", "Cobalt Ore", null, "Starmetal Ore", "Aetherite Ore" }),
             ("woodcutting", "Chop", new[] { "Pine Logs", null, "Birch Logs", null, "Oak Logs", "Yew Logs",
@@ -139,7 +141,7 @@ namespace Pachari.Editor
             ("fishing", "Catch", new[] { "Raw Minnow", "Raw Perch", "Raw Trout", "Raw Carp", "Raw Bass", "Raw Eel",
                 "Raw Salmon", "Raw Catfish", "Raw Pike", "Raw Sturgeon", "Raw Tuna", "Raw Marlin", "Raw Swordfish",
                 "Raw Gloomfin" }),
-            ("herbalism", "Pick", new[] { "Mint", "Nettle", "Sage", "Chamomile", "Thyme", "Rosemary", "Lavender",
+            ("herbalism", "Pick", new[] { "Mint", "Nettle", "Sage", "Chamomile", null, null, "Lavender",
                 "Wolfsbane", "Moonpetal", "Nightshade", "Bloodroot", "Ghostcap", "Starbloom", "Embervine" }),
         };
 
@@ -156,6 +158,7 @@ namespace Pachari.Editor
             ("mining", 68, "Uncut Emerald", "Mine Emerald Vein"),
             ("mining", 76, "Uncut Ruby", "Mine Ruby Vein"),
             ("mining", 85, "Uncut Diamond", "Mine Diamond Vein"),
+            ("mining", 95, "Worldheart Ore", "Mine Worldheart Ore"),
 
             ("woodcutting", 8, "Hazel Sticks", "Cut Hazel Bush"),
             ("woodcutting", 24, "Juniper Sticks", "Cut Juniper Bush"),
@@ -183,15 +186,19 @@ namespace Pachari.Editor
             ("fishing", 85, "Raw Stormfin", "Catch Stormfin"),
             ("fishing", 95, "Raw Starscale", "Catch Starscale"),
 
+            // Ten fibre plants for Weaving (ProgressionContentGenerator.Fibres), everyday ones first.
+            ("herbalism", 3, "Cotton", "Pick Cotton"),
             ("herbalism", 8, "Flax", "Pull Flax"),
-            ("herbalism", 24, "Hemp", "Cut Hemp"),
-            ("herbalism", 31, "Yarrow", "Pick Yarrow"),
-            ("herbalism", 38, "Silkgrass", "Cut Silkgrass"),
-            ("herbalism", 46, "Valerian", "Pick Valerian"),
-            ("herbalism", 53, "Moonreed", "Cut Moonreed"),
+            ("herbalism", 20, "Hemp", "Cut Hemp"),
+            ("herbalism", 24, "Thyme", "Pick Thyme"),
+            ("herbalism", 27, "Silk Cocoon", "Gather Silk Cocoon"),
+            ("herbalism", 31, "Rosemary", "Pick Rosemary"),
+            ("herbalism", 38, "Frostlace", "Gather Frostlace"),
+            ("herbalism", 46, "Moonreed", "Cut Moonreed"),
+            ("herbalism", 53, "Stormvine", "Cut Stormvine"),
             ("herbalism", 61, "Foxglove", "Pick Foxglove"),
             ("herbalism", 68, "Spidervine", "Strip Spidervine"),
-            ("herbalism", 76, "Spiritmoss", "Pick Spiritmoss"),
+            ("herbalism", 76, "Voidlotus", "Gather Voidlotus"),
             ("herbalism", 85, "Starsilk", "Gather Starsilk"),
             ("herbalism", 95, "Dreamblossom", "Pick Dreamblossom"),
         };
@@ -214,7 +221,10 @@ namespace Pachari.Editor
             $"{skillId}.{Slug(actionName.Substring(actionName.IndexOf(' ') + 1))}";
 
         [MenuItem("Pachari/Create Gathering Actions")]
-        public static void CreateGatheringActions()
+        public static void CreateGatheringActions() => CreateGatheringActions(null);
+
+        /// <summary>For one skill, or every gathering skill with a tier table when null.</summary>
+        internal static void CreateGatheringActions(string onlySkillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             if (database == null)
@@ -226,7 +236,7 @@ namespace Pachari.Editor
             foreach (var (skillId, _, _) in GatheringTiers)
             {
                 var skill = database.Get(skillId);
-                if (skill == null) continue;
+                if (skill == null || (onlySkillId != null && skillId != onlySkillId)) continue;
 
                 string itemFolder = $"{ItemsFolder}/{skill.DisplayName}";
                 string actionFolder = $"{ActionsFolder}/{skill.DisplayName}";
@@ -267,7 +277,7 @@ namespace Pachari.Editor
                             ActionSeconds, xp, item);
                         AssetDatabase.CreateAsset(action, actionPath);
                     }
-                    else
+                    else if (action.RequiredLevel != level || action.Xp != xp || !Mathf.Approximately(action.Duration, ActionSeconds))
                     {
                         // Existing actions follow the ladder too, so they keep the 3-second pacing.
                         action.EditorSetBalance(level, ActionSeconds, xp);
@@ -349,30 +359,46 @@ namespace Pachari.Editor
         /// <summary>Item id of a gathered item's name: "Hazel Sticks" -> hazel_sticks.</summary>
         internal static string SlugId(string name) => Slug(name);
 
+        private static SkillDefinition EnsureSkill(string skillId)
+        {
+            var (id, name, group, description) = DefaultSkills.Single(d => d.id == skillId);
+            string path = $"{SkillsFolder}/{name}.asset";
+            var skill = AssetDatabase.LoadAssetAtPath<SkillDefinition>(path);
+            if (skill == null)
+            {
+                skill = ScriptableObject.CreateInstance<SkillDefinition>();
+                skill.EditorInit(id, name, group, description);
+                AssetDatabase.CreateAsset(skill, path);
+            }
+            // Icon rendered by Art/Icons/build_icons.py, if it exists.
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}skill_{id}.png");
+            if (icon != null && skill.Icon != icon)
+            {
+                skill.EditorSetIcon(icon);
+                EditorUtility.SetDirty(skill);
+            }
+            return skill;
+        }
+
+        /// <summary>Adds one default skill to a database that lacks it, in its usual place in the list.</summary>
+        internal static SkillDefinition AddDefaultSkill(SkillDatabase database, string skillId)
+        {
+            var skill = EnsureSkill(skillId);
+            int Order(SkillDefinition s)
+            {
+                int i = System.Array.FindIndex(DefaultSkills, d => d.id == s.Id);
+                return i < 0 ? int.MaxValue : i;
+            }
+            database.EditorSetSkills(database.Skills.Where(s => s != null).Append(skill).Distinct().OrderBy(Order).ToList());
+            EditorUtility.SetDirty(database);
+            return skill;
+        }
+
         [MenuItem("Pachari/Create Default Skills")]
         public static SkillDatabase CreateDefaultSkills()
         {
             EnsureFolder(SkillsFolder);
-            var skills = new List<SkillDefinition>();
-            foreach (var (id, name, group, description) in DefaultSkills)
-            {
-                string path = $"{SkillsFolder}/{name}.asset";
-                var skill = AssetDatabase.LoadAssetAtPath<SkillDefinition>(path);
-                if (skill == null)
-                {
-                    skill = ScriptableObject.CreateInstance<SkillDefinition>();
-                    skill.EditorInit(id, name, group, description);
-                    AssetDatabase.CreateAsset(skill, path);
-                }
-                // Icon rendered by Art/Icons/build_icons.py, if it exists.
-                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconFolder}skill_{id}.png");
-                if (icon != null && skill.Icon != icon)
-                {
-                    skill.EditorSetIcon(icon);
-                    EditorUtility.SetDirty(skill);
-                }
-                skills.Add(skill);
-            }
+            var skills = DefaultSkills.Select(d => EnsureSkill(d.id)).ToList();
 
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             if (database == null)

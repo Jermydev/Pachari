@@ -25,10 +25,18 @@ MonoBehaviour:
     quantity: 8
   - item: {fileID: 11400000, guid: 789609b4a62b1f04a943fb880e2d3d76, type: 2}
     quantity: 2
-  - item: {fileID: 11400000, guid: 45a60776672c6034183e35a12ca6d110, type: 2}
+  - item: {fileID: 11400000, guid: 7d6c6a642d99ee944be1f6a3ecbaa589, type: 2}
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Crossbows
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

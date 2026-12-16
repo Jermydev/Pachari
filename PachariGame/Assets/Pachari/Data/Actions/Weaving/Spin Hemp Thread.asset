@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Spin Hemp Thread
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: weaving.hemp_thread
+  displayName: Spin Hemp Thread
+  skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
+  requiredLevel: 20
+  duration: 3
+  xp: 24
+  item: {fileID: 11400000, guid: a6f35a8ab8b8d3343a8db67515617dc4, type: 2}
+  quantity: 2
+  ingredients:
+  - item: {fileID: 11400000, guid: f3d51c3ff3072324dab4dbc9da25a8a8, type: 2}
+    quantity: 2
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Thread
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

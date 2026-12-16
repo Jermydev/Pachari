@@ -286,7 +286,7 @@ namespace Pachari.Tests
                 CollectionAssert.AreEqual(new[] { ((int)Math.Ceiling(best.Xp / 2 - 1e-6), best.Seconds) }, you.Camp.SharedItems(skill.Id), skill.Id);
                 taught.Add(skill.Id);
             }
-            Assert.AreEqual(10, taught.Count);
+            Assert.AreEqual(11, taught.Count);
             CollectionAssert.DoesNotContain(taught, "farming");
         }
 

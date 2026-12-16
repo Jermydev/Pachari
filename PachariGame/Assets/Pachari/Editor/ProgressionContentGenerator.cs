@@ -39,8 +39,9 @@ namespace Pachari.Editor
             new[] { ("Bastion Helm", "Bastion Helm"), ("Ironwall Plate", "Ironwall Plate"), ("Gatekeeper Greaves", "Gatekeeper Greaves"), ("Rampart Boots", "Rampart Boots"), ("Bulwark Shield", "Bulwark Shield"), ("Lastlight Medallion", "Lastlight Medallion") },
             new[] { ("Stalker's Hood", "Stalker's Hood"), ("Trailhide Jerkin", "Trailhide Jerkin"), ("Brushguard Leggings", "Brushguard Leggings"), ("Silentstep Boots", "Silentstep Boots"), ("Tracker's Knife", "Tracker's Knife"), ("Hunter's Feather Charm", "Hunter's Feather Charm") },
             new[] { ("Tanner's Cap", "Tanner's Cap"), ("Hidestitch Apron", "Hidestitch Apron"), ("Tanner's Breeches", "Tanner's Breeches"), ("Cobbler's Boots", "Cobbler's Boots"), ("Bone Awl", "Bone Awl"), ("Thimble of Patience", "Thimble of Patience") },
+            new[] { ("Loomkeeper Cap", "Loomkeeper Cap"), ("Patchwork Smock", "Patchwork Smock"), ("Spinner's Trousers", "Spinner's Trousers"), ("Softstep Slippers", "Softstep Slippers"), ("Silver Shuttle", "Silver Shuttle"), ("Spindle Charm", "Spindle Charm") },
         };
-        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking" };
+        private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking", "weaving" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
 
         // This used to run Generate() by itself the first time a copy of the project opened. The content
@@ -67,21 +68,7 @@ namespace Pachari.Editor
             // A hand-tailored six-piece collection belongs to every skill, with modest, stackable bonuses.
             foreach (var skill in skills.Values)
             {
-                var set = KitNames[Array.IndexOf(KitSkillIds, skill.Id)];
-                for (int index = 0; index < Slots.Length; index++)
-                {
-                    int xp = index == 4 ? 4 : index == 5 ? 3 : 2;
-                    int speed = index == 4 ? 3 : index == 3 ? 2 : 1;
-                    int yield = index == 5 ? 3 : 0;
-                    string id = $"{skill.Id}_{Slug(Slots[index].ToString())}_kit";
-                    string path = $"{GearRoot}/{skill.Id}/{set[index].id}.asset";
-                    EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
-                    var gear = CreateGearAsset(path, id, set[index].name, skill.Id, Slots[index], xp, speed, yield, itemIndex);
-                    equipment[skill.Id].Add(gear);
-                }
-                var backdropPath = $"{BackdropRoot}/{skill.Id}.png";
-                EnsureBackdrop(backdropPath, skill.Id);
-                skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
+                equipment[skill.Id].AddRange(BuildKit(skill, itemIndex));
             }
 
             SkillAction Add(SkillDefinition owner, string id, string name, int level, float seconds, int xp, ItemDefinition output,
@@ -225,6 +212,28 @@ namespace Pachari.Editor
             AssetDatabase.Refresh();
             database.ClearIndex();
             Debug.Log("Pachari progression content is ready: recipes, combat areas, dungeon rewards, item icons, skill kits and backdrops.");
+        }
+
+        /// <summary>A skill's starter kit (six pieces, fewer for fighters), and its page's backdrop.</summary>
+        private static List<ItemDefinition> BuildKit(SkillDefinition skill, Dictionary<string, ItemDefinition> itemIndex)
+        {
+            var kit = new List<ItemDefinition>();
+            var set = KitNames[Array.IndexOf(KitSkillIds, skill.Id)];
+            for (int index = 0; index < Slots.Length; index++)
+            {
+                int xp = index == 4 ? 4 : index == 5 ? 3 : 2;
+                int speed = index == 4 ? 3 : index == 3 ? 2 : 1;
+                int yield = index == 5 ? 3 : 0;
+                string id = $"{skill.Id}_{Slug(Slots[index].ToString())}_kit";
+                if (IsRetired(id)) continue;
+                string path = $"{GearRoot}/{skill.Id}/{set[index].id}.asset";
+                EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+                kit.Add(CreateGearAsset(path, id, set[index].name, skill.Id, Slots[index], xp, speed, yield, itemIndex));
+            }
+            var backdropPath = $"{BackdropRoot}/{skill.Id}.png";
+            EnsureBackdrop(backdropPath, skill.Id);
+            skill.EditorSetBackdrop(AssetDatabase.LoadAssetAtPath<Texture2D>(backdropPath));
+            return kit;
         }
 
         // Alchemy's action list has a tab per category: the skill-boosting brews, then health potions.
@@ -417,7 +426,7 @@ namespace Pachari.Editor
             new DungeonDefinition("void_citadel", "Void Citadel", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
                 new[] { new DungeonWaveDefinition(blackguard, 2), new DungeonWaveDefinition(duskWraith, 1), new DungeonWaveDefinition(voidStalker, 1), new DungeonWaveDefinition(nightDrake, 1) },
                 new[] { new CombatDropDefinition(voidEssence, 100, 3, 10), new CombatDropDefinition(dragonScale, 45, 1, 3), new CombatDropDefinition(moonfang, 6) }),
-            new DungeonDefinition("starfall_raid", "Starfall Raid", 90, "The last ascent ends at the Ancient Dragon. Rare starforged rewards await the victors.",
+            new DungeonDefinition("starfall_raid", "Starfall Raid", 90, "The last ascent ends at the Ancient Dragon. Rare Worldheart rewards await the victors.",
                 new[] { new DungeonWaveDefinition(nightDrake, 2), new DungeonWaveDefinition(starTyrant, 1), new DungeonWaveDefinition(ancientDragon, 1) },
                 new[] { new CombatDropDefinition(starCore, 100, 2, 5), new CombatDropDefinition(dragonScale, 100, 2, 6), new CombatDropDefinition(moonfang, 12) })
             };
@@ -522,7 +531,7 @@ namespace Pachari.Editor
 
         private static ItemDefinition GetItem(string id, string name, int value, Dictionary<string, ItemDefinition> index)
         {
-            if (Pachari.Game.RetiredItems.Contains(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
+            if (IsRetired(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
             if (index.TryGetValue(id, out var existing)) return existing;
             string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : id.EndsWith("_seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id) ? $"{ItemsRoot}/Farming" : $"{ItemsRoot}/Crafted";
             EnsureFolder(folder);
@@ -547,7 +556,7 @@ namespace Pachari.Editor
         private static ItemDefinition GetGear(string id, string name, string skillId, EquipmentSlot slot, int xp, int speed,
             int yield, int value, Dictionary<string, ItemDefinition> index)
         {
-            if (Pachari.Game.RetiredItems.Contains(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
+            if (IsRetired(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
             if (index.TryGetValue(id, out var existing)) return existing;
             string folder = $"{GearRoot}/{skillId}";
             EnsureFolder(folder);

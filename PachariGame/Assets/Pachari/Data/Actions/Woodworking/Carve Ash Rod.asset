@@ -23,7 +23,7 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: f39edda5bad4d5b4697c42b9cd7cd24c, type: 2}
     quantity: 5
-  - item: {fileID: 11400000, guid: ac80b5bdc26ddaf49a6a328439cf198a, type: 2}
+  - item: {fileID: 11400000, guid: 1bf3fcb8b9000874b8f1517cee0139b5, type: 2}
     quantity: 2
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0

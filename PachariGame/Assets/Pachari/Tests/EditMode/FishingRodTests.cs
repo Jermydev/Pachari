@@ -8,14 +8,12 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// Fibre plants (Herbalism) spin into twine (Leatherworking); twine strings bows, crossbows and
-    /// fishing rods (Woodworking); a rod in Fishing's Tool slot decides which spots (each water's shallows and deep) it can fish and what comes up,
+    /// Weaving's strings go into bows, crossbows and fishing rods (Woodworking); a rod in Fishing's Tool slot decides which spots (each water's shallows and deep) it can fish and what comes up,
     /// bait shifts the odds, and chests fished up are opened in the bank.
     /// </summary>
     public class FishingRodTests
     {
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
-        private static readonly string[] Fibres = { "flax", "hemp", "silkgrass", "moonreed", "spidervine", "starsilk" };
 
         private static SkillDatabase Database()
         {
@@ -26,36 +24,15 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void HerbalismPicksSixFibrePlantsThatLeatherworkingSpinsIntoTwine()
-        {
-            var database = Database();
-            var herbalism = database.Get("herbalism");
-            var leatherworking = database.Get("leatherworking");
-            Assert.AreEqual(25, herbalism.Actions.Count);
-            foreach (string fibre in Fibres)
-            {
-                var pick = herbalism.Actions.SingleOrDefault(a => a.Item.Id == fibre);
-                Assert.IsNotNull(pick, $"Herbalism gathers {fibre}");
-                var spin = leatherworking.Actions.SingleOrDefault(a => a.Item != null && a.Item.Id == $"{fibre}_twine");
-                Assert.IsNotNull(spin, $"Leatherworking spins {fibre} twine");
-                Assert.AreEqual(pick.RequiredLevel, spin.RequiredLevel, spin.DisplayName);
-                Assert.IsTrue(spin.Ingredients.Any(i => i.item == pick.Item), spin.DisplayName);
-                Assert.IsNotNull(spin.Item.Icon, $"{spin.Item.DisplayName} has no icon");
-            }
-            foreach (string gone in new[] { "clover", "dandelion", "marigold", "mandrake", "frostleaf", "sunfire_lily" })
-                Assert.IsNull(database.FindItem(gone), $"{gone} was replaced by a fibre plant");
-        }
-
-        [Test]
-        public void BowsAndCrossbowsFromFlaxLevelUpNeedTwine()
+        public void BowsAndCrossbowsFromLinenLevelUpNeedAString()
         {
             var woodworking = Database().Get("woodworking");
             var strung = woodworking.Actions.Where(a => a.Category == "Bows" || a.Category == "Crossbows").ToList();
             Assert.Greater(strung.Count, 20);
             foreach (var action in strung)
             {
-                bool twine = action.Ingredients.Any(i => i.item != null && i.item.Id.EndsWith("_twine"));
-                Assert.AreEqual(action.RequiredLevel >= 8, twine, $"{action.DisplayName} (level {action.RequiredLevel})");
+                bool hasString = action.Ingredients.Any(i => i.item != null && i.item.Id.EndsWith("_string"));
+                Assert.AreEqual(action.RequiredLevel >= 8, hasString, $"{action.DisplayName} (level {action.RequiredLevel})");
             }
         }
 
@@ -83,7 +60,7 @@ namespace Pachari.Tests
                 var made = database.FindSourceAction(rod.Id);
                 Assert.IsNotNull(made, $"{rod.DisplayName} is crafted");
                 Assert.AreEqual("woodworking", made.Skill.Id);
-                Assert.AreEqual(rod.ToolTier > 1, made.Ingredients.Any(x => x.item.Id.EndsWith("_twine")), made.DisplayName);
+                Assert.AreEqual(rod.ToolTier > 1, made.Ingredients.Any(x => x.item.Id.EndsWith("_string")), made.DisplayName);
                 if (i == 0) continue;
                 Assert.Greater(rod.RequiredSkillLevel, rods[i - 1].RequiredSkillLevel, rod.DisplayName);
                 Assert.Greater(rod.BiteSeconds, rods[i - 1].BiteSeconds, $"{rod.DisplayName} waits longer");

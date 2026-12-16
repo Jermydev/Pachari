@@ -15,9 +15,9 @@ MonoBehaviour:
   id: herbalism.moonreed
   displayName: Cut Moonreed
   skill: {fileID: 11400000, guid: 7bb9a5072054ba9409063558a5e4c98a, type: 2}
-  requiredLevel: 53
+  requiredLevel: 46
   duration: 3
-  xp: 92
+  xp: 45
   item: {fileID: 11400000, guid: ed4977ae17e401745983e34f5ed774fc, type: 2}
   quantity: 1
   ingredients: []
@@ -30,6 +30,8 @@ MonoBehaviour:
   chanceDrops:
   - item: {fileID: 11400000, guid: ccd3190c12ad0aa45898651901d05a82, type: 2}
     chancePercent: 4
+    minimum: 0
+    maximum: 0
   rodTables: []
   areaScene: 
   areaDescription: 

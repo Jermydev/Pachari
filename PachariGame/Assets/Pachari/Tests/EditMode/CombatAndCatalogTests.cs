@@ -84,13 +84,13 @@ namespace Pachari.Tests
         {
             var save = new SaveData { createdUtcTicks = System.DateTime.UtcNow.Ticks };
             save.skills.Add(new SkillXpEntry { id = "defence", xp = XpTable.XpForLevel(10) });
-            save.equipment.Add(new EquipmentEntry { skillId = "defence", slot = EquipmentSlot.Helmet, itemId = "rabbit_leather_hood" });
+            save.equipment.Add(new EquipmentEntry { skillId = "defence", slot = EquipmentSlot.Helmet, itemId = "chicken_leather_hood" });
             save.equipment.Add(new EquipmentEntry { skillId = "ranged", slot = EquipmentSlot.Helmet, itemId = "ranged_helmet_kit" });
             if (reverse) save.equipment.Reverse();
             var session = GameSession.FromSave(0, save, database);
             session = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
             Assert.IsNull(session.Equipment.GetItemId("melee", EquipmentSlot.Helmet));
-            foreach (string id in new[] { "rabbit_leather_hood", "ranged_helmet_kit" })
+            foreach (string id in new[] { "chicken_leather_hood", "ranged_helmet_kit" })
                 Assert.AreEqual(1, session.Inventory.Count(id) + session.Equipment.All.Count(e => e.itemId == id), id);
             Assert.IsNotNull(session.Equipment.GetItemId("ranged", EquipmentSlot.Helmet));
         }
@@ -310,6 +310,27 @@ namespace Pachari.Tests
             // The converted save no longer mentions them.
             var resaved = session.ToSaveData(System.DateTime.UtcNow);
             Assert.IsFalse(resaved.items.Any(e => RetiredItems.Contains(e.id)));
+        }
+
+        [Test]
+        public void EveryItemCanBeObtained()
+        {
+            var session = GameSession.CreateNew(-1, "Sources", System.DateTime.UtcNow, database);
+            session.Merchant.ForceAppear();
+            var enemies = database.CombatAreas.SelectMany(a => a.Enemies)
+                .Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)));
+            var crops = database.Skills.SelectMany(s => s.Crops);
+            var found = new System.Collections.Generic.HashSet<ItemDefinition>(
+                database.Skills.SelectMany(s => s.Actions).SelectMany(a => session.Runner.OutputsOf(a))
+                .Concat(crops.SelectMany(c => new[] { c.SeedItem, c.ProduceItem }))
+                .Concat(enemies.SelectMany(e => e.Drops).Select(d => d.Item))
+                .Concat(database.Dungeons.SelectMany(d => d.ChestDrops.Select(x => x.Item).Append(d.Chest)))
+                .Concat(ShopCatalog.GetOffers(database).Select(o => o.Item))
+                .Concat(session.Merchant.Offers.Select(o => o.Item))
+                .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
+                .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
+            foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
+            CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i)).Select(i => i.Id));
         }
 
         [Test]

@@ -58,6 +58,7 @@ namespace Pachari.UI
                 "smithing" => "FOUNDRY",
                 "woodworking" => "CARVER'S BENCH",
                 "leatherworking" => "TANNER'S RACK",
+                "weaving" => "LOOM & SPINDLE",
                 "cooking" => "HEARTH & PANTRY",
                 "alchemy" => "APOTHECARY",
                 _ => skill.DisplayName
@@ -118,7 +119,7 @@ namespace Pachari.UI
                     "jade_vein" or "emerald_vein" => "quarry_grotto",
                     "coal" => "quarry_lanterns",
                     "iron_ore" or "bloodstone" => "quarry_rail",
-                    "amethyst_vein" or "diamond_vein" => "quarry_cathedral",
+                    "amethyst_vein" or "diamond_vein" or "worldheart_ore" => "quarry_cathedral",
                     "obsidian" or "ruby_vein" => "quarry_caldera",
                     "silver_ore" or "sapphire_vein" or "cobalt_ore" => "quarry_depths",
                     "starmetal_ore" or "aetherite_ore" => "quarry_crater",

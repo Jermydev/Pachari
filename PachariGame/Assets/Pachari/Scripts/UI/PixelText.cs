@@ -37,10 +37,6 @@ namespace Pachari.UI
             new Color32(255, 247, 140, 255), new Color32(255, 214, 72, 255), new Color32(236, 150, 40, 255),
             new Color32(34, 16, 6, 255), new Color32(10, 6, 4, 190));
 
-        public static readonly Palette Ash = new(
-            new Color32(168, 172, 150, 255), new Color32(140, 146, 128, 255), new Color32(112, 118, 104, 255),
-            new Color32(14, 16, 14, 255), new Color32(6, 8, 8, 160));
-
         private static readonly Dictionary<char, string[]> Glyphs = new()
         {
             ['A'] = new[] { " ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #" },

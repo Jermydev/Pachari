@@ -199,6 +199,10 @@ MonoBehaviour:
     m_Key: skill.defence
     m_Metadata:
       m_Items: []
+  - m_Id: 1483553030033408
+    m_Key: skill.weaving
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

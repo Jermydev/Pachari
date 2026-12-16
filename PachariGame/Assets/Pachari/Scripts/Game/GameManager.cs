@@ -36,6 +36,7 @@ namespace Pachari.Game
 
         private void Awake()
         {
+            GameSettings.InBackground = false;
             Saves = new SaveSystem(SaveSystem.DefaultDirectory);
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
@@ -154,6 +155,12 @@ namespace Pachari.Game
 
             autosaveTimer += Time.unscaledDeltaTime;
             if (autosaveTimer >= autosaveInterval) SaveNow();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            // Phones stop the game in the background themselves.
+            if (!Application.isMobilePlatform) GameSettings.InBackground = !focused;
         }
 
         private void OnApplicationPause(bool paused)

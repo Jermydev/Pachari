@@ -97,8 +97,6 @@ namespace Pachari.Skills
         public bool CatchesFromTool => catchesFromTool;
         public string AreaScene => areaScene ?? "";
         public string AreaDescription => PachariLocalization.Get($"action.{id}.description", areaDescription ?? "");
-        /// <summary>The rod tier this spot suits: the tier it needs, or higher.</summary>
-        public int SuitedRodTier => Mathf.Max(RequiredToolTier, suitedRodTier);
         /// <summary>The water a fishing spot is in; its own name when it has none.</summary>
         public string WaterName => string.IsNullOrEmpty(waterName) ? DisplayName : PachariLocalization.Get($"water.{waterName}", waterName);
         /// <summary>True for a water's deep spot, false for its shallows.</summary>

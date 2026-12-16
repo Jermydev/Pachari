@@ -198,10 +198,11 @@ namespace Pachari.Items
             slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
 
         // The forged and tanned lines share Defence level requirements in existing saves.
-        // Leatherworking generates stable material IDs in the form <animal>_leather_<piece>.
+        // Leatherworking generates stable material IDs in the form <animal>_leather_<piece>,
+        // and Weaving <fabric>_cloth_<piece>.
         public string ArmourStyle => !IsBodyArmour(equipmentSlot) || !IsCombatSkill(equipmentSkillId)
             ? null : equipmentSkillId == "defence"
-                ? (id?.Contains("_leather_") == true ? "ranged" : "melee")
+                ? (id?.Contains("_leather_") == true ? "ranged" : id?.Contains("_cloth_") == true ? "magic" : "melee")
                 : equipmentSkillId;
 
         public static string ClassName(string style) => style switch
@@ -266,8 +267,6 @@ namespace Pachari.Items
             chestLoot = new System.Collections.Generic.List<ChestDrop>(loot ?? NoLoot);
             chestRolls = Mathf.Max(1, rolls);
         }
-        public void EditorSetBonuses(int xpPercent, int speedPercent, int yieldPercent)
-        { skillXpBonusPercent = xpPercent; actionSpeedBonusPercent = speedPercent; yieldBonusPercent = yieldPercent; }
         public void EditorSetBiteSeconds(float seconds) => biteSeconds = Mathf.Max(0, seconds);
         public void EditorSetBait(int junkPercent, int bigFishPercent, int rarePercent, int bitePercent)
         {

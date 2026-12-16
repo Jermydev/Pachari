@@ -3,8 +3,9 @@ using System.Collections.Generic;
 namespace Pachari.Game
 {
     /// <summary>
-    /// Items taken out of the game when combat gear moved to 10-level tiers (2026-12-12): the
-    /// metals and woods only the in-between weapons used, and those weapons and their ammo.
+    /// Items taken out of the game since combat gear moved to 10-level tiers (2026-12-12): the
+    /// metals and woods only the in-between weapons used, those weapons and their ammo, and
+    /// everything else there is no longer a way to get.
     /// Old saves may still hold them; on load each one is sold for the gold value it had.
     /// The content generators also skip these ids so they never come back.
     /// </summary>
@@ -35,6 +36,37 @@ namespace Pachari.Game
             ["hazel_shortbow"] = 26, ["juniper_shortbow"] = 53, ["holly_shortbow"] = 62, ["hawthorn_shortbow"] = 70,
             ["briar_shortbow"] = 80, ["boxwood_shortbow"] = 88, ["sumac_shortbow"] = 98, ["duskthorn_shortbow"] = 106,
             ["silverleaf_shortbow"] = 116, ["emberbriar_shortbow"] = 124, ["starthorn_shortbow"] = 134,
+            // Herbs no recipe used, which made room for Weaving's fibre plants (2026-12-15).
+            ["yarrow"] = 10, ["valerian"] = 18, ["spiritmoss"] = 53,
+            // Armour no recipe made any more: a set per metal and per hide became one per 10 levels (2026-12-15).
+            ["bronze_boots"] = 32, ["bronze_chestplate"] = 32, ["bronze_helmet"] = 32, ["bronze_leggings"] = 32,
+            ["celestium_boots"] = 158, ["celestium_chestplate"] = 158, ["celestium_helmet"] = 158, ["celestium_leggings"] = 158,
+            ["gold_boots"] = 92, ["gold_chestplate"] = 92, ["gold_helmet"] = 92, ["gold_leggings"] = 92,
+            ["lead_boots"] = 14, ["lead_chestplate"] = 14, ["lead_helmet"] = 14, ["lead_leggings"] = 14,
+            ["moonsilver_boots"] = 110, ["moonsilver_chestplate"] = 110, ["moonsilver_helmet"] = 110, ["moonsilver_leggings"] = 110,
+            ["platinum_boots"] = 74, ["platinum_chestplate"] = 74, ["platinum_helmet"] = 74, ["platinum_leggings"] = 74,
+            ["starforged_boots"] = 164, ["starforged_chestplate"] = 164, ["starforged_helmet"] = 164, ["starforged_leggings"] = 164,
+            ["voidstone_boots"] = 128, ["voidstone_chestplate"] = 128, ["voidstone_helmet"] = 128, ["voidstone_leggings"] = 128,
+            ["zinc_boots"] = 50, ["zinc_chestplate"] = 50, ["zinc_helmet"] = 50, ["zinc_leggings"] = 50,
+            ["basilisk_leather_body"] = 106, ["basilisk_leather_boots"] = 102, ["basilisk_leather_chaps"] = 104, ["basilisk_leather_hood"] = 102,
+            ["boar_leather_body"] = 62, ["boar_leather_boots"] = 58, ["boar_leather_chaps"] = 60, ["boar_leather_hood"] = 58,
+            ["direwolf_leather_body"] = 94, ["direwolf_leather_boots"] = 90, ["direwolf_leather_chaps"] = 92, ["direwolf_leather_hood"] = 90,
+            ["duck_leather_body"] = 27, ["duck_leather_boots"] = 23, ["duck_leather_chaps"] = 25, ["duck_leather_hood"] = 23,
+            ["elk_leather_body"] = 81, ["elk_leather_boots"] = 77, ["elk_leather_chaps"] = 79, ["elk_leather_hood"] = 77,
+            ["goat_leather_body"] = 51, ["goat_leather_boots"] = 47, ["goat_leather_chaps"] = 49, ["goat_leather_hood"] = 47,
+            ["goose_leather_body"] = 58, ["goose_leather_boots"] = 54, ["goose_leather_chaps"] = 56, ["goose_leather_hood"] = 54,
+            ["griffin_leather_body"] = 102, ["griffin_leather_boots"] = 98, ["griffin_leather_chaps"] = 100, ["griffin_leather_hood"] = 98,
+            ["hawk_leather_body"] = 70, ["hawk_leather_boots"] = 66, ["hawk_leather_chaps"] = 68, ["hawk_leather_hood"] = 66,
+            ["lynx_leather_body"] = 90, ["lynx_leather_boots"] = 86, ["lynx_leather_chaps"] = 88, ["lynx_leather_hood"] = 86,
+            ["manticore_leather_body"] = 114, ["manticore_leather_boots"] = 110, ["manticore_leather_chaps"] = 112, ["manticore_leather_hood"] = 110,
+            ["owl_leather_body"] = 74, ["owl_leather_boots"] = 70, ["owl_leather_chaps"] = 72, ["owl_leather_hood"] = 70,
+            ["rabbit_leather_body"] = 22, ["rabbit_leather_boots"] = 18, ["rabbit_leather_chaps"] = 20, ["rabbit_leather_hood"] = 18,
+            ["turkey_leather_body"] = 38, ["turkey_leather_boots"] = 34, ["turkey_leather_chaps"] = 36, ["turkey_leather_hood"] = 34,
+            // Starter pieces for fighters the shop never sold (2026-12-15).
+            ["defence_accessory_kit"] = 14, ["defence_boots_kit"] = 14, ["defence_chest_kit"] = 14,
+            ["defence_helmet_kit"] = 14, ["defence_legs_kit"] = 14, ["magic_accessory_kit"] = 14,
+            ["magic_tool_kit"] = 14, ["melee_accessory_kit"] = 14, ["melee_tool_kit"] = 14,
+            ["ranged_accessory_kit"] = 14, ["ranged_tool_kit"] = 14,
         };
 
         public static IEnumerable<string> Ids => Values.Keys;
@@ -43,5 +75,42 @@ namespace Pachari.Game
 
         /// <summary>The gold one of this item sells for, or 0 if it was never retired.</summary>
         public static int ValueOf(string itemId) => itemId != null && Values.TryGetValue(itemId, out int value) ? value : 0;
+    }
+
+    /// <summary>
+    /// Items swapped one for another; old saves get the new item on load, worn or banked. When Weaving
+    /// arrived (2026-12-15) twine became thread, and Frostlace grows where Silkgrass did. A twine took two
+    /// plants and a thread takes one, so each twine becomes two threads, enough for the string a bow needs.
+    /// Worldheart took over from Starforged as the level 99 metal (2026-12-16).
+    /// </summary>
+    public static class ReplacedItems
+    {
+        private static readonly Dictionary<string, (string id, int count)> Replacements = new()
+        {
+            ["silkgrass"] = ("frostlace", 1),
+            ["flax_twine"] = ("linen_thread", 2),
+            ["hemp_twine"] = ("hemp_thread", 2),
+            ["silkgrass_twine"] = ("frostlace_thread", 2),
+            ["moonreed_twine"] = ("moonweave_thread", 2),
+            ["spidervine_twine"] = ("spidersilk_thread", 2),
+            ["starsilk_twine"] = ("starsilk_thread", 2),
+            ["starforged_bar"] = ("worldheart_bar", 1),
+            ["starforged_sword"] = ("worldheart_sword", 1),
+            ["starforged_arrowheads"] = ("worldheart_arrowheads", 1),
+            ["starforged_arrows"] = ("worldheart_arrows", 1),
+            ["starforged_bolt_heads"] = ("worldheart_bolt_heads", 1),
+            ["starforged_bolts"] = ("worldheart_bolts", 1),
+        };
+
+        public static IEnumerable<string> Ids => Replacements.Keys;
+
+        public static bool Contains(string itemId) => itemId != null && Replacements.ContainsKey(itemId);
+
+        /// <summary>What one of an old item is now, and how many.</summary>
+        public static bool TryGet(string itemId, out (string id, int count) now)
+        {
+            now = default;
+            return itemId != null && Replacements.TryGetValue(itemId, out now);
+        }
     }
 }

@@ -61,6 +61,7 @@ namespace Pachari.Game
                 int level = Mathf.Clamp(value, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
                 PlayerPrefs.SetInt(QualityKey, level);
                 QualitySettings.SetQualityLevel(level, true);
+                ApplyFrameRate(); // each quality level brings its own vsync setting
             }
         }
         public static int FrameRateLimit
@@ -69,7 +70,7 @@ namespace Pachari.Game
             set
             {
                 PlayerPrefs.SetInt(FrameRateKey, value);
-                Application.targetFrameRate = value <= 0 ? -1 : value;
+                ApplyFrameRate();
             }
         }
         public static bool VSync
@@ -78,7 +79,7 @@ namespace Pachari.Game
             set
             {
                 PlayerPrefs.SetInt(VSyncKey, value ? 1 : 0);
-                QualitySettings.vSyncCount = value ? 1 : 0;
+                ApplyFrameRate();
             }
         }
         public static float UiScale
@@ -145,9 +146,44 @@ namespace Pachari.Game
         public static void Apply()
         {
             QualitySettings.SetQualityLevel(QualityIndex, true);
-            QualitySettings.vSyncCount = VSync ? 1 : 0;
-            Application.targetFrameRate = FrameRateLimit <= 0 ? -1 : FrameRateLimit;
+            ApplyFrameRate();
             ApplyDisplayMode();
+        }
+
+        /// <summary>Frames per second while another window is in front: plenty to watch progress by.</summary>
+        public const int BackgroundFrameRate = 30;
+        private static bool inBackground;
+
+        /// <summary>Set while another window is in front. The game carries on, drawing fewer frames.</summary>
+        public static bool InBackground
+        {
+            get => inBackground;
+            set
+            {
+                inBackground = value;
+                ApplyFrameRate();
+            }
+        }
+
+        private static void ApplyFrameRate()
+        {
+            int cap = FrameRateLimit;
+            if (inBackground) cap = cap <= 0 ? BackgroundFrameRate : Mathf.Min(cap, BackgroundFrameRate);
+            QualitySettings.vSyncCount = VSync && !inBackground
+                ? VSyncCountFor(cap, Screen.currentResolution.refreshRateRatio.value) : 0;
+            Application.targetFrameRate = cap <= 0 ? -1 : cap;
+        }
+
+        /// <summary>
+        /// Unity ignores the frame cap while vsync is on, so a fast screen would draw far more often than
+        /// the cap. Waiting for every 2nd, 3rd or 4th refresh keeps both: 60 on a 240 Hz screen is every
+        /// 4th. 0 (no vsync, the cap alone) when the screen is too fast for that.
+        /// </summary>
+        public static int VSyncCountFor(int cap, double refreshRate)
+        {
+            if (cap <= 0 || refreshRate <= 0) return 1;
+            int count = Mathf.Max(1, Mathf.RoundToInt((float)(refreshRate / cap)));
+            return count <= 4 ? count : 0;
         }
     }
 }

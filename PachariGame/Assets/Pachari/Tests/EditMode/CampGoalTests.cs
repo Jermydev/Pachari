@@ -51,7 +51,7 @@ namespace Pachari.Tests
             var db = Database();
             long today = CampGoalCalendar.DayOf(DateTime.UtcNow);
             var seen = new HashSet<string>();
-            for (long day = today; day < today + 25; day++)
+            for (long day = today; day < today + 30; day++)
             {
                 var skills = CampGoalCalendar.For(day).Select(g => g.SkillId).ToList();
                 Assert.AreEqual(CampGoals.Count, skills.Distinct().Count());

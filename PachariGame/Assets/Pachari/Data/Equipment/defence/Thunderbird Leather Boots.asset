@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: thunderbird_leather_boots
   displayName: Thunderbird Leather Boots
+  rarity: 
+  description: 
   baseValue: 118
   icon: {fileID: 2800000, guid: 56e51a52791d4774e8d1b7bc277b19dc, type: 3}
   equipmentSkillId: defence
@@ -21,8 +23,13 @@ MonoBehaviour:
   skillXpBonusPercent: 6
   actionSpeedBonusPercent: 4
   yieldBonusPercent: 0
-  requiredSkillLevel: 96
+  requiredSkillLevel: 95
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -30,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 28
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

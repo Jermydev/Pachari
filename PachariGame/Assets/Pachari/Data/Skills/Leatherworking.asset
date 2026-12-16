@@ -19,12 +19,6 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 2532346fd96bce24b851434db75311cd, type: 3}
   backdrop: {fileID: 2800000, guid: 0aba08cd99ee1e2458d805a04924d9e2, type: 3}
   actions:
-  - {fileID: 11400000, guid: 43d7095f75e23a141985bdfae5ea6722, type: 2}
-  - {fileID: 11400000, guid: 528a856555b9f0c47a2bc895d97220f6, type: 2}
-  - {fileID: 11400000, guid: 8669f1d988d579d4db55cc59712d6025, type: 2}
-  - {fileID: 11400000, guid: bee22ee6fffbbf346951cdbc9d4596db, type: 2}
-  - {fileID: 11400000, guid: df79df71dc08d694b99cde673cc99810, type: 2}
-  - {fileID: 11400000, guid: 1e7cc4b67fa1de3438fcd4f0c2c604fd, type: 2}
   - {fileID: 11400000, guid: f32fc9f77788bbf4d964e0aa4be76930, type: 2}
   - {fileID: 11400000, guid: 1a824fe858622344ab67d5834a13647d, type: 2}
   - {fileID: 11400000, guid: ccdfd6532588e7245a0741685aa3d5d6, type: 2}
@@ -65,6 +59,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 27e0363add27535448291de24a03c199, type: 2}
   - {fileID: 11400000, guid: 8a1599ecc9d796547a0f9777dca377fc, type: 2}
   - {fileID: 11400000, guid: 747ac42e51155654690f90e3d0ad819f, type: 2}
+  - {fileID: 11400000, guid: 825d821522f65d34094ea445ccdc754c, type: 2}
+  - {fileID: 11400000, guid: 417a070f1f576684988616c210c7c055, type: 2}
+  - {fileID: 11400000, guid: 2e6fd85c6dbf71142b40aa4437570ab1, type: 2}
+  - {fileID: 11400000, guid: 82b4971eb28b429409e36c4880f32e06, type: 2}
   - {fileID: 11400000, guid: bced83b6376f0b647bce10314c656361, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: c48f92ba565a07f4ba64bf0db0ace7ce, type: 2}

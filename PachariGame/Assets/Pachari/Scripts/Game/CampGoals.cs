@@ -49,6 +49,7 @@ namespace Pachari.Game
             new("woodworking", 100, "Finish {0} woodworking jobs"),
             new("alchemy", 100, "Brew {0} potions"),
             new("leatherworking", 100, "Finish {0} leatherworking jobs"),
+            new("weaving", 100, "Finish {0} weaving jobs"),
         };
 
         public static long DayOf(DateTime utc) => utc.ToUniversalTime().Ticks / TimeSpan.TicksPerDay;
@@ -59,12 +60,12 @@ namespace Pachari.Game
         public static CampGoal[] For(long day)
         {
             int n = Gathering.Length;
-            // The crafting skill slips one place every 5 days, so the same three only meet again after 25.
+            // Five gathering and six crafting skills: the same three only meet again after 30 days.
             return new[]
             {
                 Gathering[(int)(day * 2 % n)],
                 Gathering[(int)((day * 2 + 1) % n)],
-                Crafting[(int)((day + day / n) % Crafting.Length)],
+                Crafting[(int)(day % Crafting.Length)],
             };
         }
     }

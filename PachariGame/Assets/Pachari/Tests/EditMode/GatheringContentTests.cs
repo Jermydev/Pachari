@@ -59,7 +59,7 @@ namespace Pachari.Tests
             var mining = Skill("mining");
             var veins = mining.Actions.Where(a => a.DisplayName.EndsWith(" Vein")).ToList();
             Assert.AreEqual(7, veins.Count);
-            Assert.AreEqual(11, mining.Actions.Count - veins.Count);
+            Assert.AreEqual(12, mining.Actions.Count - veins.Count);
             foreach (var vein in veins)
                 Assert.IsTrue(vein.Item.DisplayName.StartsWith("Uncut "), $"{vein.DisplayName} gives {vein.Item.DisplayName}");
         }
@@ -89,7 +89,7 @@ namespace Pachari.Tests
         {
             var woodworking = Database().Get("woodworking");
             int[] Levels(string category) => woodworking.Actions.Where(a => a.Category == category).Select(a => a.RequiredLevel).OrderBy(l => l).ToArray();
-            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 }, Levels("Bows"));
+            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 }, Levels("Bows"));
             CollectionAssert.AreEqual(Levels("Staves"), Levels("Bows"));
         }
 
@@ -107,7 +107,8 @@ namespace Pachari.Tests
             {
                 int level = action.RequiredLevel;
                 bool crossbowStart = action.Category is "Crossbows" or "Bolts" && level == 5;
-                Assert.IsTrue(level == 1 || level == 99 || level % 10 == 0 || crossbowStart,
+                // Worldheart and Starwood gear comes with its ore and logs at 95.
+                Assert.IsTrue(level == 1 || level == 95 || level % 10 == 0 || crossbowStart,
                     $"{action.DisplayName} unlocks at {level}");
             }
         }

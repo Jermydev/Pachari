@@ -25,11 +25,6 @@
     border-bottom-width: 1px;
     border-bottom-color: rgb(52, 56, 66);
 }
-.header__title {
-    font-size: 36px;
-    -unity-font-style: bold;
-    color: rgb(240, 236, 226);
-}
 /* Game completion: a journal icon and the percent complete, styled like the gold wallet beside
    it. The rank, total level and per-skill progress are in its tooltip and drop-down menu. */
 .total-badge {
@@ -307,10 +302,6 @@
     -unity-text-align: middle-center;
 }
 .sound-panel__toggle--off {
-    color: rgb(130, 134, 146);
-}
-.sound-panel__note {
-    font-size: 13px;
     color: rgb(130, 134, 146);
 }
 /* Volume: a slim slider in the UI colours, gold handle like the other accents. */
@@ -1147,11 +1138,6 @@
     background-color: rgb(58, 62, 72);
     overflow: hidden;
 }
-.bar--large {
-    height: 18px;
-    border-radius: 9px;
-    margin: 12px 0 8px 0;
-}
 .bar__fill {
     height: 100%;
     width: 0%;
@@ -1184,22 +1170,6 @@
     color: rgb(200, 202, 210);
     white-space: normal;
     margin-bottom: 16px;
-}
-.detail__level {
-    font-size: 28px;
-    -unity-font-style: bold;
-    color: rgb(236, 236, 240);
-}
-.detail__xp-row {
-    flex-direction: row;
-    justify-content: space-between;
-}
-.detail__xp {
-    font-size: 16px;
-    color: rgb(170, 174, 186);
-}
-.detail__xp--right {
-    -unity-text-align: middle-right;
 }
 
 /* Action cards ----------------------------------------------------------- */
@@ -1729,6 +1699,10 @@
     -unity-text-align: middle-center;
     translate: -50% -100%;
 }
+/* Front row: the tag hangs below the player, so it never covers the back row. */
+.camp-name--below {
+    translate: -50% 0;
+}
 .camp-empty {
     font-size: 15px;
     color: rgb(99, 106, 128);
@@ -1938,9 +1912,6 @@
     -unity-background-scale-mode: scale-and-crop;
 
 }
-.equipment__heading {
-    margin-top: 10px;
-}
 .equipment__summary {
     color: rgb(206, 198, 171);
     font-size: 15px;
@@ -1950,53 +1921,6 @@
     flex-direction: row;
     flex-wrap: wrap;
     margin-bottom: 14px;
-}
-.equipment__slot {
-    width: 31.5%;
-    min-width: 190px;
-    padding: 10px 12px;
-    margin: 0 1.5% 10px 0;
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: rgba(225, 218, 192, 0.18);
-    background-color: rgba(20, 23, 28, 0.78);
-}
-.equipment__slot-name {
-    color: rgb(176, 184, 181);
-    font-size: 13px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
-}
-.equipment__button {
-    -unity-text-align: middle-left;
-    white-space: normal;
-    height: auto;
-    min-height: 34px;
-    margin: 0;
-    padding: 5px 8px;
-    border-radius: 5px;
-    background-color: rgba(61, 69, 66, 0.85);
-    border-color: rgba(177, 195, 151, 0.3);
-    color: rgb(235, 232, 218);
-    font-size: 15px;
-}
-.equipment__button:hover {
-    background-color: rgba(81, 91, 76, 0.95);
-}
-.equipment__button--filled {
-    color: rgb(224, 199, 126);
-    border-color: rgba(224, 199, 126, 0.65);
-}
-.equipment__bonus {
-    color: rgb(176, 197, 158);
-    font-size: 12px;
-    margin-top: 5px;
-}
-.equipment__preview {
-    color: rgb(147, 153, 151);
-    font-size: 12px;
-    margin-top: 3px;
 }
 /* What one action uses: "[icon] 1 Ã— Mint ... [chest] 2,586", the count red when short. */
 /* Compact: a thin divider under the card's heading, then one 23px line per item. */
@@ -2492,14 +2416,6 @@
     background-color: rgb(88, 67, 39);
     border-color: rgb(192, 151, 76);
 }
-.badge--combat-nav {
-    background-color: rgb(69, 92, 61);
-    border-color: rgb(141, 168, 103);
-}
-.badge--dungeon-nav {
-    background-color: rgb(90, 62, 52);
-    border-color: rgb(190, 124, 78);
-}
 .encounter-header {
     padding: 15px 17px;
     margin-bottom: 12px;
@@ -2524,26 +2440,9 @@
     font-size: 13px;
     margin-top: 7px;
 }
-.combat-style {
-    width: 230px;
-    min-height: 34px;
-    color: rgb(224, 219, 202);
-    background-color: rgb(27, 32, 39);
-    border-color: rgb(81, 91, 93);
-    font-size: 14px;
-}
 /* The "Fighting style" label only takes the room it needs (Unity's default label width
    squeezed the chosen style to nothing), and the dropdowns are dark fields like the panels
    instead of Unity's light grey. */
-.combat-style > .unity-base-field__label {
-    min-width: 0;
-    width: auto;
-    margin-right: 10px;
-    -unity-text-align: middle-left;
-    color: rgb(170, 176, 178);
-    font-size: 12px;
-}
-.combat-style > .unity-base-field__input,
 .farm-plot__crop > .unity-base-field__input,
 .skill-forecast__picker > .unity-base-field__input {
     flex-grow: 1;
@@ -2552,13 +2451,11 @@
     border-width: 1px;
     border-radius: 3px;
 }
-.combat-style .unity-base-popup-field__text,
 .farm-plot__crop .unity-base-popup-field__text,
 .skill-forecast__picker .unity-base-popup-field__text {
     flex-grow: 1;
     color: rgb(224, 219, 202);
 }
-.combat-style .unity-base-popup-field__arrow,
 .farm-plot__crop .unity-base-popup-field__arrow,
 .skill-forecast__picker .unity-base-popup-field__arrow {
     -unity-background-image-tint-color: rgb(214, 186, 112);
@@ -2570,7 +2467,6 @@
     letter-spacing: 1px;
     margin: 11px 0 7px 0;
 }
-.combat-region,
 .dungeon-card {
     padding: 13px 15px;
     margin-bottom: 12px;
@@ -2580,7 +2476,6 @@
     border-bottom-width: 3px;
     border-bottom-color: rgba(160, 116, 62, 0.73);
 }
-.combat-region__header,
 .dungeon-card__header {
     flex-direction: row;
     justify-content: space-between;
@@ -2641,20 +2536,6 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-}
-.enemy-navigation {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin: 8px 0;
-}
-.enemy-navigation__position {
-    color: rgb(226, 192, 119);
-    font-size: 15px;
-    -unity-font-style: bold;
-}
-.combat-enemy-browser__selected {
-    width: 100%;
 }
 .enemy-card--featured {
     width: 100%;
@@ -2770,106 +2651,6 @@
 .enemy-card__fight:hover,
 .dungeon-start:hover {
     background-color: rgb(91, 125, 61);
-}
-.battle-card {
-    flex-direction: row;
-    align-items: center;
-    min-height: 238px;
-    padding: 14px 17px;
-    margin-bottom: 12px;
-    background-color: rgba(9, 14, 18, 0.93);
-    border-width: 1px;
-    border-color: rgb(103, 91, 66);
-}
-.battle-card__portrait {
-    width: 228px;
-    height: 208px;
-    margin-right: 22px;
-}
-.battle-card__content {
-    flex-grow: 1;
-    min-width: 0;
-}
-.battle-card__title {
-    color: rgb(239, 223, 184);
-    font-size: 20px;
-    -unity-font-style: bold;
-}
-.battle-card__detail,
-.battle-card__message {
-    color: rgb(184, 191, 190);
-    font-size: 13px;
-    white-space: normal;
-    margin: 2px 0 5px 0;
-}
-.battle-card__health-label {
-    color: rgb(194, 194, 180);
-    font-size: 11px;
-    margin-top: 3px;
-}
-.battle-card__enemy-bar,
-.battle-card__player-bar {
-    height: 8px;
-    margin: 2px 0;
-    background-color: rgb(47, 48, 47);
-}
-.battle-card__enemy-fill {
-    width: 0%;
-    height: 100%;
-    background-color: rgb(174, 70, 62);
-}
-.battle-card__player-fill {
-    width: 0%;
-    height: 100%;
-    background-color: rgb(83, 144, 99);
-}
-.battle-card__equipment {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-top: 7px;
-}
-.battle-card__equipment-slot {
-    width: 82px;
-    height: 48px;
-    flex-direction: row;
-    align-items: center;
-    margin-right: 5px;
-    padding: 3px;
-    background-color: rgba(21, 25, 27, 0.86);
-    border-width: 1px;
-    border-color: rgb(83, 89, 82);
-}
-.battle-card__equipment-icon {
-    width: 34px;
-    height: 34px;
-    margin-right: 4px;
-}
-.battle-card__equipment-label {
-    flex-grow: 1;
-    color: rgb(190, 191, 178);
-    font-size: 9px;
-    white-space: normal;
-}
-.battle-card__combat-stats {
-    color: rgb(226, 193, 119);
-    font-size: 12px;
-    white-space: normal;
-    margin-top: 4px;
-}
-.battle-card__potion-toggle {
-    align-self: flex-start;
-    margin-top: 5px;
-    padding: 3px 8px;
-    font-size: 11px;
-    color: rgb(226, 221, 204);
-    background-color: rgb(48, 68, 49);
-    border-color: rgb(97, 136, 87);
-}
-.battle-card__stop {
-    align-self: flex-end;
-    margin-top: 3px;
-    padding: 4px 10px;
-    font-size: 12px;
 }
 .dungeon-waves {
     flex-direction: row;
@@ -3356,10 +3137,6 @@
 .combat-enemy-browser__header {
     margin-bottom: 5px;
 }
-.combat-enemy-browser__selected,
-.combat-enemy-browser__selected .enemy-grid {
-    width: 100%;
-}
 .enemy-grid {
     flex-direction: column;
 }
@@ -3389,9 +3166,6 @@
 .enemy-card--featured .enemy-card__fight {
     min-width: 150px;
     align-self: flex-end;
-}
-.combat-enemy-browser__selected .enemy-card__drops {
-    margin-top: 5px;
 }
 .dungeon-view .dungeon-card {
     width: 100%;
@@ -3729,6 +3503,42 @@
     background-color: rgb(214, 186, 112);
 }
 .screen .unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+.screen .unity-scroller--horizontal {
+    height: 10px;
+    min-height: 10px;
+    margin: 2px 4px 0 4px;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.screen .unity-scroller--horizontal > .unity-repeat-button {
+    display: none;
+}
+.screen .unity-scroller--horizontal > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.screen .unity-scroller--horizontal .unity-base-slider__input {
+    margin: 0;
+}
+.screen .unity-scroller--horizontal .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.screen .unity-scroller--horizontal .unity-base-slider__dragger {
+    top: 2px;
+    height: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.screen .unity-scroller--horizontal .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.screen .unity-scroller--horizontal .unity-base-slider__dragger-border {
     display: none;
 }
 .skill-forecast {
@@ -4194,7 +4004,6 @@
 .shop-offer__button { min-width: 148px; margin-left: 14px; }
 .shop-offer__button:disabled { opacity: 0.42; }
 
-
 .combat-view {
     flex-direction: column;
     align-items: stretch;
@@ -4218,7 +4027,6 @@
     border-left-width: 4px;
     border-left-color: rgb(241, 191, 93);
 }
-
 
 .shop-merchant-button {
     min-width: 190px;
@@ -5262,14 +5070,6 @@
     font-size: 9px;
     -unity-font-style: bold;
 }
-.equipment-tooltip__description {
-    max-height: 28px;
-    margin-top: 1px;
-    margin-bottom: 3px;
-    color: rgb(182, 184, 173);
-    font-size: 9px;
-    white-space: normal;
-}
 .equipment-tooltip__details {
     max-height: 150px;
     flex-grow: 0;
@@ -5730,9 +5530,6 @@
     color: rgb(198, 199, 190);
     font-size: 11px;
 }
-.settings-panel__scroll .sound-panel__note {
-    margin: 2px 0 7px 0;
-}
 .screen--compact-numbers .skill-forecast__item-rate {
     font-size: 9px;
 }
@@ -5920,6 +5717,8 @@
 .scene-woodworking .action-card__icon-frame { margin: 0 0 0 8px; }
 .scene-leatherworking .action-card { border-radius: 12px; border-color: rgb(107, 77, 53); background-color: rgb(42, 31, 27); }
 .scene-leatherworking .action-card__icon-frame { border-radius: 11px; background-color: rgb(31, 23, 20); }
+.scene-weaving .action-card { border-radius: 4px 14px; border-color: rgb(96, 88, 118); background-color: rgb(31, 30, 42); }
+.scene-weaving .action-card__icon-frame { border-radius: 4px 11px; background-color: rgb(23, 22, 32); }
 .scene-cooking .action-card__heading { flex-direction: column; }
 .scene-cooking .action-card__labels { width: 100%; }
 .scene-cooking .action-card__icon-frame { width: 100%; height: 90px; background-color: rgba(55, 32, 20, .75); margin: 0 0 7px; border-width: 0; }
@@ -5954,7 +5753,6 @@
 .equipment-tooltip__drop-icon { width: 21px; height: 21px; margin-right: 7px; flex-shrink: 0; }
 .equipment-tooltip__stat--drop .equipment-tooltip__stat-value { color: rgb(243, 201, 104); font-size: 12px; }
 .equipment-tooltip__stat--drop .equipment-tooltip__stat-name { flex-grow: 1; font-size: 11px; white-space: normal; flex-shrink: 1; }
-
 
 /* Skill workbenches. Smithing has a vertical material index. Other stations
    use illustrated tabs and only lay out the open recipe group. */
@@ -6043,12 +5841,14 @@
 .scene-woodworking .station-tab { flex-grow: 1; }
 .scene-cooking .station-tab { border-radius: 10px 10px 0 0; padding-right: 16px; }
 .scene-leatherworking .station-tab { border-radius: 6px; }
+.scene-weaving .station-tab { border-radius: 4px 12px; }
 .scene-leatherworking .armor-recipes .action-card__icon-frame { background-color: rgb(58, 37, 24); }
 .scene-alchemy .station-tab { border-radius: 16px 2px; }
 .station-tab:hover { background-color: rgb(57, 51, 41); }
 .station-tab--selected { border-color: rgb(216, 164, 81); background-color: rgb(71, 51, 28); }
 .scene-alchemy .station-tab--selected { background-color: rgb(55, 39, 78); border-color: rgb(177, 127, 221); }
 .scene-woodworking .station-tab--selected { background-color: rgb(45, 60, 42); border-color: rgb(159, 177, 95); }
+.scene-weaving .station-tab--selected { background-color: rgb(58, 52, 84); border-color: rgb(170, 158, 216); }
 .scene-cooking .station-tab--selected { background-color: rgb(79, 40, 26); border-color: rgb(236, 161, 84); }
 .scene-smithing .station-tab--selected { border-color: rgb(236, 116, 51); }
 .actions-browser--crafting .actions { flex-basis: 0; align-content: flex-start; }
@@ -6227,55 +6027,6 @@
     letter-spacing: 2px;
     color: rgb(214, 186, 112);
 }
-.fishing__rods {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-.fishing-rod {
-    width: 92px;
-    margin: 0 6px 6px 0;
-    padding: 6px 4px;
-    align-items: center;
-    border-width: 2px;
-    border-radius: 6px;
-    border-color: rgba(255, 255, 255, 0.06);
-    background-color: rgba(18, 17, 14, 0.82);
-}
-.fishing-rod:hover {
-    background-color: rgba(44, 42, 36, 0.92);
-}
-.fishing-rod__icon {
-    width: 40px;
-    height: 40px;
-}
-.fishing-rod__name {
-    margin: 2px 0 0 0;
-    padding: 0;
-    font-size: 13px;
-    color: rgb(236, 236, 240);
-}
-.fishing-rod__level {
-    margin: 0;
-    padding: 0;
-    font-size: 11px;
-    color: rgb(150, 154, 166);
-}
-.fishing-rod--owned {
-    border-color: rgba(120, 190, 110, 0.55);
-}
-.fishing-rod--equipped {
-    border-color: rgb(214, 186, 112);
-    background-color: rgba(70, 58, 30, 0.9);
-}
-.fishing-rod--shown {
-    border-color: rgb(236, 236, 240);
-}
-.fishing-rod--equipped.fishing-rod--shown {
-    border-color: rgb(244, 214, 132);
-}
-.fishing-rod--locked {
-    opacity: 0.5;
-}
 .phone .fishing__top {
     flex-direction: column;
     align-items: stretch;
@@ -6286,21 +6037,6 @@
 }
 
 /* Fishing bait: what is on the hook, and each bait's recipe, effect and Use button */
-.fishing__bait-status {
-    margin-top: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
-    white-space: normal;
-    border-width: 1px;
-    border-radius: 6px;
-    border-color: rgb(58, 62, 72);
-    color: rgb(170, 174, 186);
-    background-color: rgba(18, 17, 14, 0.82);
-}
-.fishing__bait-status--on {
-    border-color: rgba(120, 190, 110, 0.6);
-    color: rgb(190, 230, 180);
-}
 .fishing-table__bait {
     margin: 2px 0 0 0;
     padding: 0;
@@ -6313,47 +6049,6 @@
 }
 .fishing-catch__chance--down {
     color: rgb(140, 144, 156);
-}
-.fishing__baits {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-.fishing-bait {
-    width: 300px;
-    margin: 0 10px 10px 0;
-    padding-bottom: 8px;
-    border-width: 2px;
-    border-radius: 8px;
-    border-color: rgba(255, 255, 255, 0.06);
-    background-color: rgba(18, 17, 14, 0.6);
-}
-.fishing-bait > .action-card {
-    width: auto;
-    margin: 0;
-}
-.fishing-bait--on {
-    border-color: rgb(150, 206, 140);
-}
-.fishing-bait__effect {
-    margin: 8px 10px 4px 10px;
-    font-size: 14px;
-    -unity-font-style: bold;
-    white-space: normal;
-    color: rgb(150, 206, 140);
-}
-.fishing-bait__footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 10px;
-}
-.fishing-bait__left {
-    font-size: 13px;
-    color: rgb(170, 174, 186);
-}
-.fishing-bait__use {
-    padding: 4px 14px;
-    font-size: 14px;
 }
 
 /* Fishing waters: a picture tile per area */
@@ -6481,9 +6176,6 @@
     color: rgb(214, 218, 226);
     background-color: rgba(18, 17, 14, 0.78);
 }
-.fishing-rod--weak {
-    border-color: rgba(220, 130, 80, 0.55);
-}
 .fishing-table__weak {
     margin: 4px 0 6px 0;
     padding: 6px 10px;
@@ -6496,24 +6188,6 @@
     border-color: rgb(220, 130, 80);
 }
 /* The "No Bait" choice: same box as a bait, with a title and a line instead of a recipe card. */
-.fishing-bait--none {
-    justify-content: space-between;
-    padding: 10px 12px 8px 12px;
-    border-radius: 3px 15px 3px 15px;
-    background-color: rgb(13, 29, 40);
-}
-.fishing-bait__none-title {
-    margin: 4px 0 4px 0;
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: rgb(163, 225, 229);
-}
-.fishing-bait__none-text {
-    flex-grow: 1;
-    font-size: 13px;
-    white-space: normal;
-    color: rgb(196, 204, 200);
-}
 
 /* Rod and bait pickers under the waters; each opens a menu to switch in one click. */
 .fishing__gear {
@@ -7112,9 +6786,6 @@
     font-size: 13px;
     color: rgb(207, 208, 199);
 }
-.settings-panel__scroll .sound-panel__note {
-    font-size: 12px;
-}
 /* The dropdown text gets a full line of height, and every checkbox lines up on the right. */
 .settings-panel__field .unity-base-popup-field__text {
     min-height: 20px;
@@ -7183,7 +6854,6 @@
 .equipment-tooltip--large .equipment-tooltip__stat { padding: 4px 8px; margin: 3px 5px 2px 0; }
 .equipment-tooltip--large .equipment-tooltip__stat-name { font-size: 13px; }
 .equipment-tooltip--large .equipment-tooltip__stat-value { font-size: 13px; }
-.equipment-tooltip--large .equipment-tooltip__description { font-size: 13px; max-height: none; }
 .equipment-tooltip--large .equipment-tooltip__details { max-height: 320px; }
 .equipment-tooltip--large .equipment-tooltip__section { min-height: 36px; padding: 4px 0; }
 .equipment-tooltip--large .equipment-tooltip__section-title { width: 110px; font-size: 13px; padding-top: 7px; }
@@ -7425,5 +7095,6 @@
 .fishing-table__header--stacked .fishing-table__bait { margin-top: 6px; }
 .bank__tabs-scroll { height: 58px; flex-shrink: 0; }
 .bank__tabs { flex-direction: row; align-items: center; }
-.bank__tab { flex-shrink: 0; height: 32px; margin-right: 3px; }
+/* Narrow enough for a tab per skill to fit beside the skill list. */
+.bank__tab { flex-shrink: 0; height: 32px; margin-right: 3px; padding-left: 8px; padding-right: 8px; }
 .bank__tab--active { background-color: rgb(67, 51, 32); border-color: rgb(213, 166, 83); color: rgb(255, 222, 162); }

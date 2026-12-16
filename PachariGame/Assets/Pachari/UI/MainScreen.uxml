@@ -324,7 +324,7 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                             <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
-                            <ui:Label text="Starter kits give modest bonuses. Each kit can be equipped at level 10 in its own skill." class="side-view__intro" />
+                            <ui:Label text="Starter kits give modest bonuses. Each one shows the skill and level it needs." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:VisualElement class="shop-wallet">
                             <ui:Label text="GOLD" class="gold-wallet__caption" />

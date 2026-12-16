@@ -100,7 +100,7 @@ namespace Pachari.UI
             }
 
             // Categories sit in a row of tabs above the recipes, as in Woodworking and Cooking. Armor
-            // (Smithing, Leatherworking) is one of those tabs; picking it shows a second row with
+            // (Smithing, Leatherworking, Weaving) is one of those tabs; picking it shows a second row with
             // one tile per armor set, each with the level it unlocks at.
             SetDisplay(stationTabs, true);
             armorSetTabs.Clear();
@@ -187,7 +187,7 @@ namespace Pachari.UI
                     var pieces = set.OrderBy(a => a.Item.EquipmentSlot).ToList();
                     var body = pieces.FirstOrDefault(p => p.Item.EquipmentSlot == EquipmentSlot.Chest) ?? pieces[0];
                     string name = body.Ingredients.FirstOrDefault().item?.DisplayName ?? body.Item.DisplayName;
-                    foreach (var suffix in new[] { " Bar", " Leather" })
+                    foreach (var suffix in new[] { " Bar", " Leather", " Cloth" })
                         if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
                     bool unlocked = body.IsUnlocked(playerSkills);
                     var tile = Tab(unlocked ? name : "???", unlocked ? body.Item?.Icon : null, "armor-tier");
@@ -351,7 +351,7 @@ namespace Pachari.UI
                 summary += $" · value {primaryOutput.BaseValue:N0} gp each";
             }
             if (action.Category == "Armor" && primaryOutput != null)
-                summary += $"\n+{primaryOutput.CombatGuard} guard · Defence {primaryOutput.RequiredSkillLevel}";
+                summary += $"\n+{primaryOutput.CombatGuard} guard{(primaryOutput.CombatPower > 0 ? $" · +{primaryOutput.CombatPower} power" : "")} · Defence {primaryOutput.RequiredSkillLevel}";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;

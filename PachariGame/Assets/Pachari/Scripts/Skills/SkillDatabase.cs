@@ -55,17 +55,6 @@ namespace Pachari.Skills
                     if (dungeon?.Chest?.Id == itemId) return dungeon;
             return null;
         }
-        public CombatEnemyDefinition FindEnemy(string enemyId)
-        {
-            if (string.IsNullOrEmpty(enemyId)) return null;
-            foreach (var area in CombatAreas)
-                foreach (var enemy in area.Enemies)
-                    if (enemy != null && enemy.Id == enemyId) return enemy;
-            foreach (var dungeon in Dungeons)
-                foreach (var wave in dungeon.Waves)
-                    if (wave?.Enemy != null && wave.Enemy.Id == enemyId) return wave.Enemy;
-            return null;
-        }
         public SkillAction FindSourceAction(string itemId)
         {
             if (string.IsNullOrEmpty(itemId)) return null;

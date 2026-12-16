@@ -62,6 +62,7 @@ namespace Pachari.Localization
             ("skill.smithing", new[] { "Smithing", "锻造", "Кузнечное дело", "Herrería", "Ferraria", "Schmieden", "鍛冶", "Forge", "Kowalstwo", "대장기술" }),
             ("skill.woodworking", new[] { "Woodworking", "木工", "Обработка дерева", "Carpintería", "Marcenaria", "Holzverarbeitung", "木工", "Travail du bois", "Stolarstwo", "목공" }),
             ("skill.leatherworking", new[] { "Leatherworking", "皮革加工", "Кожевничество", "Curtiduría", "Curtume", "Lederverarbeitung", "革細工", "Travail du cuir", "Garbarstwo", "가죽 세공" }),
+            ("skill.weaving", new[] { "Weaving", "织造", "Ткачество", "Tejeduría", "Tecelagem", "Weberei", "機織り", "Tissage", "Tkactwo", "직조" }),
             ("skill.alchemy", new[] { "Alchemy", "炼金术", "Алхимия", "Alquimia", "Alquimia", "Alchemie", "錬金術", "Alchimie", "Alchemia", "연금술" }),
             ("skill.herbalism", new[] { "Herbalism", "草药学", "Травничество", "Herboristería", "Herbalismo", "Kräuterkunde", "薬草学", "Herboristerie", "Zielarstwo", "약초학" }),
             ("skill.hunting", new[] { "Hunting", "狩猎", "Охота", "Caza", "Caça", "Jagd", "狩猟", "Chasse", "Łowiectwo", "사냥" }),

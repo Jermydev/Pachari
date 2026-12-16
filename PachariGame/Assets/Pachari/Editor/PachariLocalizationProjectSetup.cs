@@ -89,6 +89,7 @@ namespace Pachari.Editor
                 }
                 EditorUtility.SetDirty(table);
             }
+            EditorUtility.SetDirty(collection.SharedData); // holds the keys of rows added above
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }

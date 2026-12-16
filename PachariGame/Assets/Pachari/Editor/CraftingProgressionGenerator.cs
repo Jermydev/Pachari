@@ -41,6 +41,7 @@ namespace Pachari.Editor
             new("Cobalt", "cobalt_ore", "cobalt_bar", 65),
             new("Starmetal", "starmetal_ore", "starmetal_bar", 80),
             new("Aetherite", "aetherite_ore", "aetherite_bar", 90),
+            new("Worldheart", "worldheart_ore", "worldheart_bar", 95),
         };
 
         // Both crafting stations use the same milestones. Secondary hides become
@@ -56,10 +57,11 @@ namespace Pachari.Editor
             (60, "Bloodstone", "eagle",   "elk",       null),
             (70, "Cobalt",     "moose",   "direwolf",  "lynx"),
             (80, "Starmetal",  "wyvern",  "griffin",   "basilisk"),
-            (90, "Aetherite",  "phoenix", "manticore", null)
+            (90, "Aetherite",  "phoenix", "manticore", null),
+            (95, "Worldheart", "thunderbird", null,    null) // as soon as the ore and the hide can be had
         };
 
-        // Swords share the armour milestones (1, 10, 20 ... 90) plus Starforged at 99. The array
+        // Swords share the armour milestones (1, 10, 20 ... 90) plus Worldheart at 95. The array
         // order is the armour stat curve, so it stays as it was; the level here is unused.
         private static readonly CraftTier[] GearTiers =
         {
@@ -76,15 +78,16 @@ namespace Pachari.Editor
             new("Voidstone", "voidstone_bar", "voidstone_bar", 0), // retired
             new("Starmetal", "starmetal_bar", "starmetal_bar", 80),
             new("Aetherite", "aetherite_bar", "aetherite_bar", 90),
-            new("Starforged", "aetherite_bar", "starforged_bar", 99),
+            new("Starforged", "starforged_bar", "starforged_bar", 0), // retired
+            new("Worldheart", "worldheart_bar", "worldheart_bar", 95),
         };
 
-        // Sword attack by unlock level, from the old sword ladder (Stone 1 ... Starforged 99), so a
-        // sword is as strong as the old ones around its level were.
+        // Sword attack by unlock level, from the old sword ladder (Stone 1 ... 99), so a
+        // sword is as strong as the old ones around its level were. Worldheart, the last, has the top attack.
         private static readonly (int level, int power)[] SwordCurve =
         {
             (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
-            (72, 29), (80, 32), (88, 35), (92, 38), (96, 41), (99, 44),
+            (72, 29), (80, 32), (88, 35), (92, 38), (95, 44),
         };
 
         private static int SwordPower(int level)
@@ -114,7 +117,7 @@ namespace Pachari.Editor
             new("Cedar", "cedar_logs", "cobalt_bar", 70),
             new("Ironwood", "ironwood_logs", "starmetal_bar", 80),
             new("Elderwood", "elderwood_logs", "aetherite_bar", 90),
-            new("Starwood", "starwood_logs", "starforged_bar", 99),
+            new("Starwood", "starwood_logs", "worldheart_bar", 95),
         };
 
         // Arrows and bolts: each tier's heads are cast in Smelting (from stone, then the tier's bar)
@@ -132,7 +135,7 @@ namespace Pachari.Editor
             (70, "Cobalt",     "cobalt_bar",     "Cobalt Bar",     "Duskthorn",  "cedar_arrows", "cedar_bolts"),
             (80, "Starmetal",  "starmetal_bar",  "Starmetal Bar",  "Emberbriar", "ironwood_arrows", "ironwood_bolts"),
             (90, "Aetherite",  "aetherite_bar",  "Aetherite Bar",  "Starthorn",  "elderwood_arrows", "elderwood_bolts"),
-            (99, "Starforged", "starforged_bar", "Starforged Bar", "Starwood", "starforged_arrows", "starforged_bolts"),
+            (95, "Worldheart", "worldheart_bar", "Worldheart Bar", "Starwood",   "worldheart_arrows", "worldheart_bolts"),
         };
 
         private static readonly int[] CraftXp = { 10, 12, 15, 19, 24, 30, 38, 48, 62, 80, 104, 136, 178, 234, 310 };
@@ -150,22 +153,16 @@ namespace Pachari.Editor
             };
             skills.TryGetValue("hunting", out var hunting);
             skills.TryGetValue("leatherworking", out var leatherworking);
+            skills.TryGetValue("weaving", out var weaving);
             skills.TryGetValue("fishing", out var fishing);
             if (leatherworking != null) crafted[leatherworking.Id] = new();
+            if (weaving != null) crafted[weaving.Id] = new();
             ItemDefinition Item(string id, string name, int value = 1) => GetItem(id, name, value, itemIndex);
-            ItemDefinition Gear(string id, string name, string owner, EquipmentSlot slot, int level, int power, int guard, int value)
-            {
-                var gear = GetGear(id, name, owner, slot, 1 + level / 25, 1 + level / 35,
-                    level >= 50 ? 1 : 0, value, itemIndex);
-                gear.EditorSetRequiredSkillLevel(level);
-                gear.EditorSetCombatStats(power, guard);
-                EditorUtility.SetDirty(gear);
-                return gear;
-            }
+            var Gear = LevelledGear(itemIndex);
             SkillAction Action(SkillDefinition owner, string id, string name, int level, int xp, ItemDefinition output,
                 string category, int quantity = 1, params RecipeIngredient[] ingredients)
             {
-                ingredients = WithTwine(owner.Id, category, level, ingredients, Need);
+                ingredients = WithString(owner.Id, category, level, ingredients, Need);
                 var result = GetAction(owner, id, name, level, PachariSetup.ActionSeconds, xp, output, ingredients, null, 0, quantity);
                 result.EditorSetBalance(level, PachariSetup.ActionSeconds, xp);
                 result.EditorSetCategory(category);
@@ -187,13 +184,13 @@ namespace Pachari.Editor
             BuildArrowsAndBolts(woodworking, Item, Action, Need, hunting != null);
             BuildCooking(cooking, Item, Action, Need);
             if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
-            if (leatherworking != null) BuildTwine(leatherworking, Item, Action, Need);
+            if (weaving != null) BuildWeaving(weaving, itemIndex, Item, Action, Need);
             BuildFishingRods(woodworking, fishing, itemIndex, Action, Need);
 
-            foreach (var skill in new[] { smith, woodworking, cooking, leatherworking }.Where(s => s != null))
+            foreach (var skill in new[] { smith, woodworking, cooking, leatherworking, weaving }.Where(s => s != null))
             {
                 // Replace our generated armour recipes so retired sets cannot
-                // reappear on regeneration. Keep item assets in the saved-game catalog.
+                // reappear on regeneration.
                 // Retired materials and gear go too, with every recipe that made or used them.
                 var previous = skill.Actions.Where(a => a != null && !IsGeneratedArmour(skill.Id, a) && !UsesRetiredItem(a));
                 var ordered = previous.Concat(crafted[skill.Id])
@@ -204,6 +201,18 @@ namespace Pachari.Editor
                 EditorUtility.SetDirty(skill);
             }
         }
+
+        /// <summary>Makes gear whose bonuses follow its level.</summary>
+        private static GearFactory LevelledGear(Dictionary<string, ItemDefinition> itemIndex) =>
+            (id, name, owner, slot, level, power, guard, value) =>
+            {
+                var gear = GetGear(id, name, owner, slot, 1 + level / 25, 1 + level / 35,
+                    level >= 50 ? 1 : 0, value, itemIndex);
+                gear.EditorSetRequiredSkillLevel(level);
+                gear.EditorSetCombatStats(power, guard);
+                EditorUtility.SetDirty(gear);
+                return gear;
+            };
 
         private static void BuildBars(SkillDefinition smith,
             ItemFactory item, CraftAction action, IngredientFactory need)
@@ -227,10 +236,6 @@ namespace Pachari.Editor
                 action(smith, $"smithing.{tier.barId}", $"Smelt {tier.name} Bar", tier.level,
                     CraftXp[Math.Min(13, tierIndex)] + 8, bar, "Smelting", 1, recipe);
             }
-
-            var starBar = item("starforged_bar", "Starforged Bar", 220);
-            action(smith, "smithing.starforged_bar", "Forge Starforged Bar", 99, CraftXp[14] + 100,
-                starBar, "Smelting", 1, need("aetherite_bar", "Aetherite Bar", 2), need("starfall_core", "Starfall Core"));
         }
 
         /// <summary>Arrowheads and crossbow bolt heads for every tier: one bar casts a whole batch's worth.</summary>
@@ -239,13 +244,13 @@ namespace Pachari.Editor
             foreach (var tier in ArrowTiers)
             foreach (bool bolt in new[] { false, true })
             {
-                bool star = tier.level == 99;
+                bool top = tier.head == "Worldheart";
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
                 string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
                 string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
-                var heads = item(id, name, star ? 9 : 1 + i / 6);
+                var heads = item(id, name, top ? 9 : 1 + i / 6);
                 action(smith, $"smithing.{id}", $"Cast {name}", bolt ? BoltLevel(tier.level) : tier.level,
-                    star ? 180 : (CraftXp[i] + 1) / 2, heads, "Smelting", star ? 25 : 15, need(tier.source, tier.sourceName));
+                    top ? 180 : (CraftXp[i] + 1) / 2, heads, "Smelting", top ? 25 : 15, need(tier.source, tier.sourceName));
             }
         }
 
@@ -262,37 +267,42 @@ namespace Pachari.Editor
             foreach (var tier in ArrowTiers)
             foreach (bool bolt in new[] { false, true })
             {
-                bool star = tier.level == 99;
+                bool top = tier.head == "Worldheart";
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
-                int batch = star ? 25 : 15;
+                int batch = top ? 25 : 15;
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
-                var ammo = item(id, name, star ? (bolt ? 38 : 35) : 1 + i);
+                var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
                 var recipe = new List<RecipeIngredient>
                 {
-                    need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", star ? 4 : 2),
+                    need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", top ? 4 : 2),
                     bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", batch)
                         : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", batch),
                 };
                 if (feathered)
                 {
                     var bird = FeatherForLevel(tier.level);
-                    recipe.Add(need(bird.FeatherId, bird.Feather, star ? 3 : 2));
+                    recipe.Add(need(bird.FeatherId, bird.Feather, top ? 3 : 2));
                 }
                 action(woodworking, $"woodworking.{id}", $"Fletch {name}", bolt ? BoltLevel(tier.level) : tier.level,
-                    star ? CraftXp[14] + (bolt ? 55 : 50) : CraftXp[i], ammo, bolt ? "Bolts" : "Arrows", batch, recipe.ToArray());
+                    top ? CraftXp[14] + (bolt ? 55 : 50) : CraftXp[i], ammo, bolt ? "Bolts" : "Arrows", batch, recipe.ToArray());
             }
         }
 
         internal static bool UsesRetiredItem(SkillAction action) =>
-            (action.Item != null && Pachari.Game.RetiredItems.Contains(action.Item.Id)) ||
-            action.Ingredients.Any(i => i.item != null && Pachari.Game.RetiredItems.Contains(i.item.Id)) ||
-            action.Byproducts.Any(i => i.item != null && Pachari.Game.RetiredItems.Contains(i.item.Id));
+            (action.Item != null && IsRetired(action.Item.Id)) ||
+            action.Ingredients.Any(i => i.item != null && IsRetired(i.item.Id)) ||
+            action.Byproducts.Any(i => i.item != null && IsRetired(i.item.Id));
+
+        /// <summary>Taken out of the game: sold, or swapped for what replaced it, when an old save loads.</summary>
+        internal static bool IsRetired(string itemId) =>
+            Pachari.Game.RetiredItems.Contains(itemId) || Pachari.Game.ReplacedItems.Contains(itemId);
 
         private static bool IsGeneratedArmour(string skill, SkillAction action)
         {
             if (action.Item == null || action.Item.EquipmentSkillId != "defence") return false;
             if (skill == "leatherworking") return action.Item.Id.Contains("_leather_");
+            if (skill == "weaving") return action.Item.Id.Contains("_cloth_");
             if (skill != "smithing") return false;
             return action.Category == "Armor" || action.Category.EndsWith(" Gear", StringComparison.Ordinal);
         }
@@ -405,10 +415,10 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 99, 32, 0, 300);
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
-                action(woodworking, $"woodworking.{id}", $"Shape {display}", 99, CraftXp[14] + 80,
-                    weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("starforged_bar", "Starforged Bar"));
+                action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
+                    weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
             }
         }
 
@@ -461,7 +471,8 @@ namespace Pachari.Editor
             {
                 "smithing" => new[] { "Smelting", "Armor", "Swords", "Shields", "Necklaces", "Rings", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
-                "leatherworking" => new[] { TwineCategory, "Armor", "Charms" },
+                "leatherworking" => new[] { "Armor", "Charms" },
+                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

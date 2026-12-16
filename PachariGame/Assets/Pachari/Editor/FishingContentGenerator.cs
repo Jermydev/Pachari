@@ -43,18 +43,18 @@ namespace Pachari.Editor
         private static readonly Rod[] Rods =
         {
             new() { Id = "wooden_rod", Name = "Wooden Rod", Level = 1, Value = 6, CarveXp = 15, Junk = 20, Rare = 0, Recipe = new[] { ("pine_logs", 3) } },
-            new() { Id = "willow_rod", Name = "Willow Rod", Level = 8, Value = 28, CarveXp = 21, Junk = 16, Rare = .8f, Recipe = new[] { ("birch_logs", 4), ("flax_twine", 2) } },
-            new() { Id = "hazel_rod", Name = "Hazel Rod", Level = 15, Value = 45, CarveXp = 30, Junk = 13, Rare = 1.2f, Recipe = new[] { ("hazel_sticks", 4), ("flax_twine", 2) }, Base = "willow_rod", Hue = 22, Sat = .7f, Val = 1.5f, Bobber = 110 },
-            new() { Id = "oak_rod", Name = "Oak Rod", Level = 24, Value = 70, CarveXp = 41, Junk = 11, Rare = 1.6f, Recipe = new[] { ("oak_logs", 4), ("hemp_twine", 2) } },
-            new() { Id = "yew_rod", Name = "Yew Rod", Level = 31, Value = 82, CarveXp = 52, Junk = 9, Rare = 2f, Recipe = new[] { ("yew_logs", 5), ("hemp_twine", 2) }, Base = "oak_rod", Hue = -12, Sat = 1.1f, Val = .8f, Bobber = 355 },
-            new() { Id = "maple_rod", Name = "Maple Rod", Level = 38, Value = 96, CarveXp = 63, Junk = 8, Rare = 2.4f, Recipe = new[] { ("maple_logs", 5), ("silkgrass_twine", 2) } },
-            new() { Id = "briar_rod", Name = "Briar Rod", Level = 46, Value = 110, CarveXp = 82, Junk = 7, Rare = 2.8f, Recipe = new[] { ("briar_sticks", 5), ("silkgrass_twine", 2) }, Base = "maple_rod", Hue = -20, Sat = 1.3f, Val = .7f, Bobber = 285 },
-            new() { Id = "ash_rod", Name = "Ash Rod", Level = 53, Value = 124, CarveXp = 104, Junk = 6, Rare = 3.2f, Recipe = new[] { ("ash_logs", 5), ("moonreed_twine", 2) } },
-            new() { Id = "redwood_rod", Name = "Redwood Rod", Level = 61, Value = 138, CarveXp = 140, Junk = 5, Rare = 3.6f, Recipe = new[] { ("redwood_logs", 6), ("moonreed_twine", 2) }, Base = "cedar_rod", Hue = -14, Sat = 1.2f, Val = .9f, Bobber = 190 },
-            new() { Id = "cedar_rod", Name = "Cedar Rod", Level = 68, Value = 152, CarveXp = 175, Junk = 4.5f, Rare = 4f, Recipe = new[] { ("cedar_logs", 6), ("spidervine_twine", 2) } },
-            new() { Id = "silverleaf_rod", Name = "Silverleaf Rod", Level = 76, Value = 166, CarveXp = 240, Junk = 4, Rare = 4.4f, Recipe = new[] { ("silverleaf_sticks", 6), ("spidervine_twine", 2) }, Base = "ash_rod", Hue = 0, Sat = .25f, Val = 1.2f, Bobber = 205 },
-            new() { Id = "ironwood_rod", Name = "Ironwood Rod", Level = 85, Value = 181, CarveXp = 306, Junk = 3.5f, Rare = 4.8f, Recipe = new[] { ("ironwood_logs", 6), ("starsilk_twine", 2) } },
-            new() { Id = "elderwood_rod", Name = "Elderwood Rod", Level = 92, Value = 210, CarveXp = 400, Junk = 3, Rare = 5.2f, Recipe = new[] { ("elderwood_logs", 7), ("starsilk_twine", 3) }, Base = "ironwood_rod", Hue = 250, Sat = 2.8f, Val = 1.4f, Bobber = 50 },
+            new() { Id = "willow_rod", Name = "Willow Rod", Level = 8, Value = 28, CarveXp = 21, Junk = 16, Rare = .8f, Recipe = new[] { ("birch_logs", 4), ("linen_string", 2) } },
+            new() { Id = "hazel_rod", Name = "Hazel Rod", Level = 15, Value = 45, CarveXp = 30, Junk = 13, Rare = 1.2f, Recipe = new[] { ("hazel_sticks", 4), ("linen_string", 2) }, Base = "willow_rod", Hue = 22, Sat = .7f, Val = 1.5f, Bobber = 110 },
+            new() { Id = "oak_rod", Name = "Oak Rod", Level = 24, Value = 70, CarveXp = 41, Junk = 11, Rare = 1.6f, Recipe = new[] { ("oak_logs", 4), ("hemp_string", 2) } },
+            new() { Id = "yew_rod", Name = "Yew Rod", Level = 31, Value = 82, CarveXp = 52, Junk = 9, Rare = 2f, Recipe = new[] { ("yew_logs", 5), ("silk_string", 2) }, Base = "oak_rod", Hue = -12, Sat = 1.1f, Val = .8f, Bobber = 355 },
+            new() { Id = "maple_rod", Name = "Maple Rod", Level = 38, Value = 96, CarveXp = 63, Junk = 8, Rare = 2.4f, Recipe = new[] { ("maple_logs", 5), ("frostlace_string", 2) } },
+            new() { Id = "briar_rod", Name = "Briar Rod", Level = 46, Value = 110, CarveXp = 82, Junk = 7, Rare = 2.8f, Recipe = new[] { ("briar_sticks", 5), ("moonweave_string", 2) }, Base = "maple_rod", Hue = -20, Sat = 1.3f, Val = .7f, Bobber = 285 },
+            new() { Id = "ash_rod", Name = "Ash Rod", Level = 53, Value = 124, CarveXp = 104, Junk = 6, Rare = 3.2f, Recipe = new[] { ("ash_logs", 5), ("stormweave_string", 2) } },
+            new() { Id = "redwood_rod", Name = "Redwood Rod", Level = 61, Value = 138, CarveXp = 140, Junk = 5, Rare = 3.6f, Recipe = new[] { ("redwood_logs", 6), ("stormweave_string", 2) }, Base = "cedar_rod", Hue = -14, Sat = 1.2f, Val = .9f, Bobber = 190 },
+            new() { Id = "cedar_rod", Name = "Cedar Rod", Level = 68, Value = 152, CarveXp = 175, Junk = 4.5f, Rare = 4f, Recipe = new[] { ("cedar_logs", 6), ("spidersilk_string", 2) } },
+            new() { Id = "silverleaf_rod", Name = "Silverleaf Rod", Level = 76, Value = 166, CarveXp = 240, Junk = 4, Rare = 4.4f, Recipe = new[] { ("silverleaf_sticks", 6), ("voidweave_string", 2) }, Base = "ash_rod", Hue = 0, Sat = .25f, Val = 1.2f, Bobber = 205 },
+            new() { Id = "ironwood_rod", Name = "Ironwood Rod", Level = 85, Value = 181, CarveXp = 306, Junk = 3.5f, Rare = 4.8f, Recipe = new[] { ("ironwood_logs", 6), ("starsilk_string", 2) } },
+            new() { Id = "elderwood_rod", Name = "Elderwood Rod", Level = 92, Value = 210, CarveXp = 400, Junk = 3, Rare = 5.2f, Recipe = new[] { ("elderwood_logs", 7), ("starsilk_string", 3) }, Base = "ironwood_rod", Hue = 250, Sat = 2.8f, Val = 1.4f, Bobber = 50 },
         };
 
         // Seconds between bites: the Wooden Rod waits 5s, each better rod 0.4s longer for bigger fish.
@@ -308,6 +308,19 @@ namespace Pachari.Editor
             ("glowworm", "Glowworm", 10, 65, 99, "A worm that glows faintly in the dark water. Big fish can't resist it."),
         };
         private const float WormChancePercent = 4f;
+
+        /// <summary>Worms: a small chance on every herb pick, the kind set by the herb's level.</summary>
+        internal static void SetWormDrops(SkillDefinition herbalism, System.Func<string, ItemDefinition> find)
+        {
+            if (herbalism == null) return;
+            foreach (var pick in herbalism.Actions.Where(a => a != null))
+            {
+                var worm = Worms.First(w => pick.RequiredLevel >= w.from && pick.RequiredLevel <= w.to || w.to == 99);
+                if (pick.ChanceDrops.Count == 1 && pick.ChanceDrops[0].item == find(worm.id)) continue;
+                pick.EditorSetChanceDrops(new[] { new ChanceDrop(find(worm.id), WormChancePercent) });
+                EditorUtility.SetDirty(pick);
+            }
+        }
 
         // Baits, one about every 15 Fishing levels. Each recipe makes 15. Effects: junk, best fish, rare
         // finds (all percent weight changes) and how much sooner fish bite.
@@ -581,15 +594,7 @@ namespace Pachari.Editor
                 items[chest.id] = item;
             }
 
-            // Worms: a small chance on every herb pick, the kind set by the herb's level.
-            var herbalism = database.Get("herbalism");
-            if (herbalism != null)
-                foreach (var pick in herbalism.Actions.Where(a => a != null))
-                {
-                    var worm = Worms.First(w => pick.RequiredLevel >= w.from && pick.RequiredLevel <= w.to || w.to == 99);
-                    pick.EditorSetChanceDrops(new[] { new ChanceDrop(items[worm.id], WormChancePercent) });
-                    EditorUtility.SetDirty(pick);
-                }
+            SetWormDrops(database.Get("herbalism"), id => items[id]);
 
             // Rods: tier, level and bite wait. What they catch is on each area.
             var rods = new List<ItemDefinition>();

@@ -15,9 +15,9 @@ MonoBehaviour:
   id: herbalism.thyme
   displayName: Pick Thyme
   skill: {fileID: 11400000, guid: 7bb9a5072054ba9409063558a5e4c98a, type: 2}
-  requiredLevel: 20
+  requiredLevel: 24
   duration: 3
-  xp: 10
+  xp: 11
   item: {fileID: 11400000, guid: 3737488ae71add24498a790d357c65c9, type: 2}
   quantity: 1
   ingredients: []
@@ -30,6 +30,8 @@ MonoBehaviour:
   chanceDrops:
   - item: {fileID: 11400000, guid: 0e117e0107f6e8747a2d9b0bf06c949b, type: 2}
     chancePercent: 4
+    minimum: 0
+    maximum: 0
   rodTables: []
   areaScene: 
   areaDescription: 

@@ -33,7 +33,6 @@ namespace Pachari.Game
         private readonly SkillDatabase skillDatabase;
         private readonly HashSet<string> earnedSkillMasteryIds = new(StringComparer.Ordinal);
         private readonly Dictionary<string, (int xp, int speed, int yield)> skillMasteryBonuses = new(StringComparer.Ordinal);
-        public IReadOnlyCollection<string> EarnedSkillMasteryIds => earnedSkillMasteryIds;
         public string FoodBuffSkillId { get; private set; } = "";
         public int FoodBuffXpPercent { get; private set; }
         public int FoodBuffActionSpeedPercent { get; private set; }
@@ -89,16 +88,25 @@ namespace Pachari.Game
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null)
+            {
                 foreach (var entry in data.items)
                 {
+                    if (ReplacedItems.Contains(entry.id)) continue; // below, so nothing overwrites them
                     // Retired materials and gear are sold on load for what they were worth.
                     if (RetiredItems.Contains(entry.id) && database?.FindItem(entry.id) == null)
                         session.AddGold(Math.Max(0, entry.count) * RetiredItems.ValueOf(entry.id));
                     else session.Inventory.Set(entry.id, entry.count);
                 }
+                foreach (var entry in data.items)
+                    if (ReplacedItems.TryGet(entry.id, out var now))
+                        session.Inventory.Set(now.id, session.Inventory.Count(now.id) + Math.Max(0, entry.count) * now.count);
+            }
             if (data.pendingCombatLoot != null)
                 foreach (var entry in data.pendingCombatLoot)
-                    session.Combat.RestoreLoot(database?.FindItem(entry.id), (int)Math.Min(int.MaxValue, entry.count));
+                {
+                    var (id, each) = ReplacedItems.TryGet(entry.id, out var now) ? now : (entry.id, 1);
+                    session.Combat.RestoreLoot(database?.FindItem(id), (int)Math.Min(int.MaxValue, entry.count * each));
+                }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
@@ -113,17 +121,18 @@ namespace Pachari.Game
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
-                    var item = database?.FindItem(entry.itemId);
+                    string itemId = ReplacedItems.TryGet(entry.itemId, out var now) ? now.id : entry.itemId;
+                    var item = database?.FindItem(itemId);
                     // Old profiles stored both plate and leather under Defence. Keep the original
                     // level requirement and bank a second piece if two saved racks map to one slot.
                     string owner = entry.skillId == "defence" && item?.ArmourStyle != null
                         ? item.ArmourStyle : entry.skillId;
                     int level = owner == "combat" ? session.Combat.CombatLevel :
                         session.Skills.GetLevel(item?.ArmourStyle != null ? item.EquipmentSkillId : owner);
-                    if (session.Equipment.Restore(owner, entry.slot, entry.itemId, database, level)) continue;
-                    if (RetiredItems.Contains(entry.itemId) && database?.FindItem(entry.itemId) == null)
+                    if (session.Equipment.Restore(owner, entry.slot, itemId, database, level)) continue;
+                    if (RetiredItems.Contains(itemId) && item == null)
                     {
-                        session.AddGold(RetiredItems.ValueOf(entry.itemId));
+                        session.AddGold(RetiredItems.ValueOf(itemId));
                         continue;
                     }
                     if (entry.slot == EquipmentSlot.Potion) continue;
@@ -154,6 +163,9 @@ namespace Pachari.Game
             if (database == null || string.IsNullOrEmpty(actionId)) return null;
             int dot = actionId.IndexOf('.');
             if (dot <= 0) return null;
+            // "herbalism.silkgrass" carries on as "herbalism.frostlace".
+            if (ReplacedItems.TryGet(actionId.Substring(dot + 1), out var now) &&
+                database.FindAction(actionId.Substring(0, dot + 1) + now.id) is { } successor) return successor;
             var skill = database.Get(actionId.Substring(0, dot));
             return skill?.Actions.FirstOrDefault(a => a != null && a.CatchesFromTool);
         }

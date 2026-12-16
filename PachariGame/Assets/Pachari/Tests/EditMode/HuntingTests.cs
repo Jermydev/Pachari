@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
 using UnityEngine;
@@ -34,8 +35,8 @@ namespace Pachari.Tests
             Assert.AreEqual(SkillGroup.Crafting, leatherworking.Group);
             Assert.AreEqual(25, hunting.Actions.Count);
             Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
-            Assert.AreEqual(47, leatherworking.Actions.Count, "40 armour pieces, 6 twines and the Sunstone Pendant");
-            Assert.AreEqual(90, leatherworking.Actions.Max(a => a.RequiredLevel));
+            Assert.AreEqual(45, leatherworking.Actions.Count, "44 armour pieces and the Sunstone Pendant");
+            Assert.AreEqual(95, leatherworking.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
         }
 
@@ -75,7 +76,7 @@ namespace Pachari.Tests
         public void ArrowsAndBoltsAreMadeFromSticksHeadsAndFeathers(string category, string headSuffix, int firstLevel)
         {
             var database = Database();
-            int[] tiers = { firstLevel, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 };
+            int[] tiers = { firstLevel, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 };
             // The Frontier's Sunflare Arrows are a set piece with their own recipe.
             var ammo = database.Get("woodworking").Actions
                 .Where(a => a.Category == category && a.Item.Id != "sunflare_arrows").OrderBy(a => a.RequiredLevel).ToList();
@@ -134,7 +135,7 @@ namespace Pachari.Tests
 
         [TestCase("smithing")]
         [TestCase("leatherworking")]
-        public void ArmourUnlocksAsTenCompleteSetsWithAvailableMaterials(string skill)
+        public void ArmourUnlocksAsElevenCompleteSetsWithAvailableMaterials(string skill)
         {
             var database = Database();
             var defence = database.Get(skill).Actions.Where(a => a.Item.EquipmentSkillId == "defence").ToList();
@@ -150,7 +151,7 @@ namespace Pachari.Tests
                     Assert.LessOrEqual(database.FindSourceAction(need.item.Id)?.RequiredLevel ?? int.MaxValue, shield.RequiredLevel, shield.Id + " needs " + need.item.Id);
             }
             var sets = defence.Except(shields).GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key).ToArray();
-            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90 }, sets.Select(g => g.Key));
+            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 }, sets.Select(g => g.Key));
             int lastGuard = 0;
             foreach (var set in sets)
             {
@@ -176,26 +177,83 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WorldheartIsMinedSmeltedAndForgedIntoTheBestArmour()
+        {
+            var database = Database();
+            var mine = database.FindSourceAction("worldheart_ore");
+            Assert.AreEqual("mining", mine.Skill.Id);
+            Assert.AreEqual(95, mine.RequiredLevel);
+            foreach (var item in database.AllItems.Where(i => i.Id.StartsWith("worldheart_")))
+            {
+                Assert.AreEqual(95, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
+                if (item.IsEquipment) Assert.AreEqual(95, item.RequiredSkillLevel, item.Id);
+            }
+            foreach (string piece in new[] { "helmet", "chestplate", "leggings", "boots" })
+            {
+                var armour = database.FindItem("worldheart_" + piece);
+                Assert.AreEqual("worldheart_bar", database.FindSourceAction(armour.Id).Ingredients.Single().item.Id);
+                Assert.Greater(armour.CombatGuard, database.FindItem("aetherite_" + piece).CombatGuard);
+                Assert.AreEqual("Worldheart", SmithingArmourSet.ForPiece(armour.Id).Name);
+            }
+            CollectionAssert.IsEmpty(database.AllItems.Where(i => i.Id.Contains("starforged")).Select(i => i.Id));
+            foreach (string id in new[] { "worldheart_sword", "worldheart_arrowheads", "worldheart_bolt_heads",
+                         "starwood_bow", "starwood_crossbow", "starwood_spear", "starwood_staff" })
+                Assert.IsTrue(database.FindSourceAction(id).Ingredients.Any(i => i.item.Id == "worldheart_bar"), id);
+            foreach (var weapon in database.AllItems.Where(i => i.IsEquipment && i.Id.StartsWith("starwood_")))
+            {
+                Assert.AreEqual(95, weapon.RequiredSkillLevel, weapon.Id);
+                Assert.AreEqual(95, database.FindSourceAction(weapon.Id).RequiredLevel, weapon.Id);
+            }
+        }
+
+        [Test]
+        public void StarforgedGearInOldSavesBecomesWorldheart()
+        {
+            var database = Database();
+            var now = System.DateTime.UtcNow;
+            var save = GameSession.CreateNew(-1, "Star", now, database).ToSaveData(now);
+            save.skills.Add(new SkillXpEntry { id = "melee", xp = XpTable.XpForLevel(99) });
+            save.skills.Add(new SkillXpEntry { id = "smithing", xp = XpTable.XpForLevel(99) });
+            save.items.Add(new ItemCountEntry { id = "starforged_sword", count = 2 });
+            save.items.Add(new ItemCountEntry { id = "starforged_arrows", count = 50 });
+            save.items.Add(new ItemCountEntry { id = "starforged_bar", count = 9 });
+            save.pendingCombatLoot.Add(new ItemCountEntry { id = "starforged_bar", count = 3 });
+            save.equipment.Add(new EquipmentEntry { skillId = "melee", slot = EquipmentSlot.Tool, itemId = "starforged_sword" });
+            save.currentActionId = "smithing.starforged_bar";
+            var restored = GameSession.FromSave(-1, save, database);
+            Assert.AreEqual("worldheart_sword", restored.Equipment.GetItemId("melee", EquipmentSlot.Tool));
+            Assert.AreEqual(2, restored.Inventory.Count("worldheart_sword"));
+            Assert.AreEqual(50, restored.Inventory.Count("worldheart_arrows"));
+            Assert.AreEqual(9, restored.Inventory.Count("worldheart_bar"));
+            Assert.AreEqual(3, restored.ToSaveData(now).pendingCombatLoot.Single(e => e.id == "worldheart_bar").count);
+            Assert.AreEqual(save.gold, restored.Gold);
+        }
+
+        [Test]
         public void SecondaryHidesSupplyLightArmour()
         {
             var database = Database();
             var armour = database.Get("leatherworking").Actions.Where(a => a.Category == "Armor");
-            Assert.AreEqual(24, armour.SelectMany(a => a.Ingredients).Select(i => i.item.Id).Distinct().Count());
+            Assert.AreEqual(25, armour.SelectMany(a => a.Ingredients).Select(i => i.item.Id).Distinct().Count());
             Assert.Less(database.FindItem("bear_leather_body").CombatGuard, database.FindItem("obsidian_chestplate").CombatGuard);
         }
 
         [TestCase("gold_helmet")]
         [TestCase("rabbit_leather_body")]
-        public void RetiredRecipesKeepTheirBankItems(string id)
+        [TestCase("defence_chest_kit")]
+        public void RetiredArmourIsSoldFromTheBankAndWhenWorn(string id)
         {
             var database = Database();
-            Assert.IsNull(database.FindSourceAction(id));
-            Assert.AreEqual("defence", database.FindItem(id).EquipmentSkillId);
+            Assert.IsNull(database.FindItem(id));
+            Assert.Greater(RetiredItems.ValueOf(id), 0);
             var now = System.DateTime.UtcNow;
-            var session = GameSession.CreateNew(-1, "Armour", now, database);
-            session.Inventory.Set(id, 1);
-            var restored = GameSession.FromSave(-1, session.ToSaveData(now), database);
-            Assert.AreEqual(1, restored.Inventory.Count(id));
+            var save = GameSession.CreateNew(-1, "Armour", now, database).ToSaveData(now);
+            save.items.Add(new ItemCountEntry { id = id, count = 2 });
+            save.equipment.Add(new EquipmentEntry { skillId = "defence", slot = EquipmentSlot.Chest, itemId = id });
+            var restored = GameSession.FromSave(-1, save, database);
+            Assert.AreEqual(3 * RetiredItems.ValueOf(id), restored.Gold);
+            Assert.AreEqual(0, restored.Inventory.Count(id));
+            Assert.IsFalse(restored.Equipment.All.Any(e => e.itemId == id));
         }
 
         [Test]

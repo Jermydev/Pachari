@@ -26,7 +26,9 @@ namespace Pachari.Editor
         {
             var items = db.AllItems.ToDictionary(i => i.Id);
             var added = new List<ItemDefinition>();
-            Texture2D Art(string id) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{id}.png")
+            // Items have their pictures in Art/Icons, enemies in Resources.
+            Texture2D Art(string id) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png")
+                ?? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Resources/Pachari/Frontier/{id}.png")
                 ?? throw new InvalidOperationException("Missing artwork: " + id);
 
             ItemDefinition Make(string id, string name, int value, string style = null, int level = 1, int power = 0)
@@ -120,7 +122,7 @@ namespace Pachari.Editor
             Area("starfall_summit", foes["star_tyrant"], foes["ancient_dragon"],
                 Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, Melee, "griffin_feather", "griffin_leather"),
                 Beast("star_sentinel", "Astral Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
-                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "starforged_bar"));
+                Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "worldheart_bar"));
 
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
@@ -151,7 +153,7 @@ namespace Pachari.Editor
             Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "Veyra, Eclipse Queen", 85, Magic, Ranged,
                 "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Eclipse Fang", 7800, "melee", 75, 38));
             Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
-                "starfall_core", "ancient_dragon_scale", "starforged_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
+                "starfall_core", "ancient_dragon_scale", "worldheart_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
 
             void Recipe(string owner, ItemDefinition product, int level, string category, int amount, params RecipeIngredient[] costs)
             {
@@ -174,7 +176,7 @@ namespace Pachari.Editor
             RecipeIngredient Cost(string id, int amount) => new(items[id], amount);
             var arrows = Make("sunflare_arrows", "Sunflare Arrows", 48);
             Recipe("woodworking", arrows, 90, "Arrows", 12, Cost("phoenix_feather", 2),
-                Cost("silverleaf_sticks", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
+                Cost("silverleaf_sticks", 2), Cost("ember_shard", 3), Cost("worldheart_bar", 1));
             var charm = Make("sunstone_pendant", "Sunstone Pendant", 4400, "combat", 85, 5);
             Recipe("leatherworking", charm, 88, "Charms", 1, Cost("rift_silk", 4), Cost("starfall_core", 2),
                 Cost("ancient_dragon_scale", 3), Cost("sunflare_arrows", 12), Cost("manticore_leather", 3));

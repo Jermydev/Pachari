@@ -22,6 +22,7 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Cobalt", "3% shorter attack interval", speed: 3));
             Register(new SmithingArmourSet("Starmetal", "+5% combat XP", xp: 5));
             Register(new SmithingArmourSet("Aetherite", "+2 guard, +3% damage", guard: 2, damage: 3));
+            Register(new SmithingArmourSet("Worldheart", "+3 guard, +5% damage", guard: 3, damage: 5));
         }
 
         private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0)

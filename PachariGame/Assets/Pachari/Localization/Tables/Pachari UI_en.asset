@@ -202,6 +202,10 @@ MonoBehaviour:
     m_Localized: Defence
     m_Metadata:
       m_Items: []
+  - m_Id: 1483553030033408
+    m_Localized: Weaving
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
