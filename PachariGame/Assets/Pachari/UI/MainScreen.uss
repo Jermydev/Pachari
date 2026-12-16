@@ -1596,6 +1596,112 @@
 .camp__button:disabled {
     opacity: 0.45;
 }
+.camp-goals {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+.camp-goals__head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.camp-goals__title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(214, 186, 112);
+    margin: 0;
+    padding: 0;
+}
+.camp-goals__bonus {
+    flex-grow: 1;
+    font-size: 13px;
+    color: rgb(150, 154, 168);
+    margin: 0 0 0 16px;
+    padding: 0;
+}
+.camp-goals__bonus--on {
+    color: rgb(146, 208, 120);
+    -unity-font-style: bold;
+}
+.camp-goals__reset {
+    font-size: 13px;
+    color: rgb(150, 154, 168);
+    margin: 0;
+    padding: 0;
+}
+.camp-goals__list {
+    flex-direction: row;
+}
+.camp-goal {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    margin-right: 10px;
+    background-color: rgb(24, 27, 35);
+    border-width: 1px;
+    border-color: rgb(58, 63, 78);
+    border-radius: 4px;
+}
+.camp-goal--last {
+    margin-right: 0;
+}
+.camp-goal--done {
+    border-color: rgb(214, 170, 77);
+    background-color: rgb(40, 33, 20);
+}
+.camp-goal__icon {
+    width: 36px;
+    height: 36px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+.camp-goal__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.camp-goal__line {
+    flex-direction: row;
+    justify-content: space-between;
+}
+.camp-goal__name {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(226, 224, 216);
+    margin: 0;
+    padding: 0;
+}
+.camp-goal__total {
+    font-size: 14px;
+    color: rgb(226, 224, 216);
+    margin: 0;
+    padding: 0;
+}
+.camp-goal__track {
+    height: 7px;
+    margin: 5px 0;
+    background-color: rgb(11, 12, 18);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.camp-goal__fill {
+    height: 100%;
+    background-color: rgb(179, 86, 31);
+}
+.camp-goal--done .camp-goal__fill {
+    background-color: rgb(214, 186, 112);
+}
+.camp-goal__own {
+    font-size: 13px;
+    color: rgb(150, 154, 168);
+    margin: 0;
+    padding: 0;
+}
+.camp-goal__own--done {
+    color: rgb(146, 208, 120);
+}
 .camp__stage-host {
     flex-grow: 1;
     align-items: center;

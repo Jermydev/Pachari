@@ -34,6 +34,12 @@ namespace Pachari.Save
         public int activeSkillEventSpeedBonusPercent;
         public int activeSkillEventXpBonusPercent;
         public int activeSkillEventDamageBonusPercent;
+        // The camp's goals: the day they are for (see CampGoalCalendar), the player's part in each,
+        // and, for camps they host, what the others did.
+        public long campGoalDay;
+        public float campGoalBonusSeconds;
+        public System.Collections.Generic.List<CampGoalEntry> campGoals = new();
+        public System.Collections.Generic.List<CampGoalHelperEntry> campGoalHelpers = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -43,6 +49,8 @@ namespace Pachari.Save
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; }
+    [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
+    [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
     {
         public string id;

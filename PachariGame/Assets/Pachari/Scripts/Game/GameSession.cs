@@ -25,6 +25,8 @@ namespace Pachari.Game
         public SkillEventManager SkillEvents { get; }
         /// <summary>Shared XP and working together, while campmates are in the lobby. Never saved.</summary>
         public CampTraining Camp { get; }
+        /// <summary>Today's goals for the whole camp, and the XP bonus they pay.</summary>
+        public CampGoals Goals { get; } = new(DateTime.UtcNow);
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
         public event Action SkillMasteryChanged;
@@ -57,6 +59,7 @@ namespace Pachari.Game
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
             Runner.Completed += Quests.RecordAction;
+            Runner.Completed += Goals.RecordAction;
             Runner.CurrentChanged += _ => actionPaidOff = false;
             Runner.Completed += (_, _) => actionPaidOff = true;
             // A cast's catch isn't its action's item, so "catch N trout" quests count what came up.
@@ -102,6 +105,7 @@ namespace Pachari.Game
             session.SkillEvents.Restore(data.activeSkillEventId, data.activeSkillEventRemainingSeconds,
                 data.activeSkillEventDurationSeconds, awaySeconds, data.activeSkillEventSpeedBonusPercent,
                 data.activeSkillEventXpBonusPercent, data.activeSkillEventDamageBonusPercent);
+            session.Goals.Restore(data, awaySeconds);
             // Crops kept growing faster for as much of a farming surge as passed while away.
             if (data.activeSkillEventId == "farming")
                 session.Farming.GrowDuringSurge(Math.Min(awaySeconds, data.activeSkillEventRemainingSeconds),
@@ -253,7 +257,7 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId);
@@ -373,6 +377,7 @@ namespace Pachari.Game
                 data.activeSkillEventXpBonusPercent = SkillEvents.Current.XpBonusPercent;
                 data.activeSkillEventDamageBonusPercent = SkillEvents.Current.DamageBonusPercent;
             }
+            Goals.Save(data);
             return data;
         }
     }

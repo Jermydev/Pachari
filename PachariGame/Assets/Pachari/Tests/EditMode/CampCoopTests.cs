@@ -11,7 +11,7 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>Playing together in a camp: seats, who trains what, shared XP and working together.</summary>
-    public class CampCoopTests
+    public partial class CampCoopTests
     {
         /// <summary>A pretend lobby service; a <see cref="Net"/> of them passes messages around.</summary>
         private sealed class FakeLobby : ILobbyService

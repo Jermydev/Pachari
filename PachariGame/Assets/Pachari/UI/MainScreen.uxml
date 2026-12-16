@@ -257,6 +257,15 @@
                             <ui:Button name="camp-invite" text="Invite friends" enabled="false" class="button camp__button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
+                    <!-- Today's goals for the whole camp; the cards are built in MainScreenController.CampGoals. -->
+                    <ui:VisualElement name="camp-goals" class="camp-goals">
+                        <ui:VisualElement class="camp-goals__head">
+                            <ui:Label text="TODAY'S CAMP GOALS" class="camp-goals__title" />
+                            <ui:Label name="camp-goals-bonus" text="" class="camp-goals__bonus" />
+                            <ui:Label name="camp-goals-reset" text="" class="camp-goals__reset" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="camp-goals-list" class="camp-goals__list" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
                 </ui:VisualElement>
                 <ui:VisualElement name="town-view" class="detail town">

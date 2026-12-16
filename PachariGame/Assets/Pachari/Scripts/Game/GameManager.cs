@@ -25,6 +25,7 @@ namespace Pachari.Game
         public GameSession Current { get; private set; }
         /// <summary>Who is in the camp lobby, their seats and what each is training.</summary>
         public CampSync Camp { get; private set; }
+        private CampGoalSync campGoals;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -38,6 +39,7 @@ namespace Pachari.Game
             Saves = new SaveSystem(SaveSystem.DefaultDirectory);
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
+            campGoals = new CampGoalSync(OnlineServices.Lobby);
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -45,9 +47,14 @@ namespace Pachari.Game
         {
             OnlineServices.Registered -= OnLobbyRegistered;
             Camp?.Dispose();
+            campGoals?.Dispose();
         }
 
-        private void OnLobbyRegistered() => Camp.Bind(OnlineServices.Lobby);
+        private void OnLobbyRegistered()
+        {
+            Camp.Bind(OnlineServices.Lobby);
+            campGoals.Bind(OnlineServices.Lobby);
+        }
 
         private void OnCampChanged() => campAppliedTo = null;
 
@@ -57,6 +64,8 @@ namespace Pachari.Game
             if (Camp == null) return;
             Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0);
             Camp.Tick(Time.unscaledDeltaTime);
+            campGoals.SetGoals(Current?.Goals);
+            campGoals.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             var campmates = new List<(string, int)>();
@@ -137,6 +146,7 @@ namespace Pachari.Game
             Current.TickSkillEvents(Time.deltaTime, activeSkill);
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
+            Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             Current.Combat.Tick(Time.deltaTime);

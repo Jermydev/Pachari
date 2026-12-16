@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Online;
+using Pachari.Skills;
+
+namespace Pachari.Tests
+{
+    /// <summary>The camp's daily goals: which are on, who they count for, what they pay, and what can't be cheated.</summary>
+    public partial class CampCoopTests
+    {
+        /// <summary>A player with an open profile in (or out of) a pretend camp.</summary>
+        private sealed class Camper
+        {
+            public FakeLobby Lobby;
+            public CampGoalSync Sync;
+            public GameSession Session;
+            public int Rewards;
+            public CampGoals Goals => Session.Goals;
+
+            public void Work(int goal, int actions)
+            {
+                var skill = Database().Get(Goals.Goals[goal].SkillId);
+                Goals.RecordAction(skill.Actions.First(a => a.RequiredLevel <= 1), actions);
+            }
+        }
+
+        private static Camper JoinCamp(Net net, ulong id, GameSession session = null)
+        {
+            var camper = new Camper { Lobby = net.Join(id).lobby, Session = session ?? GameSession.CreateNew(0, "P" + id, DateTime.UtcNow, Database()) };
+            camper.Goals.Rewarded += _ => camper.Rewards++;
+            camper.Sync = new CampGoalSync(camper.Lobby);
+            camper.Sync.SetGoals(camper.Goals);
+            return camper;
+        }
+
+        private static void Talk(Net net, params Camper[] campers)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                foreach (var camper in campers) camper.Sync.Tick(CampGoalSync.RepeatSeconds);
+                net.Deliver();
+            }
+        }
+
+        [Test]
+        public void GoalsChangeEveryDayAndCoverEverySharedSkill()
+        {
+            var db = Database();
+            long today = CampGoalCalendar.DayOf(DateTime.UtcNow);
+            var seen = new HashSet<string>();
+            for (long day = today; day < today + 25; day++)
+            {
+                var skills = CampGoalCalendar.For(day).Select(g => g.SkillId).ToList();
+                Assert.AreEqual(CampGoals.Count, skills.Distinct().Count());
+                CollectionAssert.IsEmpty(skills.Intersect(CampGoalCalendar.For(day + 1).Select(g => g.SkillId)), "nothing twice in a row");
+                foreach (string skill in skills)
+                {
+                    Assert.IsTrue(CampTraining.IsShared(skill), skill);
+                    Assert.IsTrue(db.Get(skill).Actions.Any(a => a.RequiredLevel <= 1), skill + " must be open to a new player");
+                    seen.Add(skill);
+                }
+            }
+            Assert.AreEqual(db.Skills.Count(s => CampTraining.IsShared(s.Id)), seen.Count);
+            var noon = new DateTime(2026, 12, 16, 12, 0, 0, DateTimeKind.Utc);
+            Assert.AreEqual(12, CampGoalCalendar.UntilNext(noon).TotalHours, 0.001);
+            Assert.AreEqual(CampGoalCalendar.DayOf(noon) + 1, CampGoalCalendar.DayOf(noon.AddHours(12)));
+        }
+
+        [Test]
+        public void TheCampFinishesAGoalTogetherAndEachIsPaidOnce()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            Talk(net, host, guest);
+            int target = host.Goals.Target(0), half = target / 2;
+            Assert.AreEqual(host.Goals.Goals[0].PerPlayer * 2, target);
+            Assert.AreEqual(target, guest.Goals.Target(0));
+
+            host.Work(0, half);
+            guest.Work(0, half - 1);
+            Talk(net, host, guest);
+            Assert.AreEqual(target - 1, host.Goals.Total(0));
+            Assert.AreEqual(target - 1, guest.Goals.Total(0), "both see the same progress");
+            Assert.AreEqual(0, host.Rewards + guest.Rewards);
+
+            guest.Work(0, 1);
+            Talk(net, host, guest);
+            guest.Work(0, 500);
+            Talk(net, host, guest);
+            Assert.AreEqual(1, host.Rewards);
+            Assert.AreEqual(1, guest.Rewards);
+            foreach (var player in new[] { host, guest })
+            {
+                Assert.AreEqual(CampGoals.BonusXpPercent, player.Session.ExtraXpBonusPercent("mining"));
+                foreach (string skill in new[] { "farming", "melee", "defence" }) Assert.AreEqual(0, player.Session.ExtraXpBonusPercent(skill), skill);
+                player.Goals.Tick(CampGoals.BonusSecondsPerGoal + 1, DateTime.UtcNow);
+                Assert.AreEqual(0, player.Session.ExtraXpBonusPercent("mining"), "over after an hour");
+            }
+        }
+
+        [Test]
+        public void APlayerWhoDoesNothingIsNotPaidUntilTheyDoTheirPart()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), idler = JoinCamp(net, 2);
+            host.Work(0, 5000);
+            Talk(net, host, idler);
+            Assert.AreEqual(1, host.Rewards);
+            Assert.IsTrue(idler.Goals.IsReached(0));
+            Assert.AreEqual(0, idler.Rewards);
+            int part = idler.Goals.Goals[0].OwnPart;
+            idler.Work(0, part - 1);
+            Talk(net, host, idler);
+            Assert.AreEqual(0, idler.Rewards);
+            idler.Work(0, 1);
+            Assert.AreEqual(1, idler.Rewards, "late, but they did their part");
+        }
+
+        [Test]
+        public void NothingCountsAlone()
+        {
+            var net = new Net();
+            var alone = JoinCamp(net, 1);
+            alone.Work(0, 5000);
+            Assert.AreEqual(0, alone.Goals.Own(0), "a camp of one");
+            var guest = JoinCamp(net, 2);
+            alone.Work(0, 10);
+            Assert.AreEqual(10, alone.Goals.Own(0));
+            net.Leave(guest.Lobby);
+            alone.Work(0, 10);
+            guest.Work(0, 10);
+            Assert.AreEqual(10, alone.Goals.Own(0));
+            Assert.AreEqual(0, guest.Goals.Own(0));
+        }
+
+        [Test]
+        public void TheTargetGrowsWithPlayersAndHelpersWhoLeaveStillCount()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), helper = JoinCamp(net, 2), idler = JoinCamp(net, 3), last = JoinCamp(net, 4);
+            int each = host.Goals.Goals[0].PerPlayer;
+            Assert.AreEqual(each * 4, host.Goals.Target(0));
+            helper.Work(0, 50);
+            Talk(net, host, helper, idler, last);
+            Assert.AreEqual(each * 4, last.Goals.Target(0));
+            net.Leave(helper.Lobby);
+            net.Leave(idler.Lobby);
+            Talk(net, host, last);
+            Assert.AreEqual(50, host.Goals.Total(0), "what they did stays");
+            Assert.AreEqual(each * 3, host.Goals.Target(0), "and so does their share; the idler's goes");
+            Assert.AreEqual(each * 2, host.Goals.Target(1));
+            // The helper coming back is not counted twice.
+            var back = JoinCamp(net, 2, helper.Session);
+            Talk(net, host, back, last);
+            Assert.AreEqual(50, host.Goals.Total(0));
+            Assert.AreEqual(each * 3, host.Goals.Target(0));
+        }
+
+        [Test]
+        public void MadeUpMessagesAreIgnored()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2), cheat = JoinCamp(net, 3);
+            Talk(net, host, guest, cheat);
+            long day = host.Goals.Day;
+            void Say(string text) { cheat.Lobby.SendToAll(text); net.Deliver(); }
+            foreach (string bad in new[] { $"{day}:-5,0,0", $"{day}:999999999,0,0", $"{day}:99999999999999,0,0", $"{day}:5,5", $"{day + 1}:5,5,5", $"{day - 1}:5,5,5", "x:5,5,5", "", ":", $"{day}:a,b,c" })
+                Say("goals:" + bad);
+            for (int i = 0; i < CampGoals.Count; i++) Assert.AreEqual(0, host.Goals.Total(i));
+
+            // Only the host says where the camp stands.
+            int part = guest.Goals.Goals[0].OwnPart;
+            guest.Work(0, part);
+            Say($"campgoals:{day}:900/900/1,900/900/1,900/900/1");
+            Assert.IsFalse(guest.Goals.IsReached(0));
+            Assert.AreEqual(0, guest.Rewards);
+
+            // A count never goes down, and a stranger's is not heard at all.
+            Say($"goals:{day}:40,0,0");
+            Say($"goals:{day}:10,0,0");
+            Assert.AreEqual(40, host.Goals.Total(0));
+            host.Lobby.Receive(77, $"goals:{day}:500,0,0");
+            Assert.AreEqual(40, host.Goals.Total(0));
+        }
+
+        [Test]
+        public void AnotherCampTheSameDayPaysNothingMore()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            guest.Work(0, 5000);
+            Talk(net, host, guest);
+            Assert.AreEqual(1, guest.Rewards);
+            net.Leave(guest.Lobby);
+            guest.Sync.SetGoals(null);
+
+            var other = new Net();
+            Camper otherHost = JoinCamp(other, 8), again = JoinCamp(other, 2, guest.Session);
+            again.Work(0, 5000);
+            Talk(other, otherHost, again);
+            Assert.AreEqual(0, again.Rewards);
+            Assert.AreEqual(CampGoals.BonusSecondsPerGoal, guest.Goals.BonusSecondsLeft);
+        }
+
+        [Test]
+        public void ThreeGoalsAddUpToThreeHoursAtTheSameBonus()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            for (int i = 0; i < CampGoals.Count; i++) host.Work(i, 5000);
+            Assert.AreEqual(3, host.Rewards);
+            Assert.AreEqual(CampGoals.MaximumBonusSeconds, host.Goals.BonusSecondsLeft);
+            Assert.AreEqual(CampGoals.BonusXpPercent, host.Session.ExtraXpBonusPercent("cooking"));
+            Assert.AreEqual(0, guest.Rewards);
+        }
+
+        [Test]
+        public void ProgressIsSavedAndTheBonusRunsOnWhileAway()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            host.Work(0, 5000);
+            guest.Work(1, 33);
+            Talk(net, host, guest);
+            var loaded = GameSession.FromSave(0, host.Session.ToSaveData(DateTime.UtcNow.AddMinutes(-20)), Database());
+            Assert.AreEqual(2400, loaded.Goals.BonusSecondsLeft, 5);
+            Assert.AreEqual(5000, loaded.Goals.Own(0));
+            Assert.AreEqual(33, loaded.Goals.Total(1), "the guest's help is remembered");
+            Assert.IsTrue(loaded.Goals.IsRewarded(0));
+            Assert.AreEqual(0, GameSession.FromSave(0, host.Session.ToSaveData(DateTime.UtcNow.AddHours(-2)), Database()).Goals.BonusSecondsLeft);
+
+            // Saves from before camp goals start the day fresh.
+            var old = host.Session.ToSaveData(DateTime.UtcNow);
+            old.campGoalDay = 0;
+            old.campGoals = null;
+            old.campGoalHelpers = null;
+            Assert.AreEqual(0, GameSession.FromSave(0, old, Database()).Goals.Own(0));
+        }
+
+        [Test]
+        public void ANewDayStartsOverButTurningTheClockBackDoesNot()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            host.Work(0, 5000);
+            var now = DateTime.UtcNow;
+            long today = host.Goals.Day;
+            host.Goals.Tick(1f, now.AddDays(-1));
+            Assert.AreEqual(today, host.Goals.Day);
+            Assert.IsTrue(host.Goals.IsRewarded(0), "set back a day: still done");
+            host.Goals.Tick(1f, now.AddDays(1));
+            Assert.AreEqual(today + 1, host.Goals.Day);
+            Assert.AreEqual(0, host.Goals.Own(0));
+            Assert.IsFalse(host.Goals.IsReached(0));
+            Assert.Greater(host.Goals.BonusSecondsLeft, 0, "the bonus already earned carries on");
+            host.Goals.Tick(1f, now);
+            Assert.AreEqual(today + 1, host.Goals.Day, "and back again gives nothing");
+        }
+    }
+}
