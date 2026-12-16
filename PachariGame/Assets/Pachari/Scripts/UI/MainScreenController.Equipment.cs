@@ -176,6 +176,11 @@ namespace Pachari.UI
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
+            if (item.IsCrossbow)
+            {
+                AddEquipmentTooltipStat("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
+                AddEquipmentTooltipStat("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
+            }
             if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
             if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
             var armourSet = SmithingArmourSet.ForPiece(item.Id);
@@ -268,6 +273,8 @@ namespace Pachari.UI
                 lines.Add("Fishing rod: equip it in Fishing to fish every spot that needs this rod or an older one.");
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
+            else if (item.IsCrossbow)
+                lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)
                 lines.Add($"Equipment: wear it in any skill's {SlotName(item.EquipmentSlot)} slot.");
             else if (item.IsEquipment && item.ToolTier > 0)

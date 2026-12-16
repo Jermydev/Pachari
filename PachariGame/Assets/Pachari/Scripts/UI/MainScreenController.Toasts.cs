@@ -27,6 +27,7 @@ namespace Pachari.UI
             // (with the bank total) instead of popping up over the scene.
             if (!phoneLayout && forecastSkillId != null && forecastSkillId != "mining" && forecastSkillId != "woodcutting" && IsCurrentActionOutput(itemId)) return;
 
+            notifications.AddItem(itemId, item.DisplayName, amount, DateTime.Now);
             float now = Time.unscaledTime;
             if (itemToasts.TryGetValue(itemId, out var existing))
             {

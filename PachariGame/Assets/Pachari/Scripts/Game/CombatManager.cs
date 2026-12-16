@@ -367,9 +367,13 @@ namespace Pachari.Game
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .85f;
+                if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
                 return baseTime * (1f - speed / 100f) * (1f - (equipment?.ActiveArmourSet?.SpeedPercent ?? 0) / 100f);
             }
         }
+
+        private bool UsingCrossbow => ActiveSkillId == "ranged" &&
+            (database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Tool))?.IsCrossbow ?? false);
 
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
@@ -386,6 +390,7 @@ namespace Pachari.Game
             if (CurrentEnemy.Weakness == type) damage *= 1.3f;
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .86f;
+            if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             damage *= 1f + (equipment?.ActiveArmourSet?.DamagePercent ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }

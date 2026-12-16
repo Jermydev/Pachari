@@ -23,7 +23,7 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 93d519e214a4e8a4090a89b9f0b02697, type: 2}
     quantity: 2
-  - item: {fileID: 11400000, guid: cc5a1c5a27049284bb8311d7c408fcc1, type: 2}
+  - item: {fileID: 11400000, guid: a2efe2af5b8c6ee4894e3ecff14ae966, type: 2}
     quantity: 2
   - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
     quantity: 3
@@ -34,3 +34,11 @@ MonoBehaviour:
   category: Arrows
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

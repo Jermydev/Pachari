@@ -164,7 +164,9 @@ namespace Pachari.UI
                 if (category.Name != "Armor")
                 {
                     var group = category.Recipes;
-                    var tab = Tab(category.Name, group[0].Item?.Icon);
+                    // Smelting opens with stone arrowheads; a bar says what the tab is better.
+                    var face = group.FirstOrDefault(a => category.Name == "Smelting" && a.Item != null && a.Item.Id.EndsWith("_bar")) ?? group[0];
+                    var tab = Tab(category.Name, face.Item?.Icon);
                     tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
                     void OpenCategory()
                     {
@@ -342,7 +344,7 @@ namespace Pachari.UI
             craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
 
             long outputQuantity = primaryOutput != null ? runner.OutputQuantityFor(action, action.Quantity) : 0;
-            string summary = $"+{runner.ExperienceFor(action):N0} XP · {runner.DurationFor(action):0.00}s interval";
+            string summary = $"Takes {ActionTime(runner.DurationFor(action))} each · +{runner.ExperienceFor(action):N0} XP";
             if (primaryOutput != null)
             {
                 summary += $" · {outputQuantity:N0} per action";
@@ -438,7 +440,7 @@ namespace Pachari.UI
             craftingActiveSkill.text = current.Skill.DisplayName;
             craftingActiveStatus.text = "Crafting is repeating automatically.";
             float remaining = Mathf.Max(0, runner.CurrentDuration - (float)runner.Elapsed);
-            craftingProgressTime.text = $"{runner.Progress:P0} complete · {remaining:0.0}s until next action";
+            craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(runner.CurrentDuration)} · {runner.Progress:P0} complete";
             SetMovingFill(craftingProgressFill, runner.Progress);
             craftingStopButton?.SetEnabled(true);
         }

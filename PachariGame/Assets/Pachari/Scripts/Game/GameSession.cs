@@ -23,6 +23,8 @@ namespace Pachari.Game
         public TownState Town { get; } = new();
         public ActionRunner Runner { get; }
         public SkillEventManager SkillEvents { get; }
+        /// <summary>Shared XP and working together, while campmates are in the lobby. Never saved.</summary>
+        public CampTraining Camp { get; }
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
         public event Action SkillMasteryChanged;
@@ -43,6 +45,7 @@ namespace Pachari.Game
             skillDatabase = database;
             Skills.XpChanged += OnSkillXpChanged;
             SkillEvents = new SkillEventManager(database);
+            Camp = new CampTraining(Skills, database);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
                 ExtraYieldBonusPercent, RewardXpBonusPercent);
@@ -54,6 +57,8 @@ namespace Pachari.Game
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
             Runner.Completed += Quests.RecordAction;
+            Runner.CurrentChanged += _ => actionPaidOff = false;
+            Runner.Completed += (_, _) => actionPaidOff = true;
             // A cast's catch isn't its action's item, so "catch N trout" quests count what came up.
             Runner.ResourcesChanged += (action, _, deltas) =>
             {
@@ -178,6 +183,29 @@ namespace Pachari.Game
             return $"Active meal: +{FoodBuffXpPercent}% {skillName} XP · {FoodBuffActionSpeedPercent}% faster · {remaining.Minutes:D2}:{remaining.Seconds:D2} left";
         }
 
+        /// <summary>What the player is training now: the running action, a fight, or crops left growing. "" when idle.</summary>
+        public string ActiveSkillId
+        {
+            get
+            {
+                string skillId = Runner.Current?.Skill?.Id;
+                if (string.IsNullOrEmpty(skillId) && Combat.IsActive) skillId = Combat.ActiveSkillId;
+                if (string.IsNullOrEmpty(skillId) && Farming.HasPlantedPlots) skillId = "farming";
+                return skillId ?? "";
+            }
+        }
+
+        // True once the running action has finished at least once since it was started.
+        private bool actionPaidOff;
+
+        /// <summary>
+        /// The level campmates learn at from the player: their level in the skill they are training. 0 for
+        /// combat and farming, and until the running action has finished once, so one that is always
+        /// started over teaches nobody.
+        /// </summary>
+        public int TeachingLevel =>
+            actionPaidOff && CampTraining.IsShared(Runner.Current?.Skill?.Id) ? Skills.GetLevel(Runner.Current.Skill.Id) : 0;
+
         private int FoodXpBonusPercent(string skillId) =>
             FoodBuffRemainingSeconds > 0 && FoodBuffSkillId == skillId ? FoodBuffXpPercent : 0;
 
@@ -226,7 +254,19 @@ namespace Pachari.Game
             SkillEvents.RollXpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
-            SkillEvents.SpeedBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0);
+            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0);
+
+        /// <summary>Why actions in this skill are faster than normal, in plain words: "Mastery", "gear", "campmate"...</summary>
+        public List<string> SpeedBonusSources(string skillId)
+        {
+            var sources = new List<string>();
+            if (skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) && mastery.speed > 0) sources.Add("Mastery");
+            if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
+            if (FoodActionSpeedBonusPercent(skillId) > 0) sources.Add("meal");
+            if (SkillEvents.SpeedBonusFor(skillId) > 0) sources.Add("surge");
+            if (Camp.SpeedBonusFor(skillId) > 0) sources.Add("campmate");
+            return sources;
+        }
 
         public int ExtraYieldBonusPercent(string skillId) =>
             skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0;

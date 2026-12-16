@@ -11,23 +11,14 @@ namespace Pachari.UI
     /// lobby sit. The backdrop and figures are pre-rendered in Blender (Art/Camp/build_camp.py).
     /// Animated here, all from one <see cref="FireFlicker"/>: the flame, the firelight on the
     /// ground (cross-fading baked light layers) and the light and shadow on the players.
-    /// Screen only for now: the lobby is just the local player until networking exists.
+    /// Each player keeps their seat's colour and tag: P1 white, P2 blue, P3 red, P4 green.
     /// </summary>
     public class CampView : IDisposable
     {
-        public const int SeatCount = 4;
+        public const int SeatCount = CampSeats.Count;
         private const long FrameMs = 33; // ~30 fps drawing; the flames themselves move at PixelFire.StepInterval
         /// <summary>The fire's light centre sits this many texels above its base.</summary>
         private const float FireLightHeight = 22f;
-
-        // One colour per seat, in fill order (cloaks are tinted with it).
-        public static readonly Color[] SeatColors =
-        {
-            new Color32(214, 186, 112, 255), // gold
-            new Color32(112, 160, 226, 255), // blue
-            new Color32(120, 190, 118, 255), // green
-            new Color32(220, 130, 168, 255), // pink
-        };
 
         private sealed class SeatView
         {
@@ -105,6 +96,7 @@ namespace Pachari.UI
                 seat.Figure.SetSprite(sprite, DirectionToFire(data), facesFire: !data.front);
                 seat.Name.AddToClassList("camp-name");
                 seat.Name.pickingMode = PickingMode.Ignore;
+                seat.Name.enableRichText = false; // names come from other players
                 seat.Empty.AddToClassList("camp-empty");
                 seat.Empty.pickingMode = PickingMode.Ignore;
                 seats[data.index] = seat;
@@ -147,7 +139,7 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>Seats the given players in order; unused seats show as empty.</summary>
+        /// <summary>Puts each player in their own seat; unused seats show as empty.</summary>
         public void SetMembers(IReadOnlyList<CampMember> members)
         {
             MemberCount = Mathf.Min(members.Count, SeatCount);
@@ -161,14 +153,19 @@ namespace Pachari.UI
             {
                 var seat = seats[i];
                 if (seat == null) continue;
-                seat.Occupied = i < MemberCount;
+                CampMember member = default;
+                seat.Occupied = false;
+                foreach (var m in members)
+                    if (m.Seat == i) { member = m; seat.Occupied = true; break; }
                 Show(seat.Figure, seat.Occupied);
                 Show(seat.Name, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
-                seat.Name.text = members[i].Name;
-                seat.Name.EnableInClassList("camp-name--you", members[i].IsLocal);
-                seat.Figure.Color = SeatColors[i];
+                string you = member.IsLocal ? " (you)" : "";
+                string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
+                seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
+                seat.Name.style.color = CampSeats.Color(i);
+                seat.Figure.Color = CampSeats.Color(i);
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
         }

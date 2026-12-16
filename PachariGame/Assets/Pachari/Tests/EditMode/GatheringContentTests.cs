@@ -42,7 +42,7 @@ namespace Pachari.Tests
                 }
                 return;
             }
-            Assert.GreaterOrEqual(skill.Actions.Count, skillId == "woodcutting" ? 10 : 18, skill.DisplayName);
+            Assert.GreaterOrEqual(skill.Actions.Count, skillId == "woodcutting" ? 11 : 18, skill.DisplayName);
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.Item.Id));
             CollectionAssert.AllItemsAreUnique(skill.Actions.Select(a => a.RequiredLevel), $"{skill.DisplayName}: one unlock per level");
             foreach (var action in skill.Actions)
@@ -69,10 +69,10 @@ namespace Pachari.Tests
         {
             var woodcutting = Skill("woodcutting");
             var trees = woodcutting.Actions.Where(a => a.Item.Id.EndsWith("_logs")).ToList();
-            Assert.AreEqual(10, trees.Count);
+            Assert.AreEqual(11, trees.Count);
             Assert.AreEqual(trees.Count, woodcutting.Actions.Count);
             var drops = trees.SelectMany(t => t.ChanceDrops).Where(d => d.item.Id.EndsWith("_sticks")).ToList();
-            Assert.AreEqual(11, drops.Select(d => d.item.Id).Distinct().Count());
+            Assert.AreEqual(12, drops.Select(d => d.item.Id).Distinct().Count());
             foreach (var tree in trees)
                 Assert.AreEqual(25f, tree.ChanceDrops.Where(d => d.item.Id.EndsWith("_sticks")).Sum(d => d.chancePercent));
         }
@@ -85,18 +85,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EveryStickCarvesAShortbow()
+        public void BowsComeAtTheSameLevelsAsStaves()
         {
-            var database = Database();
-            var woodworking = database.Get("woodworking");
-            foreach (var stick in database.Get("woodcutting").Actions.SelectMany(a => a.ChanceDrops).Select(d => d.item).Where(i => i.Id.EndsWith("_sticks")).Distinct())
-            {
-                // Some sticks also carve a fishing rod; each still makes exactly one shortbow.
-                var bows = woodworking.Actions.Where(a => a.Ingredients.Any(i => i.item == stick) && !a.Item.IsFishingRod).ToList();
-                Assert.AreEqual(1, bows.Count, stick.DisplayName);
-                Assert.IsTrue(bows[0].Item.Fits("ranged", Pachari.Items.EquipmentSlot.Tool), bows[0].DisplayName);
-                Assert.IsNotNull(bows[0].Item.Icon, bows[0].Item.DisplayName);
-            }
+            var woodworking = Database().Get("woodworking");
+            int[] Levels(string category) => woodworking.Actions.Where(a => a.Category == category).Select(a => a.RequiredLevel).OrderBy(l => l).ToArray();
+            CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 }, Levels("Bows"));
+            CollectionAssert.AreEqual(Levels("Staves"), Levels("Bows"));
         }
 
         [Test]
@@ -106,8 +100,8 @@ namespace Pachari.Tests
             var weapons = database.Get("smithing").Actions.Where(a => a.Category == "Swords")
                 .Concat(database.Get("woodworking").Actions.Where(a =>
                     a.Category is "Bows" or "Crossbows" or "Spears" or "Staves" or "Arrows" or "Bolts"))
-                // Stick shortbows have their own levels; the Frontier's Sunflare Arrows are a set piece.
-                .Where(a => !a.Item.Id.EndsWith("_shortbow") && a.Item.Id != "sunflare_arrows").ToList();
+                // The Frontier's Sunflare Arrows are a set piece.
+                .Where(a => a.Item.Id != "sunflare_arrows").ToList();
             Assert.Greater(weapons.Count, 50);
             foreach (var action in weapons)
             {

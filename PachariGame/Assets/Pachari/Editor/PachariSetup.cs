@@ -168,6 +168,8 @@ namespace Pachari.Editor
             ("woodcutting", 76, "Silverleaf Sticks", "Cut Silverleaf Bush"),
             ("woodcutting", 85, "Emberbriar Sticks", "Cut Emberbriar Bush"),
             ("woodcutting", 95, "Starthorn Sticks", "Cut Starthorn Bush"),
+            ("woodcutting", 95, "Starwood Logs", "Chop Starwood"),
+            ("woodcutting", 95, "Starwood Sticks", "Cut Starwood Bush"),
 
             ("fishing", 8, "Raw Sardine", "Catch Sardine"),
             ("fishing", 24, "Raw Herring", "Catch Herring"),
@@ -288,6 +290,7 @@ namespace Pachari.Editor
                         ("Chop Cedar", new[] { "Duskthorn Sticks", "Silverleaf Sticks" }),
                         ("Chop Ironwood", new[] { "Emberbriar Sticks" }),
                         ("Chop Elderwood", new[] { "Starthorn Sticks" }),
+                        ("Chop Starwood", new[] { "Starwood Sticks" }),
                     };
                     foreach (var (tree, sticks) in treeDrops)
                     {

@@ -9,9 +9,7 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// Uses for the gathering items added between the original tiers: Woodcutting's sticks carve
-    /// shortbows, and the gems from
-    /// level 50 up are set into rings (two ring slots on every skill) and necklaces (the combat
+    /// Uses for the gathering items added between the original tiers: the gems from level 50 up are set into rings (two ring slots on every skill) and necklaces (the combat
     /// charm slot). Jade, Amethyst and Topaz are below 50 and are only sold. Icons are
     /// Art/Icons/item_&lt;id&gt;.png from Art/Icons/build_icons.py.
     /// </summary>
@@ -28,23 +26,6 @@ namespace Pachari.Editor
             ("Ruby", 76, "cobalt_bar", "Cobalt Bar", 3, 2, 23, 3),
             ("Diamond", 85, "starmetal_bar", "Starmetal Bar", 4, 3, 27, 4),
         };
-
-        /// <summary>A shortbow from each bush's sticks, at the bush's level, between the log bows around it.</summary>
-        private static void BuildStickBows(SkillDefinition woodworking, GearFactory gear, CraftAction action, IngredientFactory need)
-        {
-            foreach (var (level, stickName, _) in PachariSetup.GatheringEntries("woodcutting"))
-            {
-                if (!stickName.EndsWith(" Sticks")) continue;
-                string wood = stickName.Substring(0, stickName.Length - " Sticks".Length);
-                float tier = PachariSetup.TierPosition(level);
-                string id = $"{wood.ToLowerInvariant()}_shortbow";
-                var bow = gear(id, $"{wood} Shortbow", "ranged", EquipmentSlot.Tool, level, 2 + Mathf.RoundToInt(tier * 2), 0,
-                    12 + Mathf.RoundToInt(tier * 9));
-                action(woodworking, $"woodworking.{id}", $"Carve {wood} Shortbow", level, Mathf.RoundToInt(CraftXpAt(tier)),
-                    bow, "Bows", 1, need(PachariSetup.SlugId(stickName), stickName, 6 + Mathf.RoundToInt(tier / 2)));
-            }
-        }
-
 
         /// <summary>A ring and a necklace from each gem from level 50 up.</summary>
         private static void BuildJewellery(SkillDefinition smith, Dictionary<string, ItemDefinition> itemIndex,

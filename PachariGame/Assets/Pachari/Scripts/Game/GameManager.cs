@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Pachari.Online;
 using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
@@ -21,6 +23,9 @@ namespace Pachari.Game
         public SkillDatabase Database => database;
         public SaveSystem Saves { get; private set; }
         public GameSession Current { get; private set; }
+        /// <summary>Who is in the camp lobby, their seats and what each is training.</summary>
+        public CampSync Camp { get; private set; }
+        private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
         public event Action<GameSession, OfflineReport> SessionStarted;
@@ -31,6 +36,32 @@ namespace Pachari.Game
         private void Awake()
         {
             Saves = new SaveSystem(SaveSystem.DefaultDirectory);
+            Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
+            Camp.Changed += OnCampChanged;
+            OnlineServices.Registered += OnLobbyRegistered;
+        }
+
+        private void OnDestroy()
+        {
+            OnlineServices.Registered -= OnLobbyRegistered;
+            Camp?.Dispose();
+        }
+
+        private void OnLobbyRegistered() => Camp.Bind(OnlineServices.Lobby);
+
+        private void OnCampChanged() => campAppliedTo = null;
+
+        /// <summary>Tells the others what this player trains, and the open profile what they train.</summary>
+        private void UpdateCamp(string activeSkill)
+        {
+            if (Camp == null) return;
+            Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0);
+            Camp.Tick(Time.unscaledDeltaTime);
+            if (Current == null || campAppliedTo == Current) return;
+            campAppliedTo = Current;
+            var campmates = new List<(string, int)>();
+            foreach (var player in Camp.Players) if (!player.IsLocal) campmates.Add((player.SkillId, player.Level));
+            Current.Camp.SetCampmates(campmates);
         }
 
         /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
@@ -98,11 +129,13 @@ namespace Pachari.Game
 
         private void Update()
         {
+            string activeSkill = Current?.ActiveSkillId ?? "";
+            // Farming has no part in the camp: a player with only crops growing counts as idle there.
+            string campSkill = activeSkill == "farming" ? "" : activeSkill;
+            UpdateCamp(campSkill);
             if (Current == null) return;
-            string activeSkill = Current.Runner.Current?.Skill?.Id;
-            if (string.IsNullOrEmpty(activeSkill) && Current.Combat.IsActive) activeSkill = Current.Combat.ActiveSkillId;
-            if (string.IsNullOrEmpty(activeSkill) && Current.Farming.HasPlantedPlots) activeSkill = "farming";
             Current.SkillEvents.Tick(Time.deltaTime, activeSkill);
+            Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);

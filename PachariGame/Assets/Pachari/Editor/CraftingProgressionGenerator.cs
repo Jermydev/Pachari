@@ -114,7 +114,25 @@ namespace Pachari.Editor
             new("Cedar", "cedar_logs", "cobalt_bar", 70),
             new("Ironwood", "ironwood_logs", "starmetal_bar", 80),
             new("Elderwood", "elderwood_logs", "aetherite_bar", 90),
-            new("Starwood", "elderwood_logs", "starforged_bar", 99),
+            new("Starwood", "starwood_logs", "starforged_bar", 99),
+        };
+
+        // Arrows and bolts: each tier's heads are cast in Smelting (from stone, then the tier's bar)
+        // and fletched onto sticks from that tier's tree, a different tree for each of the eleven.
+        // Cedar's second stick, Silverleaf, goes into the Frontier's Sunflare Arrows.
+        private static readonly (int level, string head, string source, string sourceName, string stick, string arrowId, string boltId)[] ArrowTiers =
+        {
+            ( 1, "Stone",      "stone",          "Stone",          "Hazel",      "wood_arrow", "pine_bolts"),
+            (10, "Copper",     "copper_bar",     "Copper Bar",     "Juniper",    "birch_arrows", "birch_bolts"),
+            (20, "Iron",       "iron_bar",       "Iron Bar",       "Holly",      "oak_arrows", "oak_bolts"),
+            (30, "Steel",      "steel_bar",      "Steel Bar",      "Hawthorn",   "yew_arrows", "yew_bolts"),
+            (40, "Silver",     "silver_bar",     "Silver Bar",     "Briar",      "maple_arrows", "maple_bolts"),
+            (50, "Obsidian",   "obsidian_bar",   "Obsidian Bar",   "Boxwood",    "ash_arrows", "ash_bolts"),
+            (60, "Bloodstone", "bloodstone_bar", "Bloodstone Bar", "Sumac",      "redwood_arrows", "redwood_bolts"),
+            (70, "Cobalt",     "cobalt_bar",     "Cobalt Bar",     "Duskthorn",  "cedar_arrows", "cedar_bolts"),
+            (80, "Starmetal",  "starmetal_bar",  "Starmetal Bar",  "Emberbriar", "ironwood_arrows", "ironwood_bolts"),
+            (90, "Aetherite",  "aetherite_bar",  "Aetherite Bar",  "Starthorn",  "elderwood_arrows", "elderwood_bolts"),
+            (99, "Starforged", "starforged_bar", "Starforged Bar", "Starwood", "starforged_arrows", "starforged_bolts"),
         };
 
         private static readonly int[] CraftXp = { 10, 12, 15, 19, 24, 30, 38, 48, 62, 80, 104, 136, 178, 234, 310 };
@@ -160,12 +178,13 @@ namespace Pachari.Editor
             // Hunting first: its feathers go into Woodworking's arrows.
             if (hunting != null) BuildHunting(hunting, itemIndex);
             BuildBars(smith, Item, Action, Need);
+            BuildHeads(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
             Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", 20, 19,
                 itemIndex["defence_tool_kit"], "Shields", 1, Need("iron_bar", "Iron Bar", 4));
             BuildJewellery(smith, itemIndex, Action, Need);
-            BuildWoodworking(woodworking, Gear, Item, Action, Need, hunting != null);
-            BuildStickBows(woodworking, Gear, Action, Need);
+            BuildWoodworking(woodworking, Gear, Item, Action, Need);
+            BuildArrowsAndBolts(woodworking, Item, Action, Need, hunting != null);
             BuildCooking(cooking, Item, Action, Need);
             if (hunting != null && leatherworking != null) BuildLeatherworking(leatherworking, itemIndex, Item, Action, Need);
             if (leatherworking != null) BuildTwine(leatherworking, Item, Action, Need);
@@ -212,6 +231,57 @@ namespace Pachari.Editor
             var starBar = item("starforged_bar", "Starforged Bar", 220);
             action(smith, "smithing.starforged_bar", "Forge Starforged Bar", 99, CraftXp[14] + 100,
                 starBar, "Smelting", 1, need("aetherite_bar", "Aetherite Bar", 2), need("starfall_core", "Starfall Core"));
+        }
+
+        /// <summary>Arrowheads and crossbow bolt heads for every tier: one bar casts a whole batch's worth.</summary>
+        private static void BuildHeads(SkillDefinition smith, ItemFactory item, CraftAction action, IngredientFactory need)
+        {
+            foreach (var tier in ArrowTiers)
+            foreach (bool bolt in new[] { false, true })
+            {
+                bool star = tier.level == 99;
+                int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
+                string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
+                string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
+                var heads = item(id, name, star ? 9 : 1 + i / 6);
+                action(smith, $"smithing.{id}", $"Cast {name}", bolt ? BoltLevel(tier.level) : tier.level,
+                    star ? 180 : (CraftXp[i] + 1) / 2, heads, "Smelting", star ? 25 : 15, need(tier.source, tier.sourceName));
+            }
+        }
+
+        /// <summary>The first bolts come with the first crossbow.</summary>
+        private static int BoltLevel(int tierLevel) => Math.Max(5, tierLevel);
+
+        /// <summary>
+        /// Arrows and crossbow bolts: the tier's sticks for the shafts, its arrowheads or bolt heads, and the
+        /// best feather hunted by that level.
+        /// </summary>
+        private static void BuildArrowsAndBolts(SkillDefinition woodworking, ItemFactory item, CraftAction action,
+            IngredientFactory need, bool feathered)
+        {
+            foreach (var tier in ArrowTiers)
+            foreach (bool bolt in new[] { false, true })
+            {
+                bool star = tier.level == 99;
+                int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
+                int batch = star ? 25 : 15;
+                string id = bolt ? tier.boltId : tier.arrowId;
+                string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
+                var ammo = item(id, name, star ? (bolt ? 38 : 35) : 1 + i);
+                var recipe = new List<RecipeIngredient>
+                {
+                    need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", star ? 4 : 2),
+                    bolt ? need($"{tier.head.ToLowerInvariant()}_bolt_heads", $"{tier.head} Bolt Heads", batch)
+                        : need($"{tier.head.ToLowerInvariant()}_arrowheads", $"{tier.head} Arrowheads", batch),
+                };
+                if (feathered)
+                {
+                    var bird = FeatherForLevel(tier.level);
+                    recipe.Add(need(bird.FeatherId, bird.Feather, star ? 3 : 2));
+                }
+                action(woodworking, $"woodworking.{id}", $"Fletch {name}", bolt ? BoltLevel(tier.level) : tier.level,
+                    star ? CraftXp[14] + (bolt ? 55 : 50) : CraftXp[i], ammo, bolt ? "Bolts" : "Arrows", batch, recipe.ToArray());
+            }
         }
 
         internal static bool UsesRetiredItem(SkillAction action) =>
@@ -284,15 +354,8 @@ namespace Pachari.Editor
         }
 
         private static void BuildWoodworking(SkillDefinition woodworking,
-            GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need, bool feathered = false)
+            GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
         {
-            // Arrows are fletched with the best feather hunted by their level (two per batch).
-            RecipeIngredient[] Fletch(int level, int count, RecipeIngredient[] recipe)
-            {
-                if (!feathered) return recipe;
-                var bird = FeatherForLevel(level);
-                return recipe.Append(need(bird.FeatherId, bird.Feather, count)).ToArray();
-            }
             for (int w = 0; w < WoodTiers.Length - 1; w++)
             {
                 var tier = WoodTiers[w];
@@ -334,26 +397,6 @@ namespace Pachari.Editor
                 action(woodworking, $"woodworking.{crossbowId}", $"Assemble {tier.name} Crossbow", Math.Max(5, level),
                     CraftXp[i] + 3, crossbow, "Crossbows", 1, crossbowRecipe);
 
-                string arrowId = i == 0 ? "wood_arrow" : $"{tier.name.ToLowerInvariant()}_arrows";
-                string arrowName = i == 0 ? "Wooden Arrows" : $"{tier.name}-tipped Arrows";
-                var arrows = item(arrowId, arrowName, 1 + i);
-                RecipeIngredient[] arrowRecipe = string.IsNullOrEmpty(materialBar)
-                    ? new[] { need(logsId, logsName, 1) }
-                    : materialBar == "stone"
-                        ? new[] { need(logsId, logsName, 1), need("stone", "Stone") }
-                        : new[] { need(logsId, logsName, 1), need(materialBar, $"{tier.name} Bar") };
-                action(woodworking, $"woodworking.{arrowId}", $"Fletch {arrowName}", level, CraftXp[i],
-                    arrows, "Arrows", 15, Fletch(level, 2, arrowRecipe));
-
-                string boltId = $"{tier.name.ToLowerInvariant()}_bolts";
-                var bolts = item(boltId, $"{tier.name} Bolts", 1 + i);
-                RecipeIngredient[] boltRecipe = string.IsNullOrEmpty(materialBar)
-                    ? new[] { need(logsId, logsName, 1), need("stone", "Stone") }
-                    : materialBar == "stone"
-                        ? new[] { need(logsId, logsName, 1), need("stone", "Stone") }
-                        : new[] { need(logsId, logsName, 1), need(materialBar, $"{tier.name} Bar") };
-                action(woodworking, $"woodworking.{boltId}", $"Fletch {tier.name} Bolts", Math.Max(5, level),
-                    CraftXp[i], bolts, "Bolts", 12, boltRecipe);
             }
 
             foreach (string kind in new[] { "bow", "spear", "staff", "crossbow" })
@@ -365,14 +408,8 @@ namespace Pachari.Editor
                 var weapon = gear(id, display, owner, EquipmentSlot.Tool, 99, 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 99, CraftXp[14] + 80,
-                    weapon, category, 1, need("elderwood_logs", "Elderwood Logs", 12), need("starforged_bar", "Starforged Bar"));
+                    weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("starforged_bar", "Starforged Bar"));
             }
-            var starArrows = item("starforged_arrows", "Starforged Arrows", 35);
-            action(woodworking, "woodworking.starforged_arrows", "Fletch Starforged Arrows", 99, CraftXp[14] + 50,
-                starArrows, "Arrows", 25, Fletch(99, 3, new[] { need("elderwood_logs", "Elderwood Logs", 2), need("starforged_bar", "Starforged Bar") }));
-            var starBolts = item("starforged_bolts", "Starforged Bolts", 38);
-            action(woodworking, "woodworking.starforged_bolts", "Fletch Starforged Bolts", 99, CraftXp[14] + 55,
-                starBolts, "Bolts", 20, need("elderwood_logs", "Elderwood Logs", 2), need("starforged_bar", "Starforged Bar"));
         }
 
         private static void BuildCooking(SkillDefinition cooking,
@@ -422,7 +459,7 @@ namespace Pachari.Editor
         {
             string[] order = skillId switch
             {
-                "smithing" => new[] { "Smelting", "Armor", "Swords", "Rings", "Necklaces", "Tools" },
+                "smithing" => new[] { "Smelting", "Armor", "Swords", "Shields", "Necklaces", "Rings", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
                 "leatherworking" => new[] { TwineCategory, "Armor", "Charms" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },

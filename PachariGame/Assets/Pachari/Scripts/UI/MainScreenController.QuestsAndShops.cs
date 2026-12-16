@@ -30,6 +30,7 @@ namespace Pachari.UI
         {
             if (merchantToast == null) return;
             merchantToastTimer = 12f;
+            notifications.AddMessage("The traveling merchant has arrived", DateTime.Now);
             SetDisplay(merchantToast, true);
         }
 

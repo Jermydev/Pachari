@@ -53,11 +53,17 @@ namespace Pachari.Camp
     {
         public readonly string Name;
         public readonly bool IsLocal;
+        /// <summary>Their place at the fire: 0 is P1.</summary>
+        public readonly int Seat;
+        /// <summary>What they are training, as shown under their name; empty when idle.</summary>
+        public readonly string Activity;
 
-        public CampMember(string name, bool isLocal)
+        public CampMember(string name, bool isLocal, int seat, string activity = "")
         {
             Name = name;
             IsLocal = isLocal;
+            Seat = seat;
+            Activity = activity ?? "";
         }
     }
 }

@@ -141,7 +141,12 @@ namespace Pachari.UI
             skillEventProgressFill.EnableInClassList("skill-surge-popup__timer-fill--urgent", remaining <= 0.15f);
         }
 
-        private void OnSkillEventsChanged() => RefreshSkillSurgePopup();
+        private void OnSkillEventsChanged()
+        {
+            var surge = currentSession?.SkillEvents.Current;
+            if (surge != null) notifications.AddMessage($"{database?.Get(surge.SkillId)?.DisplayName ?? surge.SkillId} skill surge began", System.DateTime.Now);
+            RefreshSkillSurgePopup();
+        }
 
         private void SummonSkillSurge()
         {
@@ -155,7 +160,7 @@ namespace Pachari.UI
                 return;
             }
             currentSession.SkillEvents.Start(skillId);
-            ShowNotice($"A skill surge has begun for {database?.Get(skillId)?.DisplayName ?? skillId}.");
+            ShowNotice($"A skill surge has begun for {database?.Get(skillId)?.DisplayName ?? skillId}.", listed: false); // the surge lists itself
         }
 
         private void ShowSkillMastery()

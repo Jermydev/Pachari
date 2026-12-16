@@ -21,7 +21,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 226ad143f328de9428c43af2034f3909, type: 2}
   quantity: 1
   ingredients:
-  - item: {fileID: 11400000, guid: cc5a1c5a27049284bb8311d7c408fcc1, type: 2}
+  - item: {fileID: 11400000, guid: d9c7d954eec3b0e40a1c75b178d12514, type: 2}
     quantity: 12
   - item: {fileID: 11400000, guid: 1d0dbef16dd076f42b1c58c482a0b1ac, type: 2}
     quantity: 1
@@ -30,3 +30,11 @@ MonoBehaviour:
   category: Staves
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

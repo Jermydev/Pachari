@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Pachari.Camp;
+using Pachari.Game;
 using Pachari.Online;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,6 +19,8 @@ namespace Pachari.UI
         private Button campHostButton, campInviteButton;
         private Label campOnlineLabel;
         private ILobbyService boundLobby;
+        private CampSync campLink;
+        private bool campBonusesDirty;
 
         private void SetupOnlineUi(VisualElement root)
         {
@@ -26,28 +30,27 @@ namespace Pachari.UI
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
             if (campInviteButton != null) campInviteButton.clicked += () => OnlineServices.Lobby.OpenInviteDialog();
             OnlineServices.Registered += BindLobby;
+            campLink = game != null ? game.Camp : null;
+            if (campLink != null) campLink.Changed += OnCampPlayersChanged;
             BindLobby();
         }
 
         private void BindLobby()
         {
             if (boundLobby != null)
-            {
                 boundLobby.Changed -= OnLobbyChanged;
-                boundLobby.MessageReceived -= OnLobbyMessage;
-            }
             boundLobby = OnlineServices.Lobby;
             boundLobby.Changed += OnLobbyChanged;
-            boundLobby.MessageReceived += OnLobbyMessage;
             OnLobbyChanged();
         }
 
         private void UnbindLobby()
         {
             OnlineServices.Registered -= BindLobby;
+            if (campLink != null) campLink.Changed -= OnCampPlayersChanged;
+            campLink = null;
             if (boundLobby == null) return;
             boundLobby.Changed -= OnLobbyChanged;
-            boundLobby.MessageReceived -= OnLobbyMessage;
             boundLobby = null;
         }
 
@@ -56,8 +59,6 @@ namespace Pachari.UI
             RefreshOnlineUi();
             RefreshCamp();
         }
-
-        private void OnLobbyMessage(ulong from, string text) => Debug.Log($"Camp message from {from}: {text}");
 
         private void OnCampHostClicked()
         {
@@ -93,14 +94,74 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>The players at the fire while in a lobby, host first; null when not in one.</summary>
+        /// <summary>The players at the fire while in a lobby, in seat order; null when not in one.</summary>
         private List<CampMember> LobbyCampMembers()
         {
-            var lobby = OnlineServices.Lobby;
-            if (lobby.State != LobbyState.InLobby || lobby.Members.Count == 0) return null;
+            if (campLink == null || campLink.Players.Count == 0) return null;
             var list = new List<CampMember>();
-            foreach (var member in lobby.Members) list.Add(new CampMember(member.Name, member.IsLocal));
+            foreach (var player in campLink.Players)
+                list.Add(new CampMember(player.Name, player.IsLocal, player.Seat, SkillName(player.SkillId)));
             return list;
+        }
+
+        private string SkillName(string skillId) =>
+            string.IsNullOrEmpty(skillId) || database == null ? "" : database.Get(skillId)?.DisplayName ?? "";
+
+        /// <summary>Someone joined, left, moved seat or started another skill: redraw the fire and the tags.</summary>
+        private void OnCampPlayersChanged()
+        {
+            RefreshCamp();
+            foreach (var row in rows.Values) RefreshCampTags(row);
+        }
+
+        private void OnCampBonusesChanged() => campBonusesDirty = true;
+
+        /// <summary>Action times shown on screen follow the working-together speed bonus.</summary>
+        private void UpdateCampBonuses()
+        {
+            if (!campBonusesDirty) return;
+            campBonusesDirty = false;
+            if (runner == null) return;
+            RefreshCards();
+            RefreshCraftingPanels();
+            QueueForecastRefresh();
+            if (hoveredSkill != null && rows.TryGetValue(hoveredSkill.Id, out var row)) UpdateSkillHoverTooltip(hoveredSkill, row.Root);
+        }
+
+        /// <summary>Shows P1 to P4, in their colours, on the skill each player is training. Hidden while alone.</summary>
+        private void RefreshCampTags(SkillRow row)
+        {
+            if (row?.CampTags == null) return;
+            row.CampTags.Clear();
+            if (campLink != null && campLink.Players.Count >= 2)
+                foreach (var player in campLink.Players)
+                {
+                    if (player.SkillId != row.Skill.Id) continue;
+                    var tag = new Label(CampSeats.Tag(player.Seat)) { pickingMode = PickingMode.Ignore };
+                    tag.AddToClassList("skill-row__camp-tag");
+                    tag.style.backgroundColor = CampSeats.Color(player.Seat);
+                    row.CampTags.Add(tag);
+                }
+            SetDisplay(row.CampTags, row.CampTags.childCount > 0);
+            row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
+        }
+
+        /// <summary>For the skill's hover card: which campmates train it and what that does for you.</summary>
+        private string CampLineFor(SkillDefinition skill)
+        {
+            if (campLink == null || currentSession == null || skill == null) return "";
+            var names = new List<string>();
+            foreach (var player in campLink.Players)
+                if (!player.IsLocal && player.SkillId == skill.Id) names.Add($"{CampSeats.Tag(player.Seat)} {player.Name}");
+            if (names.Count == 0) return "";
+            string who = string.Join(", ", names);
+            if (!CampTraining.IsShared(skill.Id)) return $"Training now: {who}";
+            string active = currentSession.ActiveSkillId;
+            if (active == skill.Id) return currentSession.Camp.SpeedBonusFor(skill.Id) > 0 ? $"Working with {who}: {CampTraining.TogetherSpeedPercent}% faster" : $"Training now: {who}";
+            if (active.Length == 0 || active == "farming") return $"Training now: {who}. Start a skill to learn from them.";
+            var items = currentSession.Camp.SharedItems(skill.Id);
+            return items.Count == 0 ? $"Training now: {who}"
+                : $"Learning from {who}: " + string.Join(", ", items.ConvertAll(i => $"+{i.xp:N0} XP every {ActionTime(i.seconds)}"));
         }
 
         /// <summary>A profile was opened: others in the lobby see its name.</summary>

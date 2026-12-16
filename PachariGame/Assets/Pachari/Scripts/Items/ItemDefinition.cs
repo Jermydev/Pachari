@@ -181,6 +181,10 @@ namespace Pachari.Items
         public bool HasSkillBuff => !string.IsNullOrEmpty(SkillBuffSkillId) && SkillBuffDurationSeconds > 0 &&
                                     (SkillBuffXpPercent > 0 || SkillBuffActionSpeedPercent > 0);
         public int CombatPower => combatPower;
+        /// <summary>Crossbows shoot slower than bows, and each bolt hits harder.</summary>
+        public bool IsCrossbow => equipmentSlot == EquipmentSlot.Tool && id != null && id.EndsWith("_crossbow");
+        public const float CrossbowIntervalMultiplier = 1.4f;
+        public const float CrossbowDamageMultiplier = 1.5f;
         public int AutoPotionThresholdBonus => Mathf.Max(0, autoPotionThresholdBonus);
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);

@@ -899,6 +899,36 @@
     color: rgb(214, 186, 112);
 }
 
+/* Who in the camp is training this skill: P1 white, P2 blue, P3 red, P4 green (colours set in code).
+   The tags fit under the XP bar, so the row keeps its height. */
+.skill-row__camp {
+    flex-direction: row;
+    margin-top: 2px;
+    height: 15px;
+}
+.skill-list .skill-row--camp .skill-row__top {
+    height: 19px;
+    margin-bottom: 1px;
+    align-items: center;
+}
+.skill-list .skill-row--camp .skill-row__name {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.skill-row__camp-tag {
+    width: 26px;
+    height: 15px;
+    margin: 0 3px 0 0;
+    padding: 0;
+    border-radius: 3px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(14, 15, 21);
+}
+
 /* Skill list header: "SKILLS" and the arrow that folds the list down (desktop only). */
 .skill-list__head {
     flex-direction: row;
@@ -1010,6 +1040,21 @@
     border-color: rgb(92, 98, 112);
     border-radius: 4px;
     background-color: rgb(16, 18, 23);
+}
+/* Collapsed: the tags stack down the icon's right edge, clear of the level and percent chips. */
+.skill-list--collapsed .skill-row__camp {
+    position: absolute;
+    right: -12px;
+    top: -6px;
+    height: auto;
+    margin: 0;
+    flex-direction: column;
+}
+.skill-list--collapsed .skill-row__camp-tag {
+    width: 20px;
+    height: 13px;
+    margin: 0 0 1px 0;
+    font-size: 10px;
 }
 .skill-list--collapsed .skill-row__bar-row {
     position: absolute;
@@ -1284,6 +1329,14 @@
     font-size: 13px;
     color: rgb(170, 174, 186);
     margin-right: 6px;
+}
+/* How long one takes, and how long is left while it runs. */
+.action-card__time {
+    white-space: normal;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(245, 220, 157);
+    margin-top: 2px;
 }
 .action-card__buff {
     margin-top: 5px;
@@ -1567,10 +1620,8 @@
     padding: 2px 8px;
     border-radius: 3px;
     background-color: rgba(11, 12, 18, 0.7);
+    -unity-text-align: middle-center;
     translate: -50% -100%;
-}
-.camp-name--you {
-    color: rgb(245, 207, 120);
 }
 .camp-empty {
     font-size: 15px;
@@ -4558,6 +4609,87 @@
     padding: 0;
 }
 
+/* Notifications: the button at the far right, after the clock, and its drop-down of past pop-ups. */
+.header__notifications {
+    margin-left: 14px;
+    margin-right: 0;
+    flex-shrink: 0;
+}
+.header__notifications--open {
+    border-color: rgb(214, 186, 112);
+}
+.phone .header__notifications {
+    display: none;
+}
+.notifications-panel {
+    position: absolute;
+    top: 82px;
+    right: 8px;
+    width: 400px;
+    max-height: 70%;
+    padding: 14px 12px 10px 16px;
+    display: none;
+    background-color: rgb(20, 22, 28);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(128, 103, 52);
+}
+.notifications-panel--open {
+    display: flex;
+}
+.notifications-panel__title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: rgb(214, 186, 112);
+    margin: 0 0 8px 0;
+    padding: 0;
+    flex-shrink: 0;
+}
+.notifications-panel__list {
+    flex-shrink: 1;
+}
+.notifications-panel__empty {
+    font-size: 14px;
+    color: rgb(150, 154, 166);
+    white-space: normal;
+    margin: 0 0 6px 0;
+    padding: 0;
+}
+.notification-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 34px;
+    padding: 4px 4px 4px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(40, 44, 53);
+}
+.notification-row__icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 9px;
+    flex-shrink: 0;
+}
+.notification-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 14px;
+    white-space: normal;
+    color: rgb(226, 224, 216);
+    margin: 0;
+    padding: 0;
+}
+.notification-row__text--item {
+    color: rgb(126, 211, 130);
+}
+.notification-row__time {
+    flex-shrink: 0;
+    margin: 0 0 0 10px;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(150, 154, 166);
+}
+
 /* The next dungeon, hidden: only the level it opens at. */
 .dungeon-card--hidden {
     opacity: 0.6;
@@ -5483,7 +5615,7 @@
 .skill-hover-tooltip {
     position: absolute;
     width: 264px;
-    height: 96px;
+    min-height: 96px;
     padding: 9px 11px;
     flex-direction: column;
     background-color: rgba(14, 18, 22, 0.98);
@@ -5526,6 +5658,13 @@
     font-size: 12px;
     white-space: normal;
     margin-bottom: 5px;
+}
+.skill-hover-tooltip__camp {
+    margin: 0 0 6px 0;
+    padding: 0;
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(214, 186, 112);
 }
 .skill-hover-tooltip__track {
     height: 5px;

@@ -798,6 +798,7 @@ namespace Pachari.UI
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
+            if (item.IsCrossbow) parts.Add("slower, harder shots");
             if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} guard");
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
             return string.Join(" · ", parts);

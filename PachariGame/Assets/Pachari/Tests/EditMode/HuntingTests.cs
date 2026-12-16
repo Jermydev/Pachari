@@ -70,6 +70,49 @@ namespace Pachari.Tests
                 }
         }
 
+        [TestCase("Arrows", "_arrowheads", 1)]
+        [TestCase("Bolts", "_bolt_heads", 5)]
+        public void ArrowsAndBoltsAreMadeFromSticksHeadsAndFeathers(string category, string headSuffix, int firstLevel)
+        {
+            var database = Database();
+            int[] tiers = { firstLevel, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99 };
+            // The Frontier's Sunflare Arrows are a set piece with their own recipe.
+            var ammo = database.Get("woodworking").Actions
+                .Where(a => a.Category == category && a.Item.Id != "sunflare_arrows").OrderBy(a => a.RequiredLevel).ToList();
+            var heads = database.Get("smithing").Actions.Where(a => a.Item.Id.EndsWith(headSuffix)).OrderBy(a => a.RequiredLevel).ToList();
+            CollectionAssert.AreEqual(tiers, ammo.Select(a => a.RequiredLevel).ToArray());
+            CollectionAssert.AreEqual(tiers, heads.Select(a => a.RequiredLevel).ToArray());
+            var trees = database.Get("woodcutting").Actions;
+            var sourceTrees = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < ammo.Count; i++)
+            {
+                string name = ammo[i].DisplayName;
+                Assert.AreEqual("Smelting", heads[i].Category, heads[i].DisplayName);
+                Assert.IsNotNull(heads[i].Item.Icon, heads[i].DisplayName);
+                Assert.AreEqual(3, ammo[i].Ingredients.Count, name);
+                Assert.IsTrue(ammo[i].Ingredients.Any(p => p.item.Id.EndsWith("_feather")), $"{name} uses no feather");
+                Assert.IsTrue(ammo[i].Ingredients.Any(p => p.item == heads[i].Item && p.quantity == heads[i].Quantity), $"{name}: one cast makes one batch");
+                var stick = ammo[i].Ingredients.Single(p => p.item.Id.EndsWith("_sticks")).item;
+                var tree = trees.Single(t => t.ChanceDrops.Any(d => d.item == stick));
+                Assert.LessOrEqual(tree.RequiredLevel, ammo[i].RequiredLevel, $"{name}: {stick.Id} drops too late");
+                sourceTrees.Add(tree.Id);
+            }
+            // Eleven tiers, eleven trees.
+            CollectionAssert.AreEquivalent(trees.Select(t => t.Id), sourceTrees);
+        }
+
+        [Test]
+        public void EveryStickMakesAnArrowAndNoneMakesABow()
+        {
+            var database = Database();
+            var woodworking = database.Get("woodworking").Actions;
+            var dropped = database.Get("woodcutting").Actions.SelectMany(t => t.ChanceDrops).Select(d => d.item.Id).Where(id => id.EndsWith("_sticks"));
+            // Sunflare Arrows included: one kind of stick each.
+            var used = woodworking.Where(a => a.Category == "Arrows").Select(a => a.Ingredients.Single(p => p.item.Id.EndsWith("_sticks")).item.Id);
+            CollectionAssert.AreEquivalent(dropped.ToList(), used.ToList());
+            Assert.IsFalse(woodworking.Any(a => a.Category is "Bows" or "Crossbows" && a.Ingredients.Any(p => p.item.Id.EndsWith("_sticks"))));
+        }
+
         [Test]
         public void ArrowsUseBetterFeathersAsTheyGetBetter()
         {

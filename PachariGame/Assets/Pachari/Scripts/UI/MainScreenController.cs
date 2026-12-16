@@ -100,7 +100,7 @@ namespace Pachari.UI
         private IVisualElementScheduledItem noticeHide;
         private VisualElement uiRoot, skillHoverTooltip, skillHoverProgressFill;
         private Image skillHoverIcon;
-        private Label skillHoverName, skillHoverLevel, skillHoverRemaining;
+        private Label skillHoverName, skillHoverLevel, skillHoverRemaining, skillHoverCamp;
         private SkillDefinition hoveredSkill;
         private ScrollView skillList;
         private VisualElement headerNav;   // Camp, Town, Bank, Quests and Shop, beside the title
@@ -158,6 +158,7 @@ namespace Pachari.UI
             public Label Name, Level;
             public VisualElement BarFill;
             public Label Percent;
+            public VisualElement CampTags;
         }
 
         private sealed class EquipmentCard
@@ -218,6 +219,7 @@ namespace Pachari.UI
             public VisualElement Materials;
             public List<NeedRow> Needs;
             public VisualElement BarFill;
+            public Label Time;
         }
 
         private sealed class NeedRow
@@ -266,6 +268,8 @@ namespace Pachari.UI
             skillHoverName = root.Q<Label>("skill-hover-name");
             skillHoverLevel = root.Q<Label>("skill-hover-level");
             skillHoverRemaining = root.Q<Label>("skill-hover-remaining");
+            skillHoverCamp = root.Q<Label>("skill-hover-camp");
+            if (skillHoverCamp != null) skillHoverCamp.enableRichText = false; // names come from other players
             skillHoverProgressFill = root.Q("skill-hover-progress-fill");
             headerNav = root.Q("header-nav");
             detailBadge = root.Q("detail-badge");
@@ -350,6 +354,7 @@ namespace Pachari.UI
             SetupGameSettingsUi(root);
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
+            SetUpNotifications(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
@@ -486,6 +491,8 @@ namespace Pachari.UI
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
+            UpdateNotifications();
+            UpdateCampBonuses();
             TickResourceChangeTracker(Time.unscaledDeltaTime);
             foodBuffUiTimer += Time.unscaledDeltaTime;
             if (foodBuffUiTimer >= 1f)
@@ -525,7 +532,10 @@ namespace Pachari.UI
                 {
                     shownProgress = progress;
                     if (runner.Current != null && cards.TryGetValue(runner.Current, out var card))
+                    {
                         SetMovingFill(card.BarFill, progress / 100f);
+                        RefreshCardTime(runner.Current, card);
+                    }
                 }
             }
             UpdateForecastVisibility();
@@ -616,6 +626,8 @@ namespace Pachari.UI
                 SetDebugSkillsOpen(false);
             if (IsCompletionOpen && !IsPressOn(completionPanel, target, e) && !IsPressOn(totalLevelBadge, target, e))
                 SetCompletionOpen(false);
+            if (IsNotificationsOpen && !IsPressOn(notificationsPanel, target, e) && !IsPressOn(notificationsButton, target, e))
+                SetNotificationsOpen(false);
         }
 
         /// <summary>
@@ -679,6 +691,7 @@ namespace Pachari.UI
             combat = session.Combat;
             playerSkills.XpChanged += OnXpChanged;
             session.GoldChanged += OnGoldChanged;
+            session.Camp.Changed += OnCampBonusesChanged;
             session.FoodBuffChanged += OnFoodBuffChanged;
             session.Quests.Changed += OnQuestJournalChanged;
             inventory.Changed += OnInventoryChanged;
@@ -732,6 +745,7 @@ namespace Pachari.UI
             UnbindSkillExpansionSession();
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
             if (currentSession != null) currentSession.GoldChanged -= OnGoldChanged;
+            if (currentSession != null) currentSession.Camp.Changed -= OnCampBonusesChanged;
             if (currentSession != null) currentSession.FoodBuffChanged -= OnFoodBuffChanged;
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
@@ -756,6 +770,8 @@ namespace Pachari.UI
             SetDisplay(merchantToast, false);
             SetDisplay(merchantModal, false);
             ClearItemToasts();
+            SetNotificationsOpen(false);
+            notifications.Clear();
             ResetCraftingUi();
             HideEquipmentTooltip();
             wasMerchantPresent = false;
@@ -901,12 +917,17 @@ namespace Pachari.UI
 
             text.Add(top);
             text.Add(barRow);
+            var campTags = new VisualElement { pickingMode = PickingMode.Ignore };
+            campTags.AddToClassList("skill-row__camp");
+            campTags.style.display = DisplayStyle.None;
+            text.Add(campTags);
             row.Add(text);
 
             row.RegisterCallback<ClickEvent>(_ => Select(skill));
 
-            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent };
+            rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = campTags };
             RefreshRow(skill);
+            RefreshCampTags(rows[skill.Id]);
             return row;
         }
 
@@ -1056,12 +1077,12 @@ namespace Pachari.UI
         private void RefreshCamp()
         {
             if (camp == null) return;
-            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true) };
+            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true, 0) };
             if (campPreviewFull && members.Count == 1)
             {
-                members.Add(new CampMember("Wren", false));
-                members.Add(new CampMember("Bramble", false));
-                members.Add(new CampMember("Ashe", false));
+                members.Add(new CampMember("Wren", false, 1, SkillName("mining")));
+                members.Add(new CampMember("Bramble", false, 2, SkillName("fishing")));
+                members.Add(new CampMember("Ashe", false, 3, SkillName("woodworking")));
             }
             camp.SetMembers(members);
             if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
@@ -1417,8 +1438,8 @@ namespace Pachari.UI
 
             // A cast's XP and catch come from the rod, so its card names the time per cast only.
             var info = new Label(action.CatchesFromTool
-                ? $"{action.Duration:0.#}s per cast  ·  catch and XP from your rod"
-                : $"Lv {action.RequiredLevel}  ·  {action.Duration:0.#}s  ·  {action.Xp:N0} XP");
+                ? "Catch and XP from your rod"
+                : $"Lv {action.RequiredLevel}  ·  {action.Xp:N0} XP");
             info.AddToClassList("action-card__info");
 
             var heading = new VisualElement();
@@ -1437,6 +1458,10 @@ namespace Pachari.UI
             infoRow.AddToClassList("action-card__info-row");
             infoRow.Add(info);
             labels.Add(infoRow);
+            // How long one takes for this player, and while it runs, how long is left.
+            var time = new Label();
+            time.AddToClassList("action-card__time");
+            labels.Add(time);
             if (action.Category == "Armor" && action.Item != null)
             {
                 var guard = new Label($"+{action.Item.CombatGuard} guard  ·  Defence {action.Item.RequiredSkillLevel}");
@@ -1565,7 +1590,8 @@ namespace Pachari.UI
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
             cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, OwnedRow = ownedRow, Materials = materials,
-                Needs = needs, Lock = lockLabel, BarFill = fill };
+                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time };
+            RefreshCardTime(action, cards[action]);
             return card;
         }
 
@@ -1639,6 +1665,23 @@ namespace Pachari.UI
             return parts.Count == 0 ? "no materials" : string.Join(" + ", parts);
         }
 
+        /// <summary>"Takes 2.85s  (5% faster: Mastery)", naming every bonus that counts; "1.2s left of 2.85s" while it runs.</summary>
+        private void RefreshCardTime(SkillAction action, ActionCard card)
+        {
+            if (card?.Time == null || runner == null || currentSession == null) return;
+            float seconds = runner.DurationFor(action);
+            string text;
+            if (runner.Current == action)
+                text = $"{Mathf.Max(0f, seconds - (float)runner.Elapsed):0.0}s left of {ActionTime(seconds)}";
+            else
+                text = !action.CatchesFromTool && seconds < action.Duration - 0.004f
+                    ? $"Takes {ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster: {string.Join(", ", currentSession.SpeedBonusSources(action.Skill.Id))})" : $"Takes {ActionTime(seconds)}";
+            if (card.Time.text != text) card.Time.text = text; // changes ten times a second at most
+        }
+
+        private static string ActionTime(float seconds) =>
+            seconds >= 60f ? $"{(int)(seconds / 60f)}m {seconds % 60f:0.#}s" : $"{seconds:0.##}s";
+
         private void RefreshCards()
         {
             RefreshFishingPanel();
@@ -1670,6 +1713,7 @@ namespace Pachari.UI
                     need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
+                RefreshCardTime(action, card);
                 if (!active) SetMovingFill(card.BarFill, 0f);
             }
         }
@@ -1848,13 +1892,16 @@ namespace Pachari.UI
             if (skillHoverLevel != null) skillHoverLevel.text = maxed ? "MAX LEVEL" : $"LEVEL {level} / {XpTable.MaxLevel}";
             if (skillHoverRemaining != null)
                 skillHoverRemaining.text = maxed ? "All skill levels mastered" : $"{XpTable.XpToNextLevel(xp):N0} XP left to level {level + 1}";
+            string campLine = CampLineFor(skill);
+            if (skillHoverCamp != null) skillHoverCamp.text = campLine;
+            SetDisplay(skillHoverCamp, campLine.Length > 0);
             if (skillHoverProgressFill != null)
                 skillHoverProgressFill.style.width = Length.Percent(maxed ? 100f : XpTable.ProgressInLevel(xp) * 100f);
 
             Rect rootBounds = uiRoot.worldBound;
             Rect rowBounds = rowRoot.worldBound;
             const float tooltipWidth = 264f;
-            const float tooltipHeight = 96f;
+            float tooltipHeight = float.IsNaN(skillHoverTooltip.resolvedStyle.height) ? 110f : Mathf.Max(96f, skillHoverTooltip.resolvedStyle.height);
             float left = rowBounds.xMax - rootBounds.xMin + 10f;
             if (left + tooltipWidth > rootBounds.width - 8f)
                 left = rowBounds.xMin - rootBounds.xMin - tooltipWidth - 10f;
@@ -1911,9 +1958,10 @@ namespace Pachari.UI
             return tier;
         }
         /// <summary>A short message under the header ("Bank full", "Out of materials") that fades after a few seconds.</summary>
-        private void ShowNotice(string message)
+        private void ShowNotice(string message, bool listed = true)
         {
             if (statusText == null || string.IsNullOrEmpty(message)) return;
+            if (listed) notifications.AddMessage(message, DateTime.Now);
             statusText.text = message;
             statusText.AddToClassList("status-notice--shown");
             noticeHide?.Pause();

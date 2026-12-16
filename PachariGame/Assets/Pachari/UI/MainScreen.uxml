@@ -33,6 +33,7 @@
                         <ui:Label name="clock-time" text="12:00 PM" class="header__clock-time" />
                         <ui:Label name="clock-date" text="Sun, Dec 6, 2026" class="header__clock-date" />
                     </ui:VisualElement>
+                    <ui:Button name="notifications-button" text="Notifications" tooltip="Past pop-ups: items gained and messages" class="button header__notifications" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <!-- Short messages ("Bank full", "Out of materials") fade in under the header. -->
@@ -575,6 +576,12 @@
                 <ui:VisualElement name="skill-event-progress" class="skill-surge-popup__timer-fill" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <!-- Past pop-ups, newest first, each listed once; filled in by MainScreenController.Notifications.
+             Here rather than by the header so it draws over the surge timer above. -->
+        <ui:VisualElement name="notifications-panel" class="notifications-panel">
+            <ui:Label text="NOTIFICATIONS" class="notifications-panel__title" />
+            <ui:ScrollView name="notifications-list" horizontal-scroller-visibility="Hidden" class="notifications-panel__list" />
+        </ui:VisualElement>
 
         <ui:VisualElement name="skill-hover-tooltip" class="skill-hover-tooltip" style="display: none;" picking-mode="Ignore">
             <ui:VisualElement class="skill-hover-tooltip__header" picking-mode="Ignore">
@@ -585,6 +592,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
             <ui:VisualElement class="skill-hover-tooltip__track" picking-mode="Ignore">
                 <ui:VisualElement name="skill-hover-progress-fill" class="skill-hover-tooltip__fill" picking-mode="Ignore" />
             </ui:VisualElement>

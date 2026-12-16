@@ -220,6 +220,37 @@ namespace Pachari.Tests
             Assert.Greater(combat.EnemyHealth, 0);
         }
 
+        [TestCase("oak_bow", "oak_crossbow")]
+        [TestCase("elderwood_bow", "elderwood_crossbow")]
+        public void CrossbowsShootSlowerAndHitHarderThanBows(string bowId, string crossbowId)
+        {
+            // Seconds to the first shot and the health it takes off, against a foe that survives it.
+            (float seconds, int damage) FirstShot(string weaponId)
+            {
+                var skills = new PlayerSkills();
+                skills.SetXp("ranged", Pachari.Skills.XpTable.XpForLevel(99));
+                skills.SetXp("defence", Pachari.Skills.XpTable.XpForLevel(99));
+                var inventory = new Inventory();
+                var equipment = new EquipmentLoadout();
+                var combat = new CombatManager(skills, inventory, equipment, database);
+                var weapon = database.FindItem(weaponId);
+                Assert.IsTrue(inventory.Add(weaponId, 1));
+                Assert.IsTrue(combat.TryEquipItem("ranged", EquipmentSlot.Tool, weapon), weaponId);
+                var area = database.CombatAreas.OrderByDescending(a => a.Enemies.Max(e => e.MaximumHealth)).First();
+                var enemy = area.Enemies.OrderByDescending(e => e.MaximumHealth).First();
+                Assert.IsTrue(combat.StartAreaCombat(area, enemy, "ranged"));
+                float time = 0;
+                while (combat.EnemyHealth == enemy.MaximumHealth && time < 10f) { combat.Tick(.01f); time += .01f; }
+                return (time, enemy.MaximumHealth - combat.EnemyHealth);
+            }
+
+            var bow = FirstShot(bowId);
+            var crossbow = FirstShot(crossbowId);
+            Assert.Greater(crossbow.seconds, bow.seconds * 1.3f);
+            Assert.Greater(crossbow.damage, bow.damage * 1.4f);
+            // Slower shots are paid back: a little more damage over time, not a lot.
+            Assert.That(crossbow.damage / crossbow.seconds / (bow.damage / bow.seconds), Is.InRange(1f, 1.2f));
+        }
         [Test]
         public void RetiredItemsInAnOldSaveAreSoldOnLoad()
         {

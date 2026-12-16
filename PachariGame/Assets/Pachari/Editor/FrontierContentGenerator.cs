@@ -174,7 +174,7 @@ namespace Pachari.Editor
             RecipeIngredient Cost(string id, int amount) => new(items[id], amount);
             var arrows = Make("sunflare_arrows", "Sunflare Arrows", 48);
             Recipe("woodworking", arrows, 90, "Arrows", 12, Cost("phoenix_feather", 2),
-                Cost("elderwood_logs", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
+                Cost("silverleaf_sticks", 2), Cost("ember_shard", 3), Cost("starforged_bar", 1));
             var charm = Make("sunstone_pendant", "Sunstone Pendant", 4400, "combat", 85, 5);
             Recipe("leatherworking", charm, 88, "Charms", 1, Cost("rift_silk", 4), Cost("starfall_core", 2),
                 Cost("ancient_dragon_scale", 3), Cost("sunflare_arrows", 12), Cost("manticore_leather", 3));

@@ -31,6 +31,10 @@ namespace Pachari.Game
             ["blackthorn_staff"] = 75, ["blackthorn_arrows"] = 8, ["blackthorn_bolts"] = 8,
             ["ghostwood_logs"] = 46, ["ghostwood_bow"] = 111, ["ghostwood_crossbow"] = 124, ["ghostwood_spear"] = 98,
             ["ghostwood_staff"] = 111, ["ghostwood_arrows"] = 12, ["ghostwood_bolts"] = 12,
+            // Shortbows carved from sticks (2026-12-15): bows now come every 10 levels, like staves.
+            ["hazel_shortbow"] = 26, ["juniper_shortbow"] = 53, ["holly_shortbow"] = 62, ["hawthorn_shortbow"] = 70,
+            ["briar_shortbow"] = 80, ["boxwood_shortbow"] = 88, ["sumac_shortbow"] = 98, ["duskthorn_shortbow"] = 106,
+            ["silverleaf_shortbow"] = 116, ["emberbriar_shortbow"] = 124, ["starthorn_shortbow"] = 134,
         };
 
         public static IEnumerable<string> Ids => Values.Keys;
