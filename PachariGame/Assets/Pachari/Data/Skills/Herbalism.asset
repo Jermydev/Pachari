@@ -18,7 +18,6 @@ MonoBehaviour:
   description: Gather herbs for potions, and fibre plants for twine.
   icon: {fileID: 2800000, guid: c0fe62d3488163e47b25d202c67513b2, type: 3}
   backdrop: {fileID: 2800000, guid: 94e1817b86b24f0a9270abd298c5aa00, type: 3}
-  actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: da599d425d2f6d8418b9e142d0a22605, type: 2}
   - {fileID: 11400000, guid: ac7cca878b9bd7642bc4057b864cdb72, type: 2}

@@ -211,12 +211,6 @@ namespace Pachari.Editor
                 EditorUtility.SetDirty(skill);
             }
             GenerateCraftingContent(skills, itemIndex);
-            if (skills.TryGetValue("fishing", out var fishingSkill))
-            {
-                const string fisherPath = "Assets/Pachari/Art/Characters/fisherman.png";
-                ConfigurePixelArtImporter(fisherPath);
-                fishingSkill.EditorSetActionCharacter(AssetDatabase.LoadAssetAtPath<Texture2D>(fisherPath));
-            }
 
             var enemies = BuildCombatContent(itemIndex, goblinToken, wolfPelt, emberShard, trollHide, hobCrest, dungeonSigil,
                 dungeonCoin, moonfang, stormglass, voidEssence, starCore, dragonScale);
@@ -715,17 +709,6 @@ namespace Pachari.Editor
             }
         }
 
-        private static void ConfigurePixelArtImporter(string path)
-        {
-            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null || importer.filterMode == FilterMode.Point && !importer.mipmapEnabled && importer.maxTextureSize == 1024) return;
-            importer.textureType = TextureImporterType.Default;
-            importer.mipmapEnabled = false;
-            importer.alphaIsTransparency = true;
-            importer.filterMode = FilterMode.Point;
-            importer.maxTextureSize = 1024;
-            importer.SaveAndReimport();
-        }
 
         private static Color C(float r, float g, float b) => new(r / 255f, g / 255f, b / 255f, 1);
         private static void Blend(Color[] p, int w, int h, int x, int y, Color c)

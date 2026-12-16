@@ -18,7 +18,6 @@ MonoBehaviour:
   description: Forge ore into bars, weapons, armour and tools.
   icon: {fileID: 2800000, guid: 9e95fb63959e2bc4eb45114e01614f19, type: 3}
   backdrop: {fileID: 2800000, guid: 570c6f8bf63b44aebbf1a37fb5e55d39, type: 3}
-  actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: dda0e55bd6295344fb7885e71cd1b8f6, type: 2}
   - {fileID: 11400000, guid: 45a9f8b524e0d8045b51af95ad702b30, type: 2}

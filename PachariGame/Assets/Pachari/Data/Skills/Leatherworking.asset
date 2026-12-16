@@ -18,7 +18,6 @@ MonoBehaviour:
   description: Stitch hunted leather into light armour that trains Defence quickly.
   icon: {fileID: 2800000, guid: 2532346fd96bce24b851434db75311cd, type: 3}
   backdrop: {fileID: 2800000, guid: 0aba08cd99ee1e2458d805a04924d9e2, type: 3}
-  actionCharacter: {fileID: 0}
   actions:
   - {fileID: 11400000, guid: 43d7095f75e23a141985bdfae5ea6722, type: 2}
   - {fileID: 11400000, guid: 528a856555b9f0c47a2bc895d97220f6, type: 2}

@@ -18,7 +18,6 @@ MonoBehaviour:
   description: Catch fish to cook into food for combat and raids.
   icon: {fileID: 2800000, guid: 4972c2340182c844aa0233553bb277f4, type: 3}
   backdrop: {fileID: 2800000, guid: 4f5c5d0ee54b4bab86b88785c4db853e, type: 3}
-  actionCharacter: {fileID: 2800000, guid: e40972bd786944140b69ef286004b300, type: 3}
   actions:
   - {fileID: 11400000, guid: 8d4ebb08bd5a02a4fb02cf104ec05850, type: 2}
   - {fileID: 11400000, guid: 4b0323bc777778443acbdce11042fd3a, type: 2}

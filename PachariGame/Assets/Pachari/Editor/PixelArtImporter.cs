@@ -61,7 +61,7 @@ namespace Pachari.Editor
             }
             if (assetPath.StartsWith(FrontierFolder))
             {
-                // The painted scenes, animals and worker poses are far larger than the icons.
+                // The painted scenes, animals and fighter poses are far larger than the icons.
                 // Uncompressed they add ~90 MB to the build (Resources always ships), so compress
                 // them at high quality. Sides must be multiples of 4 for that to take effect.
                 importer.GetSourceTextureWidthAndHeight(out int width, out int height);

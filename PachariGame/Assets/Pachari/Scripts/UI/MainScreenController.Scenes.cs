@@ -7,7 +7,8 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    // Each sequence is registered on a common ground line. One load per skill, no frame allocations.
+    // The fighter in combat: four poses per fighting style and for guarding, on a common ground line.
+    // One load per style, no frame allocations.
     internal static class SkillPoses
     {
         public static Texture2D[] Load(string skillId)

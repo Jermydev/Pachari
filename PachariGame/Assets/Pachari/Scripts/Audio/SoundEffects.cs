@@ -104,7 +104,7 @@ namespace Pachari.Audio
 
         /// <summary>
         /// Seconds from the start of a skill's completion sound to its loudest moment (the chop,
-        /// the clink, the twang), averaged over its takes. The worker's impact pose lands here.
+        /// the clink, the twang), averaged over its takes.
         /// </summary>
         public static float HitOffset(string skillId) =>
             Instance != null && skillId != null && Instance.hitOffsets.TryGetValue(skillId, out float t) ? t : 0f;
