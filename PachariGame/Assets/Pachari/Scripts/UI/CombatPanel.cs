@@ -15,6 +15,7 @@ namespace Pachari.UI
         private readonly VisualElement skillDetail;
         private readonly VisualElement skillForecast;
         private readonly VisualElement combatEquipmentSlots;
+        private readonly Label combatEquipmentHeading;
         private readonly VisualElement enemyStatRows;
         private readonly VisualElement enemyDropRows;
         private readonly Image playerPortrait;
@@ -108,6 +109,7 @@ namespace Pachari.UI
             combatStage = root.Q("combat-stage");
             skillDetail = root.Q("skill-detail");
             skillForecast = root.Q("skill-forecast");
+            combatEquipmentHeading = root.Q<Label>("combat-equipment-heading");
             combatEquipmentSlots = root.Q("combat-equipment-slots");
             combatEquipmentSlots.RegisterCallback<GeometryChangedEvent>(evt =>
             {
@@ -575,7 +577,7 @@ namespace Pachari.UI
             bool hasEnemy = enemy != null;
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
-            playerName.text = $"{StyleLabel(style)} · Combat Lv {combat.CombatLevel}";
+            playerName.text = $"{ItemDefinition.ClassName(style)} · Combat Lv {combat.CombatLevel}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
             potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
             potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
@@ -615,7 +617,7 @@ namespace Pachari.UI
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
             enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : new Color(.96f, .93f, .91f);
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
-            RefreshEquipmentSlots(style);
+            RefreshEquipmentSlots(selectedCombatSkill);
             RefreshEnemyDetails(enemy);
         }
 
@@ -625,12 +627,13 @@ namespace Pachari.UI
             var key = new System.Text.StringBuilder(style);
             key.Append('|').Append(combat.GetEquippedItemId("defence", EquipmentSlot.Tool));
             foreach (var slot in CombatSlots)
-                key.Append('|').Append(combat.GetEquippedItemId(EquipmentOwner(slot, style), slot));
+                key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
             string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
+            combatEquipmentHeading.text = $"{ItemDefinition.ClassName(style).ToUpperInvariant()} EQUIPMENT";
 
             ItemHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
@@ -648,7 +651,7 @@ namespace Pachari.UI
 
                 var slot = position ?? EquipmentSlot.Tool;
                 string slotLabel = shield ? "Shield" : SlotName(slot);
-                string owner = shield ? "defence" : EquipmentOwner(slot, style);
+                string owner = shield ? "defence" : CombatManager.EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
@@ -726,10 +729,11 @@ namespace Pachari.UI
             if (combat == null || database == null) return;
             ItemHoverEnded?.Invoke();
             pickerSlot = slot;
-            string style = combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill;
-            string owner = shield ? "defence" : EquipmentOwner(slot, style);
+            string style = selectedCombatSkill;
+            string owner = shield ? "defence" : CombatManager.EquipmentOwner(slot, style);
             string slotLabel = shield ? "Shield" : SlotName(slot);
-            equipmentPickerTitle.text = $"Choose {slotLabel}";
+            equipmentPickerTitle.text = ItemDefinition.IsBodyArmour(slot)
+                ? $"{ItemDefinition.ClassName(style)} · {slotLabel}" : $"Choose {slotLabel}";
             equipmentPickerCaption.text = $"Showing {slotLabel.ToLowerInvariant()} items in your bank for {(owner == "defence" ? "Defence" : StyleLabel(owner))}.";
             equipmentPickerItems.Clear();
             var candidates = slot == EquipmentSlot.Potion
@@ -784,7 +788,7 @@ namespace Pachari.UI
                 choice.Add(count);
                 choice.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, choice), TrickleDown.TrickleDown);
                 choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
-                choice.SetEnabled(slot == EquipmentSlot.Potion || combat.GetSkillLevel(owner) >= item.RequiredSkillLevel);
+                choice.SetEnabled(slot == EquipmentSlot.Potion || combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }
             equipmentModal.style.display = DisplayStyle.Flex;
@@ -793,7 +797,8 @@ namespace Pachari.UI
 
         private static string EquipmentInfo(ItemDefinition item)
         {
-            var parts = new List<string> { $"Requires level {item.RequiredSkillLevel}" };
+            var parts = new List<string> { item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
+                : $"{ItemDefinition.ClassName(item.ArmourStyle)} · {item.EquipmentSkillId} level {item.RequiredSkillLevel}" };
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
@@ -804,11 +809,6 @@ namespace Pachari.UI
             return string.Join(" · ", parts);
         }
 
-        private static string EquipmentOwner(EquipmentSlot slot, string style)
-        {
-            if (slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots) return "defence";
-            return slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : style;
-        }
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {

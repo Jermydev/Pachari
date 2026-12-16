@@ -83,7 +83,8 @@ namespace Pachari.Skills
         }
         public event Action<string> Changed;
 
-        private static string Key(string skillId, EquipmentSlot slot) => $"{skillId}:{(int)slot}";
+        private static string Key(string skillId, EquipmentSlot slot) =>
+            $"{(skillId == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : skillId)}:{(int)slot}";
         public string GetItemId(string skillId, EquipmentSlot slot) =>
             equipped.TryGetValue(Key(skillId, slot), out var id) ? id : null;
 
@@ -161,6 +162,7 @@ namespace Pachari.Skills
             (int xp, int speed, int yield) total = default;
             foreach (var slot in Slots)
             {
+                if (skillId == "defence" && ItemDefinition.IsBodyArmour(slot)) continue;
                 var item = database.FindItem(GetItemId(skillId, slot));
                 if (item == null || !item.Fits(skillId, slot)) continue;
                 total.xp += item.SkillXpBonusPercent;
@@ -178,7 +180,7 @@ namespace Pachari.Skills
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
             bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
             if (!fits || skillLevel < item.RequiredSkillLevel) return false;
-            equipped[Key(skillId, slot)] = itemId;
+            if (!equipped.TryAdd(Key(skillId, slot), itemId)) return false;
             InvalidateBonuses();
             return true;
         }

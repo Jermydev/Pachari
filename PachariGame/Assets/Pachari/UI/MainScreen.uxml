@@ -92,7 +92,7 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="combat-stage__main">
                             <ui:VisualElement class="combat-loadout-panel">
-                                <ui:Label text="EQUIPMENT" class="combat-panel-heading" />
+                                <ui:Label name="combat-equipment-heading" text="EQUIPMENT" class="combat-panel-heading" />
                                 <ui:Label text="Click a slot to choose gear from your bank." class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-equipment-slots" class="combat-equipment-slots" />
                             </ui:VisualElement>

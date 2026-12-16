@@ -100,13 +100,21 @@ namespace Pachari.Game
         public long GetItemCount(string itemId) => inventory?.Count(itemId) ?? 0;
         public int GetSkillLevel(string skillId) => skills?.GetLevel(skillId) ?? 1;
 
+        public static string EquipmentOwner(EquipmentSlot slot, string style) =>
+            slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
+            style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
+
+        private SmithingArmourSet WornSmithingSet => ActiveSkillId == "melee" ? equipment?.ActiveArmourSet : null;
+
+        public int EquipLevel(string owner, ItemDefinition item) =>
+            owner == "combat" ? CombatLevel : skills.GetLevel(item.ArmourStyle != null ? item.EquipmentSkillId : owner);
+
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
-            bool isArmour = slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
-            string owner = isArmour ? "defence" : slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : skillId;
+            string owner = EquipmentOwner(slot, skillId);
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
-            int level = owner == "combat" ? CombatLevel : skills.GetLevel(owner);
+            int level = EquipLevel(owner, item);
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
             LastMessage = equippedItem
                 ? $"{item.DisplayName} equipped."
@@ -117,8 +125,7 @@ namespace Pachari.Game
 
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
-            bool isArmour = slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest || slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
-            string owner = isArmour ? "defence" : slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" : skillId;
+            string owner = EquipmentOwner(slot, skillId);
             if (equipment == null || !equipment.Unequip(owner, slot, inventory)) return false;
             LastMessage = slot == EquipmentSlot.Potion ? "Potion unequipped. Auto-healing requires an equipped potion." : $"{slot} unequipped.";
             Changed?.Invoke();
@@ -347,7 +354,7 @@ namespace Pachari.Game
             if (equipment != null && Random.Range(0, 5) == 0)
             {
                 var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion &&
-                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || entry.skillId == "defence")).ToList();
+                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || (entry.skillId == "defence" && entry.slot == EquipmentSlot.Tool))).ToList();
                 if (candidates.Count > 0)
                 {
                     var lost = candidates[Random.Range(0, candidates.Count)];
@@ -371,7 +378,7 @@ namespace Pachari.Game
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .85f;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
-                return baseTime * (1f - speed / 100f) * (1f - (equipment?.ActiveArmourSet?.SpeedPercent ?? 0) / 100f);
+                return baseTime * (1f - speed / 100f) * (1f - (WornSmithingSet?.SpeedPercent ?? 0) / 100f);
             }
         }
 
@@ -395,7 +402,7 @@ namespace Pachari.Game
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .86f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
-            damage *= 1f + (equipment?.ActiveArmourSet?.DamagePercent ?? 0) / 100f;
+            damage *= 1f + (WornSmithingSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
@@ -412,7 +419,7 @@ namespace Pachari.Game
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
             }
             var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (equipment?.ActiveArmourSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
+            return bonus + (WornSmithingSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
         }
 
         private static long BoostXp(int amount, int bonusPercent) =>
@@ -440,12 +447,12 @@ namespace Pachari.Game
                 int guard = 0;
                 foreach (var slot in ArmourSlots)
                 {
-                    var armour = database?.FindItem(equipment?.GetItemId("defence", slot));
-                    if (armour != null && armour.Fits("defence", slot)) guard += armour.CombatGuard;
+                    var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
+                    if (armour != null && armour.Fits(ActiveSkillId, slot)) guard += armour.CombatGuard;
                 }
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-                return guard + (equipment?.ActiveArmourSet?.Guard ?? 0);
+                return guard + (WornSmithingSet?.Guard ?? 0);
             }
         }
 

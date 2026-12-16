@@ -193,11 +193,28 @@ namespace Pachari.Items
         public bool IsForAnySkill => equipmentSkillId == AnySkill;
         public static bool IsRingSlot(EquipmentSlot slot) => slot == EquipmentSlot.Ring1 || slot == EquipmentSlot.Ring2;
 
+        public static bool IsBodyArmour(EquipmentSlot slot) =>
+            slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest ||
+            slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;
+
+        // The forged and tanned lines share Defence level requirements in existing saves.
+        // Leatherworking generates stable material IDs in the form <animal>_leather_<piece>.
+        public string ArmourStyle => !IsBodyArmour(equipmentSlot) || !IsCombatSkill(equipmentSkillId)
+            ? null : equipmentSkillId == "defence"
+                ? (id?.Contains("_leather_") == true ? "ranged" : "melee")
+                : equipmentSkillId;
+
+        public static string ClassName(string style) => style switch
+        {
+            "ranged" => "Ranger", "magic" => "Mage", "melee" or "defence" => "Knight", _ => ""
+        };
+
         // A ring fits either ring slot. Gear for any skill fits every skill's loadout, but not the
         // shared "combat" one (charms, necklaces and potions).
         public bool Fits(string skillId, EquipmentSlot slot) =>
             IsEquipment && !string.IsNullOrEmpty(skillId) &&
-            (equipmentSkillId == skillId || (IsForAnySkill && skillId != "combat")) &&
+            (ArmourStyle != null ? ArmourStyle == (skillId == "defence" ? "melee" : skillId)
+                                 : equipmentSkillId == skillId || (IsForAnySkill && skillId != "combat")) &&
             (equipmentSlot == slot || (IsRingSlot(equipmentSlot) && IsRingSlot(slot)));
 
         private static bool IsCombatSkill(string skillId) => CombatSkills.Contains(skillId);

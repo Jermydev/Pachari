@@ -23,6 +23,9 @@ namespace Pachari.UI
         private readonly Image popupIcon;
         private readonly Label popupName, popupMeta, popupDescription, popupStats, popupValue;
 
+        private Inventory inventory;
+        private ItemDefinition selectedItem;
+        private readonly Label grantStatus;
         private SkillDatabase database;
         private Texture2D shopIcon;
         private List<CatalogCategory> categories;
@@ -85,6 +88,10 @@ namespace Pachari.UI
             popupValue = new Label();
             popupValue.AddToClassList("catalog-popup__value");
             card.Add(popupValue);
+            var grant = new Button(GrantSelectedItem) { name = "debug-grant-item", text = "Give me 1" };
+            grant.AddToClassList("button");
+            card.Add(grant);
+            grantStatus = Text(card);
             var close = new Button(ClosePopup) { text = "Close" };
             close.AddToClassList("button");
             close.AddToClassList("catalog-popup__close");
@@ -120,8 +127,10 @@ namespace Pachari.UI
             }
         }
 
-        public void Bind(SkillDatabase newDatabase, Texture2D newShopIcon)
+        public void Bind(SkillDatabase newDatabase, Texture2D newShopIcon, Inventory bank)
         {
+            ClosePopup();
+            inventory = bank;
             database = newDatabase;
             shopIcon = newShopIcon;
             categories = null;
@@ -232,6 +241,8 @@ namespace Pachari.UI
         {
             ItemHoverEnded?.Invoke();
             var item = entry.Item;
+            selectedItem = item;
+            grantStatus.text = "";
             popupIcon.image = item.Icon;
             popupName.text = item.DisplayName;
             string kind = item.IsForAnySkill ? "Ring · any skill"
@@ -246,7 +257,19 @@ namespace Pachari.UI
             popup.style.display = DisplayStyle.Flex;
         }
 
-        private void ClosePopup() => popup.style.display = DisplayStyle.None;
+        private void GrantSelectedItem()
+        {
+            if (selectedItem == null || inventory == null) return;
+            grantStatus.text = inventory.Add(selectedItem.Id, 1)
+                ? $"{selectedItem.DisplayName} added · {inventory.Count(selectedItem.Id):N0} in bank"
+                : "Bank full. Free a slot to add this item.";
+        }
+
+        private void ClosePopup()
+        {
+            selectedItem = null;
+            popup.style.display = DisplayStyle.None;
+        }
 
         private SkillGroup? GroupFor(ItemDefinition item)
         {

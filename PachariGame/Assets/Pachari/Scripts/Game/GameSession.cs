@@ -113,17 +113,22 @@ namespace Pachari.Game
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
-                    int level = entry.skillId == "combat" ? session.Combat.CombatLevel : session.Skills.GetLevel(entry.skillId);
-                    if (session.Equipment.Restore(entry.skillId, entry.slot, entry.itemId, database, level)) continue;
+                    var item = database?.FindItem(entry.itemId);
+                    // Old profiles stored both plate and leather under Defence. Keep the original
+                    // level requirement and bank a second piece if two saved racks map to one slot.
+                    string owner = entry.skillId == "defence" && item?.ArmourStyle != null
+                        ? item.ArmourStyle : entry.skillId;
+                    int level = owner == "combat" ? session.Combat.CombatLevel :
+                        session.Skills.GetLevel(item?.ArmourStyle != null ? item.EquipmentSkillId : owner);
+                    if (session.Equipment.Restore(owner, entry.slot, entry.itemId, database, level)) continue;
                     if (RetiredItems.Contains(entry.itemId) && database?.FindItem(entry.itemId) == null)
                     {
                         session.AddGold(RetiredItems.ValueOf(entry.itemId));
                         continue;
                     }
                     if (entry.slot == EquipmentSlot.Potion) continue;
-                    var item = database != null ? database.FindItem(entry.itemId) : null;
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.
-                    if (item != null && item.Fits(entry.skillId, entry.slot))
+                    if (item != null && item.Fits(owner, entry.slot))
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
                 }
             session.Quests.Restore(data.quests);

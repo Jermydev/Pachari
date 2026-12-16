@@ -31,13 +31,15 @@ namespace Pachari.Game
 
             foreach (var skill in database.Skills)
             {
-                if (skill == null || skill.Group == SkillGroup.Combat) continue;
+                if (skill == null || skill.Id == "defence") continue;
                 foreach (var item in database.EquipmentFor(skill.Id))
                 {
                     if (item == null || !item.IsEquipment || string.IsNullOrEmpty(item.Id) || !item.Id.EndsWith("_kit", StringComparison.Ordinal)) continue;
+                    if (skill.Group == SkillGroup.Combat && item.ArmourStyle == null) continue;
+                    string category = skill.Group == SkillGroup.Combat ? ItemDefinition.ClassName(skill.Id) : skill.DisplayName;
                     string detail = $"{skill.DisplayName} · requires level {item.RequiredSkillLevel} · {item.SkillXpBonusPercent}% XP, {item.ActionSpeedBonusPercent}% speed, {item.YieldBonusPercent}% yield";
                     int price = (int)Math.Min(int.MaxValue, Math.Max(20L, (long)item.BaseValue * 3));
-                    offers.Add(new ShopOffer(item, 1, price, skill.DisplayName, detail));
+                    offers.Add(new ShopOffer(item, 1, price, category, detail));
                 }
             }
 

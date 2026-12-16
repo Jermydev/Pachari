@@ -167,6 +167,7 @@ namespace Pachari.UI
             equipmentTooltipUse.text = ItemUseText(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
             equipmentTooltipStats.Clear();
+            if (item.ArmourStyle != null) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle));
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
                 AddEquipmentTooltipStat("Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");

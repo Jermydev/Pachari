@@ -726,7 +726,7 @@ namespace Pachari.UI
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
                 itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
                 ShowEquipmentTooltip, ScheduleEquipmentTooltipHide);
-            catalog.Bind(database, shopIcon);
+            catalog.Bind(database, shopIcon, inventory);
             RefreshGold();
             RefreshMerchantView();
             BuildSkillList();

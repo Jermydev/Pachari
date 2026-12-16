@@ -82,6 +82,8 @@ namespace Pachari.Skills
         /// <summary>Everything this skill can wear: its own gear, then gear for any skill (rings).</summary>
         public IEnumerable<Items.ItemDefinition> WearableBy(string skillId)
         {
+            if (CombatSkills.Contains(skillId))
+                return AllItems.Where(item => item.Fits(skillId, item.EquipmentSlot));
             var own = EquipmentFor(skillId);
             return skillId == Items.ItemDefinition.AnySkill || skillId == "combat"
                 ? own : own.Concat(EquipmentFor(Items.ItemDefinition.AnySkill));
