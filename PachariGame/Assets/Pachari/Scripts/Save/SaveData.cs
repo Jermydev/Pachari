@@ -58,6 +58,7 @@ namespace Pachari.Save
         public bool accepted;
         public bool claimed;
 
-        public QuestProgressEntry Copy() => new() { id = id, progress = progress, accepted = accepted, claimed = claimed };
+        public string rewardStyle;
+        public QuestProgressEntry Copy() => new() { rewardStyle = rewardStyle, id = id, progress = progress, accepted = accepted, claimed = claimed };
     }
 }

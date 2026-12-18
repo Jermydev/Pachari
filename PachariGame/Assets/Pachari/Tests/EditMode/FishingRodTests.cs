@@ -233,6 +233,11 @@ namespace Pachari.Tests
             var makes = database.Get("cooking").Actions.Where(a => a.Item != null && a.Item.IsBait).OrderBy(a => a.RequiredLevel).ToList();
             Assert.IsFalse(database.Get("fishing").Actions.Any(a => a.Item != null && a.Item.IsBait), "bait is cooked, not made on the Fishing screen");
             Assert.IsTrue(makes.All(m => m.Category == "Bait"), "bait has its own Cooking tab");
+            var chum = makes.Where(m => m.Id.StartsWith("cooking.chum.")).ToList();
+            Assert.AreEqual(6, chum.Count);
+            Assert.IsTrue(chum.All(m => m.Item.Id == "chum_bait" && m.Ingredients.Count == 2 &&
+                m.Ingredients.All(i => i.item.Id.StartsWith("raw_"))));
+            makes = makes.Except(chum).ToList();
             Assert.AreEqual(6, makes.Count);
             foreach (var make in makes)
             {

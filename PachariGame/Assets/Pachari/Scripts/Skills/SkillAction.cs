@@ -96,6 +96,9 @@ namespace Pachari.Skills
                 foreach (var input in Ingredients) effort += input.quantity;
                 double weight = 1 + Math.Min(12, effort - 1) * .18;
                 double curve = 1.25 * (Math.Pow(1.14, requiredLevel - 30) - 1);
+                // Finishing work pays up to 30% more at the top of the forge.
+                if (skill.Id == "smithing" && requiredLevel > 84)
+                    curve *= 1 + (requiredLevel - 84) * .02;
                 return xp + (int)Math.Round(curve * weight);
             }
         }

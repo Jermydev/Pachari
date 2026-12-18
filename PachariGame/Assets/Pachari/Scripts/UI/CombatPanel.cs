@@ -580,6 +580,7 @@ namespace Pachari.UI
             playerName.text = $"{ItemDefinition.ClassName(style)} · Combat Lv {combat.CombatLevel}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
             potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
+            potionCaption.tooltip = "Combat pauses offline. Gathering and crafting can continue for up to 48 hours.";
             potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
             playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");

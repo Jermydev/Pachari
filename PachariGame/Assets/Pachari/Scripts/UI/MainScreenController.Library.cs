@@ -1,0 +1,169 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    public partial class MainScreenController
+    {
+        private void AddLibrary(VisualElement host)
+        {
+            host.Q("library-research")?.RemoveFromHierarchy();
+            host.Q("library-panel")?.RemoveFromHierarchy();
+            var open = new Button { text = "Library   /   Research", name = "library-research" };
+            open.AddToClassList("button");
+            host.Q(className: "town__header").Add(open);
+            var panel = new VisualElement { name = "library-panel" };
+            panel.AddToClassList("archives");
+            host.Add(panel);
+            panel.style.display = DisplayStyle.None;
+            
+            var bar = new VisualElement();
+            bar.AddToClassList("archives-row");
+            panel.Add(bar);
+            bar.Add(new Label("TOWN LIBRARY"));
+            var search = new TextField { name = "library-search" };
+            search.style.flexGrow = 1;
+            bar.Add(search);
+            var history = new Stack<ItemDefinition>();
+            var back = new Button { text = "Back" };
+            var close = new Button { text = "Return to town" };
+            foreach (var b in new[] {back,close}) { b.AddToClassList("button"); bar.Add(b); }
+            panel.Add(new Label("Search by item name or part of its name. Select a recipe link to follow its ingredients."));
+            var body = new VisualElement();
+            body.AddToClassList("archives-row");
+            body.style.flexGrow = 1;
+            body.style.minHeight = 0;
+            panel.Add(body);
+            var list = new ScrollView();
+            list.style.width = Length.Percent(33);
+            list.style.flexShrink = 0;
+            body.Add(list);
+            var page = new ScrollView();
+            page.style.flexGrow = 1;
+            page.style.minWidth = 0;
+            page.style.flexBasis = 0;
+            body.Add(page);
+            ItemDefinition current = null;
+            ItemDefinition[] items = null;
+            int offset = 0;
+            void Text(string value, bool title = false)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                var label = new Label(value);
+                label.AddToClassList(title ? "archives-title" : "archives-copy");
+                page.Add(label);
+            }
+            Button Link(ItemDefinition item)
+            {
+                var button = new Button(() => Read(item)) { text = item.DisplayName };
+                button.AddToClassList("archives-link");
+                button.Insert(0, new Image { image = item.Icon, pickingMode = PickingMode.Ignore });
+                return button;
+            }
+            void Read(ItemDefinition item, bool remember = true)
+            {
+                if (remember && current != null && current != item) history.Push(current);
+                current = item;
+                back.SetEnabled(history.Count > 0);
+                page.Clear();
+                page.scrollOffset = UnityEngine.Vector2.zero;
+                var portrait = new Image { image = item.Icon };
+                portrait.style.width = portrait.style.height = 64;
+                page.Add(portrait);
+                Text(item.DisplayName, true);
+                Text($"{item.Rarity}    Sell value {item.BaseValue:N0} gold    Bank {currentSession.Inventory.Count(item.Id):N0}");
+                Text(item.Description);
+                if (item.Id.EndsWith("_logs")) Text("Woodcutting Lv 72   ·   All trees gain 3% action speed.");
+                if (item.CombatPower > 0) Text("Combat pauses offline. Gathering and crafting continue for up to 48 hours while supplied.");
+                var stats = ItemCatalog.Stats(item);
+                if (stats != "None") Text(stats);
+                if (item.IsEquipment) Text($"{item.EquipmentSkillId}   /   {item.EquipmentSlot}   /   Level {item.RequiredSkillLevel}");
+                var offer = ShopCatalog.FindOffer(item.Id, database);
+                if (offer != null) Text($"Shop   {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold");
+                var links = new HashSet<ItemDefinition>();
+                if (string.IsNullOrWhiteSpace(item.Description))
+                {
+                    var uses = database.Skills.SelectMany(sk => sk.Actions)
+                        .Where(a => a.Ingredients.Any(i => i.item == item))
+                        .Select(a => a.Skill.DisplayName).Distinct().ToArray();
+                    if (uses.Length > 0) Text($"{item.DisplayName} is a material used in {string.Join(", ", uses)}.");
+                    else if (item.IsChest) Text($"Open in the bank for {item.ChestRolls} loot roll(s).");
+                    else if (item.IsBait) Text(item.BaitEffectText);
+                    else if (item.IsFishingRod) Text($"Tier {item.ToolTier} fishing rod. Base bite time {item.BiteSeconds:0.##} seconds.");
+                    else if (!item.IsEquipment && stats == "None") Text("No crafting recipes currently require this item.");
+                }
+                foreach(var chest in items)
+                foreach(var drop in chest.ChestLoot)
+                    if(drop.item == item) { Text($"{chest.DisplayName}   {drop.chancePercent}% per roll"); links.Add(chest); }
+                foreach(var drop in item.ChestLoot.OrderByDescending(x=>x.chancePercent))
+                    if(drop.item != null) { Text($"{drop.item.DisplayName}   ×{drop.minimum}–{drop.maximum}   {drop.chancePercent}%"); links.Add(drop.item); }
+                if(database.DungeonForChest(item.Id) is { } dungeon)
+                    foreach(var drop in dungeon.ChestDrops.OrderByDescending(x=>x.ChancePercent))
+                        if(drop.Item != null) { Text($"{drop.Item.DisplayName}   {drop.ChancePercent}%"); links.Add(drop.Item); }
+                Text("Sources and recipes",true);
+                foreach (var skill in database.Skills)
+                foreach (var a in skill.Actions)
+                {
+                    string source = $"{skill.DisplayName} Lv {a.RequiredLevel}  ·  {a.DisplayName}";
+                    foreach (var drop in a.ChanceDrops)
+                        if (drop.item == item) Text($"{source}   {drop.chancePercent}%   ×{drop.Minimum}–{drop.Maximum}");
+                    foreach (var table in a.RodTables)
+                    for (int i=0;i<table.catches.Count;i++)
+                        if (table.catches[i].item == item)
+                            Text($"{source}   Rod tier {table.rodTier}   {CatchOdds.Percent(table.catches,i,null):0.###}% before bait");
+                    if (a.Item != item && !a.Ingredients.Any(x=>x.item==item) && !a.Byproducts.Any(x=>x.item==item)) continue;
+                    var inputs = a.Ingredients.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.item.DisplayName}");
+                    var output = a.Byproducts.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.item.DisplayName}").ToList();
+                    if (a.Item != null) output.Insert(0,$"{a.Quantity} × {a.Item.DisplayName}");
+                    Text($"{source}   {a.Duration:0.##}s   {a.Xp:N0} XP\n" + (a.Ingredients.Count>0 ? string.Join(" + ",inputs)+" → " : "") + string.Join(" + ",output));
+                    links.Add(a.Item);
+                    foreach(var x in a.Ingredients) links.Add(x.item);
+                    foreach(var x in a.Byproducts) links.Add(x.item);
+                }
+                foreach(var area in database.CombatAreas)
+                foreach(var e in area.Enemies)
+                    if(e.Drops.Any(d=>d.Item==item)) Text($"{area.DisplayName}   /   {e.DisplayName}   Lv {e.Level}");
+                foreach(var q in currentSession.Quests.Definitions)
+                foreach(var reward in currentSession.Quests.GetResolvedRewards(q))
+                    if(reward.item==item) Text($"Act {q.ActNumber}   /   {q.Title}   ×{reward.quantity}");
+                foreach(var section in ItemCatalog.GetProvenance(item,database))
+                {
+                    var lines=section.Lines.Where(x=>!x.StartsWith("Skill mastery bonuses") && !x.StartsWith("No ") && !x.StartsWith("Not currently")).ToArray();
+                    if(lines.Length==0) continue;
+                    Text(section.Title,true);
+                    Text(string.Join("\n",lines));
+                }
+                links.Remove(null); links.Remove(item);
+                if(links.Count>0) Text("Related items",true);
+                foreach(var link in links.OrderBy(x=>x.DisplayName)) page.Add(Link(link));
+            }
+            void Results()
+            {
+                list.Clear();
+                list.scrollOffset=UnityEngine.Vector2.zero;
+                var matches=items.Where(x=>x.DisplayName.IndexOf(search.value.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToArray();
+                list.Add(new Label(matches.Length == 1 ? "1 item" : $"{matches.Length} items"));
+                if(offset>0) list.Add(new Button(()=>{offset-=40;Results();}){text="Previous 40"});
+                foreach(var item in matches.Skip(offset).Take(40)) list.Add(Link(item));
+                if(offset+40<matches.Length) list.Add(new Button(()=>{offset+=40;Results();}){text="Next 40"});
+            }
+            search.RegisterValueChangedCallback(_=>{offset=0;Results();});
+            back.clicked+=()=>{if(history.Count>0)Read(history.Pop(),false);};
+            close.clicked+=()=>panel.style.display=DisplayStyle.None;
+            open.clicked+=()=>{
+                items=database.AllItems.OrderBy(x=>x.DisplayName).ToArray();
+                history.Clear();current=null;offset=0;
+                search.SetValueWithoutNotify("");
+                panel.style.display=DisplayStyle.Flex;
+                Results();
+                if(items.Length>0)Read(database.FindItem("pine_logs")??items[0]);
+                search.Focus();
+            };
+            town.SelectionChanged+=()=>open.text=town.SelectedId=="library"?"Research items":"Library   /   Research";
+        }
+    }
+}

@@ -111,6 +111,7 @@ namespace Pachari.Game
             progress.TryGetValue(q.Id, out var state) && state.accepted && !state.claimed && state.progress >= q.Goal);
 
         private int RequirementLevel(string id) =>
+            id == "offence" ? Math.Max(skills.GetLevel("melee"), Math.Max(skills.GetLevel("magic"), skills.GetLevel("ranged"))) :
             id == "combat" ? CombatManager.CombatLevelFor(skills) : skills.GetLevel(id);
 
         public bool IsUnlocked(QuestDefinition quest) => quest != null && IsActOpen(quest) &&
@@ -128,7 +129,7 @@ namespace Pachari.Game
             }
             if (!string.IsNullOrEmpty(quest.RequiredSkillId) && RequirementLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
             {
-                string name = quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
+                string name = quest.RequiredSkillId == "offence" ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
                 return $"Requires {name} level {quest.RequiredSkillLevel}";
             }
             return "Available to accept";
@@ -182,13 +183,23 @@ namespace Pachari.Game
             if (changed) Changed?.Invoke();
         }
 
-        public void RecordEnemyDefeat(string enemyId)
+        public string RewardSkill(QuestDefinition quest) =>
+            quest.Objective == QuestObjectiveKind.EnemyDefeats ? GetProgress(quest.Id)?.rewardStyle ?? "combat style" : quest.XpSkillId;
+
+        public void RecordEnemyDefeat(string enemyId) => RecordEnemyDefeat(enemyId, "melee");
+
+        public void RecordEnemyDefeat(string enemyId, string style)
         {
             bool changed = false;
             foreach (var quest in QuestDefinitions)
                 if (quest.Objective == QuestObjectiveKind.EnemyDefeats &&
                     (string.IsNullOrEmpty(quest.TargetEnemyId) || quest.TargetEnemyId == enemyId))
-                    changed |= Advance(quest, 1);
+                    if (quest.Id == "quest.act2.stormglass-finale" && GetProgress(quest.Id)?.progress == 79 && enemyId != "geode_warden") continue;
+                    else if (Advance(quest, 1))
+                    {
+                        progress[quest.Id].rewardStyle = style == "magic" || style == "ranged" ? style : "melee";
+                        changed = true;
+                    }
             if (changed) Changed?.Invoke();
         }
 
@@ -224,7 +235,7 @@ namespace Pachari.Game
 
             entry.claimed = true;
             awardGold?.Invoke((long)quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0));
-            skills?.AddXp(quest.XpSkillId, quest.XpReward);
+            skills?.AddXp(entry.rewardStyle ?? quest.XpSkillId, quest.XpReward);
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
             LastMessage = quest.IsActFinal
@@ -279,6 +290,7 @@ namespace Pachari.Game
                     id = quest.Id,
                     progress = Math.Clamp(saved.progress, 0, quest.Goal),
                     accepted = true,
+                    rewardStyle = saved.rewardStyle == "magic" || saved.rewardStyle == "ranged" || saved.rewardStyle == "melee" ? saved.rewardStyle : null,
                     claimed = saved.claimed
                 };
             }
@@ -326,12 +338,12 @@ namespace Pachari.Game
             Add(new QuestDefinition("quest.combat.goblins-at-the-gate", "Goblins at the Gate",
                 "Drive off 20 enemies threatening the settlement. Bring a weapon and keep healing potions in your combat loadout.",
                 QuestObjectiveKind.EnemyDefeats, null, 20, 300, "melee", 1800, 1, act1, act1, 8,
-                "quest.smithing.first-shift", requiredSkillId: "melee", requiredSkillLevel: 8,
+                "quest.smithing.first-shift", requiredSkillId: "offence", requiredSkillLevel: 8,
                 itemRewards: new[] { R(5, "small_health_potion") }));
             Add(new QuestDefinition("quest.act1.last-stand", "The Greenwood Last Stand",
                 "The camp is nearly secure. Defeat 45 enemies to rout the raiders and prove you are ready to cross the frontier.",
                 QuestObjectiveKind.EnemyDefeats, null, 45, 750, "melee", 3200, 1, act1, act1, 9,
-                "quest.combat.goblins-at-the-gate", requiredSkillId: "melee", requiredSkillLevel: 12,
+                "quest.combat.goblins-at-the-gate", requiredSkillId: "offence", requiredSkillLevel: 12,
                 isActFinal: true, itemRewards: new[] { R(12, "iron_bar"), R(8, "medium_health_potion") },
                 actGoldReward: 900, actXpSkillId: "defence", actXpReward: 2200,
                 actItemRewards: new[] { R(2, "crystal_shard") }));
@@ -359,15 +371,30 @@ namespace Pachari.Game
             Add(new QuestDefinition("quest.act2.clear-the-highway", "Clear the High Road",
                 "Defeat 35 enemies along the highway so the supply wagons can reach the outpost.",
                 QuestObjectiveKind.EnemyDefeats, null, 35, 500, "melee", 3000, 2, act2, act2, 5,
-                "quest.act2.potions-for-the-watch", requiredSkillId: "melee", requiredSkillLevel: 20,
+                "quest.act2.potions-for-the-watch", requiredSkillId: "offence", requiredSkillLevel: 20,
                 itemRewards: new[] { R(10, "large_health_potion"), R(12, "iron_ore") }));
             Add(new QuestDefinition("quest.act2.stormglass-finale", "The Stormglass Warden",
-                "The frontier warden has rallied every remaining foe. Defeat 80 enemies and reach combat level 30 to secure the road.",
+                "Defeat 79 foes, then defeat The Lantern Warden in the level 15 dungeon for your final kill.",
                 QuestObjectiveKind.EnemyDefeats, null, 80, 1200, "melee", 6000, 2, act2, act2, 6,
                 "quest.act2.clear-the-highway", requiredSkillId: "combat", requiredSkillLevel: 30,
                 isActFinal: true, itemRewards: new[] { R(20, "iron_bar"), R(12, "large_health_potion") },
                 actGoldReward: 1800, actXpSkillId: "defence", actXpReward: 5000,
                 actItemRewards: new[] { R(3, "crystal_shard"), R(1, "moonfang_blade") }));
+            string previous = "quest.act2.stormglass-finale";
+            int step = 0;
+            foreach (var (boss, title, level) in new[] {
+                ("kiln_king", "Karn, King of Cinders", 30), ("drowned_crown", "The Drowned Crown", 45),
+                ("antler_saint", "The Hollow Hart", 60), ("eclipse_queen", "Veyra, Eclipse Queen", 75),
+                ("astral_hydra", "The Astral Hydra", 90) })
+            {
+                string id = "quest.act3." + boss;
+                Add(new QuestDefinition(id, title, $"Clear the dungeon by defeating {title}.",
+                    QuestObjectiveKind.EnemyDefeats, null, 1, level * 150, "melee", level * level * 20,
+                    3, "The Five Seals", "The Five Seals", ++step, previous, requiredSkillId: "combat",
+                    requiredSkillLevel: level, targetEnemyId: boss, isActFinal: step == 5,
+                    actXpSkillId: "defence", actXpReward: step == 5 ? 250000 : 0));
+                previous = id;
+            }
             return quests;
         }
     }

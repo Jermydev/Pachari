@@ -275,8 +275,8 @@ namespace Pachari.UI
         {
             long gold = (long)definition.GoldReward + (definition.IsActFinal ? definition.ActGoldReward : 0);
             long xp = (long)definition.XpReward + (definition.IsActFinal ? definition.ActXpReward : 0);
-            string xpSkill = definition.IsActFinal && definition.ActXpSkillId != definition.XpSkillId
-                ? $"{definition.XpSkillId} + {definition.ActXpSkillId}" : definition.XpSkillId;
+            string xpSkill = definition.IsActFinal && definition.ActXpSkillId != journal.RewardSkill(definition)
+                ? $"{journal.RewardSkill(definition)} + {definition.ActXpSkillId}" : journal.RewardSkill(definition);
             string summary = $"REWARDS   {gold:N0} gold  ·  {xp:N0} {xpSkill} XP";
             if (definition.IsActFinal) summary += $"  ·  ACT {definition.ActNumber} CHAPTER BONUS";
             return summary;

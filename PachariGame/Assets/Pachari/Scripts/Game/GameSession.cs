@@ -88,7 +88,7 @@ namespace Pachari.Game
                 foreach (var change in deltas)
                     if (change.Value.Gained > 0) Quests.RecordItemProduced(change.Key, change.Value.Gained);
             };
-            Combat.EnemyDefeated += Quests.RecordEnemyDefeat;
+            Combat.EnemyDefeated += enemy => Quests.RecordEnemyDefeat(enemy, Combat.ActiveSkillId);
         }
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
@@ -297,7 +297,8 @@ namespace Pachari.Game
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
-            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId);
+            SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
+            + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
             skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0;

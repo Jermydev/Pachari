@@ -367,6 +367,7 @@ namespace Pachari.UI
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
+            AddLibrary(root.Q("town-view"));
 
             if (wiredRoot != root)
             {
@@ -1084,6 +1085,8 @@ namespace Pachari.UI
 
         private void ClearNavSelection()
         {
+            var archive = skillDetailHost.panel?.visualTree.Q("library-panel");
+            if (archive != null) archive.style.display = DisplayStyle.None;
             CloseSkillEquipmentPicker();
             if (selected != null && rows.TryGetValue(selected.Id, out var old))
                 old.Root.RemoveFromClassList("skill-row--selected");
@@ -1337,7 +1340,7 @@ namespace Pachari.UI
         private const float CardMinWidth = 285f;
         // A short row (fewer cards than fit) spreads its cards out, up to this width each.
         private const float CardMaxWidth = 420f;
-        private const float CardGap = 6f;
+        private const float CardGap = 10f;
 
         /// <summary>Sizes the action cards directly inside <paramref name="container"/> so a whole number of
         /// them fills its width. The phone keeps its fixed card width.</summary>

@@ -1068,7 +1068,7 @@ MonoBehaviour:
     enemies:
     - id: echo_bat
       displayName: Echo Bat
-      level: 21
+      level: 20
       maximumHealth: 151
       attackDamage: 9
       armour: 3
@@ -1588,7 +1588,7 @@ MonoBehaviour:
     enemies:
     - id: obsidian_golem
       displayName: Obsidian Golem
-      level: 62
+      level: 60
       maximumHealth: 410
       attackDamage: 21
       armour: 18

@@ -1231,7 +1231,7 @@
 .action-card {
     width: 240px;
     padding: 7px 9px 6px 9px;
-    margin: 0 6px 6px 0;
+    margin: 0 10px 10px 0;
     border-radius: 8px;
     background-color: rgb(44, 47, 56);
     border-width: 2px;
@@ -5589,7 +5589,7 @@
 }
 .detail__heading {
     flex-wrap: wrap;
-    margin-bottom: 9px;
+    margin-bottom: 14px;
 }
 .skill-detail-scroll .detail__description {
     color: rgb(215, 211, 194);
@@ -6460,20 +6460,16 @@
     align-items: flex-start;
 }
 
-/* Skill header: the icon and name, then the description in a dark box right under them, on
-   every skill. The Equipment and Mastery buttons stay level with the icon. */
+/* Keep the description and fishing controls in the header. */
 .detail__identity {
     flex-shrink: 0;
     max-width: 600px;
 }
-.detail__identity-row {
-    flex-direction: row;
-    align-items: center;
-}
+.detail__identity-row { display: none; }
 .detail__identity .detail__description {
     width: auto;
     align-self: flex-start;
-    margin: 8px 0 0 0;
+    margin: 0;
     padding: 6px 12px;
     border-width: 1px;
     border-radius: 6px;
@@ -6488,7 +6484,7 @@
 }
 .equipment-toggle, .skill-mastery-button {
     align-self: flex-start;
-    margin-top: 22px;
+    margin-top: 0;
 }
 /* Fishing: the waters sit beside it, so the description wraps narrower. */
 .detail__heading--fishing .detail__identity {
@@ -7100,3 +7096,18 @@
 .bank__tab--active { background-color: rgb(67, 51, 32); border-color: rgb(213, 166, 83); color: rgb(255, 222, 162); }
 
 
+
+.archives {
+    position: absolute; top: 3%; bottom: 3%; left: 3%; right: 3%;
+    background-color: rgb(19, 23, 28); border-width: 2px; border-color: rgb(150, 114, 62);
+    padding: 16px; color: rgb(225, 216, 197);
+}
+.archives-row { flex-direction: row; margin-bottom: 8px; }
+.archives-row > .unity-label { color: rgb(236, 192, 106); -unity-text-align: middle-left; }
+.archives-title { font-size: 18px; color: rgb(245, 198, 105); margin-top: 12px; -unity-font-style: bold; white-space: normal; }
+.archives-copy { white-space: normal; margin-top: 6px; padding: 5px; background-color: rgb(28, 34, 39); }
+.archives-link { background-color: rgb(34, 41, 44); color: rgb(233, 222, 196); padding-left: 42px; min-height: 38px; white-space: normal; -unity-text-align: middle-left; }
+.archives-link:hover { background-color: rgb(57, 70, 63); }
+.archives-link > .unity-image { position: absolute; left: 3px; top: 2px; width: 32px; height: 32px; }
+#library-search { margin-left: 12px; margin-right: 12px; }
+#library-search .unity-text-field__input { background-color: rgb(31, 38, 45); color: rgb(247, 226, 182); padding: 5px; }

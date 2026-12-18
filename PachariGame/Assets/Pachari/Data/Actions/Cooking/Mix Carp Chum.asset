@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Mix Carp Chum
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: cooking.chum.carp
+  displayName: Mix Carp Chum
+  skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
+  requiredLevel: 25
+  duration: 2
+  xp: 10
+  item: {fileID: 11400000, guid: 958a4e9ddc5134d4681a4106d37b2765, type: 2}
+  quantity: 24
+  ingredients:
+  - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
+    quantity: 1
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Bait
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0
