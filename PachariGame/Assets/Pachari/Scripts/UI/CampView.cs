@@ -26,6 +26,7 @@ namespace Pachari.UI
         {
             public CampLayout.Seat Data;
             public FireLitFigure Figure;
+            public int Character = -1;
             public VisualElement Contact;
             public Label Name;
             public Label Empty;
@@ -52,6 +53,8 @@ namespace Pachari.UI
 
         public int MemberCount { get; private set; }
 
+        private readonly CampArt art;
+
         public CampView(VisualElement root, CampArt art)
         {
             this.root = root;
@@ -66,6 +69,7 @@ namespace Pachari.UI
                 return;
             }
 
+            this.art = art;
             layout = CampLayout.Parse(art.layout.text);
             stage = new VisualElement { name = "camp-stage", pickingMode = PickingMode.Ignore };
             stage.AddToClassList("camp-stage");
@@ -95,13 +99,6 @@ namespace Pachari.UI
                 contactMap.SetPixel(x, y, new Color(.035f, .016f, .025f, .87f * shade * shade));
             }
             contactMap.Apply(false, true);
-            var roster = new[] { 0, 1, 2, 3 };
-            var random = new System.Random();
-            for (int n = roster.Length - 1; n > 0; n--)
-            {
-                int swap = random.Next(n + 1);
-                (roster[n], roster[swap]) = (roster[swap], roster[n]);
-            }
             foreach (var data in layout.seats)
             {
                 if (data.index < 0 || data.index >= SeatCount) continue;
@@ -113,16 +110,6 @@ namespace Pachari.UI
                     Name = new Label(),
                     Empty = new Label("Empty seat"),
                 };
-                // Back-row players face the camera, so we see their fire-lit front; front-row
-                // players face the fire, so we see their shadowed backs with a rim of light.
-                int character = roster[data.index];
-                bool reverse = (character >= 2) != data.front;
-                string view = reverse ? "reverse" : "seat";
-                var sprite = Resources.Load<Texture2D>($"Pachari/CampSeats/{view}_{character}")
-                    ?? (data.front ? art.figureBack : art.figureFront);
-                seat.Figure.SetSprite(sprite, (character & 1) != (data.index & 1) ? Vector2.Scale(DirectionToFire(data), new Vector2(-1, 1)) : DirectionToFire(data), facesFire: !data.front);
-                if ((character & 1) != (data.index & 1))
-                    seat.Figure.style.scale = new Scale(new Vector3(-1, 1, 1));
                 seat.Contact.style.position = Position.Absolute;
                 seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
                 stage.Add(seat.Contact);
@@ -195,6 +182,20 @@ namespace Pachari.UI
                 Show(seat.Name, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
+                int character = member.Style == "magic" ? 1 : member.Style == "ranged" ? 3 : 0;
+                if (character != seat.Character)
+                {
+                    var data = seat.Data;
+                    bool mirror = (character & 1) != (data.index & 1);
+                    string view = (character >= 2) != data.front ? "reverse" : "seat";
+                    var sprite = Resources.Load<Texture2D>($"Pachari/CampSeats/{view}_{character}")
+                        ?? (data.front ? art.figureBack : art.figureFront);
+                    var direction = DirectionToFire(data);
+                    if (mirror) direction.x = -direction.x;
+                    seat.Figure.style.scale = new Scale(new Vector3(mirror ? -1 : 1, 1, 1));
+                    seat.Figure.SetSprite(sprite, direction, !data.front);
+                    seat.Character = character;
+                }
                 string you = member.IsLocal ? " (you)" : "";
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
                 seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";

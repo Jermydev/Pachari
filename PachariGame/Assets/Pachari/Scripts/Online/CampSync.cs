@@ -14,8 +14,9 @@ namespace Pachari.Online
         public readonly string SkillId;
         /// <summary>Their level in that skill; 0 while they teach nothing (idle, combat, farming, nothing finished yet).</summary>
         public readonly int Level;
+        public readonly string Style;
 
-        public CampPlayer(ulong id, int seat, string name, bool isLocal, string skillId, int level)
+        public CampPlayer(ulong id, int seat, string name, bool isLocal, string skillId, int level, string style = "melee")
         {
             Id = id;
             Seat = seat;
@@ -23,6 +24,7 @@ namespace Pachari.Online
             IsLocal = isLocal;
             SkillId = skillId ?? "";
             Level = level;
+            Style = style;
         }
     }
 
@@ -46,6 +48,7 @@ namespace Pachari.Online
             public string SkillId;
             public int Level;
             public float Age;
+            public string Style;
         }
 
         private readonly Func<string, bool> isSkill;
@@ -56,6 +59,7 @@ namespace Pachari.Online
         private ILobbyService lobby;
         private string localSkill = "";
         private int localLevel;
+        private string localStyle = "melee";
         private float untilRepeat = RepeatSeconds;
 
         /// <summary>Everyone in the camp in seat order, the local player included. Empty when not in a lobby.</summary>
@@ -96,11 +100,12 @@ namespace Pachari.Online
         private bool InLobby => lobby != null && lobby.State == LobbyState.InLobby && lobby.Members.Count > 0;
 
         /// <summary>What the local player is training now ("" when idle) and their level in it. Tells the others when it changes.</summary>
-        public void SetLocalTraining(string skillId, int level)
+        public void SetLocalTraining(string skillId, int level, string style = "melee")
         {
             skillId ??= "";
             if (skillId.Length == 0) level = 0;
-            if (skillId == localSkill && level == localLevel) return;
+            if (skillId == localSkill && level == localLevel && style == localStyle) return;
+            localStyle = style;
             localSkill = skillId;
             localLevel = level;
             if (!InLobby) return;
@@ -126,7 +131,7 @@ namespace Pachari.Online
         }
 
         private string TrainMessage() =>
-            TrainPrefix + localSkill + ":" + localLevel;
+            TrainPrefix + localSkill + ":" + localLevel + (localStyle == "melee" ? "" : ":" + localStyle);
 
         private void Announce()
         {
@@ -185,7 +190,8 @@ namespace Pachari.Online
                 if (skillId.Length > 0 && isSkill != null && !isSkill(skillId)) return;
                 // Without a sensible level they still show up, but teach nothing.
                 if (parts.Length < 2 || !int.TryParse(parts[1], out int level) || level < 0) level = 0;
-                heard[from] = new Heard { SkillId = skillId, Level = level };
+                string style = parts.Length == 3 && (parts[2] == "magic" || parts[2] == "ranged") ? parts[2] : "melee";
+                heard[from] = new Heard { SkillId = skillId, Level = level, Style = style };
                 Rebuild();
             }
             else if (text.StartsWith(SeatsPrefix, StringComparison.Ordinal) && !lobby.IsHost && IsHost(from))
@@ -223,14 +229,15 @@ namespace Pachari.Online
                     heard.TryGetValue(member.Id, out var said);
                     string skill = member.IsLocal ? localSkill : said?.SkillId ?? "";
                     int level = member.IsLocal ? localLevel : skill.Length > 0 ? said.Level : 0;
-                    next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level));
+                    next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level,
+                        member.IsLocal ? localStyle : said?.Style ?? "melee"));
                     break;
                 }
             bool same = next.Count == players.Count;
             for (int i = 0; same && i < next.Count; i++)
                 same = next[i].Id == players[i].Id && next[i].Seat == players[i].Seat && next[i].Name == players[i].Name
                     && next[i].IsLocal == players[i].IsLocal && next[i].SkillId == players[i].SkillId
-                    && next[i].Level == players[i].Level;
+                    && next[i].Level == players[i].Level && next[i].Style == players[i].Style;
             if (same) return;
             players.Clear();
             players.AddRange(next);

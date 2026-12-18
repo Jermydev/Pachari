@@ -63,7 +63,7 @@ namespace Pachari.Game
         private void UpdateCamp(string activeSkill)
         {
             if (Camp == null) return;
-            Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0);
+            Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0, Current?.CampStyle ?? "melee");
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);

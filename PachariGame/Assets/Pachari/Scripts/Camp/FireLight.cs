@@ -164,9 +164,9 @@ namespace Pachari.Camp
                 shade = Step(shade, b) * ShadowStrength;
 
                 byte bright = (byte)Mathf.Clamp(Mathf.RoundToInt(lum * 255f * 1.25f + 30f), 0, 255);
-                light[i] = new Color32(bright, bright, bright, (byte)Mathf.RoundToInt(lit * 255f));
+                light[i] = new Color32(bright, bright, bright, (byte)Mathf.RoundToInt(lit * p.a));
                 shadow[i] = new Color32(ShadowColor.r, ShadowColor.g, ShadowColor.b,
-                    (byte)Mathf.RoundToInt(shade * 255f));
+                    (byte)Mathf.RoundToInt(shade * p.a));
             }
 
             return new LitSprite(MakeTexture(w, h, light, sprite.name + "_FireLight"),

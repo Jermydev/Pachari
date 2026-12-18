@@ -57,13 +57,15 @@ namespace Pachari.Camp
         public readonly int Seat;
         /// <summary>What they are training, as shown under their name; empty when idle.</summary>
         public readonly string Activity;
+        public readonly string Style;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "")
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee")
         {
             Name = name;
             IsLocal = isLocal;
             Seat = seat;
             Activity = activity ?? "";
+            Style = style;
         }
     }
 }

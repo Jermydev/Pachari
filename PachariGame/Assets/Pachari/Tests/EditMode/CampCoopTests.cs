@@ -107,6 +107,25 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void SeatedClassUpdatesWithoutChangingTraining()
+        {
+            var net = new Net();
+            var host = net.Join(1);
+            host.sync.SetLocalTraining("mining", 42, "magic");
+            var guest = net.Join(2);
+            CampPlayer Other() => guest.sync.Players.First(p => p.Id == 1);
+            Assert.AreEqual("magic", Other().Style);
+            host.sync.SetLocalTraining("mining", 42, "ranged");
+            net.Deliver();
+            Assert.AreEqual("ranged", Other().Style);
+            Assert.AreEqual("mining", Other().SkillId);
+            Assert.AreEqual(42, Other().Level);
+            host.sync.SetLocalTraining("", 0, "melee");
+            net.Deliver();
+            Assert.AreEqual("melee", Other().Style);
+        }
+
+        [Test]
         public void PlayersSeeWhatTheOthersTrainAndOnlyTheHostMovesSeats()
         {
             var net = new Net();

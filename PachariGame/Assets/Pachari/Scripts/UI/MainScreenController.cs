@@ -487,6 +487,7 @@ namespace Pachari.UI
         private void Update()
         {
             UpdatePhoneLayout();
+            if (camp != null && camp.Visible && currentSession?.CampStyle != lastCampStyle) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
@@ -1071,10 +1072,12 @@ namespace Pachari.UI
         }
 
         /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you.</summary>
+        private string lastCampStyle;
         private void RefreshCamp()
         {
             if (camp == null) return;
-            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true, 0) };
+            lastCampStyle = currentSession?.CampStyle;
+            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true, 0, style: currentSession?.CampStyle) };
             camp.SetMembers(members);
             if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
         }
@@ -1113,6 +1116,7 @@ namespace Pachari.UI
         {
             ClearNavSelection();
             campRow.AddToClassList("skill-row--selected");
+            RefreshCamp();
             camp.Visible = true;
             MusicPlayer.AtCamp = true;      // the cave theme plays only by the fire
         }

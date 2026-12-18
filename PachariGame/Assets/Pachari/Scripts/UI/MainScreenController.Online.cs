@@ -101,7 +101,7 @@ namespace Pachari.UI
             if (campLink == null || campLink.Players.Count == 0) return null;
             var list = new List<CampMember>();
             foreach (var player in campLink.Players)
-                list.Add(new CampMember(player.Name, player.IsLocal, player.Seat, SkillName(player.SkillId)));
+                list.Add(new CampMember(player.Name, player.IsLocal, player.Seat, SkillName(player.SkillId), player.IsLocal ? currentSession?.CampStyle : player.Style));
             return list;
         }
 

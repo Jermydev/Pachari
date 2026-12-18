@@ -18,6 +18,26 @@ namespace Pachari.Game
         public EquipmentLoadout Equipment { get; } = new();
         public PassiveFarming Farming { get; }
         public CombatManager Combat { get; }
+
+        public string CampStyle
+        {
+            get
+            {
+                if (Combat.IsActive) return Combat.ActiveSkillId;
+                int best = -1;
+                string style = "melee";
+                foreach (var id in CampStyles)
+                {
+                    int score = Skills.GetLevel(id);
+                    if (!string.IsNullOrEmpty(Equipment.GetItemId(id, EquipmentSlot.Tool))) score += 100;
+                    if (score <= best) continue;
+                    best = score;
+                    style = id;
+                }
+                return style;
+            }
+        }
+        private static readonly string[] CampStyles = { "melee", "ranged", "magic" };
         public TravelingMerchant Merchant { get; }
         public QuestJournal Quests { get; }
         public TownState Town { get; } = new();

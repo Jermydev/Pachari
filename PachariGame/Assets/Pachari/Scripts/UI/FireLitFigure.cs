@@ -45,7 +45,7 @@ namespace Pachari.UI
                 color = value;
                 // Tints only change with the player colour, not with the flicker.
                 body.tintColor = color * Ambient;
-                var warm = Color.Lerp(color, FireColor, 0.45f);
+                var warm = Color.Lerp(color, FireColor, 0.73f);
                 light.tintColor = new Color(warm.r, warm.g, warm.b, 1f);
             }
         }
