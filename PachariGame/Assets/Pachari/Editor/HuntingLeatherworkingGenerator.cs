@@ -106,6 +106,13 @@ namespace Pachari.Editor
         }
 
         /// <summary>Creates the hunting items and the Hunting skill's actions, one hunt per animal.</summary>
+        internal static int OutfitLevel(int level, EquipmentSlot slot)
+        {
+            int step = level >= 90 ? 1 : 2;
+            int offset = slot switch { EquipmentSlot.Helmet => 1, EquipmentSlot.Legs => 2, EquipmentSlot.Chest => 3, _ => 0 };
+            return level + step * offset + (level == 95 && slot == EquipmentSlot.Chest ? 1 : 0);
+        }
+
         private static void BuildHunting(SkillDefinition hunting, Dictionary<string, ItemDefinition> itemIndex)
         {
             var hunts = new List<SkillAction>();
@@ -163,7 +170,7 @@ namespace Pachari.Editor
                         var lining = HuntAnimals.Single(a => a.id == extra);
                         materials.Add(need(lining.LeatherId, lining.leather));
                     }
-                    action(leatherworking, $"leatherworking.{id}", $"Stitch {animal.leather} {piece}", level, xp, armour,
+                    action(leatherworking, $"leatherworking.{id}", $"Stitch {animal.leather} {piece}", OutfitLevel(level, slot), xp, armour,
                         "Armor", 1, materials.ToArray());
                 }
             }

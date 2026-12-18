@@ -72,7 +72,6 @@ namespace Pachari.UI
         private CampView camp;
         private VisualElement campRow;
         private Label campRowCount;
-        private bool campPreviewFull;
         private TownView town;
         private VisualElement townRow;
         private Label townRowCount;
@@ -717,7 +716,6 @@ namespace Pachari.UI
 
             profileName.text = session.ProfileName;
             localName = session.ProfileName;
-            campPreviewFull = false;
             OnOnlineSessionStarted();
             RefreshCamp();
             selected = null;
@@ -1072,18 +1070,11 @@ namespace Pachari.UI
             return row;
         }
 
-        /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you
-        /// (or, from the debug button, you and three pretend players).</summary>
+        /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you.</summary>
         private void RefreshCamp()
         {
             if (camp == null) return;
             var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true, 0) };
-            if (campPreviewFull && members.Count == 1)
-            {
-                members.Add(new CampMember("Wren", false, 1, SkillName("mining")));
-                members.Add(new CampMember("Bramble", false, 2, SkillName("fishing")));
-                members.Add(new CampMember("Ashe", false, 3, SkillName("woodworking")));
-            }
             camp.SetMembers(members);
             if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
         }

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.stone_helmet
   displayName: Forge Stone Helmet
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 1
+  requiredLevel: 2
   duration: 3
   xp: 10
   item: {fileID: 11400000, guid: eb1e34c57aa911e40be3a350a5d1843a, type: 2}

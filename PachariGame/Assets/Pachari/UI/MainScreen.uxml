@@ -58,6 +58,7 @@
                             <ui:Button name="debug-reset" text="Reset to 1" tooltip="Set this skill back to level 1 (0 XP)" class="button debug__button" />
                             <ui:Button name="debug-town-level-up" text="Level up" tooltip="Raise the selected building one level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-reset" text="Reset level" tooltip="Put the selected building back to its starting level" class="button debug__button" style="display: none;" />
+                            <ui:Button name="debug-town-max" text="Max Town" tooltip="Instantly upgrade every building to its maximum level for free" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-reset-all" text="Reset town" tooltip="Put every building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
                             <ui:Button name="debug-start-skill-event" text="Summon skill surge" tooltip="Developer test: start a temporary event for the selected skill" class="button debug__button" />

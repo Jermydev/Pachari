@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.spidersilk_cloth_hood
   displayName: Sew Spidersilk Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 70
+  requiredLevel: 72
   duration: 3
   xp: 126
   item: {fileID: 11400000, guid: 32d724471bb6a3e4d81e1fc4c7664821, type: 2}

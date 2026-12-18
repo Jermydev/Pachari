@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.voidweave_cloth_leggings
   displayName: Sew Voidweave Leggings
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 80
+  requiredLevel: 84
   duration: 3
   xp: 267
   item: {fileID: 11400000, guid: ae6de0f99b3f07b41af9e2c1a9e51df8, type: 2}

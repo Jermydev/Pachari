@@ -77,6 +77,14 @@ namespace Pachari.UI
             SetDisplay(craftingPanels, true);
 
             var recipes = selected.Actions.Where(action => action != null).ToList();
+            if (selected.Id == "smithing")
+                recipes = recipes.OrderBy(a => a.Category switch
+                {
+                    "Smelting" => 0,
+                    "Arrowheads" => 1,
+                    "Bolt Heads" => 2,
+                    _ => 3
+                }).ToList();
             RestoreSelectedCraftingRecipe(recipes);
             if (recipes.Count == 0)
             {
@@ -164,15 +172,14 @@ namespace Pachari.UI
                 if (category.Name != "Armor")
                 {
                     var group = category.Recipes;
-                    // Smelting opens with stone arrowheads; a bar says what the tab is better.
-                    var face = group.FirstOrDefault(a => category.Name == "Smelting" && a.Item != null && a.Item.Id.EndsWith("_bar")) ?? group[0];
+                    var face = group.OrderBy(a => a.RequiredLevel).First();
                     var tab = Tab(category.Name, face.Item?.Icon);
                     tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
                     void OpenCategory()
                     {
                         Highlight(stationTabs, tab);
                         SetDisplay(armorSetTabs, false);
-                        ShowRecipes(group, false);
+                        ShowRecipes(group.OrderBy(a => a.RequiredLevel).ToList(), false);
                     }
                     tab.clicked += OpenCategory;
                     stationTabs.Add(tab);
@@ -182,25 +189,26 @@ namespace Pachari.UI
 
                 // One tile per armor set: the chest piece's art, the material's name, the level.
                 var sets = new List<(Button Tile, List<SkillAction> Pieces, SkillAction Body)>();
-                foreach (var set in category.Recipes.GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key))
+                foreach (var set in category.Recipes.GroupBy(a => a.Item.RequiredSkillLevel).OrderBy(g => g.Min(a => a.RequiredLevel)))
                 {
-                    var pieces = set.OrderBy(a => a.Item.EquipmentSlot).ToList();
+                    var pieces = set.OrderBy(a => a.RequiredLevel).ThenBy(a => a.Item.EquipmentSlot).ToList();
                     var body = pieces.FirstOrDefault(p => p.Item.EquipmentSlot == EquipmentSlot.Chest) ?? pieces[0];
                     string name = body.Ingredients.FirstOrDefault().item?.DisplayName ?? body.Item.DisplayName;
                     foreach (var suffix in new[] { " Bar", " Leather", " Cloth" })
                         if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
-                    bool unlocked = body.IsUnlocked(playerSkills);
-                    var tile = Tab(unlocked ? name : "???", unlocked ? body.Item?.Icon : null, "armor-tier");
-                    if (unlocked && SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, body.Item);
-                    tile.EnableInClassList("armor-tier--locked", !body.IsUnlocked(playerSkills));
-                    var gate = new Label($"Lv {body.RequiredLevel}") { pickingMode = PickingMode.Ignore };
+                    var first = pieces[0];
+                    bool unlocked = first.IsUnlocked(playerSkills);
+                    var tile = Tab(unlocked ? name : "???", unlocked ? (body.IsUnlocked(playerSkills) ? body : first).Item?.Icon : null, "armor-tier");
+                    if (unlocked && SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, first.Item);
+                    tile.EnableInClassList("armor-tier--locked", !unlocked);
+                    var gate = new Label($"Lv {first.RequiredLevel}") { pickingMode = PickingMode.Ignore };
                     gate.AddToClassList("armor-tier__level");
                     tile.Add(gate);
                     tile.tooltip = unlocked
-                        ? $"{name} · {selected.DisplayName} {body.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard"
-                        : $"Unlocks at {selected.DisplayName} level {body.RequiredLevel}";
+                        ? $"{name} · {selected.DisplayName} {first.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard"
+                        : $"Unlocks at {selected.DisplayName} level {first.RequiredLevel}";
                     armorSetTabs.Add(tile);
-                    sets.Add((tile, pieces, body));
+                    sets.Add((tile, pieces, first));
                 }
                 if (sets.Count == 0) continue;
 

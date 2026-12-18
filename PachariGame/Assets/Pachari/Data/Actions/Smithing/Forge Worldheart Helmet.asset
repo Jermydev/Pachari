@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.worldheart_helmet
   displayName: Forge Worldheart Helmet
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 95
+  requiredLevel: 96
   duration: 3
   xp: 310
   item: {fileID: 11400000, guid: aba12fda89057c5429931105c296779e, type: 2}

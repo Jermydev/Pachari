@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.spidersilk_cloth_leggings
   displayName: Sew Spidersilk Leggings
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 70
+  requiredLevel: 74
   duration: 3
   xp: 189
   item: {fileID: 11400000, guid: 9a1fac5801767814889986b0f3d25e7e, type: 2}

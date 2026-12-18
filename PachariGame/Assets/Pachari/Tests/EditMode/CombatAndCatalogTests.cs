@@ -96,6 +96,123 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void FullSetsAreIndependentAndRequireAllFourMatchingPieces()
+        {
+            var session = GameSession.CreateNew(-1, "Sets", System.DateTime.UtcNow, database);
+            var gear = session.Equipment;
+            var pieces = database.AllItems.Where(i => i.ArmourStyle != null).ToList();
+            Assert.IsFalse(pieces.Any(i => i.RequiredSkillLevel < 50 && SmithingArmourSet.ForPiece(i.Id) != null));
+            var groups = pieces.GroupBy(i => SmithingArmourSet.ForPiece(i.Id)).Where(g => g.Key != null).ToArray();
+            Assert.AreEqual(17, groups.Length);
+            foreach (var group in groups)
+            {
+                var set = group.Key;
+                Assert.AreEqual(4, group.Count(), set.Name);
+                int worn = 0;
+                foreach (var item in group)
+                {
+                    Assert.AreEqual(item.ArmourStyle, set.Style);
+                    session.Inventory.Add(item.Id, 1);
+                    Assert.IsTrue(gear.TryEquip(set.Style, item.EquipmentSlot, item, session.Inventory, 99), item.Id);
+                    Assert.AreEqual(++worn, set.CountWorn(gear));
+                    Assert.AreEqual(worn == 4 ? set : null, session.Combat.SetFor(set.Style));
+                }
+                Assert.IsTrue(gear.Unequip(set.Style, EquipmentSlot.Legs, session.Inventory));
+                Assert.IsNull(session.Combat.SetFor(set.Style));
+                Assert.IsTrue(gear.TryEquip(set.Style, EquipmentSlot.Legs, group.Single(i => i.EquipmentSlot == EquipmentSlot.Legs), session.Inventory, 99));
+            }
+            foreach (var style in new[] { "melee", "magic", "ranged" })
+                Assert.AreEqual(style, session.Combat.SetFor(style).Style);
+        }
+
+        [Test]
+        public void RelicsConsumeOnlyBankedCopiesAndRemainSkillSpecific()
+        {
+            var recipes = database.Get("smithing").Actions.Where(a => a.Category == "Relics").ToList();
+            Assert.AreEqual(10, recipes.Count);
+            var enemies = database.CombatAreas.SelectMany(a => a.Enemies).ToList();
+            foreach (var recipe in recipes)
+            {
+                var ingredient = recipe.Ingredients.Single();
+                var original = ingredient.item;
+                var elite = recipe.Item;
+                Assert.AreEqual(100, ingredient.quantity);
+                Assert.IsNotNull(original.Icon);
+                Assert.IsNotNull(elite.Icon);
+                Assert.AreNotEqual(original.Icon, elite.Icon);
+                Assert.IsTrue(elite.Fits(original.EquipmentSkillId, original.EquipmentSlot));
+                Assert.Greater(elite.SkillXpBonusPercent, original.SkillXpBonusPercent);
+                Assert.AreEqual(1, enemies.SelectMany(e => e.Drops).Count(d => d.Item == original));
+                Assert.IsFalse(enemies.SelectMany(e => e.Drops).Any(d => d.Item == elite));
+                var session = GameSession.CreateNew(-1, "Forge", System.DateTime.UtcNow, database);
+                session.Skills.SetXp("smithing", XpTable.MaxXp);
+                session.Inventory.Add(original.Id, 100);
+                Assert.IsTrue(session.Equipment.TryEquip(original.EquipmentSkillId, original.EquipmentSlot, original, session.Inventory, 99));
+                Assert.IsFalse(session.Runner.TryStart(recipe));
+                session.Inventory.Add(original.Id, 1);
+                Assert.IsTrue(session.Runner.TryStart(recipe));
+                session.Runner.Tick(10);
+                Assert.AreEqual(1, session.Inventory.Count(elite.Id));
+                Assert.AreEqual(0, session.Inventory.Count(original.Id));
+                Assert.AreEqual(original.Id, session.Equipment.GetItemId(original.EquipmentSkillId, original.EquipmentSlot));
+            }
+        }
+
+        [Test]
+        public void KilnheartIsExclusiveAndBeatsSteel()
+        {
+            var blade = database.FindItem("kilnblade");
+            Assert.IsNotNull(blade.Icon);
+            Assert.AreEqual(30, blade.RequiredSkillLevel);
+            Assert.Greater(blade.CombatPower, database.FindItem("steel_sword").CombatPower);
+            Assert.IsNull(database.FindSourceAction(blade.Id));
+            Assert.IsFalse(database.CombatAreas.SelectMany(a => a.Enemies).SelectMany(e => e.Drops).Any(d => d.Item == blade));
+            var dungeon = database.Dungeons.Single(d => d.ChestDrops.Any(t => t.Item == blade));
+            Assert.AreEqual(1, Enumerable.Range(0, 100).Count(ticket => dungeon.RewardAt(ticket).Item == blade));
+        }
+
+        [Test]
+        public void PeddlerRollsNearEachSkillAndNeverSellsHuntPrizes()
+        {
+            var session = GameSession.CreateNew(-1, "Peddler", System.DateTime.UtcNow, database);
+            var restricted = database.CombatAreas.SelectMany(a => a.Enemies).SelectMany(e => e.Drops)
+                .Concat(database.Dungeons.SelectMany(d => d.ChestDrops)).Where(d => d.Item.IsEquipment).Select(d => d.Item).ToHashSet();
+            var previous = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(613);
+                foreach (int level in new[] { 1, 15, 30, 50, 75, 95, 99, 0 })
+                {
+                    foreach (var skill in database.Skills)
+                        session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level == 0 ? (skill.Id == "mining" ? 95 : 1) : level));
+                    var seen = new HashSet<string>();
+                    for (int roll = 0; roll < 25; roll++)
+                    {
+                        session.Merchant.ForceAppear();
+                        var offers = session.Merchant.Offers;
+                        Assert.AreEqual(3, offers.Select(o => o.Item.Id).Distinct().Count());
+                        foreach (var offer in offers)
+                        {
+                            var item = offer.Item;
+                            seen.Add(item.Id);
+                            Assert.IsFalse(restricted.Contains(item) || item.Id.StartsWith("elite_"));
+                            if (item.IsEquipment)
+                            {
+                                int current = item.EquipmentSkillId == "combat" ? session.Combat.CombatLevel : session.Skills.GetLevel(item.EquipmentSkillId);
+                                Assert.LessOrEqual(System.Math.Abs(current - item.RequiredSkillLevel), 5, item.Id);
+                            }
+                            else Assert.IsTrue(database.Skills.Any(s => s.Actions.Any(a => a.Item == item &&
+                                System.Math.Abs(session.Skills.GetLevel(s.Id) - a.RequiredLevel) <= 5)), item.Id);
+                        }
+                    }
+                    Assert.Greater(seen.Count, 3);
+                }
+            }
+            finally { UnityEngine.Random.state = previous; }
+        }
+
+
+        [Test]
         public void BankCanLookUpEveryItemByItsId()
         {
             // The bank shows an item by looking its id up. Seeds, crops, gear and combat loot have
@@ -316,7 +433,19 @@ namespace Pachari.Tests
         public void EveryItemCanBeObtained()
         {
             var session = GameSession.CreateNew(-1, "Sources", System.DateTime.UtcNow, database);
-            session.Merchant.ForceAppear();
+            var merchantItems = new HashSet<ItemDefinition>();
+            var state = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(215);
+                session.Skills.SetXp("melee", XpTable.XpForLevel(30));
+                for (int roll = 0; roll < 100; roll++)
+                {
+                    session.Merchant.ForceAppear();
+                    merchantItems.UnionWith(session.Merchant.Offers.Select(o => o.Item));
+                }
+            }
+            finally { UnityEngine.Random.state = state; }
             var enemies = database.CombatAreas.SelectMany(a => a.Enemies)
                 .Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)));
             var crops = database.Skills.SelectMany(s => s.Crops);
@@ -326,7 +455,7 @@ namespace Pachari.Tests
                 .Concat(enemies.SelectMany(e => e.Drops).Select(d => d.Item))
                 .Concat(database.Dungeons.SelectMany(d => d.ChestDrops.Select(x => x.Item).Append(d.Chest)))
                 .Concat(ShopCatalog.GetOffers(database).Select(o => o.Item))
-                .Concat(session.Merchant.Offers.Select(o => o.Item))
+                .Concat(merchantItems)
                 .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
                 .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
@@ -346,7 +475,18 @@ namespace Pachari.Tests
             var charm = database.FindItem("gloamward_charm");
             Assert.IsNotNull(charm, "The merchant-only charm must be in the item catalog.");
             Assert.IsTrue(charm.Fits("combat", EquipmentSlot.Charm));
-            session.Merchant.ForceAppear();
+            session.Skills.SetXp("melee", XpTable.XpForLevel(30));
+            var prior = UnityEngine.Random.state;
+            UnityEngine.Random.InitState(215);
+            try
+            {
+                for (int roll = 0; roll < 200; roll++)
+                {
+                    session.Merchant.ForceAppear();
+                    if (session.Merchant.Offers.Any(o => o.Item == charm)) break;
+                }
+            }
+            finally { UnityEngine.Random.state = prior; }
 
             Assert.IsTrue(session.Merchant.TryPurchase(charm.Id, session));
             Assert.AreEqual(625_000, session.Gold);

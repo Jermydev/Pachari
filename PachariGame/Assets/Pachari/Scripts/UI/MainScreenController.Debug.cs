@@ -20,6 +20,7 @@ namespace Pachari.UI
         {
             var tools = root.Q("debug-tools");
             var campFill = root.Q<Button>("camp-debug-fill");
+            campFill.style.display = DisplayStyle.None;
             debugSkillsPanel = root.Q("debug-skills-panel");
             debugSkillsButton = root.Q<Button>("debug-skills-button");
             if (!Debug.isDebugBuild)
@@ -37,13 +38,7 @@ namespace Pachari.UI
                     SetDebugSkillsOpen(!IsDebugSkillsOpen);
                     if (IsDebugSkillsOpen) SetSoundPanelOpen(false);
                 };
-            // Lobbies don't exist yet: preview what a full camp looks like.
-            campFill.clicked += () =>
-            {
-                campPreviewFull = !campPreviewFull;
-                campFill.text = campPreviewFull ? "Just me" : "Preview full camp";
-                RefreshCamp();
-            };
+
             root.Q<Button>("debug-add-small").clicked += () => AddToSelected(100);
             root.Q<Button>("debug-add-large").clicked += () => AddToSelected(10_000);
             root.Q<Button>("debug-max").clicked += () => AddToSelected(XpTable.MaxXp);
@@ -52,6 +47,8 @@ namespace Pachari.UI
             if (debugSpawnMerchantButton != null) debugSpawnMerchantButton.clicked += SummonMerchant;
             debugTownLevelUp = root.Q<Button>("debug-town-level-up");
             debugTownReset = root.Q<Button>("debug-town-reset");
+            debugTownMax = root.Q<Button>("debug-town-max");
+            if (debugTownMax != null) debugTownMax.clicked += MaxTown;
             debugTownResetAll = root.Q<Button>("debug-town-reset-all");
             if (debugTownLevelUp != null) debugTownLevelUp.clicked += LevelUpSelectedBuilding;
             if (debugTownReset != null) debugTownReset.clicked += ResetSelectedBuilding;
@@ -83,10 +80,19 @@ namespace Pachari.UI
         private SkillDefinition debugSkill;
         private Label debugTitle;
         private VisualElement debugRow;
-        private Button debugTownLevelUp, debugTownReset, debugTownResetAll, debugFishingRodsButton;
+        private Button debugTownLevelUp, debugTownReset, debugTownResetAll, debugTownMax, debugFishingRodsButton;
+
+        private void MaxTown()
+        {
+            var town = currentSession?.Town;
+            if (town == null) return;
+            foreach (var building in TownCatalog.Buildings)
+                town.SetLevel(building.Id, TownCatalog.MaxLevel);
+            RefreshDebugTools();
+        }
 
         private bool IsTownDebugButton(Button button) =>
-            button == debugTownLevelUp || button == debugTownReset || button == debugTownResetAll;
+            button == debugTownLevelUp || button == debugTownReset || button == debugTownResetAll || button == debugTownMax;
 
         private void RefreshDebugTools()
         {
@@ -108,6 +114,7 @@ namespace Pachari.UI
                 debugTownLevelUp?.SetEnabled(building != null && state != null && level < TownCatalog.MaxLevel);
                 debugTownReset?.SetEnabled(building != null && state != null && level != building.StartLevel);
                 debugTownResetAll?.SetEnabled(state != null);
+                debugTownMax?.SetEnabled(state != null);
                 return;
             }
 

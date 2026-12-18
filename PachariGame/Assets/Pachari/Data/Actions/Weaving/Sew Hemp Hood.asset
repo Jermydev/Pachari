@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.hemp_cloth_hood
   displayName: Sew Hemp Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 20
+  requiredLevel: 22
   duration: 3
   xp: 24
   item: {fileID: 11400000, guid: 3ae2763389e81384fabc4198091873c4, type: 2}

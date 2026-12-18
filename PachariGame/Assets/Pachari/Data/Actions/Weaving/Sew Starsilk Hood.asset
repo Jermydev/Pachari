@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.starsilk_cloth_hood
   displayName: Sew Starsilk Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 90
+  requiredLevel: 91
   duration: 3
   xp: 234
   item: {fileID: 11400000, guid: e8b86d4964a4bef499bf41992feec586, type: 2}

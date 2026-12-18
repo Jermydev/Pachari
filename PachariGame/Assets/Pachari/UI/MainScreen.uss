@@ -434,11 +434,11 @@
     bottom: 0;
 }
 .profile-screen__backdrop {
-    background-image: url("../Art/Camp/camp_bg.png");
+    background-image: url("../Art/Camp/title_clearing.png");
     -unity-background-scale-mode: stretch-to-fill;
 }
 .profile-screen__shade {
-    background-color: rgba(8, 11, 15, 0.38);
+    background-color: rgba(8, 11, 15, 0.10);
 }
 .profile-screen__frame {
     left: 18px;
@@ -1761,11 +1761,11 @@
     padding: 2px 8px;
     font-size: 13px;
     -unity-font-style: bold;
-    color: rgb(238, 228, 199);
-    background-color: rgba(14, 15, 21, 0.78);
+    color: rgb(255, 224, 171);
+    background-color: rgba(23, 18, 20, 0.90);
     border-width: 1px;
-    border-color: rgba(223, 213, 183, 0.35);
-    border-radius: 4px;
+    border-color: rgba(216, 158, 83, 0.7);
+    border-radius: 2px;
     white-space: nowrap;
 }
 .town-tag--left {
@@ -1787,9 +1787,9 @@
     width: 280px;
     padding: 14px 16px;
     border-width: 1px;
-    border-color: rgba(223, 213, 183, 0.35);
-    border-radius: 8px;
-    background-color: rgb(17, 20, 24);
+    border-color: rgba(216, 158, 83, 0.7);
+    border-radius: 3px;
+    background-color: rgb(25, 21, 24);
 }
 .town-info__hint {
     font-size: 16px;
@@ -7098,3 +7098,5 @@
 /* Narrow enough for a tab per skill to fit beside the skill list. */
 .bank__tab { flex-shrink: 0; height: 32px; margin-right: 3px; padding-left: 8px; padding-right: 8px; }
 .bank__tab--active { background-color: rgb(67, 51, 32); border-color: rgb(213, 166, 83); color: rgb(255, 222, 162); }
+
+

@@ -106,6 +106,12 @@ namespace Pachari.Tests
             foreach (var action in weapons)
             {
                 int level = action.RequiredLevel;
+                if (action.Category == "Swords")
+                {
+                    var source = database.FindSourceAction(action.Ingredients[0].item.Id);
+                    Assert.AreEqual(action.Item.Id == "stone_sword" ? 1 : source.RequiredLevel + 2, level, action.Id);
+                    continue;
+                }
                 bool crossbowStart = action.Category is "Crossbows" or "Bolts" && level == 5;
                 // Worldheart and Starwood gear comes with its ore and logs at 95.
                 Assert.IsTrue(level == 1 || level == 95 || level % 10 == 0 || crossbowStart,

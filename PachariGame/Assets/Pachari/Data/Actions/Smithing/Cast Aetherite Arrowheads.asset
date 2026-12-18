@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.aetherite_arrowheads
   displayName: Cast Aetherite Arrowheads
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 90
+  requiredLevel: 91
   duration: 3
   xp: 117
   item: {fileID: 11400000, guid: d90f9c1b59d04064e9440fd4d2859ba2, type: 2}
@@ -25,7 +25,7 @@ MonoBehaviour:
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Smelting
+  category: Arrowheads
   requiredToolTier: 0
   byproducts: []
   catchesFromTool: 0

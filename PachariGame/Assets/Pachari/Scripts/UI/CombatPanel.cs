@@ -633,7 +633,11 @@ namespace Pachari.UI
             string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
-            combatEquipmentHeading.text = $"{ItemDefinition.ClassName(style).ToUpperInvariant()} EQUIPMENT";
+            var set = combat.SetFor(style);
+            combatEquipmentHeading.text = set == null
+                ? $"{ItemDefinition.ClassName(style).ToUpperInvariant()} EQUIPMENT"
+                : $"{set.Name.ToUpperInvariant()}  4/4";
+            combatEquipmentHeading.tooltip = set == null ? "" : $"{set.Name} set · {set.Effect}";
 
             ItemHoverEnded?.Invoke();
             combatEquipmentSlots.Clear();
@@ -739,7 +743,7 @@ namespace Pachari.UI
             var candidates = slot == EquipmentSlot.Potion
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
-                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && (!shield || item.Id == "defence_tool_kit") && combat.GetItemCount(item.Id) > 0)
+                : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && (!shield || item.EquipmentSkillId == "defence") && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {

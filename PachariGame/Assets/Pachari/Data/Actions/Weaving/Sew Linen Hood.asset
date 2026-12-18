@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.linen_cloth_hood
   displayName: Sew Linen Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 10
+  requiredLevel: 12
   duration: 3
   xp: 15
   item: {fileID: 11400000, guid: 24a0b6aad64b97648b48697a1439fd6e, type: 2}

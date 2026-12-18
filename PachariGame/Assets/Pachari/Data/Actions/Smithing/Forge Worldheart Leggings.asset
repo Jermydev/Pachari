@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.worldheart_leggings
   displayName: Forge Worldheart Leggings
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 95
+  requiredLevel: 97
   duration: 3
   xp: 310
   item: {fileID: 11400000, guid: 17a6432de07020b469a3ec45e7e20a0f, type: 2}

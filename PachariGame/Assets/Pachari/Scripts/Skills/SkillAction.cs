@@ -85,7 +85,20 @@ namespace Pachari.Skills
         public int RequiredLevel => requiredLevel;
         public int RequiredToolTier => Mathf.Max(0, requiredToolTier);
         public float Duration => duration;
-        public int Xp => xp;
+        public int Xp
+        {
+            get
+            {
+                if (xp <= 0 || skill == null || skill.Group != SkillGroup.Crafting || requiredLevel <= 30)
+                    return xp;
+                // Keep early recipes intact. Reward components as well as finished goods.
+                double effort = 0;
+                foreach (var input in Ingredients) effort += input.quantity;
+                double weight = 1 + Math.Min(12, effort - 1) * .18;
+                double curve = 1.25 * (Math.Pow(1.14, requiredLevel - 30) - 1);
+                return xp + (int)Math.Round(curve * weight);
+            }
+        }
         public ItemDefinition Item => item;
         public int Quantity => quantity;
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();

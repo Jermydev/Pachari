@@ -119,7 +119,7 @@ namespace Pachari.Editor
                     // The finest robe is trimmed with silk from the Abyss Weaver.
                     if (robe && fabric == "Starsilk" && itemIndex.TryGetValue("rift_silk", out var riftSilk))
                         materials.Add(new RecipeIngredient(riftSilk, 2));
-                    action(weaving, $"weaving.{id}", $"Sew {name}", armourLevel,
+                    action(weaving, $"weaving.{id}", $"Sew {name}", OutfitLevel(armourLevel, armour.EquipmentSlot),
                         Mathf.RoundToInt(CraftXpAt(tier) * xpHalves / 2f), armour, "Armor", 1, materials.ToArray());
                 }
             }

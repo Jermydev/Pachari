@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.cotton_cloth_leggings
   displayName: Sew Cotton Leggings
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 1
+  requiredLevel: 5
   duration: 3
   xp: 15
   item: {fileID: 11400000, guid: fc3cee8a357c0824b863600ff194f145, type: 2}

@@ -110,9 +110,12 @@ namespace Pachari.Game
         public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && !state.claimed && state.progress >= q.Goal);
 
+        private int RequirementLevel(string id) =>
+            id == "combat" ? CombatManager.CombatLevelFor(skills) : skills.GetLevel(id);
+
         public bool IsUnlocked(QuestDefinition quest) => quest != null && IsActOpen(quest) &&
             PrerequisiteClaimed(quest) && (string.IsNullOrEmpty(quest.RequiredSkillId) ||
-            skills.GetLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel);
+            RequirementLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel);
 
         public string UnlockReason(QuestDefinition quest)
         {
@@ -123,9 +126,9 @@ namespace Pachari.Game
                 var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
                 return prerequisite == null ? "Complete the preceding contract." : $"Complete: {prerequisite.Title}";
             }
-            if (!string.IsNullOrEmpty(quest.RequiredSkillId) && skills.GetLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
+            if (!string.IsNullOrEmpty(quest.RequiredSkillId) && RequirementLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
             {
-                string name = database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
+                string name = quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
                 return $"Requires {name} level {quest.RequiredSkillLevel}";
             }
             return "Available to accept";
@@ -361,7 +364,7 @@ namespace Pachari.Game
             Add(new QuestDefinition("quest.act2.stormglass-finale", "The Stormglass Warden",
                 "The frontier warden has rallied every remaining foe. Defeat 80 enemies and reach combat level 30 to secure the road.",
                 QuestObjectiveKind.EnemyDefeats, null, 80, 1200, "melee", 6000, 2, act2, act2, 6,
-                "quest.act2.clear-the-highway", requiredSkillId: "melee", requiredSkillLevel: 30,
+                "quest.act2.clear-the-highway", requiredSkillId: "combat", requiredSkillLevel: 30,
                 isActFinal: true, itemRewards: new[] { R(20, "iron_bar"), R(12, "large_health_potion") },
                 actGoldReward: 1800, actXpSkillId: "defence", actXpReward: 5000,
                 actItemRewards: new[] { R(3, "crystal_shard"), R(1, "moonfang_blade") }));

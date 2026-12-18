@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.voidweave_cloth_hood
   displayName: Sew Voidweave Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 80
+  requiredLevel: 82
   duration: 3
   xp: 178
   item: {fileID: 11400000, guid: 9bceb426ebb28504eb56d39ebf25803f, type: 2}

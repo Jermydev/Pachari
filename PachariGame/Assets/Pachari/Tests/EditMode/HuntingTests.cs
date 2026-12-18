@@ -36,7 +36,7 @@ namespace Pachari.Tests
             Assert.AreEqual(25, hunting.Actions.Count);
             Assert.AreEqual(95, hunting.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(45, leatherworking.Actions.Count, "44 armour pieces and the Sunstone Pendant");
-            Assert.AreEqual(95, leatherworking.Actions.Max(a => a.RequiredLevel));
+            Assert.AreEqual(99, leatherworking.Actions.Max(a => a.RequiredLevel));
             Assert.AreEqual(99, XpTable.MaxLevel, "both skills cap at 99 like every other skill");
         }
 
@@ -82,13 +82,15 @@ namespace Pachari.Tests
                 .Where(a => a.Category == category && a.Item.Id != "sunflare_arrows").OrderBy(a => a.RequiredLevel).ToList();
             var heads = database.Get("smithing").Actions.Where(a => a.Item.Id.EndsWith(headSuffix)).OrderBy(a => a.RequiredLevel).ToList();
             CollectionAssert.AreEqual(tiers, ammo.Select(a => a.RequiredLevel).ToArray());
-            CollectionAssert.AreEqual(tiers, heads.Select(a => a.RequiredLevel).ToArray());
+            CollectionAssert.AreEqual(headSuffix.EndsWith("arrowheads")
+                ? new[] { 1, 6, 21, 28, 36, 43, 58, 66, 81, 91, 96 }
+                : new[] { 4, 8, 23, 30, 38, 45, 60, 68, 83, 93, 98 }, heads.Select(a => a.RequiredLevel).ToArray());
             var trees = database.Get("woodcutting").Actions;
             var sourceTrees = new System.Collections.Generic.List<string>();
             for (int i = 0; i < ammo.Count; i++)
             {
                 string name = ammo[i].DisplayName;
-                Assert.AreEqual("Smelting", heads[i].Category, heads[i].DisplayName);
+                Assert.AreEqual(headSuffix.EndsWith("arrowheads") ? "Arrowheads" : "Bolt Heads", heads[i].Category, heads[i].DisplayName);
                 Assert.IsNotNull(heads[i].Item.Icon, heads[i].DisplayName);
                 Assert.AreEqual(3, ammo[i].Ingredients.Count, name);
                 Assert.IsTrue(ammo[i].Ingredients.Any(p => p.item.Id.EndsWith("_feather")), $"{name} uses no feather");
@@ -141,7 +143,9 @@ namespace Pachari.Tests
             var defence = database.Get(skill).Actions.Where(a => a.Item.EquipmentSkillId == "defence").ToList();
             // Shields go in Defence's tool slot and sit beside the armour sets, not in them.
             var shields = defence.Where(a => a.Item.EquipmentSlot == EquipmentSlot.Tool).ToList();
-            foreach (var shield in shields)
+            var forged = shields.Where(a => a.Category != "Relics").ToList();
+            if (skill == "smithing") Assert.AreEqual(2, shields.Count - forged.Count);
+            foreach (var shield in forged)
             {
                 Assert.AreEqual("Shields", shield.Category, shield.Id);
                 Assert.LessOrEqual(shield.Item.RequiredSkillLevel, shield.RequiredLevel, shield.Id + ": wearable once it can be made");
@@ -150,13 +154,19 @@ namespace Pachari.Tests
                 foreach (var need in shield.Ingredients)
                     Assert.LessOrEqual(database.FindSourceAction(need.item.Id)?.RequiredLevel ?? int.MaxValue, shield.RequiredLevel, shield.Id + " needs " + need.item.Id);
             }
-            var sets = defence.Except(shields).GroupBy(a => a.RequiredLevel).OrderBy(g => g.Key).ToArray();
+            if (skill == "smithing") Assert.AreEqual(10, forged.Count);
+            var sets = defence.Except(shields).GroupBy(a => a.Item.RequiredSkillLevel).OrderBy(g => g.Key).ToArray();
             CollectionAssert.AreEqual(new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 }, sets.Select(g => g.Key));
             int lastGuard = 0;
             foreach (var set in sets)
             {
                 CollectionAssert.AreEquivalent(new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots },
                     set.Select(a => a.Item.EquipmentSlot), $"Level {set.Key}");
+                if (skill == "smithing")
+                    CollectionAssert.AreEqual(new[] { EquipmentSlot.Boots, EquipmentSlot.Helmet, EquipmentSlot.Legs, EquipmentSlot.Chest },
+                        set.OrderBy(a => a.RequiredLevel).Select(a => a.Item.EquipmentSlot).ToArray());
+                if (skill == "leatherworking")
+                    Assert.AreEqual(4, set.Select(a => a.RequiredLevel).Distinct().Count(), "Four separate leather unlocks");
                 int guard = set.Sum(a => a.Item.CombatGuard);
                 Assert.Greater(guard, lastGuard, $"Level {set.Key}");
                 lastGuard = guard;
@@ -170,7 +180,7 @@ namespace Pachari.Tests
                     {
                         var source = database.FindSourceAction(need.item.Id);
                         Assert.IsNotNull(source, need.item.Id);
-                        Assert.LessOrEqual(source.RequiredLevel, set.Key, recipe.Id + " needs " + need.item.Id);
+                        Assert.LessOrEqual(source.RequiredLevel, recipe.RequiredLevel, recipe.Id + " needs " + need.item.Id);
                     }
                 }
             }
@@ -185,7 +195,12 @@ namespace Pachari.Tests
             Assert.AreEqual(95, mine.RequiredLevel);
             foreach (var item in database.AllItems.Where(i => i.Id.StartsWith("worldheart_")))
             {
-                Assert.AreEqual(95, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
+                int expected = item.Id switch {
+                    "worldheart_helmet" or "worldheart_arrowheads" => 96,
+                    "worldheart_leggings" or "worldheart_sword" => 97,
+                    "worldheart_bolt_heads" or "worldheart_shield" => 98,
+                    "worldheart_chestplate" => 99, _ => 95 };
+                Assert.AreEqual(expected, database.FindSourceAction(item.Id).RequiredLevel, item.Id);
                 if (item.IsEquipment) Assert.AreEqual(95, item.RequiredSkillLevel, item.Id);
             }
             foreach (string piece in new[] { "helmet", "chestplate", "leggings", "boots" })

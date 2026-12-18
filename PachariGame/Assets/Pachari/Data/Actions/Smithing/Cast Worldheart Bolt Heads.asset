@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smithing.worldheart_bolt_heads
   displayName: Cast Worldheart Bolt Heads
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
-  requiredLevel: 95
+  requiredLevel: 98
   duration: 3
   xp: 180
   item: {fileID: 11400000, guid: fb211fe00187a884cae5e7f1a12f76b1, type: 2}
@@ -25,7 +25,7 @@ MonoBehaviour:
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Smelting
+  category: Bolt Heads
   requiredToolTier: 0
   byproducts: []
   catchesFromTool: 0

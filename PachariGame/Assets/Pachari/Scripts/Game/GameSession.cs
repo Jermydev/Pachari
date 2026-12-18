@@ -54,7 +54,7 @@ namespace Pachari.Game
                 ExtraXpBonusPercent, MasterySpeedBonusPercent, ExtraYieldBonusPercent); // a surge speeds up growing crops itself
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner,
                 ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor);
-            Merchant = new TravelingMerchant(database);
+            Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
             Farming.Harvested += Quests.RecordItemProduced;
             Runner.Completed += Quests.RecordAction;

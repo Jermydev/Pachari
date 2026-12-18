@@ -120,7 +120,7 @@ namespace Pachari.Editor
             new("Starwood", "starwood_logs", "worldheart_bar", 95),
         };
 
-        // Arrows and bolts: each tier's heads are cast in Smelting (from stone, then the tier's bar)
+        // Arrows and bolts: each tier's heads are cast in separate Smithing tabs (from stone, then the tier's bar)
         // and fletched onto sticks from that tier's tree, a different tree for each of the eleven.
         // Cedar's second stick, Silverleaf, goes into the Frontier's Sunflare Arrows.
         private static readonly (int level, string head, string source, string sourceName, string stick, string arrowId, string boltId)[] ArrowTiers =
@@ -177,7 +177,7 @@ namespace Pachari.Editor
             BuildBars(smith, Item, Action, Need);
             BuildHeads(smith, Item, Action, Need);
             BuildSmithingGear(smith, Gear, Item, Action, Need);
-            Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", 20, 19,
+            Action(smith, "smithing.bulwark_shield", "Forge Bulwark Shield", 23, 19,
                 itemIndex["defence_tool_kit"], "Shields", 1, Need("iron_bar", "Iron Bar", 4));
             BuildJewellery(smith, itemIndex, Action, Need);
             BuildWoodworking(woodworking, Gear, Item, Action, Need);
@@ -249,8 +249,8 @@ namespace Pachari.Editor
                 string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
                 string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
                 var heads = item(id, name, top ? 9 : 1 + i / 6);
-                action(smith, $"smithing.{id}", $"Cast {name}", bolt ? BoltLevel(tier.level) : tier.level,
-                    top ? 180 : (CraftXp[i] + 1) / 2, heads, "Smelting", top ? 25 : 15, need(tier.source, tier.sourceName));
+                action(smith, $"smithing.{id}", $"Cast {name}", ForgeLevel(tier.head, bolt ? "Bolt Heads" : "Arrowheads"),
+                    top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15, need(tier.source, tier.sourceName));
             }
         }
 
@@ -307,6 +307,21 @@ namespace Pachari.Editor
             return action.Category == "Armor" || action.Category.EndsWith(" Gear", StringComparison.Ordinal);
         }
 
+        // Forge unlocks follow the bar. Equipping still uses the combat tier.
+        private static int ForgeLevel(string metal, string part)
+        {
+            if (metal == "Stone") return part switch { "Helmet" => 2, "Leggings" => 3, "Chestplate" or "Bolt Heads" => 4, _ => 1 };
+            int start = SmithingBars.First(b => b.name == metal).level;
+            return start + (part switch
+            {
+                "Helmet" or "Arrowheads" => 1,
+                "Leggings" or "Sword" => 2,
+                "Bolt Heads" => 3,
+                "Chestplate" => 4,
+                _ => 0
+            });
+        }
+
         private static void BuildSmithingGear(SkillDefinition smith,
             GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
         {
@@ -345,7 +360,7 @@ namespace Pachari.Editor
                     string actionId = $"smithing.{id}";
                     string actionName = p == 4 ? $"Forge {tier.name} Sword" : $"Forge {display}";
                     int xp = CraftXp[Math.Min(index, CraftXp.Length - 1)] * (p == 1 ? 3 : p == 4 ? 2 : 1);
-                    action(smith, actionId, actionName, unlock, xp, output, p == 4 ? "Swords" : "Armor", 1, recipe);
+                    action(smith, actionId, actionName, ForgeLevel(tier.name, pieces[p]), xp, output, p == 4 ? "Swords" : "Armor", 1, recipe);
                 }
             }
 
@@ -358,7 +373,7 @@ namespace Pachari.Editor
             foreach (var tool in tools)
             {
                 var output = gear(tool.Item1, tool.Item2, tool.Item3, tool.Item4, tool.Item5, 0, 0, 32);
-                action(smith, $"smithing.{tool.Item1}", $"Forge {tool.Item2}", tool.Item5, 48, output, "Tools", 1,
+                action(smith, $"smithing.{tool.Item1}", $"Forge {tool.Item2}", tool.Item1 switch { "iron_pickaxe" => 25, "iron_hatchet" => 26, _ => 24 }, 48, output, "Tools", 1,
                     need(tool.Item6, "Iron Bar", tool.Item7));
             }
         }
@@ -469,7 +484,7 @@ namespace Pachari.Editor
         {
             string[] order = skillId switch
             {
-                "smithing" => new[] { "Smelting", "Armor", "Swords", "Shields", "Necklaces", "Rings", "Tools" },
+                "smithing" => new[] { "Smelting", "Arrowheads", "Bolt Heads", "Armor", "Swords", "Shields", "Necklaces", "Rings", "Tools" },
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
                 "leatherworking" => new[] { "Armor", "Charms" },
                 "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },

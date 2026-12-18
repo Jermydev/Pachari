@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.linen_cloth_robe
   displayName: Sew Linen Robe
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 10
+  requiredLevel: 16
   duration: 3
   xp: 30
   item: {fileID: 11400000, guid: 30251965e60e4f1409a0535a512e983b, type: 2}

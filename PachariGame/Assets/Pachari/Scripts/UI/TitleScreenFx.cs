@@ -135,7 +135,7 @@ namespace Pachari.UI
             var vignette = Layer("title-fx__vignette", Dithered(640, 360, (u, v) =>
             {
                 float d = Mathf.Sqrt(u * u + v * v) / 1.42f;
-                return Mathf.Clamp01((d - 0.42f) / 0.58f) * 0.75f;
+                return Mathf.Clamp01((d - 0.42f) / 0.58f) * 0.46f;
             }, new Color32(4, 5, 8, 255), 12));
             screen.Insert(screen.IndexOf(content), vignette);
 
@@ -149,7 +149,7 @@ namespace Pachari.UI
             // CRT: fine scanlines over everything, and a faint bright band rolling down.
             var scanTex = Track(new Texture2D(1, 2, TextureFormat.RGBA32, false)
                 { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat });
-            scanTex.SetPixels32(new[] { new Color32(0, 0, 0, 70), new Color32(0, 0, 0, 0) });
+            scanTex.SetPixels32(new[] { new Color32(0, 0, 0, 24), new Color32(0, 0, 0, 0) });
             scanTex.Apply(false, true);
             var scan = new VisualElement { pickingMode = PickingMode.Ignore };
             scan.AddToClassList("title-fx__layer");
@@ -342,7 +342,7 @@ namespace Pachari.UI
             }
             if (backdrop != null)
             {
-                backdrop.style.scale = new Scale(new Vector3(1.05f, 1.05f, 1));
+                backdrop.style.scale = new Scale(new Vector3(1.025f, 1.025f, 1));
                 backdrop.style.translate = new Translate(Mathf.Round(Mathf.Sin(time * 0.06f) * 14f), Mathf.Round(Mathf.Cos(time * 0.045f) * 6f));
             }
             if (logoFire != null)

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.hemp_cloth_robe
   displayName: Sew Hemp Robe
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 20
+  requiredLevel: 26
   duration: 3
   xp: 48
   item: {fileID: 11400000, guid: 39c48e110b398d2489ce5609c1fd159c, type: 2}

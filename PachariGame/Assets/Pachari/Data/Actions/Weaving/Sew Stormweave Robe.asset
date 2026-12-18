@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.stormweave_cloth_robe
   displayName: Sew Stormweave Robe
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 60
+  requiredLevel: 66
   duration: 3
   xp: 177
   item: {fileID: 11400000, guid: 63f187777e4a49a40b47d41b4db1a99b, type: 2}

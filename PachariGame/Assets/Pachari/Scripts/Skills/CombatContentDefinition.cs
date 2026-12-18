@@ -60,13 +60,27 @@ namespace Pachari.Skills
         public CombatDamageType Weakness => weakness;
         public CombatDamageType Resistance => resistance;
         public float AttackInterval => attackInterval;
-        public int ExperienceReward => Mathf.Max(0, Mathf.CeilToInt(experienceReward * LevelScale));
+        public int BaseReward => Mathf.Max(0, Mathf.CeilToInt(experienceReward * LevelScale));
+        public int ExperienceReward
+        {
+            get
+            {
+                float progress = Mathf.Clamp01((Level - 25) / 74f);
+                return Mathf.RoundToInt(BaseReward * (1 + 18 * progress * progress * progress));
+            }
+        }
         public bool IsBoss => boss;
         public Texture2D Icon => icon;
         public IReadOnlyList<CombatDropDefinition> Drops => drops ?? (IReadOnlyList<CombatDropDefinition>)System.Array.Empty<CombatDropDefinition>();
 
 #if UNITY_EDITOR
         public void EditorSetIcon(Texture2D art) => icon = art;
+        public void EditorSetDrop(CombatDropDefinition entry)
+        {
+            drops ??= new List<CombatDropDefinition>();
+            drops.RemoveAll(d => d?.Item == entry.Item);
+            drops.Add(entry);
+        }
 #endif
         public CombatEnemyDefinition(string id, string displayName, int level, int health, int attack, int armour, int ward,
             CombatDamageType attackType, CombatDamageType weakness, CombatDamageType resistance, float attackInterval,

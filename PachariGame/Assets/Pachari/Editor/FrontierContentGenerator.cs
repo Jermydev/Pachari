@@ -22,6 +22,111 @@ namespace Pachari.Editor
 
         // Also applied by the existing full and crafting-only generators. Reuse authored
         // assets, combat stats, quest IDs, area gates and the original dungeon approach waves.
+        public static void RefreshHuntRewards()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            ApplyHuntRewards(db);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void ApplyHuntRewards(SkillDatabase db)
+        {
+            var enemies = db.CombatAreas.SelectMany(area => area.Enemies).ToDictionary(e => e.Id);
+            var smith = db.Get("smithing");
+            var catalog = db.EditorCatalog.ToList();
+            ItemDefinition Gear(string id, string name, string skill, int level, int power, bool elite = false)
+            {
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png");
+                if (icon == null) throw new InvalidOperationException(id);
+                string path = $"{ItemsRoot}/{id}.asset";
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                if (item == null)
+                {
+                    item = ScriptableObject.CreateInstance<ItemDefinition>();
+                    AssetDatabase.CreateAsset(item, path);
+                }
+                bool accessory = skill != "defence" && power == 0;
+                item.EditorInitEquipment(id, name, (elite ? 300 : 6) * level, skill,
+                    accessory ? EquipmentSlot.Accessory : EquipmentSlot.Tool,
+                    elite ? 10 : accessory ? 5 : 4, elite ? 7 : accessory ? 3 : 4, elite ? 4 : 0);
+                item.EditorSetRequiredSkillLevel(level);
+                item.EditorSetCombatStats(power, skill == "defence" ? (level == 99 ? 14 : 8) + (elite ? 4 : 0) : 0);
+                item.EditorSetIcon(icon);
+                EditorUtility.SetDirty(item);
+                if (!catalog.Contains(item)) catalog.Add(item);
+                return item;
+            }
+
+            void Prize(string enemy, string id, string name, string skill, int level, int power, bool refine = true)
+            {
+                var prize = Gear(id, name, skill, level, power);
+                enemies[enemy].EditorSetDrop(new CombatDropDefinition(prize, refine ? (power > 0 || skill == "defence" ? 2 : 5) : 1));
+                if (!refine) return;
+
+                var elite = Gear("elite_" + id, "Elite " + name, skill, level, power > 0 ? power + 3 + level / 20 : 0, true);
+                string key = "smithing." + elite.Id;
+                string path = $"{ActionsRoot}/{key}.asset";
+                var recipe = AssetDatabase.LoadAssetAtPath<SkillAction>(path);
+                if (recipe == null)
+                {
+                    recipe = ScriptableObject.CreateInstance<SkillAction>();
+                    AssetDatabase.CreateAsset(recipe, path);
+                }
+                recipe.EditorInit(key, "Forge " + elite.DisplayName, smith, level, PachariSetup.ActionSeconds, 100 * level, elite, 1);
+                recipe.EditorSetRecipe(new[] { new RecipeIngredient(prize, 100) });
+                recipe.EditorSetCategory("Relics");
+                smith.EditorSetActions(smith.Actions.Where(a => a.Id != key).Append(recipe));
+                EditorUtility.SetDirty(recipe);
+                EditorUtility.SetDirty(smith);
+            }
+
+            Prize("trail_archer", "briarstring", "Briarstring", "ranged", 6, 6);
+            Prize("mire_toad", "boglight_wand", "Boglight Wand", "magic", 19, 11);
+            Prize("ash_harpy", "cinderknife", "Cinderknife", "melee", 39, 18);
+            Prize("thorn_treant", "rootwall", "Rootwall", "defence", 52, 0);
+            Prize("frost_owl", "rimecaller", "Rimecaller", "magic", 59, 23);
+            Prize("void_stalker", "nightthread", "Nightthread", "ranged", 78, 29);
+            Prize("ancient_dragon", "wyrmshield", "Wyrmheart Aegis", "defence", 99, 0);
+            Prize("garnet_sting", "veinheart", "Veinheart", "mining", 25, 0, true);
+            Prize("bell_crab", "tideglass", "Tideglass", "fishing", 40, 0, true);
+            Prize("rift_eye", "riftspindle", "Rift Spindle", "weaving", 75, 0, true);
+            Prize("kilnback", "coalbrand", "Coalbrand", "smithing", 34, 0, false);
+            Prize("dawn_griffin", "sunpin", "Sunfeather Pin", "woodworking", 90, 0, false);
+
+            void Bundle(string enemy, string id, int chance, int low, int high)
+            {
+                var material = db.FindItem(id) ?? throw new InvalidOperationException(id);
+                enemies[enemy].EditorSetDrop(new CombatDropDefinition(material, chance, low, high));
+            }
+            Bundle("trail_archer", "chicken_feather", 32, 4, 9);
+            Bundle("thorn_boar", "chicken_leather", 24, 2, 4);
+            Bundle("iron_hound", "copper_ore", 30, 3, 7);
+            Bundle("boglurker", "chamomile", 25, 3, 6);
+            Bundle("crystal_golem", "coal", 36, 4, 9);
+            Bundle("ash_harpy", "goose_feather", 30, 5, 12);
+            Bundle("kilnback", "iron_bar", 24, 2, 5);
+            Bundle("thorn_treant", "ash_logs", 36, 4, 9);
+            Bundle("frost_owl", "owl_feather", 38, 5, 12);
+            Bundle("brass_bull", "cobalt_ore", 32, 4, 8);
+            Bundle("void_weaver", "starsilk", 33, 4, 8);
+            Bundle("dawn_griffin", "griffin_feather", 30, 6, 14);
+            Bundle("stellar_colossus", "worldheart_ore", 32, 3, 7);
+
+            var blade = Gear("kilnblade", "Kilnheart Blade", "melee", 30, 18);
+            var vaults = db.Dungeons.ToList();
+            int index = vaults.FindIndex(d => d.Id == "ashen_sanctum");
+            var vault = vaults[index];
+            if (!vault.ChestDrops.Any(drop => drop.Item == blade))
+            {
+                var table = vault.ChestDrops.ToList();
+                var common = table[0];
+                table[0] = new CombatDropDefinition(common.Item, common.ChancePercent - 1, common.MinimumQuantity, common.MaximumQuantity);
+                table.Add(new CombatDropDefinition(blade, 1));
+                vaults[index] = new DungeonDefinition(vault.Id, vault.DisplayName, vault.RecommendedLevel, vault.Description, vault.Waves, table, vault.Chest);
+            }
+            db.EditorSetCombatContent(catalog, db.CombatAreas, vaults, db.CombatBackdrop, db.DungeonBackdrop);
+        }
+
         private static void BuildFrontier(SkillDatabase db)
         {
             var items = db.AllItems.ToDictionary(i => i.Id);
@@ -199,6 +304,7 @@ namespace Pachari.Editor
                     1, Cost(animal.meatId, 1), Cost(sides[i % sides.Length], 1));
             }
             db.EditorSetCombatContent(db.EditorCatalog.Concat(added).Distinct(), areas, dungeons, db.CombatBackdrop, db.DungeonBackdrop);
+            ApplyHuntRewards(db);
         }
     }
 }

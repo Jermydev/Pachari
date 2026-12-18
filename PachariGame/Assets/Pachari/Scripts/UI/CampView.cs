@@ -26,6 +26,7 @@ namespace Pachari.UI
         {
             public CampLayout.Seat Data;
             public FireLitFigure Figure;
+            public VisualElement Contact;
             public Label Name;
             public Label Empty;
             public bool Occupied;
@@ -41,6 +42,7 @@ namespace Pachari.UI
         private readonly FireFlicker flicker = new();
         private readonly Image fireImage, lightCenter, lightLeft, lightRight;
         private readonly Image fireFront, fireFrontLit;
+        private Texture2D contactMap;
         private readonly SeatView[] seats = new SeatView[SeatCount];
         private readonly IVisualElementScheduledItem ticker;
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
@@ -82,6 +84,24 @@ namespace Pachari.UI
             fire = new PixelFire();
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
 
+            // Shuffle once per camp; refreshing names and activity must not swap outfits.
+            // Soft occlusion under the seated figure, shared across all four logs.
+            contactMap = new Texture2D(64, 20, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < contactMap.height; y++)
+            for (int x = 0; x < contactMap.width; x++)
+            {
+                float dx = (x - 31.5f) / 32f, dy = (y - 9.5f) / 10f;
+                float shade = Mathf.Clamp01(1f - dx * dx - dy * dy);
+                contactMap.SetPixel(x, y, new Color(.035f, .016f, .025f, .87f * shade * shade));
+            }
+            contactMap.Apply(false, true);
+            var roster = new[] { 0, 1, 2, 3 };
+            var random = new System.Random();
+            for (int n = roster.Length - 1; n > 0; n--)
+            {
+                int swap = random.Next(n + 1);
+                (roster[n], roster[swap]) = (roster[swap], roster[n]);
+            }
             foreach (var data in layout.seats)
             {
                 if (data.index < 0 || data.index >= SeatCount) continue;
@@ -89,13 +109,23 @@ namespace Pachari.UI
                 {
                     Data = data,
                     Figure = new FireLitFigure(),
+                    Contact = new VisualElement { pickingMode = PickingMode.Ignore },
                     Name = new Label(),
                     Empty = new Label("Empty seat"),
                 };
                 // Back-row players face the camera, so we see their fire-lit front; front-row
                 // players face the fire, so we see their shadowed backs with a rim of light.
-                var sprite = data.front ? art.figureBack : art.figureFront;
-                seat.Figure.SetSprite(sprite, DirectionToFire(data), facesFire: !data.front);
+                int character = roster[data.index];
+                bool reverse = (character >= 2) != data.front;
+                string view = reverse ? "reverse" : "seat";
+                var sprite = Resources.Load<Texture2D>($"Pachari/CampSeats/{view}_{character}")
+                    ?? (data.front ? art.figureBack : art.figureFront);
+                seat.Figure.SetSprite(sprite, (character & 1) != (data.index & 1) ? Vector2.Scale(DirectionToFire(data), new Vector2(-1, 1)) : DirectionToFire(data), facesFire: !data.front);
+                if ((character & 1) != (data.index & 1))
+                    seat.Figure.style.scale = new Scale(new Vector3(-1, 1, 1));
+                seat.Contact.style.position = Position.Absolute;
+                seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
+                stage.Add(seat.Contact);
                 seat.Name.AddToClassList("camp-name");
                 seat.Name.EnableInClassList("camp-name--below", data.front);
                 seat.Name.pickingMode = PickingMode.Ignore;
@@ -161,6 +191,7 @@ namespace Pachari.UI
                 foreach (var m in members)
                     if (m.Seat == i) { member = m; seat.Occupied = true; break; }
                 Show(seat.Figure, seat.Occupied);
+                Show(seat.Contact, seat.Occupied);
                 Show(seat.Name, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
@@ -168,7 +199,7 @@ namespace Pachari.UI
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
                 seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
                 seat.Name.style.color = CampSeats.Color(i);
-                seat.Figure.Color = CampSeats.Color(i);
+                seat.Figure.Color = seat.Data.front ? new Color(.78f, .74f, .72f) : new Color(.96f, .88f, .81f);
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
         }
@@ -205,13 +236,14 @@ namespace Pachari.UI
             Place(fireImage, fireX - fire.Width * scale / 2f, fireY - (fire.Height - 2) * scale,
                 fire.Width * scale, fire.Height * scale);
 
-            float size = layout.figure.size * scale;
+            float size = layout.figure.size * scale * .80f;
             foreach (var seat in seats)
             {
                 if (seat == null) continue;
                 float sx = seat.Data.pos[0] * stageW, sy = seat.Data.pos[1] * stageH;
                 // Sink the figure a couple of texels into the log so it sits on it.
                 float top = sy - layout.figure.anchor[1] * size + 2 * scale;
+                Place(seat.Contact, sx - size * .53f, sy - size * .085f, size * 1.06f, size * .33f);
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
@@ -280,6 +312,12 @@ namespace Pachari.UI
             missingArt?.RemoveFromHierarchy();
             fire?.Dispose();
             foreach (var seat in seats) seat?.Figure.Dispose();
+            if (contactMap != null)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(contactMap);
+                else UnityEngine.Object.DestroyImmediate(contactMap);
+                contactMap = null;
+            }
         }
     }
 }

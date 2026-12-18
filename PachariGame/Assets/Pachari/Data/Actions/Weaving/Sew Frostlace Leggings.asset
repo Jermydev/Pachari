@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.frostlace_cloth_leggings
   displayName: Sew Frostlace Leggings
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 40
+  requiredLevel: 44
   duration: 3
   xp: 67
   item: {fileID: 11400000, guid: ddf42bdf0a645b44787ce179eb07e048, type: 2}

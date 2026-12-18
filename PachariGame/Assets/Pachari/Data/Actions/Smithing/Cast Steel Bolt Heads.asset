@@ -25,7 +25,7 @@ MonoBehaviour:
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
-  category: Smelting
+  category: Bolt Heads
   requiredToolTier: 0
   byproducts: []
   catchesFromTool: 0

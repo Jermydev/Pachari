@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.moonweave_cloth_hood
   displayName: Sew Moonweave Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 50
+  requiredLevel: 52
   duration: 3
   xp: 62
   item: {fileID: 11400000, guid: 09341a4de897752418a16aa38dcb5b04, type: 2}

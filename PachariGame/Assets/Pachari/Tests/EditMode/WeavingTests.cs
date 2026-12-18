@@ -59,7 +59,8 @@ namespace Pachari.Tests
                 foreach (string piece in new[] { "hood", "robe", "leggings", "shoes" })
                 {
                     var sew = Maker($"{fabric}_cloth_{piece}");
-                    Assert.AreEqual(armourLevel, sew.RequiredLevel, sew.DisplayName);
+                    int offset = piece switch { "hood" => 1, "leggings" => 2, "robe" => 3, _ => 0 };
+                    Assert.AreEqual(armourLevel + offset * (armourLevel == 90 ? 1 : 2), sew.RequiredLevel, sew.DisplayName);
                     Assert.AreEqual($"{fabric}_cloth", sew.Ingredients[0].item.Id, sew.DisplayName);
                 }
             }
@@ -95,7 +96,7 @@ namespace Pachari.Tests
                     Assert.IsFalse(piece.Fits("melee", piece.EquipmentSlot) || piece.Fits("ranged", piece.EquipmentSlot), piece.DisplayName);
                 }
                 int leather = database.Get("leatherworking").Actions
-                    .Where(a => a.RequiredLevel == level && a.Item.ArmourStyle == "ranged").Sum(a => a.Item.CombatGuard);
+                    .Where(a => a.Item.RequiredSkillLevel == level && a.Item.ArmourStyle == "ranged").Sum(a => a.Item.CombatGuard);
                 int setGuard = set.Sum(i => i.CombatGuard), setPower = set.Sum(i => i.CombatPower);
                 Assert.LessOrEqual(setGuard, leather, $"{fabric}: no heavier than leather");
                 Assert.Greater(setGuard, guard, $"{fabric} protects more than the set before");

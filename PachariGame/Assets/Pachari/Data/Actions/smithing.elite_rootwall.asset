@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: smithing.elite_rootwall
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: smithing.elite_rootwall
+  displayName: Forge Elite Rootwall
+  skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
+  requiredLevel: 52
+  duration: 3
+  xp: 5200
+  item: {fileID: 11400000, guid: 352c89b3928236c4995c0c066d1f7570, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: bda2b68bb3711f04792c0a4778fbe514, type: 2}
+    quantity: 100
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  category: Relics
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

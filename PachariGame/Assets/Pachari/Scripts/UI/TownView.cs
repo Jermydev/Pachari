@@ -385,7 +385,7 @@ namespace Pachari.UI
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            float scale = Mathf.Max(w / size.x, h / size.y);
+            float scale = Mathf.Min(w / size.x, h / size.y);
             float sw = size.x * scale, sh = size.y * scale;
             stage.style.width = sw;
             stage.style.height = sh;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.stormweave_cloth_hood
   displayName: Sew Stormweave Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 60
+  requiredLevel: 62
   duration: 3
   xp: 88
   item: {fileID: 11400000, guid: 1a711d55fbfc9be4482f5a14e14b5d13, type: 2}

@@ -59,7 +59,7 @@ namespace Pachari.UI
 
             if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
             RefreshMerchantCountdown();
-            if (merchantStatus != null) merchantStatus.text = "The peddler's rare stock is limited. Purchases are delivered straight to your bank.";
+            if (merchantStatus != null) merchantStatus.text = "Stock changes each visit. Offers are within 5 levels of the relevant skill.";
             if (merchantGoods == null) return;
             merchantGoods.Clear();
             foreach (var offer in merchant.Offers)

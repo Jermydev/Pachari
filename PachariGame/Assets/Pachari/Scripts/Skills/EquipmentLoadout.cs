@@ -11,12 +11,26 @@ namespace Pachari.Skills
         public readonly int Guard, DamagePercent, SpeedPercent, XpPercent;
         public readonly string Effect;
         private readonly string[] itemIds;
+        public readonly string Style;
         private static readonly EquipmentSlot[] Slots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
         private static readonly Dictionary<string, SmithingArmourSet> ByPiece = new();
 
         static SmithingArmourSet()
         {
+            Register(new SmithingArmourSet("Bear", "+2 guard, +2% combat XP", guard: 2, xp: 2, style: "ranged"));
+            Register(new SmithingArmourSet("Eagle", "3% shorter attack interval", speed: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Moose", "+3 guard, +2% damage", guard: 3, damage: 2, style: "ranged"));
+            Register(new SmithingArmourSet("Wyvern", "+3% damage, +3% combat XP", damage: 3, xp: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Phoenix", "+3% damage, 3% faster attacks", damage: 3, speed: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Thunderbird", "+4% damage, 4% faster attacks", damage: 4, speed: 4, style: "ranged"));
+
+            Register(new SmithingArmourSet("Moonweave", "+4% combat XP", xp: 4, style: "magic"));
+            Register(new SmithingArmourSet("Stormweave", "+3% damage", damage: 3, style: "magic"));
+            Register(new SmithingArmourSet("Spidersilk", "+2 guard, 3% faster attacks", guard: 2, speed: 3, style: "magic"));
+            Register(new SmithingArmourSet("Voidweave", "+4% damage, +3% combat XP", damage: 4, xp: 3, style: "magic"));
+            Register(new SmithingArmourSet("Starsilk", "+5% damage, 3% faster attacks", damage: 5, speed: 3, style: "magic"));
+
             Register(new SmithingArmourSet("Obsidian", "+3 guard", guard: 3));
             Register(new SmithingArmourSet("Bloodstone", "+3% damage", damage: 3));
             Register(new SmithingArmourSet("Cobalt", "3% shorter attack interval", speed: 3));
@@ -25,7 +39,7 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Worldheart", "+3 guard, +5% damage", guard: 3, damage: 5));
         }
 
-        private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0)
+        private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0, string style = "melee")
         {
             Name = name;
             Effect = effect;
@@ -33,8 +47,15 @@ namespace Pachari.Skills
             DamagePercent = damage;
             SpeedPercent = speed;
             XpPercent = xp;
-            string metal = name.ToLowerInvariant();
-            itemIds = new[] { metal + "_helmet", metal + "_chestplate", metal + "_leggings", metal + "_boots" };
+            Style = style;
+            string prefix = name.ToLowerInvariant();
+            string[] suffixes = style switch
+            {
+                "ranged" => new[] { "_leather_hood", "_leather_body", "_leather_chaps", "_leather_boots" },
+                "magic" => new[] { "_cloth_hood", "_cloth_robe", "_cloth_leggings", "_cloth_shoes" },
+                _ => new[] { "_helmet", "_chestplate", "_leggings", "_boots" }
+            };
+            itemIds = Array.ConvertAll(suffixes, suffix => prefix + suffix);
         }
 
         private static void Register(SmithingArmourSet set)
@@ -49,7 +70,7 @@ namespace Pachari.Skills
         {
             int count = 0;
             for (int i = 0; i < Slots.Length; i++)
-                if (equipment?.GetItemId("defence", Slots[i]) == itemIds[i]) count++;
+                if (equipment?.GetItemId(Style, Slots[i]) == itemIds[i]) count++;
             return count;
         }
     }
@@ -62,25 +83,22 @@ namespace Pachari.Skills
         private readonly Dictionary<string, string> equipped = new();
         // Bonus totals per skill, read every frame by the action progress bar. Cleared when gear changes.
         private readonly Dictionary<string, (int xp, int speed, int yield)> bonusCache = new();
-        private SmithingArmourSet activeArmourSet;
-        private bool armourSetChecked;
-        public SmithingArmourSet ActiveArmourSet
+        [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
+        public SmithingArmourSet ActiveArmourSet => ArmourSetFor("melee");
+
+        public SmithingArmourSet ArmourSetFor(string style)
         {
-            get
-            {
-                if (!armourSetChecked)
-                {
-                    var set = SmithingArmourSet.ForPiece(GetItemId("defence", EquipmentSlot.Helmet));
-                    activeArmourSet = set?.CountWorn(this) == 4 ? set : null;
-                    armourSetChecked = true;
-                }
-                return activeArmourSet;
-            }
+            if (style == "defence") style = "melee";
+            if (string.IsNullOrEmpty(style)) return null;
+            if (armourSets.TryGetValue(style, out var cached)) return cached;
+            var set = SmithingArmourSet.ForPiece(GetItemId(style, EquipmentSlot.Helmet));
+            return armourSets[style] = set?.Style == style && set.CountWorn(this) == 4 ? set : null;
         }
+
         private void InvalidateBonuses()
         {
             bonusCache.Clear();
-            armourSetChecked = false;
+            armourSets.Clear();
         }
         public event Action<string> Changed;
 

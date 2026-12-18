@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.frostlace_cloth_hood
   displayName: Sew Frostlace Hood
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 40
+  requiredLevel: 42
   duration: 3
   xp: 45
   item: {fileID: 11400000, guid: ea646e7641f235f498b984e12251f54a, type: 2}

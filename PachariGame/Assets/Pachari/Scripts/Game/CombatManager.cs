@@ -67,7 +67,8 @@ namespace Pachari.Game
             if (!guardedStyles.Remove(style)) guardedStyles.Add(style);
             Changed?.Invoke();
         }
-        public bool ShieldEquipped => equipment?.GetItemId("defence", EquipmentSlot.Tool) == "defence_tool_kit";
+        private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
+        public bool ShieldEquipped => EquippedShield?.EquipmentSkillId == "defence" && EquippedShield.EquipmentSlot == EquipmentSlot.Tool;
         private bool Guarding => IsGuarded(ActiveSkillId);
         public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 5 + EquippedGuard / 2 + (Guarding ? 8 : 0) + (ShieldEquipped ? 4 : 0), 5, 50);
         public int EnemyHealth => enemyHealth;
@@ -102,7 +103,8 @@ namespace Pachari.Game
             slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
             style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
 
-        private SmithingArmourSet WornSmithingSet => ActiveSkillId == "melee" ? equipment?.ActiveArmourSet : null;
+        public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
+        private SmithingArmourSet WornSet => SetFor(ActiveSkillId);
 
         public int EquipLevel(string owner, ItemDefinition item) =>
             owner == "combat" ? CombatLevel : skills.GetLevel(item.ArmourStyle != null ? item.EquipmentSkillId : owner);
@@ -131,7 +133,9 @@ namespace Pachari.Game
         }
 
         public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
-        public int CombatLevel => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
+        public int CombatLevel => CombatLevelFor(skills);
+
+        public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
         /// <summary>Approximate sustained defeat rate against the current enemy, assuming the player stays active.</summary>
         public double EstimatedKillsPerHour
@@ -376,7 +380,7 @@ namespace Pachari.Game
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .85f;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
-                return baseTime * (1f - speed / 100f) * (1f - (WornSmithingSet?.SpeedPercent ?? 0) / 100f);
+                return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
             }
         }
 
@@ -400,7 +404,7 @@ namespace Pachari.Game
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .86f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
-            damage *= 1f + (WornSmithingSet?.DamagePercent ?? 0) / 100f;
+            damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
@@ -417,7 +421,7 @@ namespace Pachari.Game
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
             }
             var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (WornSmithingSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
+            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0);
         }
 
         private static long BoostXp(int amount, int bonusPercent) =>
@@ -456,7 +460,7 @@ namespace Pachari.Game
                 }
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-                return guard + (WornSmithingSet?.Guard ?? 0);
+                return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (WornSet?.Guard ?? 0);
             }
         }
 
@@ -475,7 +479,7 @@ namespace Pachari.Game
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.ExperienceReward / 5);
+            int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
             awardGold?.Invoke(gold);
             skills.AddXp(ActiveSkillId, xp);
