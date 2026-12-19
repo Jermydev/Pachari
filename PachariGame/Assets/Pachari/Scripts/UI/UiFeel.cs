@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// The small movements of the whole interface, from one place: things press down and bounce back, a line
     /// slides from the old tab to the new one, windows and lists fade in, and a ring shows where the keyboard
     /// or controller is. It listens at the root and goes by class names, so new screens get it without any code:
-    ///   any Button            presses, bounces and lights up (MainScreen.uss, "UiFeel")
+    ///   any Button            presses, bounces and lights up (Feel.uss)
     ///   class "clickable"     does the same for something that is not a Button
     ///   a class ending in "tab" or "category" makes a Button a tab; its chosen one has a class
     ///                         ending in --selected or --active
@@ -36,10 +36,15 @@ namespace Pachari.UI
 
         private readonly VisualElement root, ring, line;
         private readonly List<VisualElement> stages = new();
+        private readonly List<bool> stageHoldsWindows = new();
+        private int windowsOpen;
+        private ClickKind lastKind;
+        private VisualElement lastClicked;
         private HashSet<VisualElement> visible = new(), visibleBefore = new();
+        private readonly HashSet<VisualElement> opensByClass = new();
         private readonly List<VisualElement> entering = new();
         private readonly IVisualElementScheduledItem scanTimer, goTimer, doneTimer, ringTimer, slideTimer, glideTimer, slideDoneTimer;
-        private VisualElement pressed, clickedTab;
+        private VisualElement pressed, held, clickedTab;
         private Rect tabFrom, tabTo;
         private VisualElement tabStrip;
         private bool keys;
@@ -50,6 +55,18 @@ namespace Pachari.UI
 
         /// <summary>A click landed on something clickable. Raised after the click has done its work.</summary>
         public event Action<ClickKind, VisualElement> Clicked;
+
+        /// <summary>
+        /// Once the click has had its effect: what was clicked, and whether windows opened (above 0) or closed (below 0).
+        /// Also raised when a key closed something, with no target.
+        /// </summary>
+        public event Action<ClickKind, VisualElement, int> Settled;
+
+        /// <summary>A click on something greyed out.</summary>
+        public event Action<VisualElement> Refused;
+
+        /// <summary>When the player last clicked or pressed a key (unscaled seconds): tells their own doing from the game's.</summary>
+        public float LastInput { get; private set; } = float.NegativeInfinity;
 
         /// <summary>The mouse moved onto another thing that can be clicked.</summary>
         public event Action<VisualElement> Hovered;
@@ -65,7 +82,7 @@ namespace Pachari.UI
             ringTimer = ring.schedule.Execute(FollowFocus).Every(100); ringTimer.Pause();
 
             root.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerUpEvent>(_ => Release(), TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerCancelEvent>(_ => Release(), TrickleDown.TrickleDown);
             root.RegisterCallback<PointerLeaveEvent>(_ => { Release(); hovered = lastOver = null; });
             root.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
@@ -74,6 +91,7 @@ namespace Pachari.UI
             root.RegisterCallback<NavigationMoveEvent>(_ => SetKeys(true), TrickleDown.TrickleDown);
             root.RegisterCallback<KeyDownEvent>(e =>
             {
+                LastInput = Time.unscaledTime;
                 if (e.keyCode == KeyCode.Tab) SetKeys(true);
                 scanTimer.ExecuteLater(0); // Escape and shortcuts open and close things too
             }, TrickleDown.TrickleDown);
@@ -88,12 +106,22 @@ namespace Pachari.UI
         }
 
         /// <summary>The children of these are watched: whichever becomes visible after a click fades in.</summary>
-        public void Watch(VisualElement stage)
+        /// <param name="windows">True if they open over the game (they sound like it), false for the screens themselves.</param>
+        public void Watch(VisualElement stage, bool windows)
         {
             if (stage == null || stages.Contains(stage)) return;
             stages.Add(stage);
-            foreach (var child in stage.Children()) if (IsOpen(child)) visible.Add(child);
+            stageHoldsWindows.Add(windows);
+            foreach (var child in stage.Children())
+            {
+                if (child.pickingMode == PickingMode.Ignore || !IsOpen(child)) continue;
+                visible.Add(child);
+                if (windows) windowsOpen++;
+            }
         }
+
+        /// <summary>Looks at what changed before the next frame is drawn, as after a click.</summary>
+        public void Settle() => scanTimer.ExecuteLater(0);
 
         private VisualElement Overlay(string name)
         {
@@ -167,11 +195,15 @@ namespace Pachari.UI
 
         private void OnDown(PointerDownEvent evt)
         {
+            LastInput = Time.unscaledTime;
             SetKeys(false);
             Release();
             clickedTab = null;
+            Hold(null);
             var target = ClickTarget(evt.target as VisualElement);
-            if (target == null || !target.enabledInHierarchy) return;
+            if (target == null) return;
+            if (!target.enabledInHierarchy) { Refused?.Invoke(target); return; }
+            Hold(target);
             // A wide row shrinks less, or its ends would jump.
             target.EnableInClassList(WideClass, target.layout.width > WideFrom);
             if (IsTab(target)) RememberTab(target);
@@ -187,10 +219,33 @@ namespace Pachari.UI
             pressed = null;
         }
 
+        // A button that rebuilds its own row (a shop tab) is gone before its click is announced, so letting go of it
+        // counts as the click. The work itself is done later in the frame, after the button has done its own.
+        private void OnUp(PointerUpEvent evt)
+        {
+            Release();
+            var target = held;
+            Hold(null);
+            if (target != null && target.worldBound.Contains(evt.position)) Click(target);
+        }
+
+        // A pressed Button takes the mouse for itself, so the root never hears it being let go: ask the button.
+        private void Hold(VisualElement target)
+        {
+            held?.UnregisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
+            held = target;
+            held?.RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
+        }
+
         private void OnClick(ClickEvent evt)
         {
             Release();
             var target = ClickTarget(evt.target as VisualElement);
+            if (target == null || target != lastClicked) Click(target); // not already counted when it was let go
+        }
+
+        private void Click(VisualElement target)
+        {
             AfterClick(target);
             // The list of tabs is often rebuilt by the click, so its places were noted when the button went down.
             slideWanted = clickedTab != null && target == clickedTab;
@@ -199,6 +254,7 @@ namespace Pachari.UI
 
         private void OnSubmit(NavigationSubmitEvent evt)
         {
+            LastInput = Time.unscaledTime;
             SetKeys(true);
             AfterClick(ClickTarget(evt.target as VisualElement));
         }
@@ -206,7 +262,10 @@ namespace Pachari.UI
         private void AfterClick(VisualElement target)
         {
             scanTimer.ExecuteLater(0); // runs before this frame is drawn, so nothing flashes
-            if (target != null && target.enabledInHierarchy) Clicked?.Invoke(KindOf(target), target);
+            if (target == null) return;
+            lastKind = KindOf(target);
+            lastClicked = target;
+            Clicked?.Invoke(lastKind, target);
         }
 
         // ---- tabs -------------------------------------------------------------------------------
@@ -273,8 +332,12 @@ namespace Pachari.UI
             scanTimer.ExecuteLater(0);
         }
 
-        private static bool IsOpen(VisualElement element)
+        private bool IsOpen(VisualElement element)
         {
+            // Some menus open with a class instead ("sound-panel--open").
+            foreach (var name in element.GetClasses())
+                if (name.EndsWith("--open", StringComparison.Ordinal)) { opensByClass.Add(element); return true; }
+            if (opensByClass.Contains(element)) return false;
             // What the code just set counts; the resolved style only catches up later in the frame.
             var inline = element.style.display;
             return inline.keyword == StyleKeyword.Undefined ? inline.value != DisplayStyle.None
@@ -285,17 +348,28 @@ namespace Pachari.UI
         {
             (visible, visibleBefore) = (visibleBefore, visible);
             visible.Clear();
-            foreach (var stage in stages)
-                foreach (var child in stage.Children())
+            int windows = 0;
+            bool opened = false;
+            for (int i = 0; i < stages.Count; i++)
+                foreach (var child in stages[i].Children())
                 {
                     if (child.pickingMode == PickingMode.Ignore || !IsOpen(child)) continue;
                     visible.Add(child);
+                    if (stageHoldsWindows[i]) { windows++; opened |= !visibleBefore.Contains(child); }
                     if (Moving && !visibleBefore.Contains(child)) Enter(child, EnterClass);
                 }
             if (slideWanted) SlideLine();
             if (Moving && softenWanted != null && IsOpen(softenWanted)) Enter(softenWanted, EnterSoftClass);
             slideWanted = false;
             softenWanted = null;
+
+            // One window making way for another is an opening.
+            int change = opened ? 1 : windows - windowsOpen;
+            windowsOpen = windows;
+            var (kind, clicked) = (lastKind, lastClicked);
+            lastKind = ClickKind.None;
+            lastClicked = null;
+            Settled?.Invoke(kind, clicked, change);
         }
 
         private void Enter(VisualElement element, string how)

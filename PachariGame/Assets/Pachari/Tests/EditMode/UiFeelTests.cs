@@ -91,7 +91,7 @@ namespace Pachari.Tests
         public void EveryMovementInTheStylesheetStopsWithScreenEffectsOff()
         {
             // The rules that move buttons must all start with ".feel ", the class the switch removes.
-            foreach (var line in File.ReadAllLines("Assets/Pachari/UI/MainScreen.uss"))
+            foreach (var line in File.ReadAllLines("Assets/Pachari/UI/Feel.uss"))
                 if (line.Contains(".unity-button:active") || line.Contains(".is-pressed"))
                     StringAssert.StartsWith(".feel ", line);
         }
