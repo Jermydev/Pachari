@@ -7,7 +7,7 @@ using Pachari.UI;
 
 namespace Pachari.Game
 {
-    public enum GoalKind { Level, Item, Quest, Bounty, Town, Upgrade }
+    public enum GoalKind { Level, Item, Quest, Bounty, Town, Upgrade, Tower, BankSlots } // saved as numbers: new ones go at the end
 
     /// <summary>One pinned goal. Target is a level, an amount of an item, or the number of a bounty slot (0 to 2).</summary>
     public sealed class PinnedGoal
@@ -149,6 +149,8 @@ namespace Pachari.Game
                 GoalKind.Bounty => BountyStatus(goal),
                 GoalKind.Town => TownStatus(goal),
                 GoalKind.Upgrade => UpgradeStatus(goal),
+                GoalKind.Tower => TowerStatus(goal),
+                GoalKind.BankSlots => BankSlotsStatus(goal),
                 _ => new GoalStatus { Gone = true },
             };
             if (!status.Done && status.SecondsLeft == null)
@@ -253,15 +255,53 @@ namespace Pachari.Game
             if (upgrade == null) return new GoalStatus { Gone = true };
             if (session.Tools.Owns(upgrade.Id))
                 return new GoalStatus { Title = upgrade.DisplayName, Detail = "Bought", Fraction = 1, Done = true };
-            // How close the shortest of gold and each material is.
+            // How close the shortest of level, gold and each material is.
+            int level = session.UpgradeLevel(upgrade);
             double near = upgrade.GoldCost <= 0 ? 1 : Math.Min(1.0, session.Gold / (double)upgrade.GoldCost);
+            if (upgrade.RequiredLevel > 0) near = Math.Min(near, Math.Min(1.0, level / (double)upgrade.RequiredLevel));
+            bool waits = upgrade.PreviousId != null && !session.Tools.Owns(upgrade.PreviousId);
             foreach (var cost in upgrade.Materials)
                 near = Math.Min(near, cost.Count <= 0 ? 1 : Math.Min(1.0, session.Inventory.Count(cost.ItemId) / (double)cost.Count));
             return new GoalStatus
             {
                 Title = upgrade.DisplayName,
-                Detail = $"{Math.Min(session.Gold, upgrade.GoldCost):N0} / {upgrade.GoldCost:N0} gold" + (upgrade.Materials.Count > 0 ? " and materials" : ""),
-                Fraction = (float)near,
+                Detail = (level < upgrade.RequiredLevel ? $"{(upgrade.IsForEverything ? "Total level" : upgrade.SkillName + " level")} {level:N0} / {upgrade.RequiredLevel:N0}, " : "") +
+                    (waits ? $"{ToolUpgrades.Find(database, upgrade.PreviousId)?.DisplayName} first, " : "") +
+                    $"{Math.Min(session.Gold, upgrade.GoldCost):N0} / {upgrade.GoldCost:N0} gold" + (upgrade.Materials.Count > 0 ? " and materials" : ""),
+                Fraction = waits ? Math.Min(.99f, (float)near) : (float)near,
+            };
+        }
+
+        /// <summary>A floor of the Endless Tower. Each climb starts at the bottom, so the bar does too.</summary>
+        private GoalStatus TowerStatus(PinnedGoal goal)
+        {
+            if (goal.Target < 1) return new GoalStatus { Gone = true };
+            var tower = session.Tower;
+            var status = new GoalStatus { Title = $"Endless Tower floor {goal.Target}", Done = tower.BestFloor >= goal.Target };
+            if (status.Done) { status.Detail = "Beaten"; status.Fraction = 1; }
+            else if (!tower.IsRunning) status.Detail = tower.BestFloor > 0 ? $"Best floor {tower.BestFloor}. Start a climb." : "Start a climb.";
+            else
+            {
+                double here = tower.Floor.Health > 0 ? 1 - Math.Clamp(tower.FloorHealth / tower.Floor.Health, 0, 1) : 0;
+                status.Detail = $"On floor {tower.Floor.Number}";
+                status.Fraction = (float)Math.Min(.99, (tower.Floor.Number - 1 + here) / goal.Target);
+            }
+            return status;
+        }
+
+        /// <summary>More bank space. The target is how many slots are bought altogether, so slots bought on the way make it cheaper.</summary>
+        private GoalStatus BankSlotsStatus(PinnedGoal goal)
+        {
+            int more = goal.Target - session.ExtraBankSlots;
+            string title = $"Bank space: {BankSpace.StartSlots + goal.Target} slots";
+            if (goal.Target < 1 || goal.Target > BankSpace.MostExtra) return new GoalStatus { Gone = true };
+            if (more <= 0) return new GoalStatus { Title = title, Detail = "Bought", Fraction = 1, Done = true };
+            long price = session.BankSlotPrice(more);
+            return new GoalStatus
+            {
+                Title = title,
+                Detail = $"{Math.Min(session.Gold, price):N0} / {price:N0} gold",
+                Fraction = price <= 0 ? 1 : (float)Math.Min(1.0, session.Gold / (double)price),
             };
         }
 

@@ -7985,4 +7985,5 @@
 .camp-badges { flex-direction: row; justify-content: center; margin: 3px 0; }
 .camp-badges .title-badge { width: 28px; height: 28px; margin: 0 2px; }
 .shop-offer__pack { flex-direction: row; align-items: center; }
+.shop-offer__pack .shop-offer__pack-button { min-width: 206px; }
 .shop-offer__pack .goal-pin { align-self: center; margin: 0 0 0 6px; width: 84px; }

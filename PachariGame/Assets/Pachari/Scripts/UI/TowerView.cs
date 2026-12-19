@@ -115,6 +115,9 @@ namespace Pachari.UI
             Add(panel, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close", "button--primary"));
         }
 
+        /// <summary>Adds something beside the button that starts a climb.</summary>
+        public void AddBesideEnter(VisualElement element) => enterButton.parent.Add(element);
+
         /// <summary>Puts the saved gear sets under each choice of style: at the gate and on a floor.</summary>
         public void AddGearSets(Func<VisualElement> strip)
         {

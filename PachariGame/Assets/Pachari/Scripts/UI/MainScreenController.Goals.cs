@@ -49,10 +49,15 @@ namespace Pachari.UI
         private void BindGoals(GameSession session)
         {
             session.Pins.Changed += RefreshGoalBox;
+            session.Pins.Changed += RefreshGoldShopIfNeeded; // its pin buttons
             RefreshGoalBox();
         }
 
-        private void UnbindGoals() => currentSession.Pins.Changed -= RefreshGoalBox;
+        private void UnbindGoals()
+        {
+            currentSession.Pins.Changed -= RefreshGoalBox;
+            currentSession.Pins.Changed -= RefreshGoldShopIfNeeded;
+        }
 
         private void SetGoalFolded(bool folded)
         {
@@ -69,7 +74,7 @@ namespace Pachari.UI
             if (!shown) return;
             bool folded = PlayerPrefs.GetInt(GoalFoldKey, 0) == 1;
             goalFold.text = folded || pins.Goals.Count == 0 ? $"Goals ({pins.Goals.Count})" : "-";
-            goalFold.tooltip = pins.Goals.Count == 0 ? "Pin up to three goals from a skill, quest, bounty, town building, shop upgrade or bank item." : folded ? "Show the goals" : "Fold the goals away";
+            goalFold.tooltip = pins.Goals.Count == 0 ? "Pin up to three goals from a skill, quest, bounty, town building, shop upgrade, bank item, bank space or the Endless Tower." : folded ? "Show the goals" : "Fold the goals away";
             goalRows.style.display = folded || pins.Goals.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             if (folded) return;
 

@@ -37,6 +37,7 @@ namespace Pachari.UI
         private string GoldShopKey()
         {
             var key = new StringBuilder(shopSelectedCategory).Append('/').Append(currentSession.ExtraBankSlots);
+            foreach (var goal in currentSession.Pins.Goals) key.Append(goal.Key);
             if (shopSelectedCategory == OutfitsCategory)
             {
                 var tried = Wardrobe.Find(triedLookId);
@@ -102,7 +103,12 @@ namespace Pachari.UI
                     button.AddToClassList("button--primary");
                     button.AddToClassList("shop-offer__pack-button");
                     button.SetEnabled(currentSession.Gold >= price);
-                    packs.Add(button);
+                    // Not enough gold yet: the pack can be a goal.
+                    var column = new VisualElement();
+                    column.AddToClassList("shop-offer__pack");
+                    column.Add(button);
+                    if (currentSession.Gold < price) column.Add(GoalPinButton(GoalKind.BankSlots, "bank", extra + pack));
+                    packs.Add(column);
                 }
                 row.Add(packs);
             }
