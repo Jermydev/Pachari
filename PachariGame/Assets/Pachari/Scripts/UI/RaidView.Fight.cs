@@ -99,7 +99,7 @@ namespace Pachari.UI
             fightWeak.text = $"Weak to {StyleName(weak)}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
 
-            string warning = fight.recovering ? "It is recovering. At least 2 players have to hit it at once to hurt it."
+            string warning = fight.recovering ? "It is recovering. At least 2 players have to keep hitting it."
                 : boss.IsGiant && !fight.counting && elapsed >= 0 ? "Your hits only count while 2 or more players are hitting it." : "";
             fightWarning.text = warning;
             Show(fightWarning, warning.Length > 0);
