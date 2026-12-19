@@ -203,7 +203,7 @@ namespace Pachari.UI
             SetDisplay(tradeCancel, stage != TradeStage.Asked);
             SetDisplay(tradeFeeLabel, stage == TradeStage.Open);
             SetDisplay(tradeBankList.parent.parent, stage == TradeStage.Open); // the row of three columns
-            SetDisplay(tradeProblem, false);
+            SetDisplay(tradeProblem, stage == TradeStage.Open);
             tradeWindow.Q("camp-trade-card").EnableInClassList("camp-trade__card--small", stage != TradeStage.Open);
             SetDisplay(tradeGoldField.parent, stage == TradeStage.Open);
             if (stage == TradeStage.Asking) { tradeStatus.text = $"Waiting for {sync.PartnerName} to answer..."; return; }
@@ -229,8 +229,8 @@ namespace Pachari.UI
             tradeAccept.SetEnabled(sync.MyAccepted || sync.WhyNotAccept() == null);
             string why = sync.MyAccepted ? null : sync.WhyNotAccept();
             tradeAccept.tooltip = why ?? "";
-            tradeProblem.text = why ?? ""; // said in words, not only when hovering
-            SetDisplay(tradeProblem, why != null);
+            tradeProblem.text = why ?? " "; // said in words, not only when hovering
+            tradeProblem.style.visibility = why != null ? Visibility.Visible : Visibility.Hidden; // keeps its room, so the buttons do not move under the mouse
         }
 
         /// <summary>One row in the trade window. It stays the same while its item does, so a click is never lost to a redraw.</summary>
