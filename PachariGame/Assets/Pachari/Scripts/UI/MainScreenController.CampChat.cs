@@ -84,7 +84,7 @@ namespace Pachari.UI
         }
 
         private void MarkChatDirty() => chatDirty = true;
-        private void OnChatNotice(string text) => ShowNotice(text, false);
+        private void OnChatNotice(string text) => ShowNotice(PlainNames(text), false);
 
         private void OnChatReaction(ulong from, string reaction)
         {
@@ -143,7 +143,7 @@ namespace Pachari.UI
                 {
                     ulong id = mate.Id;
                     bool muted = sync.IsMuted(id);
-                    var button = new Button(() => chatLink?.SetMuted(id, !chatLink.IsMuted(id))) { text = (muted ? "Unmute " : "Mute ") + mate.Name };
+                    var button = new Button(() => chatLink?.SetMuted(id, !chatLink.IsMuted(id))) { text = (muted ? "Unmute " : "Mute ") + mate.Name, enableRichText = false };
                     button.AddToClassList("button");
                     button.AddToClassList("camp-chat__reaction");
                     chatMutes.Add(button);
