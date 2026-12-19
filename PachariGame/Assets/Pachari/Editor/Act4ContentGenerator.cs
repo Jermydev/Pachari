@@ -23,9 +23,14 @@ namespace Pachari.Editor
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
-        // Boss numbers, measured with the playtest tool: a level 99 melee fighter in the full Worldheart set (level 95) with divine potions wins 15 to 25 of 30 runs; without the shield, or in Aetherite (level 94) it wins none. A hit of 148 instead of 147 drops it to about 1 in 10, so be careful.
-        public static int BossHealth = 8000, BossAttack = 147, BossArmour = 55, BossWard = 55;
-        public static float BossInterval = 3.45f;
+        // Boss numbers, measured with the playtest tool at 100 to 120 fights each (level 99 fighter, divine potions).
+        // The old 147 attack every 3.45 seconds was a cliff: one big hit was often more than the auto-potion line (200 life), so
+        // whether the fight was lost came down to a few rolls, and one point of attack moved it from 75% to 10%. Now the boss makes
+        // many small hits (about 80 each, twice a second) that the potions must keep up with, so the speed of the fight and the
+        // guard decide it and one point of attack moves the result by about 20 points at most.
+        // Full level 95 gear: melee 48%, mage 46%, archer 98%. Level 90 gear: melee 3%, mage 45%, archer 94%.
+        public static int BossHealth = 8000, BossAttack = 55, BossArmour = 55, BossWard = 65;
+        public static float BossInterval = 0.48f;
         public static CombatDamageType BossType = CombatDamageType.Magic;
 
         [MenuItem("Pachari/Generate Act 4 Content")]
