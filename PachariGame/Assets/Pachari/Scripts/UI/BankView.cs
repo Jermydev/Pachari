@@ -412,6 +412,13 @@ namespace Pachari.UI
             Refresh();
         }
 
+        /// <summary>The picture of an item as the bank shows it now; null when it isn't listed.</summary>
+        public VisualElement IconOf(string itemId)
+        {
+            foreach (var view in slotViews) if (view.ItemId == itemId) return view.Icon;
+            return null;
+        }
+
         private void HoverSlot(int index)
         {
             if (inventory == null || index < 0 || index >= slotViews.Count || slotViews[index].ItemId == null)

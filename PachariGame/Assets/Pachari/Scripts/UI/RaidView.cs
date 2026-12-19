@@ -114,6 +114,17 @@ namespace Pachari.UI
             BuildDungeons();
         }
 
+        /// <summary>Gives ", Master Miner" for a player's id (0 is this player), or nothing.</summary>
+        public Func<ulong, string> TitleAfterName { get; set; } = _ => "";
+        private string Titled(string name, string playerId) => ulong.TryParse(playerId, out ulong id) ? name + TitleAfterName(id) : name;
+
+        /// <summary>Puts the saved gear sets under each choice of style: before a raid, before a dungeon and in the fight.</summary>
+        public void AddGearSets(Func<VisualElement> strip)
+        {
+            foreach (var styles in new[] { lobbyStyles, dungeonStyles, fightStyles })
+                styles.Root.parent.Insert(styles.Root.parent.IndexOf(styles.Root) + 1, strip());
+        }
+
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
@@ -133,6 +144,7 @@ namespace Pachari.UI
 
         public void Refresh()
         {
+            if (raids?.Fighter == null) effects?.Watch(null);
             if (raids == null || !Visible) return;
             countdown.text = Countdown(raids);
             var fight = raids.Board.fight;
@@ -268,16 +280,16 @@ namespace Pachari.UI
                 lines = giant.parts.Select(p =>
                 {
                     bool fair = p.damage >= p.pool * RaidCatalog.FairPart;
-                    return (p.name, $"{100 * p.damage / p.pool:0}% done, " + (fair ? "earns the reward" : $"{100 * RaidCatalog.FairPart:0}% needed"), fair);
+                    return (Titled(p.name, p.player), $"{100 * p.damage / p.pool:0}% done, " + (fair ? "earns the reward" : $"{100 * RaidCatalog.FairPart:0}% needed"), fair);
                 }).ToList();
             }
             else
                 lines = raids.Members.Select(m =>
                 {
                     bool ready = raids.Board.ready.Contains(m.Key.ToString());
-                    return (m.Value, ready ? "Ready" : "Not ready", ready);
+                    return (Titled(m.Value, m.Key.ToString()), ready ? "Ready" : "Not ready", ready);
                 }).ToList();
-            if (!boss.IsGiant && lines.Count == 0) lines.Add((session.ProfileName, "Alone in the camp", false));
+            if (!boss.IsGiant && lines.Count == 0) lines.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
             for (int i = 0; i < players.Count; i++)
             {
                 Show(players[i].Root, i < lines.Count);

@@ -24,8 +24,14 @@ namespace Pachari.Game
         public MonsterBook Book { get; private set; }
         /// <summary>Themes of items to find (all logs, a tier of armour): each finished set pays gold once.</summary>
         public ItemSets ItemSets { get; private set; }
+        /// <summary>Small things that happen now and then while training.</summary>
+        public RandomEvents Events { get; private set; }
         /// <summary>Up to three pinned goals with the time left at the current speed.</summary>
         public GoalTracker Pins { get; private set; }
+        /// <summary>Up to six named sets of fighting gear.</summary>
+        public GearSets GearSets { get; private set; }
+        /// <summary>The titles earned, the one shown beside the name and the badges.</summary>
+        public Titles Titles { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -63,9 +69,24 @@ namespace Pachari.Game
             Achievements = new Achievements(this, amount => AddGold(amount));
             ItemSets = new ItemSets(this, database, amount => AddGold(amount));
             Pins = new GoalTracker(this, database);
+            Events = new RandomEvents(this, database, AddGold);
+            WireScores();
+            GearSets = new GearSets(this, database);
+            Titles = new Titles(this, database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
+        }
+
+        // What counts for the camp scoreboard: finished actions, harvests and beaten enemies, raid bosses and tower floors.
+        private void WireScores()
+        {
+            Scores = new CampScores(DateTime.UtcNow, () => ProfileId);
+            Runner.Completed += (action, completions) => Scores.Record(CampScores.GroupOf(action?.Skill), completions);
+            Farming.HarvestCompleted += (_, rounds, _) => Scores.Record(CampScores.Farming, rounds);
+            Combat.EnemyDefeated += _ => Scores.Record(CampScores.Fighting);
+            Raids.Won += _ => Scores.Record(CampScores.Fighting);
+            Tower.Ended += climb => Scores.Record(CampScores.Fighting, climb.Floors);
         }
 
         // The records page counts finished actions and defeated enemies per skill: the counters read them there.
@@ -108,6 +129,7 @@ namespace Pachari.Game
                 achievementsChecked = true;
                 Achievements.Check();
                 ItemSets.Check();
+                Titles.Check();
                 OpenTheHollowThrone();
             }
         }
@@ -187,6 +209,10 @@ namespace Pachari.Game
             Achievements.Restore(data);
             ItemSets.Restore(data);
             Pins.Restore(data);
+            Events.Restore(data);
+            Scores.Restore(data);
+            GearSets.Restore(data);
+            Titles.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -198,6 +224,10 @@ namespace Pachari.Game
             Achievements.Save(data);
             ItemSets.Save(data);
             Pins.Save(data);
+            Events.Save(data);
+            Scores.Save(data);
+            GearSets.Save(data);
+            Titles.Save(data);
         }
     }
 }

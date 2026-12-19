@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Audio;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>What a number over a fighter is about; each has its own colour in Lively.uss.</summary>
+    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend }
+
+    /// <summary>
+    /// The numbers that jump out of a fighter and fade, the small shake when a boss lands a blow and the short flash
+    /// on the player when they are hit. One of these lies over a fight's picture and takes no clicks. The labels are
+    /// made once and used again, so a raid with many hits shows the newest <see cref="MostNumbers"/> and no more, and
+    /// nothing runs between two blows. "Fight effects" in the settings switches it off.
+    /// </summary>
+    public sealed class FightEffects
+    {
+        public const int MostNumbers = 6;
+        private const long RiseAfterMs = 40, GoneAfterMs = 850, ShakeStepMs = 45;
+        private const float FlashSeconds = .2f;
+        /// <summary>A hit that takes this part of the target's whole health is a big one, or at least a middling one.</summary>
+        public const double BigShare = .25, MiddlingShare = .08;
+        private static readonly float[] ShakeSteps = { 5f, -4f, 2f, 0f };
+        private static readonly string[] Sizes = { "", "fight-number--middling", "fight-number--big" };
+
+        private sealed class Number
+        {
+            public Label Label;
+            public string Kind, Size;
+            public IVisualElementScheduledItem Rise, Hide;
+        }
+
+        private readonly VisualElement layer, shaken;
+        private readonly Number[] numbers = new Number[MostNumbers];
+        private readonly IVisualElementScheduledItem shakeTimer;
+        private readonly Dictionary<string, double> friendDamage = new();
+        private int next, shakeStep;
+        private float flashLeft;
+        private RaidFighter watched;
+        private int friendFight = -1;
+
+        /// <summary>For a raid, dungeon or tower floor: how the last hit and blow should be shown.</summary>
+        public Func<double> FoeHealth;
+        public Func<bool> FoeIsBoss, FoeIsWeak;
+
+        /// <param name="scene">The fight's picture area; the numbers lie over it.</param>
+        /// <param name="shaken">What shakes when a boss lands a blow.</param>
+        public FightEffects(VisualElement scene, VisualElement shaken)
+        {
+            this.shaken = shaken;
+            layer = new VisualElement { name = "fight-numbers", pickingMode = PickingMode.Ignore };
+            layer.AddToClassList("fight-numbers");
+            for (int i = 0; i < numbers.Length; i++)
+            {
+                var number = new Number { Label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false } };
+                number.Label.AddToClassList("fight-number");
+                number.Label.style.display = DisplayStyle.None;
+                number.Rise = Timer(() => number.Label.AddToClassList("fight-number--rise"));
+                number.Hide = Timer(() => number.Label.style.display = DisplayStyle.None);
+                layer.Add(number.Label);
+                numbers[i] = number;
+            }
+            shakeTimer = layer.schedule.Execute(Shake).Every(ShakeStepMs); // a one-off timer can't start itself again
+            shakeTimer.Pause();
+            scene.Add(layer);
+        }
+
+        private IVisualElementScheduledItem Timer(Action action)
+        {
+            var timer = layer.schedule.Execute(action);
+            timer.Pause();
+            return timer;
+        }
+
+        private bool Wanted => GameSettings.FightEffects && LivelyTouches.IsShown(layer);
+
+        /// <summary>0 for a small hit, 1 for a middling one, 2 for a big one.</summary>
+        public static int SizeOf(double amount, double targetHealth) =>
+            targetHealth <= 0 || amount < targetHealth * MiddlingShare ? 0 : amount < targetHealth * BigShare ? 1 : 2;
+
+        public static string TextOf(FightNumber kind, long amount) =>
+            kind == FightNumber.Blocked ? "Blocked" : kind == FightNumber.Heal ? $"+{amount:N0}" : kind == FightNumber.Blow ? $"-{amount:N0}" : amount.ToString("N0");
+
+        /// <summary>The numbers on screen now.</summary>
+        public int Shown
+        {
+            get { int shown = 0; foreach (var number in numbers) if (number.Label.style.display != DisplayStyle.None) shown++; return shown; }
+        }
+
+        /// <summary>A number jumps out: of the enemy for the group's hits, of the player for everything else.</summary>
+        public void Say(FightNumber kind, long amount, int size = 0)
+        {
+            if (!Wanted) return;
+            int slot = next;
+            next = (next + 1) % MostNumbers; // the oldest makes room
+            var number = numbers[slot];
+            var label = number.Label;
+            if (number.Kind != null) label.RemoveFromClassList(number.Kind);
+            if (!string.IsNullOrEmpty(number.Size)) label.RemoveFromClassList(number.Size);
+            label.RemoveFromClassList("fight-number--rise");
+            number.Kind = kind switch
+            {
+                FightNumber.Hit => "fight-number--hit", FightNumber.Blow => "fight-number--blow", FightNumber.Blocked => "fight-number--blocked",
+                FightNumber.Heal => "fight-number--heal", _ => "fight-number--friend"
+            };
+            number.Size = Sizes[Mathf.Clamp(size, 0, 2)];
+            label.AddToClassList(number.Kind);
+            if (number.Size.Length > 0) label.AddToClassList(number.Size);
+            label.text = TextOf(kind, amount);
+            // Each slot has its own place, so numbers that come quickly after each other don't cover one another.
+            bool onFoe = kind == FightNumber.Hit || kind == FightNumber.Friend;
+            label.style.left = Length.Percent((onFoe ? 62f : 14f) + slot * 7 % 5 * 4f);
+            label.style.top = Length.Percent((onFoe ? 34f : 44f) + slot * 5 % 3 * 5f);
+            label.style.display = DisplayStyle.Flex;
+            number.Rise.ExecuteLater(RiseAfterMs); // after it has been drawn once, so it moves from there
+            number.Hide.ExecuteLater(GoneAfterMs);
+        }
+
+        /// <summary>The enemy's blow got through: a number, a flash, and a shake when it is a boss.</summary>
+        public void Blow(long amount, double maximumHealth, bool byBoss)
+        {
+            if (!Wanted) return;
+            Say(FightNumber.Blow, amount, SizeOf(amount, maximumHealth));
+            flashLeft = FlashSeconds;
+            if (!byBoss || shaken == null) return;
+            shakeStep = 0;
+            shakeTimer.Resume();
+        }
+
+        private void Shake()
+        {
+            float offset = ShakeSteps[shakeStep++];
+            if (shakeStep < ShakeSteps.Length) { shaken.style.translate = new Translate(offset, 0); return; }
+            shaken.style.translate = StyleKeyword.Null;
+            shakeTimer.Pause();
+        }
+
+        /// <summary>The fighter's colour while they were just hit. Called from a loop that draws the fight anyway.</summary>
+        public Color Flash(Color usual, float deltaSeconds)
+        {
+            if (flashLeft <= 0f) return usual;
+            float part = flashLeft / FlashSeconds;
+            flashLeft = Mathf.Max(0f, flashLeft - deltaSeconds);
+            return Color.Lerp(usual, new Color(1f, .42f, .34f), part * part);
+        }
+
+        // Raids, dungeons together and the tower ------------------------------------------------------
+
+        /// <summary>Follows this fighter's blows; null when there is none.</summary>
+        public void Watch(RaidFighter fighter)
+        {
+            if (watched == fighter) return;
+            if (watched != null) watched.Struck -= OnStruck;
+            watched = fighter;
+            if (watched != null) watched.Struck += OnStruck;
+        }
+
+        private void OnStruck(RaidStrike strike, int amount)
+        {
+            if (!LivelyTouches.IsShown(layer)) return;
+            if (strike == RaidStrike.Hit)
+            {
+                SoundEffects.PlayCue(Cue.Hit);
+                Say(FightNumber.Hit, amount, FoeIsWeak?.Invoke() == true ? 2 : Math.Max(1, SizeOf(amount, FoeHealth?.Invoke() ?? 0)));
+            }
+            else if (strike == RaidStrike.Blow) { SoundEffects.PlayCue(Cue.Hit); Blow(amount, watched.MaximumHealth, FoeIsBoss?.Invoke() == true); }
+            else if (strike == RaidStrike.Blocked) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Blocked, 0); }
+            else Say(FightNumber.Heal, amount);
+        }
+
+        /// <summary>The damage of everyone else in the group, as the host tells it: what they did since the last time.</summary>
+        public void WatchFriends(RaidFightLine fight, string ownKey)
+        {
+            bool known = friendFight == fight.id;
+            if (!known) { friendDamage.Clear(); friendFight = fight.id; }
+            foreach (var fighter in fight.fighters)
+            {
+                if (fighter.player == null || fighter.player == ownKey) continue;
+                bool seen = friendDamage.TryGetValue(fighter.player, out double before);
+                if (seen && fighter.damage == before) continue;
+                friendDamage[fighter.player] = fighter.damage;
+                if (seen && fighter.damage - before >= 1) Say(FightNumber.Friend, (long)(fighter.damage - before));
+            }
+        }
+    }
+}

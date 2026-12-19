@@ -14,12 +14,16 @@ namespace Pachari.Game
         private const string FrameRateKey = "pachari.settings.frame-rate";
         private const string VSyncKey = "pachari.settings.vsync";
         private const string UiScaleKey = "pachari.settings.ui-scale";
+        private const string HandheldKey = "pachari.settings.handheld-defaults";
         private const string CompactNumbersKey = "pachari.settings.compact-numbers";
         private const string SkillListCollapsedKey = "pachari.settings.skill-list-collapsed";
         private const string BackgroundMotionKey = "pachari.settings.background-motion";
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
+        private const string FriendStatusKey = "pachari.settings.friend-status";
         private const string ScreenEffectsKey = "pachari.settings.screen-effects";
+        private const string FightEffectsKey = "pachari.settings.fight-effects";
+        private const string RandomEventsKey = "pachari.settings.random-events";
         private const string HoverSoundsKey = "pachari.settings.hover-sounds";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
         private const string SmallWindowKey = "pachari.settings.small-window";
@@ -129,6 +133,18 @@ namespace Pachari.Game
                 ScreenEffectsChanged?.Invoke();
             }
         }
+        /// <summary>"Fight effects" in Settings: damage numbers, the flash on a hit and the shake of a boss's blow.</summary>
+        public static bool FightEffects
+        {
+            get => PlayerPrefs.GetInt(FightEffectsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(FightEffectsKey, value ? 1 : 0);
+        }
+        /// <summary>The small things that happen now and then while training (RandomEvents).</summary>
+        public static bool RandomEvents
+        {
+            get => PlayerPrefs.GetInt(RandomEventsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(RandomEventsKey, value ? 1 : 0);
+        }
         /// <summary>The very soft tick when the mouse moves onto a button.</summary>
         public static bool HoverSounds
         {
@@ -139,6 +155,12 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(ItemNotificationsKey, 1) == 1;
             set => PlayerPrefs.SetInt(ItemNotificationsKey, value ? 1 : 0);
+        }
+        /// <summary>Steam friends see what the player is doing.</summary>
+        public static bool FriendStatus
+        {
+            get => PlayerPrefs.GetInt(FriendStatusKey, 1) == 1;
+            set => PlayerPrefs.SetInt(FriendStatusKey, value ? 1 : 0);
         }
         /// <summary>Set once the player has confirmed "sell automatically" for the first time.</summary>
         public static bool AutoSellExplained
@@ -173,6 +195,17 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(LanguageSelectedKey, 0) == 1;
             set => PlayerPrefs.SetInt(LanguageSelectedKey, value ? 1 : 0);
+        }
+
+        public const float HandheldUiScale = 1.2f;
+        /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. Only once, so going back to 100% stays. True if it changed something.</summary>
+        public static bool UseHandheldDefaults()
+        {
+            if (PlayerPrefs.GetInt(HandheldKey, 0) == 1) return false;
+            PlayerPrefs.SetInt(HandheldKey, 1);
+            if (!Mathf.Approximately(UiScale, 1f)) return false;
+            UiScale = HandheldUiScale;
+            return true;
         }
 
         public static void SetResolution(int width, int height)

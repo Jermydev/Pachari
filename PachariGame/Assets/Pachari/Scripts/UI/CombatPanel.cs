@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>Builds the combat grounds and multi-wave dungeon views without touching Camp.</summary>
-    public sealed class CombatPanel
+    public sealed partial class CombatPanel
     {
         private readonly VisualElement combatStage;
         private readonly VisualElement skillDetail;
@@ -209,11 +209,14 @@ namespace Pachari.UI
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
+        /// <summary>The dungeon list is open in the encounter window.</summary>
+        public bool IsChoosingDungeon => encounterModal.style.display == DisplayStyle.Flex && dungeonView.style.display == DisplayStyle.Flex;
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = manager;
+            BindEffects(manager);
             blockRemaining = 0;
             database = skillDatabase;
             if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; combat.AttackBlocked += OnAttackBlocked; }
@@ -229,6 +232,7 @@ namespace Pachari.UI
         {
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = null;
+            BindEffects(null);
             refreshQueued = false;
             Hide();
         }
@@ -269,6 +273,32 @@ namespace Pachari.UI
             combatTabButton.EnableInClassList("combat-panel-tab--active", false);
             dungeonTabButton.EnableInClassList("combat-panel-tab--active", true);
             RefreshState();
+        }
+
+        public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
+
+        /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
+        public bool CloseTopWindow()
+        {
+            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
+            else return false;
+            return true;
+        }
+
+        /// <summary>Opens the area list on this area.</summary>
+        public void ShowArea(string areaId)
+        {
+            ShowCombat();
+            SelectArea(areas.FindIndex(a => a.Id == areaId));
+        }
+
+        /// <summary>Opens the dungeon list on this dungeon.</summary>
+        public void ShowDungeon(string dungeonId)
+        {
+            ShowDungeons();
+            int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
+            if (index >= 0) SelectDungeon(index);
         }
 
         public void ShowForSkill(string skillId)
@@ -358,7 +388,7 @@ namespace Pachari.UI
             float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
             float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
             float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
-            playerPortrait.tintColor = Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard);
+            playerPortrait.tintColor = effects.Flash(Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard), deltaTime);
             playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
             enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));

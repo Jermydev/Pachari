@@ -22,6 +22,7 @@ namespace Pachari.UI
         {
             RecordStripItem(itemId, amount);
             CueForItem(itemId);
+            NoteBankArrival(itemId);
             if (!GameSettings.ItemNotifications) return;
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;

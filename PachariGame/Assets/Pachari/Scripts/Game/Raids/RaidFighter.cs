@@ -5,6 +5,8 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
+    public enum RaidStrike { Hit, Blow, Blocked, Healed }
+
     /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
     public readonly struct RaidMoment
     {
@@ -37,6 +39,9 @@ namespace Pachari.Game
         private readonly Random random;
         private readonly Dictionary<string, double> damageByStyle = new();
         private double hitTimer, blowTimer, potionWait;
+
+        /// <summary>The player hit, was hit, blocked or drank, and how much it was. Only for showing it.</summary>
+        public event Action<RaidStrike, int> Struck;
 
         public RaidBoss Boss { get; }
         public int FightId { get; }
@@ -125,14 +130,16 @@ namespace Pachari.Game
             combat.UseRaidAmmo(Style);
             Damage += LastHit;
             damageByStyle[Style] = DamageWith(Style) + LastHit;
+            Struck?.Invoke(RaidStrike.Hit, LastHit);
         }
 
         private void TakeBlow(RaidMoment now)
         {
             LastBlow = 0;
-            if (random.Next(100) < combat.RaidBlockChance(Style)) return;
+            if (random.Next(100) < combat.RaidBlockChance(Style)) { Struck?.Invoke(RaidStrike.Blocked, 0); return; }
             LastBlow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
             Health = Math.Max(0, Health - LastBlow);
+            Struck?.Invoke(RaidStrike.Blow, LastBlow);
             if (!IsDown) return;
             Falls++;
             potionWait = 0;
@@ -141,13 +148,26 @@ namespace Pachari.Game
         }
 
         /// <summary>The same as in any fight: one potion (or healing food) at a time, then a short wait.</summary>
+        /// <summary>The player asks for a potion now: the same potion and the same wait as the automatic one. Says what happened.</summary>
+        public string DrinkNow()
+        {
+            if (IsDown) return "You have fallen. A potion does not help any more.";
+            if (Health >= MaximumHealth) return "Your health is full.";
+            if (potionWait > 0) return "Wait a moment before the next potion.";
+            int used = PotionsUsed, before = (int)Health;
+            Drink();
+            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on a combat page.";
+        }
+
         private void Drink()
         {
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
             if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
+            int before = Health;
             Health = Math.Min(MaximumHealth, Health + potion.HealingAmount);
             potionWait = CombatManager.PotionCooldownSeconds;
             PotionsUsed++;
+            Struck?.Invoke(RaidStrike.Healed, Health - before);
         }
     }
 }

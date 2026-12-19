@@ -3,7 +3,8 @@
     "rootNamespace": "Pachari",
     "references": [
         "Unity.Localization",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -3,6 +3,8 @@
     "rootNamespace": "Pachari.Tests",
     "references": [
         "Pachari",
+        "Pachari.Editor",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

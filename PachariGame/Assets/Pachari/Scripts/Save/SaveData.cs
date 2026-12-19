@@ -6,7 +6,11 @@ namespace Pachari.Save
     public class SaveData
     {
         public const int StatisticsVersion = 11;
-        public const int CurrentVersion = StatisticsVersion;
+        /// <summary>
+        /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
+        /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
+        /// </summary>
+        public const int CurrentVersion = 12;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -14,6 +18,10 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
+        // How often each PC has written this save, and which did so last (random names, see SaveSystem). With Steam Cloud this
+        // tells a save that goes on from another one from two that went separate ways. Empty in older saves.
+        public System.Collections.Generic.List<SaveWriterEntry> writtenBy = new();
+        public string lastPc;
         public long gold;
         // Null in saves created before statistics tracking.
         public ProfileStatisticsData statistics;
@@ -83,6 +91,11 @@ namespace Pachari.Save
         public float campGoalBonusSeconds;
         public System.Collections.Generic.List<CampGoalEntry> campGoals = new();
         public System.Collections.Generic.List<CampGoalHelperEntry> campGoalHelpers = new();
+        // The camp scoreboard: its week (the day number of its Monday), what this player did in each camp, and, for the camp they
+        // host, what the others did. Missing in older saves: an empty board.
+        public int campScoreWeek;
+        public System.Collections.Generic.List<CampScoreEntry> campScoreOwn = new();
+        public System.Collections.Generic.List<CampScoreEntry> campScoreHelpers = new();
         // The area or dungeon fight that was running, so it can carry on while the game is closed. Empty style: none.
         public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
         public int fightWave, fightEnemiesLeft, fightHealth;
@@ -115,8 +128,18 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
+        // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
+        public System.Collections.Generic.List<string> titlesEarned = new(), badgesShown = new();
+        public string titleShown;
+        // Saved gear sets (see GearSets). Missing in older saves: none.
+        public System.Collections.Generic.List<GearSetEntry> gearSets = new();
         public long bountyDay;
         public System.Collections.Generic.List<BountyEntry> bounties = new();
+        // Random events: training time until the next one, the last one seen, and the one waiting for an answer with its dice
+        // (see RandomEvents). Missing in older saves: a new waiting time is picked.
+        public float randomEventNextIn, randomEventSecondsLeft;
+        public string randomEventLast, randomEventId, randomEventAction;
+        public int randomEventRoll;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -140,9 +163,11 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> monstersFought = new();
     }
 
+    [Serializable] public struct SaveWriterEntry { public string pc; public long count; }
     [Serializable] public struct SkillXpEntry { public string id; public long xp; }
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
+    [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; }
@@ -154,6 +179,7 @@ namespace Pachari.Save
         public bool claimed;
     }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
+    [Serializable] public struct CampScoreEntry { public string id, name; public System.Collections.Generic.List<int> done; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
     {
