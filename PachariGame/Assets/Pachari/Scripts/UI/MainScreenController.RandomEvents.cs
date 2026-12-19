@@ -1,0 +1,163 @@
+using System;
+using Pachari.Audio;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The card of a random event: one quiet line at the bottom of the screen. A click opens it and shows the answers
+    /// with what each one gives. It never opens by itself and never stops the work.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const string EventPictures = "Pachari/Events/";
+        private const long EventResultMs = 9000;
+
+        private VisualElement eventCard, eventCardBody, eventCardChoices, eventCardHead;
+        private Image eventCardPicture;
+        private Label eventCardTitle, eventCardHint, eventCardStory;
+        private Button eventCardClose;
+        private RandomEvents boundEvents;
+        private bool eventCardOpen;
+        private IVisualElementScheduledItem eventResultHide;
+
+        private void SetupRandomEvents(VisualElement root)
+        {
+            eventCard?.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            eventCard = EventBox("event-card");
+            eventCard.name = "event-card";
+            eventCard.pickingMode = PickingMode.Ignore; // its parts take the clicks; it is not a window that opened
+            eventCardHead = EventBox("event-card__head");
+            eventCardHead.AddToClassList("clickable");
+            eventCardHead.name = "event-card-head";
+            eventCardHead.RegisterCallback<ClickEvent>(_ => OpenEventCard(!eventCardOpen));
+            eventCardPicture = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            eventCardPicture.AddToClassList("event-card__picture");
+            var text = EventBox("event-card__text");
+            text.pickingMode = PickingMode.Ignore;
+            text.Add(eventCardTitle = EventLabel("event-card__title"));
+            text.Add(eventCardHint = EventLabel("event-card__hint"));
+            eventCardHead.Add(eventCardPicture);
+            eventCardHead.Add(text);
+            eventCardBody = EventBox("event-card__body");
+            eventCardBody.Add(eventCardStory = EventLabel("event-card__story"));
+            eventCardBody.Add(eventCardChoices = EventBox("event-card__choices"));
+            eventCardClose = new Button(CloseEventCard) { name = "event-card-close", text = "×" };
+            eventCardClose.AddToClassList("event-card__close");
+            eventCard.Add(eventCardHead);
+            eventCard.Add(eventCardBody);
+            eventCard.Add(eventCardClose);
+            SetDisplay(eventCard, false);
+            mainScreen?.Add(eventCard);
+
+            static VisualElement EventBox(string style) { var box = new VisualElement(); box.AddToClassList(style); return box; }
+        }
+
+        private static Label EventLabel(string style)
+        {
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList(style);
+            return label;
+        }
+
+        private void BindRandomEvents(GameSession session)
+        {
+            UnbindRandomEvents();
+            boundEvents = session.Events;
+            boundEvents.Changed += OnRandomEventChanged;
+            OnRandomEventChanged();
+        }
+
+        private void UnbindRandomEvents()
+        {
+            if (boundEvents == null) return;
+            boundEvents.Changed -= OnRandomEventChanged;
+            boundEvents = null;
+            HideEventCard();
+        }
+
+        private void HideEventCard()
+        {
+            eventResultHide?.Pause();
+            eventResultHide = null;
+            eventCardOpen = false;
+            eventCard.RemoveFromClassList("event-card--in");
+            SetDisplay(eventCard, false);
+        }
+
+        private void OnRandomEventChanged()
+        {
+            var what = boundEvents?.Waiting;
+            if (what == null || boundEvents.IsHeld)
+            {
+                // An answer stays on the card for a moment (ShowEventResult); anything else takes the card away.
+                if (eventResultHide == null) HideEventCard();
+                return;
+            }
+            eventResultHide?.Pause();
+            eventResultHide = null;
+            eventCardPicture.image = Resources.Load<Texture2D>(EventPictures + what.Id);
+            eventCardTitle.text = what.Title;
+            eventCardStory.text = what.Story;
+            eventCardClose.tooltip = "Leave it. You lose nothing.";
+            SetDisplay(eventCardChoices, true);
+            eventCardChoices.Clear();
+            for (int i = 0; i < what.Choices.Length; i++)
+            {
+                int index = i;
+                var choice = new Button(() => AnswerEvent(index)) { name = "event-choice-" + i };
+                choice.AddToClassList("button");
+                choice.AddToClassList("event-card__choice");
+                var name = EventLabel("event-card__choice-name");
+                name.text = what.Choices[i].Text;
+                var gives = EventLabel("event-card__choice-gives");
+                gives.text = what.Choices[i].IsRisky
+                    ? $"1 time in {100 / RandomEvents.RiskyPercent}: {boundEvents.Prize(i)}. Otherwise nothing"
+                    : $"Gives {boundEvents.Prize(i)}";
+                gives.EnableInClassList("event-card__choice-gives--risky", what.Choices[i].IsRisky);
+                choice.Add(name);
+                choice.Add(gives);
+                eventCardChoices.Add(choice);
+            }
+            bool isNew = eventCard.style.display != DisplayStyle.Flex;
+            OpenEventCard(false);
+            SetDisplay(eventCard, true);
+            if (isNew) eventCard.schedule.Execute(() => eventCard.AddToClassList("event-card--in"));
+        }
+
+        private void OpenEventCard(bool open)
+        {
+            if (eventResultHide != null) return; // the answer is showing
+            eventCardOpen = open;
+            SetDisplay(eventCardBody, open);
+            eventCard.EnableInClassList("event-card--wide", open);
+            eventCardHint.text = open ? "Click here to decide later" : "Something is happening. Click to look";
+        }
+
+        private void AnswerEvent(int choice)
+        {
+            var events = boundEvents;
+            if (events?.Waiting == null) return;
+            string title = events.Waiting.Title;
+            // Set first, so the card stays when the event ends.
+            eventResultHide = eventCard.schedule.Execute(HideEventCard);
+            eventResultHide.ExecuteLater(EventResultMs);
+            string result = events.Choose(choice);
+            if (result == null) { eventResultHide.Pause(); eventResultHide = null; OnRandomEventChanged(); return; }
+            eventCardStory.text = result;
+            eventCardHint.text = "";
+            eventCardClose.tooltip = "Close";
+            SetDisplay(eventCardChoices, false);
+            notifications.AddEvent($"{title}: {result}", DateTime.Now);
+            WantCue(Cue.Claim);
+        }
+
+        private void CloseEventCard()
+        {
+            if (eventResultHide != null) HideEventCard();
+            else boundEvents?.Leave();
+        }
+    }
+}

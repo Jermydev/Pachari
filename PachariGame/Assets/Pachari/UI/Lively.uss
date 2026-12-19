@@ -1,0 +1,32 @@
+/* Lively.uss: random events, the camp scoreboard, fight effects and the small moments (items, levels, bars, numbers).
+   Loaded after Feel.uss. Movements need the class "feel" on the root, so "Screen effects" switches them off. */
+
+/* ===== Random events (MainScreenController.RandomEvents): one quiet line until it is clicked ===== */
+.event-card {
+    position: absolute;
+    left: 290px;
+    bottom: 82px;
+    width: 330px;
+    background-color: rgb(24, 25, 28);
+    border-width: 1px;
+    border-color: rgb(178, 142, 78);
+    border-left-width: 4px;
+    border-radius: 4px;
+}
+.event-card--wide { width: 430px; }
+.event-card__head { flex-direction: row; align-items: center; padding: 5px 34px 5px 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.event-card__head:hover { background-color: rgb(38, 37, 36); }
+.event-card__picture { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
+.event-card--wide .event-card__picture { width: 64px; height: 64px; }
+.event-card__text { flex-shrink: 1; }
+.event-card__title { margin: 0; padding: 0; font-size: 16px; color: rgb(246, 226, 178); white-space: normal; }
+.event-card__hint { margin: 0; padding: 0; font-size: 13px; color: rgb(180, 178, 170); }
+.event-card__body { padding: 2px 12px 10px 12px; }
+.event-card__story { margin: 4px 0 8px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.event-card__choice { align-items: flex-start; margin: 0 0 6px 0; padding: 6px 12px; }
+.event-card__choice-name { margin: 0; padding: 0; font-size: 15px; color: rgb(244, 236, 218); }
+.event-card__choice-gives { margin: 1px 0 0 0; padding: 0; font-size: 13px; color: rgb(150, 214, 140); white-space: normal; -unity-text-align: middle-left; }
+.event-card__choice-gives--risky { color: rgb(236, 190, 110); }
+.event-card__close { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; margin: 0; padding: 0; font-size: 16px; color: rgb(203, 187, 158); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.feel .event-card { opacity: 0; translate: 0 12px; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; }
+.feel .event-card--in { opacity: 1; translate: 0 0; }

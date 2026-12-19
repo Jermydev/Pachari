@@ -367,6 +367,7 @@ namespace Pachari.UI
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
             SetupComfort(root);
+            SetupRandomEvents(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
