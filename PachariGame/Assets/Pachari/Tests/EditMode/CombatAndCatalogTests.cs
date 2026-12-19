@@ -279,7 +279,8 @@ namespace Pachari.Tests
                 Assert.IsFalse(dungeon.TryOpen(bank), "No free slot for a new stack");
                 Assert.AreEqual(2, bank.Count(dungeon.Chest.Id));
                 bank.TryRemove(dungeon.Chest.Id, 1);
-                Assert.IsTrue(dungeon.TryOpen(bank), "The last chest frees its own slot");
+                Assert.IsTrue(dungeon.TryOpen(bank, out var found), "The last chest frees its own slot");
+                Assert.AreEqual(found.quantity, bank.Count(found.item.Id), "The finds shown are the ones put in the bank");
                 Assert.AreEqual(0, bank.Count(dungeon.Chest.Id));
                 Assert.AreEqual(1, bank.UsedSlots);
                 Assert.IsTrue(dungeon.ChestDrops.Any(d => bank.Count(d.Item.Id) >= d.MinimumQuantity &&

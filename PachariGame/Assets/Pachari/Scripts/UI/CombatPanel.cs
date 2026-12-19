@@ -762,8 +762,13 @@ namespace Pachari.UI
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));
-            if (enemy.Drops == null || enemy.Drops.Count == 0)
-                enemyDropRows.Add(new Label("No regular drops"));
+            if (enemy.Drops != null && enemy.Drops.Count > 0) return;
+            // Dungeon enemies drop nothing themselves: the last one guards the chest.
+            var guarded = database?.Dungeons.FirstOrDefault(d => d?.Chest != null && d.Waves.Count > 0 && d.Waves[d.Waves.Count - 1].Enemy?.Id == enemy.Id)?.Chest;
+            if (guarded != null) { enemyDropRows.Add(CreateDropChip(new CombatDropDefinition(guarded, 100, 1, 1))); return; }
+            var none = new Label("No regular drops");
+            none.AddToClassList("combat-panel-caption");
+            enemyDropRows.Add(none);
         }
 
         private Label AddEnemyStat(string name, string value)

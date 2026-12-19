@@ -78,20 +78,25 @@ namespace Pachari.UI
                 var chestItem = database?.FindItem(selectedItemId);
                 if (dungeon != null)
                 {
-                    if (!dungeon.TryOpen(inventory)) return;
+                    if (!dungeon.TryOpen(inventory, out var found)) return;
+                    ShowFinds(dungeon.Chest, new[] { (found.item, found.quantity) });
                 }
                 else if (chestItem != null && chestItem.IsChest)
                 {
                     var found = chestItem.OpenChest(inventory, ChestRandom);
                     if (found.Count == 0) return;
-                    lastChestFinds = $"{chestItem.DisplayName} opened: " +
-                        string.Join(", ", found.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
-                    lastChestId = chestItem.Id;
+                    ShowFinds(chestItem, found);
                 }
                 else return;
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
+            void ShowFinds(ItemDefinition opened, IEnumerable<(ItemDefinition item, int count)> finds)
+            {
+                lastChestFinds = $"{opened.DisplayName} opened: " +
+                    string.Join(", ", finds.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
+                lastChestId = opened.Id;
+            }
             // A new view on the same root must not leave the old buttons behind.
             foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
             lockButton = MarkButton(root, "Lock", "A locked item can not be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
