@@ -1678,22 +1678,7 @@
 .camp-stage > * {
     position: absolute;
 }
-.camp-name {
-    font-size: 18px;
-    -unity-font-style: bold;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(20, 12, 8);
-    color: rgb(226, 224, 216);
-    padding: 2px 8px;
-    border-radius: 3px;
-    background-color: rgba(20, 12, 8, 0.7);
-    -unity-text-align: middle-center;
-    translate: -50% -100%;
-}
 /* Front row: the tag hangs below the player, so it never covers the back row. */
-.camp-name--below {
-    translate: -50% 0;
-}
 .camp-empty {
     font-size: 15px;
     color: rgb(144, 109, 83);
@@ -7361,13 +7346,11 @@
 .header .header__right #header-pachari { width: 158px; min-width: 158px; padding-left: 46px; color: rgb(255, 207, 123); border-color: rgb(160, 100, 43); background-color: rgb(48, 33, 21); }
 .relic-gem { position: absolute; left: 4px; top: 3px; width: 40px; height: 40px; }
 .header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover { background-color: rgb(70, 54, 34); border-color: rgb(220, 173, 87); }
-.completion-caption { font-size: 14px; color: rgb(232, 209, 163); margin-right: 5px; }
 .header--compact .header__profile { display: none; }
 .header--compact .header-nav .nav-half { margin-right: 3px; width: 52px; }
 .header--compact .header__brand { width: 88px; margin-right: 6px; }
 .header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { margin-left: 4px; padding-left: 6px; padding-right: 6px; font-size: 14px; }
 .header--compact .header__clock { margin-left: 6px; }
-.header--compact .completion-caption { display: none; }
 .header.header--stack { flex-direction: column; align-items: stretch; }
 .header--stack .header__left { justify-content: center; }
 .header--stack .header__right { flex-wrap: wrap; justify-content: center; }
@@ -7798,7 +7781,6 @@
 .camp-chat__field:disabled > .unity-base-text-field__input { color: rgb(150, 143, 128); }
 .camp-trade__row--locked > .camp-trade__row-text { color: rgb(150, 143, 128); }
 /* A long name must not run into the next seat's name. */
-.camp-name { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .town-need__source { font-size: 14px; color: rgb(160, 152, 134); white-space: normal; margin-top: 2px; }
 
 /* Screen fixes (comfort, round two): readable quest header, bank panel clear of the grid, shop heading, crafting panels that scroll. */
@@ -7817,22 +7799,9 @@
 .fishing__areas--header .fishing-area__shade { padding-left: 4px; padding-right: 4px; }
 
 /* ===== The screens put together: places and sizes when every feature is on (MainScreenController.CampLayout) ===== */
-.camp__corner { align-items: flex-end; flex-shrink: 0; }
 .camp__title { flex-shrink: 1; }
-.camp__body { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; }
-.camp__body .camp__stage-host { flex-basis: 0; }
 /* Only the parts have a width: while alone they are hidden and the column takes no room. */
-.camp__side { flex-shrink: 0; }
-.camp__side > * { width: 340px; margin-right: 14px; }
-.camp__side .camp-trade-row { margin-bottom: 8px; }
-.camp__side .camp-trade-row__label { width: 100%; margin-bottom: 4px; }
-.camp__side .camp-trade-row .button { margin: 0 6px 4px 0; }
-.camp__side .camp-chat { flex-grow: 1; flex-basis: 0; min-height: 0; margin-top: 0; }
-.camp__side .camp-chat__log { flex-grow: 1; flex-basis: 0; min-height: 0; max-height: none; height: auto; }
 /* A short talk sits at the bottom, next to the box it was typed in. */
-.camp__side .camp-chat__log .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
-.camp__side .camp-chat__line { flex-shrink: 0; margin-top: 3px; }
-.camp__side .camp-chat__mutes { margin-left: 0; width: 100%; }
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
 
 /* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
@@ -7917,11 +7886,8 @@
 .gear-window__style { flex-grow: 1; }
 .gear-window__icon { width: 34px; height: 34px; margin: 5px 5px 0 0; background-color: rgb(37, 23, 17); }
 .gear-window__icon--gone { opacity: 0.35; }
-.header-name { flex-direction: column; align-items: stretch; justify-content: center; flex-shrink: 0; min-width: 96px; margin-right: 14px; }
-.header-name .header__profile { margin: 0 0 4px 0; padding: 0; -unity-text-align: middle-left; }
 .header-search { height: 28px; margin: 0; padding: 0 8px; flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(108, 82, 62); background-color: rgb(27, 16, 11); color: rgb(206, 194, 176); font-size: 14px; -unity-text-align: middle-left; }
 .header-search:hover { border-color: rgb(220, 173, 87); color: rgb(235, 221, 191); }
-.header--compact .header-name { min-width: 62px; margin-right: 6px; }
 .phone .header-search { display: none; }
 .records-shade.search-shade { justify-content: flex-start; padding-top: 70px; }
 .records-panel.search-panel { height: auto; max-height: 86%; max-width: 700px; }
@@ -7946,7 +7912,6 @@
 .records-muted .title-badge { opacity: 0.35; border-color: rgb(108, 82, 62); }
 .camp-tag { position: absolute; align-items: center; translate: -50% -100%; }
 .camp-tag--below { translate: -50% 0; }
-.camp-tag > .camp-name { position: relative; translate: 0 0; max-width: 330px; }
 .camp-badges { flex-direction: row; justify-content: center; margin: 3px 0; }
 .camp-badges .title-badge { width: 28px; height: 28px; margin: 0 2px; }
 .shop-offer__pack { flex-direction: row; align-items: center; }

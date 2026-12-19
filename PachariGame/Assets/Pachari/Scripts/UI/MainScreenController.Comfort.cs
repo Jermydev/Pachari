@@ -46,8 +46,7 @@ namespace Pachari.UI
         // Roomy, then a little tighter, then tighter still, until the rows fit or there is nothing left to squeeze.
         private void TightenSkillList(int step)
         {
-            bool overflows = skillList.contentContainer.layout.height > skillList.contentViewport.layout.height + 1f
-                && !skillList.ClassListContains("skill-list--collapsed");
+            bool overflows = skillList.contentContainer.layout.height > skillList.contentViewport.layout.height + 1f;
             if (!overflows || step >= 2) { skillListTightChecking = false; return; }
             skillList.AddToClassList(step == 0 ? "skill-list--tight" : "skill-list--tighter");
             skillList.schedule.Execute(() => TightenSkillList(step + 1)).StartingIn(30);

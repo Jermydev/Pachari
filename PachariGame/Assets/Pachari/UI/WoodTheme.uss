@@ -686,6 +686,14 @@
 .skill-list--collapsed .skill-row__percent { top: -9px; right: -10px; }
 .skill-list--collapsed .skill-row__camp, .skill-list--collapsed .skill-row__camp--many { right: -10px; top: -4px; bottom: auto; height: auto; flex-direction: column; }
 .skill-list--collapsed .skill-row__camp-tag { width: 20px; height: 14px; margin: 0 0 1px 0; font-size: 14px; }
+.skill-list--collapsed.skill-list--tight .skill-row, .skill-list--collapsed.skill-list--tight .skill-row:hover { height: 44px; padding: 0; margin-bottom: 3px; }
+.skill-list--collapsed.skill-list--tight .skill-row .badge--icon { width: 48px; height: 44px; }
+.skill-list--collapsed.skill-list--tight .skill-row .badge__icon { width: 34px; height: 34px; }
+.skill-list--collapsed.skill-list--tighter .skill-row, .skill-list--collapsed.skill-list--tighter .skill-row:hover { height: 37px; margin-bottom: 1px; }
+.skill-list--collapsed.skill-list--tighter .skill-row .badge--icon { width: 44px; height: 37px; }
+.skill-list--collapsed.skill-list--tighter .skill-row .badge__icon { width: 29px; height: 29px; }
+.skill-list--collapsed.skill-list--tight .group-title { margin: 3px 12px; }
+.skill-list--collapsed.skill-list--tighter .group-title { margin: 2px 12px; }
 
 /* The work that is going on has a frame that glows. */
 .actions .action-card--active, .actions .action-card--active:hover {
@@ -719,3 +727,29 @@
 .catalog-view { background-color: rgb(30, 14, 9); }
 .catalog-category, .catalog-slot { border-width: 1px; border-radius: 4px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.7); }
 .catalog-category:hover { border-color: rgb(240, 186, 80); background-color: rgb(58, 30, 14); }
+
+/* ===== The Endless Tower: the same wooden columns as the windows ===== */
+#tower-view { background-color: rgb(30, 14, 9); }
+#tower-view .raid__column {
+    padding: 18px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+#tower-view .raid-supply, #tower-view .raid-gear { border-radius: 4px; background-color: rgba(18, 8, 4, 0.7); }
+
+/* ===== Fight: numbers that read well on the coloured health ===== */
+.combat-health-card__value { font-size: 17px; color: rgb(255, 250, 238); -unity-text-outline-width: 0; text-shadow: 1px 1px 2px rgb(16, 8, 4); }
+.combat-loadout-panel > .gear-sets .gear-sets__button { width: auto; max-width: 98%; }
+.town--small .town__header { width: 240px; }
+.town--small .town__note { display: none; }
+.town--small .town__header .detail__name { margin-bottom: 8px; }
+
+/* ===== Bank filters: a second row on a small screen instead of hiding the last ones ===== */
+.bank__tabs-scroll { height: auto; margin-bottom: 8px; }
+.bank__tabs-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-grow: 1; flex-shrink: 1; width: 100%; }
+.bank__tabs { flex-wrap: wrap; flex-shrink: 1; width: 100%; }
+.bank__tab { margin-top: 3px; }
