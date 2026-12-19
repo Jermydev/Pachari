@@ -89,6 +89,9 @@ namespace Pachari.Items
         /// </summary>
         public bool AddSilently(string itemId, long amount) => AddCore(itemId, amount, false);
 
+        /// <summary>Undoes a TryRemove whose other half did not work out. It ignores the slot limit, so nothing can get lost on the way.</summary>
+        internal void PutBack(string itemId, long amount) => Set(itemId, Count(itemId) + amount);
+
         private bool AddCore(string itemId, long amount, bool notifyAsNew)
         {
             if (amount <= 0 || string.IsNullOrEmpty(itemId)) return false;

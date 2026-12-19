@@ -532,6 +532,7 @@ namespace Pachari.Tests
             // They make room, and it arrives.
             string spare = b.Session.Inventory.Slots.First(id => id != Bar && id != Coal);
             b.Session.Inventory.TryRemove(spare, b.Session.Inventory.Count(spare));
+            b.Session.TickContent(.02f); // with the next frame
             Assert.AreEqual(20, b.Session.Inventory.Count(Perch));
             Assert.IsFalse(b.Session.Trade.HasWaiting);
         }

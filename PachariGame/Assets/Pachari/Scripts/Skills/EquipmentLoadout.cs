@@ -145,7 +145,7 @@ namespace Pachari.Skills
             if (!inventory.TryRemove(item.Id, 1)) return false;
             if (!string.IsNullOrEmpty(old) && !inventory.AddSilently(old, 1))
             {
-                inventory.AddSilently(item.Id, 1);
+                inventory.PutBack(item.Id, 1);
                 return false;
             }
             equipped[key] = item.Id;

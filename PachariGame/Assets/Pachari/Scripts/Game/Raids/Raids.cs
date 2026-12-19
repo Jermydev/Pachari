@@ -295,7 +295,8 @@ namespace Pachari.Game
             }
         }
 
-        private string ItemName(string id) => database.FindItem(id)?.DisplayName ?? id;
+        private string ItemName(string id) =>
+            (database.FindItem(id) ?? (ReplacedItems.TryGet(id, out var now) ? database.FindItem(now.id) : null))?.DisplayName ?? id;
 
         /// <summary>The supplies on their way to camps that are not here now, for the player to read; empty when there are none.</summary>
         public string HeldText => string.Join("\n", heldGifts.Where(g => DecidesHere || g.camp != Board.camp).Select(g =>
@@ -548,14 +549,14 @@ namespace Pachari.Game
         {
             if (!CanMake(gearId)) return false;
             string shard = RaidCatalog.ForGear(gearId).ShardId;
-            // The last shards free their own slot.
-            if (session.Inventory.Count(shard) > RaidCatalog.ShardsForGear && !session.Inventory.CanAdd(gearId))
+            // First the shards: the last ones free their own slot.
+            if (!session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear)) return false;
+            if (!session.Inventory.Add(gearId, 1))
             {
+                session.Inventory.PutBack(shard, RaidCatalog.ShardsForGear);
                 Told?.Invoke("Your bank is full. Free a slot first.");
                 return false;
             }
-            session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear);
-            session.Inventory.Add(gearId, 1);
             Changed?.Invoke();
             return true;
         }
@@ -596,8 +597,10 @@ namespace Pachari.Game
             noticedWeekend = data.raidNoticedWeekend;
             foughtGiants.AddRange((data.raidFoughtGiants ?? new()).Where(g => g != null));
             foreach (var held in data.raidHeldGifts ?? new())
-                if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && database.FindItem(held.item) != null)
+                if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && !string.IsNullOrEmpty(held.item))
                 {
+                    // An item that was renamed or retired meanwhile keeps its old name here: the host may have answered for that
+                    // one. What comes back goes through the trade vault, which knows what it is now.
                     held.wait ??= new HeldWait();
                     held.sinceAsked = float.MaxValue;
                     heldGifts.Add(held);

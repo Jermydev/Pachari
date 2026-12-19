@@ -189,7 +189,8 @@ namespace Pachari.Game
                 foreach (var entry in data.pendingCombatLoot)
                 {
                     var (id, each) = ReplacedItems.TryGet(entry.id, out var now) ? now : (entry.id, 1);
-                    session.Combat.RestoreLoot(database?.FindItem(id), (int)Math.Min(int.MaxValue, entry.count * each));
+                    if (database?.FindItem(id) is { } item) session.Combat.RestoreLoot(item, (int)Math.Min(int.MaxValue, entry.count * each));
+                    else session.Trade.GiveBack(entry.id, entry.count); // not a loot item any more: paid out or banked like the rest
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
             session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess);
@@ -226,7 +227,7 @@ namespace Pachari.Game
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);
-            session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
+            session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
@@ -372,6 +373,18 @@ namespace Pachari.Game
             if (item == null || item.BaseValue <= 0) return false;
             if (Equipment.Wears(itemId)) return false;
             return !IsQuestTarget(itemId);
+        }
+
+        /// <summary>
+        /// What goods from an older save are now: a renamed item becomes the new one, and a retired one is sold for what it
+        /// was worth. False when nothing is left to bank.
+        /// </summary>
+        internal bool BringUpToDate(ref string itemId, ref long count)
+        {
+            if (ReplacedItems.TryGet(itemId, out var now)) { itemId = now.id; count *= now.count; }
+            if (!RetiredItems.Contains(itemId) || skillDatabase?.FindItem(itemId) != null) return true;
+            AddGold(count * RetiredItems.ValueOf(itemId));
+            return false;
         }
 
         private bool IsQuestTarget(string itemId)
@@ -644,7 +657,7 @@ namespace Pachari.Game
             {
                 if (!Inventory.TryRemove(cost.ItemId, cost.Count))
                 {
-                    foreach (var back in taken) Inventory.AddSilently(back.ItemId, back.Count);
+                    foreach (var back in taken) Inventory.PutBack(back.ItemId, back.Count);
                     return false;
                 }
                 taken.Add(cost);
