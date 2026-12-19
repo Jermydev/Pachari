@@ -129,14 +129,14 @@ namespace Pachari.Editor
                 if (robe && (fabric == "Starsilk" || fabric == WorldweaveFabric) && itemIndex.TryGetValue("rift_silk", out var riftSilk))
                     materials.Add(new RecipeIngredient(riftSilk, 2));
                 action(weaving, $"weaving.{id}", $"Sew {name}", OutfitLevel(armourLevel, armour.EquipmentSlot),
-                    Mathf.RoundToInt(CraftXpAt(tier) * xpHalves / 2f), armour, "Armor", 1, materials.ToArray());
+                    Mathf.RoundToInt(CraftXpAt(PachariSetup.TierPosition(armourLevel)) * xpHalves / 2f), armour, "Armor", 1, materials.ToArray());
             }
         }
 
         public const string WorldweaveFabric = "Worldweave";
         public const int WorldweaveLevel = 95;
 
-        /// <summary>How far up the stat curve a set sits. Level 95 is one step above the last tier (90), as Worldheart is above Aetherite.</summary>
+        /// <summary>How far up the stat curve (not the XP curve) a set sits. Level 95 is one step above the last tier (90), as Worldheart is above Aetherite.</summary>
         private static float ClothTier(int armourLevel) => PachariSetup.TierPosition(armourLevel) + (armourLevel >= WorldweaveLevel ? 1f : 0f);
 
         /// <summary>
@@ -146,7 +146,7 @@ namespace Pachari.Editor
         private static void BuildWorldweave(SkillDefinition weaving, Dictionary<string, ItemDefinition> itemIndex,
             ItemFactory item, CraftAction action, IngredientFactory need)
         {
-            int craftXp = Mathf.RoundToInt(CraftXpAt(ClothTier(WorldweaveLevel)));
+            int craftXp = Mathf.RoundToInt(CraftXpAt(PachariSetup.TierPosition(WorldweaveLevel)));
             var cloth = item(ClothId(WorldweaveFabric), $"{WorldweaveFabric} Cloth", PachariSetup.GatheringValueAt(WorldweaveLevel) * 4);
             cloth.EditorSetValue(PachariSetup.GatheringValueAt(WorldweaveLevel) * 4);
             EditorUtility.SetDirty(cloth);
