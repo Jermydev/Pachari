@@ -42,7 +42,7 @@ namespace Pachari.UI
             close.AddToClassList("button");
             close.AddToClassList("town-rebuild__close");
             head.Add(rebuildTitle);
-            rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal in the box at the top" };
+            rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal under Goals in the top bar" };
             rebuildPin.AddToClassList("button");
             rebuildPin.AddToClassList("goal-pin");
             head.Add(rebuildPin);

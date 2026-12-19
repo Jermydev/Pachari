@@ -51,7 +51,7 @@ namespace Pachari.UI
         {
             if (searchBox == null) return;
             string key = shortcuts.KeyOf(Shortcuts.Search).Text;
-            searchBox.text = key.Length is > 0 and <= 3 ? $"Search ({key})" : "Search";
+            searchBox.tooltip = $"Search{(key.Length > 0 ? $" ({key})" : "")}\nFind items, recipes, monsters, quests and everything else";
         }
 
         private void OnShortcutKeyUp(KeyUpEvent e) { if (e.keyCode == shortcutHeld) shortcutHeld = KeyCode.None; }
@@ -156,10 +156,10 @@ namespace Pachari.UI
             else if (IsSearchOpen) CloseSearch();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
-            else if (IsCampScoresOpen) ShowCampScores(false);
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();
             else if (IsShown(headerMoreMenu)) SetDisplay(headerMoreMenu, false);
+            else if (IsGoalsOpen) SetGoalsOpen(false);
             else if (IsSoundPanelOpen) SetSoundPanelOpen(false);
             else if (IsNotificationsOpen) SetNotificationsOpen(false);
             else if (IsCompletionOpen) SetCompletionOpen(false);

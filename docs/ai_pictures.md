@@ -115,3 +115,10 @@ lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen
 
 ## Header icon (1, 256 px, Assets/Pachari/Art/Icons/nav_journal.png)
 - nav_journal.png: the adventurer's journal with a feather quill, shown beside the total level and in the Records book title. It replaced the last temporary icon (nav_journal_temp.png). Made from a text description and the finished header icons as style references; the 1254 px original is kept outside the game.
+
+## Interface frames (Assets/Pachari/Art/UI, December 2026)
+Carved wood with gold edges, made from text descriptions and the theme picture the owner chose. Cut to size and, where the grain was strong, made calmer by a script.
+- button_normal, button_hover, button_pressed, button_disabled, button_primary
+- skill_row, skill_row_selected, nav_button, nav_button_selected, icon_frame, bar_track, bar_fill
+- badge, tab, tab_selected, divider, name_sign, header_bar, panel, card
+- search, nav_goals, nav_more

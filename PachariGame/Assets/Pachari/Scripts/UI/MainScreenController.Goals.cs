@@ -8,13 +8,14 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The goal box in the header: up to three pinned goals with their progress and the time left at the current speed,
-    /// and a button to fold it away. Goals are pinned from their own pages (skill, quest, bounty, town, shop, bank).
+    /// The goals badge in the top bar, and the list that drops down from it: up to three pinned goals with their progress and
+    /// the time left at the current speed. Goals are pinned from their own pages (skill, quest, bounty, town, shop, bank).
     /// </summary>
     public partial class MainScreenController
     {
-        private const string GoalFoldKey = "pachari.goalbox.folded";
-        private VisualElement goalBox, goalRows;
+        private VisualElement goalPanel, goalRows, goalBadgeFill;
+        private Label goalEmpty;
+        private bool IsGoalsOpen => goalPanel != null && goalPanel.style.display == DisplayStyle.Flex;
         private Button goalFold, forecastPin;
         private string goalRowsKey = "";
         private readonly List<(Label title, Label eta, VisualElement fill, VisualElement row)> goalRowViews = new();
@@ -23,23 +24,40 @@ namespace Pachari.UI
         {
             var right = root.Q("header")?.Q(className: "header__right");
             if (right == null) return;
-            goalBox?.RemoveFromHierarchy();
-            goalBox = new VisualElement { name = "goal-box" };
-            goalBox.AddToClassList("goal-box");
-            goalFold = new Button(() => SetGoalFolded(PlayerPrefs.GetInt(GoalFoldKey, 0) == 0)) { name = "goal-fold" };
-            goalFold.AddToClassList("goal-box__fold");
+            goalFold?.RemoveFromHierarchy();
+            goalPanel?.RemoveFromHierarchy();
+            goalFold = new Button(() => SetGoalsOpen(!IsGoalsOpen)) { name = "goal-fold" };
+            foreach (string style in new[] { "button", "header-new-button", "goal-badge" }) goalFold.AddToClassList(style);
+            AddHeaderPicture(goalFold, "header-picture--goals");
+            // How far the first goal is, as a thin line along the bottom of the badge.
+            var track = new VisualElement { pickingMode = PickingMode.Ignore };
+            track.AddToClassList("goal-badge__track");
+            goalBadgeFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            goalBadgeFill.AddToClassList("goal-badge__fill");
+            track.Add(goalBadgeFill);
+            goalFold.Add(track);
+            right.Insert(0, goalFold);
+
+            goalPanel = new VisualElement { name = "goal-box" };
+            goalPanel.AddToClassList("goal-panel");
+            goalPanel.style.display = DisplayStyle.None;
+            var title = new Label("GOALS");
+            title.AddToClassList("goal-panel__title");
+            goalEmpty = new Label("Pin up to three goals from a skill, quest, bounty, town building, shop upgrade, bank item, bank space or the Endless Tower.");
+            goalEmpty.AddToClassList("goal-panel__empty");
             goalRows = new VisualElement();
             goalRows.AddToClassList("goal-box__rows");
-            goalBox.Add(goalFold);
-            goalBox.Add(goalRows);
-            right.Insert(0, goalBox);
-            goalBox.schedule.Execute(RefreshGoalBox).Every(1000);
+            goalPanel.Add(title);
+            goalPanel.Add(goalRows);
+            goalPanel.Add(goalEmpty);
+            mainScreen.Add(goalPanel);
+            goalFold.schedule.Execute(RefreshGoalBox).Every(1000);
 
             // The level goal is pinned from the skill's own forecast, beside the time to goal.
             if (forecastEta?.parent != null)
             {
                 forecastPin?.RemoveFromHierarchy();
-                forecastPin = new Button(PinForecastGoal) { tooltip = "Show this goal in the box at the top" };
+                forecastPin = new Button(PinForecastGoal) { tooltip = "Show this goal under Goals in the top bar" };
                 forecastPin.AddToClassList("button");
                 forecastPin.AddToClassList("goal-pin");
                 forecastEta.parent.Add(forecastPin);
@@ -59,27 +77,35 @@ namespace Pachari.UI
             currentSession.Pins.Changed -= RefreshGoldShopIfNeeded;
         }
 
-        private void SetGoalFolded(bool folded)
+        private void SetGoalsOpen(bool open)
         {
-            PlayerPrefs.SetInt(GoalFoldKey, folded ? 1 : 0);
+            if (goalPanel == null) return;
+            if (open) { PlaceUnder(goalPanel, goalFold); goalPanel.BringToFront(); }
+            SetDisplay(goalPanel, open);
             RefreshGoalBox();
         }
 
         private void RefreshGoalBox()
         {
-            if (goalBox == null) return;
+            if (goalFold == null) return;
             var pins = currentSession?.Pins;
-            bool shown = pins != null;
-            goalBox.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!shown) return;
-            bool folded = PlayerPrefs.GetInt(GoalFoldKey, 0) == 1;
+            if (pins == null) { SetDisplay(goalPanel, false); return; }
+            int done = 0;
+            float first = 0f;
+            for (int i = 0; i < pins.Goals.Count; i++)
+            {
+                var status = pins.StatusOf(pins.Goals[i]);
+                if (status.Done) done++;
+                if (i == 0) first = Mathf.Clamp01(status.Fraction);
+            }
+            goalFold.text = pins.Goals.Count > 0 ? $"{pins.Goals.Count}" : "";
+            goalFold.tooltip = pins.Goals.Count == 0 ? "Goals\nNothing pinned yet" : $"Goals\n{pins.Goals.Count} pinned" + (done > 0 ? $", {done} reached" : "");
+            goalFold.EnableInClassList("goal-badge--done", done > 0);
+            goalFold.EnableInClassList("goal-badge--empty", pins.Goals.Count == 0);
+            SetMovingFill(goalBadgeFill, first);
+            if (!IsGoalsOpen) return;
             string questKey = pins.Goals.Count < GoalTracker.MaxGoals ? NextQuestKey() : ""; // three goals fill the box
-            bool empty = pins.Goals.Count == 0 && questKey.Length == 0;
-            goalFold.text = folded || empty ? $"Goals ({pins.Goals.Count})" : "Hide";
-            goalFold.tooltip = pins.Goals.Count == 0 ? "Pin up to three goals from a skill, quest, bounty, town building, shop upgrade, bank item, bank space or the Endless Tower." : folded ? "Show the goals" : "Fold the goals away";
-            goalBox.EnableInClassList("goal-box--small", folded || empty); // just the button, so the header keeps its room
-            goalRows.style.display = folded || empty ? DisplayStyle.None : DisplayStyle.Flex;
-            if (folded) return;
+            SetDisplay(goalEmpty, pins.Goals.Count == 0);
 
             string key = string.Join(",", pins.Goals.Select(g => g.Key)) + questKey;
             if (key != goalRowsKey)
@@ -125,7 +151,7 @@ namespace Pachari.UI
         /// <summary>A small button for a page's own goal: pins it, or takes it off.</summary>
         private Button GoalPinButton(GoalKind kind, string id, int target)
         {
-            var button = new Button { tooltip = "Show this goal in the box at the top" };
+            var button = new Button { tooltip = "Show this goal under Goals in the top bar" };
             button.AddToClassList("button");
             button.AddToClassList("goal-pin");
             void Show() => button.text = currentSession.Pins.IsPinned(kind, id, target) ? "Unpin goal" : "Pin goal";

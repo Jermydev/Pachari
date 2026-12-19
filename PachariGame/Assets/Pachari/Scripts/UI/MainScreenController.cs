@@ -650,6 +650,7 @@ namespace Pachari.UI
                 SetDebugSkillsOpen(false);
             if (IsCompletionOpen && !IsPressOn(completionPanel, target, e) && !IsPressOn(totalLevelBadge, target, e))
                 SetCompletionOpen(false);
+            if (IsGoalsOpen && !IsPressOn(goalPanel, target, e) && !IsPressOn(goalFold, target, e)) SetGoalsOpen(false);
             if (IsNotificationsOpen && !IsPressOn(notificationsPanel, target, e) && !IsPressOn(notificationsButton, target, e))
                 SetNotificationsOpen(false);
         }
@@ -924,6 +925,7 @@ namespace Pachari.UI
             row.RegisterCallback<PointerEnterEvent>(_ => ShowSkillHoverTooltip(skill, row));
             row.RegisterCallback<PointerLeaveEvent>(_ => HideSkillHoverTooltip(skill));
 
+            row.AddToClassList("skill-row--" + skill.Group.ToString().ToLowerInvariant());
             row.Add(CreateBadge(skill));
 
             var text = new VisualElement();
@@ -1017,18 +1019,20 @@ namespace Pachari.UI
         {
             if (questRowCount == null || currentSession == null) return;
             int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
-            // Only quests that can be turned in or taken are worth a line under the icon, in gold.
+            // Only quests that can be turned in or taken are worth a number, in gold.
             int open = ready > 0 ? 0 : currentSession.Quests.GetActiveOrAvailable().Count(q => currentSession.Quests.GetProgress(q.Id) == null && currentSession.Quests.IsUnlocked(q));
-            questRowCount.text = ready > 0 ? $"{ready} ready" : open > 0 ? $"{open} new" : "";
-            questRowCount.EnableInClassList("nav-tile__count--ready", ready > 0 || open > 0);
+            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : open > 0 ? $"{open}" : "",
+                ready > 0 ? $"Quests\n{ready} ready to turn in" : open > 0 ? $"Quests\n{open} new" : "Quests", true);
         }
 
         private void RefreshBankRow()
         {
             if (bankRowCount == null || inventory == null) return;
-            bankRowCount.text = $"{inventory.UsedSlots} / {inventory.Capacity}";
+            // Only worth a number once it gets full.
+            bool nearlyFull = inventory.UsedSlots * 10 >= inventory.Capacity * 8;
+            SetNavCount(bankRowCount, nearlyFull ? $"{inventory.UsedSlots}/{inventory.Capacity}" : "", $"Bank\n{inventory.UsedSlots} of {inventory.Capacity} slots used");
             RefreshBankMoreButton();
-            bankRowCount.EnableInClassList("skill-row__level--max", inventory.IsFull);
+            bankRowCount.EnableInClassList("nav-tile__count--full", inventory.IsFull);
         }
 
         private VisualElement CreateCampRow()
@@ -1051,13 +1055,12 @@ namespace Pachari.UI
             return townRow;
         }
 
-        /// <summary>The Town tile's count: every building's level added up, out of the most there can be.</summary>
+        /// <summary>The Town tile's hover text: every building's level added up, out of the most there can be.</summary>
         private void RefreshTownCount()
         {
             var state = currentSession?.Town;
             if (townRowCount == null || state == null) return;
-            townRowCount.text = $"{state.TotalLevels} / {state.MaxTotalLevels}";
-            townRowCount.EnableInClassList("skill-row__level--max", state.TotalLevels >= state.MaxTotalLevels);
+            SetNavCount(townRowCount, "", $"Town\n{state.TotalLevels} of {state.MaxTotalLevels} building levels");
         }
 
         private void OnTownLevelChanged(string buildingId, int level)
@@ -1070,14 +1073,10 @@ namespace Pachari.UI
         private static VisualElement CreateNavRow(string letterText, string badgeClass, string title, Texture2D icon,
             out Label right)
         {
-            // A header tile, top to bottom: the name, a big icon, then its count ("4 active").
+            // A tile in the top bar: a big icon, the name under it, and a small number in the corner when there is one to tell.
             var row = new VisualElement();
             row.AddToClassList("skill-row");
             row.AddToClassList("nav-tile");
-            var name = new Label(title);
-            name.AddToClassList("skill-row__name");
-            name.AddToClassList("nav-tile__name");
-            row.Add(name);
             var badge = new VisualElement();
             badge.AddToClassList("badge");
             badge.AddToClassList(badgeClass);
@@ -1088,6 +1087,7 @@ namespace Pachari.UI
                 var image = new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 image.AddToClassList("badge__icon");
                 image.AddToClassList("nav-tile__icon");
+                AddNavMotion(row, image);
                 badge.Add(image);
             }
             else
@@ -1097,16 +1097,29 @@ namespace Pachari.UI
                 badge.Add(letter);
             }
             row.Add(badge);
+            var name = new Label(title);
+            name.AddToClassList("skill-row__name");
+            name.AddToClassList("nav-tile__name");
+            row.Add(name);
             right = new Label();
             right.AddToClassList("skill-row__level");
             right.AddToClassList("nav-tile__count");
             row.Add(right);
-            // Only the icon takes clicks; a click there bubbles up to the tile's handler.
-            row.pickingMode = PickingMode.Ignore;
             name.pickingMode = PickingMode.Ignore;
             right.pickingMode = PickingMode.Ignore;
-            badge.tooltip = title;
+            right.style.display = DisplayStyle.None;
+            row.tooltip = title;
             return row;
+        }
+
+        /// <summary>The small number in the corner of a top bar tile (none hides it); its hover text says what it counts.</summary>
+        private static void SetNavCount(Label count, string number, string hover, bool ready = false)
+        {
+            if (count == null) return;
+            count.text = number;
+            count.style.display = number.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            count.EnableInClassList("nav-tile__count--ready", ready);
+            if (count.parent != null) count.parent.tooltip = hover;
         }
 
         /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you.</summary>
@@ -1124,7 +1137,7 @@ namespace Pachari.UI
             lastCampLook = (currentSession?.Wardrobe.OutfitId, currentSession?.Wardrobe.DyeId, currentSession?.Titles.Shown);
             var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };
             camp.SetMembers(members);
-            if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
+            SetNavCount(campRowCount, camp.MemberCount > 1 ? $"{camp.MemberCount}/{CampView.SeatCount}" : "", $"Camp\n{camp.MemberCount} of {CampView.SeatCount} at the fire");
         }
 
         private void ClearNavSelection()

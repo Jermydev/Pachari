@@ -3,6 +3,7 @@
     <Style src="project://database/Assets/Pachari/UI/Records.uss?fileID=7433441132597879392&amp;guid=913c8949522d4f98a5f89aeb1c23d358&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/Feel.uss" />
     <Style src="project://database/Assets/Pachari/UI/Lively.uss" />
+    <Style src="project://database/Assets/Pachari/UI/WoodTheme.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
@@ -12,32 +13,30 @@
             <ui:VisualElement name="header" class="header">
                 <ui:VisualElement class="header__left">
                     <ui:VisualElement class="header__brand" picking-mode="Ignore" />
-                    <ui:Label name="profile-name" text="Profile" class="header__profile" />
                     <ui:VisualElement name="header-nav" class="header-nav" />
                 </ui:VisualElement>
                 <ui:VisualElement class="header__right">
                     <ui:VisualElement class="gold-wallet">
                         <ui:VisualElement class="gold-wallet__coin" picking-mode="Ignore" />
                         <ui:VisualElement class="gold-wallet__text">
-                            <ui:Label text="GOLD" class="gold-wallet__caption" />
                             <ui:Label name="gold-balance" text="0" class="gold-wallet__amount" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <!-- Game completion: a journal and the percent complete. Click it for every skill's progress to 99. -->
                     <ui:VisualElement name="total-level-badge" class="total-badge">
                         <ui:VisualElement class="total-badge__icon" picking-mode="Ignore" />
-                        <ui:Label text="Completion" class="completion-caption" picking-mode="Ignore" />
                         <ui:Label name="total-level-percent" text="0.0%" class="total-badge__percent" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Button name="header-statistics" text="Statistics" class="button header-new-button" />
                     <ui:Button name="header-skill-stats" text="Skill stats" class="button header-new-button" />
                     <ui:Button name="header-pachari" text="Pachari" class="button header-new-button" />
-                    <ui:Button name="header-more" text="More" class="button header-new-button" />
+                    <ui:Button name="header-more" tooltip="More: statistics, settings, profiles and notifications" class="button header-new-button header-picture-button" />
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="debug-skills-button" text="Debug Skills" tooltip="Developer tools for the selected skill or building: XP, levels, merchant, skill surge, gold" class="button header__debug header__debug-skills" />
                     <ui:Button name="sound-button" text="Settings" tooltip="Audio, display, interface and language settings" class="button header__sound" />
                     <ui:Button name="profiles-button" text="Profiles" class="button" />
-                    <ui:VisualElement class="header__clock" picking-mode="Ignore">
+                    <ui:VisualElement class="header__clock">
+                        <ui:Label name="profile-name" text="Profile" class="header__profile" />
                         <ui:Label name="clock-time" text="12:00 PM" class="header__clock-time" />
                         <ui:Label name="clock-date" text="Sun, Dec 6, 2026" class="header__clock-date" />
                     </ui:VisualElement>

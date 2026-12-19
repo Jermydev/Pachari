@@ -1,0 +1,439 @@
+/* WoodTheme.uss: the look of the whole game, carved wood with gold edges (frames in Art/UI, cut from GPT's paintings).
+   Loaded after the other sheets and before the phone ones, so it only says how things look; where they stand is in MainScreen.uss.
+   The frames are stretched in nine parts: the corners keep their shape, the middle grows. They are kept at two to three
+   times their size on a 1080p screen, so they stay sharp on larger ones.
+   Rule for new screens: a window is "modal__panel", a button "button" (the main one also "button--primary"), tabs end in "tab". */
+
+/* ===== Letters (UI/Fonts): Merriweather for titles, names and buttons, Alegreya Sans for text and numbers.
+   Languages with letters these lack do not get the class "game-fonts" and keep a font of the computer. ===== */
+.game-fonts { -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
+.game-fonts .button, .game-fonts .unity-button, .game-fonts .records-button,
+.game-fonts .detail__name, .game-fonts .modal__title, .game-fonts .group-title, .game-fonts .section-title,
+.game-fonts .skill-row__name, .game-fonts .records-title, .game-fonts .records-heading, .game-fonts .records-section,
+.game-fonts .encounter-modal__title, .game-fonts .merchant-modal__title, .game-fonts .settings-panel__title, .game-fonts .settings-panel__section,
+.game-fonts .completion-panel__rank, .game-fonts .notifications-panel__title, .game-fonts .equipment-drawer__title,
+.game-fonts .action-card__name, .game-fonts .crafting-panel__heading, .game-fonts .crafting-panel__item-name,
+.game-fonts .quest-card__title, .game-fonts .shop-offer__name, .game-fonts .shop-part__title, .game-fonts .shop-categories__heading,
+.game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name, .game-fonts .combat-area-choice__name,
+.game-fonts .enemy-card__name, .game-fonts .dungeon-card__name, .game-fonts .encounter-header__title, .game-fonts .combat-enemy-browser__title,
+.game-fonts .town-info__name, .game-fonts .farming-panel__title, .game-fonts .farm-plot__heading, .game-fonts .fishing-table__title,
+.game-fonts .equipment-tooltip__name, .game-fonts .skill-hover-tooltip__name, .game-fonts .raid__title, .game-fonts .goal-panel__title,
+.game-fonts .slot__name, .game-fonts .slot__label, .game-fonts .profile-screen__eyebrow, .game-fonts .station-tab__name,
+.game-fonts .header__profile, .game-fonts .upgrade-heading, .game-fonts .quest-act-banner, .game-fonts .camp-sign__name,
+.game-fonts .content-toast__title, .game-fonts .event-card__title, .game-fonts .debug__title, .game-fonts .skill-mastery-row__title,
+.game-fonts .achievement-card__title, .game-fonts .pet-card__name, .game-fonts .merchant-offer__name, .game-fonts .town-tag {
+    -unity-font-definition: url("Fonts/Merriweather-Bold.asset");
+    -unity-font-style: normal;
+    letter-spacing: 0;
+}
+
+/* ===== Buttons ===== */
+.button, .records-button, .slot__buttons .button {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/button_normal.png");
+    -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 40; -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.32px;
+    -unity-background-image-tint-color: white;
+    color: rgb(245, 228, 190);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+    -unity-text-align: middle-center;
+    font-size: 15px;
+    padding: 6px 16px;
+    min-height: 34px;
+}
+.records-button { padding: 5px 14px; }
+.button:hover:enabled, .records-button:hover:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/button_hover.png");
+    color: rgb(255, 244, 214);
+}
+.button:active:enabled, .records-button:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/button_pressed.png");
+    color: rgb(226, 204, 160);
+}
+.button:disabled, .records-button:disabled, .button--primary:disabled {
+    opacity: 1;
+    -unity-text-outline-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/button_disabled.png");
+    color: rgb(168, 164, 158);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+}
+.button--primary {
+    background-image: url("../Art/UI/button_primary.png");
+    color: rgb(30, 9, 2);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    -unity-text-outline-width: 0.6px;
+    -unity-text-outline-color: rgb(30, 9, 2);
+}
+.button--primary:hover:enabled {
+    background-image: url("../Art/UI/button_primary.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    color: rgb(28, 10, 2);
+    scale: 1.03;
+}
+.button--primary:active:enabled {
+    background-image: url("../Art/UI/button_primary.png");
+    -unity-background-image-tint-color: rgb(196, 170, 140);
+    color: rgb(28, 10, 2);
+}
+.button--danger { -unity-background-image-tint-color: rgb(255, 150, 130); color: rgb(255, 214, 200); }
+/* Small ones: a thinner frame, so the corners do not meet. */
+.goal-pin, .next-gear__button, .sound-panel__toggle, .skill-list__toggle, .archives-chip, .camp-chat .button, .header-more-menu .button,
+.notifications-panel__clear, .bank__mark-button, .upgrade-strip .button, .quest-tab, .achievement-filters .button {
+    -unity-slice-scale: 0.26px;
+    min-height: 28px;
+    padding: 3px 11px;
+    font-size: 14px;
+}
+/* The crosses that close a window. */
+.encounter-modal__close, .skill-mastery-modal__close, .equipment-drawer__close, .merchant-toast__close, .event-card__close {
+    width: 34px; height: 34px; min-height: 34px; min-width: 34px;
+    padding: 0;
+    border-width: 0; border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/button_normal.png");
+    -unity-slice-left: 42; -unity-slice-right: 42; -unity-slice-top: 40; -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.26px;
+    color: rgb(245, 208, 130);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+.equipment-drawer__close:hover, .merchant-toast__close:hover, .event-card__close:hover { background-image: url("../Art/UI/button_hover.png"); background-color: rgba(0, 0, 0, 0); }
+
+/* ===== Tabs ===== */
+.quest-tab, .combat-panel-tab, .shop-category, .bank__tab, .station-tab, .records-tabs .records-button, .fishing-tab {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/tab.png");
+    -unity-slice-left: 50; -unity-slice-right: 50; -unity-slice-top: 47; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.26px;
+    color: rgb(222, 203, 168);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+}
+.quest-tab:hover, .combat-panel-tab:hover, .shop-category:hover, .bank__tab:hover, .station-tab:hover, .records-tabs .records-button:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/tab.png");
+    -unity-background-image-tint-color: white;
+    color: rgb(255, 236, 190);
+}
+.quest-tab--selected, .combat-panel-tab--active, .shop-category--selected, .bank__tab--active, .station-tab.station-tab--selected, .records-tabs .records-button.records-selected,
+.quest-tab--selected:hover, .combat-panel-tab--active:hover, .shop-category--selected:hover, .bank__tab--active:hover, .station-tab.station-tab--selected:hover, .records-tabs .records-button.records-selected:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/tab_selected.png");
+    color: rgb(255, 240, 200);
+}
+
+/* ===== Windows, drop-downs and cards ===== */
+.modal__panel, .records-panel, .sound-panel, .completion-panel, .notifications-panel, .debug-skills-panel, .header-more-menu, .goal-panel, .equipment-drawer {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.45px;
+    -unity-slice-type: tiled;
+}
+.sound-panel, .completion-panel, .notifications-panel, .debug-skills-panel, .header-more-menu, .goal-panel, .equipment-drawer { -unity-slice-scale: 0.36px; padding: 16px; }
+
+.skill-hover-tooltip, .equipment-tooltip, .hover-box, .status-notice, .item-toast, .content-toast, .merchant-toast, .event-card, .guide-tip, .catalog-popup {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+}
+.action-card, .actions .action-card, .quest-card, .shop-offer, .farm-plot, .crafting-panel, .skill-mastery-row, .enemy-card, .dungeon-card, .achievement-card, .pet-card, .bounty-card, .merchant-offer, .combat-health-card, .combat-loadout-panel, .combat-enemy-sheet, .upgrade-group {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+}
+
+/* ===== The top bar ===== */
+.screen { padding: 8px 12px 12px 12px; }
+.profile-screen { padding: 0; }
+.header {
+    height: 96px;
+    flex-shrink: 0;
+    margin: 0 0 8px 0;
+    padding: 6px 16px 6px 14px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/header_bar.png");
+    -unity-slice-left: 64; -unity-slice-right: 64; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.36px;
+}
+.header .header__left { height: 100%; }
+.header__brand { width: 118px; height: 76px; margin-right: 12px; }
+.header-nav { height: 84px; }
+.header-nav .nav-half { width: 84px; margin: 0 2px 0 0; }
+.header-nav .skill-row.nav-tile, .header-nav .skill-row.nav-tile:hover, .header-nav .skill-row.nav-tile.skill-row--selected {
+    height: 84px;
+    padding: 8px 2px 7px 2px;
+    justify-content: space-between;
+    background-image: none;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
+}
+.header-nav .skill-row.nav-tile:hover { background-image: url("../Art/UI/nav_button.png"); }
+.header-nav .skill-row.nav-tile.skill-row--selected { background-image: url("../Art/UI/nav_button_selected.png"); }
+.header-nav .nav-tile .badge.nav-tile__badge, .header-nav .nav-tile .badge.nav-tile__badge:hover, .header-nav .nav-tile.skill-row--selected .badge.nav-tile__badge {
+    width: 48px; height: 46px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+}
+.header-nav .nav-tile .nav-tile__icon { width: 46px; height: 46px; }
+.header-nav .nav-tile .nav-tile__name { font-size: 15px; color: rgb(242, 224, 186); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.header-nav .nav-tile.skill-row--selected .nav-tile__name { color: rgb(255, 238, 190); }
+.header-nav .nav-tile .nav-tile__count {
+    position: absolute;
+    top: 5px; right: 5px;
+    min-width: 22px; height: 20px;
+    padding: 0 5px;
+    font-size: 14px;
+    color: rgb(244, 232, 208);
+    background-color: rgba(20, 9, 5, 0.94);
+    border-width: 1px;
+    border-radius: 9px;
+    border-color: rgb(150, 104, 48);
+    -unity-font-style: bold;
+}
+.header-nav .nav-tile .nav-tile__count--ready { color: rgb(44, 18, 4); background-color: rgb(244, 190, 84); border-color: rgb(96, 52, 14); }
+.header-nav .nav-tile .nav-tile__count--full { color: rgb(255, 226, 214); background-color: rgb(150, 42, 28); border-color: rgb(236, 130, 96); }
+
+.header .header__right .header-new-button, .header .total-badge, .header .gold-wallet, .header .header__right #header-pachari {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    height: 54px;
+    margin: 0 0 0 8px;
+    padding: 0 16px 0 10px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/badge.png");
+    -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 40; -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.3px;
+    font-size: 18px;
+    color: rgb(250, 232, 190);
+}
+.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover, .header .total-badge--open {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/badge.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    color: rgb(255, 246, 214);
+}
+.header .gold-wallet__coin, .header .total-badge__icon, .header-picture { width: 38px; height: 38px; margin: 0 8px 0 0; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.gold-wallet__text { min-width: 0; }
+.header .gold-wallet__amount, .header .total-badge__percent { font-size: 21px; min-width: 0; -unity-font-style: bold; }
+.header .gold-wallet__amount { min-width: 96px; }
+.header .header__right #header-pachari { padding-left: 58px; min-width: 118px; }
+.relic-gem { left: 9px; top: 7px; width: 40px; height: 40px; }
+.header-picture--goals { background-image: url("../Art/UI/nav_goals.png"); }
+.header-picture--more { background-image: url("../Art/UI/nav_more.png"); }
+.header-picture--search { background-image: url("../Art/UI/search.png"); }
+.header .header__right .header-picture-button { width: 56px; padding: 0; justify-content: center; }
+.header-picture-button .header-picture { margin: 0; }
+.goal-badge .header-picture { position: absolute; left: 10px; top: 8px; }
+.header .header__right .goal-badge { min-width: 86px; padding-left: 54px; }
+.header .header__right .goal-badge.goal-badge--empty { min-width: 58px; width: 58px; padding: 0; }
+.goal-badge__track { position: absolute; left: 54px; right: 13px; bottom: 11px; height: 4px; border-radius: 2px; background-color: rgb(20, 10, 6); overflow: hidden; }
+.goal-badge--empty .goal-badge__track { display: none; }
+.goal-badge__fill { height: 100%; width: 0; background-color: rgb(240, 186, 80); }
+.goal-badge--done { color: rgb(168, 240, 140); }
+.goal-badge--done .goal-badge__fill { background-color: rgb(130, 214, 110); }
+
+.header__clock { margin: 0 4px 0 16px; align-items: flex-end; }
+.header__clock .header__profile { font-size: 16px; color: rgb(250, 204, 112); max-width: 150px; margin: 0 0 1px 0; padding: 0; -unity-text-align: middle-right; }
+.header__clock-time { font-size: 18px; }
+.header__clock-date { font-size: 14px; }
+.header--compact .header__clock .header__profile { display: flex; }
+.header--compact .header__brand { width: 92px; margin-right: 6px; }
+.header--compact .header-nav .nav-half { width: 76px; margin: 0; }
+.header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { margin-left: 5px; font-size: 17px; }
+
+.header-more-menu { width: 210px; }
+.header-more-menu .button { min-height: 36px; font-size: 15px; -unity-slice-scale: 0.3px; }
+.goal-panel { position: absolute; width: 400px; display: none; }
+.goal-panel__title { font-size: 18px; color: rgb(250, 204, 112); margin: 0 0 8px 0; padding: 0; }
+.goal-panel__empty { white-space: normal; font-size: 15px; color: rgb(222, 206, 176); margin: 6px 0 0 0; padding: 0; }
+.goal-panel .goal-box__row { height: 32px; margin-bottom: 5px; background-color: rgb(24, 12, 7); border-width: 1px; border-color: rgb(116, 76, 36); }
+.goal-panel .goal-box__title { font-size: 16px; margin-left: 8px; }
+.goal-panel .goal-box__eta { font-size: 15px; }
+.goal-panel .goal-box__drop { width: 26px; height: 26px; font-size: 16px; }
+
+/* Pictures in the top bar move under the mouse (MainScreenController.NavMotion). */
+.feel .nav-tile__icon { transition-property: scale, translate, rotate; transition-duration: 0.14s; transition-timing-function: ease-in-out; }
+.feel .badge--camp .nav-move--a { scale: 1.03 1.16; translate: 0 -2px; rotate: -2deg; transform-origin: 50% 100%; }
+.feel .badge--camp .nav-move--b { scale: 1.08 1.04; rotate: 2deg; transform-origin: 50% 100%; }
+.feel .badge--town .nav-move--a { scale: 1.1; }
+.feel .badge--town .nav-move--b { scale: 1.1; translate: 0 -2px; }
+.feel .badge--bank .nav-move--a { scale: 1.06 1.14; translate: 0 -4px; rotate: -3deg; }
+.feel .badge--bank .nav-move--b { scale: 1.12 1.02; rotate: 2deg; }
+.feel .badge--quests .nav-move--a { scale: 1.1; rotate: -6deg; }
+.feel .badge--quests .nav-move--b { scale: 1.1; rotate: 5deg; }
+.feel .badge--shop .nav-move--a { scale: 1.1; rotate: -3deg; transform-origin: 50% 0; }
+.feel .badge--shop .nav-move--b { scale: 1.1; rotate: 3deg; transform-origin: 50% 0; }
+
+/* ===== The skill menu ===== */
+.skill-list {
+    width: 268px;
+    margin-right: 10px;
+    padding: 12px 11px 12px 11px;
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-slice-type: tiled;
+}
+.skill-list__head { position: absolute; right: 0; top: 0; margin: 0; }
+.skill-list__title { display: none; }
+.group-title { font-size: 17px; color: rgb(246, 222, 170); margin: 4px 4px 3px 4px; padding: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.skill-list .skill-row {
+    height: 48px;
+    padding: 0 11px 0 5px;
+    margin-bottom: 3px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/skill_row.png");
+    -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 34; -unity-slice-bottom: 34;
+    -unity-slice-scale: 0.3px;
+}
+.skill-list .skill-row:hover { background-image: url("../Art/UI/skill_row.png"); background-color: rgba(0, 0, 0, 0); }
+.skill-list .skill-row.skill-row--selected, .skill-list .skill-row.skill-row--selected:hover { background-image: url("../Art/UI/skill_row_selected.png"); }
+.skill-list .skill-row .badge--icon {
+    width: 40px; height: 40px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/icon_frame.png");
+    -unity-slice-left: 18; -unity-slice-right: 18; -unity-slice-top: 18; -unity-slice-bottom: 18;
+    -unity-slice-scale: 0.42px;
+}
+.skill-list .badge--icon.group--gathering { -unity-background-image-tint-color: rgb(120, 206, 104); }
+.skill-list .badge--icon.group--crafting { -unity-background-image-tint-color: rgb(244, 172, 72); }
+.skill-list .badge--icon.group--combat { -unity-background-image-tint-color: rgb(234, 96, 84); }
+.skill-list .skill-row .badge__icon { width: 32px; height: 32px; }
+.skill-row__text { margin-left: 8px; }
+.skill-row__name { font-size: 16px; color: rgb(244, 230, 200); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9); margin: 0; padding: 0; }
+.skill-list .skill-row__top { margin-bottom: 4px; align-items: center; }
+.skill-list .skill-row__top .skill-row__level { font-size: 19px; color: rgb(250, 236, 204); -unity-text-align: middle-right; width: 34px; }
+.skill-list .skill-row__top .skill-row__level.skill-row__level--max { color: rgb(255, 208, 104); }
+.skill-list .skill-row--active .skill-row__name { color: rgb(255, 208, 104); }
+.skill-row__bar-row { height: 9px; padding-right: 0; }
+.skill-list .skill-row .bar {
+    height: 9px;
+    padding: 2px;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/bar_track.png");
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12;
+    -unity-slice-scale: 0.26px;
+}
+.skill-list .skill-row .bar__fill { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/bar_fill.png"); -unity-background-image-tint-color: rgb(246, 196, 92); }
+.skill-list .skill-row--gathering .bar .bar__fill { -unity-background-image-tint-color: rgb(96, 208, 74); }
+.skill-list .skill-row--crafting .bar .bar__fill { -unity-background-image-tint-color: rgb(244, 166, 58); }
+.skill-list .skill-row--combat .bar .bar__fill { -unity-background-image-tint-color: rgb(228, 78, 64); }
+/* How far it is to the next level shows while the mouse is on it. */
+.skill-list .skill-row__percent { top: -24px; right: 40px; opacity: 0; width: auto; height: 18px; color: rgb(226, 206, 166); }
+.skill-list .skill-row:hover .skill-row__percent { opacity: 1; }
+
+/* Calm first: the rows that are not chosen are a little duller, so the lit one stands out. */
+.skill-list .skill-row { -unity-background-image-tint-color: rgb(206, 190, 176); }
+.skill-list .skill-row:hover, .skill-list .skill-row.skill-row--selected, .skill-list .skill-row.skill-row--selected:hover { -unity-background-image-tint-color: white; }
+
+/* ===== Cards of the skill screens: the picture sits inside the frame ===== */
+.action-card, .actions .action-card { padding: 8px 10px 10px 10px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+.actions .action-card:hover, .actions .action-card--selected, .actions .action-card--active { background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: white; }
+.action-card .landscape { margin: 0 0 8px 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 104, 48); }
+.action-card__bank-pill { border-color: rgba(190, 136, 64, 0.55); background-color: rgba(14, 6, 3, 0.75); border-radius: 3px; }
+.actions .action-card--active { background-image: url("../Art/UI/card.png"); }
+
+/* ===== Boxes on a painted background: the same frame as the cards ===== */
+.quest-view .side-view__header, .shop-view .side-view__header, .quest-board-controls, .shop-categories, .shop-card, .upgrade-row, .fishing__table, .fishing-picker, .fishing-menu,
+.bank__header, .bank__item, .resource-change-bar, .skill-forecast, .detail__description, .skill-detail-scroll .detail__description, .fishing__hint, .fishing__about, .camp-trade, .farming-panel__hero {
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+    -unity-background-image-tint-color: rgb(206, 190, 176);
+}
+.quest-view .side-view__header, .shop-view .side-view__header, .bank__header { padding: 12px 20px; }
+.skill-detail-scroll .detail__description { padding: 9px 16px; color: rgb(240, 226, 198); }
+.shop-card, .upgrade-row { -unity-slice-scale: 0.3px; }
+.quest-board-frame { border-width: 0; background-color: rgba(14, 7, 4, 0.55); border-radius: 4px; }
+.section-title, #actions-section .section-title { background-color: rgba(0, 0, 0, 0); border-width: 0; padding-left: 4px; font-size: 18px; color: rgb(250, 204, 112); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+
+/* ===== Small controls ===== */
+.unity-base-popup-field__input, .unity-base-text-field__input,
+.settings-panel__field > .unity-base-field__input, .bank__search > .unity-base-text-field__input, .bank__sort > .unity-base-field__input,
+.search-field > .unity-base-text-field__input, .gear-window__name > .unity-base-text-field__input, .slot__field > .unity-base-text-field__input {
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(146, 98, 42);
+    border-top-color: rgb(84, 50, 22);
+    background-color: rgb(22, 10, 6);
+    color: rgb(244, 230, 200);
+}
+.unity-base-popup-field__input:hover, .unity-base-text-field__input:hover, .unity-base-text-field__input:focus,
+.settings-panel__field > .unity-base-field__input:hover, .search-field > .unity-base-text-field__input:focus, .bank__search > .unity-base-text-field__input:focus { border-color: rgb(240, 186, 80); }
+.unity-base-popup-field__text { color: rgb(244, 230, 200); }
+.unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(240, 186, 80); }
+/* The list a drop-down opens. */
+.unity-base-dropdown__container-inner { border-width: 1px; border-radius: 3px; border-color: rgb(190, 136, 64); background-color: rgb(30, 14, 8); }
+.unity-base-dropdown__item { color: rgb(240, 226, 198); background-color: rgba(0, 0, 0, 0); min-height: 26px; }
+.unity-base-dropdown__item:hover { background-color: rgb(92, 50, 22); color: rgb(255, 240, 206); }
+.unity-base-dropdown__label { color: rgb(240, 226, 198); font-size: 15px; }
+.unity-base-dropdown__checkmark { -unity-background-image-tint-color: rgb(240, 186, 80); }
+
+.unity-toggle__checkmark {
+    width: 22px; height: 22px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(190, 136, 64);
+    background-color: rgb(22, 10, 6);
+    -unity-background-image-tint-color: rgb(250, 204, 112);
+}
+.unity-toggle:hover .unity-toggle__checkmark { border-color: rgb(255, 214, 120); background-color: rgb(58, 30, 14); }
+
+.unity-base-slider--horizontal .unity-base-slider__tracker { height: 8px; border-width: 1px; border-radius: 4px; border-color: rgb(146, 98, 42); background-color: rgb(22, 10, 6); }
+.unity-base-slider--horizontal .unity-base-slider__dragger { width: 14px; height: 20px; border-width: 1px; border-radius: 3px; border-color: rgb(84, 46, 14); background-color: rgb(232, 176, 76); }
+.unity-base-slider--horizontal .unity-base-slider__dragger:hover { background-color: rgb(255, 212, 120); }
+.root .unity-scroller--vertical .unity-base-slider__tracker, .screen .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(18, 8, 4, 0.75); border-width: 0; border-radius: 4px; }
+.root .unity-scroller--vertical .unity-base-slider__dragger, .screen .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgb(176, 120, 48); border-width: 0; border-radius: 4px; }
+.root .unity-scroller--vertical .unity-base-slider__dragger:hover, .screen .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(244, 190, 84); }
+
+/* ===== Bars that fill ===== */
+.combat-health-card__bar, .skill-hover-tooltip__track, .quest-card__bar, .farm-plot__progress-track, .crafting-panel__progress, .action-card .progress {
+    border-width: 0;
+    border-radius: 0;
+    padding: 3px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/bar_track.png");
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12;
+    -unity-slice-scale: 0.3px;
+}
+.skill-hover-tooltip__track, .quest-card__bar { height: 13px; }
+
+/* ===== Places for things: bank, gear ===== */
+.bank-slot, .combat-equipment-slot, .equipment-doll__slot, .skill-equipment-choice, .catalog-slot {
+    border-color: rgba(150, 104, 48, 0.6);
+    background-color: rgba(20, 9, 5, 0.82);
+    border-radius: 3px;
+}

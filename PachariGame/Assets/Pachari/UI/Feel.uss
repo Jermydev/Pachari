@@ -8,7 +8,7 @@
     top: 0;
     max-width: 360px;
     padding: 7px 11px;
-    background-color: rgb(17, 18, 19);
+    background-color: rgb(25, 15, 10);
     border-width: 1px;
     border-color: rgb(150, 124, 74);
     border-bottom-width: 2px;
@@ -73,18 +73,18 @@
     background-color: rgb(58, 53, 42);
     border-color: rgb(104, 92, 64);
 }
-.button:disabled { opacity: 0.85; color: rgb(176, 180, 188); }
+.button:disabled { opacity: 0.85; color: rgb(203, 190, 171); }
 
 /* Scroll bars in windows that sit outside the main screen (statistics, monster book) were plain white. */
 .unity-scroller--vertical { width: 10px; min-width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .unity-scroller--vertical > .unity-scroller__low-button, .unity-scroller--vertical > .unity-scroller__high-button { display: none; }
-.unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(10, 12, 15, 0.6); border-width: 0; }
+.unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(17, 10, 7, 0.6); border-width: 0; }
 .unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 6px; border-width: 0; border-radius: 3px; background-color: rgb(128, 112, 72); }
 .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(214, 186, 112); }
 
 /* Goals in the header: three lines that can be read, and only a button while there is nothing to show. */
 .goal-box { height: 66px; max-width: 420px; margin-left: 4px; }
-.goal-box__eta { color: rgb(222, 222, 214); }
+.goal-box__eta { color: rgb(237, 226, 209); }
 .goal-box__fill { background-color: rgba(209, 164, 83, 0.28); }
 .goal-box__fold { width: 40px; padding: 0; letter-spacing: 0; -unity-text-align: middle-center; }
 .goal-box__title, .goal-box__eta { letter-spacing: 0; }
@@ -140,12 +140,12 @@
 .action-card--locked { opacity: 0.88; }
 .farm-plot--locked { opacity: 0.9; }
 .action-card__lock { color: rgb(240, 170, 130); }
-.action-card__needs-caption { color: rgb(190, 192, 184); }
+.action-card__needs-caption { color: rgb(208, 196, 178); }
 .farm-plot__state--locked { color: rgb(240, 176, 140); }
-.skill-list__title { color: rgb(160, 168, 184); }
-.upgrade-heading { align-self: flex-start; padding: 2px 10px; border-radius: 3px; background-color: rgba(14, 15, 18, 0.86); }
-.bank__sort > .unity-base-field__label { padding: 3px 8px; border-radius: 3px; color: rgb(214, 208, 190); background-color: rgba(14, 15, 18, 0.8); }
+.skill-list__title { color: rgb(196, 181, 158); }
+.upgrade-heading { align-self: flex-start; padding: 2px 10px; border-radius: 3px; background-color: rgba(22, 13, 9, 0.86); }
+.bank__sort > .unity-base-field__label { padding: 3px 8px; border-radius: 3px; color: rgb(214, 208, 190); background-color: rgba(22, 13, 9, 0.8); }
 
 /* Empty seats and locked areas sit on pictures. */
-.camp-empty { padding: 2px 8px; border-radius: 3px; color: rgb(206, 200, 182); background-color: rgba(12, 13, 18, 0.72); }
-.combat-area-choice--locked, .combat-area-choice--locked:disabled { opacity: 1; color: rgb(178, 182, 178); background-color: rgb(24, 27, 28); }
+.camp-empty { padding: 2px 8px; border-radius: 3px; color: rgb(206, 200, 182); background-color: rgba(21, 12, 9, 0.72); }
+.combat-area-choice--locked, .combat-area-choice--locked:disabled { opacity: 1; color: rgb(202, 188, 168); background-color: rgb(35, 22, 16); }

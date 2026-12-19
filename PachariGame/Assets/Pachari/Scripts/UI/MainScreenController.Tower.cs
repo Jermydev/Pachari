@@ -28,7 +28,7 @@ namespace Pachari.UI
                 if (towerBackTo != null) Select(towerBackTo); else ShowCamp();
             });
             campView.parent.Insert(campView.parent.IndexOf(campView) + 1, towerView.Element);
-            towerPin = new Button(() => { TogglePin(GoalKind.Tower, "tower", boundTower.BestFloor + 1); towerDirty = true; }) { tooltip = "Show this goal in the box at the top" };
+            towerPin = new Button(() => { TogglePin(GoalKind.Tower, "tower", boundTower.BestFloor + 1); towerDirty = true; }) { tooltip = "Show this goal under Goals in the top bar" };
             towerPin.AddToClassList("button");
             towerPin.AddToClassList("goal-pin");
             towerView.AddBesideEnter(towerPin);

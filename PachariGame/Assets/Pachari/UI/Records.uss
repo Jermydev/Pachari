@@ -1,7 +1,7 @@
 .records-shade {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
-    background-color: rgba(6, 8, 12, 0.82);
+    background-color: rgba(13, 7, 5, 0.82);
     align-items: center;
     justify-content: center;
     color: rgb(233, 231, 218);
@@ -15,7 +15,7 @@
     padding: 12px;
     border-width: 2px;
     border-color: rgb(154, 128, 76);
-    background-color: rgb(24, 26, 31);
+    background-color: rgb(37, 23, 17);
 }
 .records-header, .records-tabs, .records-summary, .records-controls {
     flex-direction: row;
@@ -42,15 +42,15 @@
     min-height: 32px;
     border-width: 1px;
     border-radius: 3px;
-    border-color: rgb(75, 81, 95);
+    border-color: rgb(108, 82, 62);
     border-bottom-width: 3px;
-    background-color: rgb(44, 49, 59);
-    color: rgb(227, 230, 237);
+    background-color: rgb(70, 43, 31);
+    color: rgb(245, 239, 229);
     font-size: 15px;
     -unity-font-style: bold;
 }
 .records-tabs .records-button { flex-grow: 1; }
-.records-button:hover, .records-list Button.records-row:hover { background-color: rgb(53, 63, 77); }
+.records-button:hover, .records-list Button.records-row:hover { background-color: rgb(88, 55, 39); }
 .records-button.records-selected {
     border-color: rgb(209, 164, 83);
     background-color: rgb(75, 58, 34);
@@ -64,14 +64,14 @@
     -unity-text-align: middle-right;
     flex-shrink: 0;
 }
-.records-bar { height: 5px; flex-shrink: 0; background-color: rgb(51, 56, 66); margin: 0 4px 6px; }
+.records-bar { height: 5px; flex-shrink: 0; background-color: rgb(79, 49, 36); margin: 0 4px 6px; }
 .records-fill { height: 100%; background-color: rgb(105, 191, 153); }
 .records-controls { margin: 2px 0 4px; }
 .records-search { flex-grow: 1; min-width: 120px; margin-right: 8px; }
-.records-search .unity-base-field__label { min-width: 0; width: 58px; color: rgb(191, 198, 211); }
+.records-search .unity-base-field__label { min-width: 0; width: 58px; color: rgb(218, 208, 194); }
 .records-search .unity-text-field__input {
     padding: 5px;
-    background-color: rgb(16, 18, 23);
+    background-color: rgb(27, 16, 11);
     color: rgb(240, 238, 221);
 }
 .records-page { min-width: 62px; -unity-text-align: middle-center; }
@@ -83,7 +83,7 @@
     padding: 7px 12px;
     min-height: 41px;
     margin: 0 3px 3px;
-    background-color: rgb(34, 38, 46);
+    background-color: rgb(54, 34, 24);
     border-radius: 2px;
     border-width: 0;
     border-left-width: 3px;
@@ -94,23 +94,23 @@
 .records-icon { width: 35px; height: 35px; margin-right: 12px; flex-shrink: 0; }
 .records-body { flex-grow: 1; min-width: 0; margin-right: 8px; }
 .records-name { color: rgb(238, 237, 229); font-size: 16px; white-space: normal; }
-.records-note, .records-empty { color: rgb(171, 182, 201); font-size: 14px; }
+.records-note, .records-empty { color: rgb(206, 194, 176); font-size: 14px; }
 .records-empty { margin: 12px; -unity-text-align: middle-center; }
-.records-muted { border-left-color: rgb(63, 69, 82); }
+.records-muted { border-left-color: rgb(92, 70, 53); }
 .records-muted .records-icon { opacity: 0.45; }
-.records-muted .records-name, .records-muted .records-value { color: rgb(159, 168, 182); }
+.records-muted .records-name, .records-muted .records-value { color: rgb(195, 179, 157); }
 .records-section { flex-grow: 0; font-size: 16px; margin: 14px 4px 6px; }
 
 /* Monster book, item sets and goal tracker (feat/collect) */
 .records-monster-picture { align-items: center; height: 120px; margin: 4px 0; flex-shrink: 0; }
 .records-monster-image { width: 112px; height: 112px; }
-.goal-box { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 340px; height: 56px; margin: 0 12px 0 14px; padding: 2px 4px; border-width: 1px; border-radius: 4px; border-color: rgb(75, 81, 95); background-color: rgba(30, 34, 41, 0.85); }
+.goal-box { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 340px; height: 56px; margin: 0 12px 0 14px; padding: 2px 4px; border-width: 1px; border-radius: 4px; border-color: rgb(108, 82, 62); background-color: rgba(48, 30, 22, 0.85); }
 .goal-box__fold { flex-shrink: 0; margin: 0 4px 0 0; padding: 0 4px; min-width: 16px; min-height: 16px; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(247, 210, 135); font-size: 14px; -unity-font-style: bold; }
 .goal-box__rows { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
-.goal-box__row { position: relative; flex-direction: row; align-items: center; height: 15px; margin-bottom: 1px; background-color: rgb(40, 44, 53); }
+.goal-box__row { position: relative; flex-direction: row; align-items: center; height: 15px; margin-bottom: 1px; background-color: rgb(63, 39, 28); }
 .goal-box__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgba(209, 164, 83, 0.35); }
 .goal-box__fill--done { background-color: rgba(95, 190, 130, 0.4); }
 .goal-box__title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 0 0 3px; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(233, 231, 218); font-size: 14px; }
-.goal-box__eta { flex-shrink: 0; margin: 0 2px 0 6px; padding: 0; color: rgb(190, 197, 208); font-size: 14px; white-space: nowrap; }
-.goal-box__drop { width: 14px; height: 14px; margin: 0; padding: 0; min-height: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(159, 168, 182); font-size: 14px; }
+.goal-box__eta { flex-shrink: 0; margin: 0 2px 0 6px; padding: 0; color: rgb(216, 207, 192); font-size: 14px; white-space: nowrap; }
+.goal-box__drop { width: 14px; height: 14px; margin: 0; padding: 0; min-height: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(195, 179, 157); font-size: 14px; }
 .goal-pin { margin: 4px 0; padding: 2px 8px; min-height: 24px; font-size: 14px; align-self: flex-start; }

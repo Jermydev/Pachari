@@ -186,8 +186,8 @@ namespace Pachari.UI
             if (shopRowCount != null)
             {
                 int ready = GoldUses.ReadyCount(currentSession, database);
-                shopRowCount.text = ready > 9 ? "9+ to buy" : ready > 0 ? $"{ready} to buy" : "";
-                shopRowCount.EnableInClassList("nav-tile__count--ready", ready > 0);
+                string count = ready > 9 ? "9+" : ready > 0 ? $"{ready}" : "";
+                SetNavCount(shopRowCount, count, ready > 0 ? $"Shop\n{count} you can buy now" : "Shop", true);
             }
             RefreshQuestNavigation();
             var quests = currentSession.Quests;
