@@ -54,6 +54,8 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
         public Raids Raids { get; }
+        /// <summary>The Endless Tower: alone, floor after floor, for pride.</summary>
+        public EndlessTower Tower { get; }
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
         /// <summary>The beginner tips of a new profile.</summary>
@@ -82,6 +84,7 @@ namespace Pachari.Game
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
             Raids = new Raids(this, database, AddGold);
+            Tower = new EndlessTower(this, database, AddGold);
             Trade = new TradeVault(this);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
@@ -215,6 +218,7 @@ namespace Pachari.Game
             session.Town.RestoreDonations(data.townDonations);
             session.RestoreContent(data);
             session.Raids.Restore(data);
+            session.Tower.Restore(data);
             session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
@@ -700,6 +704,7 @@ namespace Pachari.Game
             Goals.Save(data);
             SaveContent(data);
             Raids.Save(data);
+            Tower.Save(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             return data;

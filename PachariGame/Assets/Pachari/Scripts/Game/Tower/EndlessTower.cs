@@ -1,0 +1,274 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>What a climb came to: shown on the tower page after it.</summary>
+    public sealed class TowerResult
+    {
+        /// <summary>Floors beaten in this climb.</summary>
+        public int Floors;
+        public bool Fell, NewBest;
+        public string LastFoe = "";
+        public long Gold;
+        public readonly Dictionary<string, long> Xp = new();
+        public int PotionsUsed;
+        public double Seconds;
+    }
+
+    /// <summary>
+    /// The Endless Tower for one player, alone: one enemy a floor, every floor harder, until they fall or leave. Their
+    /// other work waits meanwhile, as in a raid, and the hits, blocks and potions are the ones of a raid too
+    /// (<see cref="RaidFighter"/>). Falling costs nothing. Gold and XP are paid floor by floor, so leaving or closing the
+    /// game in the middle loses nothing but the place in the tower.
+    /// </summary>
+    public sealed class EndlessTower
+    {
+        private const float Step = .25f;
+        /// <summary>A frozen game catches up on this much at most.</summary>
+        private const float LongestTick = 10f;
+
+        private readonly GameSession session;
+        private readonly SkillDatabase database;
+        private readonly Action<long> awardGold;
+        private readonly Random random;
+        private List<CombatEnemyDefinition> pool;
+        private RaidBoss stand;
+        private string style;
+        private int week, weekSeen, paidFloor, payLevel;
+        private (double gold, double xp) pay;
+        private readonly Dictionary<string, double> floorDamage = new();
+
+        public IRaidClock Clock { get; set; } = new SystemRaidClock();
+        /// <summary>Where the floors come from. Only the simulation puts other numbers in.</summary>
+        internal Func<int, TowerFloor> Floors { get; set; }
+
+        public RaidFighter Fighter { get; private set; }
+        public bool IsRunning => Fighter != null;
+        public TowerFloor Floor { get; private set; }
+        /// <summary>The floor above, so the player can get ready for it.</summary>
+        public TowerFloor Next { get; private set; }
+        public double FloorHealth { get; private set; }
+        /// <summary>Seconds of rest left before this floor's fight.</summary>
+        public float RestLeft { get; private set; }
+        public TowerResult Result { get; private set; }
+
+        public int BestFloor { get; private set; }
+        public int WeekBest { get; private set; }
+        /// <summary>The highest floor whose first time reward was paid.</summary>
+        public int PaidFloor => paidFloor;
+        public string Style => Fighter?.Style ?? style ?? session.CampStyle;
+
+        /// <summary>Something on the page changed (not for every hit).</summary>
+        public event Action Changed;
+        public event Action<TowerResult> Ended;
+        /// <summary>A line for the player: a reward.</summary>
+        public event Action<string> Told;
+
+        public EndlessTower(GameSession session, SkillDatabase database, Action<long> awardGold, Random random = null)
+        {
+            this.session = session; this.database = database; this.awardGold = awardGold;
+            this.random = random ?? new Random();
+            Floors = number => TowerCatalog.Floor(pool ??= TowerCatalog.Pool(database), week, number);
+        }
+
+        private int BestLevel => RaidFighter.Styles.Max(session.Skills.GetLevel);
+
+        // Coming and going ------------------------------------------------------------------------
+
+        /// <summary>Why the player can't go in now; empty when they can.</summary>
+        public string WhyNot()
+        {
+            if (IsRunning) return "You are in the tower.";
+            if (BestLevel < TowerCatalog.MinimumLevel)
+                return $"You need level {TowerCatalog.MinimumLevel} in Melee, Ranged or Magic. Your best is {BestLevel}.";
+            if (session.Raids.IsFighting) return "You are in a fight with your camp.";
+            return CanUse(Style) ? "" : $"You have no weapon for {CombatManager.StyleName(Style)}.";
+        }
+
+        public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
+
+        public bool Enter()
+        {
+            if (WhyNot().Length > 0) return false;
+            NoticeWeek();
+            session.Raids.SetReady(false); // nobody should wait for someone who is up in the tower
+            week = TowerCatalog.WeekOf(Clock.LocalNow); // a climb over midnight keeps its floors
+            Result = null;
+            var climb = new TowerResult();
+            Begin(1);
+            stand ??= new RaidBoss("endless_tower", "The Endless Tower", "", TowerCatalog.MinimumLevel, 1, 1, 0, 0, 1,
+                new[] { CombatDamageType.Melee }, 0, 0, "", Array.Empty<string>());
+            Fighter = new RaidFighter(session, database, stand, 0, Style, random);
+            running = climb;
+            payLevel = 0;
+            Changed?.Invoke();
+            return true;
+        }
+
+        private TowerResult running;
+
+        /// <summary>Goes home with everything earned.</summary>
+        public void Leave()
+        {
+            if (IsRunning) End(false);
+        }
+
+        /// <summary>Picks the style to go in with, or changes style in the tower.</summary>
+        public bool UseStyle(string styleId)
+        {
+            if (Array.IndexOf(RaidFighter.Styles, styleId) < 0 || !CanUse(styleId)) return false;
+            if (Fighter != null && Fighter.Style != styleId && !Fighter.SwitchTo(styleId)) return false;
+            style = styleId;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void CloseResult()
+        {
+            Result = null;
+            Changed?.Invoke();
+        }
+
+        private void Begin(int number)
+        {
+            Floor = Floors(number);
+            Next = Floors(number + 1);
+            FloorHealth = Floor.Health;
+            RestLeft = TowerCatalog.RestSeconds;
+            floorDamage.Clear();
+        }
+
+        // The climb -------------------------------------------------------------------------------
+
+        public void Tick(float deltaSeconds)
+        {
+            if (deltaSeconds <= 0) return;
+            NoticeWeek();
+            deltaSeconds = Math.Min(deltaSeconds, LongestTick);
+            for (; deltaSeconds > 0 && IsRunning; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds));
+        }
+
+        private void Advance(float seconds)
+        {
+            running.Seconds += seconds;
+            if (RestLeft > 0)
+            {
+                RestLeft = Math.Max(0, RestLeft - seconds);
+                Fighter.Rest(seconds);
+                if (RestLeft <= 0) Changed?.Invoke();
+                return;
+            }
+            double before = Fighter.Damage;
+            string with = Fighter.Style;
+            Fighter.Tick(seconds, new RaidMoment(Floor.Foe, 1, Floor.BlowStrength));
+            double done = Math.Min(FloorHealth, Fighter.Damage - before); // what a hit has too much hits nobody
+            FloorHealth -= done;
+            floorDamage[with] = (floorDamage.TryGetValue(with, out double had) ? had : 0) + done;
+            if (FloorHealth <= 0) Clear();
+            else if (Fighter.IsDown) End(true);
+        }
+
+        private void Clear()
+        {
+            int number = Floor.Number;
+            Pay();
+            running.Floors = number;
+            WeekBest = Math.Max(WeekBest, number);
+            if (number > BestFloor) { BestFloor = number; running.NewBest = true; }
+            if (number % TowerCatalog.RewardEvery == 0 && number > paidFloor)
+            {
+                paidFloor = number;
+                string got = Give(TowerCatalog.FirstTimeReward(number)); // on its own line: with nobody listening it still has to be given
+                Told?.Invoke($"Floor {number} for the first time! {got}");
+            }
+            Fighter.Heal(TowerCatalog.RestHealing);
+            Begin(number + 1);
+            Changed?.Invoke();
+        }
+
+        private void Pay()
+        {
+            if (payLevel != BestLevel) pay = TowerCatalog.BestArea(database, payLevel = BestLevel);
+            long gold = (long)Math.Round(Floor.Health * pay.gold * TowerCatalog.PayShare);
+            if (gold > 0) awardGold?.Invoke(gold);
+            running.Gold += gold;
+            double xp = Floor.Health * pay.xp * TowerCatalog.PayShare;
+            foreach (var part in floorDamage.ToList()) Train(part.Key, xp * part.Value / Floor.Health);
+            Train("defence", xp / 2);
+        }
+
+        private void Train(string skillId, double xp)
+        {
+            long whole = (long)Math.Round(xp);
+            if (whole <= 0) return;
+            session.Skills.AddXp(skillId, whole);
+            running.Xp[skillId] = (running.Xp.TryGetValue(skillId, out long had) ? had : 0) + whole;
+        }
+
+        private void End(bool fell)
+        {
+            var climb = running;
+            climb.Fell = fell;
+            climb.LastFoe = Floor.Foe.DisplayName;
+            climb.PotionsUsed = Fighter.PotionsUsed;
+            Fighter = null;
+            running = null;
+            Result = climb;
+            Ended?.Invoke(climb);
+            Changed?.Invoke();
+        }
+
+        // Rewards ---------------------------------------------------------------------------------
+
+        /// <summary>Hands over a reward and says what it was.</summary>
+        private string Give((long gold, string itemId, int count) reward)
+        {
+            awardGold?.Invoke(reward.gold);
+            var item = database?.FindItem(reward.itemId);
+            if (item == null) return $"You get {reward.gold:N0} gold.";
+            if (!session.Inventory.Add(item.Id, reward.count)) session.Combat.RestoreLoot(item, reward.count); // waits for a free slot
+            return $"You get {reward.gold:N0} gold and {reward.count:N0} {item.DisplayName}.";
+        }
+
+        /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>
+        private void NoticeWeek()
+        {
+            int now = TowerCatalog.WeekOf(Clock.LocalNow);
+            if (now <= weekSeen) return;
+            int best = weekSeen == 0 ? 0 : WeekBest;
+            weekSeen = now;
+            WeekBest = 0;
+            if (best > 0)
+            {
+                string got = Give(TowerCatalog.WeeklyReward(best));
+                Told?.Invoke($"You reached floor {best} of the Endless Tower last week. {got}");
+            }
+            Changed?.Invoke();
+        }
+
+        public TimeSpan UntilNextWeek => TowerCatalog.UntilNextWeek(Clock.LocalNow);
+
+        // Save ------------------------------------------------------------------------------------
+
+        public void Save(SaveData data)
+        {
+            data.towerBest = BestFloor;
+            data.towerPaidFloor = paidFloor;
+            data.towerWeek = weekSeen;
+            data.towerWeekBest = WeekBest;
+        }
+
+        public void Restore(SaveData data)
+        {
+            BestFloor = Math.Max(0, data.towerBest);
+            paidFloor = Math.Max(0, data.towerPaidFloor);
+            weekSeen = Math.Max(0, data.towerWeek);
+            WeekBest = Math.Clamp(data.towerWeekBest, 0, BestFloor);
+        }
+    }
+}

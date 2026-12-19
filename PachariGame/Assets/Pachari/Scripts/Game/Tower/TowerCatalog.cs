@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>One floor of the Endless Tower: who stands there and how strong they are there.</summary>
+    public sealed class TowerFloor
+    {
+        public int Number;
+        public bool IsBoss;
+        /// <summary>The enemy with its picture, type and pace, at the level of the floor. Its health is <see cref="Health"/>, not its own.</summary>
+        public CombatEnemyDefinition Foe;
+        public int Health;
+        /// <summary>How hard it hits, as a multiple of its normal blow at this level.</summary>
+        public double BlowStrength;
+        public string WeakStyle => RaidCatalog.StyleOf(Foe.Weakness);
+    }
+
+    /// <summary>
+    /// The numbers of the Endless Tower. Every floor is an enemy the player knows, brought to the strength of that floor:
+    /// only its picture, its type and its pace are its own, so a floor is always harder than the one below. Which enemy
+    /// stands where changes every Monday and is the same for everybody that week.
+    /// </summary>
+    public static class TowerCatalog
+    {
+        public const int MinimumLevel = 60;
+        public const int BossEvery = 10, RewardEvery = 5;
+        /// <summary>Between two floors: time to change style, and the share of full health that comes back.</summary>
+        public const float RestSeconds = 5f;
+        public const double RestHealing = .1;
+        /// <summary>The gold and XP for a point of damage, as a share of what the best area pays for it at the player's level.</summary>
+        public const double PayShare = .8;
+
+        // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
+        private const double FirstHealth = 1500, HealthGrowth = 1.022, FirstStrength = 30, StrengthPower = .33;
+        private const double BossHealth = 1.6, BossStrength = 1.15;
+        // The same for every enemy; the floor's own numbers do the rest.
+        private const int FoeAttack = 20, FoeArmour = 12;
+
+        /// <summary>Not in the tower: the last boss of the story keeps its throne.</summary>
+        private const string StoryBoss = "hollow_sovereign";
+
+        public static bool IsBossFloor(int floor) => floor % BossEvery == 0;
+
+        /// <summary>The level its enemies have: what a player of that level meets about where they get stuck. 99 from floor 43 on.</summary>
+        public static int LevelOf(int floor) => Math.Min(XpTable.MaxLevel, 48 + floor * 6 / 5);
+
+        public static int HealthOf(int floor) => (int)Math.Min(1e9,
+            Math.Round(FirstHealth * Math.Pow(HealthGrowth, floor - 1) * (IsBossFloor(floor) ? BossHealth : 1)));
+
+        /// <summary>The damage a second the enemy deals before armour and blocks. It never stops growing.</summary>
+        public static double StrengthOf(int floor) =>
+            FirstStrength * Math.Pow(floor, StrengthPower) * (IsBossFloor(floor) ? BossStrength : 1);
+
+        /// <summary>Every enemy that can stand in the tower: weak to one of the three fighting styles.</summary>
+        public static List<CombatEnemyDefinition> Pool(SkillDatabase database)
+        {
+            var pool = new Dictionary<string, CombatEnemyDefinition>(StringComparer.Ordinal);
+            if (database == null) return new List<CombatEnemyDefinition>();
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
+                if (enemy != null && enemy.Id != StoryBoss && enemy.Weakness is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic)
+                    pool[enemy.Id] = enemy;
+            return pool.Values.OrderBy(e => e.Level).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
+        }
+
+        public static TowerFloor Floor(IReadOnlyList<CombatEnemyDefinition> pool, int week, int number)
+        {
+            number = Math.Max(1, number);
+            bool boss = IsBossFloor(number);
+            int level = LevelOf(number);
+            uint dice = Dice(week, number);
+            var weakness = (CombatDamageType)(dice % 3); // Melee, Ranged and Magic come first in the list
+            var kind = pool.Where(e => e.IsBoss == boss).ToList();
+            var near = kind.Where(e => e.Weakness == weakness).OrderBy(e => Math.Abs(e.Level - level)).Take(4).ToList();
+            if (near.Count == 0) near = kind.Count > 0 ? kind : pool.ToList();
+            var own = near[(int)(dice / 3 % near.Count)];
+            var foe = new CombatEnemyDefinition(own.Id, own.DisplayName, level, 1, FoeAttack, FoeArmour, FoeArmour,
+                own.AttackType, own.Weakness, own.Resistance, own.AttackInterval, 0, own.Icon, null, boss);
+            return new TowerFloor
+            {
+                Number = number, IsBoss = boss, Foe = foe, Health = HealthOf(number),
+                BlowStrength = StrengthOf(number) * foe.AttackInterval / foe.AttackDamage
+            };
+        }
+
+        // The same number for the same week and floor on every computer.
+        private static uint Dice(int week, int floor)
+        {
+            uint x = unchecked((uint)week * 2654435761u ^ (uint)floor * 2246822519u);
+            unchecked { x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; x *= 3266489917u; x ^= x >> 16; }
+            return x;
+        }
+
+        /// <summary>The week by the player's own calendar: the day number of its Monday.</summary>
+        public static int WeekOf(DateTime local) =>
+            (int)(local.Date.AddDays(-(((int)local.DayOfWeek + 6) % 7)).Ticks / TimeSpan.TicksPerDay);
+
+        public static TimeSpan UntilNextWeek(DateTime local) =>
+            local.Date.AddDays(7 - ((int)local.DayOfWeek + 6) % 7) - local;
+
+        /// <summary>The best gold and XP for one point of an enemy's health in the areas a player of this level can fight in.</summary>
+        public static (double gold, double xp) BestArea(SkillDatabase database, int level)
+        {
+            double gold = 0, xp = 0;
+            if (database == null) return (0, 0);
+            foreach (var area in database.CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    if (enemy != null && area.RequiredLevel <= level && enemy.Level <= level)
+                    {
+                        gold = Math.Max(gold, CombatManager.GoldFor(enemy) / (double)enemy.MaximumHealth);
+                        xp = Math.Max(xp, enemy.ExperienceReward / (double)enemy.MaximumHealth);
+                    }
+            return (gold, xp);
+        }
+
+        // Rewards on top of the gold and XP of every floor ----------------------------------------
+
+        private static string PotionFor(int floor) => floor <= 15 ? "grand_health_potion" : floor <= 30 ? "royal_health_potion" : "divine_health_potion";
+
+        /// <summary>The first time a player passes a 5th floor.</summary>
+        public static (long gold, string itemId, int count) FirstTimeReward(int floor) => (2000L * floor, PotionFor(floor), floor);
+
+        /// <summary>Once a week, for the best floor of the week before.</summary>
+        public static (long gold, string itemId, int count) WeeklyReward(int floor) => (500L * floor, PotionFor(floor), Math.Max(1, floor / 2));
+
+        public static int NextRewardAfter(int floor) => (floor / RewardEvery + 1) * RewardEvery;
+    }
+}

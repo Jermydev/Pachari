@@ -354,11 +354,7 @@ namespace Pachari.Game
         public bool StartDungeon(DungeonDefinition dungeon, string skillId)
         {
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
-            string style = ValidStyle(skillId);
-            if (!CanEnter(dungeon.RecommendedLevel, style)) { LastMessage = $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
-            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
-            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
-            if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before entering this way."; Changed?.Invoke(); return false; }
+            if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
@@ -855,8 +851,7 @@ namespace Pachari.Game
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
-            if (CurrentEnemy.IsBoss) gold *= 2;
+            int gold = GoldFor(CurrentEnemy);
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
@@ -884,10 +879,7 @@ namespace Pachari.Game
                 }
                 else
                 {
-                    if (!string.IsNullOrEmpty(activeDungeon.Id)) Records[activeDungeon.Id] = Record(activeDungeon.Id) + 1;
-                    bool foundMap = activeDungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
-                        (Record("void_citadel") >= 4 || UnityEngine.Random.value < .25f);
-                    if (foundMap) Records["summit_map"] = 1;
+                    bool foundMap = RecordCleared(activeDungeon);
                     var chest = activeDungeon.Chest;
                     IsActive = false;
                     queuedRespawnEnemy = null;
@@ -915,12 +907,7 @@ namespace Pachari.Game
 
         private void RollEnemyDrops(CombatEnemyDefinition enemy)
         {
-            foreach (var drop in enemy.Drops)
-                if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
-                {
-                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) ? 1 : 0;
-                    QueueLoot(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra);
-                }
+            foreach (var (item, count) in RollDrops(enemy)) QueueLoot(item, count);
             if (!FlushPendingLoot() && IsActive)
             {
                 IsActive = false;

@@ -19,7 +19,7 @@ namespace Pachari.Game
     }
 
     /// <summary>One raid boss: its numbers, what it needs, and what it pays.</summary>
-    public sealed class RaidBoss
+    public sealed partial class RaidBoss
     {
         private readonly string name, description;
         private readonly int attack, armour, ward;
@@ -62,11 +62,12 @@ namespace Pachari.Game
         public CombatDamageType WeaknessIn(int phase) => weaknesses[((phase % Phases) + Phases) % Phases];
 
         /// <summary>The part of the fight it is in with this share of its health left (1 is full).</summary>
-        public int PhaseAt(double healthShare) => Math.Clamp((int)Math.Floor((1.0 - healthShare) * Phases + 1e-9), 0, Phases - 1);
+        public int PhaseAt(double healthShare) => IsDungeon ? WaveAt(healthShare) : Math.Clamp((int)Math.Floor((1.0 - healthShare) * Phases + 1e-9), 0, Phases - 1);
 
         /// <summary>The boss as the fighting rules see it. Its health is kept by the raid, not here.</summary>
         public CombatEnemyDefinition Foe(int phase, int playerLevel)
         {
+            if (IsDungeon) return waves[Math.Clamp(phase, 0, waves.Length - 1)].Enemy;
             int level = IsGiant ? Math.Clamp(playerLevel, 1, XpTable.MaxLevel) : Level;
             var key = (level, WeaknessIn(phase));
             if (!foes.TryGetValue(key, out var foe))
@@ -199,7 +200,7 @@ namespace Pachari.Game
 
         /// <summary>How hard the boss hits now, as a multiple of the start of the fight. The giant never tires or rages.</summary>
         public static double BlowStrength(RaidBoss boss, RaidTemper temper, double elapsedSeconds) =>
-            boss.IsGiant ? 1 : (1 + RagePerMinute * Math.Max(0, elapsedSeconds) / 60) * (temper == RaidTemper.Furious ? 1 + TemperStrength : 1);
+            boss.IsGiant || boss.IsDungeon ? 1 : (1 + RagePerMinute * Math.Max(0, elapsedSeconds) / 60) * (temper == RaidTemper.Furious ? 1 + TemperStrength : 1);
 
         public static string StyleOf(CombatDamageType type) => type == Magic ? "magic" : type == Ranged ? "ranged" : "melee";
     }

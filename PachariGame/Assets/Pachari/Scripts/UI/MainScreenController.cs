@@ -1143,6 +1143,7 @@ namespace Pachari.UI
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
             if (raidView != null) raidView.Visible = false;
+            if (towerView != null) towerView.Visible = false;
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");

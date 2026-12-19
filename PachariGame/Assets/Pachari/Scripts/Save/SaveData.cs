@@ -94,6 +94,9 @@ namespace Pachari.Save
         // Supplies this player gave to a camp whose host has not answered yet, and, as host, the last answer to each giver.
         public System.Collections.Generic.List<Pachari.Game.RaidHeldGift> raidHeldGifts = new();
         public System.Collections.Generic.List<Pachari.Game.RaidAnsweredGift> raidAnsweredGifts = new();
+        // The Endless Tower: the best floor ever, the highest floor whose first reward was paid, and the week (its Monday)
+        // the player was last there in with the best floor of that week. All 0 in older saves.
+        public int towerBest, towerPaidFloor, towerWeek, towerWeekBest;
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.

@@ -7876,3 +7876,19 @@
 .skill-list .skill-row--camp .skill-row__percent { top: 4px; }
 .town__header { position: relative; }
 #library-research { position: absolute; right: 0; top: 0; margin: 0; }
+
+/* ===== The Endless Tower and dungeons together (TowerView, RaidView.Dungeons): parts the raid page does not have ===== */
+.raid-pages { flex-direction: row; flex-grow: 1; justify-content: flex-end; margin-right: 24px; }
+.raid-pages__button--on { border-color: rgb(214, 186, 112); background-color: rgb(92, 74, 40); }
+.raid__column--dungeons { width: 26%; }
+.raid-dungeons { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.raid-dungeon { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 8px; background-color: rgb(28, 34, 39); border-width: 2px; border-color: rgb(52, 56, 60); flex-shrink: 0; }
+.raid-dungeon:hover { background-color: rgb(40, 42, 44); }
+.raid-dungeon.raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
+.raid-dungeon.raid-card--won { border-bottom-color: rgb(146, 208, 120); }
+.raid-dungeon__picture { width: 52px; height: 52px; flex-shrink: 0; margin-right: 10px; }
+.raid-waves { margin-top: 6px; flex-shrink: 1; }
+.raid-wave { flex-direction: row; align-items: center; margin-top: 5px; padding: 5px 8px; background-color: rgb(28, 34, 39); flex-shrink: 0; }
+.raid-wave__icon { width: 44px; height: 44px; margin-right: 10px; flex-shrink: 0; }
+.dungeon-extras { flex-direction: row; flex-shrink: 0; margin: 6px 0 8px 0; }
+.dungeon-extras__button { margin: 0 10px 0 0; padding: 6px 16px; font-size: 15px; }

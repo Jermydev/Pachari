@@ -109,6 +109,7 @@ namespace Pachari.Game
             {
                 if (wasGiving) Told?.Invoke("The camp closed before it answered. The supplies you gave are held until you meet again.");
                 IsReady = false;
+                ForgetDungeon();
                 // As a guest the fight went with the host: no reward, no loss.
                 if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
                 if (!DecidesHere) Board = new RaidBoard(); // the new host tells
@@ -142,8 +143,10 @@ namespace Pachari.Game
             if (DecidesHere) TickHost(deltaSeconds);
             TickFight(deltaSeconds);
             TickHeldGifts(deltaSeconds);
+            TickDungeon(deltaSeconds);
             if (!gearChanged) return;
             gearChanged = false;
+            if (IsReadyForDungeon) TellDungeon();
             // The host goes by the gear worn now.
             if (IsReady) TellReady();
             else if (Fighter != null) Tell("gear", Card(Fighter.Boss.Id, true), HearGear);
@@ -297,13 +300,15 @@ namespace Pachari.Game
         private void TickFight(float deltaSeconds)
         {
             var fight = Board.fight;
-            var boss = RaidCatalog.Find(fight.boss);
+            var boss = FindBoss(fight.boss);
             var line = fight.id != 0 && boss != null ? fight.Find(LocalKey) : null;
             if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp
                 && fight.id != settledFight && fight.id != leftFight)
             {
                 Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null);
-                if (!boss.IsGiant) Joined?.Invoke(boss);
+                restedWaves = 0;
+                if (boss.IsDungeon) IsReadyForDungeon = false;
+                else if (!boss.IsGiant) Joined?.Invoke(boss);
                 else if (FoughtGiant(Board.giant.id) == null)
                 {
                     foughtGiants.Add(new RaidFoughtGiant { giant = Board.giant.id });
@@ -332,6 +337,7 @@ namespace Pachari.Game
             }
 
             double elapsed = FightElapsed;
+            if (boss.IsDungeon) RestBetweenWaves(boss, fight.phase);
             if (elapsed >= 0 && deltaSeconds > 0)
             {
                 double before = Fighter.Damage;
@@ -383,6 +389,7 @@ namespace Pachari.Game
             if (me.Boss.IsGiant) StopAtGiant();
             Fighter = null;
             settledFight = fight.id;
+            if (me.Boss.IsDungeon) { SettleDungeon(me, fight, line); return; }
             bool won = fight.State == RaidState.Won;
             if (me.Boss.IsGiant)
             {
@@ -411,7 +418,7 @@ namespace Pachari.Game
                 if (!session.Inventory.Add(item.Id, count)) session.Combat.RestoreLoot(item, count); // waits for a free slot
             result.NewTrophy = trophy && trophies.Add(result.Boss.Id);
             Result = result;
-            if (result.Won && (result.Damage > 0 || result.Boss.IsGiant)) Won?.Invoke(result.Boss);
+            if (result.Won && !result.Boss.IsDungeon && (result.Damage > 0 || result.Boss.IsGiant)) Won?.Invoke(result.Boss);
             FightEnded?.Invoke(result);
             Settled?.Invoke();
             Changed?.Invoke();
@@ -441,7 +448,7 @@ namespace Pachari.Game
             if (!InCamp) return "The giant can only be fought with 2 or more players in the camp.";
             if (!IsOpen) return "The giant walks the valley on Saturday and Sunday.";
             if (Board.giant.down) return "The giant has fallen. A new one comes next weekend.";
-            if (IsFightOn && Board.fight.boss != RaidCatalog.Giant.Id) return "A raid is going on.";
+            if (IsFightOn && Board.fight.boss != RaidCatalog.Giant.Id) return FightOnReason;
             if (!Board.giant.supplied) return "The camp has to bring the supplies first, once per weekend.";
             return WhyNotReady(RaidCatalog.Giant);
         }
@@ -535,8 +542,11 @@ namespace Pachari.Game
                 board.stock == null || board.gifts == null || board.owed == null || RaidCatalog.Find(board.boss) == null) return;
             if (double.IsNaN(board.untilChange) || board.untilChange < 0) board.untilChange = 0;
             if (board.boss != Board.boss || !board.open) IsReady = false; // another boss: say it again if you still want to
+            var dungeonBefore = Board.dungeon;
+            if (board.dungeon?.ready == null || board.dungeon.cannot == null) board.dungeon = new RaidDungeonLine();
             Board = board;
             sinceBoard = 0;
+            HearDungeonLine(dungeonBefore);
             // The host doesn't know: tell it again.
             bool heard = !IsReady || board.ready.Contains(LocalKey);
             unheardReady = heard ? 0 : unheardReady + 1;

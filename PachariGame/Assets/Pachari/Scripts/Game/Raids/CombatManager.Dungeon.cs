@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// What a dungeon asks and gives, in one place for both ways in: alone (the normal fight) and together with campmates
+    /// (Raids.Dungeons.cs). So both always have the same requirements, drops and chest.
+    /// </summary>
+    public sealed partial class CombatManager
+    {
+        /// <summary>Why the player can't enter this dungeon with that style; empty when they can.</summary>
+        internal string WhyNotDungeon(DungeonDefinition dungeon, string styleId)
+        {
+            string style = ValidStyle(styleId);
+            if (!CanEnter(dungeon.RecommendedLevel, style)) return $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}.";
+            if (Gate(dungeon.Id) is { Length: > 0 } gate) return gate;
+            if (!FlushPendingLoot()) return "Free a bank slot to collect your pending combat loot first.";
+            return HasRequiredWeapon(style) ? "" : $"Equip a {style} weapon in its tool slot before entering this way.";
+        }
+
+        /// <summary>The gold for defeating this enemy.</summary>
+        internal static int GoldFor(CombatEnemyDefinition enemy) =>
+            Mathf.Max(1, enemy.Level * 3 + enemy.BaseReward / 5) * (enemy.IsBoss ? 2 : 1);
+
+        private List<(ItemDefinition item, int count)> RollDrops(CombatEnemyDefinition enemy)
+        {
+            var found = new List<(ItemDefinition, int)>();
+            foreach (var drop in enemy.Drops)
+                if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
+                {
+                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) ? 1 : 0;
+                    found.Add((drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra));
+                }
+            return found;
+        }
+
+        /// <summary>Counts a cleared dungeon. True when the Starfall Summit map was in it.</summary>
+        private bool RecordCleared(DungeonDefinition dungeon)
+        {
+            if (!string.IsNullOrEmpty(dungeon.Id)) Records[dungeon.Id] = Record(dungeon.Id) + 1;
+            bool foundMap = dungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
+                (Record("void_citadel") >= 4 || Random.value < .25f);
+            if (foundMap) Records["summit_map"] = 1;
+            return foundMap;
+        }
+
+        /// <summary>
+        /// What a dungeon done together gives this player: for every enemy of the waves that were beaten the same gold, XP
+        /// and drops as alone, and the chest for the last one. With less than a whole share there is only that part of the
+        /// gold and XP. The caller pays what is in the result.
+        /// </summary>
+        internal void RollDungeon(RaidResult result, DungeonDefinition dungeon, int waves, double share, Func<string, double> damageWith)
+        {
+            double all = RaidFighter.Styles.Sum(damageWith);
+            if (all <= 0 || share <= 0) return;
+            string mainStyle = RaidFighter.Styles.OrderByDescending(damageWith).First();
+            double gold = 0;
+            var xp = new Dictionary<string, double>();
+            void Train(string skillId, double amount) => xp[skillId] = (xp.TryGetValue(skillId, out double had) ? had : 0) + amount;
+            foreach (var wave in dungeon.Waves.Take(waves))
+                for (int i = 0; i < wave.Count; i++)
+                {
+                    var enemy = wave.Enemy;
+                    gold += GoldFor(enemy);
+                    foreach (string style in RaidFighter.Styles)
+                        if (damageWith(style) > 0)
+                            Train(style, As(enemy, style, () => enemy.ExperienceReward * (100 + CombatXpBonusFor(style, true)) / 100.0) * damageWith(style) / all);
+                    Train("defence", As(enemy, mainStyle, () => (double)BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true))));
+                    if (share < 1) continue;
+                    As(enemy, mainStyle, () =>
+                    {
+                        // Quests, bounties and the records count it like any other enemy.
+                        Records[enemy.Id] = Record(enemy.Id) + 1;
+                        EnemyEncountered?.Invoke(enemy.Id);
+                        EnemyDefeated?.Invoke(enemy.Id);
+                        foreach (var (item, count) in RollDrops(enemy)) Found(item, count);
+                        return 0;
+                    });
+                }
+            result.Gold += (long)Math.Round(gold * share);
+            foreach (string skillId in RaidFighter.Styles.Append("defence"))
+                if (xp.TryGetValue(skillId, out double amount) && (long)Math.Round(amount * share) is var whole and > 0) result.Xp.Add((skillId, whole));
+            if (!result.Won || share < 1) return;
+            result.FoundMap = RecordCleared(dungeon);
+            if (dungeon.Chest != null) As(CurrentEnemy, mainStyle, () => { Found(dungeon.Chest, 1); return 0; });
+
+            void Found(ItemDefinition item, int count)
+            {
+                RaidRewards.AddLoot(result, item, count);
+                LootDiscovered?.Invoke(item.Id);
+            }
+        }
+    }
+}

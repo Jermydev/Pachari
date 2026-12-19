@@ -149,7 +149,7 @@ namespace Pachari.Online
             return list;
         }
 
-        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending;
+        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending && !session.Raids.IsFighting;
 
         // ---- Sending ----
 

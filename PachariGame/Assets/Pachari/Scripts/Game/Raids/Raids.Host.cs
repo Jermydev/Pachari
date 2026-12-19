@@ -43,6 +43,7 @@ namespace Pachari.Game
         private void UpdateHostedCamp(bool own)
         {
             foreach (ulong id in ready.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) ready.Remove(id);
+            ForgetAbsentDungeoneers();
             if (battle == null) return;
             if (!own) { battle = null; return; } // gone to someone else's camp
             foreach (var fighter in battle.Fighters) if (!members.ContainsKey(fighter.Id)) battle.Leave(fighter.Id);
@@ -125,7 +126,7 @@ namespace Pachari.Game
         {
             if (!InCamp) return NeedsCompany;
             if (!IsOpen) return OnlyWeekends;
-            if (IsFightOn) return Board.fight.boss == RaidCatalog.Giant.Id ? "Players are fighting the giant. They have to stop first." : "A raid is going on.";
+            if (IsFightOn) return FightOnReason;
             if (Board.ready.Count < RaidCatalog.MinimumPlayers) return $"At least {RaidCatalog.MinimumPlayers} players have to be ready.";
             if (!HasSupplies(Chosen)) return "The supplies are not complete yet.";
             return "";
@@ -275,7 +276,7 @@ namespace Pachari.Game
             {
                 camp = session.ProfileId, open = IsOpenHere, untilChange = RaidCalendar.UntilChange(LocalNow).TotalSeconds, boss = chosenBoss,
                 ready = ready.Keys.Select(id => id.ToString()).ToList(), gifts = gifts.ToList(), owed = owed.ToList(),
-                stock = StockLines().ToList(),
+                stock = StockLines().ToList(), dungeon = DungeonLine(),
                 giant = new RaidGiantLine
                 {
                     id = giantId, health = GiantHealth, maximum = GiantMaximum, supplied = giantSupplied, down = giantDown, parts = giantParts.ToList()

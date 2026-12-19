@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static Pachari.UI.RaidView;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The page of the Endless Tower, in the style of the raid page. Before a climb: the rules, the first floors and the
+    /// best floors. During it: this floor, the player and the floor above. Afterwards: what it came to. Built once in
+    /// code; <see cref="Refresh"/> only changes texts and bars.
+    /// </summary>
+    public sealed class TowerView
+    {
+        private sealed class FloorRow { public VisualElement Root; public Image Icon; public Label Name, Info; }
+
+        private const int FloorsShown = 6;
+
+        public VisualElement Element { get; } = Box("detail raid tower");
+
+        private readonly SkillDatabase database;
+        private readonly VisualElement gatePage = Box("raid__page"), climbPage = Box("raid__page"), resultPage = Box("raid__page raid__page--center");
+        private readonly Label best = Text("raid__countdown");
+        private readonly Label rewards = Text("raid__copy"), records = Text("raid__copy"), why = Text("raid__why");
+        private readonly List<FloorRow> firstFloors = new();
+        private readonly List<Button> gateStyles = new(), climbStyles = new();
+        private readonly Button enterButton, leaveButton;
+
+        private readonly Label floorName = Text("raid-fight__name"), floorClock = Text("raid-fight__clock"), foeHealth = Text("raid-bar__value"), foeWeak = Text("raid-fight__weak"), foeKind = Text("raid-fight__temper");
+        private readonly VisualElement foeFill = Box("raid-bar__fill"), ownFill = Box("raid-bar__fill raid-bar__fill--own");
+        private readonly Image foePicture = Picture("raid-fight__picture");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownNote = Text("raid__why");
+        private readonly FloorRow nextFloor;
+        private readonly Label nextNote = Text("raid__copy"), soFar = Text("raid__copy");
+
+        private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay");
+
+        private GameSession session;
+        private EndlessTower tower;
+        private int shownWeek = -1;
+
+        public TowerView(SkillDatabase database, Action back)
+        {
+            this.database = database;
+            Element.name = "tower-view";
+            Element.style.display = DisplayStyle.None;
+            var header = Add(Element, Box("raid__header"));
+            var title = Add(header, Box("raid__title"));
+            Add(title, new Label("The Endless Tower")).AddToClassList("detail__name");
+            title.Add(best);
+            Add(header, MakeButton("Back to combat", back, "tower-back"));
+            foreach (var page in new[] { gatePage, climbPage, resultPage }) Element.Add(page);
+
+            // At the gate.
+            var columns = Add(gatePage, Box("raid__columns"));
+            var left = Add(columns, Box("raid__column raid__column--boss"));
+            Add(left, Text("raid__caption")).text = "HOW IT WORKS";
+            Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last, and a boss on every 10th. You climb until you fall or leave. " +
+                $"Your health carries over, with {TowerCatalog.RestHealing * 100:0}% back after every floor.";
+            Add(left, Text("raid__copy")).text = "You always see the next floor, so you can change your style in time. The floors change every Monday.";
+            Add(left, Text("raid__copy")).text = "Falling costs nothing. Every floor pays gold and XP at once. Your other work waits while you climb, and closing the game ends the climb.";
+            Add(left, Text("raid__caption")).text = "REWARDS";
+            left.Add(rewards);
+            var middle = Add(columns, Box("raid__column raid__column--supplies"));
+            Add(middle, Text("raid__caption")).text = "THIS WEEK'S FIRST FLOORS";
+            for (int i = 0; i < FloorsShown; i++) firstFloors.Add(MakeFloorRow(middle));
+            var right = Add(columns, Box("raid__column raid__column--last"));
+            Add(right, Text("raid__caption")).text = "YOUR CLIMBS";
+            right.Add(records);
+            Add(right, Text("raid__caption")).text = "YOUR STYLE";
+            right.Add(MakeStyles(gateStyles, "tower-style-"));
+            right.Add(why);
+            enterButton = Add(Add(right, Box("raid__buttons")), MakeButton("Climb the tower", () => { tower.Enter(); Refresh(); }, "tower-enter", "button--primary"));
+
+            // On a floor.
+            var top = Add(climbPage, Box("raid-fight__top"));
+            var line = Add(top, Box("raid-fight__line"));
+            line.Add(floorName);
+            line.Add(floorClock);
+            var bar = Add(top, Box("raid-bar raid-bar--boss"));
+            bar.Add(foeFill);
+            bar.Add(foeHealth);
+            var mood = Add(top, Box("raid-fight__line"));
+            mood.Add(foeWeak);
+            mood.Add(foeKind);
+            columns = Add(climbPage, Box("raid__columns"));
+            var own = Add(columns, Box("raid__column raid__column--own"));
+            own.Add(ownName);
+            var ownBar = Add(own, Box("raid-bar raid-bar--own"));
+            ownBar.Add(ownFill);
+            ownBar.Add(ownHealth);
+            own.Add(ownHits);
+            own.Add(ownPotions);
+            Add(own, Text("raid__caption")).text = "CHANGE STYLE";
+            own.Add(MakeStyles(climbStyles, "tower-change-"));
+            own.Add(ownNote);
+            Add(own, Box("raid__space"));
+            leaveButton = Add(own, MakeButton("Leave the tower", () => { tower.Leave(); Refresh(); }, "tower-leave", "button--danger"));
+            Add(columns, Box("raid-fight__scene")).Add(foePicture);
+            var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));
+            Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
+            nextFloor = MakeFloorRow(next);
+            next.Add(nextNote);
+            Add(next, Text("raid__caption")).text = "THIS CLIMB";
+            next.Add(soFar);
+
+            // Down again.
+            var panel = Add(resultPage, Box("raid-result"));
+            foreach (var part in new VisualElement[] { resultTitle, resultText, resultPay }) panel.Add(part);
+            Add(panel, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close", "button--primary"));
+        }
+
+        public bool Visible
+        {
+            get => Element.style.display != DisplayStyle.None;
+            set { Show(Element, value); if (value) Refresh(); }
+        }
+
+        public void Bind(GameSession newSession)
+        {
+            session = newSession;
+            tower = newSession?.Tower;
+            shownWeek = -1;
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (tower == null || !Visible) return;
+            best.text = tower.BestFloor > 0 ? $"Best floor: {tower.BestFloor}" : "";
+            bool climbing = tower.IsRunning, result = !climbing && tower.Result != null;
+            Show(climbPage, climbing);
+            Show(resultPage, result);
+            Show(gatePage, !climbing && !result);
+            if (climbing) RefreshClimb();
+            else if (result) RefreshResult();
+            else RefreshGate();
+        }
+
+        private void RefreshGate()
+        {
+            int next = TowerCatalog.NextRewardAfter(tower.PaidFloor);
+            int weekly = Math.Max(1, tower.WeekBest);
+            rewards.text = $"Floor {next} for the first time: {RewardText(TowerCatalog.FirstTimeReward(next))}. Every 5th floor has one.\n" +
+                (tower.WeekBest > 0 ? $"After this week: {RewardText(TowerCatalog.WeeklyReward(weekly))} for floor {weekly}. The higher you get, the more."
+                    : "Your best floor of every week pays a little too, on the Monday after.");
+            var left = tower.UntilNextWeek;
+            records.text = $"Best floor ever: {FloorText(tower.BestFloor)}\nBest floor this week: {FloorText(tower.WeekBest)}\n" +
+                $"The week ends in {(left.TotalDays >= 1 ? $"{(int)left.TotalDays} d {left.Hours} h" : $"{(int)left.TotalHours} h {left.Minutes} min")}";
+            int week = TowerCatalog.WeekOf(tower.Clock.LocalNow);
+            if (week != shownWeek)
+            {
+                shownWeek = week;
+                var pool = TowerCatalog.Pool(database);
+                for (int i = 0; i < firstFloors.Count; i++) Fill(firstFloors[i], TowerCatalog.Floor(pool, week, i + 1));
+            }
+            RefreshStyles(gateStyles, null);
+            string reason = tower.WhyNot();
+            why.text = reason;
+            Show(why, reason.Length > 0);
+            enterButton.SetEnabled(reason.Length == 0);
+        }
+
+        private void RefreshClimb()
+        {
+            var floor = tower.Floor;
+            var me = tower.Fighter;
+            bool resting = tower.RestLeft > 0;
+            floorName.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}";
+            floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0}" : "";
+            foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
+            SetBar(foeFill, tower.FloorHealth / floor.Health);
+            foeWeak.text = $"Weak to {StyleName(floor.WeakStyle)}";
+            foeKind.text = floor.IsBoss ? "Boss floor" : "";
+            foePicture.image = floor.Foe.Icon;
+
+            ownName.text = session.ProfileName;
+            SetBar(ownFill, (double)me.Health / me.MaximumHealth);
+            ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
+            ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
+            var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+            long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
+            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potions:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
+            ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
+            RefreshStyles(climbStyles, floor.WeakStyle);
+            string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
+                : me.Style != floor.WeakStyle && tower.CanUse(floor.WeakStyle) ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
+            ownNote.text = note;
+            Show(ownNote, note.Length > 0);
+
+            Fill(nextFloor, tower.Next);
+            nextNote.text = tower.Next.WeakStyle == me.Style ? "Your style is right for it." : $"Change to {StyleName(tower.Next.WeakStyle)} in the rest before it.";
+            soFar.text = $"Floors beaten: {floor.Number - 1}\nNext first time reward: floor {TowerCatalog.NextRewardAfter(tower.PaidFloor)}\nPotions used: {me.PotionsUsed:N0}";
+        }
+
+        private void RefreshResult()
+        {
+            var result = tower.Result;
+            resultTitle.text = result.Floors == 0 ? "No floor beaten" : $"You beat {result.Floors} {(result.Floors == 1 ? "floor" : "floors")}";
+            resultTitle.EnableInClassList("raid-result__title--won", result.NewBest);
+            resultText.text = (result.Fell ? $"{result.LastFoe} on floor {result.Floors + 1} was too strong. You lose nothing." : "You left the tower.") +
+                (result.NewBest ? " That is your best climb so far!" : "");
+            var pay = new List<string>();
+            if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
+            pay.AddRange(result.Xp.Select(x => $"{x.Value:N0} {StyleName(x.Key)} XP"));
+            resultPay.text = string.Join("\n", pay);
+        }
+
+        private string RewardText((long gold, string itemId, int count) reward) =>
+            $"{reward.gold:N0} gold and {reward.count:N0} {database.FindItem(reward.itemId)?.DisplayName ?? reward.itemId}";
+
+        private static string FloorText(int floor) => floor > 0 ? floor.ToString("N0") : "none yet";
+
+        private string StyleName(string style) => database.Get(style)?.DisplayName ?? style;
+
+        private static FloorRow MakeFloorRow(VisualElement parent)
+        {
+            var row = new FloorRow { Root = Box("raid-wave"), Icon = Picture("raid-wave__icon"), Name = Text("raid-supply__name"), Info = Text("raid-supply__own") };
+            row.Root.Add(row.Icon);
+            var body = Add(row.Root, Box("raid-supply__body"));
+            body.Add(row.Name);
+            body.Add(row.Info);
+            parent.Add(row.Root);
+            return row;
+        }
+
+        private void Fill(FloorRow row, TowerFloor floor)
+        {
+            row.Icon.image = floor.Foe.Icon;
+            row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
+            row.Info.text = $"{floor.Health:N0} health, weak to {StyleName(floor.WeakStyle)}";
+        }
+
+        private VisualElement MakeStyles(List<Button> buttons, string name)
+        {
+            var row = Box("raid-styles");
+            foreach (string style in RaidFighter.Styles)
+                buttons.Add(Add(row, MakeButton(StyleName(style), () => { tower.UseStyle(style); Refresh(); }, name + style, "raid-styles__button")));
+            return row;
+        }
+
+        private void RefreshStyles(List<Button> buttons, string weakness)
+        {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                string style = RaidFighter.Styles[i];
+                bool able = tower.CanUse(style);
+                buttons[i].EnableInClassList("raid-styles__button--on", tower.Style == style);
+                buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness);
+                buttons[i].SetEnabled(able);
+                buttons[i].text = StyleName(style) + (able ? "" : "\nno weapon");
+            }
+        }
+    }
+}

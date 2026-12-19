@@ -39,7 +39,8 @@ namespace Pachari.UI
             campRaidTrophies = AddLabel("camp-raids__trophies");
             if (Debug.isDebugBuild)
                 AddButton("camp-raids-test", "Debug: raids any day", () => { if (boundRaids != null) boundRaids.OpenForTesting = !boundRaids.OpenForTesting; });
-            AddButton("camp-raids-open", "Raids", ShowRaids).AddToClassList("button--primary");
+            AddButton("camp-dungeons-open", "Dungeons together", ShowDungeonsTogether);
+            AddButton("camp-raids-open", "Raids", () => { raidView.ShowPage(false); ShowRaids(); }).AddToClassList("button--primary");
 
             Label AddLabel(string style)
             {
@@ -94,6 +95,12 @@ namespace Pachari.UI
             itemToastStack?.AddToClassList("item-toast-stack--header");
         }
 
+        private void ShowDungeonsTogether()
+        {
+            raidView?.ShowPage(true);
+            ShowRaids();
+        }
+
         private void TickRaids(float deltaSeconds)
         {
             raidsTimer -= deltaSeconds;
@@ -135,7 +142,8 @@ namespace Pachari.UI
 
         private void OnRaidFightEnded(RaidResult result)
         {
-            string message = result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
+            string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {result.Boss.Name}"
+                : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
             notifications.AddEvent(message, DateTime.Now);
             // Someone who looked away in the meantime finds the result on the raid page.
             if (raidView == null || !raidView.Visible) ShowNotice(message + ". See the raid page in your camp", listed: false);

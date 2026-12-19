@@ -18,6 +18,8 @@ namespace Pachari.Game
         public List<(string skillId, long xp)> Xp = new();
         public List<(ItemDefinition item, int count)> Loot = new();
         public bool NewTrophy;
+        /// <summary>In a dungeon: the map to Starfall Summit was there too.</summary>
+        public bool FoundMap;
         public double Damage;
         public int PotionsUsed;
         /// <summary>The player did too little for the whole reward.</summary>
@@ -71,7 +73,7 @@ namespace Pachari.Game
             if (whole > 0) result.Xp.Add((skillId, whole));
         }
 
-        private static void AddLoot(RaidResult result, ItemDefinition item, int count)
+        internal static void AddLoot(RaidResult result, ItemDefinition item, int count)
         {
             if (item == null) return;
             int known = result.Loot.FindIndex(l => l.item == item);
