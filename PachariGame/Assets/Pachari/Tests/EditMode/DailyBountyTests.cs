@@ -71,9 +71,10 @@ namespace Pachari.Tests
                     foreach (var job in jobs.Skip(1))
                     {
                         var actions = database.Get(job.SkillId).Actions.Where(a => a.RequiredLevel >= job.MinLevel && a.RequiredLevel <= level).ToList();
-                        double minutes = job.Goal * actions.Average(a => (double)a.Duration) / 60;
-                        // Gathering is all the time; a bench job is the part at the bench, the rest is getting the materials.
-                        Assert.That(minutes, job.Kind == BountyKind.Gather ? Is.InRange(17, 43) : Is.InRange(10, 26), $"{job.SkillId} at level {level}");
+                        // A bench job counts the time at the bench and the time to get what it uses up.
+                        double each = job.Kind == BountyKind.Gather ? actions.Average(a => (double)a.Duration) : session.Bounties.AverageCraftSeconds(job.SkillId, job.MinLevel, level);
+                        double minutes = job.Goal * each / 60;
+                        Assert.That(minutes, Is.InRange(17, 43), $"{job.SkillId} at level {level}");
                     }
                 }
         }
@@ -238,6 +239,36 @@ namespace Pachari.Tests
 
             data.bountyDay -= 1; // saved yesterday
             Assert.AreEqual(0, GameSession.FromSave(0, data, database).Bounties.Today[2].Progress);
+        }
+
+        [Test]
+        public void JobsAreInSkillsThePlayerHasReallyTrained()
+        {
+            for (int day = 0; day < 30; day++)
+            {
+                var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database);
+                foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(1));
+                session.Skills.SetXp("mining", XpTable.XpForLevel(60));
+                session.Skills.SetXp("fishing", XpTable.XpForLevel(31));
+                session.Skills.SetXp("smithing", XpTable.XpForLevel(50));
+                session.Skills.SetXp("cooking", XpTable.XpForLevel(25));
+                session.Bounties.Tick(Monday.AddDays(day - 30));
+                session.Bounties.Tick(Monday.AddDays(day));
+                var jobs = session.Bounties.Today;
+                CollectionAssert.Contains(new[] { "mining", "fishing" }, jobs[1].SkillId, $"day {day}");
+                CollectionAssert.Contains(new[] { "smithing", "cooking" }, jobs[2].SkillId, $"day {day}");
+            }
+        }
+
+        [Test]
+        public void TheLineNamesAPlaceOrRecipeWhereTheLevelCounts()
+        {
+            var jobs = Player(40, Monday).Bounties.Today;
+            string fight = BountyCalendar.Rule(jobs[0], database);
+            StringAssert.Contains($"level {jobs[0].MinLevel} or more", fight);
+            StringAssert.Contains("for example in ", fight);
+            StringAssert.Contains("for example ", BountyCalendar.Rule(jobs[1], database));
+            StringAssert.DoesNotContain(" - ", fight);
         }
     }
 }

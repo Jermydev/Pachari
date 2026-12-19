@@ -54,6 +54,53 @@ namespace Pachari.Game
         /// <summary>Gold for a job of half an hour at a level: about a tenth of what fighting pays in that time.</summary>
         public static long GoldFor(int level, int minutes) => (long)((2.5 * level * level + 40) * minutes / 30.0);
 
+        /// <summary>
+        /// The skill of the day among those the player has really trained: it starts at the day's turn in the rotation
+        /// and takes the next one whose level is at least half of the best in its group, so nobody gets a job in a
+        /// skill they have hardly touched (which paid a fraction of the gold for the same time).
+        /// </summary>
+        public static string PickSkill(string first, string[] group, Func<string, int> level)
+        {
+            int best = group.Max(level);
+            int start = Array.IndexOf(group, first);
+            for (int i = 0; i < group.Length; i++)
+            {
+                string skill = group[(start + i) % group.Length];
+                if (level(skill) * 2 >= best) return skill;
+            }
+            return first;
+        }
+
+        public static string[] GatheringSkills => Gathering;
+        public static string[] CraftingSkills => Crafting;
+
+        /// <summary>The place or recipe that shows a player where a job's level counts, or empty when none is known.</summary>
+        public static string Example(Bounty bounty, SkillDatabase database)
+        {
+            if (database == null || bounty == null) return "";
+            if (bounty.Kind == BountyKind.Fight)
+            {
+                CombatAreaDefinition best = null;
+                int bestLevel = int.MaxValue;
+                foreach (var area in database.CombatAreas)
+                    foreach (var enemy in area.Enemies)
+                        if (enemy != null && enemy.Level >= bounty.MinLevel && enemy.Level < bestLevel) { best = area; bestLevel = enemy.Level; }
+                return best == null ? "" : $"for example in {best.DisplayName}";
+            }
+            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && a.RequiredLevel >= bounty.MinLevel)
+                .OrderBy(a => a.RequiredLevel).FirstOrDefault();
+            return action == null ? "" : $"for example {action.DisplayName}";
+        }
+
+        /// <summary>The line under a job: what counts, with an example the player can go to.</summary>
+        public static string Rule(Bounty bounty, SkillDatabase database)
+        {
+            string example = Example(bounty, database);
+            string tail = example.Length == 0 ? "." : ", " + example + ".";
+            return bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or more count{tail}"
+                : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or more counts{tail}";
+        }
+
         public static string Describe(Bounty bounty)
         {
             string goal = bounty.Goal.ToString("N0");
@@ -156,8 +203,8 @@ namespace Pachari.Game
         {
             Day = day;
             today[0] = Make(BountyKind.Fight, "", BountyCalendar.Minutes(day, 0));
-            today[1] = Make(BountyKind.Gather, BountyCalendar.GatherSkill(day), BountyCalendar.Minutes(day, 1));
-            today[2] = Make(BountyKind.Craft, BountyCalendar.CraftSkill(day), BountyCalendar.Minutes(day, 2));
+            today[1] = Make(BountyKind.Gather, BountyCalendar.PickSkill(BountyCalendar.GatherSkill(day), BountyCalendar.GatheringSkills, skills.GetLevel), BountyCalendar.Minutes(day, 1));
+            today[2] = Make(BountyKind.Craft, BountyCalendar.PickSkill(BountyCalendar.CraftSkill(day), BountyCalendar.CraftingSkills, skills.GetLevel), BountyCalendar.Minutes(day, 2));
         }
 
         private Bounty Make(BountyKind kind, string skillId, int minutes)
@@ -169,20 +216,61 @@ namespace Pachari.Game
             else
             {
                 // Every action takes about the same time, so the goal is the number that fills the minutes.
-                bounty.Goal = RoundToFive(minutes * 60.0 / AverageSeconds(skillId, bounty.MinLevel, level));
-                // A crafting job is shorter at the bench: the time to gather the materials is the rest of it.
-                if (kind == BountyKind.Craft) bounty.Goal = Math.Max(5, bounty.Goal * 3 / 5 / 5 * 5);
+                // A crafting job counts the time at the bench plus the time to gather what each one uses up.
+                bounty.Goal = RoundToFive(minutes * 60.0 / (kind == BountyKind.Craft
+                    ? AverageCraftSeconds(skillId, bounty.MinLevel, level) : AverageSeconds(skillId, bounty.MinLevel, level)));
             }
             (bounty.RewardItemId, bounty.RewardItemCount) = RewardFor(bounty, level);
             return bounty;
         }
 
-        private static int RoundToFive(double value) => Math.Max(5, (int)Math.Round(value / 5.0) * 5);
+        private static int RoundToFive(double value) => value < 25 ? Math.Max(1, (int)Math.Round(value)) : (int)Math.Round(value / 5.0) * 5;
 
         private double AverageSeconds(string skillId, int minLevel, int level)
         {
             var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
             return actions != null && actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
+        }
+
+        public double AverageCraftSeconds(string skillId, int minLevel, int level)
+        {
+            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
+            return actions != null && actions.Count > 0 ? actions.Average(a => CraftSeconds(a, 0)) : 6.0;
+        }
+
+        /// <summary>Seconds for one craft: the bench time plus the time to gather, cook or make everything it uses.</summary>
+        private double CraftSeconds(SkillAction action, int depth)
+        {
+            double seconds = action.Duration;
+            foreach (var ingredient in action.Ingredients)
+                if (ingredient.item != null) seconds += ingredient.quantity * SecondsPerUnit(ingredient, depth);
+            return seconds;
+        }
+
+        private Dictionary<string, SkillAction> makers;
+
+        private double SecondsPerUnit(RecipeIngredient ingredient, int depth)
+        {
+            if (ingredient.fishTier > 0) return AverageSeconds("fishing", 1, 99);
+            if (makers == null)
+            {
+                // The quickest way to get each item: what is gathered, or made from other things.
+                makers = new Dictionary<string, SkillAction>();
+                foreach (var action in database.Skills.SelectMany(s => s.Actions))
+                {
+                    if (action == null) continue;
+                    var made = action.Item != null ? new[] { action.Item } : Array.Empty<ItemDefinition>();
+                    foreach (var item in made.Concat(action.ChanceDrops.Where(d => d.item != null).Select(d => d.item)))
+                        if (!makers.TryGetValue(item.Id, out var old) || action.Duration < old.Duration) makers[item.Id] = action;
+                }
+            }
+            if (database == null || depth >= 3 || !makers.TryGetValue(ingredient.item.Id, out var maker)) return 10;
+            if (maker.Item != ingredient.item)
+            {
+                var drop = maker.ChanceDrops.First(d => d.item == ingredient.item);
+                return maker.Duration / Math.Max(0.01, drop.chancePercent / 100.0 * (drop.Minimum + drop.Maximum) / 2.0);
+            }
+            return CraftSeconds(maker, depth + 1) / Math.Max(1, maker.Quantity); // a batch makes several
         }
 
         /// <summary>Materials that suit the job: potions for a fight, the best find for gathering, what the next craft uses.</summary>

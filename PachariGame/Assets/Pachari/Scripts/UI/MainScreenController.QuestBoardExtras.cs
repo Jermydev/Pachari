@@ -205,8 +205,7 @@ namespace Pachari.UI
                 string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
                 body.Add(Words($"DAILY BOUNTY  /  {kind}", "quest-card__eyebrow"));
                 body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
-                body.Add(Words(bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or higher count."
-                    : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or higher counts.", "quest-card__description"));
+                body.Add(Words(BountyCalendar.Rule(bounty, database), "quest-card__description"));
                 var status = Words(bounty.Claimed ? "REWARD CLAIMED" : bounty.Done ? "DONE  ·  REWARD READY TO CLAIM" : $"IN PROGRESS  ·  {bounty.Progress:N0} / {bounty.Goal:N0}",
                     "quest-card__progress");
                 if (bounty.Done) status.AddToClassList("quest-card__progress--complete");
