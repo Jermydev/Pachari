@@ -501,6 +501,7 @@ namespace Pachari.UI
         {
             UpdatePhoneLayout();
             TickGuide();
+            TickSmallWindow();
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();

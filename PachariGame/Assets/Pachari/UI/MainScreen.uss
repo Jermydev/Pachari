@@ -7387,3 +7387,28 @@
 .guide-tip__arrow--right { border-right-width: 2px; border-top-width: 2px; }
 .guide-tip__arrow--top { border-left-width: 2px; border-top-width: 2px; }
 .settings-panel__guide-button { margin: 8px 0 0 0; align-self: flex-start; }
+/* Small window mode: a thin strip with the running skill, last items, gold and the fight. */
+.strip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; flex-direction: row; align-items: stretch; padding: 8px 14px; background-color: rgb(20, 19, 17); border-width: 2px; border-color: rgb(120, 98, 52); }
+.strip__left { width: 560px; justify-content: center; }
+.strip__title { color: rgb(246, 232, 190); font-size: 20px; -unity-font-style: bold; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.strip__track { height: 14px; margin: 5px 0; background-color: rgb(42, 40, 34); border-radius: 3px; overflow: hidden; }
+.strip__track--thin { height: 8px; flex-grow: 1; margin: 0 0 0 10px; }
+.strip__track--fight { height: 10px; flex-grow: 1; margin: 0 8px; }
+.strip__fill { height: 100%; width: 0; background-color: rgb(120, 190, 96); }
+.strip__fill--player { background-color: rgb(214, 96, 84); }
+.strip__fill--enemy { background-color: rgb(214, 160, 70); }
+.strip__level-row { flex-direction: row; align-items: center; }
+.strip__level { color: rgb(190, 180, 150); font-size: 14px; width: 230px; }
+.strip__fight-row { flex-direction: row; align-items: center; }
+.strip__fight-name { width: 56px; color: rgb(190, 180, 150); font-size: 13px; }
+.strip__fight-text { width: 130px; color: rgb(238, 234, 209); font-size: 13px; }
+.strip__middle { flex-grow: 1; padding: 0 18px; justify-content: center; overflow: hidden; }
+.strip__caption { color: rgb(150, 140, 112); font-size: 12px; margin-bottom: 4px; }
+.strip__chips { flex-direction: row; flex-wrap: wrap; }
+.strip__chip { color: rgb(238, 234, 209); font-size: 15px; padding: 3px 9px; margin: 0 6px 4px 0; background-color: rgb(46, 42, 33); border-radius: 3px; }
+.strip__empty { color: rgb(150, 140, 112); font-size: 14px; }
+.strip__right { flex-direction: row; align-items: center; }
+.strip__gold { margin-right: 18px; min-width: 120px; }
+.strip__gold-amount { color: rgb(240, 214, 120); font-size: 22px; -unity-font-style: bold; }
+.strip__buttons { justify-content: center; }
+.strip__button { margin: 2px 0; padding: 4px 12px; font-size: 14px; }

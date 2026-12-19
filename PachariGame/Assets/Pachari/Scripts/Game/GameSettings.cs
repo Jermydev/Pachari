@@ -20,6 +20,9 @@ namespace Pachari.Game
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
+        private const string SmallWindowKey = "pachari.settings.small-window";
+        private const string SmallWindowTopKey = "pachari.settings.small-window-top";
+        private const string PreviousWindowKey = "pachari.settings.small-window-previous";
         private const string LanguageKey = "pachari.settings.language";
         private const string LanguageSelectedKey = "pachari.settings.language-selected";
 
@@ -119,6 +122,24 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(AutoSellExplainedKey, 0) == 1;
             set => PlayerPrefs.SetInt(AutoSellExplainedKey, value ? 1 : 0);
+        }
+        /// <summary>The game is a thin strip (small window mode). Only the Windows game remembers it; the editor never saves it.</summary>
+        public static bool SmallWindow
+        {
+            get => PlayerPrefs.GetInt(SmallWindowKey, 0) == 1;
+            set { if (!Application.isEditor) PlayerPrefs.SetInt(SmallWindowKey, value ? 1 : 0); }
+        }
+        /// <summary>The strip sits at the top edge of the screen instead of the bottom.</summary>
+        public static bool SmallWindowAtTop
+        {
+            get => PlayerPrefs.GetInt(SmallWindowTopKey, 0) == 1;
+            set { if (!Application.isEditor) PlayerPrefs.SetInt(SmallWindowTopKey, value ? 1 : 0); }
+        }
+        /// <summary>The window size and mode before the strip, as "width,height,mode", so the full window comes back as it was.</summary>
+        public static string PreviousWindow
+        {
+            get => PlayerPrefs.GetString(PreviousWindowKey, "");
+            set { if (!Application.isEditor) PlayerPrefs.SetString(PreviousWindowKey, value ?? ""); }
         }
         public static string Language
         {
