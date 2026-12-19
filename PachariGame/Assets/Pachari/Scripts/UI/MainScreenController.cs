@@ -491,6 +491,7 @@ namespace Pachari.UI
         private void OnDestroy()
         {
             ClearSettingsHooks();
+            ClearFeelHooks();
             PachariLocalization.ClearLabels();
         }
 

@@ -1,0 +1,365 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>What a click was on, so it can sound right.</summary>
+    public enum ClickKind { None, Button, Card, Tab, Close }
+
+    /// <summary>
+    /// The small movements of the whole interface, from one place: things press down and bounce back, a line
+    /// slides from the old tab to the new one, windows and lists fade in, and a ring shows where the keyboard
+    /// or controller is. It listens at the root and goes by class names, so new screens get it without any code:
+    ///   any Button            presses, bounces and lights up (MainScreen.uss, "UiFeel")
+    ///   class "clickable"     does the same for something that is not a Button
+    ///   a class ending in "tab" or "category" makes a Button a tab; its chosen one has a class
+    ///                         ending in --selected or --active
+    /// Everything runs only after an input, never while the screen is idle, and the movements are USS transitions.
+    /// </summary>
+    public sealed class UiFeel
+    {
+        /// <summary>On the root while screen effects are on. Every movement in the stylesheet needs it.</summary>
+        public const string OnClass = "feel";
+        private const string PressedClass = "is-pressed", WideClass = "is-wide", KeysClass = "feel-keys";
+        private const string EnterClass = "feel-in", EnterSoftClass = "feel-in-soft", GoClass = "feel-in--go";
+        private const long EnterMs = 220, SlideMs = 170;
+        private const float WideFrom = 320f, ShortBelow = 80f;
+
+        // Things that are clicked but are not Buttons, besides "clickable".
+        private static readonly string[] ClickableClasses =
+        {
+            "clickable", "skill-row", "action-card", "bank-slot", "total-badge", "completion-row", "town-building",
+            "catalog-category", "catalog-slot", "fishing-area", "fishing-spot", "fishing-picker", "fishing-menu__row", "raid-card",
+        };
+
+        private readonly VisualElement root, ring, line;
+        private readonly List<VisualElement> stages = new();
+        private HashSet<VisualElement> visible = new(), visibleBefore = new();
+        private readonly List<VisualElement> entering = new();
+        private readonly IVisualElementScheduledItem scanTimer, goTimer, doneTimer, ringTimer, slideTimer, glideTimer, slideDoneTimer;
+        private VisualElement pressed, clickedTab;
+        private Rect tabFrom, tabTo;
+        private VisualElement tabStrip;
+        private bool keys;
+        private Rect ringAt;
+        // Set by a click and done in Scan, so the start of a movement is drawn before its end is set.
+        private bool slideWanted;
+        private VisualElement softenWanted;
+
+        /// <summary>A click landed on something clickable. Raised after the click has done its work.</summary>
+        public event Action<ClickKind, VisualElement> Clicked;
+
+        /// <summary>The mouse moved onto another thing that can be clicked.</summary>
+        public event Action<VisualElement> Hovered;
+        private VisualElement hovered, lastOver;
+
+        public UiFeel(VisualElement root)
+        {
+            this.root = root;
+            line = Overlay("feel-line");
+            ring = Overlay("feel-ring");
+            scanTimer = Timer(Scan); goTimer = Timer(Go); doneTimer = Timer(Done);
+            slideTimer = Timer(Slide); glideTimer = Timer(Glide); slideDoneTimer = Timer(() => line.style.display = DisplayStyle.None);
+            ringTimer = ring.schedule.Execute(FollowFocus).Every(100); ringTimer.Pause();
+
+            root.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerUpEvent>(_ => Release(), TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(_ => Release(), TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerLeaveEvent>(_ => { Release(); hovered = lastOver = null; });
+            root.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
+            root.RegisterCallback<ClickEvent>(OnClick, TrickleDown.TrickleDown);
+            root.RegisterCallback<NavigationSubmitEvent>(OnSubmit, TrickleDown.TrickleDown);
+            root.RegisterCallback<NavigationMoveEvent>(_ => SetKeys(true), TrickleDown.TrickleDown);
+            root.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode == KeyCode.Tab) SetKeys(true);
+                scanTimer.ExecuteLater(0); // Escape and shortcuts open and close things too
+            }, TrickleDown.TrickleDown);
+            root.RegisterCallback<FocusInEvent>(_ => { if (keys) ShowRing(); }, TrickleDown.TrickleDown);
+        }
+
+        /// <summary>Movement on or off (Settings, "Screen effects"). The focus ring and the colours stay either way.</summary>
+        public bool Moving
+        {
+            get => root.ClassListContains(OnClass);
+            set => root.EnableInClassList(OnClass, value);
+        }
+
+        /// <summary>The children of these are watched: whichever becomes visible after a click fades in.</summary>
+        public void Watch(VisualElement stage)
+        {
+            if (stage == null || stages.Contains(stage)) return;
+            stages.Add(stage);
+            foreach (var child in stage.Children()) if (IsOpen(child)) visible.Add(child);
+        }
+
+        private VisualElement Overlay(string name)
+        {
+            var element = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+            element.AddToClassList(name);
+            element.style.display = DisplayStyle.None;
+            root.Add(element);
+            return element;
+        }
+
+        private IVisualElementScheduledItem Timer(Action action)
+        {
+            var timer = root.schedule.Execute(action);
+            timer.Pause();
+            return timer;
+        }
+
+        // ---- what is clickable ------------------------------------------------------------------
+
+        /// <summary>The thing a click on this element would press: a Button, or something with a clickable class.</summary>
+        public static VisualElement ClickTarget(VisualElement element)
+        {
+            for (var e = element; e != null; e = e.parent)
+            {
+                if (e is Button) return e;
+                foreach (var name in ClickableClasses) if (e.ClassListContains(name)) return e;
+            }
+            return null;
+        }
+
+        public static bool IsTab(VisualElement element)
+        {
+            if (element is not Button) return false;
+            foreach (var name in element.GetClasses())
+                if (name.EndsWith("tab", StringComparison.Ordinal) || name.EndsWith("category", StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        /// <summary>The chosen tab in the same row as this one, or null.</summary>
+        public static VisualElement ChosenTab(VisualElement strip)
+        {
+            if (strip == null) return null;
+            foreach (var child in strip.Children())
+                foreach (var name in child.GetClasses())
+                    if (name.EndsWith("--selected", StringComparison.Ordinal) || name.EndsWith("--active", StringComparison.Ordinal)) return child;
+            return null;
+        }
+
+        public static ClickKind KindOf(VisualElement target)
+        {
+            if (target == null) return ClickKind.None;
+            if (target is not Button button) return ClickKind.Card;
+            if (IsTab(button)) return ClickKind.Tab;
+            string text = button.text;
+            return text == "×" || text == "X" || text == "Close" || (button.name ?? "").EndsWith("-close", StringComparison.Ordinal)
+                ? ClickKind.Close : ClickKind.Button;
+        }
+
+        // ---- input ------------------------------------------------------------------------------
+
+        private void OnMove(PointerMoveEvent evt)
+        {
+            if (evt.target == lastOver) return;
+            lastOver = evt.target as VisualElement;
+            var target = ClickTarget(lastOver);
+            if (target == hovered) return;
+            hovered = target;
+            if (pressed != null && pressed != target) Release();
+            if (target != null && target.enabledInHierarchy) Hovered?.Invoke(target);
+        }
+
+        private void OnDown(PointerDownEvent evt)
+        {
+            SetKeys(false);
+            Release();
+            clickedTab = null;
+            var target = ClickTarget(evt.target as VisualElement);
+            if (target == null || !target.enabledInHierarchy) return;
+            // A wide row shrinks less, or its ends would jump.
+            target.EnableInClassList(WideClass, target.layout.width > WideFrom);
+            if (IsTab(target)) RememberTab(target);
+            // Buttons set :active by themselves.
+            if (target is Button) return;
+            pressed = target;
+            target.AddToClassList(PressedClass);
+        }
+
+        private void Release()
+        {
+            pressed?.RemoveFromClassList(PressedClass);
+            pressed = null;
+        }
+
+        private void OnClick(ClickEvent evt)
+        {
+            Release();
+            var target = ClickTarget(evt.target as VisualElement);
+            AfterClick(target);
+            // The list of tabs is often rebuilt by the click, so its places were noted when the button went down.
+            slideWanted = clickedTab != null && target == clickedTab;
+            clickedTab = null;
+        }
+
+        private void OnSubmit(NavigationSubmitEvent evt)
+        {
+            SetKeys(true);
+            AfterClick(ClickTarget(evt.target as VisualElement));
+        }
+
+        private void AfterClick(VisualElement target)
+        {
+            scanTimer.ExecuteLater(0); // runs before this frame is drawn, so nothing flashes
+            if (target != null && target.enabledInHierarchy) Clicked?.Invoke(KindOf(target), target);
+        }
+
+        // ---- tabs -------------------------------------------------------------------------------
+
+        private void RememberTab(VisualElement tab)
+        {
+            var chosen = ChosenTab(tab.parent);
+            if (chosen == null || chosen == tab) return;
+            clickedTab = tab;
+            tabStrip = tab.parent;
+            tabFrom = root.WorldToLocal(chosen.worldBound);
+            tabTo = root.WorldToLocal(tab.worldBound);
+        }
+
+        private void SlideLine()
+        {
+            if (!Moving) return;
+            SoftenAfter(tabStrip);
+            if (Mathf.Abs(tabFrom.yMax - tabTo.yMax) > 4f) return; // another row: a line across the screen would confuse
+            line.RemoveFromClassList("feel-line--go");
+            line.style.display = DisplayStyle.Flex;
+            line.style.left = tabFrom.xMin; line.style.width = tabFrom.width;
+            line.style.top = tabTo.yMax - 3f;
+            line.BringToFront();
+            slideTimer.ExecuteLater(0);
+        }
+
+        private void Slide()
+        {
+            // A style set from code only glides if the glide was already on the frame before, so this takes two steps.
+            line.AddToClassList("feel-line--go");
+            glideTimer.ExecuteLater(0);
+        }
+
+        private void Glide()
+        {
+            line.style.left = tabTo.xMin; line.style.width = tabTo.width;
+            slideDoneTimer.ExecuteLater(SlideMs);
+        }
+
+        // What a tab row shows sits after it: next to it, or next to the box the row is in.
+        private void SoftenAfter(VisualElement strip)
+        {
+            for (var e = strip; e?.parent != null && e.parent != root; e = e.parent)
+            {
+                bool any = false;
+                for (int i = e.parent.IndexOf(e) + 1; i < e.parent.childCount; i++)
+                {
+                    var next = e.parent[i];
+                    if (!IsOpen(next) || next.layout.height < ShortBelow) continue;
+                    Enter(next, EnterSoftClass);
+                    any = true;
+                }
+                if (any) return;
+            }
+        }
+
+        // ---- windows and screens fading in --------------------------------------------------------
+
+        /// <summary>For a screen that stays open while what it shows changes, such as going from skill to skill.</summary>
+        public void Soften(VisualElement element)
+        {
+            softenWanted = element;
+            scanTimer.ExecuteLater(0);
+        }
+
+        private static bool IsOpen(VisualElement element)
+        {
+            // What the code just set counts; the resolved style only catches up later in the frame.
+            var inline = element.style.display;
+            return inline.keyword == StyleKeyword.Undefined ? inline.value != DisplayStyle.None
+                : element.resolvedStyle.display != DisplayStyle.None;
+        }
+
+        private void Scan()
+        {
+            (visible, visibleBefore) = (visibleBefore, visible);
+            visible.Clear();
+            foreach (var stage in stages)
+                foreach (var child in stage.Children())
+                {
+                    if (child.pickingMode == PickingMode.Ignore || !IsOpen(child)) continue;
+                    visible.Add(child);
+                    if (Moving && !visibleBefore.Contains(child)) Enter(child, EnterClass);
+                }
+            if (slideWanted) SlideLine();
+            if (Moving && softenWanted != null && IsOpen(softenWanted)) Enter(softenWanted, EnterSoftClass);
+            slideWanted = false;
+            softenWanted = null;
+        }
+
+        private void Enter(VisualElement element, string how)
+        {
+            if (entering.Contains(element)) return;
+            element.AddToClassList(how);
+            entering.Add(element);
+            goTimer.ExecuteLater(0);
+        }
+
+        private void Go()
+        {
+            foreach (var element in entering)
+            {
+                element.AddToClassList(GoClass);
+                element.RemoveFromClassList(EnterClass);
+                element.RemoveFromClassList(EnterSoftClass);
+            }
+            doneTimer.ExecuteLater(EnterMs);
+        }
+
+        private void Done()
+        {
+            foreach (var element in entering)
+            {
+                element.RemoveFromClassList(GoClass);
+                element.RemoveFromClassList(EnterClass);
+                element.RemoveFromClassList(EnterSoftClass);
+            }
+            entering.Clear();
+        }
+
+        // ---- where the keyboard or controller is ---------------------------------------------------
+
+        private void SetKeys(bool on)
+        {
+            if (keys == on) return;
+            keys = on;
+            root.EnableInClassList(KeysClass, on);
+            if (on) { ShowRing(); return; }
+            ringTimer.Pause();
+            ring.style.display = DisplayStyle.None;
+        }
+
+        private void ShowRing()
+        {
+            ring.BringToFront();
+            ringTimer.Resume();
+            FollowFocus();
+        }
+
+        // Runs ten times a second, and only while the keyboard or controller is in use: a list can scroll under the ring.
+        private void FollowFocus()
+        {
+            var focused = root.focusController?.focusedElement as VisualElement;
+            bool show = keys && focused != null && focused != root && focused.worldBound.width > 1f;
+            var display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (ring.style.display != display) ring.style.display = display;
+            if (!show) return;
+            var at = root.WorldToLocal(focused.worldBound);
+            if (at == ringAt) return;
+            ringAt = at;
+            ring.style.left = at.xMin - 4f; ring.style.top = at.yMin - 4f;
+            ring.style.width = at.width + 8f; ring.style.height = at.height + 8f;
+        }
+    }
+}
