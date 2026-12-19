@@ -48,6 +48,7 @@ namespace Pachari.Game
             townShare = new TownShareSync(OnlineServices.Lobby);
             trade = new TradeSync(OnlineServices.Lobby);
             trade.Completed += SaveNow;
+            trade.SaveRequested += SaveNow;
             OnlineServices.Registered += OnLobbyRegistered;
         }
 

@@ -58,6 +58,12 @@ namespace Pachari.Game
         /// <summary>Set by the lock feature: true if the player has locked this item against selling and trading. Locked items cannot be traded.</summary>
         public static Func<GameSession, string, bool> IsLocked;
 
+        /// <summary>True if the player has locked this item. The one hook for locking; the town and the trade window ask it.</summary>
+        public static bool IsItemLocked(GameSession session, string itemId) => IsLocked != null && IsLocked(session, itemId);
+
+        /// <summary>The plain sentence the town and trade screens show for a locked item.</summary>
+        public static string LockedMessage(string itemName) => $"{itemName} is locked. Unlock it first.";
+
         public static int FeePercent(ItemDefinition item) =>
             item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
 

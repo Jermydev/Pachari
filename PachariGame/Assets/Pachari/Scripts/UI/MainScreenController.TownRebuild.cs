@@ -180,6 +180,9 @@ namespace Pachari.UI
             {
                 if (captured.Give.userData is not ValueTuple<string, int> target) return;
                 rebuildSession?.DonateToTown(target.Item1, target.Item2, long.MaxValue);
+                var needs = rebuildSession?.Town.NextNeeds(target.Item1);
+                if (needs != null && target.Item2 < needs.Count && !needs[target.Item2].IsGold && TradeRules.IsItemLocked(rebuildSession, needs[target.Item2].ItemId))
+                    ShowNotice(TradeRules.LockedMessage(database?.FindItem(needs[target.Item2].ItemId)?.DisplayName ?? "That item"));
                 RefreshTownRebuild();
             };
             rebuildRows.Add(row);

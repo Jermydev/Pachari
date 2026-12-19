@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
 using Pachari.Online;
+using Pachari.Save;
 using Pachari.Skills;
 
 namespace Pachari.Tests
@@ -19,6 +20,8 @@ namespace Pachari.Tests
             public GameSession Session;
             public readonly List<string> Notes = new();
             public int Completed;
+            /// <summary>What the game last wrote to disk (when a trade asked for a save), so a crash can be replayed from it.</summary>
+            public SaveData Saved;
             public string LastNote => Notes.Count == 0 ? "" : Notes[Notes.Count - 1];
         }
 
@@ -34,6 +37,9 @@ namespace Pachari.Tests
             trader.Sync.SetSession(trader.Session, Database());
             trader.Sync.Notice += text => trader.Notes.Add(text);
             trader.Sync.Completed += () => trader.Completed++;
+            trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
+            trader.Sync.SaveRequested += () => trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
+            trader.Sync.Completed += () => trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
             return trader;
         }
 
@@ -292,7 +298,19 @@ namespace Pachari.Tests
             var after = Totals(host, a, b);
             AssertSameItems(before.items, after.items);
             Assert.AreEqual(before.gold, after.gold);
+            // A accepted, so their bar stay held (the host might have decided it) until the host says what happened.
+            Assert.AreEqual(90, a.Session.Inventory.Count(Bar));
+            Assert.IsTrue(a.Session.Trade.HasPending);
+            // The camp opens again with the same host, who never decided it: everything goes back.
+            var again = new Net();
+            host.Sync.Bind(again.Join(1).lobby);
+            a.Sync.Bind(again.Join(2).lobby);
+            b.Sync.Bind(again.Join(3).lobby);
+            again.Deliver();
+            Assert.IsFalse(a.Session.Trade.HasPending);
             Assert.AreEqual(100, a.Session.Inventory.Count(Bar));
+            AssertSameItems(before.items, Totals(host, a, b).items);
+            Assert.AreEqual(before.gold, Totals(host, a, b).gold);
         }
 
         [Test]

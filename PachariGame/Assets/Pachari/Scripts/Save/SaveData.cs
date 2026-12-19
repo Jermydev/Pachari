@@ -25,6 +25,16 @@ namespace Pachari.Save
         // Things that were set aside for a trade when the profile was saved. They go back to the bank on loading.
         public System.Collections.Generic.List<ItemCountEntry> tradeHeldItems = new();
         public long tradeHeldGold;
+        // A trade this player accepted and has not heard the end of (they quit or crashed first). The goods stay held until that host says if it finished.
+        public string tradePendingId;
+        public string tradePendingHost;
+        public string tradePendingGet;
+        public long tradePendingGold;
+        public long tradePendingFee;
+        public long tradePendingUtcTicks;
+        public System.Collections.Generic.List<ItemCountEntry> tradePendingItems = new();
+        // Trades this player, as host, decided: kept so a guest who was cut off can ask how it ended.
+        public System.Collections.Generic.List<string> tradeFinishedIds = new();
         public string currentActionId;
         public double actionElapsed;
         public string foodBuffSkillId;

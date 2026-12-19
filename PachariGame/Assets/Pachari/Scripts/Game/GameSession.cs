@@ -240,6 +240,7 @@ namespace Pachari.Game
         {
             var needs = Town.NextNeeds(buildingId);
             if (need < 0 || need >= needs.Count || amount <= 0) return 0;
+            if (!needs[need].IsGold && TradeRules.IsItemLocked(this, needs[need].ItemId)) return 0; // a locked item is never given away
             long give = Math.Min(amount, Town.Remaining(buildingId, need));
             give = Math.Min(give, needs[need].IsGold ? Gold : Inventory.Count(needs[need].ItemId));
             if (give <= 0) return 0;
@@ -389,7 +390,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp goal", Goals.XpBonusFor(skillId));
-            Add(Town.HasShared ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
+            Add(TownBonuses.SharedHelps(Town, skillId) ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             return sources;
         }
 
@@ -486,7 +487,13 @@ namespace Pachari.Game
             return true;
         }
 
-        internal void GiveGold(long amount) => AddGold(amount);
+        /// <summary>Gold coming back to the player (a cancelled offer, a trade): not earned, so it must never go through AddGold, which counts as earnings.</summary>
+        internal void GiveGold(long amount)
+        {
+            if (amount <= 0) return;
+            Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
+            GoldChanged?.Invoke(Gold);
+        }
 
         private void AddGold(long amount)
         {

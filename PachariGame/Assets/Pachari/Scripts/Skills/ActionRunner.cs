@@ -147,7 +147,7 @@ namespace Pachari.Skills
             if (action?.Skill == null || quantity <= 0) return 0;
             int yield = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
                         (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
-            return WithYield(quantity, yield);
+            return quantity + quantity * yield / 100; // a preview: whole numbers only
         }
 
         /// <summary>True if the bank can take everything one completion gives: the item and any byproducts.</summary>
@@ -285,13 +285,13 @@ namespace Pachari.Skills
                                (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
             if (action.Item != null)
             {
-                long gained = WithYield(completions * action.Quantity, yieldPercent);
+                long gained = WithYield(action.Item.Id, completions * action.Quantity, yieldPercent);
                 if (inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
             }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
                 {
-                    long gained = WithYield(completions * System.Math.Max(1, drop.quantity), yieldPercent);
+                    long gained = WithYield(drop.item.Id, completions * System.Math.Max(1, drop.quantity), yieldPercent);
                     if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
                 }
             // Lucky finds: each completion rolls once. They never stop the action; a full bank just misses them.
@@ -365,7 +365,7 @@ namespace Pachari.Skills
                                    (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
                 foreach (var (item, count) in caught)
                 {
-                    long gained = WithYield(count, yieldPercent);
+                    long gained = WithYield(item.Id, count, yieldPercent);
                     if (inventory.Add(item.Id, gained)) AddGained(resourceDeltas, item.Id, gained);
                 }
                 Completed?.Invoke(action, (int)done);
@@ -389,7 +389,19 @@ namespace Pachari.Skills
             return last;
         }
 
-        private static long WithYield(long baseOutput, int yieldPercent) => baseOutput + baseOutput * yieldPercent / 100;
+        // A bonus of a few percent on one or two items is under one item each time. The leftover hundredths are kept
+        // per item and added to the next action, so the bonus is the same live as away, and a 5% bonus gives one
+        // extra for every 20 made.
+        private readonly Dictionary<string, long> yieldLeftover = new();
+
+        private long WithYield(string itemId, long baseOutput, int yieldPercent)
+        {
+            if (yieldPercent <= 0) return baseOutput + baseOutput * yieldPercent / 100;
+            yieldLeftover.TryGetValue(itemId, out long left);
+            long hundredths = baseOutput * yieldPercent + left;
+            yieldLeftover[itemId] = hundredths % 100;
+            return baseOutput + hundredths / 100;
+        }
 
         private static void AddConsumed(Dictionary<string, ActionResourceDelta> changes, string itemId, long amount)
         {
