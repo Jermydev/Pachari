@@ -128,6 +128,26 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void CampmatesSeeWhatAPlayerWearsAlsoWhenTheyJoinLaterOrItIsTakenOff()
+        {
+            var net = new Net();
+            var host = net.Join(1);
+            host.sync.SetLocalLook("straw_hat:moss");
+            var guest = net.Join(2);
+            net.Deliver();
+            string Seen() => guest.sync.Players.First(p => p.Id == 1).Look;
+            Assert.AreEqual("straw_hat:moss", Seen());
+            Assert.AreEqual("", host.sync.Players.First(p => p.Id == 2).Look);
+            Assert.AreEqual("straw_hat:moss", host.sync.Players.First(p => p.Id == 1).Look, "their own seat too");
+            host.sync.SetLocalLook(new string('x', 500)); // far longer than any real look: ignored
+            net.Deliver();
+            Assert.AreEqual("straw_hat:moss", Seen());
+            host.sync.SetLocalLook("");
+            net.Deliver();
+            Assert.AreEqual("", Seen());
+        }
+
+        [Test]
         public void PlayersSeeWhatTheOthersTrainAndOnlyTheHostMovesSeats()
         {
             var net = new Net();

@@ -207,6 +207,9 @@ namespace Pachari.UI
             };
         }
 
+        /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
+        public VisualElement DungeonExtras { get; } = new();
+
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
@@ -413,6 +416,7 @@ namespace Pachari.UI
             var head = Header("DUNGEON DESCENT", "Defeat the final elite to bank a sealed chest. Hover for odds, then open it for one reward.");
             head.Add(CombatModeLabel());
             dungeonView.Add(head);
+            dungeonView.Add(DungeonExtras);
 
             dungeonTabs.Clear();
             var layout = new VisualElement();

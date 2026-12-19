@@ -1,0 +1,144 @@
+using System;
+using System.Linq;
+using System.Text;
+using Pachari.Game;
+using Pachari.Skills;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>The shop pages that gold is for: which tabs there are, when they are redrawn, and the bank space page.</summary>
+    public partial class MainScreenController
+    {
+        private const string BankSpaceCategory = "Bank space";
+        private static readonly int[] SlotPacks = { 1, 5, 10 };
+        private Button bankMoreButton;
+        private string goldShopKey;
+
+        private bool IsGoldShopPage => shopSelectedCategory is UpgradesCategory or BankSpaceCategory or OutfitsCategory;
+
+        /// <summary>Fills the list for one of these pages; false for an ordinary shop tab.</summary>
+        private bool AddGoldShopPage()
+        {
+            if (!IsGoldShopPage) return false;
+            if (shopSelectedCategory == UpgradesCategory) AddToolUpgradeRows();
+            else if (shopSelectedCategory == BankSpaceCategory) AddBankSpaceRows();
+            else AddOutfitRows();
+            goldShopKey = GoldShopKey();
+            return true;
+        }
+
+        /// <summary>
+        /// True while one of these pages is open and nothing on it would look different. Gold and items change all the time
+        /// while the player works, and redrawing then would swallow clicks.
+        /// </summary>
+        private bool GoldShopUnchanged() => IsGoldShopPage && goldShopKey == GoldShopKey();
+
+        private string GoldShopKey()
+        {
+            var key = new StringBuilder(shopSelectedCategory).Append('/').Append(currentSession.ExtraBankSlots);
+            if (shopSelectedCategory == OutfitsCategory)
+            {
+                var tried = Wardrobe.Find(triedLookId);
+                return key.Append(triedLookId).Append(currentSession.Wardrobe.Look).Append(tried != null && currentSession.Gold >= tried.GoldCost ? 'y' : 'n')
+                    .Append(CampView.CharacterFor(LocalCampStyle, LocalCampLevel(LocalCampStyle))).ToString();
+            }
+            if (shopSelectedCategory == BankSpaceCategory)
+            {
+                foreach (int pack in SlotPacks) key.Append(currentSession.Gold >= currentSession.BankSlotPrice(pack) ? 'y' : 'n');
+                return key.ToString();
+            }
+            key.Append('/').Append(upgradeSkillId).Append('/').Append(currentSession.Tools.OwnedCount).Append('/').Append(currentSession.Tools.PotionLimitLess);
+            foreach (var upgrade in ToolUpgrades.All(database))
+            {
+                if (currentSession.Tools.Owns(upgrade.Id)) continue;
+                bool shown = upgrade.SkillId == upgradeSkillId;
+                key.Append(currentSession.Gold >= upgrade.GoldCost && currentSession.UpgradeLevel(upgrade) >= upgrade.RequiredLevel ? 'y' : 'n');
+                if (shown) key.Append(currentSession.UpgradeLevel(upgrade));
+                foreach (var cost in upgrade.Materials) key.Append(shown ? inventory.Count(cost.ItemId) : inventory.Count(cost.ItemId) >= cost.Count ? 1 : 0).Append(',');
+            }
+            return key.ToString();
+        }
+
+        /// <summary>Gold moved: a page that shows what can be bought follows it.</summary>
+        private void RefreshGoldShopIfNeeded()
+        {
+            RefreshBankMoreButton();
+            if (shopView == null || currentSession == null || shopView.style.display != DisplayStyle.Flex) return;
+            if (IsGoldShopPage && !GoldShopUnchanged()) RefreshShopView();
+        }
+
+        // ---- Bank space ----
+
+        private void AddBankSpaceRows()
+        {
+            int extra = currentSession.ExtraBankSlots;
+            var row = new VisualElement();
+            row.AddToClassList("shop-offer");
+            var body = new VisualElement();
+            body.AddToClassList("shop-offer__body");
+            row.Add(body);
+            void Line(string text, string style)
+            {
+                var label = new Label(text);
+                label.AddToClassList(style);
+                body.Add(label);
+            }
+            Line($"Bank space: {inventory.Capacity} slots", "shop-offer__name");
+            Line($"{inventory.UsedSlots} in use. The bank can grow to {BankSpace.MostSlots} slots.", "shop-offer__category");
+            if (extra >= BankSpace.MostExtra) Line("Your bank is as big as it gets.", "shop-offer__detail");
+            else
+            {
+                Line("Every kind of item takes one slot. Each new slot costs a little more than the last.", "shop-offer__detail");
+                int cheaper = currentSession.Tools.SharedSum(UpgradeKind.BankPrice);
+                if (cheaper > 0) Line($"Your Bank Clerk makes slots {cheaper}% cheaper.", "shop-offer__detail");
+                var packs = new VisualElement();
+                packs.AddToClassList("shop-offer__packs");
+                foreach (int pack in SlotPacks.Where(n => extra + n <= BankSpace.MostExtra))
+                {
+                    long price = currentSession.BankSlotPrice(pack);
+                    var button = new Button(() => BuyBankSlots(pack)) { text = $"{pack} {(pack == 1 ? "slot" : "slots")} · {price:N0} gold" };
+                    button.AddToClassList("button");
+                    button.AddToClassList("button--primary");
+                    button.AddToClassList("shop-offer__pack-button");
+                    button.SetEnabled(currentSession.Gold >= price);
+                    packs.Add(button);
+                }
+                row.Add(packs);
+            }
+            shopList.Add(row);
+        }
+
+        private void BuyBankSlots(int slots)
+        {
+            if (currentSession == null) return;
+            bool bought = currentSession.BuyBankSlots(slots);
+            shopStatus.text = bought ? $"Your bank now has {inventory.Capacity} slots." : "Not enough gold for more bank space.";
+            RefreshBankRow();
+            RefreshBankMoreButton();
+            if (shopView != null && shopView.style.display == DisplayStyle.Flex) RefreshShopView();
+        }
+
+        // The same purchase, one slot at a time, beside the bank's own slot counter.
+        private void SetUpBankSpace(VisualElement root)
+        {
+            var stats = root.Q("bank-slots")?.parent;
+            if (stats == null) return;
+            bankMoreButton = new Button(() => BuyBankSlots(1)) { name = "bank-more", tooltip = "Buy one more bank slot. The shop sells them in fives and tens too." };
+            bankMoreButton.AddToClassList("button");
+            bankMoreButton.AddToClassList("bank__more");
+            stats.Insert(0, bankMoreButton);
+        }
+
+        private void RefreshBankMoreButton()
+        {
+            if (bankMoreButton == null || currentSession == null) return;
+            bool full = currentSession.ExtraBankSlots >= BankSpace.MostExtra;
+            SetDisplay(bankMoreButton, !full);
+            if (full) return;
+            long price = currentSession.BankSlotPrice(1);
+            bankMoreButton.text = $"+1 slot · {price:N0} gold";
+            bankMoreButton.SetEnabled(currentSession.Gold >= price);
+        }
+    }
+}

@@ -7194,9 +7194,9 @@
 }
 .combat-scene__message { font-size: 13px; background-color: rgba(8, 12, 15, 0.78); }
 
-/* Item pop-ups on the shop and quest screens sit in the header's free space, clear of Buy and Accept buttons. */
+/* Item pop-ups on the shop and quest screens sit just under the header (the goal box is in its free space), clear of Buy and Accept buttons. */
 .item-toast-stack--header {
-    top: 8px;
+    top: 66px;
     bottom: auto;
     right: auto;
     left: 596px;
@@ -7878,66 +7878,60 @@
 .town__header { position: relative; }
 #library-research { position: absolute; right: 0; top: 0; margin: 0; }
 
-/* ===== Clearer screens (HoverBox, UiFeel): the help box ===== */
-.hover-box {
-    position: absolute;
-    left: 0;
-    top: 0;
-    max-width: 360px;
-    padding: 7px 11px;
-    background-color: rgb(17, 18, 19);
-    border-width: 1px;
-    border-color: rgb(150, 124, 74);
-    border-bottom-width: 2px;
-    border-radius: 4px;
-    opacity: 0;
-}
-.hover-box--in { opacity: 1; transition-property: opacity; transition-duration: 0.1s; }
-.hover-box__text { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(238, 230, 208); }
-
-/* ===== Clearer screens: movement and light (UiFeel). Needs no class of its own on new screens. ===== */
-/* Colour first: a button lights up under the mouse even with "Screen effects" off. */
-.unity-button:hover:enabled, .clickable:hover { border-color: rgb(226, 190, 110); }
-.unity-button:disabled { opacity: 0.6; }
-
-/* Press down at once, spring back with a small bounce. :active is a Button, is-pressed anything else. */
-.feel .unity-button, .feel .clickable, .feel .skill-row, .feel .action-card, .feel .bank-slot, .feel .total-badge,
-.feel .completion-row, .feel .catalog-category, .feel .catalog-slot, .feel .fishing-area, .feel .fishing-spot,
-.feel .fishing-picker, .feel .raid-card {
-    transition-property: scale, translate, background-color, border-color;
-    transition-duration: 0.17s, 0.17s, 0.1s, 0.1s;
-    transition-timing-function: ease-out-back, ease-out-back, ease-out, ease-out;
-}
-.feel .unity-button:active:enabled, .feel .is-pressed {
-    scale: 0.95;
-    translate: 0 2px;
-    transition-duration: 0.04s, 0.04s, 0.04s, 0.04s;
-    transition-timing-function: ease-out, ease-out, ease-out, ease-out;
-}
-.feel .unity-button.is-wide:active:enabled, .feel .is-pressed.is-wide { scale: 0.985; }
-/* The icons in the top bar grow a little when pointed at. */
-.feel .nav-tile__icon { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
-.feel .nav-tile:hover .nav-tile__icon { scale: 1.08; }
-
-/* A window or screen that just opened. */
-.feel-in { opacity: 0; }
-.feel-in-soft { opacity: 0.3; }
-.feel-in > .modal__panel { translate: 0 10px; }
-.feel-in--go { transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
-.feel-in--go > .modal__panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
-
-/* The line that runs from the old tab to the new one. */
-.feel-line { position: absolute; height: 3px; border-radius: 2px; background-color: rgb(244, 208, 124); }
-.feel-line--go { transition-property: left, width; transition-duration: 0.15s; transition-timing-function: ease-out; }
-
-/* Where the keyboard or controller is. */
-.feel-ring { position: absolute; border-width: 3px; border-color: rgb(255, 221, 134); border-radius: 7px; }
-
-/* Bars that move in steps glide to their new length. The ones drawn every frame are not here. */
-.feel .skill-row .bar__fill, .feel .completion-row .bar__fill, .feel .quest-card__bar-fill, .feel .camp-goal__fill,
-.feel .town-need__fill, .feel .raid-supply__fill, .feel .raid-bar__fill, .feel .combat-health-card__fill,
-.feel .records-fill, .feel .skill-hover-tooltip__fill {
-    transition-property: width;
-    transition-duration: 0.18s;
-    transition-timing-function: ease-out;
-}
+/* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
+.upgrade-strip { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 8px; }
+.upgrade-group { width: 118px; height: 66px; margin: 0 6px 6px 0; padding: 4px; align-items: center; justify-content: center; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.6); background-color: rgba(22, 23, 28, 0.94); }
+.upgrade-group:hover { border-color: rgb(214, 170, 96); }
+.upgrade-group--ready { border-color: rgb(112, 168, 108); }
+.upgrade-group--selected { border-color: rgb(240, 200, 120); background-color: rgba(70, 52, 34, 0.96); }
+.upgrade-group__icon { width: 24px; height: 24px; }
+.upgrade-group__name { font-size: 13px; color: rgb(232, 224, 206); margin: 0; padding: 0; }
+.upgrade-group__count { font-size: 12px; color: rgb(168, 172, 180); margin: 0; padding: 0; }
+.upgrade-heading { font-size: 17px; color: rgb(240, 214, 156); margin: 2px 0 6px 0; flex-shrink: 0; }
+.upgrade-row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 54px; padding: 6px 12px; margin-bottom: 5px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(20, 21, 25, 0.94); }
+.upgrade-list { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.upgrade-list .upgrade-row { width: 49.7%; }
+.upgrade-row--owned { background-color: rgba(26, 40, 28, 0.94); border-color: rgba(104, 150, 100, 0.5); }
+.upgrade-row--next { border-width: 2px; border-color: rgb(240, 196, 110); background-color: rgba(50, 40, 28, 0.96); }
+.upgrade-row--locked .upgrade-row__name, .upgrade-row--locked .upgrade-row__effect { color: rgb(142, 144, 150); }
+.upgrade-row__mark { width: 46px; height: 34px; margin-right: 12px; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; color: rgb(204, 190, 160); border-width: 1px; border-color: rgba(150, 116, 70, 0.5); }
+.upgrade-tick { width: 9px; height: 17px; margin-top: -5px; border-right-width: 4px; border-bottom-width: 4px; border-color: rgb(134, 214, 126); rotate: 45deg; }
+.upgrade-row__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.upgrade-row__name { font-size: 16px; color: rgb(244, 236, 218); }
+.upgrade-row__effect { font-size: 14px; color: rgb(178, 208, 168); white-space: normal; }
+.upgrade-row__needs { flex-direction: row; flex-wrap: wrap; }
+.upgrade-row__owned { font-size: 15px; color: rgb(140, 206, 132); margin-left: 14px; }
+.upgrade-row__side { align-items: center; flex-shrink: 0; width: 218px; margin-left: 12px; }
+.upgrade-row__buy { width: 218px; margin: 0; padding: 6px 4px; font-size: 14px; }
+.upgrade-row__buy:disabled { opacity: 0.5; }
+.upgrade-row__why { font-size: 12px; color: rgb(226, 160, 130); white-space: normal; -unity-text-align: middle-center; }
+.upgrade-potions .upgrade-row__effect { flex-grow: 1; }
+.upgrade-potions__step { width: 74px; margin: 0 0 0 8px; }
+.bank__more { margin: 0; padding: 4px 12px; font-size: 14px; }
+.bank__more:disabled { opacity: 0.5; }
+.outfits { flex-direction: row; }
+.outfits__side { width: 300px; flex-shrink: 0; margin-right: 16px; padding: 10px; align-items: center; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(16, 17, 22, 0.94); }
+.outfits__stage { width: 260px; height: 290px; padding-top: 36px; align-items: center; }
+.outfits__figure { width: 250px; height: 250px; }
+.outfits__name { font-size: 18px; color: rgb(244, 236, 218); }
+.outfits__note { font-size: 14px; color: rgb(178, 182, 190); white-space: normal; -unity-text-align: upper-center; margin-bottom: 8px; }
+.outfits__lists { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.outfits__grid { flex-direction: row; flex-wrap: wrap; }
+.outfits__tile { width: 138px; height: 92px; }
+.outfits__icon { width: 48px; height: 48px; }
+.outfits__swatch { width: 44px; height: 26px; margin: 8px 0 12px 0; border-width: 1px; border-color: rgb(20, 20, 24); border-radius: 3px; }
+/* ===== The Endless Tower and dungeons together (TowerView, RaidView.Dungeons): parts the raid page does not have ===== */
+.raid-pages { flex-direction: row; flex-grow: 1; justify-content: flex-end; margin-right: 24px; }
+.raid-pages__button--on { border-color: rgb(214, 186, 112); background-color: rgb(92, 74, 40); }
+.raid__column--dungeons { width: 26%; }
+.raid-dungeons { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.raid-dungeon { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 8px; background-color: rgb(28, 34, 39); border-width: 2px; border-color: rgb(52, 56, 60); flex-shrink: 0; }
+.raid-dungeon:hover { background-color: rgb(40, 42, 44); }
+.raid-dungeon.raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
+.raid-dungeon.raid-card--won { border-bottom-color: rgb(146, 208, 120); }
+.raid-dungeon__picture { width: 52px; height: 52px; flex-shrink: 0; margin-right: 10px; }
+.raid-waves { margin-top: 6px; flex-shrink: 1; }
+.raid-wave { flex-direction: row; align-items: center; margin-top: 5px; padding: 5px 8px; background-color: rgb(28, 34, 39); flex-shrink: 0; }
+.raid-wave__icon { width: 44px; height: 44px; margin-right: 10px; flex-shrink: 0; }
+.dungeon-extras { flex-direction: row; flex-shrink: 0; margin: 6px 0 8px 0; }
+.dungeon-extras__button { margin: 0 10px 0 0; padding: 6px 16px; font-size: 15px; }

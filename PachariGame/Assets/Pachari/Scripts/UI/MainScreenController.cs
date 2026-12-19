@@ -368,7 +368,10 @@ namespace Pachari.UI
             SetupOnlineUi(root);
             SetupComfort(root);
             SetUpNotifications(root);
+            SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
+            bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
             catalog.ItemHoverEnded += HideEquipmentTooltip;
@@ -432,6 +435,7 @@ namespace Pachari.UI
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
                 SetUpCompletionPanel(root);
+                SetUpGoalBox(root);
                 SetupHeader(root);
                 root.RegisterCallback<KeyDownEvent>(evt =>
                 {
@@ -523,7 +527,7 @@ namespace Pachari.UI
                 if (IsFarmingShown) RefreshFarmingPlots();
                 RefreshCards();
                 RefreshCraftingPanels();
-                if (shopView != null && shopView.style.display == DisplayStyle.Flex) RefreshShopView();
+                if (shopView != null && shopView.style.display == DisplayStyle.Flex && !GoldShopUnchanged()) RefreshShopView();
                 if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
                 combatPanel?.Refresh();
             }
@@ -1016,6 +1020,7 @@ namespace Pachari.UI
         {
             if (bankRowCount == null || inventory == null) return;
             bankRowCount.text = $"{inventory.UsedSlots} / {inventory.Capacity}";
+            RefreshBankMoreButton();
             bankRowCount.EnableInClassList("skill-row__level--max", inventory.IsFull);
         }
 
@@ -1132,6 +1137,7 @@ namespace Pachari.UI
             bank.Visible = false;
             if (camp != null) camp.Visible = false;
             if (raidView != null) raidView.Visible = false;
+            if (towerView != null) towerView.Visible = false;
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");
@@ -1198,7 +1204,8 @@ namespace Pachari.UI
         private void ShowShop()
         {
             shopPreferredCategory = selected != null && selected.Group != SkillGroup.Combat ? selected.DisplayName : null;
-            shopSelectedCategory = shopPreferredCategory;
+            shopSelectedCategory = UpgradesCategory;
+            if (selected != null) upgradeSkillId = selected.Id; // its upgrades are open first
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
@@ -1810,6 +1817,7 @@ namespace Pachari.UI
         {
             RefreshGold();
             if (shopGold != null) shopGold.text = amount.ToString("N0");
+            RefreshGoldShopIfNeeded();
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }
 

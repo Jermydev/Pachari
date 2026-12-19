@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// The small movements of the whole interface, from one place: things press down and bounce back, a line
     /// slides from the old tab to the new one, windows and lists fade in, and a ring shows where the keyboard
     /// or controller is. It listens at the root and goes by class names, so new screens get it without any code:
-    ///   any Button            presses, bounces and lights up (MainScreen.uss, "UiFeel")
+    ///   any Button            presses, bounces and lights up (Feel.uss)
     ///   class "clickable"     does the same for something that is not a Button
     ///   a class ending in "tab" or "category" makes a Button a tab; its chosen one has a class
     ///                         ending in --selected or --active

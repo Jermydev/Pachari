@@ -22,18 +22,18 @@ namespace Pachari.Tests
         };
 
         [Test]
-        public void EveryGatheringAndCraftingSkillHasFourRanksAtTheRightLevelsAndPrices()
+        public void EveryGatheringAndCraftingSkillHasFourToolRanksAtTheRightLevelsAndPrices()
         {
             var skills = database.Skills.Where(s => s.Group != SkillGroup.Combat).ToList();
             Assert.AreEqual(12, skills.Count);
             foreach (var skill in skills)
             {
-                var ranks = ToolUpgrades.ForSkill(database, skill.Id);
+                var ranks = ToolsOf(skill.Id);
                 Assert.AreEqual(new[] { 30, 50, 70, 90 }, ranks.Select(r => r.RequiredLevel).ToArray(), skill.Id);
-                Assert.AreEqual(new long[] { 40_000, 250_000, 1_500_000, 6_000_000 }, ranks.Select(r => r.GoldCost).ToArray(), skill.Id);
+                Assert.AreEqual(new long[] { 40_000, 250_000, 1_200_000, 3_000_000 }, ranks.Select(r => r.GoldCost).ToArray(), skill.Id);
                 foreach (var rank in ranks)
                 {
-                    Assert.AreEqual((4, 2, 1), (rank.XpBonusPercent, rank.SpeedBonusPercent, rank.YieldBonusPercent));
+                    Assert.AreEqual(new[] { (UpgradeKind.Xp, 4), (UpgradeKind.Speed, 2), (UpgradeKind.Yield, 1) }, rank.Effects);
                     Assert.That(rank.Materials.Count, Is.InRange(1, 2), rank.Id);
                     foreach (var cost in rank.Materials)
                     {
@@ -42,8 +42,11 @@ namespace Pachari.Tests
                     }
                 }
             }
-            Assert.IsEmpty(ToolUpgrades.ForSkill(database, "melee"), "combat skills have no tool upgrades");
+            Assert.IsEmpty(ToolsOf("melee"), "combat skills have no tool ranks");
         }
+
+        private System.Collections.Generic.List<ToolUpgrade> ToolsOf(string skillId) =>
+            ToolUpgrades.ForSkill(database, skillId).Where(u => u.Id.StartsWith("tools.")).ToList();
 
         [Test]
         public void TheUpgradesGiveAPurposeToEveryListedMonsterMaterialAndGem()
@@ -69,7 +72,7 @@ namespace Pachari.Tests
         public void BuyingTakesGoldAndMaterialsAndAddsTheBonusForever()
         {
             var session = Rich("mining", 30, 100_000);
-            var first = ToolUpgrades.ForSkill(database, "mining")[0];
+            var first = ToolsOf("mining")[0];
             long before = session.Gold;
             int xp0 = session.ExtraXpBonusPercent("mining"), speed0 = session.ExtraActionSpeedBonusPercent("mining"), yield0 = session.ExtraYieldBonusPercent("mining");
             Assert.IsTrue(session.BuyToolUpgrade(first.Id));
@@ -90,7 +93,7 @@ namespace Pachari.Tests
         [Test]
         public void ARankNeedsItsLevelGoldMaterialsAndThePreviousRank()
         {
-            var ranks = ToolUpgrades.ForSkill(database, "smithing");
+            var ranks = ToolsOf("smithing");
             var tooLow = Rich("smithing", 29, 10_000_000);
             Assert.IsFalse(tooLow.BuyToolUpgrade(ranks[0].Id));
             CollectionAssert.Contains(tooLow.Tools.WhatIsMissing(ranks[0], 29, tooLow.Gold, tooLow.Inventory, database), "Smithing level 30");
@@ -111,7 +114,7 @@ namespace Pachari.Tests
             Assert.IsTrue(skipper.BuyToolUpgrade(ranks[0].Id));
             Assert.IsTrue(skipper.BuyToolUpgrade(ranks[1].Id));
             Assert.AreEqual(8, skipper.Tools.XpBonusFor("smithing"));
-            Assert.AreEqual(ranks[2].Id, skipper.Tools.NextFor(database, "smithing").Id);
+            Assert.AreEqual("up.smithing.speed.1", skipper.Tools.NextFor(database, "smithing").Id, "the first one not owned, tools or not");
         }
 
         [Test]

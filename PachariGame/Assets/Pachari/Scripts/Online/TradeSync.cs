@@ -162,7 +162,7 @@ namespace Pachari.Online
             return list;
         }
 
-        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending && ClosedReason.Length == 0;
+        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending && ClosedReason.Length == 0 && !session.Raids.IsFighting;
 
         // ---- Sending ----
 

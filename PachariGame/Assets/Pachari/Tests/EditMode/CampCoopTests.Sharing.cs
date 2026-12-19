@@ -284,9 +284,14 @@ namespace Pachari.Tests
         {
             var (net, host, guest) = StartedRaid();
             Assert.IsTrue(guest.Raids.IsFighting);
-            Trader asker = new() { Id = 1, Lobby = host.Lobby, Session = host.Session }, asked = new() { Id = 2, Lobby = guest.Lobby, Session = guest.Session };
+            var late = JoinRaid(net, 3); // came to the camp after the fight began
+            Trader fighter = new() { Id = 1, Lobby = host.Lobby, Session = host.Session }, asked = new() { Id = 2, Lobby = guest.Lobby, Session = guest.Session };
+            Trader asker = new() { Id = 3, Lobby = late.Lobby, Session = late.Session };
+            Follow(fighter);
             Follow(asker);
             Follow(asked);
+            net.Deliver();
+            Assert.IsFalse(fighter.Sync.Ask(3), "not from inside a fight");
             Assert.IsTrue(asker.Sync.Ask(2));
             net.Deliver();
             Assert.AreEqual((TradeStage.None, TradeStage.None), (asker.Sync.Stage, asked.Sync.Stage));

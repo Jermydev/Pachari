@@ -207,6 +207,7 @@ namespace Pachari.UI
                     body.Add(bar);
                 }
 
+                if (state?.claimed != true) body.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
                 var rewardSummary = new Label(RewardSummary(journal, definition));
                 rewardSummary.AddToClassList("quest-card__rewards");
                 body.Add(rewardSummary);
@@ -297,7 +298,7 @@ namespace Pachari.UI
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
 
-            categories.Add(UpgradesCategory);
+            categories.InsertRange(0, new[] { UpgradesCategory, BankSpaceCategory, OutfitsCategory });
             if (!categories.Contains(shopSelectedCategory, StringComparer.Ordinal))
             {
                 shopSelectedCategory = categories.Contains(shopPreferredCategory, StringComparer.Ordinal)
@@ -321,7 +322,7 @@ namespace Pachari.UI
             }
 
             shopList.Clear();
-            if (string.Equals(shopSelectedCategory, UpgradesCategory, StringComparison.Ordinal)) { AddToolUpgradeRows(); return; }
+            if (AddGoldShopPage()) return;
             foreach (var offer in offers.Where(offer => string.Equals(offer.Category, shopSelectedCategory, StringComparison.Ordinal)))
             {
                 var row = new VisualElement();

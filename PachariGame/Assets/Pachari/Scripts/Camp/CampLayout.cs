@@ -60,9 +60,12 @@ namespace Pachari.Camp
         public readonly string Style;
         /// <summary>The skill level of the displayed combat class.</summary>
         public readonly int Level;
+        /// <summary>Their outfit and dye (see Wardrobe.Look); "" for none.</summary>
+        public readonly string Look;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1)
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "")
         {
+            Look = look ?? "";
             Name = name;
             IsLocal = isLocal;
             Seat = seat;

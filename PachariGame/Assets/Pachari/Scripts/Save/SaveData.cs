@@ -57,6 +57,13 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
         // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
+        // How far below the potion belt's highest setting the player put it. Missing in older saves: at the highest.
+        public int potionLimitLess;
+        // Bank slots bought on top of the 60 everyone has (see BankSpace). Missing in older saves: none.
+        public int extraBankSlots;
+        // Outfits and dyes the player bought, and the ones they have on (see Wardrobe). Missing in older saves: none.
+        public System.Collections.Generic.List<string> ownedLooks = new();
+        public string wornOutfit, wornDye;
         // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
         public System.Collections.Generic.List<string> lockedItemIds = new();
         public System.Collections.Generic.List<string> autoSellItemIds = new();
@@ -94,6 +101,9 @@ namespace Pachari.Save
         // Supplies this player gave to a camp whose host has not answered yet, and, as host, the last answer to each giver.
         public System.Collections.Generic.List<Pachari.Game.RaidHeldGift> raidHeldGifts = new();
         public System.Collections.Generic.List<Pachari.Game.RaidAnsweredGift> raidAnsweredGifts = new();
+        // The Endless Tower: the best floor ever, the highest floor whose first reward was paid, and the week (its Monday)
+        // the player was last there in with the best floor of that week. All 0 in older saves.
+        public int towerBest, towerPaidFloor, towerWeek, towerWeekBest;
         // As host: the supplies of a raid that was still going on when this was saved. They go back to the camp on loading.
         public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
@@ -101,6 +111,8 @@ namespace Pachari.Save
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
+        public System.Collections.Generic.List<string> itemSetsDone = new();
+        public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
         public long bountyDay;
