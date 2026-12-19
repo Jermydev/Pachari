@@ -38,6 +38,8 @@ namespace Pachari.UI
 
         private Image outfit;
         private string lookShown = "";
+        /// <summary>The figure wears an outfit, not only a dye.</summary>
+        public bool IsDressed => lookShown.Length > 0;
 
         /// <summary>Puts an outfit (a TEMP picture from LookArt) and a dye (a tint: the art stays as it is) on the figure.</summary>
         /// <param name="look">The look as text, see Wardrobe.Look.</param>
