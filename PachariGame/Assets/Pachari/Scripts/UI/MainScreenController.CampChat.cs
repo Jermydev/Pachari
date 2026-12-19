@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const int ChatLinesShown = 7;
+        private const int ChatLinesShown = 30; // what does not fit is cut off at the top
         private ChatSync chatLink;
         private VisualElement chatPanel, chatLog, chatMutes;
         private TextField chatField;

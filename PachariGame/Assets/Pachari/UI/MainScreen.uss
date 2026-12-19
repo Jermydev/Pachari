@@ -7823,3 +7823,32 @@
 .shop-categories__heading { align-self: flex-start; margin: 4px 0 8px 0; padding: 3px 10px; font-size: 12px; color: rgb(214, 206, 180); background-color: rgba(17, 16, 18, 0.93); border-radius: 2px; }
 .actions-browser--crafting .crafting-panels { max-height: 100%; }
 .crafting-panels .unity-scroll-view__content-container { padding-right: 2px; }
+
+/* ===== The screens put together: places and sizes when every feature is on (MainScreenController.CampLayout) ===== */
+.camp__corner { align-items: flex-end; flex-shrink: 0; }
+.camp__corner .camp-raids { margin: 8px 0 0 0; padding: 4px 4px 4px 12px; }
+.camp__corner .camp-raids__countdown { margin-left: 12px; }
+.camp__corner .camp-raids__shelf { margin-left: 12px; }
+.camp__corner .camp-raids__trophy { width: 28px; height: 28px; margin-right: 2px; }
+.camp__corner .camp-raids__button { margin-left: 12px; padding-top: 4px; padding-bottom: 4px; }
+.camp__title { flex-shrink: 1; }
+.camp__body { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; }
+.camp__body .camp__stage-host { flex-basis: 0; }
+/* Only the parts have a width: while alone they are hidden and the column takes no room. */
+.camp__side { flex-shrink: 0; }
+.camp__side > * { width: 340px; margin-right: 14px; }
+.camp__side .camp-trade-row { margin-bottom: 8px; }
+.camp__side .camp-trade-row__label { width: 100%; margin-bottom: 4px; }
+.camp__side .camp-trade-row .button { margin: 0 6px 4px 0; }
+.camp__side .camp-chat { flex-grow: 1; flex-basis: 0; min-height: 0; margin-top: 0; }
+.camp__side .camp-chat__log { flex-grow: 1; flex-basis: 0; min-height: 0; overflow: hidden; justify-content: flex-end; }
+.camp__side .camp-chat__line { flex-shrink: 0; margin-top: 3px; }
+.camp__side .camp-chat__mutes { margin-left: 0; width: 100%; }
+.camp-chat__field > .unity-base-text-field__input {
+    padding: 4px 10px; min-height: 30px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+/* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
+.skill-list .skill-row--camp .skill-row__percent { top: 4px; }
+.town__header { position: relative; }
+#library-research { position: absolute; right: 0; top: 0; margin: 0; }

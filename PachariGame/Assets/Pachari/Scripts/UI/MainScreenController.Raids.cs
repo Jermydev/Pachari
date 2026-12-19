@@ -30,7 +30,7 @@ namespace Pachari.UI
 
             var strip = new VisualElement { name = "camp-raids" };
             strip.AddToClassList("camp-raids");
-            campView.Insert(campView.IndexOf(campView.Q("camp-stage-host")), strip);
+            campView.Add(strip); // ArrangeCamp gives it its place
             AddLabel("camp-goals__title").text = "WEEKEND RAIDS";
             campRaidCountdown = AddLabel("camp-raids__countdown");
             campRaidShelf = new VisualElement();
@@ -105,7 +105,8 @@ namespace Pachari.UI
             campRaidCountdown.text = RaidView.Countdown(boundRaids);
             campRaidCountdown.EnableInClassList("camp-raids__countdown--open", boundRaids.IsOpen);
             int trophies = boundRaids.TrophyCount;
-            campRaidTrophies.text = trophies == 0 ? "No trophies yet" : $"+{trophies * RaidCatalog.TrophyXpPercent}% gathering and crafting XP";
+            campRaidTrophies.text = trophies == 0 ? "" : $"+{trophies * RaidCatalog.TrophyXpPercent}% XP";
+            campRaidTrophies.tooltip = "Raid trophies: more gathering and crafting XP";
             if (campRaidShelf.childCount == trophies) return;
             campRaidShelf.Clear();
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Where(b => boundRaids.HasTrophy(b.Id)))
