@@ -137,14 +137,14 @@ namespace Pachari.Tests
             Pass(net, 2, host, guest);
             var boss = RaidCatalog.Bosses[0];
             var supply = boss.Supplies[2];
-            guest.Session.Inventory.Add(supply.ItemId, 100);
+            guest.Session.Inventory.Add(supply.ItemId, 300);
             Assert.IsTrue(guest.Raids.Give(boss, supply.ItemId, 15));
-            Assert.AreEqual(100, guest.Has(supply.ItemId), "nothing leaves before the host answers");
+            Assert.AreEqual(300, guest.Has(supply.ItemId), "nothing leaves before the host answers");
             Assert.IsFalse(guest.Raids.Give(boss, supply.ItemId, 1), "one at a time");
             var asked = net.Mail.Single(m => m.text.StartsWith("raid.give:"));
             net.Mail.Enqueue(asked); // the same question again
             Pass(net, 2, host, guest);
-            Assert.AreEqual(85, guest.Has(supply.ItemId));
+            Assert.AreEqual(285, guest.Has(supply.ItemId));
             Assert.AreEqual(15, host.Raids.Stocked(boss, supply.ItemId));
             Assert.AreEqual(15, guest.Raids.Stocked(boss, supply.ItemId));
             var line = guest.Raids.Board.gifts.Single();
@@ -152,10 +152,10 @@ namespace Pachari.Tests
             StringAssert.Contains("You gave 15", guest.Told.Single());
 
             // More than a full camp needs stays in the bank.
-            guest.Raids.Give(boss, supply.ItemId, 85);
+            guest.Raids.Give(boss, supply.ItemId, 285);
             Pass(net, 2, host, guest);
             Assert.AreEqual(supply.PerPlayer * 4, host.Raids.Stocked(boss, supply.ItemId));
-            Assert.AreEqual(100 - supply.PerPlayer * 4, guest.Has(supply.ItemId));
+            Assert.AreEqual(300 - supply.PerPlayer * 4, guest.Has(supply.ItemId));
             Assert.AreEqual(0, guest.Raids.RoomFor(boss, supply.ItemId));
             Assert.IsFalse(guest.Raids.Give(boss, "stone", 5), "not something this boss needs");
         }
@@ -274,7 +274,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(1, raider.Raids.XpBonusFor("mining"));
             }
             CollectionAssert.AreEqual(new[] { "joined mirejaw", "won mirejaw" }, guest.Story);
-            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold, guest.Session.Gold);
+            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold * RaidRewards.LevelShare(45, RaidCatalog.Bosses[0].Level), guest.Session.Gold, 1);
             Assert.Greater(host.Session.Skills.GetXp("melee") + host.Session.Skills.GetXp("ranged") + host.Session.Skills.GetXp("magic"), hostXp);
             Assert.AreEqual(guest.Raids.Board.fight.Find("2").damage, guest.Results[0].Damage, 1);
         }

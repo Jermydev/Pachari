@@ -141,6 +141,7 @@ namespace Pachari.Game
         private readonly Action<long> awardGold;
         private readonly Bounty[] today = new Bounty[Count];
         private Dictionary<string, int> enemyLevels;
+        private readonly ItemEffort effort;
 
         public long Day { get; private set; } = long.MinValue;
         public IReadOnlyList<Bounty> Today => today;
@@ -160,6 +161,7 @@ namespace Pachari.Game
         public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold)
         {
             this.skills = skills; this.database = database; this.inventory = inventory; this.awardGold = awardGold;
+            effort = new ItemEffort(database);
         }
 
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
@@ -235,43 +237,9 @@ namespace Pachari.Game
         public double AverageCraftSeconds(string skillId, int minLevel, int level)
         {
             var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
-            return actions != null && actions.Count > 0 ? actions.Average(a => CraftSeconds(a, 0)) : 6.0;
+            return actions != null && actions.Count > 0 ? actions.Average(a => effort.CraftSeconds(a)) : 6.0;
         }
 
-        /// <summary>Seconds for one craft: the bench time plus the time to gather, cook or make everything it uses.</summary>
-        private double CraftSeconds(SkillAction action, int depth)
-        {
-            double seconds = action.Duration;
-            foreach (var ingredient in action.Ingredients)
-                if (ingredient.item != null) seconds += ingredient.quantity * SecondsPerUnit(ingredient, depth);
-            return seconds;
-        }
-
-        private Dictionary<string, SkillAction> makers;
-
-        private double SecondsPerUnit(RecipeIngredient ingredient, int depth)
-        {
-            if (ingredient.fishTier > 0) return AverageSeconds("fishing", 1, 99);
-            if (makers == null)
-            {
-                // The quickest way to get each item: what is gathered, or made from other things.
-                makers = new Dictionary<string, SkillAction>();
-                foreach (var action in database.Skills.SelectMany(s => s.Actions))
-                {
-                    if (action == null) continue;
-                    var made = action.Item != null ? new[] { action.Item } : Array.Empty<ItemDefinition>();
-                    foreach (var item in made.Concat(action.ChanceDrops.Where(d => d.item != null).Select(d => d.item)))
-                        if (!makers.TryGetValue(item.Id, out var old) || action.Duration < old.Duration) makers[item.Id] = action;
-                }
-            }
-            if (database == null || depth >= 3 || !makers.TryGetValue(ingredient.item.Id, out var maker)) return 10;
-            if (maker.Item != ingredient.item)
-            {
-                var drop = maker.ChanceDrops.First(d => d.item == ingredient.item);
-                return maker.Duration / Math.Max(0.01, drop.chancePercent / 100.0 * (drop.Minimum + drop.Maximum) / 2.0);
-            }
-            return CraftSeconds(maker, depth + 1) / Math.Max(1, maker.Quantity); // a batch makes several
-        }
 
         /// <summary>Materials that suit the job: potions for a fight, the best find for gathering, what the next craft uses.</summary>
         private (string id, int count) RewardFor(Bounty bounty, int level)

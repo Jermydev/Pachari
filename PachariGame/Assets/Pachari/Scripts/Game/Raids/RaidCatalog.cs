@@ -100,6 +100,9 @@ namespace Pachari.Game
         /// <summary>At the giant, a player who falls is back after this long.</summary>
         public const float GiantPauseSeconds = 60f;
 
+        /// <summary>How many potions each player should bring for the fight itself (the camp supplies only open the raid).</summary>
+        public const int PotionsLow = 30, PotionsHigh = 60;
+
         public const int ShardsForGear = 20;
         public const int MinimumShards = 1, MaximumShards = 3;
         public const int GearDropPercent = 5;
@@ -116,23 +119,23 @@ namespace Pachari.Game
             new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 28000, 22, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 19000, 58000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
-                new RaidSupply("medium_health_potion", 20), new RaidSupply("cooked_bass", 15),
-                new RaidSupply("steel_bar", 10), new RaidSupply("yew_logs", 40)),
+                new RaidSupply("medium_health_potion", 75), new RaidSupply("cooked_bass", 50),
+                new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 30, 9, 9, 4.5f,
                 new[] { Ranged, Magic, Melee }, 40000, 245000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
-                new RaidSupply("greater_health_potion", 20), new RaidSupply("cooked_pike", 15),
-                new RaidSupply("moonweave_cloth", 8), new RaidSupply("bear_leather", 40)),
+                new RaidSupply("greater_health_potion", 75), new RaidSupply("cooked_pike", 50),
+                new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 59, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
-                new RaidSupply("grand_health_potion", 20), new RaidSupply("cooked_tuna", 15),
-                new RaidSupply("cobalt_bar", 10), new RaidSupply("bloodroot", 40)),
+                new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),
+                new RaidSupply("cobalt_bar", 65), new RaidSupply("bloodroot", 150)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 93000, 72, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
-                new RaidSupply("divine_health_potion", 20), new RaidSupply("cooked_swordfish", 15),
-                new RaidSupply("aetherite_bar", 10), new RaidSupply("elderwood_logs", 40)),
+                new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),
+                new RaidSupply("aetherite_bar", 65), new RaidSupply("elderwood_logs", 150)),
         };
 
         /// <summary>
@@ -141,8 +144,8 @@ namespace Pachari.Game
         /// </summary>
         public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. It walks the valley every weekend.", 0,
             0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 12000, 0, "", Array.Empty<string>(),
-            new RaidSupply("large_health_potion", 30), new RaidSupply("cooked_salmon", 30),
-            new RaidSupply("silver_bar", 20), new RaidSupply("maple_logs", 80));
+            new RaidSupply("large_health_potion", 65), new RaidSupply("cooked_salmon", 45),
+            new RaidSupply("silver_bar", 60), new RaidSupply("maple_logs", 130));
 
         /// <summary>About this long a player fights to wear down their own part of the giant.</summary>
         public const double GiantHours = 5;
