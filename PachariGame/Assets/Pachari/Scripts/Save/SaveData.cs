@@ -83,6 +83,11 @@ namespace Pachari.Save
         public float campGoalBonusSeconds;
         public System.Collections.Generic.List<CampGoalEntry> campGoals = new();
         public System.Collections.Generic.List<CampGoalHelperEntry> campGoalHelpers = new();
+        // The camp scoreboard: its week (the day number of its Monday), what this player did in each camp, and, for the camp they
+        // host, what the others did. Missing in older saves: an empty board.
+        public int campScoreWeek;
+        public System.Collections.Generic.List<CampScoreEntry> campScoreOwn = new();
+        public System.Collections.Generic.List<CampScoreEntry> campScoreHelpers = new();
         // The area or dungeon fight that was running, so it can carry on while the game is closed. Empty style: none.
         public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
         public int fightWave, fightEnemiesLeft, fightHealth;
@@ -159,6 +164,7 @@ namespace Pachari.Save
         public bool claimed;
     }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
+    [Serializable] public struct CampScoreEntry { public string id, name; public System.Collections.Generic.List<int> done; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
     {

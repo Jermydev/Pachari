@@ -20,7 +20,7 @@ namespace Pachari.UI
         private Label eventCardTitle, eventCardHint, eventCardStory;
         private Button eventCardClose;
         private RandomEvents boundEvents;
-        private bool eventCardOpen;
+        private bool eventCardOpen, eventCardAside;
         private IVisualElementScheduledItem eventResultHide;
 
         private void SetupRandomEvents(VisualElement root)
@@ -125,6 +125,16 @@ namespace Pachari.UI
             OpenEventCard(false);
             SetDisplay(eventCard, true);
             if (isNew) eventCard.schedule.Execute(() => eventCard.AddToClassList("event-card--in"));
+        }
+
+        // On the camp screen the chat has the left side, so the card makes room for it.
+        private void TickRandomEvents()
+        {
+            if (eventCard == null || eventCard.style.display != DisplayStyle.Flex) return;
+            bool aside = camp != null && camp.Visible && boundGoals != null && boundGoals.InCamp;
+            if (aside == eventCardAside) return;
+            eventCardAside = aside;
+            eventCard.EnableInClassList("event-card--aside", aside);
         }
 
         private void OpenEventCard(bool open)

@@ -30,6 +30,7 @@ namespace Pachari.Game
         /// <summary>Camp chat and reactions.</summary>
         public ChatSync Chat => chat;
         private CampGoalSync campGoals;
+        private CampScoreSync campScores;
         private TownShareSync townShare;
         private RaidSync raidLink;
         private TradeSync trade;
@@ -50,6 +51,7 @@ namespace Pachari.Game
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
             campGoals = new CampGoalSync(OnlineServices.Lobby);
+            campScores = new CampScoreSync(OnlineServices.Lobby);
             townShare = new TownShareSync(OnlineServices.Lobby);
             raidLink = new RaidSync(OnlineServices.Lobby);
             trade = new TradeSync(OnlineServices.Lobby);
@@ -68,6 +70,7 @@ namespace Pachari.Game
             OnlineServices.Registered -= OnLobbyRegistered;
             Camp?.Dispose();
             campGoals?.Dispose();
+            campScores?.Dispose();
             townShare?.Dispose();
             raidLink?.Dispose();
             trade?.Dispose();
@@ -82,6 +85,7 @@ namespace Pachari.Game
         {
             Camp.Bind(OnlineServices.Lobby);
             campGoals.Bind(OnlineServices.Lobby);
+            campScores.Bind(OnlineServices.Lobby);
             townShare.Bind(OnlineServices.Lobby);
             raidLink.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
@@ -101,6 +105,9 @@ namespace Pachari.Game
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
+            campScores.SetScores(Current?.Scores);
+            Current?.Scores.Tick(DateTime.UtcNow);
+            campScores.Tick(Time.unscaledDeltaTime);
             townShare.SetTown(Current?.Town);
             townShare.Tick(Time.unscaledDeltaTime);
             versions.Tick(Time.unscaledDeltaTime);

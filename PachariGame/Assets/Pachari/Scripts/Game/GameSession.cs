@@ -52,6 +52,8 @@ namespace Pachari.Game
         public CampTraining Camp { get; }
         /// <summary>Today's goals for the whole camp, and the XP bonus they pay.</summary>
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
+        /// <summary>This week's scoreboard of the camp. For fun only.</summary>
+        public CampScores Scores { get; private set; }
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
         public Raids Raids { get; }
         /// <summary>The Endless Tower: alone, floor after floor, for pride.</summary>
