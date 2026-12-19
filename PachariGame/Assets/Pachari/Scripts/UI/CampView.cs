@@ -138,6 +138,7 @@ namespace Pachari.UI
                 seat.Badges.AddToClassList("camp-badges");
                 seat.Tag.AddToClassList("camp-tag");
                 seat.Tag.EnableInClassList("camp-tag--below", data.front);
+                seat.Tag.RegisterCallback<GeometryChangedEvent>(e => { if (clearLeft > 0f && Mathf.Abs(e.newRect.width - e.oldRect.width) > .5f) Arrange(); });
                 if (!data.front) seat.Tag.Add(seat.Badges);
                 seat.Tag.Add(sign);
                 seat.Tag.Add(seat.Work);
@@ -282,6 +283,17 @@ namespace Pachari.UI
         public static float CoverScale(float areaWidth, float areaHeight, float pictureWidth, float pictureHeight) =>
             Mathf.Max(areaWidth / pictureWidth, areaHeight / pictureHeight);
 
+        // How much of the left side a panel covers.
+        private float clearLeft;
+
+        /// <summary>The signs of the players keep out of this much of the left side.</summary>
+        public void KeepClear(float left)
+        {
+            if (float.IsNaN(left) || Mathf.Abs(left - clearLeft) < .5f) return;
+            clearLeft = left;
+            if (stage != null) Arrange();
+        }
+
         private void Arrange()
         {
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
@@ -311,7 +323,7 @@ namespace Pachari.UI
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
-                seat.Tag.style.left = sx;
+                seat.Tag.style.left = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + (stageW - w) / 2f : 0f);
                 seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
@@ -319,6 +331,10 @@ namespace Pachari.UI
                 seat.Empty.style.top = sy - 6 * scale;
             }
         }
+
+        /// <summary>Where the middle of a sign goes: at its player, or just clear of what covers the left side.</summary>
+        public static float SignMiddle(float player, float signWidth, float covered) =>
+            covered <= 0f || float.IsNaN(signWidth) ? player : Mathf.Max(player, covered + signWidth / 2f);
 
         private void Tick(float deltaTime)
         {

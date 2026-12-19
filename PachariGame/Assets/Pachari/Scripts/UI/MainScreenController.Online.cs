@@ -188,6 +188,7 @@ namespace Pachari.UI
                     row.CampTags.Add(tag);
                 }
             SetDisplay(row.CampTags, row.CampTags.childCount > 0);
+            row.CampTags.EnableInClassList("skill-row__camp--many", row.CampTags.childCount > 2);
             row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
         }
 

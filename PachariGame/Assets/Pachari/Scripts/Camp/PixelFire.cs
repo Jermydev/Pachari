@@ -275,14 +275,14 @@ namespace Pachari.Camp
                     row[x] = from + (to - from) * t;
                 }
                 float half = cell < BaseRows ? width * (.4f * (.3f + .7f * (cell + 1) / BaseRows)) : width;
-                float rooted = Mathf.Clamp01((cell + 1.5f) / 6f); // it fades in from the embers, so it has no edge at the bottom
+                float rooted = Mathf.Clamp01((cell + 1.5f) / 6f); // red and thin at the embers, so it has no edge at the bottom
                 for (int x = 0; x < w; x++)
                 {
                     float at = x * .5f - .25f;
                     if (Mathf.Abs(at - (width - 1) / 2f) > half) { pixels[y * w + x] = Clear; continue; }
                     at = Mathf.Clamp(at - bend, 0f, width - 1.001f);
                     int left = (int)at;
-                    var colour = FineRamp[Mathf.Clamp((int)(row[left] + (row[left + 1] - row[left]) * (at - left) + .5f), 0, MaxHeat)];
+                    var colour = FineRamp[Mathf.Clamp((int)((row[left] + (row[left + 1] - row[left]) * (at - left)) * (.4f + .6f * rooted) + .5f), 0, MaxHeat)];
                     colour.a = (byte)(colour.a * rooted);
                     pixels[y * w + x] = colour;
                 }

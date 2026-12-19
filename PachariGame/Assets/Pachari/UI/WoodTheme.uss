@@ -257,7 +257,7 @@
 .goal-badge--done .goal-badge__fill { background-color: rgb(130, 214, 110); }
 
 .header__clock { margin: 0 4px 0 16px; align-items: flex-end; }
-.header__clock .header__profile { font-size: 16px; color: rgb(250, 204, 112); max-width: 150px; margin: 0 0 1px 0; padding: 0; -unity-text-align: middle-right; }
+.header__clock .header__profile { font-size: 16px; color: rgb(250, 204, 112); max-width: 200px; margin: 0 0 1px 0; padding: 0; -unity-text-align: middle-right; }
 .header__clock-time { font-size: 18px; }
 .header__clock-date { font-size: 14px; }
 .header--compact .header__clock .header__profile { display: flex; }
@@ -420,7 +420,7 @@
 .root .unity-scroller--vertical .unity-base-slider__dragger:hover, .screen .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(244, 190, 84); }
 
 /* ===== Bars that fill ===== */
-.combat-health-card__bar, .skill-hover-tooltip__track, .quest-card__bar, .farm-plot__progress-track, .crafting-panel__progress, .action-card .progress {
+.combat-health-card__bar, .skill-hover-tooltip__track, .quest-card__bar, .farm-plot__progress-track, .action-card .bar, .crafting-panel .bar, .completion-row__bar, .town-need__track, .records-bar {
     border-width: 0;
     border-radius: 0;
     padding: 3px;
@@ -536,7 +536,7 @@
 .camp-panels .camp-trade-row__label { width: 100%; margin: 0 0 4px 4px; font-size: 14px; color: rgb(224, 206, 172); }
 .camp-panels .camp-trade-row .button { margin: 0 6px 4px 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .camp-panels .camp-chat { flex-shrink: 1; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.camp-panels .camp-chat__log { height: 140px; min-height: 40px; max-height: 140px; flex-shrink: 1; padding: 4px 8px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
+.camp-panels .camp-chat__log { height: 120px; min-height: 40px; max-height: 120px; flex-shrink: 1; padding: 4px 8px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
 .camp-panels .camp-chat__log .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
 .camp-panels .camp-chat__line { flex-shrink: 0; margin-top: 2px; }
 .camp-chat__name, .camp-chat__text { font-size: 15px; }
@@ -592,7 +592,9 @@
 .town-rebuild--left { right: auto; left: 12px; top: 196px; }
 
 /* ===== Shop ===== */
-.shop-view .shop-category { padding-left: 11px; padding-right: 9px; min-width: 156px; }
+.shop-categories { flex-shrink: 0; height: auto; max-height: none; }
+.shop-tabgroup .upgrade-group { width: 148px; padding: 2px 8px 2px 9px; }
+.shop-tabgroup__tabs { flex-shrink: 1; }
 .shop-wallet { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; }
 .shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
 .shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
@@ -609,3 +611,95 @@
 .combat-area-choice:hover, .combat-browser-layout .combat-area-choice:hover { border-color: rgb(240, 186, 80); background-color: rgb(58, 30, 14); }
 .combat-area-choice--selected, .combat-browser-layout .combat-area-choice--selected, .combat-browser-layout .combat-area-choice--selected:hover { border-color: rgb(255, 206, 104); background-color: rgb(96, 54, 22); }
 .combat-area-choice--locked, .combat-area-choice--locked:disabled { background-color: rgba(26, 12, 7, 0.95); color: rgb(206, 190, 166); }
+
+/* ===== Single windows ===== */
+.settings-panel__scroll { background-color: rgba(0, 0, 0, 0); padding: 2px 8px 2px 4px; }
+.sound-panel { padding: 14px; }
+.settings-panel__title { font-size: 20px; color: rgb(250, 204, 112); }
+.settings-panel__section { color: rgb(240, 190, 96); font-size: 16px; }
+.archives {
+    border-width: 0;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-slice-type: tiled;
+}
+.archives-copy, .archives-link, .records-row { background-color: rgba(18, 8, 4, 0.62); }
+.records-row { border-color: rgb(96, 60, 28); border-left-color: rgb(190, 136, 64); }
+.records-button:hover, .records-list Button.records-row:hover, .archives-link:hover { background-color: rgb(74, 38, 17); }
+.archives-link { border-width: 1px; border-radius: 3px; border-color: rgb(96, 60, 28); }
+.game-fonts .records-note, .game-fonts .records-value { -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
+/* The saves on the title screen. */
+.slot {
+    border-width: 0;
+    padding: 16px 18px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-slice-type: tiled;
+}
+.slot:hover { background-color: rgba(0, 0, 0, 0); }
+.action-card .bar, .crafting-panel .bar { height: 12px; margin-top: 6px; }
+.completion-row__bar, .town-need__track, .records-bar { height: 12px; }
+.action-card .bar__fill, .crafting-panel .bar__fill, .completion-row__bar > *, .town-need__fill, .records-fill, .quest-card__bar-fill, .skill-hover-tooltip__fill, .farm-plot__progress-fill {
+    height: 100%;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/bar_fill.png");
+    -unity-background-image-tint-color: rgb(248, 180, 70);
+}
+
+/* ===== The skill menu in special cases ===== */
+/* What runs now: a gold edge, a gold name, and the plaque at full brightness. */
+.skill-list .skill-row--active { border-left-width: 3px; border-left-color: rgb(255, 206, 104); padding-left: 2px; -unity-background-image-tint-color: white; }
+/* Campmates tags stand before the level; three or four of them lie over the end of the XP bar, clear of the name. */
+.skill-row__camp { position: absolute; right: 38px; top: 4px; margin: 0; height: 15px; }
+.skill-row__camp--many { right: 0; top: auto; bottom: 1px; }
+.skill-list .skill-row--camp:hover .skill-row__percent { opacity: 0; }
+.skill-list .skill-row__camp-tag { width: 24px; height: 15px; margin: 0 0 0 3px; border-width: 1px; border-color: rgb(30, 14, 8); }
+/* Less height: the rows and then the pictures get smaller, so all skills stay in sight. */
+.skill-list--tight .skill-row { height: 45px; padding: 0 11px 0 5px; margin-bottom: 2px; }
+.skill-list--tight .group-title { font-size: 16px; margin: 2px 4px 1px 4px; }
+.skill-list--tighter .skill-row { height: 39px; padding: 0 11px 0 5px; margin-bottom: 1px; }
+.skill-list--tighter .skill-row .badge--icon { width: 34px; height: 34px; }
+.skill-list--tighter .skill-row .badge__icon { width: 27px; height: 27px; }
+.skill-list--tighter .skill-row__name { font-size: 15px; }
+.skill-list--tighter .skill-row__top { margin-bottom: 1px; }
+.skill-list--tighter .group-title { font-size: 15px; margin: 1px 4px 0 4px; }
+/* Folded away to the pictures. */
+.skill-list.skill-list--collapsed { width: 84px; padding: 12px 6px; }
+.skill-list--collapsed .skill-list__head { position: relative; margin: 0 0 4px 0; }
+.skill-list--collapsed .group-title { font-size: 14px; height: 2px; margin: 4px 12px; color: rgba(0, 0, 0, 0); text-shadow: 0 0 0 rgba(0, 0, 0, 0); background-color: rgb(150, 104, 48); }
+.skill-list--collapsed .skill-row, .skill-list--collapsed .skill-row:hover { width: 52px; height: 48px; padding: 0; margin-bottom: 3px; background-image: none; border-left-width: 0; }
+.skill-list--collapsed .skill-row.skill-row--selected, .skill-list--collapsed .skill-row.skill-row--selected:hover { background-image: none; }
+.skill-list--collapsed .skill-row .badge--icon { width: 50px; height: 48px; -unity-slice-scale: 0.5px; }
+.skill-list--collapsed .skill-row.skill-row--selected .badge--icon { -unity-background-image-tint-color: rgb(255, 220, 120); background-color: rgb(96, 54, 22); }
+.skill-list--collapsed .skill-row .badge__icon { width: 38px; height: 38px; }
+.skill-list--collapsed .skill-row__top .skill-row__level { width: auto; height: 18px; font-size: 14px; border-color: rgb(150, 104, 48); background-color: rgb(24, 10, 5); }
+.skill-list--collapsed .skill-row.skill-row--active .skill-row__level { border-color: rgb(255, 206, 104); color: rgb(255, 208, 104); }
+.skill-list--collapsed .skill-row .bar { height: 5px; padding: 0; background-image: none; background-color: rgb(14, 6, 3); }
+.skill-list--collapsed .skill-row__percent { top: -9px; right: -10px; }
+.skill-list--collapsed .skill-row__camp, .skill-list--collapsed .skill-row__camp--many { right: -10px; top: -4px; bottom: auto; height: auto; flex-direction: column; }
+.skill-list--collapsed .skill-row__camp-tag { width: 20px; height: 14px; margin: 0 0 1px 0; font-size: 14px; }
+
+/* The work that is going on has a frame that glows. */
+.actions .action-card--active, .actions .action-card--active:hover {
+    background-image: url("../Art/UI/nav_button_selected.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+}
+
+/* ===== The bar at the bottom ===== */
+.resource-change-bar { margin-top: 8px; padding: 5px 16px; }
+.skill-forecast { padding: 4px 16px; }
+.resource-change-bar .skill-forecast__action { max-width: 220px; }
+/* Both camp panels open on a small screen: the goals keep their size, trading and chat scroll. */
+#camp-goals-panel { flex-shrink: 0; }
+.camp-talk__scroll { flex-shrink: 1; min-height: 0; }
+.camp-panels .camp-goal { padding: 5px 10px; margin-bottom: 5px; }
+.camp-panels .camp-goal__icon { width: 32px; height: 32px; }
+.camp-panels .camp-goal__track { margin: 3px 0; }

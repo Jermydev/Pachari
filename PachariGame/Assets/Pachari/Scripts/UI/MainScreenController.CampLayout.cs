@@ -10,6 +10,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private FoldPanel campTalkPanel;
+        private ScrollView campTalk;
 
         private void ArrangeCamp(VisualElement root)
         {
@@ -38,6 +39,7 @@ namespace Pachari.UI
                 left.Add(goalPanel);
                 campTalkPanel = new FoldPanel("camp-talk", "Trade and chat");
                 campTalkPanel.AddToClassList("fold-panel--bottom");
+                campTalkPanel.RegisterCallback<GeometryChangedEvent>(_ => KeepSignsClear());
                 left.Add(campTalkPanel);
 
                 var campPanel = new FoldPanel("camp-host", "Your camp");
@@ -47,8 +49,11 @@ namespace Pachari.UI
             }
             campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");
             campTalkPanel.Body.Clear();
-            if (tradeRow != null) campTalkPanel.Body.Add(tradeRow);
-            if (chatPanel != null) campTalkPanel.Body.Add(chatPanel);
+            campTalk = new ScrollView(ScrollViewMode.Vertical); // a small screen has no room for all of it
+            campTalk.AddToClassList("camp-talk__scroll");
+            campTalkPanel.Body.Add(campTalk);
+            if (tradeRow != null) campTalk.Add(tradeRow);
+            if (chatPanel != null) campTalk.Add(chatPanel);
             RefreshCampTalk();
 
             static VisualElement Column(string style, VisualElement parent)
@@ -63,11 +68,16 @@ namespace Pachari.UI
         /// <summary>Trading and chat need campmates; alone the panel is not there at all.</summary>
         private void RefreshCampTalk()
         {
-            if (campTalkPanel == null) return;
+            if (campTalk == null) return;
             bool any = false;
-            foreach (var part in campTalkPanel.Body.Children()) any |= part.style.display != DisplayStyle.None;
+            foreach (var part in campTalk.Children()) any |= part.style.display != DisplayStyle.None;
             SetDisplay(campTalkPanel, any);
+            KeepSignsClear();
         }
+
+        // On a small screen the panel reaches as far as the sign of the player in front of it, so the sign moves aside.
+        private void KeepSignsClear() =>
+            camp?.KeepClear(IsShown(campTalkPanel) && !campTalkPanel.Folded ? campTalkPanel.layout.xMax + 18f : 0f);
 
         // The short way from the fire to raids and dungeons together.
         private VisualElement PartyBanner()

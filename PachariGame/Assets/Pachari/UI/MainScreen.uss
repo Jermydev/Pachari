@@ -893,22 +893,11 @@
 }
 
 /* Who in the camp is training this skill: P1 white, P2 blue, P3 red, P4 green (colours set in code).
-   The tags fit under the XP bar, so the row keeps its height. */
+   They lie over the end of the XP bar, so the row keeps its height (WoodTheme.uss). */
 .skill-row__camp {
     flex-direction: row;
     margin-top: 2px;
     height: 15px;
-}
-.skill-list .skill-row--camp .skill-row__top {
-    height: 19px;
-    margin-bottom: 1px;
-    align-items: center;
-}
-.skill-list .skill-row--camp .skill-row__name {
-    margin-top: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
 }
 .skill-row__camp-tag {
     width: 26px;
@@ -7432,7 +7421,7 @@
 .bank-slot__autosell { position: absolute; right: 4px; top: 6px; width: 20px; height: 20px; border-radius: 10px; background-color: rgb(214, 170, 64); border-width: 1px; border-color: rgb(110, 76, 24); align-items: center; justify-content: center; }
 .bank-slot__coin { font-size: 14px; -unity-font-style: bold; color: rgb(80, 52, 12); margin: 0; padding: 0; -unity-text-align: middle-center; }
 /* Will last: the running action's name with, under it, how long the bank's materials let it run. */
-.resource-change-bar .skill-forecast__action-box { flex-direction: column; justify-content: center; max-width: 170px; min-width: 100px; flex-shrink: 1; margin-right: 10px; }
+.resource-change-bar .skill-forecast__action-box { flex-direction: column; justify-content: center; max-width: 220px; min-width: 120px; flex-shrink: 1; margin-right: 12px; }
 .resource-change-bar .skill-forecast__action-box .skill-forecast__action { margin-right: 0; max-height: 32px; }
 .skill-forecast__last { font-size: 14px; color: rgb(176, 214, 160); white-space: normal; max-height: 30px; margin: 0; padding: 0; }
 .skill-forecast__last--low { color: rgb(240, 160, 110); }
@@ -7868,7 +7857,6 @@
 .camp__side .camp-chat__line { flex-shrink: 0; margin-top: 3px; }
 .camp__side .camp-chat__mutes { margin-left: 0; width: 100%; }
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
-.skill-list .skill-row--camp .skill-row__percent { top: 4px; }
 
 /* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
 .upgrade-strip { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 8px; }
