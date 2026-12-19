@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>The raid page during a fight and after it.</summary>
+    public sealed partial class RaidView
+    {
+        private readonly Label fightBoss = Text("raid-fight__name"), fightClock = Text("raid-fight__clock"), fightHealth = Text("raid-bar__value"),
+            fightWeak = Text("raid-fight__weak"), fightTemper = Text("raid-fight__temper"), fightWarning = Text("raid-fight__warning");
+        private readonly VisualElement fightFill = Box("raid-bar__fill"), fightMarks = Box("raid-fight__marks");
+        private readonly Image fightPicture = Picture("raid-fight__picture");
+        private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownNote = Text("raid__why");
+        private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own"), ownStyles = Box("raid__group");
+        private readonly List<PlayerRow> group = new();
+        private StylePicker fightStyles;
+        private Button leaveButton;
+        private string markedBoss;
+        private float leaveUntil;
+
+        private readonly Image resultPicture = Picture("raid-result__picture");
+        private readonly Label resultTitle = Text("raid-result__title"), resultReason = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultGroup = Text("raid__copy raid-result__line");
+        private readonly VisualElement resultLoot = Box("raid-result__loot");
+        private RaidResult shownResult;
+
+        private void BuildFight()
+        {
+            var top = Add(fightPage, Box("raid-fight__top"));
+            var line = Add(top, Box("raid-fight__line"));
+            line.Add(fightBoss);
+            line.Add(fightClock);
+            var bar = Add(top, Box("raid-bar raid-bar--boss"));
+            foreach (var part in new VisualElement[] { fightFill, fightMarks, fightHealth }) bar.Add(part);
+            var mood = Add(top, Box("raid-fight__line"));
+            mood.Add(fightWeak);
+            mood.Add(fightTemper);
+
+            var columns = Add(fightPage, Box("raid__columns"));
+            var own = Add(columns, Box("raid__column raid__column--own"));
+            own.Add(ownName);
+            ownBar.Add(ownFill);
+            ownBar.Add(ownHealth);
+            own.Add(ownBar);
+            own.Add(ownHits);
+            own.Add(ownPotions);
+            Add(ownStyles, Text("raid__caption")).text = "CHANGE STYLE";
+            fightStyles = new StylePicker(this);
+            ownStyles.Add(fightStyles.Root);
+            own.Add(ownStyles);
+            own.Add(ownNote);
+            Add(own, Box("raid__space"));
+            leaveButton = Add(own, MakeButton("", Leave, "raid-leave", "button--danger"));
+
+            var scene = Add(columns, Box("raid-fight__scene"));
+            scene.Add(fightPicture);
+            scene.Add(fightWarning);
+
+            var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
+            Add(others, Text("raid__caption")).text = "THE GROUP";
+            for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
+            {
+                var row = Add(others, MakePlayerRow(group));
+                group[i].Fill = Add(Add(row, Box("raid-bar raid-bar--small")), Box("raid-bar__fill raid-bar__fill--own"));
+            }
+        }
+
+        // There is no way back into a raid, so giving up takes a second click.
+        private void Leave()
+        {
+            bool sure = raids.Fighter?.Boss.IsGiant == true || Time.realtimeSinceStartup < leaveUntil;
+            leaveUntil = sure ? 0 : Time.realtimeSinceStartup + 4f;
+            if (sure) raids.LeaveFight();
+            Refresh();
+        }
+
+        private void RefreshFight(RaidFightLine fight)
+        {
+            var boss = RaidCatalog.Find(fight.boss);
+            if (boss == null) return;
+            string weak = RaidCatalog.StyleOf(boss.WeaknessIn(fight.phase));
+            double elapsed = raids.FightElapsed;
+            fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
+            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0}"
+                : boss.IsGiant ? Countdown(raids) : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
+            fightHealth.text = $"{fight.health:N0} / {fight.maximum:N0}";
+            SetBar(fightFill, fight.maximum > 0 ? fight.health / fight.maximum : 0);
+            if (markedBoss != boss.Id)
+            {
+                // A line where the weakness changes.
+                markedBoss = boss.Id;
+                fightPicture.image = Resources.Load<Texture2D>(PicturePath + boss.Id);
+                fightMarks.Clear();
+                for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
+            }
+            fightWeak.text = $"Weak to {StyleName(weak)}";
+            fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
+
+            string warning = fight.recovering ? "It is recovering! At least 2 players have to hit it."
+                : boss.IsGiant && !fight.counting && elapsed >= 0 ? "Your hits only count while 2 or more players are hitting it." : "";
+            fightWarning.text = warning;
+            Show(fightWarning, warning.Length > 0);
+
+            RefreshOwn(boss, weak);
+
+            var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
+            for (int i = 0; i < group.Count; i++)
+            {
+                Show(group[i].Root, i < fighters.Count);
+                if (i >= fighters.Count) continue;
+                var fighter = fighters[i];
+                bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
+                group[i].Name.text = fighter.name;
+                group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))} · {fighter.damage:N0} damage";
+                SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
+                group[i].Root.EnableInClassList("raid-player--down", down);
+            }
+        }
+
+        private void RefreshOwn(RaidBoss boss, string weak)
+        {
+            var me = raids.Fighter;
+            ownName.text = me == null ? "You are watching" : session.ProfileName;
+            foreach (var part in new VisualElement[] { ownBar, ownHits, ownPotions, ownStyles }) Show(part, me != null);
+            if (me == null)
+            {
+                Show(leaveButton, false);
+                Show(ownNote, true);
+                ownNote.text = "The raid is going on without you. You can come along next time.";
+                return;
+            }
+            SetBar(ownFill, (double)me.Health / me.MaximumHealth);
+            ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
+            ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
+            var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
+            long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
+            ownPotions.text = potion == null ? "Your potion slot is empty!" : $"{left:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
+            ownPotions.EnableInClassList("raid__copy--bad", left == 0);
+            fightStyles.Refresh(weak);
+            string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."
+                : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
+                : me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage."
+                : "";
+            ownNote.text = note;
+            Show(ownNote, note.Length > 0);
+            leaveButton.text = boss.IsGiant ? "Stop fighting" : Time.realtimeSinceStartup < leaveUntil ? "Click again to give up" : "Give up";
+            Show(leaveButton, boss.IsGiant || !me.IsDown);
+        }
+
+        private static string Clock(double seconds)
+        {
+            int whole = Math.Max(0, (int)Math.Ceiling(seconds));
+            return $"{whole / 60}:{whole % 60:00}";
+        }
+
+        private void BuildResult()
+        {
+            var panel = Add(resultPage, Box("raid-result"));
+            foreach (var part in new VisualElement[] { resultPicture, resultTitle, resultReason, resultPay, resultLoot, resultGroup }) panel.Add(part);
+            Add(panel, MakeButton("Close", () => { raids.CloseResult(); Refresh(); }, "raid-result-close", "button--primary"));
+        }
+
+        private void RefreshResult()
+        {
+            var result = raids.Result;
+            if (result == shownResult) return;
+            shownResult = result;
+            resultPicture.image = Resources.Load<Texture2D>(PicturePath + result.Boss.Id);
+            resultTitle.text = result.CutShort ? "The fight has ended" : result.Won ? $"{result.Boss.Name} is beaten!" : "The raid is lost";
+            resultTitle.EnableInClassList("raid-result__title--won", result.Won);
+            string reason = result.Won && !result.Boss.IsGiant ? "" : result.Reason;
+            if (result.SmallPart) reason = $"You did less than {RaidCatalog.FairPart * 100:0}% of an even part, so you get a part of the reward.";
+            else if (!result.Won && !result.CutShort) reason = (reason + " You lose nothing, and the damage you did still pays a part of the reward.").Trim();
+            resultReason.text = reason;
+            Show(resultReason, reason.Length > 0);
+            var pay = new List<string>();
+            if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
+            pay.AddRange(result.Xp.Select(x => $"{x.xp:N0} {StyleName(x.skillId)} XP"));
+            if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP");
+            resultPay.text = string.Join("\n", pay);
+            resultLoot.Clear();
+            foreach (var (item, count) in result.Loot)
+                Hover(ResultItem(item.Icon, $"{count} × {item.DisplayName}"), () => item.Id);
+            if (result.NewTrophy) ResultItem(TrophyPicture(result.Boss.Id), $"{result.Boss.Name} trophy");
+            resultGroup.text = string.Join("\n", result.Group.OrderByDescending(f => f.damage).Select(f => $"{f.name}: {f.damage:N0} damage{(f.gone || f.health <= 0 ? ", fallen" : "")}"));
+            Show(resultGroup, result.Group.Count > 0);
+        }
+
+        private VisualElement ResultItem(Texture2D picture, string text)
+        {
+            var chip = Add(resultLoot, Box("raid-result__item"));
+            var icon = Add(chip, Picture("raid-result__icon"));
+            icon.image = picture;
+            Add(chip, Text("raid__copy")).text = text;
+            return icon;
+        }
+    }
+}

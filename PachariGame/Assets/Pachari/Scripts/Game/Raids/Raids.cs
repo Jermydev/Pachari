@@ -41,6 +41,8 @@ namespace Pachari.Game
         public bool InCamp { get; private set; }
         public bool IsHost { get; private set; }
         public int PlayersInCamp => Math.Max(1, members.Count);
+        /// <summary>The players in the lobby by id, the local one included; empty outside one.</summary>
+        public IReadOnlyDictionary<ulong, string> Members => members;
         /// <summary>The local player's id in messages and on the board.</summary>
         public string LocalKey => localId.ToString();
         /// <summary>What everyone sees: the host's word, or the player's own book while they are alone.</summary>
@@ -264,7 +266,7 @@ namespace Pachari.Game
                 else { leftFight = fight.id; Fighter = null; Changed?.Invoke(); return; }
             }
 
-            double elapsed = battle?.Elapsed ?? fight.elapsed + sinceBoard;
+            double elapsed = FightElapsed;
             if (elapsed >= 0 && deltaSeconds > 0)
             {
                 double before = Fighter.Damage;
@@ -274,6 +276,9 @@ namespace Pachari.Game
             }
             if (battle != null) battle.Hear(localId, Report());
         }
+
+        /// <summary>Seconds since the first blow of the fight on the board; below zero while everyone gets in place.</summary>
+        public double FightElapsed => battle?.Elapsed ?? Board.fight.elapsed + sinceBoard;
 
         /// <summary>What the host should know about this player's part; null when they are not in a fight.</summary>
         public RaidReport Report() => Fighter == null ? null : new RaidReport
