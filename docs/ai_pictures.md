@@ -112,3 +112,6 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 
 ## Random event pictures (15, 512 px, Assets/Pachari/Resources/Pachari/Events)
 lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen_tree, hollow_wall, strange_fish, unknown_plant, fresh_tracks, broken_cart, hungry_guests, humming_bottle, leftover_stock
+
+## Header icon (1, 256 px, Assets/Pachari/Art/Icons/nav_journal.png)
+- nav_journal.png: the adventurer's journal with a feather quill, shown beside the total level and in the Records book title. It replaced the last temporary icon (nav_journal_temp.png). Made from a text description and the finished header icons as style references; the 1254 px original is kept outside the game.

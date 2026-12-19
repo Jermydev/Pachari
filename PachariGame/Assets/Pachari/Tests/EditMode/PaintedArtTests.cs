@@ -60,6 +60,17 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void JournalIconIsPaintedAndTheTempOneIsGone()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/nav_journal.png");
+            Assert.IsNotNull(icon);
+            Assert.AreEqual(256, icon.width);
+            Assert.AreEqual(FilterMode.Bilinear, icon.filterMode);
+            Assert.AreEqual("smooth", AssetImporter.GetAtPath("Assets/Pachari/Art/Icons/nav_journal.png").userData);
+            Assert.IsNull(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Icons/nav_journal_temp.png"));
+        }
+
+        [Test]
         public void EveryCompanionHasAPaintedPicture()
         {
             foreach (var pet in CompanionCatalog.All)

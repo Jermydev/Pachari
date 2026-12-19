@@ -43,8 +43,8 @@
     height: 40px;
     margin-right: 8px;
     flex-shrink: 0;
-    /* Adventurer's journal, matching the pixel art navigation icons. */
-    background-image: url('../Art/Icons/nav_journal_temp.png');
+    /* Adventurer's journal (painted, 256 px). */
+    background-image: url('../Art/Icons/nav_journal.png');
     -unity-background-scale-mode: scale-to-fit;
 }
 .total-badge__percent {
