@@ -18,8 +18,9 @@ namespace Pachari.UI
 
         private PadNavigator pad;
         private VisualElement padRoot, padHints;
-        private bool padHintsPlayStation;
+        private bool padHintsPlayStation, padHintsInGame;
         private SkillDefinition padLastSkill;
+        private GameSession padSession;
 
         private void SetupPad(VisualElement root)
         {
@@ -65,7 +66,13 @@ namespace Pachari.UI
                 var scroll = PadButtons.Scroll(device);
                 if (scroll != Vector2.zero) pad.SetActive(true);
                 pad.Scroll(scroll * (PadScrollSpeed * deltaSeconds));
-                if (pad.Active && padHintsPlayStation != PadButtons.IsPlayStation(device)) FillPadHints();
+                if (pad.Active && (padHintsPlayStation != PadButtons.IsPlayStation(device) || padHintsInGame != (currentSession != null))) FillPadHints();
+            }
+            if (padSession != currentSession)
+            {
+                padSession = currentSession;
+                // A profile was opened: start at its skill, once the screen has been laid out.
+                if (pad.Active && padSession != null) uiRoot.schedule.Execute(() => { if (pad.Active && !IsWindowOpen()) GoToSkill(); }).StartingIn(60);
             }
             pad.Tick(deltaSeconds);
         }
@@ -83,8 +90,9 @@ namespace Pachari.UI
                 case PadAction.Bank: if (!IsWindowOpen()) ShowBank(); break;
                 case PadAction.Search: SearchHere(); break;
                 case PadAction.Settings:
+                    if (!IsSoundPanelOpen && IsWindowOpen()) break;
                     SetSoundPanelOpen(!IsSoundPanelOpen);
-                    if (IsSoundPanelOpen) pad.GoInside(soundPanel);
+                    if (IsSoundPanelOpen) pad.GoIntoMenu(soundPanel);
                     break;
                 case PadAction.Records: if (IsRecordsOpen) CloseRecords(); else if (!IsWindowOpen()) ShowRecords("skills"); break;
             }
@@ -101,7 +109,11 @@ namespace Pachari.UI
             if (headerMoreMenu != null && headerMoreMenu.resolvedStyle.display == DisplayStyle.Flex) { SetDisplay(headerMoreMenu, false); return; }
             if (pad.PressTop(b => b.text == "Back")) return;
             if (pad.PressTop(b => UiFeel.KindOf(b) == ClickKind.Close)) return;
-            if (currentSession == null) return;
+            if (currentSession != null) GoToSkill();
+        }
+
+        private void GoToSkill()
+        {
             if (selected != null && rows.TryGetValue(selected.Id, out var row)) { pad.Go(row.Root); return; }
             foreach (var any in rows.Values) { pad.Go(any.Root); return; }
         }
@@ -111,7 +123,7 @@ namespace Pachari.UI
 
         private void NextSkill(int step)
         {
-            if (IsWindowOpen() || rows.Count == 0) return;
+            if (IsWindowOpen() || selected == null) return; // a page without tabs, such as Town, stays
             var order = new List<SkillRow>(rows.Values);
             order.Sort((a, b) => a.Root.worldBound.yMin.CompareTo(b.Root.worldBound.yMin));
             int now = order.FindIndex(r => r.Skill == selected);
@@ -131,9 +143,17 @@ namespace Pachari.UI
             int count = tiles.Count + 1;
             int now = tiles.FindIndex(t => t.ClassListContains("skill-row--selected")) + 1; // 0: on a skill
             int next = (now + step + count) % count;
-            if (next > 0) { PadNavigator.Click(tiles[next - 1]); pad.Go(tiles[next - 1]); return; }
+            if (next > 0) { PadNavigator.Click(tiles[next - 1]); pad.Go(tiles[next - 1]); pad.GoInside(PageNow()); return; }
             foreach (var row in rows.Values)
                 if (padLastSkill == null || row.Skill == padLastSkill) { Select(row.Skill); pad.Go(row.Root); return; }
+        }
+
+        private VisualElement PageNow()
+        {
+            if (skillDetailHost != null)
+                foreach (var page in skillDetailHost.parent.Children())
+                    if (page != equipmentDrawer && page != skillList && page.style.display != DisplayStyle.None) return page;
+            return null;
         }
 
         /// <summary>Y: the search box of this page if it has one, else the bank's.</summary>
@@ -173,6 +193,7 @@ namespace Pachari.UI
         {
             UnityEngine.Cursor.visible = !pad.Active;
             SetDisplay(padHints, pad.Active);
+            padRoot.EnableInClassList("pad-on", pad.Active); // the main screen leaves room for the bar
             if (!pad.Active) return;
             FillPadHints();
             padHints.BringToFront();
@@ -181,9 +202,11 @@ namespace Pachari.UI
         private void FillPadHints()
         {
             padHintsPlayStation = PadButtons.IsPlayStation(Gamepad.current);
+            padHintsInGame = currentSession != null;
             padHints.Clear();
             foreach (var (button, does) in PadButtons.Hints(padHintsPlayStation))
             {
+                if (!padHintsInGame && does is not ("Choose" or "Back")) continue; // the title screen has no pages
                 padHints.Add(Words(button, "pad-hints__key"));
                 padHints.Add(Words(does, "pad-hints__text"));
             }

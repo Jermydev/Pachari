@@ -14,6 +14,7 @@ namespace Pachari.Game
         private const string FrameRateKey = "pachari.settings.frame-rate";
         private const string VSyncKey = "pachari.settings.vsync";
         private const string UiScaleKey = "pachari.settings.ui-scale";
+        private const string HandheldKey = "pachari.settings.handheld-defaults";
         private const string CompactNumbersKey = "pachari.settings.compact-numbers";
         private const string SkillListCollapsedKey = "pachari.settings.skill-list-collapsed";
         private const string BackgroundMotionKey = "pachari.settings.background-motion";
@@ -183,10 +184,12 @@ namespace Pachari.Game
         }
 
         public const float HandheldUiScale = 1.2f;
-        /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. True if it changed something.</summary>
+        /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. Only once, so going back to 100% stays. True if it changed something.</summary>
         public static bool UseHandheldDefaults()
         {
-            if (PlayerPrefs.HasKey(UiScaleKey)) return false;
+            if (PlayerPrefs.GetInt(HandheldKey, 0) == 1) return false;
+            PlayerPrefs.SetInt(HandheldKey, 1);
+            if (!Mathf.Approximately(UiScale, 1f)) return false;
             UiScale = HandheldUiScale;
             return true;
         }

@@ -17,7 +17,7 @@ namespace Pachari.UI
         private readonly VisualElement root;
         private readonly List<VisualElement> spots = new();
         private readonly List<Rect> places = new();
-        private VisualElement current, pointed, cameFrom;
+        private VisualElement current, pointed, cameFrom, menu, beforeMenu;
         private Rect lastPlace;
         private ScrollView scrolling;
         private float checkIn;
@@ -105,10 +105,12 @@ namespace Pachari.UI
         {
             if (Focused is { } focused) current = focused; // the mouse or the Tab key may have put it elsewhere
             if (current == null || !CanReach(current)) return Recover();
+            if (cameFrom != null && CanReach(cameFrom)) cameFrom = null; // no window is open any more
             if (way.x != 0f && current is Slider slider) { slider.value += way.x * (slider.highValue - slider.lowValue) / 20f; return true; }
             if (way.x != 0f && current is SliderInt steps) { steps.value += (int)way.x; return true; }
 
             Gather();
+            if (menu != null && IsShown(menu) && menu.Contains(current)) spots.RemoveAll(s => !menu.Contains(s)); // B leaves a menu, not the stick
             var home = ScrollOf(current);
             places.Clear();
             foreach (var spot in spots)
@@ -135,10 +137,16 @@ namespace Pachari.UI
             if (Active) PointAt(spot);
         }
 
-        /// <summary>Goes to the first thing inside a menu that was just opened.</summary>
+        /// <summary>Goes to the first thing inside a menu that was just opened. When it closes, the player is back where they were.</summary>
+        public void GoIntoMenu(VisualElement opened)
+        {
+            (menu, beforeMenu) = (opened, Current);
+            GoInside(opened);
+        }
+
+        /// <summary>Goes to the first thing inside a page that was just opened.</summary>
         public void GoInside(VisualElement window)
         {
-            cameFrom = Current ?? cameFrom;
             // Its place on the screen is only known after it has been laid out.
             window?.schedule.Execute(() => { if (First(spot => window.Contains(spot)) is { } first) Go(first); }).StartingIn(30);
         }
@@ -146,15 +154,20 @@ namespace Pachari.UI
         private bool Recover()
         {
             VisualElement next = null;
+            if (menu != null && !IsShown(menu))
+            {
+                if (beforeMenu != null && CanReach(beforeMenu)) next = beforeMenu;
+                menu = null;
+            }
             bool covered = IsShown(current); // still there, so a window opened over it
-            if (covered)
+            if (next == null && Focused is { } focused && focused != current && CanReach(focused)) next = focused; // the screen chose a place itself
+            else if (next == null && covered)
             {
                 cameFrom = current;
                 next = First(s => s.ClassListContains("button--primary")) ?? First(s => UiFeel.KindOf(s) != ClickKind.Close);
             }
-            else if (IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
+            else if (next == null && IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
             next ??= lastPlace.width > 0f ? Nearest(lastPlace.center) : First(_ => true);
-            if (!covered) cameFrom = null;
             if (next == null) { current = null; return false; }
             Go(next);
             return true;
@@ -188,9 +201,8 @@ namespace Pachari.UI
             }
             current = spot;
             if (spot is TextField field) { if (IsPadMoving()) TextWanted?.Invoke(field); return; }
-            // Buttons, switches and drop-downs know what A means; the game's own cards and rows only know clicks.
-            if (spot is Button || !UiFeel.IsClickable(spot)) return;
-            Click(spot);
+            // Switches and drop-downs know what A means. Cards and rows only know clicks, and some Buttons listen for one too.
+            if (UiFeel.IsClickable(spot)) SendClick(spot);
         }
 
         /// <summary>Does what a mouse click on it would do.</summary>
@@ -200,9 +212,14 @@ namespace Pachari.UI
             {
                 using var submit = NavigationSubmitEvent.GetPooled();
                 submit.target = button;
-                button.SendEvent(submit);
+                button.SendEvent(submit); // comes back through OnSubmit, which adds the click
                 return;
             }
+            SendClick(spot);
+        }
+
+        private static void SendClick(VisualElement spot)
+        {
             using var click = ClickEvent.GetPooled(Pointer(spot, EventType.MouseUp));
             click.target = spot;
             spot.SendEvent(click);

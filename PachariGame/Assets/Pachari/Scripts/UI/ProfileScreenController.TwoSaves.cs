@@ -81,6 +81,7 @@ namespace Pachari.UI
             { UnityEngine.Debug.LogError($"Could not settle the two saves of slot {slot + 1}: {e}"); }
             CloseTwoSaves();
             Refresh();
+            slotList[slot].Q<Button>(className: "button--primary")?.Focus(); // not on Delete, for whoever presses A once more
         }
 
         /// <summary>Two clicks, like deleting a profile: the first arms it for 3 seconds.</summary>

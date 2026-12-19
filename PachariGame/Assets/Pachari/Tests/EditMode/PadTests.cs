@@ -40,7 +40,7 @@ namespace Pachari.Tests
             Assert.AreEqual(6, From(3, Down));
             Assert.AreEqual(3, From(6, Up));
             Assert.AreEqual(3, From(0, Right), "from the list into the first row of cards");
-            Assert.AreEqual(0, From(3, Left), "and back");
+            Assert.AreEqual(1, From(3, Left), "and back, to the row level with the middle of the card");
             Assert.AreEqual(8, From(7, Down));
             Assert.AreEqual(-1, From(0, Left), "nothing there, so it stays");
             Assert.AreEqual(-1, From(8, Down));
@@ -128,19 +128,20 @@ namespace Pachari.Tests
         [Test]
         public void ADeckStartsWithLargerTextOnlyOnce()
         {
-            const string key = "pachari.settings.ui-scale";
-            bool had = PlayerPrefs.HasKey(key);
+            const string key = "pachari.settings.handheld-defaults";
+            int had = PlayerPrefs.GetInt(key, 0);
             float before = GameSettings.UiScale;
             try
             {
                 PlayerPrefs.DeleteKey(key);
+                GameSettings.UiScale = 1f; // what a first start writes
                 Assert.IsTrue(GameSettings.UseHandheldDefaults());
                 Assert.AreEqual(GameSettings.HandheldUiScale, GameSettings.UiScale, 1e-4);
-                GameSettings.UiScale = 0.9f;
+                GameSettings.UiScale = 1f;
                 Assert.IsFalse(GameSettings.UseHandheldDefaults(), "the player's own choice stays");
-                Assert.AreEqual(0.9f, GameSettings.UiScale, 1e-4);
+                Assert.AreEqual(1f, GameSettings.UiScale, 1e-4);
             }
-            finally { if (had) GameSettings.UiScale = before; else PlayerPrefs.DeleteKey(key); }
+            finally { GameSettings.UiScale = before; PlayerPrefs.SetInt(key, had); }
         }
     }
 }
