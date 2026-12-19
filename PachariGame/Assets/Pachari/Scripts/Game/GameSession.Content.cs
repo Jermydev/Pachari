@@ -50,7 +50,7 @@ namespace Pachari.Game
 
             Companions = new Companions(Skills);
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
-            Combat.EnemyDefeated += _ => Companions.Defeat(Combat.ActiveSkillId);
+            Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
@@ -141,6 +141,19 @@ namespace Pachari.Game
             }
             Stats.RaiseTo(GameStats.Kills, kills);
             Stats.RaiseTo(GameStats.BossKills, bosses);
+        }
+
+        private Dictionary<string, int> enemyLevels;
+        private int EnemyLevelOf(string id)
+        {
+            if (enemyLevels == null)
+            {
+                enemyLevels = new Dictionary<string, int>();
+                if (skillDatabase != null)
+                    foreach (var enemy in skillDatabase.CombatAreas.SelectMany(a => a.Enemies).Concat(skillDatabase.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
+                        if (enemy != null) enemyLevels[enemy.Id] = enemy.Level;
+            }
+            return id != null && enemyLevels.TryGetValue(id, out int level) ? level : 1000;
         }
 
         private HashSet<string> enemyIds;
