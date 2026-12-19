@@ -320,6 +320,13 @@ namespace Pachari.Game
         }
 
         /// <summary>Gold for a boss contract: about an hour of fighting at its level (some 110 kills), so it matters but draws nothing new.</summary>
+        /// <summary>
+        /// Experience for an Act 3 boss contract: the old level squared times 20, or from level 30 on about 12 minutes of fighting at that
+        /// level (measured combat XP an hour: 96,000 at 30, 285,000 at 45, 837,000 at 60, 3.9 million at 75, 13.7 million at 90),
+        /// whichever is more. The curve grows 8.45% a level, which follows those measurements.
+        /// </summary>
+        public static int Act3Xp(int level) => Math.Max(level * level * 20, level < 30 ? 0 : (int)(20000 * Math.Pow(1.0845, level - 30)));
+
         public static int Act3Gold(int level) => level switch { 30 => 25000, 45 => 40000, 60 => 55000, 75 => 100000, _ => 165000 };
 
         private static QuestItemReward R(long count, params string[] ids) => new(count, ids);
@@ -417,10 +424,10 @@ namespace Pachari.Game
                 Add(new QuestDefinition(id, title, level == 90
                     ? "Clear the dungeon by defeating The Astral Hydra. When it falls the last seal breaks, and the summit will not be quiet for long."
                     : $"Clear the dungeon by defeating {title}.",
-                    QuestObjectiveKind.EnemyDefeats, null, 1, Act3Gold(level), "melee", level * level * 20,
+                    QuestObjectiveKind.EnemyDefeats, null, 1, Act3Gold(level), "melee", Act3Xp(level),
                     3, "The Five Seals", "The Five Seals", ++step, previous, requiredSkillId: "combat",
                     requiredSkillLevel: level, targetEnemyId: boss, isActFinal: step == 5,
-                    actXpSkillId: "defence", actXpReward: step == 5 ? 250000 : 0,
+                    actXpSkillId: "defence", actXpReward: step == 5 ? 1500000 : 0, // about 15 minutes of Defence XP at level 90
                     actEnding: step == 5 ? "The Five Seals complete! Every seal is broken, but the summit has gone cold and its stars have stopped. A sixth light still burns up there. Act 4 is now open." : null));
                 previous = id;
             }
