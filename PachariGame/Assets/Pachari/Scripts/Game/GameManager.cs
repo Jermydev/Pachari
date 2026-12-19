@@ -129,9 +129,13 @@ namespace Pachari.Game
             if (Current?.Raids.Fighter?.Boss.IsDungeon == true && trade.Stage != TradeStage.None) trade.Cancel();
         }
 
-        /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
+        /// <summary>
+        /// Loads a slot and applies offline progress. False if the slot is empty or unreadable, or if the player has to
+        /// pick between two saves first (SaveSystem.FindClash).
+        /// </summary>
         public bool Play(int slot)
         {
+            if (Saves.FindClash(slot) != null) return false;
             var data = Saves.Load(slot);
             if (data == null) return false;
 

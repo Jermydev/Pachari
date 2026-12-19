@@ -14,6 +14,10 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
+        // How often each PC has written this save, and which did so last (random names, see SaveSystem). With Steam Cloud this
+        // tells a save that goes on from another one from two that went separate ways. Empty in older saves.
+        public System.Collections.Generic.List<SaveWriterEntry> writtenBy = new();
+        public string lastPc;
         public long gold;
         // Null in saves created before statistics tracking.
         public ProfileStatisticsData statistics;
@@ -140,6 +144,7 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> monstersFought = new();
     }
 
+    [Serializable] public struct SaveWriterEntry { public string pc; public long count; }
     [Serializable] public struct SkillXpEntry { public string id; public long xp; }
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }

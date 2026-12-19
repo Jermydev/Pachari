@@ -14,6 +14,8 @@ namespace Pachari.Game
         public string ProfileName { get; }
         /// <summary>A random name for this profile that never changes. Trades and raid supplies name the host's profile by it, because one player may host with several.</summary>
         public string ProfileId { get; private set; }
+        // Which PCs wrote this profile and how often (see SaveSystem). Every save shares this list, so the count goes on.
+        private List<SaveWriterEntry> writtenBy = new();
         public DateTime CreatedUtc { get; }
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
@@ -162,6 +164,7 @@ namespace Pachari.Game
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
+            if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
@@ -725,6 +728,7 @@ namespace Pachari.Game
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
+                writtenBy = writtenBy,
                 lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };

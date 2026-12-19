@@ -13,7 +13,7 @@ namespace Pachari.UI
     /// an empty slot takes a name and creates a new profile.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class ProfileScreenController : MonoBehaviour
+    public partial class ProfileScreenController : MonoBehaviour
     {
         [SerializeField] private GameManager game;
 
@@ -164,6 +164,12 @@ namespace Pachari.UI
             var buttons = new VisualElement();
             buttons.AddToClassList("slot__buttons");
 
+            if (game.Saves.FindClash(slot) is { } clash)
+            {
+                FillClashCard(slot, clash, top, buttons);
+                card.Add(buttons);
+                return card;
+            }
             var data = game.Saves.Load(slot);
             if (data != null)
             {

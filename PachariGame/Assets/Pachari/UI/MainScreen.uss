@@ -7935,3 +7935,9 @@
 .raid-wave__icon { width: 44px; height: 44px; margin-right: 10px; flex-shrink: 0; }
 .dungeon-extras { flex-direction: row; flex-shrink: 0; margin: 6px 0 8px 0; }
 .dungeon-extras__button { margin: 0 10px 0 0; padding: 6px 16px; font-size: 15px; }
+/* ===== Steam: picking between two saves (ProfileScreenController.TwoSaves) ===== */
+.two-saves { width: 780px; }
+.two-saves__row { flex-direction: row; justify-content: center; margin-bottom: 18px; }
+.two-saves__save { flex-grow: 1; flex-basis: 0; margin: 0 6px; padding: 12px; background-color: rgb(24, 26, 32); border-width: 2px; border-color: rgb(68, 96, 95); }
+.two-saves__save .button { margin: 10px 0 0 0; min-height: 40px; }
+.two-saves__foot { flex-direction: row; justify-content: flex-end; }
