@@ -27,9 +27,9 @@ namespace Pachari.Editor
         // The first version (147 attack every 3.45 seconds) was a cliff: one hit was often more than the auto-potion line (200 life),
         // so one point of attack moved melee from 75% to 10%. Now it makes smaller hits (about 160 each, every 1.2 seconds).
         // It is weak to melee and resists ranged: archers take less from every hit (the guard rules) so they needed that help, and still
-        // win far more often than the others. Full level 95 gear: melee 48%, mage 61%, archer 99%.
+        // win far more often than the others. Full level 95 crafted set with the diamond necklace (60 fights each): melee 58%, mage 53%, archer 100%.
         // Level 90 gear: melee 7%, mage 43%, archer 86%. Cloth and leather guard barely differs between tiers, so only melee drops much.
-        public static int BossHealth = 8000, BossAttack = 118, BossArmour = 55, BossWard = 45;
+        public static int BossHealth = 8000, BossAttack = 132, BossArmour = 55, BossWard = 85;
         public static float BossInterval = 1.2f;
         public static CombatDamageType BossType = CombatDamageType.Magic, BossWeakness = CombatDamageType.Melee, BossResistance = CombatDamageType.Ranged;
 
