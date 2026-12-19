@@ -29,7 +29,6 @@ namespace Pachari.UI
             campOnlineLabel = root.Q<Label>("camp-online");
             if (campOnlineLabel != null) campOnlineLabel.enableRichText = false; // it names the host
             SetupCampGoals(root);
-            SetupCampScores(root);
             SetupCampTrade(root);
             SetupRaids(root);
             SetupTower(root);
