@@ -73,12 +73,12 @@ namespace Pachari.UI
                 body.Add(Words(achievement.Text, "quest-card__description", "achievement-card__text"));
                 long progress = Achievements.ProgressOf(achievement, currentSession);
                 if (earned) body.Add(Words("EARNED", "quest-card__progress", "quest-card__progress--complete"));
-                else if (achievement.Goal > 1)
+                else if (achievement.GoalFor(currentSession) > 1)
                 {
-                    body.Add(Words($"{progress:N0} / {achievement.Goal:N0}", "quest-card__progress"));
+                    body.Add(Words($"{progress:N0} / {achievement.GoalFor(currentSession):N0}", "quest-card__progress"));
                     var bar = Div("quest-card__bar");
                     var fill = Div("quest-card__bar-fill");
-                    fill.style.width = Length.Percent(100f * Mathf.Clamp01(progress / (float)achievement.Goal));
+                    fill.style.width = Length.Percent(100f * Mathf.Clamp01(progress / (float)achievement.GoalFor(currentSession)));
                     bar.Add(fill);
                     body.Add(bar);
                 }

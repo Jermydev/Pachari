@@ -91,6 +91,22 @@ namespace Pachari.UI
                 }
                 details.Add(WelcomeLine($"+{report.AutoSoldGold:N0} gold", "welcome__xp"));
             }
+            if (report.PetsFound.Count > 0)
+            {
+                details.Add(WelcomeLine("NEW COMPANIONS", "welcome__heading"));
+                foreach (string id in report.PetsFound)
+                {
+                    var pet = CompanionCatalog.Find(id);
+                    if (pet != null) details.Add(WelcomeLine($"{pet.Name} the {pet.Kind} joined you", "welcome__xp"));
+                }
+            }
+            if (report.BountiesFinished.Count > 0 || report.BountiesPaid > 0)
+            {
+                details.Add(WelcomeLine("DAILY BOUNTIES", "welcome__heading"));
+                foreach (string job in report.BountiesFinished) details.Add(WelcomeLine($"Done: {job}", "welcome__xp"));
+                if (report.BountiesPaid > 0)
+                    details.Add(WelcomeLine($"{report.BountiesPaid} finished job{(report.BountiesPaid == 1 ? "" : "s")} from yesterday paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
+            }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             welcomeModal.style.display = DisplayStyle.Flex;

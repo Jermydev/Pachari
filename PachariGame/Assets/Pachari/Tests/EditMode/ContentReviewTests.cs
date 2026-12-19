@@ -1,0 +1,141 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>Fixes found in review of the solo content: dungeon goal, farming pet rounds, old kill counts, bounty pay at midnight, welcome back.</summary>
+    public class ContentReviewTests
+    {
+        private static readonly DateTime Monday = new(2030, 1, 7, 23, 50, 0, DateTimeKind.Local);
+        private SkillDatabase database;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+        }
+
+        private GameSession New() => GameSession.CreateNew(0, "Review", DateTime.UtcNow, database);
+
+        [Test]
+        public void ClearEveryDungeonFollowsTheRealNumberOfDungeons()
+        {
+            var data = New().ToSaveData(DateTime.UtcNow);
+            foreach (var dungeon in database.Dungeons) data.combatRecords.Add(new ItemCountEntry { id = dungeon.Id, count = 1 });
+            var session = GameSession.FromSave(0, data, database);
+            var goal = AchievementCatalog.Find("all_dungeons");
+            Assert.AreEqual(database.Dungeons.Count, goal.GoalFor(session));
+            session.Achievements.Check();
+            Assert.IsTrue(session.Achievements.IsEarned("all_dungeons"), "it can be earned");
+            Assert.AreEqual(goal.GoalFor(session), Achievements.ProgressOf(goal, session));
+        }
+
+        [Test]
+        public void AFarmingAbsenceCountsEveryRound()
+        {
+            var session = New();
+            var crop = session.Farming.Crops.First(c => c?.ProduceItem != null);
+            int level = session.Skills.GetLevel("farming");
+            double oneRound = Companions.ChanceFor(level, crop.GrowthHours * 3600.0 * Companions.FarmingWorkMultiplier / Math.Max(1, session.Farming.UnlockedPlotCount));
+            double manyRounds = Companions.ChanceFor(level, 24 * crop.GrowthHours * 3600.0 * Companions.FarmingWorkMultiplier / Math.Max(1, session.Farming.UnlockedPlotCount));
+            double dice = (oneRound + manyRounds) / 2;
+            session.Companions = new Companions(session.Skills, () => dice);
+            session.RecordFarmRounds(crop.ProduceItem.Id, 1);
+            Assert.AreEqual(0, session.Companions.FoundCount, "one round is not enough for this roll");
+            session.RecordFarmRounds(crop.ProduceItem.Id, 24);
+            Assert.AreEqual(1, session.Companions.FoundCount, "24 rounds are");
+        }
+
+        [Test]
+        public void AnOlderProfileStartsItsKillCountFromTheCombatRecords()
+        {
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(New().ToSaveData(DateTime.UtcNow)));
+            var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e != null && !e.IsBoss);
+            var boss = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e != null && e.IsBoss);
+            data.combatRecords.Add(new ItemCountEntry { id = enemy.Id, count = 40 });
+            data.combatRecords.Add(new ItemCountEntry { id = boss.Id, count = 3 });
+            data.gameStats.Clear(); // a profile from before the counters
+            var back = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(43, back.Stats.Get(GameStats.Kills));
+            Assert.AreEqual(3, back.Stats.Get(GameStats.BossKills));
+            // Saved again, it is not counted twice.
+            var again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(back.ToSaveData(DateTime.UtcNow))), database);
+            Assert.AreEqual(43, again.Stats.Get(GameStats.Kills));
+        }
+
+        private void Finish(GameSession session, int index)
+        {
+            var jobs = session.Bounties.Today;
+            var job = jobs[index];
+            if (job.Kind == BountyKind.Fight)
+            {
+                string enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e != null).Id;
+                while (!job.Done) session.Bounties.RecordKill(enemy);
+            }
+            else
+            {
+                var action = database.Get(job.SkillId).Actions.First(a => a != null && a.RequiredLevel >= job.MinLevel);
+                session.Bounties.RecordAction(action, job.Goal);
+            }
+        }
+
+        [Test]
+        public void FinishedBountiesArePaidWhenTheDayChanges()
+        {
+            var session = New();
+            session.Bounties.Tick(Monday.AddDays(-30));
+            session.Bounties.Tick(Monday);
+            Finish(session, 0);
+            long gold = session.Gold;
+            int paidJobs = 0; long paidGold = 0;
+            session.Bounties.AutoPaid += (n, g) => { paidJobs = n; paidGold = g; };
+            session.Bounties.Tick(Monday.AddHours(1)); // after midnight
+            Assert.AreEqual(1, paidJobs);
+            Assert.Greater(paidGold, 0);
+            Assert.AreEqual(gold + paidGold, session.Gold);
+            Assert.AreEqual(1, session.Stats.Get(GameStats.BountiesDone));
+            Assert.IsFalse(session.Bounties.Today[0].Done, "a new day has fresh jobs");
+        }
+
+        [Test]
+        public void FinishedBountiesArePaidWhenAnOldSaveIsOpenedOnTheNextDay()
+        {
+            var session = New();
+            session.Bounties.Tick(Monday.AddDays(-30));
+            session.Bounties.Tick(Monday);
+            Finish(session, 0);
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            long received = 0;
+            var bounties = new DailyBounties(session.Skills, database, session.Inventory, g => received += g);
+            bounties.Restore(data, Monday.AddHours(1));
+            Assert.AreEqual(1, bounties.LastPaidJobs);
+            Assert.Greater(received, 0);
+            Assert.AreEqual(BountyCalendar.DayOf(Monday.AddHours(1)), bounties.Day);
+        }
+
+        [Test]
+        public void TheWelcomeBackSummaryListsPetsAndBounties()
+        {
+            var session = New();
+            session.Bounties.Tick(Monday);
+            session.Companions = new Companions(session.Skills, () => 0.0);
+            var notes = new AwayNotes(session);
+            session.Companions.Work("mining", 3600 * 1000);
+            Finish(session, 0);
+            var report = new OfflineReport();
+            notes.Finish(report);
+            Assert.AreEqual(1, report.PetsFound.Count);
+            Assert.AreEqual(1, report.BountiesFinished.Count);
+            // Nothing is collected after Finish.
+            session.Companions.Work("woodcutting", 3600 * 1000);
+            Assert.AreEqual(1, report.PetsFound.Count);
+        }
+    }
+}

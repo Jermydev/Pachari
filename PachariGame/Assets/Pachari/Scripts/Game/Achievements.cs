@@ -18,9 +18,12 @@ namespace Pachari.Game
         public long Goal { get; }
         public long GoldReward { get; }
         public Func<GameSession, long> Progress { get; }
+        private readonly Func<GameSession, long> goalOf;
+        /// <summary>The goal for this profile: most are fixed, a few follow the game (for example the number of dungeons).</summary>
+        public long GoalFor(GameSession session) => goalOf != null ? Math.Max(1, goalOf(session)) : Goal;
 
-        public Achievement(string id, string category, string name, string text, long goal, long gold, Func<GameSession, long> progress)
-        { Id = id; SteamId = "ACH_" + id.ToUpperInvariant(); Category = category; Name = name; Text = text; Goal = goal; GoldReward = gold; Progress = progress; }
+        public Achievement(string id, string category, string name, string text, long goal, long gold, Func<GameSession, long> progress, Func<GameSession, long> goalOf = null)
+        { Id = id; SteamId = "ACH_" + id.ToUpperInvariant(); Category = category; Name = name; Text = text; Goal = goal; GoldReward = gold; Progress = progress; this.goalOf = goalOf; }
     }
 
     /// <summary>
@@ -80,7 +83,7 @@ namespace Pachari.Game
             new("first_boss", "Fighting", "Giant Slayer", "Defeat a boss.", 1, 5000, s => s.Stats.Get(GameStats.BossKills)),
             new("bosses_25", "Fighting", "Boss Rush", "Defeat 25 bosses.", 25, 25000, s => s.Stats.Get(GameStats.BossKills)),
             new("first_dungeon", "Fighting", "Delver", "Clear a dungeon.", 1, 1000, s => Clears(s)),
-            new("all_dungeons", "Fighting", "Vault Breaker", "Clear every dungeon.", 12, 50000, s => Clears(s)),
+            new("all_dungeons", "Fighting", "Vault Breaker", "Clear every dungeon.", 12, 50000, s => Clears(s), s => s.Skill?.Dungeons.Count ?? 12),
             new("combat_50", "Fighting", "Veteran", "Reach combat level 50.", 50, 5000, s => CombatManager.CombatLevelFor(s.Skills)),
             new("combat_99", "Fighting", "Warlord", "Reach combat level 99.", 99, 100000, s => CombatManager.CombatLevelFor(s.Skills)),
             new("first_fall", "Fighting", "Back on Your Feet", "Fall in battle once. Everyone does.", 1, 100, s => s.Stats.Get(GameStats.Deaths)),
@@ -145,13 +148,13 @@ namespace Pachari.Game
 
         public Achievements(GameSession session, Action<long> awardGold) { this.session = session; this.awardGold = awardGold; }
 
-        public static long ProgressOf(Achievement achievement, GameSession session) => Math.Min(achievement.Goal, Math.Max(0, achievement.Progress(session)));
+        public static long ProgressOf(Achievement achievement, GameSession session) => Math.Min(achievement.GoalFor(session), Math.Max(0, achievement.Progress(session)));
 
         public void Check()
         {
             var fresh = new List<Achievement>();
             foreach (var achievement in AchievementCatalog.All)
-                if (!earned.Contains(achievement.Id) && achievement.Progress(session) >= achievement.Goal)
+                if (!earned.Contains(achievement.Id) && achievement.Progress(session) >= achievement.GoalFor(session))
                     fresh.Add(achievement);
             bool quiet = !caughtUp;
             caughtUp = true;
