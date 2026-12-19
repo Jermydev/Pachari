@@ -322,6 +322,8 @@ namespace Pachari.Tests
                     earned.Add(dungeon.Id);
                     foreach (var wave in dungeon.Waves) earned.Add(wave.Enemy.Id);
                     if (dungeon.Id == "void_citadel") earned.Add("summit_map");
+                    // Act 4 opens its dungeon by contract: Act 3 has been finished once the Astral Hydra's vault is cleared.
+                    if (dungeon.Id == "starfall_raid") earned.Add(Act4Quests.DungeonOpenRecord);
                 }
                 data.combatRecords = earned.Select(id => new ItemCountEntry { id = id, count = 999 }).ToList();
                 remaining.RemoveAll(open.Contains);

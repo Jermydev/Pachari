@@ -59,6 +59,7 @@ namespace Pachari.Game
             };
 
             Achievements = new Achievements(this, amount => AddGold(amount));
+            Quests.Changed += OpenTheHollowThrone;
         }
 
         /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>
@@ -77,7 +78,16 @@ namespace Pachari.Game
                 achievementClock = 0;
                 achievementsChecked = true;
                 Achievements.Check();
+                OpenTheHollowThrone();
             }
+        }
+
+
+        /// <summary>The Hollow Throne opens once the Act 4 finale has been taken, and stays open after it is filed.</summary>
+        private void OpenTheHollowThrone()
+        {
+            var finale = Quests.GetProgress(Act4Quests.Finale);
+            if (finale != null && (finale.accepted || finale.claimed)) Combat.Note(Act4Quests.DungeonOpenRecord);
         }
 
         private bool IsBoss(SkillDatabase database, string enemyId)
@@ -95,6 +105,7 @@ namespace Pachari.Game
             Bounties.Restore(data, DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);
+            OpenTheHollowThrone();
         }
 
         private void SaveContent(SaveData data)

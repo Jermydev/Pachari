@@ -167,6 +167,8 @@ namespace Pachari.Game
         internal readonly Dictionary<string,long> Records = new();
         /// <summary>How many times this enemy was defeated, or this dungeon cleared.</summary>
         public long DefeatedCount(string id) => Record(id);
+        /// <summary>Notes that a story step has been taken, which some dungeon gates wait for.</summary>
+        public void Note(string key) => Records[key] = 1;
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
         public string Gate(string id)
         {
@@ -190,6 +192,7 @@ namespace Pachari.Game
                 "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
                 "void_citadel" => Need("blackguard", 35, "Blackguards"),
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
+                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Take the final Act 4 contract, The Hollow Throne",
                 _ => ""
             };
 
