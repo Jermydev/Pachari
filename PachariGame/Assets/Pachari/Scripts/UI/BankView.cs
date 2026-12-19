@@ -78,23 +78,28 @@ namespace Pachari.UI
                 var chestItem = database?.FindItem(selectedItemId);
                 if (dungeon != null)
                 {
-                    if (!dungeon.TryOpen(inventory)) return;
+                    if (!dungeon.TryOpen(inventory, out var found)) return;
+                    ShowFinds(dungeon.Chest, new[] { (found.item, found.quantity) });
                 }
                 else if (chestItem != null && chestItem.IsChest)
                 {
                     var found = chestItem.OpenChest(inventory, ChestRandom);
                     if (found.Count == 0) return;
-                    lastChestFinds = $"{chestItem.DisplayName} opened: " +
-                        string.Join(", ", found.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
-                    lastChestId = chestItem.Id;
+                    ShowFinds(chestItem, found);
                 }
                 else return;
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
+            void ShowFinds(ItemDefinition opened, IEnumerable<(ItemDefinition item, int count)> finds)
+            {
+                lastChestFinds = $"{opened.DisplayName} opened: " +
+                    string.Join(", ", finds.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
+                lastChestId = opened.Id;
+            }
             // A new view on the same root must not leave the old buttons behind.
             foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
-            lockButton = MarkButton(root, "Lock", "A locked item can not be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
+            lockButton = MarkButton(root, "Lock", "A locked item cannot be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             sellPanel = root.Q("bank-sell-panel");
             sellChoices = root.Q("bank-sell-choices");
@@ -456,7 +461,7 @@ namespace Pachari.UI
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";
-            if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it can not be sold, traded or given away. Unlock it to sell.";
+            if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it cannot be sold, traded or given away. Unlock it to sell.";
             else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";
             itemInfo.text = info;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;

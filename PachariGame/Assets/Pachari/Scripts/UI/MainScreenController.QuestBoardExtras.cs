@@ -167,7 +167,7 @@ namespace Pachari.UI
             var bounties = currentSession.Bounties;
             questActBanner.text = "DAILY BOUNTIES";
             questCountLabel.text = $"{bounties.ReadyCount} ready";
-            questBoardStatus.text = $"Three small jobs a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
+            questBoardStatus.text = $"Three small bounties a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
                 "Missing a day costs nothing." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
             for (int i = 0; i < DailyBounties.Count; i++)
             {
@@ -231,7 +231,7 @@ namespace Pachari.UI
             var bonusBody = Div("quest-card__body");
             bonusBody.Add(Words("ALL THREE", "quest-card__eyebrow"));
             bonusBody.Add(Words($"Bonus: {bounties.BonusGold:N0} gold", "quest-card__title"));
-            bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three jobs of the day to get it.", "quest-card__description"));
+            bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three bounties of the day to get it.", "quest-card__description"));
             bonus.Add(bonusBody);
             questList.Add(bonus);
         }

@@ -195,12 +195,17 @@ namespace Pachari.Skills
             return total == 100;
         }
 
-        public bool TryOpen(Inventory bank)
+        public bool TryOpen(Inventory bank) => TryOpen(bank, out _);
+
+        /// <summary>Opens one chest into the bank; found says what was in it.</summary>
+        public bool TryOpen(Inventory bank, out CombatLootResult found)
         {
+            found = default;
             if (!CanOpen(bank)) return false;
             var drop = RewardAt(Random.Range(0, 100));
             if (drop == null || !bank.TryRemove(Chest.Id, 1)) return false;
-            if (bank.Add(drop.Item.Id, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1))) return true;
+            found = new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1));
+            if (bank.Add(drop.Item.Id, found.quantity)) return true;
             bank.AddSilently(Chest.Id, 1);
             return false;
         }

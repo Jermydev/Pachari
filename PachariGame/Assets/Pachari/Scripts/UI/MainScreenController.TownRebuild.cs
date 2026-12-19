@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,7 +16,7 @@ namespace Pachari.UI
         private sealed class RebuildRow
         {
             public VisualElement Root, Fill;
-            public Label Name, Amount;
+            public Label Name, Amount, Source;
             public Button Give;
         }
 
@@ -145,6 +146,10 @@ namespace Pachari.UI
                 long have = need.IsGold ? rebuildSession.Gold : rebuildSession.Inventory.Count(need.ItemId);
                 long canGive = Math.Min(left, have);
                 row.Name.text = need.IsGold ? "Gold" : database?.FindItem(need.ItemId)?.DisplayName ?? need.ItemId;
+                var (sourceLine, sourceTip) = need.IsGold ? ("", "") : NeedSource(need.ItemId);
+                row.Source.text = sourceLine;
+                row.Source.tooltip = sourceTip;
+                SetDisplay(row.Source, sourceLine.Length > 0);
                 row.Amount.text = $"{given:N0} / {need.Count:N0}";
                 row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
                 row.Root.EnableInClassList("town-need--done", left == 0);
@@ -159,9 +164,26 @@ namespace Pachari.UI
             town?.SetReservedRight((float.IsNaN(panelWidth) || panelWidth <= 0f ? 340f : panelWidth) + 16f);
         }
 
+        private readonly Dictionary<string, (string, string)> needSources = new();
+
+        /// <summary>Where a needed good comes from, in the item library's own words: a short line, and every source as a tooltip.</summary>
+        private (string, string) NeedSource(string itemId)
+        {
+            if (needSources.TryGetValue(itemId, out var known)) return known;
+            var item = database?.FindItem(itemId);
+            var found = item == null ? null : ItemCatalog.GetVisualProvenance(item, database).FirstOrDefault(g => g.Title == "Found in");
+            var entries = found?.Entries.Where(e => e.Details.Count > 0).ToList();
+            if (entries == null || entries.Count == 0) return needSources[itemId] = ("", "");
+            string Cut(string text) => text.Length > 64 ? text.Substring(0, 61) + "..." : text;
+            string line = Cut($"{entries[0].Name}: {entries[0].Details[0]}");
+            string tip = string.Join("\n", entries.Take(6).Select(e => $"{e.Name}: {e.Details[0]}"));
+            return needSources[itemId] = (line, tip);
+        }
+
         private void AddRebuildRow()
         {
-            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Give = new Button() };
+            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Source = new Label { enableRichText = false }, Give = new Button() };
+            row.Source.AddToClassList("town-need__source");
             row.Root.AddToClassList("town-need");
             row.Name.AddToClassList("town-need__name");
             row.Amount.AddToClassList("town-need__amount");
@@ -177,6 +199,7 @@ namespace Pachari.UI
             track.Add(row.Fill);
             row.Root.Add(line);
             row.Root.Add(track);
+            row.Root.Add(row.Source);
             row.Root.Add(row.Give);
             var captured = row;
             row.Give.clicked += () =>

@@ -23,15 +23,15 @@ namespace Pachari.Editor
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
-        // Boss numbers, measured with the playtest tool at 100 to 120 fights each (level 99 fighter, divine potions).
-        // The old 147 attack every 3.45 seconds was a cliff: one big hit was often more than the auto-potion line (200 life), so
-        // whether the fight was lost came down to a few rolls, and one point of attack moved it from 75% to 10%. Now the boss makes
-        // many small hits (about 80 each, twice a second) that the potions must keep up with, so the speed of the fight and the
-        // guard decide it and one point of attack moves the result by about 20 points at most.
-        // Full level 95 gear: melee 48%, mage 46%, archer 98%. Level 90 gear: melee 3%, mage 45%, archer 94%.
-        public static int BossHealth = 8000, BossAttack = 55, BossArmour = 55, BossWard = 65;
-        public static float BossInterval = 0.48f;
-        public static CombatDamageType BossType = CombatDamageType.Magic;
+        // Boss numbers, measured with the playtest tool at 100 fights each (level 99 fighter, divine potions).
+        // The first version (147 attack every 3.45 seconds) was a cliff: one hit was often more than the auto-potion line (200 life),
+        // so one point of attack moved melee from 75% to 10%. Now it makes smaller hits (about 160 each, every 1.2 seconds).
+        // It is weak to melee and resists ranged: archers take less from every hit (the guard rules) so they needed that help, and still
+        // win far more often than the others. Full level 95 crafted set with the diamond necklace (60 fights each): melee 58%, mage 53%, archer 100%.
+        // Level 90 gear: melee 7%, mage 43%, archer 86%. Cloth and leather guard barely differs between tiers, so only melee drops much.
+        public static int BossHealth = 8000, BossAttack = 132, BossArmour = 55, BossWard = 85;
+        public static float BossInterval = 1.2f;
+        public static CombatDamageType BossType = CombatDamageType.Magic, BossWeakness = CombatDamageType.Melee, BossResistance = CombatDamageType.Ranged;
 
         [MenuItem("Pachari/Generate Act 4 Content")]
         public static void Generate()
@@ -60,7 +60,7 @@ namespace Pachari.Editor
             var portrait = BossPortrait();
             var sentinel = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "star_sentinel");
             var boss = new CombatEnemyDefinition(BossId, "The Hollow Sovereign", 99, BossHealth, BossAttack, BossArmour, BossWard,
-                BossType, CombatDamageType.Ranged, BossType, BossInterval, 90000, portrait, null, true);
+                BossType, BossWeakness, BossResistance, BossInterval, 90000, portrait, null, true);
             var drops = new[]
             {
                 new CombatDropDefinition(items["starfall_core"], 46, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),

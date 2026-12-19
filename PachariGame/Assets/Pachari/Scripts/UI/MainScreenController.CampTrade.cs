@@ -16,7 +16,7 @@ namespace Pachari.UI
     {
         private TradeSync tradeLink;
         private VisualElement tradeRow, tradeWindow, tradeBankList, tradeMineList, tradeTheirList;
-        private Label tradeTitle, tradeStatus, tradeFeeLabel, tradeGoldNote;
+        private Label tradeTitle, tradeStatus, tradeFeeLabel, tradeGoldNote, tradeProblem;
         private TextField tradeGoldField;
         private Button tradeAccept, tradeYes, tradeNo, tradeCancel;
         private bool tradeDirty;
@@ -33,11 +33,11 @@ namespace Pachari.UI
             tradeWindow = new VisualElement { name = "camp-trade-window" };
             tradeWindow.AddToClassList("camp-trade");
             tradeWindow.style.display = DisplayStyle.None;
-            var card = new VisualElement();
+            var card = new VisualElement { name = "camp-trade-card" };
             card.AddToClassList("camp-trade__card");
-            tradeTitle = new Label();
+            tradeTitle = new Label { enableRichText = false };
             tradeTitle.AddToClassList("camp-trade__title");
-            tradeStatus = new Label();
+            tradeStatus = new Label { enableRichText = false };
             tradeStatus.AddToClassList("camp-trade__status");
 
             var columns = new VisualElement();
@@ -46,6 +46,8 @@ namespace Pachari.UI
             var filter = new TextField { value = "" };
             filter.AddToClassList("camp-trade__filter");
             filter.tooltip = "Type to find an item";
+            filter.textEdition.placeholder = "Find an item";
+            filter.textEdition.hidePlaceholderOnFocus = true;
             filter.RegisterValueChangedCallback(e => { tradeBankFilter = e.newValue ?? ""; RefreshCampTrade(); });
             bank.Insert(1, filter);
             var mine = Column("YOU GIVE", out tradeMineList);
@@ -54,18 +56,22 @@ namespace Pachari.UI
 
             var goldRow = new VisualElement();
             goldRow.AddToClassList("camp-trade__gold");
-            goldRow.Add(new Label("Gold you give") { name = "camp-trade-gold-label" });
-            tradeGoldField = new TextField { value = "0" };
+            var goldLabel = new Label("Gold you give") { name = "camp-trade-gold-label" };
+            goldLabel.AddToClassList("camp-trade__gold-label");
+            goldRow.Add(goldLabel);
+            tradeGoldField = new TextField { value = "0", name = "camp-trade-gold" };
             tradeGoldField.AddToClassList("camp-trade__gold-field");
             tradeGoldField.RegisterCallback<FocusOutEvent>(_ => ApplyTradeGold());
             tradeGoldField.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) ApplyTradeGold(); });
-            tradeGoldNote = new Label();
+            tradeGoldNote = new Label { enableRichText = false };
             tradeGoldNote.AddToClassList("camp-trade__note");
             goldRow.Add(tradeGoldField);
             goldRow.Add(tradeGoldNote);
 
-            tradeFeeLabel = new Label();
+            tradeFeeLabel = new Label { enableRichText = false };
             tradeFeeLabel.AddToClassList("camp-trade__note");
+            tradeProblem = new Label { enableRichText = false };
+            tradeProblem.AddToClassList("camp-trade__problem");
             var buttons = new VisualElement();
             buttons.AddToClassList("camp-trade__buttons");
             tradeYes = new Button(() => tradeLink?.Reply(true)) { text = "Trade" };
@@ -79,7 +85,7 @@ namespace Pachari.UI
             }
             tradeAccept.AddToClassList("button--primary");
 
-            foreach (var part in new VisualElement[] { tradeTitle, tradeStatus, columns, goldRow, tradeFeeLabel, buttons })
+            foreach (var part in new VisualElement[] { tradeTitle, tradeStatus, columns, goldRow, tradeFeeLabel, tradeProblem, buttons })
                 card.Add(part);
             tradeWindow.Add(card);
             root.Add(tradeWindow);
@@ -133,7 +139,10 @@ namespace Pachari.UI
         private void MarkTradeDirty() => tradeDirty = true;
         private void OnTradeBankChanged(string id, long count) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
         private void OnTradeGoldChanged(long gold) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
-        private void OnTradeNotice(string text) => ShowNotice(text);
+        private void OnTradeNotice(string text) => ShowNotice(PlainNames(text));
+
+        /// <summary>Other players choose their names: take out the marks that would be read as text tags.</summary>
+        private static string PlainNames(string text) => text?.Replace("<", "").Replace(">", "");
 
         private void ApplyTradeGold()
         {
@@ -172,7 +181,7 @@ namespace Pachari.UI
                 foreach (var mate in lobbyMates)
                 {
                     ulong id = mate.Id;
-                    var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name };
+                    var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name, enableRichText = false }; // names come from other players
                     button.AddToClassList("button");
                     button.SetEnabled(sync.CanTrade);
                     tradeRow.Add(button);
@@ -190,7 +199,9 @@ namespace Pachari.UI
             SetDisplay(tradeAccept, stage == TradeStage.Open);
             SetDisplay(tradeCancel, stage != TradeStage.Asked);
             SetDisplay(tradeFeeLabel, stage == TradeStage.Open);
-            foreach (var column in new[] { tradeBankList, tradeMineList, tradeTheirList }) SetDisplay(column.parent, stage == TradeStage.Open);
+            SetDisplay(tradeBankList.parent.parent, stage == TradeStage.Open); // the row of three columns
+            SetDisplay(tradeProblem, false);
+            tradeWindow.Q("camp-trade-card").EnableInClassList("camp-trade__card--small", stage != TradeStage.Open);
             SetDisplay(tradeGoldField.parent, stage == TradeStage.Open);
             if (stage == TradeStage.Asking) { tradeStatus.text = $"Waiting for {sync.PartnerName} to answer..."; return; }
             if (stage == TradeStage.Asked) { tradeStatus.text = $"{sync.PartnerName} wants to trade with you."; return; }
@@ -213,7 +224,10 @@ namespace Pachari.UI
                 : "No fee when you only get gold.";
             tradeAccept.text = sync.MyAccepted ? "Take back" : "Accept";
             tradeAccept.SetEnabled(sync.MyAccepted || sync.WhyNotAccept() == null);
-            tradeAccept.tooltip = sync.MyAccepted ? "" : sync.WhyNotAccept() ?? "";
+            string why = sync.MyAccepted ? null : sync.WhyNotAccept();
+            tradeAccept.tooltip = why ?? "";
+            tradeProblem.text = why ?? ""; // said in words, not only when hovering
+            SetDisplay(tradeProblem, why != null);
         }
 
         private void FillBank(TradeSync sync, bool locked)
@@ -229,9 +243,11 @@ namespace Pachari.UI
                 .Take(120);
             foreach (var (id, name, count) in rows)
             {
-                var row = TradeRow($"{name}  x{count:N0}");
-                var one = TradeSmall("+1", () => sync.SetItem(id, sync.Mine.Items.TryGetValue(id, out long n) ? n + 1 : 1), !locked);
-                var all = TradeSmall("All", () => sync.SetItem(id, (sync.Mine.Items.TryGetValue(id, out long n) ? n : 0) + count), !locked);
+                bool itemLocked = TradeRules.IsItemLocked(currentSession, id); // locked in the bank: cannot be given
+                var row = TradeRow(itemLocked ? $"{name}  x{count:N0}  (locked)" : $"{name}  x{count:N0}");
+                if (itemLocked) row.AddToClassList("camp-trade__row--locked");
+                var one = TradeSmall("+1", () => sync.SetItem(id, sync.Mine.Items.TryGetValue(id, out long n) ? n + 1 : 1), !locked && !itemLocked);
+                var all = TradeSmall("All", () => sync.SetItem(id, (sync.Mine.Items.TryGetValue(id, out long n) ? n : 0) + count), !locked && !itemLocked);
                 row.Add(one); row.Add(all);
                 tradeBankList.Add(row);
             }
@@ -240,6 +256,7 @@ namespace Pachari.UI
         private void FillOffer(VisualElement list, TradeOffer offer, bool editable, bool locked)
         {
             list.Clear();
+            if (offer.Gold > 0) list.Add(TradeRow($"Gold  {offer.Gold:N0}"));
             foreach (var pair in offer.Items)
             {
                 string id = pair.Key;
@@ -247,7 +264,12 @@ namespace Pachari.UI
                 if (editable) row.Add(TradeSmall("Remove", () => tradeLink.SetItem(id, 0), !locked));
                 list.Add(row);
             }
-            if (offer.Items.Count == 0 && offer.Gold == 0) list.Add(new Label("Nothing yet") { name = "camp-trade-empty" });
+            if (offer.Items.Count == 0 && offer.Gold == 0)
+            {
+                var empty = new Label("Nothing yet") { name = "camp-trade-empty" };
+                empty.AddToClassList("camp-trade__empty");
+                list.Add(empty);
+            }
         }
 
         private static VisualElement TradeRow(string text)

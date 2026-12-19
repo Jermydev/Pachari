@@ -82,7 +82,7 @@ namespace Pachari.UI
             var tabs = RecordElement(panel, new VisualElement(), "tabs");
             foreach (var tab in new[] { "skills", "items", "monsters", "quests", "pets", "stats" })
             {
-                string name = tab == "stats" ? "Statistics" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
+                string name = tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
                 button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills"));
             }
@@ -152,11 +152,11 @@ namespace Pachari.UI
                     break;
                 }
                 case "pets":
-                    heading.text = "Skill pets";
-                    count.text = "Coming soon";
+                    heading.text = "Companions";
+                    count.text = $"{currentSession.Companions.FoundCount} / {Pachari.Game.CompanionCatalog.All.Count} found";
                     bar.style.display = DisplayStyle.None;
                     foreach (var skill in skills)
-                        RecordRow(list, skill.DisplayName, "Pet slot", "Coming soon", skill.Icon, true);
+                        RecordRow(list, Pachari.Game.CompanionCatalog.ForSkill(skill.Id)?.Name ?? skill.DisplayName, Pachari.Game.CompanionCatalog.ForSkill(skill.Id)?.Kind ?? "No companion", currentSession.Companions.Has("pet." + skill.Id) ? "Found" : "Unseen", skill.Icon, !currentSession.Companions.Has("pet." + skill.Id));
                     break;
                 case "stats":
                     heading.text = currentSession.ProfileName;
@@ -165,7 +165,7 @@ namespace Pachari.UI
                     int days = Math.Max(0, (DateTime.UtcNow - currentSession.CreatedUtc).Days);
                     RecordRow(list, "Profile age", "Created " + currentSession.CreatedUtc.ToLocalTime().ToString("d"),
                         days == 1 ? "1 day" : $"{days:N0} days");
-                    RecordRow(list, "Playtime", "Time tracking began with this update.", RecordTime(stats.PlaytimeSeconds));
+                    RecordRow(list, "Playtime", "Counted from the update that added this.", RecordTime(stats.PlaytimeSeconds));
                     RecordRow(list, "Online skill time", "Skills can run at the same time.", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OnlineSeconds)));
                     RecordRow(list, "Offline skill time", "Skills can run at the same time.", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OfflineSeconds)));
                     RecordRow(list, "Actions completed", "", skills.Sum(s => stats.ForSkill(s.Id).ActionsCompleted).ToString("N0"));
@@ -181,7 +181,7 @@ namespace Pachari.UI
                     long experience = playerSkills.GetXp(selectedSkill.Id);
                     count.text = $"{experience:N0} XP   /   {XpPercent(experience):0.0}% to max";
                     fill.style.width = Length.Percent(XpPercent(experience));
-                    RecordRow(list, "Online time", "Time tracking began with this update.", RecordTime(detail.OnlineSeconds));
+                    RecordRow(list, "Online time", "Counted from the update that added this.", RecordTime(detail.OnlineSeconds));
                     RecordRow(list, "Offline time", "", RecordTime(detail.OfflineSeconds));
                     RecordRow(list, "Actions completed", "", detail.ActionsCompleted.ToString("N0"));
                     RecordSkillItems(list, selectedSkill, detail.FoundItemIds);

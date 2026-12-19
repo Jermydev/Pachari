@@ -12,9 +12,9 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const int ChatLinesShown = 7;
         private ChatSync chatLink;
-        private VisualElement chatPanel, chatLog, chatMutes;
+        private VisualElement chatPanel, chatMutes;
+        private ScrollView chatLog;
         private TextField chatField;
         private bool chatDirty;
 
@@ -25,11 +25,11 @@ namespace Pachari.UI
             campView.Q("camp-chat")?.RemoveFromHierarchy();
             chatPanel = new VisualElement { name = "camp-chat" };
             chatPanel.AddToClassList("camp-chat");
-            chatLog = new VisualElement();
+            chatLog = new ScrollView(ScrollViewMode.Vertical); // all the kept lines, newest at the bottom
             chatLog.AddToClassList("camp-chat__log");
             var input = new VisualElement();
             input.AddToClassList("camp-chat__input");
-            chatField = new TextField { maxLength = CampChat.MaxLength, value = "" };
+            chatField = new TextField { maxLength = CampChat.MaxLength, value = "", name = "camp-chat-field" };
             chatField.AddToClassList("camp-chat__field");
             chatField.tooltip = "Say something to the camp. Press Enter to send.";
             chatField.RegisterCallback<KeyDownEvent>(e =>
@@ -84,7 +84,7 @@ namespace Pachari.UI
         }
 
         private void MarkChatDirty() => chatDirty = true;
-        private void OnChatNotice(string text) => ShowNotice(text, false);
+        private void OnChatNotice(string text) => ShowNotice(PlainNames(text), false);
 
         private void OnChatReaction(ulong from, string reaction)
         {
@@ -113,9 +113,10 @@ namespace Pachari.UI
             SetDisplay(chatPanel, show);
             if (!show) return;
 
-            chatLog.Clear();
+            chatLog.contentContainer.Clear();
+            bool atEnd = chatLog.verticalScroller.value >= chatLog.verticalScroller.highValue - 2;
             var history = sync.History;
-            for (int i = Mathf.Max(0, history.Count - ChatLinesShown); i < history.Count; i++)
+            for (int i = 0; i < history.Count; i++)
             {
                 var line = history[i];
                 var row = new VisualElement();
@@ -137,13 +138,15 @@ namespace Pachari.UI
                 chatLog.Add(hint);
             }
 
+            if (atEnd) chatLog.schedule.Execute(() => chatLog.verticalScroller.value = chatLog.verticalScroller.highValue).StartingIn(60);
+
             chatMutes.Clear();
             if (tradeLink != null)
                 foreach (var mate in tradeLink.Campmates())
                 {
                     ulong id = mate.Id;
                     bool muted = sync.IsMuted(id);
-                    var button = new Button(() => chatLink?.SetMuted(id, !chatLink.IsMuted(id))) { text = (muted ? "Unmute " : "Mute ") + mate.Name };
+                    var button = new Button(() => chatLink?.SetMuted(id, !chatLink.IsMuted(id))) { text = (muted ? "Unmute " : "Mute ") + mate.Name, enableRichText = false };
                     button.AddToClassList("button");
                     button.AddToClassList("camp-chat__reaction");
                     chatMutes.Add(button);
