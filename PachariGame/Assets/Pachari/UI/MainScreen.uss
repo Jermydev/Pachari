@@ -7340,3 +7340,10 @@
 .dungeon-view .dungeon-card--locked .combat-region__level {
     color: rgb(255, 145, 134);
 }
+/* Shop upgrades: each need on its own line, green when you have it and red when you do not. */
+.shop-offer__need { font-size: 13px; white-space: normal; margin-left: 8px; }
+.shop-offer__need--met { color: rgb(150, 205, 150); }
+.shop-offer__need--missing { color: rgb(240, 130, 118); -unity-font-style: bold; }
+/* Potion packs: three buttons stacked, one per pack size. */
+.shop-offer__packs { flex-direction: column; justify-content: center; }
+.shop-offer__pack-button { margin: 2px 0; min-width: 190px; }

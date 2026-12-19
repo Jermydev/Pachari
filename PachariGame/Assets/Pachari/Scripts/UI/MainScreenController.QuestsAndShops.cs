@@ -351,23 +351,43 @@ namespace Pachari.UI
 
                 bool alreadyOwned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(e => e.itemId == offer.Item.Id));
                 bool canBuy = !alreadyOwned && currentSession.Gold >= offer.GoldCost && inventory.CanAdd(offer.Item.Id);
+                bool isPotionPack = string.Equals(offer.Category, ShopCatalog.PotionsCategory, StringComparison.Ordinal);
                 var button = new Button(() => BuyShopOffer(offer));
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("shop-offer__button");
                 button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {offer.GoldCost} gold" : "Bank full";
                 button.SetEnabled(canBuy);
-                row.Add(button);
+                if (isPotionPack && !alreadyOwned)
+                {
+                    // Packs of 1, 5 or 20 at once; a size you cannot afford is greyed out.
+                    var packs = new VisualElement();
+                    packs.AddToClassList("shop-offer__packs");
+                    foreach (int count in PackChoices)
+                    {
+                        int packCount = count;
+                        var pack = new Button(() => BuyShopOffer(offer, packCount)) { text = $"{packCount} {(packCount == 1 ? "pack" : "packs")} · {(long)offer.GoldCost * packCount:N0} gold" };
+                        pack.AddToClassList("button");
+                        pack.AddToClassList("button--primary");
+                        pack.AddToClassList("shop-offer__pack-button");
+                        pack.SetEnabled(currentSession.Gold >= (long)offer.GoldCost * packCount && inventory.CanAdd(offer.Item.Id));
+                        packs.Add(pack);
+                    }
+                    row.Add(packs);
+                }
+                else row.Add(button);
                 RegisterItemTooltip(row, offer.Item);
                 shopList.Add(row);
             }
         }
 
-        private void BuyShopOffer(ShopOffer offer)
+        private static readonly int[] PackChoices = { 1, 5, 20 };
+
+        private void BuyShopOffer(ShopOffer offer, int packs = 1)
         {
             if (offer == null || currentSession == null) return;
-            bool bought = currentSession.BuyShopOffer(offer.Item.Id, 1, database);
-            shopStatus.text = bought ? $"Bought {offer.UnitsPerPurchase} × {offer.Item.DisplayName}." : "Cannot buy that offer: check your gold and bank space.";
+            bool bought = currentSession.BuyShopOffer(offer.Item.Id, packs, database);
+            shopStatus.text = bought ? $"Bought {offer.UnitsPerPurchase * packs} × {offer.Item.DisplayName}." : "Cannot buy that offer: check your gold and bank space.";
             RefreshShopView();
         }
 
