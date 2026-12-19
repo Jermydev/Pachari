@@ -1654,7 +1654,8 @@ namespace Pachari.UI
             if (!runner.HasRoomFor(action)) { OnBankFull(action); return; }
             if (!runner.HasMaterials(action))
             {
-                ShowNotice($"Need {FormatIngredients(action, false)}");
+                string locked = runner.LockedMaterial(action);
+                ShowNotice(locked != null ? TradeRules.LockedMessage(locked) : $"Need {FormatIngredients(action, false)}");
                 return;
             }
             runner.TryStart(action);
@@ -1665,7 +1666,11 @@ namespace Pachari.UI
             string item = action.Item != null ? action.Item.DisplayName : action.DisplayName;
             ShowNotice($"Bank full: no free slot for {item}");
         }
-        private void OnMaterialsMissing(SkillAction action) => ShowNotice($"Out of materials for {action.DisplayName}");
+        private void OnMaterialsMissing(SkillAction action)
+        {
+            string locked = runner.LockedMaterial(action);
+            ShowNotice(locked != null ? TradeRules.LockedMessage(locked) : $"Out of materials for {action.DisplayName}");
+        }
         private void OnToolMissing(SkillAction action) => ShowNotice($"{action.DisplayName} needs {ToolNeeded(action)} in the Tool slot");
         private void OnToolSwapped(SkillAction action) => ShowNotice($"Rod swapped: stopped fishing at {action.DisplayName}. Start again to fish with the new rod.");
 

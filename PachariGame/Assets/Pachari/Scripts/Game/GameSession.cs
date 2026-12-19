@@ -437,7 +437,7 @@ namespace Pachari.Game
         public bool ConsumeFood(string itemId, SkillDatabase database)
         {
             var food = database != null ? database.FindItem(itemId) : null;
-            if (food == null || !food.HasSkillBuff || Inventory.Count(itemId) <= 0 || !Inventory.TryRemove(itemId, 1)) return false;
+            if (food == null || !food.HasSkillBuff || Inventory.Count(itemId) <= 0 || Inventory.IsLocked(itemId) || !Inventory.TryRemove(itemId, 1)) return false; // a locked meal is never eaten without asking
             FoodBuffSkillId = food.SkillBuffSkillId;
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
