@@ -101,28 +101,100 @@ namespace Pachari.Editor
                     Material(ClothId(fabric), $"{fabric} Cloth", plantValue * 4), ClothCategory, 1,
                     need(ThreadId(fabric), threadName, 2));
 
-                float tier = PachariSetup.TierPosition(armourLevel);
-                foreach (var (piece, slot, cloth, xpHalves) in ClothPieces)
-                {
-                    string id = ClothArmourId(fabric, piece), name = $"{fabric} {piece}";
-                    bool robe = slot == EquipmentSlot.Chest;
-                    // The lightest armour: less guard than leather, but its power strengthens spells.
-                    int guard = 1 + Mathf.RoundToInt(tier * 1.4f) + (robe ? 1 : 0);
-                    int power = 1 + Mathf.RoundToInt(tier * .9f) + (robe ? 1 : 0);
-                    int value = 6 + Mathf.RoundToInt(tier * 8) + cloth * 2;
-                    var armour = GetGear(id, name, "defence", slot, 2 + armourLevel / 20, 1 + armourLevel / 30, 0, value, itemIndex);
-                    armour.EditorSetRequiredSkillLevel(armourLevel);
-                    armour.EditorSetCombatStats(power, guard);
-                    armour.EditorSetValue(value);
-                    EditorUtility.SetDirty(armour);
-                    var materials = new List<RecipeIngredient> { need(ClothId(fabric), $"{fabric} Cloth", cloth) };
-                    // The finest robe is trimmed with silk from the Abyss Weaver.
-                    if (robe && fabric == "Starsilk" && itemIndex.TryGetValue("rift_silk", out var riftSilk))
-                        materials.Add(new RecipeIngredient(riftSilk, 2));
-                    action(weaving, $"weaving.{id}", $"Sew {name}", OutfitLevel(armourLevel, armour.EquipmentSlot),
-                        Mathf.RoundToInt(CraftXpAt(tier) * xpHalves / 2f), armour, "Armor", 1, materials.ToArray());
-                }
+                SewClothSet(weaving, itemIndex, action, need, fabric, armourLevel);
             }
+            BuildWorldweave(weaving, itemIndex, item, action, need);
+        }
+
+        /// <summary>The four pieces of a cloth set: hood, shoes, leggings and robe, sewn from the fabric's cloth.</summary>
+        private static void SewClothSet(SkillDefinition weaving, Dictionary<string, ItemDefinition> itemIndex,
+            CraftAction action, IngredientFactory need, string fabric, int armourLevel)
+        {
+            float tier = ClothTier(armourLevel);
+            foreach (var (piece, slot, cloth, xpHalves) in ClothPieces)
+            {
+                string id = ClothArmourId(fabric, piece), name = $"{fabric} {piece}";
+                bool robe = slot == EquipmentSlot.Chest;
+                // The lightest armour: less guard than leather, but its power strengthens spells.
+                int guard = 1 + Mathf.RoundToInt(tier * 1.4f) + (robe ? 1 : 0);
+                int power = 1 + Mathf.RoundToInt(tier * .9f) + (robe ? 1 : 0);
+                int value = 6 + Mathf.RoundToInt(tier * 8) + cloth * 2;
+                var armour = GetGear(id, name, "defence", slot, 2 + armourLevel / 20, 1 + armourLevel / 30, 0, value, itemIndex);
+                armour.EditorSetRequiredSkillLevel(armourLevel);
+                armour.EditorSetCombatStats(power, guard);
+                armour.EditorSetValue(value);
+                EditorUtility.SetDirty(armour);
+                var materials = new List<RecipeIngredient> { need(ClothId(fabric), $"{fabric} Cloth", cloth) };
+                // The finest robes are trimmed with silk from the Abyss Weaver.
+                if (robe && (fabric == "Starsilk" || fabric == WorldweaveFabric) && itemIndex.TryGetValue("rift_silk", out var riftSilk))
+                    materials.Add(new RecipeIngredient(riftSilk, 2));
+                action(weaving, $"weaving.{id}", $"Sew {name}", OutfitLevel(armourLevel, armour.EquipmentSlot),
+                    Mathf.RoundToInt(CraftXpAt(tier) * xpHalves / 2f), armour, "Armor", 1, materials.ToArray());
+            }
+        }
+
+        public const string WorldweaveFabric = "Worldweave";
+        public const int WorldweaveLevel = 95;
+
+        /// <summary>How far up the stat curve a set sits. Level 95 is one step above the last tier (90), as Worldheart is above Aetherite.</summary>
+        private static float ClothTier(int armourLevel) => PachariSetup.TierPosition(armourLevel) + (armourLevel >= WorldweaveLevel ? 1f : 0f);
+
+        /// <summary>
+        /// The Mage's level 95 set, to match the Knight's Worldheart and the Ranger's Thunderbird. It has no plant
+        /// of its own: its cloth is woven from the top thread (Starsilk) and a Worldheart bar.
+        /// </summary>
+        private static void BuildWorldweave(SkillDefinition weaving, Dictionary<string, ItemDefinition> itemIndex,
+            ItemFactory item, CraftAction action, IngredientFactory need)
+        {
+            int craftXp = Mathf.RoundToInt(CraftXpAt(ClothTier(WorldweaveLevel)));
+            var cloth = item(ClothId(WorldweaveFabric), $"{WorldweaveFabric} Cloth", PachariSetup.GatheringValueAt(WorldweaveLevel) * 4);
+            cloth.EditorSetValue(PachariSetup.GatheringValueAt(WorldweaveLevel) * 4);
+            EditorUtility.SetDirty(cloth);
+            action(weaving, $"weaving.{ClothId(WorldweaveFabric)}", $"Weave {WorldweaveFabric} Cloth", WorldweaveLevel, craftXp,
+                cloth, ClothCategory, 1, need(ThreadId("Starsilk"), "Starsilk Thread", 2), need("worldheart_bar", "Worldheart Bar"));
+            SewClothSet(weaving, itemIndex, action, need, WorldweaveFabric, WorldweaveLevel);
+        }
+
+        /// <summary>
+        /// Adds only the Worldweave cloth and set to Weaving, leaving every other recipe and item as it is
+        /// (the full generator below would rebuild everything).
+        /// </summary>
+        [MenuItem("Pachari/Generate Worldweave Set")]
+        public static void GenerateWorldweave()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            var weaving = database != null ? database.Skills.SingleOrDefault(s => s != null && s.Id == "weaving") : null;
+            if (weaving == null) { Debug.LogError("Generate Weaving first."); return; }
+            var items = AssetDatabase.FindAssets("t:ItemDefinition", new[] { ItemsRoot, GearRoot })
+                .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ItemDefinition>)
+                .Where(i => i != null).GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First());
+            var known = new HashSet<string>(items.Keys);
+            var recipes = new List<SkillAction>();
+            ItemDefinition Item(string id, string name, int value = 1) => GetItem(id, name, value, items);
+            RecipeIngredient Need(string id, string name, int count = 1) => new(Item(id, name), count);
+            SkillAction Action(SkillDefinition owner, string id, string name, int level, int xp, ItemDefinition output,
+                string category, int quantity = 1, params RecipeIngredient[] ingredients)
+            {
+                var result = GetAction(owner, id, name, level, PachariSetup.ActionSeconds, xp, output, ingredients, null, 0, quantity);
+                result.EditorSetBalance(level, PachariSetup.ActionSeconds, xp);
+                result.EditorSetCategory(category);
+                recipes.Add(result);
+                return result;
+            }
+            BuildWorldweave(weaving, items, Item, Action, Need);
+            var ids = new HashSet<string>(recipes.Select(r => r.Id));
+            weaving.EditorSetActions(weaving.Actions.Where(a => a != null && !ids.Contains(a.Id)).Concat(recipes)
+                .OrderBy(a => CraftCategoryOrder(weaving.Id, a.Category)).ThenBy(a => a.RequiredLevel).ThenBy(a => a.DisplayName).ToList());
+            EditorUtility.SetDirty(weaving);
+            foreach (var made in items.Values.Where(i => !known.Contains(i.Id))) EnsureItemIcon(made);
+            database.EditorSetCombatContent(database.EditorCatalog.Where(i => i != null)
+                .Concat(recipes.Select(a => a.Item)).Distinct().ToList(), database.CombatAreas, database.Dungeons,
+                database.CombatBackdrop, database.DungeonBackdrop);
+            EditorUtility.SetDirty(database);
+            Pachari.Editor.EconomyPricing.Apply(database);
+            AssetDatabase.SaveAssets();
+            database.ClearIndex();
+            Debug.Log($"The Worldweave set is ready: {recipes.Count} recipes.");
         }
 
         /// <summary>
