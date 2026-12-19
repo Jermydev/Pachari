@@ -5388,9 +5388,9 @@
 /* Skill progress is shown on demand beside the hovered skill instead of taking permanent header space. */
 .skill-hover-tooltip {
     position: absolute;
-    width: 264px;
-    min-height: 96px;
-    padding: 9px 11px;
+    width: 352px;
+    min-height: 154px;
+    padding: 13px 16px;
     flex-direction: column;
     background-color: rgba(14, 18, 22, 0.98);
     border-width: 1px;
@@ -5406,8 +5406,8 @@
     margin-bottom: 6px;
 }
 .skill-hover-tooltip__icon {
-    width: 30px;
-    height: 30px;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
     margin-right: 9px;
 }
@@ -5417,19 +5417,25 @@
 }
 .skill-hover-tooltip__name {
     color: rgb(239, 221, 184);
-    font-size: 14px;
+    font-size: 20px;
     -unity-font-style: bold;
     white-space: normal;
 }
 .skill-hover-tooltip__level {
     color: rgb(165, 173, 176);
-    font-size: 10px;
+    font-size: 13px;
     -unity-font-style: bold;
     letter-spacing: 1px;
 }
+.skill-hover-tooltip__xp {
+    font-size: 17px;
+    color: rgb(241, 212, 147);
+    -unity-font-style: bold;
+    white-space: normal;
+}
 .skill-hover-tooltip__remaining {
     color: rgb(223, 226, 214);
-    font-size: 12px;
+    font-size: 15px;
     white-space: normal;
     margin-bottom: 5px;
 }
@@ -5441,7 +5447,8 @@
     color: rgb(214, 186, 112);
 }
 .skill-hover-tooltip__track {
-    height: 5px;
+    height: 9px;
+    margin: 5px 3px 7px 3px;
     flex-shrink: 0;
     background-color: rgb(49, 55, 62);
     border-radius: 3px;
@@ -5450,7 +5457,7 @@
 .skill-hover-tooltip__fill {
     width: 0%;
     height: 100%;
-    background-color: rgb(214, 186, 112);
+    background-color: rgb(63, 201, 174);
     border-radius: 3px;
 }
 /* Settings remain in the same header popover and scroll on shorter windows. */

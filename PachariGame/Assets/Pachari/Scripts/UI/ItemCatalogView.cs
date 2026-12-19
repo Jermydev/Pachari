@@ -237,7 +237,7 @@ namespace Pachari.UI
             tile.tooltip = item.DisplayName;
             tile.RegisterCallback<ClickEvent>(_ => OpenPopup(entry));
             tile.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, tile), TrickleDown.TrickleDown);
-            tile.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+            tile.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
             return tile;
         }
 

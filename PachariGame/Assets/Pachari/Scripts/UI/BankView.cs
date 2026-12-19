@@ -141,13 +141,13 @@ namespace Pachari.UI
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);
                 view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
-                view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index), TrickleDown.TrickleDown);
+                view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index));
                 view.Root.RegisterCallback<PointerLeaveEvent>(_ =>
                 {
                     if (hoveredIndex != index) return;
                     hoveredIndex = null;
                     itemHoverEnded?.Invoke();
-                }, TrickleDown.TrickleDown);
+                });
                 grid.Add(view.Root);
                 slotViews.Add(view);
             }

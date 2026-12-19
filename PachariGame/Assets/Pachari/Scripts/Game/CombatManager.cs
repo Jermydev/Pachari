@@ -70,7 +70,8 @@ namespace Pachari.Game
         private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
         public bool ShieldEquipped => EquippedShield?.EquipmentSkillId == "defence" && EquippedShield.EquipmentSlot == EquipmentSlot.Tool;
         private bool Guarding => IsGuarded(ActiveSkillId);
-        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 5 + EquippedGuard / 2 + (Guarding ? 8 : 0) + (ShieldEquipped ? 4 : 0), 5, 50);
+        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 4 + EquippedGuard / 2 +
+            (Guarding ? 10 : 0) + (ShieldEquipped ? 6 : 0), 5, 55);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
@@ -106,8 +107,14 @@ namespace Pachari.Game
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
         private SmithingArmourSet WornSet => SetFor(ActiveSkillId);
 
-        public int EquipLevel(string owner, ItemDefinition item) =>
-            owner == "combat" ? CombatLevel : skills.GetLevel(item.ArmourStyle != null ? item.EquipmentSkillId : owner);
+        public static string EquipmentLevelSkill(string owner, ItemDefinition item) =>
+            item?.ArmourStyle != null || item?.EquipmentSkillId == "defence" ? "defence" : owner;
+
+        public int EquipLevel(string owner, ItemDefinition item)
+        {
+            string levelSkill = EquipmentLevelSkill(owner, item);
+            return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
+        }
 
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
@@ -165,27 +172,24 @@ namespace Pachari.Game
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
         /// <summary>Approximate sustained defeat rate against the current enemy, assuming the player stays active.</summary>
-        public double EstimatedKillsPerHour
-        {
-            get
-            {
-                if (!IsActive || CurrentEnemy == null) return 0;
-                int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
-                return 3600.0 / (hitsToDefeat * PlayerAttackInterval + EnemyRespawnDelaySeconds);
-            }
-        }
+        public double EstimatedKillsPerHour => IsActive && CurrentEnemy != null
+            ? 3600.0 / (EstimatedFightSeconds + EnemyRespawnDelaySeconds)
+            : 0;
+
+        private float EstimatedFightSeconds =>
+            Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage())) * PlayerAttackInterval;
 
         /// <summary>Approximate current combat XP rate, including the same bonuses used by the combat loop.</summary>
         public double EstimatedXpPerHour(string skillId)
         {
             if (!IsActive || CurrentEnemy == null) return 0;
-            // Defence earns XP from each blow taken and from each defeat, as in Tick and OnEnemyDefeated.
             if (skillId == "defence")
             {
                 int defenceBonus = CombatXpBonusFor("defence");
-                double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), defenceBonus);
-                double perDefeat = BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), defenceBonus);
-                return perBlow * 3600.0 / CurrentEnemy.AttackInterval + perDefeat * EstimatedKillsPerHour;
+                int attacksBeforeDefeat = Mathf.Max(0, Mathf.CeilToInt(EstimatedFightSeconds / CurrentEnemy.AttackInterval) - 1);
+                long perAttack = BoostXp(DefenceXpPerEnemyAttack, defenceBonus);
+                long perDefeat = BoostXp(DefenceXpPerDefeat, defenceBonus);
+                return (perAttack * attacksBeforeDefeat + perDefeat) * EstimatedKillsPerHour;
             }
             if (skillId != ActiveSkillId) return 0;
             int bonus = CombatXpBonusPercent;
@@ -299,16 +303,15 @@ namespace Pachari.Game
                 }
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
-                if (Random.Range(0, 100) < BlockChancePercent)
+                bool blocked = Random.Range(0, 100) < BlockChancePercent;
+                if (!blocked) playerHealth -= IncomingDamage();
+                skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
+                if (blocked)
                 {
-                    skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
                     AttackBlocked?.Invoke();
                     continue;
                 }
-                int incomingDamage = Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * (1f + Mathf.Clamp(CurrentEnemy.Level - skills.GetLevel("defence"), 0, 35) * .012f) * ArmourMultiplier(EquippedGuard + skills.GetLevel("defence") / 3f + (Guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0), CurrentEnemy.Level)));
-                playerHealth -= incomingDamage;
-                skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                 if (playerHealth <= 0)
                 {
                     Die(CurrentEnemy.DisplayName);
@@ -422,6 +425,20 @@ namespace Pachari.Game
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
+        private int IncomingDamage()
+        {
+            int defenceLevel = skills.GetLevel("defence");
+            float levelPenalty = 1f + Mathf.Clamp(CurrentEnemy.Level - defenceLevel, 0, 35) * .012f;
+            float guard = EquippedGuard * 1.5f + defenceLevel * .8f + (Guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
+            return Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * levelPenalty * ArmourMultiplier(guard, CurrentEnemy.Level)));
+        }
+
+        private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
+        private int DefenceXpPerEnemyAttack =>
+            Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * DefenceStanceXpMultiplier + (ShieldEquipped ? 1 : 0);
+        private int DefenceXpPerDefeat =>
+            Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * DefenceStanceXpMultiplier;
+
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()
         {
@@ -431,7 +448,7 @@ namespace Pachari.Game
             float damage = (5f + level * 1.6f + EquippedPower * .8f) * ArmourMultiplier(defence, level);
             if (CurrentEnemy.Weakness == type) damage *= 1.3f;
             if (CurrentEnemy.Resistance == type) damage *= .8f;
-            if (Guarding) damage *= .86f;
+            if (Guarding) damage *= .92f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
@@ -513,7 +530,7 @@ namespace Pachari.Game
             if (CurrentEnemy.IsBoss) gold *= 2;
             awardGold?.Invoke(gold);
             skills.AddXp(ActiveSkillId, xp);
-            skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), CombatXpBonusFor("defence", true)));
+            skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
             enemyHealth = 0;

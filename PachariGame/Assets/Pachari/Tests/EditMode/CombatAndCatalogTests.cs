@@ -392,6 +392,118 @@ namespace Pachari.Tests
             Assert.Greater(combat.EnemyHealth, 0);
         }
 
+        [TestCase("melee")]
+        [TestCase("magic")]
+        [TestCase("ranged")]
+        public void ArmourRequiresDefenceOnEquipAndReload(string style)
+        {
+            var item = database.AllItems.Where(i => i.ArmourStyle == style && i.RequiredSkillLevel > 1)
+                .OrderByDescending(i => i.EquipmentSkillId == style).First();
+            var save = new SaveData { createdUtcTicks = System.DateTime.UtcNow.Ticks };
+            save.skills.Add(new SkillXpEntry { id = style, xp = XpTable.XpForLevel(99) });
+            save.skills.Add(new SkillXpEntry { id = "defence", xp = XpTable.XpForLevel(item.RequiredSkillLevel - 1) });
+            save.equipment.Add(new EquipmentEntry { skillId = style, slot = item.EquipmentSlot, itemId = item.Id });
+            var session = GameSession.FromSave(0, save, database);
+            Assert.IsNull(session.Equipment.GetItemId(style, item.EquipmentSlot));
+            Assert.AreEqual(1, session.Inventory.Count(item.Id));
+            Assert.IsFalse(session.Combat.TryEquipItem(style, item.EquipmentSlot, item));
+            session.Skills.SetXp(style, 0);
+            session.Skills.SetXp("defence", XpTable.XpForLevel(item.RequiredSkillLevel));
+            Assert.IsTrue(session.Combat.TryEquipItem(style, item.EquipmentSlot, item));
+            var loaded = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+            Assert.AreEqual(item.Id, loaded.Equipment.GetItemId(style, item.EquipmentSlot));
+        }
+
+        [Test]
+        public void FreshUnarmedPlayersAverageAboutTwoScoutsWithoutPotions()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var scout = area.Enemies.First(e => e.Id == "goblin_scout");
+            var state = UnityEngine.Random.state;
+            try
+            {
+                int kills = 0;
+                const int runs = 32;
+                for (int seed = 0; seed < runs; seed++)
+                {
+                    UnityEngine.Random.InitState(seed);
+                    var combat = new CombatManager(new PlayerSkills(), new Inventory(), new EquipmentLoadout(), database);
+                    combat.EnemyDefeated += id => kills++;
+                    Assert.IsTrue(combat.StartAreaCombat(area, scout, "melee"));
+                    for (int tick = 0; tick < 3000 && combat.IsActive; tick++) combat.Tick(.1f);
+                    Assert.IsTrue(combat.IsDead, $"Seed {seed}");
+                }
+                Assert.That((float)kills / runs, Is.InRange(1.5f, 2.5f));
+            }
+            finally { UnityEngine.Random.state = state; }
+        }
+
+        [TestCase("melee")]
+        [TestCase("magic")]
+        public void DefensiveStanceGivesMoreDefenceXpForTheSameAttack(string style)
+        {
+            long Earned(bool guarded)
+            {
+                var skills = new PlayerSkills();
+                var bank = new Inventory();
+                var combat = new CombatManager(skills, bank, new EquipmentLoadout(), database);
+                if (style == "magic")
+                {
+                    bank.Add("pine_staff", 1);
+                    Assert.IsTrue(combat.TryEquipItem(style, EquipmentSlot.Tool, database.FindItem("pine_staff")));
+                }
+                if (guarded) combat.ToggleStance(style);
+                StartTrainingFight(combat, style);
+                combat.Tick(1.01f);
+                return skills.GetXp("defence");
+            }
+
+            var state = UnityEngine.Random.state;
+            try
+            {
+                long normal = Earned(false);
+                UnityEngine.Random.state = state;
+                Assert.Greater(Earned(true), normal);
+            }
+            finally { UnityEngine.Random.state = state; }
+        }
+
+        private static void StartTrainingFight(CombatManager combat, string style)
+        {
+            var foe = new CombatEnemyDefinition("dummy", "Dummy", 1, 100000, 30, 0, 0, default, default, default, 1f, 1, null);
+            var area = new CombatAreaDefinition("practice", "Practice", 1, "", new[] { foe });
+            Assert.IsTrue(combat.StartAreaCombat(area, foe, style));
+        }
+
+        [Test]
+        public void HigherGuardReducesHealthLostAtEqualDefence()
+        {
+            int Damage(ItemDefinition chest)
+            {
+                var skills = new PlayerSkills();
+                skills.SetXp("defence", XpTable.XpForLevel(99));
+                var bank = new Inventory();
+                var combat = new CombatManager(skills, bank, new EquipmentLoadout(), database);
+                bank.Add(chest.Id, 1);
+                Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Chest, chest));
+                StartTrainingFight(combat, "melee");
+                for (int i = 0; i < 32 && combat.PlayerHealth == combat.PlayerMaximumHealth; i++)
+                    combat.Tick(1f);
+                Assert.Less(combat.PlayerHealth, combat.PlayerMaximumHealth);
+                return combat.PlayerMaximumHealth - combat.PlayerHealth;
+            }
+
+            var armour = database.AllItems.Where(i => i.ArmourStyle == "melee" && i.EquipmentSlot == EquipmentSlot.Chest)
+                .OrderBy(i => i.CombatGuard).ToList();
+            var state = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(42);
+                Assert.Less(Damage(armour.Last()), Damage(armour.First()));
+            }
+            finally { UnityEngine.Random.state = state; }
+        }
+
         [TestCase("oak_bow", "oak_crossbow")]
         [TestCase("elderwood_bow", "elderwood_crossbow")]
         public void CrossbowsShootSlowerAndHitHarderThanBows(string bowId, string crossbowId)

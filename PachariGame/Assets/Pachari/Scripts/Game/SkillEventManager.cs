@@ -50,7 +50,7 @@ namespace Pachari.Game
     public sealed class SkillEventManager
     {
         public const float RollIntervalSeconds = 60f;
-        public const float ChancePerRoll = 0.06f;
+        public const float ChancePerRoll = 1f / 540f;
         public const float MinimumDurationSeconds = 10f * 60f;
         public const float MaximumDurationSeconds = 25f * 60f;
         public const int MinimumSurgeXpBonusPercent = 10;
@@ -92,7 +92,9 @@ namespace Pachari.Game
                 Current.Advance(deltaSeconds);
                 if (Current.RemainingSeconds > 0f) return;
                 Current = null;
+                untilNextRoll = RollIntervalSeconds;
                 Changed?.Invoke();
+                return;
             }
 
             // A natural event only starts for an activity the player is actually performing.

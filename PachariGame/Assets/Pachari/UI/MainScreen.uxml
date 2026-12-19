@@ -567,11 +567,13 @@
                     <ui:Label name="skill-hover-level" text="" class="skill-hover-tooltip__level" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
-            <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-xp" class="skill-hover-tooltip__xp" picking-mode="Ignore" />
             <ui:VisualElement class="skill-hover-tooltip__track" picking-mode="Ignore">
                 <ui:VisualElement name="skill-hover-progress-fill" class="skill-hover-tooltip__fill" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
+
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

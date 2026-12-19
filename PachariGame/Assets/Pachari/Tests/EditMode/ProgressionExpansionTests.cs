@@ -94,7 +94,7 @@ namespace Pachari.Tests
         [TestCase(0f, 10, 10)]
         [TestCase(0.3f, 19, 22)]
         [TestCase(1f, 40, 50)]
-        public void SurgeRollsAreExactAndSurviveASave(float roll, int xp, int speed)
+        public void SurgeRollsAreExactAndEndOnReload(float roll, int xp, int speed)
         {
             var events = new SkillEventManager(database, () => roll);
             events.Start("mining", 1200f);
@@ -104,8 +104,8 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "Surge", System.DateTime.UtcNow, database);
             session.SkillEvents.Restore("mining", 900f, 1200f, 0d, speed, xp);
             var loaded = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
-            Assert.AreEqual(xp, loaded.SkillEvents.XpBonusFor("mining"));
-            Assert.AreEqual(speed, loaded.SkillEvents.SpeedBonusFor("mining"));
+            Assert.AreEqual(0, loaded.SkillEvents.XpBonusFor("mining"));
+            Assert.AreEqual(0, loaded.SkillEvents.SpeedBonusFor("mining"));
         }
 
         [TestCase(0f, 10)]
@@ -129,7 +129,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void CombatSurgeDamageIsDealtEndsWithTheSurgeAndIsSaved()
+        public void CombatSurgeDamageIsDealtEndsWithTheSurgeAndEndsOnLogout()
         {
             var now = DateTime.UtcNow;
             var db = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
@@ -144,7 +144,7 @@ namespace Pachari.Tests
             Assert.AreEqual(normal * 1.4f, session.Combat.PlayerDamage(), 1f);
 
             var loaded = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), db);
-            Assert.AreEqual(40, loaded.SkillEvents.DamageBonusFor("melee"));
+            Assert.AreEqual(0, loaded.SkillEvents.DamageBonusFor("melee"));
             session.TickSkillEvents(601f, null);
             Assert.AreEqual(normal, session.Combat.PlayerDamage(), "back to normal the moment it ends");
         }
@@ -209,9 +209,9 @@ namespace Pachari.Tests
             Assert.AreEqual(1d, session.CropGrowthRate, "another skill's surge leaves crops alone");
         }
 
-        [TestCase(600f, 300d, 600d)] // still running on return
-        [TestCase(600f, 2000d, 1200d)] // ended while away
-        public void FarmingSurgeCountsWhileAwayUntilItEnds(float left, double away, double boosted)
+        [TestCase(600f, 300d, 0d)]
+        [TestCase(600f, 2000d, 0d)]
+        public void FarmingSurgeDoesNotBoostOfflineGrowth(float left, double away, double boosted)
         {
             var now = DateTime.UtcNow;
             var session = Farmer(now, out var wheat);
@@ -246,6 +246,22 @@ namespace Pachari.Tests
             Assert.AreEqual(600f, events.Current.RemainingSeconds, 0.001f);
             events.Restore("mining", 900f, 1200f, 900d);
             Assert.IsNull(events.Current);
+        }
+
+        [Test]
+        public void SurgeRollsAreRareAndExpiredSavesWaitForActivePlay()
+        {
+            float roll = 1f / 540f;
+            var events = new SkillEventManager(database, () => roll);
+            events.Restore("mining", 60, 600, 3600);
+            Assert.IsFalse(events.IsActive);
+            events.Tick(60, "mining");
+            Assert.IsFalse(events.IsActive);
+            roll = .0018f;
+            events.Tick(60, "mining");
+            Assert.IsTrue(events.IsActive);
+            events.Tick(2000, "mining");
+            Assert.IsFalse(events.IsActive);
         }
 
         [Test]

@@ -318,13 +318,16 @@ namespace Pachari.UI
                 int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
                 if (playerPortrait.image != sequence[pose]) playerPortrait.image = sequence[pose];
             }
-            if (!animate) return;
-            float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
-            float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
-            if (playerPortrait != null)
-                playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
-            if (enemyPortrait != null)
-                enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .026f + hit * .035f, 1f + breath * .026f - hit * .06f));
+            float breath = animate && !combat.IsEnemyDefeated ? (Mathf.Sin(time * 2.7f) + 1f) * .5f : 0f;
+            float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
+            float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
+            float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
+            playerPortrait.tintColor = Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard);
+            playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
+            enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
+            enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
+            enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
+                : Color.Lerp(new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
         }
 
         private void BuildCombatView()
@@ -501,7 +504,7 @@ namespace Pachari.UI
             chip.Add(icon);
             chip.Add(text);
             chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
-            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
             return chip;
         }
 
@@ -529,7 +532,8 @@ namespace Pachari.UI
                 BuildCombatView();
                 BuildDungeonView();
             }
-            if (combat.CurrentEnemy != previousEnemy || (previousEnemyHealth >= 0 && combat.EnemyHealth < previousEnemyHealth)) hitPulse = .34f;
+            if (combat.CurrentEnemy != previousEnemy || combat.EnemyHealth > previousEnemyHealth) hitPulse = 0f;
+            else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = .24f;
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
             RefreshCombatStage();
@@ -561,7 +565,7 @@ namespace Pachari.UI
             stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
-            stanceButton.tooltip = "Switch stance. Guard and Ward improve block and Defence XP at the cost of damage.";
+            stanceButton.tooltip = "Switch stance. Guard and Ward improve blocking and double base Defence XP. Deal 8% less damage.";
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -648,7 +652,7 @@ namespace Pachari.UI
                 {
                     if (item != null) ItemHovered?.Invoke(item, button);
                 }, TrickleDown.TrickleDown);
-                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 combatEquipmentSlots.Add(button);
             }
         }
@@ -758,7 +762,7 @@ namespace Pachari.UI
                 choice.Add(details);
                 choice.Add(count);
                 choice.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, choice), TrickleDown.TrickleDown);
-                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 choice.SetEnabled(slot == EquipmentSlot.Potion || combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }
@@ -768,8 +772,8 @@ namespace Pachari.UI
 
         private static string EquipmentInfo(ItemDefinition item)
         {
-            var parts = new List<string> { item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
-                : $"{ItemDefinition.ClassName(item.ArmourStyle)} · {item.EquipmentSkillId} level {item.RequiredSkillLevel}" };
+            var parts = new List<string> { item.EquipmentSkillId == "defence" && item.EquipmentSlot == EquipmentSlot.Tool ? $"Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
+                : $"{ItemDefinition.ClassName(item.ArmourStyle)} · Defence level {item.RequiredSkillLevel}" };
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");

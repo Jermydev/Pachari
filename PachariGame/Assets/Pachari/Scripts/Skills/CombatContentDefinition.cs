@@ -53,7 +53,16 @@ namespace Pachari.Skills
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.
         private float LevelScale => 1f + Mathf.Max(0, level - 1) * 0.02f;
         public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt(maximumHealth * LevelScale + 26f + level * 0.6f));
-        public int AttackDamage => Mathf.Max(0, attackDamage <= 0 ? 0 : Mathf.CeilToInt(attackDamage * LevelScale + 9f + (level - 1) * 0.15f));
+        public int AttackDamage
+        {
+            get
+            {
+                if (attackDamage <= 0) return 0;
+                // Ramp in the flat damage bonus through the early regions.
+                float earlyBonus = Mathf.Lerp(2f, 9f, (level - 1) / 24f);
+                return Mathf.CeilToInt(attackDamage * LevelScale + earlyBonus + (level - 1) * .15f);
+            }
+        }
         public int Armour => Mathf.Max(0, Mathf.CeilToInt(armour * LevelScale));
         public int MagicWard => Mathf.Max(0, Mathf.CeilToInt(magicWard * LevelScale));
         public CombatDamageType AttackType => attackType;
