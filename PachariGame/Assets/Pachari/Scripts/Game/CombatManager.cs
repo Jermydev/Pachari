@@ -165,6 +165,8 @@ namespace Pachari.Game
         };
 
         internal readonly Dictionary<string,long> Records = new();
+        /// <summary>How many times this enemy was defeated, or this dungeon cleared.</summary>
+        public long DefeatedCount(string id) => Record(id);
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
         public string Gate(string id)
         {

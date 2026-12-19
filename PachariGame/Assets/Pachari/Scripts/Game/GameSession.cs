@@ -8,7 +8,7 @@ using Pachari.Skills;
 namespace Pachari.Game
 {
     /// <summary>Live state for one profile and its save conversion.</summary>
-    public class GameSession
+    public partial class GameSession
     {
         public int Slot { get; }
         public string ProfileName { get; }
@@ -91,6 +91,7 @@ namespace Pachari.Game
                     if (change.Value.Gained > 0) Quests.RecordItemProduced(change.Key, change.Value.Gained);
             };
             Combat.EnemyDefeated += enemy => Quests.RecordEnemyDefeat(enemy, Combat.ActiveSkillId);
+            WireContent(database);
         }
         public const string StarterPotionId = "tiny_health_potion";
         public const int StarterPotionCount = 25;
@@ -168,6 +169,7 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
+            session.RestoreContent(data);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -433,6 +435,7 @@ namespace Pachari.Game
         {
             if (amount <= 0) return;
             Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
+            Stats.Add(GameStats.GoldEarned, amount);
             GoldChanged?.Invoke(Gold);
         }
 
@@ -455,6 +458,7 @@ namespace Pachari.Game
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             Goals.Save(data);
+            SaveContent(data);
             Combat.SaveFight(data);
             return data;
         }
