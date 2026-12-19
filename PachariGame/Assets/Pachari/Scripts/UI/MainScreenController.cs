@@ -364,7 +364,7 @@ namespace Pachari.UI
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
             SetUpNotifications(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
             catalog.ItemHoverEnded += HideEquipmentTooltip;
@@ -378,6 +378,7 @@ namespace Pachari.UI
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
             AddLibrary(root.Q("town-view"));
+            SetupTownRebuild(root.Q("town-view"));
 
             if (wiredRoot != root)
             {
@@ -719,6 +720,7 @@ namespace Pachari.UI
             session.Merchant.Changed += OnMerchantChanged;
             session.Town.LevelChanged += OnTownLevelChanged;
             town?.Bind(session.Town);
+            BindTownRebuild(session);
             wasMerchantPresent = session.Merchant.IsPresent;
             merchantToastTimer = 0;
             SetDisplay(merchantToast, false);
@@ -760,6 +762,7 @@ namespace Pachari.UI
             if (currentSession != null) currentSession.Quests.Changed -= OnQuestJournalChanged;
             if (currentSession != null) currentSession.Merchant.Changed -= OnMerchantChanged;
             if (currentSession != null) currentSession.Town.LevelChanged -= OnTownLevelChanged;
+            UnbindTownRebuild();
             town?.Unbind();
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;

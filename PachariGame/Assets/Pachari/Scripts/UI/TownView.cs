@@ -44,7 +44,7 @@ namespace Pachari.UI
         private readonly VisualElement info;
         private readonly Label infoHint;
         private readonly VisualElement infoBody;
-        private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext;
+        private readonly Label infoName, infoDescription, infoLevel, infoState, infoNext, infoBonus;
         private readonly VisualElement infoPips;
 
         private TownState state;
@@ -53,6 +53,14 @@ namespace Pachari.UI
         private float visibleTop;
         /// <summary>Half a name tag's height as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
         private float tagHalf;
+        /// <summary>Width on the right the rebuild panel covers, so the card stays clear of it.</summary>
+        private float reservedRight;
+
+        public void SetReservedRight(float width)
+        {
+            reservedRight = Mathf.Max(0f, width);
+            RefreshInfo();
+        }
 
         /// <summary>The selected building's id, or null.</summary>
         public string SelectedId { get; private set; }
@@ -75,6 +83,7 @@ namespace Pachari.UI
             infoPips = root.Q("town-info-pips");
             infoState = root.Q<Label>("town-info-state");
             infoNext = root.Q<Label>("town-info-next");
+            infoBonus = root.Q<Label>("town-info-bonus");
             // The card floats over the picture; it must not take the pointer, or moving onto it
             // would count as leaving the building under it.
             if (info != null)
@@ -311,7 +320,7 @@ namespace Pachari.UI
         }
 
         /// <summary>The building the card shows: the one under the pointer, else the selected one.</summary>
-        private string CardId => hoveredId ?? SelectedId;
+        private string CardId => hoveredId ?? (reservedRight > 0f ? null : SelectedId);
 
         private void RefreshInfo()
         {
@@ -343,6 +352,9 @@ namespace Pachari.UI
                 infoNext.text = level >= TownCatalog.MaxLevel
                     ? "Fully upgraded"
                     : $"Next: {TownCatalog.LevelName(level + 1)} (level {level + 1})";
+            if (infoBonus != null)
+                infoBonus.text = "Now: " + TownBonuses.Describe(building.Id, level)
+                    + (level >= TownCatalog.MaxLevel ? "" : "\nNext level: " + TownBonuses.Describe(building.Id, level + 1));
             PlaceCard();
         }
 
@@ -357,6 +369,7 @@ namespace Pachari.UI
             if (id == null || !buildings.TryGetValue(id, out var element) || !element.Shown) return;
 
             Rect area = body.layout;
+            area.width = Mathf.Max(0f, area.width - reservedRight);
             Rect building = body.WorldToLocal(element.worldBound);
             float w = info.layout.width, h = info.layout.height;
             if (float.IsNaN(w) || w <= 0) w = info.resolvedStyle.width;

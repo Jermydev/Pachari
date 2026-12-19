@@ -12,9 +12,19 @@ namespace Pachari.Game
     public class TownState
     {
         private readonly Dictionary<string, int> levels = new();
+        // What has been given toward each building's next level: building id, then need number, then amount.
+        private readonly Dictionary<string, Dictionary<int, long>> given = new();
+        // The host's levels while in their camp (only the buildings that help skills), else empty.
+        private readonly Dictionary<string, int> shared = new();
 
         /// <summary>Raised with the building's id and its new level whenever a level changes.</summary>
         public event Action<string, int> LevelChanged;
+
+        /// <summary>Raised when something given toward a level changes (including a level being reached).</summary>
+        public event Action<string> ProgressChanged;
+
+        /// <summary>Raised when the host's levels start or stop counting.</summary>
+        public event Action SharedChanged;
 
         public TownState()
         {
@@ -34,6 +44,7 @@ namespace Pachari.Game
             level = Math.Max(0, Math.Min(TownCatalog.MaxLevel, level));
             if (level == current) return false;
             levels[id] = level;
+            given.Remove(id); // what was given belonged to the next level of the old one
             LevelChanged?.Invoke(id, level);
             return true;
         }
@@ -84,6 +95,97 @@ namespace Pachari.Game
             foreach (var entry in entries)
                 if (entry.id != null && levels.ContainsKey(entry.id))
                     levels[entry.id] = Math.Max(0, Math.Min(TownCatalog.MaxLevel, entry.level));
+        }
+
+        // ---- Raising a building: what has been given toward its next level ----
+
+        /// <summary>What the next level of this building asks for; empty at the top or for an unknown id.</summary>
+        public IReadOnlyList<TownNeed> NextNeeds(string id) => TownNeeds.For(id, GetLevel(id) + 1);
+
+        /// <summary>How much of one need has been given (never more than the need asks for).</summary>
+        public long Given(string id, int need) =>
+            id != null && given.TryGetValue(id, out var row) && row.TryGetValue(need, out long amount) ? amount : 0;
+
+        public long Remaining(string id, int need)
+        {
+            var needs = NextNeeds(id);
+            return need >= 0 && need < needs.Count ? Math.Max(0, needs[need].Count - Given(id, need)) : 0;
+        }
+
+        /// <summary>
+        /// Counts a gift toward a need, up to what it still asks for, and returns how much was taken.
+        /// The caller removes that much from the bank. When every need is full the building goes up a level.
+        /// </summary>
+        public long Give(string id, int need, long amount)
+        {
+            long take = Math.Min(Math.Max(0, amount), Remaining(id, need));
+            if (take <= 0) return 0;
+            if (!given.TryGetValue(id, out var row)) given[id] = row = new Dictionary<int, long>();
+            row[need] = Given(id, need) + take;
+            ProgressChanged?.Invoke(id);
+            if (AllGiven(id)) SetLevel(id, GetLevel(id) + 1);
+            return take;
+        }
+
+        private bool AllGiven(string id)
+        {
+            int count = NextNeeds(id).Count;
+            for (int i = 0; i < count; i++) if (Remaining(id, i) > 0) return false;
+            return count > 0;
+        }
+
+        /// <summary>Everything given so far, for saving.</summary>
+        public IEnumerable<TownDonationEntry> Donations
+        {
+            get
+            {
+                foreach (var building in TownCatalog.Buildings)
+                    if (given.TryGetValue(building.Id, out var row))
+                        foreach (var pair in row)
+                            if (pair.Value > 0) yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value };
+            }
+        }
+
+        /// <summary>Loads saved gifts, ignoring anything that no longer matches a need. Call after <see cref="Restore"/>.</summary>
+        public void RestoreDonations(IEnumerable<TownDonationEntry> entries)
+        {
+            if (entries == null) return;
+            foreach (var entry in entries)
+            {
+                if (entry.building == null || !levels.ContainsKey(entry.building)) continue;
+                var needs = NextNeeds(entry.building);
+                if (entry.need < 0 || entry.need >= needs.Count) continue;
+                if (!given.TryGetValue(entry.building, out var row)) given[entry.building] = row = new Dictionary<int, long>();
+                row[entry.need] = Math.Max(0, Math.Min(needs[entry.need].Count, entry.amount));
+            }
+        }
+
+        // ---- The host's town, while in their camp ----
+
+        /// <summary>
+        /// The level a skill bonus is worked out from: the player's own, or the host's if better while in the host's camp.
+        /// </summary>
+        public int EffectiveLevel(string id) => Math.Max(GetLevel(id), shared.TryGetValue(id ?? "", out int level) ? level : 0);
+
+        public bool HasShared => shared.Count > 0;
+
+        /// <summary>The host's level of a building the player is borrowing, or 0.</summary>
+        public int SharedLevel(string id) => shared.TryGetValue(id ?? "", out int level) ? level : 0;
+
+        /// <summary>Starts or changes the host's levels (null or empty ends them). Only buildings that help skills are kept.</summary>
+        public void SetShared(IReadOnlyDictionary<string, int> hostLevels)
+        {
+            var next = new Dictionary<string, int>();
+            if (hostLevels != null)
+                foreach (var pair in hostLevels)
+                    if (TownBonuses.IsShared(pair.Key) && pair.Value > 0)
+                        next[pair.Key] = Math.Min(TownCatalog.MaxLevel, pair.Value);
+            bool same = next.Count == shared.Count;
+            if (same) foreach (var pair in next) if (!shared.TryGetValue(pair.Key, out int old) || old != pair.Value) same = false;
+            if (same) return;
+            shared.Clear();
+            foreach (var pair in next) shared[pair.Key] = pair.Value;
+            SharedChanged?.Invoke();
         }
     }
 }

@@ -47,6 +47,8 @@ namespace Pachari.Game
         public event System.Action AttackBlocked;
         public event System.Action<string> EnemyDefeated;
         public event System.Action<long, string> Died;
+        /// <summary>Town bonuses, set by the session: how much of the progress to the next level a death takes (25 normally), how many percent more a potion heals, and the chance of an extra drop.</summary>
+        public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -588,7 +590,7 @@ namespace Pachari.Game
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
             if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
-            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, potion.HealingAmount);
+            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, potion.HealingAmount + potion.HealingAmount * (HealBonusPercent?.Invoke() ?? 0) / 100);
             playerHealth += heal;
             potionCooldown = PotionCooldownSeconds;
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
@@ -637,7 +639,7 @@ namespace Pachari.Game
             LastDeathSkillId = ActiveSkillId;
             long currentXp = skills.GetXp(ActiveSkillId);
             long levelProgress = currentXp - XpTable.XpForLevel(skills.GetLevel(ActiveSkillId));
-            LastDeathXpLoss = (System.Math.Max(0L, levelProgress) + 3) / 4;
+            LastDeathXpLoss = (System.Math.Max(0L, levelProgress) * System.Math.Max(0, DeathLossPercent?.Invoke() ?? 25) + 99) / 100;
             LastDeathItemId = null;
             // A newcomer can't lose a worn item: that is how the first sword used to vanish.
             if (equipment != null && skills.GetLevel(ActiveSkillId) >= ItemSafeLevel && Random.Range(0, 5) == 0)
@@ -898,7 +900,10 @@ namespace Pachari.Game
         {
             foreach (var drop in enemy.Drops)
                 if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
-                    pendingLoot.Add(new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1)));
+                {
+                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) ? 1 : 0;
+                    pendingLoot.Add(new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra));
+                }
             if (!FlushPendingLoot() && IsActive)
             {
                 IsActive = false;

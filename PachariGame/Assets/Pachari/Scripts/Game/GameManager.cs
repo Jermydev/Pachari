@@ -26,6 +26,7 @@ namespace Pachari.Game
         /// <summary>Who is in the camp lobby, their seats and what each is training.</summary>
         public CampSync Camp { get; private set; }
         private CampGoalSync campGoals;
+        private TownShareSync townShare;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -41,6 +42,7 @@ namespace Pachari.Game
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
             campGoals = new CampGoalSync(OnlineServices.Lobby);
+            townShare = new TownShareSync(OnlineServices.Lobby);
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -49,12 +51,14 @@ namespace Pachari.Game
             OnlineServices.Registered -= OnLobbyRegistered;
             Camp?.Dispose();
             campGoals?.Dispose();
+            townShare?.Dispose();
         }
 
         private void OnLobbyRegistered()
         {
             Camp.Bind(OnlineServices.Lobby);
             campGoals.Bind(OnlineServices.Lobby);
+            townShare.Bind(OnlineServices.Lobby);
         }
 
         private void OnCampChanged() => campAppliedTo = null;
@@ -68,6 +72,8 @@ namespace Pachari.Game
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
+            townShare.SetTown(Current?.Town);
+            townShare.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             var campmates = new List<(string, int)>();
