@@ -20,7 +20,7 @@ namespace Pachari.UI
         /// <summary>The fire's light centre sits this many texels above its base.</summary>
         private const float FireLightHeight = 22f;
         /// <summary>A front-row name tag starts this many texels below the seat, clear of the figure.</summary>
-        private const float FrontTagDrop = 19f;
+        private const float FrontTagDrop = 26f;
 
         private sealed class SeatView
         {
@@ -85,7 +85,7 @@ namespace Pachari.UI
             stage.Add(lightLeft);
             stage.Add(lightRight);
 
-            fire = new PixelFire();
+            fire = new PixelFire { StepInterval = 0.055f };
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
 
             // Shuffle once per camp; refreshing names and activity must not swap outfits.
@@ -182,12 +182,13 @@ namespace Pachari.UI
                 Show(seat.Name, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
-                int character = member.Style == "magic" ? 1 : member.Style == "ranged" ? 3 : 0;
+                int tier = member.Level >= 99 ? 3 : member.Level >= 70 ? 2 : member.Level >= 35 ? 1 : 0;
+                int character = (member.Style == "magic" ? 8 : member.Style == "ranged" ? 4 : 0) + tier;
                 if (character != seat.Character)
                 {
                     var data = seat.Data;
-                    bool mirror = (character & 1) != (data.index & 1);
-                    string view = (character >= 2) != data.front ? "reverse" : "seat";
+                    bool mirror = data.pos[0] > layout.fire[0];
+                    string view = data.front ? "rear" : "near";
                     var sprite = Resources.Load<Texture2D>($"Pachari/CampSeats/{view}_{character}")
                         ?? (data.front ? art.figureBack : art.figureFront);
                     var direction = DirectionToFire(data);
@@ -200,7 +201,7 @@ namespace Pachari.UI
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
                 seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
                 seat.Name.style.color = CampSeats.Color(i);
-                seat.Figure.Color = seat.Data.front ? new Color(.78f, .74f, .72f) : new Color(.96f, .88f, .81f);
+                seat.Figure.Color = seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f);
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
         }
@@ -243,13 +244,14 @@ namespace Pachari.UI
                 if (seat == null) continue;
                 float sx = seat.Data.pos[0] * stageW, sy = seat.Data.pos[1] * stageH;
                 // Sink the figure a couple of texels into the log so it sits on it.
-                float top = sy - layout.figure.anchor[1] * size + 2 * scale;
+                if (seat.Data.front) sx += Mathf.Sign(fireX - sx) * 10f * scale;
+                float top = sy - (seat.Data.front ? .74f : .68f) * size + scale;
                 Place(seat.Contact, sx - size * .53f, sy - size * .085f, size * 1.06f, size * .33f);
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.Name.style.left = sx;
-                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top + 4 * scale;
+                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - 1 * scale;
                 seat.Empty.style.left = sx;
                 seat.Empty.style.top = sy - 6 * scale;
             }

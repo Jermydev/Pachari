@@ -498,7 +498,7 @@ namespace Pachari.UI
         private void Update()
         {
             UpdatePhoneLayout();
-            if (camp != null && camp.Visible && currentSession?.CampStyle != lastCampStyle) RefreshCamp();
+            if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
@@ -1084,11 +1084,13 @@ namespace Pachari.UI
 
         /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you.</summary>
         private string lastCampStyle;
+        private int lastCampLevel;
         private void RefreshCamp()
         {
             if (camp == null) return;
-            lastCampStyle = currentSession?.CampStyle;
-            var members = LobbyCampMembers() ?? new List<CampMember> { new(localName, true, 0, style: currentSession?.CampStyle) };
+            lastCampStyle = LocalCampStyle;
+            lastCampLevel = LocalCampLevel(lastCampStyle);
+            var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };
             camp.SetMembers(members);
             if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
         }

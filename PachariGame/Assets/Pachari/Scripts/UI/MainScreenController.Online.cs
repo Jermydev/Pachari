@@ -101,8 +101,23 @@ namespace Pachari.UI
             if (campLink == null || campLink.Players.Count == 0) return null;
             var list = new List<CampMember>();
             foreach (var player in campLink.Players)
-                list.Add(new CampMember(player.Name, player.IsLocal, player.Seat, SkillName(player.SkillId), player.IsLocal ? currentSession?.CampStyle : player.Style));
+            {
+                string activity = SkillName(player.SkillId);
+                list.Add(player.IsLocal
+                    ? LocalCampMember(player.Name, player.Seat, activity)
+                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel));
+            }
             return list;
+        }
+
+        private string LocalCampStyle => currentSession?.CampStyle ?? "melee";
+
+        private int LocalCampLevel(string style) => currentSession?.Skills.GetLevel(style) ?? XpTable.MinLevel;
+
+        private CampMember LocalCampMember(string name, int seat, string activity = "")
+        {
+            string style = LocalCampStyle;
+            return new CampMember(name, true, seat, activity, style, LocalCampLevel(style));
         }
 
         private string SkillName(string skillId) =>
