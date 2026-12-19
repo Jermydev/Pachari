@@ -122,7 +122,7 @@ namespace Pachari.UI
             combatEquipmentSlots.RegisterCallback<GeometryChangedEvent>(evt =>
             {
                 float h = evt.newRect.height;
-                combatEquipmentSlots.EnableInClassList("combat-equipment-slots--compact", h > 0 && h < 430);
+                combatEquipmentSlots.EnableInClassList("combat-equipment-slots--compact", h > 0 && h < 506);
                 combatEquipmentSlots.EnableInClassList("combat-equipment-slots--small", h > 0 && h < 345);
             });
             enemyStatRows = root.Q("combat-stage-enemy-stats");
@@ -756,12 +756,18 @@ namespace Pachari.UI
                 var slotName = new Label(slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : item.DisplayName
+                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : SlotItemName(item.DisplayName, false)
                     : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
                 button.Add(slotName);
                 button.Add(itemName);
+                // Two lines hold the name. Where there is room for one only, its first word says enough: the slot is named above it.
+                bool isCount = slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo;
+                var shortName = new Label(item != null && !isCount ? SlotItemName(item.DisplayName, true) : itemName.text);
+                shortName.AddToClassList("combat-equipment-slot__item");
+                shortName.AddToClassList("combat-equipment-slot__item--short");
+                button.Add(shortName);
                 button.RegisterCallback<PointerEnterEvent>(_ =>
                 {
                     if (item != null) ItemHovered?.Invoke(item, button);
@@ -769,6 +775,13 @@ namespace Pachari.UI
                 button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 combatEquipmentSlots.Add(button);
             }
+        }
+
+        /// <summary>A gear name that fits its slot: the first and last word, or only the first. The whole name shows on hover.</summary>
+        public static string SlotItemName(string name, bool oneWord)
+        {
+            var words = name.Split(' ');
+            return words.Length == 1 || oneWord ? words[0] : $"{words[0]} {words[^1]}";
         }
 
         private void RefreshEnemyDetails(CombatEnemyDefinition enemy)

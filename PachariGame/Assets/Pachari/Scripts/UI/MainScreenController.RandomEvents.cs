@@ -137,6 +137,8 @@ namespace Pachari.UI
                 || IsRecordsOpen || IsSearchOpen || IsGearWindowOpen || IsCampScoresOpen || shortcutWindow != null;
             eventCard.style.visibility = covered ? Visibility.Hidden : StyleKeyword.Null;
             bool onTop = (camp != null && camp.Visible) || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
+            // On a fighting page the gear sets are in that corner.
+            eventCard.EnableInClassList("event-card--fight", !onTop && selected != null && IsCombatSkill(selected.Id));
             if (onTop == eventCardOnTop) return;
             eventCardOnTop = onTop;
             eventCard.EnableInClassList("event-card--top", onTop);

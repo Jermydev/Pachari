@@ -6,6 +6,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private Label saveProblem;
+        private VisualElement leaveQuestion;
 
         private void SetupSaveProblem(VisualElement root)
         {
@@ -19,6 +20,35 @@ namespace Pachari.UI
             header.parent.Insert(header.parent.IndexOf(header) + 1, saveProblem);
             ShowSaveProblem();
             saveProblem.schedule.Execute(ShowSaveProblem).Every(500);
+        }
+
+        /// <summary>Back to the title screen. Leaving drops what is not on the disk, so when saving fails the player decides.</summary>
+        private void LeaveProfile()
+        {
+            if (game == null) return;
+            if (currentSession == null || game.TrySave()) { game.ExitToProfiles(); return; }
+            CloseLeaveQuestion();
+            SetDisplay(headerMoreMenu, false);
+            var shade = leaveQuestion = RecordElement(uiRoot, new VisualElement { name = "leave-question", focusable = true }, "shade");
+            var panel = RecordElement(shade, new VisualElement(), "panel");
+            panel.AddToClassList("leave-question");
+            RecordLabel(panel, "Your progress can't be saved right now. Leave anyway?", "title").AddToClassList("leave-question__title");
+            RecordLabel(panel, "Everything since the last time it worked would be lost. Check that your disk is not full. Pachari keeps trying while you stay.", "note")
+                .AddToClassList("leave-question__text");
+            var buttons = new VisualElement();
+            buttons.AddToClassList("leave-question__buttons");
+            panel.Add(buttons);
+            var stay = RecordButton(buttons, "Stay", CloseLeaveQuestion);
+            stay.name = "leave-stay";
+            stay.AddToClassList("button--primary");
+            RecordButton(buttons, "Leave anyway", () => { CloseLeaveQuestion(); game.ExitToProfiles(); }).name = "leave-anyway";
+            shade.Focus();
+        }
+
+        private void CloseLeaveQuestion()
+        {
+            leaveQuestion?.RemoveFromHierarchy();
+            leaveQuestion = null;
         }
 
         private void ShowSaveProblem() => SetDisplay(saveProblem, game != null && currentSession != null && game.IsSaveFailing);

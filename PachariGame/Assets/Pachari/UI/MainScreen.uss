@@ -7951,7 +7951,6 @@
 .gear-sets { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 6px; }
 .gear-sets__button { margin: 0 4px 4px 0; padding: 4px 8px; min-height: 26px; font-size: 14px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gear-sets__button--on { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
-.gear-sets__edit { background-color: rgba(0, 0, 0, 0); color: rgb(214, 186, 112); }
 .combat-loadout-panel > .gear-sets .gear-sets__button { width: 48%; margin: 0 1% 4px 1%; }
 .dungeon-extras > .gear-sets { margin: 0; flex-shrink: 1; align-items: center; }
 .records-panel.gear-window { height: auto; max-height: 90%; }
@@ -8002,3 +8001,32 @@
 .slot__note { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(228, 208, 160); }
 /* ===== The game cannot be saved (MainScreenController.SaveProblem) ===== */
 .save-problem { flex-shrink: 0; margin: 4px 0 2px 0; padding: 6px 14px; font-size: 15px; white-space: normal; color: rgb(246, 222, 170); background-color: rgb(58, 42, 24); border-width: 1px; border-color: rgb(176, 128, 62); border-radius: 4px; }
+
+/* ===== Raid, trade and camp screens tried with campmates; small fixes to the windows (second screen check) ===== */
+.raid__potions { margin-top: 8px; }
+.raid__caption--next { margin-top: 16px; }
+/* The title side gives way to the raid line beside it: its text goes on a second line instead of under it. */
+.camp__title { flex-basis: 0; flex-grow: 1; margin-right: 16px; }
+.camp__note, .camp__online { white-space: normal; }
+.camp-trade__row-icon { width: 24px; height: 24px; margin-right: 8px; flex-shrink: 0; }
+.camp-trade__row-icon--gold { background-image: url('../Art/Icons/nav_gold.png'); -unity-background-scale-mode: scale-to-fit; }
+.dungeon-extras > .gear-sets .gear-sets__button { margin: 0 10px 0 0; padding: 6px 16px; font-size: 15px; }
+.raid .gear-sets { margin-top: 8px; }
+.raid .gear-sets__button { padding: 6px 12px; min-height: 30px; font-size: 15px; }
+/* Combat gear: the item's name has two lines, or in a low window its first word. */
+.combat-equipment-slots { margin-left: 0; margin-right: 0; }
+.combat-equipment-slot, .combat-equipment-spacer { height: 97px; width: 32.6%; max-width: 32.6%; }
+.combat-equipment-slot__name, .combat-equipment-slot__item { left: 0; right: 0; }
+.combat-equipment-slot__item { height: 32px; white-space: normal; -unity-text-align: upper-center; }
+.combat-equipment-slot__item--short { display: none; }
+.combat-equipment-slots--compact .combat-equipment-slot__item { display: none; }
+.combat-equipment-slots--compact .combat-equipment-slot__item--short { display: flex; white-space: nowrap; }
+.combat-equipment-slots--small .combat-equipment-slot__item--short { display: none; }
+/* Keeps its line when empty, so the shop does not move under the mouse after buying. */
+#shop-status { min-height: 37px; }
+.records-panel.leave-question { width: 560px; height: auto; padding: 20px 22px; }
+.records-title.leave-question__title { flex-grow: 0; white-space: normal; font-size: 22px; }
+.records-note.leave-question__text { margin: 12px 0 18px 0; white-space: normal; font-size: 16px; }
+.leave-question__buttons { flex-direction: row; justify-content: flex-end; }
+.leave-question__buttons > .records-button { margin: 0 0 0 10px; padding: 8px 18px; font-size: 16px; }
+.leave-question__buttons > .button--primary { background-color: rgb(214, 186, 112); color: rgb(24, 26, 31); }

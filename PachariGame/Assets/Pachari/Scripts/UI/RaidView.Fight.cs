@@ -61,6 +61,7 @@ namespace Pachari.UI
             scene.Add(fightWarning);
             effects = new FightEffects(scene, fightPicture)
             {
+                OwnSide = 1f,
                 FoeHealth = () => raids.Board.fight.maximum,
                 FoeIsWeak = () => raids.Fighter is { } me && me.Boss.WeakStyle(raids.Board.fight.phase) == me.Style,
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
@@ -94,7 +95,7 @@ namespace Pachari.UI
             double elapsed = raids.FightElapsed;
             fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
             fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s"
-                : boss.IsGiant ? Countdown(raids) : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
+                : boss.IsGiant ? GiantPart() : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
             fightHealth.text = $"{fight.health:N0} / {fight.maximum:N0}";
             SetBar(fightFill, fight.maximum > 0 ? fight.health / fight.maximum : 0);
             if (!boss.IsDungeon && markedBoss != boss.Id)
@@ -130,6 +131,13 @@ namespace Pachari.UI
             }
         }
 
+        // The header says when the weekend ends, so here it is how far the player is on the way to the reward.
+        private string GiantPart()
+        {
+            var part = raids.Board.giant.parts.Find(p => p.player == raids.LocalKey);
+            return part == null || part.pool <= 0 ? "" : $"{100 * part.damage / part.pool:0}% of your part done, {100 * RaidCatalog.FairPart:0}% needed";
+        }
+
         private void RefreshOwn(RaidBoss boss, string weak)
         {
             var me = raids.Fighter;
@@ -147,7 +155,7 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{left:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
+            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             fightStyles.Refresh(weak);
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."

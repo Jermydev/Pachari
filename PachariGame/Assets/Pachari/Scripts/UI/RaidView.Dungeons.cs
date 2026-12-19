@@ -63,7 +63,7 @@ namespace Pachari.UI
             var right = Add(columns, Box("raid__column raid__column--last"));
             Add(right, Text("raid__caption")).text = "WHO COMES ALONG";
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++) right.Add(MakePlayerRow(dungeonPlayers));
-            Add(right, Text("raid__caption")).text = "YOUR STYLE";
+            Add(right, Text("raid__caption raid__caption--next")).text = "YOUR STYLE";
             dungeonStyles = new StylePicker(this);
             right.Add(dungeonStyles.Root);
             right.Add(dungeonWhy);
@@ -167,7 +167,7 @@ namespace Pachari.UI
                 string id = m.Key.ToString();
                 bool ready = line.ready.Contains(id);
                 string cannot = line.cannot.Find(c => c.player == id)?.why;
-                return (name: Titled(m.Value, id), text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
+                return (name: Titled(m.Value, id), text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : id == raids.LocalKey ? "Not yet, see below" : cannot, good: ready);
             }).ToList();
             if (rows.Count == 0) rows.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
             for (int i = 0; i < dungeonPlayers.Count; i++)
@@ -178,7 +178,7 @@ namespace Pachari.UI
                 dungeonPlayers[i].State.text = rows[i].text;
                 dungeonPlayers[i].State.EnableInClassList("raid-player__state--good", rows[i].good);
             }
-            dungeonStyles.Refresh(null);
+            dungeonStyles.Refresh(dungeon.WeakStyle(0));
 
             string reason = raids.WhyNotDungeon(dungeon);
             if (reason.Length == 0 && dungeon != chosen) reason = "The host has chosen another dungeon.";

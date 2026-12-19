@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
@@ -22,14 +23,14 @@ namespace Pachari.UI
             gearStrips.Clear();
             root.Query(className: "gear-sets").ToList().ForEach(old => old.RemoveFromHierarchy());
             // In the combat screen under the worn gear, and beside the ways into a dungeon.
-            root.Q("combat-equipment-slots")?.parent.Add(NewGearStrip(fight: false));
-            raidView?.AddGearSets(() => NewGearStrip(fight: true));
-            towerView?.AddGearSets(() => NewGearStrip(fight: true));
+            root.Q("combat-equipment-slots")?.parent.Add(NewGearStrip());
+            raidView?.AddGearSets(() => NewGearStrip(() => currentSession?.Raids.Style));
+            towerView?.AddGearSets(() => NewGearStrip(() => currentSession?.Tower.Style));
         }
 
-        private VisualElement NewGearStrip(bool fight)
+        private VisualElement NewGearStrip(Func<string> fightStyle = null)
         {
-            var strip = new GearSetStrip(set => WearGearSet(set, fight), ShowGearSets);
+            var strip = new GearSetStrip(set => WearGearSet(set, fightStyle != null), ShowGearSets, fightStyle);
             gearStrips.Add(strip);
             return strip.Root;
         }
@@ -37,7 +38,7 @@ namespace Pachari.UI
         private void BindGearSets(GameSession session)
         {
             // The dungeon window is built by the combat panel, so its buttons are added once there is one.
-            if (combatPanel?.DungeonExtras is { } extras && extras.Q(className: "gear-sets") == null) extras.Add(NewGearStrip(fight: false));
+            if (combatPanel?.DungeonExtras is { } extras && extras.Q(className: "gear-sets") == null) extras.Add(NewGearStrip());
             session.GearSets.Changed += OnGearSetsChanged;
             session.Equipment.Changed += OnGearWornChanged;
             RefreshGearSets();
@@ -48,6 +49,7 @@ namespace Pachari.UI
             CloseGearSets();
             CloseSearch();
             CloseShortcuts();
+            CloseLeaveQuestion();
             if (currentSession == null) return;
             currentSession.GearSets.Changed -= OnGearSetsChanged;
             currentSession.Equipment.Changed -= OnGearWornChanged;
@@ -55,6 +57,14 @@ namespace Pachari.UI
 
         private void OnGearWornChanged(string owner) { if (owner is "melee" or "ranged" or "magic" or "defence" or "combat") RefreshGearSets(); }
         private void OnGearSetsChanged() => RefreshGearSets();
+
+        // Another style in a raid, dungeon or tower: another set is the one that is on.
+        private void FollowGearStyle(ref string shown, string style)
+        {
+            if (shown == style) return;
+            shown = style;
+            RefreshGearSets();
+        }
 
         private void RefreshGearSets()
         {
@@ -68,8 +78,9 @@ namespace Pachari.UI
             if (currentSession == null || set == null) return;
             HideEquipmentTooltip();
             var report = currentSession.GearSets.Wear(set, fight);
-            if (gearWindowNote != null) gearWindowNote.text = report.Text;
-            else ShowNotice(report.Text, listed: !report.Complete);
+            string text = fight && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
+            if (gearWindowNote != null) gearWindowNote.text = text;
+            else ShowNotice(text, listed: !report.Complete);
             if (fight) { raidView?.Refresh(); towerView?.Refresh(); return; }
             // The combat page shows one style's gear: go to the one just put on.
             if (IsGearWindowOpen || selected == null || !IsCombatSkill(selected.Id) || selected.Id == set.Style || (selected.Id == "defence" && set.Style == "melee")) return;

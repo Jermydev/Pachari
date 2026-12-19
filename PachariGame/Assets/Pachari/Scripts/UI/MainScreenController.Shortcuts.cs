@@ -152,7 +152,8 @@ namespace Pachari.UI
         /// <summary>Closes the window on top, one at a time. False when none is open.</summary>
         private bool CloseTopWindow()
         {
-            if (IsSearchOpen) CloseSearch();
+            if (leaveQuestion != null) CloseLeaveQuestion();
+            else if (IsSearchOpen) CloseSearch();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsCampScoresOpen) ShowCampScores(false);
@@ -169,9 +170,15 @@ namespace Pachari.UI
             else if (combatPanel?.CloseTopWindow() == true) { }
             else if (eventCardOpen && eventResultHide == null && IsShown(eventCard)) OpenEventCard(false); // the open event card hangs over every page
             else if (IsShown(uiRoot?.Q("library-panel")) && IsShown(uiRoot.Q("town-view"))) uiRoot.Q("library-panel").style.display = DisplayStyle.None;
+            // The rest has a Close button of its own: a raid or tower result, an item's pop-up, a panel on a page.
+            else if (pad != null && pad.PressTop(IsWindowClose)) { }
+            else if (itemToastOrder.Count > 0) ClearItemToasts();
             else return false;
             return true;
         }
+
+        /// <summary>Closes something that was opened. The cross on an event's card is not that: it gives the event up.</summary>
+        private bool IsWindowClose(Button button) => UiFeel.KindOf(button) == ClickKind.Close && eventCard?.Contains(button) != true;
 
         // ---- The page in Settings ----
 

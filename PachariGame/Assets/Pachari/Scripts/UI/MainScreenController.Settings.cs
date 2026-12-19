@@ -93,7 +93,8 @@ namespace Pachari.UI
                 if (index >= 0) GameSettings.FrameRateLimit = index == FrameRateChoices.Length - 1 ? -1 : new[] { 30, 60, 120, 144 }[index];
             });
             vsyncToggle?.RegisterValueChangedCallback(change => GameSettings.VSync = change.newValue);
-            uiScaleSlider?.RegisterValueChangedCallback(change => ApplyUiScale(change.newValue));
+            uiScaleSlider?.RegisterValueChangedCallback(change => { if (IsDraggingUiScale) NameUiScale(change.newValue); else ApplyUiScale(change.newValue); });
+            uiScaleSlider?.RegisterCallback<PointerCaptureOutEvent>(_ => ApplyUiScale(uiScaleSlider.value), TrickleDown.TrickleDown);
             compactNumbersToggle?.RegisterValueChangedCallback(change =>
             {
                 GameSettings.CompactNumbers = change.newValue;
@@ -197,8 +198,19 @@ namespace Pachari.UI
             if (resolution.width > 0) GameSettings.SetResolution(resolution.width, resolution.height);
         }
 
+        // While the mouse drags it, only the number follows: a slider that changes its own size would run away from the mouse.
+        private bool IsDraggingUiScale => uiScaleSlider.Q("unity-drag-container")?.HasMouseCapture() == true || uiScaleSlider.Q("unity-dragger")?.HasMouseCapture() == true;
+
+        private void NameUiScale(float scale)
+        {
+            if (uiScaleSlider != null) uiScaleSlider.label = $"{PachariLocalization.Get("settings.ui_scale", "UI scale")}: {Mathf.RoundToInt(scale * 100f)}%";
+        }
+
         private void ApplyUiScale(float scale)
         {
+            scale = Mathf.Round(scale * 100f) / 100f; // whole percents
+            uiScaleSlider?.SetValueWithoutNotify(scale);
+            NameUiScale(scale);
             GameSettings.UiScale = scale;
             var document = GetComponent<UIDocument>();
             if (document?.panelSettings != null) document.panelSettings.scale = GameSettings.UiScale;
@@ -239,7 +251,7 @@ namespace Pachari.UI
             // The settings section already has a LANGUAGE heading, so a second inline label is redundant.
             if (languagePicker != null) languagePicker.label = string.Empty;
             if (firstLanguagePicker != null) firstLanguagePicker.label = PachariLocalization.Get("settings.language", "Language");
-            if (uiScaleSlider != null) uiScaleSlider.label = PachariLocalization.Get("settings.ui_scale", "UI scale");
+            NameUiScale(GameSettings.UiScale);
             if (vsyncToggle != null) vsyncToggle.label = PachariLocalization.Get("settings.vsync", "Vertical sync");
             if (compactNumbersToggle != null) compactNumbersToggle.label = PachariLocalization.Get("settings.compact_numbers", "Compact large numbers");
             if (backgroundMotionToggle != null) backgroundMotionToggle.label = PachariLocalization.Get("settings.background_motion", "Background motion");

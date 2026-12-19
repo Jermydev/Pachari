@@ -85,6 +85,7 @@ namespace Pachari.UI
                 buttons.Add(b);
             }
             tradeAccept.AddToClassList("button--primary");
+            tradeYes.AddToClassList("button--primary");
 
             foreach (var part in new VisualElement[] { tradeTitle, tradeStatus, columns, goldRow, tradeFeeLabel, tradeProblem, buttons })
                 card.Add(part);
@@ -308,7 +309,7 @@ namespace Pachari.UI
         }
 
         // Makes the rows anew only when there are other items than before.
-        private static void KeepLines(VisualElement list, List<TradeLine> lines, List<string> ids, System.Action<TradeLine> addButtons)
+        private void KeepLines(VisualElement list, List<TradeLine> lines, List<string> ids, System.Action<TradeLine> addButtons)
         {
             if (lines.Select(l => l.Id).SequenceEqual(ids) && (lines.Count == 0 || lines[0].Root.panel != null)) return;
             list.Clear();
@@ -318,6 +319,10 @@ namespace Pachari.UI
                 var line = new TradeLine { Id = id, Root = new VisualElement(), Text = new Label() };
                 line.Root.AddToClassList("camp-trade__row");
                 line.Text.AddToClassList("camp-trade__row-text");
+                var icon = new Image { image = database?.FindItem(id)?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("camp-trade__row-icon");
+                icon.EnableInClassList("camp-trade__row-icon--gold", id.Length == 0);
+                line.Root.Add(icon);
                 line.Root.Add(line.Text);
                 addButtons(line);
                 lines.Add(line);
