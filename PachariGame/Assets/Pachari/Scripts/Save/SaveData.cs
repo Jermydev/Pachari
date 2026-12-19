@@ -27,6 +27,8 @@ namespace Pachari.Save
         public float foodBuffRemainingSeconds;
         // Legacy JSON key retained; it now stores skill mastery milestones earned automatically.
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
+        // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
+        public System.Collections.Generic.List<string> toolUpgradeIds = new();
         // A surge uses remaining time so it continues naturally across a save/load boundary.
         public string activeSkillEventId;
         public float activeSkillEventRemainingSeconds;

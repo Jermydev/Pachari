@@ -47,6 +47,8 @@ namespace Pachari.Game
         public CampTraining Camp { get; }
         /// <summary>Today's goals for the whole camp, and the XP bonus they pay.</summary>
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
+        /// <summary>Permanent tool upgrades bought in the shop.</summary>
+        public ToolUpgrades Tools { get; } = new();
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
         public event Action SkillMasteryChanged;
@@ -128,6 +130,7 @@ namespace Pachari.Game
                     session.Combat.RestoreLoot(database?.FindItem(id), (int)Math.Min(int.MaxValue, entry.count * each));
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
+            session.Tools.Restore(data.toolUpgradeIds, database);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
             session.SkillEvents.Restore(data.activeSkillEventId, data.activeSkillEventRemainingSeconds,
@@ -294,14 +297,15 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0);
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
+            + Tools.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
             + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
-            skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0;
+            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId);
 
         /// <summary>Moves the surge on; in a farming surge the planted crops grow faster for exactly as long as it runs.</summary>
         public void TickSkillEvents(float deltaSeconds, string activeSkillId)
@@ -330,6 +334,7 @@ namespace Pachari.Game
         {
             var sources = new List<string>();
             if (skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) && mastery.speed > 0) sources.Add("Mastery");
+            if (Tools.SpeedBonusFor(skillId) > 0) sources.Add("tool upgrades");
             if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
             if (FoodActionSpeedBonusPercent(skillId) > 0) sources.Add("meal");
             if (SkillEvents.SpeedBonusFor(skillId) > 0) sources.Add("surge");
@@ -338,7 +343,7 @@ namespace Pachari.Game
         }
 
         public int ExtraYieldBonusPercent(string skillId) =>
-            skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0;
+            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0) + Tools.YieldBonusFor(skillId);
 
         private void RestoreFoodBuff(SaveData data)
         {
@@ -365,6 +370,28 @@ namespace Pachari.Game
             long cost = (long)offer.GoldCost * purchaseCount;
             if (Gold < cost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
             Gold -= cost;
+            GoldChanged?.Invoke(Gold);
+            return true;
+        }
+
+        /// <summary>Buys the next tool upgrade rank of a skill: gold and the materials leave, the bonus is permanent. False (nothing changes) when anything is missing.</summary>
+        public bool BuyToolUpgrade(string upgradeId)
+        {
+            var upgrade = ToolUpgrades.Find(skillDatabase, upgradeId);
+            if (upgrade == null || Tools.WhatIsMissing(upgrade, Skills.GetLevel(upgrade.SkillId), Gold, Inventory, skillDatabase).Count > 0) return false;
+            // Gold is only taken once every material was really removed; otherwise give back what was taken.
+            var taken = new List<ToolUpgradeCost>();
+            foreach (var cost in upgrade.Materials)
+            {
+                if (!Inventory.TryRemove(cost.ItemId, cost.Count))
+                {
+                    foreach (var back in taken) Inventory.AddSilently(back.ItemId, back.Count);
+                    return false;
+                }
+                taken.Add(cost);
+            }
+            Gold -= upgrade.GoldCost;
+            Tools.Grant(upgrade.Id);
             GoldChanged?.Invoke(Gold);
             return true;
         }
@@ -406,6 +433,7 @@ namespace Pachari.Game
             foreach (var building in Town.All) data.town.Add(building);
             // Keep the original JSON key so existing profiles retain previously earned milestones.
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
+            data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             if (SkillEvents.Current != null)
             {
                 data.activeSkillEventId = SkillEvents.Current.SkillId;
