@@ -91,10 +91,10 @@
                                 <ui:Label name="combat-potion-caption" class="combat-potion-caption" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-health-card combat-health-card--enemy">
-                                <ui:Label name="combat-stage-enemy-name" text="No foe selected" class="combat-health-card__name" />
+                                <ui:Label name="combat-stage-enemy-name" text="No enemy yet" class="combat-health-card__name" />
                                 <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--enemy">
                                     <ui:VisualElement name="combat-stage-enemy-fill" class="combat-health-card__fill combat-health-card__fill--enemy" />
-                                    <ui:Label name="combat-stage-enemy-health" text="Choose an encounter" class="combat-health-card__value" />
+                                    <ui:Label name="combat-stage-enemy-health" text="Choose a fight below" class="combat-health-card__value" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
@@ -114,8 +114,8 @@
                                 <ui:Label name="combat-stage-message" text="" class="combat-scene__message" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
-                                <ui:Label text="ENEMY INTEL" class="combat-panel-heading" />
-                                <ui:Label name="combat-stage-enemy-empty" text="Enemy stats appear here when you choose a foe." class="combat-panel-caption" />
+                                <ui:Label text="YOUR ENEMY" class="combat-panel-heading" />
+                                <ui:Label name="combat-stage-enemy-empty" text="Its strengths and weaknesses show here once you choose a fight." class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
                                 <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
                                 <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
@@ -123,7 +123,7 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="combat-stage__footer">
                             <ui:Label name="combat-stage-block" text="BLOCK CHANCE 5%" class="combat-stage__block" />
-                            <ui:Button name="combat-stage-open-encounters" text="Choose Area · Enemy · Dungeon" class="button button--primary combat-stage__encounters" />
+                            <ui:Button name="combat-stage-open-encounters" text="Choose a fight" class="button button--primary combat-stage__encounters" />
                             <ui:Button name="combat-stage-pause" text="Pause Fight" class="button combat-stage__pause" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -335,7 +335,7 @@
                                 <ui:Button name="quest-tab-achievements" text="Achievements" class="quest-tab quest-tab--extra" />
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:Label name="quest-board-status" text="Your current trail is shown here. Finished contracts move to Completed." class="quest-board-status" />
+                        <ui:Label name="quest-board-status" text="Your quests now, and the next one to come." class="quest-board-status" />
                         <ui:ScrollView name="quest-list" class="side-view__list quest-board-list" />
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -356,7 +356,7 @@
                         <ui:Button name="shop-merchant-button" text="Traveling Merchant · View Goods" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
                     <ui:Label name="shop-status" text="" class="side-view__status" />
-                    <ui:Label text="BROWSE BY SKILL" class="shop-categories__heading" />
+                    <ui:Label text="WHAT ARE YOU LOOKING FOR?" class="shop-categories__heading" />
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
                     <ui:ScrollView name="shop-list" class="side-view__list" />
                 </ui:VisualElement>
@@ -461,8 +461,8 @@
             <ui:VisualElement class="modal__panel encounter-modal__panel">
                 <ui:VisualElement class="encounter-modal__header">
                     <ui:VisualElement>
-                        <ui:Label text="CHOOSE YOUR BATTLE" class="encounter-modal__title" />
-                        <ui:Label text="Browse every unlocked combat region, enemy and dungeon." class="encounter-modal__subtitle" />
+                        <ui:Label text="CHOOSE A FIGHT" class="encounter-modal__title" />
+                        <ui:Label text="Pick an enemy to fight, or a dungeon with a chest at the end." class="encounter-modal__subtitle" />
                     </ui:VisualElement>
                     <ui:Button name="encounter-modal-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>

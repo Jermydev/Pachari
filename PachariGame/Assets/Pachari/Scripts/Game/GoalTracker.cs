@@ -41,7 +41,7 @@ namespace Pachari.Game
         /// <summary>The goal can no longer be met (a bounty from a past day, an unknown id): drop it.</summary>
         public bool Gone;
 
-        public string Eta => Done ? "Done" : SecondsLeft == null ? "Not being worked on"
+        public string Eta => Done ? "Done" : SecondsLeft == null ? "Paused"
             : SecondsLeft.Value > 100 * 86400 ? "Over 100 days" : "About " + WillLast.Format(TimeSpan.FromSeconds(SecondsLeft.Value));
     }
 
@@ -170,7 +170,7 @@ namespace Pachari.Game
             string done = ForecastGoal.DoneText(level, target, Math.Max(0, targetXp - xp));
             return new GoalStatus
             {
-                Title = $"{skill.DisplayName} to level {target}",
+                Title = $"{skill.DisplayName}: level {target}",
                 Detail = done ?? $"Level {level}",
                 Fraction = targetXp <= 0 ? 1 : (float)Math.Min(1.0, xp / (double)targetXp),
                 Done = done != null,
@@ -220,7 +220,7 @@ namespace Pachari.Game
             var bounty = today[goal.Target];
             return new GoalStatus
             {
-                Title = "Bounty: " + BountyCalendar.Describe(bounty),
+                Title = BountyCalendar.Describe(bounty),
                 Detail = bounty.Claimed ? "Paid" : $"{Math.Min(bounty.Progress, bounty.Goal):N0} / {bounty.Goal:N0}",
                 Fraction = bounty.Goal <= 0 ? 1 : Math.Min(1f, (float)bounty.Progress / bounty.Goal),
                 Done = bounty.Done,
@@ -234,14 +234,14 @@ namespace Pachari.Game
             var town = session.Town;
             int level = town.GetLevel(building.Id);
             if (level >= goal.Target)
-                return new GoalStatus { Title = $"{building.Name} to level {goal.Target}", Detail = "Raised", Fraction = 1, Done = true };
+                return new GoalStatus { Title = $"{building.Name}: level {goal.Target}", Detail = "Raised", Fraction = 1, Done = true };
             var needs = town.NextNeeds(building.Id);
             double sum = 0;
             for (int i = 0; i < needs.Count; i++)
                 sum += needs[i].Count <= 0 ? 1 : Math.Min(1.0, town.Given(building.Id, i) / (double)needs[i].Count);
             return new GoalStatus
             {
-                Title = $"{building.Name} to level {goal.Target}",
+                Title = $"{building.Name}: level {goal.Target}",
                 Detail = $"Level {level}, next level {sum / Math.Max(1, needs.Count):P0} gathered",
                 Fraction = (float)(sum / Math.Max(1, needs.Count)),
             };
