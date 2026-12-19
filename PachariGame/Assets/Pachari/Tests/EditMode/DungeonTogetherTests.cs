@@ -65,6 +65,40 @@ namespace Pachari.Tests
                 Assert.That(DungeonSimulation.Group(db, dungeon, players, dungeon.Level + 5, 5).Minutes / alone, Is.InRange(.88, 1.15), $"{players} players");
         }
 
+        [Test]
+        public void TheLastDungeonIsNoHarderInAGroupAndTakesNoLonger()
+        {
+            var db = Database();
+            var dungeon = DungeonSimulation.Boss(db, "hollow_throne");
+            UnityEngine.Random.InitState(1); // the fight alone rolls with this one
+            var alone = DungeonSimulation.Alone(db, dungeon, 99, 60);
+            Assert.That(alone.WinPercent, Is.InRange(30, 70), alone.ToString());
+            foreach (int players in new[] { 2, 4 })
+            {
+                var group = DungeonSimulation.Group(db, dungeon, players, 99, 60);
+                Assert.GreaterOrEqual(group.WinPercent, alone.WinPercent - 10, $"{players} players: {group} | alone: {alone}");
+                Assert.LessOrEqual(group.WinMinutes / group.Wins, alone.WinMinutes / alone.Wins * 1.1, $"{players} players: {group} | alone: {alone}");
+            }
+        }
+
+        [Test]
+        public void WhenSomeoneFallsTheOthersDoTheirPartToo()
+        {
+            Assert.AreEqual(1, RaidCatalog.DungeonPush(4, 4));
+            Assert.AreEqual(2, RaidCatalog.DungeonPush(4, 2));
+            Assert.AreEqual(4, RaidCatalog.DungeonPush(4, 1));
+            var dungeon = DungeonSimulation.Boss(Database(), "hollow_throne");
+            var battle = new RaidBattle(1, dungeon, new[] { (1ul, "A", 99, "melee", 1000.0), (2ul, "B", 99, "melee", 1000.0) }, new Random(1));
+            battle.Tick(RaidBattle.CountdownSeconds + 1);
+            void Say(ulong id, double damage, int health) =>
+                battle.Hear(id, new RaidReport { fight = 1, stint = 1, damage = damage, health = health, maximum = 500 });
+            Say(1, 100, 500);
+            Assert.AreEqual(battle.MaximumHealth - 100, battle.Health, .001);
+            Say(2, 0, 0);
+            Say(1, 200, 500);
+            Assert.AreEqual(battle.MaximumHealth - 300, battle.Health, .001, "the second hundred counts double");
+        }
+
         [Test, Explicit("Prints the whole table; takes some minutes.")]
         public void PrintTheGroupSizes() => TestContext.WriteLine(DungeonSimulation.Table(Database(), 40));
     }

@@ -44,9 +44,9 @@ namespace Pachari.Tests
         public void LaterSetsKeepTheirShareOfMetalGuard([Values("ranged", "magic")] string style)
         {
             double share = style == "ranged" ? .7 : .55;
+            // Guard is in whole numbers, so the share is not exact.
             foreach (int level in Levels.Where(l => l >= 20))
-                Assert.AreEqual(share, Guard(style, level) / (double)Guard("melee", level), .04, // guard is whole numbers, so the share is not exact
-                     $"{style} level {level}");
+                Assert.AreEqual(share, Guard(style, level) / (double)Guard("melee", level), .04, $"{style} level {level}");
         }
 
         [Test]
