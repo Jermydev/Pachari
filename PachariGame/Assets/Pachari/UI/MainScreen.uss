@@ -7203,3 +7203,90 @@
 }
 .archives-chip:hover { background-color: rgb(67, 82, 72); border-color: rgb(214, 186, 112); }
 .archives-chip--here { background-color: rgb(30, 36, 40); border-color: rgb(70, 74, 70); color: rgb(160, 160, 148); }
+
+/* The same slim brass scrollbar in the pop-up windows (mastery, encounters, pickers), which sit outside the main screen. */
+/* Scrollbars: a slim dark track with a brass thumb, no arrow buttons, to match the panels. */
+.root .unity-scroller--vertical {
+    width: 10px;
+    min-width: 10px;
+    margin: 4px 2px 4px 0;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.root .unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+.root .unity-scroller--vertical > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.root .unity-scroller--vertical .unity-base-slider__input {
+    margin: 0;
+}
+.root .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 2px;
+    width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+.root .unity-scroller--horizontal {
+    height: 10px;
+    min-height: 10px;
+    margin: 2px 4px 0 4px;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.root .unity-scroller--horizontal > .unity-repeat-button {
+    display: none;
+}
+.root .unity-scroller--horizontal > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.root .unity-scroller--horizontal .unity-base-slider__input {
+    margin: 0;
+}
+.root .unity-scroller--horizontal .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger {
+    top: 2px;
+    height: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger-border {
+    display: none;
+}
+
+/* Mastery window: the list takes the whole height left in the window instead of stopping at 58%. */
+.skill-mastery-modal__panel { height: 82%; }
+.skill-mastery-modal__list { max-height: none; flex-shrink: 1; min-height: 0; }
+.skill-mastery-modal__status { flex-shrink: 0; }
+
+/* Equipment pickers: the change a choice makes against what is worn now. */
+.skill-equipment-choice__change,
+.combat-equipment-choice__change { font-size: 12px; margin-top: 2px; color: rgb(214, 186, 112); white-space: normal; }
+.skill-equipment-choice__change--up,
+.combat-equipment-choice__change--up { color: rgb(126, 214, 130); }
+.skill-equipment-empty { color: rgb(236, 226, 198); font-size: 14px; white-space: normal; padding: 14px 10px; }

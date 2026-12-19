@@ -782,13 +782,13 @@ namespace Pachari.UI
                     .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
-                var empty = new Label(slot == EquipmentSlot.Potion
-                    ? "No healing potions are in your bank. Craft or buy potions, then equip a potion type here to enable auto-healing."
-                    : $"No compatible {slotLabel.ToLowerInvariant()} items are in your bank. Craft or buy one to equip it here.");
+                var empty = new Label(EquipmentCompare.EmptyText(slotLabel, slot == EquipmentSlot.Potion, null));
                 empty.AddToClassList("combat-equipment-empty");
                 equipmentPickerItems.Add(empty);
             }
             string equippedId = combat.GetEquippedItemId(owner, slot);
+            var wornItem = string.IsNullOrEmpty(equippedId) ? null : database.FindItem(equippedId);
+            if (wornItem != null) equipmentPickerCaption.text += $" Wearing {wornItem.DisplayName}; each choice shows what changes.";
             if (!string.IsNullOrEmpty(equippedId))
             {
                 var clear = new Button(() =>
@@ -816,8 +816,16 @@ namespace Pachari.UI
                 name.AddToClassList("combat-equipment-choice__name");
                 var info = new Label(EquipmentInfo(item));
                 info.AddToClassList("combat-equipment-choice__info");
+                Label change = null;
+                if (slot != EquipmentSlot.Potion)
+                {
+                    change = new Label(item == wornItem ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(wornItem), GearStats.Of(item)));
+                    change.AddToClassList("combat-equipment-choice__change");
+                    if (item != wornItem && EquipmentCompare.IsUpgrade(GearStats.Of(wornItem), GearStats.Of(item))) change.AddToClassList("combat-equipment-choice__change--up");
+                }
                 details.Add(name);
                 details.Add(info);
+                if (change != null) details.Add(change);
                 var count = new Label(slot == EquipmentSlot.Potion
                     ? $"×{combat.GetItemCount(item.Id)} · heals {item.HealingAmount} HP"
                     : $"×{combat.GetItemCount(item.Id)}");

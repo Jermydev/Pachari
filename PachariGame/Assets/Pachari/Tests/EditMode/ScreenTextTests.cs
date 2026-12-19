@@ -68,5 +68,24 @@ namespace Pachari.Tests
             Assert.IsNotNull(Pachari.Game.TownCatalog.Find("library").WorksInRuins, "Research works from the ruined Library");
             StringAssert.Contains("Standing again", Pachari.Game.TownCatalog.StateText(Pachari.Game.TownCatalog.Find("inn"), 1));
         }
+
+        [Test]
+        public void GearDifferenceListsOnlyWhatChanges()
+        {
+            var worn = new GearStats(5, 2, 3, 0, 0);
+            Assert.AreEqual("+4 power, -1 guard, +2% XP", EquipmentCompare.Difference(worn, new GearStats(9, 1, 5, 0, 0)));
+            Assert.AreEqual("No change", EquipmentCompare.Difference(worn, worn));
+            Assert.AreEqual("+7% speed", EquipmentCompare.Difference(default, new GearStats(0, 0, 0, 7, 0)));
+            Assert.IsTrue(EquipmentCompare.IsUpgrade(worn, new GearStats(6, 2, 3, 0, 0)));
+            Assert.IsFalse(EquipmentCompare.IsUpgrade(worn, new GearStats(9, 1, 5, 0, 0)));
+            Assert.IsFalse(EquipmentCompare.IsUpgrade(worn, worn));
+        }
+
+        [Test]
+        public void EmptyPickerSaysWhatIsMissingAndWhereToGetIt()
+        {
+            StringAssert.Contains("Shop", EquipmentCompare.EmptyText("Ring", false, null));
+            StringAssert.Contains("Potions tab", EquipmentCompare.EmptyText("Potion", true, null));
+        }
     }
 }

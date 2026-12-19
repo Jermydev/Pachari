@@ -485,6 +485,9 @@ namespace Pachari.UI
                 hoveredSlot = null;
                 HideEquipmentTooltip();
             }
+            // Beside the recipe panel, not on top of it, so Create and the ingredients stay visible.
+            bool recipePanelShown = craftingPanels != null && craftingPanels.resolvedStyle.display != DisplayStyle.None;
+            equipmentDrawer.style.right = recipePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
@@ -575,6 +578,17 @@ namespace Pachari.UI
                 return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
             });
 
+            string equippedNow = equipment?.GetItemId(selected.Id, slot);
+            var worn = !string.IsNullOrEmpty(equippedNow) ? database.FindItem(equippedNow) : null;
+            skillEquipmentCaption.text = worn != null
+                ? $"Wearing {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes. Gear above your level is locked."
+                : "Nothing worn in this slot. Each choice shows what you gain. Gear above your level is locked.";
+            if (candidates.Count == 0)
+            {
+                var none = new Label(EquipmentCompare.EmptyText(PickerSlotName(slot), false, null));
+                none.AddToClassList("skill-equipment-empty");
+                skillEquipmentPickerItems.Add(none);
+            }
             string query = skillEquipmentSearch?.value?.Trim() ?? string.Empty;
             int level = playerSkills.GetLevel(selected.Id);
             int shown = 0;
@@ -596,8 +610,12 @@ namespace Pachari.UI
                     : $"Requires level {item.RequiredSkillLevel}";
                 var info = new Label($"{requirement} · {BonusText(item)}");
                 info.AddToClassList("skill-equipment-choice__info");
+                var change = new Label(item == worn ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(item)));
+                change.AddToClassList("skill-equipment-choice__change");
+                if (item != worn && EquipmentCompare.IsUpgrade(GearStats.Of(worn), GearStats.Of(item))) change.AddToClassList("skill-equipment-choice__change--up");
                 details.Add(name);
                 details.Add(info);
+                details.Add(change);
                 var count = new Label($"×{candidate.Count}");
                 count.AddToClassList("skill-equipment-choice__count");
                 choice.Add(icon);
