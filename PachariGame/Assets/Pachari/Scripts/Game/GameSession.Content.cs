@@ -18,6 +18,11 @@ namespace Pachari.Game
         public DailyBounties Bounties { get; private set; }
         /// <summary>Rare pets found while training, and the one chosen.</summary>
         public Companions Companions { get; set; } // settable so tests can give it known dice
+        /// <summary>About 50 goals with small gold rewards; a Steam version can listen through AchievementListeners.</summary>
+        public Achievements Achievements { get; private set; }
+        private float achievementClock, campClock;
+        internal SkillDatabase Skill => skillDatabase;
+        private bool achievementsChecked;
 
         private HashSet<string> bossIds;
 
@@ -52,12 +57,27 @@ namespace Pachari.Game
                 var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == itemId);
                 if (crop != null) Companions.Work("farming", crop.GrowthHours * 3600.0 / Math.Max(1, Farming.UnlockedPlotCount));
             };
+
+            Achievements = new Achievements(this, amount => AddGold(amount));
         }
 
         /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>
         public void TickContent(float deltaSeconds)
         {
             Bounties.Tick(DateTime.Now);
+            // Camp time: minutes spent in the camp with at least one other player.
+            if (Goals.InCamp)
+            {
+                campClock += deltaSeconds;
+                if (campClock >= 60f) { Stats.Add(GameStats.CampMinutes, (long)(campClock / 60f)); campClock %= 60f; }
+            }
+            achievementClock += deltaSeconds;
+            if (achievementClock >= 1f || !achievementsChecked)
+            {
+                achievementClock = 0;
+                achievementsChecked = true;
+                Achievements.Check();
+            }
         }
 
         private bool IsBoss(SkillDatabase database, string enemyId)
@@ -74,6 +94,7 @@ namespace Pachari.Game
             Stats.Restore(data);
             Bounties.Restore(data, DateTime.Now);
             Companions.Restore(data);
+            Achievements.Restore(data);
         }
 
         private void SaveContent(SaveData data)
@@ -81,6 +102,7 @@ namespace Pachari.Game
             Stats.Save(data);
             Bounties.Save(data);
             Companions.Save(data);
+            Achievements.Save(data);
         }
     }
 }
