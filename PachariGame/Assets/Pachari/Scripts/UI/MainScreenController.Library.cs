@@ -32,7 +32,7 @@ namespace Pachari.UI
             var back = new Button { text = "Back" };
             var close = new Button { text = "Return to town" };
             foreach (var b in new[] {back,close}) { b.AddToClassList("button"); bar.Add(b); }
-            panel.Add(new Label("Search by item name or part of its name. Select a recipe link to follow its ingredients."));
+            panel.Add(new Label("Search by item name or part of its name. Click an item name in a recipe to open that entry."));
             var body = new VisualElement();
             body.AddToClassList("archives-row");
             body.style.flexGrow = 1;
@@ -63,6 +63,38 @@ namespace Pachari.UI
                 button.AddToClassList("archives-link");
                 button.Insert(0, new Image { image = item.Icon, pickingMode = PickingMode.Ignore });
                 return button;
+            }
+            // A recipe line: what it is, then its ingredients and results as buttons that open that entry.
+            VisualElement RecipeRow(string header, List<(int quantity, ItemDefinition item, string name)> inputs, List<(int quantity, ItemDefinition item, string name)> outputs)
+            {
+                var box = new VisualElement();
+                box.AddToClassList("archives-copy");
+                box.Add(new Label(header));
+                var row = new VisualElement();
+                row.AddToClassList("archives-recipe");
+                void Mark(string sign)
+                {
+                    var label = new Label(sign);
+                    label.AddToClassList("archives-recipe__sign");
+                    row.Add(label);
+                }
+                void Chips(List<(int quantity, ItemDefinition item, string name)> list)
+                {
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (i > 0) Mark("+");
+                        var entry = list[i];
+                        var chip = new Button(() => Read(entry.item)) { text = $"{entry.quantity} × {entry.name}" };
+                        chip.AddToClassList("archives-chip");
+                        // The entry already open is shown but needs no click.
+                        if (entry.item == current) { chip.AddToClassList("archives-chip--here"); chip.tooltip = "This is the page you are reading"; }
+                        row.Add(chip);
+                    }
+                }
+                if (inputs.Count > 0) { Chips(inputs); Mark("→"); }
+                Chips(outputs);
+                box.Add(row);
+                return box;
             }
             void Read(ItemDefinition item, bool remember = true)
             {
@@ -116,10 +148,11 @@ namespace Pachari.UI
                         if (table.catches[i].item == item)
                             Text($"{source}   Rod tier {table.rodTier}   {CatchOdds.Percent(table.catches,i,null):0.###}% before bait");
                     if (a.Item != item && !a.Ingredients.Any(x=>x.Accepts(item)) && !a.Byproducts.Any(x=>x.item==item)) continue;
-                    var inputs = a.Ingredients.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.DisplayName}");
-                    var output = a.Byproducts.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.item.DisplayName}").ToList();
-                    if (a.Item != null) output.Insert(0,$"{a.Quantity} × {a.Item.DisplayName}");
-                    Text($"{source}   {a.Duration:0.##}s   {a.Xp:N0} XP\n" + (a.Ingredients.Count>0 ? string.Join(" + ",inputs)+" → " : "") + string.Join(" + ",output));
+                    // The recipe's item names are links: click one to open that entry.
+                    page.Add(RecipeRow($"{source}   {a.Duration:0.##}s   {a.Xp:N0} XP",
+                        a.Ingredients.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.DisplayName)).ToList(),
+                        (a.Item != null ? new[] { (a.Quantity, a.Item, a.Item.DisplayName) } : new (int, ItemDefinition, string)[0])
+                            .Concat(a.Byproducts.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.item.DisplayName))).ToList()));
                     links.Add(a.Item);
                     foreach(var x in a.Ingredients) links.Add(x.item);
                     foreach(var x in a.Byproducts) links.Add(x.item);

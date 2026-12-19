@@ -58,11 +58,9 @@ namespace Pachari.UI
                 for (int level = 2; level <= XpTable.MaxLevel; level++) forecastGoalLevels.Add(level);
             if (forecastTargetPicker.choices != GoalLevelChoices) forecastTargetPicker.choices = GoalLevelChoices;
             int currentLevel = playerSkills.GetLevel(selected.Id);
-            // A goal that has been reached moves on to the next ten levels.
-            if (!forecastGoalBySkill.TryGetValue(selected.Id, out int goalLevel)
-                || goalLevel <= currentLevel && currentLevel < XpTable.MaxLevel)
-                goalLevel = Mathf.Min(XpTable.MaxLevel, currentLevel + 10);
-            goalLevel = Mathf.Clamp(goalLevel, 2, XpTable.MaxLevel);
+            // A goal that has been reached moves on to the next ten levels; a maxed skill has none left.
+            forecastGoalBySkill.TryGetValue(selected.Id, out int goalLevel);
+            goalLevel = Mathf.Clamp(ForecastGoal.NextOnOpen(goalLevel, currentLevel), 2, XpTable.MaxLevel);
             forecastGoalBySkill[selected.Id] = goalLevel;
             forecastTargetPicker.index = forecastGoalLevels.IndexOf(goalLevel);
             forecastTargetPicker.SetEnabled(currentLevel < XpTable.MaxLevel);
@@ -218,11 +216,22 @@ namespace Pachari.UI
             int goalLevel = forecastTargetPicker.index >= 0 && forecastTargetPicker.index < forecastGoalLevels.Count
                 ? forecastGoalLevels[forecastTargetPicker.index]
                 : XpTable.MaxLevel;
+            // A goal the level has passed moves on by itself, so an old goal never lingers on screen.
+            int movedGoal = ForecastGoal.Next(goalLevel, playerSkills.GetLevel(selected.Id));
+            if (movedGoal != goalLevel)
+            {
+                goalLevel = movedGoal;
+                forecastGoalBySkill[selected.Id] = goalLevel;
+                updatingForecastPickers = true;
+                forecastTargetPicker.index = forecastGoalLevels.IndexOf(goalLevel);
+                updatingForecastPickers = false;
+            }
             long currentXp = playerSkills.GetXp(selected.Id);
             long targetXp = XpTable.XpForLevel(goalLevel);
             long xpRemaining = Math.Max(0, targetXp - currentXp);
-            if (xpRemaining <= 0)
-                forecastEta.text = $"Level {goalLevel} reached";
+            string doneText = ForecastGoal.DoneText(playerSkills.GetLevel(selected.Id), goalLevel, xpRemaining);
+            if (doneText != null)
+                forecastEta.text = doneText;
             else if (xpPerHour <= 0)
                 forecastEta.text = "Start an activity to estimate";
             else

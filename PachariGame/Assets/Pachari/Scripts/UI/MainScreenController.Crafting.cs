@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace Pachari.UI
             craftingOutputs = root.Q("crafting-outputs");
             craftingSelectedIcon = root.Q<Image>("crafting-selected-icon");
             RegisterItemTooltip(craftingSelectedIcon, () => craftingSelectedItem);
+            RegisterItemTooltip(craftingSelectedSummary, () => craftingSelectedItem);
             craftingSelectedName = root.Q<Label>("crafting-selected-name");
             craftingSelectedSummary = root.Q<Label>("crafting-selected-summary");
             craftingSelectedStatus = root.Q<Label>("crafting-selected-status");
@@ -363,6 +365,8 @@ namespace Pachari.UI
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;
+            craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.Xp, runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
+            SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.Xp ? currentSession?.XpBonusSources(action.Skill.Id) : null));
 
             craftingInputs.Clear();
             if (action.Ingredients.Count == 0) AddCraftingNote(craftingInputs, "No materials required.");

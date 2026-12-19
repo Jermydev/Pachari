@@ -338,6 +338,20 @@ namespace Pachari.Game
             return TimeSpan.FromSeconds(growth <= surge * rate ? growth / rate : growth - surge * (rate - 1));
         }
 
+        /// <summary>Where this skill's XP boost comes from, with each part's percent, for tooltips.</summary>
+        public List<(string source, int percent)> XpBonusSources(string skillId)
+        {
+            var sources = new List<(string, int)>();
+            void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
+            Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
+            Add("Tool upgrades", Tools.XpBonusFor(skillId));
+            Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));
+            Add("Meal", FoodXpBonusPercent(skillId));
+            Add("Skill surge", SkillEvents.XpBonusFor(skillId));
+            Add("Camp goal", Goals.XpBonusFor(skillId));
+            return sources;
+        }
+
         /// <summary>Why actions in this skill are faster than normal, in plain words: "Mastery", "gear", "campmate"...</summary>
         public List<string> SpeedBonusSources(string skillId)
         {

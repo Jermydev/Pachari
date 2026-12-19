@@ -146,6 +146,17 @@ namespace Pachari.UI
             element.RegisterCallback<MouseMoveEvent>(_ => Show());
         }
 
+        // Extra lines the item tooltip shows for one anchor, such as where a recipe's XP boost comes from.
+        private readonly Dictionary<VisualElement, string> tooltipNotes = new();
+
+        private void SetTooltipNote(VisualElement anchor, string note)
+        {
+            if (anchor == null) return;
+            if (string.IsNullOrEmpty(note)) tooltipNotes.Remove(anchor);
+            else tooltipNotes[anchor] = note;
+            if (tooltipNotes.Count > 200) foreach (var gone in tooltipNotes.Keys.Where(k => k.panel == null).ToList()) tooltipNotes.Remove(gone); // rebuilt cards leave old keys behind
+        }
+
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
         {
             if (item == null || anchor == null || equipmentTooltip == null)
@@ -171,6 +182,7 @@ namespace Pachari.UI
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
                 AddEquipmentTooltipStat("Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
+            if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
@@ -473,6 +485,9 @@ namespace Pachari.UI
                 hoveredSlot = null;
                 HideEquipmentTooltip();
             }
+            // Beside the recipe panel, not on top of it, so Create and the ingredients stay visible.
+            bool recipePanelShown = craftingPanels != null && craftingPanels.resolvedStyle.display != DisplayStyle.None;
+            equipmentDrawer.style.right = recipePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
@@ -563,6 +578,17 @@ namespace Pachari.UI
                 return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
             });
 
+            string equippedNow = equipment?.GetItemId(selected.Id, slot);
+            var worn = !string.IsNullOrEmpty(equippedNow) ? database.FindItem(equippedNow) : null;
+            skillEquipmentCaption.text = worn != null
+                ? $"Wearing {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes. Gear above your level is locked."
+                : "Nothing worn in this slot. Each choice shows what you gain. Gear above your level is locked.";
+            if (candidates.Count == 0)
+            {
+                var none = new Label(EquipmentCompare.EmptyText(PickerSlotName(slot), false, null));
+                none.AddToClassList("skill-equipment-empty");
+                skillEquipmentPickerItems.Add(none);
+            }
             string query = skillEquipmentSearch?.value?.Trim() ?? string.Empty;
             int level = playerSkills.GetLevel(selected.Id);
             int shown = 0;
@@ -584,8 +610,12 @@ namespace Pachari.UI
                     : $"Requires level {item.RequiredSkillLevel}";
                 var info = new Label($"{requirement} · {BonusText(item)}");
                 info.AddToClassList("skill-equipment-choice__info");
+                var change = new Label(item == worn ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(item)));
+                change.AddToClassList("skill-equipment-choice__change");
+                if (item != worn && EquipmentCompare.IsUpgrade(GearStats.Of(worn), GearStats.Of(item))) change.AddToClassList("skill-equipment-choice__change--up");
                 details.Add(name);
                 details.Add(info);
+                details.Add(change);
                 var count = new Label($"×{candidate.Count}");
                 count.AddToClassList("skill-equipment-choice__count");
                 choice.Add(icon);

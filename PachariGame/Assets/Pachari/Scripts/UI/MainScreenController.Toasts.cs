@@ -44,7 +44,9 @@ namespace Pachari.UI
                 return;
             }
 
-            while (itemToastOrder.Count >= 4) DismissItemToast(itemToastOrder[0]);
+            // Up in the header there is room for one pop-up; the Notifications list keeps the rest.
+            int toastLimit = itemToastStack.ClassListContains("item-toast-stack--header") ? 1 : 4;
+            while (itemToastOrder.Count >= toastLimit) DismissItemToast(itemToastOrder[0]);
 
             var toast = new VisualElement();
             toast.AddToClassList("item-toast");
