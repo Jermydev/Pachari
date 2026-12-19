@@ -104,9 +104,13 @@ namespace Pachari.Skills
             get
             {
                 int total = CurveXp();
-                return xpBonusPercent > 0 ? (int)Math.Round(total * (100 + xpBonusPercent) / 100.0) : total;
+                if (xpBonusPercent > 0) total = (int)Math.Round(total * (100 + xpBonusPercent) / 100.0);
+                return Paced(total);
             }
         }
+
+        // Later actions pay a little less than written, to make room for the upgrades in the shop (see SkillPace).
+        private int Paced(int written) => skill == null ? written : SkillPace.Apply(written, skill.Id, skill.Group, requiredLevel);
 
         private int CurveXp()
         {
@@ -175,8 +179,15 @@ namespace Pachari.Skills
             RodCatchTable best = null;
             foreach (var table in RodTables)
                 if (table != null && table.rodTier <= rodTier && (best == null || table.rodTier > best.rodTier)) best = table;
-            return best?.catches != null ? (IReadOnlyList<CatchEntry>)best.catches : NoCatches;
+            if (best?.catches == null) return NoCatches;
+            // Asked for every frame while fishing, so the paced copies are kept.
+            pacedTables ??= new Dictionary<RodCatchTable, CatchEntry[]>();
+            if (pacedTables.TryGetValue(best, out var paced) && paced.Length == best.catches.Count) return paced;
+            paced = best.catches.ToArray();
+            for (int i = 0; i < paced.Length; i++) paced[i].xp = Paced(paced[i].xp);
+            return pacedTables[best] = paced;
         }
+        [NonSerialized] private Dictionary<RodCatchTable, CatchEntry[]> pacedTables;
 
         private static readonly ChanceDrop[] NoChanceDrops = Array.Empty<ChanceDrop>();
         public IReadOnlyList<ChanceDrop> ChanceDrops => chanceDrops != null ? (IReadOnlyList<ChanceDrop>)chanceDrops : NoChanceDrops;

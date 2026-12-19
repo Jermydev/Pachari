@@ -8,98 +8,174 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The shop's Upgrades tab: permanent tool upgrades for the gathering and crafting skills.</summary>
+    /// <summary>
+    /// The shop's Upgrades tab: a strip with every skill, and the chosen skill's upgrades in order of level. Bought ones
+    /// are ticked, the next one stands out, and the later ones show the level they ask for.
+    /// </summary>
     public partial class MainScreenController
     {
         private const string UpgradesCategory = "Upgrades";
+        private string upgradeSkillId;
 
-        // One row per skill: the next rank to buy, or a finished row when all four are bought.
         private void AddToolUpgradeRows()
         {
-            var skills = database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).ToList();
-            // The skill you have open comes first, as in the rest of the shop.
-            skills.Sort((a, b) => string.Equals(a.DisplayName, shopPreferredCategory, StringComparison.Ordinal) ? -1
-                : string.Equals(b.DisplayName, shopPreferredCategory, StringComparison.Ordinal) ? 1 : 0);
-            foreach (var skill in skills)
+            var groups = database.Skills.Where(s => s != null && ToolUpgrades.ForSkill(database, s.Id).Count > 0).Select(s => s.Id).ToList();
+            groups.Add(SkillUpgradeCatalog.Everything);
+            if (!groups.Contains(upgradeSkillId)) upgradeSkillId = groups[0];
+
+            var strip = new VisualElement();
+            strip.AddToClassList("upgrade-strip");
+            foreach (string id in groups) strip.Add(UpgradeGroupButton(id));
+            shopList.Add(strip);
+
+            var upgrades = ToolUpgrades.ForSkill(database, upgradeSkillId);
+            bool everything = upgradeSkillId == SkillUpgradeCatalog.Everything;
+            int level = currentSession.UpgradeLevel(upgrades[0]);
+            var heading = new Label(everything ? $"Everything  ·  your total level is {level:N0}"
+                : $"{database.Get(upgradeSkillId).DisplayName}  ·  level {level}");
+            heading.AddToClassList("upgrade-heading");
+            shopList.Add(heading);
+            if (upgradeSkillId == "defence" && currentSession.Tools.PotionLimitMost > 0) shopList.Add(PotionLimitRow());
+
+            var list = new VisualElement();
+            list.AddToClassList("upgrade-list");
+            shopList.Add(list);
+            bool nextShown = false;
+            foreach (var upgrade in upgrades)
             {
-                var upgrade = currentSession.Tools.NextFor(database, skill.Id);
-                if (upgrade == null) { shopList.Add(ToolUpgradeRow(skill, null)); continue; }
-                shopList.Add(ToolUpgradeRow(skill, upgrade));
+                bool next = !nextShown && !currentSession.Tools.Owns(upgrade.Id);
+                nextShown |= next;
+                list.Add(UpgradeRow(upgrade, next));
             }
         }
 
-        private VisualElement ToolUpgradeRow(SkillDefinition skill, ToolUpgrade upgrade)
+        private Button UpgradeGroupButton(string id)
         {
+            var upgrades = ToolUpgrades.ForSkill(database, id);
+            var skill = database.Get(id);
+            string name = skill != null ? skill.DisplayName : "Everything";
+            int bought = upgrades.Count(u => currentSession.Tools.Owns(u.Id));
+            bool canBuy = upgrades.Any(u => currentSession.MissingFor(u).Count == 0);
+            var button = new Button(() => { upgradeSkillId = id; RefreshShopView(); }) { tooltip = canBuy ? $"{name}: you can buy something here" : name };
+            button.AddToClassList("upgrade-group");
+            button.EnableInClassList("upgrade-group--selected", id == upgradeSkillId);
+            button.EnableInClassList("upgrade-group--ready", canBuy);
+            if ((skill != null ? skill.Icon : shopIcon) is { } picture)
+            {
+                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("upgrade-group__icon");
+                button.Add(icon);
+            }
+            var label = new Label(name) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("upgrade-group__name");
+            button.Add(label);
+            var count = new Label($"{bought} / {upgrades.Count}") { pickingMode = PickingMode.Ignore };
+            count.AddToClassList("upgrade-group__count");
+            button.Add(count);
+            return button;
+        }
+
+        private VisualElement UpgradeRow(ToolUpgrade upgrade, bool next)
+        {
+            bool owned = currentSession.Tools.Owns(upgrade.Id);
+            int level = currentSession.UpgradeLevel(upgrade);
+            bool locked = !owned && level < upgrade.RequiredLevel;
+            var missing = currentSession.MissingFor(upgrade);
             var row = new VisualElement();
-            row.AddToClassList("shop-offer");
-            // Each skill shows its own icon; the hammer is only the fallback for a skill with none.
-            if (skill.Icon != null)
-            {
-                var skillIcon = new Image { image = skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                skillIcon.AddToClassList("shop-offer__icon");
-                row.Add(skillIcon);
-            }
-            else
-            {
-                var icon = new Label("⚒");
-                icon.AddToClassList("shop-offer__placeholder");
-                row.Add(icon);
-            }
+            row.AddToClassList("upgrade-row");
+            row.EnableInClassList("upgrade-row--owned", owned);
+            row.EnableInClassList("upgrade-row--next", next);
+            row.EnableInClassList("upgrade-row--locked", locked);
+
+            var mark = new VisualElement();
+            mark.AddToClassList("upgrade-row__mark");
+            if (owned) mark.Add(Tick());
+            else mark.Add(new Label(upgrade.RequiredLevel.ToString("N0")));
+            row.Add(mark);
+
             var body = new VisualElement();
-            body.AddToClassList("shop-offer__body");
-            row.Add(body);
-            var name = new Label(upgrade?.DisplayName ?? ToolUpgrade.NameOf(skill.DisplayName, ToolUpgrades.Ranks));
-            name.AddToClassList("shop-offer__name");
+            body.AddToClassList("upgrade-row__body");
+            var name = new Label(upgrade.DisplayName);
+            name.AddToClassList("upgrade-row__name");
             body.Add(name);
-            var category = new Label(upgrade == null ? $"{skill.DisplayName} · all four ranks bought"
-                : $"{skill.DisplayName} · rank {upgrade.Rank} of {ToolUpgrades.Ranks} · bought ranks give a permanent bonus");
-            category.AddToClassList("shop-offer__category");
-            body.Add(category);
-            var button = new Button();
-            button.AddToClassList("button");
-            button.AddToClassList("button--primary");
-            button.AddToClassList("shop-offer__button");
-            button.style.whiteSpace = WhiteSpace.Normal;
-            button.style.maxWidth = 280;
-            row.Add(button);
-            if (upgrade == null)
+            var effect = new Label(upgrade.EffectSummary);
+            effect.AddToClassList("upgrade-row__effect");
+            body.Add(effect);
+            if (!owned && upgrade.Materials.Count > 0)
             {
-                var done = new Label($"{ToolUpgrades.XpPerRank * ToolUpgrades.Ranks}% XP · {ToolUpgrades.SpeedPerRank * ToolUpgrades.Ranks}% action speed · {ToolUpgrades.YieldPerRank * ToolUpgrades.Ranks}% yield in total");
-                done.AddToClassList("shop-offer__detail");
-                body.Add(done);
-                button.text = "Owned";
-                button.SetEnabled(false);
+                var needs = new VisualElement();
+                needs.AddToClassList("upgrade-row__needs");
+                foreach (var cost in upgrade.Materials)
+                {
+                    long have = inventory.Count(cost.ItemId);
+                    var line = new Label($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}");
+                    line.AddToClassList("shop-offer__need");
+                    line.AddToClassList(have >= cost.Count ? "shop-offer__need--met" : "shop-offer__need--missing");
+                    needs.Add(line);
+                }
+                body.Add(needs);
+            }
+            row.Add(body);
+
+            if (owned)
+            {
+                var done = new Label("Owned");
+                done.AddToClassList("upgrade-row__owned");
+                row.Add(done);
                 return row;
             }
-
-            // What it gives, then what it needs next to what the player has.
-            var gives = new Label($"Gives {upgrade.EffectSummary}");
-            gives.AddToClassList("shop-offer__detail");
-            body.Add(gives);
-            int level = currentSession.Skills.GetLevel(skill.Id);
-            var needsLine = new Label("Needs:");
-            needsLine.AddToClassList("shop-offer__detail");
-            body.Add(needsLine);
-            // One line per need; the ones you do not have yet are coloured so the gap is clear.
-            void Need(string text, bool met)
-            {
-                var line = new Label((met ? "Have: " : "Missing: ") + text);
-                line.AddToClassList("shop-offer__need");
-                line.AddToClassList(met ? "shop-offer__need--met" : "shop-offer__need--missing");
-                body.Add(line);
-            }
-            Need($"{skill.DisplayName} level {upgrade.RequiredLevel} (you are {level})", level >= upgrade.RequiredLevel);
-            Need($"{upgrade.GoldCost:N0} gold (you have {currentSession.Gold:N0})", currentSession.Gold >= upgrade.GoldCost);
-            foreach (var cost in upgrade.Materials)
-            {
-                long have = inventory.Count(cost.ItemId);
-                Need($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}", have >= cost.Count);
-            }
-
-            var missing = currentSession.Tools.WhatIsMissing(upgrade, level, currentSession.Gold, inventory, database);
-            button.text = missing.Count == 0 ? $"Buy · {upgrade.GoldCost:N0} gold" : "Can't buy yet";
+            var button = new Button(() => BuyToolUpgrade(upgrade)) { text = $"{upgrade.GoldCost:N0} gold" };
+            button.AddToClassList("button");
+            if (next) button.AddToClassList("button--primary");
+            button.AddToClassList("upgrade-row__buy");
             button.SetEnabled(missing.Count == 0);
-            button.clicked += () => BuyToolUpgrade(upgrade);
+            if (missing.Count == 0) button.text = "Buy · " + button.text;
+            var side = new VisualElement();
+            side.AddToClassList("upgrade-row__side");
+            side.Add(button);
+            // One short reason under the price: the level first, then the step before, then the gold.
+            string why = missing.Count == 0 ? null
+                : locked ? $"Needs {upgrade.SkillName.ToLowerInvariant()} level {upgrade.RequiredLevel:N0}"
+                : missing[0].EndsWith(" first", StringComparison.Ordinal) ? missing[0]
+                : currentSession.Gold < upgrade.GoldCost ? "Not enough gold yet" : "Materials missing";
+            if (why != null)
+            {
+                var reason = new Label(why);
+                reason.AddToClassList("upgrade-row__why");
+                side.Add(reason);
+            }
+            row.Add(side);
+            return row;
+        }
+
+        // Two bars make a tick: the pixel font has no such letter.
+        private static VisualElement Tick()
+        {
+            var tick = new VisualElement { pickingMode = PickingMode.Ignore };
+            tick.AddToClassList("upgrade-tick");
+            return tick;
+        }
+
+        // The potion belt raises the health at which potions are drunk; this sets it lower again for those who want to save them.
+        private VisualElement PotionLimitRow()
+        {
+            var tools = currentSession.Tools;
+            var row = new VisualElement();
+            row.AddToClassList("upgrade-row");
+            row.AddToClassList("upgrade-potions");
+            var text = new Label($"Potions are drunk at {currentSession.Combat.AutoPotionPercent}% health or below");
+            text.AddToClassList("upgrade-row__effect");
+            row.Add(text);
+            void Step(string sign, string tip, int change, bool possible)
+            {
+                var button = new Button(() => { tools.PotionLimitLess += change; RefreshShopView(); }) { text = sign, tooltip = tip };
+                button.AddToClassList("button");
+                button.AddToClassList("upgrade-potions__step");
+                button.SetEnabled(possible);
+                row.Add(button);
+            }
+            Step("Less", "Drink later and save potions", 2, tools.PotionLimit > 0);
+            Step("More", "Drink sooner and stay safer", -2, tools.PotionLimitLess > 0);
             return row;
         }
 

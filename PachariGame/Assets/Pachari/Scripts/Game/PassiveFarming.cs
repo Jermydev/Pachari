@@ -21,6 +21,11 @@ namespace Pachari.Game
         private readonly Func<string, int> extraYieldBonus;
         private readonly List<FarmingPlotEntry> plots = new();
 
+        /// <summary>The chance, from the shop's upgrades, that a harvest comes in twice; set by the session.</summary>
+        public Func<int> DoublePercent { get; set; }
+        /// <summary>Dice for double harvests. Tests can swap in a seeded one.</summary>
+        public System.Random Random { get; set; } = new();
+
         public event Action Changed;
         public event Action<string, long> Harvested;
         internal event Action<FarmingCropDefinition, long, bool> HarvestCompleted;
@@ -209,6 +214,10 @@ namespace Pachari.Game
                     (extraYieldBonus?.Invoke("farming") ?? 0), 0, 100);
                 long baseProduce = Math.Max(1, crop.HarvestQuantity) * cycles;
                 long produceAmount = baseProduce + baseProduce * yieldPercent / 100;
+                int lucky = DoublePercent?.Invoke() ?? 0;
+                if (lucky > 0)
+                    for (long n = 0; n < cycles; n++)
+                        if (Random.Next(100) < lucky) produceAmount += Math.Max(1, crop.HarvestQuantity);
                 long seedAmount = seedReturn * cycles;
                 if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
                     continue; // Leave it ready so it automatically resumes when bank space is available.

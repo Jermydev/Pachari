@@ -21,7 +21,7 @@ namespace Pachari.Skills
         public string DisplayName => displayName;
         public int RequiredLevel => requiredLevel;
         public float GrowthHours => growthHours;
-        public int Xp => xp;
+        public int Xp => SkillPace.Apply(xp, "farming", SkillGroup.Gathering, requiredLevel);
         public int HarvestQuantity => harvestQuantity;
         public int SeedReturn => seedReturn;
         public ItemDefinition SeedItem => seedItem;

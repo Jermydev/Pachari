@@ -7876,3 +7876,35 @@
 .skill-list .skill-row--camp .skill-row__percent { top: 4px; }
 .town__header { position: relative; }
 #library-research { position: absolute; right: 0; top: 0; margin: 0; }
+
+/* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
+.upgrade-strip { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 8px; }
+.upgrade-group { width: 118px; height: 66px; margin: 0 6px 6px 0; padding: 4px; align-items: center; justify-content: center; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.6); background-color: rgba(22, 23, 28, 0.94); }
+.upgrade-group:hover { border-color: rgb(214, 170, 96); }
+.upgrade-group--ready { border-color: rgb(112, 168, 108); }
+.upgrade-group--selected { border-color: rgb(240, 200, 120); background-color: rgba(70, 52, 34, 0.96); }
+.upgrade-group__icon { width: 24px; height: 24px; }
+.upgrade-group__name { font-size: 13px; color: rgb(232, 224, 206); margin: 0; padding: 0; }
+.upgrade-group__count { font-size: 12px; color: rgb(168, 172, 180); margin: 0; padding: 0; }
+.upgrade-heading { font-size: 17px; color: rgb(240, 214, 156); margin: 2px 0 6px 0; flex-shrink: 0; }
+.upgrade-row { flex-direction: row; align-items: center; flex-shrink: 0; min-height: 54px; padding: 6px 12px; margin-bottom: 5px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(20, 21, 25, 0.94); }
+.upgrade-list { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.upgrade-list .upgrade-row { width: 49.7%; }
+.upgrade-row--owned { background-color: rgba(26, 40, 28, 0.94); border-color: rgba(104, 150, 100, 0.5); }
+.upgrade-row--next { border-width: 2px; border-color: rgb(240, 196, 110); background-color: rgba(50, 40, 28, 0.96); }
+.upgrade-row--locked .upgrade-row__name, .upgrade-row--locked .upgrade-row__effect { color: rgb(142, 144, 150); }
+.upgrade-row__mark { width: 46px; height: 34px; margin-right: 12px; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; color: rgb(204, 190, 160); border-width: 1px; border-color: rgba(150, 116, 70, 0.5); }
+.upgrade-tick { width: 9px; height: 17px; margin-top: -5px; border-right-width: 4px; border-bottom-width: 4px; border-color: rgb(134, 214, 126); rotate: 45deg; }
+.upgrade-row__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.upgrade-row__name { font-size: 16px; color: rgb(244, 236, 218); }
+.upgrade-row__effect { font-size: 14px; color: rgb(178, 208, 168); white-space: normal; }
+.upgrade-row__needs { flex-direction: row; flex-wrap: wrap; }
+.upgrade-row__owned { font-size: 15px; color: rgb(140, 206, 132); margin-left: 14px; }
+.upgrade-row__side { align-items: center; flex-shrink: 0; width: 218px; margin-left: 12px; }
+.upgrade-row__buy { width: 218px; margin: 0; padding: 6px 4px; font-size: 14px; }
+.upgrade-row__buy:disabled { opacity: 0.5; }
+.upgrade-row__why { font-size: 12px; color: rgb(226, 160, 130); white-space: normal; -unity-text-align: middle-center; }
+.upgrade-potions .upgrade-row__effect { flex-grow: 1; }
+.upgrade-potions__step { width: 74px; margin: 0 0 0 8px; }
+.bank__more { margin: 0; padding: 4px 12px; font-size: 14px; }
+.bank__more:disabled { opacity: 0.5; }

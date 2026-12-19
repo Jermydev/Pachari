@@ -48,7 +48,7 @@ namespace Pachari.Game
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
             Bounties.Tick(DateTime.Now);
 
-            Companions = new Companions(Skills);
+            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck) };
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.

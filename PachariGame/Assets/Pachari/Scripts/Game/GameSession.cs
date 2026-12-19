@@ -94,6 +94,9 @@ namespace Pachari.Game
             Combat.DeathLossPercent = () => TownBonuses.DeathLossPercent(Town);
             Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
+            Combat.Upgrades = Tools;
+            Runner.Luck = Tools.LuckFor;
+            Farming.DoublePercent = () => Tools.Sum("farming", UpgradeKind.Double);
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
@@ -157,6 +160,7 @@ namespace Pachari.Game
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
+            session.Inventory.AddSlots(Math.Clamp(data.extraBankSlots, 0, BankSpace.MostExtra));
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null)
             {
@@ -182,7 +186,7 @@ namespace Pachari.Game
                     session.Combat.RestoreLoot(database?.FindItem(id), (int)Math.Min(int.MaxValue, entry.count * each));
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
-            session.Tools.Restore(data.toolUpgradeIds, database);
+            session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
@@ -423,7 +427,7 @@ namespace Pachari.Game
             FoodBuffSkillId = food.SkillBuffSkillId;
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
-            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town)) / 100f;
+            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town) + Tools.SharedSum(UpgradeKind.MealLength)) / 100f;
             FoodBuffChanged?.Invoke();
             return true;
         }
@@ -611,11 +615,19 @@ namespace Pachari.Game
             return true;
         }
 
-        /// <summary>Buys the next tool upgrade rank of a skill: gold and the materials leave, the bonus is permanent. False (nothing changes) when anything is missing.</summary>
+        /// <summary>The level an upgrade is measured by: the skill's, or the total level for one that helps everything.</summary>
+        public int UpgradeLevel(ToolUpgrade upgrade) =>
+            upgrade.IsForEverything ? Skills.TotalLevel(skillDatabase.Skills) : Skills.GetLevel(upgrade.SkillId);
+
+        /// <summary>Everything stopping an upgrade, in plain words; empty when it can be bought.</summary>
+        public List<string> MissingFor(ToolUpgrade upgrade) =>
+            Tools.WhatIsMissing(upgrade, upgrade == null ? 0 : UpgradeLevel(upgrade), Gold, Inventory, skillDatabase);
+
+        /// <summary>Buys an upgrade from the shop: gold and any materials leave, the bonus is permanent. False (nothing changes) when anything is missing.</summary>
         public bool BuyToolUpgrade(string upgradeId)
         {
             var upgrade = ToolUpgrades.Find(skillDatabase, upgradeId);
-            if (upgrade == null || Tools.WhatIsMissing(upgrade, Skills.GetLevel(upgrade.SkillId), Gold, Inventory, skillDatabase).Count > 0) return false;
+            if (upgrade == null || MissingFor(upgrade).Count > 0) return false;
             // Gold is only taken once every material was really removed; otherwise give back what was taken.
             var taken = new List<ToolUpgradeCost>();
             foreach (var cost in upgrade.Materials)
@@ -628,8 +640,24 @@ namespace Pachari.Game
                 taken.Add(cost);
             }
             Gold -= upgrade.GoldCost;
-            Tools.Grant(upgrade.Id);
+            Tools.Grant(upgrade, skillDatabase);
             GoldChanged?.Invoke(Gold);
+            Traded?.Invoke();
+            return true;
+        }
+
+        /// <summary>Bank slots bought on top of the ones everyone starts with.</summary>
+        public int ExtraBankSlots => Math.Max(0, Inventory.Capacity - BankSpace.StartSlots);
+
+        /// <summary>What the next bank slots cost now, with the Bank Clerk's discount.</summary>
+        public long BankSlotPrice(int slots) => BankSpace.PriceFor(ExtraBankSlots, slots, Tools.SharedSum(UpgradeKind.BankPrice));
+
+        /// <summary>Buys bank slots. False (nothing changes) without the gold, or when the bank cannot grow by that many.</summary>
+        public bool BuyBankSlots(int slots)
+        {
+            if (slots <= 0 || ExtraBankSlots + slots > BankSpace.MostExtra || !TakeGold(BankSlotPrice(slots))) return false;
+            Inventory.AddSlots(slots);
+            Traded?.Invoke();
             return true;
         }
 
@@ -692,6 +720,8 @@ namespace Pachari.Game
             // Keep the original JSON key so existing profiles retain previously earned milestones.
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
+            data.potionLimitLess = Tools.PotionLimitLess;
+            data.extraBankSlots = ExtraBankSlots;
             data.lockedItemIds.AddRange(Inventory.Marks.LockedIds);
             data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
             data.guideOn = Guide.Active;

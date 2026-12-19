@@ -152,6 +152,7 @@ namespace Pachari.UI
             selectedItemId = null;
             hoveredIndex = null;
             inventory.Changed += OnChanged;
+            inventory.CapacityChanged += Refresh;
             activeTab = null;
             if (tabs != null)
             {
@@ -165,7 +166,15 @@ namespace Pachari.UI
 
             grid.Clear();
             slotViews.Clear();
-            for (int i = 0; i < inventory.Capacity; i++)
+            GrowGrid();
+            Refresh();
+        }
+
+        // One square per slot, more when the bank has grown (or an old save holds more kinds of items than it has slots).
+        private void GrowGrid()
+        {
+            int slots = Math.Max(inventory.Capacity, inventory.UsedSlots);
+            for (int i = slotViews.Count; i < slots; i++)
             {
                 int index = i;
                 var view = new SlotView
@@ -198,12 +207,11 @@ namespace Pachari.UI
                 grid.Add(view.Root);
                 slotViews.Add(view);
             }
-            Refresh();
         }
 
         public void Unbind()
         {
-            if (inventory != null) inventory.Changed -= OnChanged;
+            if (inventory != null) { inventory.Changed -= OnChanged; inventory.CapacityChanged -= Refresh; }
             inventory = null;
             sellItem = null;
             useFood = null;
@@ -259,6 +267,7 @@ namespace Pachari.UI
         public void Refresh()
         {
             if (inventory == null) return;
+            GrowGrid();
             if (selectedItemId != null && inventory.Count(selectedItemId) == 0) selectedItemId = null;
 
             long totalValue = 0;

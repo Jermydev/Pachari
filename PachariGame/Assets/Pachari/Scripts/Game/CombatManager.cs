@@ -54,6 +54,11 @@ namespace Pachari.Game
         public event System.Action<long, string> Died;
         /// <summary>Town bonuses, set by the session: how much of the progress to the next level a death takes (25 normally), how many percent more a potion heals, and the chance of an extra drop.</summary>
         public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
+        /// <summary>The shop's upgrades, set by the session. They are comfort only: never damage, defence or health.</summary>
+        public ToolUpgrades Upgrades;
+        private int UpgradeSum(string skillId, UpgradeKind kind) => Upgrades?.Sum(skillId, kind) ?? 0;
+        /// <summary>Seconds until the next enemy, with the upgrades of the style in use.</summary>
+        public float RespawnDelaySeconds => EnemyRespawnDelaySeconds - UpgradeSum(ActiveSkillId, UpgradeKind.Respawn) / 100f;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -74,7 +79,7 @@ namespace Pachari.Game
                 foreach (int level in PotionMilestones)
                     if (defence >= level) bonus += PotionMilestoneBonus;
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
-                return 14 + bonus + (charm?.AutoPotionThresholdBonus ?? 0);
+                return 14 + bonus + (charm?.AutoPotionThresholdBonus ?? 0) + (Upgrades?.PotionLimit ?? 0);
             }
         }
         public int AutoPotionHealth => PlayerMaximumHealth * AutoPotionPercent / 100;
@@ -266,7 +271,7 @@ namespace Pachari.Game
                 double blowsTaken = fightSeconds / CurrentEnemy.AttackInterval * (1.0 - BlockChancePercent / 100.0);
                 double damagePerFight = blowsTaken * IncomingDamage();
                 double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
-                double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + EnemyRespawnDelaySeconds);
+                double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
 
                 double health = System.Math.Max(1, playerHealth);
@@ -311,7 +316,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return 0;
-                return 3600.0 / (EstimatedFightSeconds + EnemyRespawnDelaySeconds) * HourShareStanding;
+                return 3600.0 / (EstimatedFightSeconds + RespawnDelaySeconds) * HourShareStanding;
             }
         }
 
@@ -605,7 +610,9 @@ namespace Pachari.Game
             if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return;
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
-            if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
+            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
+            int spare = UpgradeSum("defence", UpgradeKind.PotionSave);
+            if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
             potionCooldown = PotionCooldownSeconds;
@@ -857,6 +864,8 @@ namespace Pachari.Game
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
+            int moreGold = Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0;
+            if (moreGold > 0) gold = Mathf.RoundToInt(gold * (100 + moreGold) / 100f);
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
@@ -872,14 +881,14 @@ namespace Pachari.Game
                 if (enemiesLeftInWave > 0)
                 {
                     queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
-                    enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                    enemyRespawnRemaining = RespawnDelaySeconds;
                     LastMessage = $"Defeated {defeatedName} · +{gold} gold · {enemiesLeftInWave} remain. Respawning soon.";
                 }
                 else if (++waveIndex < activeDungeon.Waves.Count)
                 {
                     enemiesLeftInWave = activeDungeon.Waves[waveIndex].Count;
                     queuedRespawnEnemy = activeDungeon.Waves[waveIndex].Enemy;
-                    enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                    enemyRespawnRemaining = RespawnDelaySeconds;
                     LastMessage = $"Wave {waveIndex} cleared · +{gold} gold · wave {waveIndex + 1} begins shortly.";
                 }
                 else
@@ -904,7 +913,7 @@ namespace Pachari.Game
             else
             {
                 queuedRespawnEnemy = defeatedEnemy;
-                enemyRespawnRemaining = EnemyRespawnDelaySeconds;
+                enemyRespawnRemaining = RespawnDelaySeconds;
                 LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · returning in a moment.";
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
@@ -918,7 +927,7 @@ namespace Pachari.Game
             foreach (var drop in enemy.Drops)
                 if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
                 {
-                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) ? 1 : 0;
+                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) + UpgradeSum(ActiveSkillId, UpgradeKind.EnemyLoot) ? 1 : 0;
                     QueueLoot(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra);
                 }
             if (!FlushPendingLoot() && IsActive)

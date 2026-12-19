@@ -57,6 +57,10 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
         // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
+        // How far below the potion belt's highest setting the player put it. Missing in older saves: at the highest.
+        public int potionLimitLess;
+        // Bank slots bought on top of the 60 everyone has (see BankSpace). Missing in older saves: none.
+        public int extraBankSlots;
         // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
         public System.Collections.Generic.List<string> lockedItemIds = new();
         public System.Collections.Generic.List<string> autoSellItemIds = new();
