@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spidersilk Shoes
   rarity: 
   description: 
-  baseValue: 96
+  baseValue: 359
   icon: {fileID: 2800000, guid: ab081cf2b4742594eb8f5c14508c1335, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

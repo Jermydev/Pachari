@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stormweave Shoes
   rarity: 
   description: 
-  baseValue: 85
+  baseValue: 212
   icon: {fileID: 2800000, guid: 2e4378c1005406f4b834a55e97609582, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

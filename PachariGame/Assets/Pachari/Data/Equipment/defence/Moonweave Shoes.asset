@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Moonweave Shoes
   rarity: 
   description: 
-  baseValue: 74
+  baseValue: 166
   icon: {fileID: 2800000, guid: 9cb28ff6e5705d148a825bcdfdcbbf0a, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

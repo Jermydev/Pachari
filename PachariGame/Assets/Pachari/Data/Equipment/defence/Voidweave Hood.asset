@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Voidweave Hood
   rarity: 
   description: 
-  baseValue: 106
+  baseValue: 488
   icon: {fileID: 2800000, guid: 8bf43424f4400564486f22e96a113417, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

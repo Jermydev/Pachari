@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Aetherite Sword
   rarity: 
   description: 
-  baseValue: 152
+  baseValue: 207
   icon: {fileID: 2800000, guid: 1105dcbdb2b036a48aef96a53e081093, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 90
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 36
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

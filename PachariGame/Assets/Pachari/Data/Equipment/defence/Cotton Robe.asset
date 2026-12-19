@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cotton Robe
   rarity: 
   description: 
-  baseValue: 14
+  baseValue: 18
   icon: {fileID: 2800000, guid: a9b70018c9126f347ae1f5b98939b509, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

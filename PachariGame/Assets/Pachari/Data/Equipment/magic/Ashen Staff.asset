@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ashen Staff
   rarity: 
   description: 
-  baseValue: 84
+  baseValue: 230
   icon: {fileID: 2800000, guid: eeff9da6ad80e1440aa64a23265b16e3, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4

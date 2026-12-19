@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Moose Leather Boots
   rarity: 
   description: 
-  baseValue: 96
+  baseValue: 125
   icon: {fileID: 2800000, guid: 53614970ca633f848ad755468ccacf0c, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 70
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 22
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Aetherite Chestplate
   rarity: 
   description: 
-  baseValue: 152
+  baseValue: 331
   icon: {fileID: 2800000, guid: 074cb5ca9dfb42d4e86e8070fcd75545, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 90
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 49
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

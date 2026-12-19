@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Obsidian Chestplate
   rarity: 
   description: 
-  baseValue: 80
+  baseValue: 184
   icon: {fileID: 2800000, guid: fb0c22b35e77e9041a3eb7340c1893a9, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 50
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 25
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Worldheart Leggings
   rarity: 
   description: 
-  baseValue: 176
+  baseValue: 255
   icon: {fileID: 2800000, guid: b1104875a5338a2418547ea2d38a3568, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2

@@ -185,6 +185,7 @@ namespace Pachari.Editor
                 database.EditorCatalog.Where(i => i != null && !IsRetired(i.Id)).Concat(made).Distinct().ToList(),
                 database.CombatAreas, database.Dungeons, database.CombatBackdrop, database.DungeonBackdrop);
             EditorUtility.SetDirty(database);
+            Pachari.Editor.EconomyPricing.Apply(database); // sell-price rules: sticks and finished gear
             AssetDatabase.SaveAssets();
 
             // Nothing points at the old plants and twine any more.

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Linen Robe
   rarity: 
   description: 
-  baseValue: 30
+  baseValue: 55
   icon: {fileID: 2800000, guid: dca3d2e08267cd84eacb58242332bc6e, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Iron Chestplate
   rarity: 
   description: 
-  baseValue: 44
+  baseValue: 74
   icon: {fileID: 2800000, guid: 81b0f3572d59dcb42845e744d8a06d9a, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 20
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 13
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Steel Helmet
   rarity: 
   description: 
-  baseValue: 56
+  baseValue: 69
   icon: {fileID: 2800000, guid: 25a2cf247561ca840a58a13078602570, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 30
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 17
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

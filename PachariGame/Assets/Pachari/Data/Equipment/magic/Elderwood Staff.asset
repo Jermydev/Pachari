@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elderwood Staff
   rarity: 
   description: 
-  baseValue: 129
+  baseValue: 1104
   icon: {fileID: 2800000, guid: 1a149a202436a7e47afe8b27afbb986b, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 90
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 28
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

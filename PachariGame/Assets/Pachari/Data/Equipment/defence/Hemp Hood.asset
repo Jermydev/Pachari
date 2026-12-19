@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hemp Hood
   rarity: 
   description: 
-  baseValue: 42
+  baseValue: 55
   icon: {fileID: 2800000, guid: fe2bd35f81733b6458657a65c526c4aa, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Steel Sword
   rarity: 
   description: 
-  baseValue: 56
+  baseValue: 86
   icon: {fileID: 2800000, guid: 19b73e77323cf9c4f90abdd92115ecad, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 30
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 14
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

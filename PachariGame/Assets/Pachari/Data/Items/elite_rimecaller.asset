@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Rimecaller
   rarity: 
   description: 
-  baseValue: 17700
+  baseValue: 40710
   icon: {fileID: 2800000, guid: 61d843a0715f4a618b3ecae8e1be737a, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4

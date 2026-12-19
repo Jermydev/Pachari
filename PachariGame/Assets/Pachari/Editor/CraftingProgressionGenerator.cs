@@ -248,9 +248,10 @@ namespace Pachari.Editor
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
                 string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
                 string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
-                var heads = item(id, name, top ? 9 : 1 + i / 6);
+                var heads = item(id, name, top ? 4 : 1 + i / 6); // a Worldheart bar bought from the merchant must not pay back in heads
                 action(smith, $"smithing.{id}", $"Cast {name}", ForgeLevel(tier.head, bolt ? "Bolt Heads" : "Arrowheads"),
-                    top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15, need(tier.source, tier.sourceName));
+                    top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15,
+                    need(tier.source, tier.sourceName, tier.source == "stone" ? 5 : 1)); // 5 stone: a merchant-bought stone must not pay back in heads
             }
         }
 
@@ -514,6 +515,7 @@ namespace Pachari.Editor
             database.EditorSetCombatContent(items.Values, database.CombatAreas, database.Dungeons,
                 database.CombatBackdrop, database.DungeonBackdrop);
             BuildFrontier(database);
+            EconomyPricing.Apply(database); // sell-price rules: sticks and finished gear
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

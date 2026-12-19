@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thunderbird Leather Hood
   rarity: 
   description: 
-  baseValue: 118
+  baseValue: 212
   icon: {fileID: 2800000, guid: ab59941a3af597d4b94ae9e86784b3f7, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Starsilk Shoes
   rarity: 
   description: 
-  baseValue: 114
+  baseValue: 635
   icon: {fileID: 2800000, guid: 1dffd213f361f8447b3f8205b0fe1847, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

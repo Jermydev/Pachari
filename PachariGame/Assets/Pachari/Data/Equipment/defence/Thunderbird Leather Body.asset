@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thunderbird Leather Body
   rarity: 
   description: 
-  baseValue: 122
+  baseValue: 423
   icon: {fileID: 2800000, guid: f48cea5e12e379d4599dc8f12b54598d, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Wyrmheart Aegis
   rarity: 
   description: 
-  baseValue: 29700
+  baseValue: 68310
   icon: {fileID: 2800000, guid: b47ae50e93214e88b3883a8951c73324, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 4

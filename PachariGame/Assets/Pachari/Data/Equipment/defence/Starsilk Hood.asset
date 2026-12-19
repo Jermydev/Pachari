@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Starsilk Hood
   rarity: 
   description: 
-  baseValue: 114
+  baseValue: 635
   icon: {fileID: 2800000, guid: ff1febb5e7cd28747b109a6e79d4450c, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

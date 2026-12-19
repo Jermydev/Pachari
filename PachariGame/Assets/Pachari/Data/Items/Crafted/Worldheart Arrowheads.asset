@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Worldheart Arrowheads
   rarity: 
   description: 
-  baseValue: 9
+  baseValue: 4
   icon: {fileID: 2800000, guid: 51071c89c3f242641ad8f69328303aba, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

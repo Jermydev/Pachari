@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Cinderknife
   rarity: 
   description: 
-  baseValue: 11700
+  baseValue: 26910
   icon: {fileID: 2800000, guid: 1016a4ded2bc482fb2cd1cdddf2b4987, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4

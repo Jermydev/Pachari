@@ -14,13 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: copper_shield
   displayName: Copper Shield
-  baseValue: 10
+  rarity: 
+  description: 
+  baseValue: 32
   icon: {fileID: 2800000, guid: 50e4ebbce1a74d6fac4f184c9bec6460, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 4
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  requiredSkillLevel: 5
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
-  requiredSkillLevel: 5
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

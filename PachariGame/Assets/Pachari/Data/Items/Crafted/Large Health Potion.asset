@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Large Health Potion
   rarity: 
   description: 
-  baseValue: 30
+  baseValue: 25
   icon: {fileID: 2800000, guid: cc5e7fe05593c4144b49e27e46ec6c2f, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
@@ -37,5 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
   chestLoot: []
   chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thunderbird Leather Boots
   rarity: 
   description: 
-  baseValue: 118
+  baseValue: 212
   icon: {fileID: 2800000, guid: 56e51a52791d4774e8d1b7bc277b19dc, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

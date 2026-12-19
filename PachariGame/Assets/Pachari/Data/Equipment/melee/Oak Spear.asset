@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Oak Spear
   rarity: 
   description: 
-  baseValue: 42
+  baseValue: 37
   icon: {fileID: 2800000, guid: 7de7c3879d99f1b42a9a0ef2e6b09e6e, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 20
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 11
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deer Leather Chaps
   rarity: 
   description: 
-  baseValue: 55
+  baseValue: 31
   icon: {fileID: 2800000, guid: 74ba19f2a375fa94aa02414125923994, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 30
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 12
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

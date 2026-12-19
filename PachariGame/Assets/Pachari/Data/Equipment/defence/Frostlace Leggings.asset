@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Frostlace Leggings
   rarity: 
   description: 
-  baseValue: 66
+  baseValue: 193
   icon: {fileID: 2800000, guid: be4987cac6af27b4185c3dab040b97c1, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2

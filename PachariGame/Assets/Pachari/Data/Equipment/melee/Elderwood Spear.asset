@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elderwood Spear
   rarity: 
   description: 
-  baseValue: 114
+  baseValue: 685
   icon: {fileID: 2800000, guid: 35f11c79ece642749940c5c562f7cb37, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 90
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 29
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

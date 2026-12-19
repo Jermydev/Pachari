@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silver Sword
   rarity: 
   description: 
-  baseValue: 68
+  baseValue: 98
   icon: {fileID: 2800000, guid: 93cb84ee41e7205458b3338fbdcb3eba, type: 3}
   equipmentSkillId: melee
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 40
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 17
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

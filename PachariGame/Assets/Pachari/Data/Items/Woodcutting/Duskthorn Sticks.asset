@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: duskthorn_sticks
   displayName: Duskthorn Sticks
-  baseValue: 39
+  rarity: 
+  description: 
+  baseValue: 12
   icon: {fileID: 2800000, guid: 0881da0a21e062a49a0e38a81368185c, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
@@ -22,6 +24,12 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -29,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1
