@@ -47,7 +47,7 @@ namespace Pachari.Editor
             charm.EditorInitEquipment(CharmId, "Sealkeeper's Lantern", 9000, "combat", EquipmentSlot.Charm, 4 + 95 / 15, 3 + 95 / 20, 0);
             charm.EditorSetCombatStats(6, 5);
             charm.EditorSetRequiredSkillLevel(95);
-            TempArt.Ensure(charm);
+            PaintedIcons.Assign(charm);
             EditorUtility.SetDirty(charm);
 
             string chestPath = $"{ItemsRoot}/{DungeonId}_chest.asset";

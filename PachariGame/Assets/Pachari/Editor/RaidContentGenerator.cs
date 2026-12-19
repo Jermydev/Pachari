@@ -9,19 +9,14 @@ using UnityEngine;
 namespace Pachari.Editor
 {
     /// <summary>
-    /// The raid gear and shards (who gives what is in RaidCatalog), and the placeholder pictures of the bosses and
-    /// their trophies. Safe to run again: it only sets its own items. Each weapon makes a player about 8 to 12% stronger
+    /// The raid gear and shards (who gives what is in RaidCatalog). The boss and trophy pictures are painted files in
+    /// Resources/Pachari/Raids. Safe to run again: it only sets its own items. Each weapon makes a player about 8 to 12% stronger
     /// than the crafted one of its level (RaidBalanceTests measures it).
     /// </summary>
     public static class RaidContentGenerator
     {
-        public static readonly Color Mire = new(.42f, .55f, .30f), Tide = new(.30f, .60f, .70f),
-            Cinder = new(.82f, .42f, .22f), Night = new(.48f, .38f, .68f), Stone = new(.60f, .58f, .54f);
-
         private const string ShardFolder = "Assets/Pachari/Data/Items/Raids";
         private const string GearFolder = "Assets/Pachari/Data/Equipment";
-        private const string PictureFolder = "Assets/Pachari/Resources/Pachari/Raids";
-        private const string NeighbourPicture = "Assets/Pachari/Resources/Pachari/Frontier/ancient_dragon.png";
 
         private static readonly (string id, string name, int value)[] Shards =
         {
@@ -73,7 +68,7 @@ namespace Pachari.Editor
             {
                 var shard = Asset(ShardFolder, id, name);
                 shard.EditorInit(id, name, value);
-                TempArt.Ensure(shard);
+                PaintedIcons.Assign(shard);
             }
             foreach (var piece in Gear)
             {
@@ -87,54 +82,10 @@ namespace Pachari.Editor
                 var potion = new SerializedObject(item);
                 potion.FindProperty("autoPotionThresholdBonus").intValue = piece.potion;
                 potion.ApplyModifiedPropertiesWithoutUndo();
-                TempArt.Ensure(item);
+                PaintedIcons.Assign(item);
                 EditorUtility.SetDirty(item);
             }
             database.EditorSetCombatContent(items, database.CombatAreas, database.Dungeons, database.CombatBackdrop, database.DungeonBackdrop);
-            DrawPictures();
-        }
-
-        // Placeholder pictures ---------------------------------------------------------------------
-
-        private static void DrawPictures()
-        {
-            if (!AssetDatabase.IsValidFolder(PictureFolder)) AssetDatabase.CreateFolder(Path.GetDirectoryName(PictureFolder).Replace('\\', '/'), Path.GetFileName(PictureFolder));
-            foreach (var (boss, color) in new[]
-                     {
-                         ("mirejaw", Mire), ("tidemother", Tide), ("cinderhorn", Cinder), ("nightmaw", Night), (RaidCatalog.Giant.Id, Stone)
-                     })
-            {
-                // 64 pixels drawn large, the size of the enemies' pictures; the trophy is a plaque with the same head.
-                TempArt.SavePicture($"{PictureFolder}/{boss}.png", NeighbourPicture, 64, 4, color, (x, y) => IsHead(boss, x - 31.5f, y - 38f));
-                TempArt.SavePicture($"{PictureFolder}/trophy_{boss}.png", NeighbourPicture, 64, 2, color, (x, y) =>
-                {
-                    float dx = x - 31.5f, dy = y - 38f;
-                    bool plaque = Mathf.Abs(dx) <= 26f - Mathf.Max(0, -dy - 4f) * .8f && dy is >= -23f and <= 23f;
-                    return plaque && !(IsHead(boss, dx * 1.7f, dy * 1.7f) ^ IsHead(boss, dx * 1.45f, dy * 1.45f));
-                });
-            }
-        }
-
-        // Flat heads, up to 24 pixels around the middle, with holes for the eyes.
-        private static bool IsHead(string boss, float dx, float dy)
-        {
-            float side = Mathf.Abs(dx);
-            bool eye = (side - 8f) * (side - 8f) + (dy - 4f) * (dy - 4f) <= 7f;
-            if (eye) return false;
-            bool round = dx * dx / 400f + dy * dy / 300f <= 1f;
-            switch (boss)
-            {
-                case "mirejaw": // a wide jaw with teeth
-                    return (dx * dx / 570f + (dy - 2f) * (dy - 2f) / 210f <= 1f && !(dy is < -2f and > -6f && side <= 18f && (int)(side / 3f) % 2 == 0));
-                case "tidemother": // a crown of three waves
-                    return round || (dy is >= 8f and <= 23f && Mathf.Abs(Mathf.Repeat(dx + 8f, 16f) - 8f) <= (23f - dy) * .5f && side <= 20f);
-                case "cinderhorn": // two big horns
-                    return dx * dx / 260f + dy * dy / 320f <= 1f || (dy >= 2f && dy <= 23f && Mathf.Abs(side - 14f - (dy - 2f) * .35f) <= (23f - dy) * .28f);
-                case "nightmaw": // pointed ears and an open mouth
-                    return (round || (dy >= 8f && dy <= 23f && Mathf.Abs(side - 13f) <= (23f - dy) * .45f)) && !(dx * dx / 90f + (dy + 8f) * (dy + 8f) / 22f <= 1f);
-                default: // a square block of stone
-                    return side <= 21f && Mathf.Abs(dy) <= 19f && !(dy is < -7f and > -10f && side <= 11f);
-            }
         }
     }
 }

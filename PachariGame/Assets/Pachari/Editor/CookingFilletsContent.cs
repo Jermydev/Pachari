@@ -93,7 +93,7 @@ namespace Pachari.Editor
             ItemDefinition Get(string id) => items.TryGetValue(id, out var item) ? item : throw new InvalidOperationException($"Cooking content needs the item '{id}'.");
 
             var filletItems = Fillets.Select(f => Make(f.id, f.name, f.value)).ToArray();
-            foreach (var fillet in filletItems) TempArt.Ensure(fillet);
+            foreach (var fillet in filletItems) PaintedIcons.Assign(fillet);
 
             // Raw fish with no recipe of their own get a tier. The fillet actions themselves don't count as a recipe.
             var ownRecipe = new HashSet<string>(cooking.Actions.Where(a => a != null).SelectMany(a => a.Ingredients)
@@ -150,7 +150,7 @@ namespace Pachari.Editor
             {
                 var meal = Make(dish.id, dish.name, 12 + dish.level * 2);
                 meal.EditorSetSkillBuff(dish.buffSkill, dish.xpBuff, dish.speedBuff, dish.seconds);
-                TempArt.Ensure(meal);
+                PaintedIcons.Assign(meal);
                 EditorUtility.SetDirty(meal);
                 // A dish of fillets takes the fillet item itself, not raw fish.
                 var recipe = dish.recipe.Select(r => new RecipeIngredient(Get(r.item), r.count)).ToArray();

@@ -117,7 +117,7 @@ namespace Pachari.Editor
             var cabbageSeed = Item("cabbage_seed", "Cabbage Seeds"); var cabbage = Item("cabbage", "Cabbage", 5);
             var cornSeed = Item("corn_seed", "Corn Seeds"); var corn = Item("corn", "Corn", 7);
             var pumpkinSeed = Item("pumpkin_seed", "Pumpkin Seeds"); var pumpkin = Item("pumpkin", "Pumpkin", 10);
-            // Five crops past level 50. Their icons are TEMP placeholders (see TempArt).
+            // Five crops past level 50. Their icons are painted pictures (see PaintedIcons).
             var silverbeetSeed = Item("silverbeet_seed", "Silverbeet Seeds"); var silverbeet = Item("silverbeet", "Silverbeet", 14);
             var emberrootSeed = Item("emberroot_seed", "Emberroot Seeds"); var emberroot = Item("emberroot", "Emberroot", 18);
             var frostmelonSeed = Item("frostmelon_seed", "Frostmelon Seeds"); var frostmelon = Item("frostmelon", "Frostmelon", 24);
@@ -458,7 +458,7 @@ namespace Pachari.Editor
         private static void EnsureItemIcon(ItemDefinition item)
         {
             if (item == null || item.Icon != null) return;
-            if (TempArt.Wants(item.Id)) { TempArt.Ensure(item); return; }
+            if (PaintedIcons.Assign(item)) return;
             EnsureFolder(IconRoot);
             string path = $"{IconRoot}/item_{Slug(item.Id)}.png";
             if (!File.Exists(Path.GetFullPath(path)))
