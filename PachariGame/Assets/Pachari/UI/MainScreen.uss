@@ -7347,3 +7347,13 @@
 /* Potion packs: three buttons stacked, one per pack size. */
 .shop-offer__packs { flex-direction: column; justify-content: center; }
 .shop-offer__pack-button { margin: 2px 0; min-width: 190px; }
+
+/* ===== Comfort and screens (lock, will last, tips, small window, library buttons) ===== */
+.combat-equipment-choice__clear:disabled { opacity: 0.4; }
+/* When the skill list is taller than its space, every row gets a little tighter so nothing hides under the bottom bar. */
+.skill-list--tight .skill-row { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }
+.skill-list--tighter .skill-row { padding-top: 0; padding-bottom: 0; margin-bottom: 1px; }
+.skill-list--tighter .skill-row .badge--icon { width: 32px; height: 32px; }
+.skill-list--tighter .skill-row .badge__icon { width: 28px; height: 28px; }
+.skill-list--tight .group-title { margin-top: 2px; margin-bottom: 1px; }
+.archives-chips { flex-direction: row; flex-wrap: wrap; margin-top: 2px; }

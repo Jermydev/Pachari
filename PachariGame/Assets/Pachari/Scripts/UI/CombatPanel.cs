@@ -788,7 +788,7 @@ namespace Pachari.UI
             string equippedId = combat.GetEquippedItemId(owner, slot);
             var wornItem = string.IsNullOrEmpty(equippedId) ? null : database.FindItem(equippedId);
             if (wornItem != null) equipmentPickerCaption.text += $" Wearing {wornItem.DisplayName}; each choice shows what changes.";
-            if (!string.IsNullOrEmpty(equippedId))
+            // Always shown so the picker looks the same each time; greyed out when nothing is worn.
             {
                 var clear = new Button(() =>
                 {
@@ -797,6 +797,7 @@ namespace Pachari.UI
                 }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {slotLabel}" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
+                clear.SetEnabled(!string.IsNullOrEmpty(equippedId));
                 equipmentPickerItems.Add(clear);
             }
             foreach (var item in candidates)

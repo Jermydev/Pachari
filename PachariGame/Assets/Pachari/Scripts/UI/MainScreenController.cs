@@ -363,6 +363,7 @@ namespace Pachari.UI
             SetupGameSettingsUi(root);
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
+            SetupComfort(root);
             SetUpNotifications(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };

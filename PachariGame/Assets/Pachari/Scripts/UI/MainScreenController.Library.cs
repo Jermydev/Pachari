@@ -165,11 +165,14 @@ namespace Pachari.UI
                     if(reward.item==item) Text($"Act {q.ActNumber}   /   {q.Title}   ×{reward.quantity}");
                 foreach(var section in ItemCatalog.GetProvenance(item,database))
                 {
+                    // These two are shown as buttons below, like the recipes.
+                    if(section.Title=="Crafted from this" || section.Title=="Produced by skills") continue;
                     var lines=section.Lines.Where(x=>!x.StartsWith("Skill mastery bonuses") && !x.StartsWith("No ") && !x.StartsWith("Not currently")).ToArray();
                     if(lines.Length==0) continue;
                     Text(section.Title,true);
                     Text(string.Join("\n",lines));
                 }
+                AddLibraryLinkSections(page, item, x => Read(x), () => panel.style.display = DisplayStyle.None);
                 links.Remove(null); links.Remove(item);
                 if(links.Count>0) Text("Related items",true);
                 foreach(var link in links.OrderBy(x=>x.DisplayName)) page.Add(Link(link));
