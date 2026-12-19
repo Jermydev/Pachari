@@ -56,23 +56,23 @@ namespace Pachari.Game
 
         // What each rank takes besides gold: one or two kinds of loot, spread over the monster and gem
         // loot that has no other use. Early ranks use early monsters, later ranks the late ones.
-        // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small as chests are slow.
+        // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small: a sigil is 7% of a chest.
         private static readonly Dictionary<string, (string, int)[][]> Costs = new()
         {
             ["mining"] = Rows(("quartz", 30, "crystal_shard", 10), ("crystal_shard", 30, "uncut_topaz", 15),
                               ("uncut_topaz", 30, "void_essence", 12), ("void_essence", 40, "uncut_topaz", 40)),
             ["woodcutting"] = Rows(("goblin_token", 25, "marsh_wolf_pelt", 10), ("hobgoblin_crest", 20, "dungeon_coins", 20),
-                              ("stormglass_shard", 25, "hobgoblin_sigil", 8), ("void_essence", 30, "stormglass_shard", 30)),
+                              ("stormglass_shard", 25, "hobgoblin_sigil", 3), ("void_essence", 30, "stormglass_shard", 30)),
             ["fishing"] = Rows(("uncut_jade", 25, "slime_core", 15), ("uncut_amethyst", 15, "stormglass_shard", 12),
                               ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "uncut_topaz", 30)),
             ["herbalism"] = Rows(("slime_core", 30, "goblin_token", 15), ("marsh_wolf_pelt", 30, "uncut_amethyst", 12),
                               ("stormglass_shard", 30, "void_essence", 10), ("void_essence", 45, "uncut_amethyst", 40)),
             ["hunting"] = Rows(("bandit_token", 25, "marsh_wolf_pelt", 15), ("cave_troll_hide", 25, "hobgoblin_crest", 15),
-                              ("hobgoblin_sigil", 10, "dungeon_coins", 40), ("void_essence", 35, "dungeon_coins", 60)),
+                              ("hobgoblin_sigil", 3, "dungeon_coins", 40), ("void_essence", 35, "dungeon_coins", 60)),
             ["farming"] = Rows(("goblin_token", 20, "slime_core", 20), ("dungeon_coins", 25, "marsh_wolf_pelt", 25),
                               ("dungeon_coins", 50, "stormglass_shard", 20), ("stormglass_shard", 45, "void_essence", 30)),
-            ["smithing"] = Rows(("hobgoblin_crest", 12, "cave_troll_hide", 10), ("hobgoblin_sigil", 8, "crystal_shard", 25),
-                              ("void_essence", 15, "hobgoblin_sigil", 10), ("void_essence", 50, "dungeon_coins", 50)),
+            ["smithing"] = Rows(("hobgoblin_crest", 12, "cave_troll_hide", 10), ("hobgoblin_sigil", 3, "crystal_shard", 25),
+                              ("void_essence", 15, "hobgoblin_sigil", 4), ("void_essence", 50, "dungeon_coins", 50)),
             ["woodworking"] = Rows(("bandit_token", 20, "cave_troll_hide", 12), ("hobgoblin_crest", 25, "stormglass_shard", 10),
                               ("crystal_shard", 40, "stormglass_shard", 25), ("void_essence", 45, "stormglass_shard", 35)),
             ["alchemy"] = Rows(("slime_core", 25, "crystal_shard", 10), ("stormglass_shard", 20, "uncut_amethyst", 15),

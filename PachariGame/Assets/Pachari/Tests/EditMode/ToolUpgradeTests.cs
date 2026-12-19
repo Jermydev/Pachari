@@ -38,7 +38,7 @@ namespace Pachari.Tests
                     foreach (var cost in rank.Materials)
                     {
                         Assert.IsNotNull(database.FindItem(cost.ItemId), $"{rank.Id} needs {cost.ItemId}");
-                        Assert.That(cost.Count, Is.InRange(8, 60), $"{rank.Id} {cost.ItemId}");
+                        Assert.That(cost.Count, Is.InRange(3, 60), $"{rank.Id} {cost.ItemId}");
                     }
                 }
             }
