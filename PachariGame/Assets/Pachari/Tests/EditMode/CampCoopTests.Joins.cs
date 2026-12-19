@@ -156,6 +156,55 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void SmallYieldBonusesAddUpAlsoWhenTheGoodsAreSoldOnArrival()
+        {
+            GameSession Brewer(bool sells)
+            {
+                var session = Fresh();
+                session.Town.SetLevel("apothecary", 5);
+                var brew = Brew();
+                session.Skills.SetXp("alchemy", XpTable.XpForLevel(brew.RequiredLevel));
+                foreach (var part in brew.Ingredients) session.Inventory.Add(part.item.Id, 200L * Math.Max(1, part.quantity));
+                if (sells) Assert.IsTrue(session.Inventory.Marks.SetAutoSell(brew.Item.Id, true));
+                Assert.AreEqual(200, session.Runner.CompletionsPossible(brew, out _), "the bonus does not change how long it will last");
+                Assert.IsTrue(session.Runner.TryStart(brew));
+                for (int i = 0; i < 100000 && session.Runner.Current != null; i++) session.Runner.Tick(brew.Duration); // one or two at a time, as in play
+                return session;
+            }
+            SkillAction Brew() => Database().Get("alchemy").Actions.Where(a => a.Item != null && a.Item.BaseValue > 0 && a.Ingredients.Count > 0 && a.Ingredients.All(i => i.item != null && i.fishTier == 0))
+                .OrderBy(a => a.RequiredLevel).First();
+            var potion = Brew();
+            var kept = Brewer(false);
+            int percent = TownBonuses.YieldPercent(kept.Town, "alchemy");
+            Assert.Greater(percent, 0);
+            long made = kept.Inventory.Count(potion.Item.Id);
+            Assert.AreEqual(200 * potion.Quantity * (100 + percent) / 100, made, "whole potions out of the small shares");
+            Assert.AreEqual(200, kept.Statistics.ForSkill("alchemy").ActionsCompleted);
+
+            var sold = Brewer(true);
+            Assert.AreEqual(0, sold.Inventory.Count(potion.Item.Id));
+            Assert.AreEqual(made * potion.Item.BaseValue, sold.Gold, "the same potions, all sold");
+            Assert.AreEqual(200, sold.Statistics.ForSkill("alchemy").ActionsCompleted);
+            CollectionAssert.Contains(sold.Statistics.ForSkill("alchemy").FoundItemIds, potion.Item.Id);
+        }
+
+        [Test]
+        public void ATradeSettledAfterARestartIsCountedOnce()
+        {
+            var session = Fresh();
+            session.Inventory.AddSilently(Bar, 10);
+            Assert.IsTrue(session.Trade.SetItem(Bar, 10));
+            session.Trade.SetPending("t1", "9", "0|" + Quartz + "*2");
+            var back = Reopen(session);
+            Assert.AreEqual(0, back.Stats.Get(GameStats.TradesDone));
+            back.Trade.ResolvePending(true);
+            back.Trade.ResolvePending(true);
+            Assert.AreEqual(1, back.Stats.Get(GameStats.TradesDone));
+            Assert.AreEqual(2, back.Inventory.Count(Quartz));
+            CollectionAssert.Contains(back.Statistics.FoundItemIds, Quartz);
+        }
+
+        [Test]
         public void GoldMovingThroughATradeIsNotEarned()
         {
             var net = new Net();
