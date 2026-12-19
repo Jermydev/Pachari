@@ -15,7 +15,7 @@ namespace Pachari.Game
         // A giver has one gift on its way to a camp at a time, so one answer each is enough to remember.
         private const int MostGivers = 50;
         private const int OwedForGiants = 8;
-        private const float FightBoardSeconds = .25f, QuietBoardSeconds = 1f;
+        private const float FightBoardSeconds = .25f, QuietBoardSeconds = 1f, AloneBoardSeconds = 60f;
 
         private readonly Dictionary<(string boss, string item), int> stock = new();
         private readonly List<RaidGiftLine> gifts = new();
@@ -62,7 +62,8 @@ namespace Pachari.Game
         {
             int weekend = RaidCalendar.WeekendOf(LocalNow);
             if (battle?.Boss.IsGiant == true && !IsOpenHere) battle.End(RaidState.Lost, "The weekend is over. The giant walks back to its hill.");
-            if (weekend > giantWeekend && battle?.Boss.IsGiant != true)
+            bool newGiant = weekend > giantWeekend && battle?.Boss.IsGiant != true;
+            if (newGiant)
             {
                 // A new weekend, a new giant. Rewards still owed stay in the book for a while. Counted in giants, not by the
                 // date: a clock that was wrong once does not wipe them.
@@ -81,16 +82,11 @@ namespace Pachari.Game
                 // Nobody is fighting the giant any more: it keeps its wounds for the next time.
                 if (battle.Boss.IsGiant && !battle.Standing.Any()) battle.End(RaidState.Lost, "");
             }
+            if (battle != null && battle.State != RaidState.Running) EndFight();
             boardAge += deltaSeconds;
-            bool over = battle != null && battle.State != RaidState.Running;
-            // Used up and written down before anyone hears how the raid ended, so nobody can be paid for a raid whose
-            // supplies come back.
-            if (over && inUse.fight != 0)
-            {
-                inUse = new RaidSuppliesInUse();
-                Settled?.Invoke();
-            }
-            bool refresh = over || boardAge >= (battle != null ? FightBoardSeconds : QuietBoardSeconds);
+            // Alone nobody else reads the board, and whatever changes it makes a new one: only the clock is left to look at.
+            bool refresh = boardAge >= (battle != null ? FightBoardSeconds : InCamp ? QuietBoardSeconds : AloneBoardSeconds)
+                || newGiant || Board.open != IsOpenHere;
             if (refresh) RefreshBoard();
             if (refresh && !giantSupplied && IsOpenHere && InCamp && HasSupplies(RaidCatalog.Giant))
             {
@@ -99,9 +95,25 @@ namespace Pachari.Game
                 RefreshBoard();
                 Changed?.Invoke();
             }
-            if (!over) return;
+        }
+
+        /// <summary>
+        /// The fight of this camp is over. All of it happens in the same moment, so that the host can't go in between: the
+        /// supplies are used up and written down before anyone hears how it ended (nobody may be paid for a raid whose
+        /// supplies come back), then everyone hears it, then the host gets their own part.
+        /// </summary>
+        private void EndFight()
+        {
+            if (inUse.fight != 0)
+            {
+                inUse = new RaidSuppliesInUse();
+                Settled?.Invoke();
+            }
+            RefreshBoard();
             lastFight = Board.fight;
             battle = null;
+            FightOver?.Invoke();
+            SettleIfOver();
             Changed?.Invoke();
         }
 
@@ -197,7 +209,9 @@ namespace Pachari.Game
 
         public void HearReport(ulong from, RaidReport report)
         {
-            if (DecidesHere && members.ContainsKey(from)) battle?.Hear(from, report);
+            if (!DecidesHere || battle == null || !members.ContainsKey(from)) return;
+            battle.Hear(from, report);
+            if (battle.State != RaidState.Running) EndFight();
         }
 
         // Supplies ------------------------------------------------------------------------------

@@ -45,6 +45,8 @@ namespace Pachari.Game
 
         public event System.Action Changed;
         public event System.Action AttackBlocked;
+        /// <summary>A potion gave the player this much health back in a fight. For showing it.</summary>
+        public event System.Action<int> Healed;
         /// <summary>A blow landed: true when the player hit the enemy, false when the enemy hit the player. For sounds.</summary>
         public event System.Action<bool> Hit;
         public event System.Action<string> EnemyDefeated;
@@ -363,6 +365,7 @@ namespace Pachari.Game
         {
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
             if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
+            FlushPendingLoot(); // there is room for all of it
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
@@ -623,8 +626,24 @@ namespace Pachari.Game
             if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
+            Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
+        }
+
+        /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>
+        public string DrinkNow()
+        {
+            var potion = database != null ? database.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) : null;
+            if (potion == null || inventory.Count(potion.Id) < 1) return "You have no potion ready. Put one in the potion slot on a combat page.";
+            if (playerHealth <= 0) return "You can not drink now.";
+            if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
+            if (potionCooldown > 0) return "Wait a moment before the next potion.";
+            int before = playerHealth;
+            DrinkOne();
+            LastMessage = $"You drank {potion.DisplayName} and got {playerHealth - before} health.";
+            Changed?.Invoke();
+            return LastMessage;
         }
 
         /// <summary>The player gets some health back while the next enemy is on its way.</summary>

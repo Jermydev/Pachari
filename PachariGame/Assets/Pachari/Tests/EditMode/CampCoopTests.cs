@@ -148,6 +148,25 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void CampmatesSeeTheTitleAlsoWhenTheyJoinLaterOrItIsTakenOff()
+        {
+            var net = new Net();
+            var host = net.Join(1);
+            host.sync.SetLocalTitle("skill.mining|skill.fishing");
+            var guest = net.Join(2);
+            net.Deliver();
+            string Seen() => guest.sync.Players.First(p => p.Id == 1).Title;
+            Assert.AreEqual("skill.mining|skill.fishing", Seen());
+            Assert.AreEqual("", host.sync.Players.First(p => p.Id == 2).Title);
+            host.sync.SetLocalTitle(new string('x', 500)); // far longer than any real choice: ignored
+            net.Deliver();
+            Assert.AreEqual("skill.mining|skill.fishing", Seen());
+            host.sync.SetLocalTitle("");
+            net.Deliver();
+            Assert.AreEqual("", Seen());
+        }
+
+        [Test]
         public void PlayersSeeWhatTheOthersTrainAndOnlyTheHostMovesSeats()
         {
             var net = new Net();

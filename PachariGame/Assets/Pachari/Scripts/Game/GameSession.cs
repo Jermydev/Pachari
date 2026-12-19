@@ -14,6 +14,8 @@ namespace Pachari.Game
         public string ProfileName { get; }
         /// <summary>A random name for this profile that never changes. Trades and raid supplies name the host's profile by it, because one player may host with several.</summary>
         public string ProfileId { get; private set; }
+        // Which PCs wrote this profile and how often (see SaveSystem). Every save shares this list, so the count goes on.
+        private List<SaveWriterEntry> writtenBy = new();
         public DateTime CreatedUtc { get; }
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
@@ -54,6 +56,8 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>The latest time ever seen on the clock: daily and weekly rewards and time away count only past it.</summary>
         public ClockMark TimeMark { get; } = new();
+        /// <summary>This week's scoreboard of the camp. For fun only.</summary>
+        public CampScores Scores { get; private set; }
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
         public Raids Raids { get; }
         /// <summary>The Endless Tower: alone, floor after floor, for pride.</summary>
@@ -166,6 +170,7 @@ namespace Pachari.Game
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             session.TimeMark.Restore(Math.Max(data.clockMarkUtcTicks, data.lastSavedUtcTicks));
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
+            if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
@@ -193,7 +198,8 @@ namespace Pachari.Game
                 foreach (var entry in data.pendingCombatLoot)
                 {
                     var (id, each) = ReplacedItems.TryGet(entry.id, out var now) ? now : (entry.id, 1);
-                    session.Combat.RestoreLoot(database?.FindItem(id), (int)Math.Min(int.MaxValue, entry.count * each));
+                    if (database?.FindItem(id) is { } item) session.Combat.RestoreLoot(item, (int)Math.Min(int.MaxValue, entry.count * each));
+                    else session.Trade.GiveBack(entry.id, entry.count); // not a loot item any more: paid out or banked like the rest
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
             session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess);
@@ -230,7 +236,7 @@ namespace Pachari.Game
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);
-            session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
+            session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
@@ -374,8 +380,20 @@ namespace Pachari.Game
             if (buying || !Inventory.Marks.IsAutoSell(itemId) || Inventory.IsLocked(itemId)) return false;
             var item = skillDatabase?.FindItem(itemId);
             if (item == null || item.BaseValue <= 0) return false;
-            foreach (var worn in Equipment.All) if (worn.itemId == itemId) return false;
+            if (Equipment.Wears(itemId)) return false;
             return !IsQuestTarget(itemId);
+        }
+
+        /// <summary>
+        /// What goods from an older save are now: a renamed item becomes the new one, and a retired one is sold for what it
+        /// was worth. False when nothing is left to bank.
+        /// </summary>
+        internal bool BringUpToDate(ref string itemId, ref long count)
+        {
+            if (ReplacedItems.TryGet(itemId, out var now)) { itemId = now.id; count *= now.count; }
+            if (!RetiredItems.Contains(itemId) || skillDatabase?.FindItem(itemId) != null) return true;
+            AddGold(count * RetiredItems.ValueOf(itemId));
+            return false;
         }
 
         private bool IsQuestTarget(string itemId)
@@ -616,7 +634,7 @@ namespace Pachari.Game
             if (offer?.Item == null || offer.GoldCost <= 0) return false;
             if (offer.Item.IsEquipment)
             {
-                if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId)) return false;
+                if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId)) return false;
             }
             if (offer.UnitsPerPurchase > long.MaxValue / purchaseCount || offer.GoldCost > long.MaxValue / purchaseCount) return false;
             int unitGold = ShopPrice(offer.GoldCost);
@@ -648,7 +666,7 @@ namespace Pachari.Game
             {
                 if (!Inventory.TryRemove(cost.ItemId, cost.Count))
                 {
-                    foreach (var back in taken) Inventory.AddSilently(back.ItemId, back.Count);
+                    foreach (var back in taken) Inventory.PutBack(back.ItemId, back.Count);
                     return false;
                 }
                 taken.Add(cost);
@@ -690,7 +708,7 @@ namespace Pachari.Game
         {
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0) return false;
-            if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId))) return false;
+            if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId))) return false;
             if (Gold < goldCost || !AddBought(itemId, quantity)) return false;
             Gold -= goldCost;
             GoldChanged?.Invoke(Gold);
@@ -730,6 +748,7 @@ namespace Pachari.Game
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
                 lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = TimeMark.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
+                writtenBy = writtenBy,
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });

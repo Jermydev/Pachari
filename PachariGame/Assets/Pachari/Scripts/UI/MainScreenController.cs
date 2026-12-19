@@ -367,6 +367,10 @@ namespace Pachari.UI
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
             SetupComfort(root);
+            SetupRandomEvents(root);
+            SetupLively();
+            SetupSteam(root);
+            SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
@@ -380,7 +384,7 @@ namespace Pachari.UI
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
-                { Visible = false };
+                { Database = database, Visible = false };
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
@@ -437,14 +441,7 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetupHeader(root);
-                root.RegisterCallback<KeyDownEvent>(evt =>
-                {
-                    if (evt.keyCode != KeyCode.Escape) return;
-                    if (relicOverlay != null) ClosePachari();
-                    else if (IsRecordsOpen) CloseRecords();
-                    else return;
-                    evt.StopPropagation();
-                }, TrickleDown.TrickleDown);
+                SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
 
@@ -472,6 +469,9 @@ namespace Pachari.UI
             MusicPlayer.AtCamp = false;
             Unbind();
             UnbindLobby();
+            UnbindSteam();
+            UnbindPad();
+            StopShortcuts();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -506,6 +506,7 @@ namespace Pachari.UI
             UpdatePhoneLayout();
             TickGuide();
             TickSmallWindow();
+            TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
@@ -530,6 +531,7 @@ namespace Pachari.UI
                 if (shopView != null && shopView.style.display == DisplayStyle.Flex && !GoldShopUnchanged()) RefreshShopView();
                 if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
                 combatPanel?.Refresh();
+                PopBankArrivals();
             }
             if (skillEquipmentPickerDirty)
             {
@@ -677,6 +679,7 @@ namespace Pachari.UI
         private void OnActionCompleted(SkillAction action, int completions)
         {
             if (action?.Skill != null) SoundEffects.PlayAction(action.Skill.Id);
+            GlowActionBar(action);
         }
 
         // Session -----------------------------------------------------------------------------
@@ -751,6 +754,7 @@ namespace Pachari.UI
                 itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
                 ShowEquipmentTooltip, HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
+            goldCounter?.Reset();
             RefreshGold();
             RefreshMerchantView();
             BuildSkillList();
@@ -1837,7 +1841,8 @@ namespace Pachari.UI
         {
             if (goldBalance == null || currentSession == null) return;
             long gold = currentSession.Gold;
-            goldBalance.text = WalletAmount(gold);
+            if (goldCounter != null) goldCounter.Set(gold, GameSettings.ScreenEffects);
+            else goldBalance.text = WalletAmount(gold);
             // The exact amount on hover once the wallet shortens it.
             goldBalance.parent.parent.tooltip = gold >= WalletShortFrom ? $"{gold:N0} gold" : "";
         }
@@ -1869,7 +1874,11 @@ namespace Pachari.UI
             RefreshSkillMasteryIfOpen();
             var skill = database.Get(skillId);
             if (skill != null) RefreshRow(skill);
-            if (newLevel > oldLevel) SoundEffects.PlayAction("levelup");
+            if (newLevel > oldLevel)
+            {
+                SoundEffects.PlayAction("levelup");
+                ShowLevelUp(skillId, newLevel);
+            }
             if (selected != null && selected.Id == skillId)
             {
                 RefreshCraftingPanels();

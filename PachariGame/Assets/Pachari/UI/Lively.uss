@@ -1,0 +1,74 @@
+/* Lively.uss: random events, the camp scoreboard, fight effects and the small moments (items, levels, bars, numbers).
+   Loaded after Feel.uss. Movements need the class "feel" on the root, so "Screen effects" switches them off. */
+
+/* ===== Random events (MainScreenController.RandomEvents): one quiet line until it is clicked ===== */
+.event-card {
+    position: absolute;
+    left: 290px;
+    bottom: 82px;
+    width: 330px;
+    background-color: rgb(24, 25, 28);
+    border-width: 1px;
+    border-color: rgb(178, 142, 78);
+    border-left-width: 4px;
+    border-radius: 4px;
+}
+.event-card--wide { width: 430px; }
+.event-card--top { left: 890px; top: 82px; bottom: auto; }
+.event-card__head { flex-direction: row; align-items: center; padding: 5px 34px 5px 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
+.event-card__head:hover { background-color: rgb(38, 37, 36); }
+.event-card__picture { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
+.event-card--wide .event-card__picture { width: 64px; height: 64px; }
+.event-card__text { flex-shrink: 1; }
+.event-card__title { margin: 0; padding: 0; font-size: 16px; color: rgb(246, 226, 178); white-space: normal; }
+.event-card__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(180, 178, 170); }
+.event-card__body { padding: 2px 12px 10px 12px; }
+.event-card__story { margin: 4px 0 8px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.event-card__choice { align-items: flex-start; margin: 0 0 6px 0; padding: 6px 12px; }
+.event-card__choice-name { margin: 0; padding: 0; font-size: 15px; color: rgb(244, 236, 218); }
+.event-card__choice-gives { margin: 1px 0 0 0; padding: 0; font-size: 14px; color: rgb(150, 214, 140); white-space: normal; -unity-text-align: middle-left; }
+.event-card__choice-gives--risky { color: rgb(236, 190, 110); }
+.event-card__close { position: absolute; right: 3px; top: 3px; width: 27px; height: 27px; margin: 0; padding: 0; font-size: 16px; color: rgb(203, 187, 158); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.feel .event-card { opacity: 0; translate: 0 12px; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; }
+.feel .event-card--in { opacity: 1; translate: 0 0; }
+
+/* ===== Camp scoreboard (MainScreenController.CampScores) ===== */
+.camp-scores__panel { width: 860px; max-width: 92%; padding: 22px 26px; }
+.camp-scores__head { flex-direction: row; align-items: center; }
+.camp-scores__title { flex-grow: 1; margin: 0; padding: 0; font-size: 26px; color: rgb(240, 236, 226); -unity-font-style: bold; }
+.camp-scores__reset { margin: 0 14px 0 0; padding: 0; font-size: 14px; color: rgb(170, 172, 178); }
+.camp-scores__close { width: 36px; height: 34px; margin: 0; padding: 0; font-size: 18px; }
+.camp-scores__note { margin: 4px 0 12px 0; padding: 0; font-size: 15px; color: rgb(190, 192, 198); white-space: normal; }
+.camp-scores__row { flex-direction: row; align-items: center; min-height: 40px; padding: 4px 12px; margin-bottom: 3px; background-color: rgb(27, 29, 34); border-width: 1px; border-color: rgb(52, 55, 62); border-radius: 3px; }
+.camp-scores__row--head { min-height: 26px; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
+.camp-scores__row--head Label { font-size: 14px; color: rgb(214, 186, 112); }
+.camp-scores__row--own { border-color: rgb(150, 124, 74); }
+.camp-scores__row--away { opacity: 0.75; }
+.camp-scores__player { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.camp-scores__name { margin: 0; padding: 0; font-size: 16px; color: rgb(240, 234, 218); overflow: hidden; }
+.camp-scores__titles { margin: 0; padding: 0; font-size: 14px; color: rgb(246, 208, 120); }
+.camp-scores__number { width: 112px; flex-shrink: 0; margin: 0; padding: 0; font-size: 16px; color: rgb(206, 208, 214); -unity-text-align: middle-right; }
+.camp-scores__number--first { color: rgb(246, 208, 120); -unity-font-style: bold; }
+
+/* ===== Fight effects (FightEffects): numbers that jump out of a fighter and fade. Drawn big enough to read, gone in under a second. ===== */
+.fight-numbers { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.fight-number { position: absolute; margin: 0; padding: 0; font-size: 22px; -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(11, 12, 18); text-shadow: 1px 2px 0 rgb(11, 12, 18); opacity: 1; translate: 0 0; transition-property: translate, opacity; transition-duration: 0s; }
+.fight-number--rise { translate: 0 -54px; opacity: 0; transition-duration: 0.75s, 0.35s; transition-delay: 0s, 0.42s; transition-timing-function: ease-out, ease-in; }
+.fight-number--middling { font-size: 28px; }
+.fight-number--big { font-size: 38px; }
+.fight-number--hit { color: rgb(255, 236, 190); }
+.fight-number--blow { color: rgb(255, 120, 96); }
+.fight-number--blocked { color: rgb(158, 184, 208); font-size: 20px; }
+.fight-number--heal { color: rgb(132, 220, 120); }
+.fight-number--friend { color: rgb(204, 200, 186); font-size: 17px; }
+
+/* ===== Small touches (LivelyTouches): on for a moment, then back by the transition. All of it needs .feel. ===== */
+.feel .bank-slot__icon, .feel .resource-change-entry__icon { transition-property: scale; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
+.feel .bank-slot__icon.lively-pop { scale: 1.22; transition-duration: 0s; }
+.feel .resource-change-entry__icon.lively-pop { scale: 1.4; transition-duration: 0s; }
+.feel .bar, .feel .camp-goal__track { transition-property: background-color; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.feel .lively-glow, .feel .bar.lively-glow, .feel .actions .bar.lively-glow { background-color: rgb(255, 224, 140); transition-duration: 0s; }
+.level-burst { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; align-items: center; justify-content: center; border-radius: 29px; border-width: 3px; border-color: rgb(255, 236, 180); background-color: rgb(206, 132, 44); opacity: 1; scale: 0.4; }
+.level-burst--grown { scale: 1; transition-property: scale, opacity; transition-duration: 0.18s, 0.14s; transition-timing-function: ease-out-back, ease-in; }
+.level-burst--gone { opacity: 0; }
+.level-burst__level { margin: 0; padding: 0; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); text-shadow: 0 2px 0 rgb(96, 52, 12); }

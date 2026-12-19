@@ -14,6 +14,8 @@ namespace Pachari.UI
         private static readonly int[] SlotPacks = { 1, 5, 10 };
         private Button bankMoreButton;
         private string goldShopKey;
+        private string slotsAskedOn; // the button that waits for its second click
+        private IVisualElementScheduledItem slotsAskEnds;
 
         private bool IsGoldShopPage => shopSelectedCategory is UpgradesCategory or BankSpaceCategory or OutfitsCategory;
 
@@ -37,6 +39,7 @@ namespace Pachari.UI
         private string GoldShopKey()
         {
             var key = new StringBuilder(shopSelectedCategory).Append('/').Append(currentSession.ExtraBankSlots);
+            foreach (var goal in currentSession.Pins.Goals) key.Append(goal.Key);
             if (shopSelectedCategory == OutfitsCategory)
             {
                 var tried = Wardrobe.Find(triedLookId);
@@ -46,7 +49,7 @@ namespace Pachari.UI
             if (shopSelectedCategory == BankSpaceCategory)
             {
                 foreach (int pack in SlotPacks) key.Append(currentSession.Gold >= currentSession.BankSlotPrice(pack) ? 'y' : 'n');
-                return key.ToString();
+                return key.Append(slotsAskedOn).ToString();
             }
             key.Append('/').Append(upgradeSkillId).Append('/').Append(currentSession.Tools.OwnedCount).Append('/').Append(currentSession.Tools.PotionLimitLess);
             foreach (var upgrade in ToolUpgrades.All(database))
@@ -97,16 +100,42 @@ namespace Pachari.UI
                 foreach (int pack in SlotPacks.Where(n => extra + n <= BankSpace.MostExtra))
                 {
                     long price = currentSession.BankSlotPrice(pack);
-                    var button = new Button(() => BuyBankSlots(pack)) { text = $"{pack} {(pack == 1 ? "slot" : "slots")} · {price:N0} gold" };
+                    string asksOn = "shop" + pack;
+                    var button = new Button(() => ClickBankSlots(pack, asksOn))
+                        { text = slotsAskedOn == asksOn ? $"Click again: {price:N0} gold" : $"{pack} {(pack == 1 ? "slot" : "slots")} · {price:N0} gold" };
+                    button.EnableInClassList("bank__sell-button--confirm", slotsAskedOn == asksOn);
                     button.AddToClassList("button");
                     button.AddToClassList("button--primary");
                     button.AddToClassList("shop-offer__pack-button");
                     Allow(button, GoldShort(price));
-                    packs.Add(button);
+                    // Not enough gold yet: the pack can be a goal.
+                    var column = new VisualElement();
+                    column.AddToClassList("shop-offer__pack");
+                    column.Add(button);
+                    if (currentSession.Gold < price) column.Add(GoalPinButton(GoalKind.BankSlots, "bank", extra + pack));
+                    packs.Add(column);
                 }
                 row.Add(packs);
             }
             shopList.Add(row);
+        }
+
+        // Gold spent here does not come back, so a big sum takes a second click within a few seconds, like selling a whole stack.
+        private void ClickBankSlots(int slots, string button)
+        {
+            if (currentSession == null) return;
+            long price = currentSession.BankSlotPrice(slots);
+            bool asks = currentSession.Gold >= price && BankSpace.AsksFirst(price, button, slotsAskedOn);
+            AskBankSlots(asks ? button : null);
+            if (!asks) BuyBankSlots(slots);
+        }
+
+        private void AskBankSlots(string button)
+        {
+            slotsAskEnds?.Pause();
+            slotsAskedOn = button;
+            if (button != null) slotsAskEnds = (shopView ?? bankMoreButton)?.schedule.Execute(() => AskBankSlots(null)).StartingIn(4000);
+            RefreshGoldShopIfNeeded();
         }
 
         private void BuyBankSlots(int slots)
@@ -124,7 +153,7 @@ namespace Pachari.UI
         {
             var stats = root.Q("bank-slots")?.parent;
             if (stats == null) return;
-            bankMoreButton = new Button(() => BuyBankSlots(1)) { name = "bank-more", tooltip = "Buy one more bank slot. The shop sells them in fives and tens too." };
+            bankMoreButton = new Button(() => ClickBankSlots(1, "bank")) { name = "bank-more", tooltip = "Buy one more bank slot. The shop sells them in fives and tens too." };
             bankMoreButton.AddToClassList("button");
             bankMoreButton.AddToClassList("bank__more");
             stats.Insert(0, bankMoreButton);
@@ -137,7 +166,8 @@ namespace Pachari.UI
             SetDisplay(bankMoreButton, !full);
             if (full) return;
             long price = currentSession.BankSlotPrice(1);
-            bankMoreButton.text = $"+1 slot · {price:N0} gold";
+            bankMoreButton.text = slotsAskedOn == "bank" ? $"Click again: {price:N0} gold" : $"+1 slot · {price:N0} gold";
+            bankMoreButton.EnableInClassList("bank__sell-button--confirm", slotsAskedOn == "bank");
             Allow(bankMoreButton, GoldShort(price), "Buy one more bank slot. The shop sells them in fives and tens too.");
         }
     }

@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using Pachari.Game;
+using Pachari.Online;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// Playing with a controller, on a Steam Deck or a PC: the buttons, the bar that names them, and the Deck's keyboard.
+    /// How the cursor travels is in PadNavigator, which button does what in PadButtons.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const float PadScrollSpeed = 1400f;
+
+        private PadNavigator pad;
+        private VisualElement padRoot, padHints;
+        private bool padHintsPlayStation, padHintsInGame;
+        private SkillDefinition padLastSkill;
+        private GameSession padSession;
+
+        private void SetupPad(VisualElement root)
+        {
+            if (padRoot != root)
+            {
+                padRoot = root;
+                pad = new PadNavigator(root) { IsPadMoving = () => PadButtons.IsMoving(Gamepad.current) };
+                pad.ActiveChanged += OnPadActiveChanged;
+                pad.TextWanted += OpenPadKeyboard;
+                padHints = new VisualElement { name = "pad-hints", pickingMode = PickingMode.Ignore };
+                padHints.AddToClassList("pad-hints");
+                SetDisplay(padHints, false);
+                root.Add(padHints);
+            }
+            PlatformServices.Registered -= OnPadPlatform;
+            PlatformServices.Registered += OnPadPlatform;
+            OnPadPlatform();
+        }
+
+        private void UnbindPad()
+        {
+            PlatformServices.Registered -= OnPadPlatform;
+            UnityEngine.Cursor.visible = true;
+        }
+
+        /// <summary>On a Steam Deck the game starts with the controller in hand and larger text.</summary>
+        private void OnPadPlatform()
+        {
+            if (!PlatformServices.Current.IsHandheld) return;
+            if (GameSettings.UseHandheldDefaults()) LoadSettingsValues();
+            pad.SetActive(true);
+        }
+
+        private void TickPad(float deltaSeconds)
+        {
+            if (pad == null) return;
+            if (Gamepad.current is { } device)
+            {
+                // A list that is open (a drop-down) has its own A and B.
+                if (!pad.WasMenuOpen)
+                    foreach (var entry in PadButtons.All)
+                        if (entry.button(device).wasPressedThisFrame) { pad.SetActive(true); DoPadAction(entry.action); }
+                var scroll = PadButtons.Scroll(device);
+                if (scroll != Vector2.zero) pad.SetActive(true);
+                pad.Scroll(scroll * (PadScrollSpeed * deltaSeconds));
+                if (pad.Active && (padHintsPlayStation != PadButtons.IsPlayStation(device) || padHintsInGame != (currentSession != null))) FillPadHints();
+            }
+            if (padSession != currentSession)
+            {
+                padSession = currentSession;
+                // A profile was opened: start at its skill, once the screen has been laid out.
+                if (pad.Active && padSession != null) uiRoot.schedule.Execute(() => { if (pad.Active && !IsWindowOpen()) GoToSkill(); }).StartingIn(60);
+            }
+            pad.Tick(deltaSeconds);
+        }
+
+        private void DoPadAction(PadAction action)
+        {
+            if (action == PadAction.Back) { GoBack(); return; }
+            if (currentSession == null) return; // the title screen only has slots and windows
+            switch (action)
+            {
+                case PadAction.PreviousTab: SwitchTabOrSkill(-1); break;
+                case PadAction.NextTab: SwitchTabOrSkill(1); break;
+                case PadAction.PreviousPage: NextPage(-1); break;
+                case PadAction.NextPage: NextPage(1); break;
+                case PadAction.Bank: RunFromPad(Shortcuts.Bank); if (!IsShortcutBlocked()) pad.GoInside(PageNow()); break;
+                case PadAction.Search: SearchHere(); break;
+                case PadAction.Settings:
+                    RunFromPad(Shortcuts.Settings);
+                    if (IsSoundPanelOpen) pad.GoIntoMenu(soundPanel);
+                    break;
+                case PadAction.Records: RunFromPad(Shortcuts.Records); break;
+            }
+        }
+
+        // The same actions as the keyboard shortcuts. Windows that need an answer first stay.
+        private void RunFromPad(string shortcut) { if (!IsShortcutBlocked()) RunShortcut(shortcut); }
+
+        /// <summary>B: closes the topmost menu or window; with none open, goes to the skill list.</summary>
+        private void GoBack()
+        {
+            if (pad.IsTyping) PlatformServices.Current.CloseKeyboard();
+            // In the library, Back goes one step back; a menu over it closes first.
+            bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsShown(headerMoreMenu);
+            if (!menu && pad.PressTop(b => b.text == "Back")) return;
+            if (!IsShortcutBlocked() && CloseTopWindow()) return;
+            if (pad.PressTop(b => UiFeel.KindOf(b) == ClickKind.Close)) return;
+            if (currentSession != null) GoToSkill();
+        }
+
+        private void GoToSkill()
+        {
+            if (selected != null && rows.TryGetValue(selected.Id, out var row)) { pad.Go(row.Root); return; }
+            foreach (var any in rows.Values) { pad.Go(any.Root); return; }
+        }
+
+        // A window lies over the page when the buttons of the top bar cannot be reached.
+        private bool IsWindowOpen() => bankRow != null && !pad.CanReach(bankRow);
+
+        // In the skill list the shoulder buttons go from skill to skill, in a page from tab to tab.
+        private void SwitchTabOrSkill(int step)
+        {
+            bool inList = pad.Current != null && skillList != null && skillList.Contains(pad.Current);
+            if (inList && selected != null || !pad.SwitchTab(step)) NextSkill(step);
+        }
+
+        private void NextSkill(int step)
+        {
+            if (IsWindowOpen() || selected == null) return; // a page without tabs, such as Town, stays
+            var order = new List<SkillRow>(rows.Values);
+            order.Sort((a, b) => a.Root.worldBound.yMin.CompareTo(b.Root.worldBound.yMin));
+            int now = order.FindIndex(r => r.Skill == selected);
+            var next = order[now < 0 ? 0 : (now + step + order.Count) % order.Count];
+            Select(next.Skill);
+            pad.Go(next.Root);
+        }
+
+        /// <summary>The triggers go round the main pages: the skill last looked at, then the buttons of the top bar from left to right.</summary>
+        private void NextPage(int step)
+        {
+            if (IsWindowOpen()) return;
+            if (selected != null) padLastSkill = selected;
+            var tiles = new List<VisualElement>();
+            foreach (var tile in new[] { campRow, townRow, bankRow, questRow, shopRow }) if (tile != null) tiles.Add(tile);
+            tiles.Sort((a, b) => a.worldBound.xMin.CompareTo(b.worldBound.xMin));
+            int count = tiles.Count + 1;
+            int now = tiles.FindIndex(t => t.ClassListContains("skill-row--selected")) + 1; // 0: on a skill
+            int next = (now + step + count) % count;
+            if (next > 0) { PadNavigator.Click(tiles[next - 1]); pad.Go(tiles[next - 1]); pad.GoInside(PageNow()); return; }
+            foreach (var row in rows.Values)
+                if (padLastSkill == null || row.Skill == padLastSkill) { Select(row.Skill); pad.Go(row.Root); return; }
+        }
+
+        private VisualElement PageNow()
+        {
+            if (skillDetailHost != null)
+                foreach (var page in skillDetailHost.parent.Children())
+                    if (page != equipmentDrawer && page != skillList && page.style.display != DisplayStyle.None) return page;
+            return null;
+        }
+
+        /// <summary>Y: the search box of this page if it has one, else the search through everything.</summary>
+        private void SearchHere()
+        {
+            if (VisibleSearch() is { } here) { Type(here); return; }
+            RunFromPad(Shortcuts.Search);
+            uiRoot.schedule.Execute(() => Type(VisibleSearch())).StartingIn(50); // once the window has been laid out
+
+            void Type(TextField box)
+            {
+                if (box == null) return;
+                pad.Go(box);
+                OpenPadKeyboard(box);
+            }
+        }
+
+        private TextField VisibleSearch()
+        {
+            foreach (var field in uiRoot.Query<TextField>().ToList())
+                if (((field.name ?? "").EndsWith("search") || field.ClassListContains("records-search") || field == searchField) && pad.CanReach(field)) return field;
+            return null;
+        }
+
+        // The keyboard covers part of the screen, so Steam is told where the field is. Without Steam the player has a keyboard.
+        private void OpenPadKeyboard(TextField field)
+        {
+            float width = field.panel?.visualTree.layout.width ?? 0f;
+            if (width <= 0f) return;
+            float scale = Screen.width / width;
+            var at = field.worldBound;
+            PlatformServices.Current.OpenKeyboard(new RectInt((int)(at.xMin * scale), (int)(at.yMin * scale), (int)(at.width * scale), (int)(at.height * scale)));
+        }
+
+        private void OnPadActiveChanged()
+        {
+            UnityEngine.Cursor.visible = !pad.Active;
+            SetDisplay(padHints, pad.Active);
+            padRoot.EnableInClassList("pad-on", pad.Active); // the main screen leaves room for the bar
+            if (!pad.Active) return;
+            FillPadHints();
+            padHints.BringToFront();
+        }
+
+        private void FillPadHints()
+        {
+            padHintsPlayStation = PadButtons.IsPlayStation(Gamepad.current);
+            padHintsInGame = currentSession != null;
+            padHints.Clear();
+            foreach (var (button, does) in PadButtons.Hints(padHintsPlayStation))
+            {
+                if (!padHintsInGame && does is not ("Choose" or "Back")) continue; // the title screen has no pages
+                padHints.Add(Words(button, "pad-hints__key"));
+                padHints.Add(Words(does, "pad-hints__text"));
+            }
+        }
+    }
+}

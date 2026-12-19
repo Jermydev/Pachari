@@ -45,9 +45,12 @@ namespace Pachari.Tests
             {
                 var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.IsNotNull(item.Icon, $"{item.DisplayName} has no icon: run Art/Icons/build_icons.py");
-                Assert.AreEqual(32, item.Icon.width, item.DisplayName);
-                Assert.AreEqual(32, item.Icon.height, item.DisplayName);
-                Assert.AreEqual(FilterMode.Point, item.Icon.filterMode, item.DisplayName);
+                // Painted (AI made) icons are marked "smooth" in their .meta file: 256 px, bilinear, mipmaps.
+                bool painted = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(item.Icon)).userData == "smooth";
+                int size = painted ? 256 : 32;
+                Assert.AreEqual(size, item.Icon.width, item.DisplayName);
+                Assert.AreEqual(size, item.Icon.height, item.DisplayName);
+                Assert.AreEqual(painted ? FilterMode.Bilinear : FilterMode.Point, item.Icon.filterMode, item.DisplayName);
             }
         }
     }

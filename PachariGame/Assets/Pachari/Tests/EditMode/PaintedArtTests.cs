@@ -1,0 +1,73 @@
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>The pictures that used to be TEMP placeholders are painted ones now, and stay sharp (smooth, mipmapped, big enough).</summary>
+    public class PaintedArtTests
+    {
+        // Item icons that were TEMP before the painted batch.
+        private static readonly string[] FormerTemp =
+        {
+            "birch_staff", "cinderhorn_bow", "cinderhorn_greatsword", "cinderhorn_shard", "cinderhorn_shield",
+            "cinderhorn_staff", "common_fillet", "coral_fillet_stew", "dawnfruit", "dawnfruit_seed",
+            "duskberry", "duskberry_seed", "emberroot", "emberroot_seed", "fine_fillet", "frostmelon",
+            "frostmelon_seed", "herbed_fillet_parcel", "hunters_fillet_skewers", "mirejaw_bow",
+            "mirejaw_cleaver", "mirejaw_shard", "mirejaw_shield", "mirejaw_staff", "nightmaw_blade",
+            "nightmaw_bow", "nightmaw_charm", "nightmaw_shard", "nightmaw_staff", "prized_fillet",
+            "royal_fillet_banquet", "sealkeepers_lantern", "silverbeet", "silverbeet_seed",
+            "smoked_fillet_platter", "tidemother_bow", "tidemother_charm", "tidemother_sabre",
+            "tidemother_shard", "tidemother_staff", "worldweave_cloth", "worldweave_cloth_hood",
+            "worldweave_cloth_leggings", "worldweave_cloth_robe", "worldweave_cloth_shoes",
+        };
+
+        [Test]
+        public void FormerTempItemIconsArePaintedAndSmooth()
+        {
+            var items = new System.Collections.Generic.Dictionary<string, ItemDefinition>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/Pachari/Data" }))
+            {
+                var found = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (found != null) items[found.Id] = found;
+            }
+            foreach (var id in FormerTemp)
+            {
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Pachari/Art/Icons/item_{id}.png");
+                Assert.IsNotNull(icon, id);
+                Assert.AreEqual(256, icon.width, id);
+                Assert.AreEqual(FilterMode.Bilinear, icon.filterMode, id);
+                Assert.Greater(icon.mipmapCount, 1, id + " needs mipmaps so it does not shimmer when small");
+                Assert.IsTrue(items.TryGetValue(id, out var item), id + " item");
+                Assert.AreEqual(icon, item.Icon, id + " uses the painted picture");
+            }
+        }
+
+        [Test]
+        public void RaidBossesAndTrophiesArePainted()
+        {
+            foreach (var boss in new[] { "mirejaw", "tidemother", "cinderhorn", "nightmaw", "weekend_giant" })
+            {
+                var picture = Resources.Load<Texture2D>($"Pachari/Raids/{boss}");
+                var trophy = Resources.Load<Texture2D>($"Pachari/Raids/trophy_{boss}");
+                Assert.AreEqual(1024, picture.width, boss);
+                Assert.AreEqual(512, trophy.width, boss + " trophy");
+                Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, boss);
+            }
+            Assert.AreEqual(1024, Resources.Load<Texture2D>("Pachari/Frontier/hollow_sovereign").width);
+        }
+
+        [Test]
+        public void EveryCompanionHasAPaintedPicture()
+        {
+            foreach (var pet in CompanionCatalog.All)
+            {
+                var picture = Pachari.UI.CompanionArt.Icon(pet);
+                Assert.IsNotNull(picture, pet.Id);
+                Assert.AreEqual(512, picture.width, pet.Id);
+            }
+        }
+    }
+}

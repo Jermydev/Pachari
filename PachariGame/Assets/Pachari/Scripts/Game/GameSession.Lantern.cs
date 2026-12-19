@@ -12,7 +12,7 @@ namespace Pachari.Game
 
         /// <summary>True when Act 4 is done and the Lantern is neither in the bank nor worn.</summary>
         public bool CanBuyLantern => Quests.GetProgress(Act4Quests.Finale)?.claimed == true &&
-            Inventory.Count(Act4Quests.LanternId) == 0 && !Equipment.All.Any(entry => entry.itemId == Act4Quests.LanternId);
+            Inventory.Count(Act4Quests.LanternId) == 0 && !Equipment.Wears(Act4Quests.LanternId);
 
         /// <summary>Buys the Lantern again. False (nothing taken) if it is not offered, there is no room or too little gold.</summary>
         public bool TryBuyLantern()

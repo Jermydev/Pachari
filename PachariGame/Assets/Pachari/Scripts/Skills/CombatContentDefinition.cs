@@ -206,7 +206,7 @@ namespace Pachari.Skills
             if (drop == null || !bank.TryRemove(Chest.Id, 1)) return false;
             found = new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1));
             if (bank.Add(drop.Item.Id, found.quantity)) return true;
-            bank.AddSilently(Chest.Id, 1);
+            bank.PutBack(Chest.Id, 1);
             return false;
         }
     }

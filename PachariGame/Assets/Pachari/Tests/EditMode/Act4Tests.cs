@@ -146,7 +146,7 @@ namespace Pachari.Tests
             Assert.AreEqual(95, charm.RequiredSkillLevel);
             Assert.Greater(charm.CombatPower, pendant.CombatPower);
             Assert.GreaterOrEqual(charm.CombatGuard, pendant.CombatGuard);
-            Assert.IsNotNull(charm.Icon, "a TEMP picture");
+            Assert.IsNotNull(charm.Icon, "a painted picture");
             Assert.IsTrue(Act4(New(database).Quests).Last().ActItemRewards.Any(r => r.ItemIds.Contains("sealkeepers_lantern")), "obtainable");
         }
 

@@ -55,7 +55,7 @@ namespace Pachari.Game
                 if (gear) level = item.RequiredSkillLevel;
                 int current = skill == "combat" ? player.Combat.CombatLevel : player.Skills.GetLevel(skill);
                 if (Math.Abs(level - current) > 5) return;
-                if (gear && (player.Inventory.Count(item.Id) > 0 || player.Equipment.All.Any(e => e.itemId == item.Id))) return;
+                if (gear && (player.Inventory.Count(item.Id) > 0 || player.Equipment.Wears(item.Id))) return;
                 seen.Add(item.Id);
                 int quantity = gear ? 1 : item.HealingAmount > 0 || item.HasSkillBuff ? 3 : 12;
                 bool relic = item.Id == RelicId;

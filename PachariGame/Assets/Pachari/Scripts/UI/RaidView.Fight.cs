@@ -26,6 +26,7 @@ namespace Pachari.UI
         private readonly Label resultTitle = Text("raid-result__title"), resultReason = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultGroup = Text("raid__copy raid-result__line");
         private readonly VisualElement resultLoot = Box("raid-result__loot");
         private RaidResult shownResult;
+        private FightEffects effects;
 
         private void BuildFight()
         {
@@ -58,6 +59,12 @@ namespace Pachari.UI
             var scene = Add(columns, Box("raid-fight__scene"));
             scene.Add(fightPicture);
             scene.Add(fightWarning);
+            effects = new FightEffects(scene, fightPicture)
+            {
+                FoeHealth = () => raids.Board.fight.maximum,
+                FoeIsWeak = () => raids.Fighter is { } me && me.Boss.WeakStyle(raids.Board.fight.phase) == me.Style,
+                FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
+            };
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(others, Text("raid__caption")).text = "THE GROUP";
@@ -79,12 +86,14 @@ namespace Pachari.UI
 
         private void RefreshFight(RaidFightLine fight)
         {
+            effects.Watch(raids.Fighter);
+            effects.WatchFriends(fight, raids.LocalKey);
             var boss = raids.FindBoss(fight.boss);
             if (boss == null) return;
             string weak = boss.WeakStyle(fight.phase);
             double elapsed = raids.FightElapsed;
             fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
-            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0}"
+            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s"
                 : boss.IsGiant ? Countdown(raids) : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
             fightHealth.text = $"{fight.health:N0} / {fight.maximum:N0}";
             SetBar(fightFill, fight.maximum > 0 ? fight.health / fight.maximum : 0);
@@ -114,7 +123,7 @@ namespace Pachari.UI
                 if (i >= fighters.Count) continue;
                 var fighter = fighters[i];
                 bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
-                group[i].Name.text = fighter.name;
+                group[i].Name.text = Titled(fighter.name, fighter.player);
                 group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))} · {fighter.damage:N0} damage";
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);

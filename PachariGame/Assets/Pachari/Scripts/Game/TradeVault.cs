@@ -30,7 +30,7 @@ namespace Pachari.Game
         private readonly GameSession session;
         private readonly Dictionary<string, long> offered = new(StringComparer.Ordinal);
         private readonly Dictionary<string, long> waiting = new(StringComparer.Ordinal);
-        private bool delivering;
+        private bool bankMoved;
 
         /// <summary>Raised when what the vault holds changes.</summary>
         public event Action Changed;
@@ -125,7 +125,8 @@ namespace Pachari.Game
         public TradeVault(GameSession session)
         {
             this.session = session;
-            session.Inventory.Changed += OnBankChanged;
+            session.Inventory.Changed += (_, _) => bankMoved = true;
+            session.Inventory.CapacityChanged += () => bankMoved = true;
         }
 
         public long OfferedGold { get; private set; }
@@ -222,28 +223,30 @@ namespace Pachari.Game
         /// <summary>Back to the bank, or to the waiting list when the bank has no slot for it right now. Also used for raid supplies a camp did not take.</summary>
         internal void GiveBack(string itemId, long count)
         {
-            if (count <= 0) return;
+            if (count <= 0 || string.IsNullOrEmpty(itemId) || !session.BringUpToDate(ref itemId, ref count)) return;
             if (!session.Inventory.AddSilently(itemId, count))
                 waiting[itemId] = WaitingCount(itemId) + count;
         }
 
-        private void OnBankChanged(string itemId, long count)
+        /// <summary>
+        /// Called every frame: brings in what waits once the bank has changed. Never in the moment of the change itself: a
+        /// swap, a chest or a craft may just have freed that slot for its own result.
+        /// </summary>
+        internal void Tick()
         {
-            if (waiting.Count > 0) Deliver();
+            if (!bankMoved) return;
+            bankMoved = false;
+            Deliver();
         }
 
         /// <summary>Moves waiting items into the bank as far as it has room.</summary>
         public void Deliver()
         {
-            if (delivering || waiting.Count == 0) return;
-            delivering = true;
-            try
-            {
-                foreach (var id in new List<string>(waiting.Keys))
-                    if (session.Inventory.AddSilently(id, waiting[id])) waiting.Remove(id);
-            }
-            finally { delivering = false; }
-            Changed?.Invoke();
+            if (waiting.Count == 0) return;
+            bool moved = false;
+            foreach (var id in new List<string>(waiting.Keys))
+                if (session.Inventory.AddSilently(id, waiting[id])) moved |= waiting.Remove(id);
+            if (moved) Changed?.Invoke();
         }
 
         // ---- Saving ----
@@ -280,13 +283,12 @@ namespace Pachari.Game
 
         /// <summary>
         /// Opening a profile that was closed in the middle of a trade: the things come back (to the bank, or to waiting if
-        /// it is full). Retired or unknown items are passed in by the caller, who decides what they become.
+        /// it is full). An accepted trade keeps its goods under their old names until it is known how it ended.
         /// </summary>
-        public void Restore(SaveData data, Func<string, bool> isKnown)
+        public void Restore(SaveData data)
         {
             if (data?.tradeHeldItems != null)
-                foreach (var entry in data.tradeHeldItems)
-                    if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) GiveBack(entry.id, entry.count);
+                foreach (var entry in data.tradeHeldItems) GiveBack(entry.id, entry.count);
             if (data != null && data.tradeHeldGold > 0) session.GiveGold(data.tradeHeldGold);
             if (data != null) (lastNumber, forgotten) = (Math.Max(0, data.tradeNumber), Math.Max(0, data.tradeForgotten));
             if (data?.tradeFinishedIds != null) foreach (var id in data.tradeFinishedIds) MarkFinished(id);
@@ -294,7 +296,7 @@ namespace Pachari.Game
             // Quit after accepting: hold the goods, and the trade's host says whether it finished.
             if (data.tradePendingItems != null)
                 foreach (var entry in data.tradePendingItems)
-                    if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) offered[entry.id] = entry.count;
+                    if (!string.IsNullOrEmpty(entry.id) && entry.count > 0) offered[entry.id] = entry.count;
             OfferedGold = Math.Max(0, data.tradePendingGold);
             FeeGold = Math.Max(0, data.tradePendingFee);
             SetPending(data.tradePendingId, data.tradePendingHost, data.tradePendingGet, data.tradePendingHostName, data.tradePendingPartner);

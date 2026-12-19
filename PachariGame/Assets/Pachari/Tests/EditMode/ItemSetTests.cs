@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pachari.Tests
 {
@@ -75,6 +78,34 @@ namespace Pachari.Tests
             Assert.AreEqual(gold + set.GoldReward, session.Gold, "Paid once");
             Assert.AreEqual(set.Id, told.Single().Id);
             Assert.Contains(set.Title, session.ItemSets.Titles.ToList());
+        }
+
+        [Test]
+        public void TheCheckEverySecondMakesNoGarbage()
+        {
+            var session = New();
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(60));
+            foreach (var skill in database.Skills)
+                foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
+                    if (database.AllItems.FirstOrDefault(i => i.IsEquipment && i.Fits(skill.Id, slot) && i.RequiredSkillLevel <= 60) is { } item)
+                    { session.Inventory.Set(item.Id, 1); session.Equipment.TryEquip(skill.Id, slot, item, session.Inventory, 99); }
+            Assert.Greater(session.Equipment.All.Count(), 20);
+            for (int i = 0; i < 2; i++) { session.ItemSets.Check(); session.Titles.Check(); }
+            Assert.That(() => { session.ItemSets.Check(); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { for (int i = 0; i < 60; i++) _ = session.CampStyle; }, Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void AWornItemCountsAsFoundForItsSet()
+        {
+            var session = New();
+            var item = database.AllItems.First(i => i.IsEquipment && i.Fits("melee", EquipmentSlot.Tool) && i.RequiredSkillLevel <= 1);
+            Assert.IsFalse(session.Equipment.Wears(item.Id));
+            session.Inventory.Set(item.Id, 1); // as from an old save: never noted as found
+            Assert.IsTrue(session.Equipment.TryEquip("melee", EquipmentSlot.Tool, item, session.Inventory, 99));
+            Assert.IsTrue(session.Equipment.Wears(item.Id) && session.ItemSets.Has(item.Id));
+            Assert.IsTrue(session.Equipment.Unequip("melee", EquipmentSlot.Tool, session.Inventory));
+            Assert.IsFalse(session.Equipment.Wears(item.Id));
         }
 
         [Test]

@@ -220,6 +220,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, session.Inventory.Count(job.RewardItemId));
             var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
             back.Inventory.Set(back.Inventory.All.First().Key, 0);
+            back.Trade.Tick(); // the next frame
             Assert.AreEqual(job.RewardItemCount, back.Inventory.Count(job.RewardItemId));
         }
 

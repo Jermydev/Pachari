@@ -36,34 +36,83 @@ namespace Pachari.UI
             ApplyLight(0.8f);
         }
 
-        private Image outfit;
+        private readonly System.Collections.Generic.List<Image> outfitLayers = new();
         private string lookShown = "";
+        private Texture2D plain, dyed;
+        private Color dyeColour = Color.clear;
+        private Texture2D source;
+        private bool wingless;
+        private Vector2 fireDirection;
+        private bool facesFire;
+        private static readonly System.Collections.Generic.Dictionary<(Texture2D, int), Texture2D> WinglessCache = new();
+        private int lookCharacter = -1;
+        private bool lookBehind;
+        /// <summary>The figure wears an outfit, not only a dye.</summary>
+        public bool IsDressed => lookShown.Length > 0;
 
-        /// <summary>Puts an outfit (a TEMP picture from LookArt) and a dye (a tint: the art stays as it is) on the figure.</summary>
+        /// <summary>Puts an outfit (a painted picture, placed by LookArt) and a dye (only the cloth is painted, see FigureDye) on the figure.</summary>
         /// <param name="look">The look as text, see Wardrobe.Look.</param>
-        /// <param name="undyed">The figure's own colour, which the dye multiplies.</param>
-        /// <param name="mirrored">The figure is drawn mirrored: the outfit is turned back so its word stays readable.</param>
-        public void SetLook(string look, Color undyed, bool mirrored)
+        /// <param name="undyed">The figure's own colour.</param>
+        /// <param name="character">The number of the camp figure (CampView.CharacterFor), which decides where the outfit sits.</param>
+        /// <param name="fromBehind">The figure is seen from behind. A figure drawn mirrored mirrors its outfit too, as they share one frame.</param>
+        public void SetLook(string look, Color undyed, int character, bool fromBehind)
         {
             var (worn, dye) = Pachari.Game.Wardrobe.Parse(look);
-            var tinted = undyed * LookArt.Tint(dye);
-            if (tinted != color) Color = tinted;
-            string key = worn == null ? "" : worn.Id + (mirrored ? "/mirrored" : "");
+            bool wantWingless = worn != null && LookArt.MothOverWings(worn.Id, character);
+            if (wantWingless != wingless && source != null) { wingless = wantWingless; Show(wingless ? Wingless(source, character) : source); }
+            if (undyed != color) Color = undyed;
+            bool moved = character != lookCharacter || fromBehind != lookBehind;
+            lookCharacter = character; lookBehind = fromBehind;
+            SetDye(dye == null ? Color.clear : LookArt.Tint(dye), moved);
+            string key = worn == null ? "" : worn.Id + "/" + character + (fromBehind ? "b" : "f");
             if (key == lookShown) return;
             lookShown = key;
-            outfit?.RemoveFromHierarchy();
-            outfit = null;
+            foreach (var layer in outfitLayers) layer.RemoveFromHierarchy();
+            outfitLayers.Clear();
             if (worn == null) return;
-            var (area, behind) = LookArt.PlaceOf(worn.Id);
-            outfit = new Image { image = LookArt.Outfit(worn.Id), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore, tintColor = new Color(.9f, .87f, .86f) };
-            outfit.style.position = Position.Absolute;
-            outfit.style.left = Length.Percent(area.x * 100);
-            outfit.style.top = Length.Percent(area.y * 100);
-            outfit.style.width = Length.Percent(area.width * 100);
-            outfit.style.height = Length.Percent(area.height * 100);
-            if (mirrored) outfit.style.scale = new Scale(new Vector3(-1, 1, 1));
-            if (behind) Insert(0, outfit);
-            else Add(outfit);
+            var fit = LookArt.FitOf(worn.Id, character, fromBehind);
+            var picture = LookArt.Outfit(worn.Id);
+            if (fit.Mode == LookArt.Mode.Ring)
+            {
+                // A ring seen from slightly above: its far half goes behind the figure, its near half in front.
+                Layer(picture, fit, new Rect(0, .5f, 1, .5f), true);
+                Layer(picture, fit, new Rect(0, 0, 1, .5f), false);
+            }
+            else
+            {
+                float keep = fromBehind ? LookArt.BackKeep(worn.Id) : 1f;
+                Layer(picture, fit, new Rect(0, 1 - keep, 1, keep), fit.Mode == LookArt.Mode.Behind);
+            }
+        }
+
+        // One piece of an outfit: the share of the picture (uv) shown at its place, behind the figure or in front of it.
+        private void Layer(Texture2D picture, LookArt.Fit fit, Rect uv, bool behind)
+        {
+            var image = new Image { image = picture, uv = uv, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore, tintColor = new Color(.92f, .9f, .89f) };
+            image.style.position = Position.Absolute;
+            image.style.left = Length.Percent((fit.Area.x + fit.Area.width * uv.x) * 100);
+            image.style.top = Length.Percent((fit.Area.y + fit.Area.height * (1 - uv.y - uv.height)) * 100);
+            image.style.width = Length.Percent(fit.Area.width * uv.width * 100);
+            image.style.height = Length.Percent(fit.Area.height * uv.height * 100);
+            if (fit.Turn != 0) image.style.rotate = new Rotate(new Angle(fit.Turn));
+            if (behind) Insert(0, image); else Add(image);
+            outfitLayers.Add(image);
+        }
+
+        // Paints the cloth in a dye colour (clear for none); does the work only when the colour changes.
+        private void SetDye(Color colour, bool force)
+        {
+            if (colour == dyeColour && !force) return;
+            dyeColour = colour;
+            ShowDye();
+        }
+
+        private void ShowDye()
+        {
+            if (plain == null) return;
+            if (dyeColour.a == 0) { body.image = plain; if (dyed != null) UnityEngine.Object.Destroy(dyed); dyed = null; return; }
+            dyed = FigureDye.Paint(plain, dyeColour, dyed, LookArt.HairZone(lookCharacter, lookBehind));
+            body.image = dyed;
         }
 
         /// <summary>Player colour (the sprite is greyscale and tinted with it).</summary>
@@ -87,11 +136,43 @@ namespace Pachari.UI
         /// <param name="facesFire">True if we see the side facing the fire (see <see cref="FireLighting.Build"/>).</param>
         public void SetSprite(Texture2D sprite, Vector2 toFire, bool facesFire)
         {
+            source = sprite; fireDirection = toFire; this.facesFire = facesFire; wingless = false;
+            Show(sprite);
+        }
+
+        private void Show(Texture2D sprite)
+        {
             lit?.Dispose();
-            lit = FireLighting.Build(sprite, toFire, facesFire);
-            body.image = sprite;
+            lit = FireLighting.Build(sprite, fireDirection, facesFire);
+            plain = sprite;
+            ShowDye();
             shadow.image = lit.Shadow;
             light.image = lit.Light;
+        }
+
+        // A copy of a figure with its own wings cut away (made once per picture, kept: a few small pictures at most).
+        private static Texture2D Wingless(Texture2D sprite, int character)
+        {
+            if (WinglessCache.TryGetValue((sprite, character), out var made)) return made;
+            var pixels = FireLighting.ReadPixels(sprite);
+            var cut = LookArt.WingCut(character);
+            int w = sprite.width, h = sprite.height;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float x = ((i % w) + .5f) / w, y = 1f - ((i / w) + .5f) / h;
+                if (y > .62f || pixels[i].a == 0) continue;
+                bool outer = y < .5f && (x < cut.z || x > cut.w);
+                bool beside = x < cut.x || x > cut.y;
+                if (!outer && !beside) continue;
+                Color.RGBToHSV(pixels[i], out float hue, out float sat, out float val);
+                hue *= 360f;
+                bool orange = (sat > .3f && (hue <= 60f || hue >= 340f) && val > .3f) || pixels[i].a < 250;
+                if (outer || orange) pixels[i].a = 0;
+            }
+            made = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = sprite.filterMode, wrapMode = TextureWrapMode.Clamp, name = sprite.name + "_wingless" };
+            made.SetPixels32(pixels); made.Apply(false, true);
+            WinglessCache[(sprite, character)] = made;
+            return made;
         }
 
         /// <summary>Updates the colours for this frame's fire brightness (0-1).</summary>
@@ -131,6 +212,8 @@ namespace Pachari.UI
         {
             lit?.Dispose();
             lit = null;
+            if (dyed != null) UnityEngine.Object.Destroy(dyed);
+            dyed = null;
         }
     }
 }

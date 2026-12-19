@@ -152,13 +152,13 @@ namespace Pachari.Game
 
         public void Check()
         {
-            var fresh = new List<Achievement>();
+            List<Achievement> fresh = null;
             foreach (var achievement in AchievementCatalog.All)
                 if (!earned.Contains(achievement.Id) && achievement.Progress(session) >= achievement.GoalFor(session))
-                    fresh.Add(achievement);
+                    (fresh ??= new List<Achievement>()).Add(achievement);
             bool quiet = !caughtUp;
             caughtUp = true;
-            if (fresh.Count == 0) return;
+            if (fresh == null) return;
             long gold = 0;
             foreach (var achievement in fresh)
             {

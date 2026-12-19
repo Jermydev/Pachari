@@ -185,6 +185,16 @@ namespace Pachari.Tests
         // ---- Bank space ----
 
         [Test]
+        public void OnlyABigSumForBankSlotsTakesASecondClickOnTheSameButton()
+        {
+            Assert.IsFalse(BankSpace.AsksFirst(BankSpace.PriceOfSlot(0), "bank", null), "cheap slots take one click");
+            Assert.IsFalse(BankSpace.AsksFirst(99_999, "bank", null));
+            Assert.IsTrue(BankSpace.AsksFirst(100_000, "bank", null));
+            Assert.IsTrue(BankSpace.AsksFirst(4_000_000, "bank", "shop1"), "another button was asked about");
+            Assert.IsFalse(BankSpace.AsksFirst(4_000_000, "bank", "bank"), "the second click");
+        }
+
+        [Test]
         public void EachBankSlotCostsMoreThanTheLastUpToTwoHundredSlots()
         {
             Assert.AreEqual(500, BankSpace.PriceOfSlot(0));

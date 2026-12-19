@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Pachari.Game;
 using UnityEngine;
@@ -6,140 +5,131 @@ using UnityEngine;
 namespace Pachari.UI
 {
     /// <summary>
-    /// TEMP pictures for the outfits, drawn here in code at 32 by 32 as flat shapes with the word TEMP on them, and where each
-    /// one sits on a seated character. Nothing is copied from painted art. Replace them with real art, then draw from the real
-    /// texture. Dyes need no picture: the figure is tinted while the game runs and its art file stays as it is.
+    /// The painted pictures of the outfits (Resources/Pachari/Outfits/&lt;id&gt;.png) and where each one sits on the camp figures.
+    /// The figures differ in what is already on their heads (loose hair, a helmet, a hood, a big witch hat) and are seen from the
+    /// front or from behind, so every outfit has its own place and size per kind of figure. Dyes need no picture: see FigureDye.
     /// </summary>
     public static class LookArt
     {
-        private const int Size = 32;
-        private static readonly Dictionary<string, Texture2D> Cache = new();
-        private static readonly string[][] Temp = // T E M P, 3 by 5 pixels each
+        /// <summary>How an outfit is drawn: over the figure, behind it, or as a ring whose far half goes behind the figure.</summary>
+        public enum Mode { Front, Behind, Ring }
+
+        /// <summary>A place: the area in shares of the figure's square picture, a turn in degrees, and how it is drawn.</summary>
+        public readonly struct Fit
         {
-            new[] { "111", "010", "010", "010", "010" }, new[] { "111", "100", "110", "100", "111" },
-            new[] { "101", "111", "111", "101", "101" }, new[] { "111", "101", "111", "100", "100" },
+            public readonly Rect Area; public readonly float Turn; public readonly Mode Mode;
+            public Fit(Rect area, float turn, Mode mode) { Area = area; Turn = turn; Mode = mode; }
+        }
+
+        /// <summary>The four kinds of camp figure by what they wear on the head (characters 0 to 11 in CampView.CharacterFor).</summary>
+        public enum Kind { Bare, Helm, Hood, Witch }
+
+        public static Kind KindOf(int character) => character switch { 0 => Kind.Bare, >= 1 and <= 3 => Kind.Helm, >= 4 and <= 7 => Kind.Hood, _ => Kind.Witch };
+
+        // Where the head is, as shares of the figure picture: centre x, centre y, width. One row per Kind. Measured on the
+        // figures with a grid over them (see docs/ai_pictures.md for the pictures), front views first and then the views from behind.
+        private static readonly Vector3[] FaceFront = { new(.53f, .16f, .16f), new(.53f, .15f, .19f), new(.50f, .16f, .19f), new(.55f, .22f, .14f) };
+        private static readonly Vector3[] FaceBack = { new(.48f, .11f, .15f), new(.53f, .14f, .17f), new(.55f, .14f, .19f), new(.50f, .20f, .14f) };
+        // Where a hat goes: the same, except that a witch hat is already there, so a new hat sits small and tilted on its cone.
+        private static readonly Vector3[] HatFront = { new(.55f, .16f, .16f), new(.53f, .12f, .19f), new(.50f, .13f, .19f), new(.44f, .115f, .14f) };
+        private static readonly Vector3[] HatBack = { new(.50f, .13f, .15f), new(.54f, .15f, .17f), new(.56f, .14f, .19f), new(.40f, .13f, .14f) };
+
+        // One outfit on a head of width 1: the point of the picture that touches the head (ax, ay as shares of the picture), the
+        // width of the picture, where that point lies from the middle of the head (ox right, oy down, in head widths), and
+        // a change for the views from behind. Hats use the hat place, the rest the face.
+        private readonly struct Piece
+        {
+            public readonly float Ax, Ay, Width, Ox, Oy, BackOx, BackOy; public readonly bool Hat; public readonly Mode Mode, BackMode; public readonly float FrontScale, BackKeep;
+            public Piece(float ax, float ay, float width, float ox, float oy, bool hat, Mode mode = Mode.Front, float backOx = 0, float backOy = 0, Mode? backMode = null, float frontScale = 1f, float backKeep = 1f)
+            { Ax = ax; Ay = ay; Width = width; Ox = ox; Oy = oy; Hat = hat; Mode = mode; BackOx = backOx; BackOy = backOy; BackMode = backMode ?? mode; FrontScale = frontScale; BackKeep = backKeep; }
+        }
+
+        private static readonly Dictionary<string, Piece> Pieces = new()
+        {
+            ["straw_hat"] = new(.50f, .66f, 1.9f, 0f, -.12f, true),
+            ["feather_cap"] = new(.46f, .74f, 1.8f, 0f, -.10f, true),
+            ["red_bandana"] = new(.42f, .62f, 1.45f, .02f, -.04f, true),
+            ["cook_hat"] = new(.50f, .93f, 1.3f, 0f, -.22f, true),
+            ["horned_helm"] = new(.50f, .78f, 2.0f, 0f, -.02f, true),
+            ["golden_crown"] = new(.50f, .78f, 1.4f, 0f, -.40f, true),
+            ["stag_antlers"] = new(.50f, .70f, 1.5f, 0f, -.36f, true, Mode.Behind),
+            ["flower_crown"] = new(.50f, .49f, 1.15f, 0f, -.55f, true, Mode.Ring),
+            ["star_halo"] = new(.50f, .49f, 1.35f, 0f, -.75f, true, Mode.Ring),
+            ["wool_scarf"] = new(.50f, .22f, 1.2f, 0f, .5f, false, Mode.Front, 0f, -.05f, null, 1f, .5f),
+            ["moth_wings"] = new(.50f, .50f, 4.7f, 0f, 1.1f, false, Mode.Behind, -.9f, .3f),
+            ["travel_cape"] = new(.50f, .12f, 5.2f, 0f, .65f, false, Mode.Behind, 0f, -.1f, Mode.Front, .85f),
         };
 
-        /// <summary>Where an outfit sits, in shares of the figure's square picture, and whether it is drawn behind the figure.</summary>
-        public static (Rect area, bool behind) PlaceOf(string outfitId) => outfitId switch
+        // The few places that need more than the table above: (move right, move down, size factor, turn) per outfit and kind.
+        private static readonly Dictionary<(string outfit, Kind kind), (float dx, float dy, float size, float turn)> Tweaks = new()
         {
-            "wool_scarf" => (new Rect(.35f, .14f, .34f, .34f), false),
-            "travel_cape" => (new Rect(.06f, .2f, .72f, .78f), true),
-            "moth_wings" => (new Rect(0f, .02f, 1f, .8f), true),
-            "star_halo" => (new Rect(.33f, -.13f, .4f, .34f), true),
-            "stag_antlers" => (new Rect(.31f, -.18f, .42f, .32f), false),
-            "flower_crown" => (new Rect(.37f, -.08f, .3f, .28f), false),
-            _ => (new Rect(.33f, -.1f, .38f, .32f), false), // hats
+            // Hats go as low as they can without covering the face, so they look worn and not balanced on top.
+            [("straw_hat", Kind.Bare)] = (0f, -.03f, 1f, 0f),
+            [("feather_cap", Kind.Bare)] = (0f, -.05f, 1f, 0f),
+            [("red_bandana", Kind.Bare)] = (0f, -.045f, 1f, 0f),
+            [("straw_hat", Kind.Helm)] = (0f, .022f, 1f, 0f),
+            [("feather_cap", Kind.Helm)] = (0f, .02f, 1f, 0f),
+            [("red_bandana", Kind.Helm)] = (0f, .03f, 1.08f, 0f),
+            [("straw_hat", Kind.Hood)] = (0f, .045f, 1f, 0f),
+            [("feather_cap", Kind.Hood)] = (0f, .02f, 1.05f, 0f),
+            [("red_bandana", Kind.Hood)] = (0f, .04f, 1.1f, 0f),
+            [("horned_helm", Kind.Bare)] = (0f, -.02f, 1f, 0f),
+            [("horned_helm", Kind.Hood)] = (0f, .075f, 1.05f, 0f),
+            [("golden_crown", Kind.Helm)] = (0f, .05f, 1f, 0f),
+            [("golden_crown", Kind.Hood)] = (0f, .055f, 1.05f, 0f),
+            [("cook_hat", Kind.Helm)] = (0f, .045f, 1f, 0f),
+            [("horned_helm", Kind.Helm)] = (0f, .075f, 1f, 0f),
+            [("cook_hat", Kind.Hood)] = (0f, .055f, 1.05f, 0f),
+            // A hat on a witch hat: pulled over its cone and tilted with it.
+            [("straw_hat", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("feather_cap", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("red_bandana", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("cook_hat", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("horned_helm", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("golden_crown", Kind.Witch)] = (.01f, .045f, 1.2f, -10f),
+            [("stag_antlers", Kind.Witch)] = (0f, .04f, .75f, -14f),
+            [("stag_antlers", Kind.Bare)] = (0f, .07f, 1f, 0f),
+            [("stag_antlers", Kind.Helm)] = (0f, .1f, 1f, 0f),
+            [("stag_antlers", Kind.Hood)] = (0f, .1f, 1f, 0f),
+            [("flower_crown", Kind.Bare)] = (0f, 0f, 1f, 0f),
+            [("flower_crown", Kind.Helm)] = (0f, .025f, 1f, 0f),
+            [("flower_crown", Kind.Hood)] = (0f, .025f, 1f, 0f),
         };
 
-        /// <summary>The tint of a figure with this dye on (white without one).</summary>
+        /// <summary>Where an outfit sits on a camp figure (a character number 0 to 11), seen from the front or from behind.</summary>
+        public static Fit FitOf(string outfitId, int character, bool fromBehind)
+        {
+            if (!Pieces.TryGetValue(outfitId, out var piece)) return new Fit(new Rect(.3f, 0f, .4f, .4f), 0, Mode.Front);
+            var kind = KindOf(character);
+            var head = (piece.Hat ? fromBehind ? HatBack : HatFront : fromBehind ? FaceBack : FaceFront)[(int)kind];
+            Tweaks.TryGetValue((outfitId, kind), out var tweak);
+            if (tweak.size == 0) tweak.size = 1;
+            float width = piece.Width * head.z * tweak.size * (fromBehind ? 1f : piece.FrontScale);
+            float ox = piece.Ox + (fromBehind ? piece.BackOx : 0), oy = piece.Oy + (fromBehind ? piece.BackOy : 0);
+            float x = head.x + ox * head.z + tweak.dx - piece.Ax * width;
+            float y = head.y + oy * head.z + tweak.dy - piece.Ay * width;
+            float wide = width;
+            if (!fromBehind && outfitId == "travel_cape") { wide = width * 1.2f; x -= (wide - width) / 2f; }   // wider from the front so its edges show beside the body
+            return new Fit(new Rect(x, y, wide, width), tweak.turn, fromBehind ? piece.BackMode : piece.Mode);
+        }
+
+        /// <summary>The share of the picture (from the top) shown from behind: the scarf shows only its wrapped ring there.</summary>
+        public static float BackKeep(string outfitId) => Pieces.TryGetValue(outfitId, out var p) ? p.BackKeep : 1f;
+
+        /// <summary>The knight and the mage who have wings of their own: those are erased from the picture while moth wings are worn (see WingCut: the strip beside the body where only the orange wing colour goes, and the outer strip where everything goes).</summary>
+        public static bool MothOverWings(string outfitId, int character) => outfitId == "moth_wings" && character is 3 or 11;
+
+        public static Vector4 WingCut(int character) => character == 3 ? new Vector4(.24f, .67f, .20f, .72f) : new Vector4(.34f, .68f, .22f, .74f);
+
+        /// <summary>The loose hair of the bare headed figure keeps its colour when dyed (hair is not cloth): an area of the picture, or none.</summary>
+        public static Rect? HairZone(int character, bool fromBehind) =>
+            KindOf(character) != Kind.Bare ? null : fromBehind ? new Rect(.39f, .00f, .18f, .19f) : new Rect(.41f, .02f, .20f, .20f);
+
+        /// <summary>The tint of a dye (white without one).</summary>
         public static Color Tint(LookItem dye) =>
             dye == null ? Color.white : new Color(dye.Colour.r / 255f, dye.Colour.g / 255f, dye.Colour.b / 255f);
 
-        public static Texture2D Outfit(string id)
-        {
-            if (Cache.TryGetValue(id, out var texture) && texture != null) return texture;
-            return Cache[id] = Draw(id);
-        }
-
-        private static Texture2D Draw(string id)
-        {
-            var p = new Color[Size * Size];
-            void Dot(int x, int y, Color c) { if (x >= 0 && y >= 0 && x < Size && y < Size) p[y * Size + x] = c; }
-            void Fill(Func<float, float, bool> inside, Color c)
-            {
-                for (int y = 0; y < Size; y++)
-                    for (int x = 0; x < Size; x++)
-                        if (inside(x + .5f, y + .5f)) p[y * Size + x] = c;
-            }
-            void Disc(float cx, float cy, float rx, float ry, Color c) =>
-                Fill((x, y) => (x - cx) * (x - cx) / (rx * rx) + (y - cy) * (y - cy) / (ry * ry) <= 1, c);
-            void Box(float x0, float y0, float x1, float y1, Color c) => Fill((x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, c);
-            // A triangle standing on its base, or hanging down when the tip is below it.
-            void Peak(float x0, float x1, float baseY, float tipX, float tipY, Color c) => Fill((x, y) =>
-            {
-                float t = (y - baseY) / (tipY - baseY);
-                return t >= 0 && t <= 1 && x >= Mathf.Lerp(x0, tipX, t) && x <= Mathf.Lerp(x1, tipX, t);
-            }, c);
-            void Word(int left, int bottom, Color c)
-            {
-                for (int letter = 0; letter < 4; letter++)
-                    for (int row = 0; row < 5; row++)
-                        for (int col = 0; col < 3; col++)
-                            if (Temp[letter][row][col] == '1') Dot(left + letter * 4 + col, bottom + 4 - row, c);
-            }
-            Color Rgb(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
-            Color dark = Rgb(36, 30, 34), light = Rgb(255, 250, 236), gold = Rgb(250, 200, 60), red = Rgb(196, 50, 52), brown = Rgb(122, 80, 46);
-
-            int wordY = 11;
-            Color word = light;
-            switch (id)
-            {
-                case "straw_hat":
-                    Disc(16, 9, 15, 4.5f, Rgb(226, 190, 96)); Disc(16, 14, 9, 8, Rgb(240, 208, 118));
-                    word = dark; break;
-                case "flower_crown":
-                    Disc(16, 12, 14, 5, Rgb(60, 120, 56));
-                    foreach (int x in new[] { 3, 10, 22, 29 }) { Disc(x, 18, 3, 3, Rgb(240, 130, 170)); Dot(x, 18, gold); }
-                    Disc(16, 20, 3.2f, 3.2f, light); Dot(16, 20, gold);
-                    wordY = 9; break;
-                case "wool_scarf":
-                    Disc(16, 18, 14, 6, Rgb(58, 128, 176)); Box(20, 2, 27, 18, Rgb(58, 128, 176)); Box(20, 2, 27, 4, light);
-                    wordY = 16; break;
-                case "feather_cap":
-                    Disc(15, 11, 13, 6, Rgb(54, 106, 60)); Peak(4, 22, 12, 10, 24, Rgb(76, 140, 82)); Peak(21, 26, 14, 30, 31, red);
-                    wordY = 8; break;
-                case "red_bandana":
-                    Disc(16, 13, 13, 8, red); Peak(0, 7, 10, 1, 2, red);
-                    break;
-                case "cook_hat":
-                    Box(7, 5, 25, 16, light); Disc(9, 21, 7, 6, light); Disc(16, 23, 8, 7, light); Disc(23, 21, 7, 6, light);
-                    wordY = 8; word = dark; break;
-                case "stag_antlers":
-                    foreach (int side in new[] { -1, 1 })
-                    {
-                        for (int i = 0; i < 22; i++) Disc(16 + side * (4 + i * .42f), 8 + i, 1.6f, 1.6f, brown);
-                        for (int i = 0; i < 8; i++) Disc(16 + side * (8 + i * .9f), 15 + i * .5f, 1.2f, 1.2f, brown);
-                        for (int i = 0; i < 8; i++) Disc(16 + side * (9 - i * .7f), 20 + i * .9f, 1.2f, 1.2f, brown);
-                    }
-                    Box(7, 3, 25, 10, brown);
-                    wordY = 4; break;
-                case "horned_helm":
-                    Disc(16, 11, 11, 11, Rgb(140, 148, 160)); Box(4, 5, 28, 8, Rgb(96, 102, 116));
-                    Peak(1, 8, 12, 1, 29, light); Peak(24, 31, 12, 31, 29, light);
-                    wordY = 11; word = dark; break;
-                case "travel_cape":
-                    Peak(0, 32, 0, 16, 60, Rgb(120, 44, 60)); Disc(16, 29, 8, 3, Rgb(150, 60, 74));
-                    wordY = 3; break;
-                case "moth_wings":
-                    Disc(7, 20, 7, 11, Rgb(206, 178, 130)); Disc(25, 20, 7, 11, Rgb(206, 178, 130));
-                    Disc(8, 7, 5, 6, Rgb(168, 138, 96)); Disc(24, 7, 5, 6, Rgb(168, 138, 96));
-                    Disc(6, 23, 3, 3, dark); Disc(26, 23, 3, 3, dark); Box(8, 12, 24, 18, Rgb(140, 110, 74));
-                    wordY = 13; break;
-                case "golden_crown":
-                    Box(4, 5, 28, 15, gold);
-                    foreach (int x in new[] { 4, 13, 22 }) { Peak(x, x + 6, 15, x + 3, 26, gold); Disc(x + 3, 25, 2, 2, red); }
-                    wordY = 8; word = dark; break;
-                case "star_halo":
-                    Disc(16, 14, 15, 12, gold); Disc(16, 12, 11, 7, Color.clear); Box(8, 19, 24, 26, gold);
-                    foreach (var (x, y) in new[] { (16, 27), (3, 20), (29, 20) }) { Disc(x, y, 3, 1.2f, light); Disc(x, y, 1.2f, 3, light); }
-                    wordY = 20; word = dark; break;
-                default:
-                    Box(6, 6, 26, 26, Rgb(200, 60, 200));
-                    break;
-            }
-            Word(9, wordY, word);
-
-            var outlined = (Color[])p.Clone();
-            bool Solid(int x, int y) => x >= 0 && y >= 0 && x < Size && y < Size && p[y * Size + x].a > 0;
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
-                    if (!Solid(x, y) && (Solid(x - 1, y) || Solid(x + 1, y) || Solid(x, y - 1) || Solid(x, y + 1))) outlined[y * Size + x] = dark;
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
-                { name = $"TEMP {id}", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            texture.SetPixels(outlined);
-            texture.Apply();
-            return texture;
-        }
+        /// <summary>The picture of an outfit (loaded once by Resources, which keeps it).</summary>
+        public static Texture2D Outfit(string id) => Resources.Load<Texture2D>("Pachari/Outfits/" + id);
     }
 }

@@ -129,11 +129,17 @@ namespace Pachari.Tests
         {
             var (_, tower, _, _) = Climber(65, potions: 0);
             tower.Enter();
-            int before = 0;
-            while (tower.IsRunning && tower.Floor.Number == 1) { before = tower.Fighter.Health; tower.Tick(.25f); }
+            // Blows are by chance, so a floor can be won without a scratch: climb until one floor did cost health (the first
+            // floor for most runs) and test the carry-over on that one. Never relies on a single lucky or unlucky floor.
+            int before = 0, maximum = tower.Fighter.MaximumHealth;
+            for (int number = 1; number <= 12 && tower.IsRunning; number++)
+            {
+                while (tower.IsRunning && tower.Floor.Number == number) { before = tower.Fighter.Health; tower.Tick(.25f); }
+                if (tower.IsRunning && before < maximum) break;
+                if (tower.IsRunning) while (tower.RestLeft > 0) tower.Tick(.25f);
+            }
             Assert.IsTrue(tower.IsRunning);
-            int maximum = tower.Fighter.MaximumHealth;
-            Assert.Less(before, maximum);
+            Assert.Less(before, maximum, "some floor in twelve costs health");
             Assert.AreEqual(Math.Min(maximum, before + maximum * TowerCatalog.RestHealing), tower.Fighter.Health, 1);
             int rested = tower.Fighter.Health;
             while (tower.RestLeft > 0) tower.Tick(.25f);

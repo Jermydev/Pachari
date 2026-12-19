@@ -105,6 +105,7 @@ namespace Pachari.UI
                 bool reached = boundGoals.IsReached(i), rewarded = boundGoals.IsRewarded(i), ownDone = own >= goal.OwnPart;
                 card.Icon.image = database?.Get(goal.SkillId)?.Icon;
                 card.Name.text = goal.Describe(target);
+                if (reached && card.Total.text.Length > 0 && card.Total.text != "Done") lively?.Glow(card.Fill.parent); // only at the moment it is reached
                 card.Total.text = reached ? "Done" : $"{Math.Min(total, target):N0} / {target:N0}";
                 card.Fill.style.width = Length.Percent(reached ? 100f : 100f * Mathf.Clamp01((float)total / target));
                 card.Own.text = rewarded ? "Reward earned"

@@ -167,9 +167,9 @@ namespace Pachari.UI
                 string id = m.Key.ToString();
                 bool ready = line.ready.Contains(id);
                 string cannot = line.cannot.Find(c => c.player == id)?.why;
-                return (name: m.Value, text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
+                return (name: Titled(m.Value, id), text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
             }).ToList();
-            if (rows.Count == 0) rows.Add((session.ProfileName, "Alone in the camp", false));
+            if (rows.Count == 0) rows.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
             for (int i = 0; i < dungeonPlayers.Count; i++)
             {
                 Show(dungeonPlayers[i].Root, i < rows.Count);
@@ -203,7 +203,7 @@ namespace Pachari.UI
             string count = wave.Count > 1 ? $"{enemies} × " : "";
             fightBoss.text = $"{dungeon.Name} · Wave {fight.phase + 1} of {dungeon.Phases}: {count}{wave.Enemy.DisplayName}";
             double elapsed = raids.FightElapsed;
-            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0}" : Clock(elapsed);
+            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s" : Clock(elapsed);
             fightHealth.text = $"{left:N0} / {full:N0}";
             SetBar(fightFill, full > 0 ? left / full : 0);
             fightTemper.text = "";

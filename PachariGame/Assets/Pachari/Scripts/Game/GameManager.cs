@@ -18,7 +18,7 @@ namespace Pachari.Game
         [Tooltip("Seconds between autosaves while playing.")]
         [SerializeField, Min(5f)] private float autosaveInterval = 30f;
 
-        private float autosaveTimer;
+        private readonly SaveClock saveClock = new();
 
         public SkillDatabase Database => database;
         public SaveSystem Saves { get; private set; }
@@ -30,12 +30,15 @@ namespace Pachari.Game
         /// <summary>Camp chat and reactions.</summary>
         public ChatSync Chat => chat;
         private CampGoalSync campGoals;
+        private CampScoreSync campScores;
         private TownShareSync townShare;
         private RaidSync raidLink;
         private TradeSync trade;
         private ChatSync chat;
         private VersionSync versions;
         private GameSession campAppliedTo;
+        private readonly FriendStatus friendStatus = new();
+        private PlatformAchievements platformAchievements;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
         public event Action<GameSession, OfflineReport> SessionStarted;
@@ -50,6 +53,7 @@ namespace Pachari.Game
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
             campGoals = new CampGoalSync(OnlineServices.Lobby);
+            campScores = new CampScoreSync(OnlineServices.Lobby);
             townShare = new TownShareSync(OnlineServices.Lobby);
             raidLink = new RaidSync(OnlineServices.Lobby);
             trade = new TradeSync(OnlineServices.Lobby);
@@ -61,13 +65,19 @@ namespace Pachari.Game
             versions = new VersionSync(OnlineServices.Lobby);
             trade.WhyClosed = WhyCampClosed;
             OnlineServices.Registered += OnLobbyRegistered;
+            platformAchievements = new PlatformAchievements();
+            PlatformServices.Registered += OnPlatformRegistered;
+            OnPlatformRegistered();
         }
 
         private void OnDestroy()
         {
             OnlineServices.Registered -= OnLobbyRegistered;
+            PlatformServices.Registered -= OnPlatformRegistered;
+            platformAchievements?.Dispose();
             Camp?.Dispose();
             campGoals?.Dispose();
+            campScores?.Dispose();
             townShare?.Dispose();
             raidLink?.Dispose();
             trade?.Dispose();
@@ -82,12 +92,22 @@ namespace Pachari.Game
         {
             Camp.Bind(OnlineServices.Lobby);
             campGoals.Bind(OnlineServices.Lobby);
+            campScores.Bind(OnlineServices.Lobby);
             townShare.Bind(OnlineServices.Lobby);
             raidLink.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
             chat.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
         }
+
+        private void OnPlatformRegistered()
+        {
+            platformAchievements.Bind(PlatformServices.Current);
+            friendStatus.Bind(PlatformServices.Current);
+        }
+
+        /// <summary>The switch in Settings was used: friends see the change at once.</summary>
+        public void RefreshFriendStatus() => friendStatus.LookNow();
 
         private void OnCampChanged() => campAppliedTo = null;
 
@@ -98,9 +118,13 @@ namespace Pachari.Game
             string style = Current?.CampStyle ?? "melee";
             Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0, style, Current?.Skills.GetLevel(style) ?? XpTable.MinLevel);
             Camp.SetLocalLook(Current?.Wardrobe.Look);
+            Camp.SetLocalTitle(Current?.Titles.Shown);
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
+            campScores.SetScores(Current?.Scores);
+            Current?.Scores.Tick(DateTime.UtcNow);
+            campScores.Tick(Time.unscaledDeltaTime);
             townShare.SetTown(Current?.Town);
             townShare.Tick(Time.unscaledDeltaTime);
             versions.Tick(Time.unscaledDeltaTime);
@@ -129,9 +153,13 @@ namespace Pachari.Game
             if (Current?.Raids.Fighter?.Boss.IsDungeon == true && trade.Stage != TradeStage.None) trade.Cancel();
         }
 
-        /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
+        /// <summary>
+        /// Loads a slot and applies offline progress. False if the slot is empty or unreadable, or if the player has to
+        /// pick between two saves first (SaveSystem.FindClash), or update the game first (SaveSystem.NeedsNewerGame).
+        /// </summary>
         public bool Play(int slot)
         {
+            if (Saves.FindClash(slot) != null) return false;
             var data = Saves.Load(slot);
             if (data == null) return false;
 
@@ -152,6 +180,7 @@ namespace Pachari.Game
 
         public void CreateProfile(int slot, string profileName)
         {
+            if (Saves.NeedsNewerGame(slot)) return; // it came while the title screen was open
             profileName = string.IsNullOrWhiteSpace(profileName) ? $"Profile {slot + 1}" : profileName.Trim();
             CloseCurrent();
             Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow, database);
@@ -161,6 +190,7 @@ namespace Pachari.Game
 
         public void DeleteProfile(int slot)
         {
+            if (Saves.NeedsNewerGame(slot)) return;
             if (Current != null && Current.Slot == slot) { Unlink(); Current = null; }
             Saves.Delete(slot);
         }
@@ -174,6 +204,9 @@ namespace Pachari.Game
 
         public void SaveNow() => TrySave();
 
+        /// <summary>The last try to save did not reach the disk. The game keeps trying by itself.</summary>
+        public bool IsSaveFailing => saveClock.IsFailing;
+
         /// <summary>Saves the open profile; false if nothing reached the disk.</summary>
         public bool TrySave()
         {
@@ -181,12 +214,13 @@ namespace Pachari.Game
             try
             {
                 Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
-                autosaveTimer = 0f;
+                saveClock.Worked();
                 return true;
             }
             catch (Exception e)
             {
                 Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+                saveClock.Failed(autosaveInterval);
                 return false;
             }
         }
@@ -218,6 +252,10 @@ namespace Pachari.Game
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
+            if (Camp == null) return; // scripts were recompiled during Play Mode
+            platformAchievements.SetSession(Current);
+            platformAchievements.Tick(Time.unscaledDeltaTime);
+            friendStatus.Tick(Current, Mathf.Max(0, Camp.Players.Count - 1), Time.unscaledDeltaTime);
             if (Current == null) return;
             if (inRaid) Current.Statistics.RecordPlaytime(Time.unscaledDeltaTime); // the action is paused, so its skill gets no time
             else Current.TrackOnlineTime(Time.unscaledDeltaTime);
@@ -226,14 +264,15 @@ namespace Pachari.Game
             Current.TickFoodBuff(Time.deltaTime);
             Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
             Current.TickContent(Time.deltaTime);
+            Current.Events.Tick(Time.deltaTime, inRaid || Current.Combat.IsActive || !GameSettings.RandomEvents);
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);
             if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 
-            autosaveTimer += Time.unscaledDeltaTime;
-            if (autosaveTimer >= autosaveInterval) SaveNow();
+            saveClock.Tick(Time.unscaledDeltaTime);
+            if (saveClock.IsDue(autosaveInterval)) SaveNow();
         }
 
         private void OnApplicationFocus(bool focused)

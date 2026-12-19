@@ -84,7 +84,7 @@ namespace Pachari.UI
             RecordButton(header, "Refresh", () => ShowRecords(page, skillId));
             RecordButton(header, "Close", CloseRecords);
             var tabs = RecordElement(panel, new VisualElement(), "tabs");
-            foreach (var tab in new[] { "skills", "items", "monsters", "quests", "pets", "stats" })
+            foreach (var tab in new[] { "skills", "items", "monsters", "quests", "pets", "titles", "stats" })
             {
                 string name = tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
@@ -158,6 +158,9 @@ namespace Pachari.UI
                     break;
                 case "monster":
                     DrawMonsterPage(selectedEnemy, list, controls, heading, count, fill);
+                    break;
+                case "titles":
+                    DrawTitlesPage(list, controls, Progress);
                     break;
                 case "quests":
                 {

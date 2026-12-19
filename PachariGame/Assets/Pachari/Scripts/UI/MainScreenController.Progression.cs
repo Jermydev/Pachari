@@ -46,10 +46,12 @@ namespace Pachari.UI
             session.SkillMasteryChanged += OnSkillMasteryChanged;
             session.SkillEvents.Changed += OnSkillEventsChanged;
             BindCampGoals(session);
+            BindCampScores(session);
             BindContent(session);
             BindCampTrade();
             BindRaids(session);
             BindTower(session);
+            BindGearSets(session);
             BindCampChat();
             skillEventUiTimer = 0f;
             RefreshSkillSurge();
@@ -63,9 +65,11 @@ namespace Pachari.UI
                 currentSession.SkillEvents.Changed -= OnSkillEventsChanged;
                 UnbindContent();
                 UnbindCampGoals();
+                UnbindCampScores();
                 UnbindCampTrade();
                 UnbindRaids();
                 UnbindTower();
+                UnbindGearSets();
                 UnbindCampChat();
             }
             SetDisplay(skillMasteryModal, false);
@@ -80,6 +84,8 @@ namespace Pachari.UI
             if (currentSession?.SkillEvents == null) return;
             TickEventFx(deltaSeconds);
             TickCampGoals(deltaSeconds);
+            TickCampScores(deltaSeconds);
+            TickRandomEvents();
             TickContentUi(deltaSeconds);
             TickRaids(deltaSeconds);
             TickTower(deltaSeconds);

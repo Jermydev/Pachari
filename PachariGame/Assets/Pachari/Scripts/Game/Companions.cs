@@ -14,13 +14,8 @@ namespace Pachari.Game
         public string Name { get; }
         public string Kind { get; }
         public string Blurb { get; }
-        /// <summary>The body colour of its placeholder picture, as red, green and blue from 0 to 255.</summary>
-        public (byte r, byte g, byte b) Colour { get; }
-        /// <summary>Which little animal shape the placeholder picture draws.</summary>
-        public int Shape { get; }
-
-        public Companion(string skillId, string name, string kind, string blurb, (byte, byte, byte) colour, int shape)
-        { Id = "pet." + skillId; SkillId = skillId; Name = name; Kind = kind; Blurb = blurb; Colour = colour; Shape = shape; }
+        public Companion(string skillId, string name, string kind, string blurb)
+        { Id = "pet." + skillId; SkillId = skillId; Name = name; Kind = kind; Blurb = blurb; }
     }
 
     public static class CompanionCatalog
@@ -28,21 +23,21 @@ namespace Pachari.Game
         /// <summary>One for each gathering and crafting skill, one for farming, and one for each fighting style.</summary>
         public static readonly IReadOnlyList<Companion> All = new[]
         {
-            new Companion("woodcutting", "Splinter", "woodpecker", "Taps along on the best trees.", (176, 120, 70), 2),
-            new Companion("mining", "Pebble", "rock mole", "Digs a little ahead of the pick.", (128, 124, 130), 0),
-            new Companion("fishing", "Brine", "otter", "Always knows where the fish are.", (96, 128, 150), 3),
-            new Companion("herbalism", "Moss", "dew frog", "Finds the plants with the most dew on them.", (96, 156, 92), 0),
-            new Companion("hunting", "Dusk", "fox kit", "Keeps very still before a hunt.", (204, 120, 60), 1),
-            new Companion("smithing", "Cinder", "forge newt", "Naps in the warm ash of the forge.", (212, 84, 52), 3),
-            new Companion("cooking", "Crumb", "kitchen mouse", "Tastes everything first.", (190, 170, 140), 0),
-            new Companion("woodworking", "Dowel", "beaver", "Gnaws the spare offcuts.", (140, 96, 62), 4),
-            new Companion("alchemy", "Fizz", "potion sprite", "Bubbles when a brew is going well.", (150, 98, 200), 0),
-            new Companion("leatherworking", "Stitch", "tabby cat", "Sits on the finished work.", (170, 140, 100), 1),
-            new Companion("weaving", "Thread", "spiderling", "Spins its own little loops.", (92, 92, 120), 4),
-            new Companion("farming", "Furrow", "hedgehog", "Rolls through the rows at dawn.", (150, 120, 84), 4),
-            new Companion("melee", "Fang", "wolf pup", "Growls at anything bigger than itself.", (120, 124, 136), 1),
-            new Companion("ranged", "Quill", "hawk chick", "Spots the target before you do.", (180, 150, 90), 2),
-            new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell.", (110, 130, 214), 2),
+            new Companion("woodcutting", "Splinter", "woodpecker", "Taps along on the best trees."),
+            new Companion("mining", "Pebble", "rock mole", "Digs a little ahead of the pick."),
+            new Companion("fishing", "Brine", "otter", "Always knows where the fish are."),
+            new Companion("herbalism", "Moss", "dew frog", "Finds the plants with the most dew on them."),
+            new Companion("hunting", "Dusk", "fox kit", "Keeps very still before a hunt."),
+            new Companion("smithing", "Cinder", "forge newt", "Naps in the warm ash of the forge."),
+            new Companion("cooking", "Crumb", "kitchen mouse", "Tastes everything first."),
+            new Companion("woodworking", "Dowel", "beaver", "Gnaws the spare offcuts."),
+            new Companion("alchemy", "Fizz", "potion sprite", "Bubbles when a brew is going well."),
+            new Companion("leatherworking", "Stitch", "tabby cat", "Sits on the finished work."),
+            new Companion("weaving", "Thread", "spiderling", "Spins its own little loops."),
+            new Companion("farming", "Furrow", "hedgehog", "Rolls through the rows at dawn."),
+            new Companion("melee", "Fang", "wolf pup", "Growls at anything bigger than itself."),
+            new Companion("ranged", "Quill", "hawk chick", "Spots the target before you do."),
+            new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell."),
         };
 
         public static Companion Find(string id) => id == null ? null : All.FirstOrDefault(c => c.Id == id);
