@@ -98,9 +98,14 @@
 /* Settings: the right edge of every field stays clear of the scroll bar. */
 .settings-panel__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { margin-right: 8px; }
 
+.settings-panel__field > .unity-base-field__input { margin-left: 0; }
+
 /* Pop-ups of gained items: over the end of the bottom bar, which says the same thing, so they never cover a title or a button. */
 .item-toast-stack { bottom: 84px; }
 .item-toast-stack--top { bottom: auto; }
+.item-toast-stack--combat { bottom: 128px; } /* clear of Pause Fight */
+.content-toast-stack { bottom: 292px; } /* achievements and companions: above two lines of item pop-ups */
+.combat-equipment-choice__clear:disabled { opacity: 0.8; }
 .item-toast-stack--header { top: auto; left: auto; right: 22px; bottom: 16px; }
 
 /* The bottom bar: both lines of every box fit, and what you are doing stays on one line. */
