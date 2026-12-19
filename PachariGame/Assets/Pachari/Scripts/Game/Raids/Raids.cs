@@ -52,6 +52,8 @@ namespace Pachari.Game
         public IReadOnlyDictionary<ulong, string> Members => members;
         /// <summary>The local player's id in messages and on the board.</summary>
         public string LocalKey => localId.ToString();
+        /// <summary>Who decides when a fight starts, for the others to read.</summary>
+        public string HostName => NameOf(hostId);
         /// <summary>What everyone sees: the host's word, or the player's own book while they are alone.</summary>
         public RaidBoard Board { get; private set; } = new();
         /// <summary>The local player's part in the running fight; null when they are not in one.</summary>
@@ -507,7 +509,7 @@ namespace Pachari.Game
             if (!IsOpen) return "The giant walks the valley on Saturday and Sunday.";
             if (Board.giant.down) return "The giant has fallen. A new one comes next weekend.";
             if (IsFightOn && Board.fight.boss != RaidCatalog.Giant.Id) return FightOnReason;
-            if (!Board.giant.supplied) return "The camp has to bring the supplies first, once per weekend.";
+            if (!Board.giant.supplied) return "The camp has to bring the supplies first.";
             return WhyNotReady(RaidCatalog.Giant);
         }
 

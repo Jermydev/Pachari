@@ -46,7 +46,7 @@ namespace Pachari.UI
             if (extras == null || extras.childCount > 0) return;
             extras.AddToClassList("dungeon-extras");
             towerButton = new Button(ShowTower) { name = "tower-open" };
-            var together = new Button(ShowDungeonsTogether) { name = "dungeons-together-open", text = "Go with campmates" };
+            var together = new Button(() => OpenParty(true)) { name = "dungeons-together-open", text = "Go with your party" };
             foreach (var button in new[] { towerButton, together })
             {
                 button.AddToClassList("button");

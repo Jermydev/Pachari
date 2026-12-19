@@ -145,7 +145,7 @@ namespace Pachari.UI
             if (IsWindowOpen()) return;
             if (selected != null) padLastSkill = selected;
             var tiles = new List<VisualElement>();
-            foreach (var tile in new[] { campRow, townRow, bankRow, questRow, shopRow }) if (tile != null) tiles.Add(tile);
+            foreach (var tile in new[] { campRow, townRow, bankRow, questRow, shopRow, partyRow }) if (tile != null && (tile != partyRow || CanOpenParty)) tiles.Add(tile);
             tiles.Sort((a, b) => a.worldBound.xMin.CompareTo(b.worldBound.xMin));
             int count = tiles.Count + 1;
             int now = tiles.FindIndex(t => t.ClassListContains("skill-row--selected")) + 1; // 0: on a skill

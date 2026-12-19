@@ -10,9 +10,10 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The raid page. Before a fight: the bosses, the supplies and who is ready. In a fight: the boss, the player and the
-    /// group (RaidView.Fight.cs). Afterwards: what it paid. Built once in code; <see cref="Refresh"/> only changes texts
-    /// and bars, so buttons stay put under the mouse.
+    /// The Party screen. Before a fight: the weekend raids (here) or the dungeons (RaidView.Dungeons.cs), with the party
+    /// along the bottom (RaidView.Party.cs). In a fight: the boss, the player and the group (RaidView.Fight.cs).
+    /// Afterwards: what it paid. Built once in code; <see cref="Refresh"/> only changes texts and bars, so buttons stay
+    /// put under the mouse.
     /// </summary>
     public sealed partial class RaidView
     {
@@ -23,7 +24,7 @@ namespace Pachari.UI
         private sealed class GearRow { public VisualElement Root; public Image Icon; public Label Name; public Button Make; public string ItemId; }
         private sealed class PlayerRow { public VisualElement Root, Fill; public Label Name, State; }
 
-        public VisualElement Element { get; } = Box("detail raid");
+        public VisualElement Element { get; } = Box("detail raid party");
         public event Action<ItemDefinition, VisualElement> ItemHovered;
         public event Action ItemHoverEnded;
 
@@ -41,9 +42,8 @@ namespace Pachari.UI
         private readonly Label supplyNote = Text("raid__copy"), giftList = Text("raid__copy raid-gifts");
         private readonly List<SupplyRow> supplies = new();
 
-        private readonly Label playersHeading = Text("raid__caption"), why = Text("raid__why"), potionNote = Text("raid__copy raid__potions"), giantHealth = Text("raid-bar__value");
+        private readonly Label rewardHeading = Text("raid__caption"), why = Text("raid__why"), potionNote = Text("raid__copy raid__potions"), giantHealth = Text("raid-bar__value"), giantParts = Text("raid__copy");
         private readonly VisualElement giantBar = Box("raid-bar"), giantFill = Box("raid-bar__fill");
-        private readonly List<PlayerRow> players = new();
         private readonly StylePicker lobbyStyles;
         private readonly Button readyButton, startButton, joinButton;
 
@@ -51,23 +51,17 @@ namespace Pachari.UI
         private GameSession session;
         private string viewed, hostChoice;
 
-        public RaidView(SkillDatabase database, Action back)
+        public RaidView(SkillDatabase database)
         {
             this.database = database;
             Element.name = "raid-view";
             Element.style.display = DisplayStyle.None;
 
-            var header = Add(Element, Box("raid__header"));
-            var title = Add(header, Box("raid__title"));
-            Add(title, pageTitle).AddToClassList("detail__name");
-            title.Add(countdown);
-            header.Add(pageSwitch);
-            Add(header, MakeButton("Back to camp", back, "raid-back"));
+            var header = Add(Element, Box("raid__header party-header"));
+            Styled(Add(header, pageTitle), "detail__name party-header__title");
+            BuildTabs(header);
 
-            Element.Add(lobbyPage);
-            Element.Add(fightPage);
-            Element.Add(resultPage);
-            Element.Add(dungeonPage);
+            foreach (var page in new[] { lobbyPage, dungeonPage, partyBar, fightPage, resultPage }) Element.Add(page);
             lobbyStyles = new StylePicker(this);
 
             var row = Add(lobbyPage, Box("raid-cards"));
@@ -75,54 +69,51 @@ namespace Pachari.UI
             cards[cards.Count - 1].Root.AddToClassList("raid-card--last");
             var columns = Add(lobbyPage, Box("raid__columns"));
 
-            // The boss: what it does and what it gives.
-            var left = Add(columns, Box("raid__column raid__column--boss"));
-            foreach (var label in new[] { bossName, bossText, bossRules, bossPay }) left.Add(label);
-            shardLine.Add(shardIcon);
-            shardLine.Add(shardCount);
-            Hover(shardIcon, () => Viewed.ShardId);
-            left.Add(shardLine);
-            for (int i = 0; i < 4; i++) left.Add(MakeGearRow());
+            // The boss: what it does.
+            var left = Add(Add(columns, Box("raid__column raid__column--boss")), Scroll());
+            foreach (var label in new[] { bossName, bossText, bossRules }) left.Add(label);
 
             // Supplies, and who gave them.
             var middle = Add(columns, Box("raid__column raid__column--supplies"));
             Add(middle, Text("raid__caption")).text = "SUPPLIES";
             middle.Add(supplyNote);
             for (int i = 0; i < 4; i++) middle.Add(MakeSupplyRow());
-            Add(middle, Text("raid__caption")).text = "WHO GAVE WHAT";
+            Add(middle, Text("raid__caption raid__caption--next")).text = "WHO GAVE WHAT";
             var gifts = Add(middle, new ScrollView());
             gifts.AddToClassList("raid-gifts__scroll");
             gifts.Add(giftList);
 
-            // The group.
-            var right = Add(columns, Box("raid__column raid__column--last"));
-            right.Add(playersHeading);
+            // What it gives; for the giant also how far it is.
+            var right = Add(Add(columns, Box("raid__column raid__column--last")), Scroll());
             giantBar.Add(giantFill);
             giantBar.Add(giantHealth);
-            right.Add(giantBar);
-            for (int i = 0; i < RaidCatalog.MaximumPlayers; i++) right.Add(MakePlayerRow(players));
-            Add(right, Text("raid__caption raid__caption--next")).text = "YOUR STYLE";
-            right.Add(lobbyStyles.Root);
-            right.Add(potionNote);
-            right.Add(why);
-            var buttons = Add(right, Box("raid__buttons"));
-            readyButton = Add(buttons, MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready"));
-            startButton = Add(buttons, MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary"));
-            joinButton = Add(buttons, MakeButton("Fight the giant", () => raids.JoinGiant(), "raid-join", "button--primary"));
+            shardLine.Add(shardIcon);
+            shardLine.Add(shardCount);
+            Hover(shardIcon, () => Viewed.ShardId);
+            foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
+            for (int i = 0; i < 4; i++) right.Add(MakeGearRow());
 
+            readyButton = MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready");
+            startButton = MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary");
+            joinButton = MakeButton("Fight the giant", () => raids.JoinGiant(), "raid-join", "button--primary");
+
+            BuildDungeons();
+            BuildPartyBar();
             BuildFight();
             BuildResult();
-            BuildDungeons();
         }
+
+        // Long texts scroll when the player has chosen larger letters.
+        private static ScrollView Scroll() => Styled(new ScrollView(ScrollViewMode.Vertical), "raid__scroll");
 
         /// <summary>Gives ", Master Miner" for a player's id (0 is this player), or nothing.</summary>
         public Func<ulong, string> TitleAfterName { get; set; } = _ => "";
         private string Titled(string name, string playerId) => ulong.TryParse(playerId, out ulong id) ? name + TitleAfterName(id) : name;
 
-        /// <summary>Puts the saved gear sets under each choice of style: before a raid, before a dungeon and in the fight.</summary>
+        /// <summary>Puts the saved gear sets under each choice of style: before a fight and in it.</summary>
         public void AddGearSets(Func<VisualElement> strip)
         {
-            foreach (var styles in new[] { lobbyStyles, dungeonStyles, fightStyles })
+            foreach (var styles in new[] { lobbyStyles, fightStyles })
                 styles.Root.parent.Insert(styles.Root.parent.IndexOf(styles.Root) + 1, strip());
         }
 
@@ -141,6 +132,13 @@ namespace Pachari.UI
             Refresh();
         }
 
+        /// <summary>Shows this boss on the raids page, without choosing it for the party.</summary>
+        public void LookAt(string bossId)
+        {
+            viewed = bossId;
+            Refresh();
+        }
+
         private RaidBoss Viewed => RaidCatalog.Find(viewed) ?? RaidCatalog.Bosses[0];
 
         public void Refresh()
@@ -155,7 +153,7 @@ namespace Pachari.UI
             Show(resultPage, result);
             Show(fightPage, fighting);
             Show(lobbyPage, !result && !fighting && !showDungeons);
-            RefreshPages(!result && !fighting);
+            RefreshFrame(!result && !fighting);
             if (result) RefreshResult();
             else if (fighting) RefreshFight(fight);
             else if (showDungeons) RefreshDungeons();
@@ -194,13 +192,14 @@ namespace Pachari.UI
 
             bossName.text = boss.Name;
             bossText.text = boss.Description;
-            string order = string.Join(", then ", Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))));
+            var weak = Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))).ToList();
+            string order = $"It is weak to {weak[0]} first" + string.Concat(weak.Skip(1).Select(style => ", then " + style));
             bossRules.text = boss.IsGiant
-                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute. Change your fighting style to the one it is weak to: it matters."
-                : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing. Change your fighting style to the one it is weak to: it matters.";
+                ? $"{order}, and then it starts again. Use the style it is weak to. It makes a big difference.\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
+                : $"{order}. This changes at two thirds and at one third of its health. Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."
-                : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
+                : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. There is a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
             RefreshSupplies(boss);
@@ -227,12 +226,12 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private string PotionLine()
+        private string PotionLine(bool raid)
         {
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
             var potion = id == null ? null : database.FindItem(id);
-            string carried = potion == null ? "You have no potion chosen, so you carry none." : $"You carry {session.Inventory.Count(potion.Id):N0} {potion.DisplayName}.";
-            return $"Each player brings their own {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh} potions for the fight. {carried}";
+            string carried = potion == null ? "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
+            return raid ? $"{carried} A raid takes {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh}." : carried;
         }
 
         private void RefreshSupplies(RaidBoss boss)
@@ -241,7 +240,7 @@ namespace Pachari.UI
             int group = raids.Needed(boss, boss.Supplies[0]) / boss.Supplies[0].PerPlayer;
             supplyNote.text = done ? "The camp has brought everything for this weekend."
                 : boss.IsGiant ? $"Needed once for the whole weekend, for {group} players."
-                : $"This much for {group} players, more for each one who gets ready. Used up when the raid starts.";
+                : $"This is enough for {group} players. Each extra player needs more. The supplies are used up when the raid starts.";
             for (int i = 0; i < supplies.Count; i++)
             {
                 var row = supplies[i];
@@ -271,48 +270,39 @@ namespace Pachari.UI
         private void RefreshPlayers(RaidBoss boss)
         {
             var giant = raids.Board.giant;
-            playersHeading.text = boss.IsGiant ? "THE GIANT'S HEALTH" : "WHO IS READY";
+            rewardHeading.text = boss.IsGiant ? "THE GIANT'S HEALTH" : "REWARDS";
             Show(giantBar, boss.IsGiant);
-            List<(string name, string text, bool good)> lines;
+            Show(giantParts, boss.IsGiant);
             if (boss.IsGiant)
             {
                 SetBar(giantFill, giant.maximum > 0 ? giant.health / giant.maximum : 1);
                 giantHealth.text = giant.down ? "Fallen" : giant.maximum > 0 ? $"{giant.health:N0} / {giant.maximum:N0}" : "Nobody has fought it yet";
-                lines = giant.parts.Select(p =>
+                // Everyone's part, also of players who are not here now.
+                giantParts.text = $"Do at least {100 * RaidCatalog.FairPart:0}% of your part to earn the reward."
+                    + string.Concat(giant.parts.Select(p => $"\n{Titled(p.name, p.player)}: {100 * p.damage / p.pool:0}% done"));
+                RefreshSeats(id =>
                 {
-                    bool fair = p.damage >= p.pool * RaidCatalog.FairPart;
-                    return (Titled(p.name, p.player), $"{100 * p.damage / p.pool:0}% done, " + (fair ? "earns the reward" : $"{100 * RaidCatalog.FairPart:0}% needed"), fair);
-                }).ToList();
+                    var part = giant.parts.Find(p => p.player == id);
+                    if (part == null) return ("Not fought yet", false);
+                    bool fair = part.damage >= part.pool * RaidCatalog.FairPart;
+                    return (fair ? "Earns the reward" : $"{100 * part.damage / part.pool:0}% done", fair);
+                });
             }
-            else
-                lines = raids.Members.Select(m =>
-                {
-                    bool ready = raids.Board.ready.Contains(m.Key.ToString());
-                    return (Titled(m.Value, m.Key.ToString()), ready ? "Ready" : "Not ready", ready);
-                }).ToList();
-            if (!boss.IsGiant && lines.Count == 0) lines.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
-            for (int i = 0; i < players.Count; i++)
-            {
-                Show(players[i].Root, i < lines.Count);
-                if (i >= lines.Count) continue;
-                players[i].Name.text = lines[i].name;
-                players[i].State.text = lines[i].text;
-                players[i].State.EnableInClassList("raid-player__state--good", lines[i].good);
-            }
+            else RefreshSeats(id => raids.Board.ready.Contains(id) ? ("Ready", true) : ("Not ready", false));
             // The style it is weak to first stands out, as it does in the fight.
             lobbyStyles.Refresh(boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
-            potionNote.text = PotionLine();
+            potionNote.text = PotionLine(true);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
             // The boss that is looked at is not the one the host chose.
-            if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = "The host has chosen another boss.";
+            if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = $"{raids.HostName} hosts the camp and has chosen {raids.Chosen.Name}.";
             bool free = reason.Length == 0;
             if (free && !boss.IsGiant)
-                reason = raids.IsHost ? raids.WhyNotStart() : raids.IsReady ? "Waiting for the host to start." : "";
+                reason = raids.IsHost ? raids.WhyNotStart() : raids.IsReady ? $"Waiting for {raids.HostName} to start." : "";
             why.text = reason;
             Show(why, reason.Length > 0);
             Show(readyButton, !boss.IsGiant);
-            readyButton.text = raids.IsReady ? "Not ready after all" : "I am ready";
+            readyButton.text = raids.IsReady ? "I am not ready" : "I am ready";
             readyButton.SetEnabled(free);
             readyButton.EnableInClassList("button--primary", !raids.IsReady);
             Show(startButton, !boss.IsGiant && (raids.IsHost || !raids.InCamp));
@@ -332,9 +322,8 @@ namespace Pachari.UI
             body.Add(card.Mark);
             card.Root.RegisterCallback<ClickEvent>(_ =>
             {
-                viewed = boss.Id;
                 raids?.Choose(boss.Id); // only counts for the host
-                Refresh();
+                LookAt(boss.Id);
             });
             cards.Add(card);
             return card.Root;

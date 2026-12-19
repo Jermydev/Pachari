@@ -178,7 +178,7 @@ namespace Pachari.UI
                     combatPanel?.ShowArea(entry.Id);
                     break;
                 case SearchGroup.Dungeons:
-                    if (entry.Extra == "raid") { raidView?.ShowPage(false); ShowRaids(); PointOut(raidView?.Element, entry.Name); }
+                    if (entry.Extra == "raid") { if (OpenParty(false)) raidView?.LookAt(entry.Id); }
                     else if (entry.Extra == "tower") ShowTower();
                     else { ShowFightingPage(); combatPanel?.ShowDungeon(entry.Id); }
                     break;

@@ -1,18 +1,15 @@
 using System;
-using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>Raids on the main screen: a line on the camp screen with the countdown and the trophies, and the raid page (RaidView).</summary>
+    /// <summary>Raids and dungeons together on the main screen: they live on the Party screen (RaidView). The way in is in MainScreenController.Party.cs.</summary>
     public partial class MainScreenController
     {
         private RaidView raidView;
         private Raids boundRaids;
-        private Label campRaidCountdown, campRaidTrophies;
-        private VisualElement campRaidShelf;
         private string raidGearStyle;
         private bool raidsDirty;
         private float raidsTimer;
@@ -22,42 +19,19 @@ namespace Pachari.UI
             var campView = root.Q("camp-view");
             if (campView == null) return;
             root.Q("raid-view")?.RemoveFromHierarchy();
-            root.Q("camp-raids")?.RemoveFromHierarchy();
 
-            raidView = new RaidView(database, ShowCamp) { TitleAfterName = TitleAfterName };
+            raidView = new RaidView(database) { TitleAfterName = TitleAfterName, ClassOf = PartyClassOf, InviteFriends = InviteToCamp };
             raidView.ItemHovered += ShowEquipmentTooltip;
             raidView.ItemHoverEnded += HideEquipmentTooltip;
             campView.parent.Insert(campView.parent.IndexOf(campView) + 1, raidView.Element);
-
-            var strip = new VisualElement { name = "camp-raids" };
-            strip.AddToClassList("camp-raids");
-            campView.Add(strip); // ArrangeCamp gives it its place
-            AddLabel("camp-goals__title").text = "WEEKEND RAIDS";
-            campRaidCountdown = AddLabel("camp-raids__countdown");
-            campRaidShelf = new VisualElement();
-            campRaidShelf.AddToClassList("camp-raids__shelf");
-            strip.Add(campRaidShelf);
-            campRaidTrophies = AddLabel("camp-raids__trophies");
             if (Debug.isDebugBuild)
-                AddButton("camp-raids-test", "Debug: raids any day", () => { if (boundRaids != null) boundRaids.OpenForTesting = !boundRaids.OpenForTesting; });
-            AddButton("camp-dungeons-open", "Dungeons together", ShowDungeonsTogether);
-            AddButton("camp-raids-open", "Raids", () => { raidView.ShowPage(false); ShowRaids(); }).AddToClassList("button--primary");
-
-            Label AddLabel(string style)
             {
-                var label = new Label();
-                label.AddToClassList(style);
-                strip.Add(label);
-                return label;
+                var test = new Button(() => { if (boundRaids != null) boundRaids.OpenForTesting = !boundRaids.OpenForTesting; }) { name = "party-raids-test", text = "Debug: raids any day" };
+                test.AddToClassList("button");
+                test.AddToClassList("party-header__debug");
+                raidView.Element.Q(className: "party-header__side").Insert(0, test);
             }
-            Button AddButton(string name, string text, Action clicked)
-            {
-                var button = new Button(clicked) { name = name, text = text };
-                button.AddToClassList("button");
-                button.AddToClassList("camp-raids__button");
-                strip.Add(button);
-                return button;
-            }
+            SetupPartyCalls();
         }
 
         private void BindRaids(GameSession session)
@@ -69,7 +43,6 @@ namespace Pachari.UI
             boundRaids.FightEnded += OnRaidFightEnded;
             boundRaids.Told += OnRaidTold;
             raidView?.Bind(session);
-            campRaidShelf?.Clear();
             raidsDirty = true;
         }
 
@@ -82,48 +55,22 @@ namespace Pachari.UI
             boundRaids.FightEnded -= OnRaidFightEnded;
             boundRaids.Told -= OnRaidTold;
             boundRaids = null;
+            ForgetPartyCalls();
             if (raidView == null) return;
             raidView.Visible = false;
             raidView.Bind(null);
         }
 
-        private void ShowRaids()
-        {
-            if (raidView == null) return;
-            ClearNavSelection();
-            campRow.AddToClassList("skill-row--selected");
-            raidView.Visible = true;
-            itemToastStack?.AddToClassList("item-toast-stack--header");
-        }
-
-        private void ShowDungeonsTogether()
-        {
-            raidView?.ShowPage(true);
-            ShowRaids();
-        }
-
         private void TickRaids(float deltaSeconds)
         {
+            TickParty(deltaSeconds);
             raidsTimer -= deltaSeconds;
             if (boundRaids == null || (!raidsDirty && raidsTimer > 0f)) return;
             raidsTimer = boundRaids.IsFightOn ? .1f : 1f;
             raidsDirty = false;
-            if (raidView != null && raidView.Visible) FollowGearStyle(ref raidGearStyle, boundRaids.Style);
-            raidView?.Refresh();
-            if (camp == null || !camp.Visible || campRaidCountdown == null) return;
-            campRaidCountdown.text = RaidView.Countdown(boundRaids);
-            campRaidCountdown.EnableInClassList("camp-raids__countdown--open", boundRaids.IsOpen);
-            int trophies = boundRaids.TrophyCount;
-            campRaidTrophies.text = trophies == 0 ? "" : $"+{trophies * RaidCatalog.TrophyXpPercent}% XP";
-            campRaidTrophies.tooltip = "Raid trophies: more gathering and crafting XP";
-            if (campRaidShelf.childCount == trophies) return;
-            campRaidShelf.Clear();
-            foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Where(b => boundRaids.HasTrophy(b.Id)))
-            {
-                var picture = new Image { image = RaidView.TrophyPicture(boss.Id), scaleMode = ScaleMode.ScaleToFit };
-                picture.AddToClassList("camp-raids__trophy");
-                campRaidShelf.Add(picture);
-            }
+            if (raidView == null || !raidView.Visible) return;
+            FollowGearStyle(ref raidGearStyle, boundRaids.Style);
+            raidView.Refresh();
         }
 
         private void OnRaidsChanged() => raidsDirty = true;
@@ -131,7 +78,7 @@ namespace Pachari.UI
 
         private void OnRaidFightStarted()
         {
-            ShowRaids();
+            ShowParty();
             if (!string.IsNullOrEmpty(currentSession?.ActiveSkillId)) ShowNotice("Your other work waits until the fight is over", listed: false);
         }
 
@@ -147,8 +94,8 @@ namespace Pachari.UI
             string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {result.Boss.Name}"
                 : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
             notifications.AddEvent(message, DateTime.Now);
-            // Someone who looked away in the meantime finds the result on the raid page.
-            if (raidView == null || !raidView.Visible) ShowNotice(message + ". See the raid page in your camp", listed: false);
+            // Someone who looked away in the meantime finds the result on the Party screen.
+            if (raidView == null || !raidView.Visible) ShowNotice(message + ". Open Party to see the result", listed: false);
             QueueForecastRefresh();
         }
     }

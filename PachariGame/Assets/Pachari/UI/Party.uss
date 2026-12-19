@@ -1,0 +1,134 @@
+/* Party.uss: the Party screen (RaidView), its button in the top bar and the pop-up when friends call.
+   Loaded after MainScreen.uss. The raid page's own parts (.raid-...) are there; here is what the Party screen adds or changes.
+   Boxes that get a frame from the theme: .party .raid__column, .party .raid-card, .party-seat, .party-own, .party-tab, .party-call. */
+
+/* ===== The button: dark while the party is too small, glowing while friends call ===== */
+.header-nav .nav-party--locked .nav-tile__icon { opacity: 0.35; }
+.header-nav .nav-party--locked .nav-tile__name { color: rgb(112, 112, 120); }
+.header-nav .nav-party .badge.nav-tile__badge { transition-property: background-color, border-color; transition-duration: 0.5s; }
+.header-nav .nav-party.nav-party--calling .badge.nav-tile__badge { border-color: rgb(255, 214, 120); background-color: rgba(255, 196, 84, 0.45); }
+
+.party-refusal {
+    position: absolute;
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(255, 116, 100);
+    background-color: rgb(34, 16, 15);
+    border-width: 2px;
+    border-color: rgb(170, 52, 44);
+    border-radius: 4px;
+}
+
+/* ===== The pop-up ===== */
+.party-call {
+    position: absolute;
+    width: 430px;
+    padding: 14px 16px;
+    background-color: rgb(34, 23, 17);
+    border-width: 2px;
+    border-color: rgb(214, 168, 84);
+    border-radius: 4px;
+}
+.party-call__head { flex-direction: row; align-items: center; }
+.party-call__picture { width: 76px; height: 76px; flex-shrink: 0; margin-right: 14px; }
+.party-call__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.party-call__title { margin: 0; padding: 0; font-size: 19px; white-space: normal; -unity-font-style: bold; color: rgb(250, 230, 186); }
+.party-call__note { margin: 4px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(214, 202, 176); }
+.party-call__buttons { flex-direction: row; justify-content: flex-end; margin-top: 12px; }
+.party-call__buttons > .raid__button { margin: 0 0 0 10px; min-width: 110px; }
+
+/* ===== The screen: the war table fills everything right of the skill menu ===== */
+.party {
+    padding: 16px 24px 20px 24px;
+    background-color: rgb(20, 14, 11);
+    background-image: url("../Art/Party/war_table.png");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.party-header { height: 68px; margin-bottom: 12px; }
+.party-header__title { width: 300px; margin: 0; text-shadow: 0 2px 4px rgb(0, 0, 0); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(16, 10, 8); }
+.party-header__side { width: 300px; align-items: flex-end; justify-content: center; }
+.party-header__debug { margin: 0 0 4px 0; padding: 2px 8px; font-size: 14px; }
+.party .raid__countdown { margin: 0; padding: 3px 10px; font-size: 16px; -unity-font-style: bold; background-color: rgba(18, 12, 9, 0.88); border-radius: 3px; }
+.party-trophies { flex-direction: row; align-items: center; margin-top: 4px; padding: 0 10px; background-color: rgba(18, 12, 9, 0.88); border-radius: 3px; }
+.party-trophies__icon { width: 30px; height: 30px; margin-right: 4px; }
+.party-trophies__bonus { margin: 0 0 0 4px; padding: 0; font-size: 14px; color: rgb(146, 208, 120); }
+
+.party-tabs { flex-direction: row; justify-content: center; flex-grow: 1; }
+.party-tab {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 250px;
+    height: 64px;
+    margin: 0 8px;
+    padding: 4px 18px;
+    background-color: rgb(40, 27, 20);
+    border-width: 2px;
+    border-color: rgb(112, 80, 46);
+    border-radius: 4px;
+}
+.party-tab:hover { background-color: rgb(62, 42, 29); border-color: rgb(190, 146, 76); }
+.party-tab--on, .party-tab--on:hover { background-color: rgb(88, 56, 32); border-color: rgb(240, 196, 110); }
+.party-tab__icon { width: 46px; height: 46px; margin-right: 12px; }
+.party-tab__text { margin: 0; padding: 0; font-size: 24px; -unity-font-style: bold; color: rgb(222, 206, 172); }
+.party-tab--on .party-tab__text { color: rgb(255, 238, 200); }
+
+.party .raid__column { padding: 12px 18px; background-color: rgba(27, 19, 15, 0.96); border-color: rgb(122, 88, 50); border-bottom-width: 2px; border-bottom-color: rgb(122, 88, 50); border-radius: 4px; }
+.party .raid__column--boss, .party .raid__column--last { width: 31%; }
+.party .raid__column--dungeons { width: 29%; padding: 12px; }
+.party .raid__column--own, .party .raid__column--group { width: 29%; }
+.party .raid__scroll { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.party .raid__caption { margin-top: 0; }
+.party .raid__caption--next { margin-top: 14px; }
+.party .raid-fight__top { background-color: rgba(27, 19, 15, 0.95); border-color: rgb(150, 92, 54); border-bottom-width: 2px; border-bottom-color: rgb(150, 92, 54); border-radius: 4px; }
+.party .raid-result { background-color: rgba(27, 19, 15, 0.97); border-color: rgb(190, 146, 76); border-bottom-width: 2px; border-radius: 4px; }
+.party .raid__copy { font-size: 16px; }
+.party .raid-gifts__scroll { min-height: 24px; }
+
+.party .raid-card { background-color: rgb(34, 24, 18); border-color: rgb(112, 80, 46); border-radius: 4px; }
+.party .raid-card:hover { background-color: rgb(56, 38, 27); }
+.party .raid-card--viewed, .party .raid-card--viewed:hover { border-color: rgb(240, 196, 110); background-color: rgb(84, 54, 32); }
+.party .raid-card--won { border-bottom-color: rgb(146, 208, 120); }
+.party .raid-dungeon { margin-bottom: 5px; padding: 5px 8px; background-color: rgb(34, 24, 18); border-color: rgb(92, 66, 40); border-radius: 3px; }
+.party .raid-dungeon__picture { width: 50px; height: 50px; }
+.party .raid-dungeon .raid-card__mark { position: absolute; right: 10px; top: 14px; margin: 0; }
+.party .raid-dungeon:hover { background-color: rgb(56, 38, 27); }
+.party .raid-dungeon.raid-card--viewed { border-color: rgb(240, 196, 110); background-color: rgb(84, 54, 32); }
+.party .raid-gear, .party .raid-supply, .party .raid-wave, .party .raid-player { background-color: rgb(42, 30, 23); }
+
+/* Pop-ups about items stay above the party, so they never cover the Ready button. */
+.item-toast-stack--party { right: 34px; bottom: 284px; }
+
+/* ===== The party along the bottom ===== */
+.party-bar { flex-direction: row; flex-shrink: 0; min-height: 236px; margin-top: 12px; }
+.party-seat {
+    flex-grow: 1;
+    flex-basis: 0;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    padding: 8px;
+    background-color: rgba(34, 24, 18, 0.97);
+    border-width: 2px;
+    border-color: rgb(112, 80, 46);
+    border-radius: 4px;
+}
+.party-seat--own { background-color: rgba(54, 37, 26, 0.97); }
+.party-seat--ready { border-color: rgb(126, 190, 102); }
+.party-seat--free { background-color: rgba(24, 17, 13, 0.72); border-color: rgb(72, 54, 36); }
+.party-seat__icon { width: 64px; height: 64px; margin-bottom: 6px; }
+.party-seat__name { max-width: 100%; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(244, 230, 200); }
+.party-seat--free .party-seat__name { color: rgb(150, 132, 106); }
+.party-seat__class { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-text-align: middle-center; color: rgb(196, 182, 152); }
+.party-seat__state { max-width: 100%; max-height: 62px; overflow: hidden; margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(226, 178, 120); }
+.party-seat__state--good { font-size: 17px; -unity-font-style: bold; color: rgb(150, 214, 124); }
+.party-seat .raid__small-button { margin-top: 10px; }
+.party-own > * { flex-shrink: 0; }
+.party-own { width: 460px; flex-shrink: 0; padding: 10px 16px; background-color: rgba(27, 19, 15, 0.95); border-width: 2px; border-color: rgb(122, 88, 50); border-radius: 4px; }
+.party-own__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(150, 214, 124); }
+.party-own .raid__copy { font-size: 14px; }
+.party-own .raid__why { margin-top: 4px; padding: 5px 10px; font-size: 15px; }
+.party-own .raid__buttons { margin-top: 8px; }
+.party-own .raid__buttons > .raid__button { flex-grow: 1; flex-basis: 0; }

@@ -836,7 +836,7 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp, Town, Bank, Quests and Shop sit in the header beside the title, leaving the left
+            // Camp, Town, Bank, Quests, Shop and Party sit in the header beside the title, leaving the left
             // bar to the skills. (Without the header slot they go back to the top of the list.)
             if (headerNav != null)
             {
@@ -846,6 +846,7 @@ namespace Pachari.UI
                 headerNav.Add(CreateBankRow());
                 headerNav.Add(CreateQuestRow());
                 headerNav.Add(CreateShopRow());
+                headerNav.Add(CreatePartyRow());
             }
             else
             {
@@ -859,6 +860,7 @@ namespace Pachari.UI
                 services.Add(CreateBankRow());
                 services.Add(CreateQuestRow());
                 services.Add(CreateShopRow());
+                services.Add(CreatePartyRow());
                 skillList.Add(services);
             }
 
@@ -1141,6 +1143,7 @@ namespace Pachari.UI
             townRow?.RemoveFromClassList("skill-row--selected");
             questRow?.RemoveFromClassList("skill-row--selected");
             shopRow?.RemoveFromClassList("skill-row--selected");
+            partyRow?.RemoveFromClassList("skill-row--selected");
             skillDetailHost.style.display = DisplayStyle.None;
             skillForecast.style.display = DisplayStyle.None;
             forecastSkillId = null;
@@ -1153,6 +1156,7 @@ namespace Pachari.UI
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--party");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
             SetDisplay(questView, false);
             SetDisplay(shopView, false);

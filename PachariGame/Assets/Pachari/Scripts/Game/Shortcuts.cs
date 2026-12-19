@@ -54,7 +54,7 @@ namespace Pachari.Game
     /// </summary>
     public sealed class Shortcuts
     {
-        public const string Search = "search", Bank = "bank", Shop = "shop", Quests = "quests", Camp = "camp", Town = "town",
+        public const string Search = "search", Bank = "bank", Shop = "shop", Quests = "quests", Camp = "camp", Town = "town", Party = "party",
             Records = "records", Library = "library", Settings = "settings", Potion = "potion", Close = "close";
         public const string SkillPrefix = "skill.";
 
@@ -72,6 +72,7 @@ namespace Pachari.Game
             Add(Bank, "Bank", KeyCode.B);
             Add(Quests, "Quests", KeyCode.Q);
             Add(Shop, "Shop", KeyCode.S);
+            Add(Party, "Party", KeyCode.G); // P is the potion; G as in group
             Add(Library, "Library", KeyCode.L);
             Add(Records, "Records", KeyCode.R);
             Add(Settings, "Settings", KeyCode.O);

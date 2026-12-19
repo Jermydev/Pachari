@@ -130,6 +130,7 @@ namespace Pachari.UI
                 case Shortcuts.Bank: ShowBank(); break;
                 case Shortcuts.Quests: ShowQuests(); break;
                 case Shortcuts.Shop: ShowShop(); break;
+                case Shortcuts.Party: OpenParty(); break;
                 case Shortcuts.Library:
                     ShowTown();
                     readInLibrary?.Invoke(database.FindItem("pine_logs"));
@@ -156,6 +157,7 @@ namespace Pachari.UI
             else if (IsSearchOpen) CloseSearch();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
+            else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsCampScoresOpen) ShowCampScores(false);
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();

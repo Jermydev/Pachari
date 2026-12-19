@@ -197,8 +197,8 @@ namespace Pachari.UI
             MemberCount = Mathf.Min(members.Count, SeatCount);
             count.text = $"{MemberCount} / {SeatCount} at the fire";
             note.text = MemberCount >= 2
-                ? "Trading is open while 2 or more players share the camp. Raids too, on Saturday and Sunday."
-                : "Raids and trading unlock when 2 or more players share your camp.";
+                ? "You can trade now. The Party button takes you to raids and dungeons together."
+                : "Trading, raids and dungeons together need 2 or more players in your camp.";
             if (stage == null) return;
 
             for (int i = 0; i < SeatCount; i++)

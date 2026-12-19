@@ -41,13 +41,13 @@ namespace Pachari.Tests
         {
             var table = new Shortcuts(database);
             Assert.AreEqual("", table.Save());
-            Assert.IsTrue(table.Set(Shortcuts.Bank, new KeyChord(KeyCode.G, shift: true, ctrl: true)));
+            Assert.IsTrue(table.Set(Shortcuts.Bank, new KeyChord(KeyCode.J, shift: true, ctrl: true)));
             Assert.IsTrue(table.Set(Shortcuts.Shop, default));
             var loaded = new Shortcuts(database, table.Save());
-            Assert.AreEqual("Ctrl + Shift + G", loaded.KeyOf(Shortcuts.Bank).Text);
+            Assert.AreEqual("Ctrl + Shift + J", loaded.KeyOf(Shortcuts.Bank).Text);
             Assert.IsTrue(loaded.KeyOf(Shortcuts.Shop).IsNone);
             Assert.IsNull(loaded.ActionFor(new KeyChord(KeyCode.S)));
-            Assert.IsNull(loaded.ActionFor(new KeyChord(KeyCode.G)), "without Shift it is another key");
+            Assert.IsNull(loaded.ActionFor(new KeyChord(KeyCode.J)), "without Shift it is another key");
             loaded.Reset();
             Assert.AreEqual("", loaded.Save());
             Assert.AreEqual("B", loaded.KeyOf(Shortcuts.Bank).Text);

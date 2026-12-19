@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The frame around the two waiting pages of the Party screen: the tabs at the top, and at the bottom the party of up to
+    /// four with the player's own choices (style, gear set, ready, start). Raids and dungeons share this bottom part, so
+    /// everything a player has to press is always in the same place.
+    /// </summary>
+    public sealed partial class RaidView
+    {
+        private sealed class Seat { public VisualElement Root; public Image Icon; public Label Name, Class, State; public Button Invite; }
+
+        private readonly VisualElement tabs = Box("party-tabs"), partyBar = Box("party-bar"), trophyShelf = Box("party-trophies");
+        private readonly Label trophyBonus = Text("party-trophies__bonus");
+        private readonly List<Seat> seats = new();
+        private Button raidsTab, dungeonsTab;
+        private bool showDungeons;
+
+        /// <summary>The style and level a party member shows in the camp, by their id.</summary>
+        public Func<ulong, (string style, int level)> ClassOf { get; set; } = _ => ("melee", 0);
+        /// <summary>Opens the window to invite friends.</summary>
+        public Action InviteFriends { get; set; }
+        public bool ShowsDungeons => showDungeons;
+
+        /// <summary>Opens the page at the dungeons, or at the weekend raids.</summary>
+        public void ShowPage(bool dungeons)
+        {
+            showDungeons = dungeons;
+            Refresh();
+        }
+
+        private void BuildTabs(VisualElement header)
+        {
+            raidsTab = MakeTab("Raids", "party-tab-raids", Resources.Load<Texture2D>(PicturePath + RaidCatalog.Bosses[RaidCatalog.Bosses.Count - 1].Id), false);
+            dungeonsTab = MakeTab("Dungeons", "party-tab-dungeons", database.Dungeons.LastOrDefault(d => d != null && d.Chest != null)?.Chest.Icon, true);
+            header.Add(tabs);
+            var side = Add(header, Box("party-header__side"));
+            side.Add(countdown);
+            side.Add(trophyShelf);
+            trophyShelf.tooltip = "Your raid trophies. Each one gives more gathering and crafting XP.";
+
+            Button MakeTab(string text, string name, Texture2D picture, bool dungeons)
+            {
+                var tab = Add(tabs, MakeButton("", () => ShowPage(dungeons), name, "party-tab"));
+                var icon = Add(tab, Picture("party-tab__icon"));
+                icon.image = picture;
+                var label = Add(tab, Text("party-tab__text"));
+                label.text = text;
+                icon.pickingMode = label.pickingMode = PickingMode.Ignore;
+                return tab;
+            }
+        }
+
+        private void BuildPartyBar()
+        {
+            for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
+            {
+                var seat = new Seat { Root = Box("party-seat"), Icon = Picture("party-seat__icon"), Name = Text("party-seat__name"), Class = Text("party-seat__class"), State = Text("party-seat__state") };
+                foreach (var part in new VisualElement[] { seat.Icon, seat.Name, seat.Class, seat.State }) seat.Root.Add(part);
+                seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button"));
+                seats.Add(seat);
+                partyBar.Add(seat.Root);
+            }
+            var own = Add(partyBar, Box("party-own"));
+            var line = Add(own, Box("raid-supply__line"));
+            Add(line, Text("raid__caption")).text = "YOUR STYLE";
+            Add(line, Text("party-own__hint")).text = "Green: it is weak to this";
+            own.Add(lobbyStyles.Root);
+            own.Add(potionNote);
+            Add(own, Box("raid__space"));
+            own.Add(why);
+            var buttons = Add(own, Box("raid__buttons"));
+            foreach (var button in new[] { readyButton, startButton, joinButton, dungeonReady, dungeonStart }) buttons.Add(button);
+        }
+
+        private void RefreshFrame(bool waiting)
+        {
+            Show(tabs, waiting);
+            Show(partyBar, waiting);
+            Show(dungeonPage, waiting && showDungeons);
+            bool dungeon = waiting ? showDungeons : (raids.Result?.Boss ?? raids.FindBoss(raids.Board.fight.boss))?.IsDungeon == true;
+            Show(countdown, !dungeon);
+            pageTitle.text = waiting ? "Party" : dungeon ? "Group dungeon" : "Weekend raid";
+            raidsTab.EnableInClassList("party-tab--on", !showDungeons);
+            dungeonsTab.EnableInClassList("party-tab--on", showDungeons);
+            if (waiting && showDungeons)
+                foreach (var button in new[] { readyButton, startButton, joinButton }) Show(button, false);
+            else if (waiting)
+                foreach (var button in new[] { dungeonReady, dungeonStart }) Show(button, false);
+            RefreshTrophies(waiting && !showDungeons);
+        }
+
+        private void RefreshTrophies(bool shown)
+        {
+            int count = raids.TrophyCount;
+            Show(trophyShelf, shown && count > 0);
+            if (trophyShelf.childCount == count + 1) return;
+            trophyShelf.Clear();
+            foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant).Where(b => raids.HasTrophy(b.Id)))
+                Add(trophyShelf, Picture("party-trophies__icon")).image = TrophyPicture(boss.Id);
+            trophyBonus.text = $"+{count * RaidCatalog.TrophyXpPercent}% XP";
+            trophyShelf.Add(trophyBonus);
+        }
+
+        /// <summary>The four seats. <paramref name="stateOf"/> says for a player's id what stands under their name, and whether that is good.</summary>
+        private void RefreshSeats(Func<string, (string text, bool good)> stateOf)
+        {
+            var members = raids.Members.ToList();
+            bool alone = members.Count == 0;
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var seat = seats[i];
+                bool taken = i < members.Count || (alone && i == 0);
+                seat.Root.EnableInClassList("party-seat--free", !taken);
+                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.State }) Show(part, taken);
+                Show(seat.Invite, !taken && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
+                if (!taken)
+                {
+                    seat.Name.text = "Free seat";
+                    seat.Root.RemoveFromClassList("party-seat--ready");
+                    seat.Root.RemoveFromClassList("party-seat--own");
+                    continue;
+                }
+                string id = alone ? raids.LocalKey : members[i].Key.ToString();
+                bool own = id == raids.LocalKey;
+                var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
+                seat.Icon.image = database.Get(style)?.Icon;
+                seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
+                seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
+                var (text, good) = stateOf(id);
+                seat.State.text = text;
+                seat.State.EnableInClassList("party-seat__state--good", good);
+                seat.Root.EnableInClassList("party-seat--ready", good);
+                seat.Root.EnableInClassList("party-seat--own", own);
+            }
+        }
+    }
+}

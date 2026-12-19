@@ -49,7 +49,7 @@ namespace Pachari.UI
             own.Add(ownBar);
             own.Add(ownHits);
             own.Add(ownPotions);
-            Add(ownStyles, Text("raid__caption")).text = "CHANGE STYLE";
+            Add(ownStyles, Text("raid__caption raid__caption--next")).text = "CHANGE STYLE";
             fightStyles = new StylePicker(this);
             ownStyles.Add(fightStyles.Root);
             own.Add(ownStyles);
@@ -69,7 +69,7 @@ namespace Pachari.UI
             };
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
-            Add(others, Text("raid__caption")).text = "THE GROUP";
+            Add(others, Text("raid__caption")).text = "YOUR PARTY";
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
                 var row = Add(others, MakePlayerRow(group));
@@ -148,7 +148,7 @@ namespace Pachari.UI
             {
                 Show(leaveButton, false);
                 Show(ownNote, true);
-                ownNote.text = "The fight is going on without you. You can come along next time.";
+                ownNote.text = "Your friends are fighting. You can join the next fight.";
                 return;
             }
             barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");

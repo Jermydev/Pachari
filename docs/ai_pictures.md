@@ -115,3 +115,7 @@ lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen
 
 ## Header icon (1, 256 px, Assets/Pachari/Art/Icons/nav_journal.png)
 - nav_journal.png: the adventurer's journal with a feather quill, shown beside the total level and in the Records book title. It replaced the last temporary icon (nav_journal_temp.png). Made from a text description and the finished header icons as style references; the 1254 px original is kept outside the game.
+
+## Party screen (2)
+- war_table.png (1680 x 944, PachariGame/Assets/Pachari/Art/Party): the war table in a wooden hall, background of the Party screen. Keeps its full size (a wide "smooth" picture is imported up to 2048 px).
+- nav_party.png (256 px, PachariGame/Assets/Pachari/Resources/Pachari/Party): two swords before a banner, the Party button in the top bar. Scaled down from the 1254 px original.
