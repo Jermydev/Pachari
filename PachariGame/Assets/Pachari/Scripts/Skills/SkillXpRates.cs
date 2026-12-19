@@ -22,7 +22,7 @@ namespace Pachari.Skills
         }
 
         /// <summary>
-        /// The item that gives the most XP for the time among those a player of this level has
+        /// The item that gives the most XP for the time among the normal ones (no relics or other one-offs) a player of this level has
         /// unlocked. A fishing cast counts as one item, with the average catch of the best rod for
         /// the level. None for farming, whose crops grow on their own.
         /// </summary>
@@ -32,7 +32,7 @@ namespace Pachari.Skills
             if (skill == null) return best;
             foreach (var action in skill.Actions)
             {
-                if (action == null || action.RequiredLevel > level) continue;
+                if (action == null || action.RequiredLevel > level || action.IsOneOff) continue;
                 if (!action.CatchesFromTool)
                 {
                     best = Better(best, new Item(action.Xp, action.Duration));

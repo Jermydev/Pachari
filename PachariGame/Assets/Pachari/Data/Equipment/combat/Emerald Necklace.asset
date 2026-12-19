@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Emerald Necklace
   rarity: 
   description: 
-  baseValue: 312
+  baseValue: 216
   icon: {fileID: 2800000, guid: 867f3eea8717a7045ab5b8f7768a03b4, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6
@@ -25,6 +25,13 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 70
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -33,3 +40,5 @@ MonoBehaviour:
   combatPower: 20
   combatGuard: 20
   autoPotionThresholdBonus: 4
+  chestLoot: []
+  chestRolls: 1

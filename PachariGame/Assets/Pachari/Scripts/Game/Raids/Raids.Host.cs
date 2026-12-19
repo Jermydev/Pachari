@@ -380,7 +380,7 @@ namespace Pachari.Game
                 inUse.gifts.AddRange((cut.gifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
                 ReturnSupplies();
             }
-            giantWeekend = data.raidGiantWeekend;
+            giantWeekend = data.raidGiantWeekend > RaidCalendar.WeekendOf(LocalNow) + 7 ? RaidCalendar.WeekendOf(LocalNow) : data.raidGiantWeekend;
             giantId = data.raidGiantId;
             giantSupplied = data.raidGiantSupplied;
             giantDown = data.raidGiantDown;

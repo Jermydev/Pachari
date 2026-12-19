@@ -142,8 +142,13 @@ namespace Pachari.Game
         private readonly Action<string, long> keepUntilThereIsRoom;
         private readonly Bounty[] today = new Bounty[Count];
         private Dictionary<string, int> enemyLevels;
+        // The jobs already paid on each recent day (a bit per job), so a day the clock brings back pays nothing twice.
+        private readonly SortedDictionary<long, int> paidByDay = new();
+        private const int RememberedDays = 16;
         private readonly ItemEffort effort;
 
+        /// <summary>The latest time seen on the clock: a clock put back holds the day, and a day shown again keeps what was paid.</summary>
+        public ClockMark Mark { get; set; } = new();
         public long Day { get; private set; } = long.MinValue;
         public IReadOnlyList<Bounty> Today => today;
         public string LastMessage { get; private set; } = "";
@@ -170,7 +175,7 @@ namespace Pachari.Game
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
         public void Tick(DateTime local)
         {
-            long day = BountyCalendar.DayOf(local);
+            long day = BountyCalendar.DayOf(Mark.ObserveLocal(local));
             if (HasJobs && day <= Day && day >= Day - ClockSlackDays) return;
             PayFinishedJobs();
             StartDay(day);
@@ -213,6 +218,9 @@ namespace Pachari.Game
             today[0] = Make(BountyKind.Fight, "", BountyCalendar.Minutes(day, 0));
             today[1] = Make(BountyKind.Gather, BountyCalendar.PickSkill(BountyCalendar.GatherSkill(day), BountyCalendar.GatheringSkills, skills.GetLevel), BountyCalendar.Minutes(day, 1));
             today[2] = Make(BountyKind.Craft, BountyCalendar.PickSkill(BountyCalendar.CraftSkill(day), BountyCalendar.CraftingSkills, skills.GetLevel), BountyCalendar.Minutes(day, 2));
+            if (paidByDay.TryGetValue(day, out int paid))
+                for (int i = 0; i < Count; i++)
+                    if ((paid & (1 << i)) != 0) { today[i].Claimed = true; today[i].Progress = today[i].Goal; }
         }
 
         private Bounty Make(BountyKind kind, string skillId, int minutes)
@@ -325,6 +333,8 @@ namespace Pachari.Game
                 item = null;
             }
             bounty.Claimed = true;
+            paidByDay[Day] = (paidByDay.TryGetValue(Day, out int before) ? before : 0) | (1 << index);
+            while (paidByDay.Count > RememberedDays) paidByDay.Remove(paidByDay.Keys.First());
             TotalPaid += bounty.Gold;
             awardGold?.Invoke(bounty.Gold);
             if (item != null) inventory.Add(item.Id, bounty.RewardItemCount);
@@ -346,6 +356,7 @@ namespace Pachari.Game
         public void Save(SaveData data)
         {
             data.bountyDay = HasJobs ? Day : 0;
+            data.bountyClaimLog = string.Join(";", paidByDay.Select(p => p.Key + ":" + p.Value));
             data.bounties = new List<BountyEntry>();
             if (!HasJobs) return;
             foreach (var b in today)
@@ -360,6 +371,12 @@ namespace Pachari.Game
         public void Restore(SaveData data, DateTime local)
         {
             Array.Clear(today, 0, Count);
+            paidByDay.Clear();
+            foreach (string part in (data?.bountyClaimLog ?? "").Split(new[] { (char)59 }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pair = part.Split(new[] { (char)58 });
+                if (pair.Length == 2 && long.TryParse(pair[0], out long d) && int.TryParse(pair[1], out int bits)) paidByDay[d] = bits & ((1 << Count) - 1);
+            }
             Day = long.MinValue;
             long day = BountyCalendar.DayOf(local);
             if (data?.bounties != null && data.bounties.Count == Count && data.bountyDay > 0 && data.bountyDay <= day + ClockSlackDays)

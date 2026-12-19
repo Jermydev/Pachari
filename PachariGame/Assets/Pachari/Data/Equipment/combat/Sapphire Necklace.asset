@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Sapphire Necklace
   rarity: 
   description: 
-  baseValue: 184
+  baseValue: 124
   icon: {fileID: 2800000, guid: bc983683d0d2c784a9948b5ead427596, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6
@@ -25,6 +25,13 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 55
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -33,3 +40,5 @@ MonoBehaviour:
   combatPower: 16
   combatGuard: 16
   autoPotionThresholdBonus: 3
+  chestLoot: []
+  chestRolls: 1

@@ -99,7 +99,7 @@ namespace Pachari.UI
             }
             // A new view on the same root must not leave the old buttons behind.
             foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
-            lockButton = MarkButton(root, "Lock", "A locked item cannot be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
+            lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             pinButton = MarkButton(root, "Pin goal", "Show a goal for this item in the box at the top.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
             sellPanel = root.Q("bank-sell-panel");
@@ -481,7 +481,7 @@ namespace Pachari.UI
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";
-            if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it cannot be sold, traded or given away. Unlock it to sell.";
+            if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it is never used up. It cannot be sold, traded, given away, eaten or used for recipes and upgrades. Unlock it first.";
             else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";
             itemInfo.text = info;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
@@ -492,6 +492,7 @@ namespace Pachari.UI
                 {
                     string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
                     useFoodButton.text = $"Eat · {skillName} buff";
+                    MainScreenController.Allow(useFoodButton, inventory.IsLocked(selectedItemId) ? "This item is locked. Unlock it first." : null);
                 }
             }
             bool locked = inventory.IsLocked(selectedItemId);

@@ -230,8 +230,11 @@ namespace Pachari.Game
             if (gold < upgrade.GoldCost) missing.Add($"{upgrade.GoldCost - gold:N0} more gold");
             foreach (var cost in upgrade.Materials)
             {
+                string name = database?.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId;
+                // A locked stack is never used up, so it does not count (and the player is told why).
+                if (bank != null && bank.IsLocked(cost.ItemId) && bank.Count(cost.ItemId) > 0) { missing.Add($"{name} is locked"); continue; }
                 long short_ = cost.Count - (bank?.Count(cost.ItemId) ?? 0);
-                if (short_ > 0) missing.Add($"{short_:N0} more {database?.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}");
+                if (short_ > 0) missing.Add($"{short_:N0} more {name}");
             }
             return missing;
         }

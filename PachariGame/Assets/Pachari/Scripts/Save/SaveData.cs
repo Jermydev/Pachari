@@ -18,6 +18,8 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
+        // The latest time ever seen on the clock (see ClockMark). 0 in older saves.
+        public long clockMarkUtcTicks;
         // How often each PC has written this save, and which did so last (random names, see SaveSystem). With Steam Cloud this
         // tells a save that goes on from another one from two that went separate ways. Empty in older saves.
         public System.Collections.Generic.List<SaveWriterEntry> writtenBy = new();
@@ -134,6 +136,8 @@ namespace Pachari.Save
         // Saved gear sets (see GearSets). Missing in older saves: none.
         public System.Collections.Generic.List<GearSetEntry> gearSets = new();
         public long bountyDay;
+        // Which jobs of the last days were paid, as "day:bits;day:bits", so a day shown again by the clock pays nothing twice. Empty in older saves.
+        public string bountyClaimLog = "";
         public System.Collections.Generic.List<BountyEntry> bounties = new();
         // Random events: training time until the next one, the last one seen, and the one waiting for an answer with its dice
         // (see RandomEvents). Missing in older saves: a new waiting time is picked.

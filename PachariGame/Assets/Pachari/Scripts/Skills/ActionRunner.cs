@@ -180,9 +180,9 @@ namespace Pachari.Skills
             }
             return newSlots <= inventory.Capacity - inventory.UsedSlots;
         }
-        /// <summary>How many of an ingredient the bank holds: for "any fish", all the fish of that tier together.</summary>
+        /// <summary>How many of an ingredient may be used up: what the bank holds, but never a locked stack. For "any fish", all the fish of that tier together.</summary>
         private long Have(RecipeIngredient ingredient) =>
-            ingredient.fishTier > 0 && database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id);
+            ingredient.fishTier > 0 && database != null ? database.CountUsable(inventory, ingredient) : (inventory.IsLocked(ingredient.item.Id) ? 0 : inventory.Count(ingredient.item.Id));
 
         private void TakeIngredient(RecipeIngredient ingredient, long amount, System.Action<string, long> taken)
         {
@@ -217,6 +217,21 @@ namespace Pachari.Skills
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item == null || Have(ingredient) < Mathf.Max(1, ingredient.quantity)) return false;
             return true;
+        }
+
+        /// <summary>The name of an ingredient of this action that sits in the bank but is locked, or null. A locked item is never used up.</summary>
+        public string LockedMaterial(SkillAction action)
+        {
+            if (action == null) return null;
+            foreach (var ingredient in action.Ingredients)
+            {
+                if (ingredient.item == null) continue;
+                string name = ingredient.fishTier > 0 && database != null
+                    ? database.LockedIngredient(inventory, ingredient)
+                    : inventory.IsLocked(ingredient.item.Id) && inventory.Count(ingredient.item.Id) > 0 ? ingredient.item.DisplayName : null;
+                if (name != null && Have(ingredient) < System.Math.Max(1, ingredient.quantity)) return name;
+            }
+            return null;
         }
 
         /// <summary>True if the action needs no tool, or the skill's Tool slot holds one of a high enough tier.</summary>

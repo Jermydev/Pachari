@@ -44,6 +44,8 @@ namespace Pachari.Game
         private readonly Dictionary<string, double> floorDamage = new();
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
+        /// <summary>The latest time seen on the clock: the weekly reward is paid once per week by this, not by a clock put back.</summary>
+        public ClockMark Mark { get; set; } = new();
         /// <summary>Where the floors come from. Only the simulation puts other numbers in.</summary>
         internal Func<int, TowerFloor> Floors { get; set; }
 
@@ -97,7 +99,7 @@ namespace Pachari.Game
             if (WhyNot().Length > 0) return false;
             NoticeWeek();
             session.Raids.SetReady(false); // nobody should wait for someone who is up in the tower
-            week = TowerCatalog.WeekOf(Clock.LocalNow); // a climb over midnight keeps its floors
+            week = TowerCatalog.WeekOf(Mark.ObserveLocal(Clock.LocalNow)); // a climb over midnight keeps its floors
             Result = null;
             var climb = new TowerResult();
             Begin(1);
@@ -238,7 +240,9 @@ namespace Pachari.Game
         /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>
         private void NoticeWeek()
         {
-            int now = TowerCatalog.WeekOf(Clock.LocalNow);
+            int now = TowerCatalog.WeekOf(Mark.ObserveLocal(Clock.LocalNow));
+            // A week saved far ahead came from a clock that was wrong: take it as corrected, paying nothing.
+            if (weekSeen > now + 7) { weekSeen = now; WeekBest = 0; Changed?.Invoke(); return; }
             if (now <= weekSeen) return;
             int best = weekSeen == 0 ? 0 : WeekBest;
             weekSeen = now;

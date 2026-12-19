@@ -54,7 +54,7 @@ namespace Pachari.Game
             Town.LevelChanged += (_, _) => CountTownLevels();
             Trade.TradeFinished += RecordTrade;
 
-            Bounties = new DailyBounties(Skills, database, Inventory, AddGold, (item, count) => Trade.GiveBack(item, count)); // the one list of things that wait for room
+            Bounties = new DailyBounties(Skills, database, Inventory, AddGold, (item, count) => Trade.GiveBack(item, count)) { Mark = TimeMark }; // the one list of things that wait for room
             Runner.Completed += Bounties.RecordAction;
             Combat.EnemyDefeated += Bounties.RecordKill;
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);

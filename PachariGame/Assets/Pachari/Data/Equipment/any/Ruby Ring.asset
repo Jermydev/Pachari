@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ruby Ring
   rarity: 
   description: 
-  baseValue: 318
+  baseValue: 201
   icon: {fileID: 2800000, guid: adbf0794e4970d846b16b15e083271e0, type: 3}
   equipmentSkillId: any
   equipmentSlot: 8
@@ -25,6 +25,13 @@ MonoBehaviour:
   yieldBonusPercent: 2
   requiredSkillLevel: 76
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +39,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

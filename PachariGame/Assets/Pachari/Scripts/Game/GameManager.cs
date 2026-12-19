@@ -168,7 +168,7 @@ namespace Pachari.Game
             Current.Inventory.Marks.TakeSales(); // only what is sold from now on belongs in the welcome summary
             // Pets found and bounties finished while away are listed in the summary: nobody listens yet when they happen.
             var awayNotes = new AwayNotes(Current);
-            var report = Current.ApplyOfflineProgress(data.LastSavedUtc, DateTime.UtcNow);
+            var report = Current.ApplyOfflineProgress(data.LastSavedUtc, Current.TimeMark.Observe(DateTime.UtcNow)); // a clock put back pays no time twice
             awayNotes.Finish(report);
             var (soldItems, soldGold) = Current.Inventory.Marks.TakeSales();
             foreach (var sold in soldItems) report.AutoSold.Add((sold.Key, sold.Value));
