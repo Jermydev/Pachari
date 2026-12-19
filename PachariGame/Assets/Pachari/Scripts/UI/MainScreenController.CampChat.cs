@@ -29,7 +29,7 @@ namespace Pachari.UI
             chatLog.AddToClassList("camp-chat__log");
             var input = new VisualElement();
             input.AddToClassList("camp-chat__input");
-            chatField = new TextField { maxLength = CampChat.MaxLength, value = "" };
+            chatField = new TextField { maxLength = CampChat.MaxLength, value = "", name = "camp-chat-field" };
             chatField.AddToClassList("camp-chat__field");
             chatField.tooltip = "Say something to the camp. Press Enter to send.";
             chatField.RegisterCallback<KeyDownEvent>(e =>

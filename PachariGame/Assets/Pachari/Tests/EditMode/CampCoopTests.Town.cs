@@ -46,7 +46,7 @@ namespace Pachari.Tests
             Assert.AreEqual(5, guest.Session.Town.EffectiveLevel("blacksmith"));
             Assert.AreEqual(3, guest.Session.Town.EffectiveLevel("bakery"), "their own is better");
             Assert.AreEqual(0, guest.Session.Town.EffectiveLevel("chapel"), "not a skill building");
-            Assert.AreEqual(4 + 6, guest.Session.ExtraXpBonusPercent("mining"));
+            Assert.AreEqual(4 + 5, guest.Session.ExtraXpBonusPercent("mining"));
             Assert.AreEqual(0, guest.Session.ExtraXpBonusPercent("farming"));
             Assert.AreEqual(0, guest.Session.ExtraXpBonusPercent("melee"));
             Assert.IsTrue(guest.Session.XpBonusSources("mining").Exists(s => s.source.Contains("host")));

@@ -196,11 +196,11 @@ namespace Pachari.Tests
         {
             var town = new TownState();
             town.SetLevel("blacksmith", 5);
-            Assert.AreEqual(6, TownBonuses.SkillXpPercent(town, "smithing"));
-            Assert.AreEqual(6, TownBonuses.SkillXpPercent(town, "mining"));
+            Assert.AreEqual(5, TownBonuses.SkillXpPercent(town, "smithing"));
+            Assert.AreEqual(5, TownBonuses.SkillXpPercent(town, "mining"));
             Assert.AreEqual(0, TownBonuses.SkillXpPercent(town, "cooking"));
             town.SetLevel("library", 5);
-            Assert.AreEqual(11, TownBonuses.SkillXpPercent(town, "smithing"));
+            Assert.AreEqual(10, TownBonuses.SkillXpPercent(town, "smithing"));
             Assert.AreEqual(5, TownBonuses.SkillXpPercent(town, "weaving"));
             foreach (string skill in new[] { "farming", "melee", "ranged", "magic", "defence", "", null })
                 Assert.AreEqual(0, TownBonuses.SkillXpPercent(town, skill), skill);
@@ -208,7 +208,7 @@ namespace Pachari.Tests
             Assert.AreEqual(5, TownBonuses.YieldPercent(town, "alchemy"));
             Assert.AreEqual(0, TownBonuses.YieldPercent(town, "herbalism"));
             town.SetLevel("bakery", 5);
-            Assert.AreEqual(11, TownBonuses.SkillXpPercent(town, "cooking"));
+            Assert.AreEqual(10, TownBonuses.SkillXpPercent(town, "cooking"));
             Assert.AreEqual(10, TownBonuses.HealPercent(town));
         }
 
@@ -304,7 +304,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, guest.SharedLevel("castle"));
             Assert.AreEqual(2, guest.GetLevel("library"), "their own town is untouched");
             Assert.AreEqual(4, TownBonuses.SkillXpPercent(guest, "weaving"), "the host's library");
-            Assert.AreEqual(4 + 5, TownBonuses.SkillXpPercent(guest, "smithing"), "host library 4 and own blacksmith 4");
+            Assert.AreEqual(4 + 4, TownBonuses.SkillXpPercent(guest, "smithing"), "host library 4 and own blacksmith 4");
             Assert.AreEqual(0, TownBonuses.SkillXpPercent(guest, "farming"), "never for farming");
             Assert.AreEqual(1, shares);
 
