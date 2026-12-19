@@ -366,6 +366,7 @@ namespace Pachari.UI
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
             SetupComfort(root);
+            SetupSteam(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
@@ -484,6 +485,7 @@ namespace Pachari.UI
             MusicPlayer.AtCamp = false;
             Unbind();
             UnbindLobby();
+            UnbindSteam();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;

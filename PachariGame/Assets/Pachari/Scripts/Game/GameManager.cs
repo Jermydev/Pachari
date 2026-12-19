@@ -36,6 +36,8 @@ namespace Pachari.Game
         private ChatSync chat;
         private VersionSync versions;
         private GameSession campAppliedTo;
+        private readonly FriendStatus friendStatus = new();
+        private PlatformAchievements platformAchievements;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
         public event Action<GameSession, OfflineReport> SessionStarted;
@@ -61,11 +63,16 @@ namespace Pachari.Game
             versions = new VersionSync(OnlineServices.Lobby);
             trade.WhyClosed = WhyCampClosed;
             OnlineServices.Registered += OnLobbyRegistered;
+            platformAchievements = new PlatformAchievements();
+            PlatformServices.Registered += OnPlatformRegistered;
+            OnPlatformRegistered();
         }
 
         private void OnDestroy()
         {
             OnlineServices.Registered -= OnLobbyRegistered;
+            PlatformServices.Registered -= OnPlatformRegistered;
+            platformAchievements?.Dispose();
             Camp?.Dispose();
             campGoals?.Dispose();
             townShare?.Dispose();
@@ -88,6 +95,15 @@ namespace Pachari.Game
             chat.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
         }
+
+        private void OnPlatformRegistered()
+        {
+            platformAchievements.Bind(PlatformServices.Current);
+            friendStatus.Bind(PlatformServices.Current);
+        }
+
+        /// <summary>The switch in Settings was used: friends see the change at once.</summary>
+        public void RefreshFriendStatus() => friendStatus.LookNow();
 
         private void OnCampChanged() => campAppliedTo = null;
 
@@ -222,6 +238,9 @@ namespace Pachari.Game
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
+            platformAchievements.SetSession(Current);
+            platformAchievements.Tick(Time.unscaledDeltaTime);
+            friendStatus.Tick(Current, Mathf.Max(0, Camp.Players.Count - 1), Time.unscaledDeltaTime);
             if (Current == null) return;
             if (inRaid) Current.Statistics.RecordPlaytime(Time.unscaledDeltaTime); // the action is paused, so its skill gets no time
             else Current.TrackOnlineTime(Time.unscaledDeltaTime);

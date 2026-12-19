@@ -43,7 +43,7 @@ namespace Pachari.Tests
             var session = GameSession.FromSave(0, pc.Load(0), null);
             for (int i = 0; i < 3; i++)
             {
-                session.AddGold(gold);
+                session.AddTestGold(gold);
                 pc.Save(0, session.ToSaveData(T0.AddHours(hour).AddMinutes(i)));
             }
         }
@@ -116,7 +116,7 @@ namespace Pachari.Tests
             var session = GameSession.FromSave(0, desk.Load(0), null);
             Cloud(laptop, desk); // the Deck wakes up and Steam brings another PC's save under the running game
             File.SetLastWriteTimeUtc(desk.PathFor(0), T0.AddDays(1));
-            session.AddGold(1);
+            session.AddTestGold(1);
             desk.Save(0, session.ToSaveData(T0.AddHours(3)));
             desk.Save(0, session.ToSaveData(T0.AddHours(4)));
             var clash = desk.FindClash(0);
@@ -208,7 +208,7 @@ namespace Pachari.Tests
         {
             NewProfileOnBoth();
             var session = GameSession.FromSave(0, desk.Load(0), null);
-            session.AddGold(7);
+            session.AddTestGold(7);
             var reader = new FileStream(desk.PathFor(0), FileMode.Open, FileAccess.Read, FileShare.Read);
             var letGo = System.Threading.Tasks.Task.Run(() => { System.Threading.Thread.Sleep(30); reader.Dispose(); });
             desk.Save(0, session.ToSaveData(T0.AddHours(2)));

@@ -19,6 +19,7 @@ namespace Pachari.Game
         private const string BackgroundMotionKey = "pachari.settings.background-motion";
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
+        private const string FriendStatusKey = "pachari.settings.friend-status";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
         private const string SmallWindowKey = "pachari.settings.small-window";
         private const string SmallWindowTopKey = "pachari.settings.small-window-top";
@@ -116,6 +117,12 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(ItemNotificationsKey, 1) == 1;
             set => PlayerPrefs.SetInt(ItemNotificationsKey, value ? 1 : 0);
+        }
+        /// <summary>Steam friends see what the player is doing.</summary>
+        public static bool FriendStatus
+        {
+            get => PlayerPrefs.GetInt(FriendStatusKey, 1) == 1;
+            set => PlayerPrefs.SetInt(FriendStatusKey, value ? 1 : 0);
         }
         /// <summary>Set once the player has confirmed "sell automatically" for the first time.</summary>
         public static bool AutoSellExplained
