@@ -2224,7 +2224,7 @@ MonoBehaviour:
         displayName: Ghelbak, the Hob Chief
         level: 12
         maximumHealth: 194
-        attackDamage: 8
+        attackDamage: 5
         armour: 4
         magicWard: 2
         attackType: 0
@@ -2293,7 +2293,7 @@ MonoBehaviour:
         displayName: Cave Troll
         level: 22
         maximumHealth: 165
-        attackDamage: 12
+        attackDamage: 6
         armour: 8
         magicWard: 1
         attackType: 0
@@ -2318,13 +2318,13 @@ MonoBehaviour:
         displayName: The Lantern Warden
         level: 25
         maximumHealth: 350
-        attackDamage: 12
+        attackDamage: 4
         armour: 4
         magicWard: 4
         attackType: 4
         weakness: 2
         resistance: 4
-        attackInterval: 3.88
+        attackInterval: 3.2
         experienceReward: 498
         boss: 1
         icon: {fileID: 2800000, guid: 4dbac75a282a40c2b8e5a5e91ef0a8a0, type: 3}
@@ -2886,13 +2886,13 @@ MonoBehaviour:
         displayName: The Hollow Sovereign
         level: 99
         maximumHealth: 8000
-        attackDamage: 100
+        attackDamage: 90
         armour: 55
-        magicWard: 85
+        magicWard: 60
         attackType: 2
         weakness: 0
         resistance: 1
-        attackInterval: 1.2
+        attackInterval: 1.5
         experienceReward: 90000
         boss: 1
         icon: {fileID: 2800000, guid: a496736f7ac141d78ed7e088d9ea1f58, type: 3}

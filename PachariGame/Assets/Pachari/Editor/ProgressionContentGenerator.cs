@@ -266,7 +266,7 @@ namespace Pachari.Editor
         {
             ("Tiny",     1,    8,  10,   3, new[] { ("mint", 1) }),
             ("Minor",    8,   10,  20,   6, new[] { ("mint", 1), ("nettle", 1) }),
-            ("Small",   16,   13,  35,  10, new[] { ("sage", 1), ("chamomile", 1) }),
+            ("Small",   15,   13,  35,  10, new[] { ("sage", 1), ("chamomile", 1) }),
             ("Medium",  25,   16,  55,  15, new[] { ("chamomile", 1), ("thyme", 1) }),
             ("Large",   35,   30,  80,  25, new[] { ("rosemary", 1), ("lavender", 1) }),
             ("Greater", 45,   60, 110,  40, new[] { ("lavender", 1), ("wolfsbane", 1) }),

@@ -72,13 +72,13 @@ namespace Pachari.Tests
             var dungeon = DungeonSimulation.Boss(db, "hollow_throne");
             UnityEngine.Random.InitState(1); // the fight alone rolls with this one
             var alone = DungeonSimulation.Alone(db, dungeon, 99, 60);
-            Assert.GreaterOrEqual(alone.WinPercent, 90, alone.ToString());
+            Assert.AreEqual(100, alone.WinPercent, alone.ToString());
             Assert.Greater(alone.PotionsEach, 20, "with a good stock of potions");
             Assert.AreEqual(0, DungeonSimulation.Alone(db, dungeon, 99, 10, potions: false).Wins, "never without potions");
             foreach (int players in new[] { 2, 4 })
             {
                 var group = DungeonSimulation.Group(db, dungeon, players, 99, 60);
-                Assert.GreaterOrEqual(group.WinPercent, alone.WinPercent - 10, $"{players} players: {group} | alone: {alone}");
+                Assert.AreEqual(100, group.WinPercent, $"{players} players: {group} | alone: {alone}");
                 Assert.LessOrEqual(group.WinMinutes / group.Wins, alone.WinMinutes / alone.Wins * 1.1, $"{players} players: {group} | alone: {alone}");
             }
         }
@@ -99,7 +99,7 @@ namespace Pachari.Tests
                 for (double t = 0; session.Combat.IsActive && t < 3600; t += .5) session.Combat.Tick(.5f);
                 if (session.Combat.DefeatedCount(dungeon.Id) > 0) wins++;
             }
-            Assert.GreaterOrEqual(wins, 7, style);
+            Assert.AreEqual(10, wins, style);
         }
 
         [Test]

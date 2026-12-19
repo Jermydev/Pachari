@@ -96,6 +96,14 @@ namespace Pachari.Skills
 
 #if UNITY_EDITOR
         public void EditorSetIcon(Texture2D art) => icon = art;
+        /// <summary>The same enemy with other blows, for one place only.</summary>
+        public CombatEnemyDefinition EditorWithBlows(int attack, float interval)
+        {
+            var copy = (CombatEnemyDefinition)MemberwiseClone();
+            copy.attackDamage = attack;
+            copy.attackInterval = interval;
+            return copy;
+        }
         public void EditorSetDrop(CombatDropDefinition entry)
         {
             drops ??= new List<CombatDropDefinition>();

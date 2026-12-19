@@ -13,27 +13,28 @@ namespace Pachari.Tests
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         [Test]
-        public void AGroupAtTheBosssLevelWinsAboutHalfItsTriesWhateverItsSize([Values(0, 1, 2, 3)] int index)
+        public void APreparedGroupAtTheBosssLevelWinsInTimeWhateverItsSize([Values(0, 1, 2, 3)] int index)
         {
             var boss = RaidCatalog.Bosses[index];
             var wins = new[] { 2, 3, 4 }.Select(players => RaidSimulation.Run(Database(), boss, players, boss.Level, 120)).ToList();
             string said = string.Join(", ", wins.Select(w => $"{w.WinPercent:0}% in {w.Minutes:0.0} min"));
             foreach (var outcome in wins)
             {
-                Assert.That(outcome.WinPercent, Is.InRange(35.0, 65.0), $"{boss.Name}: {said}");
+                // Nobody falls (FairFightTests). Only a boss that is Hardened again and again can still outlast the clock.
+                Assert.GreaterOrEqual(outcome.WinPercent, 95, $"{boss.Name}: {said}");
+                Assert.Greater(outcome.PotionsEach, 25, $"{boss.Name} is paid in potions");
                 Assert.That(outcome.Minutes, Is.InRange(10.0, 15.0), $"{boss.Name}: {said}");
             }
-            Assert.LessOrEqual(wins.Max(w => w.WinPercent) - wins.Min(w => w.WinPercent), 12, $"{boss.Name}: {said}");
         }
 
         [Test]
-        public void TenLevelsMakeAllTheDifferenceAndPotionsAreNeeded([Values(0, 1, 2, 3)] int index)
+        public void TenLevelsTooLowMostlyRunOutOfTimeAndPotionsAreNeeded([Values(0, 1, 2, 3)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
             foreach (int players in new[] { 2, 4 })
             {
-                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20).WinPercent, 5, boss.Name);
+                Assert.LessOrEqual(RaidSimulation.Run(db, boss, players, boss.Level - 10, 20).WinPercent, 30, boss.Name);
                 Assert.GreaterOrEqual(RaidSimulation.Run(db, boss, players, Math.Min(99, boss.Level + 10), 20).WinPercent, 90, boss.Name);
                 Assert.AreEqual(0, RaidSimulation.Run(db, boss, players, boss.Level, 10, RaidSimulation.Play.NoPotions).Wins, boss.Name);
             }

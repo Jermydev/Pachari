@@ -357,13 +357,13 @@ namespace Pachari.Tests
             typeof(CombatManager).GetField("playerHealth", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(combat, 9);
             var autoHeal = typeof(CombatManager).GetMethod("AutoDrinkPotions", BindingFlags.Instance | BindingFlags.NonPublic);
 
-            autoHeal.Invoke(combat, null);
+            autoHeal.Invoke(combat, new object[] { 0d });
             Assert.AreEqual(9, combat.PlayerHealth, "Banked potions must not auto-heal until this potion type is equipped.");
             Assert.AreEqual(5, inventory.Count(potion.Id));
 
             Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Potion, potion));
             Assert.AreEqual(5, inventory.Count(potion.Id), "Selecting a potion type should leave the stack in the bank.");
-            autoHeal.Invoke(combat, null);
+            autoHeal.Invoke(combat, new object[] { 0d });
             Assert.AreEqual(combat.PlayerMaximumHealth, combat.PlayerHealth);
             Assert.AreEqual(4, inventory.Count(potion.Id));
         }

@@ -87,7 +87,7 @@ namespace Pachari.Game
         /// <summary>A raid is lost after this long.</summary>
         public const float TimeLimitSeconds = 15f * 60f;
         /// <summary>The boss hits this much harder for every minute the fight lasts.</summary>
-        public const double RagePerMinute = .1;
+        public const double RagePerMinute = .03;
         /// <summary>How much a Hardened or Weary boss changes the damage it takes, and a Furious one the damage it does.</summary>
         public const double TemperStrength = .2;
 
@@ -117,22 +117,22 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
-            new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 27000, 20, 8, 8, 4.5f,
+            new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 25000, 19, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 19000, 58000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 75), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
-            new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 30, 9, 9, 4.5f,
+            new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 34, 9, 9, 4.5f,
                 new[] { Ranged, Magic, Melee }, 40000, 245000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 75), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
-            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 48, 12, 12, 4.5f,
+            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 67000, 44, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("bloodroot", 150)),
-            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 93000, 72, 15, 15, 4.5f,
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 88000, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),
@@ -179,7 +179,7 @@ namespace Pachari.Game
             else if (ForGear(item.Id) is { } gear)
             {
                 yield return $"{gear.Name} (weekend raid, level {gear.Level}) · {GearDropPercent}% chance of one of its {gear.GearIds.Count} pieces";
-                yield return $"Made on the raid page from {ShardsForGear} {gear.Name} shards";
+                yield return $"Made from {ShardsForGear} {gear.Name} shards: click the shards in your bank";
             }
         }
 

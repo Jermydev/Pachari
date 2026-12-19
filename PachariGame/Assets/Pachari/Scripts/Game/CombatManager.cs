@@ -400,7 +400,8 @@ namespace Pachari.Game
                 Changed?.Invoke();
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
-            if (potionCooldown > 0) potionCooldown = System.Math.Max(0, potionCooldown - deltaSeconds);
+            // Counted to the end of this step: below zero means that the wait ended that long before it.
+            potionCooldown = System.Math.Max(0, potionCooldown) - deltaSeconds;
             if (enemyHealth <= 0)
             {
                 if (queuedRespawnEnemy == null) return;
@@ -449,6 +450,8 @@ namespace Pachari.Game
                     }
                     continue;
                 }
+                // A wait that ended before this blow: the potion comes first. Only steps longer than a frame notice it.
+                if (potionCooldown + enemyDue < 0) AutoDrinkPotions(-potionCooldown);
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 bool avoided = TakeBlow();
@@ -460,10 +463,10 @@ namespace Pachari.Game
                     Die(CurrentEnemy.DisplayName);
                     return;
                 }
-                AutoDrinkPotions();
+                AutoDrinkPotions(enemyDue);
             }
             // The cooldown may end while health is still low and no blow lands: drink then too.
-            if (IsActive && playerHealth > 0) AutoDrinkPotions();
+            if (IsActive && playerHealth > 0 && potionCooldown <= 0) AutoDrinkPotions(-potionCooldown);
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
             if (playerBlows + enemyBlows > 0) Changed?.Invoke();
         }
@@ -604,26 +607,29 @@ namespace Pachari.Game
                 && (style != "magic" || weapon.EquipmentSkillId == "magic");
         }
 
-        private void AutoDrinkPotions()
+        /// <param name="secondsAgo">How long before the end of this step it is. Away from the game a step is two seconds, and the
+        /// wait between two potions has to be as long there as it is live.</param>
+        private void AutoDrinkPotions(double secondsAgo)
         {
-            if (potionCooldown > 0 || playerHealth <= 0 || playerHealth > AutoPotionHealth) return;
-            DrinkOne();
+            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > AutoPotionHealth) return;
+            if (DrinkOne()) potionCooldown -= System.Math.Max(0, secondsAgo);
         }
 
         /// <summary>One potion per drink, then a short wait: a weak potion can't keep up with a hard hitter.</summary>
-        private void DrinkOne()
+        private bool DrinkOne()
         {
-            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return;
+            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return false;
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
-            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
+            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
             int spare = UpgradeSum("defence", UpgradeKind.PotionSave);
-            if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
+            if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return false;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
             Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
+            return true;
         }
 
         /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>

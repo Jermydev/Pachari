@@ -48,6 +48,10 @@ namespace Pachari.Game
         /// <summary>The level its enemies have: what a player of that level meets about where they get stuck. 99 from floor 43 on.</summary>
         public static int LevelOf(int floor) => Math.Min(XpTable.MaxLevel, 48 + floor * 6 / 5);
 
+        /// <summary>Up to this floor a prepared player of this level cannot fall (FairFightTests). Above it the blows grow past
+        /// what armour and potions can hold, as they have to in a tower without an end.</summary>
+        public static int FairFloor(int level) => Math.Max(0, (level - 55) * 3 / 4);
+
         public static int HealthOf(int floor) => (int)Math.Min(1e9,
             Math.Round(FirstHealth * Math.Pow(HealthGrowth, floor - 1) * (IsBossFloor(floor) ? BossHealth : 1)));
 

@@ -230,6 +230,16 @@ namespace Pachari.Editor
                 Beast("star_sentinel", "Astral Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
                 Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "worldheart_bar"));
 
+            // Blows that fit the level of the dungeon, where the enemy itself is for a higher one. With the best potion and
+            // decent armour of the dungeon's level nobody may fall, not even when every blow lands (FairFightTests).
+            var blows = new Dictionary<(string dungeon, string enemy), (int attack, float interval)>
+            {
+                [("hobgoblin_camp", "hobgoblin_chief")] = (5, 3.7f),
+                [("sunken_mine", "cave_troll")] = (6, 3.5f),
+                [("sunken_mine", "geode_warden")] = (4, 3.2f),
+            };
+            CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
+                blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
             var dungeons = new List<DungeonDefinition>();
             void Vault(string id, string title, string bossId, string bossName, int level, CombatDamageType type,
                 CombatDamageType weak, string common, string supply, string uncommon, string rare, ItemDefinition relic)
@@ -237,8 +247,8 @@ namespace Pachari.Editor
                 var original = db.Dungeons.Single(d => d.Id == id);
                 var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
                 var waves = original.Waves.Take(original.Waves.Count - 1)
-                    .Select(w => new DungeonWaveDefinition(foes[w.Enemy.Id], w.Count)).ToList();
-                waves.Add(new DungeonWaveDefinition(boss, 1));
+                    .Select(w => new DungeonWaveDefinition(Fitted(id, foes[w.Enemy.Id]), w.Count)).ToList();
+                waves.Add(new DungeonWaveDefinition(Fitted(id, boss), 1));
                 var chest = Make(id + "_chest", title, 0);
                 var drops = new[] { new CombatDropDefinition(items[common], 46, 4, 9),
                     new CombatDropDefinition(items[supply], 30, 3, 6), new CombatDropDefinition(items[uncommon], 16, 2, 4),

@@ -23,13 +23,12 @@ namespace Pachari.Editor
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
         private const string FrontierArt = "Assets/Pachari/Resources/Pachari/Frontier";
 
-        // Boss numbers, measured with the playtest tool at 100 fights each (level 99 fighter, divine potions).
-        // The first version (147 attack every 3.45 seconds) was a cliff: one hit was often more than the auto-potion line (200 life),
-        // so one point of attack moved melee from 75% to 10%. Now it makes smaller hits (about 160 each, every 1.2 seconds).
-        // It is weak to melee and resists ranged. Full level 95 crafted set with the diamond necklace (300 fights each):
-        // melee 49%, archer 49%, mage 57%. Level 90 gear: melee 8%, archer 19%, mage 29%.
-        public static int BossHealth = 8000, BossAttack = 100, BossArmour = 55, BossWard = 85;
-        public static float BossInterval = 1.2f;
+        // Boss numbers. It hits as hard and as often as the rule for every fight allows (FairFightTests): with divine potions
+        // and armour of level 90 nobody falls, whatever the luck, and what it costs is potions. At level 99 in the best crafted
+        // gear a knight drinks about 31, an archer 71 and a mage 95; with a weapon of level 30 about half as many more.
+        // It is weak to melee and resists ranged.
+        public static int BossHealth = 8000, BossAttack = 90, BossArmour = 55, BossWard = 60;
+        public static float BossInterval = 1.5f;
         public static CombatDamageType BossType = CombatDamageType.Magic, BossWeakness = CombatDamageType.Melee, BossResistance = CombatDamageType.Ranged;
 
         [MenuItem("Pachari/Generate Act 4 Content")]

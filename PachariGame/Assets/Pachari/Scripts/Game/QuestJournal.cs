@@ -424,9 +424,9 @@ namespace Pachari.Game
                 "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 21,
                 targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }));
             Add(new QuestDefinition("quest.act2.potions-for-the-watch", "Bottles Before Battle",
-                "Brew 12 small health potions for the frontier watch. You need Alchemy level 16 to brew them. Every bottle is counted as it leaves the bench.",
+                "Brew 12 small health potions for the frontier watch. You need Alchemy level 15 to brew them. Every bottle is counted as it leaves the bench.",
                 QuestObjectiveKind.ItemProduced, null, 12, 350, "alchemy", 2500, 2, act2, act2, 4,
-                "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 16,
+                "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 15,
                 targetItemId: "small_health_potion", itemRewards: new[] { R(8, "small_health_potion") }));
             Add(new QuestDefinition("quest.act2.clear-the-highway", "Clear the High Road",
                 "Defeat 35 enemies along the highway so the supply wagons can reach the outpost.",
