@@ -36,6 +36,19 @@ namespace Pachari.Tests
             }
         }
 
+        [Test]
+        public void CookingAFishNeitherWastesItNorPrintsGold()
+        {
+            foreach (var fish in new[] { "minnow", "trout", "bass", "salmon", "pike", "tuna", "swordfish" })
+                Assert.GreaterOrEqual(database.FindItem("cooked_" + fish).BaseValue, database.FindItem("raw_" + fish).BaseValue, fish);
+            foreach (var action in database.Get("cooking").Actions.Where(a => a != null && a.Ingredients.Any(i => i.IsAnyFish)))
+            {
+                int tier = action.Ingredients.First(i => i.IsAnyFish).fishTier;
+                double fish = database.FishOfTier(tier).Average(f => f.BaseValue), fillets = action.Item.BaseValue * action.Quantity;
+                Assert.That(fillets, Is.InRange(fish, fish * 1.35), $"{action.Id}: fillets sell for {fillets}g, the fish for {fish:0.0}g");
+            }
+        }
+
         private static bool IsWeaponOrArmour(ItemDefinition item) => item != null && item.IsEquipment && CombatSkills.Contains(item.EquipmentSkillId)
             && item.EquipmentSlot is EquipmentSlot.Helmet or EquipmentSlot.Chest or EquipmentSlot.Legs or EquipmentSlot.Boots or EquipmentSlot.Tool;
 

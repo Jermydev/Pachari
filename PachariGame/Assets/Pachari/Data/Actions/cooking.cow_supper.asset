@@ -23,10 +23,21 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: d68af558109246f4ba263cf4f8bedced, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: c2d46c4357fc1d646889a49087fb30fa, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Hearth Meals
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

@@ -106,6 +106,9 @@ namespace Pachari.Editor
         };
         private static readonly Dictionary<string, int> FishLevel = Fish.ToDictionary(f => f.id, f => f.level);
 
+        /// <summary>The Fishing level a fish belongs to, or 0 for an item that is not one of the fish.</summary>
+        public static int FishLevelOf(string itemId) => itemId != null && FishLevel.TryGetValue(itemId, out var level) ? level : 0;
+
         // --- Waters and spots ---------------------------------------------------------------------
 
         // Twelve waters, each with two spots. The rods form a chain: rod N fishes water N's shallows and

@@ -13,6 +13,7 @@ namespace Pachari.Editor
     public static partial class ProgressionContentGenerator
     {
         private const string ItemsRoot = "Assets/Pachari/Data/Items";
+        private static readonly string[] CropIds = { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin", "silverbeet", "emberroot", "frostmelon", "duskberry", "dawnfruit" };
         private const string ActionsRoot = "Assets/Pachari/Data/Actions";
         private const string GearRoot = "Assets/Pachari/Data/Equipment";
         private const string BackdropRoot = "Assets/Pachari/Art/SkillBackdrops";
@@ -108,6 +109,7 @@ namespace Pachari.Editor
             Add(smith, "smithing.iron_pickaxe", "Forge Iron Pickaxe", 8, 12, 48, pick, new[] { new RecipeIngredient(bars, 3) });
             Add(smith, "smithing.iron_hatchet", "Forge Iron Hatchet", 8, 12, 48, hatchet, new[] { new RecipeIngredient(bars, 3) });
 
+
             var farming = skills["farming"];
             var wheatSeed = Item("wheat_seed", "Wheat Seeds"); var wheat = Item("wheat", "Wheat", 2);
             var potatoSeed = Item("potato_seed", "Potato Seeds"); var potato = Item("potato", "Potato", 3);
@@ -115,23 +117,39 @@ namespace Pachari.Editor
             var cabbageSeed = Item("cabbage_seed", "Cabbage Seeds"); var cabbage = Item("cabbage", "Cabbage", 5);
             var cornSeed = Item("corn_seed", "Corn Seeds"); var corn = Item("corn", "Corn", 7);
             var pumpkinSeed = Item("pumpkin_seed", "Pumpkin Seeds"); var pumpkin = Item("pumpkin", "Pumpkin", 10);
+            // Five crops past level 50. Their icons are TEMP placeholders (see TempArt).
+            var silverbeetSeed = Item("silverbeet_seed", "Silverbeet Seeds"); var silverbeet = Item("silverbeet", "Silverbeet", 14);
+            var emberrootSeed = Item("emberroot_seed", "Emberroot Seeds"); var emberroot = Item("emberroot", "Emberroot", 18);
+            var frostmelonSeed = Item("frostmelon_seed", "Frostmelon Seeds"); var frostmelon = Item("frostmelon", "Frostmelon", 24);
+            var duskberrySeed = Item("duskberry_seed", "Duskberry Seeds"); var duskberry = Item("duskberry", "Duskberry", 30);
+            var dawnfruitSeed = Item("dawnfruit_seed", "Dawnfruit Seeds"); var dawnfruit = Item("dawnfruit", "Dawnfruit", 38);
+            // Crop XP comes from an XP per hour per plot that grows with the level, so a player who keeps every open
+            // plot planted reaches Farming 5 in about 8 hours, 10 in a day, 50 in two weeks and 99 in about 90 days
+            // (FarmingTests checks this). Growth is short early and long late.
             farming.EditorSetCrops(new[]
             {
-                new FarmingCropDefinition("wheat", "Wheat", 1, 1f, 12, 3, 1, wheatSeed, wheat),
-                new FarmingCropDefinition("potato", "Potato", 1, 2f, 20, 4, 1, potatoSeed, potato),
-                new FarmingCropDefinition("carrot", "Carrot", 10, 3f, 35, 4, 1, carrotSeed, carrot),
-                new FarmingCropDefinition("cabbage", "Cabbage", 20, 4f, 50, 5, 1, cabbageSeed, cabbage),
-                new FarmingCropDefinition("corn", "Corn", 35, 6f, 80, 6, 1, cornSeed, corn),
-                new FarmingCropDefinition("pumpkin", "Pumpkin", 50, 8f, 120, 8, 1, pumpkinSeed, pumpkin),
+                new FarmingCropDefinition("wheat", "Wheat", 1, 0.5f, 50, 5, 1, wheatSeed, wheat),
+                new FarmingCropDefinition("potato", "Potato", 1, 1f, 150, 5, 1, potatoSeed, potato),
+                new FarmingCropDefinition("carrot", "Carrot", 10, 1.5f, 420, 5, 1, carrotSeed, carrot),
+                new FarmingCropDefinition("cabbage", "Cabbage", 20, 2f, 1130, 5, 1, cabbageSeed, cabbage),
+                new FarmingCropDefinition("corn", "Corn", 35, 3f, 4860, 6, 1, cornSeed, corn),
+                new FarmingCropDefinition("pumpkin", "Pumpkin", 50, 4f, 18500, 8, 1, pumpkinSeed, pumpkin),
+                new FarmingCropDefinition("silverbeet", "Silverbeet", 60, 6f, 92000, 8, 1, silverbeetSeed, silverbeet),
+                new FarmingCropDefinition("emberroot", "Emberroot", 70, 8f, 408000, 8, 1, emberrootSeed, emberroot),
+                new FarmingCropDefinition("frostmelon", "Frostmelon", 80, 10f, 1700000, 10, 1, frostmelonSeed, frostmelon),
+                new FarmingCropDefinition("duskberry", "Duskberry", 90, 12f, 6750000, 10, 1, duskberrySeed, duskberry),
+                new FarmingCropDefinition("dawnfruit", "Dawnfruit", 95, 16f, 16400000, 12, 1, dawnfruitSeed, dawnfruit),
             });
 
             var cooking = skills["cooking"];
             string[] fishIds = { "raw_minnow", "raw_trout", "raw_bass", "raw_salmon", "raw_pike", "raw_tuna", "raw_swordfish" };
             string[] fishNames = { "Minnow", "Trout", "Bass", "Salmon", "Pike", "Tuna", "Swordfish" };
+            // A cooked fish sells for a little more than the raw one.
+            int[] cookedValues = { 3, 4, 8, 15, 24, 42, 72 };
             var fishItems = fishIds.Select((id, i) => Item(id, $"Raw {fishNames[i]}")).ToArray();
             for (int i = 0; i < fishItems.Length; i++)
             {
-                var cooked = Item($"cooked_{Slug(fishNames[i])}", $"Cooked {fishNames[i]}", 3 + i * 2);
+                var cooked = Item($"cooked_{Slug(fishNames[i])}", $"Cooked {fishNames[i]}", cookedValues[i]);
                 Add(cooking, $"cooking.cook_{Slug(fishNames[i])}", $"Cook {fishNames[i]}", new[] { 1, 10, 20, 35, 50, 65, 80 }[i],
                     4 + i * 0.7f, 16 + i * 8, cooked, new[] { new RecipeIngredient(fishItems[i], 1) });
             }
@@ -439,6 +457,7 @@ namespace Pachari.Editor
         private static void EnsureItemIcon(ItemDefinition item)
         {
             if (item == null || item.Icon != null) return;
+            if (TempArt.Wants(item.Id)) { TempArt.Ensure(item); return; }
             EnsureFolder(IconRoot);
             string path = $"{IconRoot}/item_{Slug(item.Id)}.png";
             if (!File.Exists(Path.GetFullPath(path)))
@@ -471,7 +490,7 @@ namespace Pachari.Editor
             var pixels = Enumerable.Repeat(clear, size * size).ToArray();
             Color dark = C(29, 31, 38), light = C(224, 211, 168), mid = C(142, 102, 63), accent = C(96, 156, 123);
             bool fish = id.Contains("fish") || id.StartsWith("raw_") || id.StartsWith("cooked_");
-            bool crop = id.Contains("seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id);
+            bool crop = id.Contains("seed") || CropIds.Contains(id);
             bool mineral = id.Contains("ore") || id.Contains("bar") || id.Contains("shard") || id.Contains("sigil");
             bool projectile = id.Contains("arrow") || id.Contains("bolt");
             bool heartyFood = new[] { "pie", "stew", "chowder", "roast", "banquet", "medley", "pasty" }.Any(id.Contains);
@@ -533,7 +552,7 @@ namespace Pachari.Editor
         {
             if (IsRetired(id)) throw new System.ArgumentException($"{id} was retired (RetiredItems).");
             if (index.TryGetValue(id, out var existing)) return existing;
-            string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : id.EndsWith("_seed") || new[] { "wheat", "potato", "carrot", "cabbage", "corn", "pumpkin" }.Contains(id) ? $"{ItemsRoot}/Farming" : $"{ItemsRoot}/Crafted";
+            string folder = id.StartsWith("raw_") ? $"{ItemsRoot}/Fishing" : id.EndsWith("_ore") || id == "coal" ? $"{ItemsRoot}/Mining" : id.EndsWith("_logs") ? $"{ItemsRoot}/Woodcutting" : id == "mint" || id == "lavender" || id == "moonpetal" ? $"{ItemsRoot}/Herbalism" : id.EndsWith("_seed") || CropIds.Contains(id) ? $"{ItemsRoot}/Farming" : $"{ItemsRoot}/Crafted";
             EnsureFolder(folder);
             string path = $"{folder}/{name}.asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);

@@ -79,7 +79,7 @@ namespace Pachari.UI
         private VisualElement bankRow;
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
-        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus;
+        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus, questCountLabel;
         private Button questActiveButton, questAllButton, questCompletedButton;
         private QuestJournalView questViewMode = QuestJournalView.Active;
         private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton, debugAddGoldButton;
@@ -226,6 +226,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public Label Have;
             public string ItemId;
+            public int FishTier;    // above 0: any raw fish of this tier counts (ItemId is only the one drawn)
             public int Quantity;
             public string Tooltip;
             public bool IsDrop;     // something the action gives, never "missing"
@@ -315,6 +316,7 @@ namespace Pachari.UI
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
+            questCountLabel = root.Q<Label>("quest-count");
             questActiveButton = root.Q<Button>("quest-tab-active");
             questAllButton = root.Q<Button>("quest-tab-all");
             questCompletedButton = root.Q<Button>("quest-tab-completed");
@@ -1482,7 +1484,7 @@ namespace Pachari.UI
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(ingredient.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
-                var amount = new Label($"{ingredient.quantity} × {ingredient.item.DisplayName}");
+                var amount = new Label($"{ingredient.quantity} × {ingredient.DisplayName}");
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
                 have.AddToClassList("action-card__need-have");
@@ -1491,8 +1493,8 @@ namespace Pachari.UI
                 row.Add(BankPill(have));
                 RegisterItemTooltip(row, ingredient.item);
                 materials.Add(row);
-                needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, Quantity = ingredient.quantity,
-                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.item.DisplayName}" });
+                needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, FishTier = ingredient.fishTier, Quantity = ingredient.quantity,
+                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.DisplayName}" });
             }
 
             // What one action gives besides its item, such as a hunt's meat and feathers, in the same
@@ -1657,8 +1659,8 @@ namespace Pachari.UI
             foreach (var ingredient in action.Ingredients)
             {
                 if (ingredient.item == null) continue;
-                string amount = includeCounts ? $"{inventory.Count(ingredient.item.Id)}/{ingredient.quantity}" : $"{ingredient.quantity}";
-                parts.Add($"{amount} {ingredient.item.DisplayName}");
+                string amount = includeCounts ? $"{(database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id))}/{ingredient.quantity}" : $"{ingredient.quantity}";
+                parts.Add($"{amount} {ingredient.DisplayName}");
             }
             return parts.Count == 0 ? "no materials" : string.Join(" + ", parts);
         }
@@ -1706,7 +1708,7 @@ namespace Pachari.UI
                 card.Materials.style.display = card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
                 foreach (var need in card.Needs)
                 {
-                    long have = inventory.Count(need.ItemId);
+                    long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
                     need.Have.text = $"{have:N0} in bank";
                     need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";

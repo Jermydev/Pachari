@@ -290,7 +290,7 @@ namespace Pachari.UI
                 lines.Add($"Use it for a {database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId} boost.");
             if (item.IsChest && item.Description.IndexOf("bank", StringComparison.OrdinalIgnoreCase) < 0) lines.Add("Open it in the bank.");
             bool isMaterial = database != null && database.Skills.Where(s => s != null).Any(s =>
-                s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.item == item)) ||
+                s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
             if (isMaterial) lines.Add("Material: used in the skills listed under Used in.");
             else if (!item.IsChest && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))

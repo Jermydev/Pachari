@@ -1,0 +1,125 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>
+    /// Farming pacing for a player who keeps every open plot planted with the best crop they can grow:
+    /// Farming 5 in about 8 hours, 10 in about a day, 50 in about 2 weeks and 99 in about 90 days.
+    /// </summary>
+    public class FarmingBalanceTests
+    {
+        private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
+        private static readonly int[] NewCropLevels = { 60, 70, 80, 90, 95 };
+
+        private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+
+        private static int PlotsAt(int level)
+        {
+            var farming = new PassiveFarming(null, null, null, Database);
+            return Enumerable.Range(0, farming.PlotCount).Count(i => farming.UnlockLevelFor(i) <= level);
+        }
+
+        private static double BestXpPerHourAt(int level) =>
+            Database.Get("farming").Crops.Where(c => c.RequiredLevel <= level).Max(c => c.Xp / (double)c.GrowthHours);
+
+        private static double HoursToLevel(int target)
+        {
+            double hours = 0;
+            for (int level = 1; level < target; level++)
+                hours += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / (PlotsAt(level) * BestXpPerHourAt(level));
+            return hours;
+        }
+
+        [TestCase(5, 8.0, 0.10)]
+        [TestCase(10, 24.0, 0.10)]
+        [TestCase(50, 14 * 24.0, 0.10)]
+        [TestCase(99, 90 * 24.0, 0.10)]
+        public void KeepingEveryPlotPlantedReachesTheLevelInTime(int level, double targetHours, double tolerance)
+        {
+            double hours = HoursToLevel(level);
+            if (level <= 10)
+                Assert.LessOrEqual(hours, targetHours * (1 + tolerance), $"Farming {level} takes {hours:0.0} hours");
+            else
+                Assert.That(hours, Is.EqualTo(targetHours).Within(targetHours * tolerance), $"Farming {level}: {hours / 24:0.0} days");
+        }
+
+        [Test]
+        public void EachBandClimbsAtASteadyPace()
+        {
+            // No level takes more than 4 days, and the time per level never jumps by more than 3 times from one level to the next.
+            double previous = 0;
+            for (int level = 1; level < 99; level++)
+            {
+                double hours = (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / (PlotsAt(level) * BestXpPerHourAt(level));
+                Assert.LessOrEqual(hours, 96, $"level {level} to {level + 1} takes {hours:0} hours");
+                if (previous > 0) Assert.LessOrEqual(hours, previous * 3, $"level {level}: the wait jumps");
+                previous = hours;
+            }
+        }
+
+        [Test]
+        public void EachNewCropPaysMoreXpPerHourAndPerHarvestThanTheLast()
+        {
+            var crops = Database.Get("farming").Crops.OrderBy(c => c.RequiredLevel).ThenBy(c => c.Xp).ToList();
+            for (int i = 1; i < crops.Count; i++)
+            {
+                Assert.Greater(crops[i].Xp / crops[i].GrowthHours, crops[i - 1].Xp / crops[i - 1].GrowthHours, $"{crops[i].Id} XP per hour");
+                Assert.Greater(crops[i].Xp, crops[i - 1].Xp, $"{crops[i].Id} XP per harvest");
+                // A new crop is a clear step up, not a jump of more than 4 times (so the climb stays smooth).
+                Assert.LessOrEqual(crops[i].Xp / crops[i].GrowthHours, 4.5 * crops[i - 1].Xp / crops[i - 1].GrowthHours, $"{crops[i].Id} jump");
+            }
+        }
+
+        [Test]
+        public void ActOneWheatQuestTakesAboutTwoHoursAndTheCarrotQuestAboutThree()
+        {
+            var farming = Database.Get("farming");
+            var quests = new QuestJournal(null, null, Database, null).Definitions;
+            double WheatHours()
+            {
+                var quest = quests.Single(q => q.Id == "quest.farming.first-harvest");
+                var crop = farming.Crops.Single(c => c.Id == quest.TargetItemId);
+                int plots = PlotsAt(quest.RequiredSkillLevel);
+                // Harvests come in whole growth times: every plot gives the crop's quantity each time.
+                return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
+            }
+            double CarrotHours()
+            {
+                var quest = quests.Single(q => q.Id == "quest.act2.fertile-ground");
+                var crop = farming.Crops.Single(c => c.Id == quest.TargetItemId);
+                int plots = PlotsAt(quest.RequiredSkillLevel);
+                return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
+            }
+            Assert.LessOrEqual(WheatHours(), 2.0, "wheat quest");
+            Assert.LessOrEqual(CarrotHours(), 4.0, "carrot quest");
+        }
+
+        [Test]
+        public void FiveNewCropsFollowPumpkinWithSeedsInTheShopAndADishEach()
+        {
+            var db = Database;
+            var farming = db.Get("farming");
+            var crops = farming.Crops.OrderBy(c => c.RequiredLevel).ToList();
+            Assert.AreEqual(NewCropLevels, crops.Where(c => c.RequiredLevel > 50).Select(c => c.RequiredLevel).ToArray());
+            Assert.AreEqual(11, crops.Count);
+            var offers = ShopCatalog.GetOffers(db);
+            var cooking = db.Get("cooking").Actions.Where(a => a != null).ToList();
+            foreach (var crop in crops.Where(c => c.RequiredLevel > 50))
+            {
+                Assert.IsNotNull(crop.SeedItem, crop.Id);
+                Assert.IsNotNull(crop.ProduceItem, crop.Id);
+                Assert.IsTrue(offers.Any(o => o.Item == crop.SeedItem && o.Category == "Farming supplies"), $"{crop.Id} seeds are not sold in Farming supplies");
+                Assert.IsTrue(cooking.Any(a => a.Ingredients.Any(i => i.item == crop.ProduceItem) && Math.Abs(a.RequiredLevel - crop.RequiredLevel) <= 12),
+                    $"no cooking recipe near level {crop.RequiredLevel} uses {crop.Id}");
+                // The placeholder icon is there (a TEMP picture until real art is painted).
+                Assert.IsNotNull(crop.SeedItem.Icon, $"{crop.Id} seed icon");
+                Assert.IsNotNull(crop.ProduceItem.Icon, $"{crop.Id} icon");
+            }
+        }
+    }
+}

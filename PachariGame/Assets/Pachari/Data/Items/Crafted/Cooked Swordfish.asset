@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cooked Swordfish
   rarity: 
   description: 
-  baseValue: 11
+  baseValue: 72
   icon: {fileID: 2800000, guid: 466ea210ddaf00340aad2d108fe6b123, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
@@ -25,10 +25,19 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
-  healingAmount: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  filletTier: 0
+  healingAmount: 221
   skillBuffSkillId: melee
   skillBuffXpPercent: 7
   skillBuffActionSpeedPercent: 2
   skillBuffDurationSeconds: 480
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

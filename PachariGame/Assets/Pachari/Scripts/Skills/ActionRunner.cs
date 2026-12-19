@@ -177,11 +177,21 @@ namespace Pachari.Skills
             }
             return newSlots <= inventory.Capacity - inventory.UsedSlots;
         }
+        /// <summary>How many of an ingredient the bank holds: for "any fish", all the fish of that tier together.</summary>
+        private long Have(RecipeIngredient ingredient) =>
+            ingredient.fishTier > 0 && database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id);
+
+        private void TakeIngredient(RecipeIngredient ingredient, long amount, System.Action<string, long> taken)
+        {
+            if (ingredient.fishTier > 0 && database != null) database.TryTake(inventory, ingredient, amount, taken);
+            else if (inventory.TryRemove(ingredient.item.Id, amount)) taken(ingredient.item.Id, amount);
+        }
+
         public bool HasMaterials(SkillAction action)
         {
             if (action == null) return false;
             foreach (var ingredient in action.Ingredients)
-                if (ingredient.item == null || inventory.Count(ingredient.item.Id) < Mathf.Max(1, ingredient.quantity)) return false;
+                if (ingredient.item == null || Have(ingredient) < Mathf.Max(1, ingredient.quantity)) return false;
             return true;
         }
 
@@ -248,7 +258,7 @@ namespace Pachari.Skills
             long completions = (long)System.Math.Floor(Elapsed / duration);
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null)
-                    completions = System.Math.Min(completions, inventory.Count(ingredient.item.Id) / System.Math.Max(1, ingredient.quantity));
+                    completions = System.Math.Min(completions, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
             if (action.CatchesFromTool) return TickCatches(action, completions, duration);
 
@@ -258,8 +268,7 @@ namespace Pachari.Skills
                 if (ingredient.item != null)
                 {
                     long consumed = completions * System.Math.Max(1, ingredient.quantity);
-                    if (inventory.TryRemove(ingredient.item.Id, consumed))
-                        AddConsumed(resourceDeltas, ingredient.item.Id, consumed);
+                    TakeIngredient(ingredient, consumed, (id, count) => AddConsumed(resourceDeltas, id, count));
                 }
 
             skills.AddXp(action.Skill.Id, ExperienceForReward(action, completions));

@@ -142,6 +142,9 @@ namespace Pachari.UI
                 _ => journal.GetActiveOrAvailable()
             };
             var quests = visible.ToList();
+            // The Active tab also shows the next sealed contract, so a player always sees what to work toward.
+            if (questViewMode == QuestJournalView.Active && journal.GetNextLocked() is { } nextLocked) quests.Add(nextLocked);
+            if (questCountLabel != null) questCountLabel.text = $"{journal.ActiveCount} active";
             if (questBoardStatus != null)
             {
                 string prefix = questViewMode == QuestJournalView.All ? "Every contract is recorded here, including sealed act chapters. "

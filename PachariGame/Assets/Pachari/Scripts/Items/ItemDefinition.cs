@@ -86,6 +86,9 @@ namespace Pachari.Items
         [Header("Ammo (optional, for the Ammo slot)")]
         [Tooltip("Extra damage on each shot while this ammo is loaded, in percent.")]
         [SerializeField, Range(0, 50)] private int ammoDamagePercent;
+        [Header("Fillets")]
+        [Tooltip("A raw fish with no recipe of its own: 1 common, 2 fine, 3 prized. A fillet recipe accepts any fish of its tier. 0 for everything else.")]
+        [SerializeField, Range(0, 3)] private int filletTier;
         [Header("Consumable effects")]
         [SerializeField, Min(0)] private int healingAmount;
         [SerializeField] private string skillBuffSkillId;
@@ -177,6 +180,7 @@ namespace Pachari.Items
             }
         }
         public int HealingAmount => Mathf.Max(0, healingAmount);
+        public int FilletTier => Mathf.Clamp(filletTier, 0, 3);
         public string SkillBuffSkillId => skillBuffSkillId ?? "";
         public int SkillBuffXpPercent => Mathf.Max(0, skillBuffXpPercent);
         public int SkillBuffActionSpeedPercent => Mathf.Max(0, skillBuffActionSpeedPercent);
@@ -264,6 +268,7 @@ namespace Pachari.Items
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);
+        public void EditorSetFilletTier(int tier) => filletTier = Mathf.Clamp(tier, 0, 3);
         public void EditorSetRequiredSkillLevel(int level) => requiredSkillLevel = Mathf.Clamp(level, 1, XpTable.MaxLevel);
         public void EditorSetSkillBuff(string skillId, int xpPercent, int actionSpeedPercent, int durationSeconds)
         {
