@@ -10,22 +10,22 @@ namespace Pachari.UI
     /// <summary>The shop pages that gold is for: which tabs there are, when they are redrawn, and the bank space page.</summary>
     public partial class MainScreenController
     {
-        private const string BankSpaceCategory = "Bank space";
+        private const string BankSpaceCategory = ShopTabs.BankSpaceKey;
         private static readonly int[] SlotPacks = { 1, 5, 10 };
         private Button bankMoreButton;
         private string goldShopKey;
         private string slotsAskedOn; // the button that waits for its second click
         private IVisualElementScheduledItem slotsAskEnds;
 
-        private bool IsGoldShopPage => shopSelectedCategory is UpgradesCategory or BankSpaceCategory or OutfitsCategory;
+        private bool IsGoldShopPage => shopSelectedCategory != ShopTabs.PotionsKey; // the potion tab alone is an ordinary list
 
         /// <summary>Fills the list for one of these pages; false for an ordinary shop tab.</summary>
         private bool AddGoldShopPage()
         {
             if (!IsGoldShopPage) return false;
-            if (shopSelectedCategory == UpgradesCategory) AddToolUpgradeRows();
-            else if (shopSelectedCategory == BankSpaceCategory) AddBankSpaceRows();
-            else AddOutfitRows();
+            if (shopSelectedCategory == BankSpaceCategory) AddBankSpaceRows();
+            else if (shopSelectedCategory == OutfitsCategory) AddOutfitRows();
+            else if (SelectedShopTab is { } tab) AddSkillShopPage(tab);
             goldShopKey = GoldShopKey();
             return true;
         }
@@ -51,16 +51,19 @@ namespace Pachari.UI
                 foreach (int pack in SlotPacks) key.Append(currentSession.Gold >= currentSession.BankSlotPrice(pack) ? 'y' : 'n');
                 return key.Append(slotsAskedOn).ToString();
             }
-            key.Append('/').Append(upgradeSkillId).Append('/').Append(currentSession.Tools.OwnedCount).Append('/').Append(currentSession.Tools.PotionLimitLess);
+            key.Append('/').Append(currentSession.Tools.OwnedCount).Append('/').Append(currentSession.Tools.PotionLimitLess);
             key.Append(GoldUsesKey(GoldUses.For(currentSession, database)));
             foreach (var upgrade in ToolUpgrades.All(database))
             {
                 if (currentSession.Tools.Owns(upgrade.Id)) continue;
-                bool shown = upgrade.SkillId == upgradeSkillId;
+                bool shown = ShopTabs.KeyFor(upgrade) == shopSelectedCategory;
                 key.Append(currentSession.Gold >= upgrade.GoldCost && currentSession.UpgradeLevel(upgrade) >= upgrade.RequiredLevel ? 'y' : 'n');
                 if (shown) key.Append(currentSession.UpgradeLevel(upgrade));
                 foreach (var cost in upgrade.Materials) key.Append(shown ? inventory.Count(cost.ItemId) : inventory.Count(cost.ItemId) >= cost.Count ? 1 : 0).Append(',');
             }
+            // Gear and seeds: whether each can be bought, is owned, or the bank is full.
+            foreach (var tab in ShopTabs.All(database).Where(t => t.IsSkill))
+                foreach (var offer in tab.Gear.Concat(tab.Seeds)) key.Append(OfferState(offer));
             return key.ToString();
         }
 

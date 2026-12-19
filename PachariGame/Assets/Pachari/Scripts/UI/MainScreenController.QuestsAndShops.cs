@@ -292,93 +292,14 @@ namespace Pachari.UI
         {
             if (shopList == null || shopCategories == null || database == null || currentSession == null) return;
             shopGold.text = currentSession.Gold.ToString("N0");
-            var offers = ShopCatalog.GetOffers(database).Where(offer => offer?.Item != null).ToList();
-            var categories = offers.Select(offer => offer.Category)
-                .Where(category => !string.IsNullOrWhiteSpace(category))
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-
-            categories.InsertRange(0, new[] { UpgradesCategory, BankSpaceCategory, OutfitsCategory });
-            if (!categories.Contains(shopSelectedCategory, StringComparer.Ordinal))
-            {
-                shopSelectedCategory = categories.Contains(shopPreferredCategory, StringComparer.Ordinal)
-                    ? shopPreferredCategory
-                    : categories.FirstOrDefault();
-            }
-
-            shopCategories.Clear();
-            foreach (var categoryName in categories)
-            {
-                var categoryButton = new Button(() =>
-                {
-                    shopSelectedCategory = categoryName;
-                    shopPreferredCategory = null;
-                    RefreshShopView();
-                }) { text = categoryName };
-                categoryButton.AddToClassList("shop-category");
-                if (string.Equals(categoryName, shopSelectedCategory, StringComparison.Ordinal))
-                    categoryButton.AddToClassList("shop-category--selected");
-                shopCategories.Add(categoryButton);
-            }
+            var tabs = ShopTabs.All(database);
+            if (tabs.Count == 0) return;
+            if (!tabs.Any(tab => tab.Key == shopSelectedCategory)) shopSelectedCategory = tabs[0].Key;
+            DrawShopTabs(tabs);
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
-            foreach (var offer in offers.Where(offer => string.Equals(offer.Category, shopSelectedCategory, StringComparison.Ordinal)))
-            {
-                var row = new VisualElement();
-                row.AddToClassList("shop-offer");
-                if (offer.Item.Icon != null)
-                {
-                    var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    icon.AddToClassList("shop-offer__icon");
-                    row.Add(icon);
-                }
-                else
-                {
-                    var icon = new Label(offer.Item.IsEquipment ? "✦" : "•");
-                    icon.AddToClassList("shop-offer__placeholder");
-                    row.Add(icon);
-                }
-                var body = new VisualElement();
-                body.AddToClassList("shop-offer__body");
-                var name = new Label(offer.Item.DisplayName);
-                name.AddToClassList("shop-offer__name");
-                var detail = new Label(offer.Detail);
-                detail.AddToClassList("shop-offer__detail");
-                body.Add(name);
-                body.Add(detail);
-                row.Add(body);
-
-                bool alreadyOwned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(e => e.itemId == offer.Item.Id));
-                bool canBuy = !alreadyOwned && currentSession.Gold >= currentSession.ShopPrice(offer.GoldCost) && inventory.CanAdd(offer.Item.Id);
-                bool isPotionPack = string.Equals(offer.Category, ShopCatalog.PotionsCategory, StringComparison.Ordinal);
-                var button = new Button(() => BuyShopOffer(offer));
-                button.AddToClassList("button");
-                button.AddToClassList("button--primary");
-                button.AddToClassList("shop-offer__button");
-                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {currentSession.ShopPrice(offer.GoldCost):N0} gold" : "Bank full";
-                Allow(button, canBuy ? null : alreadyOwned ? "You already have this." : !inventory.CanAdd(offer.Item.Id) ? "Your bank is full. Sell something first." : GoldShort(currentSession.ShopPrice(offer.GoldCost)));
-                if (isPotionPack && !alreadyOwned)
-                {
-                    // Packs of 1, 5 or 20 at once; a size you cannot afford is greyed out.
-                    var packs = new VisualElement();
-                    packs.AddToClassList("shop-offer__packs");
-                    foreach (int count in PackChoices)
-                    {
-                        int packCount = count;
-                        var pack = new Button(() => BuyShopOffer(offer, packCount)) { text = $"{packCount} {(packCount == 1 ? "pack" : "packs")} · {(long)currentSession.ShopPrice(offer.GoldCost) * packCount:N0} gold" };
-                        pack.AddToClassList("button");
-                        pack.AddToClassList("button--primary");
-                        pack.AddToClassList("shop-offer__pack-button");
-                        Allow(pack, inventory.CanAdd(offer.Item.Id) ? GoldShort((long)currentSession.ShopPrice(offer.GoldCost) * packCount) : "Your bank is full. Sell something first.");
-                        packs.Add(pack);
-                    }
-                    row.Add(packs);
-                }
-                else row.Add(button);
-                RegisterItemTooltip(row, offer.Item);
-                shopList.Add(row);
-            }
+            foreach (var offer in SelectedShopTab.Potions) shopList.Add(OfferRow(offer));
         }
 
         private static readonly int[] PackChoices = { 1, 5, 20 };

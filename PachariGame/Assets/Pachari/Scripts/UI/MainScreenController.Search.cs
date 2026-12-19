@@ -216,9 +216,8 @@ namespace Pachari.UI
         private void OpenShopAt(SearchEntry entry)
         {
             ShowShop();
-            shopPreferredCategory = null;
-            shopSelectedCategory = entry.Extra switch { "upgrade" => UpgradesCategory, "bankspace" => BankSpaceCategory, "outfit" => OutfitsCategory, _ => entry.Extra };
-            if (entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } upgrade) upgradeSkillId = upgrade.SkillId;
+            // Gear and seeds carry the key of their skill's tab; an upgrade finds its tab through its skill.
+            shopSelectedCategory = entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } upgrade ? ShopTabs.KeyFor(upgrade) : entry.Extra;
             if (entry.Extra == "outfit") triedLookId = entry.Id;
             RefreshShopView();
             PointOut(shopView, entry.Name);

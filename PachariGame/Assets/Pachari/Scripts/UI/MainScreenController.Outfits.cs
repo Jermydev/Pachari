@@ -8,7 +8,7 @@ namespace Pachari.UI
     /// <summary>The shop's Outfits tab: a big picture of your own character to try things on, and the outfits and dyes beside it.</summary>
     public partial class MainScreenController
     {
-        private const string OutfitsCategory = "Outfits";
+        private const string OutfitsCategory = ShopTabs.OutfitsKey;
         // What is being tried on: an item's id, or null for what is really worn.
         private string triedLookId;
         private FireLitFigure lookFigure;

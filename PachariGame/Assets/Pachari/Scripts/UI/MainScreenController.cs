@@ -91,7 +91,6 @@ namespace Pachari.UI
         private Label merchantGold, merchantStatus, merchantCountdown;
         private Texture2D merchantPortraitTexture;
         private string shopSelectedCategory;
-        private string shopPreferredCategory;
         private Label profileName, welcomeTitle, welcomeBody, goldBalance;
         private Label statusText;
         private VisualElement totalLevelBadge;
@@ -1216,9 +1215,8 @@ namespace Pachari.UI
 
         private void ShowShop()
         {
-            shopPreferredCategory = selected != null && selected.Group != SkillGroup.Combat ? selected.DisplayName : null;
-            shopSelectedCategory = UpgradesCategory;
-            if (selected != null) upgradeSkillId = selected.Id; // its upgrades are open first
+            // The page of the skill you came from opens first (every skill with something to buy has one).
+            shopSelectedCategory = selected != null && ShopTabs.Find(database, selected.Id) != null ? selected.Id : ShopTabs.All(database).FirstOrDefault()?.Key;
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);

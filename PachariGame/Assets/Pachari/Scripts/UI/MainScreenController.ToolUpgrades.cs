@@ -9,38 +9,25 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The shop's Upgrades tab: a strip with every skill, and the chosen skill's upgrades in order of level. Bought ones
+    /// The upgrades part of a shop tab: the skill's upgrades in order of level. Bought ones
     /// are ticked, the next one stands out, and the later ones show the level they ask for.
     /// </summary>
     public partial class MainScreenController
     {
-        private const string UpgradesCategory = "Upgrades";
-        private string upgradeSkillId;
-
-        private void AddToolUpgradeRows()
+        /// <summary>The "UPGRADES" part of a tab: the skill's upgrades in order of level, the next one standing out.</summary>
+        private void AddToolUpgradeRows(ShopTab tab)
         {
-            var groups = database.Skills.Where(s => s != null && ToolUpgrades.ForSkill(database, s.Id).Count > 0).Select(s => s.Id).ToList();
-            groups.Add(SkillUpgradeCatalog.Everything);
-            if (!groups.Contains(upgradeSkillId)) upgradeSkillId = groups[0];
-            AddGoldUses();
-
-            var strip = new VisualElement();
-            strip.AddToClassList("upgrade-strip");
-            foreach (string id in groups) strip.Add(UpgradeGroupButton(id));
-            shopList.Add(strip);
-
-            var upgrades = ToolUpgrades.ForSkill(database, upgradeSkillId);
-            bool everything = upgradeSkillId == SkillUpgradeCatalog.Everything;
+            var upgrades = tab.Upgrades;
+            bool everything = tab.Kind == ShopTabKind.Everything;
             int level = currentSession.UpgradeLevel(upgrades[0]);
-            var heading = new Label(everything ? $"Everything  ·  your total level is {level:N0}"
-                : $"{database.Get(upgradeSkillId).DisplayName}  ·  level {level}");
-            heading.AddToClassList("upgrade-heading");
-            shopList.Add(heading);
-            if (upgradeSkillId == "defence" && currentSession.Tools.PotionLimitMost > 0) shopList.Add(PotionLimitRow());
+            var part = Div("shop-part", "shop-part--upgrades");
+            part.Add(Words("UPGRADES", "shop-part__heading"));
+            part.Add(Words(everything ? $"They ask for your total level, which is {level:N0}" : $"Your {tab.Name.ToLowerInvariant()} level is {level}", "upgrade-heading"));
+            if (tab.Key == "defence" && currentSession.Tools.PotionLimitMost > 0) part.Add(PotionLimitRow());
 
             var list = new VisualElement();
             list.AddToClassList("upgrade-list");
-            shopList.Add(list);
+            part.Add(list);
             bool nextShown = false;
             foreach (var upgrade in upgrades)
             {
@@ -48,32 +35,7 @@ namespace Pachari.UI
                 nextShown |= next;
                 list.Add(UpgradeRow(upgrade, next));
             }
-        }
-
-        private Button UpgradeGroupButton(string id)
-        {
-            var upgrades = ToolUpgrades.ForSkill(database, id);
-            var skill = database.Get(id);
-            string name = skill != null ? skill.DisplayName : "Everything";
-            int bought = upgrades.Count(u => currentSession.Tools.Owns(u.Id));
-            bool canBuy = upgrades.Any(u => currentSession.MissingFor(u).Count == 0);
-            var button = new Button(() => { upgradeSkillId = id; RefreshShopView(); }) { tooltip = canBuy ? $"{name}: you can buy something here" : name };
-            button.AddToClassList("upgrade-group");
-            button.EnableInClassList("upgrade-group--selected", id == upgradeSkillId);
-            button.EnableInClassList("upgrade-group--ready", canBuy);
-            if ((skill != null ? skill.Icon : shopIcon) is { } picture)
-            {
-                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                icon.AddToClassList("upgrade-group__icon");
-                button.Add(icon);
-            }
-            var label = new Label(name) { pickingMode = PickingMode.Ignore };
-            label.AddToClassList("upgrade-group__name");
-            button.Add(label);
-            var count = new Label($"{bought} / {upgrades.Count}") { pickingMode = PickingMode.Ignore };
-            count.AddToClassList("upgrade-group__count");
-            button.Add(count);
-            return button;
+            shopList.Add(part);
         }
 
         private VisualElement UpgradeRow(ToolUpgrade upgrade, bool next)

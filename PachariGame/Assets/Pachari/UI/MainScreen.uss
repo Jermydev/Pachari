@@ -8044,3 +8044,35 @@
 .gold-uses__detail { margin: 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(190, 196, 190); }
 .gold-uses__button { flex-shrink: 0; width: 190px; margin: 0 0 0 14px; padding: 6px 4px; font-size: 14px; }
 .upgrade-row__place { margin: 2px 10px 2px 0; padding: 2px 8px; font-size: 14px; white-space: normal; }
+
+/* ===== Shop by skill (MainScreenController.ShopTabs): a tab per skill, each page split into GEAR, SEEDS and UPGRADES ===== */
+.shop-tabgroup { flex-direction: row; align-items: flex-start; width: 100%; margin-bottom: 2px; }
+.shop-tabgroup__label { width: 104px; flex-shrink: 0; margin: 20px 8px 0 0; font-size: 14px; color: rgb(158, 165, 146); -unity-font-style: bold; letter-spacing: 1px; }
+.shop-tabgroup__tabs { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
+.shop-tabgroup--apart { margin-top: 6px; padding-top: 8px; border-top-width: 2px; border-top-color: rgba(181, 143, 72, 0.7); }
+.shop-part { flex-shrink: 0; margin-bottom: 14px; padding: 0 10px 6px 10px; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.7); background-color: rgba(14, 15, 18, 0.55); }
+.shop-part--gear, .shop-part--seeds { border-color: rgba(96, 140, 150, 0.8); }
+.shop-part--upgrades { border-color: rgba(214, 170, 96, 0.8); }
+.shop-part__heading { margin: 0 -10px 8px -10px; padding: 5px 12px; font-size: 18px; letter-spacing: 2px; -unity-font-style: bold; color: rgb(246, 228, 184); background-color: rgba(70, 52, 34, 0.96); }
+.shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { background-color: rgba(34, 58, 66, 0.96); color: rgb(196, 232, 238); }
+.upgrade-group--ready .upgrade-group__count { color: rgb(150, 220, 140); }
+.shop-tabgroup .upgrade-group { height: 58px; padding: 1px 4px; margin-bottom: 4px; }
+.shop-tabgroup .upgrade-group__icon { width: 20px; height: 20px; }
+.shop-tabgroup__label { margin-top: 18px; }
+
+/* Shop by skill, second pass: low tabs with the picture beside the name, gear and seeds as cards in a grid. */
+.shop-tabgroup { width: auto; margin-right: 14px; align-items: center; }
+.shop-tabgroup__label { width: auto; min-width: 96px; margin: 0 8px 0 0; }
+.shop-tabgroup__tabs { flex-grow: 0; flex-basis: auto; }
+.shop-tabgroup--apart { margin-top: 0; padding-top: 0; border-top-width: 0; padding-left: 14px; border-left-width: 2px; border-left-color: rgba(181, 143, 72, 0.7); }
+.shop-tabgroup .upgrade-group { flex-direction: row; width: 146px; height: 46px; padding: 2px 6px; justify-content: flex-start; align-items: center; margin-bottom: 4px; }
+.shop-tabgroup .upgrade-group__icon { width: 30px; height: 30px; margin-right: 6px; flex-shrink: 0; }
+.upgrade-group__text { flex-shrink: 1; min-width: 0; align-items: flex-start; }
+.shop-cards { flex-direction: row; flex-wrap: wrap; }
+.shop-card { width: 24.2%; margin: 0 0.4% 8px 0.4%; padding: 8px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(20, 21, 25, 0.94); }
+.shop-card__top { flex-direction: row; flex-grow: 1; margin-bottom: 6px; }
+.shop-card__icon { width: 48px; height: 48px; margin-right: 8px; flex-shrink: 0; }
+.shop-card__body { flex-shrink: 1; flex-grow: 1; min-width: 0; }
+.shop-card__name { font-size: 16px; color: rgb(244, 236, 218); white-space: normal; }
+.shop-card__detail { font-size: 14px; color: rgb(178, 190, 170); white-space: normal; }
+.shop-card__button { margin: 0; padding: 5px 4px; font-size: 14px; }

@@ -90,7 +90,7 @@ namespace Pachari.Game
                 Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
 
             foreach (var offer in ShopCatalog.GetOffers(database))
-                if (offer?.Item != null) Add(SearchGroup.Shop, offer.Item.Id, offer.Item.DisplayName, $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold", offer.Item.Icon, offer.Category);
+                if (offer?.Item != null) Add(SearchGroup.Shop, offer.Item.Id, offer.Item.DisplayName, $"{offer.UnitsPerPurchase:N0} for {offer.GoldCost:N0} gold", offer.Item.Icon, ShopTabs.KeyFor(offer));
             foreach (var upgrade in ToolUpgrades.All(database))
                 Add(SearchGroup.Shop, upgrade.Id, upgrade.DisplayName, session.Tools.Owns(upgrade.Id) ? "Upgrade, you have it" : $"Upgrade, {upgrade.GoldCost:N0} gold", database.Get(upgrade.SkillId)?.Icon, "upgrade");
             Add(SearchGroup.Shop, "bankspace", "Bank space", $"{session.Inventory.Capacity} slots now", null, "bankspace");
