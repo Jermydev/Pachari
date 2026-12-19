@@ -154,7 +154,7 @@
                         <ui:VisualElement name="actions-browser" class="actions-browser">
                             <ui:VisualElement name="action-tabs" class="shop-categories action-tabs" style="display: none;" />
                             <ui:VisualElement name="action-list" class="actions" />
-                            <ui:VisualElement name="crafting-panels" class="crafting-panels" style="display: none;">
+                            <ui:ScrollView name="crafting-panels" class="crafting-panels" style="display: none;" horizontal-scroller-visibility="Hidden">
                                 <ui:VisualElement name="crafting-selection-panel" class="crafting-panel crafting-panel--selected">
                                     <ui:Label text="Selected" class="crafting-panel__heading" />
                                     <ui:VisualElement class="crafting-panel__item-head">
@@ -187,7 +187,7 @@
                                     <ui:Label name="crafting-progress-time" text="" class="crafting-panel__progress-time" />
                                     <ui:Button name="crafting-stop" text="Stop crafting" class="button crafting-panel__stop" />
                                 </ui:VisualElement>
-                            </ui:VisualElement>
+                            </ui:ScrollView>
                         </ui:VisualElement>
                         <ui:Label name="actions-hint" class="actions__hint" style="display: none;" />
                     </ui:VisualElement>

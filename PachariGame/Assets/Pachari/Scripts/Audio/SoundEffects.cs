@@ -97,7 +97,7 @@ namespace Pachari.Audio
         /// <summary>Plays one of the small placeholder cues, using the UI sounds volume and mute.</summary>
         public static void PlayCue(Cue cue)
         {
-            if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime)) return;
+            if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime, PlaceholderCues.IsImportant(cue))) return;
             Instance.Play(PlaceholderCues.KeyOf(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 

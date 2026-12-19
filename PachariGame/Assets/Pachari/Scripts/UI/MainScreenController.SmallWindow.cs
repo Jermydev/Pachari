@@ -89,6 +89,7 @@ namespace Pachari.UI
             RefreshStripPositionButton();
 
             // The button in the header that turns the strip on (computer only).
+            stripEnterButton?.RemoveFromHierarchy();
             stripEnterButton = new Button(() => SetSmallWindow(true)) { text = "Small window", tooltip = "Shrink the game to a thin strip at the edge of the screen" };
             stripEnterButton.AddToClassList("button");
             // It lives in Settings: the header has no room left for another button.

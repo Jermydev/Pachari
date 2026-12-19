@@ -136,7 +136,7 @@ namespace Pachari.Items
             int free = bank.Capacity - bank.UsedSlots + (bank.Count(id) == 1 ? 1 : 0);
             int newKinds = 0;
             foreach (var drop in ChestLoot)
-                if (drop.item != null && bank.Count(drop.item.Id) == 0) newKinds++;
+                if (drop.item != null && bank.NeedsNewSlot(drop.item.Id)) newKinds++;
             return free >= System.Math.Min(newKinds, ChestRolls);
         }
 

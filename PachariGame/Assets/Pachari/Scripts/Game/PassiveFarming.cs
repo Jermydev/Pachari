@@ -242,7 +242,7 @@ namespace Pachari.Game
             if (seedAmount <= 0 || seedId == produceId) return true;
             if (!inventory.CanAdd(seedId)) return false;
 
-            int newSlots = (inventory.Count(produceId) == 0 ? 1 : 0) + (inventory.Count(seedId) == 0 ? 1 : 0);
+            int newSlots = (inventory.NeedsNewSlot(produceId) ? 1 : 0) + (inventory.NeedsNewSlot(seedId) ? 1 : 0);
             return inventory.UsedSlots + newSlots <= inventory.Capacity;
         }
 

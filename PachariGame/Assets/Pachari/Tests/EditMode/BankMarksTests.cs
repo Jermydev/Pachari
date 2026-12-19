@@ -131,5 +131,95 @@ namespace Pachari.Tests
             Assert.Greater(session.Gold, 0);
             Assert.AreEqual(OfflineStopReason.StillRunning, report.StopReason);
         }
+
+        private void FillBank()
+        {
+            for (int i = 0; session.Inventory.UsedSlots < session.Inventory.Capacity; i++) session.Inventory.Set("filler" + i, 1);
+        }
+
+        [Test]
+        public void AQuestItemInProgressIsNotSoldButIsAgainOnceTheQuestIsDone()
+        {
+            session.Inventory.Marks.SetAutoSell("wheat", true);
+            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.farming.first-harvest", accepted = true, progress = 3 } });
+            Assert.IsFalse(session.ShouldSellOnArrival("wheat"));
+            long gold = session.Gold;
+            session.Inventory.Add("wheat", 4);
+            Assert.AreEqual(4, session.Inventory.Count("wheat"), "kept for the quest");
+            Assert.AreEqual(gold, session.Gold);
+
+            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.farming.first-harvest", accepted = true, claimed = true, progress = 18 } });
+            Assert.IsTrue(session.ShouldSellOnArrival("wheat"));
+            session.Inventory.Add("wheat", 4);
+            Assert.AreEqual(4, session.Inventory.Count("wheat"), "the first four stay, new ones are sold");
+            Assert.AreEqual(gold + 4 * Value("wheat"), session.Gold);
+        }
+
+        [Test]
+        public void AFullBankHasNoRoomForAnItemThatIsLockedOrNotMarked()
+        {
+            FillBank();
+            Assert.IsFalse(session.Inventory.Add("pine_logs", 1));
+            session.Inventory.Marks.SetAutoSell("pine_logs", true);
+            Assert.IsTrue(session.Inventory.CanAdd("pine_logs"));
+            session.Inventory.Marks.SetLocked("pine_logs", true);
+            Assert.IsFalse(session.Inventory.CanAdd("pine_logs"), "locked: not sold, so no room");
+            // A quest in progress makes a marked item need a slot too.
+            session.Inventory.Marks.SetLocked("pine_logs", false);
+            session.Inventory.Marks.SetAutoSell("wheat", true);
+            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.farming.first-harvest", accepted = true } });
+            Assert.IsFalse(session.Inventory.CanAdd("wheat"));
+        }
+
+        [Test]
+        public void GatheringContinuesWithAFullBankWhenTheItemSellsOnArrival()
+        {
+            FillBank();
+            var action = database.FindAction("woodcutting.pine");
+            Assert.IsFalse(session.Runner.HasRoomFor(action));
+            session.Inventory.Marks.SetAutoSell("pine_logs", true);
+            Assert.IsTrue(session.Runner.HasRoomFor(action));
+            bool stopped = false;
+            session.Runner.BankFull += _ => stopped = true;
+            Assert.IsTrue(session.Runner.TryStart(action));
+            session.Runner.Tick(action.Duration * 5 + 0.01);
+            Assert.IsFalse(stopped);
+            Assert.IsNotNull(session.Runner.Current);
+            Assert.AreEqual(0, session.Inventory.Count("pine_logs"));
+            Assert.Greater(session.Gold, 0);
+        }
+
+        [Test]
+        public void FishingContinuesWithAFullBankWhenEverythingCaughtSellsOnArrival()
+        {
+            session.Skills.SetXp("fishing", XpTable.XpForLevel(20));
+            session.Inventory.Add("wooden_rod", 1);
+            Assert.IsTrue(session.Equipment.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("wooden_rod"), session.Inventory, 99));
+            var water = database.Get("fishing").Actions.First(a => a.CatchesFromTool && a.RequiredLevel <= 1);
+            FillBank();
+            foreach (var entry in session.Runner.CatchTableFor(water))
+                if (entry.item != null) session.Inventory.Marks.SetAutoSell(entry.item.Id, true);
+            var table = session.Runner.CatchTableFor(water);
+            if (table.Any(c => c.item != null && !session.Inventory.Marks.IsAutoSell(c.item.Id)))
+                Assert.Inconclusive("some catches have no sell price");
+            bool stopped = false;
+            session.Runner.BankFull += _ => stopped = true;
+            Assert.IsTrue(session.Runner.TryStart(water));
+            session.Runner.Tick(100 * database.FindItem("wooden_rod").BiteSeconds);
+            Assert.IsFalse(stopped, "a full bank must not stop fishing that sells everything");
+            Assert.Greater(session.Gold, 0);
+        }
+
+        [Test]
+        public void AQuestRewardFitsAFullBankWhenItSellsOnArrival()
+        {
+            FillBank();
+            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.woodcutting.first-chips", accepted = true, progress = 20 } });
+            Assert.IsFalse(session.Quests.TryClaim("quest.woodcutting.first-chips"), "no room for the reward logs");
+            session.Inventory.Marks.SetAutoSell("pine_logs", true);
+            long gold = session.Gold;
+            Assert.IsTrue(session.Quests.TryClaim("quest.woodcutting.first-chips"));
+            Assert.Greater(session.Gold, gold);
+        }
     }
 }
