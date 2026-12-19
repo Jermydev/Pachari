@@ -69,6 +69,7 @@ namespace Pachari.UI
             session.Town.SharedChanged += MarkRebuildDirty;
             session.GoldChanged += OnRebuildGoldChanged;
             session.Inventory.Changed += OnRebuildInventoryChanged;
+            session.Inventory.Marks.Changed += MarkRebuildDirty;
             if (town != null) town.SelectionChanged += RefreshTownRebuild;
             RefreshTownRebuild();
         }
@@ -81,6 +82,7 @@ namespace Pachari.UI
             rebuildSession.Town.SharedChanged -= MarkRebuildDirty;
             rebuildSession.GoldChanged -= OnRebuildGoldChanged;
             rebuildSession.Inventory.Changed -= OnRebuildInventoryChanged;
+            rebuildSession.Inventory.Marks.Changed -= MarkRebuildDirty;
             if (town != null) town.SelectionChanged -= RefreshTownRebuild;
             rebuildSession = null;
             if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
@@ -147,6 +149,7 @@ namespace Pachari.UI
                 row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
                 row.Root.EnableInClassList("town-need--done", left == 0);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
+                if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
                 row.Give.SetEnabled(canGive > 0);
                 string buildingId = building.Id;
                 int need_ = i;
@@ -178,7 +181,13 @@ namespace Pachari.UI
             var captured = row;
             row.Give.clicked += () =>
             {
-                if (captured.Give.userData is not ValueTuple<string, int> target) return;
+                if (captured.Give.userData is not ValueTuple<string, int> target || rebuildSession == null) return;
+                var needs = rebuildSession.Town.NextNeeds(target.Item1);
+                if (target.Item2 < needs.Count && !needs[target.Item2].IsGold && rebuildSession.IsLocked(needs[target.Item2].ItemId))
+                {
+                    ShowNotice($"{captured.Name.text} is locked. Unlock it in the bank first.");
+                    return;
+                }
                 rebuildSession?.DonateToTown(target.Item1, target.Item2, long.MaxValue);
                 RefreshTownRebuild();
             };

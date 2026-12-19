@@ -654,14 +654,19 @@ namespace Pachari.Game
             return true;
         }
 
-        internal void GiveGold(long amount) => AddGold(amount);
+        /// <summary>Gold changing hands in a trade, or coming back from one: it counts as held, not as earned.</summary>
+        internal void GiveGold(long amount)
+        {
+            if (amount <= 0) return;
+            Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
+            GoldChanged?.Invoke(Gold);
+        }
 
         private void AddGold(long amount)
         {
             if (amount <= 0) return;
-            Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
             Stats.Add(GameStats.GoldEarned, amount);
-            GoldChanged?.Invoke(Gold);
+            GiveGold(amount);
         }
 
         public SaveData ToSaveData(DateTime nowUtc)

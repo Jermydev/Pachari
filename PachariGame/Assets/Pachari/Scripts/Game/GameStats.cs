@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Save;
 
 namespace Pachari.Game
@@ -32,19 +33,31 @@ namespace Pachari.Game
         public static string ActionsIn(string skillId) => Actions + "." + skillId;
 
         private readonly Dictionary<string, long> counters = new(StringComparer.Ordinal);
+        // Counters that another part of the game already keeps (the records page). Only what it does not know,
+        // such as work from before it existed, is in counters for these.
+        private readonly Dictionary<string, Func<long>> followed = new(StringComparer.Ordinal);
 
-        /// <summary>Raised with the counter's name and its new total.</summary>
+        /// <summary>Raised with the counter's name and its new total (not for followed counters moving by themselves).</summary>
         public event Action<string, long> Changed;
 
-        public long Get(string id) => id != null && counters.TryGetValue(id, out long value) ? value : 0;
+        public long Get(string id)
+        {
+            if (id == null) return 0;
+            long own = counters.TryGetValue(id, out long value) ? value : 0;
+            return followed.TryGetValue(id, out var live) ? Sum(own, live()) : own;
+        }
+
+        /// <summary>Reads this counter from where the game already counts it, so nothing is counted twice.</summary>
+        internal void Follow(string id, Func<long> live) => followed[id] = live;
+
+        private static long Sum(long a, long b) => long.MaxValue - a < b ? long.MaxValue : a + b;
 
         /// <summary>Adds to a counter. Zero or less changes nothing, so a counter never goes down.</summary>
         public void Add(string id, long amount)
         {
             if (string.IsNullOrEmpty(id) || amount <= 0) return;
-            long now = long.MaxValue - Get(id) < amount ? long.MaxValue : Get(id) + amount;
-            counters[id] = now;
-            Changed?.Invoke(id, now);
+            counters[id] = Sum(counters.TryGetValue(id, out long own) ? own : 0, amount);
+            Changed?.Invoke(id, Get(id));
         }
 
         /// <summary>Raises a counter to at least this value (a best score, not a sum).</summary>
@@ -56,15 +69,21 @@ namespace Pachari.Game
         public void Save(SaveData data)
         {
             data.gameStats = new List<ItemCountEntry>();
-            foreach (var pair in counters) data.gameStats.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
+            foreach (string id in counters.Keys.Union(followed.Keys))
+                if (Get(id) is var total && total > 0) data.gameStats.Add(new ItemCountEntry { id = id, count = total });
         }
 
+        /// <summary>Loads the saved totals. Call it after the records page is loaded: a followed counter keeps only what is missing there.</summary>
         public void Restore(SaveData data)
         {
             counters.Clear();
             if (data?.gameStats == null) return;
             foreach (var entry in data.gameStats)
-                if (!string.IsNullOrEmpty(entry.id) && entry.count > 0) counters[entry.id] = entry.count;
+            {
+                if (string.IsNullOrEmpty(entry.id)) continue;
+                long missing = entry.count - (followed.TryGetValue(entry.id, out var live) ? live() : 0);
+                if (missing > 0) counters[entry.id] = missing;
+            }
         }
     }
 }

@@ -231,7 +231,8 @@ namespace Pachari.UI
                 int room = raids.RoomFor(boss, supply.ItemId);
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
-                row.Give.text = row.Amount > 0 ? $"Give {row.Amount:N0}" : "Give";
+                // Pressing it still says why a locked item stays where it is.
+                row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();

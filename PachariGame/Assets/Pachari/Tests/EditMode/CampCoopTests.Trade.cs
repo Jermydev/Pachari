@@ -579,14 +579,14 @@ namespace Pachari.Tests
             var net = new Net();
             Trader a = JoinTrader(net, 1), b = JoinTrader(net, 2);
             StartTrade(net, a, b);
-            TradeRules.IsLocked = (session, id) => id == Coal;
+            a.Session.Inventory.Marks.SetLocked(Coal, true);
             try
             {
                 Assert.IsFalse(a.Sync.SetItem(Coal, 1));
                 StringAssert.Contains("locked", a.LastNote);
                 Assert.IsTrue(a.Sync.SetItem(Bar, 1));
             }
-            finally { TradeRules.IsLocked = null; }
+            finally { a.Session.Inventory.Marks.SetLocked(Coal, false); }
             Assert.AreEqual(100, a.Session.Inventory.Count(Coal));
         }
 

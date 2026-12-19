@@ -28,21 +28,18 @@ namespace Pachari.Game
 
         private void WireContent(SkillDatabase database)
         {
-            Runner.Completed += (action, completions) =>
-            {
-                Stats.Add(GameStats.Actions, completions);
-                Stats.Add(GameStats.ActionsIn(action?.Skill?.Id), completions);
-            };
+            FollowRecords(database);
             Farming.Harvested += (_, quantity) => Stats.Add(GameStats.Harvests, quantity);
             Combat.EnemyDefeated += enemyId =>
             {
-                Stats.Add(GameStats.Kills, 1);
                 if (IsBoss(database, enemyId)) Stats.Add(GameStats.BossKills, 1);
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
             Goals.Rewarded += _ => Stats.Add(GameStats.CampGoalsDone, 1);
-            Raids.FightStarted += () => Stats.Add(GameStats.RaidsJoined, 1);
-            Raids.FightEnded += result => { if (result.Won) Stats.Add(GameStats.RaidsWon, 1); };
+            Raids.Joined += _ => Stats.Add(GameStats.RaidsJoined, 1);
+            Raids.Won += _ => Stats.Add(GameStats.RaidsWon, 1);
+            // The levels a town has gained, also those from before this counter. Putting a building back takes nothing away.
+            Town.LevelChanged += (_, _) => CountTownLevels();
 
             Bounties = new DailyBounties(Skills, database, Inventory, AddGold);
             Runner.Completed += Bounties.RecordAction;
@@ -54,11 +51,32 @@ namespace Pachari.Game
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += _ => Companions.Defeat(Combat.ActiveSkillId);
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
-            // The harvest event gives the produce, not the rounds: the rounds are worked out from it (a long absence is many rounds).
-            Farming.Harvested += (itemId, quantity) => RecordFarmRounds(itemId, EstimateRounds(itemId, quantity));
+            Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
             Achievements = new Achievements(this, amount => AddGold(amount));
             Quests.Changed += OpenTheHollowThrone;
+        }
+
+        // The records page counts finished actions and defeated enemies per skill: the counters read them there.
+        private void FollowRecords(SkillDatabase database)
+        {
+            long Done(string skillId) => Statistics.ForSkill(skillId).ActionsCompleted;
+            Stats.Follow(GameStats.Kills, () => RaidFighter.Styles.Sum(Done));
+            // Fights and harvests have their own counters, so they are not actions here.
+            var working = (database?.Skills ?? Enumerable.Empty<SkillDefinition>()).Where(s => s != null).Select(s => s.Id)
+                .Where(id => id != "defence" && id != "farming" && !RaidFighter.Styles.Contains(id)).Distinct().ToArray();
+            foreach (string id in working) Stats.Follow(GameStats.ActionsIn(id), () => Done(id));
+            Stats.Follow(GameStats.Actions, () => working.Sum(Done));
+        }
+
+        private void CountTownLevels() =>
+            Stats.RaiseTo(GameStats.TownUpgrades, Town.TotalLevels - TownCatalog.Buildings.Sum(b => b.StartLevel));
+
+        /// <summary>A trade with a campmate is done: called once for each side by its trade vault.</summary>
+        internal void RecordTrade(TradeOffer received)
+        {
+            Stats.Add(GameStats.TradesDone, 1);
+            if (received != null) foreach (string id in received.Items.Keys) Statistics.RecordFound(id);
         }
 
         /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>
@@ -109,14 +127,6 @@ namespace Pachari.Game
             Companions.Work("farming", crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount));
         }
 
-        // Until the harvest event carries the rounds: the produce is the crop's yield times the rounds, plus the gear bonus.
-        private long EstimateRounds(string produceItemId, long produced)
-        {
-            var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
-            if (crop == null) return 0;
-            double each = Math.Max(1, crop.HarvestQuantity) * (1 + Math.Clamp(Equipment.YieldBonusPercent("farming", skillDatabase) + ExtraYieldBonusPercent("farming"), 0, 100) / 100.0);
-            return Math.Max(1, (long)Math.Round(produced / each));
-        }
 
         /// <summary>A profile from before the counters existed starts them from the kills the combat records already hold, once.</summary>
         internal void SeedKillsFromRecords()
@@ -145,6 +155,7 @@ namespace Pachari.Game
         {
             Stats.Restore(data);
             if (data?.gameStats == null || data.gameStats.Count == 0) SeedKillsFromRecords(); // no counters yet: an older profile
+            CountTownLevels();
             Bounties.Restore(data, DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);

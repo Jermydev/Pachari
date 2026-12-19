@@ -116,6 +116,7 @@ namespace Pachari.Game
                 if (received.Gold > 0) session.GiveGold(received.Gold);
                 foreach (var pair in received.Items) GiveBack(pair.Key, pair.Value);
             }
+            session.RecordTrade(received);
             Changed?.Invoke();
             return fee;
         }

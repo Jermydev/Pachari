@@ -55,8 +55,8 @@ namespace Pachari.Game
             ["Valuable"] = 8, ["Trophy"] = 12,
         };
 
-        /// <summary>Set by the lock feature: true if the player has locked this item against selling and trading. Locked items cannot be traded.</summary>
-        public static Func<GameSession, string, bool> IsLocked;
+        /// <summary>True if the player has locked this item in the bank. Locked items cannot be traded.</summary>
+        public static Func<GameSession, string, bool> IsLocked = (session, itemId) => session != null && session.IsLocked(itemId);
 
         public static int FeePercent(ItemDefinition item) =>
             item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
