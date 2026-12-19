@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
 
@@ -253,16 +254,17 @@ namespace Pachari.Game
             if (enemyHealth <= 0)
             {
                 if (queuedRespawnEnemy == null) return;
+                float waited = enemyRespawnRemaining;
                 enemyRespawnRemaining = Mathf.Max(0, enemyRespawnRemaining - deltaSeconds);
-                if (enemyRespawnRemaining <= 0)
-                {
-                    var returningEnemy = queuedRespawnEnemy;
-                    queuedRespawnEnemy = null;
-                    SpawnEnemy(returningEnemy);
-                    LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
-                    Changed?.Invoke();
-                }
-                return;
+                if (enemyRespawnRemaining > 0) return;
+                var returningEnemy = queuedRespawnEnemy;
+                queuedRespawnEnemy = null;
+                SpawnEnemy(returningEnemy);
+                LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
+                Changed?.Invoke();
+                // The time left over after the wait goes to the fight, so a long step loses nothing.
+                deltaSeconds -= waited;
+                if (deltaSeconds <= 0) return;
             }
             if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
             playerAttackTimer += deltaSeconds;
@@ -312,6 +314,117 @@ namespace Pachari.Game
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
             if (playerBlows + enemyBlows > 0) Changed?.Invoke();
         }
+
+        // ---- Fighting while the game is closed ----
+
+        /// <summary>What the fight simulated for the time away is adding up, or null when nobody is away.</summary>
+        private CombatAwayReport away;
+        private bool awayDied;
+
+        /// <summary>Writes the stances and the fight that is running, so it can carry on after a restart.</summary>
+        public void SaveFight(SaveData data)
+        {
+            data.guardedStyles.AddRange(guardedStyles);
+            if (!IsActive || CurrentEnemy == null) return;
+            data.fightStyle = ActiveSkillId;
+            data.fightAreaId = activeArea?.Id;
+            data.fightDungeonId = activeDungeon?.Id;
+            data.fightEnemyId = CurrentEnemy.Id;
+            data.fightWave = waveIndex;
+            data.fightEnemiesLeft = enemiesLeftInWave;
+            data.fightHealth = playerHealth;
+        }
+
+        /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
+        /// or it can no longer be fought (a changed level, a missing weapon).</summary>
+        public bool RestoreFight(SaveData data)
+        {
+            foreach (var style in data.guardedStyles) guardedStyles.Add(ValidStyle(style));
+            if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
+            string style2 = ValidStyle(data.fightStyle);
+            CombatEnemyDefinition enemy;
+            CombatAreaDefinition area = null;
+            DungeonDefinition dungeon = null;
+            if (!string.IsNullOrEmpty(data.fightDungeonId))
+            {
+                dungeon = database.Dungeons.FirstOrDefault(d => d != null && d.Id == data.fightDungeonId);
+                if (dungeon == null || data.fightWave < 0 || data.fightWave >= dungeon.Waves.Count) return false;
+                enemy = dungeon.Waves[data.fightWave].Enemy;
+                if (!CanEnter(dungeon.RecommendedLevel, style2)) return false;
+            }
+            else
+            {
+                area = database.CombatAreas.FirstOrDefault(a => a != null && a.Id == data.fightAreaId);
+                enemy = area?.Enemies.FirstOrDefault(e => e != null && e.Id == data.fightEnemyId);
+                if (enemy == null || !CanEnter(area.RequiredLevel, style2) || !CanEnter(enemy.Level, style2)) return false;
+            }
+            if (!HasRequiredWeapon(style2)) return false;
+            activeArea = area; activeDungeon = dungeon; ActiveSkillId = style2;
+            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            if (dungeon != null)
+            {
+                waveIndex = data.fightWave;
+                enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
+            }
+            playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
+            SpawnEnemy(enemy);
+            IsActive = true;
+            LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
+            return true;
+        }
+
+        /// <summary>
+        /// Runs the running fight for the time the player was away, by the same rules as live play, just in coarse steps.
+        /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
+        /// gear: the fight just ends. Returns null when no fight was running.
+        /// </summary>
+        public CombatAwayReport SimulateAway(double seconds)
+        {
+            if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
+            var report = new CombatAwayReport
+            {
+                Style = ActiveSkillId, Location = ActiveLocationName, EnemyName = CurrentEnemy.DisplayName,
+                IsDungeon = activeDungeon != null,
+            };
+            string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
+            string ammoId = ActiveSkillId == "ranged" ? equipment?.GetItemId("ranged", EquipmentSlot.Ammo) : null;
+            long potionsBefore = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId);
+            long ammoBefore = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+            long styleXpBefore = skills.GetXp(ActiveSkillId), defenceXpBefore = skills.GetXp("defence");
+            report.StyleLevelBefore = skills.GetLevel(ActiveSkillId);
+            void Kill(string _) => report.Kills++;
+            EnemyDefeated += Kill;
+            away = report;
+            awayDied = false;
+            double fought = 0;
+            try
+            {
+                // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
+                while (fought < seconds && IsActive)
+                {
+                    float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
+                    Tick(step);
+                    fought += step;
+                }
+            }
+            finally { EnemyDefeated -= Kill; away = null; }
+            report.SecondsFought = fought;
+            report.Stop = awayDied ? CombatAwayStop.Defeated
+                : IsActive ? CombatAwayStop.StillFighting
+                : pendingLoot.Count > 0 ? CombatAwayStop.BankFull
+                : CurrentEnemy == null && report.IsDungeon ? CombatAwayStop.DungeonCleared
+                : CombatAwayStop.Stopped;
+            report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
+            report.DefenceXp = skills.GetXp("defence") - defenceXpBefore;
+            report.StyleLevelAfter = skills.GetLevel(report.Style);
+            if (!string.IsNullOrEmpty(potionId)) report.PotionsUsed = (database.FindItem(potionId), potionsBefore - inventory.Count(potionId));
+            if (!string.IsNullOrEmpty(ammoId)) report.AmmoUsed = (database.FindItem(ammoId), ammoBefore - inventory.Count(ammoId));
+            if (report.Stop != CombatAwayStop.StillFighting) report.EnemyName = CurrentEnemy?.DisplayName ?? report.EnemyName;
+            return report;
+        }
+
+        public const float AwayStepSeconds = 2f;
 
         internal void RestoreLoot(ItemDefinition item, int quantity)
         {
@@ -372,6 +485,18 @@ namespace Pachari.Game
         private void Die(string enemyName)
         {
             if (IsDead) return;
+            if (away != null)
+            {
+                // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
+                awayDied = true;
+                IsActive = false;
+                playerHealth = PlayerMaximumHealth;
+                enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
+                playerAttackTimer = enemyAttackTimer = 0;
+                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost.";
+                Changed?.Invoke();
+                return;
+            }
             playerHealth = 0;
             IsActive = false;
             IsDead = true;
@@ -567,6 +692,7 @@ namespace Pachari.Game
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
             awardGold?.Invoke(gold);
+            if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
             skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
@@ -634,6 +760,7 @@ namespace Pachari.Game
                 var reward = pendingLoot[i];
                 if (reward.item == null || !inventory.CanAdd(reward.item.Id)) continue;
                 inventory.Add(reward.item.Id, reward.quantity);
+                away?.AddLoot(reward.item, reward.quantity);
                 pendingLoot.RemoveAt(i);
             }
             return pendingLoot.Count == 0;

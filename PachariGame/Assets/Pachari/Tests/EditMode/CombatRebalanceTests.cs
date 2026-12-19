@@ -258,5 +258,151 @@ namespace Pachari.Tests
             }
             Assert.Greater(session.Inventory.Count("goblin_token"), 0);
         }
+
+        // ---- Fighting while away ----
+
+        private GameSession Fighter(string style, int level, string weaponId, string potionId, int potions, string areaId, string enemyId)
+        {
+            var session = GameSession.CreateNew(0, "Away", System.DateTime.UtcNow, database);
+            session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
+            session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
+            foreach (var skill in new[] { style, "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+            session.Inventory.Add(weaponId, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, database.FindItem(weaponId)));
+            if (potions > 0)
+            {
+                session.Inventory.Add(potionId, potions);
+                Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, database.FindItem(potionId)));
+            }
+            var area = database.CombatAreas.First(a => a.Id == areaId);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == enemyId), style), session.Combat.LastMessage);
+            return session;
+        }
+
+        private GameSession Reloaded(GameSession session) =>
+            GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+
+        [Test]
+        public void AFightIsSavedWithItsStanceAndComesBackOnLoad()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 20 && e.Level <= 30));
+            var enemy = area.Enemies.First(e => e.Level >= 20 && e.Level <= 30);
+            var session = Fighter("melee", 40, "steel_sword", "medium_health_potion", 10, area.Id, enemy.Id);
+            session.Combat.ToggleStance("melee");
+            var back = Reloaded(session).Combat;
+            Assert.IsTrue(back.IsActive);
+            Assert.AreEqual(enemy, back.CurrentEnemy);
+            Assert.AreEqual("melee", back.ActiveSkillId);
+            Assert.IsTrue(back.IsGuarded("melee"));
+        }
+
+        [Test]
+        public void AnOldSaveWithoutAFightLoadsWithNoFight()
+        {
+            var save = new Pachari.Save.SaveData { profileName = "Old", createdUtcTicks = System.DateTime.UtcNow.Ticks, gold = 5 };
+            var session = GameSession.FromSave(0, save, database);
+            Assert.IsFalse(session.Combat.IsActive);
+        }
+
+        [Test]
+        public void TimeAwayRunsTheRealFightAndUsesPotionsAndAmmo()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var session = Fighter("ranged", 30, "yew_bow", "small_health_potion", 500, area.Id, "goblin_scout");
+            session.Inventory.Add("yew_arrows", 100000);
+            Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem("yew_arrows")));
+            var back = Reloaded(session);
+            int quest = 0;
+            back.Combat.EnemyDefeated += _ => quest++;
+            long xpBefore = back.Skills.GetXp("ranged"), goldBefore = back.Gold;
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-1), System.DateTime.UtcNow, back.Combat);
+            var fight = report.Fight;
+            Assert.IsNotNull(fight);
+            Assert.Greater(fight.Kills, 100);
+            Assert.AreEqual(fight.Kills, quest, "quests hear every kill");
+            Assert.AreEqual(back.Skills.GetXp("ranged") - xpBefore, fight.StyleXp);
+            Assert.Greater(back.Gold, goldBefore);
+            Assert.Greater(fight.AmmoUsed.quantity, 0);
+            Assert.AreEqual(100000 - fight.AmmoUsed.quantity, back.Inventory.Count("yew_arrows"));
+            Assert.AreEqual(fight.SecondsFought, 3600, 3);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.StillFighting, fight.Stop);
+            Assert.IsTrue(back.Combat.IsActive, "a fight that can go on resumes");
+        }
+
+        [Test]
+        public void FallingWhileAwayEndsTheFightWithoutLosses()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 40));
+            var enemy = area.Enemies.OrderByDescending(e => e.Level).First();
+            var session = Fighter("melee", enemy.Level, "stone_sword", null, 0, area.Id, enemy.Id);
+            var tool = session.Equipment.GetItemId("melee", EquipmentSlot.Tool);
+            var back = Reloaded(session);
+            long xpBefore = back.Skills.GetXp("melee");
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-20), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.Defeated, report.Fight.Stop);
+            Assert.Less(report.Fight.SecondsFought, 20 * 3600);
+            Assert.IsFalse(back.Combat.IsActive);
+            Assert.IsFalse(back.Combat.IsDead);
+            Assert.GreaterOrEqual(back.Skills.GetXp("melee"), xpBefore, "no XP is lost");
+            Assert.AreEqual(tool, back.Equipment.GetItemId("melee", EquipmentSlot.Tool), "no gear is lost");
+            back.Combat.Resume();
+            Assert.IsTrue(back.Combat.IsActive, "the same fight can be started again");
+        }
+
+        [Test]
+        public void ADungeonEndsOnceAndIsNotRepeatedWhileAway()
+        {
+            var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
+            var session = GameSession.CreateNew(0, "Dungeon away", System.DateTime.UtcNow, database);
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
+            session.Inventory.Add("bloodstone_sword", 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("bloodstone_sword")));
+            Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"));
+            var back = Reloaded(session);
+            long chests = back.Inventory.Count(camp.Chest.Id);
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-10), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.DungeonCleared, report.Fight.Stop);
+            Assert.AreEqual(5, report.Fight.Kills);
+            Assert.AreEqual(chests + 1, back.Inventory.Count(camp.Chest.Id));
+            Assert.IsFalse(back.Combat.IsActive);
+        }
+
+        [Test]
+        public void AFullBankStopsTheFightAndKeepsTheLoot()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var session = Fighter("melee", 30, "steel_sword", null, 0, area.Id, "goblin_scout");
+            var back = Reloaded(session);
+            // Fill every free bank slot with junk so no drop fits.
+            int n = 0;
+            foreach (var item in database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null).Select(a => a.Item).Distinct())
+            {
+                if (item.Id == "goblin_token" || item.Id == "iron_ore") continue;
+                if (!back.Inventory.CanAdd(item.Id)) break;
+                back.Inventory.Add(item.Id, 1);
+                if (++n > 5000) break;
+            }
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-5), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.BankFull, report.Fight.Stop);
+            Assert.Greater(back.Combat.PendingLoot.Count, 0);
+        }
+
+        [Test]
+        public void FortyEightHoursAwayIsPlayedOutInUnderTwoSeconds()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var back = Reloaded(Fighter("ranged", 60, "redwood_bow", "superior_health_potion", 3000, area.Id, "goblin_scout"));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddDays(-5), System.DateTime.UtcNow, back.Combat);
+            watch.Stop();
+            Assert.IsTrue(report.WasCapped);
+            Assert.AreEqual(48 * 3600, report.Fight.SecondsFought, 3);
+            Assert.Less(watch.ElapsedMilliseconds, 2000);
+        }
     }
 }

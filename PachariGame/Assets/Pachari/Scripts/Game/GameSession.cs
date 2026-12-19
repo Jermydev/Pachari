@@ -178,6 +178,8 @@ namespace Pachari.Game
             }
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
+            // An area or dungeon fight carries on from where it stopped.
+            session.Combat.RestoreFight(data);
             return session;
         }
 
@@ -423,6 +425,7 @@ namespace Pachari.Game
                 data.activeSkillEventDamageBonusPercent = SkillEvents.Current.DamageBonusPercent;
             }
             Goals.Save(data);
+            Combat.SaveFight(data);
             return data;
         }
     }
