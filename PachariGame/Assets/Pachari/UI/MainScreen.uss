@@ -7511,7 +7511,7 @@
     border-radius: 3px;
     background-color: rgba(25, 21, 24, 0.9);
 }
-.camp-chat__log { min-height: 96px; }
+.camp-chat__log { min-height: 96px; max-height: 214px; }
 .camp-chat__line { flex-direction: row; }
 .camp-chat__name { font-size: 14px; -unity-font-style: bold; margin-right: 6px; }
 .camp-chat__text { font-size: 14px; color: rgb(226, 224, 216); white-space: normal; flex-shrink: 1; }
@@ -7530,3 +7530,23 @@
     background-color: rgb(238, 228, 199);
     translate: -50% -100%;
 }
+
+/* ---- Camp trade and chat: look checked on screen (MainScreenController.CampTrade, CampChat) ---- */
+.camp-trade__card--small { width: 520px; }
+.camp-trade__buttons > .button { margin-left: 8px; }
+.camp-trade__gold-label { font-size: 14px; color: rgb(214, 196, 140); }
+.camp-trade__empty { font-size: 14px; color: rgb(150, 143, 128); padding: 4px 6px; }
+.camp-trade__problem { font-size: 14px; color: rgb(232, 150, 120); margin-top: 4px; white-space: normal; }
+.camp-trade__filter > .unity-base-text-field__input,
+.camp-trade__gold-field > .unity-base-text-field__input,
+.camp-chat__field > .unity-base-text-field__input {
+    padding: 4px 10px; min-height: 28px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.camp-trade__filter:disabled > .unity-base-text-field__input,
+.camp-trade__gold-field:disabled > .unity-base-text-field__input,
+.camp-chat__field:disabled > .unity-base-text-field__input { color: rgb(150, 143, 128); }
+.camp-trade__row--locked > .camp-trade__row-text { color: rgb(150, 143, 128); }
+/* A long name must not run into the next seat's name. */
+.camp-name { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.town-need__source { font-size: 12px; color: rgb(160, 152, 134); white-space: normal; margin-top: 2px; }
