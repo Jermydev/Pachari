@@ -190,15 +190,17 @@ namespace Pachari.UI
             search.RegisterValueChangedCallback(_=>{offset=0;Results();});
             back.clicked+=()=>{if(history.Count>0)Read(history.Pop(),false);};
             close.clicked+=()=>panel.style.display=DisplayStyle.None;
-            open.clicked+=()=>{
+            void Open(ItemDefinition first)
+            {
                 items=database.AllItems.OrderBy(x=>x.DisplayName).ToArray();
                 history.Clear();current=null;offset=0;
                 search.SetValueWithoutNotify("");
                 panel.style.display=DisplayStyle.Flex;
                 Results();
-                if(items.Length>0)Read(database.FindItem("pine_logs")??items[0]);
-                search.Focus();
-            };
+                if(items.Length>0)Read(first??items[0]);
+            }
+            open.clicked+=()=>{Open(database.FindItem("pine_logs"));search.Focus();};
+            readInLibrary=Open;
             town.SelectionChanged+=()=>open.text=town.SelectedId=="library"?"Research items":"Library   /   Research";
         }
     }

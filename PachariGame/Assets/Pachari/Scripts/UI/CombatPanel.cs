@@ -273,6 +273,21 @@ namespace Pachari.UI
             RefreshState();
         }
 
+        /// <summary>Opens the area list on this area.</summary>
+        public void ShowArea(string areaId)
+        {
+            ShowCombat();
+            SelectArea(areas.FindIndex(a => a.Id == areaId));
+        }
+
+        /// <summary>Opens the dungeon list on this dungeon.</summary>
+        public void ShowDungeon(string dungeonId)
+        {
+            ShowDungeons();
+            int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
+            if (index >= 0) SelectDungeon(index);
+        }
+
         public void ShowForSkill(string skillId)
         {
             selectedCombatSkill = skillId == "ranged" || skillId == "magic" ? skillId : "melee";

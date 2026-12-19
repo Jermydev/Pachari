@@ -33,6 +33,7 @@ namespace Pachari.UI
             SetupRaids(root);
             SetupTower(root);
             SetupGearSets(root);
+            SetupSearch(root);
             SetupCampChat(root);
             ArrangeCamp(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
