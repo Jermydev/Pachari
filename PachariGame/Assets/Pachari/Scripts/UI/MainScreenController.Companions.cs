@@ -32,7 +32,7 @@ namespace Pachari.UI
             var pets = currentSession.Companions;
             questActBanner.text = "COMPANIONS";
             questCountLabel.text = $"{pets.FoundCount} / {CompanionCatalog.All.Count} found";
-            questBoardStatus.text = "Rare pets turn up now and then while you train, even while the game is closed. " +
+            questBoardStatus.text = "Rare companions turn up now and then while you train, even while the game is closed. " +
                 "One companion at a time gives its skill a little extra XP and speed.";
 
             var chosen = pets.Active;
@@ -41,7 +41,7 @@ namespace Pachari.UI
             summaryBody.Add(Words("YOUR COMPANION", "quest-card__eyebrow"));
             summaryBody.Add(Words(chosen == null ? "None chosen" : $"{chosen.Name} the {chosen.Kind}", "quest-card__title"));
             summaryBody.Add(Words(chosen == null
-                ? "Find a pet, then choose it here."
+                ? "Find a companion, then choose it here."
                 : $"+{Companions.XpPercent}% {SkillName(chosen.SkillId)} XP and +{Companions.SpeedPercent}% faster while chosen.", "quest-card__description"));
             summary.Add(summaryBody);
             if (chosen != null)

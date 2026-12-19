@@ -62,7 +62,7 @@ namespace Pachari.Game
         public static bool IsItemLocked(GameSession session, string itemId) => IsLocked != null && IsLocked(session, itemId);
 
         /// <summary>The plain sentence the town and trade screens show for a locked item.</summary>
-        public static string LockedMessage(string itemName) => $"{itemName} is locked. Unlock it in the bank first.";
+        public static string LockedMessage(string itemName) => $"{itemName} is locked. Unlock it in the Bank first.";
 
         public static int FeePercent(ItemDefinition item) =>
             item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
