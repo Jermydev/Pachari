@@ -14,6 +14,8 @@ namespace Pachari.Save
         public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
+        // The latest time ever seen on the clock (see ClockMark). 0 in older saves.
+        public long clockMarkUtcTicks;
         public long gold;
         // Null in saves created before statistics tracking.
         public ProfileStatisticsData statistics;
@@ -116,6 +118,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
         public long bountyDay;
+        // Which jobs of the last days were paid, as "day:bits;day:bits", so a day shown again by the clock pays nothing twice. Empty in older saves.
+        public string bountyClaimLog = "";
         public System.Collections.Generic.List<BountyEntry> bounties = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);

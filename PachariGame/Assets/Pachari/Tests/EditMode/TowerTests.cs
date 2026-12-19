@@ -26,6 +26,7 @@ namespace Pachari.Tests
             var clock = new TowerSimulation.Clock();
             var told = new List<string>();
             session.Tower.Clock = clock;
+            session.Tower.Mark = new ClockMark(); // the fake clock is earlier than the real one
             session.Tower.Told += told.Add;
             return (session, session.Tower, clock, told);
         }

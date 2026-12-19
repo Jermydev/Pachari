@@ -34,6 +34,7 @@ namespace Pachari.Tests
         {
             var raider = new Raider { Id = id, Session = session ?? RaidSimulation.Crafted(Database(), level), Clock = new TestClock { LocalNow = now ?? Saturday } };
             raider.Raids.Clock = raider.Clock;
+            raider.Raids.Mark = new ClockMark(); // these tests set their own clock, which may be earlier than the real one
             raider.Raids.FightEnded += r => raider.Results.Add(r);
             raider.Raids.Told += t => raider.Told.Add(t);
             raider.Raids.Opened += () => raider.Openings++;
