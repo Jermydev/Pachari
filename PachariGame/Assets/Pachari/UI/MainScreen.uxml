@@ -413,6 +413,7 @@
                     <ui:Slider name="ui-volume" low-value="0" high-value="1" value="0.5" tooltip="Interface sound volume" class="sound-panel__volume" />
                     <ui:Button name="ui-button" text="On" tooltip="Turn interface sounds on or off" class="button sound-panel__toggle" />
                 </ui:VisualElement>
+                <ui:Toggle name="settings-hover-sounds" label="Soft tick when pointing at a button" class="settings-panel__toggle" />
                 <ui:Label text="DISPLAY" class="settings-panel__section" name="settings-display-heading" />
                 <ui:DropdownField name="settings-resolution" label="Resolution" class="settings-panel__field" />
                 <ui:DropdownField name="settings-display-mode" label="Display mode" class="settings-panel__field" />
@@ -424,6 +425,7 @@
                 <ui:Toggle name="settings-compact-numbers" label="Compact large numbers" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-background-motion" label="Background motion" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-action-animation" label="Action animations" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-screen-effects" label="Screen effects" tooltip="Buttons that bounce, windows that fade in and hits that shake the screen. Switch off for a still screen." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-item-notifications" label="Item notifications" class="settings-panel__toggle" />
                 <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />
                 <ui:DropdownField name="settings-language" label="Language" class="settings-panel__field settings-language-field" />
