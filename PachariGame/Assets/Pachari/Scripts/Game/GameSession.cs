@@ -81,8 +81,12 @@ namespace Pachari.Game
                 ExtraXpBonusPercent, MasterySpeedBonusPercent, ExtraYieldBonusPercent); // a surge speeds up growing crops itself
             Combat = new CombatManager(Skills, Inventory, Equipment, database, AddGold, Runner,
                 ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor);
+            SkillEvents.DurationBonusPercent = () => TownBonuses.SurgeLengthPercent(Town);
+            Combat.DeathLossPercent = () => TownBonuses.DeathLossPercent(Town);
+            Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
+            Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Merchant = new TravelingMerchant(database, this);
-            Quests = new QuestJournal(Skills, Inventory, database, AddGold);
+            Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Farming.Harvested += Quests.RecordItemProduced;
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
@@ -197,6 +201,7 @@ namespace Pachari.Game
             session.Guide.Restore(data.guideOn, data.guideStep);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
+            session.Town.RestoreDonations(data.townDonations);
             session.RestoreContent(data);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
@@ -309,7 +314,7 @@ namespace Pachari.Game
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || item.BaseValue <= 0 || quantity <= 0 || Inventory.Count(itemId) < quantity) return false;
             if (Inventory.IsLocked(itemId)) return false; // a locked item never sells
-            long value = quantity > long.MaxValue / item.BaseValue ? long.MaxValue : quantity * item.BaseValue;
+            long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
             Traded?.Invoke();
@@ -356,11 +361,46 @@ namespace Pachari.Game
         private bool SellOnArrival(string itemId, long quantity)
         {
             if (!ShouldSellOnArrival(itemId)) return false;
-            long each = skillDatabase.FindItem(itemId).BaseValue;
-            long gold = quantity > long.MaxValue / each ? long.MaxValue : quantity * each;
+            long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
             return true;
+        }
+
+        /// <summary>What selling this many of an item pays, with the Market's bonus. Never overflows.</summary>
+        public long SellPrice(long quantity, long baseValue)
+        {
+            long value = quantity > long.MaxValue / Math.Max(1, baseValue) ? long.MaxValue : quantity * baseValue;
+            int percent = TownBonuses.SellPercent(Town);
+            return percent <= 0 || value > long.MaxValue / 200 ? value : (value * (100 + percent) + 50) / 100;
+        }
+
+        /// <summary>What a shop offer costs after the Market's discount (never below 1).</summary>
+        public int ShopPrice(int baseCost)
+        {
+            int percent = TownBonuses.ShopDiscountPercent(Town);
+            return percent <= 0 ? baseCost : Math.Max(1, (int)(((long)baseCost * (100 - percent) + 50) / 100));
+        }
+
+        /// <summary>
+        /// Gives gold or items from the bank toward a building's next need. Takes as much as the bank, the gold and the
+        /// need allow, up to <paramref name="amount"/>; returns how much was given (0 when nothing could be).
+        /// </summary>
+        public long DonateToTown(string buildingId, int need, long amount)
+        {
+            var needs = Town.NextNeeds(buildingId);
+            if (need < 0 || need >= needs.Count || amount <= 0) return 0;
+            if (!needs[need].IsGold && Inventory.IsLocked(needs[need].ItemId)) return 0; // a locked item is never given away
+            long give = Math.Min(amount, Town.Remaining(buildingId, need));
+            give = Math.Min(give, needs[need].IsGold ? Gold : Inventory.Count(needs[need].ItemId));
+            if (give <= 0) return 0;
+            if (needs[need].IsGold)
+            {
+                Gold -= give;
+                GoldChanged?.Invoke(Gold);
+            }
+            else if (!Inventory.TryRemove(needs[need].ItemId, give)) return 0;
+            return Town.Give(buildingId, need, give);
         }
 
         public bool ConsumeFood(string itemId, SkillDatabase database)
@@ -370,7 +410,7 @@ namespace Pachari.Game
             FoodBuffSkillId = food.SkillBuffSkillId;
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
-            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds;
+            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town)) / 100f;
             FoodBuffChanged?.Invoke();
             return true;
         }
@@ -457,7 +497,7 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
             + Tools.XpBonusFor(skillId) + PachariRelic.Bonus(Skills, skillDatabase) + Companions.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
@@ -503,6 +543,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp goal", Goals.XpBonusFor(skillId));
+            Add(Town.HasShared ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             return sources;
         }
 
@@ -521,7 +562,8 @@ namespace Pachari.Game
         }
 
         public int ExtraYieldBonusPercent(string skillId) =>
-            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0) + Tools.YieldBonusFor(skillId);
+            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0) + Tools.YieldBonusFor(skillId)
+            + TownBonuses.YieldPercent(Town, skillId);
 
         private void RestoreFoodBuff(SaveData data)
         {
@@ -544,8 +586,9 @@ namespace Pachari.Game
                 if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId)) return false;
             }
             if (offer.UnitsPerPurchase > long.MaxValue / purchaseCount || offer.GoldCost > long.MaxValue / purchaseCount) return false;
+            int unitGold = ShopPrice(offer.GoldCost);
             long quantity = (long)offer.UnitsPerPurchase * purchaseCount;
-            long cost = (long)offer.GoldCost * purchaseCount;
+            long cost = (long)unitGold * purchaseCount;
             if (Gold < cost || !AddBought(itemId, quantity)) return false;
             Gold -= cost;
             GoldChanged?.Invoke(Gold);
@@ -613,6 +656,7 @@ namespace Pachari.Game
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);
+            foreach (var gift in Town.Donations) data.townDonations.Add(gift);
             // Keep the original JSON key so existing profiles retain previously earned milestones.
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);

@@ -125,6 +125,11 @@ namespace Pachari.UI
             set { root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; if (value) Refresh(); }
         }
 
+        /// <summary>What selling pays (quantity, value each); null means value times quantity. The town's Market raises it.</summary>
+        public Func<long, long, long> SellValue;
+
+        private long SoldFor(long amount, long unitValue) => SellValue != null ? SellValue(amount, unitValue) : BankListing.GoldFor(amount, unitValue);
+
         public void Bind(Inventory newInventory, SkillDatabase newDatabase, Func<string, long, bool> onSellItem = null,
             Func<string, bool> onUseFood = null, Func<string> foodBuffSummary = null,
             Action<ItemDefinition, VisualElement> onItemHovered = null, Action onItemHoverEnded = null)
@@ -436,7 +441,7 @@ namespace Pachari.UI
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"Owned: {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
+                info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {SoldFor(n, item.BaseValue):N0} gold";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -478,7 +483,7 @@ namespace Pachari.UI
             {
                 long amount = choice.Amount;
                 bool armed = sellArmedFor == $"{selectedItemId}:{amount}";
-                string gold = BankListing.GoldFor(amount, item.BaseValue).ToString("N0");
+                string gold = SoldFor(amount, item.BaseValue).ToString("N0");
                 // Half, All but 1 and All name the number they stand for.
                 string label = !char.IsDigit(choice.Label[0]) ? $"{choice.Label} ({amount:N0})" : choice.Label;
                 var button = new Button(() => Sell(amount))
@@ -501,7 +506,7 @@ namespace Pachari.UI
             long amount = BankListing.ParseAmount(sellAmountField.value, inventory.Count(selectedItemId));
             sellTypedButton.SetEnabled(amount > 0 && item != null);
             sellTypedButton.text = amount > 0 && item != null
-                ? $"Sell {amount:N0} · {BankListing.GoldFor(amount, item.BaseValue):N0} gold" : "Sell typed amount";
+                ? $"Sell {amount:N0} · {SoldFor(amount, item.BaseValue):N0} gold" : "Sell typed amount";
         }
 
         public void RefreshFoodBuffStatus()

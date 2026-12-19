@@ -7482,3 +7482,108 @@
 .strip__gold-amount { color: rgb(240, 214, 120); font-size: 22px; -unity-font-style: bold; }
 .strip__buttons { justify-content: center; }
 .strip__button { margin: 2px 0; padding: 4px 12px; font-size: 14px; }
+
+/* Town rebuild panel (camp feature: rebuilding the town) -------------------------------------- */
+.town-info__soon {
+    -unity-font-style: normal;
+    color: rgb(214, 196, 140);
+    white-space: normal;
+}
+.town-rebuild {
+    /* A column beside the town picture, which shrinks to make room, so no building is covered. */
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-left: 12px;
+    width: 340px;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-color: rgba(216, 158, 83, 0.7);
+    border-radius: 3px;
+    background-color: rgb(25, 21, 24);
+}
+.town-rebuild__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.town-rebuild__title {
+    font-size: 22px;
+    color: rgb(238, 228, 199);
+    -unity-font-style: bold;
+}
+.town-rebuild__close {
+    min-width: 28px;
+    height: 26px;
+    margin: 0;
+}
+.town-rebuild__level {
+    font-size: 15px;
+    color: rgb(210, 190, 129);
+    margin-top: 2px;
+}
+.town-rebuild__bonus {
+    font-size: 14px;
+    color: rgb(150, 205, 150);
+    white-space: normal;
+    margin-top: 6px;
+}
+.town-rebuild__bonus--next {
+    color: rgb(214, 196, 140);
+    margin-top: 2px;
+}
+.town-rebuild__section {
+    font-size: 14px;
+    color: rgb(169, 173, 181);
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+.town-rebuild__note {
+    font-size: 13px;
+    color: rgb(150, 154, 168);
+    white-space: normal;
+    margin-top: 8px;
+}
+.town-need {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-width: 1px;
+    border-color: rgb(52, 56, 66);
+    border-radius: 2px;
+    background-color: rgb(32, 28, 32);
+}
+.town-need--done {
+    border-color: rgb(96, 140, 96);
+}
+.town-need__line {
+    flex-direction: row;
+    justify-content: space-between;
+}
+.town-need__name {
+    font-size: 14px;
+    color: rgb(228, 220, 198);
+    flex-shrink: 1;
+    white-space: normal;
+}
+.town-need__amount {
+    font-size: 14px;
+    color: rgb(210, 190, 129);
+}
+.town-need__track {
+    height: 8px;
+    margin: 4px 0;
+    border-radius: 2px;
+    background-color: rgb(14, 13, 16);
+}
+.town-need__fill {
+    height: 8px;
+    border-radius: 2px;
+    background-color: rgb(210, 170, 80);
+}
+.town-need--done .town-need__fill {
+    background-color: rgb(110, 170, 110);
+}
+.town-need__give {
+    margin: 2px 0 0 0;
+    height: 26px;
+    font-size: 14px;
+}

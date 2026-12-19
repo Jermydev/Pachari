@@ -351,13 +351,13 @@ namespace Pachari.UI
                 row.Add(body);
 
                 bool alreadyOwned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(e => e.itemId == offer.Item.Id));
-                bool canBuy = !alreadyOwned && currentSession.Gold >= offer.GoldCost && inventory.CanAdd(offer.Item.Id);
+                bool canBuy = !alreadyOwned && currentSession.Gold >= currentSession.ShopPrice(offer.GoldCost) && inventory.CanAdd(offer.Item.Id);
                 bool isPotionPack = string.Equals(offer.Category, ShopCatalog.PotionsCategory, StringComparison.Ordinal);
                 var button = new Button(() => BuyShopOffer(offer));
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("shop-offer__button");
-                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {offer.GoldCost} gold" : "Bank full";
+                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {currentSession.ShopPrice(offer.GoldCost)} gold" : "Bank full";
                 button.SetEnabled(canBuy);
                 if (isPotionPack && !alreadyOwned)
                 {
@@ -367,11 +367,11 @@ namespace Pachari.UI
                     foreach (int count in PackChoices)
                     {
                         int packCount = count;
-                        var pack = new Button(() => BuyShopOffer(offer, packCount)) { text = $"{packCount} {(packCount == 1 ? "pack" : "packs")} · {(long)offer.GoldCost * packCount:N0} gold" };
+                        var pack = new Button(() => BuyShopOffer(offer, packCount)) { text = $"{packCount} {(packCount == 1 ? "pack" : "packs")} · {(long)currentSession.ShopPrice(offer.GoldCost) * packCount:N0} gold" };
                         pack.AddToClassList("button");
                         pack.AddToClassList("button--primary");
                         pack.AddToClassList("shop-offer__pack-button");
-                        pack.SetEnabled(currentSession.Gold >= (long)offer.GoldCost * packCount && inventory.CanAdd(offer.Item.Id));
+                        pack.SetEnabled(currentSession.Gold >= (long)currentSession.ShopPrice(offer.GoldCost) * packCount && inventory.CanAdd(offer.Item.Id));
                         packs.Add(pack);
                     }
                     row.Add(packs);

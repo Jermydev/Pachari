@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The town screen's rebuild panel: for the selected building, what its next level asks for (a bar for
+    /// each need, with a button to give what is in the bank) and what the building gives now and next.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private sealed class RebuildRow
+        {
+            public VisualElement Root, Fill;
+            public Label Name, Amount;
+            public Button Give;
+        }
+
+        private VisualElement rebuildPanel, rebuildList;
+        private Label rebuildTitle, rebuildLevel, rebuildNow, rebuildNext, rebuildNote;
+        private readonly List<RebuildRow> rebuildRows = new();
+        private GameSession rebuildSession;
+        private bool rebuildDirty;
+        private string rebuildBuilding;
+
+        private void SetupTownRebuild(VisualElement townRoot)
+        {
+            townRoot.Q("town-rebuild")?.RemoveFromHierarchy();
+            rebuildRows.Clear();
+            rebuildPanel = new VisualElement { name = "town-rebuild" };
+            rebuildPanel.AddToClassList("town-rebuild");
+            rebuildPanel.style.display = DisplayStyle.None;
+            var head = new VisualElement();
+            head.AddToClassList("town-rebuild__head");
+            rebuildTitle = new Label();
+            rebuildTitle.AddToClassList("town-rebuild__title");
+            var close = new Button(() => town?.Select(null)) { text = "X", tooltip = "Close" };
+            close.AddToClassList("button");
+            close.AddToClassList("town-rebuild__close");
+            head.Add(rebuildTitle);
+            head.Add(close);
+            rebuildLevel = new Label();
+            rebuildLevel.AddToClassList("town-rebuild__level");
+            rebuildNow = new Label();
+            rebuildNow.AddToClassList("town-rebuild__bonus");
+            rebuildNext = new Label();
+            rebuildNext.AddToClassList("town-rebuild__bonus");
+            rebuildNext.AddToClassList("town-rebuild__bonus--next");
+            var needsTitle = new Label("To rebuild it, give:");
+            needsTitle.AddToClassList("town-rebuild__section");
+            rebuildList = new VisualElement();
+            rebuildNote = new Label();
+            rebuildNote.AddToClassList("town-rebuild__note");
+            foreach (var part in new VisualElement[] { head, rebuildLevel, rebuildNow, rebuildNext, needsTitle, rebuildList, rebuildNote })
+                rebuildPanel.Add(part);
+            townRoot.Q(className: "town__body").Add(rebuildPanel);
+            rebuildPanel.schedule.Execute(() => { if (rebuildDirty) RefreshTownRebuild(); }).Every(250);
+        }
+
+        private void BindTownRebuild(GameSession session)
+        {
+            UnbindTownRebuild();
+            rebuildSession = session;
+            session.Town.LevelChanged += OnRebuildLevelChanged;
+            session.Town.ProgressChanged += OnRebuildProgressChanged;
+            session.Town.SharedChanged += MarkRebuildDirty;
+            session.GoldChanged += OnRebuildGoldChanged;
+            session.Inventory.Changed += OnRebuildInventoryChanged;
+            if (town != null) town.SelectionChanged += RefreshTownRebuild;
+            RefreshTownRebuild();
+        }
+
+        private void UnbindTownRebuild()
+        {
+            if (rebuildSession == null) return;
+            rebuildSession.Town.LevelChanged -= OnRebuildLevelChanged;
+            rebuildSession.Town.ProgressChanged -= OnRebuildProgressChanged;
+            rebuildSession.Town.SharedChanged -= MarkRebuildDirty;
+            rebuildSession.GoldChanged -= OnRebuildGoldChanged;
+            rebuildSession.Inventory.Changed -= OnRebuildInventoryChanged;
+            if (town != null) town.SelectionChanged -= RefreshTownRebuild;
+            rebuildSession = null;
+            if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
+        }
+
+        private void MarkRebuildDirty() => rebuildDirty = true;
+        private void OnRebuildProgressChanged(string id) => rebuildDirty = true;
+        private void OnRebuildGoldChanged(long gold) => rebuildDirty = true;
+        private void OnRebuildInventoryChanged(string id, long count) => rebuildDirty = true;
+
+        private void OnRebuildLevelChanged(string id, int level)
+        {
+            rebuildDirty = true;
+            var building = TownCatalog.Find(id);
+            if (building == null) return;
+            string message = $"{building.Name} rebuilt: level {level}. {TownBonuses.Describe(id, level)}";
+            ShowNotice(message);
+        }
+
+        private void RefreshTownRebuild()
+        {
+            rebuildDirty = false;
+            var building = TownCatalog.Find(town?.SelectedId);
+            if (rebuildPanel == null || rebuildSession == null || building == null)
+            {
+                if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
+                town?.SetReservedRight(0f);
+                rebuildBuilding = null;
+                return;
+            }
+            // Selecting another building starts a fresh list.
+            if (rebuildBuilding != building.Id) rebuildList.Clear();
+            if (rebuildBuilding != building.Id) rebuildRows.Clear();
+            rebuildBuilding = building.Id;
+
+            var state = rebuildSession.Town;
+            int level = state.GetLevel(building.Id);
+            rebuildPanel.style.display = DisplayStyle.Flex;
+            rebuildTitle.text = building.Name;
+            rebuildLevel.text = level >= TownCatalog.MaxLevel ? $"Level {level} / {TownCatalog.MaxLevel}: fully rebuilt"
+                : $"Level {level} / {TownCatalog.MaxLevel}, going to level {level + 1}";
+            rebuildNow.text = "Now: " + TownBonuses.Describe(building.Id, level);
+            SetDisplay(rebuildNext, level < TownCatalog.MaxLevel);
+            rebuildNext.text = level < TownCatalog.MaxLevel ? "Next level: " + TownBonuses.Describe(building.Id, level + 1) : "";
+            int shared = state.SharedLevel(building.Id);
+            rebuildNote.text = shared > level ? $"In the host's camp you use their level {shared} for this."
+                : TownBonuses.IsShared(building.Id) ? "Campmates use your level for this while they are in your camp." : "";
+            SetDisplay(rebuildNote, rebuildNote.text.Length > 0);
+
+            var needs = state.NextNeeds(building.Id);
+            SetDisplay(rebuildList.parent.Q<Label>(className: "town-rebuild__section"), needs.Count > 0);
+            while (rebuildRows.Count < needs.Count) AddRebuildRow();
+            for (int i = 0; i < rebuildRows.Count; i++)
+            {
+                var row = rebuildRows[i];
+                SetDisplay(row.Root, i < needs.Count);
+                if (i >= needs.Count) continue;
+                var need = needs[i];
+                long given = state.Given(building.Id, i), left = Math.Max(0, need.Count - given);
+                long have = need.IsGold ? rebuildSession.Gold : rebuildSession.Inventory.Count(need.ItemId);
+                long canGive = Math.Min(left, have);
+                row.Name.text = need.IsGold ? "Gold" : database?.FindItem(need.ItemId)?.DisplayName ?? need.ItemId;
+                row.Amount.text = $"{given:N0} / {need.Count:N0}";
+                row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
+                row.Root.EnableInClassList("town-need--done", left == 0);
+                row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
+                row.Give.SetEnabled(canGive > 0);
+                string buildingId = building.Id;
+                int need_ = i;
+                row.Give.userData = (buildingId, need_);
+            }
+            float panelWidth = rebuildPanel.resolvedStyle.width;
+            town?.SetReservedRight((float.IsNaN(panelWidth) || panelWidth <= 0f ? 340f : panelWidth) + 16f);
+        }
+
+        private void AddRebuildRow()
+        {
+            var row = new RebuildRow { Root = new VisualElement(), Fill = new VisualElement(), Name = new Label(), Amount = new Label(), Give = new Button() };
+            row.Root.AddToClassList("town-need");
+            row.Name.AddToClassList("town-need__name");
+            row.Amount.AddToClassList("town-need__amount");
+            row.Give.AddToClassList("button");
+            row.Give.AddToClassList("town-need__give");
+            row.Fill.AddToClassList("town-need__fill");
+            var line = new VisualElement();
+            line.AddToClassList("town-need__line");
+            line.Add(row.Name);
+            line.Add(row.Amount);
+            var track = new VisualElement();
+            track.AddToClassList("town-need__track");
+            track.Add(row.Fill);
+            row.Root.Add(line);
+            row.Root.Add(track);
+            row.Root.Add(row.Give);
+            var captured = row;
+            row.Give.clicked += () =>
+            {
+                if (captured.Give.userData is not ValueTuple<string, int> target) return;
+                rebuildSession?.DonateToTown(target.Item1, target.Item2, long.MaxValue);
+                RefreshTownRebuild();
+            };
+            rebuildRows.Add(row);
+            rebuildList.Add(row.Root);
+        }
+    }
+}

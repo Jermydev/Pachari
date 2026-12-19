@@ -53,6 +53,8 @@ namespace Pachari.Game
         public const float ChancePerRoll = 1f / 540f;
         public const float MinimumDurationSeconds = 10f * 60f;
         public const float MaximumDurationSeconds = 25f * 60f;
+        /// <summary>Extra length in percent for surges that start by themselves (the Tavern), set by the session.</summary>
+        public System.Func<int> DurationBonusPercent;
         public const int MinimumSurgeXpBonusPercent = 10;
         public const int MaximumSurgeXpBonusPercent = 40;
         public const int MinimumDamageBonusPercent = 10;
@@ -115,6 +117,7 @@ namespace Pachari.Game
             float duration = durationSeconds > 0f
                 ? durationSeconds
                 : Mathf.Lerp(MinimumDurationSeconds, MaximumDurationSeconds, Mathf.Clamp01(random01()));
+            if (durationSeconds <= 0f) duration *= 1f + (DurationBonusPercent?.Invoke() ?? 0) / 100f;
             int intervalReduction = Mathf.RoundToInt(Mathf.Lerp(MinimumIntervalReductionPercent,
                 MaximumIntervalReductionPercent, Mathf.Clamp01(random01())));
             int xpBonus = RollPercent(MinimumSurgeXpBonusPercent, MaximumSurgeXpBonusPercent);
