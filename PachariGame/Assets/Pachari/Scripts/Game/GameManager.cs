@@ -27,9 +27,12 @@ namespace Pachari.Game
         public CampSync Camp { get; private set; }
         /// <summary>Trading with a campmate: the offer window's state and actions.</summary>
         public TradeSync Trade => trade;
+        /// <summary>Camp chat and reactions.</summary>
+        public ChatSync Chat => chat;
         private CampGoalSync campGoals;
         private TownShareSync townShare;
         private TradeSync trade;
+        private ChatSync chat;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -47,6 +50,7 @@ namespace Pachari.Game
             campGoals = new CampGoalSync(OnlineServices.Lobby);
             townShare = new TownShareSync(OnlineServices.Lobby);
             trade = new TradeSync(OnlineServices.Lobby);
+            chat = new ChatSync(OnlineServices.Lobby);
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             OnlineServices.Registered += OnLobbyRegistered;
@@ -59,6 +63,7 @@ namespace Pachari.Game
             campGoals?.Dispose();
             townShare?.Dispose();
             trade?.Dispose();
+            chat?.Dispose();
         }
 
         private void OnLobbyRegistered()
@@ -67,6 +72,7 @@ namespace Pachari.Game
             campGoals.Bind(OnlineServices.Lobby);
             townShare.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
+            chat.Bind(OnlineServices.Lobby);
         }
 
         private void OnCampChanged() => campAppliedTo = null;
@@ -84,6 +90,7 @@ namespace Pachari.Game
             townShare.Tick(Time.unscaledDeltaTime);
             trade.SetSession(Current, database);
             trade.Tick(Time.unscaledDeltaTime);
+            chat.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             var campmates = new List<(string, int)>();
