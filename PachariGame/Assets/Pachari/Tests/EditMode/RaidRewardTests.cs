@@ -103,7 +103,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EveryWinGivesShardsAndSometimesGearAndALossHalfAtMost()
+        public void EveryWinGivesShardsAndSometimesGearAndALossAPittanceAtMost()
         {
             var boss = RaidCatalog.Bosses[2];
             int gear = 0;
@@ -116,14 +116,14 @@ namespace Pachari.Tests
             }
             Assert.That(gear / 20.0, Is.InRange(3.5, 6.5), "percent");
 
-            Assert.AreEqual(.5, RaidRewards.Share(false, 5000, 5000));
-            Assert.AreEqual(.25, RaidRewards.Share(false, 2500, 5000));
+            Assert.AreEqual(RaidCatalog.LostShare, RaidRewards.Share(false, 5000, 5000));
+            Assert.AreEqual(RaidCatalog.LostShare / 2, RaidRewards.Share(false, 2500, 5000));
             Assert.AreEqual(1, RaidRewards.Share(true, 1250, 5000), "a quarter of an even part is enough");
             Assert.AreEqual(.4, RaidRewards.Share(true, 500, 5000), .001);
-            var lost = Roll(boss, false, .5, 70);
-            Assert.AreEqual(boss.Gold / 2, lost.Gold);
-            Assert.AreEqual(boss.Xp / 2, lost.Xp.Single(x => x.skillId == "magic").xp);
-            Assert.AreEqual(boss.Xp / 4, lost.Xp.Single(x => x.skillId == "defence").xp);
+            var lost = Roll(boss, false, RaidCatalog.LostShare, 70);
+            Assert.AreEqual(boss.Gold * RaidCatalog.LostShare, lost.Gold, 1);
+            Assert.AreEqual(boss.Xp * RaidCatalog.LostShare, lost.Xp.Single(x => x.skillId == "magic").xp);
+            Assert.AreEqual(boss.Xp * RaidCatalog.LostShare / 2, lost.Xp.Single(x => x.skillId == "defence").xp);
             Assert.IsEmpty(lost.Loot);
             Assert.Less(Roll(boss, true, 1, 55).Xp[0].xp, boss.Xp * .4, "a low player isn't carried up");
         }
@@ -210,6 +210,24 @@ namespace Pachari.Tests
                 Assert.IsNull(ShopCatalog.FindOffer(item.Id, db), item.Id);
             }
             Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Raids/" + RaidCatalog.Giant.Id));
+        }
+
+        [Test]
+        public void ALostRaidPaysALittleAndNeverMoreThanItsSuppliesCost()
+        {
+            var db = Database();
+            foreach (var boss in RaidCatalog.Bosses.Where(b => !b.IsGiant && !b.IsDungeon))
+            {
+                var lost = new RaidResult { Boss = boss, Won = false };
+                RaidRewards.Roll(lost, RaidRewards.Share(false, boss.HealthPerPlayer, boss.HealthPerPlayer), boss.Level, s => s == "melee" ? 1 : 0, db, new System.Random(1));
+                var won = new RaidResult { Boss = boss, Won = true };
+                RaidRewards.Roll(won, 1, boss.Level, s => s == "melee" ? 1 : 0, db, new System.Random(1));
+                Assert.Greater(lost.Gold, 0, boss.Id);
+                Assert.LessOrEqual(lost.Gold, RaidRewards.SuppliesCost(boss, db), boss.Id);
+                // A win pays twice the best area for its time, so a tenth of it is a fifth of normal fighting.
+                Assert.LessOrEqual(lost.Gold, won.Gold * .11, boss.Id);
+                Assert.LessOrEqual(lost.Xp.Sum(x => x.xp), won.Xp.Sum(x => x.xp) * .11, boss.Id);
+            }
         }
     }
 }

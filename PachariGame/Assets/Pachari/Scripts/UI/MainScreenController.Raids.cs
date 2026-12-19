@@ -13,6 +13,7 @@ namespace Pachari.UI
         private Raids boundRaids;
         private Label campRaidCountdown, campRaidTrophies;
         private VisualElement campRaidShelf;
+        private string raidGearStyle;
         private bool raidsDirty;
         private float raidsTimer;
 
@@ -107,6 +108,7 @@ namespace Pachari.UI
             if (boundRaids == null || (!raidsDirty && raidsTimer > 0f)) return;
             raidsTimer = boundRaids.IsFightOn ? .1f : 1f;
             raidsDirty = false;
+            if (raidView != null && raidView.Visible) FollowGearStyle(ref raidGearStyle, boundRaids.Style);
             raidView?.Refresh();
             if (camp == null || !camp.Visible || campRaidCountdown == null) return;
             campRaidCountdown.text = RaidView.Countdown(boundRaids);

@@ -147,7 +147,9 @@ namespace Pachari.Game
 
         // Time ----------------------------------------------------------------------------------
 
-        private DateTime LocalNow => Clock.LocalNow;
+        /// <summary>The latest time seen on the clock: weekends and giants go by it, so a clock put back changes nothing.</summary>
+        public ClockMark Mark { get; set; } = new();
+        private DateTime LocalNow => Mark.ObserveLocal(Clock.LocalNow);
 
         /// <summary>Whether raids are open, by the host's clock.</summary>
         public bool IsOpen => Board.open;
@@ -626,7 +628,9 @@ namespace Pachari.Game
         public void Restore(SaveData data)
         {
             foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
-            noticedWeekend = data.raidNoticedWeekend;
+            // A weekend saved far ahead came from a wrong clock: take it as corrected.
+            int thisWeekend = RaidCalendar.WeekendOf(LocalNow);
+            noticedWeekend = data.raidNoticedWeekend > thisWeekend + 7 ? thisWeekend : data.raidNoticedWeekend;
             foughtGiants.AddRange((data.raidFoughtGiants ?? new()).Where(g => g != null));
             foreach (var held in data.raidHeldGifts ?? new())
                 if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && !string.IsNullOrEmpty(held.item))

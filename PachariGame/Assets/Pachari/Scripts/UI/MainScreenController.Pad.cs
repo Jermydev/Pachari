@@ -108,7 +108,7 @@ namespace Pachari.UI
             bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsShown(headerMoreMenu);
             if (!menu && pad.PressTop(b => b.text == "Back")) return;
             if (!IsShortcutBlocked() && CloseTopWindow()) return;
-            if (pad.PressTop(b => UiFeel.KindOf(b) == ClickKind.Close)) return;
+            if (pad.PressTop(UiFeel.IsWindowClose)) return;
             if (currentSession != null) GoToSkill();
         }
 

@@ -201,12 +201,34 @@ namespace Pachari.Skills
         }
 
         /// <summary>
+        /// How much of an ingredient may be used up: the same, but a locked stack counts as none, since a locked item
+        /// is never used up without asking.
+        /// </summary>
+        public long CountUsable(Items.Inventory inventory, RecipeIngredient need)
+        {
+            if (need.item == null) return 0;
+            if (need.fishTier <= 0) return inventory.IsLocked(need.item.Id) ? 0 : inventory.Count(need.item.Id);
+            long total = 0;
+            foreach (var fish in FishOfTier(need.fishTier)) if (!inventory.IsLocked(fish.Id)) total += inventory.Count(fish.Id);
+            return total;
+        }
+
+        /// <summary>The name of an ingredient the bank holds but that is locked, or null.</summary>
+        public string LockedIngredient(Items.Inventory inventory, RecipeIngredient need)
+        {
+            if (need.item == null) return null;
+            if (need.fishTier <= 0) return inventory.IsLocked(need.item.Id) && inventory.Count(need.item.Id) > 0 ? need.item.DisplayName : null;
+            foreach (var fish in FishOfTier(need.fishTier)) if (inventory.IsLocked(fish.Id) && inventory.Count(fish.Id) > 0) return fish.DisplayName;
+            return null;
+        }
+
+        /// <summary>
         /// Takes <paramref name="amount"/> of an ingredient out of the bank (the cheapest fish first for "any fish") and
         /// reports each item taken. Returns false and takes nothing if the bank holds too few.
         /// </summary>
         public bool TryTake(Items.Inventory inventory, RecipeIngredient need, long amount, System.Action<string, long> taken = null)
         {
-            if (need.item == null || amount <= 0 || Count(inventory, need) < amount) return false;
+            if (need.item == null || amount <= 0 || CountUsable(inventory, need) < amount) return false;
             if (need.fishTier <= 0)
             {
                 if (!inventory.TryRemove(need.item.Id, amount)) return false;
@@ -215,7 +237,7 @@ namespace Pachari.Skills
             }
             foreach (var fish in FishOfTier(need.fishTier))
             {
-                long take = System.Math.Min(amount, inventory.Count(fish.Id));
+                long take = inventory.IsLocked(fish.Id) ? 0 : System.Math.Min(amount, inventory.Count(fish.Id));
                 if (take <= 0 || !inventory.TryRemove(fish.Id, take)) continue;
                 taken?.Invoke(fish.Id, take);
                 amount -= take;

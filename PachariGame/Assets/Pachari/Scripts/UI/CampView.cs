@@ -307,6 +307,7 @@ namespace Pachari.UI
         {
             // Real elapsed time (clamped: a hidden or stalled panel should not fast-forward).
             deltaTime = Mathf.Clamp(deltaTime, 0f, 0.1f);
+            if (!Pachari.Game.GameSettings.BackgroundMotion) deltaTime = 0f; // the fire stands still, its light stays
             flicker.Update(deltaTime);
             float intensity = flicker.Intensity, sway = flicker.Sway;
 

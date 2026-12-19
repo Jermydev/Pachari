@@ -14,6 +14,7 @@ namespace Pachari.UI
         private Button towerButton;
         private SkillDefinition towerBackTo;
         private string waitingForTower = ""; // what the player was doing when the notice about waiting was last shown
+        private string towerGearStyle;
         private bool towerDirty;
         private float towerTimer;
 
@@ -86,6 +87,7 @@ namespace Pachari.UI
             // Also when they start something new while they are up there: it would look stuck otherwise.
             if (doing != waitingForTower && doing.Length > 0 && doing != "farming") ShowNotice("Your other work waits until you leave the Endless Tower", listed: false);
             waitingForTower = doing;
+            if (towerView != null && towerView.Visible) FollowGearStyle(ref towerGearStyle, boundTower.Style);
             towerView?.Refresh();
             if (towerPin != null) towerPin.text = currentSession?.Pins.IsPinned(GoalKind.Tower, "tower", boundTower.BestFloor + 1) == true ? "Unpin goal" : $"Pin floor {boundTower.BestFloor + 1} as goal";
             if (towerButton == null) return;

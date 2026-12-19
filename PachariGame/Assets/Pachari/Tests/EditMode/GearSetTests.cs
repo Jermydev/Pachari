@@ -243,5 +243,37 @@ namespace Pachari.Tests
             Assert.AreEqual(RaidCatalog.StyleSwitchSeconds, session.Tower.Fighter.SwitchSecondsLeft);
             Assert.IsNotNull(melee);
         }
+
+        [Test]
+        public void OnAFightingPageOnlyASetOfTheStyleInUseShowsAsOn()
+        {
+            var session = New();
+            Put(session, "melee", EquipmentSlot.Tool, Gear("melee", EquipmentSlot.Tool));
+            Put(session, "magic", EquipmentSlot.Tool, Gear("magic", EquipmentSlot.Tool));
+            session.GearSets.SaveNew("melee");
+            session.GearSets.SaveNew("magic");
+            string style = "magic";
+            var fight = new Pachari.UI.GearSetStrip(_ => { }, () => { }, () => style);
+            bool IsOn(Pachari.UI.GearSetStrip strip, int i) => strip.Root[i].ClassListContains("gear-sets__button--on");
+            fight.Refresh(session.GearSets);
+            Assert.IsFalse(IsOn(fight, 0), "worn, but the fight is in another style");
+            Assert.IsTrue(IsOn(fight, 1));
+            style = "melee";
+            fight.Refresh(session.GearSets);
+            Assert.IsTrue(IsOn(fight, 0));
+            Assert.IsFalse(IsOn(fight, 1));
+            var elsewhere = new Pachari.UI.GearSetStrip(_ => { }, () => { });
+            elsewhere.Refresh(session.GearSets);
+            Assert.IsTrue(IsOn(elsewhere, 0) && IsOn(elsewhere, 1), "both are worn");
+        }
+
+        [TestCase("Silver Sword", "Silver\nSword", "Silver")]
+        [TestCase("Thunderbird Leather Helmet", "Thunderbird\nHelmet", "Thunderbird")]
+        [TestCase("Moonfang", "Moonfang", "Moonfang")]
+        public void GearNamesFitTheirSlot(string name, string twoLines, string oneLine)
+        {
+            Assert.AreEqual(twoLines, Pachari.UI.CombatPanel.SlotItemName(name, false));
+            Assert.AreEqual(oneLine, Pachari.UI.CombatPanel.SlotItemName(name, true));
+        }
     }
 }

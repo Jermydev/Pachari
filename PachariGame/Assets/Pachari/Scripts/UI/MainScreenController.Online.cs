@@ -97,6 +97,7 @@ namespace Pachari.UI
                     LobbyState.Joining => "Joining...",
                     _ => "Host camp",
                 };
+                campHostButton.EnableInClassList("button--primary", lobby.State != LobbyState.InLobby); // closing the camp is not the thing to do next
                 campHostButton.SetEnabled(lobby.State == LobbyState.Idle || lobby.State == LobbyState.InLobby);
                 campHostButton.tooltip = lobby.State == LobbyState.Offline ? lobby.Status
                     : "Open your camp to Steam friends (up to 4 players). It closes when you leave.";

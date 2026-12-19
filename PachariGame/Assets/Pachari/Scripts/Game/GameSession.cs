@@ -54,6 +54,8 @@ namespace Pachari.Game
         public CampTraining Camp { get; }
         /// <summary>Today's goals for the whole camp, and the XP bonus they pay.</summary>
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
+        /// <summary>The latest time ever seen on the clock: daily and weekly rewards and time away count only past it.</summary>
+        public ClockMark TimeMark { get; } = new();
         /// <summary>This week's scoreboard of the camp. For fun only.</summary>
         public CampScores Scores { get; private set; }
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
@@ -89,8 +91,9 @@ namespace Pachari.Game
             Inventory.ArrivalHandler = SellOnArrival;
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
-            Raids = new Raids(this, database, AddGold);
-            Tower = new EndlessTower(this, database, AddGold);
+            Raids = new Raids(this, database, AddGold) { Mark = TimeMark };
+            Tower = new EndlessTower(this, database, AddGold) { Mark = TimeMark };
+            Goals.Mark = TimeMark;
             Trade = new TradeVault(this);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
@@ -165,6 +168,7 @@ namespace Pachari.Game
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
+            session.TimeMark.Restore(Math.Max(data.clockMarkUtcTicks, data.lastSavedUtcTicks));
             if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             if (data.writtenBy != null) session.writtenBy = new List<SaveWriterEntry>(data.writtenBy);
             session.Gold = Math.Max(0, data.gold);
@@ -200,7 +204,7 @@ namespace Pachari.Game
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
             session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess);
             double awaySeconds = data.lastSavedUtcTicks > 0
-                ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
+                ? Math.Max(0, (session.TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
             // Surges are session-only. Ignore legacy saved effects during offline catch-up.
             if (data.equipment != null)
@@ -451,7 +455,7 @@ namespace Pachari.Game
         public bool ConsumeFood(string itemId, SkillDatabase database)
         {
             var food = database != null ? database.FindItem(itemId) : null;
-            if (food == null || !food.HasSkillBuff || Inventory.Count(itemId) <= 0 || !Inventory.TryRemove(itemId, 1)) return false;
+            if (food == null || !food.HasSkillBuff || Inventory.Count(itemId) <= 0 || Inventory.IsLocked(itemId) || !Inventory.TryRemove(itemId, 1)) return false; // a locked meal is never eaten without asking
             FoodBuffSkillId = food.SkillBuffSkillId;
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
@@ -615,7 +619,7 @@ namespace Pachari.Game
         private void RestoreFoodBuff(SaveData data)
         {
             if (data == null || string.IsNullOrEmpty(data.foodBuffSkillId) || data.foodBuffRemainingSeconds <= 0) return;
-            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
+            double elapsed = data.lastSavedUtcTicks > 0 ? Math.Max(0, (TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
             FoodBuffRemainingSeconds = (float)Math.Max(0, data.foodBuffRemainingSeconds - elapsed);
             if (FoodBuffRemainingSeconds <= 0) return;
             FoodBuffSkillId = data.foodBuffSkillId;
@@ -743,8 +747,8 @@ namespace Pachari.Game
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
+                lastSavedUtcTicks = TimeMark.Observe(nowUtc).Ticks, clockMarkUtcTicks = TimeMark.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 writtenBy = writtenBy,
-                lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
             foreach (var (id, xp) in Skills.All) data.skills.Add(new SkillXpEntry { id = id, xp = xp });

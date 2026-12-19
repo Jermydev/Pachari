@@ -34,7 +34,7 @@ namespace Pachari.Editor
             foreach (var (gem, level, barId, barName, ringXp, ringYield, necklaceStat, necklaceXp) in JewelleryGems)
             {
                 string gemId = $"uncut_{gem.ToLowerInvariant()}", gemName = $"Uncut {gem}";
-                int gemValue = itemIndex.TryGetValue(gemId, out var gemItem) ? gemItem.BaseValue : PachariSetup.GatheringValueAt(level) * 2;
+                int gemValue = itemIndex.TryGetValue(gemId, out var gemItem) ? gemItem.BaseValue : PachariSetup.GemValue(gemName, level);
                 float tier = PachariSetup.TierPosition(level);
 
                 // Rings: generic buffs to whichever skill wears them, in either of its two ring slots.

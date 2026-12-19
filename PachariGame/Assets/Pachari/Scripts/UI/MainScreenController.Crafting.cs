@@ -294,7 +294,8 @@ namespace Pachari.UI
             }
             if (!runner.HasMaterials(action))
             {
-                craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
+                string locked = runner.LockedMaterial(action);
+                craftingSelectedStatus.text = locked != null ? TradeRules.LockedMessage(locked) : $"Missing materials: {FormatIngredients(action, true)}.";
                 return;
             }
             if (!runner.HasRoomFor(action))

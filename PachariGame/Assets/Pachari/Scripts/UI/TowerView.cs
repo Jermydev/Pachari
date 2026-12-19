@@ -106,6 +106,7 @@ namespace Pachari.UI
             scene.Add(foePicture);
             effects = new FightEffects(scene, foePicture)
             {
+                OwnSide = 1f,
                 FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => tower.Fighter?.Style == tower.Floor.WeakStyle
             };
             var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));
@@ -203,7 +204,7 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potions:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
+            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
             RefreshStyles(climbStyles, floor.WeakStyle);
             string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"

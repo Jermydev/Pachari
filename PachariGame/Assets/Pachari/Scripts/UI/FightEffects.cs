@@ -45,6 +45,8 @@ namespace Pachari.UI
         /// <summary>For a raid, dungeon or tower floor: how the last hit and blow should be shown.</summary>
         public Func<double> FoeHealth;
         public Func<bool> FoeIsBoss, FoeIsWeak;
+        /// <summary>Where the numbers about the player start, in percent of the scene. A raid boss fills the middle, so there they keep to the edge.</summary>
+        public float OwnSide = 14f;
 
         /// <param name="scene">The fight's picture area; the numbers lie over it.</param>
         /// <param name="shaken">What shakes when a boss lands a blow.</param>
@@ -112,7 +114,7 @@ namespace Pachari.UI
             label.text = TextOf(kind, amount);
             // Each slot has its own place, so numbers that come quickly after each other don't cover one another.
             bool onFoe = kind == FightNumber.Hit || kind == FightNumber.Friend;
-            label.style.left = Length.Percent((onFoe ? 62f : 14f) + slot * 7 % 5 * 4f);
+            label.style.left = Length.Percent((onFoe ? 62f : OwnSide) + slot * 7 % 5 * 4f);
             label.style.top = Length.Percent((onFoe ? 34f : 44f) + slot * 5 % 3 * 5f);
             label.style.display = DisplayStyle.Flex;
             number.Rise.ExecuteLater(RiseAfterMs); // after it has been drawn once, so it moves from there

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ruby Necklace
   rarity: 
   description: 
-  baseValue: 424
+  baseValue: 268
   icon: {fileID: 2800000, guid: 4010c65c8f005ad44a2df32d271458bb, type: 3}
   equipmentSkillId: combat
   equipmentSlot: 6
@@ -25,6 +25,13 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 78
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -33,3 +40,5 @@ MonoBehaviour:
   combatPower: 23
   combatGuard: 23
   autoPotionThresholdBonus: 5
+  chestLoot: []
+  chestRolls: 1

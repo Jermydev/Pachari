@@ -11,6 +11,10 @@ namespace Pachari.Editor
     /// </summary>
     public class PixelArtImporter : AssetPostprocessor
     {
+        // Raise this when a rule below changes. Unity then imports the pictures again after the new rule has compiled; otherwise a
+        // project that gets new pictures and a new rule in one update imports the pictures with the old rule and keeps them so.
+        public override uint GetVersion() => 2;
+
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
         private const string BackdropFolder = ArtFolder + "SkillBackdrops/";

@@ -112,6 +112,9 @@ namespace Pachari.Game
         /// <summary>Raised when the player gets a goal's reward.</summary>
         public event Action<CampGoal> Rewarded;
 
+        /// <summary>The latest time seen on the clock, so a day that has come is not started again by a clock put back.</summary>
+        public ClockMark Mark { get; set; } = new();
+
         public CampGoals(DateTime nowUtc) => StartDay(CampGoalCalendar.DayOf(nowUtc));
 
         /// <summary>What the player did for this goal today.</summary>
@@ -176,7 +179,7 @@ namespace Pachari.Game
 
         public void Tick(float deltaSeconds, DateTime nowUtc)
         {
-            long today = CampGoalCalendar.DayOf(nowUtc);
+            long today = CampGoalCalendar.DayOf(Mark.Observe(nowUtc));
             if (today > Day || today < Day - ClockSlackDays)
             {
                 StartDay(today);

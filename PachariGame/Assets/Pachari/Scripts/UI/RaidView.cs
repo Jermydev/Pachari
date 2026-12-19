@@ -41,7 +41,7 @@ namespace Pachari.UI
         private readonly Label supplyNote = Text("raid__copy"), giftList = Text("raid__copy raid-gifts");
         private readonly List<SupplyRow> supplies = new();
 
-        private readonly Label playersHeading = Text("raid__caption"), why = Text("raid__why"), giantHealth = Text("raid-bar__value");
+        private readonly Label playersHeading = Text("raid__caption"), why = Text("raid__why"), potionNote = Text("raid__copy raid__potions"), giantHealth = Text("raid-bar__value");
         private readonly VisualElement giantBar = Box("raid-bar"), giantFill = Box("raid-bar__fill");
         private readonly List<PlayerRow> players = new();
         private readonly StylePicker lobbyStyles;
@@ -101,8 +101,9 @@ namespace Pachari.UI
             giantBar.Add(giantHealth);
             right.Add(giantBar);
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++) right.Add(MakePlayerRow(players));
-            Add(right, Text("raid__caption")).text = "YOUR STYLE";
+            Add(right, Text("raid__caption raid__caption--next")).text = "YOUR STYLE";
             right.Add(lobbyStyles.Root);
+            right.Add(potionNote);
             right.Add(why);
             var buttons = Add(right, Box("raid__buttons"));
             readyButton = Add(buttons, MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready"));
@@ -240,7 +241,7 @@ namespace Pachari.UI
             int group = raids.Needed(boss, boss.Supplies[0]) / boss.Supplies[0].PerPlayer;
             supplyNote.text = done ? "The camp has brought everything for this weekend."
                 : boss.IsGiant ? $"Needed once for the whole weekend, for {group} players."
-                : $"Needed for {group} players. They are used up when the raid starts.";
+                : $"This much for {group} players, more for each one who gets ready. Used up when the raid starts.";
             for (int i = 0; i < supplies.Count; i++)
             {
                 var row = supplies[i];
@@ -259,7 +260,7 @@ namespace Pachari.UI
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
                 // Pressing it still says why a locked item stays where it is.
-                row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : $"Give {row.Amount:N0}";
+                row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
@@ -298,7 +299,9 @@ namespace Pachari.UI
                 players[i].State.text = lines[i].text;
                 players[i].State.EnableInClassList("raid-player__state--good", lines[i].good);
             }
-            lobbyStyles.Refresh(null);
+            // The style it is weak to first stands out, as it does in the fight.
+            lobbyStyles.Refresh(boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
+            potionNote.text = PotionLine();
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
             // The boss that is looked at is not the one the host chose.

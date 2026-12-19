@@ -12,10 +12,13 @@ namespace Pachari.UI
         private readonly List<Button> buttons = new();
         private readonly Button edit;
         private readonly Action<GearSet> wear;
+        private readonly Func<string> fightStyle;
         private GearSets sets;
 
-        public GearSetStrip(Action<GearSet> wear, Action openWindow)
+        /// <param name="fightStyle">On a fighting page: the style the player fights in. Only a set of that style counts as on, as each style keeps its own gear.</param>
+        public GearSetStrip(Action<GearSet> wear, Action openWindow, Func<string> fightStyle = null)
         {
+            this.fightStyle = fightStyle;
             this.wear = wear;
             Root.AddToClassList("gear-sets");
             for (int i = 0; i < GearSets.MostSets; i++)
@@ -43,7 +46,7 @@ namespace Pachari.UI
                 var set = shown != null && i < shown.All.Count ? shown.All[i] : null;
                 buttons[i].style.display = set != null ? DisplayStyle.Flex : DisplayStyle.None;
                 if (set == null) continue;
-                bool worn = shown.IsWorn(set);
+                bool worn = shown.IsWorn(set) && (fightStyle == null || fightStyle() == set.Style);
                 buttons[i].text = set.Name;
                 buttons[i].tooltip = worn ? $"{CombatManager.StyleName(set.Style)} set. You wear it now." : $"{CombatManager.StyleName(set.Style)} set. Click to wear it.";
                 buttons[i].EnableInClassList("gear-sets__button--on", worn);

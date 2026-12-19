@@ -464,5 +464,33 @@ namespace Pachari.Tests
             Assert.Greater(red.r, Math.Max(red.g, red.b));
             Assert.Greater(green.g, Math.Max(green.r, green.b));
         }
+
+        [Test]
+        public void SharedXpNeverCountsRelicsOrOtherOneOffRecipes()
+        {
+            var db = Database();
+            foreach (var skill in db.Skills.Where(s => CampTraining.IsShared(s.Id)))
+                foreach (int level in new[] { 5, 25, 50, 75, 99 })
+                {
+                    // The best of the recipes anyone makes again and again, worked out here by hand.
+                    double normal = skill.Actions
+                        .Where(a => a != null && a.RequiredLevel <= level && !a.IsOneOff && !a.CatchesFromTool)
+                        .Select(a => a.Xp / (double)a.Duration).DefaultIfEmpty(0).Max();
+                    double shared = SkillXpRates.BestItem(skill, level).XpPerSecond;
+                    if (!skill.Actions.Any(a => a != null && a.CatchesFromTool))
+                        Assert.AreEqual(normal, shared, 1e-9, $"{skill.Id} {level}");
+                    // A campmate who shares gets at most half of what normal work at that level pays.
+                    var own = new PlayerSkills();
+                    own.SetXp(skill.Id, XpTable.XpForLevel(level));
+                    var camp = new CampTraining(own, db);
+                    camp.SetCampmates(Mates((skill.Id, level)));
+                    foreach (var (xp, seconds) in camp.SharedItems(skill.Id))
+                        Assert.LessOrEqual(xp / (double)seconds, shared * 0.5 + 1.0 / seconds + 1e-9, $"{skill.Id} {level}");
+                }
+            // The Smithing relics are 20 to 50 times a normal craft: they are the one-offs this is about.
+            var relic = db.FindAction("smithing.elite_veinheart");
+            Assert.IsTrue(relic.IsOneOff);
+            Assert.Less(SkillXpRates.BestItem(db.Get("smithing"), 25).XpPerSecond, relic.Xp / (double)relic.Duration / 10);
+        }
     }
 }

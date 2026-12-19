@@ -15,6 +15,9 @@
 }
 .event-card--wide { width: 430px; }
 .event-card--top { left: 890px; top: 82px; bottom: auto; }
+.event-card--fight { left: 590px; top: 252px; bottom: auto; }
+/* Opened there it comes down to the middle of the page, clear of the bank's tabs and the town's text. */
+.event-card--top.event-card--wide { left: 872px; top: 330px; }
 .event-card__head { flex-direction: row; align-items: center; padding: 5px 34px 5px 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
 .event-card__head:hover { background-color: rgb(38, 37, 36); }
 .event-card__picture { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }

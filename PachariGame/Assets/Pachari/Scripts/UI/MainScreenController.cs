@@ -398,7 +398,7 @@ namespace Pachari.UI
                 combatPanel = new CombatPanel(root);
                 combatPanel.ItemHovered += ShowEquipmentTooltip;
                 combatPanel.ItemHoverEnded += HideEquipmentTooltip;
-                root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
+                root.Q<Button>("profiles-button").clicked += LeaveProfile;
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 HookGameSettingsUi();
                 HookSkillExpansionUi();
@@ -508,7 +508,7 @@ namespace Pachari.UI
             TickGuide();
             TickSmallWindow();
             TickPad(Time.unscaledDeltaTime);
-            if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
+            if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
@@ -1110,12 +1110,17 @@ namespace Pachari.UI
 
         /// <summary>Who is at the fire: the lobby's members while in one, otherwise just you.</summary>
         private string lastCampStyle;
+        private (string outfit, string dye, string title) lastCampLook;
+        /// <summary>Alone there is no lobby to say that the outfit or title changed, so the camp looks itself.</summary>
+        private bool IsLookNew() => currentSession != null &&
+            lastCampLook != (currentSession.Wardrobe.OutfitId, currentSession.Wardrobe.DyeId, currentSession.Titles.Shown);
         private int lastCampLevel;
         private void RefreshCamp()
         {
             if (camp == null) return;
             lastCampStyle = LocalCampStyle;
             lastCampLevel = LocalCampLevel(lastCampStyle);
+            lastCampLook = (currentSession?.Wardrobe.OutfitId, currentSession?.Wardrobe.DyeId, currentSession?.Titles.Shown);
             var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };
             camp.SetMembers(members);
             if (campRowCount != null) campRowCount.text = $"{camp.MemberCount} / {CampView.SeatCount}";
@@ -1659,7 +1664,8 @@ namespace Pachari.UI
             if (!runner.HasRoomFor(action)) { OnBankFull(action); return; }
             if (!runner.HasMaterials(action))
             {
-                ShowNotice($"Need {FormatIngredients(action, false)}");
+                string locked = runner.LockedMaterial(action);
+                ShowNotice(locked != null ? TradeRules.LockedMessage(locked) : $"Need {FormatIngredients(action, false)}");
                 return;
             }
             runner.TryStart(action);
@@ -1670,7 +1676,11 @@ namespace Pachari.UI
             string item = action.Item != null ? action.Item.DisplayName : action.DisplayName;
             ShowNotice($"Bank full: no free slot for {item}");
         }
-        private void OnMaterialsMissing(SkillAction action) => ShowNotice($"Out of materials for {action.DisplayName}");
+        private void OnMaterialsMissing(SkillAction action)
+        {
+            string locked = runner.LockedMaterial(action);
+            ShowNotice(locked != null ? TradeRules.LockedMessage(locked) : $"Out of materials for {action.DisplayName}");
+        }
         private void OnToolMissing(SkillAction action) => ShowNotice($"{action.DisplayName} needs {ToolNeeded(action)} in the Tool slot");
         private void OnToolSwapped(SkillAction action) => ShowNotice($"Rod swapped: stopped fishing at {action.DisplayName}. Start again to fish with the new rod.");
 
