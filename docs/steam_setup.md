@@ -32,6 +32,63 @@ Players who earned something earlier lose nothing. When they open a profile, the
 already has.
 
 <!-- achievement list: written by the game, do not edit by hand -->
+
+| API name | Display name | Description | Hidden? |
+|---|---|---|---|
+| `ACH_LEVEL_10` | Getting the Hang of It | Reach level 10 in any skill. | No |
+| `ACH_LEVEL_30` | Skilled Hands | Reach level 30 in any skill. | No |
+| `ACH_LEVEL_60` | Seasoned | Reach level 60 in any skill. | No |
+| `ACH_LEVEL_99` | Master of One | Reach level 99 in any skill. | No |
+| `ACH_ALL_20` | Jack of All Trades | Reach level 20 in every skill. | No |
+| `ACH_TOTAL_500` | Well Rounded | Reach a total level of 500. | No |
+| `ACH_TOTAL_1000` | A Life's Work | Reach a total level of 1,000. | No |
+| `ACH_FIRST_GATHER` | First Haul | Finish a gathering action. | No |
+| `ACH_FIRST_CRAFT` | First Craft | Finish a crafting action. | No |
+| `ACH_FIRST_HARVEST` | Green Thumb | Harvest a crop from your plots. | No |
+| `ACH_HARVEST_500` | Field Hand | Harvest 500 crops. | No |
+| `ACH_ACTIONS_1000` | Busy Hands | Finish 1,000 actions. | No |
+| `ACH_ACTIONS_25000` | Never Idle | Finish 25,000 actions. | No |
+| `ACH_ACTIONS_250000` | Tireless | Finish 250,000 actions. | No |
+| `ACH_FIRST_KILL` | First Blood | Defeat an enemy. | No |
+| `ACH_KILLS_100` | Monster Hunter | Defeat 100 enemies. | No |
+| `ACH_KILLS_1000` | Slayer | Defeat 1,000 enemies. | No |
+| `ACH_KILLS_10000` | Legion of One | Defeat 10,000 enemies. | No |
+| `ACH_FIRST_BOSS` | Big Game | Defeat a boss. | No |
+| `ACH_BOSSES_25` | Boss Rush | Defeat 25 bosses. | No |
+| `ACH_FIRST_DUNGEON` | Delver | Clear a dungeon. | No |
+| `ACH_ALL_DUNGEONS` | Vault Breaker | Clear every dungeon. | No |
+| `ACH_COMBAT_50` | Veteran | Reach combat level 50. | No |
+| `ACH_COMBAT_99` | Warlord | Reach combat level 99. | No |
+| `ACH_FIRST_FALL` | Back on Your Feet | Fall in battle once. Everyone does. | Yes |
+| `ACH_ACT_1` | The Greenwood Promise | Finish Act 1. | No |
+| `ACH_ACT_2` | The Ironbound Frontier | Finish Act 2. | No |
+| `ACH_ACT_3` | The Five Seals | Finish Act 3. | Yes |
+| `ACH_ACT_4` | The Last Light | Finish Act 4. | Yes |
+| `ACH_QUESTS_10` | Contract Worker | File 10 contracts. | No |
+| `ACH_QUESTS_ALL` | Guild Legend | File every contract. | No |
+| `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty. | No |
+| `ACH_BOUNTY_30` | Reliable Hand | Finish 30 daily bounties. | No |
+| `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three bounties of a day. | No |
+| `ACH_BOUNTY_DAYS_10` | Regular | Finish all three bounties on 10 different days. | No |
+| `ACH_GOLD_10K` | Pocket Money | Earn 10,000 gold. | No |
+| `ACH_GOLD_1M` | Fortune | Earn 1,000,000 gold. | No |
+| `ACH_GOLD_100M` | Dragon's Hoard | Earn 100,000,000 gold. | No |
+| `ACH_PET_1` | A Friend for the Road | Find a companion. | No |
+| `ACH_PET_5` | Small Menagerie | Find 5 companions. | No |
+| `ACH_PET_ALL` | The Whole Pack | Find every companion. | No |
+| `ACH_TOWN_1` | First Wall Up | Raise your first building in town. | No |
+| `ACH_TOWN_10` | Builders | Raise your town by 10 levels. | No |
+| `ACH_TOWN_ALL` | Town Reborn | Raise every building to its top level. | No |
+| `ACH_CAMP_GOAL` | Pulling Together | Finish a camp goal with your campmates. | No |
+| `ACH_CAMP_GOALS_25` | Camp Hero | Finish 25 camp goals. | No |
+| `ACH_CAMP_10H` | Good Company | Spend 10 hours in camp with other players. | No |
+| `ACH_CAMP_100H` | Campfire Veteran | Spend 100 hours in camp with other players. | No |
+| `ACH_RAID_JOINED` | Into the Fray | Join a weekend raid. | No |
+| `ACH_RAID_1` | Raid Victor | Win a raid. | No |
+| `ACH_RAID_10` | Raid Veteran | Win 10 raids. | No |
+| `ACH_TRADE_1` | Fair Trade | Trade with a campmate. | No |
+| `ACH_TRADE_25` | Merchant Prince | Trade with campmates 25 times. | No |
+
 <!-- end of the achievement list -->
 
 If an achievement is added or changed in the game, run **Pachari > Steam > Write the Steamworks lists** in Unity. It
