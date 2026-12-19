@@ -109,8 +109,8 @@ namespace Pachari.Game
         public const int GearDropPercent = 5;
         /// <summary>The share of an even part a player has to do for the whole reward.</summary>
         public const double FairPart = .25;
-        /// <summary>A lost raid pays this share of the gold and XP at most, by damage done.</summary>
-        public const double LostShare = .5;
+        /// <summary>A lost raid pays this share of the gold and XP at most, by damage done: a little for the effort, far below fighting normally.</summary>
+        public const double LostShare = .1;
         public const int TrophyXpPercent = 1;
 
         private const CombatDamageType Melee = CombatDamageType.Melee, Ranged = CombatDamageType.Ranged, Magic = CombatDamageType.Magic;

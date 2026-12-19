@@ -57,11 +57,17 @@ namespace Pachari.Game
             return won ? Math.Min(1, part / RaidCatalog.FairPart) : RaidCatalog.LostShare * Math.Min(1, part);
         }
 
+        /// <summary>What the supplies one player brings to this boss are worth, at their shop value.</summary>
+        public static long SuppliesCost(RaidBoss boss, SkillDatabase database) =>
+            boss.Supplies.Sum(s => (long)s.PerPlayer * (database?.FindItem(s.ItemId)?.BaseValue ?? 0));
+
         public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random)
         {
             var boss = result.Boss;
             double levelShare = LevelShare(level, boss.Level);
             result.Gold = (long)Math.Round(boss.Gold * share * levelShare);
+            // A lost raid never pays more than the supplies one player brought cost.
+            if (!result.Won) result.Gold = Math.Min(result.Gold, SuppliesCost(boss, database));
             double xp = boss.Xp * share * levelShare * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level));
             double all = RaidFighter.Styles.Sum(damageWith);
             if (all > 0)
