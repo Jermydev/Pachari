@@ -83,8 +83,8 @@ namespace Pachari.UI
             if (currentSession == null) return; // the title screen only has slots and windows
             switch (action)
             {
-                case PadAction.PreviousTab: if (!pad.SwitchTab(-1)) NextSkill(-1); break;
-                case PadAction.NextTab: if (!pad.SwitchTab(1)) NextSkill(1); break;
+                case PadAction.PreviousTab: SwitchTabOrSkill(-1); break;
+                case PadAction.NextTab: SwitchTabOrSkill(1); break;
                 case PadAction.PreviousPage: NextPage(-1); break;
                 case PadAction.NextPage: NextPage(1); break;
                 case PadAction.Bank: if (!IsWindowOpen()) ShowBank(); break;
@@ -120,6 +120,13 @@ namespace Pachari.UI
 
         // A window lies over the page when the buttons of the top bar cannot be reached.
         private bool IsWindowOpen() => bankRow != null && !pad.CanReach(bankRow);
+
+        // In the skill list the shoulder buttons go from skill to skill, in a page from tab to tab.
+        private void SwitchTabOrSkill(int step)
+        {
+            bool inList = pad.Current != null && skillList != null && skillList.Contains(pad.Current);
+            if (inList && selected != null || !pad.SwitchTab(step)) NextSkill(step);
+        }
 
         private void NextSkill(int step)
         {

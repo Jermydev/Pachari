@@ -164,7 +164,9 @@ namespace Pachari.UI
             else if (next == null && covered)
             {
                 cameFrom = current;
-                next = First(s => s.ClassListContains("button--primary")) ?? First(s => UiFeel.KindOf(s) != ClickKind.Close);
+                var window = Hit(current.worldBound.center);
+                while (window?.parent != null && !window.parent.Contains(current)) window = window.parent;
+                next = First(s => window == null || window.Contains(s), s => s.ClassListContains("button--primary"), s => UiFeel.KindOf(s) != ClickKind.Close, _ => true);
             }
             else if (next == null && IsShown(cameFrom) && CanReach(cameFrom)) next = cameFrom; // the window closed: back to what opened it
             next ??= lastPlace.width > 0f ? Nearest(lastPlace.center) : First(_ => true);
@@ -175,6 +177,14 @@ namespace Pachari.UI
 
         // Reading order: the topmost row first, from the left.
         private VisualElement First(Predicate<VisualElement> fits) => Best(fits, s => s.worldBound.yMin + s.worldBound.xMin * 0.1f);
+
+        /// <summary>The first that fits the first wish, or else the second, and so on.</summary>
+        private VisualElement First(Predicate<VisualElement> among, params Predicate<VisualElement>[] wishes)
+        {
+            foreach (var wish in wishes) if (First(s => among(s) && wish(s)) is { } found) return found;
+            return null;
+        }
+
         private VisualElement Nearest(Vector2 point) => Best(_ => true, s => (s.worldBound.center - point).sqrMagnitude);
 
         private VisualElement Best(Predicate<VisualElement> fits, Func<VisualElement, float> order)

@@ -238,6 +238,7 @@ namespace Pachari.Game
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
+            if (Camp == null) return; // scripts were recompiled during Play Mode
             platformAchievements.SetSession(Current);
             platformAchievements.Tick(Time.unscaledDeltaTime);
             friendStatus.Tick(Current, Mathf.Max(0, Camp.Players.Count - 1), Time.unscaledDeltaTime);

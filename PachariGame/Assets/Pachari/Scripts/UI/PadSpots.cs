@@ -7,7 +7,7 @@ namespace Pachari.UI
     public static class PadSpots
     {
         // Going sideways is worth three times going straight on, so a column or a row is followed to its end.
-        private const float AcrossWeight = 3f, MiddleWeight = 0.2f;
+        private const float AcrossWeight = 3f, MiddleWeight = 0.2f, MostAside = 500f;
 
         /// <summary>
         /// How far a spot is from here in a direction (right is x +1, down is y +1). Infinity if it is not that way at all.
@@ -25,6 +25,8 @@ namespace Pachari.UI
             if (!inside && gap < -0.5f * Mathf.Min(fromHigh - fromLow, toHigh - toLow)) return float.PositiveInfinity;
             var (aLow, aHigh, bLow, bHigh) = sideways ? (from.yMin, from.yMax, to.yMin, to.yMax) : (from.xMin, from.xMax, to.xMin, to.xMax);
             float across = Mathf.Max(0f, Mathf.Max(aLow - bHigh, bLow - aHigh));
+            // Straight down from a button on the right must not end in the list on the left; better to stay.
+            if (!sideways && across > Mathf.Max(MostAside, 3f * gap)) return float.PositiveInfinity;
             float middles = Mathf.Abs((aLow + aHigh) - (bLow + bHigh)) / 2f;
             return Mathf.Max(0f, gap) + across * AcrossWeight + Mathf.Min(middles, 600f) * MiddleWeight;
         }

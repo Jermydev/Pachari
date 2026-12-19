@@ -64,6 +64,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void DownNeverJumpsAcrossTheScreen()
+        {
+            var onTheRight = new Rect(1300, 180, 150, 30);
+            Assert.IsTrue(float.IsInfinity(PadSpots.Distance(onTheRight, new Rect(20, 220, 60, 50), Down)));
+            Assert.IsFalse(float.IsInfinity(PadSpots.Distance(onTheRight, new Rect(900, 220, 60, 50), Down)));
+            Assert.IsFalse(float.IsInfinity(PadSpots.Distance(new Rect(20, 900, 60, 50), new Rect(300, 300, 200, 200), Right)), "sideways it finds what there is");
+        }
+
+        [Test]
         public void AButtonOnACardIsReachedFromTheCardAndBack()
         {
             var card = new Rect(0, 0, 200, 200);
