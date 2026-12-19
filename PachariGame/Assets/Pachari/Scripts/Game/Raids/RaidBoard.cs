@@ -23,12 +23,37 @@ namespace Pachari.Game
         public RaidFightLine fight = new();
         /// <summary>Players the host still has a giant's reward for.</summary>
         public List<RaidOwedLine> owed = new();
+        /// <summary>The profile whose book this is (see GameSession.ProfileId). A gift names it, so no other camp of the same host takes it.</summary>
+        public string camp = "";
+
+        /// <summary>The board as one player gets it: only their own rewards are on it.</summary>
+        public RaidBoard For(string player)
+        {
+            var copy = (RaidBoard)MemberwiseClone();
+            copy.owed = owed.FindAll(o => o.player == player);
+            return copy;
+        }
     }
 
     /// <summary>How much of one supply the camp has put aside for a boss.</summary>
     [Serializable] public sealed class RaidStockLine { public string boss, item; public int count; }
     [Serializable] public sealed class RaidGiftLine { public string boss, name, item; public int count; }
-    [Serializable] public sealed class RaidOwedLine { public string player; public int giant, level; }
+    /// <summary>A giant's reward waiting for a player. Its age is the number of new giants since; it is not kept for ever.</summary>
+    [Serializable] public sealed class RaidOwedLine { public string player; public int giant, level, age; }
+
+    /// <summary>In a giver's own profile: supplies that left their bank, until the camp they were for has answered.</summary>
+    [Serializable]
+    public sealed class RaidHeldGift
+    {
+        public int gift, count;
+        /// <summary>The host's profile, and the host's name for the player to read.</summary>
+        public string camp, host, boss, item;
+        public HeldWait wait = new();
+        [NonSerialized] public float sinceAsked = float.MaxValue;
+    }
+
+    /// <summary>In the host's profile: the last answer to each giver, so the same gift asked again is never taken twice.</summary>
+    [Serializable] public sealed class RaidAnsweredGift { public string giver; public int gift, count; }
     /// <summary>In a player's own profile: a giant they fought and what they did to it. Only those can pay a reward.</summary>
     [Serializable] public sealed class RaidFoughtGiant { public int giant; public double damage; public bool paid; }
 
@@ -76,6 +101,7 @@ namespace Pachari.Game
 
     // What guests tell the host, and its answers.
     [Serializable] public sealed class RaidReadyMessage { public string boss; public bool ready; public string style; public RaidKit kit; }
-    [Serializable] public sealed class RaidGiftMessage { public int gift; public string boss, item; public int count; }
+    /// <summary>A gift and its answer: its number, the host's and the giver's profile, and how many (in the answer: how many were taken).</summary>
+    [Serializable] public sealed class RaidGiftMessage { public int gift; public string camp, giver, boss, item; public int count; }
     [Serializable] public sealed class RaidPaidMessage { public int giant; }
 }

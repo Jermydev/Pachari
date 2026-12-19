@@ -55,11 +55,7 @@ namespace Pachari.Tests
                 var saved = victim.Saved;
                 victim.Session = GameSession.FromSave(0, saved, Database());
                 victim.Lobby = Net.Join(victim.Id).lobby;
-                victim.Sync = new TradeSync(victim.Lobby);
-                victim.Sync.SetSession(victim.Session, Database());
-                victim.Sync.Notice += text => victim.Notes.Add(text);
-                victim.Sync.Completed += () => { victim.Completed++; victim.Saved = victim.Session.ToSaveData(DateTime.UtcNow); };
-                victim.Sync.SaveRequested += () => victim.Saved = victim.Session.ToSaveData(DateTime.UtcNow);
+                Follow(victim);
             }
 
             public void Settle()
@@ -159,15 +155,21 @@ namespace Pachari.Tests
             run.Net.Leave(run.Host.Lobby); // the host never comes back
             run.Net.Leave(run.Guest.Lobby);
             Assert.IsTrue(run.Guest.Session.Trade.HasPending);
-            // The profile is open alone for more than a week.
-            var data = run.Guest.Session.ToSaveData(DateTime.UtcNow);
-            data.tradePendingUtcTicks = DateTime.UtcNow.AddDays(-8).Ticks;
-            var late = GameSession.FromSave(0, data, Database());
-            var sync = new TradeSync(new FakeLobby { Net = run.Net });
-            sync.SetSession(late, Database());
-            sync.Tick(1f);
-            Assert.IsFalse(late.Trade.HasPending);
-            Assert.AreEqual(100, late.Inventory.Count(Coal));
+            StringAssert.Contains("Player 1", run.Guest.Sync.HeldText);
+            StringAssert.Contains("7 more days", run.Guest.Sync.HeldText);
+            // The profile is played alone, an hour a day, opened anew each time.
+            var session = run.Guest.Session;
+            for (int day = 0; day <= HeldWait.Days; day++)
+            {
+                Assert.IsTrue(session.Trade.HasPending, $"day {day}");
+                Assert.AreEqual(70, session.Inventory.Count(Coal));
+                session = GameSession.FromSave(0, Copy(session), Database());
+                var sync = new TradeSync(new FakeLobby { Net = run.Net }) { Now = () => new DateTime(2030, 1, 1).AddDays(day) };
+                sync.SetSession(session, Database());
+                for (int minute = 0; minute < 61; minute++) sync.Tick(60f);
+            }
+            Assert.IsFalse(session.Trade.HasPending);
+            Assert.AreEqual(100, session.Inventory.Count(Coal));
         }
 
         [Test]

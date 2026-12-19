@@ -5,6 +5,15 @@ using Pachari.Save;
 
 namespace Pachari.Game
 {
+    /// <summary>What a player's own books say about a trade.</summary>
+    public enum TradeOutcome
+    {
+        /// <summary>It was not theirs to decide, or they no longer remember. Never the same as "no".</summary>
+        Unknown,
+        Finished,
+        DidNotFinish,
+    }
+
     /// <summary>
     /// Where a player's things wait while they are in a trade, so they cannot be spent, sold or offered twice.
     ///
@@ -36,26 +45,66 @@ namespace Pachari.Game
         public string PendingId { get; private set; } = "";
         public string PendingHost { get; private set; } = "";
         public string PendingGet { get; private set; } = "";
+        /// <summary>The names to tell the player: who knows how it ended, and who it was with.</summary>
+        public string PendingHostName { get; private set; } = "";
+        public string PendingPartner { get; private set; } = "";
         public DateTime PendingSince { get; private set; }
+        /// <summary>How long the goods have waited for the one who knows.</summary>
+        public HeldWait PendingWait { get; private set; } = new();
         public bool HasPending => PendingId.Length > 0;
 
         /// <summary>Marks the offer as accepted: from now on, quitting does not give the goods back until the host says the trade did not happen.</summary>
-        public void SetPending(string tradeId, string hostId, string get)
+        public void SetPending(string tradeId, string hostId, string get, string hostName = "", string partner = "")
         {
             PendingId = tradeId ?? ""; PendingHost = hostId ?? ""; PendingGet = get ?? ""; PendingSince = DateTime.UtcNow;
+            PendingHostName = hostName ?? ""; PendingPartner = partner ?? ""; PendingWait = new HeldWait();
         }
 
-        public void ClearPending() { PendingId = PendingHost = PendingGet = ""; }
+        public void ClearPending()
+        {
+            PendingId = PendingHost = PendingGet = PendingHostName = PendingPartner = "";
+            PendingWait = new HeldWait();
+        }
+
+        // ---- The host's books ----
+
+        private long lastNumber, forgotten;
+
+        /// <summary>
+        /// A name for a new trade this profile decides: "t", the profile, a rising number, and something random, because a
+        /// trade that was never finished is not saved and its number may come again after a crash.
+        /// </summary>
+        public string NewTradeId() => $"t{session.ProfileId}-{++lastNumber}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
+
+        /// <summary>Whether this profile is the one that decided (or would have decided) the trade.</summary>
+        public bool DecidedHere(string tradeId) => tradeId != null && tradeId.StartsWith("t" + session.ProfileId + "-", StringComparison.Ordinal);
+
+        private static long NumberOf(string tradeId)
+        {
+            var parts = tradeId.Split('-');
+            return parts.Length == 3 && long.TryParse(parts[1], out long number) ? number : 0;
+        }
 
         /// <summary>Host side: this trade was decided, so a cut-off player can be told it happened.</summary>
         public void MarkFinished(string tradeId)
         {
             if (string.IsNullOrEmpty(tradeId) || !finished.Add(tradeId)) return;
             finishedOrder.Add(tradeId);
-            while (finishedOrder.Count > FinishedKept) { finished.Remove(finishedOrder[0]); finishedOrder.RemoveAt(0); }
+            while (finishedOrder.Count > FinishedKept)
+            {
+                forgotten = Math.Max(forgotten, NumberOf(finishedOrder[0]));
+                finished.Remove(finishedOrder[0]);
+                finishedOrder.RemoveAt(0);
+            }
         }
 
         public bool IsFinished(string tradeId) => finished.Contains(tradeId ?? "");
+
+        /// <summary>How a trade ended, as far as this profile can know. A trade still open counts as not finished.</summary>
+        public TradeOutcome OutcomeOf(string tradeId) =>
+            IsFinished(tradeId) ? TradeOutcome.Finished
+            : DecidedHere(tradeId) && NumberOf(tradeId) > forgotten ? TradeOutcome.DidNotFinish
+            : TradeOutcome.Unknown;
 
         /// <summary>The host said how a trade this player had accepted ended: it happened (they receive) or it did not (everything goes back).</summary>
         public void ResolvePending(bool happened)
@@ -164,8 +213,8 @@ namespace Pachari.Game
             return fee;
         }
 
-        // Back to the bank, or to the waiting list when the bank has no slot for it right now.
-        private void GiveBack(string itemId, long count)
+        /// <summary>Back to the bank, or to the waiting list when the bank has no slot for it right now. Also used for raid supplies a camp did not take.</summary>
+        internal void GiveBack(string itemId, long count)
         {
             if (count <= 0) return;
             if (!session.Inventory.AddSilently(itemId, count))
@@ -200,12 +249,16 @@ namespace Pachari.Game
             var all = new Dictionary<string, long>(waiting, StringComparer.Ordinal);
             data.tradeHeldItems = new List<ItemCountEntry>();
             data.tradePendingItems = new List<ItemCountEntry>();
-            data.tradePendingId = data.tradePendingHost = data.tradePendingGet = "";
+            data.tradePendingId = data.tradePendingHost = data.tradePendingGet = data.tradePendingHostName = data.tradePendingPartner = "";
+            data.tradeNumber = lastNumber;
+            data.tradeForgotten = forgotten;
             data.tradePendingGold = data.tradePendingFee = data.tradePendingUtcTicks = 0;
             data.tradeHeldGold = 0;
             if (HasPending)
             {
                 data.tradePendingId = PendingId; data.tradePendingHost = PendingHost; data.tradePendingGet = PendingGet;
+                data.tradePendingHostName = PendingHostName; data.tradePendingPartner = PendingPartner;
+                data.tradePendingWait = new HeldWait { days = PendingWait.days, day = PendingWait.day, open = PendingWait.open };
                 data.tradePendingUtcTicks = PendingSince.Ticks;
                 data.tradePendingGold = OfferedGold; data.tradePendingFee = FeeGold;
                 foreach (var pair in offered) data.tradePendingItems.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
@@ -229,6 +282,7 @@ namespace Pachari.Game
                 foreach (var entry in data.tradeHeldItems)
                     if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) GiveBack(entry.id, entry.count);
             if (data != null && data.tradeHeldGold > 0) session.GiveGold(data.tradeHeldGold);
+            if (data != null) (lastNumber, forgotten) = (Math.Max(0, data.tradeNumber), Math.Max(0, data.tradeForgotten));
             if (data?.tradeFinishedIds != null) foreach (var id in data.tradeFinishedIds) MarkFinished(id);
             if (data == null || string.IsNullOrEmpty(data.tradePendingId)) return;
             // Quit after accepting: hold the goods, and the trade's host says whether it finished.
@@ -237,7 +291,8 @@ namespace Pachari.Game
                     if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) offered[entry.id] = entry.count;
             OfferedGold = Math.Max(0, data.tradePendingGold);
             FeeGold = Math.Max(0, data.tradePendingFee);
-            SetPending(data.tradePendingId, data.tradePendingHost, data.tradePendingGet);
+            SetPending(data.tradePendingId, data.tradePendingHost, data.tradePendingGet, data.tradePendingHostName, data.tradePendingPartner);
+            if (data.tradePendingWait != null) PendingWait = new HeldWait { days = data.tradePendingWait.days, day = data.tradePendingWait.day, open = data.tradePendingWait.open };
             if (data.tradePendingUtcTicks > 0) PendingSince = new DateTime(data.tradePendingUtcTicks, DateTimeKind.Utc);
         }
     }

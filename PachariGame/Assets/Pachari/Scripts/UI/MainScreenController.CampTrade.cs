@@ -156,6 +156,7 @@ namespace Pachari.UI
         {
             tradeDirty = false;
             if (tradeWindow == null) return;
+            RefreshHeldGoods();
             var sync = tradeLink;
             var lobbyMates = sync != null ? sync.Campmates() : new List<LobbyMember>();
 
