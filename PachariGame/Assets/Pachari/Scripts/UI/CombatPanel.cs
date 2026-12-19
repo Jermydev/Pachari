@@ -273,6 +273,17 @@ namespace Pachari.UI
             RefreshState();
         }
 
+        public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
+
+        /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
+        public bool CloseTopWindow()
+        {
+            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
+            else return false;
+            return true;
+        }
+
         /// <summary>Opens the area list on this area.</summary>
         public void ShowArea(string areaId)
         {

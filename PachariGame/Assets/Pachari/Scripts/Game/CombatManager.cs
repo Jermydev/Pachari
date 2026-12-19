@@ -627,6 +627,21 @@ namespace Pachari.Game
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
         }
 
+        /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>
+        public string DrinkNow()
+        {
+            var potion = database != null ? database.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) : null;
+            if (potion == null || inventory.Count(potion.Id) < 1) return "You have no potion ready. Put one in the potion slot on a combat page.";
+            if (playerHealth <= 0) return "You can not drink now.";
+            if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
+            if (potionCooldown > 0) return "Wait a moment before the next potion.";
+            int before = playerHealth;
+            DrinkOne();
+            LastMessage = $"You drank {potion.DisplayName} and got {playerHealth - before} health.";
+            Changed?.Invoke();
+            return LastMessage;
+        }
+
         /// <summary>The player gets some health back while the next enemy is on its way.</summary>
         private void RecoverBetweenFights()
         {

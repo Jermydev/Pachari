@@ -248,11 +248,13 @@ namespace Pachari.UI
         {
             CloseSearch();
             CloseGearSets();
+            CloseShortcuts();
             CloseRecords();
             ClosePachari();
             CloseMerchant();
             CloseSkillMastery();
             CloseSkillEquipmentPicker();
+            while (combatPanel?.CloseTopWindow() == true) { }
             SetSoundPanelOpen(false);
             SetNotificationsOpen(false);
             SetCompletionOpen(false);

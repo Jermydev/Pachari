@@ -436,14 +436,6 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetupHeader(root);
-                root.RegisterCallback<KeyDownEvent>(evt =>
-                {
-                    if (evt.keyCode != KeyCode.Escape) return;
-                    if (relicOverlay != null) ClosePachari();
-                    else if (IsRecordsOpen) CloseRecords();
-                    else return;
-                    evt.StopPropagation();
-                }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
                 // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
                 root.RegisterCallback<ClickEvent>(e =>
@@ -484,6 +476,7 @@ namespace Pachari.UI
             MusicPlayer.AtCamp = false;
             Unbind();
             UnbindLobby();
+            StopShortcuts();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;

@@ -7958,7 +7958,7 @@
 .header-search:hover { border-color: rgb(220, 173, 87); color: rgb(235, 221, 191); }
 .header--compact .header-name { min-width: 62px; margin-right: 6px; }
 .phone .header-search { display: none; }
-.search-shade { justify-content: flex-start; padding-top: 70px; }
+.records-shade.search-shade { justify-content: flex-start; padding-top: 70px; }
 .records-panel.search-panel { height: auto; max-height: 86%; max-width: 700px; }
 .search-field { flex-grow: 1; margin: 0 8px 0 0; }
 .search-field > .unity-base-text-field__input { padding: 6px 10px; min-height: 38px; font-size: 18px; background-color: rgb(16, 18, 23); border-color: rgb(75, 81, 95); color: rgb(240, 238, 221); }
@@ -7967,3 +7967,8 @@
 .search-row__icon { width: 28px; height: 28px; }
 .search-row__name { flex-grow: 1; }
 .search-found { background-color: rgb(75, 58, 34); border-color: rgb(209, 164, 83); transition-property: background-color, border-color; transition-duration: 0.3s; }
+.phone .settings-shortcuts { display: none; }
+.shortcuts-grid { flex-direction: row; flex-wrap: wrap; }
+.records-row.shortcuts-row { width: 48.5%; margin: 0 0.75% 4px 0.75%; padding: 3px 8px 3px 12px; min-height: 42px; }
+.records-button.shortcuts-key { min-width: 108px; flex-shrink: 0; }
+.records-note.shortcuts-warning { color: rgb(240, 170, 110); white-space: normal; font-size: 13px; }

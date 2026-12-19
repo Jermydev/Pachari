@@ -47,6 +47,7 @@ namespace Pachari.UI
         {
             CloseGearSets();
             CloseSearch();
+            CloseShortcuts();
             if (currentSession == null) return;
             currentSession.GearSets.Changed -= OnGearSetsChanged;
             currentSession.Equipment.Changed -= OnGearWornChanged;
