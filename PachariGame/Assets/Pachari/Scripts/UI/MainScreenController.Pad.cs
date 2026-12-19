@@ -87,7 +87,7 @@ namespace Pachari.UI
                 case PadAction.NextTab: SwitchTabOrSkill(1); break;
                 case PadAction.PreviousPage: NextPage(-1); break;
                 case PadAction.NextPage: NextPage(1); break;
-                case PadAction.Bank: RunFromPad(Shortcuts.Bank); break;
+                case PadAction.Bank: RunFromPad(Shortcuts.Bank); if (!IsShortcutBlocked()) pad.GoInside(PageNow()); break;
                 case PadAction.Search: SearchHere(); break;
                 case PadAction.Settings:
                     RunFromPad(Shortcuts.Settings);
