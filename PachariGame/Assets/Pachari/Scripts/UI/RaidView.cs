@@ -21,7 +21,6 @@ namespace Pachari.UI
 
         private sealed class BossCard { public RaidBoss Boss; public VisualElement Root; public Label Mark; }
         private sealed class SupplyRow { public VisualElement Root, Fill; public Image Icon; public Label Name, Count, Own; public Button Give; public string ItemId; public int Amount; }
-        private sealed class GearRow { public VisualElement Root; public Image Icon; public Label Name; public Button Make; public string ItemId; }
         private sealed class PlayerRow { public VisualElement Root, Fill; public Label Name, State; }
 
         public VisualElement Element { get; } = Box("detail raid party");
@@ -37,7 +36,7 @@ namespace Pachari.UI
         private readonly VisualElement shardLine = Box("raid-shards");
         private readonly Image shardIcon = Picture("raid-shards__icon");
         private readonly Label shardCount = Text("raid-shards__count");
-        private readonly List<GearRow> gear = new();
+        private readonly RaidGearList gear;
 
         private readonly Label supplyNote = Text("raid__copy"), giftList = Text("raid__copy raid-gifts");
         private readonly List<SupplyRow> supplies = new();
@@ -89,7 +88,7 @@ namespace Pachari.UI
             shardLine.Add(shardCount);
             Hover(shardIcon, () => Viewed.ShardId);
             foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
-            for (int i = 0; i < 4; i++) right.Add(MakeGearRow());
+            right.Add(gear = new RaidGearList(Refresh) { ItemHovered = (item, over) => ItemHovered?.Invoke(item, over), ItemHoverEnded = () => ItemHoverEnded?.Invoke() });
 
             readyButton = MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready");
             startButton = MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary");
@@ -207,17 +206,7 @@ namespace Pachari.UI
         private void RefreshGear(RaidBoss boss)
         {
             Show(shardLine, !boss.IsGiant);
-            for (int i = 0; i < gear.Count; i++)
-            {
-                var row = gear[i];
-                var item = i < boss.GearIds.Count ? database.FindItem(boss.GearIds[i]) : null;
-                Show(row.Root, item != null);
-                if (item == null) continue;
-                row.ItemId = item.Id;
-                row.Icon.image = item.Icon;
-                row.Name.text = item.DisplayName;
-                row.Make.SetEnabled(raids.CanMake(item.Id));
-            }
+            gear.Refresh(raids, database, boss);
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
             shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice.";
@@ -325,16 +314,6 @@ namespace Pachari.UI
             });
             cards.Add(card);
             return card.Root;
-        }
-
-        private VisualElement MakeGearRow()
-        {
-            var row = new GearRow { Root = Box("raid-gear"), Icon = Picture("raid-gear__icon"), Name = Text("raid-gear__name") };
-            row.Make = MakeButton("Make", () => { if (raids.Make(row.ItemId)) Refresh(); }, null, "raid__small-button");
-            foreach (var part in new VisualElement[] { row.Icon, row.Name, row.Make }) row.Root.Add(part);
-            Hover(row.Icon, () => row.ItemId);
-            gear.Add(row);
-            return row.Root;
         }
 
         private VisualElement MakeSupplyRow()

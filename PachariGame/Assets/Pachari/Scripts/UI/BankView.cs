@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine.UIElements;
@@ -21,6 +22,9 @@ namespace Pachari.UI
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
         private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton, pinButton;
+        private readonly Button raidGearButton;
+        private readonly RaidGearList raidGear;
+        private bool raidGearOpen;
         private string autoSellArmedFor;
         private readonly VisualElement sellPanel, sellChoices;
         private readonly TextField searchField, sellAmountField;
@@ -98,7 +102,14 @@ namespace Pachari.UI
                 lastChestId = opened.Id;
             }
             // A new view on the same root must not leave the old buttons behind.
-            foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
+            foreach (var old in root.Query<VisualElement>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
+            root.Q<RaidGearList>()?.RemoveFromHierarchy();
+            // Raids need a party, but shards already won are the player's own: they turn into gear here, also alone.
+            raidGearButton = MarkButton(root, "Make raid gear", $"Turn {RaidCatalog.ShardsForGear} of these shards into a piece of your choice.", () => { raidGearOpen = !raidGearOpen; Refresh(); });
+            raidGearButton.name = "bank-raid-gear";
+            raidGear = new RaidGearList(Refresh) { ItemHovered = (item, over) => itemHovered?.Invoke(item, over), ItemHoverEnded = () => itemHoverEnded?.Invoke() };
+            raidGear.AddToClassList("bank__raid-gear");
+            itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             pinButton = MarkButton(root, "Pin goal", "Show a goal for this item in the box at the top.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
@@ -135,6 +146,8 @@ namespace Pachari.UI
 
         /// <summary>What selling pays (quantity, value each); null means value times quantity. The town's Market raises it.</summary>
         public Func<long, long, long> SellValue;
+        /// <summary>The player's raids, which turn shards into gear.</summary>
+        public Func<Raids> RaidsOf;
         /// <summary>Pins an item goal (item id, amount held now) or takes it off, and says whether the item is pinned.</summary>
         public Action<string, long> TogglePin;
         public Func<string, bool> IsPinned;
@@ -263,7 +276,7 @@ namespace Pachari.UI
         {
             var id = slotViews[index].ItemId;
             if (inventory == null || id == null || inventory.Count(id) == 0) return;
-            if (selectedItemId != id) sellAmountField.SetValueWithoutNotify("");
+            if (selectedItemId != id) { sellAmountField.SetValueWithoutNotify(""); raidGearOpen = false; }
             selectedItemId = id;
             Refresh();
         }
@@ -436,6 +449,11 @@ namespace Pachari.UI
         private void RefreshSelectedItem()
         {
             RefreshFoodBuffStatus();
+            var raidBoss = RaidCatalog.ForShard(selectedItemId);
+            var raids = raidBoss != null ? RaidsOf?.Invoke() : null;
+            raidGearButton.style.display = raids != null ? DisplayStyle.Flex : DisplayStyle.None;
+            raidGear.style.display = raids != null && raidGearOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            if (raids != null) raidGear.Refresh(raids, database, raidBoss);
             var dungeon = database?.DungeonForChest(selectedItemId);
             var chest = dungeon == null ? database?.FindItem(selectedItemId) : null;
             if (chest != null && !chest.IsChest) chest = null;
@@ -478,6 +496,7 @@ namespace Pachari.UI
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
                 info += $"\nMeal effect: +{item.SkillBuffXpPercent}% {skillName} XP · {item.SkillBuffActionSpeedPercent}% faster · {TimeSpan.FromSeconds(item.SkillBuffDurationSeconds).TotalMinutes:0} min";
             }
+            if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";

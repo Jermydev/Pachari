@@ -71,7 +71,8 @@ namespace Pachari.Tests
                 for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(boss.Foe(0, boss.Level), 1, 0));
                 return me.Damage;
             }
-            double Taken(string style) => session.Combat.IncomingDamageFrom(boss.Foe(0, boss.Level), style);
+            var strong = boss.With(boss.HealthPerPlayer, 300).Foe(0, boss.Level); // big blows, so that rounding does not count
+            double Taken(string style) => session.Combat.IncomingDamageFrom(strong, style);
             double most = Most();
             foreach (string id in boss.GearIds)
             {
@@ -152,6 +153,22 @@ namespace Pachari.Tests
             Assert.GreaterOrEqual(session.Inventory.Count(boss.ShardId), 45, "nothing is lost");
             session.Inventory.Set(boss.ShardId, 20);
             Assert.IsTrue(session.Raids.Make(boss.GearIds[1]), "the shards make room");
+        }
+
+        [Test]
+        public void ShardsCanBeUsedAloneButNotWhileLocked()
+        {
+            var session = GameSession.CreateNew(0, "Alone", DateTime.UtcNow, Database());
+            var boss = RaidCatalog.Bosses[2];
+            StringAssert.Contains("You have 0", session.Raids.WhyNotMake(boss.GearIds[0]));
+            session.Inventory.Set(boss.ShardId, 25);
+            session.Inventory.Marks.SetLocked(boss.ShardId, true);
+            StringAssert.Contains("locked", session.Raids.WhyNotMake(boss.GearIds[0]));
+            Assert.IsFalse(session.Raids.Make(boss.GearIds[0]));
+            session.Inventory.Marks.SetLocked(boss.ShardId, false);
+            Assert.IsNull(session.Raids.WhyNotMake(boss.GearIds[0]));
+            Assert.IsTrue(session.Raids.Make(boss.GearIds[0]), "no camp and no open raid is needed");
+            Assert.AreEqual(5, session.Inventory.Count(boss.ShardId));
         }
 
         [Test]

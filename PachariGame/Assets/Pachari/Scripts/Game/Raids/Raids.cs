@@ -576,8 +576,16 @@ namespace Pachari.Game
         public int TrophyCount => trophies.Count;
         public bool HasTrophy(string bossId) => trophies.Contains(bossId);
 
-        public bool CanMake(string gearId) => RaidCatalog.ForGear(gearId) is { } boss && database.FindItem(gearId) != null &&
-            session.Inventory.Count(boss.ShardId) >= RaidCatalog.ShardsForGear;
+        public bool CanMake(string gearId) => WhyNotMake(gearId) == null;
+
+        /// <summary>Why this piece cannot be made from shards now, in words; null when it can. It needs no camp and no open raid.</summary>
+        public string WhyNotMake(string gearId)
+        {
+            if (RaidCatalog.ForGear(gearId) is not { } boss || database.FindItem(gearId) == null) return "This is not raid gear.";
+            long have = session.Inventory.Count(boss.ShardId);
+            if (have < RaidCatalog.ShardsForGear) return $"This takes {RaidCatalog.ShardsForGear} shards. You have {have:N0}.";
+            return session.Inventory.IsLocked(boss.ShardId) ? "These shards are locked. Unlock them in the bank first." : null;
+        }
 
         /// <summary>Makes a piece of raid gear from the boss's shards, so bad luck with drops ends some day.</summary>
         public bool Make(string gearId)
