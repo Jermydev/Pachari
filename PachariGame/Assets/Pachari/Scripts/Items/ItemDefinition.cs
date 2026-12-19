@@ -245,6 +245,7 @@ namespace Pachari.Items
             skillBuffSkillId = "";
             skillBuffXpPercent = skillBuffActionSpeedPercent = skillBuffDurationSeconds = 0;
             combatPower = combatGuard = 0;
+            ammoDamagePercent = 0;
         }
 
         public void EditorInitEquipment(string newId, string newName, int newBaseValue, string skillId,

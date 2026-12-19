@@ -94,6 +94,7 @@ namespace Pachari.UI
             null, EquipmentSlot.Boots, null
         };
 
+        private const int AmmoCell = 12;
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action ItemHoverEnded;
 
@@ -635,6 +636,8 @@ namespace Pachari.UI
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
+            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
             string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
@@ -648,7 +651,8 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear();
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                var position = CombatSlotLayout[i];
+                // The ranger also has an Ammo slot, in the empty bottom left cell.
+                var position = i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : CombatSlotLayout[i];
                 bool shield = i == 8;
                 if (!position.HasValue && !shield)
                 {
@@ -664,10 +668,11 @@ namespace Pachari.UI
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
-                if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
-                long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
+                if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
+                long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change"
+                    : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -676,7 +681,7 @@ namespace Pachari.UI
                 var slotName = new Label(slotLabel.ToUpperInvariant());
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : item.DisplayName
+                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : item.DisplayName
                     : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
@@ -804,6 +809,10 @@ namespace Pachari.UI
             equipmentModal.BringToFront();
         }
 
+        /// <summary>What ammo does, in a few words: the damage it adds and which weapon it suits.</summary>
+        public static string AmmoText(ItemDefinition ammo) =>
+            $"+{ammo.AmmoDamagePercent}% damage with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")}";
+
         private static string EquipmentInfo(ItemDefinition item)
         {
             var parts = new List<string> { item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
@@ -813,6 +822,7 @@ namespace Pachari.UI
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
+            if (item.IsAmmo) parts.Add(AmmoText(item));
             if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} guard");
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
             return string.Join(" · ", parts);

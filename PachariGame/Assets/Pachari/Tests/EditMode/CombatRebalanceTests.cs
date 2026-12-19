@@ -161,5 +161,102 @@ namespace Pachari.Tests
             float sword = database.FindItem("worldheart_sword").CombatPower, spear = database.FindItem("starwood_spear").CombatPower;
             Assert.LessOrEqual(sword - spear, 3f);
         }
+
+        // ---- Ammo ----
+
+        private int Damage(GameSession session)
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 20));
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.OrderBy(e => e.Level).First(e => e.Level >= 20), "ranged"));
+            return session.Combat.PlayerDamage();
+        }
+
+        private GameSession Ranger(string weaponId, string ammoId, int ammoCount)
+        {
+            var session = GameSession.CreateNew(0, "Ranger", System.DateTime.UtcNow, database);
+            session.Skills.SetXp("ranged", XpTable.XpForLevel(99));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(99));
+            var weapon = database.FindItem(weaponId);
+            session.Inventory.Add(weaponId, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, weapon));
+            if (ammoId != null)
+            {
+                session.Inventory.Add(ammoId, ammoCount);
+                Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem(ammoId)), ammoId);
+            }
+            return session;
+        }
+
+        [Test]
+        public void OnlyRealArrowsAndBoltsAreAmmo()
+        {
+            foreach (var id in new[] { "wood_arrow", "yew_arrows", "worldheart_arrows", "pine_bolts", "yew_bolts", "worldheart_bolts" })
+                Assert.IsTrue(database.FindItem(id).IsAmmo, id);
+            foreach (var id in new[] { "stone_arrowheads", "copper_arrowheads", "copper_bolt_heads", "iron_bolt_heads", "hazel_sticks" })
+            {
+                var part = database.FindItem(id);
+                if (part != null) Assert.IsFalse(part.IsAmmo, id);
+            }
+            var ranger = GameSession.CreateNew(0, "Parts", System.DateTime.UtcNow, database);
+            var head = database.FindItem("copper_bolt_heads");
+            if (head == null) return;
+            ranger.Inventory.Add(head.Id, 10);
+            Assert.IsFalse(ranger.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, head));
+        }
+
+        [Test]
+        public void MatchingAmmoAddsDamageAndIsUsedUpOnePerShot()
+        {
+            var plain = Damage(Ranger("elderwood_bow", null, 0));
+            var session = Ranger("elderwood_bow", "elderwood_arrows", 3);
+            int boosted = Damage(session);
+            Assert.That(boosted / (float)plain, Is.InRange(1.09f, 1.17f));
+
+            // Bolts do nothing for a bow, arrows nothing for a crossbow.
+            Assert.AreEqual(plain, Damage(Ranger("elderwood_bow", "elderwood_bolts", 3)));
+            Assert.AreEqual(Damage(Ranger("elderwood_crossbow", null, 0)),
+                Damage(Ranger("elderwood_crossbow", "elderwood_arrows", 3)));
+
+            for (int i = 0; i < 20 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
+            Assert.AreEqual(0, session.Inventory.Count("elderwood_arrows"), "all three arrows were shot");
+            // The slot keeps the choice, and with the stack gone the bow works at normal strength.
+            Assert.AreEqual(plain, session.Combat.PlayerDamage());
+        }
+
+        [Test]
+        public void AmmoNeedsASuitableRangedLevel()
+        {
+            var session = GameSession.CreateNew(0, "Low", System.DateTime.UtcNow, database);
+            session.Skills.SetXp("ranged", XpTable.XpForLevel(10));
+            session.Inventory.Add("worldheart_arrows", 5);
+            Assert.IsFalse(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem("worldheart_arrows")));
+        }
+
+        [Test]
+        public void TheAmmoSlotIsKeptInTheSave()
+        {
+            var session = Ranger("oak_bow", "oak_arrows", 40);
+            var restored = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+            Assert.AreEqual("oak_arrows", restored.Equipment.GetItemId("ranged", EquipmentSlot.Ammo));
+            Assert.AreEqual(40, restored.Inventory.Count("oak_arrows"));
+        }
+
+        [Test]
+        public void DungeonEnemiesDropWhatTheirCardListsAsInTheAreas()
+        {
+            var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
+            var session = GameSession.CreateNew(0, "Dungeon", System.DateTime.UtcNow, database);
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(99));
+            session.Inventory.Add("worldheart_sword", 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("worldheart_sword")));
+            // Goblin tokens come only from the camp's scouts and mind-mage, never from the chest.
+            Assert.IsFalse(camp.ChestDrops.Any(d => d.Item.Id == "goblin_token"));
+            for (int run = 0; run < 15; run++)
+            {
+                Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"), session.Combat.LastMessage);
+                for (int i = 0; i < 400 && session.Combat.IsActive; i++) session.Combat.Tick(1f);
+            }
+            Assert.Greater(session.Inventory.Count("goblin_token"), 0);
+        }
     }
 }

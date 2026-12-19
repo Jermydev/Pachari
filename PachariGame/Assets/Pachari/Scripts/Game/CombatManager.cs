@@ -113,6 +113,7 @@ namespace Pachari.Game
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
             slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
+            slot == EquipmentSlot.Ammo ? "ranged" :
             style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
 
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
