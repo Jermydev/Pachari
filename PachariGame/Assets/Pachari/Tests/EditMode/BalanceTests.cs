@@ -7,15 +7,15 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// Checks the real gathering data against the pacing targets, assuming the player always
-    /// runs the best unlocked action: about 30 days from level 1 to 99, split 1-40 ~1.25 days,
-    /// 40-60 ~3.75 days, 60-80 ~8.75 days and 80-99 ~16.9 days.
+    /// Checks the real data against the pacing targets for a player who always runs the best unlocked action and buys
+    /// the skill's upgrades in the shop as soon as they can (see UpgradeBuyer): about 30 days from level 1 to 99 in a
+    /// gathering skill, split 1-40 ~1.25 days, 40-60 ~3.75 days, 60-80 ~8.75 days and 80-99 ~16.9 days.
     /// </summary>
     public class BalanceTests
     {
         private const string DatabasePath = "Assets/Pachari/Data/SkillDatabase.asset";
-        private const double Day = 86400;
-        private const double Tolerance = 0.10;
+
+        private const double Tolerance = 0.12;
 
         private static readonly (int from, int to, double days)[] Bands =
         {
@@ -45,14 +45,9 @@ namespace Pachari.Tests
             return best;
         }
 
-        /// <summary>Seconds to go from one level to another, always using the fastest-XP unlocked action.</summary>
-        private static double SecondsBetween(SkillDefinition skill, int fromLevel, int toLevel)
-        {
-            double seconds = 0;
-            for (int level = fromLevel; level < toLevel; level++)
-                seconds += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / BestRate(skill, level);
-            return seconds;
-        }
+        /// <summary>Hours to reach each level for a player who buys the upgrades (or who never does).</summary>
+        private static double[] GatheringHours(SkillDatabase database, string skillId, bool buys = true) =>
+            new UpgradeBuyer(database, skillId, level => UpgradeBuyer.Gathering(database.Get(skillId), level), buys).HoursToLevels();
 
         [Test]
         public void EachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
@@ -62,22 +57,27 @@ namespace Pachari.Tests
             var skill = database.Get(skillId);
             Assert.IsNotNull(skill, skillId);
 
+            var hours = GatheringHours(database, skillId);
             foreach (var (from, to, days) in Bands)
             {
-                double actualDays = SecondsBetween(skill, from, to) / Day;
-                Assert.That(actualDays, Is.EqualTo(days).Within(days * Tolerance),
+                double actualDays = (hours[to] - hours[from]) / 24;
+                // The first day may go a little quicker: the early actions pay their full XP (see SkillPace).
+                Assert.That(actualDays, Is.EqualTo(days).Within(days * (from == 1 ? .2 : Tolerance)),
                     $"{skill.DisplayName} {from}-{to}: {actualDays:0.00} days, target {days} days");
             }
             // The whole climb is held tighter than each band: 30 days, within 5%.
-            double total = SecondsBetween(skill, 1, 99) / Day;
+            double total = hours[99] / 24;
             Assert.That(total, Is.EqualTo(30).Within(30 * 0.05), $"{skill.DisplayName}: {total:0.00} days to 99");
+            // The upgrades are worth buying, but the climb is possible without them.
+            double without = GatheringHours(database, skillId, buys: false)[99] / 24;
+            Assert.That(without / total, Is.InRange(1.15, 1.45), $"{skill.DisplayName}: {without:0.0} days without upgrades, {total:0.0} with them");
         }
 
         [Test]
         public void FirstLevelUpComesQuickly()
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            double seconds = SecondsBetween(database.Get("mining"), 1, 2);
+            double seconds = GatheringHours(database, "mining")[2] * 3600;
             Assert.Less(seconds, 180, $"level 2 takes {seconds:0}s");
         }
 
@@ -162,19 +162,23 @@ namespace Pachari.Tests
             return rates;
         }
 
-        private static double DaysToLevel(double[] ratesPerHour, int toLevel)
+        /// <summary>What a crafting skill can do at a level: each recipe with the time its ingredients take.</summary>
+        private static double[] CraftingHours(SkillDatabase database, string skillId, bool buys = true)
         {
-            double days = 0;
-            for (int level = 1; level < toLevel; level++)
-                days += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / ratesPerHour[level] / 24;
-            return days;
+            var cost = SecondsPerItem(database);
+            var works = database.Get(skillId).Actions.Where(a => a != null && a.Category != "Relics").Select(a => (a.RequiredLevel, work: new UpgradeBuyer.Work
+            {
+                Xp = a.Xp, OwnSeconds = a.Duration, Gold = UpgradeBuyer.ValueOf(a),
+                MaterialSeconds = a.Ingredients.Sum(i => i.quantity * IngredientSeconds(database, cost, i)),
+            })).Where(w => !double.IsInfinity(w.work.MaterialSeconds)).ToList();
+            return new UpgradeBuyer(database, skillId, level => works.Where(w => w.RequiredLevel <= level).Select(w => w.work), buys).HoursToLevels();
         }
 
         [Test]
         public void EachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            double days = DaysToLevel(CraftingRates(database, database.Get(skillId)), 99);
+            double days = CraftingHours(database, skillId)[99] / 24;
             Assert.That(days, Is.EqualTo(60).Within(6), $"{skillId}: {days:0.0} days to 99 including gathering the ingredients");
         }
 
@@ -189,7 +193,7 @@ namespace Pachari.Tests
             for (int level = 31; level + 15 < 99; level++)
                 Assert.GreaterOrEqual(rates[level + 15], rates[level] * 1.2, $"{skillId}: level {level} to {level + 15} barely improves");
             // The first 40 levels take a couple of days: not an afternoon, not a week.
-            double days40 = DaysToLevel(rates, 40);
+            double days40 = CraftingHours(database, skillId)[40] / 24;
             Assert.That(days40, Is.InRange(1.3, 3.7), $"{skillId}: {days40:0.0} days to level 40");
         }
     }

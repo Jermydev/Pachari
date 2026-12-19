@@ -34,6 +34,9 @@ namespace Pachari.Skills
         /// <summary>Dice for catch tables. Tests can swap in a seeded one.</summary>
         public System.Random Random { get; set; } = new();
         public double Elapsed { get; private set; }
+        /// <summary>What the shop's upgrades add to a skill's actions; set by the session.</summary>
+        public Func<string, ActionLuck> Luck { get; set; }
+        private ActionLuck LuckFor(SkillAction action) => action?.Skill != null && Luck != null ? Luck(action.Skill.Id) : default;
         public float CurrentDuration => DurationFor(Current);
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
         public event System.Action<SkillAction> CurrentChanged;
@@ -189,7 +192,7 @@ namespace Pachari.Skills
 
         /// <summary>
         /// How many times the bank's materials let this action run, and the ingredient that runs out first.
-        /// long.MaxValue when it needs nothing. (There are no ingredient-saving bonuses in the game, only yield bonuses.)
+        /// long.MaxValue when it needs nothing. Counts the rounds that upgrades let run without materials, on average.
         /// </summary>
         public long CompletionsPossible(SkillAction action, out string limitingName)
         {
@@ -204,7 +207,8 @@ namespace Pachari.Skills
                 most = times;
                 limitingName = ingredient.DisplayName;
             }
-            return most;
+            int save = LuckFor(action).SavePercent;
+            return save > 0 && most < long.MaxValue ? most * 100 / (100 - save) : most;
         }
 
         public bool HasMaterials(SkillAction action)
@@ -276,9 +280,13 @@ namespace Pachari.Skills
 
             var action = Current;
             long completions = (long)System.Math.Floor(Elapsed / duration);
+            var luck = LuckFor(action);
+            // Rounds that use materials up to now; with a chance to use none, the bank lasts for more rounds than it holds.
+            long paid = completions, stock = long.MaxValue;
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null)
-                    completions = System.Math.Min(completions, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
+                    stock = System.Math.Min(stock, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
+            if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, action.Category == RelicCategory ? 0 : luck.SavePercent);
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
             if (action.CatchesFromTool) return TickCatches(action, completions, duration);
 
@@ -287,7 +295,8 @@ namespace Pachari.Skills
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null)
                 {
-                    long consumed = completions * System.Math.Max(1, ingredient.quantity);
+                    long consumed = paid * System.Math.Max(1, ingredient.quantity);
+                    if (consumed <= 0) continue;
                     TakeIngredient(ingredient, consumed, (id, count) => AddConsumed(resourceDeltas, id, count));
                 }
 
@@ -306,12 +315,14 @@ namespace Pachari.Skills
             if (action.Item != null)
             {
                 long gained = WithYield(action.Item.Id, completions * action.Quantity, yieldPercent);
+                if (action.Category != RelicCategory) gained += Lucky(completions, luck.DoublePercent) * action.Quantity;
                 if (inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
             }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
                 {
-                    long gained = WithYield(drop.item.Id, completions * System.Math.Max(1, drop.quantity), yieldPercent);
+                    long each = System.Math.Max(1, drop.quantity);
+                    long gained = WithYield(drop.item.Id, completions * each, yieldPercent) + Lucky(completions, luck.SparePercent) * each;
                     if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
                 }
             // Lucky finds: each completion rolls once. They never stop the action; a full bank just misses them.
@@ -320,16 +331,51 @@ namespace Pachari.Skills
                 if (drop.item == null || drop.chancePercent <= 0) continue;
                 long found = 0;
                 for (long i = 0; i < completions; i++)
-                    if (Random.NextDouble() * 100.0 < drop.chancePercent)
+                    if (Random.NextDouble() * 100.0 < drop.chancePercent * (100 + luck.RarePercent) / 100.0)
                         found += drop.Minimum == drop.Maximum ? drop.Minimum : Random.Next(drop.Minimum, drop.Maximum + 1);
                 if (found > 0 && inventory.CanAdd(drop.item.Id) && inventory.Add(drop.item.Id, found))
                     AddGained(resourceDeltas, drop.item.Id, found);
+            }
+            if (luck.GemPercent > 0 && database?.FindItem(GemFor(action.RequiredLevel)) is { } gem)
+            {
+                long gems = Lucky(completions, luck.GemPercent);
+                if (gems > 0 && inventory.CanAdd(gem.Id) && inventory.Add(gem.Id, gems)) AddGained(resourceDeltas, gem.Id, gems);
             }
             Completed?.Invoke(action, (int)completions);
             if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
             if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
+        }
+
+        // Relics are made once: nothing doubles them or makes them free.
+        private const string RelicCategory = "Relics";
+
+        /// <summary>The gem a lucky miner finds: better stone for better rock.</summary>
+        public static string GemFor(int level) => level < 30 ? "uncut_jade" : level < 60 ? "uncut_amethyst" : "uncut_topaz";
+
+        // How many of these rounds got lucky.
+        private long Lucky(long rounds, float percent)
+        {
+            if (percent <= 0) return 0;
+            long hits = 0;
+            for (long i = 0; i < rounds; i++)
+                if (Random.NextDouble() * 100.0 < percent) hits++;
+            return hits;
+        }
+
+        // Rounds that can run with materials for `stock` of them when some use none: how many run, and how many are paid for.
+        private (long rounds, long paid) RoundsWith(long stock, long wanted, int savePercent)
+        {
+            long rounds = 0, paid = 0;
+            while (rounds < wanted && paid < stock)
+            {
+                long batch = System.Math.Min(wanted - rounds, stock - paid);
+                rounds += batch;
+                paid += batch - Lucky(batch, savePercent);
+                if (savePercent <= 0) break;
+            }
+            return (rounds, paid);
         }
 
         // A cast: each completion rolls one line of the rod's table. Catches are counted first and
@@ -342,13 +388,15 @@ namespace Pachari.Skills
             if (table.Count == 0) { Stop(); ToolMissing?.Invoke(action); return 0; }
             var bait = BaitFor(action);
             long baitLeft = bait != null ? inventory.Count(bait.Id) : 0;
+            var luck = LuckFor(action);
             // One set of weights with the bait and one without, for when the bait runs out mid-batch.
             var plain = new float[table.Count];
             var baited = new float[table.Count];
             for (int i = 0; i < table.Count; i++)
             {
-                plain[i] = CatchOdds.Weight(table, i, null);
-                baited[i] = CatchOdds.Weight(table, i, bait);
+                float rare = table[i].rare ? (100 + luck.RarePercent) / 100f : 1f;
+                plain[i] = CatchOdds.Weight(table, i, null) * rare;
+                baited[i] = CatchOdds.Weight(table, i, bait) * rare;
             }
             float plainTotal = 0, baitedTotal = 0;
             for (int i = 0; i < table.Count; i++) { plainTotal += plain[i]; baitedTotal += baited[i]; }
@@ -385,7 +433,7 @@ namespace Pachari.Skills
                                    (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
                 foreach (var (item, count) in caught)
                 {
-                    long gained = WithYield(item.Id, count, yieldPercent);
+                    long gained = WithYield(item.Id, count, yieldPercent) + Lucky(count, luck.DoublePercent);
                     if (inventory.Add(item.Id, gained)) AddGained(resourceDeltas, item.Id, gained);
                 }
                 Completed?.Invoke(action, (int)done);

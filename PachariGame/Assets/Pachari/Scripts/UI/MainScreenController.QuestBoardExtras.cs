@@ -47,6 +47,8 @@ namespace Pachari.UI
             boardTabsBound = true;
             BindCompanions(session);
             BindAchievements(session);
+            BindItemSets(session);
+            BindGoals(session);
         }
 
         private void UnbindContent()
@@ -57,6 +59,8 @@ namespace Pachari.UI
             currentSession.Bounties.AutoPaid -= OnBountiesPaid;
             UnbindCompanions();
             UnbindAchievements();
+            UnbindItemSets();
+            UnbindGoals();
             boardTabsBound = false;
         }
 
@@ -217,6 +221,7 @@ namespace Pachari.UI
                 bar.Add(fill);
                 body.Add(bar);
                 body.Add(Words($"REWARDS   {bounty.Gold:N0} gold", "quest-card__rewards"));
+                if (!bounty.Claimed) body.Add(GoalPinButton(GoalKind.Bounty, index.ToString(), index));
                 var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
                 if (item != null)
                 {

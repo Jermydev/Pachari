@@ -24,7 +24,7 @@ namespace Pachari.Game
     /// The local player's part in a raid: their hits, the boss's blows on them, their potions and their style. Every
     /// player's own game runs this for itself and tells the host the damage done. Nothing is lost by falling.
     /// </summary>
-    public sealed class RaidFighter
+    public sealed partial class RaidFighter
     {
         public static readonly string[] Styles = { "melee", "ranged", "magic" };
         private const float Step = .25f;

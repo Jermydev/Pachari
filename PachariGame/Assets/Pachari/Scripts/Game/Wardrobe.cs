@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Pachari.Game
+{
+    /// <summary>One thing to change how the character looks: something to wear, or a dye for the clothes. It never changes any numbers.</summary>
+    public sealed class LookItem
+    {
+        public string Id { get; }
+        public string Name { get; }
+        public bool IsDye { get; }
+        public long GoldCost { get; }
+        /// <summary>A dye's colour: the whole figure is tinted with it while the game runs.</summary>
+        public (byte r, byte g, byte b) Colour { get; }
+
+        internal LookItem(string id, string name, long gold, (byte, byte, byte)? colour = null)
+        { Id = id; Name = name; GoldCost = gold; IsDye = colour.HasValue; Colour = colour ?? ((byte)255, (byte)255, (byte)255); }
+    }
+
+    /// <summary>
+    /// Outfits and dyes bought for gold in the shop, and which ones the player has on. Bought ones are free to change.
+    /// Campmates get the choice as a short text ("outfit:dye"), so an unknown one from another version is simply left out.
+    /// </summary>
+    public sealed class Wardrobe
+    {
+        public static readonly IReadOnlyList<LookItem> Items = new[]
+        {
+            new LookItem("straw_hat", "Straw Hat", 1_000),
+            new LookItem("flower_crown", "Flower Crown", 3_000),
+            new LookItem("wool_scarf", "Wool Scarf", 8_000),
+            new LookItem("feather_cap", "Feather Cap", 20_000),
+            new LookItem("red_bandana", "Red Bandana", 50_000),
+            new LookItem("cook_hat", "Cook's Hat", 120_000),
+            new LookItem("stag_antlers", "Stag Antlers", 250_000),
+            new LookItem("horned_helm", "Horned Helm", 500_000),
+            new LookItem("travel_cape", "Traveller's Cape", 900_000),
+            new LookItem("moth_wings", "Moth Wings", 1_800_000),
+            new LookItem("golden_crown", "Golden Crown", 4_000_000),
+            new LookItem("star_halo", "Star Halo", 8_000_000),
+
+            new LookItem("moss", "Moss", 1_000, (150, 190, 120)),
+            new LookItem("rust", "Rust", 2_500, (225, 140, 100)),
+            new LookItem("sky", "Sky", 6_000, (130, 185, 235)),
+            new LookItem("rose", "Rose", 15_000, (240, 150, 175)),
+            new LookItem("wheat", "Wheat", 40_000, (240, 215, 130)),
+            new LookItem("slate", "Slate", 100_000, (140, 150, 165)),
+            new LookItem("plum", "Plum", 220_000, (180, 120, 205)),
+            new LookItem("ember", "Ember", 450_000, (255, 115, 80)),
+            new LookItem("lagoon", "Lagoon", 900_000, (90, 205, 190)),
+            new LookItem("midnight", "Midnight", 1_800_000, (95, 105, 175)),
+            new LookItem("sunlit_gold", "Sunlit Gold", 3_500_000, (255, 205, 70)),
+            new LookItem("blood_moon", "Blood Moon", 7_000_000, (205, 60, 75)),
+        };
+
+        public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id);
+
+        private readonly HashSet<string> owned = new(StringComparer.Ordinal);
+        /// <summary>What is worn; "" for nothing.</summary>
+        public string OutfitId { get; private set; } = "";
+        public string DyeId { get; private set; } = "";
+        public IEnumerable<string> OwnedIds => owned;
+
+        public bool Owns(string id) => id != null && owned.Contains(id);
+        public bool IsWorn(string id) => !string.IsNullOrEmpty(id) && (id == OutfitId || id == DyeId);
+
+        /// <summary>The worn look as campmates hear it.</summary>
+        public string Look => LookText(OutfitId, DyeId);
+        public static string LookText(string outfit, string dye) =>
+            string.IsNullOrEmpty(outfit) && string.IsNullOrEmpty(dye) ? "" : outfit + ":" + dye;
+
+        /// <summary>Reads such a text. Anything this version does not know is left out.</summary>
+        public static (LookItem outfit, LookItem dye) Parse(string look)
+        {
+            var parts = (look ?? "").Split(':');
+            if (parts.Length != 2) return (null, null);
+            LookItem outfit = Find(parts[0]), dye = Find(parts[1]);
+            return (outfit is { IsDye: false } ? outfit : null, dye is { IsDye: true } ? dye : null);
+        }
+
+        internal bool Add(string id) => Find(id) != null && owned.Add(id);
+
+        /// <summary>Puts on something the player owns.</summary>
+        public bool Wear(string id)
+        {
+            if (!Owns(id) || IsWorn(id)) return false;
+            if (Find(id).IsDye) DyeId = id; else OutfitId = id;
+            return true;
+        }
+
+        public bool TakeOff(string id)
+        {
+            if (!IsWorn(id)) return false;
+            if (id == DyeId) DyeId = ""; else OutfitId = "";
+            return true;
+        }
+
+        internal void Restore(IEnumerable<string> ids, string outfit, string dye)
+        {
+            foreach (string id in ids ?? Array.Empty<string>()) Add(id);
+            OutfitId = Owns(outfit) && !Find(outfit).IsDye ? outfit : "";
+            DyeId = Owns(dye) && Find(dye).IsDye ? dye : "";
+        }
+    }
+}

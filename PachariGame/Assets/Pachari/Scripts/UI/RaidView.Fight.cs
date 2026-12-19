@@ -79,16 +79,16 @@ namespace Pachari.UI
 
         private void RefreshFight(RaidFightLine fight)
         {
-            var boss = RaidCatalog.Find(fight.boss);
+            var boss = raids.FindBoss(fight.boss);
             if (boss == null) return;
-            string weak = RaidCatalog.StyleOf(boss.WeaknessIn(fight.phase));
+            string weak = boss.WeakStyle(fight.phase);
             double elapsed = raids.FightElapsed;
             fightBoss.text = boss.IsGiant ? boss.Name : $"{boss.Name} · Level {boss.Level}";
             fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0}"
                 : boss.IsGiant ? Countdown(raids) : $"Time left {Clock(RaidCatalog.TimeLimitSeconds - elapsed)}";
             fightHealth.text = $"{fight.health:N0} / {fight.maximum:N0}";
             SetBar(fightFill, fight.maximum > 0 ? fight.health / fight.maximum : 0);
-            if (markedBoss != boss.Id)
+            if (!boss.IsDungeon && markedBoss != boss.Id)
             {
                 // A line where the weakness changes.
                 markedBoss = boss.Id;
@@ -96,8 +96,9 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
-            fightWeak.text = $"Weak to {StyleName(weak)}";
+            fightWeak.text = weak == null ? "No weakness" : $"Weak to {StyleName(weak)}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
+            if (boss.IsDungeon) RefreshWave(boss, fight);
 
             string warning = fight.recovering ? "It is recovering. At least 2 players have to keep hitting it."
                 : boss.IsGiant && !fight.counting && elapsed >= 0 ? "Your hits only count while 2 or more players are hitting it." : "";
@@ -129,7 +130,7 @@ namespace Pachari.UI
             {
                 Show(leaveButton, false);
                 Show(ownNote, true);
-                ownNote.text = "The raid is going on without you. You can come along next time.";
+                ownNote.text = "The fight is going on without you. You can come along next time.";
                 return;
             }
             SetBar(ownFill, (double)me.Health / me.MaximumHealth);
@@ -141,8 +142,9 @@ namespace Pachari.UI
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             fightStyles.Refresh(weak);
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."
+                : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."
                 : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage."
+                : weak != null && me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage."
                 : "";
             ownNote.text = note;
             Show(ownNote, note.Length > 0);
@@ -168,11 +170,12 @@ namespace Pachari.UI
             var result = raids.Result;
             if (result == shownResult) return;
             shownResult = result;
-            resultPicture.image = Resources.Load<Texture2D>(PicturePath + result.Boss.Id);
-            resultTitle.text = result.CutShort ? "The fight has ended" : result.Won ? $"{result.Boss.Name} is beaten" : "The raid is lost";
+            resultPicture.image = PictureOf(result.Boss);
+            resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
             string reason = result.Won && !result.Boss.IsGiant ? "" : result.Reason;
             if (result.SmallPart) reason = $"You did less than {RaidCatalog.FairPart * 100:0}% of an even part, so you get a part of the reward.";
+            else if (result.Boss.IsDungeon && !result.Won && !result.CutShort) reason = $"{result.Reason} You lose nothing, and the waves you beat are paid.";
             else if (!result.Won && !result.CutShort) reason = (reason + " You lose nothing, and the damage you did still pays a part of the reward.").Trim();
             resultReason.text = reason;
             Show(resultReason, reason.Length > 0);
@@ -180,6 +183,7 @@ namespace Pachari.UI
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.xp:N0} {StyleName(x.skillId)} XP"));
             if (result.NewTrophy) pay.Add($"A trophy for your camp: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP");
+            if (result.FoundMap) pay.Add("The map to Starfall Summit");
             resultPay.text = string.Join("\n", pay);
             resultLoot.Clear();
             foreach (var (item, count) in result.Loot)

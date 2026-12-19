@@ -14,37 +14,51 @@ namespace Pachari.Game
         public ToolUpgradeCost(string itemId, int count) { ItemId = itemId; Count = count; }
     }
 
-    /// <summary>One rank of a skill's permanent tool upgrade, bought in the shop.</summary>
+    /// <summary>One permanent upgrade bought in the shop: a rank of a skill's tools, or one step of the other lines (see SkillUpgradeCatalog).</summary>
     public sealed class ToolUpgrade
     {
         public string Id { get; }
         public string SkillId { get; }
         public string SkillName { get; }
+        /// <summary>Which step of its line this is, from 1. The step before it has to be bought first.</summary>
         public int Rank { get; }
         public string DisplayName { get; }
+        /// <summary>The skill's level, or the total level for the upgrades that help everything.</summary>
         public int RequiredLevel { get; }
         public long GoldCost { get; }
         public IReadOnlyList<ToolUpgradeCost> Materials { get; }
-        public int XpBonusPercent => ToolUpgrades.XpPerRank;
-        public int SpeedBonusPercent => ToolUpgrades.SpeedPerRank;
-        public int YieldBonusPercent => ToolUpgrades.YieldPerRank;
-        public string EffectSummary => $"+{XpBonusPercent}% XP · +{SpeedBonusPercent}% action speed · +{YieldBonusPercent}% yield";
+        public IReadOnlyList<(UpgradeKind kind, int amount)> Effects { get; }
+        /// <summary>The id of the step before this one, or null for the first.</summary>
+        public string PreviousId => Rank <= 1 ? null : Id.Substring(0, Id.LastIndexOf('.') + 1) + (Rank - 1);
+        public bool IsForEverything => SkillId == SkillUpgradeCatalog.Everything;
+        internal bool IsForGathering => Id.StartsWith("up.all.gather.", StringComparison.Ordinal);
 
-        public static string NameOf(string skillName, int rank) => $"{skillName} Tools {new[] { "", "I", "II", "III", "IV" }[rank]}";
-
-        internal ToolUpgrade(string skillId, string skillName, int rank, int requiredLevel, long gold, IReadOnlyList<ToolUpgradeCost> materials)
+        public string EffectSummary
         {
-            SkillId = skillId; SkillName = skillName; Rank = rank; RequiredLevel = requiredLevel; GoldCost = gold; Materials = materials;
-            Id = $"tools.{skillId}.{rank}";
-            DisplayName = NameOf(skillName, rank);
+            get
+            {
+                string text = string.Join(" · ", Effects.Select(e => SkillUpgradeCatalog.Describe(e.kind, e.amount, SkillId)));
+                if (IsForEverything && Effects[0].kind == UpgradeKind.Speed) return (IsForGathering ? "All gathering is " : "All crafting is ") + text;
+                return text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
+            }
+        }
+
+        public static string Roman(int rank) => new[] { "", "I", "II", "III", "IV" }[Math.Clamp(rank, 0, 4)];
+        public static string NameOf(string skillName, int rank) => $"{skillName} Tools {Roman(rank)}";
+
+        internal ToolUpgrade(string id, string skillId, string skillName, int rank, string name, int requiredLevel, long gold,
+            IReadOnlyList<ToolUpgradeCost> materials, params (UpgradeKind, int)[] effects)
+        {
+            Id = id; SkillId = skillId; SkillName = skillName; Rank = rank; DisplayName = name;
+            RequiredLevel = requiredLevel; GoldCost = gold; Materials = materials ?? Array.Empty<ToolUpgradeCost>(); Effects = effects;
         }
     }
 
     /// <summary>
-    /// Permanent tool upgrades: four ranks for each gathering and crafting skill, each adding a little XP,
-    /// speed and yield for good (like Mastery, which is earned by level; these are bought). The ranks are
-    /// a sink for gold and for the monster materials that otherwise can only be sold.
-    /// The catalogue is static; an instance is one player's ranks.
+    /// Permanent upgrades bought in the shop. Here: the four tool ranks of each gathering and crafting skill, each
+    /// adding a little XP, speed and yield for good (like Mastery, which is earned by level; these are bought). The ranks
+    /// are a sink for gold and for the monster materials that otherwise can only be sold. SkillUpgradeCatalog adds
+    /// the other lines. The catalogue is static; an instance is what one player owns.
     /// </summary>
     public sealed class ToolUpgrades
     {
@@ -52,7 +66,7 @@ namespace Pachari.Game
         public const int Ranks = 4;
 
         private static readonly int[] Levels = { 30, 50, 70, 90 };
-        private static readonly long[] Gold = { 40_000, 250_000, 1_500_000, 6_000_000 };
+        private static readonly long[] Gold = { 40_000, 250_000, 1_200_000, 3_000_000 };
 
         // What each rank takes besides gold: one or two kinds of loot, spread over the monster and gem
         // loot that has no other use. Early ranks use early monsters, later ranks the late ones.
@@ -92,59 +106,127 @@ namespace Pachari.Game
 
         // ---- Catalogue ----
 
-        /// <summary>The four ranks of one skill, lowest first; empty for combat skills and unknown ids.</summary>
-        public static IReadOnlyList<ToolUpgrade> ForSkill(SkillDatabase database, string skillId)
+        // Built once, and again when the language changes (the names are translated).
+        private static (SkillDatabase database, string language) builtFor;
+        private static List<ToolUpgrade> built;
+        private static Dictionary<string, ToolUpgrade> byId;
+
+        /// <summary>The four tool ranks of one skill, lowest first; empty for combat skills.</summary>
+        internal static IEnumerable<ToolUpgrade> ToolRanks(SkillDefinition skill)
         {
-            var skill = database?.Get(skillId);
-            if (skill == null || skill.Group == SkillGroup.Combat || !Costs.TryGetValue(skill.Id, out var rows))
-                return Array.Empty<ToolUpgrade>();
-            var list = new List<ToolUpgrade>(Ranks);
+            if (skill == null || skill.Group == SkillGroup.Combat || !Costs.TryGetValue(skill.Id, out var rows)) yield break;
             for (int i = 0; i < Ranks; i++)
-                list.Add(new ToolUpgrade(skill.Id, skill.DisplayName, i + 1, Levels[i], Gold[i],
-                    rows[i].Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList()));
-            return list;
+                yield return new ToolUpgrade($"tools.{skill.Id}.{i + 1}", skill.Id, skill.DisplayName, i + 1, ToolUpgrade.NameOf(skill.DisplayName, i + 1),
+                    Levels[i], Gold[i], rows[i].Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList(),
+                    (UpgradeKind.Xp, XpPerRank), (UpgradeKind.Speed, SpeedPerRank), (UpgradeKind.Yield, YieldPerRank));
         }
 
-        public static IEnumerable<ToolUpgrade> All(SkillDatabase database) =>
-            database == null ? Enumerable.Empty<ToolUpgrade>()
-                : database.Skills.Where(s => s != null).SelectMany(s => ForSkill(database, s.Id));
+        /// <summary>Every upgrade in the shop, by skill and level, then the ones for everything.</summary>
+        public static IReadOnlyList<ToolUpgrade> All(SkillDatabase database)
+        {
+            if (database == null) return Array.Empty<ToolUpgrade>();
+            string language = database.Skills.Count > 0 && database.Skills[0] != null ? database.Skills[0].DisplayName : "";
+            if (built == null || !ReferenceEquals(builtFor.database, database) || builtFor.language != language)
+            {
+                built = SkillUpgradeCatalog.Build(database);
+                byId = built.ToDictionary(u => u.Id, StringComparer.Ordinal);
+                builtFor = (database, language);
+            }
+            return built;
+        }
+
+        /// <summary>All upgrades of one skill (or of SkillUpgradeCatalog.Everything), by level.</summary>
+        public static IReadOnlyList<ToolUpgrade> ForSkill(SkillDatabase database, string skillId) =>
+            All(database).Where(u => u.SkillId == skillId).ToList();
 
         public static ToolUpgrade Find(SkillDatabase database, string upgradeId) =>
-            string.IsNullOrEmpty(upgradeId) ? null : All(database).FirstOrDefault(u => u.Id == upgradeId);
+            !string.IsNullOrEmpty(upgradeId) && All(database).Count > 0 && byId.TryGetValue(upgradeId, out var upgrade) ? upgrade : null;
 
-        // ---- One player's ranks ----
+        // ---- What one player owns ----
 
-        /// <summary>How many ranks of a skill are bought (they are bought in order).</summary>
+        // The sums are asked for every frame, so they are kept and only change when something is bought.
+        private readonly Dictionary<(string skillId, UpgradeKind kind), int> sums = new();
+        private readonly Dictionary<string, int> groupSpeed = new(StringComparer.Ordinal);
+
+        /// <summary>How many tool ranks of a skill are bought (they are bought in order).</summary>
         public int RankOf(string skillId) => owned.Count(id => id.StartsWith($"tools.{skillId}.", StringComparison.Ordinal));
         public bool Owns(string upgradeId) => owned.Contains(upgradeId);
+        public int OwnedCount => owned.Count;
         public IEnumerable<string> OwnedIds => owned;
-        public int XpBonusFor(string skillId) => RankOf(skillId ?? "") * XpPerRank;
-        public int SpeedBonusFor(string skillId) => RankOf(skillId ?? "") * SpeedPerRank;
-        public int YieldBonusFor(string skillId) => RankOf(skillId ?? "") * YieldPerRank;
 
-        /// <summary>The next rank to buy in a skill, or null when all four are bought.</summary>
+        /// <summary>The sum of one effect over a skill's bought upgrades (without the ones for everything).</summary>
+        public int Sum(string skillId, UpgradeKind kind) => sums.TryGetValue((skillId ?? "", kind), out int sum) ? sum : 0;
+        /// <summary>The sum of an effect that helps everything.</summary>
+        public int SharedSum(UpgradeKind kind) => Sum(SkillUpgradeCatalog.Everything, kind);
+
+        public int XpBonusFor(string skillId) => Sum(skillId, UpgradeKind.Xp);
+        public int YieldBonusFor(string skillId) => Sum(skillId, UpgradeKind.Yield);
+        /// <summary>Faster actions, with the wagon (gathering) or the workbench (crafting) that help every skill of their kind. Never combat.</summary>
+        public int SpeedBonusFor(string skillId) =>
+            Sum(skillId, UpgradeKind.Speed) + (groupSpeed.TryGetValue(skillId ?? "", out int shared) ? shared : 0);
+
+        /// <summary>Gold from enemies while fighting in a style: its own upgrades, Defence's and the ones for everything.</summary>
+        public int EnemyGoldFor(string style) =>
+            Sum(style, UpgradeKind.EnemyGold) + Sum("defence", UpgradeKind.EnemyGold) + SharedSum(UpgradeKind.EnemyGold);
+
+        /// <summary>The luck of one action in a gathering or crafting skill.</summary>
+        public ActionLuck LuckFor(string skillId) => new()
+        {
+            DoublePercent = Sum(skillId, UpgradeKind.Double), SavePercent = Sum(skillId, UpgradeKind.Save),
+            RarePercent = Sum(skillId, UpgradeKind.RareFinds), SparePercent = Sum(skillId, UpgradeKind.Spare),
+            GemPercent = Sum(skillId, UpgradeKind.Gems) / 10f,
+        };
+
+        // Potions are drunk at the highest health the belt allows; the player may set it lower again.
+        private int potionLimitLess;
+        public int PotionLimitMost => Sum("defence", UpgradeKind.PotionLimit);
+        /// <summary>How many points of health the belt adds now, after the player's own setting.</summary>
+        public int PotionLimit => Math.Max(0, PotionLimitMost - potionLimitLess);
+        /// <summary>How far below the belt's highest setting the player put it.</summary>
+        public int PotionLimitLess
+        {
+            get => potionLimitLess;
+            set => potionLimitLess = Math.Clamp(value, 0, PotionLimitMost);
+        }
+
+        /// <summary>The next upgrade to buy in a skill: the first one not owned, or null when all are bought.</summary>
         public ToolUpgrade NextFor(SkillDatabase database, string skillId) =>
             ForSkill(database, skillId).FirstOrDefault(u => !Owns(u.Id));
 
-        internal void Restore(IEnumerable<string> ids, SkillDatabase database)
+        internal void Restore(IEnumerable<string> ids, SkillDatabase database, int potionLimitLess = 0)
         {
-            if (ids == null) return;
-            foreach (var id in ids)
-                if (Find(database, id) != null) owned.Add(id); // an id this build doesn't know is dropped
+            foreach (var id in ids ?? Array.Empty<string>())
+                if (Find(database, id) is { } upgrade) Grant(upgrade, database); // an id this build doesn't know is dropped
+            PotionLimitLess = potionLimitLess;
         }
 
-        internal void Grant(string upgradeId) => owned.Add(upgradeId);
+        internal void Grant(ToolUpgrade upgrade, SkillDatabase database)
+        {
+            if (!owned.Add(upgrade.Id)) return;
+            foreach (var (kind, amount) in upgrade.Effects)
+            {
+                if (upgrade.IsForEverything && kind == UpgradeKind.Speed)
+                {
+                    var group = upgrade.IsForGathering ? SkillGroup.Gathering : SkillGroup.Crafting;
+                    foreach (var skill in database.Skills)
+                        if (skill != null && skill.Group == group)
+                            groupSpeed[skill.Id] = (groupSpeed.TryGetValue(skill.Id, out int now) ? now : 0) + amount;
+                }
+                else sums[(upgrade.SkillId, kind)] = Sum(upgrade.SkillId, kind) + amount;
+            }
+        }
 
         /// <summary>
         /// Everything stopping a purchase, in plain words ("Needs Mining level 30", "12 more Quartz"): empty when it can be bought.
+        /// The level is the skill's, or the total level for an upgrade that helps everything.
         /// </summary>
-        public List<string> WhatIsMissing(ToolUpgrade upgrade, int skillLevel, long gold, Inventory bank, SkillDatabase database)
+        public List<string> WhatIsMissing(ToolUpgrade upgrade, int level, long gold, Inventory bank, SkillDatabase database)
         {
             var missing = new List<string>();
             if (upgrade == null) { missing.Add("Unknown upgrade"); return missing; }
             if (Owns(upgrade.Id)) { missing.Add("Owned"); return missing; }
-            if (upgrade.Rank > 1 && !Owns($"tools.{upgrade.SkillId}.{upgrade.Rank - 1}")) missing.Add($"Buy {ToolUpgrade.NameOf(upgrade.SkillName, upgrade.Rank - 1)} first");
-            if (skillLevel < upgrade.RequiredLevel) missing.Add($"{upgrade.SkillName} level {upgrade.RequiredLevel}");
+            if (upgrade.PreviousId != null && !Owns(upgrade.PreviousId)) missing.Add($"Buy {Find(database, upgrade.PreviousId)?.DisplayName} first");
+            if (level < upgrade.RequiredLevel) missing.Add($"{upgrade.SkillName} level {upgrade.RequiredLevel}");
             if (gold < upgrade.GoldCost) missing.Add($"{upgrade.GoldCost - gold:N0} more gold");
             foreach (var cost in upgrade.Materials)
             {

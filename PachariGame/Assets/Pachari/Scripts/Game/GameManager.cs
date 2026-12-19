@@ -97,6 +97,7 @@ namespace Pachari.Game
             if (Camp == null) return;
             string style = Current?.CampStyle ?? "melee";
             Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0, style, Current?.Skills.GetLevel(style) ?? XpTable.MinLevel);
+            Camp.SetLocalLook(Current?.Wardrobe.Look);
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
@@ -114,9 +115,18 @@ namespace Pachari.Game
             campAppliedTo = Current;
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
             Current.Raids.Settled += SaveNow;
+            Current.Raids.IsTrading = () => trade.Stage != TradeStage.None;
+            Current.Raids.FightStarted -= CloseTradeForDungeon;
+            Current.Raids.FightStarted += CloseTradeForDungeon;
             var campmates = new List<(string, int)>();
             foreach (var player in Camp.Players) if (!player.IsLocal) campmates.Add((player.SkillId, player.Level));
             Current.Camp.SetCampmates(campmates);
+        }
+
+        /// <summary>Someone opened a trade in the moment the host started the dungeon: everything goes back to the banks.</summary>
+        private void CloseTradeForDungeon()
+        {
+            if (Current?.Raids.Fighter?.Boss.IsDungeon == true && trade.Stage != TradeStage.None) trade.Cancel();
         }
 
         /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
@@ -202,7 +212,8 @@ namespace Pachari.Game
         private void Update()
         {
             // In a raid the player's own action and fight wait, and go on where they were afterwards.
-            bool inRaid = Current != null && Current.Raids.IsFighting;
+            // The Endless Tower is the same: everything else goes on when the player is down again.
+            bool inRaid = Current != null && (Current.Raids.IsFighting || Current.Tower.IsRunning);
             string activeSkill = inRaid ? "" : Current?.ActiveSkillId ?? "";
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
@@ -218,6 +229,7 @@ namespace Pachari.Game
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);
+            if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 
             autosaveTimer += Time.unscaledDeltaTime;

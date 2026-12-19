@@ -20,6 +20,12 @@ namespace Pachari.Game
         public Companions Companions { get; set; } // settable so tests can give it known dice
         /// <summary>About 50 goals with small gold rewards; a Steam version can listen through AchievementListeners.</summary>
         public Achievements Achievements { get; private set; }
+        /// <summary>Four steps by kills for every enemy; a finished area pays a little gold from its enemies.</summary>
+        public MonsterBook Book { get; private set; }
+        /// <summary>Themes of items to find (all logs, a tier of armour): each finished set pays gold once.</summary>
+        public ItemSets ItemSets { get; private set; }
+        /// <summary>Up to three pinned goals with the time left at the current speed.</summary>
+        public GoalTracker Pins { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -48,13 +54,17 @@ namespace Pachari.Game
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
             Bounties.Tick(DateTime.Now);
 
-            Companions = new Companions(Skills);
+            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck) };
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
             Achievements = new Achievements(this, amount => AddGold(amount));
+            ItemSets = new ItemSets(this, database, amount => AddGold(amount));
+            Pins = new GoalTracker(this, database);
+            Book = new MonsterBook(database, Combat.DefeatedCount);
+            Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
         }
 
@@ -84,6 +94,7 @@ namespace Pachari.Game
         public void TickContent(float deltaSeconds)
         {
             Bounties.Tick(DateTime.Now);
+            Pins.Tick(deltaSeconds);
             // Camp time: minutes spent in the camp with at least one other player.
             if (Goals.InCamp)
             {
@@ -96,6 +107,7 @@ namespace Pachari.Game
                 achievementClock = 0;
                 achievementsChecked = true;
                 Achievements.Check();
+                ItemSets.Check();
                 OpenTheHollowThrone();
             }
         }
@@ -173,6 +185,8 @@ namespace Pachari.Game
             Bounties.Restore(data, data != null && data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);
+            ItemSets.Restore(data);
+            Pins.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -182,6 +196,8 @@ namespace Pachari.Game
             Bounties.Save(data);
             Companions.Save(data);
             Achievements.Save(data);
+            ItemSets.Save(data);
+            Pins.Save(data);
         }
     }
 }

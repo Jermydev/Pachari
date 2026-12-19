@@ -31,6 +31,7 @@ namespace Pachari.UI
             SetupCampGoals(root);
             SetupCampTrade(root);
             SetupRaids(root);
+            SetupTower(root);
             SetupCampChat(root);
             ArrangeCamp(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
@@ -116,7 +117,7 @@ namespace Pachari.UI
                 string activity = SkillName(player.SkillId);
                 list.Add(player.IsLocal
                     ? LocalCampMember(player.Name, player.Seat, activity)
-                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel));
+                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look));
             }
             return list;
         }
@@ -128,7 +129,7 @@ namespace Pachari.UI
         private CampMember LocalCampMember(string name, int seat, string activity = "")
         {
             string style = LocalCampStyle;
-            return new CampMember(name, true, seat, activity, style, LocalCampLevel(style));
+            return new CampMember(name, true, seat, activity, style, LocalCampLevel(style), currentSession?.Wardrobe.Look);
         }
 
         private string SkillName(string skillId) =>

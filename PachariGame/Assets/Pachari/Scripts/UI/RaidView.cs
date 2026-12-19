@@ -59,13 +59,15 @@ namespace Pachari.UI
 
             var header = Add(Element, Box("raid__header"));
             var title = Add(header, Box("raid__title"));
-            Add(title, new Label("Weekend Raids")).AddToClassList("detail__name");
+            Add(title, pageTitle).AddToClassList("detail__name");
             title.Add(countdown);
+            header.Add(pageSwitch);
             Add(header, MakeButton("Back to camp", back, "raid-back"));
 
             Element.Add(lobbyPage);
             Element.Add(fightPage);
             Element.Add(resultPage);
+            Element.Add(dungeonPage);
             lobbyStyles = new StylePicker(this);
 
             var row = Add(lobbyPage, Box("raid-cards"));
@@ -109,6 +111,7 @@ namespace Pachari.UI
 
             BuildFight();
             BuildResult();
+            BuildDungeons();
         }
 
         public bool Visible
@@ -122,6 +125,7 @@ namespace Pachari.UI
             session = newSession;
             raids = newSession?.Raids;
             viewed = hostChoice = null;
+            BindDungeons();
             Refresh();
         }
 
@@ -137,9 +141,11 @@ namespace Pachari.UI
             bool fighting = !result && (raids.IsFighting || (raids.IsFightOn && fight.boss != RaidCatalog.Giant.Id));
             Show(resultPage, result);
             Show(fightPage, fighting);
-            Show(lobbyPage, !result && !fighting);
+            Show(lobbyPage, !result && !fighting && !showDungeons);
+            RefreshPages(!result && !fighting);
             if (result) RefreshResult();
             else if (fighting) RefreshFight(fight);
+            else if (showDungeons) RefreshDungeons();
             else RefreshLobby();
         }
 
@@ -403,28 +409,28 @@ namespace Pachari.UI
             element.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
         }
 
-        private static T Add<T>(VisualElement parent, T child) where T : VisualElement { parent.Add(child); return child; }
+        internal static T Add<T>(VisualElement parent, T child) where T : VisualElement { parent.Add(child); return child; }
 
-        private static T Styled<T>(T element, string classes) where T : VisualElement
+        internal static T Styled<T>(T element, string classes) where T : VisualElement
         {
             foreach (string name in classes.Split(' ')) element.AddToClassList(name);
             return element;
         }
 
-        private static VisualElement Box(string classes) => Styled(new VisualElement(), classes);
+        internal static VisualElement Box(string classes) => Styled(new VisualElement(), classes);
         // Names come from other players: no rich text.
-        private static Label Text(string classes) => Styled(new Label { enableRichText = false }, classes);
-        private static Image Picture(string classes) => Styled(new Image { scaleMode = ScaleMode.ScaleToFit }, classes);
+        internal static Label Text(string classes) => Styled(new Label { enableRichText = false }, classes);
+        internal static Image Picture(string classes) => Styled(new Image { scaleMode = ScaleMode.ScaleToFit }, classes);
 
-        private static Button MakeButton(string text, Action clicked, string name, string classes = null)
+        internal static Button MakeButton(string text, Action clicked, string name, string classes = null)
         {
             var button = Styled(new Button(clicked) { text = text, name = name }, "button raid__button");
             return classes == null ? button : Styled(button, classes);
         }
 
-        private static void SetBar(VisualElement fill, double share) => fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)share));
+        internal static void SetBar(VisualElement fill, double share) => fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)share));
 
-        private static void Show(VisualElement element, bool shown)
+        internal static void Show(VisualElement element, bool shown)
         {
             var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             if (element.style.display != display) element.style.display = display;

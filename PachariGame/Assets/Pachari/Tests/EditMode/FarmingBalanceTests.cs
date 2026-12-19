@@ -27,13 +27,11 @@ namespace Pachari.Tests
         private static double BestXpPerHourAt(int level) =>
             Database.Get("farming").Crops.Where(c => c.RequiredLevel <= level).Max(c => c.Xp / (double)c.GrowthHours);
 
-        private static double HoursToLevel(int target)
-        {
-            double hours = 0;
-            for (int level = 1; level < target; level++)
-                hours += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / (PlotsAt(level) * BestXpPerHourAt(level));
-            return hours;
-        }
+        // With the farming upgrades bought when their level comes (other skills pay for them) and Mastery.
+        private static double HoursToLevel(int target) => Hours[target];
+        private static double[] Hours => hours ??= new UpgradeBuyer(Database, "farming", level => new[]
+            { new UpgradeBuyer.Work { Xp = PlotsAt(level) * BestXpPerHourAt(level), OwnSeconds = 3600 } }, paidByOthers: true).HoursToLevels();
+        private static double[] hours;
 
         [TestCase(5, 8.0, 0.10)]
         [TestCase(10, 24.0, 0.10)]
@@ -55,7 +53,7 @@ namespace Pachari.Tests
             double previous = 0;
             for (int level = 1; level < 99; level++)
             {
-                double hours = (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / (PlotsAt(level) * BestXpPerHourAt(level));
+                double hours = level == 1 ? Hours[2] : Hours[level + 1] - Hours[level];
                 Assert.LessOrEqual(hours, 96, $"level {level} to {level + 1} takes {hours:0} hours");
                 if (previous > 0) Assert.LessOrEqual(hours, previous * 3, $"level {level}: the wait jumps");
                 previous = hours;

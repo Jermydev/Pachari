@@ -22,7 +22,18 @@ namespace Pachari.Items
         }
 
         /// <summary>Most different items the bank can hold.</summary>
-        public int Capacity { get; }
+        public int Capacity { get; private set; }
+
+        /// <summary>Raised when the bank gets more slots.</summary>
+        public event Action CapacityChanged;
+
+        /// <summary>Makes room for more kinds of items. A bank never gets smaller.</summary>
+        public void AddSlots(int slots)
+        {
+            if (slots <= 0) return;
+            Capacity += slots;
+            CapacityChanged?.Invoke();
+        }
 
         public int UsedSlots => order.Count;
         public bool IsFull => UsedSlots >= Capacity;

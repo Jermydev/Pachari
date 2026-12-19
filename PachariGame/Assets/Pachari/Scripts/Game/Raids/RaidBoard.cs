@@ -25,6 +25,8 @@ namespace Pachari.Game
         public List<RaidOwedLine> owed = new();
         /// <summary>The profile whose book this is (see GameSession.ProfileId). A gift names it, so no other camp of the same host takes it.</summary>
         public string camp = "";
+        /// <summary>Getting ready for a dungeon together (Raids.Dungeons.cs).</summary>
+        public RaidDungeonLine dungeon = new();
 
         /// <summary>The board as one player gets it: only their own rewards are on it.</summary>
         public RaidBoard For(string player)

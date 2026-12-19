@@ -18,10 +18,13 @@ namespace Pachari.Online
         public readonly string Style;
         /// <summary>The skill level of the displayed combat class.</summary>
         public readonly int ClassLevel;
+        /// <summary>Their outfit and dye (see Wardrobe.Look); "" for none.</summary>
+        public readonly string Look;
 
         public CampPlayer(ulong id, int seat, string name, bool isLocal, string skillId, int level,
-            string style = "melee", int classLevel = XpTable.MinLevel)
+            string style = "melee", int classLevel = XpTable.MinLevel, string look = "")
         {
+            Look = look ?? "";
             Id = id;
             Seat = seat;
             Name = name;
@@ -36,6 +39,7 @@ namespace Pachari.Online
     /// <summary>
     /// Keeps everyone in the camp lobby up to date on who sits where and what each is training.
     /// Players announce their training with "train:woodcutting:42" and their avatar with "appearance:magic:35".
+    /// What they wear goes out as "look:straw_hat:moss"; it changes nothing but the picture.
     /// The host assigns seats through "seats:id,id,id,id" so everyone sees the same numbers and colours.
     /// Announcements repeat periodically for new arrivals and players who missed a message.
     /// A player's teaching expires if their training messages go quiet.
@@ -46,6 +50,8 @@ namespace Pachari.Online
         public const float QuietSeconds = 35f;
         private const string TrainPrefix = "train:";
         private const string AppearancePrefix = "appearance:";
+        private const string LookPrefix = "look:";
+        private const int LongestLook = 60;
         private const string SeatsPrefix = "seats:";
 
         private sealed class Heard
@@ -56,6 +62,7 @@ namespace Pachari.Online
             public string TrainingStyle = "melee";
             public string ClassStyle;
             public int ClassLevel = XpTable.MinLevel;
+            public string Look = "";
         }
 
         private readonly Func<string, bool> isSkill;
@@ -68,6 +75,7 @@ namespace Pachari.Online
         private int localLevel;
         private string localStyle = "melee";
         private int localClassLevel = XpTable.MinLevel;
+        private string localLook = "";
         private float untilRepeat = RepeatSeconds;
 
         /// <summary>Everyone in the camp in seat order, the local player included. Empty when not in a lobby.</summary>
@@ -127,6 +135,17 @@ namespace Pachari.Online
             Rebuild();
         }
 
+        /// <summary>Announces what the local player wears.</summary>
+        public void SetLocalLook(string look)
+        {
+            look ??= "";
+            if (look == localLook) return;
+            localLook = look;
+            if (!InLobby) return;
+            lobby.SendToAll(LookPrefix + localLook);
+            Rebuild();
+        }
+
         public void Tick(float deltaSeconds)
         {
             if (!InLobby || deltaSeconds <= 0f) return;
@@ -155,6 +174,7 @@ namespace Pachari.Online
             if (lobby.IsHost) lobby.SendToAll(SeatsPrefix + string.Join(",", seats));
             lobby.SendToAll(TrainMessage());
             lobby.SendToAll(AppearanceMessage());
+            lobby.SendToAll(LookPrefix + localLook);
         }
 
         private void OnLobbyChanged()
@@ -224,6 +244,12 @@ namespace Pachari.Online
                 entry.ClassLevel = level;
                 Rebuild();
             }
+            else if (text.StartsWith(LookPrefix, StringComparison.Ordinal))
+            {
+                if (text.Length > LookPrefix.Length + LongestLook) return;
+                HeardFrom(from).Look = text.Substring(LookPrefix.Length);
+                Rebuild();
+            }
             else if (text.StartsWith(SeatsPrefix, StringComparison.Ordinal) && !lobby.IsHost && IsHost(from))
                 TakeSeats(text.Substring(SeatsPrefix.Length));
         }
@@ -269,7 +295,8 @@ namespace Pachari.Online
                     int level = member.IsLocal ? localLevel : skill.Length > 0 ? said.Level : 0;
                     string style = member.IsLocal ? localStyle : said?.ClassStyle ?? said?.TrainingStyle ?? "melee";
                     int classLevel = member.IsLocal ? localClassLevel : said?.ClassLevel ?? XpTable.MinLevel;
-                    next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level, style, classLevel));
+                    next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level, style, classLevel,
+                        member.IsLocal ? localLook : said?.Look));
                     break;
                 }
             bool same = next.Count == players.Count;
@@ -277,7 +304,7 @@ namespace Pachari.Online
                 same = next[i].Id == players[i].Id && next[i].Seat == players[i].Seat && next[i].Name == players[i].Name
                     && next[i].IsLocal == players[i].IsLocal && next[i].SkillId == players[i].SkillId
                     && next[i].Level == players[i].Level && next[i].Style == players[i].Style
-                    && next[i].ClassLevel == players[i].ClassLevel;
+                    && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look;
             if (same) return;
             players.Clear();
             players.AddRange(next);
