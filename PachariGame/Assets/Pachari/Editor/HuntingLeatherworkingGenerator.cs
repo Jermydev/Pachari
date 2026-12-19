@@ -154,7 +154,7 @@ namespace Pachari.Editor
                     string id = LeatherArmourId(animal, piece);
                     // Lighter than metal: less guard than smithed armour of the same level, but it
                     // trains Defence faster while worn.
-                    int guard = 1 + Mathf.RoundToInt(tier * 2) + (slot == EquipmentSlot.Chest ? 1 : 0);
+                    int guard = LightGuard(level, LeatherGuardShare, 1 + Mathf.RoundToInt(tier * 2), slot);
                     int value = 6 + Mathf.RoundToInt(tier * 8) + leather * 2;
                     var armour = GetGear(id, $"{animal.leather} {piece}", "defence", slot, 2 + level / 20, 1 + level / 30, 0,
                         value, itemIndex);
