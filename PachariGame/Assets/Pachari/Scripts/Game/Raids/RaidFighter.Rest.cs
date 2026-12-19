@@ -11,6 +11,7 @@ namespace Pachari.Game
             SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds);
             potionWait = Math.Max(0, potionWait - seconds);
             hitTimer = blowTimer = 0;
+            barrier.Fill();
         }
 
         /// <summary>Gives back this share of full health to a player who still stands.</summary>

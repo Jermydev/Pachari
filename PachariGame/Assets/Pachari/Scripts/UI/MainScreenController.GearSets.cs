@@ -108,7 +108,7 @@ namespace Pachari.UI
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordLabel(header, "Gear sets", "title");
             RecordButton(header, "Close", CloseGearSets).name = "gear-sets-close";
-            gearWindowNote = RecordLabel(panel, "Save the gear you wear for a fighting style, with shield, rings, charm, ammo and potion. Put it on again with one click.", "note");
+            gearWindowNote = RecordLabel(panel, "Save the gear you wear for a fighting style, with rings, charm, potion, a shield for melee and ammo for ranged. Put it on again with one click.", "note");
             gearWindowNote.AddToClassList("gear-window__note");
             gearWindowList = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
             DrawGearSets();

@@ -68,7 +68,13 @@ namespace Pachari.Game
             for (int phase = 0; phase < boss.Phases; phase++)
                 foreach (string style in RaidFighter.Styles)
                     if (combat.CanFightWith(style))
-                        most = Math.Max(most, combat.RaidHit(boss.Foe(phase, BestLevel), style) / combat.RaidHitSeconds(style));
+                    {
+                        var foe = boss.Foe(phase, BestLevel);
+                        double every = combat.RaidHitSeconds(style);
+                        // An archer who dodges everything: each dodge brings the next shot closer.
+                        double quick = combat.EvasionFor(style) > 0 ? ClassDefence.QuickShot * every / foe.AttackInterval : 0;
+                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick));
+                    }
             return most * (1 + RaidCatalog.TemperStrength) * Margin;
         }
     }

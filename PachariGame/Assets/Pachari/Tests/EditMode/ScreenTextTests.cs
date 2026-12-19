@@ -73,7 +73,7 @@ namespace Pachari.Tests
         public void GearDifferenceListsOnlyWhatChanges()
         {
             var worn = new GearStats(5, 2, 3, 0, 0);
-            Assert.AreEqual("+4 power, -1 guard, +2% XP", EquipmentCompare.Difference(worn, new GearStats(9, 1, 5, 0, 0)));
+            Assert.AreEqual("+4 power, -1 defence, +2% XP", EquipmentCompare.Difference(worn, new GearStats(9, 1, 5, 0, 0)));
             Assert.AreEqual("No change", EquipmentCompare.Difference(worn, worn));
             Assert.AreEqual("+7% speed", EquipmentCompare.Difference(default, new GearStats(0, 0, 0, 7, 0)));
             Assert.IsTrue(EquipmentCompare.IsUpgrade(worn, new GearStats(6, 2, 3, 0, 0)));

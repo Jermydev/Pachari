@@ -5,7 +5,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    public enum RaidStrike { Hit, Blow, Blocked, Healed }
+    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier }
 
     /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
     public readonly struct RaidMoment
@@ -15,10 +15,12 @@ namespace Pachari.Game
         public readonly double DamageTaken;
         /// <summary>How hard the boss hits, as a multiple of its normal blow.</summary>
         public readonly double BlowStrength;
+        /// <summary>Another number is another enemy: a mage's barrier is full again for it.</summary>
+        public readonly int Enemy;
 
-        public RaidMoment(CombatEnemyDefinition foe, double damageTaken, double blowStrength)
+        public RaidMoment(CombatEnemyDefinition foe, double damageTaken, double blowStrength, int enemy = 0)
         {
-            Foe = foe; DamageTaken = damageTaken; BlowStrength = blowStrength;
+            Foe = foe; DamageTaken = damageTaken; BlowStrength = blowStrength; Enemy = enemy;
         }
     }
 
@@ -38,9 +40,11 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly Random random;
         private readonly Dictionary<string, double> damageByStyle = new();
+        private readonly MagicBarrier barrier = new();
         private double hitTimer, blowTimer, potionWait;
+        private int enemy;
 
-        /// <summary>The player hit, was hit, blocked or drank, and how much it was. Only for showing it.</summary>
+        /// <summary>The player hit, was hit, blocked, dodged or drank, and how much it was. Only for showing it.</summary>
         public event Action<RaidStrike, int> Struck;
 
         public RaidBoss Boss { get; }
@@ -51,6 +55,9 @@ namespace Pachari.Game
         public float SwitchSecondsLeft { get; private set; }
         public int Health { get; private set; }
         public int MaximumHealth => combat.PlayerMaximumHealth;
+        /// <summary>A mage's magic barrier, as in any fight; 0 in another style.</summary>
+        public int MaximumBarrier => combat.MaximumBarrierFor(Style);
+        public int Barrier => IsDown ? 0 : barrier.Left(MaximumBarrier);
         public bool IsDown => Health <= 0;
         /// <summary>At the giant: seconds until a fallen player stands up again.</summary>
         public float PauseLeft { get; private set; }
@@ -91,6 +98,8 @@ namespace Pachari.Game
         public void Tick(float deltaSeconds, RaidMoment now)
         {
             deltaSeconds = Math.Min(deltaSeconds, LongestTick);
+            if (enemy != now.Enemy) barrier.Fill();
+            enemy = now.Enemy;
             for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
         }
 
@@ -103,11 +112,13 @@ namespace Pachari.Game
                 if (PauseLeft > 0) return;
                 Health = MaximumHealth;
                 hitTimer = blowTimer = 0;
+                barrier.Fill();
                 return;
             }
             SecondsStanding += seconds;
             potionWait = Math.Max(0, potionWait - seconds);
             blowTimer += seconds;
+            barrier.Recover(seconds);
             if (blowTimer >= now.Foe.AttackInterval)
             {
                 blowTimer -= now.Foe.AttackInterval;
@@ -136,10 +147,20 @@ namespace Pachari.Game
         private void TakeBlow(RaidMoment now)
         {
             LastBlow = 0;
-            if (random.Next(100) < combat.RaidBlockChance(Style)) { Struck?.Invoke(RaidStrike.Blocked, 0); return; }
-            LastBlow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
+            // The same rules as in any fight: a knight blocks, an archer dodges and shoots sooner, a mage has the barrier.
+            if (random.Next(100) < combat.BlockChanceFor(Style) + combat.EvasionFor(Style))
+            {
+                bool dodged = Style == "ranged";
+                if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style) * ClassDefence.QuickShot;
+                Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
+                return;
+            }
+            int blow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
+            int held = barrier.Take(blow, MaximumBarrier);
+            LastBlow = blow - held;
             Health = Math.Max(0, Health - LastBlow);
-            Struck?.Invoke(RaidStrike.Blow, LastBlow);
+            if (held > 0) Struck?.Invoke(RaidStrike.Barrier, held);
+            if (LastBlow > 0) Struck?.Invoke(RaidStrike.Blow, LastBlow);
             if (!IsDown) return;
             Falls++;
             potionWait = 0;

@@ -26,6 +26,8 @@ namespace Pachari.UI
             cueRunner = session.Runner;
             cueCombat.Hit += OnCueHit;
             cueCombat.AttackBlocked += OnCueBlock;
+            cueCombat.AttackDodged += OnCueBlock;
+            cueCombat.BarrierHit += OnCueBarrier;
             cueCombat.Died += OnCueDied;
             session.Quests.QuestCompleted += OnCueQuest;
             session.Traded += OnCueTrade;
@@ -41,6 +43,8 @@ namespace Pachari.UI
             if (cueSession == null) return;
             cueCombat.Hit -= OnCueHit;
             cueCombat.AttackBlocked -= OnCueBlock;
+            cueCombat.AttackDodged -= OnCueBlock;
+            cueCombat.BarrierHit -= OnCueBarrier;
             cueCombat.Died -= OnCueDied;
             cueSession.Quests.QuestCompleted -= OnCueQuest;
             cueSession.Traded -= OnCueTrade;
@@ -53,6 +57,7 @@ namespace Pachari.UI
 
         private static void OnCueHit(bool byPlayer) => SoundEffects.PlayCue(Cue.Hit);
         private static void OnCueBlock() => SoundEffects.PlayCue(Cue.Block);
+        private void OnCueBarrier(int held) { if (cueCombat.LastBlow <= 0) SoundEffects.PlayCue(Cue.Block); } // the rest of the blow has its own sound
         private static void OnCueDied(long lost, string skill) => SoundEffects.PlayCue(Cue.Fall);
         private static void OnCueQuest() => SoundEffects.PlayCue(Cue.QuestDone);
         // Buying has its own sound, asked for when the gold went out (MainScreenController.Feel).

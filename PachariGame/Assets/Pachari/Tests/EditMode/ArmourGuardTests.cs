@@ -43,43 +43,54 @@ namespace Pachari.Tests
         [Test]
         public void LaterSetsKeepTheirShareOfMetalGuard([Values("ranged", "magic")] string style)
         {
-            double share = style == "ranged" ? .7 : .55;
+            double share = style == "ranged" ? .7 : .65;
             // Guard is in whole numbers, so the share is not exact.
             foreach (int level in Levels.Where(l => l >= 20))
                 Assert.AreEqual(share, Guard(style, level) / (double)Guard("melee", level), .04, $"{style} level {level}");
         }
 
         [Test]
-        public void LeatherStaysBelowMetalAndClothBelowLeather()
+        public void MetalIsTheBestAtEveryLevelAndClothIsNeverAboveLeather()
         {
-            foreach (int level in Levels.Where(l => l >= 20))
+            foreach (int level in Levels)
             {
                 ItemDefinition[] metal = Set("melee", level), leather = Set("ranged", level), cloth = Set("magic", level);
                 for (int i = 0; i < 4; i++)
                 {
                     Assert.Less(leather[i].CombatGuard, metal[i].CombatGuard, leather[i].Id);
-                    Assert.Less(cloth[i].CombatGuard, leather[i].CombatGuard, cloth[i].Id);
+                    Assert.LessOrEqual(cloth[i].CombatGuard, leather[i].CombatGuard, cloth[i].Id);
                 }
+            }
+            // The starter kits too.
+            foreach (string piece in new[] { "helmet", "chest", "legs", "boots" })
+            {
+                int Kit(string style) => database.FindItem($"{style}_{piece}_kit").CombatGuard;
+                Assert.Greater(Kit("melee"), Kit("ranged"), piece);
+                Assert.LessOrEqual(Kit("magic"), Kit("ranged"), piece);
             }
         }
 
         [Test]
-        public void TheFirstSetsAreAsTheyWere()
+        public void TheFirstSets()
         {
             CollectionAssert.AreEqual(new[] { 5, 21, 37, 49 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("ranged", l)));
-            CollectionAssert.AreEqual(new[] { 5, 17, 29, 37 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("magic", l)));
+            CollectionAssert.AreEqual(new[] { 9, 32, 52, 68 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("melee", l)));
+            CollectionAssert.AreEqual(new[] { 5, 17, 33, 45 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("magic", l)));
         }
 
         [Test]
-        public void DistanceHelpsLessAgainstStrongEnemiesButNeverStops()
+        public void DistanceHelpsLessThanBeforeAndLessAgainstStrongEnemies()
         {
             foreach (string style in new[] { "ranged", "magic" })
             {
-                for (int level = 1; level <= 50; level++) Assert.AreEqual(.6f, CombatManager.DistanceFactor(style, level), .0001f);
-                for (int level = 51; level <= 99; level++)
+                for (int level = 1; level <= 99; level++)
                 {
-                    Assert.GreaterOrEqual(CombatManager.DistanceFactor(style, level), CombatManager.DistanceFactor(style, level - 1));
-                    Assert.Less(CombatManager.DistanceFactor(style, level), 1f);
+                    // What it was until December 2026: 40% less, and from level 50 to 95 down to 20% (archers) and 30% (mages).
+                    float before = UnityEngine.Mathf.Lerp(.6f, style == "ranged" ? .8f : .7f, UnityEngine.Mathf.InverseLerp(50, 95, level));
+                    float now = CombatManager.DistanceFactor(style, level);
+                    Assert.Greater(now, before, $"{style} {level}");
+                    Assert.Less(now, 1f, $"{style} {level}");
+                    if (level > 1) Assert.GreaterOrEqual(now, CombatManager.DistanceFactor(style, level - 1));
                 }
             }
             Assert.AreEqual(1f, CombatManager.DistanceFactor("melee", 99));

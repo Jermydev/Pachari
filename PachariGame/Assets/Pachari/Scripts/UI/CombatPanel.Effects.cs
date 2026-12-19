@@ -1,4 +1,6 @@
 using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
@@ -14,6 +16,8 @@ namespace Pachari.UI
             {
                 effectsCombat.Hit -= OnHitShown;
                 effectsCombat.AttackBlocked -= OnBlockShown;
+                effectsCombat.AttackDodged -= OnDodgeShown;
+                effectsCombat.BarrierHit -= OnBarrierShown;
                 effectsCombat.Healed -= OnHealShown;
             }
             effectsCombat = manager;
@@ -21,6 +25,8 @@ namespace Pachari.UI
             effects ??= new FightEffects(playerPortrait.parent, playerPortrait.parent);
             manager.Hit += OnHitShown;
             manager.AttackBlocked += OnBlockShown;
+            manager.AttackDodged += OnDodgeShown;
+            manager.BarrierHit += OnBarrierShown;
             manager.Healed += OnHealShown;
         }
 
@@ -29,10 +35,30 @@ namespace Pachari.UI
             var enemy = effectsCombat.CurrentEnemy;
             if (enemy == null) return;
             if (byPlayer) { int hit = effectsCombat.PlayerDamage(); effects.Say(FightNumber.Hit, hit, FightEffects.SizeOf(hit, enemy.MaximumHealth)); }
-            else effects.Blow(effectsCombat.IncomingDamage(), effectsCombat.PlayerMaximumHealth, enemy.IsBoss);
+            else effects.Blow(effectsCombat.LastBlow, effectsCombat.PlayerMaximumHealth, enemy.IsBoss);
         }
 
         private void OnBlockShown() => effects.Say(FightNumber.Blocked, 0);
+        private void OnBarrierShown(int held) => effects.Say(FightNumber.Barrier, held);
+
+        private const float DodgeDuration = .42f;
+        private float dodgeRemaining;
+
+        private void OnDodgeShown()
+        {
+            effects.Say(FightNumber.Dodged, 0);
+            if (GameSettings.ScreenEffects && combatStage.style.display == DisplayStyle.Flex) dodgeRemaining = DodgeDuration;
+        }
+
+        /// <summary>The archer steps back and to the side, and returns. Nothing is touched while nobody dodges.</summary>
+        private void MoveDodge(float deltaTime)
+        {
+            if (dodgeRemaining <= 0) return;
+            dodgeRemaining = Mathf.Max(0, dodgeRemaining - deltaTime);
+            float step = Mathf.Sin(dodgeRemaining / DodgeDuration * Mathf.PI);
+            if (dodgeRemaining <= 0) playerPortrait.style.translate = StyleKeyword.Null;
+            else playerPortrait.style.translate = new Translate(Length.Percent(-9f * step), Length.Percent(2f * step));
+        }
         private void OnHealShown(int amount) => effects.Say(FightNumber.Heal, amount);
     }
 }

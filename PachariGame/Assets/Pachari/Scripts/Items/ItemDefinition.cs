@@ -208,6 +208,9 @@ namespace Pachari.Items
         public bool IsForAnySkill => equipmentSkillId == AnySkill;
         public static bool IsRingSlot(EquipmentSlot slot) => slot == EquipmentSlot.Ring1 || slot == EquipmentSlot.Ring2;
 
+        /// <summary>A shield: worn beside the metal armour, by knights only.</summary>
+        public bool IsShield => equipmentSkillId == "defence" && equipmentSlot == EquipmentSlot.Tool;
+
         public static bool IsBodyArmour(EquipmentSlot slot) =>
             slot == EquipmentSlot.Helmet || slot == EquipmentSlot.Chest ||
             slot == EquipmentSlot.Legs || slot == EquipmentSlot.Boots;

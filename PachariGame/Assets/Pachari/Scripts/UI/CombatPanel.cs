@@ -86,6 +86,7 @@ namespace Pachari.UI
         private string shownSlotsKey;
         private CombatEnemyDefinition shownDetailsEnemy;
         private Label enemyHealthStat, enemyAttackStat;
+        private BarrierBar healthBar;
         private static readonly EquipmentSlot[] CombatSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
@@ -94,12 +95,13 @@ namespace Pachari.UI
         {
             null, EquipmentSlot.Helmet, null,
             EquipmentSlot.Ring1, EquipmentSlot.Charm, EquipmentSlot.Accessory,
-            EquipmentSlot.Tool, EquipmentSlot.Chest, null, // Shield uses the existing Defence tool loadout.
+            EquipmentSlot.Tool, EquipmentSlot.Chest, null, // see OffHandCell. The shield uses the Defence tool loadout.
             EquipmentSlot.Potion, EquipmentSlot.Legs, EquipmentSlot.Ring2,
             null, EquipmentSlot.Boots, null
         };
 
-        private const int AmmoCell = 12;
+        // Beside the chest: a knight's shield or an archer's ammo. A mage has neither.
+        private const int OffHandCell = 8;
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action ItemHoverEnded;
 
@@ -390,6 +392,7 @@ namespace Pachari.UI
             float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
             float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
             playerPortrait.tintColor = effects.Flash(Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard), deltaTime);
+            MoveDodge(deltaTime);
             playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
             enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
@@ -661,10 +664,10 @@ namespace Pachari.UI
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
             potionCaption.text = $"Auto-potion at {combat.AutoPotionHealth} HP or below ({combat.AutoPotionPercent}%)";
             potionCaption.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock.";
-            potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
-            playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
+            healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
+            healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.AutoPotionHealth);
+            playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
-            playerHealthFill.style.width = Length.Percent(combat.PlayerMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.PlayerHealth / (float)combat.PlayerMaximumHealth));
             enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No enemy yet";
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose a fight below";
             enemyHealthFill.style.width = Length.Percent(combat.EnemyMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.EnemyHealth / (float)combat.EnemyMaximumHealth));
@@ -674,10 +677,14 @@ namespace Pachari.UI
             stageMessage.text = combat.LastMessage;
             stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
-            stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
+            stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
+                : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style)} HP" : $"Block {combat.BlockChanceFor(style)}%");
+            stageBlock.tooltip = $"Defence makes every hit smaller. {ClassDefence.Explain(style)}";
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
-            stanceButton.tooltip = "Switch stance. Guard and Ward improve blocking and double base Defence XP. Deal 8% less damage.";
+            stanceButton.tooltip = "Switch stance. " + (style == "ranged" ? $"Guard gives {ClassDefence.StanceEvasion}% more evasion"
+                : style == "magic" ? $"Ward gives a barrier of {ClassDefence.StanceBarrier}% more of your health" : $"Guard gives {ClassDefence.StanceBlock}% more block") +
+                ", a little more defence and twice the Defence XP. You deal 8% less damage.";
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -728,9 +735,8 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear();
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                // The ranger also has an Ammo slot, in the empty bottom left cell.
-                var position = i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : CombatSlotLayout[i];
-                bool shield = i == 8;
+                var position = i == OffHandCell && style == "ranged" ? EquipmentSlot.Ammo : CombatSlotLayout[i];
+                bool shield = i == OffHandCell && style == "melee";
                 if (!position.HasValue && !shield)
                 {
                     var spacer = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -920,7 +926,7 @@ namespace Pachari.UI
 
         private static string EquipmentInfo(ItemDefinition item)
         {
-            var parts = new List<string> { item.EquipmentSkillId == "defence" && item.EquipmentSlot == EquipmentSlot.Tool ? $"Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
+            var parts = new List<string> { item.IsShield ? $"Knight · Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
                 : $"{ItemDefinition.ClassName(item.ArmourStyle)} · Defence level {item.RequiredSkillLevel}" };
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
@@ -928,7 +934,8 @@ namespace Pachari.UI
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
             if (item.IsAmmo) parts.Add(AmmoText(item));
-            if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} guard");
+            if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} defence");
+            if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
             return string.Join(" · ", parts);
         }

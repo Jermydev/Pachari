@@ -117,7 +117,7 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
-            new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 28000, 22, 8, 8, 4.5f,
+            new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 27000, 20, 8, 8, 4.5f,
                 new[] { Magic, Melee, Ranged }, 19000, 58000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 75), new RaidSupply("cooked_bass", 50),
@@ -127,7 +127,7 @@ namespace Pachari.Game
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 75), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
-            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 59, 12, 12, 4.5f,
+            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 48, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),

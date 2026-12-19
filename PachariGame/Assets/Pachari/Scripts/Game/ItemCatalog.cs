@@ -488,7 +488,8 @@ namespace Pachari.Game
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
             if (item.CombatPower > 0) parts.Add($"Power {item.CombatPower}");
-            if (item.CombatGuard > 0) parts.Add($"Guard {item.CombatGuard}");
+            if (item.CombatGuard > 0) parts.Add($"Defence {item.CombatGuard}");
+            if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
             return parts.Count > 0 ? string.Join("  ·  ", parts) : "None";
         }
     }

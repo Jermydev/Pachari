@@ -184,9 +184,9 @@ namespace Pachari.UI
             equipmentTooltipUse.text = ItemUseText(item);
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
             equipmentTooltipStats.Clear();
-            if (item.ArmourStyle != null) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle));
+            if (item.ArmourStyle != null || item.IsShield) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
-                AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Defence" : "Level", item.RequiredSkillLevel.ToString());
+                AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Needs Defence level" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }
@@ -203,7 +203,10 @@ namespace Pachari.UI
                 AddEquipmentTooltipStat("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
             }
             if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
-            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Combat guard", $"+{item.CombatGuard}");
+            if (item.CombatGuard > 0) AddEquipmentTooltipStat("Defence", $"+{item.CombatGuard}");
+            if (ClassDefence.BlockOf(item) is > 0 and var block) AddEquipmentTooltipStat("Chance to block a hit", $"+{block}%");
+            if (ClassDefence.EvasionOf(item) is > 0 and var evasion) AddEquipmentTooltipStat("Chance to dodge a hit", $"+{evasion}%");
+            if (ClassDefence.BarrierOf(item) is > 0 and var barrier) AddEquipmentTooltipStat("Magic barrier", $"+{barrier}% of health");
             var armourSet = SmithingArmourSet.ForPiece(item.Id);
             if (armourSet != null)
             {
@@ -738,7 +741,8 @@ namespace Pachari.UI
             if (item.IsBait) return item.BaitEffectText;
             string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
             if (item.CombatPower > 0) bonuses += $" · +{item.CombatPower} combat power";
-            if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} guard";
+            if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} defence";
+            if (ClassDefence.TextOf(item) is { Length: > 0 } own) bonuses += $" · {own}";
             return bonuses;
         }
     }

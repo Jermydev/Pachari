@@ -91,9 +91,11 @@ namespace Pachari.Tests
                 }
                 else
                 {
-                    var before = RaidFighter.Styles.Select(s => Dps(s) / Taken(s)).ToList();
+                    // A shield is for knights only.
+                    var styles = item.IsShield ? new[] { "melee" } : RaidFighter.Styles;
+                    var before = styles.Select(s => Dps(s) / Taken(s)).ToList();
                     Wear(id);
-                    double better = RaidFighter.Styles.Select((s, i) => Dps(s) / Taken(s) / before[i]).Average();
+                    double better = styles.Select((s, i) => Dps(s) / Taken(s) / before[i]).Average();
                     // No necklace is made below level 55, so the charm of level 50 is worth more against nothing.
                     Assert.That(better, Is.InRange(1.05, id == "tidemother_charm" ? 1.35 : 1.13), id);
                 }

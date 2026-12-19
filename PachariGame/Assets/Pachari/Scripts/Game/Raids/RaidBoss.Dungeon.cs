@@ -63,6 +63,9 @@ namespace Pachari.Game
             return (left, full, full > 0 ? (int)Math.Ceiling(left / full * waves[phase].Count - 1e-9) : 0);
         }
 
+        /// <summary>Which enemy is being fought, as a number that changes with each one. A raid boss is always the same one.</summary>
+        public int EnemyNumber(int phase, double health, double maximum) => IsDungeon ? phase * 1000 + WaveHealth(phase, health, maximum).enemies : 0;
+
         /// <summary>The style to fight this part with, or null when its weakness is none of the three.</summary>
         public string WeakStyle(int phase) =>
             WeaknessIn(phase) is CombatDamageType.Melee or CombatDamageType.Ranged or CombatDamageType.Magic ? RaidCatalog.StyleOf(WeaknessIn(phase)) : null;

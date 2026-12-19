@@ -386,7 +386,7 @@ namespace Pachari.Game
             {
                 double before = Fighter.Damage;
                 Fighter.Tick(deltaSeconds, new RaidMoment(boss.Foe(fight.phase, BestLevel), RaidCatalog.DamageTaken(fight.Temper),
-                    RaidCatalog.BlowStrength(boss, fight.Temper, elapsed, fight.fighters.Count)));
+                    RaidCatalog.BlowStrength(boss, fight.Temper, elapsed, fight.fighters.Count), boss.EnemyNumber(fight.phase, fight.health, fight.maximum)));
                 if (boss.IsGiant && fight.counting && Fighter.Damage > before) GiantHit(Fighter.Damage - before);
             }
             if (battle == null) return;

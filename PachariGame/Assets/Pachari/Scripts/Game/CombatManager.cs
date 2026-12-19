@@ -97,11 +97,7 @@ namespace Pachari.Game
             if (!guardedStyles.Remove(style)) guardedStyles.Add(style);
             Changed?.Invoke();
         }
-        private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
-        public bool ShieldEquipped => EquippedShield?.EquipmentSkillId == "defence" && EquippedShield.EquipmentSlot == EquipmentSlot.Tool;
         private bool Guarding => IsGuarded(ActiveSkillId);
-        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 4 + EquippedGuard / 2 +
-            (Guarding ? 10 : 0) + (ShieldEquipped ? 6 : 0), 5, 55);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
@@ -264,8 +260,8 @@ namespace Pachari.Game
         private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * (HealBonusPercent?.Invoke() ?? 0) / 100;
 
         /// <summary>
-        /// How long the player can keep fighting the current enemy before falling, on average: blows that land after block,
-        /// the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
+        /// How long the player can keep fighting the current enemy before falling, on average: what gets past block,
+        /// evasion and barrier, the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
         /// </summary>
         public double EstimatedSecondsToFall
         {
@@ -273,8 +269,7 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double fightSeconds = EstimatedFightSeconds;
-                double blowsTaken = fightSeconds / CurrentEnemy.AttackInterval * (1.0 - BlockChancePercent / 100.0);
-                double damagePerFight = blowsTaken * IncomingDamage();
+                double damagePerFight = EstimatedDamagePerFight;
                 double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
                 double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
@@ -308,9 +303,6 @@ namespace Pachari.Game
                 return $"You'd last about {span}{(withPotions ? " with your potions" : "")}.";
             }
         }
-
-        private float EstimatedFightSeconds =>
-            Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage())) * PlayerAttackInterval;
 
         /// <summary>Share of the next hour the player is expected to still be standing, from 0 to 1.</summary>
         private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
@@ -427,6 +419,7 @@ namespace Pachari.Game
             if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
+            barrier.Recover(deltaSeconds);
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
             int playerBlows = 0, enemyBlows = 0;
@@ -445,21 +438,23 @@ namespace Pachari.Game
                     enemyHealth -= PlayerDamage();
                     Hit?.Invoke(true);
                     ConsumeAmmo();
-                    if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
+                    if (enemyHealth <= 0)
+                    {
+                        // What is left of this step belongs to the wait for the next enemy. Away from the game a step is two
+                        // seconds: without this a fight there would be slower than the same fight played live.
+                        float left = Mathf.Min(deltaSeconds, (float)playerAttackTimer);
+                        OnEnemyDefeated();
+                        if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
+                        break;
+                    }
                     continue;
                 }
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
-                bool blocked = Random.Range(0, 100) < BlockChancePercent;
-                if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; Hit?.Invoke(false); }
+                bool avoided = TakeBlow();
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 DefenceTrained?.Invoke();
-                if (blocked)
-                {
-                    LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
-                    AttackBlocked?.Invoke();
-                    continue;
-                }
+                if (avoided) continue;
                 if (playerHealth <= 0)
                 {
                     Die(CurrentEnemy.DisplayName);
@@ -695,7 +690,7 @@ namespace Pachari.Game
             if (equipment != null && skills.GetLevel(ActiveSkillId) >= ItemSafeLevel && Random.Range(0, 5) == 0)
             {
                 var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion && entry.slot != EquipmentSlot.Ammo &&
-                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || (entry.skillId == "defence" && entry.slot == EquipmentSlot.Tool))).ToList();
+                    (entry.skillId == ActiveSkillId || entry.skillId == "combat" || (ActiveSkillId == "melee" && entry.skillId == "defence" && entry.slot == EquipmentSlot.Tool))).ToList();
                 if (candidates.Count > 0)
                 {
                     var lost = candidates[Random.Range(0, candidates.Count)];
@@ -741,17 +736,20 @@ namespace Pachari.Game
             float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
             float style = DistanceFactor(styleId, enemy.Level);
             bool guarding = IsGuarded(styleId);
-            float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
+            float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (UsesShield(styleId) ? 5f : 0f);
             return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
         }
 
         /// <summary>
-        /// Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it.
-        /// From level 50 to 95 that help shrinks, because the better leather and cloth then protect well by themselves.
-        /// It shrinks more for archers: leather is stronger than cloth, and they were by far the safest.
+        /// Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it. Up to
+        /// level 50 that is 28% less for archers and 25% for mages, then it shrinks to 16% and 22% at level 95. It stays
+        /// well below what metal, a shield and blocking do for a knight.
         /// </summary>
-        public static float DistanceFactor(string styleId, int enemyLevel) => styleId == "melee" ? 1f
-            : Mathf.Lerp(.6f, styleId == "ranged" ? .8f : .7f, Mathf.InverseLerp(50, 95, enemyLevel));
+        public static float DistanceFactor(string styleId, int enemyLevel)
+        {
+            float high = Mathf.InverseLerp(50, 95, enemyLevel);
+            return styleId == "ranged" ? Mathf.Lerp(.72f, .84f, high) : styleId == "magic" ? Mathf.Lerp(.75f, .78f, high) : 1f;
+        }
 
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
@@ -761,7 +759,7 @@ namespace Pachari.Game
 
         private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
         private int DefenceXpPerEnemyAttack =>
-            Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * DefenceStanceXpMultiplier + (ShieldEquipped ? 1 : 0);
+            Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * DefenceStanceXpMultiplier + (UsesShield(ActiveSkillId) ? 1 : 0);
         private int DefenceXpPerDefeat =>
             Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * DefenceStanceXpMultiplier;
 
@@ -791,6 +789,8 @@ namespace Pachari.Game
         private int CombatXpBonusFor(string skillId, bool reward = false)
         {
             int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
+            // The shield's Defence XP goes with using it.
+            if (skillId == "defence" && !UsesShield(ActiveSkillId)) bonus -= EquippedShield?.SkillXpBonusPercent ?? 0;
             if (skillId == ActiveSkillId)
             {
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
@@ -864,9 +864,8 @@ namespace Pachari.Game
         private static readonly EquipmentSlot[] ArmourSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
 
-        private int EquippedGuard => EquippedGuardFor(ActiveSkillId);
-
-        private int EquippedGuardFor(string style)
+        /// <summary>The defence of everything worn for this style. The more, the less a hit takes off.</summary>
+        public int EquippedGuardFor(string style)
         {
             int guard = 0;
             foreach (var slot in ArmourSlots)
@@ -876,7 +875,7 @@ namespace Pachari.Game
             }
             var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
             if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-            return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
+            return guard + (UsesShield(style) ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
         }
 
         private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
@@ -885,6 +884,7 @@ namespace Pachari.Game
             enemyHealth = enemy != null ? enemy.MaximumHealth : 0;
             enemyRespawnRemaining = 0;
             enemyAttackTimer = playerAttackTimer = 0;
+            barrier.Fill(); // it takes the first damage of every fight
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }
@@ -913,6 +913,7 @@ namespace Pachari.Game
             enemyHealth = 0;
             playerAttackTimer = enemyAttackTimer = 0;
             RecoverBetweenFights();
+            barrier.Fill();
             if (activeDungeon != null)
             {
                 enemiesLeftInWave--;

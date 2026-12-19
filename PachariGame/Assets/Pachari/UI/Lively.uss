@@ -62,6 +62,8 @@
 .fight-number--hit { color: rgb(255, 236, 190); }
 .fight-number--blow { color: rgb(255, 120, 96); }
 .fight-number--blocked { color: rgb(158, 184, 208); font-size: 20px; }
+.fight-number--dodged { color: rgb(190, 232, 150); font-size: 20px; }
+.fight-number--barrier { color: rgb(120, 190, 255); font-size: 20px; }
 .fight-number--heal { color: rgb(132, 220, 120); }
 .fight-number--friend { color: rgb(204, 200, 186); font-size: 17px; }
 
@@ -75,3 +77,6 @@
 .level-burst--grown { scale: 1; transition-property: scale, opacity; transition-duration: 0.18s, 0.14s; transition-timing-function: ease-out-back, ease-in; }
 .level-burst--gone { opacity: 0; }
 .level-burst__level { margin: 0; padding: 0; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); text-shadow: 0 2px 0 rgb(96, 52, 12); }
+
+/* A mage's magic barrier: the blue part on the health bars (BarrierBar.cs). */
+.barrier-fill { background-color: rgb(58, 128, 206); border-left-width: 1px; border-left-color: rgb(160, 210, 255); }

@@ -43,6 +43,7 @@ namespace Pachari.UI
         private GameSession session;
         private EndlessTower tower;
         private FightEffects effects;
+        private BarrierBar barrierBar;
         private int shownWeek = -1;
 
         public TowerView(SkillDatabase database, Action back)
@@ -199,7 +200,9 @@ namespace Pachari.UI
             foePicture.image = floor.Foe.Icon;
 
             ownName.text = session.ProfileName;
-            SetBar(ownFill, (double)me.Health / me.MaximumHealth);
+            barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");
+            barrierBar.Set(me.Health, me.MaximumHealth, me.Barrier, me.MaximumBarrier);
+            ownFill.parent.tooltip = BarrierBar.Text(me.Barrier, me.MaximumBarrier).Trim();
             ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));

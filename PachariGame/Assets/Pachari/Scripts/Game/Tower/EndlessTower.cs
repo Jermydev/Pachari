@@ -167,7 +167,7 @@ namespace Pachari.Game
             }
             double before = Fighter.Damage;
             string with = Fighter.Style;
-            Fighter.Tick(seconds, new RaidMoment(Floor.Foe, 1, Floor.BlowStrength));
+            Fighter.Tick(seconds, new RaidMoment(Floor.Foe, 1, Floor.BlowStrength)); // the rest between two floors fills the barrier
             double done = Math.Min(FloorHealth, Fighter.Damage - before); // what a hit has too much hits nobody
             FloorHealth -= done;
             floorDamage[with] = (floorDamage.TryGetValue(with, out double had) ? had : 0) + done;

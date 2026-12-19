@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>What a number over a fighter is about; each has its own colour in Lively.uss.</summary>
-    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend }
+    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend, Dodged, Barrier }
 
     /// <summary>
     /// The numbers that jump out of a fighter and fade, the small shake when a boss lands a blow and the short flash
@@ -84,7 +84,7 @@ namespace Pachari.UI
             targetHealth <= 0 || amount < targetHealth * MiddlingShare ? 0 : amount < targetHealth * BigShare ? 1 : 2;
 
         public static string TextOf(FightNumber kind, long amount) =>
-            kind == FightNumber.Blocked ? "Blocked" : kind == FightNumber.Heal ? $"+{amount:N0}" : kind == FightNumber.Blow ? $"-{amount:N0}" : amount.ToString("N0");
+            kind == FightNumber.Blocked ? "Blocked" : kind == FightNumber.Dodged ? "Dodged!" : kind == FightNumber.Barrier ? $"-{amount:N0}" : kind == FightNumber.Heal ? $"+{amount:N0}" : kind == FightNumber.Blow ? $"-{amount:N0}" : amount.ToString("N0");
 
         /// <summary>The numbers on screen now.</summary>
         public int Shown
@@ -106,7 +106,7 @@ namespace Pachari.UI
             number.Kind = kind switch
             {
                 FightNumber.Hit => "fight-number--hit", FightNumber.Blow => "fight-number--blow", FightNumber.Blocked => "fight-number--blocked",
-                FightNumber.Heal => "fight-number--heal", _ => "fight-number--friend"
+                FightNumber.Heal => "fight-number--heal", FightNumber.Dodged => "fight-number--dodged", FightNumber.Barrier => "fight-number--barrier", _ => "fight-number--friend"
             };
             number.Size = Sizes[Mathf.Clamp(size, 0, 2)];
             label.AddToClassList(number.Kind);
@@ -170,6 +170,8 @@ namespace Pachari.UI
             }
             else if (strike == RaidStrike.Blow) { SoundEffects.PlayCue(Cue.Hit); Blow(amount, watched.MaximumHealth, FoeIsBoss?.Invoke() == true); }
             else if (strike == RaidStrike.Blocked) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Blocked, 0); }
+            else if (strike == RaidStrike.Dodged) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Dodged, 0); }
+            else if (strike == RaidStrike.Barrier) Say(FightNumber.Barrier, amount);
             else Say(FightNumber.Heal, amount);
         }
 

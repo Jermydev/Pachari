@@ -21,8 +21,6 @@ namespace Pachari.Game
             return PlayerAttackInterval * (100f - gear) / (100f - all);
         });
 
-        internal int RaidBlockChance(string style) => As(CurrentEnemy, style, () => BlockChancePercent);
-
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>
         internal bool CanFightWith(string style) => HasRequiredWeapon(ValidStyle(style));
 

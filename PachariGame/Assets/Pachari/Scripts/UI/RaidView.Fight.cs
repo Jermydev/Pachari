@@ -27,6 +27,7 @@ namespace Pachari.UI
         private readonly VisualElement resultLoot = Box("raid-result__loot");
         private RaidResult shownResult;
         private FightEffects effects;
+        private BarrierBar barrierBar;
 
         private void BuildFight()
         {
@@ -150,7 +151,9 @@ namespace Pachari.UI
                 ownNote.text = "The fight is going on without you. You can come along next time.";
                 return;
             }
-            SetBar(ownFill, (double)me.Health / me.MaximumHealth);
+            barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");
+            barrierBar.Set(me.Health, me.MaximumHealth, me.Barrier, me.MaximumBarrier);
+            ownBar.tooltip = BarrierBar.Text(me.Barrier, me.MaximumBarrier).Trim();
             ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));

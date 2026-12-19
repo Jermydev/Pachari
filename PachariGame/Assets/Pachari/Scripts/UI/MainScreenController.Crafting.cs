@@ -207,7 +207,7 @@ namespace Pachari.UI
                     gate.AddToClassList("armor-tier__level");
                     tile.Add(gate);
                     tile.tooltip = unlocked
-                        ? $"{name} · {selected.DisplayName} {first.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} total guard"
+                        ? $"{name} · {selected.DisplayName} {first.RequiredLevel} · {pieces.Sum(p => p.Item.CombatGuard)} defence in all"
                         : $"Unlocks at {selected.DisplayName} level {first.RequiredLevel}";
                     armorSetTabs.Add(tile);
                     sets.Add((tile, pieces, first));
@@ -362,7 +362,7 @@ namespace Pachari.UI
                 summary += $" · value {primaryOutput.BaseValue:N0} gold each";
             }
             if (action.Category == "Armor" && primaryOutput != null)
-                summary += $"\n+{primaryOutput.CombatGuard} guard{(primaryOutput.CombatPower > 0 ? $" · +{primaryOutput.CombatPower} power" : "")} · Defence {primaryOutput.RequiredSkillLevel}";
+                summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs Defence {primaryOutput.RequiredSkillLevel}";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;
