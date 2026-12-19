@@ -19,6 +19,8 @@ namespace Pachari.UI
         private void DrawShopTabs(IReadOnlyList<ShopTab> tabs)
         {
             shopCategories.Clear();
+            shopCategories.UnregisterCallback<GeometryChangedEvent>(OnShopTabsSized);
+            shopCategories.RegisterCallback<GeometryChangedEvent>(OnShopTabsSized);
             // The group names say what the tabs are; the old question above them only took room.
             if (shopCategories.parent?.Q<Label>(className: "shop-categories__heading") is { } question) SetDisplay(question, false);
             var rows = new (string name, Func<ShopTab, bool> has)[]
@@ -35,6 +37,7 @@ namespace Pachari.UI
                 var group = new VisualElement();
                 group.AddToClassList("shop-tabgroup");
                 group.EnableInClassList("shop-tabgroup--apart", name == "FOR ALL");
+                group.EnableInClassList("shop-tabgroup--line", name is "GATHERING" or "CRAFTING"); // a row of its own, however wide the screen
                 var label = new Label(name);
                 label.AddToClassList("shop-tabgroup__label");
                 group.Add(label);
@@ -45,6 +48,12 @@ namespace Pachari.UI
                 shopCategories.Add(group);
             }
         }
+
+        /// <summary>Below this width the combat tabs and the ones for all do not fit beside each other, so every group gets a row of its own.</summary>
+        internal const float ShopTabsRoomy = 1480f;
+
+        private static void OnShopTabsSized(GeometryChangedEvent e) =>
+            ((VisualElement)e.currentTarget).EnableInClassList("shop-categories--narrow", e.newRect.width < ShopTabsRoomy);
 
         private Button ShopTabButton(ShopTab tab)
         {

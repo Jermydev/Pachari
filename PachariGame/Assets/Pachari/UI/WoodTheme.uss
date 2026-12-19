@@ -594,7 +594,8 @@
 /* ===== Shop ===== */
 .shop-categories { flex-shrink: 0; height: auto; max-height: none; }
 .shop-tabgroup .upgrade-group { width: 148px; padding: 2px 8px 2px 9px; }
-.shop-tabgroup__tabs { flex-shrink: 1; }
+.shop-tabgroup, .shop-tabgroup__tabs { flex-shrink: 0; flex-wrap: nowrap; }
+.shop-tabgroup--line { width: 100%; margin-right: 0; }
 .shop-wallet { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; }
 .shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
 .shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
@@ -703,3 +704,18 @@
 .camp-panels .camp-goal { padding: 5px 10px; margin-bottom: 5px; }
 .camp-panels .camp-goal__icon { width: 32px; height: 32px; }
 .camp-panels .camp-goal__track { margin: 3px 0; }
+.shop-categories--narrow .shop-tabgroup { width: 100%; margin-right: 0; }
+.shop-categories--narrow .shop-tabgroup__tabs { flex-wrap: wrap; flex-shrink: 1; flex-grow: 1; flex-basis: 0; }
+.shop-categories--narrow .shop-tabgroup--apart { padding-left: 0; border-left-width: 0; }
+.shop-tabgroup .upgrade-group__text { margin-left: 4px; }
+.shop-tabgroup .upgrade-group--selected, .shop-tabgroup .upgrade-group--selected:hover {
+    background-image: url("../Art/UI/nav_button_selected.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.32px;
+    -unity-background-image-tint-color: white;
+}
+
+/* ===== Item catalogue ===== */
+.catalog-view { background-color: rgb(30, 14, 9); }
+.catalog-category, .catalog-slot { border-width: 1px; border-radius: 4px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.7); }
+.catalog-category:hover { border-color: rgb(240, 186, 80); background-color: rgb(58, 30, 14); }

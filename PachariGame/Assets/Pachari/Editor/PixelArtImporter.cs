@@ -67,7 +67,6 @@ namespace Pachari.Editor
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
@@ -75,6 +74,9 @@ namespace Pachari.Editor
             // High quality block compression for all of them: at three times the size no difference can be seen, for a
             // quarter of the memory. It needs sides that are multiples of 4.
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            // A painting that fills the screen is never drawn much smaller, and Unity cannot compress one with mipmaps whose
+            // sides are not powers of two: without them it takes far less memory.
+            importer.mipmapEnabled = Mathf.Max(width, height) <= 1024;
             importer.maxTextureSize = Mathf.Max(width, height) switch { > 1024 => 2048, > 256 => 1024, _ => 256 };
             importer.textureCompression = width % 4 == 0 && height % 4 == 0
                 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;

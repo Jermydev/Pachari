@@ -105,6 +105,13 @@ namespace Pachari.Tests
             Assert.AreEqual(4, large.front.Length);
         }
 
+        [TestCase("camp_large_moon")]
+        [TestCase("camp_large_light_left")]
+        [TestCase("camp_large_light_center")]
+        [TestCase("camp_large_light_right")]
+        public void TheLargeCampPicturesAreCompressed(string name) =>
+            Assert.AreEqual(TextureFormat.BC7, AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Pachari/Art/Camp/" + name + ".png").format);
+
         [Test]
         public void TheFineFlameHasTheShapeOfTheCoarseOne()
         {
