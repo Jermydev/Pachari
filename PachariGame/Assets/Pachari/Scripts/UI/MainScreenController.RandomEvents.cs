@@ -132,6 +132,10 @@ namespace Pachari.UI
         private void TickRandomEvents()
         {
             if (eventCard == null || eventCard.style.display != DisplayStyle.Flex) return;
+            // A window that needs an answer goes over the card, so the card must not peek out above it.
+            bool covered = IsShortcutBlocked() || IsShown(merchantModal) || IsShown(skillEquipmentModal) || IsShown(skillMasteryModal)
+                || IsRecordsOpen || IsSearchOpen || IsGearWindowOpen || IsCampScoresOpen || shortcutWindow != null;
+            eventCard.style.visibility = covered ? Visibility.Hidden : StyleKeyword.Null;
             bool onTop = (camp != null && camp.Visible) || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
             if (onTop == eventCardOnTop) return;
             eventCardOnTop = onTop;

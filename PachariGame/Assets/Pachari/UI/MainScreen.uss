@@ -7470,10 +7470,10 @@
 .strip__level-row { flex-direction: row; align-items: center; }
 .strip__level { color: rgb(190, 180, 150); font-size: 14px; width: 230px; }
 .strip__fight-row { flex-direction: row; align-items: center; }
-.strip__fight-name { width: 56px; color: rgb(190, 180, 150); font-size: 13px; }
-.strip__fight-text { width: 130px; color: rgb(238, 234, 209); font-size: 13px; }
+.strip__fight-name { width: 56px; color: rgb(190, 180, 150); font-size: 14px; }
+.strip__fight-text { width: 130px; color: rgb(238, 234, 209); font-size: 14px; }
 .strip__middle { flex-grow: 1; padding: 0 18px; justify-content: center; overflow: hidden; }
-.strip__caption { color: rgb(150, 140, 112); font-size: 12px; margin-bottom: 4px; }
+.strip__caption { color: rgb(150, 140, 112); font-size: 14px; margin-bottom: 4px; }
 .strip__chips { flex-direction: row; flex-wrap: wrap; }
 .strip__chip { color: rgb(238, 234, 209); font-size: 15px; padding: 3px 9px; margin: 0 6px 4px 0; background-color: rgb(46, 42, 33); border-radius: 3px; }
 .strip__empty { color: rgb(150, 140, 112); font-size: 14px; }

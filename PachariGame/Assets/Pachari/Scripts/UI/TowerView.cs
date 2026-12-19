@@ -190,7 +190,7 @@ namespace Pachari.UI
             var me = tower.Fighter;
             bool resting = tower.RestLeft > 0;
             floorName.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}";
-            floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0}" : "";
+            floorClock.text = resting ? $"Starts in {Math.Ceiling(tower.RestLeft):0} s" : "";
             foeHealth.text = $"{Math.Ceiling(tower.FloorHealth):N0} / {floor.Health:N0}";
             SetBar(foeFill, tower.FloorHealth / floor.Health);
             foeWeak.text = $"Weak to {StyleName(floor.WeakStyle)}";
