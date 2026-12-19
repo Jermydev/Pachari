@@ -1,0 +1,212 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>What raids give: gold, XP, shards, gear and trophies, and how that measures up to the rest of the game.</summary>
+    public class RaidRewardTests
+    {
+        private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+        private static GameSession Reload(GameSession session) => GameSession.FromSave(0,
+            JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), Database());
+
+        private static double Magic(string style) => style == "magic" ? 1 : 0;
+
+        private static RaidResult Roll(RaidBoss boss, bool won, double share, int level, int seed = 1)
+        {
+            var result = new RaidResult { Boss = boss, Won = won };
+            RaidRewards.Roll(result, share, level, Magic, Database(), new System.Random(seed));
+            return result;
+        }
+
+        [Test]
+        public void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3)] int index)
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses[index];
+            var session = RaidSimulation.Crafted(db, boss.Level);
+            // Every area open, as if its bosses were beaten.
+            var records = (Dictionary<string, long>)typeof(CombatManager).GetField("Records", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session.Combat);
+            foreach (var enemy in db.CombatAreas.SelectMany(a => a.Enemies)) records[enemy.Id] = 99;
+            foreach (var dungeon in db.Dungeons) records[dungeon.Id] = 99;
+            double xp = 0, gold = 0;
+            foreach (string style in RaidFighter.Styles)
+            {
+                double bestXp = 0, bestGold = 0;
+                foreach (var area in db.CombatAreas)
+                    foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
+                    {
+                        if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
+                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
+                        bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * (enemy.Level * 3 + enemy.BaseReward / 5));
+                    }
+                xp += bestXp / 3;
+                gold += bestGold / 3;
+            }
+            const double hours = 13 / 60.0;
+            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
+            Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
+            Assert.That(RaidCatalog.Giant.Gold * boss.Level / (gold * RaidCatalog.GiantHours), Is.InRange(.8, 2), "the giant's gold against the same hours in the best area");
+        }
+
+        [Test]
+        public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3)] int index)
+        {
+            var db = Database();
+            var boss = RaidCatalog.Bosses[index];
+            var session = RaidSimulation.Crafted(db, boss.Level);
+            double Most() => RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(db, boss);
+            double Dps(string style)
+            {
+                var me = new RaidFighter(session, db, boss, 1, style, new System.Random(1));
+                for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(boss.Foe(0, boss.Level), 1, 0));
+                return me.Damage;
+            }
+            double Taken(string style) => session.Combat.IncomingDamageFrom(boss.Foe(0, boss.Level), style);
+            double most = Most();
+            foreach (string id in boss.GearIds)
+            {
+                var item = db.FindItem(id);
+                Assert.AreEqual(boss.Level, item.RequiredSkillLevel, id);
+                string skill = item.EquipmentSkillId, old = session.Equipment.GetItemId(skill, item.EquipmentSlot);
+                void Wear(string itemId)
+                {
+                    session.Equipment.Unequip(skill, item.EquipmentSlot, session.Inventory);
+                    if (itemId != null) Assert.IsTrue(session.Equipment.Restore(skill, item.EquipmentSlot, itemId, db, boss.Level), itemId);
+                }
+                if (RaidFighter.Styles.Contains(skill))
+                {
+                    double before = Dps(skill);
+                    Wear(id);
+                    Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.13), id);
+                }
+                else
+                {
+                    var before = RaidFighter.Styles.Select(s => Dps(s) / Taken(s)).ToList();
+                    Wear(id);
+                    double better = RaidFighter.Styles.Select((s, i) => Dps(s) / Taken(s) / before[i]).Average();
+                    // No necklace is made below level 55, so the charm of level 50 is worth more against nothing.
+                    Assert.That(better, Is.InRange(1.05, id == "tidemother_charm" ? 1.35 : 1.13), id);
+                }
+                Wear(old);
+            }
+            Assert.AreEqual(most, Most(), .001);
+        }
+
+        [Test]
+        public void EveryWinGivesShardsAndSometimesGearAndALossHalfAtMost()
+        {
+            var boss = RaidCatalog.Bosses[2];
+            int gear = 0;
+            for (int seed = 0; seed < 2000; seed++)
+            {
+                var win = Roll(boss, true, 1, 70, seed);
+                Assert.That(win.Loot[0].count, Is.InRange(1, 3));
+                Assert.AreEqual(boss.ShardId, win.Loot[0].item.Id);
+                if (win.Loot.Count > 1) { gear++; CollectionAssert.Contains(boss.GearIds, win.Loot[1].item.Id); }
+            }
+            Assert.That(gear / 20.0, Is.InRange(3.5, 6.5), "percent");
+
+            Assert.AreEqual(.5, RaidRewards.Share(false, 5000, 5000));
+            Assert.AreEqual(.25, RaidRewards.Share(false, 2500, 5000));
+            Assert.AreEqual(1, RaidRewards.Share(true, 1250, 5000), "a quarter of an even part is enough");
+            Assert.AreEqual(.4, RaidRewards.Share(true, 500, 5000), .001);
+            var lost = Roll(boss, false, .5, 70);
+            Assert.AreEqual(boss.Gold / 2, lost.Gold);
+            Assert.AreEqual(boss.Xp / 2, lost.Xp.Single(x => x.skillId == "magic").xp);
+            Assert.AreEqual(boss.Xp / 4, lost.Xp.Single(x => x.skillId == "defence").xp);
+            Assert.IsEmpty(lost.Loot);
+            Assert.Less(Roll(boss, true, 1, 55).Xp[0].xp, boss.Xp * .4, "a low player isn't carried up");
+        }
+
+        [Test]
+        public void TwentyShardsMakeAPieceAlsoWithAFullBank()
+        {
+            var db = Database();
+            var session = GameSession.CreateNew(0, "Maker", DateTime.UtcNow, db);
+            var boss = RaidCatalog.Bosses[0];
+            session.Inventory.Set(boss.ShardId, 19);
+            Assert.IsFalse(session.Raids.CanMake(boss.GearIds[0]));
+            Assert.IsFalse(session.Raids.Make(boss.GearIds[0]));
+            session.Inventory.Set(boss.ShardId, 20);
+            Assert.IsTrue(session.Raids.Make(boss.GearIds[0]));
+            Assert.AreEqual(0, session.Inventory.Count(boss.ShardId));
+            Assert.AreEqual(1, session.Inventory.Count(boss.GearIds[0]));
+
+            session.Inventory.Set(boss.ShardId, 45);
+            foreach (var item in db.AllItems.Where(i => !boss.GearIds.Contains(i.Id)))
+                if (session.Inventory.CanAdd(item.Id)) session.Inventory.Add(item.Id, 1);
+            Assert.IsFalse(session.Inventory.CanAdd(boss.GearIds[1]));
+            Assert.IsFalse(session.Raids.Make(boss.GearIds[1]));
+            Assert.GreaterOrEqual(session.Inventory.Count(boss.ShardId), 45, "nothing is lost");
+            session.Inventory.Set(boss.ShardId, 20);
+            Assert.IsTrue(session.Raids.Make(boss.GearIds[1]), "the shards make room");
+        }
+
+        [Test]
+        public void TrophiesHelpGatheringAndCraftingOnlyAndAreSaved()
+        {
+            var session = GameSession.CreateNew(0, "Trophies", DateTime.UtcNow, Database());
+            int mining = session.ExtraXpBonusPercent("mining");
+            var data = session.ToSaveData(DateTime.UtcNow);
+            data.raidTrophies.AddRange(new[] { "mirejaw", "nightmaw", "mirejaw", "someone_else" });
+            session = GameSession.FromSave(0, data, Database());
+            Assert.AreEqual(2, session.Raids.TrophyCount);
+            Assert.AreEqual(mining + 2, session.ExtraXpBonusPercent("mining"));
+            Assert.AreEqual(2, session.Raids.XpBonusFor("smithing"));
+            foreach (string skill in CombatSkills.Ids.Append("farming")) Assert.AreEqual(0, session.Raids.XpBonusFor(skill), skill);
+            Assert.AreEqual(2, Reload(session).Raids.TrophyCount);
+        }
+
+        [Test]
+        public void SuppliesStayWithTheHostsProfileAndOldSavesStillOpen()
+        {
+            var session = GameSession.CreateNew(0, "Host", DateTime.UtcNow, Database());
+            var boss = RaidCatalog.Bosses[1];
+            string item = boss.Supplies[0].ItemId;
+            session.Inventory.Add(item, 30);
+            Assert.IsTrue(session.Raids.Give(boss, item, 30), "a player alone can stock up early");
+            Assert.AreEqual(0, session.Inventory.Count(item));
+            session.Raids.Choose(boss.Id);
+            var again = Reload(session);
+            Assert.AreEqual(30, again.Raids.Stocked(boss, item));
+            Assert.AreEqual(boss, again.Raids.Chosen);
+            Assert.AreEqual("Host", again.Raids.Board.gifts.Single().name);
+
+            // A save from before raids has none of the fields.
+            var old = JsonUtility.FromJson<SaveData>(System.Text.RegularExpressions.Regex.Replace(
+                JsonUtility.ToJson(GameSession.CreateNew(0, "Old", DateTime.UtcNow, Database()).ToSaveData(DateTime.UtcNow)),
+                "\"raid[A-Za-z]+\":(\\[[^\\]]*\\]|\"[^\"]*\"|[^,}]*),?", ""));
+            var loaded = GameSession.FromSave(0, old, Database());
+            Assert.AreEqual("Old", loaded.ProfileName);
+            Assert.AreEqual(RaidCatalog.Bosses[0], loaded.Raids.Chosen);
+            Assert.AreEqual(0, loaded.Raids.TrophyCount);
+            old.raidStock = null; old.raidTrophies = null; old.raidPaidGiants = null; old.raidGifts = null; old.raidGiantParts = null; old.raidOwed = null;
+            Assert.AreEqual("Old", GameSession.FromSave(0, old, Database()).ProfileName);
+        }
+
+        [Test]
+        public void TheItemLibrarySaysWhereRaidItemsComeFrom()
+        {
+            var db = Database();
+            Assert.AreEqual(20, RaidCatalog.RewardItems(db).Count());
+            foreach (var item in RaidCatalog.RewardItems(db))
+            {
+                Assert.IsNotNull(item.Icon, item.Id);
+                string said = string.Join("\n", ItemCatalog.GetProvenance(item, db).SelectMany(s => s.Lines));
+                StringAssert.Contains("weekend raid", said, item.Id);
+                Assert.IsNull(ShopCatalog.FindOffer(item.Id, db), item.Id);
+            }
+            Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Raids/" + RaidCatalog.Giant.Id));
+        }
+    }
+}

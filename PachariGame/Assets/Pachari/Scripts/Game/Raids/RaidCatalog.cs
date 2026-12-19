@@ -119,17 +119,17 @@ namespace Pachari.Game
                 new RaidSupply("medium_health_potion", 20), new RaidSupply("cooked_bass", 15),
                 new RaidSupply("steel_bar", 10), new RaidSupply("yew_logs", 40)),
             new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 30, 9, 9, 4.5f,
-                new[] { Ranged, Magic, Melee }, 29000, 190000, "tidemother_shard",
+                new[] { Ranged, Magic, Melee }, 40000, 245000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 20), new RaidSupply("cooked_pike", 15),
                 new RaidSupply("moonweave_cloth", 8), new RaidSupply("bear_leather", 40)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 59, 12, 12, 4.5f,
-                new[] { Melee, Magic, Ranged }, 40000, 620000, "cinderhorn_shard",
+                new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 20), new RaidSupply("cooked_tuna", 15),
                 new RaidSupply("cobalt_bar", 10), new RaidSupply("bloodroot", 40)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 93000, 72, 15, 15, 4.5f,
-                new[] { Ranged, Melee, Magic }, 45000, 2600000, "nightmaw_shard",
+                new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 20), new RaidSupply("cooked_swordfish", 15),
                 new RaidSupply("aetherite_bar", 10), new RaidSupply("elderwood_logs", 40)),
@@ -140,7 +140,7 @@ namespace Pachari.Game
         /// health for each player who joined (see <see cref="GiantPool"/>). Gold is per level of the player.
         /// </summary>
         public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. It walks the valley every weekend.", 0,
-            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 4000, 0, "", Array.Empty<string>(),
+            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 12000, 0, "", Array.Empty<string>(),
             new RaidSupply("large_health_potion", 30), new RaidSupply("cooked_salmon", 30),
             new RaidSupply("silver_bar", 20), new RaidSupply("maple_logs", 80));
 

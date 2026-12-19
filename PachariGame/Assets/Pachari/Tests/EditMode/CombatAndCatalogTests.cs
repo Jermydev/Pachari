@@ -584,6 +584,7 @@ namespace Pachari.Tests
                 .Concat(database.Dungeons.SelectMany(d => d.ChestDrops.Select(x => x.Item).Append(d.Chest)))
                 .Concat(ShopCatalog.GetOffers(database).Select(o => o.Item))
                 .Concat(merchantItems)
+                .Concat(RaidCatalog.RewardItems(database))
                 .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
                 .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
