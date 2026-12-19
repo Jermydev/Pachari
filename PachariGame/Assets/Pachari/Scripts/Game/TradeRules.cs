@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>What one side puts into a trade: some gold and some items. Item ids are sorted so two offers can be compared.</summary>
+    public sealed class TradeOffer
+    {
+        public long Gold;
+        public readonly SortedDictionary<string, long> Items = new(StringComparer.Ordinal);
+
+        public bool IsEmpty => Gold <= 0 && Items.Count == 0;
+
+        public TradeOffer Copy()
+        {
+            var copy = new TradeOffer { Gold = Gold };
+            foreach (var pair in Items) copy.Items[pair.Key] = pair.Value;
+            return copy;
+        }
+
+        /// <summary>"250|iron_bar*10,coal*4": the gold, then the items. The same text on both sides means the same offer.</summary>
+        public override string ToString()
+        {
+            var text = new StringBuilder();
+            text.Append(Gold).Append('|');
+            bool first = true;
+            foreach (var pair in Items)
+            {
+                if (!first) text.Append(',');
+                first = false;
+                text.Append(pair.Key).Append('*').Append(pair.Value);
+            }
+            return text.ToString();
+        }
+    }
+
+    /// <summary>The rules for trading between campmates: the fee, and what an offer may hold.</summary>
+    public static class TradeRules
+    {
+        public const int MaxStacks = 8;
+        public const long MaxGold = 10_000_000_000_000L;
+        public const long MaxCount = 1_000_000_000L;
+
+        /// <summary>
+        /// The fee the receiver pays, as a percent of the base value of what they receive, by rarity.
+        /// Items with no rarity are Common. The game also has Valuable, Trophy and some other labels:
+        /// they take the nearest of the five (see <see cref="FeePercent"/>).
+        /// </summary>
+        private static readonly Dictionary<string, int> FeeByRarity = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Common"] = 5, ["Uncommon"] = 8, ["Rare"] = 12, ["Epic"] = 18, ["Legendary"] = 25,
+            ["Valuable"] = 8, ["Trophy"] = 12,
+        };
+
+        /// <summary>Set by the lock feature: true if the player has locked this item against selling and trading. Locked items cannot be traded.</summary>
+        public static Func<GameSession, string, bool> IsLocked;
+
+        public static int FeePercent(ItemDefinition item) =>
+            item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
+
+        /// <summary>
+        /// What the receiver pays for these items: the fee on each stack's base value added up, rounded to the
+        /// nearest gold, and at least 1 gold when any item is received. Gold carries no fee.
+        /// </summary>
+        public static long Fee(IEnumerable<KeyValuePair<string, long>> items, SkillDatabase database)
+        {
+            double fee = 0;
+            bool any = false;
+            foreach (var pair in items)
+            {
+                if (pair.Value <= 0) continue;
+                any = true;
+                var item = database?.FindItem(pair.Key);
+                if (item == null) continue;
+                fee += (double)item.BaseValue * pair.Value * FeePercent(item) / 100.0;
+            }
+            if (!any) return 0;
+            return Math.Max(1, (long)Math.Round(fee, MidpointRounding.AwayFromZero));
+        }
+
+        /// <summary>Reads "gold|id*count,id*count". False for anything out of range, repeated or badly formed.</summary>
+        public static bool TryParse(string text, out TradeOffer offer)
+        {
+            offer = null;
+            if (text == null) return false;
+            int bar = text.IndexOf('|');
+            if (bar < 0 || !long.TryParse(text.Substring(0, bar), out long gold) || gold < 0 || gold > MaxGold) return false;
+            var parsed = new TradeOffer { Gold = gold };
+            string list = text.Substring(bar + 1);
+            if (list.Length > 0)
+            {
+                foreach (string part in list.Split(','))
+                {
+                    int star = part.IndexOf('*');
+                    if (star <= 0 || star > 64) return false;
+                    string id = part.Substring(0, star);
+                    foreach (char c in id) if (!(char.IsLetterOrDigit(c) || c == '_' || c == '.')) return false;
+                    if (!long.TryParse(part.Substring(star + 1), out long count) || count < 1 || count > MaxCount) return false;
+                    if (parsed.Items.ContainsKey(id) || parsed.Items.Count >= MaxStacks) return false;
+                    parsed.Items[id] = count;
+                }
+            }
+            offer = parsed;
+            return true;
+        }
+
+        /// <summary>Whether every item in an offer is a real, tradable item of this game.</summary>
+        public static bool AllItemsExist(TradeOffer offer, SkillDatabase database)
+        {
+            foreach (var id in offer.Items.Keys) if (database?.FindItem(id) == null) return false;
+            return true;
+        }
+    }
+}

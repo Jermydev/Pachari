@@ -7452,3 +7452,51 @@
     height: 26px;
     font-size: 14px;
 }
+
+/* ---- Camp trading (MainScreenController.CampTrade) ---- */
+.camp-trade-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.camp-trade-row__label {
+    font-size: 14px;
+    color: rgb(214, 196, 140);
+    margin-right: 10px;
+}
+.camp-trade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(8, 7, 10, 0.78);
+}
+.camp-trade__card {
+    width: 1100px;
+    max-width: 94%;
+    max-height: 92%;
+    padding: 16px 18px;
+    border-width: 1px;
+    border-color: rgba(216, 158, 83, 0.7);
+    border-radius: 3px;
+    background-color: rgb(25, 21, 24);
+}
+.camp-trade__title { font-size: 24px; color: rgb(238, 228, 199); -unity-font-style: bold; }
+.camp-trade__status { font-size: 15px; color: rgb(214, 196, 140); margin-bottom: 8px; white-space: normal; }
+.camp-trade__columns { flex-direction: row; height: 340px; flex-shrink: 1; }
+.camp-trade__column { flex-grow: 1; flex-basis: 0; margin-right: 10px; }
+.camp-trade__column:last-child { margin-right: 0; }
+.camp-trade__heading { font-size: 13px; color: rgb(214, 196, 140); margin-bottom: 4px; }
+.camp-trade__list { flex-grow: 1; border-width: 1px; border-color: rgba(216, 158, 83, 0.35); background-color: rgba(0, 0, 0, 0.25); }
+.camp-trade__filter { margin-bottom: 4px; }
+.camp-trade__row { flex-direction: row; align-items: center; padding: 2px 6px; }
+.camp-trade__row-text { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: rgb(238, 228, 199); overflow: hidden; }
+.camp-trade__small { margin: 0 0 0 4px; padding: 2px 8px; font-size: 13px; }
+.camp-trade__gold { flex-direction: row; align-items: center; margin-top: 8px; }
+.camp-trade__gold-field { width: 160px; margin: 0 12px; }
+.camp-trade__note { font-size: 14px; color: rgb(190, 180, 160); white-space: normal; }
+.camp-trade__buttons { flex-direction: row; justify-content: flex-end; margin-top: 10px; }

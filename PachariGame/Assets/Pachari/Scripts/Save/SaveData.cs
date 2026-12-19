@@ -22,6 +22,9 @@ namespace Pachari.Save
         public System.Collections.Generic.List<TownBuildingEntry> town = new();
         // What has been given toward each building's next level. Missing in older saves: nothing given.
         public System.Collections.Generic.List<TownDonationEntry> townDonations = new();
+        // Things that were set aside for a trade when the profile was saved. They go back to the bank on loading.
+        public System.Collections.Generic.List<ItemCountEntry> tradeHeldItems = new();
+        public long tradeHeldGold;
         public string currentActionId;
         public double actionElapsed;
         public string foodBuffSkillId;
