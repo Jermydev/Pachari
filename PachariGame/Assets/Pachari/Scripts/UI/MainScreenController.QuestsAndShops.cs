@@ -93,7 +93,7 @@ namespace Pachari.UI
                 buy.AddToClassList("button");
                 buy.AddToClassList("button--primary");
                 buy.AddToClassList("merchant-offer__buy");
-                buy.SetEnabled(canBuy);
+                Allow(buy, canBuy ? null : offer.StockRemaining <= 0 ? "The merchant has none left." : owned ? "You already have this." : !bankCanAdd ? "Your bank is full. Sell something first." : GoldShort(offer.GoldCost));
                 row.Add(icon);
                 row.Add(body);
                 row.Add(buy);
@@ -148,17 +148,17 @@ namespace Pachari.UI
             if (questCountLabel != null) questCountLabel.text = $"{journal.ActiveCount} active";
             if (questBoardStatus != null)
             {
-                string prefix = questViewMode == QuestJournalView.All ? "Every contract is recorded here, including sealed act chapters. "
-                    : questViewMode == QuestJournalView.Completed ? "Claimed contracts are filed here as your completed story record. "
-                    : "Your current trail is shown here. Claim rewards here to move finished contracts into Completed. ";
+                string prefix = questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked. "
+                    : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed. "
+                    : "Your quests now, and the next one to come. ";
                 questBoardStatus.text = prefix + journal.LastMessage;
             }
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
-                    ? "No contracts are ready. Complete the previous chapter or meet its skill requirement."
+                    ? "No quest is ready. Finish the one before it, or reach the level it needs."
                     : questViewMode == QuestJournalView.Completed
-                        ? "No claimed contracts yet. Quest history appears here after you claim its rewards."
+                        ? "None yet. A quest moves here once you claim its rewards."
                         : "The quest archive is empty.";
                 var empty = new Label(emptyText);
                 empty.AddToClassList("quest-empty");
@@ -187,7 +187,7 @@ namespace Pachari.UI
                 string progressText = state?.claimed == true ? "QUEST COMPLETE  ·  REWARD CLAIMED"
                     : objectiveComplete ? "OBJECTIVE COMPLETE  ·  REWARD READY TO CLAIM"
                     : state?.accepted == true ? $"IN PROGRESS  ·  {state.progress:N0} / {definition.Goal:N0}"
-                    : unlocked ? "NEW CONTRACT  ·  READY TO ACCEPT" : $"SEALED  ·  {journal.UnlockReason(definition)}";
+                    : unlocked ? "NEW QUEST  ·  READY TO ACCEPT" : $"LOCKED  ·  {journal.UnlockReason(definition)}";
                 var progressLabel = new Label(progressText);
                 progressLabel.AddToClassList("quest-card__progress");
                 if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
@@ -250,7 +250,7 @@ namespace Pachari.UI
                 }
                 else if (state?.accepted != true && unlocked)
                 {
-                    action.text = "Accept contract";
+                    action.text = "Accept quest";
                     action.AddToClassList("button--primary");
                     action.clicked += () => journal.TryAccept(definition.Id);
                 }
@@ -261,8 +261,8 @@ namespace Pachari.UI
                 }
                 else if (!unlocked)
                 {
-                    action.text = "Sealed";
-                    action.SetEnabled(false);
+                    action.text = "Locked";
+                    Allow(action, journal.UnlockReason(definition));
                 }
                 else
                 {
@@ -343,12 +343,9 @@ namespace Pachari.UI
                 body.AddToClassList("shop-offer__body");
                 var name = new Label(offer.Item.DisplayName);
                 name.AddToClassList("shop-offer__name");
-                var category = new Label(offer.Category);
-                category.AddToClassList("shop-offer__category");
                 var detail = new Label(offer.Detail);
                 detail.AddToClassList("shop-offer__detail");
                 body.Add(name);
-                body.Add(category);
                 body.Add(detail);
                 row.Add(body);
 
@@ -359,8 +356,8 @@ namespace Pachari.UI
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("shop-offer__button");
-                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {currentSession.ShopPrice(offer.GoldCost)} gold" : "Bank full";
-                button.SetEnabled(canBuy);
+                button.text = alreadyOwned ? "Owned" : inventory.CanAdd(offer.Item.Id) ? $"Buy · {currentSession.ShopPrice(offer.GoldCost):N0} gold" : "Bank full";
+                Allow(button, canBuy ? null : alreadyOwned ? "You already have this." : !inventory.CanAdd(offer.Item.Id) ? "Your bank is full. Sell something first." : GoldShort(currentSession.ShopPrice(offer.GoldCost)));
                 if (isPotionPack && !alreadyOwned)
                 {
                     // Packs of 1, 5 or 20 at once; a size you cannot afford is greyed out.
@@ -373,7 +370,7 @@ namespace Pachari.UI
                         pack.AddToClassList("button");
                         pack.AddToClassList("button--primary");
                         pack.AddToClassList("shop-offer__pack-button");
-                        pack.SetEnabled(currentSession.Gold >= (long)currentSession.ShopPrice(offer.GoldCost) * packCount && inventory.CanAdd(offer.Item.Id));
+                        Allow(pack, inventory.CanAdd(offer.Item.Id) ? GoldShort((long)currentSession.ShopPrice(offer.GoldCost) * packCount) : "Your bank is full. Sell something first.");
                         packs.Add(pack);
                     }
                     row.Add(packs);

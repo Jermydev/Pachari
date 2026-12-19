@@ -27,6 +27,9 @@ namespace Pachari.Game
         public const string PotionsCategory = "Health Potions";
         public const double PotionPriceFactor = 2.5;
         public const int PotionPackSize = 5;
+        // " · +3% XP", and nothing at all for a bonus the item does not have.
+        private static string Bonus(int percent, string name) => percent == 0 ? "" : $" · +{percent}% {name}";
+
         private static readonly string[] HealthPotionIds = { "tiny_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion" };
 
         public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
@@ -42,7 +45,7 @@ namespace Pachari.Game
                     if (item == null || !item.IsEquipment || string.IsNullOrEmpty(item.Id) || !item.Id.EndsWith("_kit", StringComparison.Ordinal)) continue;
                     if (skill.Group == SkillGroup.Combat && item.ArmourStyle == null) continue;
                     string category = skill.Group == SkillGroup.Combat ? ItemDefinition.ClassName(skill.Id) : skill.DisplayName;
-                    string detail = $"{skill.DisplayName} · requires level {item.RequiredSkillLevel} · {item.SkillXpBonusPercent}% XP, {item.ActionSpeedBonusPercent}% speed, {item.YieldBonusPercent}% yield";
+                    string detail = $"Needs {skill.DisplayName} level {item.RequiredSkillLevel}" + Bonus(item.SkillXpBonusPercent, "XP") + Bonus(item.ActionSpeedBonusPercent, "speed") + Bonus(item.YieldBonusPercent, "yield");
                     int price = (int)Math.Min(int.MaxValue, Math.Max(20L, (long)item.BaseValue * 3));
                     offers.Add(new ShopOffer(item, 1, price, category, detail));
                 }
@@ -56,7 +59,7 @@ namespace Pachari.Game
                     var seed = crop?.SeedItem;
                     if (seed == null || !seedIds.Add(seed.Id)) continue;
                     int price = 5 + Math.Max(1, crop.RequiredLevel) * 3;
-                    offers.Add(new ShopOffer(seed, 5, price, "Farming supplies", $"5 seeds · grows in {crop.GrowthHours:0.#} hours"));
+                    offers.Add(new ShopOffer(seed, 5, price, "Farming supplies", $"5 seeds · {(crop.GrowthHours < 1 ? $"grows in {crop.GrowthHours * 60:0} minutes" : crop.GrowthHours == 1 ? "grows in 1 hour" : $"grows in {crop.GrowthHours:0.#} hours")}"));
                 }
 
             // Health potions, for fighters who don't brew: 2.5 times what one sells for, in packs of five.

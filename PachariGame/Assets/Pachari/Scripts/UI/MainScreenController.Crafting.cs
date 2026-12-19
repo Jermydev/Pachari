@@ -358,7 +358,7 @@ namespace Pachari.UI
             if (primaryOutput != null)
             {
                 summary += $" · {outputQuantity:N0} per action";
-                summary += $" · value {primaryOutput.BaseValue:N0} gp each";
+                summary += $" · value {primaryOutput.BaseValue:N0} gold each";
             }
             if (action.Category == "Armor" && primaryOutput != null)
                 summary += $"\n+{primaryOutput.CombatGuard} guard{(primaryOutput.CombatPower > 0 ? $" · +{primaryOutput.CombatPower} power" : "")} · Defence {primaryOutput.RequiredSkillLevel}";
@@ -397,7 +397,7 @@ namespace Pachari.UI
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
             else if (!hasMaterials) craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
-            else craftingSelectedStatus.text = "Ready · materials are consumed when each action completes." + (WillLastLine(action) is { } last ? "\n" + last : "");
+            else craftingSelectedStatus.text = "Ready to make. Materials are used up one at a time." + (WillLastLine(action) is { } last ? "\n" + last : "");
             craftingCreateButton.SetEnabled(unlocked && hasTool && hasMaterials && hasRoom);
             craftingCreateButton.text = runner.Current == action ? "Stop" : "Create";
             UpdateCraftingProgress();

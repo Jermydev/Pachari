@@ -154,6 +154,17 @@ namespace Pachari.UI
             if (tooltipNotes.Count > 200) foreach (var gone in tooltipNotes.Keys.Where(k => k.panel == null).ToList()) tooltipNotes.Remove(gone); // rebuilt cards leave old keys behind
         }
 
+        // On an action's card: what makes it faster than usual, such as "Mastery, Gear".
+        private string SpeedNoteFor(VisualElement anchor)
+        {
+            if (runner == null || currentSession == null) return null;
+            foreach (var (action, card) in cards)
+                if (card.Root == anchor)
+                    return !action.CatchesFromTool && runner.DurationFor(action) < action.Duration - 0.004f
+                        ? string.Join(", ", currentSession.SpeedBonusSources(action.Skill.Id)) : null;
+            return null;
+        }
+
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
         {
             if (item == null || anchor == null || equipmentTooltip == null)
@@ -178,6 +189,7 @@ namespace Pachari.UI
                 AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Defence" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
+            if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
@@ -617,7 +629,7 @@ namespace Pachari.UI
             if (skillEquipmentCount != null)
                 skillEquipmentCount.text = $"{shown} {(shown == 1 ? "item" : "items")} in bank";
             string equippedId = equipment?.GetItemId(selected.Id, slot);
-            if (skillEquipmentUnequip != null) skillEquipmentUnequip.SetEnabled(!string.IsNullOrEmpty(equippedId));
+            if (skillEquipmentUnequip != null) Allow(skillEquipmentUnequip, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
         }
 
         private void EquipFromSkillEquipmentPicker(ItemDefinition item)

@@ -44,7 +44,7 @@ namespace Pachari.UI
                     { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : $"Buy · {tried.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
-                button.SetEnabled(owns || currentSession.Gold >= tried.GoldCost);
+                Allow(button, owns ? null : GoldShort(tried.GoldCost));
                 side.Add(button);
             }
 

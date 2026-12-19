@@ -114,6 +114,7 @@ namespace Pachari.UI
             if (tradeLink == null) return;
             tradeLink.Changed += MarkTradeDirty;
             tradeLink.Notice += OnTradeNotice;
+            tradeLink.Completed += OnFeelTradeDone;
             if (currentSession != null)
             {
                 currentSession.Inventory.Changed += OnTradeBankChanged;
@@ -128,6 +129,7 @@ namespace Pachari.UI
             {
                 tradeLink.Changed -= MarkTradeDirty;
                 tradeLink.Notice -= OnTradeNotice;
+                tradeLink.Completed -= OnFeelTradeDone;
             }
             tradeLink = null;
             if (currentSession != null)
