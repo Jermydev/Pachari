@@ -232,7 +232,7 @@ namespace Pachari.Game
             var item = database?.FindItem(reward.itemId);
             if (item == null) return $"You get {reward.gold:N0} gold.";
             if (!session.Inventory.Add(item.Id, reward.count)) session.Combat.RestoreLoot(item, reward.count); // waits for a free slot
-            return $"You get {reward.gold:N0} gold and {reward.count:N0} {item.DisplayName}.";
+            return $"You get {reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.";
         }
 
         /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>

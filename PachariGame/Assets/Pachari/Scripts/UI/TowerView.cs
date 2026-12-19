@@ -212,7 +212,7 @@ namespace Pachari.UI
         }
 
         private string RewardText((long gold, string itemId, int count) reward) =>
-            $"{reward.gold:N0} gold and {reward.count:N0} {database.FindItem(reward.itemId)?.DisplayName ?? reward.itemId}";
+            $"{reward.gold:N0} gold and {reward.count:N0} × {database.FindItem(reward.itemId)?.DisplayName ?? reward.itemId}";
 
         private static string FloorText(int floor) => floor > 0 ? floor.ToString("N0") : "none yet";
 
