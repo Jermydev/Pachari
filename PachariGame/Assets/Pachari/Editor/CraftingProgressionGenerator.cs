@@ -406,11 +406,14 @@ namespace Pachari.Editor
                 action(woodworking, $"woodworking.{spearId}", $"Carve {tier.name} Spear", level,
                     CraftXp[i], spear, "Spears", 1, spearRecipe);
 
-                string staffId = i == 2 ? "ash_staff" : $"{tier.name.ToLowerInvariant()}_staff";
-                string staffName = i == 2 ? "Ashen Staff" : $"{tier.name} Staff";
+                // The Birch recipe keeps its old action id (woodworking.ashen_staff) so saves that hold
+                // it still work, but it now makes its own Birch Staff. Before, it made the Ash Staff,
+                // which needs Magic 50.
+                string staffId = $"{tier.name.ToLowerInvariant()}_staff";
+                string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
                 var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 2 + i * 2, 0, 12 + i * 9);
-                action(woodworking, i == 2 ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
-                    i == 2 ? "Carve Ashen Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
+                action(woodworking, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
+                    tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
 
                 string crossbowId = $"{tier.name.ToLowerInvariant()}_crossbow";
