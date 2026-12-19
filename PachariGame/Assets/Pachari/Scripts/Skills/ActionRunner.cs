@@ -160,17 +160,17 @@ namespace Pachari.Skills
                 // or while everything it could catch already has one.
                 if (inventory.UsedSlots < inventory.Capacity) return true;
                 foreach (var entry in CatchTableFor(action))
-                    if (entry.item != null && inventory.Count(entry.item.Id) == 0) return false;
+                    if (entry.item != null && inventory.NeedsNewSlot(entry.item.Id)) return false;
                 return true;
             }
             if (action.Byproducts.Count == 0) return action.Item == null || inventory.CanAdd(action.Item.Id);
             // Each output the bank doesn't hold yet needs a free slot of its own.
             int newSlots = 0;
-            if (action.Item != null && inventory.Count(action.Item.Id) == 0) newSlots++;
+            if (action.Item != null && inventory.NeedsNewSlot(action.Item.Id)) newSlots++;
             for (int i = 0; i < action.Byproducts.Count; i++)
             {
                 var drop = action.Byproducts[i].item;
-                if (drop == null || drop == action.Item || inventory.Count(drop.Id) > 0) continue;
+                if (drop == null || drop == action.Item || !inventory.NeedsNewSlot(drop.Id)) continue;
                 bool counted = false;
                 for (int j = 0; j < i; j++) counted |= action.Byproducts[j].item == drop;
                 if (!counted) newSlots++;

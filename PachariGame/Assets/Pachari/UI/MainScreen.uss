@@ -7357,3 +7357,11 @@
 .skill-list--tighter .skill-row .badge__icon { width: 28px; height: 28px; }
 .skill-list--tight .group-title { margin-top: 2px; margin-bottom: 1px; }
 .archives-chips { flex-direction: row; flex-wrap: wrap; margin-top: 2px; }
+/* Bank marks: Lock and Sell automatically buttons, and the small pictures on a slot. */
+.bank__mark-button { margin: 10px 8px 0 0; }
+.bank__mark-button--on { border-color: rgb(214, 186, 112); color: rgb(246, 226, 160); background-color: rgb(66, 54, 30); }
+.bank-slot__lock { position: absolute; left: 4px; top: 6px; width: 16px; height: 18px; }
+.bank-slot__lock-shackle { position: absolute; left: 3px; top: 0; width: 10px; height: 10px; border-width: 2px; border-color: rgb(226, 214, 176); border-radius: 5px 5px 0 0; border-bottom-width: 0; }
+.bank-slot__lock-body { position: absolute; left: 0; top: 7px; width: 16px; height: 11px; background-color: rgb(214, 186, 112); border-width: 1px; border-color: rgb(80, 60, 30); border-radius: 2px; }
+.bank-slot__autosell { position: absolute; right: 4px; top: 6px; width: 20px; height: 20px; border-radius: 10px; background-color: rgb(214, 170, 64); border-width: 1px; border-color: rgb(110, 76, 24); align-items: center; justify-content: center; }
+.bank-slot__coin { font-size: 13px; -unity-font-style: bold; color: rgb(80, 52, 12); margin: 0; padding: 0; -unity-text-align: middle-center; }

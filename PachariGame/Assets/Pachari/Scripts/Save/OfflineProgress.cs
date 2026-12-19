@@ -87,6 +87,9 @@ namespace Pachari.Save
         public readonly List<(ItemDefinition item, long quantity)> Used = new();
         /// <summary>Farming harvests collected from the plots while away (item id, amount).</summary>
         public readonly List<(string itemId, long quantity)> Harvests = new();
+        /// <summary>Things that came in while away and were sold at once because the player marked them "sell automatically".</summary>
+        public readonly List<(string itemId, long quantity)> AutoSold = new();
+        public long AutoSoldGold;
 
         public void AddHarvest(string itemId, long quantity)
         {

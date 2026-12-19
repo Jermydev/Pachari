@@ -83,6 +83,7 @@ namespace Pachari.Game
 
             CloseCurrent();
             Current = GameSession.FromSave(slot, data, database);
+            Current.Inventory.Marks.TakeSales(); // only what is sold from now on belongs in the welcome summary
             var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
                 data.LastSavedUtc, DateTime.UtcNow, Current.Combat);
             // Plots that came ready while away are harvested now; the summary lists them.
@@ -90,6 +91,9 @@ namespace Pachari.Game
             Current.Farming.Harvested += OnHarvest;
             try { Current.Farming.Tick(DateTime.UtcNow); }
             finally { Current.Farming.Harvested -= OnHarvest; }
+            var (soldItems, soldGold) = Current.Inventory.Marks.TakeSales();
+            foreach (var sold in soldItems) report.AutoSold.Add((sold.Key, sold.Value));
+            report.AutoSoldGold = soldGold;
             SaveNow();
             SessionStarted?.Invoke(Current, report);
             return true;

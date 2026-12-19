@@ -30,6 +30,9 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
         // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
+        // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
+        public System.Collections.Generic.List<string> lockedItemIds = new();
+        public System.Collections.Generic.List<string> autoSellItemIds = new();
         // A surge uses remaining time so it continues naturally across a save/load boundary.
         public string activeSkillEventId;
         public float activeSkillEventRemainingSeconds;
