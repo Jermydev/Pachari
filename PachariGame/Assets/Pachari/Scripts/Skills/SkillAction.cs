@@ -94,6 +94,11 @@ namespace Pachari.Skills
 
         public string Id => id;
         public string Category => category ?? "";
+        /// <summary>
+        /// A one-off recipe: a relic (paid by dungeon currency, worth 20 to 50 normal crafts) or the lone charm.
+        /// Camp sharing never counts these, since nobody makes them again and again.
+        /// </summary>
+        public bool IsOneOff => Category == "Relics" || Category == "Charms" || (id != null && id.Contains(".elite_"));
         public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
         public SkillDefinition Skill => skill;
         public int RequiredLevel => requiredLevel;
