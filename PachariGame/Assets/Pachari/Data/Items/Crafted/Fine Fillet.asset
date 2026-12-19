@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Fine Fillet
   rarity: 
   description: 
-  baseValue: 55
+  baseValue: 25
   icon: {fileID: 2800000, guid: 92b47182f3e34217871fd0ad9f6de875, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

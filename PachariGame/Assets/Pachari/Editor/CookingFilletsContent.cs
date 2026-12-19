@@ -33,9 +33,9 @@ namespace Pachari.Editor
 
         private static readonly (string id, string name, int value, int tier)[] Fillets =
         {
-            ("common_fillet", "Common Fillet", 20, 1),
-            ("fine_fillet", "Fine Fillet", 55, 2),
-            ("prized_fillet", "Prized Fillet", 90, 3),
+            ("common_fillet", "Common Fillet", 10, 1),
+            ("fine_fillet", "Fine Fillet", 25, 2),
+            ("prized_fillet", "Prized Fillet", 45, 3),
         };
 
         // One cooking action per tier: the Cooking level, the action's own XP before the curve.

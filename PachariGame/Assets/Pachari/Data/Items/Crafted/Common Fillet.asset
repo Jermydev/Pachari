@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Common Fillet
   rarity: 
   description: 
-  baseValue: 20
+  baseValue: 10
   icon: {fileID: 2800000, guid: 91b8362b5a1c4361a0ded53884b3e53e, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

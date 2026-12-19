@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Prized Fillet
   rarity: 
   description: 
-  baseValue: 90
+  baseValue: 45
   icon: {fileID: 2800000, guid: 8b7969cc79274a1ab8322e63b70257fb, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

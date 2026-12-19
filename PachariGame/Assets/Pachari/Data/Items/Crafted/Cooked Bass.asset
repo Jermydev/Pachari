@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cooked Bass
   rarity: 
   description: 
-  baseValue: 5
+  baseValue: 8
   icon: {fileID: 2800000, guid: 4bcd4cb59fa825f4da38d0c1d4486c54, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

@@ -144,10 +144,12 @@ namespace Pachari.Editor
             var cooking = skills["cooking"];
             string[] fishIds = { "raw_minnow", "raw_trout", "raw_bass", "raw_salmon", "raw_pike", "raw_tuna", "raw_swordfish" };
             string[] fishNames = { "Minnow", "Trout", "Bass", "Salmon", "Pike", "Tuna", "Swordfish" };
+            // A cooked fish sells for a little more than the raw one.
+            int[] cookedValues = { 3, 4, 8, 15, 24, 42, 72 };
             var fishItems = fishIds.Select((id, i) => Item(id, $"Raw {fishNames[i]}")).ToArray();
             for (int i = 0; i < fishItems.Length; i++)
             {
-                var cooked = Item($"cooked_{Slug(fishNames[i])}", $"Cooked {fishNames[i]}", 3 + i * 2);
+                var cooked = Item($"cooked_{Slug(fishNames[i])}", $"Cooked {fishNames[i]}", cookedValues[i]);
                 Add(cooking, $"cooking.cook_{Slug(fishNames[i])}", $"Cook {fishNames[i]}", new[] { 1, 10, 20, 35, 50, 65, 80 }[i],
                     4 + i * 0.7f, 16 + i * 8, cooked, new[] { new RecipeIngredient(fishItems[i], 1) });
             }
