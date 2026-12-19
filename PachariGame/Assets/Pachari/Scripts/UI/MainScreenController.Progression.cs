@@ -48,6 +48,7 @@ namespace Pachari.UI
             BindCampGoals(session);
             BindContent(session);
             BindCampTrade();
+            BindRaids(session);
             skillEventUiTimer = 0f;
             RefreshSkillSurge();
         }
@@ -61,6 +62,7 @@ namespace Pachari.UI
                 UnbindContent();
                 UnbindCampGoals();
                 UnbindCampTrade();
+                UnbindRaids();
             }
             SetDisplay(skillMasteryModal, false);
             skillDetailHost?.EnableInClassList("skill-detail-host--event-active", false);
@@ -75,6 +77,7 @@ namespace Pachari.UI
             TickEventFx(deltaSeconds);
             TickCampGoals(deltaSeconds);
             TickContentUi(deltaSeconds);
+            TickRaids(deltaSeconds);
             skillEventUiTimer -= deltaSeconds;
             if (skillEventUiTimer > 0f) return;
             skillEventUiTimer = 0.25f;

@@ -159,7 +159,10 @@ namespace Pachari.Tests
             int mining = session.ExtraXpBonusPercent("mining");
             var data = session.ToSaveData(DateTime.UtcNow);
             data.raidTrophies.AddRange(new[] { "mirejaw", "nightmaw", "mirejaw", "someone_else" });
+            data.raidGifts.Add(new RaidGiftLine { boss = "someone_else", item = "stone", name = "X", count = 5 });
+            data.raidGifts.Add(new RaidGiftLine { boss = "mirejaw", item = "stone", name = "X", count = 5 });
             session = GameSession.FromSave(0, data, Database());
+            Assert.IsEmpty(session.Raids.Board.gifts, "lines this version doesn't know are dropped");
             Assert.AreEqual(2, session.Raids.TrophyCount);
             Assert.AreEqual(mining + 2, session.ExtraXpBonusPercent("mining"));
             Assert.AreEqual(2, session.Raids.XpBonusFor("smithing"));
@@ -190,7 +193,7 @@ namespace Pachari.Tests
             Assert.AreEqual("Old", loaded.ProfileName);
             Assert.AreEqual(RaidCatalog.Bosses[0], loaded.Raids.Chosen);
             Assert.AreEqual(0, loaded.Raids.TrophyCount);
-            old.raidStock = null; old.raidTrophies = null; old.raidPaidGiants = null; old.raidGifts = null; old.raidGiantParts = null; old.raidOwed = null;
+            old.raidStock = null; old.raidTrophies = null; old.raidFoughtGiants = null; old.raidGifts = null; old.raidGiantParts = null; old.raidOwed = null;
             Assert.AreEqual("Old", GameSession.FromSave(0, old, Database()).ProfileName);
         }
 

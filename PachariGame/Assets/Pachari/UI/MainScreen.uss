@@ -7635,3 +7635,152 @@
 .camp-trade__gold-field { width: 160px; margin: 0 12px; }
 .camp-trade__note { font-size: 14px; color: rgb(190, 180, 160); white-space: normal; }
 .camp-trade__buttons { flex-direction: row; justify-content: flex-end; margin-top: 10px; }
+
+
+/* Weekend raids: the line on the camp screen and the raid page (RaidView). ------------------- */
+.camp-raids {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    background-color: rgb(24, 27, 35);
+    border-width: 1px;
+    border-color: rgb(124, 72, 55);
+    border-radius: 4px;
+}
+.camp-raids__countdown { margin: 0 0 0 16px; padding: 0; font-size: 15px; color: rgb(180, 182, 192); }
+.camp-raids__countdown--open { color: rgb(146, 208, 120); -unity-font-style: bold; }
+.camp-raids__shelf { flex-direction: row; margin-left: 24px; }
+.camp-raids__trophy { width: 36px; height: 36px; margin-right: 6px; }
+.camp-raids__trophies { flex-grow: 1; margin: 0; padding: 0; font-size: 13px; color: rgb(150, 154, 168); }
+.camp-raids__button { margin-left: 10px; }
+
+.raid { padding: 20px 28px; }
+.raid__header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; }
+.raid__title { flex-direction: row; align-items: center; }
+.raid__countdown { margin-left: 20px; font-size: 17px; color: rgb(214, 186, 112); }
+.raid__page { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.raid__page--center { align-items: center; justify-content: center; }
+.raid__columns { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; }
+.raid__column {
+    width: 32%;
+    margin-right: 12px;
+    padding: 14px 16px;
+    background-color: rgba(13, 17, 19, 0.94);
+    border-width: 2px;
+    border-color: rgb(91, 84, 66);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(47, 43, 35);
+}
+.raid__column--supplies { width: auto; flex-grow: 1; flex-basis: 0; }
+.raid__column--last { margin-right: 0; }
+.raid__column--own, .raid__column--group { width: 29%; }
+.raid__heading { margin: 0; padding: 0; font-size: 22px; -unity-font-style: bold; color: rgb(239, 226, 194); }
+.raid__caption { margin: 10px 0 4px 0; padding: 0; font-size: 14px; letter-spacing: 1px; -unity-font-style: bold; color: rgb(214, 186, 112); }
+.raid__copy { margin: 4px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(206, 198, 171); }
+.raid__copy--bad { color: rgb(240, 130, 118); -unity-font-style: bold; }
+.raid__why { margin: 12px 0 0 0; padding: 8px 10px; font-size: 15px; white-space: normal; color: rgb(245, 205, 140); background-color: rgb(52, 38, 26); }
+.raid__space { flex-grow: 1; }
+.raid__buttons { flex-direction: row; margin-top: 12px; }
+.raid__button { margin: 0 8px 0 0; }
+.raid__button:disabled { opacity: 0.5; }
+.raid__small-button { font-size: 14px; padding: 5px 12px; margin: 0; flex-shrink: 0; min-width: 84px; }
+
+.raid-cards { flex-direction: row; margin-bottom: 12px; flex-shrink: 0; }
+.raid-card {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 10px;
+    padding: 8px 10px;
+    background-color: rgb(24, 27, 31);
+    border-width: 2px;
+    border-color: rgb(62, 60, 54);
+}
+.raid-card--last { margin-right: 0; }
+.raid-card:hover { background-color: rgb(40, 42, 44); }
+.raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
+.raid-card--won { border-bottom-color: rgb(146, 208, 120); }
+.raid-card__picture { width: 84px; height: 84px; flex-shrink: 0; margin-right: 10px; }
+.raid-card__body { flex-grow: 1; flex-shrink: 1; }
+.raid-card__name { margin: 0; padding: 0; font-size: 18px; white-space: normal; -unity-font-style: bold; color: rgb(239, 226, 194); }
+.raid-card__level { margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(170, 174, 186); }
+.raid-card__mark { margin: 2px 0 0 0; padding: 0; font-size: 14px; -unity-font-style: bold; color: rgb(214, 186, 112); }
+
+.raid-shards { flex-direction: row; align-items: center; margin: 10px 0 4px 0; }
+.raid-shards__icon { width: 32px; height: 32px; margin-right: 8px; flex-shrink: 0; }
+.raid-shards__count { flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(239, 226, 194); }
+.raid-gear { flex-direction: row; align-items: center; margin-top: 5px; padding: 4px 8px; background-color: rgb(28, 34, 39); }
+.raid-gear__icon { width: 36px; height: 36px; margin-right: 10px; flex-shrink: 0; }
+.raid-gear__name { flex-grow: 1; margin: 0; padding: 0; font-size: 15px; color: rgb(233, 222, 196); }
+
+.raid-supply { flex-direction: row; align-items: center; margin-top: 8px; padding: 6px 8px; background-color: rgb(28, 34, 39); flex-shrink: 0; }
+.raid-supply__icon { width: 40px; height: 40px; margin-right: 10px; flex-shrink: 0; }
+.raid-supply__body { flex-grow: 1; flex-shrink: 1; margin-right: 12px; }
+.raid-supply__line { flex-direction: row; justify-content: space-between; }
+.raid-supply__name { margin: 0; padding: 0; font-size: 15px; -unity-font-style: bold; color: rgb(233, 222, 196); }
+.raid-supply__count { margin: 0; padding: 0; font-size: 15px; color: rgb(240, 170, 120); }
+.raid-supply__count--done { color: rgb(146, 208, 120); }
+.raid-supply__track { height: 8px; margin: 4px 0; overflow: hidden; background-color: rgb(11, 12, 18); }
+.raid-supply__fill { height: 100%; background-color: rgb(179, 86, 31); }
+.raid-supply__own { margin: 0; padding: 0; font-size: 13px; color: rgb(150, 154, 168); }
+.raid-gifts { margin: 0; }
+.raid-gifts__scroll { flex-grow: 1; flex-basis: 0; min-height: 40px; }
+
+.raid-player { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 5px; padding: 7px 10px; background-color: rgb(28, 34, 39); flex-shrink: 0; }
+.raid-player__name { margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(233, 222, 196); }
+.raid-player__state { margin: 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(170, 174, 186); }
+.raid-player__state--good { color: rgb(146, 208, 120); }
+.raid-player--down { opacity: 0.6; }
+
+.raid-styles { flex-direction: row; }
+.raid-styles__button { flex-grow: 1; flex-basis: 0; margin: 0 6px 0 0; padding: 8px 4px; font-size: 15px; border-width: 2px; }
+.raid-styles__button--weak { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
+.raid-styles__button--on { background-color: rgb(92, 74, 40); -unity-font-style: bold; }
+
+.raid-bar { position: relative; height: 29px; margin-top: 6px; overflow: hidden; background-color: rgb(28, 31, 34); border-width: 1px; border-color: rgb(150, 74, 56); flex-shrink: 0; }
+.raid-bar--boss { height: 42px; }
+.raid-bar--own { border-color: rgb(96, 131, 75); }
+.raid-bar--small { width: 100%; height: 12px; border-color: rgb(96, 131, 75); }
+.raid-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background-color: rgb(166, 42, 38); }
+.raid-bar__fill--own { background-color: rgb(68, 142, 57); }
+.raid-bar__value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(255, 244, 218);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(10, 12, 14);
+}
+
+.raid-fight__top { flex-shrink: 0; margin-bottom: 12px; padding: 10px 14px; background-color: rgba(13, 17, 19, 0.94); border-width: 2px; border-color: rgb(124, 72, 55); border-bottom-width: 4px; border-bottom-color: rgb(58, 34, 29); }
+.raid-fight__line { flex-direction: row; justify-content: space-between; align-items: center; }
+.raid-fight__name { margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; color: rgb(239, 226, 194); }
+.raid-fight__clock { margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; color: rgb(214, 186, 112); }
+.raid-fight__weak { margin: 6px 0 0 0; padding: 0; font-size: 22px; -unity-font-style: bold; color: rgb(146, 208, 120); }
+.raid-fight__temper { margin: 6px 0 0 0; padding: 0; font-size: 16px; color: rgb(245, 205, 140); }
+.raid-fight__marks { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.raid-fight__mark { position: absolute; top: 0; bottom: 0; width: 3px; background-color: rgb(255, 208, 111); }
+.raid-fight__scene { flex-grow: 1; flex-basis: 0; margin-right: 12px; align-items: center; justify-content: center; }
+.raid-fight__picture { width: 100%; flex-grow: 1; flex-shrink: 1; flex-basis: 0; max-height: 460px; }
+.raid-fight__warning { margin: 10px 0 0 0; padding: 8px 12px; font-size: 17px; white-space: normal; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(255, 214, 196); background-color: rgb(110, 40, 34); }
+
+.raid-result { width: 620px; align-items: center; padding: 24px 32px; background-color: rgba(13, 17, 19, 0.96); border-width: 2px; border-color: rgb(154, 110, 56); border-bottom-width: 4px; }
+.raid-result__picture { width: 160px; height: 160px; }
+.raid-result__title { margin: 10px 0 0 0; padding: 0; font-size: 28px; -unity-font-style: bold; color: rgb(240, 170, 120); }
+.raid-result__title--won { color: rgb(146, 208, 120); }
+.raid-result__line { -unity-text-align: middle-center; margin-top: 8px; }
+.raid-result__pay { margin: 12px 0 0 0; padding: 0; font-size: 18px; -unity-text-align: middle-center; color: rgb(245, 198, 105); white-space: normal; }
+.raid-result__loot { flex-direction: row; flex-wrap: wrap; justify-content: center; margin: 8px 0 12px 0; }
+.raid-result__item { align-items: center; margin: 6px 12px; }
+.raid-result__icon { width: 56px; height: 56px; }
+.raid-result .raid__button { margin: 16px 0 0 0; padding: 10px 40px; }

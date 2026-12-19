@@ -29,6 +29,7 @@ namespace Pachari.UI
             campOnlineLabel = root.Q<Label>("camp-online");
             SetupCampGoals(root);
             SetupCampTrade(root);
+            SetupRaids(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
             if (campInviteButton != null) campInviteButton.clicked += () => OnlineServices.Lobby.OpenInviteDialog();
             OnlineServices.Registered += BindLobby;
