@@ -442,19 +442,6 @@ namespace Pachari.UI
                     evt.StopPropagation();
                 }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
-                // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
-                root.RegisterCallback<ClickEvent>(e =>
-                {
-                    for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
-                        if (ve is Button || ve.ClassListContains("skill-row") || ve.ClassListContains("action-card")
-                            || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge")
-                            || ve.ClassListContains("town-building") || ve.ClassListContains("total-badge")
-                            || ve.ClassListContains("completion-row"))
-                        {
-                            SoundEffects.PlayUi();
-                            return;
-                        }
-                }, TrickleDown.TrickleDown);
             }
 
             welcomeModal.style.display = DisplayStyle.None;
