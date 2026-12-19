@@ -14,7 +14,7 @@
     border-radius: 4px;
 }
 .event-card--wide { width: 430px; }
-.event-card--aside { left: 660px; }
+.event-card--top { left: 890px; top: 82px; bottom: auto; }
 .event-card__head { flex-direction: row; align-items: center; padding: 5px 34px 5px 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
 .event-card__head:hover { background-color: rgb(38, 37, 36); }
 .event-card__picture { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
@@ -61,3 +61,14 @@
 .fight-number--blocked { color: rgb(158, 184, 208); font-size: 20px; }
 .fight-number--heal { color: rgb(132, 220, 120); }
 .fight-number--friend { color: rgb(204, 200, 186); font-size: 17px; }
+
+/* ===== Small touches (LivelyTouches): on for a moment, then back by the transition. All of it needs .feel. ===== */
+.feel .bank-slot__icon, .feel .resource-change-entry__icon { transition-property: scale; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
+.feel .bank-slot__icon.lively-pop { scale: 1.22; transition-duration: 0s; }
+.feel .resource-change-entry__icon.lively-pop { scale: 1.4; transition-duration: 0s; }
+.feel .bar, .feel .camp-goal__track { transition-property: background-color; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.feel .lively-glow, .feel .bar.lively-glow, .feel .actions .bar.lively-glow { background-color: rgb(255, 224, 140); transition-duration: 0s; }
+.level-burst { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; align-items: center; justify-content: center; border-radius: 29px; border-width: 3px; border-color: rgb(255, 236, 180); background-color: rgb(206, 132, 44); opacity: 1; scale: 0.4; }
+.level-burst--grown { scale: 1; transition-property: scale, opacity; transition-duration: 0.18s, 0.14s; transition-timing-function: ease-out-back, ease-in; }
+.level-burst--gone { opacity: 0; }
+.level-burst__level { margin: 0; padding: 0; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); text-shadow: 0 2px 0 rgb(96, 52, 12); }

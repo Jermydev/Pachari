@@ -526,6 +526,7 @@ namespace Pachari.UI
                     }
                 }
                 resourceChangeItems.Add(row);
+                if (picture != null && pair.Change.Gained > 0) lively?.Pop(row[0]);
             }
             RefreshBottomBarVisibility();
             pendingResourceChanges.Clear();

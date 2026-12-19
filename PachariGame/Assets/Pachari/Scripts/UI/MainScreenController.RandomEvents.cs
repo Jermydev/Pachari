@@ -20,7 +20,7 @@ namespace Pachari.UI
         private Label eventCardTitle, eventCardHint, eventCardStory;
         private Button eventCardClose;
         private RandomEvents boundEvents;
-        private bool eventCardOpen, eventCardAside;
+        private bool eventCardOpen, eventCardOnTop;
         private IVisualElementScheduledItem eventResultHide;
 
         private void SetupRandomEvents(VisualElement root)
@@ -127,14 +127,15 @@ namespace Pachari.UI
             if (isNew) eventCard.schedule.Execute(() => eventCard.AddToClassList("event-card--in"));
         }
 
-        // On the camp screen the chat has the left side, so the card makes room for it.
+        // Beside a skill there is room at the bottom left. Other screens have buttons there (selling in the bank, the camp chat),
+        // so the card hangs under the header, next to the item pop-ups.
         private void TickRandomEvents()
         {
             if (eventCard == null || eventCard.style.display != DisplayStyle.Flex) return;
-            bool aside = camp != null && camp.Visible && boundGoals != null && boundGoals.InCamp;
-            if (aside == eventCardAside) return;
-            eventCardAside = aside;
-            eventCard.EnableInClassList("event-card--aside", aside);
+            bool onTop = (camp != null && camp.Visible) || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
+            if (onTop == eventCardOnTop) return;
+            eventCardOnTop = onTop;
+            eventCard.EnableInClassList("event-card--top", onTop);
         }
 
         private void OpenEventCard(bool open)

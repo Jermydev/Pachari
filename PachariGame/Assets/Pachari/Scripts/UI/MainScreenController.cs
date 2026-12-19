@@ -368,6 +368,7 @@ namespace Pachari.UI
             SetupOnlineUi(root);
             SetupComfort(root);
             SetupRandomEvents(root);
+            SetupLively();
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
@@ -531,6 +532,7 @@ namespace Pachari.UI
                 if (shopView != null && shopView.style.display == DisplayStyle.Flex && !GoldShopUnchanged()) RefreshShopView();
                 if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
                 combatPanel?.Refresh();
+                PopBankArrivals();
             }
             if (skillEquipmentPickerDirty)
             {
@@ -677,6 +679,7 @@ namespace Pachari.UI
         private void OnActionCompleted(SkillAction action, int completions)
         {
             if (action?.Skill != null) SoundEffects.PlayAction(action.Skill.Id);
+            GlowActionBar(action);
         }
 
         // Session -----------------------------------------------------------------------------
@@ -751,6 +754,7 @@ namespace Pachari.UI
                 itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
                 ShowEquipmentTooltip, HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
+            goldCounter?.Reset();
             RefreshGold();
             RefreshMerchantView();
             BuildSkillList();
@@ -1832,7 +1836,8 @@ namespace Pachari.UI
         {
             if (goldBalance == null || currentSession == null) return;
             long gold = currentSession.Gold;
-            goldBalance.text = WalletAmount(gold);
+            if (goldCounter != null) goldCounter.Set(gold, GameSettings.ScreenEffects);
+            else goldBalance.text = WalletAmount(gold);
             // The exact amount on hover once the wallet shortens it.
             goldBalance.parent.parent.tooltip = gold >= WalletShortFrom ? $"{gold:N0} gold" : "";
         }
@@ -1864,7 +1869,11 @@ namespace Pachari.UI
             RefreshSkillMasteryIfOpen();
             var skill = database.Get(skillId);
             if (skill != null) RefreshRow(skill);
-            if (newLevel > oldLevel) SoundEffects.PlayAction("levelup");
+            if (newLevel > oldLevel)
+            {
+                SoundEffects.PlayAction("levelup");
+                ShowLevelUp(skillId, newLevel);
+            }
             if (selected != null && selected.Id == skillId)
             {
                 RefreshCraftingPanels();

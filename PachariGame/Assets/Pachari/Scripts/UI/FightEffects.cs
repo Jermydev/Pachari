@@ -75,13 +75,7 @@ namespace Pachari.UI
             return timer;
         }
 
-        private bool Wanted => GameSettings.FightEffects && layer.panel != null && IsShown(layer);
-
-        private static bool IsShown(VisualElement element)
-        {
-            for (; element != null; element = element.parent) if (element.resolvedStyle.display == DisplayStyle.None) return false;
-            return true;
-        }
+        private bool Wanted => GameSettings.FightEffects && LivelyTouches.IsShown(layer);
 
         /// <summary>0 for a small hit, 1 for a middling one, 2 for a big one.</summary>
         public static int SizeOf(double amount, double targetHealth) =>
@@ -166,7 +160,7 @@ namespace Pachari.UI
 
         private void OnStruck(RaidStrike strike, int amount)
         {
-            if (layer.panel == null || !IsShown(layer)) return;
+            if (!LivelyTouches.IsShown(layer)) return;
             if (strike == RaidStrike.Hit)
             {
                 SoundEffects.PlayCue(Cue.Hit);
