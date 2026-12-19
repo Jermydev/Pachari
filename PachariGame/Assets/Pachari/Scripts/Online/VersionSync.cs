@@ -5,7 +5,7 @@ namespace Pachari.Online
 {
     /// <summary>
     /// Makes sure that everyone in the camp speaks the same language: each game tells the others the number of the
-    /// messages it knows ("ver:2"). While someone has another number, trading and raids are closed, because goods could
+    /// messages it knows ("ver:2"). While someone has another number, trading, raids and dungeons together are closed, because goods could
     /// get lost between two games that understand each other only in part. Everything else goes on.
     /// Games from before this number existed say nothing: after a while they count as older.
     /// </summary>
@@ -25,7 +25,7 @@ namespace Pachari.Online
         private float sinceSaid;
         private string problem = "";
 
-        /// <summary>Why trading and raids are closed, in plain words; empty while everyone has the same version.</summary>
+        /// <summary>Why trading, raids and dungeons together are closed, in plain words; empty while everyone has the same version.</summary>
         public string Problem => problem;
         public event Action Changed;
 
@@ -105,7 +105,7 @@ namespace Pachari.Online
         {
             string before = problem;
             problem = "";
-            const string closed = " Trading and raids are closed until everyone has the same one.";
+            const string closed = " Trading, raids and dungeons together are closed until everyone has the same one.";
             foreach (var member in others.Values)
             {
                 if (member.Version == version) continue;

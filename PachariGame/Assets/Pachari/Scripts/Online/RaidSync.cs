@@ -55,6 +55,7 @@ namespace Pachari.Online
             if (raids != null)
             {
                 raids.Changed -= OnRaidsChanged;
+                raids.FightOver -= SendBoard;
                 raids.SetCamp(false, 0, 0, null);
                 raids.Send = null;
             }
@@ -62,6 +63,7 @@ namespace Pachari.Online
             if (raids == null) return;
             raids.Send = SendTo;
             raids.Changed += OnRaidsChanged;
+            raids.FightOver += SendBoard;
             OnLobbyChanged();
         }
 
@@ -94,11 +96,7 @@ namespace Pachari.Online
             if (raids.IsHost)
             {
                 sinceSent += deltaSeconds;
-                if (sinceSent < (unsent || raids.IsFightOn ? FightSeconds : RepeatSeconds)) return;
-                sinceSent = 0;
-                unsent = false;
-                foreach (ulong id in raids.Members.Keys)
-                    if (id.ToString() != raids.LocalKey) SendTo(id, "board", raids.Board.For(id.ToString()));
+                if (sinceSent >= (unsent || raids.IsFightOn ? FightSeconds : RepeatSeconds)) SendBoard();
                 return;
             }
             var report = raids.Report();
@@ -109,6 +107,16 @@ namespace Pachari.Online
             if (sinceReport < FightSeconds && !fell) return;
             sinceReport = 0;
             SendTo(HostId, "hit", report);
+        }
+
+        /// <summary>As the host: everyone gets the board now. Also the moment a fight ends, because the host may be gone a frame later.</summary>
+        private void SendBoard()
+        {
+            if (!raids.IsHost) return;
+            sinceSent = 0;
+            unsent = false;
+            foreach (ulong id in raids.Members.Keys)
+                if (id.ToString() != raids.LocalKey) SendTo(id, "board", raids.Board.For(id.ToString()));
         }
 
         private ulong HostId
