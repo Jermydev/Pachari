@@ -73,7 +73,8 @@ namespace Pachari.UI
 
         private void OnBountiesPaid(int jobs, long gold)
         {
-            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold";
+            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold" +
+                (currentSession?.Bounties.LastPaidItemsWait == true ? ". Your bank is full, so an item waits until there is room" : "");
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
         }
@@ -187,7 +188,7 @@ namespace Pachari.UI
             var bounties = currentSession.Bounties;
             questActBanner.text = "DAILY BOUNTIES";
             questCountLabel.text = $"{bounties.ReadyCount} ready";
-            questBoardStatus.text = $"Three small jobs a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
+            questBoardStatus.text = $"Three small bounties a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
                 "Missing a day costs nothing." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
             for (int i = 0; i < DailyBounties.Count; i++)
             {
@@ -250,7 +251,7 @@ namespace Pachari.UI
             var bonusBody = Div("quest-card__body");
             bonusBody.Add(Words("ALL THREE", "quest-card__eyebrow"));
             bonusBody.Add(Words($"Bonus: {bounties.BonusGold:N0} gold", "quest-card__title"));
-            bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three jobs of the day to get it.", "quest-card__description"));
+            bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three bounties of the day to get it.", "quest-card__description"));
             bonus.Add(bonusBody);
             questList.Add(bonus);
         }

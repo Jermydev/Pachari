@@ -36,8 +36,7 @@ namespace Pachari.Game
         private string style;
         private int noticedWeekend, settledFight, leftFight, unheardReady;
         private double sinceBoard, giantXp;
-        private RaidGiftMessage asked;
-        private float askedAgo;
+        private readonly List<RaidHeldGift> heldGifts = new();
         private bool gearChanged;
 
         public IRaidClock Clock { get; set; } = new SystemRaidClock();
@@ -61,8 +60,8 @@ namespace Pachari.Game
         public bool IsReady { get; private set; }
         /// <summary>The style the player starts a raid with, or fights with now.</summary>
         public string Style => Fighter?.Style ?? style ?? session.CampStyle;
-        /// <summary>A gift is on its way to the host.</summary>
-        public bool IsGiving => asked != null;
+        /// <summary>A gift is on its way to this camp's host.</summary>
+        public bool IsGiving => !DecidesHere && heldGifts.Exists(g => g.camp == Board.camp);
 
         /// <summary>Raised when something on the raid page changed (not for every hit).</summary>
         public event Action Changed;
@@ -76,6 +75,20 @@ namespace Pachari.Game
         public event Action<RaidBoss> Won;
         /// <summary>Something went from one player's game to another's, or was paid: both should save now, so a crash can't double or lose it.</summary>
         public event Action Settled;
+        /// <summary>Saves and says whether that worked, for what must be on the disk before another player hears of it.</summary>
+        public Func<bool> SaveNow { get; set; }
+        /// <summary>Says why raids are closed for this camp; empty while they are open.</summary>
+        public Func<string> WhyClosed { get; set; }
+
+        private bool SaveFirst()
+        {
+            if (SaveNow != null) return SaveNow();
+            Settled?.Invoke();
+            return true;
+        }
+
+        // Only a matter between several players: alone nobody can have another version.
+        private string ClosedReason => InCamp ? WhyClosed?.Invoke() ?? "" : "";
         public event Action<RaidResult> FightEnded;
         /// <summary>A line for the player: a gift arrived, the host said no.</summary>
         public event Action<string> Told;
@@ -100,7 +113,7 @@ namespace Pachari.Game
         {
             everyone ??= Array.Empty<(ulong, string)>();
             bool inCamp = everyone.Count >= RaidCatalog.MinimumPlayers;
-            bool otherCamp = host != hostId || !inCamp || isHost != IsHost;
+            bool otherCamp = host != hostId || !inCamp || isHost != IsHost, wasGiving = IsGiving;
             members.Clear();
             foreach (var (id, name) in everyone) members[id] = name;
             (localId, hostId, InCamp, IsHost) = (localPlayer, host, inCamp, inCamp && isHost);
@@ -108,7 +121,7 @@ namespace Pachari.Game
             UpdateHostedCamp(isHost || everyone.Count == 0);
             if (otherCamp)
             {
-                asked = null;
+                if (wasGiving) Told?.Invoke("The camp closed before it answered. The supplies you gave are held until you meet again.");
                 IsReady = false;
                 // As a guest the fight went with the host: no reward, no loss.
                 if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
@@ -142,11 +155,7 @@ namespace Pachari.Game
             NoticeOpening();
             if (DecidesHere) TickHost(deltaSeconds);
             TickFight(deltaSeconds);
-            if (asked != null && (askedAgo += deltaSeconds) >= AskAgainSeconds)
-            {
-                askedAgo = 0;
-                Send?.Invoke(hostId, "give", asked);
-            }
+            TickHeldGifts(deltaSeconds);
             if (!gearChanged) return;
             gearChanged = false;
             // The host goes by the gear worn now.
@@ -195,6 +204,7 @@ namespace Pachari.Game
         public string WhyNotReady(RaidBoss boss)
         {
             if (!InCamp) return NeedsCompany;
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return OnlyWeekends;
             if (Fighter != null) return "You are in a fight.";
             return BestLevel >= boss.MinimumLevel ? ""
@@ -221,41 +231,88 @@ namespace Pachari.Game
 
         // Supplies, as a giver --------------------------------------------------------------------
 
-        /// <summary>Gives to the camp from the player's own bank. The items leave it when the host says yes.</summary>
+        /// <summary>
+        /// Gives to the camp from the player's own bank. The items leave it at once and are held, saved, until the host says
+        /// how many it took; the rest comes back. That way a game that dies in between can neither double nor lose them.
+        /// </summary>
         public bool Give(RaidBoss boss, string itemId, int count)
         {
             if (session.Inventory.IsLocked(itemId)) { Told?.Invoke(TradeRules.LockedMessage(database.FindItem(itemId)?.DisplayName ?? "That item")); return false; }
             count = (int)Math.Min(Math.Min(count, RoomFor(boss, itemId)), session.Inventory.Count(itemId));
-            if (count <= 0 || asked != null) return false;
-            var gift = new RaidGiftMessage { gift = random.Next(1, int.MaxValue), boss = boss.Id, item = itemId, count = count };
+            if (count <= 0) return false;
             if (DecidesHere)
             {
-                int taken = Accept(localId, gift);
+                int taken = Accept(localId, new RaidGiftMessage { boss = boss.Id, item = itemId, count = count });
                 return taken > 0 && session.Inventory.TryRemove(itemId, taken);
             }
-            asked = gift;
-            askedAgo = 0;
-            Send?.Invoke(hostId, "give", gift);
+            if (ClosedReason.Length > 0) { Told?.Invoke(ClosedReason); return false; }
+            // One at a time, and only once the host has said which camp this is.
+            if (IsGiving || string.IsNullOrEmpty(Board.camp) || !session.Inventory.TryRemove(itemId, count)) return false;
+            var held = new RaidHeldGift
+            {
+                gift = random.Next(1, int.MaxValue), camp = Board.camp, host = NameOf(hostId), boss = boss.Id, item = itemId, count = count
+            };
+            heldGifts.Add(held);
+            if (!SaveFirst()) // on the disk before the host hears of it, or not at all
+            {
+                heldGifts.Remove(held);
+                session.Trade.GiveBack(itemId, count);
+                Told?.Invoke("Your game could not be saved, so nothing was given. Check that your disk is not full.");
+                Changed?.Invoke();
+                return false;
+            }
+            TickHeldGifts(0);
             Changed?.Invoke();
             return true;
         }
 
-        /// <summary>As a guest: the host took this many. Only now do they leave the bank.</summary>
+        // Asks the camp a gift was for, again and again while it is there. Any other time the gift waits.
+        private void TickHeldGifts(float deltaSeconds)
+        {
+            for (int i = heldGifts.Count - 1; i >= 0; i--)
+            {
+                var held = heldGifts[i];
+                if (!DecidesHere && held.camp == Board.camp)
+                {
+                    if ((held.sinceAsked += deltaSeconds) < AskAgainSeconds || ClosedReason.Length > 0) continue;
+                    held.sinceAsked = 0;
+                    Send?.Invoke(hostId, "give", new RaidGiftMessage
+                    {
+                        gift = held.gift, camp = held.camp, giver = session.ProfileId, boss = held.boss, item = held.item, count = held.count
+                    });
+                    continue;
+                }
+                if (held.wait.Tick(deltaSeconds, LocalNow)) Changed?.Invoke();
+                if (!held.wait.IsOver) continue;
+                heldGifts.RemoveAt(i);
+                session.Trade.GiveBack(held.item, held.count);
+                Told?.Invoke($"{held.host} never took the {ItemName(held.item)} you gave, so it is back in your bank.");
+                Settled?.Invoke();
+                Changed?.Invoke();
+            }
+        }
+
+        private string ItemName(string id) => database.FindItem(id)?.DisplayName ?? id;
+
+        /// <summary>The supplies on their way to camps that are not here now, for the player to read; empty when there are none.</summary>
+        public string HeldText => string.Join("\n", heldGifts.Where(g => DecidesHere || g.camp != Board.camp).Select(g =>
+            $"Held for {g.host}'s camp: {g.count:N0} {ItemName(g.item)}. The camp was gone before it answered. Meet {g.host} there again to settle it. " +
+            $"Otherwise it comes back after {g.wait.DaysLeft} more day{(g.wait.DaysLeft == 1 ? "" : "s")} of play."));
+
+        /// <summary>What is held for camps that have not answered.</summary>
+        public IReadOnlyList<RaidHeldGift> HeldGifts => heldGifts;
+
+        /// <summary>As a guest: the host took this many. The rest goes back to the bank.</summary>
         public void HearGave(RaidGiftMessage answer)
         {
-            if (asked == null || answer == null || answer.gift != asked.gift) return;
-            var gift = asked;
-            asked = null;
+            if (DecidesHere || answer == null) return;
+            var gift = heldGifts.Find(g => g.gift == answer.gift && g.camp == answer.camp);
+            if (gift == null) return;
+            heldGifts.Remove(gift);
             int taken = Math.Clamp(answer.count, 0, gift.count);
-            string name = database.FindItem(gift.item)?.DisplayName ?? gift.item;
-            if (taken == 0) Told?.Invoke($"The camp has enough {name}.");
-            // Sold or used while the question was on its way: take the gift back.
-            else if (!session.Inventory.TryRemove(gift.item, taken)) Send?.Invoke(hostId, "undo", answer);
-            else
-            {
-                Told?.Invoke($"You gave {taken:N0} {name} to the camp.");
-                Settled?.Invoke();
-            }
+            session.Trade.GiveBack(gift.item, gift.count - taken);
+            Told?.Invoke(taken == 0 ? $"The camp has enough {ItemName(gift.item)}." : $"You gave {taken:N0} {ItemName(gift.item)} to the camp.");
+            Settled?.Invoke();
             Changed?.Invoke();
         }
 
@@ -406,6 +463,7 @@ namespace Pachari.Game
         public string WhyNotGiant()
         {
             if (!InCamp) return "The giant can only be fought with 2 or more players in the camp.";
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return "The giant walks the valley on Saturday and Sunday.";
             if (Board.giant.down) return "The giant has fallen. A new one comes next weekend.";
             if (IsFightOn && Board.fight.boss != RaidCatalog.Giant.Id) return "A raid is going on.";
@@ -445,14 +503,11 @@ namespace Pachari.Game
         private void CollectGiant()
         {
             if (!InCamp || Result != null) return;
-            var mine = Board.owed.Find(o => o.player == LocalKey);
+            // Lines for giants fought with another of the player's profiles wait for that one, and hold up nothing else.
+            var mine = Board.owed.Find(o => o.player == LocalKey && MayCollect(o));
             if (mine == null) return;
-            // Fought with another of the player's profiles: the reward waits for that one.
             var fought = FoughtGiant(mine.giant);
-            if (fought == null) return;
-            int level = Math.Clamp(mine.level, 1, BestLevel);
-            // A little less than the host asks for: the last hits may be missing after a crash.
-            if (!fought.paid && fought.damage < RaidCatalog.GiantPool(level) * RaidCatalog.FairPart * .8) return;
+            int level = OwedLevel(mine);
             if (!fought.paid)
             {
                 fought.paid = true;
@@ -463,6 +518,12 @@ namespace Pachari.Game
             if (!DecidesHere) Board.owed.Remove(mine); // until the host's next word
             Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
         }
+
+        private int OwedLevel(RaidOwedLine line) => Math.Clamp(line.level, 1, BestLevel);
+
+        // A little less damage than the host asks for is enough: the last hits may be missing after a crash.
+        private bool MayCollect(RaidOwedLine line) => FoughtGiant(line.giant) is { } fought &&
+            (fought.paid || fought.damage >= RaidCatalog.GiantPool(OwedLevel(line)) * RaidCatalog.FairPart * .8);
 
         // Trophies and gear -----------------------------------------------------------------------
 
@@ -515,6 +576,7 @@ namespace Pachari.Game
             data.raidTrophies.AddRange(trophies);
             data.raidNoticedWeekend = noticedWeekend;
             data.raidFoughtGiants.AddRange(foughtGiants);
+            data.raidHeldGifts.AddRange(heldGifts);
             SaveHost(data);
         }
 
@@ -523,6 +585,13 @@ namespace Pachari.Game
             foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
             noticedWeekend = data.raidNoticedWeekend;
             foughtGiants.AddRange((data.raidFoughtGiants ?? new()).Where(g => g != null));
+            foreach (var held in data.raidHeldGifts ?? new())
+                if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && database.FindItem(held.item) != null)
+                {
+                    held.wait ??= new HeldWait();
+                    held.sinceAsked = float.MaxValue;
+                    heldGifts.Add(held);
+                }
             RestoreHost(data);
             RefreshBoard();
         }

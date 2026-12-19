@@ -139,6 +139,7 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly Inventory inventory;
         private readonly Action<long> awardGold;
+        private readonly Action<string, long> keepUntilThereIsRoom;
         private readonly Bounty[] today = new Bounty[Count];
         private Dictionary<string, int> enemyLevels;
         private readonly ItemEffort effort;
@@ -158,10 +159,12 @@ namespace Pachari.Game
         /// <summary>A job's reward was taken (the bonus counts as one more, with a null job).</summary>
         public event Action<Bounty> Claimed;
 
-        public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold)
+        /// <param name="keepUntilThereIsRoom">Takes a reward item that does not fit in the bank when a new day pays it, and delivers it later.</param>
+        public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold, Action<string, long> keepUntilThereIsRoom = null)
         {
             this.skills = skills; this.database = database; this.inventory = inventory; this.awardGold = awardGold;
             effort = new ItemEffort(database);
+            this.keepUntilThereIsRoom = keepUntilThereIsRoom;
         }
 
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
@@ -176,11 +179,12 @@ namespace Pachari.Game
 
         /// <summary>
         /// When the day changes, jobs that were finished but not claimed are paid, so finishing at 23:50 and
-        /// opening the game at 00:10 loses nothing. A reward item that no longer fits in the bank is skipped.
+        /// opening the game at 00:10 loses nothing. A reward item that does not fit in the bank now waits until it does.
         /// </summary>
         private void PayFinishedJobs()
         {
-            if (!HasJobs) return;
+            if (!HasJobs || ReadyCount == 0) return;
+            LastPaidItemsWait = false;
             long goldBefore = TotalPaid;
             int paid = 0;
             for (int i = 0; i < Count; i++)
@@ -195,6 +199,8 @@ namespace Pachari.Game
         /// <summary>What was paid by day changes since the game opened, for the welcome back window.</summary>
         public int LastPaidJobs { get; private set; }
         public long LastPaidGold { get; private set; }
+        /// <summary>Some item of the last payment did not fit in the bank and waits for a free slot.</summary>
+        public bool LastPaidItemsWait { get; private set; }
         /// <summary>Finished jobs were paid on a new day: how many and the gold.</summary>
         public event Action<int, long> AutoPaid;
 
@@ -305,7 +311,7 @@ namespace Pachari.Game
 
         public bool TryClaim(int index) => TryClaim(index, false);
 
-        private bool TryClaim(int index, bool skipItemIfFull)
+        private bool TryClaim(int index, bool keepItemIfFull)
         {
             if (index < 0 || index >= Count || !HasJobs) return false;
             var bounty = today[index];
@@ -313,7 +319,9 @@ namespace Pachari.Game
             var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
             if (item != null && !inventory.CanAdd(item.Id))
             {
-                if (!skipItemIfFull) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+                if (!keepItemIfFull) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+                keepUntilThereIsRoom?.Invoke(item.Id, bounty.RewardItemCount);
+                LastPaidItemsWait = true;
                 item = null;
             }
             bounty.Claimed = true;
@@ -345,7 +353,10 @@ namespace Pachari.Game
                     minLevel = b.MinLevel, gold = b.Gold, rewardItemId = b.RewardItemId, rewardItemCount = b.RewardItemCount, claimed = b.Claimed });
         }
 
-        /// <summary>Takes the saved day back if it is still today (or a clock slightly behind); anything older starts fresh.</summary>
+        /// <summary>
+        /// Takes the saved day back as it was at this moment: the one the save was written at, so that time away is first
+        /// counted for that day's jobs. A saved day that was over by then is paid and starts fresh.
+        /// </summary>
         public void Restore(SaveData data, DateTime local)
         {
             Array.Clear(today, 0, Count);

@@ -27,6 +27,7 @@ namespace Pachari.UI
             campHostButton = root.Q<Button>("camp-host");
             campInviteButton = root.Q<Button>("camp-invite");
             campOnlineLabel = root.Q<Label>("camp-online");
+            if (campOnlineLabel != null) campOnlineLabel.enableRichText = false; // it names the host
             SetupCampGoals(root);
             SetupCampTrade(root);
             SetupRaids(root);
@@ -70,7 +71,11 @@ namespace Pachari.UI
         private void OnCampHostClicked()
         {
             var lobby = OnlineServices.Lobby;
-            if (lobby.State == LobbyState.InLobby) lobby.Leave();
+            if (lobby.State == LobbyState.InLobby)
+            {
+                game?.Trade?.BeforeLeaving();
+                lobby.Leave();
+            }
             else if (lobby.State == LobbyState.Idle) lobby.Host(localName);
         }
 

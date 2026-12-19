@@ -80,7 +80,7 @@ namespace Pachari.Game
             new("kills_100", "Fighting", "Monster Hunter", "Defeat 100 enemies.", 100, 500, s => s.Stats.Get(GameStats.Kills)),
             new("kills_1000", "Fighting", "Slayer", "Defeat 1,000 enemies.", 1000, 5000, s => s.Stats.Get(GameStats.Kills)),
             new("kills_10000", "Fighting", "Legion of One", "Defeat 10,000 enemies.", 10000, 50000, s => s.Stats.Get(GameStats.Kills)),
-            new("first_boss", "Fighting", "Giant Slayer", "Defeat a boss.", 1, 5000, s => s.Stats.Get(GameStats.BossKills)),
+            new("first_boss", "Fighting", "Big Game", "Defeat a boss.", 1, 5000, s => s.Stats.Get(GameStats.BossKills)),
             new("bosses_25", "Fighting", "Boss Rush", "Defeat 25 bosses.", 25, 25000, s => s.Stats.Get(GameStats.BossKills)),
             new("first_dungeon", "Fighting", "Delver", "Clear a dungeon.", 1, 1000, s => Clears(s)),
             new("all_dungeons", "Fighting", "Vault Breaker", "Clear every dungeon.", 12, 50000, s => Clears(s), s => s.Skill?.Dungeons.Count ?? 12),

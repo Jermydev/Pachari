@@ -12,6 +12,8 @@ namespace Pachari.Game
     {
         public int Slot { get; }
         public string ProfileName { get; }
+        /// <summary>A random name for this profile that never changes. Trades and raid supplies name the host's profile by it, because one player may host with several.</summary>
+        public string ProfileId { get; private set; }
         public DateTime CreatedUtc { get; }
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
@@ -72,6 +74,7 @@ namespace Pachari.Game
             System.Collections.Generic.IEnumerable<FarmingPlotEntry> farmingPlots = null)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
+            ProfileId = Guid.NewGuid().ToString("N").Substring(0, 16);
             skillDatabase = database;
             Skills.XpChanged += OnSkillXpChanged;
             Inventory.SellsOnArrival = ShouldSellOnArrival;
@@ -150,6 +153,7 @@ namespace Pachari.Game
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
+            if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
@@ -212,6 +216,7 @@ namespace Pachari.Game
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
+            session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -282,7 +287,9 @@ namespace Pachari.Game
 
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
-            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat);
+            // At each midnight on the way the day's bounties change, so work counts for the day it was done.
+            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, Bounties.Tick);
+            Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
             if (report.Fight is { } fight)
@@ -671,7 +678,7 @@ namespace Pachari.Game
 
         public SaveData ToSaveData(DateTime nowUtc)
         {
-            var data = new SaveData { profileName = ProfileName, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
+            var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
                 lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };
@@ -682,6 +689,7 @@ namespace Pachari.Game
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
+            foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);
             foreach (var gift in Town.Donations) data.townDonations.Add(gift);

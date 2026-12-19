@@ -21,13 +21,13 @@ namespace Pachari.Game
             // XP in every gathering and crafting skill except farming.
             ["library"] = new[] { (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0) },
             // Smithing and Mining XP.
-            ["blacksmith"] = new[] { (0, 0), (1, 0), (2, 0), (3, 0), (5, 0), (6, 0) },
+            ["blacksmith"] = new[] { (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0) },
             // Skill surges last this much longer.
             ["tavern"] = new[] { (0, 0), (3, 0), (6, 0), (9, 0), (12, 0), (15, 0) },
             // Alchemy and Herbalism XP, and more potions from each brew.
-            ["apothecary"] = new[] { (0, 0), (1, 1), (2, 2), (3, 3), (5, 4), (6, 5) },
+            ["apothecary"] = new[] { (0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5) },
             // Cooking XP, and potions heal more in a fight.
-            ["bakery"] = new[] { (0, 0), (1, 2), (2, 4), (3, 6), (5, 8), (6, 10) },
+            ["bakery"] = new[] { (0, 0), (1, 2), (2, 4), (3, 6), (4, 8), (5, 10) },
             // Items sell for more, and the shop charges less.
             ["market"] = new[] { (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0) },
             // Dying costs this many points less of your progress to the next level (25 points normally).

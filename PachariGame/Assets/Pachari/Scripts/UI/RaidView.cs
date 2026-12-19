@@ -177,7 +177,7 @@ namespace Pachari.UI
             bossText.text = boss.Description;
             string order = string.Join(", then ", Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))));
             bossRules.text = boss.IsGiant
-                ? $"Weak to {order}, and the same again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute. Change your fighting style to the one it is weak to: it matters."
+                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute. Change your fighting style to the one it is weak to: it matters."
                 : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing. Change your fighting style to the one it is weak to: it matters.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."

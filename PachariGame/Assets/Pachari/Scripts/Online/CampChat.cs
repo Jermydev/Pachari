@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 
 namespace Pachari.Online
@@ -7,8 +8,10 @@ namespace Pachari.Online
     public static class CampChat
     {
         public const int MaxLength = 100;
-        /// <summary>The least time between two lines from one player; the host drops faster ones.</summary>
+        /// <summary>The least time between two lines. The sender's own game keeps to it, so nothing typed is lost.</summary>
         public const float MinChatSeconds = 1.2f;
+        /// <summary>The host drops only faster ones: two lines can arrive closer together than they were sent.</summary>
+        public const float HostMinChatSeconds = 0.8f;
         public const float MinReactionSeconds = 0.6f;
         public const int HistoryLines = 40;
 
@@ -30,19 +33,40 @@ namespace Pachari.Online
             return "";
         }
 
-        /// <summary>The line as it may be shown: no control marks or bars, spaces tidied, at most 100 characters. Null if nothing is left.</summary>
+        private const int MostAccents = 2;
+        // Letters by their kind, but they show nothing: fillers of the Korean alphabet and the empty Braille pattern.
+        private const string Blanks = "\u115F\u1160\u3164\uFFA0\u2800";
+
+        /// <summary>
+        /// The line as it may be shown: no control marks or bars, nothing invisible or that turns the writing direction, at
+        /// most two accents on a letter, spaces tidied, at most 100 characters without cutting one in half. Null if nothing is left.
+        /// </summary>
         public static string Clean(string text)
         {
             if (string.IsNullOrEmpty(text)) return null;
             var sb = new StringBuilder();
             bool space = true;
-            foreach (char c in text)
+            int accents = MostAccents; // none before the first letter
+            for (int i = 0; i < text.Length; i++)
             {
-                if (c == '|' || char.IsControl(c) && !char.IsWhiteSpace(c)) continue;
-                if (char.IsWhiteSpace(c)) { if (!space) sb.Append(' '); space = true; continue; }
-                sb.Append(c);
+                char c = text[i];
+                if (char.IsWhiteSpace(c)) { if (!space) sb.Append(' '); space = true; accents = MostAccents; continue; }
+                if (c == '|' || char.IsControl(c) || Blanks.IndexOf(c) >= 0) continue;
+                bool pair = char.IsSurrogatePair(text, i);
+                if (!pair && char.IsSurrogate(c)) continue;
+                var kind = CharUnicodeInfo.GetUnicodeCategory(text, i);
+                int length = pair ? 2 : 1;
+                i += length - 1;
+                if (kind == UnicodeCategory.Format) continue;
+                if (kind == UnicodeCategory.NonSpacingMark || kind == UnicodeCategory.EnclosingMark)
+                {
+                    if (accents >= MostAccents) continue;
+                    accents++;
+                }
+                else accents = 0;
+                if (sb.Length + length > MaxLength) break;
+                sb.Append(text, i - length + 1, length);
                 space = false;
-                if (sb.Length >= MaxLength) break;
             }
             string result = sb.ToString().TrimEnd();
             return result.Length == 0 ? null : result;

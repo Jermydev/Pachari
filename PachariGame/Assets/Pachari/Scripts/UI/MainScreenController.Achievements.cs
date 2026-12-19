@@ -44,7 +44,7 @@ namespace Pachari.UI
             var board = currentSession.Achievements;
             questActBanner.text = "ACHIEVEMENTS";
             questCountLabel.text = $"{board.EarnedCount} / {AchievementCatalog.All.Count} earned";
-            questBoardStatus.text = "Goals from across the game. Each pays a little gold once. Progress counts also while you are away.";
+            questBoardStatus.text = "Goals from across the game. Each pays a little gold once. Progress also counts while you are away.";
 
             var filters = Div("achievement-filters");
             foreach (string name in new[] { "All", "Earned", "To do" }.Concat(AchievementCatalog.Categories))

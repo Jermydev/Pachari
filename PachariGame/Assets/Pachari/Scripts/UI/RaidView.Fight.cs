@@ -99,7 +99,7 @@ namespace Pachari.UI
             fightWeak.text = $"Weak to {StyleName(weak)}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
 
-            string warning = fight.recovering ? "It is recovering! At least 2 players have to hit it."
+            string warning = fight.recovering ? "It is recovering. At least 2 players have to keep hitting it."
                 : boss.IsGiant && !fight.counting && elapsed >= 0 ? "Your hits only count while 2 or more players are hitting it." : "";
             fightWarning.text = warning;
             Show(fightWarning, warning.Length > 0);
@@ -137,7 +137,7 @@ namespace Pachari.UI
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
-            ownPotions.text = potion == null ? "Your potion slot is empty!" : $"{left:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
+            ownPotions.text = potion == null ? "Your potion slot is empty." : $"{left:N0} {potion.DisplayName} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             fightStyles.Refresh(weak);
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."
@@ -169,7 +169,7 @@ namespace Pachari.UI
             if (result == shownResult) return;
             shownResult = result;
             resultPicture.image = Resources.Load<Texture2D>(PicturePath + result.Boss.Id);
-            resultTitle.text = result.CutShort ? "The fight has ended" : result.Won ? $"{result.Boss.Name} is beaten!" : "The raid is lost";
+            resultTitle.text = result.CutShort ? "The fight has ended" : result.Won ? $"{result.Boss.Name} is beaten" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
             string reason = result.Won && !result.Boss.IsGiant ? "" : result.Reason;
             if (result.SmallPart) reason = $"You did less than {RaidCatalog.FairPart * 100:0}% of an even part, so you get a part of the reward.";

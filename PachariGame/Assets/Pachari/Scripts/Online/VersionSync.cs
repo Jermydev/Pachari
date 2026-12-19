@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+
+namespace Pachari.Online
+{
+    /// <summary>
+    /// Makes sure that everyone in the camp speaks the same language: each game tells the others the number of the
+    /// messages it knows ("ver:2"). While someone has another number, trading and raids are closed, because goods could
+    /// get lost between two games that understand each other only in part. Everything else goes on.
+    /// Games from before this number existed say nothing: after a while they count as older.
+    /// </summary>
+    public sealed class VersionSync : IDisposable
+    {
+        /// <summary>Raise this whenever a trade or raid message changes its meaning or its parts.</summary>
+        public const int Current = 2;
+        public const float SilentSeconds = 12f;
+        private const float RepeatSeconds = 4f;
+        private const string Prefix = "ver:";
+
+        private sealed class Member { public string Name; public int Version; public float Age; }
+
+        private readonly int version;
+        private readonly Dictionary<ulong, Member> others = new();
+        private ILobbyService lobby;
+        private float sinceSaid;
+        private string problem = "";
+
+        /// <summary>Why trading and raids are closed, in plain words; empty while everyone has the same version.</summary>
+        public string Problem => problem;
+        public event Action Changed;
+
+        public VersionSync(ILobbyService lobby, int version = Current)
+        {
+            this.version = version;
+            Bind(lobby);
+        }
+
+        public void Bind(ILobbyService service)
+        {
+            Unbind();
+            lobby = service;
+            if (lobby == null) return;
+            lobby.Changed += OnLobbyChanged;
+            lobby.MessageReceived += OnMessage;
+            OnLobbyChanged();
+        }
+
+        public void Dispose() => Unbind();
+
+        private void Unbind()
+        {
+            if (lobby == null) return;
+            lobby.Changed -= OnLobbyChanged;
+            lobby.MessageReceived -= OnMessage;
+            lobby = null;
+            others.Clear();
+            Judge();
+        }
+
+        private void OnLobbyChanged()
+        {
+            var here = new HashSet<ulong>();
+            bool someoneNew = false;
+            if (lobby.State == LobbyState.InLobby)
+                foreach (var member in lobby.Members)
+                {
+                    if (member.IsLocal) continue;
+                    here.Add(member.Id);
+                    if (!others.TryGetValue(member.Id, out var known)) { others[member.Id] = known = new Member(); someoneNew = true; }
+                    known.Name = member.Name;
+                }
+            foreach (ulong id in new List<ulong>(others.Keys)) if (!here.Contains(id)) others.Remove(id);
+            if (someoneNew) Say();
+            Judge();
+        }
+
+        private void Say()
+        {
+            sinceSaid = 0f;
+            lobby.SendToAll(Prefix + version);
+        }
+
+        private void OnMessage(ulong from, string text)
+        {
+            if (text == null || !text.StartsWith(Prefix, StringComparison.Ordinal) || !others.TryGetValue(from, out var member)) return;
+            if (!int.TryParse(text.Substring(Prefix.Length), out int said) || said <= 0) return;
+            // The first word from someone: what was said to them before they had joined may be lost, so say it again.
+            if (member.Version == 0) lobby.SendTo(from, Prefix + version);
+            member.Version = said;
+            Judge();
+        }
+
+        public void Tick(float deltaSeconds)
+        {
+            if (lobby == null || others.Count == 0) return;
+            bool waiting = false;
+            foreach (var member in others.Values)
+                if (member.Version == 0) { member.Age += deltaSeconds; waiting = true; }
+            if (!waiting) return;
+            if ((sinceSaid += deltaSeconds) >= RepeatSeconds) Say();
+            Judge();
+        }
+
+        private void Judge()
+        {
+            string before = problem;
+            problem = "";
+            const string closed = " Trading and raids are closed until everyone has the same one.";
+            foreach (var member in others.Values)
+            {
+                if (member.Version == version) continue;
+                if (member.Version > version) { problem = $"You have an older version of Pachari than {member.Name}." + closed; break; }
+                if (member.Version > 0 || member.Age >= SilentSeconds) problem = $"{member.Name} has an older version of Pachari." + closed;
+                else if (problem.Length == 0) problem = $"Checking that {member.Name} has the same version of Pachari.";
+            }
+            if (problem != before) Changed?.Invoke();
+        }
+    }
+}
