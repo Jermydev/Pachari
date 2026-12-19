@@ -6,7 +6,7 @@ namespace Pachari.Items
 {
     // Saves store a slot as its number: add new slots at the end only.
     // Saves store the number: add new slots at the end only.
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait }
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo }
 
     /// <summary>
     /// One line of a tool's catch table (a fishing rod): what can come up, its weight and the XP it gives.
@@ -83,6 +83,9 @@ namespace Pachari.Items
         [SerializeField, Range(0, 500)] private int baitRarePercent;
         [Tooltip("How much sooner fish bite, in percent of the rod's wait.")]
         [SerializeField, Range(0, 60)] private int baitBitePercent;
+        [Header("Ammo (optional, for the Ammo slot)")]
+        [Tooltip("Extra damage on each shot while this ammo is loaded, in percent.")]
+        [SerializeField, Range(0, 50)] private int ammoDamagePercent;
         [Header("Consumable effects")]
         [SerializeField, Min(0)] private int healingAmount;
         [SerializeField] private string skillBuffSkillId;
@@ -184,7 +187,15 @@ namespace Pachari.Items
         /// <summary>Crossbows shoot slower than bows, and each bolt hits harder.</summary>
         public bool IsCrossbow => equipmentSlot == EquipmentSlot.Tool && id != null && id.EndsWith("_crossbow");
         public const float CrossbowIntervalMultiplier = 1.4f;
-        public const float CrossbowDamageMultiplier = 1.5f;
+        // Each bolt hits 36% harder and takes 40% longer. That keeps a crossbow's damage per second within a few
+        // percent of a bow of the same tier (its power is one higher).
+        public const float CrossbowDamageMultiplier = 1.36f;
+        /// <summary>Ammo for the ranger: arrows for bows, bolts for crossbows. One is used per shot.</summary>
+        public bool IsAmmo => equipmentSlot == EquipmentSlot.Ammo && IsEquipment;
+        public bool IsBoltAmmo => IsAmmo && id.Contains("bolt");
+        public int AmmoDamagePercent => Mathf.Max(0, ammoDamagePercent);
+        /// <summary>True when this ammo is the kind the weapon shoots (arrows for a bow, bolts for a crossbow).</summary>
+        public bool AmmoFitsWeapon(ItemDefinition weapon) => IsAmmo && weapon != null && IsBoltAmmo == weapon.IsCrossbow;
         public int AutoPotionThresholdBonus => Mathf.Max(0, autoPotionThresholdBonus);
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
@@ -266,6 +277,14 @@ namespace Pachari.Items
         {
             chestLoot = new System.Collections.Generic.List<ChestDrop>(loot ?? NoLoot);
             chestRolls = Mathf.Max(1, rolls);
+        }
+        /// <summary>Makes this item ranger ammo: needs the given Ranged level, adds the damage percent per shot.</summary>
+        public void EditorSetAmmo(int requiredLevel, int damagePercent)
+        {
+            equipmentSkillId = "ranged";
+            equipmentSlot = EquipmentSlot.Ammo;
+            requiredSkillLevel = Mathf.Clamp(requiredLevel, 1, XpTable.MaxLevel);
+            ammoDamagePercent = Mathf.Clamp(damagePercent, 0, 50);
         }
         public void EditorSetBiteSeconds(float seconds) => biteSeconds = Mathf.Max(0, seconds);
         public void EditorSetBait(int junkPercent, int bigFishPercent, int rarePercent, int bitePercent)

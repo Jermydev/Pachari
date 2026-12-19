@@ -309,7 +309,7 @@ namespace Pachari.Tests
 
             CombatAreaDefinition area = null;
             foreach (var a in database.CombatAreas)
-                if (a != null && a.Enemies.Count > 0 && combat.CanEnter(a.RequiredLevel)) { area = a; break; }
+                if (a != null && a.Enemies.Count > 0 && combat.CanEnter(a.RequiredLevel, "melee")) { area = a; break; }
             Assert.IsNotNull(area, "No combat area open at level 1");
             Assert.IsTrue(combat.StartAreaCombat(area, area.Enemies[0], "melee"));
 
@@ -358,7 +358,7 @@ namespace Pachari.Tests
             var combat = new CombatManager(new PlayerSkills(), new Inventory(), new EquipmentLoadout(), database);
             CombatAreaDefinition area = null;
             foreach (var candidate in database.CombatAreas)
-                if (candidate != null && candidate.Enemies.Count > 0 && combat.CanEnter(candidate.RequiredLevel))
+                if (candidate != null && candidate.Enemies.Count > 0 && combat.CanEnter(candidate.RequiredLevel, "melee"))
                 { area = candidate; break; }
             Assert.IsNotNull(area);
             var enemy = area.Enemies[0];
@@ -404,9 +404,9 @@ namespace Pachari.Tests
             var bow = FirstShot(bowId);
             var crossbow = FirstShot(crossbowId);
             Assert.Greater(crossbow.seconds, bow.seconds * 1.3f);
-            Assert.Greater(crossbow.damage, bow.damage * 1.4f);
-            // Slower shots are paid back: a little more damage over time, not a lot.
-            Assert.That(crossbow.damage / crossbow.seconds / (bow.damage / bow.seconds), Is.InRange(1f, 1.2f));
+            Assert.Greater(crossbow.damage, bow.damage * 1.3f);
+            // Slower shots are paid back: about the same damage over time as the bow, within 8%.
+            Assert.That(crossbow.damage / crossbow.seconds / (bow.damage / bow.seconds), Is.InRange(.92f, 1.08f));
         }
         [Test]
         public void RetiredItemsInAnOldSaveAreSoldOnLoad()

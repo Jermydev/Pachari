@@ -59,6 +59,8 @@ namespace Pachari.UI
         private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
         private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
+        private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
+        private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
         private VisualElement areaPicker;
         private ScrollView enemyBrowser;
@@ -366,8 +368,8 @@ namespace Pachari.UI
             {
                 var hidden = new Button
                 {
-                    text = $"???\nUNLOCKS AT COMBAT LV {nextArea.RequiredLevel}",
-                    tooltip = "Reach this combat level to find out what lies here.",
+                    text = $"???\nUNLOCKS AT LV {nextArea.RequiredLevel} IN A COMBAT STYLE",
+                    tooltip = "Reach this level in a combat style to find out what lies here.",
                 };
                 hidden.AddToClassList("combat-area-choice");
                 hidden.AddToClassList("combat-area-choice--locked");
@@ -389,6 +391,7 @@ namespace Pachari.UI
         {
             dungeonView.Clear();
             dungeonChoices.Clear();
+            dungeonLevelLabels.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             var head = Header("DUNGEON DESCENT", "Defeat the final elite to bank a sealed chest. Hover for odds, then open it for one reward.");
@@ -408,7 +411,8 @@ namespace Pachari.UI
                 top.AddToClassList("dungeon-card__header");
                 var title = new Label(dungeon.DisplayName);
                 title.AddToClassList("dungeon-card__title");
-                var level = new Label($"RECOMMENDED COMBAT LV {dungeon.RecommendedLevel}");
+                var level = new Label(DungeonLevelText(dungeon));
+                dungeonLevelLabels.Add(level);
                 level.AddToClassList("combat-region__level");
                 top.Add(title);
                 top.Add(level);
@@ -462,12 +466,12 @@ namespace Pachari.UI
             }
             if (nextDungeon != null)
             {
-                var hidden = new VisualElement { tooltip = "Reach this combat level to find out what waits below." };
+                var hidden = new VisualElement { tooltip = "Reach this level in a combat style to find out what waits below." };
                 hidden.AddToClassList("dungeon-card");
                 hidden.AddToClassList("dungeon-card--hidden");
                 var title = new Label("???");
                 title.AddToClassList("dungeon-card__title");
-                var unlock = new Label($"UNLOCKS AT COMBAT LV {nextDungeon.RecommendedLevel}");
+                var unlock = new Label($"UNLOCKS AT LV {nextDungeon.RecommendedLevel} IN A COMBAT STYLE");
                 unlock.AddToClassList("combat-region__level");
                 hidden.Add(title);
                 hidden.Add(unlock);
@@ -577,7 +581,7 @@ namespace Pachari.UI
             bool hasEnemy = enemy != null;
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
-            playerName.text = $"{ItemDefinition.ClassName(style)} · Combat Lv {combat.CombatLevel}";
+            playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
             potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
             potionCaption.tooltip = "Combat pauses offline. Gathering and crafting can continue for up to 48 hours.";
@@ -826,10 +830,10 @@ namespace Pachari.UI
             foreach (var entry in enemyCards)
             {
                 int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
-                bool unlocked = combat != null && combat.CanEnter(required);
+                bool unlocked = combat != null && combat.CanEnter(required, selectedCombatSkill);
                 entry.Fight.SetEnabled(unlocked);
-                entry.Fight.text = unlocked ? "Fight this enemy" : $"Unlock at Combat Lv {required}";
-                entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES COMBAT LEVEL {required}";
+                entry.Fight.text = unlocked ? "Fight this enemy" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
+                entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES {StyleLabel(selectedCombatSkill)} LEVEL {required}";
             }
         }
 
@@ -866,7 +870,7 @@ namespace Pachari.UI
             areaHeader.AddToClassList("combat-enemy-browser__header");
             var title = new Label(area.DisplayName);
             title.AddToClassList("combat-region__title");
-            var level = new Label($"UNLOCKS AT COMBAT LEVEL {area.RequiredLevel}");
+            var level = areaLevelLabel = new Label(AreaLevelText(area));
             level.AddToClassList("combat-region__level");
             areaHeader.Add(title);
             areaHeader.Add(level);
@@ -895,12 +899,13 @@ namespace Pachari.UI
         {
             for (int i = 0; i < areaChoices.Count && i < areas.Count; i++)
             {
-                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel);
+                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel, selectedCombatSkill);
                 areaChoices[i].text = AreaChoiceText(areas[i]);
                 areaChoices[i].SetEnabled(true);
                 areaChoices[i].EnableInClassList("combat-area-choice--selected", i == selectedAreaIndex);
                 areaChoices[i].EnableInClassList("combat-area-choice--locked", !unlocked);
             }
+            if (areaLevelLabel != null && selectedAreaIndex < areas.Count) areaLevelLabel.text = AreaLevelText(areas[selectedAreaIndex]);
             RefreshEnemyGates();
         }
 
@@ -909,17 +914,21 @@ namespace Pachari.UI
             for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
             {
                 var dungeon = dungeonChoices[i];
-                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel);
+                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
                 dungeonStartButtons[i].SetEnabled(unlocked);
-                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : $"Unlock at Combat Lv {dungeon.RecommendedLevel}";
+                if (i < dungeonLevelLabels.Count) dungeonLevelLabels[i].text = DungeonLevelText(dungeon);
+                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {dungeon.RecommendedLevel}";
             }
         }
 
+        private string AreaLevelText(CombatAreaDefinition area) => $"NEEDS {StyleLabel(selectedCombatSkill)} LEVEL {area.RequiredLevel}";
+        private string DungeonLevelText(DungeonDefinition dungeon) => $"NEEDS {StyleLabel(selectedCombatSkill)} LV {dungeon.RecommendedLevel}";
+
         private string AreaChoiceText(CombatAreaDefinition area)
         {
-            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel);
-            return unlocked ? $"{area.DisplayName}\nREADY · COMBAT LV {area.RequiredLevel}"
-                : $"{area.DisplayName}\nLOCKED · COMBAT LV {area.RequiredLevel}";
+            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill);
+            return unlocked ? $"{area.DisplayName}\nREADY · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}"
+                : $"{area.DisplayName}\nLOCKED · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}";
         }
 
         private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";
