@@ -439,6 +439,7 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetupHeader(root);
+                SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
 

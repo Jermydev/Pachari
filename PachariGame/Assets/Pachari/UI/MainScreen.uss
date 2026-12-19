@@ -7998,3 +7998,7 @@
 .shop-offer__pack { flex-direction: row; align-items: center; }
 .shop-offer__pack .shop-offer__pack-button { min-width: 206px; }
 .shop-offer__pack .goal-pin { align-self: center; margin: 0 0 0 6px; width: 84px; }
+/* ===== A save slot this version cannot open (ProfileScreenController) ===== */
+.slot__note { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(228, 208, 160); }
+/* ===== The game cannot be saved (MainScreenController.SaveProblem) ===== */
+.save-problem { flex-shrink: 0; margin: 4px 0 2px 0; padding: 6px 14px; font-size: 15px; white-space: normal; color: rgb(246, 222, 170); background-color: rgb(58, 42, 24); border-width: 1px; border-color: rgb(176, 128, 62); border-radius: 4px; }

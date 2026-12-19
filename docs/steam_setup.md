@@ -122,6 +122,10 @@ Add one Auto-Cloud path:
   a root override: Linux `LinuxHome` with `.config/unity3d/DefaultCompany/Pachari/saves`, Mac `MacAppSupport` with
   `DefaultCompany/Pachari/saves`.
 
+**Two versions of the game.** A save from a newer version is never opened or written over by an older one: its card says "This
+save was made by a newer version of Pachari. Update the game to open it." For this to work, raise `SaveData.CurrentVersion` in
+every release that adds something to the save.
+
 What the player sees: if a profile was played on two PCs while one of them was offline, the title screen says "Played on
 two PCs" and shows both saves with the time, total level, gold and best skills. They pick one. The other one is kept on that PC
 as `saves/thispc/slot1.notpicked` (or 2, 3) until the next time. To bring it back for a player: close the game, delete

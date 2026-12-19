@@ -215,5 +215,113 @@ namespace Pachari.Tests
             letGo.Wait();
             Assert.AreEqual(session.Gold, desk.Load(0).gold);
         }
+
+        // Two versions of the game ---------------------------------------------------------------
+
+        // What a newer game would write: a higher version and a part this game does not know.
+        private static string Newer(SaveData data)
+        {
+            data.version = SaveData.CurrentVersion + 1;
+            return JsonUtility.ToJson(data, true).Replace("\"profileName\"", "\"moonBase\": 7,\n    \"profileName\"");
+        }
+
+        private static string[] Files(SaveSystem pc) => Directory.GetFiles(Path.GetDirectoryName(pc.PathFor(0))!, "*", SearchOption.AllDirectories)
+            .OrderBy(f => f).Select(f => Path.GetFileName(f) + ": " + File.ReadAllText(f)).ToArray();
+
+        [Test]
+        public void ASaveFromANewerGameIsNotOpenedAndStaysAsItIs()
+        {
+            NewProfileOnBoth();
+            Play(laptop, 1, 2);
+            File.WriteAllText(laptop.PathFor(0), Newer(desk.Load(0)));
+            var before = Files(laptop);
+            Assert.IsTrue(laptop.NeedsNewerGame(0));
+            Assert.IsTrue(laptop.HasSave(0));
+            Assert.IsNull(laptop.Load(0), "not the older copy or backup either");
+            Assert.IsNull(laptop.FindClash(0));
+            laptop.Settle(0, true);
+            laptop.Settle(0, false);
+            CollectionAssert.AreEqual(before, Files(laptop));
+            Assert.IsFalse(laptop.NeedsNewerGame(1), "the other slots are not touched by it");
+        }
+
+        [Test]
+        public void ANewerSaveIsKnownEvenIfTheRestIsWrittenDifferently()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(desk.PathFor(0))!);
+            File.WriteAllText(desk.PathFor(0), $"{{ \"version\": {SaveData.CurrentVersion + 5}, \"gold\": {{ \"coins\": [1, 2");
+            Assert.IsTrue(desk.NeedsNewerGame(0));
+            Assert.IsNull(desk.Load(0));
+        }
+
+        [Test]
+        public void ANewerSaveThatArrivesWhilePlayingIsNotWrittenOver()
+        {
+            NewProfileOnBoth();
+            var session = GameSession.FromSave(0, laptop.Load(0), null);
+            Play(desk, 5, 2);
+            string newer = Newer(desk.Load(0));
+            File.WriteAllText(laptop.PathFor(0), newer);
+            session.AddTestGold(1000);
+            laptop.Save(0, session.ToSaveData(T0.AddHours(3)));
+            laptop.Save(0, session.ToSaveData(T0.AddHours(4)));
+            Assert.AreEqual(newer, File.ReadAllText(laptop.PathFor(0)));
+            StringAssert.Contains($"\"gold\": {session.Gold}", File.ReadAllText(laptop.CopyPathFor(0)), "what was played here is kept for after the update");
+            Assert.IsTrue(laptop.NeedsNewerGame(0));
+        }
+
+        [Test]
+        public void ANewerSaveKeptOnThisPcIsNotLostToAnOlderOneFromTheCloud()
+        {
+            NewProfileOnBoth();
+            File.WriteAllText(laptop.CopyPathFor(0), Newer(NextSave(laptop)));
+            Play(desk, 5, 2);
+            Cloud(desk, laptop);
+            Assert.IsTrue(laptop.NeedsNewerGame(0));
+            Assert.IsNull(laptop.FindClash(0), "no choice that would replace it");
+        }
+
+        private static SaveData NextSave(SaveSystem pc) // one save further than what is in the slot
+        {
+            Play(pc, 1, 3);
+            return pc.Load(0);
+        }
+
+        [Test]
+        public void SavesFromOlderGamesStillOpenAndGetTheNewVersion()
+        {
+            var old = GameSession.CreateNew(0, "Old", T0).ToSaveData(T0);
+            old.version = 11;
+            Directory.CreateDirectory(Path.GetDirectoryName(desk.PathFor(0))!);
+            File.WriteAllText(desk.PathFor(0), JsonUtility.ToJson(old));
+            Assert.IsFalse(desk.NeedsNewerGame(0));
+            Play(desk, 1, 1);
+            Assert.AreEqual(SaveData.CurrentVersion, desk.Load(0).version);
+            Assert.Greater(SaveData.CurrentVersion, 11);
+        }
+
+        // A save that fails ------------------------------------------------------------------------
+
+        [Test]
+        public void AFailedSaveIsTriedAgainAfterLongerAndLongerPauses()
+        {
+            var clock = new SaveClock();
+            clock.Tick(30f);
+            Assert.IsTrue(clock.IsDue(30f));
+            foreach (float pause in new[] { 5f, 15f, 60f, 60f })
+            {
+                clock.Failed(30f);
+                Assert.IsTrue(clock.IsFailing);
+                clock.Tick(pause - 0.1f);
+                Assert.IsFalse(clock.IsDue(30f), $"waits {pause} s");
+                clock.Failed(30f); // a trade asked for a save in between
+                clock.Tick(0.2f);
+                Assert.IsTrue(clock.IsDue(30f));
+            }
+            clock.Worked();
+            Assert.IsFalse(clock.IsFailing);
+            clock.Tick(29f);
+            Assert.IsFalse(clock.IsDue(30f), "back to the normal pace");
+        }
     }
 }

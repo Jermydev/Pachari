@@ -18,7 +18,7 @@ namespace Pachari.Game
         [Tooltip("Seconds between autosaves while playing.")]
         [SerializeField, Min(5f)] private float autosaveInterval = 30f;
 
-        private float autosaveTimer;
+        private readonly SaveClock saveClock = new();
 
         public SkillDatabase Database => database;
         public SaveSystem Saves { get; private set; }
@@ -148,7 +148,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// Loads a slot and applies offline progress. False if the slot is empty or unreadable, or if the player has to
-        /// pick between two saves first (SaveSystem.FindClash).
+        /// pick between two saves first (SaveSystem.FindClash), or update the game first (SaveSystem.NeedsNewerGame).
         /// </summary>
         public bool Play(int slot)
         {
@@ -173,6 +173,7 @@ namespace Pachari.Game
 
         public void CreateProfile(int slot, string profileName)
         {
+            if (Saves.NeedsNewerGame(slot)) return; // it came while the title screen was open
             profileName = string.IsNullOrWhiteSpace(profileName) ? $"Profile {slot + 1}" : profileName.Trim();
             CloseCurrent();
             Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow, database);
@@ -182,6 +183,7 @@ namespace Pachari.Game
 
         public void DeleteProfile(int slot)
         {
+            if (Saves.NeedsNewerGame(slot)) return;
             if (Current != null && Current.Slot == slot) { Unlink(); Current = null; }
             Saves.Delete(slot);
         }
@@ -195,6 +197,9 @@ namespace Pachari.Game
 
         public void SaveNow() => TrySave();
 
+        /// <summary>The last try to save did not reach the disk. The game keeps trying by itself.</summary>
+        public bool IsSaveFailing => saveClock.IsFailing;
+
         /// <summary>Saves the open profile; false if nothing reached the disk.</summary>
         public bool TrySave()
         {
@@ -202,12 +207,13 @@ namespace Pachari.Game
             try
             {
                 Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
-                autosaveTimer = 0f;
+                saveClock.Worked();
                 return true;
             }
             catch (Exception e)
             {
                 Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+                saveClock.Failed(autosaveInterval);
                 return false;
             }
         }
@@ -257,8 +263,8 @@ namespace Pachari.Game
             if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 
-            autosaveTimer += Time.unscaledDeltaTime;
-            if (autosaveTimer >= autosaveInterval) SaveNow();
+            saveClock.Tick(Time.unscaledDeltaTime);
+            if (saveClock.IsDue(autosaveInterval)) SaveNow();
         }
 
         private void OnApplicationFocus(bool focused)

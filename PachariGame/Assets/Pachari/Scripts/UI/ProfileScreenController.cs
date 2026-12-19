@@ -164,6 +164,13 @@ namespace Pachari.UI
             var buttons = new VisualElement();
             buttons.AddToClassList("slot__buttons");
 
+            if (game.Saves.NeedsNewerGame(slot))
+            {
+                AddText(top, "Newer save", "slot__empty");
+                AddText(top, "This save was made by a newer version of Pachari. Update the game to open it.", "slot__note");
+                card.Add(buttons);
+                return card;
+            }
             if (game.Saves.FindClash(slot) is { } clash)
             {
                 FillClashCard(slot, clash, top, buttons);

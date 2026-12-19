@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using UnityEngine;
 
@@ -26,6 +27,8 @@ namespace Pachari.Save
     /// one that does not know about the last thing played here. So each save counts how often every PC has
     /// written it (SaveData.writtenBy), and the folder "thispc", which Steam must not copy, keeps what this
     /// PC saved last. If the slot's file does not include that, nothing is overwritten: the player picks.
+    ///
+    /// A save from a newer version of the game is never opened or written over (see NeedsNewerGame).
     /// </summary>
     public class SaveSystem
     {
@@ -65,9 +68,19 @@ namespace Pachari.Save
         {
             Directory.CreateDirectory(directory);
             string path = PathFor(slot);
-            KeepStrangersSave(slot, data);
+            var look = LookOf(path);
+            // A newer game's save arrived while this one was being played: it stays, and what was played here is kept beside
+            // it on this PC. After the update the player picks between the two. If it can't be read now, the save fails and is tried again.
+            bool newerArrived = look != null && look != seen[slot] && VersionOf(File.ReadAllText(path)) > SaveData.CurrentVersion;
+            if (!newerArrived) KeepStrangersSave(slot, data);
             CountWrite(data);
             string json = JsonUtility.ToJson(data, true);
+            if (newerArrived)
+            {
+                Directory.CreateDirectory(local);
+                WriteWhole(CopyPathFor(slot), json, null, true);
+                return;
+            }
             WriteWhole(path, json, path + ".bak", true);
             seen[slot] = LookOf(path);
             try
@@ -83,15 +96,30 @@ namespace Pachari.Save
 
         /// <summary>
         /// Loads a slot. A damaged file falls back to the newest good one on this PC: the copy or the backup.
-        /// Null if empty or all are broken.
+        /// Null if empty or all are broken, or if it takes a newer version of the game.
         /// </summary>
         public SaveData Load(int slot)
         {
+            if (NeedsNewerGame(slot)) return null;
             string path = PathFor(slot);
             var look = LookOf(path);
             var data = TryRead(path);
             if (data != null) { seen[slot] = look; return data; }
             return Newest(TryRead(CopyPathFor(slot)), TryRead(path + ".bak"));
+        }
+
+        /// <summary>
+        /// This slot has a save from a newer version of the game: in the slot itself, or kept on this PC with something in it that
+        /// the slot does not have. This game would lose the parts it does not know, so it must leave all of the slot's files alone.
+        /// </summary>
+        public bool NeedsNewerGame(int slot)
+        {
+            string path = PathFor(slot);
+            if (IsNewer(path, out _)) return true;
+            var inSlot = TryRead(path);
+            foreach (string file in new[] { CopyPathFor(slot), FoundPathFor(slot) })
+                if (IsNewer(file, out var newer) && (inSlot == null || newer == null || !Includes(inSlot, newer))) return true;
+            return inSlot == null && IsNewer(path + ".bak", out _);
         }
 
         public void Delete(int slot)
@@ -109,6 +137,7 @@ namespace Pachari.Save
         /// <summary>Two saves of this slot that each have something the other has not; null when all is well.</summary>
         public SaveClash FindClash(int slot)
         {
+            if (NeedsNewerGame(slot)) return null;
             string path = PathFor(slot);
             var copy = TryRead(CopyPathFor(slot));
             var found = TryRead(FoundPathFor(slot));
@@ -256,12 +285,35 @@ namespace Pachari.Save
             }
         }
 
+        // The version comes first in the file. It is read on its own, so it is known even if a newer game writes the rest differently.
+        private static readonly Regex VersionPattern = new("\"version\"\\s*:\\s*(\\d{1,9})", RegexOptions.CultureInvariant);
+
+        private static int VersionOf(string json) => VersionPattern.Match(json) is { Success: true } found ? int.Parse(found.Groups[1].Value) : 0;
+
+        /// <summary>The file is from a newer game. Its data holds only what this game knows of it, for comparing; null if unreadable.</summary>
+        private static bool IsNewer(string file, out SaveData data)
+        {
+            data = null;
+            if (!File.Exists(file)) return false;
+            try
+            {
+                string json = File.ReadAllText(file);
+                if (VersionOf(json) <= SaveData.CurrentVersion) return false;
+                try { data = JsonUtility.FromJson<SaveData>(json); } catch (ArgumentException) { }
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } // then it cannot be opened either
+        }
+
+        /// <summary>A save this game can use; null for a missing, damaged or newer one.</summary>
         private static SaveData TryRead(string file)
         {
             if (!File.Exists(file)) return null;
             try
             {
-                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(file));
+                string json = File.ReadAllText(file);
+                if (VersionOf(json) > SaveData.CurrentVersion) return null;
+                var data = JsonUtility.FromJson<SaveData>(json);
                 if (data == null || data.version <= 0 || string.IsNullOrEmpty(data.profileName)) return null;
                 data.writtenBy ??= new List<SaveWriterEntry>();
                 return data;
