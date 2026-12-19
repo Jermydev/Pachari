@@ -42,6 +42,8 @@ namespace Pachari.Game
         public TravelingMerchant Merchant { get; }
         public QuestJournal Quests { get; }
         public TownState Town { get; } = new();
+        /// <summary>Items and gold set aside while in a trade with a campmate.</summary>
+        public TradeVault Trade { get; }
         public ActionRunner Runner { get; }
         public SkillEventManager SkillEvents { get; }
         /// <summary>Shared XP and working together, while campmates are in the lobby. Never saved.</summary>
@@ -77,6 +79,7 @@ namespace Pachari.Game
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
             Raids = new Raids(this, database, AddGold);
+            Trade = new TradeVault(this);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
                 ExtraYieldBonusPercent);
@@ -208,6 +211,7 @@ namespace Pachari.Game
             session.Town.RestoreDonations(data.townDonations);
             session.RestoreContent(data);
             session.Raids.Restore(data);
+            session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -640,6 +644,18 @@ namespace Pachari.Game
         /// <summary>Developer-only test grant; the UI that exposes this is hidden outside debug builds.</summary>
         public void AddTestGold(long amount) => AddGold(amount);
 
+        /// <summary>Takes gold out of the bank for the trade vault. False (nothing taken) if there is not that much.</summary>
+        internal bool TakeGold(long amount)
+        {
+            if (amount < 0 || Gold < amount) return false;
+            if (amount == 0) return true;
+            Gold -= amount;
+            GoldChanged?.Invoke(Gold);
+            return true;
+        }
+
+        internal void GiveGold(long amount) => AddGold(amount);
+
         private void AddGold(long amount)
         {
             if (amount <= 0) return;
@@ -671,6 +687,7 @@ namespace Pachari.Game
             data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
             data.guideOn = Guide.Active;
             data.guideStep = Guide.Step;
+            Trade.Save(data);
             Goals.Save(data);
             SaveContent(data);
             Raids.Save(data);
