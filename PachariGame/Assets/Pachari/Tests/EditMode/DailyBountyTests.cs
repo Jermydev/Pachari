@@ -156,6 +156,72 @@ namespace Pachari.Tests
             Assert.AreEqual(Math.Min(gather.Goal, report.Completions), gather.Progress);
         }
 
+        private GameSession ChoppingAt(DateTime local, int toGo, out Bounty job)
+        {
+            var session = GameSession.CreateNew(0, "Night", DateTime.UtcNow, database);
+            session.Bounties.Tick(local.AddDays(-30));
+            session.Bounties.Tick(local);
+            job = session.Bounties.Today[1];
+            job.Progress = job.Goal - toGo;
+            var action = database.Get(job.SkillId).Actions.First(a => a.RequiredLevel <= 1 && !a.CatchesFromTool && a.Ingredients.Count == 0);
+            Assert.IsTrue(session.Runner.TryStart(action));
+            return session;
+        }
+
+        [Test]
+        public void WorkDoneAwayBeforeMidnightCountsForThatDay()
+        {
+            var evening = new DateTime(2030, 1, 7, 23, 0, 0, DateTimeKind.Local);
+            while (BountyCalendar.GatherSkill(BountyCalendar.DayOf(evening)) != "woodcutting") evening = evening.AddDays(1);
+            var session = ChoppingAt(evening, 5, out var job);
+            long gold = job.Gold;
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(evening.ToUniversalTime())));
+            var back = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(job.Goal - 5, back.Bounties.Today[1].Progress, "still last evening until the time away is played out");
+            var notes = new AwayNotes(back);
+            var report = back.ApplyOfflineProgress(evening.ToUniversalTime(), evening.AddHours(2).ToUniversalTime());
+            notes.Finish(report);
+            Assert.AreEqual((1, gold), (report.BountiesPaid, report.BountyGoldPaid));
+            Assert.AreEqual(BountyCalendar.DayOf(evening) + 1, back.Bounties.Day);
+            Assert.AreEqual(1, back.Stats.Get(GameStats.BountiesDone));
+            // Cutting the time at midnight changes nothing about the work itself, except that levels gained by then already help.
+            var whole = ChoppingAt(evening, 5, out _);
+            var plain = OfflineProgress.Apply(whole.Runner, whole.Skills, whole.Inventory, evening.ToUniversalTime(), evening.AddHours(2).ToUniversalTime());
+            Assert.That(report.Completions, Is.InRange(plain.Completions, plain.Completions * 1.02));
+            Assert.That(report.ItemsGained, Is.InRange(plain.ItemsGained, plain.ItemsGained * 1.02));
+            Assert.That(report.XpGained, Is.InRange(plain.XpGained, plain.XpGained * 1.05));
+        }
+
+        [Test]
+        public void WorkDoneAwayAfterMidnightCountsForTheNewDay()
+        {
+            var evening = new DateTime(2030, 1, 7, 23, 59, 0, DateTimeKind.Local);
+            while (BountyCalendar.GatherSkill(BountyCalendar.DayOf(evening)) != "woodcutting") evening = evening.AddDays(1);
+            var session = ChoppingAt(evening, 1000, out var job);
+            job.Progress = 0;
+            session.ApplyOfflineProgress(evening.ToUniversalTime(), evening.AddHours(1).ToUniversalTime());
+            Assert.Less(job.Progress, 30, "one minute of it was that day");
+            Assert.AreEqual(0, session.Stats.Get(GameStats.BountiesDone));
+            Assert.AreEqual(0, session.Bounties.Today[1].Progress, "today's gathering is another skill");
+        }
+
+        [Test]
+        public void AFullBankAtMidnightKeepsTheRewardItemWaiting()
+        {
+            var session = Player(30, Monday);
+            var job = session.Bounties.Today[1];
+            job.Progress = job.Goal;
+            foreach (var item in database.AllItems.Where(i => i.Id != job.RewardItemId))
+                if (session.Inventory.UsedSlots < session.Inventory.Capacity) session.Inventory.Add(item.Id, 1);
+            Assume.That(session.Inventory.CanAdd(job.RewardItemId), Is.False);
+            session.Bounties.Tick(Monday.AddDays(1));
+            Assert.IsTrue(session.Bounties.LastPaidItemsWait);
+            Assert.AreEqual(0, session.Inventory.Count(job.RewardItemId));
+            var back = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
+            back.Inventory.Set(back.Inventory.All.First().Key, 0);
+            Assert.AreEqual(job.RewardItemCount, back.Inventory.Count(job.RewardItemId));
+        }
+
         [Test]
         public void ClaimingPaysOnceAndAllThreeAddABonus()
         {

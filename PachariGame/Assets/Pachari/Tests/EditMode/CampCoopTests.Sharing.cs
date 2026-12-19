@@ -244,5 +244,186 @@ namespace Pachari.Tests
             Assert.AreEqual(130, again.Session.Inventory.Count(Coal));
             AssertNothingMadeOrLost(before, again, guest);
         }
+
+        // N7, N8, rewards, old saves -----------------------------------------------------------------
+
+        [Test]
+        public void RequestsPauseAfterOneThatCameToNothingAndMutedPlayersAreTurnedDown()
+        {
+            var net = new Net();
+            Trader host = JoinTrader(net, 1), a = JoinTrader(net, 2), b = JoinTrader(net, 3);
+            int Asked() => b.Notes.Count(n => n.Contains("wants to trade"));
+            Assert.IsTrue(a.Sync.Ask(3));
+            net.Deliver();
+            a.Sync.Cancel(); // asking and taking it back is no way round it
+            net.Deliver();
+            for (int i = 0; i < 5; i++) { a.Sync.Ask(3); net.Deliver(); host.Sync.Tick(5); }
+            Assert.AreEqual(1, Asked());
+            Assert.AreEqual(TradeStage.None, b.Sync.Stage);
+            Assert.IsTrue(b.Sync.Ask(2), "the other way round is fine");
+            net.Deliver();
+            Assert.AreEqual(TradeStage.Asked, a.Sync.Stage);
+            a.Sync.Reply(false);
+            net.Deliver();
+            host.Sync.Tick(31);
+            a.Sync.Ask(3);
+            net.Deliver();
+            Assert.AreEqual(2, Asked());
+            b.Sync.Reply(false);
+            net.Deliver();
+            host.Sync.Tick(31);
+            b.Sync.IsMuted = id => id == 2;
+            a.Sync.Ask(3);
+            net.Deliver();
+            Assert.AreEqual(2, Asked(), "muted: not a word");
+            Assert.AreEqual((TradeStage.None, TradeStage.None), (a.Sync.Stage, b.Sync.Stage));
+        }
+
+        [Test]
+        public void ARequestDuringARaidIsOnlyALine()
+        {
+            var (net, host, guest) = StartedRaid();
+            Assert.IsTrue(guest.Raids.IsFighting);
+            Trader asker = new() { Id = 1, Lobby = host.Lobby, Session = host.Session }, asked = new() { Id = 2, Lobby = guest.Lobby, Session = guest.Session };
+            Follow(asker);
+            Follow(asked);
+            Assert.IsTrue(asker.Sync.Ask(2));
+            net.Deliver();
+            Assert.AreEqual((TradeStage.None, TradeStage.None), (asker.Sync.Stage, asked.Sync.Stage));
+            StringAssert.Contains("after the fight", asked.LastNote);
+            StringAssert.Contains("is in a fight", asker.LastNote);
+        }
+
+        [Test]
+        public void AHostWhoClosesTheCampFreesTheGoodsOfOpenTradesFirst()
+        {
+            var (net, host, guest) = OffersOnTheTable();
+            var before = Totals(host, guest);
+            Assert.IsTrue(guest.Sync.Accept());
+            net.Deliver();
+            host.Sync.BeforeLeaving();
+            net.Deliver();
+            net.Leave(host.Lobby);
+            foreach (var t in new[] { host, guest }) Assert.IsFalse(t.Session.Trade.HasPending);
+            Assert.AreEqual("", guest.Sync.HeldText);
+            Assert.AreEqual(100, guest.Session.Inventory.Count(Coal));
+            AssertNothingMadeOrLost(before, host, guest);
+        }
+
+        [Test]
+        public void ALostAnswerCanBeAskedForAgainFromTheTradeWindow()
+        {
+            var (net, host, guest) = OffersOnTheTable();
+            var before = Totals(host, guest);
+            Assert.IsTrue(guest.Sync.Accept());
+            net.Deliver();
+            Assert.IsTrue(host.Sync.Accept());
+            net.Mail.Clear(); // the "commit" never arrives
+            Assert.AreEqual(1, host.Completed);
+            Assert.IsTrue(guest.Sync.Locked);
+            guest.Sync.Cancel();
+            net.Deliver();
+            Assert.AreEqual(1, guest.Completed, "too late to cancel: it had finished");
+            AssertNothingMadeOrLost(before, host, guest);
+        }
+
+        [Test]
+        public void ATradeTooOldToRememberIsNotDenied()
+        {
+            var vault = Fresh().Trade;
+            var ids = Enumerable.Range(0, 400).Select(_ => vault.NewTradeId()).ToList();
+            string open = vault.NewTradeId();
+            foreach (string id in ids) vault.MarkFinished(id);
+            Assert.AreEqual(TradeOutcome.Unknown, vault.OutcomeOf(ids[0]));
+            Assert.AreEqual(TradeOutcome.Finished, vault.OutcomeOf(ids[399]));
+            Assert.AreEqual(TradeOutcome.DidNotFinish, vault.OutcomeOf(open));
+            Assert.AreEqual(TradeOutcome.Unknown, Fresh().Trade.OutcomeOf(open), "another profile");
+            var data = new SaveData();
+            vault.Save(data);
+            var again = Fresh().Trade;
+            again.Restore(data, null);
+            Assert.AreEqual(401, long.Parse(again.NewTradeId().Split('-')[1]) - 1, "numbers go on");
+        }
+
+        [Test]
+        public void RewardsNobodyCollectsAreDroppedAfterEightGiantsAndEachPlayerGetsOnlyTheirOwn()
+        {
+            var net = new Net();
+            var host = JoinRaid(net, 1, With(30, d => d.raidOwed.AddRange(new[] { "2", "3" }.Select(p => new RaidOwedLine { player = p, giant = 5, level = 30 }))));
+            var guest = JoinRaid(net, 2);
+            Pass(net, 6, host, guest);
+            CollectionAssert.AreEqual(new[] { "2" }, guest.Raids.Board.owed.Select(o => o.player));
+            Assert.AreEqual(2, host.Raids.Board.owed.Count);
+            // Nine new giants, the last of them only because the clock was a year ahead for a moment.
+            for (int week = 1; week <= 8; week++)
+            {
+                Assert.AreEqual(2, host.Raids.Board.owed.Count, $"week {week}");
+                host.Clock.LocalNow = week == 8 ? Saturday.AddYears(1) : Saturday.AddDays(7 * week);
+                Pass(net, 2, host, guest);
+            }
+            Assert.IsEmpty(host.Raids.Board.owed);
+        }
+
+        [Test]
+        public void HeldGiftsWaitForTheirOwnCampAndComeBackAfterDaysOfPlay()
+        {
+            var net = new Net();
+            var host = JoinRaid(net, 1);
+            var guest = JoinRaid(net, 2);
+            var boss = RaidCatalog.Bosses[0];
+            string item = boss.Supplies[3].ItemId;
+            guest.Session.Inventory.Add(item, 10);
+            Pass(net, 2, host, guest);
+            Assert.IsTrue(guest.Raids.Give(boss, item, 10));
+            net.Mail.Clear(); // it never reaches the host, who then opens another profile's camp
+            net.Leave(host.Lobby);
+            net.Leave(guest.Lobby);
+            StringAssert.Contains("Player 1", guest.Raids.HeldText);
+            StringAssert.Contains("held until you meet again", guest.Told.Last());
+            net = new Net();
+            var other = JoinRaid(net, 1);
+            guest = JoinRaid(net, 2, Reload(guest.Session));
+            Pass(net, 8, other, guest);
+            Assert.AreEqual(0, other.Raids.Stocked(boss, item));
+            Assert.AreEqual(0, guest.Has(item));
+            guest.Session.Inventory.Add(item, 4);
+            Assert.IsTrue(guest.Raids.Give(boss, item, 4), "and this camp can still be given something");
+            Pass(net, 2, other, guest);
+            Assert.AreEqual((4, 0L), (other.Raids.Stocked(boss, item), guest.Has(item)));
+
+            var gone = Reload(guest.Session); // the first host never comes back
+            var clock = new TestClock { LocalNow = Saturday };
+            gone.Raids.Clock = clock;
+            for (int day = 0; day <= HeldWait.Days; day++)
+            {
+                Assert.AreEqual(0, gone.Inventory.Count(item), $"day {day}");
+                clock.LocalNow = Saturday.AddDays(day);
+                for (int minute = 0; minute < 61; minute++) gone.Raids.Tick(60);
+            }
+            Assert.AreEqual(10, gone.Inventory.Count(item));
+            Assert.AreEqual("", gone.Raids.HeldText);
+        }
+
+        [Test]
+        public void SavesFromBeforeTheseFieldsStillOpenWithTheirHeldTrade()
+        {
+            var (_, _, guest, _) = DecidedButNotHeard();
+            string json = UnityEngine.JsonUtility.ToJson(guest.Saved);
+            foreach (string field in new[] { "profileId", "tradePendingHostName", "tradePendingPartner", "tradeNumber", "tradeForgotten" })
+                json = System.Text.RegularExpressions.Regex.Replace(json, $"\"{field}\":(\"[^\"]*\"|[0-9]+),", "");
+            json = System.Text.RegularExpressions.Regex.Replace(json, "\"tradePendingWait\":\\{[^}]*\\},", "");
+            foreach (string field in new[] { "raidHeldGifts", "raidAnsweredGifts", "farmingYieldLeftover" })
+                json = json.Replace($"\"{field}\":[],", "");
+            Assert.IsFalse(json.Contains("profileId") || json.Contains("tradePendingWait") || json.Contains("raidHeldGifts"));
+            var data = UnityEngine.JsonUtility.FromJson<SaveData>(json);
+            data.tradePendingId = "2-1a2b3c-1"; // as the first version of trading named them
+            var old = GameSession.FromSave(0, data, Database());
+            Assert.IsTrue(old.Trade.HasPending);
+            Assert.AreEqual(30, old.Trade.OfferedCount(Coal));
+            Assert.IsNotEmpty(old.ProfileId);
+            Assert.AreEqual(old.ProfileId, Reopen(old).ProfileId, "kept from then on");
+            data.tradePendingWait = null; data.raidHeldGifts = null; data.raidAnsweredGifts = null; data.farmingYieldLeftover = null; data.tradeFinishedIds = null;
+            Assert.IsTrue(GameSession.FromSave(0, data, Database()).Trade.HasPending);
+        }
     }
 }

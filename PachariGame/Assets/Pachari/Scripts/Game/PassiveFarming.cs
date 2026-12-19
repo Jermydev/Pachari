@@ -208,11 +208,15 @@ namespace Pachari.Game
                 int yieldPercent = Math.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
                     (extraYieldBonus?.Invoke("farming") ?? 0), 0, 100);
                 long baseProduce = Math.Max(1, crop.HarvestQuantity) * cycles;
-                long produceAmount = baseProduce + baseProduce * yieldPercent / 100;
+                // Small bonuses on small harvests: the hundredths are kept for the next one, so live play gives as much as time away.
+                yieldLeftover.TryGetValue(crop.Id, out long leftover);
+                long hundredths = baseProduce * yieldPercent + leftover;
+                long produceAmount = baseProduce + hundredths / 100;
                 long seedAmount = seedReturn * cycles;
                 if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
                     continue; // Leave it ready so it automatically resumes when bank space is available.
 
+                yieldLeftover[crop.Id] = hundredths % 100;
                 inventory.Add(crop.ProduceItem.Id, produceAmount);
                 Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
                 // Seeds back, less the ones planted again; only the difference moves.
@@ -247,5 +251,17 @@ namespace Pachari.Game
         }
 
         public IEnumerable<FarmingPlotEntry> AllPlots => plots;
+
+        // Saved, unlike the one of other skills: a harvest takes hours, so the game is often closed in between.
+        private readonly Dictionary<string, long> yieldLeftover = new();
+
+        /// <summary>Hundredths of a crop that have not made a whole one yet, by crop.</summary>
+        public IReadOnlyDictionary<string, long> YieldLeftover => yieldLeftover;
+
+        public void RestoreYieldLeftover(IEnumerable<ItemCountEntry> saved)
+        {
+            foreach (var entry in saved ?? Array.Empty<ItemCountEntry>())
+                if (!string.IsNullOrEmpty(entry.id)) yieldLeftover[entry.id] = Math.Clamp(entry.count, 0, 99);
+        }
     }
 }

@@ -88,13 +88,19 @@ namespace Pachari.Tests
         {
             var net = new Net();
             Talker host = JoinTalker(net, 1), a = JoinTalker(net, 2);
-            a.Chat.Say("one");
-            a.Chat.Say("two");
+            Assert.IsTrue(a.Chat.Say("one"));
+            Assert.IsFalse(a.Chat.Say("two"), "not sent, so the text stays in the box");
             net.Deliver();
             Assert.AreEqual(1, host.Lines.Count);
             Assert.AreEqual("Slow down a little.", a.Notes.Single());
-            host.Chat.Tick(CampChat.MinChatSeconds + 0.1f);
-            a.Chat.Say("three");
+            a.Lobby.SendTo(1, "chat:say|two"); // a modified game
+            net.Deliver();
+            Assert.AreEqual(1, host.Lines.Count);
+            Assert.AreEqual(2, a.Notes.Count);
+            // The second line catches up a little on its way: it still counts.
+            host.Chat.Tick(CampChat.MinChatSeconds - 0.3f);
+            a.Chat.Tick(CampChat.MinChatSeconds + 0.1f);
+            Assert.IsTrue(a.Chat.Say("three"));
             net.Deliver();
             Assert.AreEqual(2, host.Lines.Count);
             // The host is held to it too.
@@ -131,15 +137,41 @@ namespace Pachari.Tests
             Assert.AreEqual(0, b.Reactions.Count);
             Assert.AreEqual(1, host.Reactions.Count);
             b.Chat.SetMuted(2, false);
-            host.Chat.Tick(5); a.Chat.Say("again");
+            host.Chat.Tick(5); a.Chat.Tick(5); a.Chat.Say("again");
             net.Deliver();
             Assert.AreEqual(1, b.Lines.Count);
+            Assert.AreEqual(1, b.Chat.History.Count);
 
             b.Chat.SetMuted(2, true);
+            Assert.AreEqual(0, b.Chat.History.Count, "their earlier lines go too");
             net.Leave(a.Lobby);
-            Assert.IsFalse(b.Chat.IsMuted(2), "a mute does not follow a player who left");
-            net.Leave(b.Lobby);
+            net.Leave(host.Lobby); // b is alone for a moment
+            Assert.IsTrue(b.Chat.IsMuted(2));
+            a = JoinTalker(net, 2);
+            Assert.IsTrue(b.Chat.IsMuted(2), "leaving and coming back does not end it");
+            a.Chat.Say("me again");
+            net.Deliver();
             Assert.AreEqual(0, b.Chat.History.Count);
+            net.Leave(b.Lobby);
+            Assert.IsFalse(b.Chat.IsMuted(2), "it ends with the camp");
+        }
+
+        [Test]
+        public void ALineHidesNothingAndCoversNothing()
+        {
+            Assert.IsNull(CampChat.Clean("\u200B\u200D\u2060\uFEFF\u00AD"), "only invisible characters");
+            Assert.IsNull(CampChat.Clean("\u3164\u2800 \u115F"));
+            Assert.IsNull(CampChat.Clean("\u0301\u0302"), "accents on nothing");
+            Assert.AreEqual("abc", CampChat.Clean("a\u202Eb\u2066c"), "nothing turns the writing direction");
+            Assert.AreEqual("a\u0301\u0301b\u0301", CampChat.Clean("a" + new string('\u0301', 30) + "b\u0301"));
+            string emoji = char.ConvertFromUtf32(0x1F600);
+            Assert.AreEqual("hi " + emoji, CampChat.Clean("hi " + emoji));
+            Assert.AreEqual("ab", CampChat.Clean("a" + emoji[0] + "b" + emoji[1]), "halves of a character");
+            Assert.AreEqual(new string('x', 99), CampChat.Clean(new string('x', 99) + emoji), "never cut in half");
+            foreach (string text in new[] { "caf\u00E9", "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439", "\u3053\u3093\u306B\u3061\u306F", "\u0633\u0644\u0627\u0645", "\u0E17\u0E35\u0E48" })
+                Assert.AreEqual(text, CampChat.Clean(text));
+            string odd = "x\u0301\u0301\u0301 \u200B" + emoji + "\u0301 y";
+            Assert.AreEqual(CampChat.Clean(odd), CampChat.Clean(CampChat.Clean(odd)), "cleaning twice changes nothing");
         }
 
         [Test]
@@ -150,6 +182,7 @@ namespace Pachari.Tests
             for (int i = 0; i < CampChat.HistoryLines + 10; i++)
             {
                 host.Chat.Tick(2f);
+                a.Chat.Tick(2f);
                 a.Chat.Say("line " + i);
                 net.Deliver();
             }

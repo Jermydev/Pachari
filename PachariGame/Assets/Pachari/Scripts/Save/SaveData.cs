@@ -94,6 +94,8 @@ namespace Pachari.Save
         // Supplies this player gave to a camp whose host has not answered yet, and, as host, the last answer to each giver.
         public System.Collections.Generic.List<Pachari.Game.RaidHeldGift> raidHeldGifts = new();
         public System.Collections.Generic.List<Pachari.Game.RaidAnsweredGift> raidAnsweredGifts = new();
+        // As host: the supplies of a raid that was still going on when this was saved. They go back to the camp on loading.
+        public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.

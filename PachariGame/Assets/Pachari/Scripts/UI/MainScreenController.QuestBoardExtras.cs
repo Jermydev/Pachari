@@ -73,7 +73,8 @@ namespace Pachari.UI
 
         private void OnBountiesPaid(int jobs, long gold)
         {
-            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold";
+            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold" +
+                (currentSession?.Bounties.LastPaidItemsWait == true ? ". Your bank is full, so an item waits until there is room" : "");
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
         }

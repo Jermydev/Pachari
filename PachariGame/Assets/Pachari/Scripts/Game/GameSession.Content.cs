@@ -42,7 +42,7 @@ namespace Pachari.Game
             Town.LevelChanged += (_, _) => CountTownLevels();
             Trade.TradeFinished += RecordTrade;
 
-            Bounties = new DailyBounties(Skills, database, Inventory, AddGold);
+            Bounties = new DailyBounties(Skills, database, Inventory, AddGold, (item, count) => Trade.GiveBack(item, count)); // the one list of things that wait for room
             Runner.Completed += Bounties.RecordAction;
             Combat.EnemyDefeated += Bounties.RecordKill;
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
@@ -170,7 +170,7 @@ namespace Pachari.Game
             Stats.Restore(data);
             if (data?.gameStats == null || data.gameStats.Count == 0) SeedKillsFromRecords(); // no counters yet: an older profile
             CountTownLevels();
-            Bounties.Restore(data, DateTime.Now);
+            Bounties.Restore(data, data != null && data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);
             OpenTheHollowThrone();
@@ -216,6 +216,7 @@ namespace Pachari.Game
             report.BountiesFinished.AddRange(jobs);
             report.BountiesPaid = session.Bounties.LastPaidJobs;
             report.BountyGoldPaid = session.Bounties.LastPaidGold;
+            report.BountyItemsWait = session.Bounties.LastPaidItemsWait;
         }
     }
 }
