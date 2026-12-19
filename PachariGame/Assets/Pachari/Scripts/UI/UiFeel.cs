@@ -184,6 +184,12 @@ namespace Pachari.UI
                 ? ClickKind.Close : ClickKind.Button;
         }
 
+        /// <summary>On a cross that throws something away (a goal, an event) instead of only closing a window.</summary>
+        public const string TakesAway = "takes-away";
+
+        /// <summary>What Escape and the B button may press: it closes something that was opened and loses nothing.</summary>
+        public static bool IsWindowClose(Button button) => KindOf(button) == ClickKind.Close && !button.ClassListContains(TakesAway);
+
         // ---- input ------------------------------------------------------------------------------
 
         private void OnMove(PointerMoveEvent evt)

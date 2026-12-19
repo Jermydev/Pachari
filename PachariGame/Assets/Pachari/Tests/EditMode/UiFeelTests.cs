@@ -67,6 +67,18 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void EscapeClosesWindowsButNeverThrowsAGoalOrEventAway()
+        {
+            Assert.IsTrue(UiFeel.IsWindowClose(new Button { text = "Close", name = "raid-result-close" }));
+            Assert.IsTrue(UiFeel.IsWindowClose(new Button { text = "×" }));
+            Assert.IsFalse(UiFeel.IsWindowClose(new Button { text = "Close camp" }));
+            Assert.IsFalse(UiFeel.IsWindowClose(new Button { text = "Give up" }));
+            var goal = new Button { text = "×" };
+            goal.AddToClassList(UiFeel.TakesAway);
+            Assert.IsFalse(UiFeel.IsWindowClose(goal));
+        }
+
+        [Test]
         public void ScreenEffectsTellsWhoeverListensWhenItChanges()
         {
             bool before = GameSettings.ScreenEffects;

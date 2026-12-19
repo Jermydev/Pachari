@@ -46,6 +46,7 @@ namespace Pachari.UI
             eventCardBody.Add(eventCardChoices = EventBox("event-card__choices"));
             eventCardClose = new Button(CloseEventCard) { name = "event-card-close", text = "×" };
             eventCardClose.AddToClassList("event-card__close");
+            eventCardClose.AddToClassList(UiFeel.TakesAway);
             eventCard.Add(eventCardHead);
             eventCard.Add(eventCardBody);
             eventCard.Add(eventCardClose);

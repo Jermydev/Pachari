@@ -7704,7 +7704,7 @@
 .raid-card:hover { background-color: rgb(40, 42, 44); }
 .raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
 .raid-card--won { border-bottom-color: rgb(146, 208, 120); }
-.raid-card__picture { width: 84px; height: 84px; flex-shrink: 0; margin-right: 10px; }
+.raid-card__picture { width: 70px; height: 84px; flex-shrink: 0; margin-right: 10px; }
 .raid-card__body { flex-grow: 1; flex-shrink: 1; }
 .raid-card__name { margin: 0; padding: 0; font-size: 18px; white-space: normal; -unity-font-style: bold; color: rgb(239, 226, 194); }
 .raid-card__level { margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(170, 174, 186); }
@@ -8017,7 +8017,7 @@
 .combat-equipment-slots { margin-left: 0; margin-right: 0; }
 .combat-equipment-slot, .combat-equipment-spacer { height: 97px; width: 32.6%; max-width: 32.6%; }
 .combat-equipment-slot__name, .combat-equipment-slot__item { left: 0; right: 0; }
-.combat-equipment-slot__item { height: 32px; white-space: normal; -unity-text-align: upper-center; }
+.combat-equipment-slot__item { height: 32px; white-space: pre; -unity-text-align: upper-center; }
 .combat-equipment-slot__item--short { display: none; }
 .combat-equipment-slots--compact .combat-equipment-slot__item { display: none; }
 .combat-equipment-slots--compact .combat-equipment-slot__item--short { display: flex; white-space: nowrap; }

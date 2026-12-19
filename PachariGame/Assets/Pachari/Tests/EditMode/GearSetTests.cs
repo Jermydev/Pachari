@@ -267,8 +267,8 @@ namespace Pachari.Tests
             Assert.IsTrue(IsOn(elsewhere, 0) && IsOn(elsewhere, 1), "both are worn");
         }
 
-        [TestCase("Silver Sword", "Silver Sword", "Silver")]
-        [TestCase("Thunderbird Leather Helmet", "Thunderbird Helmet", "Thunderbird")]
+        [TestCase("Silver Sword", "Silver\nSword", "Silver")]
+        [TestCase("Thunderbird Leather Helmet", "Thunderbird\nHelmet", "Thunderbird")]
         [TestCase("Moonfang", "Moonfang", "Moonfang")]
         public void GearNamesFitTheirSlot(string name, string twoLines, string oneLine)
         {

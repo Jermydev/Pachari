@@ -98,6 +98,7 @@ namespace Pachari.UI
                     eta.AddToClassList("goal-box__eta");
                     var drop = new Button(() => pins.Unpin(goal)) { text = "×", tooltip = "Take this goal off" };
                     drop.AddToClassList("goal-box__drop");
+                    drop.AddToClassList(UiFeel.TakesAway);
                     row.Add(fill);
                     row.Add(title);
                     row.Add(eta);

@@ -756,7 +756,7 @@ namespace Pachari.UI
                 var slotName = new Label(slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : SlotItemName(item.DisplayName, false)
+                    ? slot == EquipmentSlot.Potion ? $"{count:N0}\nin bank" : slot == EquipmentSlot.Ammo ? $"{count:N0}\nleft" : SlotItemName(item.DisplayName, false)
                     : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
@@ -764,7 +764,7 @@ namespace Pachari.UI
                 button.Add(itemName);
                 // Two lines hold the name. Where there is room for one only, its first word says enough: the slot is named above it.
                 bool isCount = slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo;
-                var shortName = new Label(item != null && !isCount ? SlotItemName(item.DisplayName, true) : itemName.text);
+                var shortName = new Label(item != null && !isCount ? SlotItemName(item.DisplayName, true) : item != null ? $"{count:N0}" : itemName.text);
                 shortName.AddToClassList("combat-equipment-slot__item");
                 shortName.AddToClassList("combat-equipment-slot__item--short");
                 button.Add(shortName);
@@ -777,11 +777,11 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>A gear name that fits its slot: the first and last word, or only the first. The whole name shows on hover.</summary>
+        /// <summary>A gear name that fits its slot: the first and last word on a line each, or only the first. The whole name shows on hover.</summary>
         public static string SlotItemName(string name, bool oneWord)
         {
             var words = name.Split(' ');
-            return words.Length == 1 || oneWord ? words[0] : $"{words[0]} {words[^1]}";
+            return words.Length == 1 || oneWord ? words[0] : $"{words[0]}\n{words[^1]}";
         }
 
         private void RefreshEnemyDetails(CombatEnemyDefinition enemy)

@@ -105,6 +105,7 @@ namespace Pachari.UI
             row.Add(time);
             var remove = new Button(() => RemoveNotification(entry, row)) { text = "×", tooltip = "Remove this one" };
             remove.AddToClassList("notification-row__remove");
+            remove.AddToClassList(UiFeel.TakesAway);
             row.Add(remove);
             return row;
         }
