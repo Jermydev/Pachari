@@ -305,14 +305,15 @@ namespace Pachari.Game
 
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId);
+            + Tools.XpBonusFor(skillId) + Companions.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
             + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
-            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId);
+            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId)
+            + Companions.SpeedBonusFor(skillId);
 
         /// <summary>Moves the surge on; in a farming surge the planted crops grow faster for exactly as long as it runs.</summary>
         public void TickSkillEvents(float deltaSeconds, string activeSkillId)
@@ -343,6 +344,7 @@ namespace Pachari.Game
             void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
             Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
+            Add("Companion", Companions.XpBonusFor(skillId));
             Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
@@ -356,6 +358,7 @@ namespace Pachari.Game
             var sources = new List<string>();
             if (skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) && mastery.speed > 0) sources.Add("Mastery");
             if (Tools.SpeedBonusFor(skillId) > 0) sources.Add("tool upgrades");
+            if (Companions.SpeedBonusFor(skillId) > 0) sources.Add("companion");
             if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
             if (FoodActionSpeedBonusPercent(skillId) > 0) sources.Add("meal");
             if (SkillEvents.SpeedBonusFor(skillId) > 0) sources.Add("surge");

@@ -44,7 +44,8 @@ namespace Pachari.UI
             session.Bounties.Changed += OnContentChanged;
             session.Bounties.Finished += OnBountyFinished;
             boardTabsBound = true;
-            BindCompanionsAndAchievements(session);
+            BindCompanions(session);
+            BindAchievements(session);
         }
 
         private void UnbindContent()
@@ -52,7 +53,8 @@ namespace Pachari.UI
             if (!boardTabsBound || currentSession == null) return;
             currentSession.Bounties.Changed -= OnContentChanged;
             currentSession.Bounties.Finished -= OnBountyFinished;
-            UnbindCompanionsAndAchievements();
+            UnbindCompanions();
+            UnbindAchievements();
             boardTabsBound = false;
         }
 
@@ -107,6 +109,45 @@ namespace Pachari.UI
             var label = new Label(text);
             foreach (string name in classes) label.AddToClassList(name);
             return label;
+        }
+
+        // Toasts -----------------------------------------------------------------------------------
+
+        private VisualElement contentToastStack;
+
+        /// <summary>A card that slides in at the top right for a few seconds: a pet found, an achievement done.</summary>
+        private void ShowContentToast(Texture2D picture, string title, string text, Action onClick)
+        {
+            var host = boardTabsRoot;
+            if (host == null) return;
+            if (contentToastStack == null || contentToastStack.parent != host)
+            {
+                contentToastStack = Div("content-toast-stack");
+                contentToastStack.pickingMode = PickingMode.Ignore;
+                host.Add(contentToastStack);
+            }
+            var toast = Div("content-toast");
+            if (picture != null)
+            {
+                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("content-toast__icon");
+                toast.Add(icon);
+            }
+            var body = Div("content-toast__body");
+            body.Add(Words(title, "content-toast__title"));
+            body.Add(Words(text, "content-toast__text"));
+            toast.Add(body);
+            toast.RegisterCallback<ClickEvent>(_ => { toast.RemoveFromHierarchy(); onClick?.Invoke(); });
+            while (contentToastStack.childCount >= 3) contentToastStack[0].RemoveFromHierarchy();
+            contentToastStack.Add(toast);
+            toast.schedule.Execute(() => toast.AddToClassList("content-toast--shown")).StartingIn(30);
+            toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(9000);
+        }
+
+        private void OpenBoardTab(BoardTab tab)
+        {
+            ShowQuests();
+            SetBoardTab(tab);
         }
 
         // Daily bounties ---------------------------------------------------------------------------

@@ -16,6 +16,8 @@ namespace Pachari.Game
         public GameStats Stats { get; } = new();
         /// <summary>Today's three small jobs.</summary>
         public DailyBounties Bounties { get; private set; }
+        /// <summary>Rare pets found while training, and the one chosen.</summary>
+        public Companions Companions { get; set; } // settable so tests can give it known dice
 
         private HashSet<string> bossIds;
 
@@ -40,6 +42,16 @@ namespace Pachari.Game
             Combat.EnemyDefeated += Bounties.RecordKill;
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
             Bounties.Tick(DateTime.Now);
+
+            Companions = new Companions(Skills);
+            Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
+            Combat.EnemyDefeated += _ => Companions.Defeat(Combat.ActiveSkillId);
+            // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
+            Farming.Harvested += (itemId, _) =>
+            {
+                var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == itemId);
+                if (crop != null) Companions.Work("farming", crop.GrowthHours * 3600.0 / Math.Max(1, Farming.UnlockedPlotCount));
+            };
         }
 
         /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>
@@ -61,12 +73,14 @@ namespace Pachari.Game
         {
             Stats.Restore(data);
             Bounties.Restore(data, DateTime.Now);
+            Companions.Restore(data);
         }
 
         private void SaveContent(SaveData data)
         {
             Stats.Save(data);
             Bounties.Save(data);
+            Companions.Save(data);
         }
     }
 }

@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>A rare pet that can turn up while training one skill.</summary>
+    public sealed class Companion
+    {
+        public string Id { get; }
+        public string SkillId { get; }
+        public string Name { get; }
+        public string Kind { get; }
+        public string Blurb { get; }
+        /// <summary>The body colour of its placeholder picture, as red, green and blue from 0 to 255.</summary>
+        public (byte r, byte g, byte b) Colour { get; }
+        /// <summary>Which little animal shape the placeholder picture draws.</summary>
+        public int Shape { get; }
+
+        public Companion(string skillId, string name, string kind, string blurb, (byte, byte, byte) colour, int shape)
+        { Id = "pet." + skillId; SkillId = skillId; Name = name; Kind = kind; Blurb = blurb; Colour = colour; Shape = shape; }
+    }
+
+    public static class CompanionCatalog
+    {
+        /// <summary>One for each gathering and crafting skill, one for farming, and one for each fighting style.</summary>
+        public static readonly IReadOnlyList<Companion> All = new[]
+        {
+            new Companion("woodcutting", "Splinter", "woodpecker", "Taps along on the best trees.", (176, 120, 70), 2),
+            new Companion("mining", "Pebble", "rock mole", "Digs a little ahead of the pick.", (128, 124, 130), 0),
+            new Companion("fishing", "Brine", "otter", "Always knows where the fish are.", (96, 128, 150), 3),
+            new Companion("herbalism", "Moss", "dew frog", "Finds the plants with the most dew on them.", (96, 156, 92), 0),
+            new Companion("hunting", "Dusk", "fox kit", "Keeps very still before a hunt.", (204, 120, 60), 1),
+            new Companion("smithing", "Cinder", "forge newt", "Naps in the warm ash of the forge.", (212, 84, 52), 3),
+            new Companion("cooking", "Crumb", "kitchen mouse", "Tastes everything first.", (190, 170, 140), 0),
+            new Companion("woodworking", "Dowel", "beaver", "Gnaws the spare offcuts.", (140, 96, 62), 4),
+            new Companion("alchemy", "Fizz", "potion sprite", "Bubbles when a brew is going well.", (150, 98, 200), 0),
+            new Companion("leatherworking", "Stitch", "tabby cat", "Sits on the finished work.", (170, 140, 100), 1),
+            new Companion("weaving", "Thread", "spiderling", "Spins its own little loops.", (92, 92, 120), 4),
+            new Companion("farming", "Furrow", "hedgehog", "Rolls through the rows at dawn.", (150, 120, 84), 4),
+            new Companion("melee", "Fang", "wolf pup", "Growls at anything bigger than itself.", (120, 124, 136), 1),
+            new Companion("ranged", "Quill", "hawk chick", "Spots the target before you do.", (180, 150, 90), 2),
+            new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell.", (110, 130, 214), 2),
+        };
+
+        public static Companion Find(string id) => id == null ? null : All.FirstOrDefault(c => c.Id == id);
+        public static Companion ForSkill(string skillId) => skillId == null ? null : All.FirstOrDefault(c => c.SkillId == skillId);
+    }
+
+    /// <summary>
+    /// Companions: while a skill is trained a small chance comes up now and then (offline too) that a rare pet joins.
+    /// The chance is worked out per second of work and rises with the skill's level, so a skill trained from the
+    /// start finds its pet after roughly 40 to 80 hours. One companion at a time is chosen: it gives its own skill
+    /// <see cref="XpPercent"/>% more XP and <see cref="SpeedPercent"/>% more speed. Collecting all of them is the long goal.
+    /// </summary>
+    public sealed class Companions
+    {
+        public const int XpPercent = 2;
+        public const int SpeedPercent = 1;
+        /// <summary>The chance of a find in an hour of work at level 1; it grows by this much again every 40 levels.</summary>
+        public const double PerHourAtLevelOne = 1.0 / 150;
+        public const double LevelsPerDoubling = 40;
+        /// <summary>Seconds of work one defeat counts for. Fights vary a lot, so a defeat stands for a steady amount.</summary>
+        public const double SecondsPerDefeat = 18;
+        /// <summary>Crops level slowly in the background, so a farming hour counts for more than another skill's.</summary>
+        public const double FarmingWorkMultiplier = 1.6;
+
+        private readonly PlayerSkills skills;
+        private readonly Func<double> roll;
+        private readonly HashSet<string> found = new(StringComparer.Ordinal);
+
+        public string ActiveId { get; private set; } = "";
+        public int FoundCount => found.Count;
+        public IReadOnlyCollection<string> FoundIds => found;
+
+        public event Action Changed;
+        /// <summary>A pet has just joined.</summary>
+        public event Action<Companion> Found;
+
+        public Companions(PlayerSkills skills, Func<double> roll = null)
+        {
+            this.skills = skills;
+            var random = new System.Random();
+            this.roll = roll ?? random.NextDouble;
+        }
+
+        public bool Has(string id) => id != null && found.Contains(id);
+        public Companion Active => CompanionCatalog.Find(ActiveId);
+
+        /// <summary>The chance per hour of work at a level.</summary>
+        public static double ChancePerHour(int level) => PerHourAtLevelOne * (1 + (Math.Max(1, level) - 1) / LevelsPerDoubling);
+
+        /// <summary>The chance that this many seconds of work turn up the pet.</summary>
+        public static double ChanceFor(int level, double seconds) =>
+            seconds <= 0 ? 0 : 1 - Math.Pow(1 - ChancePerHour(level) / 3600.0, seconds);
+
+        /// <summary>Seconds of work in a skill: gathering, crafting, or crops left growing (plot-seconds shared across the plots).</summary>
+        public void Work(string skillId, double seconds)
+        {
+            var pet = CompanionCatalog.ForSkill(skillId);
+            if (pet == null || found.Contains(pet.Id) || seconds <= 0) return;
+            if (skillId == "farming") seconds *= FarmingWorkMultiplier;
+            if (roll() < ChanceFor(skills.GetLevel(skillId), seconds)) Add(pet);
+        }
+
+        /// <summary>One defeat while fighting in a style (melee, ranged or magic).</summary>
+        public void Defeat(string style) => Work(style, SecondsPerDefeat);
+
+        public bool TryChoose(string id)
+        {
+            if (!found.Contains(id ?? "") || ActiveId == id) return false;
+            ActiveId = id;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Sends the companion home: none is chosen.</summary>
+        public void Dismiss()
+        {
+            if (ActiveId == "") return;
+            ActiveId = "";
+            Changed?.Invoke();
+        }
+
+        public int XpBonusFor(string skillId) => Active != null && Active.SkillId == skillId ? XpPercent : 0;
+        public int SpeedBonusFor(string skillId) => Active != null && Active.SkillId == skillId ? SpeedPercent : 0;
+
+        /// <summary>Gives a pet directly (a test or an event).</summary>
+        public void Add(Companion pet)
+        {
+            if (pet == null || !found.Add(pet.Id)) return;
+            if (ActiveId == "") ActiveId = pet.Id;
+            Found?.Invoke(pet);
+            Changed?.Invoke();
+        }
+
+        public void Save(SaveData data)
+        {
+            data.companionsFound = found.ToList();
+            data.companionActive = ActiveId;
+        }
+
+        public void Restore(SaveData data)
+        {
+            found.Clear();
+            ActiveId = "";
+            if (data?.companionsFound == null) return;
+            foreach (string id in data.companionsFound)
+                if (CompanionCatalog.Find(id) != null) found.Add(id);
+            if (found.Contains(data.companionActive ?? "")) ActiveId = data.companionActive;
+        }
+    }
+}
