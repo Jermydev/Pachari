@@ -447,6 +447,8 @@ namespace Pachari.Game
                     AddVisual(used, null, "Any skill", "Worn in any skill's equipment.");
                 if (item.HealingAmount > 0)
                     AddVisual(used, combatIcon, "Combat", $"Eaten in combat · heals {item.HealingAmount} HP.");
+                if (RaidCatalog.ForShard(item.Id) is { } raid)
+                    AddVisual(used, combatIcon, "Raid gear", $"{RaidCatalog.ShardsForGear} make a piece of {raid.Name}'s gear. Select them in the bank.");
                 if (item.HasSkillBuff && database.Get(item.SkillBuffSkillId) is { } boosted)
                     AddVisual(used, boosted.Icon, boosted.DisplayName, $"Boosts {boosted.DisplayName} for {item.SkillBuffDurationSeconds / 60} min.");
                 foreach (var skill in database.Skills.Where(skill => skill != null))
