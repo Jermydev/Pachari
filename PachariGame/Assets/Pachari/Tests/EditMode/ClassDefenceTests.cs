@@ -49,7 +49,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             foreach (var (style, of, first, last) in new (string, Func<ItemDefinition, int>, int, int)[]
-                     { ("melee", ClassDefence.BlockOf, 16, 35), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 2, 15) })
+                     { ("melee", ClassDefence.BlockOf, 20, 41), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 2, 15) })
             {
                 var sums = Levels.Select(level => Set(db, style, level).Sum(of)).ToList();
                 Assert.AreEqual((first, last), (sums[0], sums[^1]), style);

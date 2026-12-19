@@ -742,13 +742,13 @@ namespace Pachari.Game
 
         /// <summary>
         /// Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it. Up to
-        /// level 50 that is 28% less for archers and 25% for mages, then it shrinks to 16% and 22% at level 95. It stays
+        /// level 50 that is 28% less for archers and 25% for mages, then it shrinks to 18% and 22% at level 95. It stays
         /// well below what metal, a shield and blocking do for a knight.
         /// </summary>
         public static float DistanceFactor(string styleId, int enemyLevel)
         {
             float high = Mathf.InverseLerp(50, 95, enemyLevel);
-            return styleId == "ranged" ? Mathf.Lerp(.72f, .84f, high) : styleId == "magic" ? Mathf.Lerp(.75f, .78f, high) : 1f;
+            return styleId == "ranged" ? Mathf.Lerp(.72f, .82f, high) : styleId == "magic" ? Mathf.Lerp(.75f, .78f, high) : 1f;
         }
 
         private static float ArmourMultiplier(float guard, int attackerLevel)

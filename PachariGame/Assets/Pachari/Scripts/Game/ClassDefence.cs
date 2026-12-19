@@ -10,7 +10,7 @@ namespace Pachari.Game
     /// </summary>
     public static class ClassDefence
     {
-        /// <summary>Everyone in metal can parry a little; Defence and the gear do the rest.</summary>
+        /// <summary>Every knight can parry a little; metal and the shield do the rest.</summary>
         public const int BaseBlock = 5, MostBlock = 65, MostEvasion = 45;
         /// <summary>What the Guard (or Ward) stance adds to the class's own way of staying alive.</summary>
         public const int StanceBlock = 10, StanceEvasion = 5, StanceBarrier = 3;
@@ -23,18 +23,20 @@ namespace Pachari.Game
         // The Defence levels of the eleven armour sets are 1, 10, 20 ... 90 and 95.
         private static int Tier(int level) => level >= 95 ? 10 : Math.Clamp(level / 10, 0, 9);
 
-        // Steep at first, so that metal is worth it from the first copper set on, and then a little more with every metal.
-        private static readonly int[] MetalBlock = { 16, 22, 27, 30, 31, 32, 33, 33, 34, 34, 35 };
+        // Steep up to steel, so that a knight is the sturdy one from the first copper set on. After steel the defence of the
+        // metal grows most, and block only a little.
+        private static readonly int[] MetalBlock = { 20, 28, 32, 40, 40, 40, 41, 41, 41, 41, 41 };
+        private static readonly int[] LeatherEvasion = { 5, 8, 12, 16, 20, 24, 27, 30, 32, 34, 35 };
         private static readonly int[] ClothBarrier = { 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15 };
 
         /// <summary>What a full set of this tier gives, in percent.</summary>
         public static int SetBlock(int level) => MetalBlock[Tier(level)];
-        public static int SetEvasion(int level) => 5 + 3 * Tier(level);
+        public static int SetEvasion(int level) => LeatherEvasion[Tier(level)];
         public static int SetBarrier(int level) => ClothBarrier[Tier(level)];
 
         /// <summary>Extra chance to block a hit, in percent: metal armour and shields.</summary>
         public static int BlockOf(ItemDefinition item) =>
-            item == null ? 0 : item.IsShield ? 8 + Tier(item.RequiredSkillLevel) / 2
+            item == null ? 0 : item.IsShield ? 11 + Tier(item.RequiredSkillLevel) / 6
             : item.ArmourStyle == "melee" ? Part(SetBlock(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>Chance to dodge a hit, in percent: leather armour.</summary>

@@ -23,7 +23,7 @@ namespace Pachari.Game
         public int BlockChanceFor(string style)
         {
             if (ValidStyle(style) != "melee") return 0;
-            int chance = ClassDefence.BaseBlock + skills.GetLevel("defence") / 20 + WornPercent("melee", ClassDefence.BlockOf)
+            int chance = ClassDefence.BaseBlock + WornPercent("melee", ClassDefence.BlockOf)
                 + (UsesShield(style) ? ClassDefence.BlockOf(EquippedShield) : 0) + (IsGuarded("melee") ? ClassDefence.StanceBlock : 0);
             return Mathf.Clamp(chance, ClassDefence.BaseBlock, ClassDefence.MostBlock);
         }
