@@ -91,6 +91,7 @@ namespace Pachari.Game
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
+            Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.Harvested += Quests.RecordItemProduced;
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
             {

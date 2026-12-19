@@ -612,7 +612,7 @@ namespace Pachari.UI
             autoSellButton.EnableInClassList("bank__mark-button--on", auto);
             autoSellButton.EnableInClassList("bank__sell-button--confirm", autoSellArmedFor == selectedItemId);
             autoSellButton.text = auto ? "Stop selling automatically"
-                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {item.BaseValue:N0} gold each"
+                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {SoldFor(1, item.BaseValue):N0} gold each"
                 : "Sell automatically";
         }
 
