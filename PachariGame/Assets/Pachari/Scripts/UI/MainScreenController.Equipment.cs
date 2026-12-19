@@ -146,6 +146,17 @@ namespace Pachari.UI
             element.RegisterCallback<MouseMoveEvent>(_ => Show());
         }
 
+        // Extra lines the item tooltip shows for one anchor, such as where a recipe's XP boost comes from.
+        private readonly Dictionary<VisualElement, string> tooltipNotes = new();
+
+        private void SetTooltipNote(VisualElement anchor, string note)
+        {
+            if (anchor == null) return;
+            if (string.IsNullOrEmpty(note)) tooltipNotes.Remove(anchor);
+            else tooltipNotes[anchor] = note;
+            if (tooltipNotes.Count > 200) foreach (var gone in tooltipNotes.Keys.Where(k => k.panel == null).ToList()) tooltipNotes.Remove(gone); // rebuilt cards leave old keys behind
+        }
+
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
         {
             if (item == null || anchor == null || equipmentTooltip == null)
@@ -171,6 +182,7 @@ namespace Pachari.UI
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
                 AddEquipmentTooltipStat("Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
+            if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());

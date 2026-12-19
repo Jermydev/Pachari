@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.UI;
+
+namespace Pachari.Tests
+{
+    /// <summary>The wording and numbers that the screens show: the skill goal and where an XP boost comes from.</summary>
+    public class ScreenTextTests
+    {
+        [Test]
+        public void AGoalStillAheadStaysAndOnePassedMovesOnByTen()
+        {
+            Assert.AreEqual(30, ForecastGoal.Next(30, 12));
+            Assert.AreEqual(20, ForecastGoal.Next(20, 20), "Exactly on the goal keeps showing it as reached");
+            Assert.AreEqual(31, ForecastGoal.Next(11, 21), "Level 21 is past a goal of 11");
+            Assert.AreEqual(99, ForecastGoal.Next(80, 95), "Never past the top level");
+            Assert.AreEqual(12, ForecastGoal.Next(0, 2));
+        }
+
+        [Test]
+        public void OpeningTheScreenMovesAMetGoalOn()
+        {
+            Assert.AreEqual(30, ForecastGoal.NextOnOpen(20, 20));
+            Assert.AreEqual(30, ForecastGoal.NextOnOpen(11, 20));
+            Assert.AreEqual(40, ForecastGoal.NextOnOpen(40, 20));
+        }
+
+        [Test]
+        public void AMaxedSkillSaysMasteredAndNeverReached11()
+        {
+            Assert.AreEqual(99, ForecastGoal.Next(11, 99));
+            StringAssert.StartsWith("Mastered", ForecastGoal.DoneText(99, 11, 0));
+            Assert.AreEqual("Level 20 reached", ForecastGoal.DoneText(20, 20, 0));
+            Assert.IsNull(ForecastGoal.DoneText(20, 30, 5000));
+        }
+
+        [Test]
+        public void XpBoostNamesItsSources()
+        {
+            var sources = new List<(string, int)> { ("Gear", 3), ("Mastery", 6), ("Meal", 0) };
+            Assert.AreEqual("Gear +3%, Mastery +6%", XpBonusText.Parts(sources));
+            Assert.AreEqual("Base 19 XP. Boosted to 21 XP by: Gear +3%, Mastery +6%.", XpBonusText.Tooltip(19, 21, sources));
+        }
+
+        [Test]
+        public void NoBoostMeansNoNote()
+        {
+            Assert.AreEqual("", XpBonusText.Tooltip(19, 19, new List<(string, int)> { ("Gear", 3) }));
+            Assert.AreEqual("", XpBonusText.Tooltip(19, 19, null));
+            Assert.AreEqual("", XpBonusText.Parts(null));
+        }
+    }
+}
