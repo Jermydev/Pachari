@@ -202,8 +202,21 @@ namespace Pachari.Game
         };
 
         /// <summary>How hard the boss hits now, as a multiple of the start of the fight. The giant never tires or rages.</summary>
-        public static double BlowStrength(RaidBoss boss, RaidTemper temper, double elapsedSeconds) =>
-            boss.IsGiant || boss.IsDungeon ? 1 : (1 + RagePerMinute * Math.Max(0, elapsedSeconds) / 60) * (temper == RaidTemper.Furious ? 1 + TemperStrength : 1);
+        public static double BlowStrength(RaidBoss boss, RaidTemper temper, double elapsedSeconds, int players = 1) =>
+            boss.IsDungeon ? 1 + (players > 1 ? DungeonBlowPerPlayer * players : 0) : boss.IsGiant ? 1 : (1 + RagePerMinute * Math.Max(0, elapsedSeconds) / 60) * (temper == RaidTemper.Furious ? 1 + TemperStrength : 1);
+
+        /// <summary>
+        /// When someone falls in a dungeon, the others hit as much harder as it takes to do that part too. So a group is never
+        /// slower than one player, and one early fall doesn't lose the fight for everyone.
+        /// </summary>
+        public static double DungeonPush(int players, int standing) => (double)players / Math.Clamp(standing, 1, Math.Max(1, players));
+
+        /// <summary>
+        /// The enemies of a dungeon hit a group this much harder for each of its players. That makes up for the help above:
+        /// without it four would win about three times as often as one player in the hardest dungeon.
+        /// </summary>
+        public const double DungeonBlowPerPlayer = .01;
+
 
         public static string StyleOf(CombatDamageType type) => type == Magic ? "magic" : type == Ranged ? "ranged" : "melee";
     }

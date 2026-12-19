@@ -326,6 +326,24 @@ namespace Pachari.Editor
             });
         }
 
+        /// <summary>The guard of every piece of metal armour, by the metal's place in GearTiers.</summary>
+        private static int PlateGuard(int index) => 1 + index * 4;
+
+        // Leather and cloth guard per piece, as a share of the metal armour of the same level. The shares are what the
+        // level 20 and 30 sets had all along, so the early sets are the same and the later ones now keep up with metal.
+        private const float LeatherGuardShare = .7f, ClothGuardShare = .55f;
+
+        /// <summary>
+        /// The guard of a leather or cloth piece: its share of the metal piece of that level, but never less than
+        /// <paramref name="early"/>, the old slow curve that still sets the first two sets. The chest piece has one more.
+        /// </summary>
+        private static int LightGuard(int level, float share, int early, EquipmentSlot slot)
+        {
+            string metal = ArmourTiers.First(t => t.level == level).metal;
+            int plate = PlateGuard(Array.FindIndex(GearTiers, t => t.name == metal));
+            return Mathf.Max(early, Mathf.RoundToInt(plate * share)) + (slot == EquipmentSlot.Chest ? 1 : 0);
+        }
+
         private static void BuildSmithingGear(SkillDefinition smith,
             GearFactory gear, ItemFactory item, CraftAction action, IngredientFactory need)
         {
@@ -333,7 +351,7 @@ namespace Pachari.Editor
             {
                 int index = Array.IndexOf(GearTiers, tier);
                 int power = 2 + index * 3;
-                int guard = 1 + index * 4;
+                int guard = PlateGuard(index);
                 string material = tier.name.ToLowerInvariant();
                 string barId = tier.barId;
                 int armourLevel = ArmourTiers.FirstOrDefault(t => t.metal == tier.name).level;

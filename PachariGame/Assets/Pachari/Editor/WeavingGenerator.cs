@@ -116,7 +116,7 @@ namespace Pachari.Editor
                 string id = ClothArmourId(fabric, piece), name = $"{fabric} {piece}";
                 bool robe = slot == EquipmentSlot.Chest;
                 // The lightest armour: less guard than leather, but its power strengthens spells.
-                int guard = 1 + Mathf.RoundToInt(tier * 1.4f) + (robe ? 1 : 0);
+                int guard = LightGuard(armourLevel, ClothGuardShare, 1 + Mathf.RoundToInt(tier * 1.4f), slot);
                 int power = 1 + Mathf.RoundToInt(tier * .9f) + (robe ? 1 : 0);
                 int value = 6 + Mathf.RoundToInt(tier * 8) + cloth * 2;
                 var armour = GetGear(id, name, "defence", slot, 2 + armourLevel / 20, 1 + armourLevel / 30, 0, value, itemIndex);
