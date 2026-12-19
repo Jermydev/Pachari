@@ -203,7 +203,7 @@ namespace Pachari.UI
             string count = wave.Count > 1 ? $"{enemies} × " : "";
             fightBoss.text = $"{dungeon.Name} · Wave {fight.phase + 1} of {dungeon.Phases}: {count}{wave.Enemy.DisplayName}";
             double elapsed = raids.FightElapsed;
-            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0}" : Clock(elapsed);
+            fightClock.text = elapsed < 0 ? $"Starts in {Math.Ceiling(-elapsed):0} s" : Clock(elapsed);
             fightHealth.text = $"{left:N0} / {full:N0}";
             SetBar(fightFill, full > 0 ? left / full : 0);
             fightTemper.text = "";
