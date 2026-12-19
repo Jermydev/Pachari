@@ -94,7 +94,12 @@ namespace Pachari.UI
                 card.Root.Add(card.ProgressTrack);
                 card.Root.Add(card.Status);
                 card.Root.Add(card.Supplies);
+                card.Replant = new Toggle("Replant by itself");
+                card.Replant.tooltip = "After each harvest this plot plants the same crop again, as long as there are seeds. Switch it off to leave the plot empty after the next harvest.";
+                card.Replant.AddToClassList("farm-plot__replant");
+                card.Replant.RegisterValueChangedCallback(e => farming?.SetReplant(plotIndex, e.newValue));
                 card.Root.Add(card.Crop);
+                card.Root.Add(card.Replant);
                 card.Root.Add(card.Plant);
                 farmingPlotList.Add(card.Root);
                 farmPlotCards[i] = card;
@@ -149,13 +154,18 @@ namespace Pachari.UI
                 if (!cropOptions.SequenceEqual(card.Crop.choices))
                 {
                     card.Crop.choices = new List<string>(cropOptions);
-                    card.Crop.index = 0;
+                    // Starts on the best crop there are seeds for.
+                    card.Crop.index = PassiveFarming.BestCropIndex(crops, c => inventory.Count(c.SeedItem.Id));
                 }
 
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
-                card.ArtName.text = !unlocked ? "A field for later" : crop?.DisplayName ?? "Choose a crop";
-                card.ArtImage.image = unlocked ? crop?.ProduceItem?.Icon : null;
-                card.ArtImage.userData = unlocked ? crop?.ProduceItem : null;
+                // An empty plot is bare soil: no crop picture, so it never looks like Wheat is growing.
+                card.Root.EnableInClassList("farm-plot--empty", unlocked && !planted);
+                card.ArtName.text = !unlocked ? "A field for later" : planted ? crop?.DisplayName ?? "Growing" : "Bare soil";
+                card.ArtImage.image = unlocked && planted ? crop?.ProduceItem?.Icon : null;
+                card.ArtImage.userData = unlocked && planted ? crop?.ProduceItem : null;
+                card.Replant.SetValueWithoutNotify(farming.ReplantOn(index));
+                card.Replant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
                 card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : growthRate > 1 ? $"SURGE · GROWING {growthRate:0.0#}x AS FAST" : "GROWING IN THE FIELD" : "SOIL READY";

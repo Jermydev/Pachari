@@ -198,6 +198,7 @@ namespace Pachari.UI
             public Image ArtImage;
             public Label State;
             public Label ArtName;
+            public Toggle Replant;
             public Label GrowthCaption;
             public Label GrowthTime;
             public Label Heading;
