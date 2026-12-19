@@ -52,6 +52,7 @@ namespace Pachari.UI
                 return key.Append(slotsAskedOn).ToString();
             }
             key.Append('/').Append(upgradeSkillId).Append('/').Append(currentSession.Tools.OwnedCount).Append('/').Append(currentSession.Tools.PotionLimitLess);
+            key.Append(GoldUsesKey(GoldUses.For(currentSession, database)));
             foreach (var upgrade in ToolUpgrades.All(database))
             {
                 if (currentSession.Tools.Owns(upgrade.Id)) continue;

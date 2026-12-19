@@ -100,6 +100,7 @@ namespace Pachari.Editor
             }
             Bundle("trail_archer", "chicken_feather", 32, 4, 9);
             Bundle("thorn_boar", "chicken_leather", 24, 2, 4);
+            Bundle("moss_beetle", "slime_core", 35, 1, 1); // four skills' first tool upgrades ask for it
             Bundle("iron_hound", "copper_ore", 30, 3, 7);
             Bundle("boglurker", "chamomile", 25, 3, 6);
             Bundle("crystal_golem", "coal", 36, 4, 9);

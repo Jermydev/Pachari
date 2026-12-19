@@ -440,6 +440,7 @@ namespace Pachari.UI
                 SetUpDebugTools(root);
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
+                SetUpNextSteps(root);
                 SetupHeader(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
@@ -1006,7 +1007,7 @@ namespace Pachari.UI
 
         private VisualElement CreateShopRow()
         {
-            shopRow = CreateNavRow("S", "badge--shop", "Shop", shopIcon, out _);
+            shopRow = CreateNavRow("S", "badge--shop", "Shop", shopIcon, out shopRowCount);
             shopRow.AddToClassList("nav-half");
             shopRow.RegisterCallback<ClickEvent>(_ => ShowShop());
             return shopRow;
@@ -1016,9 +1017,10 @@ namespace Pachari.UI
         {
             if (questRowCount == null || currentSession == null) return;
             int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
-            // Only quests that can be turned in are worth a line under the icon, in gold.
-            questRowCount.text = ready > 0 ? $"{ready} ready" : "";
-            questRowCount.EnableInClassList("nav-tile__count--ready", ready > 0);
+            // Only quests that can be turned in or taken are worth a line under the icon, in gold.
+            int open = ready > 0 ? 0 : currentSession.Quests.GetActiveOrAvailable().Count(q => currentSession.Quests.GetProgress(q.Id) == null && currentSession.Quests.IsUnlocked(q));
+            questRowCount.text = ready > 0 ? $"{ready} ready" : open > 0 ? $"{open} new" : "";
+            questRowCount.EnableInClassList("nav-tile__count--ready", ready > 0 || open > 0);
         }
 
         private void RefreshBankRow()

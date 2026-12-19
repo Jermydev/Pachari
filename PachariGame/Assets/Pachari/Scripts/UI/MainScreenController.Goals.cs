@@ -73,13 +73,15 @@ namespace Pachari.UI
             goalBox.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             if (!shown) return;
             bool folded = PlayerPrefs.GetInt(GoalFoldKey, 0) == 1;
-            goalFold.text = folded || pins.Goals.Count == 0 ? $"Goals ({pins.Goals.Count})" : "Hide";
+            string questKey = pins.Goals.Count < GoalTracker.MaxGoals ? NextQuestKey() : ""; // three goals fill the box
+            bool empty = pins.Goals.Count == 0 && questKey.Length == 0;
+            goalFold.text = folded || empty ? $"Goals ({pins.Goals.Count})" : "Hide";
             goalFold.tooltip = pins.Goals.Count == 0 ? "Pin up to three goals from a skill, quest, bounty, town building, shop upgrade, bank item, bank space or the Endless Tower." : folded ? "Show the goals" : "Fold the goals away";
-            goalBox.EnableInClassList("goal-box--small", folded || pins.Goals.Count == 0); // just the button, so the header keeps its room
-            goalRows.style.display = folded || pins.Goals.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            goalBox.EnableInClassList("goal-box--small", folded || empty); // just the button, so the header keeps its room
+            goalRows.style.display = folded || empty ? DisplayStyle.None : DisplayStyle.Flex;
             if (folded) return;
 
-            string key = string.Join(",", pins.Goals.Select(g => g.Key));
+            string key = string.Join(",", pins.Goals.Select(g => g.Key)) + questKey;
             if (key != goalRowsKey)
             {
                 goalRowsKey = key;
@@ -106,6 +108,7 @@ namespace Pachari.UI
                     goalRows.Add(row);
                     goalRowViews.Add((title, eta, fill, row));
                 }
+                if (questKey.Length > 0 && NextQuestRow() is { } questRowView) goalRows.Add(questRowView);
             }
             for (int i = 0; i < goalRowViews.Count && i < pins.Goals.Count; i++)
             {

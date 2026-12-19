@@ -364,9 +364,13 @@ namespace Pachari.Game
             long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            HasSold = true;
             Traded?.Invoke();
             return true;
         }
+
+        /// <summary>Something was sold by hand since the profile was opened (for the beginner tip about selling).</summary>
+        public bool HasSold { get; private set; }
 
         /// <summary>True if the player locked this item. Selling, trading and donating must check it.</summary>
         public bool IsLocked(string itemId) => Inventory.IsLocked(itemId);

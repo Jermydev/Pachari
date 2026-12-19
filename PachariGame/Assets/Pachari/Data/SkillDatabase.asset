@@ -846,6 +846,10 @@ MonoBehaviour:
         chancePercent: 16
         minimumQuantity: 1
         maximumQuantity: 2
+      - item: {fileID: 11400000, guid: 6092c47d4e664fd5ba523836a04680cf, type: 2}
+        chancePercent: 35
+        minimumQuantity: 1
+        maximumQuantity: 1
   - id: blight_acres
     displayName: Blight Acres
     requiredLevel: 3

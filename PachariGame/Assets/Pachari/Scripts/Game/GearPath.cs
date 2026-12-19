@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>What to do for a better piece, from quickest to slowest. Done means there is nothing better to make yet.</summary>
+    public enum GearStep { Done, Wear, Make, Materials, Level }
+
+    /// <summary>One of the five pieces that decide a fight, and how to get a better one.</summary>
+    public sealed class GearPiece
+    {
+        public EquipmentSlot Slot { get; internal set; }
+        public string Name { get; internal set; }
+        public ItemDefinition Worn { get; internal set; }
+        /// <summary>The better piece to get next, or null.</summary>
+        public ItemDefinition Next { get; internal set; }
+        public SkillAction Recipe { get; internal set; }
+        public GearStep Step { get; internal set; }
+        /// <summary>The first material there is not enough of, when <see cref="Step"/> is Materials.</summary>
+        public ItemDefinition Missing { get; internal set; }
+        /// <summary>One plain line: what is needed for <see cref="Next"/>.</summary>
+        public string Text { get; internal set; } = "";
+    }
+
+    /// <summary>
+    /// The path to better fighting gear: the weapon first, then the helmet, chest, legs and boots. It only names gear the
+    /// player can already wear and a recipe makes, and never skips a step that can be done now for one that asks for training.
+    /// </summary>
+    public static class GearPath
+    {
+        private static readonly (EquipmentSlot slot, string name)[] Slots =
+        {
+            (EquipmentSlot.Tool, "Weapon"), (EquipmentSlot.Helmet, "Helmet"), (EquipmentSlot.Chest, "Chest"),
+            (EquipmentSlot.Legs, "Legs"), (EquipmentSlot.Boots, "Boots"),
+        };
+
+        public static List<GearPiece> For(GameSession session, SkillDatabase database, string style) =>
+            session == null || database == null ? new List<GearPiece>() : Slots.Select(s => Piece(session, database, style, s.slot, s.name)).ToList();
+
+        /// <summary>The one piece to get next, or null when all five are as good as they can be for now.</summary>
+        public static GearPiece Next(IReadOnlyList<GearPiece> pieces)
+        {
+            // Gear in the bank costs one click. Then what can be made, the weapon before the armour and empty slots before worn ones.
+            var now = pieces.Where(p => p.Step is GearStep.Wear or GearStep.Make or GearStep.Materials)
+                .OrderBy(p => p.Step == GearStep.Wear ? 0 : 1).ThenBy(p => p.Slot == EquipmentSlot.Tool ? 0 : 1).ThenBy(p => p.Worn == null ? 0 : 1).FirstOrDefault();
+            return now ?? pieces.Where(p => p.Step == GearStep.Level).OrderBy(p => p.Recipe.RequiredLevel).FirstOrDefault();
+        }
+
+        private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name)
+        {
+            var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
+            double worn = Worth(piece.Worn);
+            var better = database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot) && Worth(i) > worn &&
+                (style != "magic" || slot != EquipmentSlot.Tool || i.EquipmentSkillId == "magic") &&
+                session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
+
+            if (better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault() is { } owned)
+            {
+                (piece.Next, piece.Step, piece.Text) = (owned, GearStep.Wear, "It is in your bank. Put it on.");
+                return piece;
+            }
+            int Level(SkillAction recipe) => session.Skills.GetLevel(recipe.Skill.Id);
+            // Relics take a hundred copies of a rare drop: those are for collectors, not the next step.
+            var recipes = better.Select(i => (item: i, recipe: database.FindSourceAction(i.Id)))
+                .Where(r => r.recipe?.Skill != null && r.recipe.Skill.Group == SkillGroup.Crafting && r.recipe.Category != "Relics").ToList();
+            var made = recipes.Where(r => Level(r.recipe) >= r.recipe.RequiredLevel).OrderByDescending(r => Worth(r.item)).FirstOrDefault();
+            if (made.item != null)
+            {
+                (piece.Next, piece.Recipe) = (made.item, made.recipe);
+                var lacking = made.recipe.Ingredients.Where(i => i.item != null && session.Inventory.Count(i.item.Id) < i.quantity).ToList();
+                piece.Missing = lacking.FirstOrDefault().item;
+                var missing = lacking.Select(i => $"{i.quantity:N0} {i.item.DisplayName} (you have {session.Inventory.Count(i.item.Id):N0})").ToList();
+                piece.Step = missing.Count == 0 ? GearStep.Make : GearStep.Materials;
+                piece.Text = missing.Count == 0 ? $"You can make it now in {made.recipe.Skill.DisplayName}."
+                    : $"Made in {made.recipe.Skill.DisplayName} from {string.Join(" and ", missing)}.";
+                return piece;
+            }
+            // The skill that is nearest to its recipe: a smith is not sent to the carpenter's bench for a spear.
+            var trained = recipes.OrderBy(r => r.recipe.RequiredLevel - Level(r.recipe)).ThenByDescending(r => Worth(r.item)).FirstOrDefault();
+            if (trained.item == null) return piece;
+            (piece.Next, piece.Recipe, piece.Step) = (trained.item, trained.recipe, GearStep.Level);
+            piece.Text = $"Needs {trained.recipe.Skill.DisplayName} level {trained.recipe.RequiredLevel}. You are level {Level(trained.recipe)}.";
+            return piece;
+        }
+
+        /// <summary>Damage over time for a weapon (a crossbow is slower and hits harder, a wand is quicker), guard and spell power for armour.</summary>
+        private static double Worth(ItemDefinition item)
+        {
+            if (item == null) return 0;
+            double power = item.CombatPower;
+            if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
+            else if (item.Id.EndsWith("_wand", System.StringComparison.Ordinal)) power /= .9;
+            return power + item.CombatGuard;
+        }
+    }
+
+    /// <summary>What a player who keeps falling can do about it, in plain lines.</summary>
+    public static class FallAdvice
+    {
+        /// <summary>One fall is bad luck. From the second on, or when a piece of gear was lost, the advice is shown.</summary>
+        public const int FromFall = 2;
+
+        public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy)
+        {
+            var lines = new List<string>();
+            if (session == null || (session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
+            if (GearPath.Next(GearPath.For(session, database, style)) is { } piece) lines.Add($"Better gear helps most. Next: {piece.Next.DisplayName}. {piece.Text}");
+            if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
+            int defence = session.Skills.GetLevel("defence");
+            if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
+            return lines;
+        }
+
+        public static bool NoPotions(GameSession session) =>
+            session != null && session.Inventory.Count(session.Equipment.GetItemId("combat", EquipmentSlot.Potion) ?? "") == 0;
+    }
+}

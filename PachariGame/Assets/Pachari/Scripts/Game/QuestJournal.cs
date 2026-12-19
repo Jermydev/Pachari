@@ -134,6 +134,22 @@ namespace Pachari.Game
             PrerequisiteClaimed(quest) && (string.IsNullOrEmpty(quest.RequiredSkillId) ||
             RequirementLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel) && AlsoSkillMet(quest);
 
+        /// <summary>
+        /// The skill and level a quest still waits for, when that is all that keeps it closed; null otherwise. "Any fighting
+        /// style" and the combat level point at Melee, or at whichever style the player fights with.
+        /// </summary>
+        public (string skillId, int level)? WaitingFor(QuestDefinition quest)
+        {
+            if (quest == null || progress.ContainsKey(quest.Id) || !IsActOpen(quest) || !PrerequisiteClaimed(quest) || IsUnlocked(quest)) return null;
+            if (!string.IsNullOrEmpty(quest.RequiredSkillId) && RequirementLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
+                return (quest.RequiredSkillId is "offence" or "combat"
+                    ? new[] { "melee", "ranged", "magic" }.OrderByDescending(skills.GetLevel).First() : quest.RequiredSkillId, quest.RequiredSkillLevel);
+            return (quest.AlsoSkillId, quest.AlsoSkillLevel);
+        }
+
+        /// <summary>The quest that would be open now if only a skill were high enough; null when the story does not wait for one.</summary>
+        public QuestDefinition WaitingForLevel => QuestDefinitions.FirstOrDefault(q => WaitingFor(q) != null);
+
         private bool AlsoSkillMet(QuestDefinition quest) =>
             string.IsNullOrEmpty(quest.AlsoSkillId) || RequirementLevel(quest.AlsoSkillId) >= quest.AlsoSkillLevel;
 

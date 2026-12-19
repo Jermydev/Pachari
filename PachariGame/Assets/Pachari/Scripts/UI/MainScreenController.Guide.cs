@@ -98,9 +98,12 @@ namespace Pachari.UI
                 case "woodcutting": return (selected != null && selected.Id == "woodcutting") || runner?.Current != null || combat != null && combat.IsActive;
                 case "tree": return runner?.Current != null || combat != null && combat.IsActive;
                 case "bank": return bank != null && bank.Visible;
+                case "sell": return currentSession != null && (currentSession.HasSold || inventory.Marks.AutoSellIds.Any());
                 case "quest": return currentSession != null && currentSession.Quests.AllProgress.Any(entry => entry.accepted);
                 case "tool": return equipment != null && equipment.All.Any(entry => entry.slot == EquipmentSlot.Tool && !string.IsNullOrEmpty(entry.itemId));
                 case "fight": return combat != null && combat.IsActive;
+                case "gear": return equipment != null && equipment.All.Any(entry => entry.slot == EquipmentSlot.Tool && RaidFighter.Styles.Contains(entry.skillId)) &&
+                    equipment.All.Any(entry => ItemDefinition.IsBodyArmour(entry.slot) && RaidFighter.Styles.Contains(entry.skillId));
                 default: return false;
             }
         }
@@ -111,7 +114,7 @@ namespace Pachari.UI
             switch (id)
             {
                 case "tree": return selected != null && selected.Id == "woodcutting" && !IsCombatSkill(selected.Id);
-                case "potion": return selected != null && IsCombatSkill(selected.Id);
+                case "gear": case "potion": return selected != null && IsCombatSkill(selected.Id);
                 default: return true;
             }
         }
@@ -124,6 +127,10 @@ namespace Pachari.UI
                 case GuideTarget.MeleeRow: return rows.TryGetValue("melee", out var melee) ? melee.Root : null;
                 case GuideTarget.FirstAction: return actionList != null && actionList.childCount > 0 ? actionList[0] : null;
                 case GuideTarget.BankIcon: return bankRow;
+                // The end of the sell buttons once an item is picked, the "Select an item" line before that, the Bank icon from anywhere else.
+                case GuideTarget.SellButtons:
+                    return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display == DisplayStyle.None ? uiRoot.Q("bank-item-name") : uiRoot.Q("bank-sell-typed");
+                case GuideTarget.NextGear: return nextGearBox;
                 case GuideTarget.QuestsIcon: return questRow;
                 case GuideTarget.EquipmentButton: return equipmentToggle;
                 case GuideTarget.PotionSlot: return uiRoot?.Q("combat-equipment-slots");

@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>Where something can be got, and the page that opens for it.</summary>
+    public sealed class ItemPlace
+    {
+        /// <summary>"Ironjaw Hound in Bandit Trail", "Mining, level 27".</summary>
+        public string Text = "";
+        /// <summary>The player can go there now.</summary>
+        public bool Open;
+        public SearchEntry Link;
+    }
+
+    /// <summary>Finds the best place for a material: one that is open to the player before one that is not yet.</summary>
+    public static class ItemPlaces
+    {
+        public static ItemPlace Find(GameSession session, SkillDatabase database, string itemId)
+        {
+            var item = database?.FindItem(itemId);
+            if (session == null || item == null) return null;
+            ItemPlace best = null;
+            double bestWorth = double.MinValue;
+            void Consider(ItemPlace place, double worth)
+            {
+                if (place.Open) worth += 1e6; // whatever is open comes first
+                if (worth > bestWorth) (best, bestWorth) = (place, worth);
+            }
+
+            // Gathered or crafted. The fights among a combat skill's own actions are from an old version and have no page.
+            foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
+                foreach (var action in skill.Actions.Where(a => a != null))
+                {
+                    bool main = action.Item == item;
+                    if (!main && action.Byproducts.All(b => b.item != item) && action.ChanceDrops.All(d => d.item != item)) continue;
+                    bool open = action.IsUnlocked(session.Skills);
+                    Consider(new ItemPlace { Open = open, Text = open ? $"{action.DisplayName} in {skill.DisplayName}" : $"{skill.DisplayName}, level {action.RequiredLevel}",
+                        Link = new SearchEntry { Group = open ? SearchGroup.Recipes : SearchGroup.Skills, Id = open ? action.Id : skill.Id, Extra = skill.Id, Name = action.DisplayName } },
+                        (main ? 5000 : 1000) - action.RequiredLevel);
+                }
+
+            string style = BestStyle(session);
+            foreach (var area in database.CombatAreas.Where(a => a != null))
+                foreach (var enemy in area.Enemies.Where(e => e != null))
+                    if (enemy.Drops.FirstOrDefault(d => d?.Item == item) is { } drop)
+                    {
+                        bool open = session.Combat.CanEnter(area.RequiredLevel, style) && session.Combat.CanEnter(enemy.Level, style) && session.Combat.Gate(area.Id).Length == 0;
+                        double each = drop.ChancePercent / 100.0 * (drop.MinimumQuantity + drop.MaximumQuantity) / 2;
+                        Consider(new ItemPlace { Open = open, Text = $"{enemy.DisplayName} in {area.DisplayName}" + (open ? "" : $" (level {System.Math.Max(enemy.Level, area.RequiredLevel)})"),
+                            Link = new SearchEntry { Group = SearchGroup.Areas, Id = area.Id, Name = area.DisplayName } }, open ? each * 10 - enemy.Level / 10.0 : -enemy.Level);
+                    }
+            foreach (var dungeon in database.Dungeons.Where(d => d != null && d.ChestDrops.Any(c => c?.Item == item)))
+            {
+                bool open = string.IsNullOrEmpty(session.Combat.WhyNotDungeon(dungeon, style));
+                Consider(new ItemPlace { Open = open, Text = $"the chest of {dungeon.DisplayName}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
+                    Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName } }, -dungeon.RecommendedLevel - .5);
+            }
+            return best;
+        }
+
+        private static string BestStyle(GameSession session) =>
+            RaidFighter.Styles.OrderByDescending(s => session.Skills.GetLevel(s)).First();
+    }
+
+    /// <summary>One good thing to do with gold now.</summary>
+    public sealed class GoldUse
+    {
+        public string Title = "", Detail = "", Button = "";
+        public SearchEntry Link;
+        /// <summary>Set when a click can buy it at once.</summary>
+        public ToolUpgrade Buy;
+    }
+
+    /// <summary>
+    /// A few things worth the gold a player has now: an upgrade that can be bought, one that only waits for a material and
+    /// where that is found, the town building that is nearest, more bank space when the bank is nearly full, and a new look.
+    /// </summary>
+    public static class GoldUses
+    {
+        public const int Most = 3;
+
+        public static bool CanBuy(GameSession session, ToolUpgrade upgrade) => Waits(session, upgrade) &&
+            upgrade.Materials.All(c => !session.IsLocked(c.ItemId) && session.Inventory.Count(c.ItemId) >= c.Count);
+
+        // Everything but the materials is there.
+        private static bool Waits(GameSession session, ToolUpgrade upgrade) =>
+            !session.Tools.Owns(upgrade.Id) && session.Gold >= upgrade.GoldCost && session.UpgradeLevel(upgrade) >= upgrade.RequiredLevel &&
+            (upgrade.PreviousId == null || session.Tools.Owns(upgrade.PreviousId));
+
+        public static int ReadyCount(GameSession session, SkillDatabase database) =>
+            session == null ? 0 : ToolUpgrades.All(database).Count(u => CanBuy(session, u));
+
+        public static List<GoldUse> For(GameSession session, SkillDatabase database)
+        {
+            var uses = new List<GoldUse>();
+            if (session == null || database == null) return uses;
+            var open = ToolUpgrades.All(database).Where(u => Waits(session, u)).ToList();
+            // The dearest one that can be paid is the one the player has been saving for.
+            if (open.Where(u => CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } ready)
+                uses.Add(new GoldUse { Title = ready.DisplayName, Detail = $"{ready.EffectSummary}.", Button = $"Buy · {ready.GoldCost:N0} gold", Buy = ready });
+            if (Nearest(session, database, open) is { } material) uses.Add(material);
+            if (Building(session, database) is { } building) uses.Add(building);
+            if (session.Inventory.UsedSlots >= session.Inventory.Capacity * .85 && session.ExtraBankSlots < BankSpace.MostExtra && session.Gold >= session.BankSlotPrice(1))
+                uses.Add(new GoldUse { Title = "More bank space", Detail = $"{session.Inventory.UsedSlots} of {session.Inventory.Capacity} slots are in use. The next one costs {session.BankSlotPrice(1):N0} gold.", Button = "Show me",
+                    Link = new SearchEntry { Group = SearchGroup.Shop, Extra = "bankspace", Name = "" } });
+            if (Wardrobe.Items.Where(l => !session.Wardrobe.Owns(l.Id) && l.GoldCost * 4 <= session.Gold).OrderByDescending(l => l.GoldCost).FirstOrDefault() is { } look)
+                uses.Add(new GoldUse { Title = look.Name, Detail = $"A new look for {look.GoldCost:N0} gold. It changes nothing but how you look.", Button = "Show me",
+                    Link = new SearchEntry { Group = SearchGroup.Shop, Extra = "outfit", Id = look.Id, Name = look.Name } });
+            return uses.Take(Most).ToList();
+        }
+
+        // An upgrade that is paid for but for some loot, when that loot can be had now.
+        private static GoldUse Nearest(GameSession session, SkillDatabase database, List<ToolUpgrade> open)
+        {
+            foreach (var upgrade in open.Where(u => !CanBuy(session, u)).OrderBy(u => u.GoldCost).ThenByDescending(u => session.UpgradeLevel(u)))
+            {
+                var missing = upgrade.Materials.Where(c => session.Inventory.Count(c.ItemId) < c.Count).ToList();
+                var places = missing.Select(c => ItemPlaces.Find(session, database, c.ItemId)).ToList();
+                if (missing.Count == 0 || places.Any(p => p == null || !p.Open)) continue;
+                string needs = string.Join(" and ", missing.Select((c, i) => $"{c.Count - session.Inventory.Count(c.ItemId):N0} more {database.FindItem(c.ItemId)?.DisplayName} ({places[i].Text})"));
+                return new GoldUse { Title = upgrade.DisplayName, Detail = $"{upgrade.EffectSummary}. {upgrade.GoldCost:N0} gold and {needs}.", Button = "Go there", Link = places[0].Link };
+            }
+            return null;
+        }
+
+        private static GoldUse Building(GameSession session, SkillDatabase database)
+        {
+            TownCatalog.Building best = null;
+            double most = -1;
+            foreach (var building in TownCatalog.Buildings)
+            {
+                var needs = session.Town.NextNeeds(building.Id);
+                if (needs.Count == 0 || session.Gold < session.Town.Remaining(building.Id, 0)) continue;
+                double share = 0;
+                for (int i = 1; i < needs.Count; i++)
+                    share += System.Math.Min(1.0, (session.Town.Given(building.Id, i) + session.Inventory.Count(needs[i].ItemId)) / (double)needs[i].Count);
+                share = share / System.Math.Max(1, needs.Count - 1) - session.Town.GetLevel(building.Id) * .01; // the lower level first
+                if (share > most) (best, most) = (building, share);
+            }
+            if (best == null) return null;
+            int level = session.Town.GetLevel(best.Id) + 1;
+            var left = new List<string>();
+            var all = session.Town.NextNeeds(best.Id);
+            for (int i = 0; i < all.Count; i++)
+                if (session.Town.Remaining(best.Id, i) is > 0 and var rest)
+                    left.Add(all[i].IsGold ? $"{rest:N0} gold" : $"{rest:N0} {database.FindItem(all[i].ItemId)?.DisplayName}");
+            return new GoldUse { Title = $"{best.Name}, level {level}", Detail = $"{TownBonuses.Describe(best.Id, level)}. Give {string.Join(", ", left)}.", Button = "Go to town",
+                Link = new SearchEntry { Group = SearchGroup.Town, Id = best.Id, Name = best.Name } };
+        }
+    }
+}
