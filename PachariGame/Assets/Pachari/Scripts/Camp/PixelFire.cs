@@ -28,6 +28,7 @@ namespace Pachari.Camp
         }
 
         private readonly int width, height;
+        private float flamePhase;
         private readonly int[] heat;
         private readonly int[] prevHeat; // the state one simulation step ago, for in-between frames
         private readonly int[] columnFuel; // slowly wandering fuel per column: flame tongues
@@ -64,7 +65,7 @@ namespace Pachari.Camp
                 name = "PixelFire",
             };
             // Warm up so the first visible frame already has flames.
-            for (int i = 0; i < 60; i++) Simulate(0.8f, 0f);
+            for (int i = 0; i < 100; i++) Simulate(0.8f, 0f);
             Draw(1f);
         }
 
@@ -114,6 +115,7 @@ namespace Pachari.Camp
         private void Simulate(float intensity, float sway)
         {
             Array.Copy(heat, prevHeat, heat.Length);
+            flamePhase = (flamePhase + .24f) % (Mathf.PI * 2f);
             float cx = (width - 1) / 2f + sway; // the base shifts a little with the sway
             float halfBase = width * 0.4f;
 
@@ -127,24 +129,28 @@ namespace Pachari.Camp
                 heat[x] = Mathf.Clamp(fuel - rng.Next(0, 4), 0, MaxHeat);
             }
 
-            // Heat rises one row per step, drifting sideways (biased by the sway) and cooling; the
+            // Heat rises between simulation steps, drifting sideways (biased by the sway) and cooling; the
             // sides cool faster so the flame tapers to tips.
             float lean = sway * 0.22f; // gentle: tongues lean, the whole flame does not slant
             for (int y = 1; y < FlameHeight; y++)
             {
                 for (int x = 0; x < width; x++)
                 {
-                    // Each pixel pulls its heat from just below, one column left/right/straight.
+                    // Each pixel pulls heat from below in the previous simulation step.
                     // (Pulling instead of pushing keeps it unbiased: pushing let later writes
                     // overwrite earlier ones, which made the flame drift to one side.)
                     int shift = rng.Next(-1, 2); // which way the heat moved
                     if (rng.NextDouble() < Mathf.Abs(lean)) shift = lean > 0 ? 1 : -1;
                     int sx = Mathf.Clamp(x - shift, 0, width - 1);
-                    int src = heat[(y - 1) * width + sx];
-                    float side = Mathf.Abs(x - cx) / (width * 0.5f);
+                    // Sample the previous step so heat travels upward over time rather than
+                    // filling the entire flame in one update. Three texels per step keeps
+                    // the rise lively at the existing simulation interval.
+                    int sourceY = Math.Max(0, y - 3);
+                    int src = sourceY == 0 ? heat[sx] : prevHeat[sourceY * width + sx];
+                    float side = Mathf.Abs(x - cx) / (width * 0.5f) + .24f * y / FlameHeight;
                     // Core cools ~0.7 heat per row (tall flame); the sides cool much faster.
-                    int cool = rng.Next(0, 7) < 3 ? 0 : 1 + (rng.Next(0, 4) == 0 ? 1 : 0);
-                    if (side > 0.3f) cool += rng.Next(0, 3);
+                    int cool = 1 + rng.Next(0, 3) + (rng.Next(0, 6) == 0 ? 1 : 0);
+                    if (side > 0.3f) cool += rng.Next(1, 5);
                     heat[y * width + x] = Math.Max(0, src - cool);
                 }
             }
@@ -197,11 +203,19 @@ namespace Pachari.Camp
             // pixels the sparks used last frame are cleared there, not the whole area.)
             int flamePixels = FlameHeight * width, basePixels = BaseRows * width;
             bool blend = t < 1f;
-            for (int i = 0; i < flamePixels; i++)
+            for (int y = 0; y < FlameHeight; y++)
             {
-                if (i < basePixels && !baseMask[i]) continue; // stays clear
-                int h = blend ? (int)(prevHeat[i] + (heat[i] - prevHeat[i]) * t + 0.5f) : heat[i];
+                float rise = y / (float)FlameHeight;
+                float phase = flamePhase + t * .24f - y * .085f;
+                int bend = Mathf.RoundToInt(width * rise * (.12f * Mathf.Sin(phase) + .055f * Mathf.Sin(2f * phase)));
+                for (int x = 0; x < width; x++)
+            {
+                int i = y * width + x;
+                if (i < basePixels && !baseMask[i]) continue;
+                int sample = y * width + Mathf.Clamp(x - bend, 0, width - 1);
+                int h = blend ? (int)(prevHeat[sample] + (heat[sample] - prevHeat[sample]) * t + 0.5f) : heat[sample];
                 pixels[i] = HeatColor(h);
+                }
             }
             foreach (int i in sparkPixels)
                 if (i >= flamePixels || (i < basePixels && !baseMask[i])) pixels[i] = Clear;

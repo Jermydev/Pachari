@@ -58,14 +58,17 @@ namespace Pachari.Camp
         /// <summary>What they are training, as shown under their name; empty when idle.</summary>
         public readonly string Activity;
         public readonly string Style;
+        /// <summary>The skill level of the displayed combat class.</summary>
+        public readonly int Level;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee")
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1)
         {
             Name = name;
             IsLocal = isLocal;
             Seat = seat;
             Activity = activity ?? "";
             Style = style;
+            Level = level;
         }
     }
 }
