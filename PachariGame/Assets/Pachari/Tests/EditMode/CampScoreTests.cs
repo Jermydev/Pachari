@@ -87,7 +87,7 @@ namespace Pachari.Tests
             Assert.IsTrue(guest.Session.Farming.TryPlant(0, "wheat", DateTime.UtcNow.AddDays(-2)));
             guest.Session.Farming.Tick(DateTime.UtcNow);
             Assert.Greater(guest.Done(2)[CampScores.Farming], 0);
-            // The harvest itself may earn a bonus (records, collections), so only the score is added between the two looks.
+            // The harvest itself may earn a bonus (farming levels), so only the score is added between the two looks.
             int bonus = guest.Session.ExtraXpBonusPercent("farming");
             guest.Scores.Record(CampScores.Farming, 5000);
             Assert.AreEqual(bonus, guest.Session.ExtraXpBonusPercent("farming"), "a score gives nothing");

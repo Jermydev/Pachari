@@ -133,6 +133,7 @@ namespace Pachari.UI
 
         public void Refresh()
         {
+            if (raids?.Fighter == null) effects?.Watch(null);
             if (raids == null || !Visible) return;
             countdown.text = Countdown(raids);
             var fight = raids.Board.fight;

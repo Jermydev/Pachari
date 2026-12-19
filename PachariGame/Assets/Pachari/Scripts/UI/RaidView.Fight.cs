@@ -26,6 +26,7 @@ namespace Pachari.UI
         private readonly Label resultTitle = Text("raid-result__title"), resultReason = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultGroup = Text("raid__copy raid-result__line");
         private readonly VisualElement resultLoot = Box("raid-result__loot");
         private RaidResult shownResult;
+        private FightEffects effects;
 
         private void BuildFight()
         {
@@ -58,6 +59,12 @@ namespace Pachari.UI
             var scene = Add(columns, Box("raid-fight__scene"));
             scene.Add(fightPicture);
             scene.Add(fightWarning);
+            effects = new FightEffects(scene, fightPicture)
+            {
+                FoeHealth = () => raids.Board.fight.maximum,
+                FoeIsWeak = () => raids.Fighter is { } me && me.Boss.WeakStyle(raids.Board.fight.phase) == me.Style,
+                FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
+            };
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(others, Text("raid__caption")).text = "THE GROUP";
@@ -79,6 +86,8 @@ namespace Pachari.UI
 
         private void RefreshFight(RaidFightLine fight)
         {
+            effects.Watch(raids.Fighter);
+            effects.WatchFriends(fight, raids.LocalKey);
             var boss = raids.FindBoss(fight.boss);
             if (boss == null) return;
             string weak = boss.WeakStyle(fight.phase);

@@ -45,6 +45,8 @@ namespace Pachari.Game
 
         public event System.Action Changed;
         public event System.Action AttackBlocked;
+        /// <summary>A potion gave the player this much health back in a fight. For showing it.</summary>
+        public event System.Action<int> Healed;
         /// <summary>A blow landed: true when the player hit the enemy, false when the enemy hit the player. For sounds.</summary>
         public event System.Action<bool> Hit;
         public event System.Action<string> EnemyDefeated;
@@ -623,6 +625,7 @@ namespace Pachari.Game
             if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
+            Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
         }

@@ -49,3 +49,15 @@
 .camp-scores__titles { margin: 0; padding: 0; font-size: 13px; color: rgb(246, 208, 120); }
 .camp-scores__number { width: 112px; flex-shrink: 0; margin: 0; padding: 0; font-size: 16px; color: rgb(206, 208, 214); -unity-text-align: middle-right; }
 .camp-scores__number--first { color: rgb(246, 208, 120); -unity-font-style: bold; }
+
+/* ===== Fight effects (FightEffects): numbers that jump out of a fighter and fade. Drawn big enough to read, gone in under a second. ===== */
+.fight-numbers { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.fight-number { position: absolute; margin: 0; padding: 0; font-size: 22px; -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(11, 12, 18); text-shadow: 1px 2px 0 rgb(11, 12, 18); opacity: 1; translate: 0 0; transition-property: translate, opacity; transition-duration: 0s; }
+.fight-number--rise { translate: 0 -54px; opacity: 0; transition-duration: 0.75s, 0.35s; transition-delay: 0s, 0.42s; transition-timing-function: ease-out, ease-in; }
+.fight-number--middling { font-size: 28px; }
+.fight-number--big { font-size: 38px; }
+.fight-number--hit { color: rgb(255, 236, 190); }
+.fight-number--blow { color: rgb(255, 120, 96); }
+.fight-number--blocked { color: rgb(158, 184, 208); font-size: 20px; }
+.fight-number--heal { color: rgb(132, 220, 120); }
+.fight-number--friend { color: rgb(204, 200, 186); font-size: 17px; }

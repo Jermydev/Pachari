@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>Builds the combat grounds and multi-wave dungeon views without touching Camp.</summary>
-    public sealed class CombatPanel
+    public sealed partial class CombatPanel
     {
         private readonly VisualElement combatStage;
         private readonly VisualElement skillDetail;
@@ -214,6 +214,7 @@ namespace Pachari.UI
         {
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = manager;
+            BindEffects(manager);
             blockRemaining = 0;
             database = skillDatabase;
             if (combat != null) { combat.Changed += QueueRefresh; combat.Died += ShowDeathModal; combat.AttackBlocked += OnAttackBlocked; }
@@ -229,6 +230,7 @@ namespace Pachari.UI
         {
             if (combat != null) { combat.Changed -= QueueRefresh; combat.Died -= ShowDeathModal; combat.AttackBlocked -= OnAttackBlocked; }
             combat = null;
+            BindEffects(null);
             refreshQueued = false;
             Hide();
         }
@@ -358,7 +360,7 @@ namespace Pachari.UI
             float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
             float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
             float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
-            playerPortrait.tintColor = Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard);
+            playerPortrait.tintColor = effects.Flash(Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard), deltaTime);
             playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
             enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));

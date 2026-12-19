@@ -42,6 +42,7 @@ namespace Pachari.UI
 
         private GameSession session;
         private EndlessTower tower;
+        private FightEffects effects;
         private int shownWeek = -1;
 
         public TowerView(SkillDatabase database, Action back)
@@ -101,7 +102,12 @@ namespace Pachari.UI
             own.Add(ownNote);
             Add(own, Box("raid__space"));
             leaveButton = Add(own, MakeButton("Leave the tower", () => { tower.Leave(); Refresh(); }, "tower-leave", "button--danger"));
-            Add(columns, Box("raid-fight__scene")).Add(foePicture);
+            var scene = Add(columns, Box("raid-fight__scene"));
+            scene.Add(foePicture);
+            effects = new FightEffects(scene, foePicture)
+            {
+                FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => tower.Fighter?.Style == tower.Floor.WeakStyle
+            };
             var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
             nextFloor = MakeFloorRow(next);
@@ -131,6 +137,7 @@ namespace Pachari.UI
 
         public void Refresh()
         {
+            if (tower?.Fighter == null) effects?.Watch(null);
             if (tower == null || !Visible) return;
             best.text = tower.BestFloor > 0 ? $"Best floor: {tower.BestFloor}" : "";
             bool climbing = tower.IsRunning, result = !climbing && tower.Result != null;
@@ -168,6 +175,7 @@ namespace Pachari.UI
 
         private void RefreshClimb()
         {
+            effects.Watch(tower.Fighter);
             var floor = tower.Floor;
             var me = tower.Fighter;
             bool resting = tower.RestLeft > 0;
