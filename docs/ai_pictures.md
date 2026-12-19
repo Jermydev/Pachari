@@ -109,3 +109,6 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 
 - Fishing: fish, finds and chest icons from FishingContentGenerator (most are drawn placeholders).
 - Camp reaction words (CampChat / CampView) are text until there is art.
+
+## Random event pictures (15, 512 px, Assets/Pachari/Resources/Pachari/Events)
+lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen_tree, hollow_wall, strange_fish, unknown_plant, fresh_tracks, broken_cart, hungry_guests, humming_bottle, leftover_stock
