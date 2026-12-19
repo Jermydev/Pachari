@@ -12,9 +12,9 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const int ChatLinesShown = 30; // what does not fit is cut off at the top
         private ChatSync chatLink;
-        private VisualElement chatPanel, chatLog, chatMutes;
+        private VisualElement chatPanel, chatMutes;
+        private ScrollView chatLog;
         private TextField chatField;
         private bool chatDirty;
 
@@ -25,7 +25,7 @@ namespace Pachari.UI
             campView.Q("camp-chat")?.RemoveFromHierarchy();
             chatPanel = new VisualElement { name = "camp-chat" };
             chatPanel.AddToClassList("camp-chat");
-            chatLog = new VisualElement();
+            chatLog = new ScrollView(ScrollViewMode.Vertical); // all the kept lines, newest at the bottom
             chatLog.AddToClassList("camp-chat__log");
             var input = new VisualElement();
             input.AddToClassList("camp-chat__input");
@@ -113,9 +113,10 @@ namespace Pachari.UI
             SetDisplay(chatPanel, show);
             if (!show) return;
 
-            chatLog.Clear();
+            chatLog.contentContainer.Clear();
+            bool atEnd = chatLog.verticalScroller.value >= chatLog.verticalScroller.highValue - 2;
             var history = sync.History;
-            for (int i = Mathf.Max(0, history.Count - ChatLinesShown); i < history.Count; i++)
+            for (int i = 0; i < history.Count; i++)
             {
                 var line = history[i];
                 var row = new VisualElement();
@@ -136,6 +137,8 @@ namespace Pachari.UI
                 hint.AddToClassList("camp-chat__text");
                 chatLog.Add(hint);
             }
+
+            if (atEnd) chatLog.schedule.Execute(() => chatLog.verticalScroller.value = chatLog.verticalScroller.highValue).StartingIn(60);
 
             chatMutes.Clear();
             if (tradeLink != null)

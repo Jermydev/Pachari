@@ -7795,7 +7795,7 @@
     border-radius: 3px;
     background-color: rgba(25, 21, 24, 0.9);
 }
-.camp-chat__log { min-height: 96px; }
+.camp-chat__log { min-height: 96px; max-height: 214px; }
 .camp-chat__line { flex-direction: row; }
 .camp-chat__name { font-size: 14px; -unity-font-style: bold; margin-right: 6px; }
 .camp-chat__text { font-size: 14px; color: rgb(226, 224, 216); white-space: normal; flex-shrink: 1; }
@@ -7814,6 +7814,26 @@
     background-color: rgb(238, 228, 199);
     translate: -50% -100%;
 }
+
+/* ---- Camp trade and chat: look checked on screen (MainScreenController.CampTrade, CampChat) ---- */
+.camp-trade__card--small { width: 520px; }
+.camp-trade__buttons > .button { margin-left: 8px; }
+.camp-trade__gold-label { font-size: 14px; color: rgb(214, 196, 140); }
+.camp-trade__empty { font-size: 14px; color: rgb(150, 143, 128); padding: 4px 6px; }
+.camp-trade__problem { font-size: 14px; color: rgb(232, 150, 120); margin-top: 4px; white-space: normal; }
+.camp-trade__filter > .unity-base-text-field__input,
+.camp-trade__gold-field > .unity-base-text-field__input,
+.camp-chat__field > .unity-base-text-field__input {
+    padding: 4px 10px; min-height: 28px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.camp-trade__filter:disabled > .unity-base-text-field__input,
+.camp-trade__gold-field:disabled > .unity-base-text-field__input,
+.camp-chat__field:disabled > .unity-base-text-field__input { color: rgb(150, 143, 128); }
+.camp-trade__row--locked > .camp-trade__row-text { color: rgb(150, 143, 128); }
+/* A long name must not run into the next seat's name. */
+.camp-name { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.town-need__source { font-size: 12px; color: rgb(160, 152, 134); white-space: normal; margin-top: 2px; }
 
 /* Screen fixes (comfort, round two): readable quest header, bank panel clear of the grid, shop heading, crafting panels that scroll. */
 .quest-view .side-view__header { padding: 10px 14px; margin-bottom: 10px; border-width: 2px; border-color: rgba(142, 93, 48, 0.85); background-color: rgba(17, 16, 18, 0.93); }
@@ -7844,13 +7864,11 @@
 .camp__side .camp-trade-row__label { width: 100%; margin-bottom: 4px; }
 .camp__side .camp-trade-row .button { margin: 0 6px 4px 0; }
 .camp__side .camp-chat { flex-grow: 1; flex-basis: 0; min-height: 0; margin-top: 0; }
-.camp__side .camp-chat__log { flex-grow: 1; flex-basis: 0; min-height: 0; overflow: hidden; justify-content: flex-end; }
+.camp__side .camp-chat__log { flex-grow: 1; flex-basis: 0; min-height: 0; max-height: none; height: auto; }
+/* A short talk sits at the bottom, next to the box it was typed in. */
+.camp__side .camp-chat__log .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
 .camp__side .camp-chat__line { flex-shrink: 0; margin-top: 3px; }
 .camp__side .camp-chat__mutes { margin-left: 0; width: 100%; }
-.camp-chat__field > .unity-base-text-field__input {
-    padding: 4px 10px; min-height: 30px;
-    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
-}
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
 .skill-list .skill-row--camp .skill-row__percent { top: 4px; }
 .town__header { position: relative; }
