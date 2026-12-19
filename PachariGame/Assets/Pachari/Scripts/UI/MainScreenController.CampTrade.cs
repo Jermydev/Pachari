@@ -20,7 +20,7 @@ namespace Pachari.UI
         private TextField tradeGoldField;
         private Button tradeAccept, tradeYes, tradeNo, tradeCancel;
         private bool tradeDirty;
-        private string tradeBankFilter = "";
+        private string tradeBankFilter = "", tradeRowShows;
 
         private void SetupCampTrade(VisualElement root)
         {
@@ -50,6 +50,7 @@ namespace Pachari.UI
             filter.textEdition.hidePlaceholderOnFocus = true;
             filter.RegisterValueChangedCallback(e => { tradeBankFilter = e.newValue ?? ""; RefreshCampTrade(); });
             bank.Insert(1, filter);
+            bank.AddToClassList("camp-trade__column--bank");
             var mine = Column("YOU GIVE", out tradeMineList);
             var theirs = Column("THEY GIVE", out tradeTheirList);
             columns.Add(bank); columns.Add(mine); columns.Add(theirs);
@@ -169,12 +170,14 @@ namespace Pachari.UI
             var sync = tradeLink;
             var lobbyMates = sync != null ? sync.Campmates() : new List<LobbyMember>();
 
-            // The buttons on the camp screen.
-            tradeRow.Clear();
+            // The buttons on the camp screen. Made anew only when other players are there.
             bool show = sync != null && lobbyMates.Count > 0;
             SetDisplay(tradeRow, show);
-            if (show)
+            string shows = string.Join("\n", lobbyMates.Select(m => m.Id + " " + m.Name));
+            if (show && (shows != tradeRowShows || tradeRow.childCount == 0))
             {
+                tradeRowShows = shows;
+                tradeRow.Clear();
                 var label = new Label("TRADE WITH");
                 label.AddToClassList("camp-trade-row__label");
                 tradeRow.Add(label);
@@ -183,10 +186,10 @@ namespace Pachari.UI
                     ulong id = mate.Id;
                     var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name, enableRichText = false }; // names come from other players
                     button.AddToClassList("button");
-                    button.SetEnabled(sync.CanTrade);
                     tradeRow.Add(button);
                 }
             }
+            tradeRow.Query<Button>().ForEach(b => b.SetEnabled(show && sync.CanTrade));
 
             bool open = sync != null && sync.Stage != TradeStage.None;
             SetDisplay(tradeWindow, open);
@@ -200,7 +203,7 @@ namespace Pachari.UI
             SetDisplay(tradeCancel, stage != TradeStage.Asked);
             SetDisplay(tradeFeeLabel, stage == TradeStage.Open);
             SetDisplay(tradeBankList.parent.parent, stage == TradeStage.Open); // the row of three columns
-            SetDisplay(tradeProblem, false);
+            SetDisplay(tradeProblem, stage == TradeStage.Open);
             tradeWindow.Q("camp-trade-card").EnableInClassList("camp-trade__card--small", stage != TradeStage.Open);
             SetDisplay(tradeGoldField.parent, stage == TradeStage.Open);
             if (stage == TradeStage.Asking) { tradeStatus.text = $"Waiting for {sync.PartnerName} to answer..."; return; }
@@ -226,68 +229,105 @@ namespace Pachari.UI
             tradeAccept.SetEnabled(sync.MyAccepted || sync.WhyNotAccept() == null);
             string why = sync.MyAccepted ? null : sync.WhyNotAccept();
             tradeAccept.tooltip = why ?? "";
-            tradeProblem.text = why ?? ""; // said in words, not only when hovering
-            SetDisplay(tradeProblem, why != null);
+            tradeProblem.text = why ?? " "; // said in words, not only when hovering
+            tradeProblem.style.visibility = why != null ? Visibility.Visible : Visibility.Hidden; // keeps its room, so the buttons do not move under the mouse
         }
+
+        /// <summary>One row in the trade window. It stays the same while its item does, so a click is never lost to a redraw.</summary>
+        private sealed class TradeLine
+        {
+            public string Id; // empty: gold
+            public VisualElement Root;
+            public Label Text;
+            public readonly List<(Button button, long step)> Give = new();
+            public Button Remove;
+        }
+
+        private const long GiveAll = 0;
+        private static readonly (string text, long step)[] GiveSteps = { ("+1", 1), ("+10", 10), ("+100", 100), ("All", GiveAll) };
+        private readonly List<TradeLine> tradeBankLines = new(), tradeMineLines = new(), tradeTheirLines = new();
 
         private void FillBank(TradeSync sync, bool locked)
         {
-            tradeBankList.Clear();
-            if (currentSession == null) return;
             string filter = tradeBankFilter.Trim();
-            var rows = currentSession.Inventory.All
+            var rows = currentSession == null ? new List<(string id, string name, long count)>() : currentSession.Inventory.All
                 .Where(p => p.Value > 0 && database?.FindItem(p.Key) != null)
                 .Select(p => (id: p.Key, name: TradeItemName(p.Key), count: p.Value))
                 .Where(r => filter.Length == 0 || r.name.IndexOf(filter, System.StringComparison.OrdinalIgnoreCase) >= 0)
                 .OrderBy(r => r.name)
-                .Take(120);
-            foreach (var (id, name, count) in rows)
+                .Take(120).ToList();
+            KeepLines(tradeBankList, tradeBankLines, rows.Select(r => r.id).ToList(), line =>
             {
+                foreach (var (text, step) in GiveSteps)
+                {
+                    var button = TradeSmall(text, () => GiveMore(line.Id, step));
+                    line.Give.Add((button, step));
+                    line.Root.Add(button);
+                }
+            });
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var (id, name, count) = rows[i];
+                var line = tradeBankLines[i];
                 bool itemLocked = TradeRules.IsItemLocked(currentSession, id); // locked in the bank: cannot be given
-                var row = TradeRow(itemLocked ? $"{name}  x{count:N0}  (locked)" : $"{name}  x{count:N0}");
-                if (itemLocked) row.AddToClassList("camp-trade__row--locked");
-                var one = TradeSmall("+1", () => sync.SetItem(id, sync.Mine.Items.TryGetValue(id, out long n) ? n + 1 : 1), !locked && !itemLocked);
-                var all = TradeSmall("All", () => sync.SetItem(id, (sync.Mine.Items.TryGetValue(id, out long n) ? n : 0) + count), !locked && !itemLocked);
-                row.Add(one); row.Add(all);
-                tradeBankList.Add(row);
+                line.Text.text = itemLocked ? $"{name}  x{count:N0}  (locked)" : $"{name}  x{count:N0}";
+                line.Root.EnableInClassList("camp-trade__row--locked", itemLocked);
+                foreach (var (button, step) in line.Give) button.SetEnabled(!locked && !itemLocked && count >= step);
             }
+        }
+
+        private void GiveMore(string id, long step)
+        {
+            if (tradeLink == null || currentSession == null) return;
+            long given = tradeLink.Mine.Items.TryGetValue(id, out long n) ? n : 0;
+            tradeLink.SetItem(id, given + (step == GiveAll ? currentSession.Inventory.Count(id) : step));
         }
 
         private void FillOffer(VisualElement list, TradeOffer offer, bool editable, bool locked)
         {
-            list.Clear();
-            if (offer.Gold > 0) list.Add(TradeRow($"Gold  {offer.Gold:N0}"));
-            foreach (var pair in offer.Items)
+            var lines = editable ? tradeMineLines : tradeTheirLines;
+            var ids = offer.Items.Keys.ToList();
+            if (offer.Gold > 0) ids.Insert(0, "");
+            KeepLines(list, lines, ids, line =>
             {
-                string id = pair.Key;
-                var row = TradeRow($"{TradeItemName(id)}  x{pair.Value:N0}");
-                if (editable) row.Add(TradeSmall("Remove", () => tradeLink.SetItem(id, 0), !locked));
-                list.Add(row);
-            }
-            if (offer.Items.Count == 0 && offer.Gold == 0)
+                if (!editable || line.Id.Length == 0) return;
+                line.Remove = TradeSmall("Remove", () => tradeLink?.SetItem(line.Id, 0));
+                line.Root.Add(line.Remove);
+            });
+            foreach (var line in lines)
             {
-                var empty = new Label("Nothing yet") { name = "camp-trade-empty" };
-                empty.AddToClassList("camp-trade__empty");
-                list.Add(empty);
+                line.Text.text = line.Id.Length == 0 ? $"Gold  {offer.Gold:N0}" : $"{TradeItemName(line.Id)}  x{offer.Items[line.Id]:N0}";
+                line.Remove?.SetEnabled(!locked);
             }
+            if (ids.Count > 0 || list.Q("camp-trade-empty") != null) return;
+            var empty = new Label("Nothing yet") { name = "camp-trade-empty" };
+            empty.AddToClassList("camp-trade__empty");
+            list.Add(empty);
         }
 
-        private static VisualElement TradeRow(string text)
+        // Makes the rows anew only when there are other items than before.
+        private static void KeepLines(VisualElement list, List<TradeLine> lines, List<string> ids, System.Action<TradeLine> addButtons)
         {
-            var row = new VisualElement();
-            row.AddToClassList("camp-trade__row");
-            var label = new Label(text);
-            label.AddToClassList("camp-trade__row-text");
-            row.Add(label);
-            return row;
+            if (lines.Select(l => l.Id).SequenceEqual(ids) && (lines.Count == 0 || lines[0].Root.panel != null)) return;
+            list.Clear();
+            lines.Clear();
+            foreach (string id in ids)
+            {
+                var line = new TradeLine { Id = id, Root = new VisualElement(), Text = new Label() };
+                line.Root.AddToClassList("camp-trade__row");
+                line.Text.AddToClassList("camp-trade__row-text");
+                line.Root.Add(line.Text);
+                addButtons(line);
+                lines.Add(line);
+                list.Add(line.Root);
+            }
         }
 
-        private static Button TradeSmall(string text, System.Action action, bool enabled)
+        private static Button TradeSmall(string text, System.Action action)
         {
             var button = new Button(action) { text = text };
             button.AddToClassList("button");
             button.AddToClassList("camp-trade__small");
-            button.SetEnabled(enabled);
             return button;
         }
     }

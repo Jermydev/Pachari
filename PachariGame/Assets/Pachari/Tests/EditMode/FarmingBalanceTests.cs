@@ -74,6 +74,35 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ASmallYieldBonusGivesAsMuchLiveAsAwayAlsoWithTheGameClosedInBetween()
+        {
+            var start = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            long Grown(int visits, int harvests)
+            {
+                var session = GameSession.CreateNew(0, "Crops", start, Database);
+                var crop = session.Farming.GetCrop("wheat");
+                session.Inventory.Add(crop.SeedItem.Id, 1000);
+                PassiveFarming Farm(System.Collections.Generic.IEnumerable<Pachari.Save.FarmingPlotEntry> plots) =>
+                    new(session.Skills, session.Inventory, session.Equipment, Database, plots, extraYieldBonus: _ => 3);
+                var farm = Farm(null);
+                Assert.IsTrue(farm.TryPlant(0, "wheat", start));
+                long before = session.Inventory.Count(crop.ProduceItem.Id);
+                double hours = new TimeSpan(farm.GrowthTicks(crop)).TotalHours;
+                for (int visit = 1; visit <= visits; visit++)
+                {
+                    farm.Tick(start.AddHours(hours * harvests * visit / visits + 0.001));
+                    var left = farm.YieldLeftover.Select(p => new Pachari.Save.ItemCountEntry { id = p.Key, count = p.Value }).ToList();
+                    farm = Farm(farm.AllPlots.ToList());
+                    farm.RestoreYieldLeftover(left);
+                }
+                return session.Inventory.Count(crop.ProduceItem.Id) - before;
+            }
+            long away = Grown(1, 48), live = Grown(48, 48);
+            Assert.AreEqual(away, live);
+            Assert.AreEqual(48 * Database.Get("farming").Crops.Single(c => c.Id == "wheat").HarvestQuantity * 103 / 100, live);
+        }
+
+        [Test]
         public void ActOneWheatQuestTakesAboutTwoHoursAndTheCarrotQuestAboutThree()
         {
             var farming = Database.Get("farming");

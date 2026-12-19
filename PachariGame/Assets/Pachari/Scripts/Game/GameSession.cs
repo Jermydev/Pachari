@@ -54,6 +54,8 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
         public Raids Raids { get; }
+        /// <summary>The Endless Tower: alone, floor after floor, for pride.</summary>
+        public EndlessTower Tower { get; }
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
         /// <summary>Outfits and dyes: looks only.</summary>
@@ -84,6 +86,7 @@ namespace Pachari.Game
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
             Raids = new Raids(this, database, AddGold);
+            Tower = new EndlessTower(this, database, AddGold);
             Trade = new TradeVault(this);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
@@ -222,7 +225,9 @@ namespace Pachari.Game
             session.Town.RestoreDonations(data.townDonations);
             session.RestoreContent(data);
             session.Raids.Restore(data);
+            session.Tower.Restore(data);
             session.Trade.Restore(data, id => database == null || database.FindItem(id) != null);
+            session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -293,7 +298,9 @@ namespace Pachari.Game
 
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
-            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat);
+            // At each midnight on the way the day's bounties change, so work counts for the day it was done.
+            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, Bounties.Tick);
+            Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
             if (report.Fight is { } fight)
@@ -728,6 +735,7 @@ namespace Pachari.Game
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
+            foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);
             foreach (var gift in Town.Donations) data.townDonations.Add(gift);
@@ -747,6 +755,7 @@ namespace Pachari.Game
             Goals.Save(data);
             SaveContent(data);
             Raids.Save(data);
+            Tower.Save(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             return data;

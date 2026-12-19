@@ -40,6 +40,8 @@ namespace Pachari.Tests
         {
             public readonly List<FakeLobby> Order = new();
             public readonly Queue<(ulong from, ulong to, string text)> Mail = new();
+            /// <summary>Joining and leaving delivers nothing by itself: the test does, message by message.</summary>
+            public bool Slow;
 
             public (FakeLobby lobby, CampSync sync) Join(ulong id)
             {
@@ -67,7 +69,7 @@ namespace Pachari.Tests
                     me.List = Order.OrderBy(o => o != Order[0]).ThenBy(o => o.Id * 7 % 11 + (o == me ? 0ul : 20ul))
                         .Select(o => new LobbyMember(o.Id, "Player " + o.Id, o == Order[0], o == me)).ToList();
                 foreach (var me in Order.ToList()) me.RaiseChanged();
-                Deliver();
+                if (!Slow) Deliver();
             }
 
             public void Deliver()

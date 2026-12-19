@@ -42,6 +42,10 @@ namespace Pachari.UI
             close.AddToClassList("button");
             close.AddToClassList("town-rebuild__close");
             head.Add(rebuildTitle);
+            rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal in the box at the top" };
+            rebuildPin.AddToClassList("button");
+            rebuildPin.AddToClassList("goal-pin");
+            head.Add(rebuildPin);
             head.Add(close);
             rebuildLevel = new Label();
             rebuildLevel.AddToClassList("town-rebuild__level");
@@ -123,6 +127,7 @@ namespace Pachari.UI
             int level = state.GetLevel(building.Id);
             rebuildPanel.style.display = DisplayStyle.Flex;
             rebuildTitle.text = building.Name;
+            RefreshRebuildPin(level);
             rebuildLevel.text = level >= TownCatalog.MaxLevel ? $"Level {level} / {TownCatalog.MaxLevel}: fully rebuilt"
                 : $"Level {level} / {TownCatalog.MaxLevel}, going to level {level + 1}";
             rebuildNow.text = "Now: " + TownBonuses.Describe(building.Id, level);

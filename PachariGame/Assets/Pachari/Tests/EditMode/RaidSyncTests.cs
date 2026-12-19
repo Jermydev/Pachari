@@ -137,14 +137,14 @@ namespace Pachari.Tests
             Pass(net, 2, host, guest);
             var boss = RaidCatalog.Bosses[0];
             var supply = boss.Supplies[2];
-            guest.Session.Inventory.Add(supply.ItemId, 100);
+            guest.Session.Inventory.Add(supply.ItemId, 300);
             Assert.IsTrue(guest.Raids.Give(boss, supply.ItemId, 15));
-            Assert.AreEqual(85, guest.Has(supply.ItemId), "held until the host answers");
+            Assert.AreEqual(285, guest.Has(supply.ItemId), "held until the host answers");
             Assert.IsFalse(guest.Raids.Give(boss, supply.ItemId, 1), "one at a time");
             var asked = net.Mail.Single(m => m.text.StartsWith("raid.give:"));
             net.Mail.Enqueue(asked); // the same question again
             Pass(net, 2, host, guest);
-            Assert.AreEqual(85, guest.Has(supply.ItemId));
+            Assert.AreEqual(285, guest.Has(supply.ItemId));
             Assert.AreEqual(15, host.Raids.Stocked(boss, supply.ItemId));
             Assert.AreEqual(15, guest.Raids.Stocked(boss, supply.ItemId));
             var line = guest.Raids.Board.gifts.Single();
@@ -152,10 +152,10 @@ namespace Pachari.Tests
             StringAssert.Contains("You gave 15", guest.Told.Single());
 
             // More than a full camp needs stays in the bank.
-            guest.Raids.Give(boss, supply.ItemId, 85);
+            guest.Raids.Give(boss, supply.ItemId, 285);
             Pass(net, 2, host, guest);
             Assert.AreEqual(supply.PerPlayer * 4, host.Raids.Stocked(boss, supply.ItemId));
-            Assert.AreEqual(100 - supply.PerPlayer * 4, guest.Has(supply.ItemId));
+            Assert.AreEqual(300 - supply.PerPlayer * 4, guest.Has(supply.ItemId));
             Assert.AreEqual(0, guest.Raids.RoomFor(boss, supply.ItemId));
             Assert.IsFalse(guest.Raids.Give(boss, "stone", 5), "not something this boss needs");
         }
@@ -273,7 +273,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(1, raider.Raids.XpBonusFor("mining"));
             }
             CollectionAssert.AreEqual(new[] { "joined mirejaw", "won mirejaw" }, guest.Story);
-            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold, guest.Session.Gold);
+            Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold * RaidRewards.LevelShare(45, RaidCatalog.Bosses[0].Level), guest.Session.Gold, 1);
             Assert.Greater(host.Session.Skills.GetXp("melee") + host.Session.Skills.GetXp("ranged") + host.Session.Skills.GetXp("magic"), hostXp);
             Assert.AreEqual(guest.Raids.Board.fight.Find("2").damage, guest.Results[0].Damage, 1);
         }
@@ -309,8 +309,69 @@ namespace Pachari.Tests
             Assert.IsTrue(guest.Results.Single().CutShort);
             Assert.AreEqual(gold, guest.Session.Gold);
             Assert.IsFalse(host.Raids.IsFighting);
-            Assert.IsFalse(host.Results.Single().Won);
-            Assert.AreEqual(0, host.Raids.Stocked(RaidCatalog.Bosses[0], RaidCatalog.Bosses[0].Supplies[0].ItemId), "the supplies are used");
+            Assert.IsTrue(host.Results.Single().CutShort);
+            AssertSupplies(host.Raids, 2, "nobody was paid, so nothing was used");
+            Assert.AreEqual(RaidCatalog.Bosses[0].Supplies.Count, host.Raids.Board.gifts.Count, "and it still says who gave them");
+            AssertSupplies(Reload(host.Session).Raids, 2, "once, not again on loading");
+        }
+
+        private static void AssertSupplies(Raids raids, int players, string why)
+        {
+            foreach (var supply in RaidCatalog.Bosses[0].Supplies)
+                Assert.AreEqual(supply.PerPlayer * players, raids.Stocked(RaidCatalog.Bosses[0], supply.ItemId), $"{supply.ItemId}: {why}");
+        }
+
+        [Test]
+        public void WhenTheHostsGameDiesInARaidTheSuppliesAreBackWhenItComesBack()
+        {
+            var (net, host, guest) = StartedRaid();
+            Pass(net, 180, host, guest);
+            AssertSupplies(host.Raids, 0, "in use");
+            var saved = Reload(host.Session); // an autosave in the middle of the raid, then the crash
+            AssertSupplies(saved.Raids, 2, "back");
+            Assert.IsEmpty(host.Results);
+            AssertSupplies(Reload(saved).Raids, 2, "once");
+            net.Leave(host.Lobby);
+            Assert.IsTrue(guest.Results.Single().CutShort, "and the guest was not paid");
+        }
+
+        [Test]
+        public void AHostWhoOnlyWatchesAlsoWritesDownThatTheSuppliesAreUsed()
+        {
+            var net = new Net();
+            var (host, second, third) = (JoinRaid(net, 1), JoinRaid(net, 2), JoinRaid(net, 3));
+            Stock(host, RaidCatalog.Bosses[0], 2);
+            Pass(net, 2, host, second, third);
+            Assert.IsTrue(second.Raids.SetReady(true) && third.Raids.SetReady(true));
+            Pass(net, 1, host, second, third);
+            Assert.IsTrue(host.Raids.StartRaid(), host.Raids.WhyNotStart());
+            var last = Reload(host.Session);
+            host.Raids.Settled += () => last = Reload(host.Session);
+            Pass(net, 15, host, second, third);
+            AssertSupplies(last.Raids, 2, "still going on");
+            second.Raids.LeaveFight();
+            third.Raids.LeaveFight();
+            for (int i = 0; i < 40 && second.Results.Count + third.Results.Count == 0; i++) Pass(net, .5, host, second, third);
+            Assert.IsFalse(second.Results.Concat(third.Results).First().CutShort);
+            AssertSupplies(last.Raids, 0, "saved before the first of them was paid");
+        }
+
+        [Test]
+        public void ARaidThatPaidAnyoneHasUsedItsSuppliesWheneverTheHostsGameDies()
+        {
+            var (net, host, guest) = StartedRaid();
+            Pass(net, 20, host, guest);
+            var last = Reload(host.Session);
+            host.Raids.Settled += () => last = Reload(host.Session);
+            host.Raids.LeaveFight();
+            guest.Raids.LeaveFight();
+            for (int i = 0; i < 40 && guest.Results.Count + host.Results.Count == 0; i++) Pass(net, .5, host, guest);
+            AssertSupplies(last.Raids, 0, "used as soon as the first is paid");
+            Pass(net, 3, host, guest);
+            Assert.IsFalse(guest.Results.Single().CutShort);
+            AssertSupplies(last.Raids, 0, "the last save of the host knows that they are used");
+            net.Leave(host.Lobby);
+            AssertSupplies(host.Raids, 0, "leaving afterwards brings nothing back");
         }
 
         [Test]

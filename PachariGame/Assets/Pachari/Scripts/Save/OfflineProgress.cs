@@ -96,6 +96,7 @@ namespace Pachari.Save
         public readonly List<string> BountiesFinished = new();
         public int BountiesPaid;
         public long BountyGoldPaid;
+        public bool BountyItemsWait;
 
         public void AddHarvest(string itemId, long quantity)
         {
@@ -114,8 +115,21 @@ namespace Pachari.Save
         public const double MaxOfflineHours = 48;
         public static readonly TimeSpan MaxOfflineTime = TimeSpan.FromHours(MaxOfflineHours);
 
+        /// <summary>The player's midnights within this time: how many seconds in, and the day that begins.</summary>
+        private static List<(double at, DateTime day)> Midnights(DateTime fromUtc, double seconds)
+        {
+            var found = new List<(double, DateTime)>();
+            for (var day = fromUtc.ToLocalTime().Date.AddDays(1); ; day = day.AddDays(1))
+            {
+                double at = (DateTime.SpecifyKind(day, DateTimeKind.Local).ToUniversalTime() - fromUtc).TotalSeconds;
+                if (at >= seconds) return found;
+                if (at > 0) found.Add((at, day));
+            }
+        }
+
+        /// <param name="newDay">Called at each local midnight on the way, for what goes by the day.</param>
         public static OfflineReport Apply(ActionRunner runner, PlayerSkills skills, Inventory inventory,
-            DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat = null)
+            DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat = null, Action<DateTime> newDay = null)
         {
             var away = nowUtc - lastSavedUtc;
             // A clock moved backwards gives nothing rather than a negative time.
@@ -130,7 +144,8 @@ namespace Pachari.Save
                 Action = runner.Current,
             };
             // A running fight is played out by the real combat rules; an action and a fight never run together.
-            if (combat != null && combat.IsActive) report.Fight = combat.SimulateAway(applied.TotalSeconds);
+            var midnights = newDay != null ? Midnights(lastSavedUtc, applied.TotalSeconds) : new List<(double at, DateTime day)>();
+            if (combat != null && combat.IsActive) report.Fight = combat.SimulateAway(applied.TotalSeconds, midnights, newDay);
             if (runner.Current == null) return report;
 
             var action = runner.Current;
@@ -159,7 +174,21 @@ namespace Pachari.Save
             runner.MaterialsMissing += OnMaterials;
             runner.BankFull += OnBank;
             runner.ToolMissing += OnTool;
-            try { report.Completions = runner.Tick(applied.TotalSeconds); }
+            try
+            {
+                double worked = 0;
+                foreach (var (at, day) in midnights)
+                {
+                    report.Completions += runner.Tick(at - worked);
+                    worked = at;
+                    // What a new day hands out is not something the action made or saved.
+                    var had = new Dictionary<ItemDefinition, long>();
+                    foreach (var item in before.Keys) had[item] = inventory.Count(item.Id);
+                    newDay(day);
+                    foreach (var item in had.Keys) before[item] += inventory.Count(item.Id) - had[item];
+                }
+                report.Completions += runner.Tick(applied.TotalSeconds - worked);
+            }
             finally
             {
                 runner.MaterialsMissing -= OnMaterials;

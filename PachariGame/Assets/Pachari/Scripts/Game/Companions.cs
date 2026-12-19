@@ -70,6 +70,8 @@ namespace Pachari.Game
         private readonly PlayerSkills skills;
         private readonly Func<double> roll;
         private readonly HashSet<string> found = new(StringComparer.Ordinal);
+        // The level each skill had when it was last worked, so a long run can follow the level as it rose.
+        private readonly Dictionary<string, int> lastLevel = new(StringComparer.Ordinal);
 
         public string ActiveId { get; private set; } = "";
         public int FoundCount => found.Count;
@@ -93,11 +95,29 @@ namespace Pachari.Game
         public Companion Active => CompanionCatalog.Find(ActiveId);
 
         /// <summary>The chance per hour of work at a level.</summary>
-        public static double ChancePerHour(int level) => PerHourAtLevelOne * (1 + (Math.Max(1, level) - 1) / LevelsPerDoubling);
+        public static double ChancePerHour(double level) => PerHourAtLevelOne * (1 + (Math.Max(1, level) - 1) / LevelsPerDoubling);
 
         /// <summary>The chance that this many seconds of work turn up the pet.</summary>
-        public static double ChanceFor(int level, double seconds) =>
+        public static double ChanceFor(double level, double seconds) =>
             seconds <= 0 ? 0 : 1 - Math.Pow(1 - ChancePerHour(level) / 3600.0, seconds);
+
+        /// <summary>
+        /// The chance for a stretch of work during which the level rose from one value to another. A long time away
+        /// is one big stretch, and counting all of it at the level it ended on made pets come too early, so the
+        /// level is followed as it rises, a slice at a time.
+        /// </summary>
+        public static double ChanceForRun(int startLevel, int endLevel, double seconds)
+        {
+            if (seconds <= 0) return 0;
+            int slices = (int)Math.Clamp(Math.Ceiling(seconds / 300.0), 1, 600);
+            double none = 1;
+            for (int i = 0; i < slices; i++)
+            {
+                double level = startLevel + (endLevel - startLevel) * (i + .5) / slices;
+                none *= 1 - ChanceFor(level, seconds / slices);
+            }
+            return 1 - none;
+        }
 
         /// <summary>Seconds of work in a skill: gathering, crafting, or crops left growing (plot-seconds shared across the plots).</summary>
         public void Work(string skillId, double seconds)
@@ -106,7 +126,10 @@ namespace Pachari.Game
             if (pet == null || found.Contains(pet.Id) || seconds <= 0) return;
             if (skillId == "farming") seconds *= FarmingWorkMultiplier;
             seconds *= (100 + (LuckPercent?.Invoke() ?? 0)) / 100.0;
-            if (roll() < ChanceFor(skills.GetLevel(skillId), seconds)) Add(pet);
+            int end = skills.GetLevel(skillId);
+            int start = lastLevel.TryGetValue(skillId, out int before) ? Math.Min(before, end) : end;
+            lastLevel[skillId] = end;
+            if (roll() < ChanceForRun(start, end, seconds)) Add(pet);
         }
 
         /// <summary>One defeat while fighting in a style (melee, ranged or magic).</summary>
@@ -163,6 +186,8 @@ namespace Pachari.Game
         {
             found.Clear();
             ActiveId = "";
+            lastLevel.Clear();
+            foreach (var pet in CompanionCatalog.All) lastLevel[pet.SkillId] = skills.GetLevel(pet.SkillId);
             if (data?.companionsFound == null) return;
             foreach (string id in data.companionsFound)
                 if (CompanionCatalog.Find(id) != null) found.Add(id);

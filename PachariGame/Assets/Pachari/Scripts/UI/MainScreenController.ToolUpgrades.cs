@@ -144,6 +144,7 @@ namespace Pachari.UI
                 reason.AddToClassList("upgrade-row__why");
                 side.Add(reason);
             }
+            if (missing.Count > 0) side.Add(GoalPinButton(GoalKind.Upgrade, upgrade.Id, 0));
             row.Add(side);
             return row;
         }

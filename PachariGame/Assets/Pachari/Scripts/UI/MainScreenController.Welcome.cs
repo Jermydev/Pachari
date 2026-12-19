@@ -105,7 +105,8 @@ namespace Pachari.UI
                 details.Add(WelcomeLine("DAILY BOUNTIES", "welcome__heading"));
                 foreach (string job in report.BountiesFinished) details.Add(WelcomeLine($"Done: {job}", "welcome__xp"));
                 if (report.BountiesPaid > 0)
-                    details.Add(WelcomeLine($"{report.BountiesPaid} finished bount{(report.BountiesPaid == 1 ? "y" : "ies")} from yesterday paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
+                    details.Add(WelcomeLine($"{report.BountiesPaid} finished bount{(report.BountiesPaid == 1 ? "y" : "ies")} from before today paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
+                if (report.BountyItemsWait) details.Add(WelcomeLine("Your bank is full, so a reward item waits until there is room", "welcome__note"));
             }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));

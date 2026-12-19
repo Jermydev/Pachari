@@ -18,6 +18,8 @@ namespace Pachari.Game
         public List<(string skillId, long xp)> Xp = new();
         public List<(ItemDefinition item, int count)> Loot = new();
         public bool NewTrophy;
+        /// <summary>In a dungeon: the map to Starfall Summit was there too.</summary>
+        public bool FoundMap;
         public double Damage;
         public int PotionsUsed;
         /// <summary>The player did too little for the whole reward.</summary>
@@ -31,6 +33,23 @@ namespace Pachari.Game
         /// <summary>The best area pays this much less for every level down, so a low player can't be carried to a high boss's XP.</summary>
         private const double LessPerLevel = .93;
 
+        /// <summary>A player this many levels above the boss still gets all the gold and XP.</summary>
+        public const int FreeLevelsAbove = 10;
+        /// <summary>Further levels above that, until the gold and XP are down to <see cref="LowestLevelShare"/>.</summary>
+        public const int FallingLevels = 30;
+        public const double LowestLevelShare = .25;
+
+        /// <summary>
+        /// Gold and XP for a player far above the boss: all of it up to 10 levels above, falling smoothly to a quarter at
+        /// 40 above. Shards and gear are not touched, so strong friends can still help and collect.
+        /// </summary>
+        public static double LevelShare(int playerLevel, int bossLevel)
+        {
+            double t = Math.Clamp((playerLevel - bossLevel - FreeLevelsAbove) / (double)FallingLevels, 0, 1);
+            double eased = t * t * (3 - 2 * t);
+            return 1 - (1 - LowestLevelShare) * eased;
+        }
+
         /// <summary>The share of the gold and XP this player gets, from what they did of an even part.</summary>
         public static double Share(bool won, double damage, double evenPart)
         {
@@ -41,8 +60,9 @@ namespace Pachari.Game
         public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random)
         {
             var boss = result.Boss;
-            result.Gold = (long)Math.Round(boss.Gold * share);
-            double xp = boss.Xp * share * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level));
+            double levelShare = LevelShare(level, boss.Level);
+            result.Gold = (long)Math.Round(boss.Gold * share * levelShare);
+            double xp = boss.Xp * share * levelShare * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level));
             double all = RaidFighter.Styles.Sum(damageWith);
             if (all > 0)
                 foreach (string style in RaidFighter.Styles)
@@ -71,7 +91,7 @@ namespace Pachari.Game
             if (whole > 0) result.Xp.Add((skillId, whole));
         }
 
-        private static void AddLoot(RaidResult result, ItemDefinition item, int count)
+        internal static void AddLoot(RaidResult result, ItemDefinition item, int count)
         {
             if (item == null) return;
             int known = result.Loot.FindIndex(l => l.item == item);

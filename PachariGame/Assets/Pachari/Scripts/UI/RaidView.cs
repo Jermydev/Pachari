@@ -59,13 +59,15 @@ namespace Pachari.UI
 
             var header = Add(Element, Box("raid__header"));
             var title = Add(header, Box("raid__title"));
-            Add(title, new Label("Weekend Raids")).AddToClassList("detail__name");
+            Add(title, pageTitle).AddToClassList("detail__name");
             title.Add(countdown);
+            header.Add(pageSwitch);
             Add(header, MakeButton("Back to camp", back, "raid-back"));
 
             Element.Add(lobbyPage);
             Element.Add(fightPage);
             Element.Add(resultPage);
+            Element.Add(dungeonPage);
             lobbyStyles = new StylePicker(this);
 
             var row = Add(lobbyPage, Box("raid-cards"));
@@ -109,6 +111,7 @@ namespace Pachari.UI
 
             BuildFight();
             BuildResult();
+            BuildDungeons();
         }
 
         public bool Visible
@@ -122,6 +125,7 @@ namespace Pachari.UI
             session = newSession;
             raids = newSession?.Raids;
             viewed = hostChoice = null;
+            BindDungeons();
             Refresh();
         }
 
@@ -137,9 +141,11 @@ namespace Pachari.UI
             bool fighting = !result && (raids.IsFighting || (raids.IsFightOn && fight.boss != RaidCatalog.Giant.Id));
             Show(resultPage, result);
             Show(fightPage, fighting);
-            Show(lobbyPage, !result && !fighting);
+            Show(lobbyPage, !result && !fighting && !showDungeons);
+            RefreshPages(!result && !fighting);
             if (result) RefreshResult();
             else if (fighting) RefreshFight(fight);
+            else if (showDungeons) RefreshDungeons();
             else RefreshLobby();
         }
 
@@ -177,8 +183,8 @@ namespace Pachari.UI
             bossText.text = boss.Description;
             string order = string.Join(", then ", Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))));
             bossRules.text = boss.IsGiant
-                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute."
-                : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
+                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute. Change your fighting style to the one it is weak to: it matters."
+                : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing. Change your fighting style to the one it is weak to: it matters.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."
                 : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
@@ -205,6 +211,15 @@ namespace Pachari.UI
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
             shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice.";
+        }
+
+        /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
+        private string PotionLine()
+        {
+            string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
+            var potion = id == null ? null : database.FindItem(id);
+            string carried = potion == null ? "You have no potion chosen, so you carry none." : $"You carry {session.Inventory.Count(potion.Id):N0} {potion.DisplayName}.";
+            return $"Each player brings their own {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh} potions for the fight. {carried}";
         }
 
         private void RefreshSupplies(RaidBoss boss)
@@ -394,28 +409,28 @@ namespace Pachari.UI
             element.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
         }
 
-        private static T Add<T>(VisualElement parent, T child) where T : VisualElement { parent.Add(child); return child; }
+        internal static T Add<T>(VisualElement parent, T child) where T : VisualElement { parent.Add(child); return child; }
 
-        private static T Styled<T>(T element, string classes) where T : VisualElement
+        internal static T Styled<T>(T element, string classes) where T : VisualElement
         {
             foreach (string name in classes.Split(' ')) element.AddToClassList(name);
             return element;
         }
 
-        private static VisualElement Box(string classes) => Styled(new VisualElement(), classes);
+        internal static VisualElement Box(string classes) => Styled(new VisualElement(), classes);
         // Names come from other players: no rich text.
-        private static Label Text(string classes) => Styled(new Label { enableRichText = false }, classes);
-        private static Image Picture(string classes) => Styled(new Image { scaleMode = ScaleMode.ScaleToFit }, classes);
+        internal static Label Text(string classes) => Styled(new Label { enableRichText = false }, classes);
+        internal static Image Picture(string classes) => Styled(new Image { scaleMode = ScaleMode.ScaleToFit }, classes);
 
-        private static Button MakeButton(string text, Action clicked, string name, string classes = null)
+        internal static Button MakeButton(string text, Action clicked, string name, string classes = null)
         {
             var button = Styled(new Button(clicked) { text = text, name = name }, "button raid__button");
             return classes == null ? button : Styled(button, classes);
         }
 
-        private static void SetBar(VisualElement fill, double share) => fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)share));
+        internal static void SetBar(VisualElement fill, double share) => fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)share));
 
-        private static void Show(VisualElement element, bool shown)
+        internal static void Show(VisualElement element, bool shown)
         {
             var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             if (element.style.display != display) element.style.display = display;

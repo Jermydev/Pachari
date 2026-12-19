@@ -176,7 +176,7 @@ namespace Pachari.Game
             Temper = RollTemper();
         }
 
-        private RaidTemper RollTemper() => (RaidTemper)random.Next(4);
+        private RaidTemper RollTemper() => Boss.IsDungeon ? RaidTemper.Steady : (RaidTemper)random.Next(4);
 
         public void Tick(float deltaSeconds)
         {
@@ -185,7 +185,7 @@ namespace Pachari.Game
             Elapsed += deltaSeconds;
             foreach (var fighter in fighters)
                 if (!fighter.IsOut && Elapsed - fighter.LastHeardAt > SilentSeconds) fighter.IsOut = true;
-            if (!Boss.IsGiant)
+            if (!Boss.IsGiant && !Boss.IsDungeon)
             {
                 int hitting = fighters.Count(f => !f.IsOut && Elapsed - f.LastHitAt <= RaidCatalog.HitMemorySeconds);
                 IsRecovering = Elapsed > RaidCatalog.HitMemorySeconds && hitting < RaidCatalog.MinimumPlayers;
@@ -197,10 +197,10 @@ namespace Pachari.Game
         private void CheckEnd()
         {
             if (State != RaidState.Running) return;
-            if (Health <= 0) End(RaidState.Won, $"{Boss.Name} is beaten.");
+            if (Health <= 0) End(RaidState.Won, Boss.IsDungeon ? $"{Boss.Name} is cleared." : $"{Boss.Name} is beaten.");
             else if (Boss.IsGiant) return; // it waits for the next time
             else if (!Standing.Any()) End(RaidState.Lost, "Everyone has fallen.");
-            else if (Elapsed >= RaidCatalog.TimeLimitSeconds) End(RaidState.Lost, "Time is up.");
+            else if (!Boss.IsDungeon && Elapsed >= RaidCatalog.TimeLimitSeconds) End(RaidState.Lost, "Time is up.");
         }
 
         public void End(RaidState state, string reason)

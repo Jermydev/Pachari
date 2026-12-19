@@ -34,6 +34,7 @@ namespace Pachari.Game
         private RaidSync raidLink;
         private TradeSync trade;
         private ChatSync chat;
+        private VersionSync versions;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -56,6 +57,9 @@ namespace Pachari.Game
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             trade.IsMuted = chat.IsMuted;
+            trade.SaveNow = TrySave;
+            versions = new VersionSync(OnlineServices.Lobby);
+            trade.WhyClosed = WhyCampClosed;
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -68,7 +72,11 @@ namespace Pachari.Game
             raidLink?.Dispose();
             trade?.Dispose();
             chat?.Dispose();
+            versions?.Dispose();
         }
+
+        /// <summary>Why trading and raids are closed in this camp (someone has another version of the game); empty while they are open.</summary>
+        public string WhyCampClosed() => versions?.Problem ?? "";
 
         private void OnLobbyRegistered()
         {
@@ -78,6 +86,7 @@ namespace Pachari.Game
             raidLink.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
             chat.Bind(OnlineServices.Lobby);
+            versions.Bind(OnlineServices.Lobby);
         }
 
         private void OnCampChanged() => campAppliedTo = null;
@@ -94,6 +103,8 @@ namespace Pachari.Game
             campGoals.Tick(Time.unscaledDeltaTime);
             townShare.SetTown(Current?.Town);
             townShare.Tick(Time.unscaledDeltaTime);
+            versions.Tick(Time.unscaledDeltaTime);
+            if (Current != null && Current.Raids.SaveNow == null) (Current.Raids.SaveNow, Current.Raids.WhyClosed) = (TrySave, WhyCampClosed);
             raidLink.SetRaids(Current?.Raids);
             Current?.Raids.Tick(Time.unscaledDeltaTime);
             raidLink.Tick(Time.unscaledDeltaTime);
@@ -104,9 +115,18 @@ namespace Pachari.Game
             campAppliedTo = Current;
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
             Current.Raids.Settled += SaveNow;
+            Current.Raids.IsTrading = () => trade.Stage != TradeStage.None;
+            Current.Raids.FightStarted -= CloseTradeForDungeon;
+            Current.Raids.FightStarted += CloseTradeForDungeon;
             var campmates = new List<(string, int)>();
             foreach (var player in Camp.Players) if (!player.IsLocal) campmates.Add((player.SkillId, player.Level));
             Current.Camp.SetCampmates(campmates);
+        }
+
+        /// <summary>Someone opened a trade in the moment the host started the dungeon: everything goes back to the banks.</summary>
+        private void CloseTradeForDungeon()
+        {
+            if (Current?.Raids.Fighter?.Boss.IsDungeon == true && trade.Stage != TradeStage.None) trade.Cancel();
         }
 
         /// <summary>Loads a slot and applies offline progress. False if the slot is empty or unreadable.</summary>
@@ -152,17 +172,22 @@ namespace Pachari.Game
             SessionEnded?.Invoke();
         }
 
-        public void SaveNow()
+        public void SaveNow() => TrySave();
+
+        /// <summary>Saves the open profile; false if nothing reached the disk.</summary>
+        public bool TrySave()
         {
-            if (Current == null) return;
+            if (Current == null) return false;
             try
             {
                 Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
                 autosaveTimer = 0f;
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+                return false;
             }
         }
 
@@ -187,7 +212,8 @@ namespace Pachari.Game
         private void Update()
         {
             // In a raid the player's own action and fight wait, and go on where they were afterwards.
-            bool inRaid = Current != null && Current.Raids.IsFighting;
+            // The Endless Tower is the same: everything else goes on when the player is down again.
+            bool inRaid = Current != null && (Current.Raids.IsFighting || Current.Tower.IsRunning);
             string activeSkill = inRaid ? "" : Current?.ActiveSkillId ?? "";
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
@@ -203,6 +229,7 @@ namespace Pachari.Game
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);
+            if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 
             autosaveTimer += Time.unscaledDeltaTime;

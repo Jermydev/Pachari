@@ -24,9 +24,11 @@ namespace Pachari.Online
         private float clock;
         private readonly Dictionary<ulong, float> lastChat = new(), lastReaction = new();
         private readonly HashSet<ulong> muted = new();
-        private readonly List<Line> history = new();
+        private readonly List<Line> history = new(), shown = new();
+        private float lastSaid = float.NegativeInfinity;
 
-        public IReadOnlyList<Line> History => history;
+        /// <summary>The last lines, without those of muted players.</summary>
+        public IReadOnlyList<Line> History => shown;
         /// <summary>A line to show (from someone not muted).</summary>
         public event Action<Line> LineReceived;
         /// <summary>Someone reacted: who and the reaction id.</summary>
@@ -73,29 +75,41 @@ namespace Pachari.Online
 
         public void SetMuted(ulong id, bool value)
         {
-            if (value ? muted.Add(id) : muted.Remove(id)) Changed?.Invoke();
+            if (!(value ? muted.Add(id) : muted.Remove(id))) return;
+            RefreshShown();
+            Changed?.Invoke();
+        }
+
+        private void RefreshShown()
+        {
+            shown.Clear();
+            foreach (var line in history) if (!muted.Contains(line.From)) shown.Add(line);
         }
 
         private void OnLobbyChanged()
         {
-            if (!InCamp) { Clear(); return; }
-            muted.RemoveWhere(id => !IsMember(id));
+            if (InCamp) return;
+            // A mute lasts until the camp closes: leaving and coming back does not end it, also when nobody else was there meanwhile.
+            Clear(lobby.State != LobbyState.InLobby);
         }
 
-        private void Clear()
+        private void Clear(bool campClosed = true)
         {
-            bool had = history.Count > 0 || muted.Count > 0;
-            history.Clear(); muted.Clear(); lastChat.Clear(); lastReaction.Clear();
+            bool had = history.Count > 0 || (campClosed && muted.Count > 0);
+            history.Clear(); shown.Clear(); lastChat.Clear(); lastReaction.Clear();
+            if (campClosed) muted.Clear();
             if (had) Changed?.Invoke();
         }
 
         // ---- Sending ----
 
-        /// <summary>Says something to the camp. False if there is no camp or nothing worth sending.</summary>
+        /// <summary>Says something to the camp. False if there is no camp, nothing worth sending, or it is too soon: then the player keeps their text.</summary>
         public bool Say(string text)
         {
             string clean = CampChat.Clean(text);
             if (!InCamp || clean == null) return false;
+            if (clock - lastSaid < CampChat.MinChatSeconds) { Notice?.Invoke("Slow down a little."); return false; }
+            lastSaid = clock;
             Send("say|" + clean);
             return true;
         }
@@ -133,7 +147,7 @@ namespace Pachari.Online
             {
                 string clean = CampChat.Clean(arg);
                 if (clean == null) return;
-                if (TooFast(lastChat, from, CampChat.MinChatSeconds)) { Warn(from); return; }
+                if (TooFast(lastChat, from, CampChat.HostMinChatSeconds)) { Warn(from); return; }
                 Relay($"said|{from}|{clean}");
             }
             else if (verb == "emote")
@@ -175,6 +189,7 @@ namespace Pachari.Online
                 var line = new Line(from, NameOf(from), clean);
                 history.Add(line);
                 while (history.Count > CampChat.HistoryLines) history.RemoveAt(0);
+                RefreshShown();
                 LineReceived?.Invoke(line);
                 Changed?.Invoke();
             }

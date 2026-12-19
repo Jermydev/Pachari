@@ -59,6 +59,9 @@ namespace Pachari.Game
         private int UpgradeSum(string skillId, UpgradeKind kind) => Upgrades?.Sum(skillId, kind) ?? 0;
         /// <summary>Seconds until the next enemy, with the upgrades of the style in use.</summary>
         public float RespawnDelaySeconds => EnemyRespawnDelaySeconds - UpgradeSum(ActiveSkillId, UpgradeKind.Respawn) / 100f;
+        /// <summary>The monster book's gold bonus for an enemy (by id), in percent. The part of a gold piece it adds is carried over to the next kill.</summary>
+        public System.Func<string, int> GoldBonusPercent;
+        private int goldCarry;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -359,11 +362,7 @@ namespace Pachari.Game
         public bool StartDungeon(DungeonDefinition dungeon, string skillId)
         {
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
-            string style = ValidStyle(skillId);
-            if (!CanEnter(dungeon.RecommendedLevel, style)) { LastMessage = $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
-            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
-            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
-            if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before entering this way."; Changed?.Invoke(); return false; }
+            if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
@@ -536,7 +535,7 @@ namespace Pachari.Game
         /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
-        public CombatAwayReport SimulateAway(double seconds)
+        public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, System.DateTime day)> midnights = null, System.Action<System.DateTime> newDay = null)
         {
             if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
             var report = new CombatAwayReport
@@ -555,11 +554,20 @@ namespace Pachari.Game
             away = report;
             awayDied = false;
             double fought = 0;
+            int nextDay = 0;
             try
             {
                 // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
                 while (fought < seconds && IsActive)
                 {
+                    if (midnights != null && nextDay < midnights.Count && fought >= midnights[nextDay].at)
+                    {
+                        // A new day may hand out potions or ammunition: those were not saved by fighting less.
+                        long potions = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId), ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+                        newDay?.Invoke(midnights[nextDay++].day);
+                        if (!string.IsNullOrEmpty(potionId)) potionsBefore += inventory.Count(potionId) - potions;
+                        if (!string.IsNullOrEmpty(ammoId)) ammoBefore += inventory.Count(ammoId) - ammo;
+                    }
                     float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
                     Tick(step);
                     fought += step;
@@ -862,10 +870,14 @@ namespace Pachari.Game
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
-            if (CurrentEnemy.IsBoss) gold *= 2;
-            int moreGold = Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0;
-            if (moreGold > 0) gold = Mathf.RoundToInt(gold * (100 + moreGold) / 100f);
+            int gold = GoldFor(CurrentEnemy);
+            int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0);
+            if (goldBonus > 0)
+            {
+                goldCarry += gold * goldBonus;
+                gold += goldCarry / 100;
+                goldCarry %= 100;
+            }
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
@@ -893,10 +905,7 @@ namespace Pachari.Game
                 }
                 else
                 {
-                    if (!string.IsNullOrEmpty(activeDungeon.Id)) Records[activeDungeon.Id] = Record(activeDungeon.Id) + 1;
-                    bool foundMap = activeDungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
-                        (Record("void_citadel") >= 4 || UnityEngine.Random.value < .25f);
-                    if (foundMap) Records["summit_map"] = 1;
+                    bool foundMap = RecordCleared(activeDungeon);
                     var chest = activeDungeon.Chest;
                     IsActive = false;
                     queuedRespawnEnemy = null;
@@ -924,12 +933,7 @@ namespace Pachari.Game
 
         private void RollEnemyDrops(CombatEnemyDefinition enemy)
         {
-            foreach (var drop in enemy.Drops)
-                if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
-                {
-                    int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) + UpgradeSum(ActiveSkillId, UpgradeKind.EnemyLoot) ? 1 : 0;
-                    QueueLoot(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra);
-                }
+            foreach (var (item, count) in RollDrops(enemy)) QueueLoot(item, count);
             if (!FlushPendingLoot() && IsActive)
             {
                 IsActive = false;
