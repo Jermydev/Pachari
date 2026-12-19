@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Skills;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -31,9 +32,19 @@ namespace Pachari.UI
         {
             var row = new VisualElement();
             row.AddToClassList("shop-offer");
-            var icon = new Label("⚒");
-            icon.AddToClassList("shop-offer__placeholder");
-            row.Add(icon);
+            // Each skill shows its own icon; the hammer is only the fallback for a skill with none.
+            if (skill.Icon != null)
+            {
+                var skillIcon = new Image { image = skill.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                skillIcon.AddToClassList("shop-offer__icon");
+                row.Add(skillIcon);
+            }
+            else
+            {
+                var icon = new Label("⚒");
+                icon.AddToClassList("shop-offer__placeholder");
+                row.Add(icon);
+            }
             var body = new VisualElement();
             body.AddToClassList("shop-offer__body");
             row.Add(body);
@@ -66,19 +77,27 @@ namespace Pachari.UI
             gives.AddToClassList("shop-offer__detail");
             body.Add(gives);
             int level = currentSession.Skills.GetLevel(skill.Id);
-            var needs = new List<string>
+            var needsLine = new Label("Needs:");
+            needsLine.AddToClassList("shop-offer__detail");
+            body.Add(needsLine);
+            // One line per need; the ones you do not have yet are coloured so the gap is clear.
+            void Need(string text, bool met)
             {
-                $"{skill.DisplayName} level {upgrade.RequiredLevel} (you {level})",
-                $"{upgrade.GoldCost:N0} gold (you {currentSession.Gold:N0})",
-            };
+                var line = new Label((met ? "Have: " : "Missing: ") + text);
+                line.AddToClassList("shop-offer__need");
+                line.AddToClassList(met ? "shop-offer__need--met" : "shop-offer__need--missing");
+                body.Add(line);
+            }
+            Need($"{skill.DisplayName} level {upgrade.RequiredLevel} (you are {level})", level >= upgrade.RequiredLevel);
+            Need($"{upgrade.GoldCost:N0} gold (you have {currentSession.Gold:N0})", currentSession.Gold >= upgrade.GoldCost);
             foreach (var cost in upgrade.Materials)
-                needs.Add($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId} {inventory.Count(cost.ItemId):N0} of {cost.Count:N0}");
-            var needLabel = new Label("Needs: " + string.Join("  ·  ", needs));
-            needLabel.AddToClassList("shop-offer__detail");
-            body.Add(needLabel);
+            {
+                long have = inventory.Count(cost.ItemId);
+                Need($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}", have >= cost.Count);
+            }
 
             var missing = currentSession.Tools.WhatIsMissing(upgrade, level, currentSession.Gold, inventory, database);
-            button.text = missing.Count == 0 ? $"Buy · {upgrade.GoldCost:N0} gold" : "Missing: " + string.Join(", ", missing);
+            button.text = missing.Count == 0 ? $"Buy · {upgrade.GoldCost:N0} gold" : "Can't buy yet";
             button.SetEnabled(missing.Count == 0);
             button.clicked += () => BuyToolUpgrade(upgrade);
             return row;
