@@ -272,6 +272,7 @@ namespace Pachari.UI
                 card.Add(action);
                 questList.Add(card);
             }
+            if (questViewMode != QuestJournalView.Completed) DrawLanternOffer();
             RefreshQuestNavigation();
         }
 
