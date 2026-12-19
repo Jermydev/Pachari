@@ -35,9 +35,9 @@ namespace Pachari.UI
             tradeWindow.style.display = DisplayStyle.None;
             var card = new VisualElement();
             card.AddToClassList("camp-trade__card");
-            tradeTitle = new Label();
+            tradeTitle = new Label { enableRichText = false };
             tradeTitle.AddToClassList("camp-trade__title");
-            tradeStatus = new Label();
+            tradeStatus = new Label { enableRichText = false };
             tradeStatus.AddToClassList("camp-trade__status");
 
             var columns = new VisualElement();
@@ -59,12 +59,12 @@ namespace Pachari.UI
             tradeGoldField.AddToClassList("camp-trade__gold-field");
             tradeGoldField.RegisterCallback<FocusOutEvent>(_ => ApplyTradeGold());
             tradeGoldField.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) ApplyTradeGold(); });
-            tradeGoldNote = new Label();
+            tradeGoldNote = new Label { enableRichText = false };
             tradeGoldNote.AddToClassList("camp-trade__note");
             goldRow.Add(tradeGoldField);
             goldRow.Add(tradeGoldNote);
 
-            tradeFeeLabel = new Label();
+            tradeFeeLabel = new Label { enableRichText = false };
             tradeFeeLabel.AddToClassList("camp-trade__note");
             var buttons = new VisualElement();
             buttons.AddToClassList("camp-trade__buttons");
@@ -133,7 +133,10 @@ namespace Pachari.UI
         private void MarkTradeDirty() => tradeDirty = true;
         private void OnTradeBankChanged(string id, long count) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
         private void OnTradeGoldChanged(long gold) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
-        private void OnTradeNotice(string text) => ShowNotice(text);
+        private void OnTradeNotice(string text) => ShowNotice(PlainNames(text));
+
+        /// <summary>Other players choose their names: take out the marks that would be read as text tags.</summary>
+        private static string PlainNames(string text) => text?.Replace("<", "").Replace(">", "");
 
         private void ApplyTradeGold()
         {
@@ -171,7 +174,7 @@ namespace Pachari.UI
                 foreach (var mate in lobbyMates)
                 {
                     ulong id = mate.Id;
-                    var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name };
+                    var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name, enableRichText = false }; // names come from other players
                     button.AddToClassList("button");
                     button.SetEnabled(sync.CanTrade);
                     tradeRow.Add(button);
