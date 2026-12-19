@@ -191,7 +191,15 @@ namespace Pachari.Game
         // Getting ready -------------------------------------------------------------------------
 
         public RaidBoss Chosen => RaidCatalog.Find(Board.boss) ?? RaidCatalog.Bosses[0];
-        private int BestLevel => RaidFighter.Styles.Max(session.Skills.GetLevel);
+        private int BestLevel
+        {
+            get
+            {
+                int best = 0;
+                foreach (string style in RaidFighter.Styles) best = Math.Max(best, session.Skills.GetLevel(style));
+                return best;
+            }
+        }
 
         /// <summary>Whether the player has a weapon for this style.</summary>
         public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
@@ -533,7 +541,7 @@ namespace Pachari.Game
         /// <summary>The reward for a giant that fell, also if the player had gone by then: the host keeps it for them.</summary>
         private void CollectGiant()
         {
-            if (!InCamp || Result != null) return;
+            if (!InCamp || Result != null || Board.owed.Count == 0) return;
             // Lines for giants fought with another of the player's profiles wait for that one, and hold up nothing else.
             var mine = Board.owed.Find(o => o.player == LocalKey && MayCollect(o));
             if (mine == null) return;

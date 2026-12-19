@@ -107,7 +107,11 @@ namespace Pachari.Game
         public List<RaidFighterLine> fighters = new();
         public RaidState State => (RaidState)state;
         public RaidTemper Temper => (RaidTemper)temper;
-        public RaidFighterLine Find(string player) => fighters.Find(f => f.player == player);
+        public RaidFighterLine Find(string player)
+        {
+            foreach (var line in fighters) if (line.player == player) return line; // every frame of a fight: no lambda, no garbage
+            return null;
+        }
     }
 
     [Serializable]

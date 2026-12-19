@@ -152,7 +152,14 @@ namespace Pachari.Game
         public const double GiantHours = 5;
         public const int GiantShards = 6;
 
-        public static RaidBoss Find(string id) => id == Giant.Id ? Giant : Bosses.FirstOrDefault(b => b.Id == id);
+        // Asked in every frame of a fight, so without LINQ and its garbage.
+        public static RaidBoss Find(string id)
+        {
+            if (id == Giant.Id) return Giant;
+            for (int i = 0; i < Bosses.Count; i++) if (Bosses[i].Id == id) return Bosses[i];
+            return null;
+        }
+
         public static RaidBoss ForShard(string itemId) => Bosses.FirstOrDefault(b => b.ShardId == itemId);
         public static RaidBoss ForGear(string itemId) => Bosses.FirstOrDefault(b => b.GearIds.Contains(itemId));
 

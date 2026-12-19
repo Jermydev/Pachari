@@ -1735,6 +1735,7 @@ namespace Pachari.UI
 
         private void RefreshCards()
         {
+            if (selected == null) return; // another page is open: choosing a skill builds its cards anew
             RefreshFishingPanel();
             foreach (var (action, card) in cards)
             {
