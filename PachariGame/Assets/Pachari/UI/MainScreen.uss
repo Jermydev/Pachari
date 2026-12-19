@@ -7420,3 +7420,6 @@
 .shop-categories__heading { align-self: flex-start; margin: 4px 0 8px 0; padding: 3px 10px; font-size: 12px; color: rgb(214, 206, 180); background-color: rgba(17, 16, 18, 0.93); border-radius: 2px; }
 .actions-browser--crafting .crafting-panels { max-height: 100%; }
 .crafting-panels .unity-scroll-view__content-container { padding-right: 2px; }
+/* Water names in the fishing header are long ("Glowmoss Grotto"): a little smaller so none is cut off. */
+.fishing__areas--header .fishing-area__name { font-size: 13px; white-space: nowrap; }
+.fishing__areas--header .fishing-area__shade { padding-left: 4px; padding-right: 4px; }

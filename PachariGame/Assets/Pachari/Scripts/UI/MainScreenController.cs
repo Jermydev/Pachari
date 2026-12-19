@@ -696,6 +696,7 @@ namespace Pachari.UI
         {
             Unbind();
             currentSession = session;
+            forecastGoalBySkill.Clear(); // goals belong to the profile, not the screen
             MusicPlayer.InSession = true;
             BindSkillExpansionSession(session);
             playerSkills = session.Skills;

@@ -28,7 +28,7 @@ namespace Pachari.Game
             new("tree", "Click a tree to start chopping. It carries on by itself.", GuideTarget.FirstAction),
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
             new("quest", "Quests pay gold and XP. Open Quests and accept the first one.", GuideTarget.QuestsIcon),
-            new("tool", "A tool makes you faster. Buy or make one, then wear it from Equipment.", GuideTarget.EquipmentButton),
+            new("tool", "Gear makes you faster. Buy or craft it, then wear it from Equipment (starter gear needs level 10).", GuideTarget.EquipmentButton),
             new("fight", "Ready for a fight? Click Melee, then choose an area and an enemy.", GuideTarget.MeleeRow),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
             new("away", "You can close the game. Your work carries on for up to 48 hours.", GuideTarget.Nothing),
