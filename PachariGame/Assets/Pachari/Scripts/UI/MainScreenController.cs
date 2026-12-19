@@ -1132,8 +1132,8 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
-            // The town's buildings run along the bottom; item pop-ups go to the forest at the top instead.
-            itemToastStack?.AddToClassList("item-toast-stack--top");
+            // The town's buildings fill the map; item pop-ups go to the free space in the header instead.
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshDebugTools();
         }
 

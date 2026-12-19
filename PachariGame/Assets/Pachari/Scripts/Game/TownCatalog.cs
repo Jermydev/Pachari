@@ -4,7 +4,7 @@ namespace Pachari.Game
 {
     /// <summary>
     /// The town's buildings and their upgrade levels. Every building goes from level 0
-    /// (destroyed, not usable) to level 5 (grand); the art for each level is rendered by
+    /// (destroyed) to level 5 (grand); the art for each level is rendered by
     /// Art/Town/build_town.py, which uses the same ids. To add a building, add it here and to the
     /// town plan in build_town.py, then re-run the script.
     /// </summary>
@@ -21,7 +21,7 @@ namespace Pachari.Game
         /// <summary>What each level looks like, 0 to <see cref="MaxLevel"/>.</summary>
         public static readonly IReadOnlyList<string> LevelDescriptions = new[]
         {
-            "In ruins and not usable until it is rebuilt.",
+            "In ruins. Nothing in it works until it is rebuilt.",
             "Standing again, but in desperate need of repairs.",
             "Patched up: still rough, but holding together.",
             "Fully repaired and kept in good order.",
@@ -36,13 +36,16 @@ namespace Pachari.Game
             public string Description { get; }
             /// <summary>The level a new profile starts with.</summary>
             public int StartLevel { get; }
+            /// <summary>What already works while the building is still in ruins, or null when nothing does.</summary>
+            public string WorksInRuins { get; }
 
-            public Building(string id, string name, string description, int startLevel)
+            public Building(string id, string name, string description, int startLevel, string worksInRuins = null)
             {
                 Id = id;
                 Name = name;
                 Description = description;
                 StartLevel = startLevel;
+                WorksInRuins = worksInRuins;
             }
         }
 
@@ -50,7 +53,7 @@ namespace Pachari.Game
         {
             new Building("inn", "Inn", "Food, beds and news for travellers: the heart of the town.", 1),
             new Building("town_hall", "Town Hall", "Where the town is run: its records, its laws and its council.", 0),
-            new Building("library", "Library", "Old books, maps and records, kept for anyone who can read them.", 0),
+            new Building("library", "Library", "Old books, maps and records, kept for anyone who can read them.", 0, "Research and the item library work from the Library / Research button above."),
             new Building("blacksmith", "Blacksmith", "A forge and an anvil for tools, nails, horseshoes and arms.", 0),
             new Building("tavern", "Tavern", "The town's bar: ale, music and a seat after a long day's work.", 0),
             new Building("apothecary", "Apothecary", "Herbs, salves and remedies, mixed by the town's healer.", 0),
@@ -80,5 +83,16 @@ namespace Pachari.Game
 
         public static string LevelDescription(int level) =>
             level >= 0 && level < LevelDescriptions.Count ? LevelDescriptions[level] : "";
+
+        /// <summary>
+        /// What the building card says about the building at a level. A ruin says what still works there,
+        /// so the text is true for every building.
+        /// </summary>
+        public static string StateText(Building building, int level)
+        {
+            if (level == 0 && building?.WorksInRuins != null)
+                return $"{LevelName(0)}: In ruins, but not out of use. {building.WorksInRuins}";
+            return $"{LevelName(level)}: {LevelDescription(level)}";
+        }
     }
 }

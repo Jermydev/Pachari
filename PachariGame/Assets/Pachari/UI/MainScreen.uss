@@ -7192,3 +7192,14 @@
     left: 596px;
     width: 282px;
 }
+
+/* Library recipes: each ingredient and result is a button that opens that entry. */
+.archives-recipe { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.archives-recipe__sign { color: rgb(190, 158, 98); font-size: 15px; margin: 0 6px; -unity-font-style: bold; }
+.archives-chip {
+    margin: 2px 0; padding: 3px 9px; min-height: 26px;
+    background-color: rgb(44, 54, 56); border-color: rgb(120, 104, 62); border-width: 1px; border-radius: 3px;
+    color: rgb(247, 226, 182);
+}
+.archives-chip:hover { background-color: rgb(67, 82, 72); border-color: rgb(214, 186, 112); }
+.archives-chip--here { background-color: rgb(30, 36, 40); border-color: rgb(70, 74, 70); color: rgb(160, 160, 148); }

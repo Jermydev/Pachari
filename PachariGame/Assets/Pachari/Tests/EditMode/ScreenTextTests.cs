@@ -50,5 +50,23 @@ namespace Pachari.Tests
             Assert.AreEqual("", XpBonusText.Tooltip(19, 19, null));
             Assert.AreEqual("", XpBonusText.Parts(null));
         }
+
+        [Test]
+        public void EveryBuildingCardTextIsTrueForItsLevel()
+        {
+            foreach (var building in Pachari.Game.TownCatalog.Buildings)
+            {
+                string ruin = Pachari.Game.TownCatalog.StateText(building, 0);
+                StringAssert.StartsWith("Destroyed", ruin);
+                if (building.WorksInRuins != null)
+                {
+                    StringAssert.Contains(building.WorksInRuins, ruin);
+                    StringAssert.DoesNotContain("not usable", ruin);
+                }
+                else StringAssert.Contains("Nothing in it works", ruin);
+            }
+            Assert.IsNotNull(Pachari.Game.TownCatalog.Find("library").WorksInRuins, "Research works from the ruined Library");
+            StringAssert.Contains("Standing again", Pachari.Game.TownCatalog.StateText(Pachari.Game.TownCatalog.Find("inn"), 1));
+        }
     }
 }
