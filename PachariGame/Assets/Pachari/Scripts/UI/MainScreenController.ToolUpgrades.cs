@@ -88,6 +88,7 @@ namespace Pachari.UI
                 line.AddToClassList(met ? "shop-offer__need--met" : "shop-offer__need--missing");
                 body.Add(line);
             }
+            body.Add(GoalPinButton(GoalKind.Upgrade, upgrade.Id, 0));
             Need($"{skill.DisplayName} level {upgrade.RequiredLevel} (you are {level})", level >= upgrade.RequiredLevel);
             Need($"{upgrade.GoldCost:N0} gold (you have {currentSession.Gold:N0})", currentSession.Gold >= upgrade.GoldCost);
             foreach (var cost in upgrade.Materials)

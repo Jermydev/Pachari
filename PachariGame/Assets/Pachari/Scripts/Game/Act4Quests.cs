@@ -13,6 +13,7 @@ namespace Pachari.Game
         public const string Finale = "quest.act4.hollow-throne";
         /// <summary>The note in the combat records that opens the dungeon; set while the finale is taken or filed.</summary>
         public const string DungeonOpenRecord = "hollow_throne_open";
+        public const string LanternId = "sealkeepers_lantern";
 
         public const string ActEnding = "The Last Light complete! The Hollow Sovereign is gone, the throne is dust, and the stars have started to turn again. " +
             "The Sealkeeper's Lantern is yours to carry. The frontier owes you more than it can pay.";
@@ -53,9 +54,10 @@ namespace Pachari.Game
                 QuestObjectiveKind.EnemyDefeats, null, 80, 165000, 4, "quest.act4.ward-bars", 92, enemy: "star_sentinel",
                 rewards: new[] { R(6, "starfall_core") }, xp: 10400000);
             Q("quest.act4.long-dark", "Oil for the Long Dark",
-                "Whatever waits behind the gate drinks the strength of those who go in. The wardens want every fighter carrying the best healing there is. Brew 20 divine health potions. You need Alchemy level 88.",
+                "Whatever waits behind the gate drinks the strength of those who go in. The wardens want every fighter carrying the best healing there is. Brew 20 divine health potions. You need Alchemy level 88 and Herbalism level 90, for the embervine.",
                 QuestObjectiveKind.ItemProduced, null, 20, 170000, 5, "quest.act4.sentinel-ledger", 92, "alchemy", 88, item: "divine_health_potion",
                 rewards: new[] { R(10, "divine_health_potion") }, xp: 7100000);
+            quests[^1].WithAlsoSkill("herbalism", 90);
             Q(Finale, "The Hollow Throne",
                 "The gate is open. Beyond it is a throne built from the light the seals once held, and something sits on it that wears a crown of your fallen bosses. Enter The Hollow Throne alone and defeat The Hollow Sovereign. Bring level 95 gear and your best potions, because this fight is hard.",
                 QuestObjectiveKind.EnemyDefeats, null, 1, 250000, 6, "quest.act4.long-dark", 95, enemy: "hollow_sovereign", final: true,

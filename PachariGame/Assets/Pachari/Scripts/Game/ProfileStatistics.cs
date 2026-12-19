@@ -59,6 +59,7 @@ namespace Pachari.Game
 
         public double PlaytimeSeconds { get; private set; }
         public IReadOnlyCollection<string> FoundItemIds => foundItemIds;
+        public bool HasFound(string itemId) => !string.IsNullOrEmpty(itemId) && foundItemIds.Contains(itemId);
         public IReadOnlyDictionary<string, long> MonstersFought => monstersFought;
 
         public SkillStatistics ForSkill(string skillId) =>

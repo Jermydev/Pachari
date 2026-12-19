@@ -97,11 +97,15 @@ namespace Pachari.Save
         // The Endless Tower: the best floor ever, the highest floor whose first reward was paid, and the week (its Monday)
         // the player was last there in with the best floor of that week. All 0 in older saves.
         public int towerBest, towerPaidFloor, towerWeek, towerWeekBest;
+        // As host: the supplies of a raid that was still going on when this was saved. They go back to the camp on loading.
+        public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
+        public System.Collections.Generic.List<string> itemSetsDone = new();
+        public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
         public long bountyDay;

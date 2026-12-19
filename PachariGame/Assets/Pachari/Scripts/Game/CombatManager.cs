@@ -54,6 +54,9 @@ namespace Pachari.Game
         public event System.Action<long, string> Died;
         /// <summary>Town bonuses, set by the session: how much of the progress to the next level a death takes (25 normally), how many percent more a potion heals, and the chance of an extra drop.</summary>
         public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
+        /// <summary>The monster book's gold bonus for an enemy (by id), in percent. The part of a gold piece it adds is carried over to the next kill.</summary>
+        public System.Func<string, int> GoldBonusPercent;
+        private int goldCarry;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -527,7 +530,7 @@ namespace Pachari.Game
         /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
-        public CombatAwayReport SimulateAway(double seconds)
+        public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, System.DateTime day)> midnights = null, System.Action<System.DateTime> newDay = null)
         {
             if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
             var report = new CombatAwayReport
@@ -546,11 +549,20 @@ namespace Pachari.Game
             away = report;
             awayDied = false;
             double fought = 0;
+            int nextDay = 0;
             try
             {
                 // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
                 while (fought < seconds && IsActive)
                 {
+                    if (midnights != null && nextDay < midnights.Count && fought >= midnights[nextDay].at)
+                    {
+                        // A new day may hand out potions or ammunition: those were not saved by fighting less.
+                        long potions = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId), ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+                        newDay?.Invoke(midnights[nextDay++].day);
+                        if (!string.IsNullOrEmpty(potionId)) potionsBefore += inventory.Count(potionId) - potions;
+                        if (!string.IsNullOrEmpty(ammoId)) ammoBefore += inventory.Count(ammoId) - ammo;
+                    }
                     float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
                     Tick(step);
                     fought += step;
@@ -852,6 +864,13 @@ namespace Pachari.Game
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = GoldFor(CurrentEnemy);
+            int goldBonus = GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0;
+            if (goldBonus > 0)
+            {
+                goldCarry += gold * goldBonus;
+                gold += goldCarry / 100;
+                goldCarry %= 100;
+            }
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);

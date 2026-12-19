@@ -26,6 +26,7 @@ namespace Pachari.Game
         private int giantWeekend, giantId;
         private bool giantSupplied, giantDown, openForTesting;
         private string chosenBoss = RaidCatalog.Bosses[0].Id;
+        private RaidSuppliesInUse inUse = new();
         private RaidBattle battle;
         private RaidFightLine lastFight = new();
         private float boardAge;
@@ -45,7 +46,14 @@ namespace Pachari.Game
             foreach (ulong id in ready.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) ready.Remove(id);
             ForgetAbsentDungeoneers();
             if (battle == null) return;
-            if (!own) { battle = null; return; } // gone to someone else's camp
+            // The host closed the camp or went to someone else's: a raid is cut short, nobody is paid and the supplies come back.
+            // (The giant's camp is supplied for the whole weekend, so there is nothing to give back.)
+            if (!own || (members.Count == 0 && !battle.Boss.IsGiant && battle.State == RaidState.Running))
+            {
+                battle = null;
+                ReturnSupplies();
+                return;
+            }
             foreach (var fighter in battle.Fighters) if (!members.ContainsKey(fighter.Id)) battle.Leave(fighter.Id);
             if (!InCamp) battle.End(RaidState.Lost, "Everyone else has left the camp.");
         }
@@ -75,6 +83,13 @@ namespace Pachari.Game
             }
             boardAge += deltaSeconds;
             bool over = battle != null && battle.State != RaidState.Running;
+            // Used up and written down before anyone hears how the raid ended, so nobody can be paid for a raid whose
+            // supplies come back.
+            if (over && inUse.fight != 0)
+            {
+                inUse = new RaidSuppliesInUse();
+                Settled?.Invoke();
+            }
             bool refresh = over || boardAge >= (battle != null ? FightBoardSeconds : QuietBoardSeconds);
             if (refresh) RefreshBoard();
             if (refresh && !giantSupplied && IsOpenHere && InCamp && HasSupplies(RaidCatalog.Giant))
@@ -125,6 +140,7 @@ namespace Pachari.Game
         public string WhyNotStart()
         {
             if (!InCamp) return NeedsCompany;
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return OnlyWeekends;
             if (IsFightOn) return FightOnReason;
             if (Board.ready.Count < RaidCatalog.MinimumPlayers) return $"At least {RaidCatalog.MinimumPlayers} players have to be ready.";
@@ -138,9 +154,16 @@ namespace Pachari.Game
             RefreshBoard();
             if (WhyNotStart().Length > 0) return false;
             var boss = RaidCatalog.Find(chosenBoss);
-            foreach (var supply in boss.Supplies) Use(boss, supply);
+            inUse = new RaidSuppliesInUse { fight = NextFightId(), gifts = gifts.FindAll(g => g.boss == boss.Id) };
+            foreach (var supply in boss.Supplies)
+            {
+                int had = stock.TryGetValue((boss.Id, supply.ItemId), out int n) ? n : 0;
+                Use(boss, supply);
+                int left = stock.TryGetValue((boss.Id, supply.ItemId), out n) ? n : 0;
+                if (had > left) inUse.stock.Add(new RaidStockLine { boss = boss.Id, item = supply.ItemId, count = had - left });
+            }
             gifts.RemoveAll(g => g.boss == boss.Id);
-            battle = new RaidBattle(NextFightId(), boss, ready.Select(r =>
+            battle = new RaidBattle(inUse.fight, boss, ready.Select(r =>
                 (r.Key, NameOf(r.Key), r.Value.kit.BestLevel, r.Value.style, r.Value.kit.MostDamagePerSecond(database, boss))), random);
             ready.Clear();
             RefreshBoard();
@@ -150,6 +173,20 @@ namespace Pachari.Game
         }
 
         private int NextFightId() => random.Next(1, int.MaxValue);
+
+        /// <summary>The raid was cut short: what it took goes back to the camp's supplies, next to anything given meanwhile.</summary>
+        private void ReturnSupplies()
+        {
+            if (inUse.fight == 0) return;
+            foreach (var line in inUse.stock) stock[(line.boss, line.item)] = (stock.TryGetValue((line.boss, line.item), out int had) ? had : 0) + line.count;
+            foreach (var line in inUse.gifts)
+            {
+                var same = gifts.Find(g => g.boss == line.boss && g.item == line.item && g.name == line.name);
+                if (same != null) same.count += line.count; else gifts.Add(line);
+            }
+            inUse = new RaidSuppliesInUse();
+            Settled?.Invoke();
+        }
 
         private void Use(RaidBoss boss, RaidSupply supply)
         {
@@ -208,7 +245,7 @@ namespace Pachari.Game
         public void HearGift(ulong from, RaidGiftMessage gift)
         {
             if (!IsHost || !members.ContainsKey(from) || gift == null || gift.camp != session.ProfileId ||
-                string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40) return;
+                string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40 || ClosedReason.Length > 0) return;
             var answer = answered.Find(a => a.giver == gift.giver);
             if (answer == null || answer.gift != gift.gift)
             {
@@ -216,8 +253,9 @@ namespace Pachari.Game
                 answered.Remove(answer);
                 answered.Add(answer = new RaidAnsweredGift { giver = gift.giver, gift = gift.gift, count = taken });
                 if (answered.Count > MostGivers) answered.RemoveAt(0);
-                Settled?.Invoke(); // written down here before the guest hears it
             }
+            // Written down here before the giver hears it. If that fails they get no answer, keep waiting and ask again.
+            if (!answer.saved && !(answer.saved = SaveFirst())) return;
             Send?.Invoke(from, "gave", new RaidGiftMessage { gift = answer.gift, camp = gift.camp, giver = gift.giver, boss = gift.boss, item = gift.item, count = answer.count });
         }
 
@@ -229,7 +267,7 @@ namespace Pachari.Game
 
         public void HearGiant(ulong from, RaidReadyMessage message)
         {
-            if (!IsHost || !members.ContainsKey(from) || message?.kit == null || !IsOpenHere || giantDown || !giantSupplied) return;
+            if (!IsHost || !members.ContainsKey(from) || message?.kit == null || !IsOpenHere || giantDown || !giantSupplied || ClosedReason.Length > 0) return;
             int level = message.kit.BestLevel;
             if (level < RaidCatalog.GiantMinimumLevel || (battle != null && !battle.Boss.IsGiant)) return;
             string player = from.ToString();
@@ -310,6 +348,7 @@ namespace Pachari.Game
             data.raidGiantParts.AddRange(giantParts);
             data.raidOwed.AddRange(owed);
             data.raidAnsweredGifts.AddRange(answered);
+            data.raidInUse = inUse;
         }
 
         private void RestoreHost(SaveData data)
@@ -319,6 +358,14 @@ namespace Pachari.Game
             foreach (var line in data.raidStock ?? new())
                 if (line != null && line.count > 0 && IsSupply(line.boss, line.item)) stock[(line.boss, line.item)] = line.count;
             gifts.AddRange((data.raidGifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
+            // The game closed or died in the middle of a raid.
+            if (data.raidInUse is { fight: not 0 } cut)
+            {
+                inUse = new RaidSuppliesInUse { fight = cut.fight };
+                inUse.stock.AddRange((cut.stock ?? new()).Where(l => l != null && l.count > 0 && IsSupply(l.boss, l.item)));
+                inUse.gifts.AddRange((cut.gifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
+                ReturnSupplies();
+            }
             giantWeekend = data.raidGiantWeekend;
             giantId = data.raidGiantId;
             giantSupplied = data.raidGiantSupplied;

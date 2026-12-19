@@ -237,6 +237,7 @@ namespace Pachari.UI
             else
                 forecastEta.text = $"~{FormatForecastDuration(xpRemaining * 3600.0 / xpPerHour)} to level {goalLevel}";
             forecastMethod.text = method;
+            RefreshLevelPin(goalLevel);
             RefreshWillLast();
 
             // Rows are kept and refilled, not rebuilt: this runs every second while a skill works.

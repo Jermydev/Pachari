@@ -98,6 +98,12 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary>The trade could not be written down after all, so it was not decided.</summary>
+        public void UnmarkFinished(string tradeId)
+        {
+            if (finished.Remove(tradeId ?? "")) finishedOrder.Remove(tradeId);
+        }
+
         public bool IsFinished(string tradeId) => finished.Contains(tradeId ?? "");
 
         /// <summary>How a trade ended, as far as this profile can know. A trade still open counts as not finished.</summary>

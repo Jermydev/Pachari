@@ -163,5 +163,47 @@ namespace Pachari.Tests
             Assert.AreEqual(Act4Quests.ActEnding, journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
+
+        [Test]
+        public void ALostLanternCanBeBoughtAgainOnceTheActIsDone()
+        {
+            var session = New(database);
+            var journal = session.Quests;
+            journal.Restore(journal.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != Act4Quests.Finale, progress = q.Goal }));
+            Assert.IsFalse(session.CanBuyLantern, "not before the act is done");
+            journal.TryClaim(Act4Quests.Finale);
+            Assert.IsFalse(session.CanBuyLantern, "still has it");
+            session.Inventory.TryRemove("sealkeepers_lantern", 1); // a death took it
+            Assert.IsTrue(session.CanBuyLantern);
+            long before = session.Gold;
+            Assert.IsTrue(session.TryBuyLantern());
+            Assert.AreEqual(GameSession.LanternPrice, before - session.Gold, "the whole price was taken");
+            Assert.AreEqual(1, session.Inventory.Count("sealkeepers_lantern"));
+            Assert.IsFalse(session.CanBuyLantern, "only one at a time");
+
+            var poor = New(database); // the act was filed long ago and it has no gold
+            poor.Quests.Restore(poor.Quests.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
+            Assert.IsTrue(poor.CanBuyLantern);
+            Assert.IsFalse(poor.TryBuyLantern(), "too little gold");
+            poor.AddTestGold(GameSession.LanternPrice);
+            Assert.IsFalse(session.CanBuyLantern, "only one at a time");
+        }
+
+        [Test]
+        public void OilForTheLongDarkNeedsBothAlchemyAndHerbalism()
+        {
+            var session = New(database);
+            var journal = session.Quests;
+            var oil = journal.Definitions.Single(q => q.Id == "quest.act4.long-dark");
+            journal.Restore(journal.Definitions.Where(q => q.Step < oil.Step || q.ActNumber < 4).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
+            session.Skills.SetXp("alchemy", XpTable.XpForLevel(88));
+            session.Skills.SetXp("herbalism", XpTable.XpForLevel(60));
+            Assert.IsFalse(journal.IsUnlocked(oil));
+            StringAssert.Contains("Herbalism level 90", journal.UnlockReason(oil));
+            StringAssert.DoesNotContain("Alchemy", journal.UnlockReason(oil));
+            StringAssert.Contains("Herbalism level 90", oil.Description);
+            session.Skills.SetXp("herbalism", XpTable.XpForLevel(90));
+            Assert.IsTrue(journal.IsUnlocked(oil), journal.UnlockReason(oil));
+        }
     }
 }

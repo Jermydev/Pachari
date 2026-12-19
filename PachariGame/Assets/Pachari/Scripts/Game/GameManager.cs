@@ -34,6 +34,7 @@ namespace Pachari.Game
         private RaidSync raidLink;
         private TradeSync trade;
         private ChatSync chat;
+        private VersionSync versions;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -56,6 +57,9 @@ namespace Pachari.Game
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             trade.IsMuted = chat.IsMuted;
+            trade.SaveNow = TrySave;
+            versions = new VersionSync(OnlineServices.Lobby);
+            trade.WhyClosed = WhyCampClosed;
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -68,7 +72,11 @@ namespace Pachari.Game
             raidLink?.Dispose();
             trade?.Dispose();
             chat?.Dispose();
+            versions?.Dispose();
         }
+
+        /// <summary>Why trading and raids are closed in this camp (someone has another version of the game); empty while they are open.</summary>
+        public string WhyCampClosed() => versions?.Problem ?? "";
 
         private void OnLobbyRegistered()
         {
@@ -78,6 +86,7 @@ namespace Pachari.Game
             raidLink.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
             chat.Bind(OnlineServices.Lobby);
+            versions.Bind(OnlineServices.Lobby);
         }
 
         private void OnCampChanged() => campAppliedTo = null;
@@ -93,6 +102,8 @@ namespace Pachari.Game
             campGoals.Tick(Time.unscaledDeltaTime);
             townShare.SetTown(Current?.Town);
             townShare.Tick(Time.unscaledDeltaTime);
+            versions.Tick(Time.unscaledDeltaTime);
+            if (Current != null && Current.Raids.SaveNow == null) (Current.Raids.SaveNow, Current.Raids.WhyClosed) = (TrySave, WhyCampClosed);
             raidLink.SetRaids(Current?.Raids);
             Current?.Raids.Tick(Time.unscaledDeltaTime);
             raidLink.Tick(Time.unscaledDeltaTime);
@@ -160,17 +171,22 @@ namespace Pachari.Game
             SessionEnded?.Invoke();
         }
 
-        public void SaveNow()
+        public void SaveNow() => TrySave();
+
+        /// <summary>Saves the open profile; false if nothing reached the disk.</summary>
+        public bool TrySave()
         {
-            if (Current == null) return;
+            if (Current == null) return false;
             try
             {
                 Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
                 autosaveTimer = 0f;
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+                return false;
             }
         }
 

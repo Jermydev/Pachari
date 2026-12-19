@@ -125,7 +125,7 @@ namespace Pachari.UI
         }
 
         private void OnRaidsChanged() => raidsDirty = true;
-        private void OnRaidTold(string message) => ShowNotice(message);
+        private void OnRaidTold(string message) => ShowNotice(PlainNames(message)); // it may name another player
 
         private void OnRaidFightStarted()
         {

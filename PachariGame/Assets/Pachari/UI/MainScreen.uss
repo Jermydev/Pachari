@@ -7194,9 +7194,9 @@
 }
 .combat-scene__message { font-size: 13px; background-color: rgba(8, 12, 15, 0.78); }
 
-/* Item pop-ups on the shop and quest screens sit in the header's free space, clear of Buy and Accept buttons. */
+/* Item pop-ups on the shop and quest screens sit just under the header (the goal box is in its free space), clear of Buy and Accept buttons. */
 .item-toast-stack--header {
-    top: 8px;
+    top: 66px;
     bottom: auto;
     right: auto;
     left: 596px;
@@ -7625,6 +7625,7 @@
 .camp-trade__columns { flex-direction: row; height: 340px; flex-shrink: 1; }
 .camp-trade__column { flex-grow: 1; flex-basis: 0; margin-right: 10px; }
 .camp-trade__column:last-child { margin-right: 0; }
+.camp-trade__column--bank { flex-grow: 1.6; } /* its rows have four buttons */
 .camp-trade__heading { font-size: 13px; color: rgb(214, 196, 140); margin-bottom: 4px; }
 .camp-trade__list { flex-grow: 1; border-width: 1px; border-color: rgba(216, 158, 83, 0.35); background-color: rgba(0, 0, 0, 0.25); }
 .camp-trade__filter { margin-bottom: 4px; }
