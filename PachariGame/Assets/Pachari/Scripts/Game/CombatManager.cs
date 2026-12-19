@@ -11,7 +11,10 @@ namespace Pachari.Game
     {
         public const float EnemyRespawnDelaySeconds = 2.75f;
         /// <summary>Share of maximum health the player gets back while the next enemy is on its way.</summary>
-        public const int RecoveryPercent = 10;
+        public const int RecoveryPercent = 6;
+        /// <summary>Enemies from level 15 up hit this much harder than their listed attack: with the recovery above, an
+        /// enemy of your own level wears you down in minutes while one 15 levels below never does.</summary>
+        public const float EnemyDamageScale = 2.1f;
         /// <summary>Seconds before another potion can be drunk: one potion per drink, so it has to suit the enemy.</summary>
         public const float PotionCooldownSeconds = 3f;
         /// <summary>Below this level in the style, death can't destroy a worn item.</summary>
@@ -48,6 +51,8 @@ namespace Pachari.Game
         public bool IsActive { get; private set; }
         public bool IsDead { get; private set; }
         public long LastDeathXpLoss { get; private set; }
+        /// <summary>Health lost to enemy blows since this manager was made, before recovery and potions.</summary>
+        public long DamageTaken { get; private set; }
         public string LastDeathSkillId { get; private set; }
         public const int PotionMilestoneBonus = 4;
         private static readonly int[] PotionMilestones = { 10, 25, 50, 75, 99 };
@@ -290,8 +295,9 @@ namespace Pachari.Game
                     AttackBlocked?.Invoke();
                     continue;
                 }
-                int incomingDamage = Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * (1f + Mathf.Clamp(CurrentEnemy.Level - skills.GetLevel("defence"), 0, 35) * .012f) * ArmourMultiplier(EquippedGuard + skills.GetLevel("defence") / 3f + (Guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0), CurrentEnemy.Level)));
+                int incomingDamage = IncomingDamage();
                 playerHealth -= incomingDamage;
+                DamageTaken += incomingDamage;
                 skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                 if (playerHealth <= 0)
                 {
@@ -408,6 +414,19 @@ namespace Pachari.Game
         private bool UsingCrossbow => ActiveSkillId == "ranged" &&
             (database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Tool))?.IsCrossbow ?? false);
 
+        /// <summary>What one enemy blow takes off the player, after armour. Not rolled for block.</summary>
+        public int IncomingDamage()
+        {
+            int defence = skills.GetLevel("defence");
+            float edge = CurrentEnemy.Level - defence;
+            // Enemies above your Defence hit harder; enemies far below it barely scratch you.
+            float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
+            // Archers and mages fight from a distance, so fewer blows reach them than a knight in the thick of it.
+            float style = ActiveSkillId == "melee" ? 1f : .6f;
+            float guard = EquippedGuard + defence / 3f + (Guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0);
+            return Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, CurrentEnemy.Maturity) * ArmourMultiplier(guard, CurrentEnemy.Level)));
+        }
+
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
             float penetration = 20f + attackerLevel;
@@ -427,6 +446,8 @@ namespace Pachari.Game
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .86f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
+            // Bows and staffs have lower power than swords at the same tier: this evens that out.
+            damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
@@ -458,7 +479,7 @@ namespace Pachari.Game
         /// <summary>The damage of one hit before the enemy's armour, weakness and the other modifiers.</summary>
         public static float BaseDamage(int level, float weaponPower, float supportPower)
         {
-            float levelPart = 6.2f + 62f * (1f - Mathf.Exp(-(level - 1) / 38f));
+            float levelPart = 5.6f + 62.6f * (1f - Mathf.Exp(-(level - 1) / 45f));
             float powerWeight = 1.09f + .031f * level - .00007f * level * level;
             return levelPart + powerWeight * (weaponPower + SupportPowerWeight * supportPower);
         }

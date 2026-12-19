@@ -55,6 +55,8 @@ namespace Pachari.Skills
         // Enemies below level 15 are gentler, ramping smoothly into the full numbers, so a new character can win
         // its first fights. `floor` is how much of the full value an enemy of level 1 keeps.
         public const int EaseUntilLevel = 15;
+        /// <summary>0 for a level 1 enemy, 1 from level 15 up, smooth in between.</summary>
+        public float Maturity => Ease(0f);
         private float Ease(float floor)
         {
             if (level >= EaseUntilLevel) return 1f;
