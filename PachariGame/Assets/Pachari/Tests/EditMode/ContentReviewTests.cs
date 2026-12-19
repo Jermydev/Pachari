@@ -136,6 +136,40 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void Act4ContractsPayExperienceWorthHalfAnHourOfTheirWork()
+        {
+            var quests = New().Quests.Definitions.Where(q => q.ActNumber == 4).ToList();
+            Assert.AreEqual(6, quests.Count);
+            foreach (var q in quests) Assert.GreaterOrEqual(q.XpReward, 4000000, q.Id);
+            Assert.AreEqual("mining", quests.Single(q => q.Id == "quest.act4.deep-ore").XpSkillId);
+            Assert.AreEqual("smithing", quests.Single(q => q.Id == "quest.act4.ward-bars").XpSkillId);
+            Assert.AreEqual("alchemy", quests.Single(q => q.Id == "quest.act4.long-dark").XpSkillId);
+            Assert.AreEqual(Act4Quests.FinaleDefenceXp, quests.Single(q => q.IsActFinal).ActXpReward);
+        }
+
+        [Test]
+        public void EveryNewFieldSurvivesSaveAndLoad()
+        {
+            var session = New();
+            session.Bounties.Tick(DateTime.Now);
+            session.Stats.Add("raids.won", 7);
+            session.Companions.Work("mining", 3600.0 * 100000);
+            session.Companions.TryChoose("pet.mining");
+            session.Achievements.Check();
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            var back = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(7, back.Stats.Get("raids.won"));
+            Assert.IsTrue(back.Companions.Has("pet.mining"));
+            Assert.AreEqual("pet.mining", back.Companions.ActiveId);
+            Assert.AreEqual(session.Bounties.Day, back.Bounties.Day);
+            Assert.AreEqual(session.Bounties.Today[1].Goal, back.Bounties.Today[1].Goal);
+            Assert.AreEqual(session.Achievements.EarnedCount, back.Achievements.EarnedCount);
+            int pops = 0; back.Achievements.Unlocked += _ => pops++;
+            back.Achievements.Check();
+            Assert.AreEqual(0, pops, "no pop-ups when an old save loads");
+        }
+
+        [Test]
         public void TheWelcomeBackSummaryListsPetsAndBounties()
         {
             var session = New();
