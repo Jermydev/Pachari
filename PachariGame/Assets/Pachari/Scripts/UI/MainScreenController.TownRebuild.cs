@@ -185,10 +185,10 @@ namespace Pachari.UI
                 var needs = rebuildSession.Town.NextNeeds(target.Item1);
                 if (target.Item2 < needs.Count && !needs[target.Item2].IsGold && rebuildSession.IsLocked(needs[target.Item2].ItemId))
                 {
-                    ShowNotice($"{captured.Name.text} is locked. Unlock it in the bank first.");
+                    ShowNotice(TradeRules.LockedMessage(captured.Name.text));
                     return;
                 }
-                rebuildSession?.DonateToTown(target.Item1, target.Item2, long.MaxValue);
+                rebuildSession.DonateToTown(target.Item1, target.Item2, long.MaxValue);
                 RefreshTownRebuild();
             };
             rebuildRows.Add(row);

@@ -40,6 +40,7 @@ namespace Pachari.Game
             Raids.Won += _ => Stats.Add(GameStats.RaidsWon, 1);
             // The levels a town has gained, also those from before this counter. Putting a building back takes nothing away.
             Town.LevelChanged += (_, _) => CountTownLevels();
+            Trade.TradeFinished += RecordTrade;
 
             Bounties = new DailyBounties(Skills, database, Inventory, AddGold);
             Runner.Completed += Bounties.RecordAction;
@@ -73,10 +74,10 @@ namespace Pachari.Game
             Stats.RaiseTo(GameStats.TownUpgrades, Town.TotalLevels - TownCatalog.Buildings.Sum(b => b.StartLevel));
 
         /// <summary>A trade with a campmate is done: called once for each side by its trade vault.</summary>
-        internal void RecordTrade(TradeOffer received)
+        private void RecordTrade(TradeOffer received)
         {
             Stats.Add(GameStats.TradesDone, 1);
-            if (received != null) foreach (string id in received.Items.Keys) Statistics.RecordFound(id);
+            foreach (string id in received.Items.Keys) Statistics.RecordFound(id);
         }
 
         /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>

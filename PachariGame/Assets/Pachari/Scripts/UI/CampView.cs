@@ -30,6 +30,8 @@ namespace Pachari.UI
             public VisualElement Contact;
             public Label Name;
             public Label Empty;
+            public Label Bubble;
+            public IVisualElementScheduledItem BubbleHide;
             public bool Occupied;
         }
 
@@ -109,6 +111,7 @@ namespace Pachari.UI
                     Contact = new VisualElement { pickingMode = PickingMode.Ignore },
                     Name = new Label(),
                     Empty = new Label("Empty seat"),
+                    Bubble = new Label(),
                 };
                 seat.Contact.style.position = Position.Absolute;
                 seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
@@ -119,6 +122,10 @@ namespace Pachari.UI
                 seat.Name.enableRichText = false; // names come from other players
                 seat.Empty.AddToClassList("camp-empty");
                 seat.Empty.pickingMode = PickingMode.Ignore;
+                seat.Bubble.AddToClassList("camp-bubble");
+                seat.Bubble.pickingMode = PickingMode.Ignore;
+                seat.Bubble.enableRichText = false;
+                seat.Bubble.style.display = DisplayStyle.None;
                 seats[data.index] = seat;
             }
 
@@ -137,6 +144,7 @@ namespace Pachari.UI
                 if (seat == null) continue;
                 stage.Add(seat.Empty);
                 stage.Add(seat.Name);
+                stage.Add(seat.Bubble);
             }
 
             onGeometryChanged = _ => Arrange();
@@ -145,6 +153,18 @@ namespace Pachari.UI
             ticker.Pause();
             Tick(FrameMs / 1000f);
             SetMembers(Array.Empty<CampMember>());
+        }
+
+        /// <summary>Shows a short reaction above a seat for a few seconds (TEMP: words, until there is art for it).</summary>
+        public void ShowReaction(int seatIndex, string text)
+        {
+            if (seatIndex < 0 || seatIndex >= seats.Length || seats[seatIndex] == null || string.IsNullOrEmpty(text)) return;
+            var seat = seats[seatIndex];
+            seat.Bubble.text = text;
+            seat.Bubble.style.display = DisplayStyle.Flex;
+            seat.BubbleHide?.Pause();
+            seat.BubbleHide = seat.Bubble.schedule.Execute(() => seat.Bubble.style.display = DisplayStyle.None);
+            seat.BubbleHide.StartingIn(3000);
         }
 
         public bool Visible
@@ -252,6 +272,8 @@ namespace Pachari.UI
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.Name.style.left = sx;
                 seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - 1 * scale;
+                seat.Bubble.style.left = sx;
+                seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
                 seat.Empty.style.left = sx;
                 seat.Empty.style.top = sy - 6 * scale;
             }

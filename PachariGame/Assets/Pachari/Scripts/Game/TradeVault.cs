@@ -25,6 +25,47 @@ namespace Pachari.Game
 
         /// <summary>Raised when what the vault holds changes.</summary>
         public event Action Changed;
+        /// <summary>A trade finished for this player: what they received. One event for everything that counts trades or found items.</summary>
+        public event Action<TradeOffer> TradeFinished;
+
+        private const int FinishedKept = 300;
+        private readonly List<string> finishedOrder = new();
+        private readonly HashSet<string> finished = new(StringComparer.Ordinal);
+
+        /// <summary>The accepted trade whose end this player has not heard (set at accepting, cleared when it ends).</summary>
+        public string PendingId { get; private set; } = "";
+        public string PendingHost { get; private set; } = "";
+        public string PendingGet { get; private set; } = "";
+        public DateTime PendingSince { get; private set; }
+        public bool HasPending => PendingId.Length > 0;
+
+        /// <summary>Marks the offer as accepted: from now on, quitting does not give the goods back until the host says the trade did not happen.</summary>
+        public void SetPending(string tradeId, string hostId, string get)
+        {
+            PendingId = tradeId ?? ""; PendingHost = hostId ?? ""; PendingGet = get ?? ""; PendingSince = DateTime.UtcNow;
+        }
+
+        public void ClearPending() { PendingId = PendingHost = PendingGet = ""; }
+
+        /// <summary>Host side: this trade was decided, so a cut-off player can be told it happened.</summary>
+        public void MarkFinished(string tradeId)
+        {
+            if (string.IsNullOrEmpty(tradeId) || !finished.Add(tradeId)) return;
+            finishedOrder.Add(tradeId);
+            while (finishedOrder.Count > FinishedKept) { finished.Remove(finishedOrder[0]); finishedOrder.RemoveAt(0); }
+        }
+
+        public bool IsFinished(string tradeId) => finished.Contains(tradeId ?? "");
+
+        /// <summary>The host said how a trade this player had accepted ended: it happened (they receive) or it did not (everything goes back).</summary>
+        public void ResolvePending(bool happened)
+        {
+            if (!HasPending) return;
+            var get = new TradeOffer();
+            if (happened) TradeRules.TryParse(PendingGet, out get);
+            if (happened) Complete(get ?? new TradeOffer()); else ReturnAll();
+            ClearPending();
+        }
 
         public TradeVault(GameSession session)
         {
@@ -93,6 +134,7 @@ namespace Pachari.Game
         /// <summary>The trade is off: the fee, the gold and the items all go back.</summary>
         public void ReturnAll()
         {
+            ClearPending();
             if (FeeGold > 0) { session.GiveGold(FeeGold); FeeGold = 0; }
             if (OfferedGold > 0) { session.GiveGold(OfferedGold); OfferedGold = 0; }
             var items = new List<KeyValuePair<string, long>>(offered);
@@ -116,8 +158,9 @@ namespace Pachari.Game
                 if (received.Gold > 0) session.GiveGold(received.Gold);
                 foreach (var pair in received.Items) GiveBack(pair.Key, pair.Value);
             }
-            session.RecordTrade(received);
+            ClearPending();
             Changed?.Invoke();
+            if (received != null) TradeFinished?.Invoke(received);
             return fee;
         }
 
@@ -153,11 +196,27 @@ namespace Pachari.Game
         /// <summary>Everything the vault holds goes in the save as plain items and gold: it is all given back when the profile opens.</summary>
         public void Save(SaveData data)
         {
+            // An accepted trade keeps its goods held (the host may have finished it); anything else goes back on loading.
             var all = new Dictionary<string, long>(waiting, StringComparer.Ordinal);
-            foreach (var pair in offered) all[pair.Key] = (all.TryGetValue(pair.Key, out long n) ? n : 0) + pair.Value;
             data.tradeHeldItems = new List<ItemCountEntry>();
+            data.tradePendingItems = new List<ItemCountEntry>();
+            data.tradePendingId = data.tradePendingHost = data.tradePendingGet = "";
+            data.tradePendingGold = data.tradePendingFee = data.tradePendingUtcTicks = 0;
+            data.tradeHeldGold = 0;
+            if (HasPending)
+            {
+                data.tradePendingId = PendingId; data.tradePendingHost = PendingHost; data.tradePendingGet = PendingGet;
+                data.tradePendingUtcTicks = PendingSince.Ticks;
+                data.tradePendingGold = OfferedGold; data.tradePendingFee = FeeGold;
+                foreach (var pair in offered) data.tradePendingItems.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
+            }
+            else
+            {
+                foreach (var pair in offered) all[pair.Key] = (all.TryGetValue(pair.Key, out long n) ? n : 0) + pair.Value;
+                data.tradeHeldGold = OfferedGold + FeeGold;
+            }
             foreach (var pair in all) data.tradeHeldItems.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
-            data.tradeHeldGold = OfferedGold + FeeGold;
+            data.tradeFinishedIds = new List<string>(finishedOrder);
         }
 
         /// <summary>
@@ -170,6 +229,16 @@ namespace Pachari.Game
                 foreach (var entry in data.tradeHeldItems)
                     if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) GiveBack(entry.id, entry.count);
             if (data != null && data.tradeHeldGold > 0) session.GiveGold(data.tradeHeldGold);
+            if (data?.tradeFinishedIds != null) foreach (var id in data.tradeFinishedIds) MarkFinished(id);
+            if (data == null || string.IsNullOrEmpty(data.tradePendingId)) return;
+            // Quit after accepting: hold the goods, and the trade's host says whether it finished.
+            if (data.tradePendingItems != null)
+                foreach (var entry in data.tradePendingItems)
+                    if (!string.IsNullOrEmpty(entry.id) && entry.count > 0 && (isKnown == null || isKnown(entry.id))) offered[entry.id] = entry.count;
+            OfferedGold = Math.Max(0, data.tradePendingGold);
+            FeeGold = Math.Max(0, data.tradePendingFee);
+            SetPending(data.tradePendingId, data.tradePendingHost, data.tradePendingGet);
+            if (data.tradePendingUtcTicks > 0) PendingSince = new DateTime(data.tradePendingUtcTicks, DateTimeKind.Utc);
         }
     }
 }

@@ -66,6 +66,17 @@ namespace Pachari.Game
             return percent;
         }
 
+        /// <summary>True when the host's level of a building that helps this skill is higher than the player's own, so it is the one in use.</summary>
+        public static bool SharedHelps(TownState town, string skillId)
+        {
+            if (town == null || !CampTraining.IsShared(skillId)) return false;
+            bool Higher(string id) => town.SharedLevel(id) > town.GetLevel(id);
+            if (Higher("library")) return true;
+            if (skillId == "smithing" || skillId == "mining") return Higher("blacksmith");
+            if (skillId == "alchemy" || skillId == "herbalism") return Higher("apothecary");
+            return skillId == "cooking" && Higher("bakery");
+        }
+
         /// <summary>Extra potions from brewing, in percent of a brew.</summary>
         public static int YieldPercent(TownState town, string skillId) =>
             town != null && skillId == "alchemy" ? At("apothecary", town.EffectiveLevel("apothecary")).b : 0;
@@ -87,7 +98,7 @@ namespace Pachari.Game
                 "tavern" => a > 0 ? $"Skill surges last {a}% longer" : "Skill surges last their usual time",
                 "apothecary" => a > 0 ? $"+{a}% Alchemy and Herbalism XP, +{b}% potions from each brew" : "No extra XP or potions yet",
                 "bakery" => a > 0 ? $"+{a}% Cooking XP, potions heal {b}% more" : "No extra XP or healing yet",
-                "market" => a > 0 ? $"Items sell for {a}% more, the shop charges {a}% less" : "Normal prices",
+                "market" => a > 0 ? $"Items sell for {a}% more and shop goods cost {a}% less" : "Normal prices",
                 "chapel" => a > 0 ? $"Dying loses {DeathLossBasePercent - a}% of your level progress, not {DeathLossBasePercent}%" : $"Dying loses {DeathLossBasePercent}% of your level progress",
                 "watchtower" => a > 0 ? $"{a}% chance of an extra drop from each enemy" : "No extra drops yet",
                 _ => "",

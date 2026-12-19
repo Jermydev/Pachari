@@ -399,7 +399,7 @@ namespace Pachari.Game
         {
             var needs = Town.NextNeeds(buildingId);
             if (need < 0 || need >= needs.Count || amount <= 0) return 0;
-            if (!needs[need].IsGold && Inventory.IsLocked(needs[need].ItemId)) return 0; // a locked item is never given away
+            if (!needs[need].IsGold && TradeRules.IsItemLocked(this, needs[need].ItemId)) return 0; // a locked item is never given away
             long give = Math.Min(amount, Town.Remaining(buildingId, need));
             give = Math.Min(give, needs[need].IsGold ? Gold : Inventory.Count(needs[need].ItemId));
             if (give <= 0) return 0;
@@ -553,7 +553,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp goal", Goals.XpBonusFor(skillId));
-            Add(Town.HasShared ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
+            Add(TownBonuses.SharedHelps(Town, skillId) ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             Add("Raid trophies", Raids.XpBonusFor(skillId));
             return sources;
         }

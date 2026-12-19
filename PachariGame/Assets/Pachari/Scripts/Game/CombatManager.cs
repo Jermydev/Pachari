@@ -250,6 +250,9 @@ namespace Pachari.Game
 
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
+        /// <summary>What a potion heals, with the Bakery's bonus: the one number for drinking and for the "you'd last" estimate.</summary>
+        private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * (HealBonusPercent?.Invoke() ?? 0) / 100;
+
         /// <summary>
         /// How long the player can keep fighting the current enemy before falling, on average: blows that land after block,
         /// the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
@@ -271,8 +274,8 @@ namespace Pachari.Game
                 double potions = potion != null && potion.HealingAmount > 0 ? inventory?.Count(potion.Id) ?? 0 : 0;
                 if (potions <= 0) return health / lossPerSecond;
                 // One potion per drink, then a wait: a small potion can't keep up with a hard hitter.
-                double healPerSecond = potion.HealingAmount / (double)PotionCooldownSeconds;
-                if (healPerSecond >= lossPerSecond) return (health + potions * potion.HealingAmount) / lossPerSecond;
+                double healPerSecond = PotionHealing(potion) / (double)PotionCooldownSeconds;
+                if (healPerSecond >= lossPerSecond) return (health + potions * PotionHealing(potion)) / lossPerSecond;
                 double drinkingSeconds = potions * PotionCooldownSeconds;
                 double netLoss = lossPerSecond - healPerSecond;
                 return health <= netLoss * drinkingSeconds ? health / netLoss
@@ -603,7 +606,7 @@ namespace Pachari.Game
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
             if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
-            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, potion.HealingAmount + potion.HealingAmount * (HealBonusPercent?.Invoke() ?? 0) / 100);
+            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
             potionCooldown = PotionCooldownSeconds;
             LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";

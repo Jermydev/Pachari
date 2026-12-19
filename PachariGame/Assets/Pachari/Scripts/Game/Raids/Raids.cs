@@ -224,7 +224,7 @@ namespace Pachari.Game
         /// <summary>Gives to the camp from the player's own bank. The items leave it when the host says yes.</summary>
         public bool Give(RaidBoss boss, string itemId, int count)
         {
-            if (session.Inventory.IsLocked(itemId)) { Told?.Invoke("That item is locked. Unlock it in the bank first."); return false; }
+            if (session.Inventory.IsLocked(itemId)) { Told?.Invoke(TradeRules.LockedMessage(database.FindItem(itemId)?.DisplayName ?? "That item")); return false; }
             count = (int)Math.Min(Math.Min(count, RoomFor(boss, itemId)), session.Inventory.Count(itemId));
             if (count <= 0 || asked != null) return false;
             var gift = new RaidGiftMessage { gift = random.Next(1, int.MaxValue), boss = boss.Id, item = itemId, count = count };
