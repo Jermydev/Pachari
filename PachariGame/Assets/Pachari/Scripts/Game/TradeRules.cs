@@ -45,14 +45,13 @@ namespace Pachari.Game
         public const long MaxCount = 1_000_000_000L;
 
         /// <summary>
-        /// The fee the receiver pays, as a percent of the base value of what they receive, by rarity.
-        /// Items with no rarity are Common. The game also has Valuable, Trophy and some other labels:
-        /// they take the nearest of the five (see <see cref="FeePercent"/>).
+        /// The fee the receiver pays, as a percent of the base value of what they receive, by rarity. Only the rarities that
+        /// items really have are here (a test checks it): Valuable, Rare and Trophy. Everything else, with no rarity or
+        /// another label such as Chest, Junk or Bait, is Common.
         /// </summary>
         private static readonly Dictionary<string, int> FeeByRarity = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["Common"] = 5, ["Uncommon"] = 8, ["Rare"] = 12, ["Epic"] = 18, ["Legendary"] = 25,
-            ["Valuable"] = 8, ["Trophy"] = 12,
+            ["Common"] = 5, ["Valuable"] = 8, ["Rare"] = 12, ["Trophy"] = 12,
         };
 
         /// <summary>True if the player has locked this item in the bank. Locked items cannot be traded.</summary>
@@ -63,6 +62,9 @@ namespace Pachari.Game
 
         /// <summary>The plain sentence the town and trade screens show for a locked item.</summary>
         public static string LockedMessage(string itemName) => $"{itemName} is locked. Unlock it in the Bank first.";
+
+        /// <summary>The rarities that have a fee of their own.</summary>
+        public static IEnumerable<string> FeeRarities => FeeByRarity.Keys;
 
         public static int FeePercent(ItemDefinition item) =>
             item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
