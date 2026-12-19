@@ -247,6 +247,7 @@ namespace Pachari.UI
         public void ShowCombat()
         {
             encounterModal.style.display = DisplayStyle.Flex;
+            ResetStartProblem();
             combatTabs.style.display = DisplayStyle.Flex;
             combatView.style.display = DisplayStyle.Flex;
             dungeonView.style.display = DisplayStyle.None;
@@ -258,6 +259,7 @@ namespace Pachari.UI
         public void ShowDungeons()
         {
             encounterModal.style.display = DisplayStyle.Flex;
+            ResetStartProblem();
             combatTabs.style.display = DisplayStyle.Flex;
             combatView.style.display = DisplayStyle.None;
             dungeonView.style.display = DisplayStyle.Flex;
@@ -279,6 +281,22 @@ namespace Pachari.UI
         }
 
         private void HideEncounters() => encounterModal.style.display = DisplayStyle.None;
+
+        // The reason a fight did not start (no weapon, level too low) is on the screen behind this window, so say it here too.
+        private void ResetStartProblem()
+        {
+            if (encounterModal.Q(className: "encounter-modal__subtitle") is not Label subtitle) return;
+            subtitle.text = "Browse every unlocked combat region, enemy and dungeon.";
+            subtitle.style.color = StyleKeyword.Null;
+        }
+
+        private void ShowStartProblem()
+        {
+            var subtitle = encounterModal.Q(className: "encounter-modal__subtitle") as Label;
+            if (subtitle == null || string.IsNullOrEmpty(combat?.LastMessage)) return;
+            subtitle.text = combat.LastMessage;
+            subtitle.style.color = new Color(1f, 0.53f, 0.47f);
+        }
         private void HideEquipmentPicker() => equipmentModal.style.display = DisplayStyle.None;
 
         private void ToggleCombat()
@@ -458,7 +476,7 @@ namespace Pachari.UI
                 card.Add(chestPreview);
                 var start = new Button(() =>
                 {
-                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters();
+                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
                 }) { text = "Enter Dungeon" };
                 start.AddToClassList("button");
                 start.AddToClassList("button--primary");
@@ -515,7 +533,7 @@ namespace Pachari.UI
                 if (drop?.Item != null) drops.Add(CreateDropChip(drop));
             var button = new Button(() =>
             {
-                if (combat != null && combat.StartAreaCombat(area, enemy, selectedCombatSkill)) HideEncounters();
+                if (combat != null && combat.StartAreaCombat(area, enemy, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
             }) { text = "Fight this enemy" };
             button.AddToClassList("button");
             button.AddToClassList("button--primary");
