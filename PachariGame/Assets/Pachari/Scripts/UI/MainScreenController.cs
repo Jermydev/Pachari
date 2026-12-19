@@ -354,6 +354,7 @@ namespace Pachari.UI
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
             BuildEquipmentTooltip(root);
+            SetupFeel(root);
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");

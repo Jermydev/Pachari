@@ -4988,7 +4988,7 @@
     max-width: 390px;
     max-height: 300px;
     padding: 7px 9px;
-    background-color: rgba(17, 18, 19, 0.98);
+    background-color: rgb(17, 18, 19);
     border-width: 2px;
     border-color: rgb(105, 91, 66);
     border-bottom-width: 3px;
@@ -5394,7 +5394,7 @@
     min-height: 154px;
     padding: 13px 16px;
     flex-direction: column;
-    background-color: rgba(14, 18, 22, 0.98);
+    background-color: rgb(14, 18, 22);
     border-width: 1px;
     border-color: rgb(116, 96, 54);
     border-left-width: 4px;
@@ -7877,3 +7877,20 @@
 .skill-list .skill-row--camp .skill-row__percent { top: 4px; }
 .town__header { position: relative; }
 #library-research { position: absolute; right: 0; top: 0; margin: 0; }
+
+/* ===== Clearer screens (HoverBox, UiFeel): the help box ===== */
+.hover-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 360px;
+    padding: 7px 11px;
+    background-color: rgb(17, 18, 19);
+    border-width: 1px;
+    border-color: rgb(150, 124, 74);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    opacity: 0;
+}
+.hover-box--in { opacity: 1; transition-property: opacity; transition-duration: 0.1s; }
+.hover-box__text { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(238, 230, 208); }
