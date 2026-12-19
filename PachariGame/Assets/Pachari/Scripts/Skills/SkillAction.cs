@@ -92,16 +92,39 @@ namespace Pachari.Skills
                 if (xp <= 0 || skill == null || skill.Group != SkillGroup.Crafting || requiredLevel <= 30)
                     return xp;
                 // Keep early recipes intact. Reward components as well as finished goods.
+                var tuning = CurveFor(skill.Id);
                 double effort = 0;
                 foreach (var input in Ingredients) effort += input.quantity;
-                double weight = 1 + Math.Min(12, effort - 1) * .18;
-                double curve = 1.25 * (Math.Pow(1.14, requiredLevel - 30) - 1);
+                double weight = 1 + Math.Min(12, effort - 1) * tuning.perInput;
+                double curve = tuning.amplitude * (Math.Pow(tuning.growth, requiredLevel - 30) - 1);
                 // Finishing work pays up to 30% more at the top of the forge.
                 if (skill.Id == "smithing" && requiredLevel > 84)
                     curve *= 1 + (requiredLevel - 84) * .02;
                 return xp + (int)Math.Round(curve * weight);
             }
         }
+
+        // How fast each crafting skill's XP grows above level 30. The ingredients take time to gather
+        // too, so these are tuned so each of these skills takes about 60 days of nonstop play to reach 99
+        // (BalanceTests keeps that true). A recipe's XP is its own XP plus
+        //   amplitude * (growth ^ (level - 30) - 1) * (1 + perInput * (ingredients - 1)).
+        // perInput makes a recipe that eats more ingredients pay more, as it takes longer to supply.
+        private readonly struct CraftCurve
+        {
+            public readonly double amplitude, growth, perInput;
+            public CraftCurve(double amplitude, double growth, double perInput)
+            { this.amplitude = amplitude; this.growth = growth; this.perInput = perInput; }
+        }
+        private static readonly CraftCurve DefaultCurve = new(1.25, 1.14, .18);   // Cooking keeps this
+        private static CraftCurve CurveFor(string skillId) => skillId switch
+        {
+            "alchemy"        => new CraftCurve(2.7, 1.13, .3),
+            "leatherworking" => new CraftCurve(2.3, 1.135, .5),
+            "smithing"       => new CraftCurve(11.8, 1.115, .3),
+            "weaving"        => new CraftCurve(2.7, 1.15, .5),
+            "woodworking"    => new CraftCurve(11, 1.105, .5),
+            _ => DefaultCurve
+        };
         public ItemDefinition Item => item;
         public int Quantity => quantity;
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();

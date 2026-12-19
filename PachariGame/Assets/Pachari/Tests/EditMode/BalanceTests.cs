@@ -101,5 +101,95 @@ namespace Pachari.Tests
             foreach (int level in unlocks)
                 Assert.Greater(BestRate(fishing, level), BestRate(fishing, level - 1), $"fishing level {level}");
         }
+
+        // ---- Crafting skills: counted with the time to gather everything the recipes use ----
+
+        private static readonly string[] CraftingSkills = { "alchemy", "leatherworking", "smithing", "weaving", "woodworking" };
+
+        /// <summary>Seconds of work for one of each item from nothing: the cheapest way to make or gather it, ingredients included. Items that need combat or crops are left out (infinite).</summary>
+        private static System.Collections.Generic.Dictionary<string, double> SecondsPerItem(SkillDatabase database)
+        {
+            var actions = database.Skills.SelectMany(s => s.Actions).Where(a => a != null).ToList();
+            var cost = new System.Collections.Generic.Dictionary<string, double>();
+            for (int pass = 0; pass < 12; pass++)
+                foreach (var a in actions)
+                {
+                    double seconds = a.Duration;
+                    foreach (var input in a.Ingredients)
+                        if (input.item != null) seconds += input.quantity * (cost.TryGetValue(input.item.Id, out var c) ? c : double.PositiveInfinity);
+                    if (double.IsInfinity(seconds)) continue;
+                    void Put(ItemDefinition item, double perCompletion)
+                    {
+                        if (item == null || perCompletion <= 0) return;
+                        double each = seconds / perCompletion;
+                        if (!cost.TryGetValue(item.Id, out var old) || each < old) cost[item.Id] = each;
+                    }
+                    Put(a.Item, a.Quantity);
+                    foreach (var b in a.Byproducts) Put(b.item, b.quantity);
+                    foreach (var d in a.ChanceDrops) Put(d.item, d.chancePercent / 100.0 * (d.Minimum + d.Maximum) / 2);
+                    foreach (var table in a.RodTables)
+                    {
+                        double total = table.catches.Sum(x => x.weight);
+                        foreach (var x in table.catches) Put(x.item, x.weight / total);
+                    }
+                }
+            return cost;
+        }
+
+        /// <summary>The fastest XP per hour at every level 1-98 when always doing the best unlocked recipe, ingredients' gathering time counted.</summary>
+        private static double[] CraftingRates(SkillDatabase database, SkillDefinition skill)
+        {
+            var cost = SecondsPerItem(database);
+            var rates = new double[99];
+            for (int level = 1; level < 99; level++)
+                foreach (var a in skill.Actions.Where(a => a != null && a.RequiredLevel <= level && a.Category != "Relics"))
+                {
+                    double seconds = a.Duration;
+                    foreach (var input in a.Ingredients)
+                        seconds += input.quantity * (cost.TryGetValue(input.item.Id, out var c) ? c : double.PositiveInfinity);
+                    rates[level] = System.Math.Max(rates[level], a.Xp * 3600 / seconds);
+                }
+            return rates;
+        }
+
+        private static double DaysToLevel(double[] ratesPerHour, int toLevel)
+        {
+            double days = 0;
+            for (int level = 1; level < toLevel; level++)
+                days += (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / ratesPerHour[level] / 24;
+            return days;
+        }
+
+        [Test]
+        public void EachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            double days = DaysToLevel(CraftingRates(database, database.Get(skillId)), 99);
+            Assert.That(days, Is.EqualTo(60).Within(6), $"{skillId}: {days:0.0} days to 99 including gathering the ingredients");
+        }
+
+        [Test]
+        public void CraftingClimbIsSmooth([ValueSource(nameof(CraftingSkills))] string skillId)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            var rates = CraftingRates(database, database.Get(skillId));
+            for (int level = 2; level < 99; level++)
+                Assert.GreaterOrEqual(rates[level], rates[level - 1], $"{skillId}: best XP per hour drops at level {level}");
+            // Above 30 (where the XP curve starts) the best rate never sits still for long: +20% every 15 levels.
+            for (int level = 31; level + 15 < 99; level++)
+                Assert.GreaterOrEqual(rates[level + 15], rates[level] * 1.2, $"{skillId}: level {level} to {level + 15} barely improves");
+            // The first 40 levels take a couple of days: not an afternoon, not a week.
+            double days40 = DaysToLevel(rates, 40);
+            Assert.That(days40, Is.InRange(1.3, 3.7), $"{skillId}: {days40:0.0} days to level 40");
+        }
+
+        [Test]
+        public void CookingXpIsUnchanged()
+        {
+            var cooking = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath).Get("cooking").Actions.Where(a => a != null).ToList();
+            Assert.AreEqual(52, cooking.Count);
+            Assert.AreEqual(41231, cooking.Sum(a => (long)a.Xp), "Cooking XP changed (Cooking keeps its own numbers)");
+            Assert.AreEqual(3673188, cooking.Sum(a => (long)a.Xp * a.RequiredLevel));
+        }
     }
 }
