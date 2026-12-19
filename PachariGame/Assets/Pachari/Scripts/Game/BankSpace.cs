@@ -12,6 +12,8 @@ namespace Pachari.Game
         public const int StartSlots = Inventory.DefaultCapacity;
         public const int MostSlots = 200;
         public const int MostExtra = MostSlots - StartSlots;
+        /// <summary>From this much gold on, buying slots takes a second click: the button sits beside ones that are clicked all day.</summary>
+        public const long AskAgainFrom = 100_000;
         private const double FirstPrice = 500, LastPrice = 4_000_000;
 
         /// <summary>The price of the slot after this many extra ones, before the Bank Clerk's discount.</summary>
@@ -22,6 +24,9 @@ namespace Pachari.Game
             double step = Math.Pow(10, Math.Max(1, Math.Floor(Math.Log10(price) + 1e-9) - 2)); // three figures, easy to read
             return (long)(Math.Round(price / step) * step);
         }
+
+        /// <summary>Whether a click on these slots only asks: a big sum that was not asked for just now on the same button.</summary>
+        public static bool AsksFirst(long price, string button, string askedOn) => price >= AskAgainFrom && button != askedOn;
 
         /// <summary>What the next slots cost together with the discount; fewer are counted when the bank cannot grow that much.</summary>
         public static long PriceFor(int extraOwned, int slots, int discountPercent)
