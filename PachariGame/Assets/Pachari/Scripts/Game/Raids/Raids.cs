@@ -1,0 +1,468 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// One profile's raids: the trophies they won and their own part in a fight. The camp they host (supplies, who is
+    /// ready, the weekend giant, the fight itself) is in Raids.Host.cs.
+    ///
+    /// The host decides everything the camp shares and sends it round as a <see cref="RaidBoard"/>; guests ask. Each
+    /// player's own game runs their hits, health and potions (<see cref="RaidFighter"/>) and reports the damage.
+    /// Pachari.Online.RaidSync carries the messages.
+    /// </summary>
+    public sealed partial class Raids
+    {
+        private const float AskAgainSeconds = 3f;
+
+        private readonly GameSession session;
+        private readonly SkillDatabase database;
+        private readonly Action<long> awardGold;
+        private readonly Random random;
+
+        private readonly Dictionary<ulong, string> members = new();
+        private ulong hostId, localId;
+
+        private readonly HashSet<string> trophies = new(StringComparer.Ordinal);
+        private readonly List<string> paidGiants = new();
+        private string style;
+        private int noticedWeekend, settledFight, leftFight, unheardReady;
+        private double sinceBoard, giantXp;
+        private RaidGiftMessage asked;
+        private float askedAgo;
+        private bool gearChanged;
+
+        public IRaidClock Clock { get; set; } = new SystemRaidClock();
+
+        /// <summary>At least one campmate is in the lobby.</summary>
+        public bool InCamp { get; private set; }
+        public bool IsHost { get; private set; }
+        public int PlayersInCamp => Math.Max(1, members.Count);
+        /// <summary>The local player's id in messages and on the board.</summary>
+        public string LocalKey => localId.ToString();
+        /// <summary>What everyone sees: the host's word, or the player's own book while they are alone.</summary>
+        public RaidBoard Board { get; private set; } = new();
+        /// <summary>The local player's part in the running fight; null when they are not in one.</summary>
+        public RaidFighter Fighter { get; private set; }
+        /// <summary>The player is in a fight: their skilling and normal fighting wait.</summary>
+        public bool IsFighting => Fighter != null;
+        /// <summary>What the last fight came to, until the player closes it.</summary>
+        public RaidResult Result { get; private set; }
+        public bool IsReady { get; private set; }
+        /// <summary>The style the player starts a raid with, or fights with now.</summary>
+        public string Style => Fighter?.Style ?? style ?? session.CampStyle;
+        /// <summary>A gift is on its way to the host.</summary>
+        public bool IsGiving => asked != null;
+
+        /// <summary>Raised when something on the raid page changed (not for every hit).</summary>
+        public event Action Changed;
+        /// <summary>Raids opened this weekend: once, while playing or the first time the profile is opened.</summary>
+        public event Action Opened;
+        public event Action FightStarted;
+        public event Action<RaidResult> FightEnded;
+        /// <summary>A line for the player: a gift arrived, the host said no.</summary>
+        public event Action<string> Told;
+
+        /// <summary>Sends a message of a kind to one player, or to everyone with 0. Set by the lobby link.</summary>
+        public Action<ulong, string, object> Send { get; set; }
+
+        public Raids(GameSession session, SkillDatabase database, Action<long> awardGold, Random random = null)
+        {
+            this.session = session; this.database = database; this.awardGold = awardGold;
+            this.random = random ?? new Random();
+            session.Equipment.Changed += _ => gearChanged = true;
+            RefreshBoard();
+        }
+
+        // Camp ----------------------------------------------------------------------------------
+
+        /// <summary>Who is in the camp, the local player included; nobody outside one.</summary>
+        public void SetCamp(bool isHost, ulong localPlayer, ulong host, IReadOnlyList<(ulong id, string name)> everyone)
+        {
+            everyone ??= Array.Empty<(ulong, string)>();
+            bool inCamp = everyone.Count >= RaidCatalog.MinimumPlayers;
+            bool otherCamp = host != hostId || !inCamp || isHost != IsHost;
+            members.Clear();
+            foreach (var (id, name) in everyone) members[id] = name;
+            (localId, hostId, InCamp, IsHost) = (localPlayer, host, inCamp, inCamp && isHost);
+
+            UpdateHostedCamp(isHost || everyone.Count == 0);
+            if (otherCamp)
+            {
+                asked = null;
+                IsReady = false;
+                // As a guest the fight went with the host: no reward, no loss.
+                if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
+                if (!DecidesHere) Board = new RaidBoard(); // the new host tells
+            }
+            if (DecidesHere) RefreshBoard();
+            Changed?.Invoke();
+        }
+
+        /// <summary>The player's own book counts: they host the camp, or are alone.</summary>
+        private bool DecidesHere => IsHost || !InCamp;
+
+        private string NameOf(ulong id) =>
+            members.TryGetValue(id, out string name) && !string.IsNullOrWhiteSpace(name) ? name
+            : id == localId ? session.ProfileName : "Player";
+
+        // Time ----------------------------------------------------------------------------------
+
+        private DateTime LocalNow => Clock.LocalNow;
+
+        /// <summary>Whether raids are open, by the host's clock.</summary>
+        public bool IsOpen => Board.open;
+
+        /// <summary>Until the raids open or close, counted on from the host's last word.</summary>
+        public TimeSpan UntilChange => TimeSpan.FromSeconds(Math.Max(0, Board.untilChange - sinceBoard));
+
+        public void Tick(float deltaSeconds)
+        {
+            if (deltaSeconds <= 0) return;
+            sinceBoard += deltaSeconds;
+            NoticeOpening();
+            if (DecidesHere) TickHost(deltaSeconds);
+            TickFight(deltaSeconds);
+            if (asked != null && (askedAgo += deltaSeconds) >= AskAgainSeconds)
+            {
+                askedAgo = 0;
+                Send?.Invoke(hostId, "give", asked);
+            }
+            if (!gearChanged) return;
+            gearChanged = false;
+            // The host goes by the gear worn now.
+            if (IsReady) TellReady();
+            else if (Fighter != null) Tell("gear", Card(Fighter.Boss.Id, true), HearGear);
+        }
+
+        private void NoticeOpening()
+        {
+            if (!RaidCalendar.IsOpen(LocalNow)) return;
+            int weekend = RaidCalendar.WeekendOf(LocalNow);
+            if (weekend <= noticedWeekend) return;
+            noticedWeekend = weekend;
+            Opened?.Invoke();
+        }
+
+        /// <summary>To the host, or straight into the own book when that is the player.</summary>
+        private void Tell<T>(string kind, T message, Action<ulong, T> hear)
+        {
+            if (DecidesHere) hear(localId, message);
+            else Send?.Invoke(hostId, kind, message);
+        }
+
+        // Getting ready -------------------------------------------------------------------------
+
+        public RaidBoss Chosen => RaidCatalog.Find(Board.boss) ?? RaidCatalog.Bosses[0];
+        private int BestLevel => RaidFighter.Styles.Max(session.Skills.GetLevel);
+
+        /// <summary>Whether the player has a weapon for this style.</summary>
+        public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
+
+        /// <summary>Picks the style to start with, or changes style in the fight.</summary>
+        public bool UseStyle(string styleId)
+        {
+            if (Array.IndexOf(RaidFighter.Styles, styleId) < 0 || !CanUse(styleId)) return false;
+            if (Fighter != null && Fighter.Style != styleId && !Fighter.SwitchTo(styleId)) return false;
+            style = styleId;
+            Changed?.Invoke();
+            return true;
+        }
+
+        private const string NeedsCompany = "Raids need 2 to 4 players in the camp. Nobody can beat these bosses alone.";
+        private const string OnlyWeekends = "Raids are open on Saturday and Sunday.";
+
+        /// <summary>Why the player can't go along to this boss now; empty when they can.</summary>
+        public string WhyNotReady(RaidBoss boss)
+        {
+            if (!InCamp) return NeedsCompany;
+            if (!IsOpen) return OnlyWeekends;
+            if (Fighter != null) return "You are in a fight.";
+            return BestLevel >= boss.MinimumLevel ? ""
+                : $"You need level {boss.MinimumLevel} in Melee, Ranged or Magic. Your best is {BestLevel}.";
+        }
+
+        /// <summary>Says the player wants to go along (or not any more).</summary>
+        public bool SetReady(bool value)
+        {
+            if (value == IsReady) return true;
+            if (value && WhyNotReady(Chosen).Length > 0) return false;
+            IsReady = value;
+            TellReady();
+            Changed?.Invoke();
+            return true;
+        }
+
+        private void TellReady() => Tell("ready", Card(Board.boss, IsReady), HearReady);
+
+        private RaidReadyMessage Card(string boss, bool ready) => new()
+        {
+            boss = boss, ready = ready, style = Style, kit = RaidKit.Of(session.Skills, session.Equipment)
+        };
+
+        // Supplies, as a giver --------------------------------------------------------------------
+
+        /// <summary>Gives to the camp from the player's own bank. The items leave it when the host says yes.</summary>
+        public bool Give(RaidBoss boss, string itemId, int count)
+        {
+            if (session.Inventory.IsLocked(itemId)) { Told?.Invoke("That item is locked. Unlock it in the bank first."); return false; }
+            count = (int)Math.Min(Math.Min(count, RoomFor(boss, itemId)), session.Inventory.Count(itemId));
+            if (count <= 0 || asked != null) return false;
+            var gift = new RaidGiftMessage { gift = random.Next(1, int.MaxValue), boss = boss.Id, item = itemId, count = count };
+            if (DecidesHere)
+            {
+                int taken = Accept(localId, gift);
+                return taken > 0 && session.Inventory.TryRemove(itemId, taken);
+            }
+            asked = gift;
+            askedAgo = 0;
+            Send?.Invoke(hostId, "give", gift);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>As a guest: the host took this many. Only now do they leave the bank.</summary>
+        public void HearGave(RaidGiftMessage answer)
+        {
+            if (asked == null || answer == null || answer.gift != asked.gift) return;
+            var gift = asked;
+            asked = null;
+            int taken = Math.Clamp(answer.count, 0, gift.count);
+            string name = database.FindItem(gift.item)?.DisplayName ?? gift.item;
+            if (taken == 0) Told?.Invoke($"The camp has enough {name}.");
+            // Sold or used while the question was on its way: take the gift back.
+            else if (!session.Inventory.TryRemove(gift.item, taken)) Send?.Invoke(hostId, "undo", answer);
+            else Told?.Invoke($"You gave {taken:N0} {name} to the camp.");
+            Changed?.Invoke();
+        }
+
+        // The fight, as this player ---------------------------------------------------------------
+
+        private void TickFight(float deltaSeconds)
+        {
+            var fight = Board.fight;
+            var boss = RaidCatalog.Find(fight.boss);
+            var line = fight.id != 0 && boss != null ? fight.Find(LocalKey) : null;
+            if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp
+                && fight.id != settledFight && fight.id != leftFight)
+            {
+                Fighter = new RaidFighter(session, database, boss, fight.id, Style, random);
+                Result = null;
+                IsReady = false;
+                FightStarted?.Invoke();
+                Changed?.Invoke();
+            }
+            if (Fighter == null) { CollectGiant(); return; }
+            if (line == null || fight.id != Fighter.FightId) { CutShort("The fight is over. You lost nothing."); return; }
+            if (fight.State != RaidState.Running) { Settle(fight, line); return; }
+            if (line.gone && !Fighter.IsDown)
+            {
+                // The host didn't hear from this game for too long.
+                if (!boss.IsGiant) Fighter.GiveUp();
+                else { leftFight = fight.id; Fighter = null; Changed?.Invoke(); return; }
+            }
+
+            double elapsed = battle?.Elapsed ?? fight.elapsed + sinceBoard;
+            if (elapsed >= 0 && deltaSeconds > 0)
+            {
+                double before = Fighter.Damage;
+                Fighter.Tick(deltaSeconds, new RaidMoment(boss.Foe(fight.phase, BestLevel), RaidCatalog.DamageTaken(fight.Temper),
+                    RaidCatalog.BlowStrength(boss, fight.Temper, elapsed)));
+                if (boss.IsGiant && fight.counting) GiantXp(Fighter.Damage - before);
+            }
+            if (battle != null) battle.Hear(localId, Report());
+        }
+
+        /// <summary>What the host should know about this player's part; null when they are not in a fight.</summary>
+        public RaidReport Report() => Fighter == null ? null : new RaidReport
+        {
+            fight = Fighter.FightId, stint = Fighter.Stint, style = Fighter.Style, damage = Fighter.Damage,
+            health = Fighter.Health, maximum = Fighter.MaximumHealth, pause = Fighter.PauseLeft
+        };
+
+        /// <summary>The player stops fighting. In a raid that is the same as falling; at the giant they can come back.</summary>
+        public void LeaveFight()
+        {
+            if (Fighter == null) return;
+            var report = Report();
+            report.left = true;
+            Tell("hit", report, HearReport);
+            if (Fighter.Boss.IsGiant)
+            {
+                leftFight = Fighter.FightId;
+                Fighter = null;
+            }
+            else Fighter.GiveUp();
+            if (DecidesHere) RefreshBoard();
+            Changed?.Invoke();
+        }
+
+        private void Settle(RaidFightLine fight, RaidFighterLine line)
+        {
+            var me = Fighter;
+            Fighter = null;
+            settledFight = fight.id;
+            bool won = fight.State == RaidState.Won;
+            if (me.Boss.IsGiant)
+            {
+                // Its reward comes from the host's book (CollectGiant). A giant that still stands pays nothing yet.
+                if (!won && fight.reason.Length > 0) Told?.Invoke(fight.reason);
+                Changed?.Invoke();
+                return;
+            }
+            var result = new RaidResult
+            {
+                Boss = me.Boss, Won = won, Reason = fight.reason, Damage = line.damage, PotionsUsed = me.PotionsUsed,
+                Group = fight.fighters.ToList()
+            };
+            double share = RaidRewards.Share(won, line.damage, me.Boss.HealthPerPlayer);
+            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random);
+            Pay(result, won && share >= 1);
+        }
+
+        private void Pay(RaidResult result, bool trophy)
+        {
+            if (result.Gold > 0) awardGold?.Invoke(result.Gold);
+            foreach (var (skillId, xp) in result.Xp) session.Skills.AddXp(skillId, xp);
+            foreach (var (item, count) in result.Loot)
+                if (!session.Inventory.Add(item.Id, count)) session.Combat.RestoreLoot(item, count); // waits for a free slot
+            result.NewTrophy = trophy && trophies.Add(result.Boss.Id);
+            Result = result;
+            FightEnded?.Invoke(result);
+            Changed?.Invoke();
+        }
+
+        private void CutShort(string reason)
+        {
+            var boss = Fighter.Boss;
+            Fighter = null;
+            Result = new RaidResult { Boss = boss, CutShort = true, Reason = reason };
+            FightEnded?.Invoke(Result);
+            Changed?.Invoke();
+        }
+
+        public void CloseResult()
+        {
+            Result = null;
+            Changed?.Invoke();
+        }
+
+        // The weekend giant, as a fighter ---------------------------------------------------------
+
+        /// <summary>Why the player can't join the giant's fight now; empty when they can.</summary>
+        public string WhyNotGiant()
+        {
+            if (!InCamp) return "The giant can only be fought with 2 or more players in the camp.";
+            if (!IsOpen) return "The giant walks the valley on Saturday and Sunday.";
+            if (Board.giant.down) return "The giant has fallen. A new one comes next weekend.";
+            if (IsFightOn && Board.fight.boss != RaidCatalog.Giant.Id) return "A raid is going on.";
+            if (!Board.giant.supplied) return "The camp has to bring the supplies first, once per weekend.";
+            return WhyNotReady(RaidCatalog.Giant);
+        }
+
+        public bool JoinGiant()
+        {
+            if (WhyNotGiant().Length > 0) return false;
+            SetReady(false);
+            leftFight = 0;
+            Tell("giant", Card(RaidCatalog.Giant.Id, true), HearGiant);
+            TickFight(0);
+            return true;
+        }
+
+        private void GiantXp(double damage)
+        {
+            giantXp += damage * RaidRewards.GiantXpPerDamage(database, BestLevel);
+            if (giantXp < 100) return;
+            long whole = (long)giantXp;
+            giantXp -= whole;
+            session.Skills.AddXp(Fighter.Style, whole);
+            session.Skills.AddXp("defence", whole / 2);
+        }
+
+        /// <summary>The reward for a giant that fell, also if the player had gone by then: the host keeps it for them.</summary>
+        private void CollectGiant()
+        {
+            if (!InCamp || Result != null) return;
+            var mine = Board.owed.Find(o => o.player == LocalKey);
+            if (mine == null) return;
+            string key = hostId + ":" + mine.weekend;
+            if (!paidGiants.Contains(key))
+            {
+                paidGiants.Add(key);
+                if (paidGiants.Count > 60) paidGiants.RemoveAt(0);
+                var result = new RaidResult { Boss = RaidCatalog.Giant, Reason = $"{RaidCatalog.Giant.Name} has fallen. This is your reward." };
+                RaidRewards.RollGiant(result, Math.Clamp(mine.level, 1, XpTable.MaxLevel), database, random);
+                Pay(result, true);
+            }
+            if (!DecidesHere) Board.owed.Remove(mine); // until the host's next word
+            Tell("paid", new RaidWeekendMessage { weekend = mine.weekend }, HearPaid);
+        }
+
+        // Trophies and gear -----------------------------------------------------------------------
+
+        /// <summary>Each trophy gives a little more XP in gathering and crafting. Never in farming or combat.</summary>
+        public int XpBonusFor(string skillId) => CampTraining.IsShared(skillId) ? trophies.Count * RaidCatalog.TrophyXpPercent : 0;
+
+        public int TrophyCount => trophies.Count;
+        public bool HasTrophy(string bossId) => trophies.Contains(bossId);
+
+        public bool CanMake(string gearId) => RaidCatalog.ForGear(gearId) is { } boss && database.FindItem(gearId) != null &&
+            session.Inventory.Count(boss.ShardId) >= RaidCatalog.ShardsForGear;
+
+        /// <summary>Makes a piece of raid gear from the boss's shards, so bad luck with drops ends some day.</summary>
+        public bool Make(string gearId)
+        {
+            if (!CanMake(gearId)) return false;
+            string shard = RaidCatalog.ForGear(gearId).ShardId;
+            // The last shards free their own slot.
+            if (session.Inventory.Count(shard) > RaidCatalog.ShardsForGear && !session.Inventory.CanAdd(gearId))
+            {
+                Told?.Invoke("Your bank is full. Free a slot first.");
+                return false;
+            }
+            session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear);
+            session.Inventory.Add(gearId, 1);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>As a guest: the host's word on everything.</summary>
+        public void HearBoard(RaidBoard board)
+        {
+            if (DecidesHere || board?.fight?.fighters == null || board.giant?.parts == null || board.ready == null ||
+                board.stock == null || board.gifts == null || board.owed == null || RaidCatalog.Find(board.boss) == null) return;
+            if (double.IsNaN(board.untilChange) || board.untilChange < 0) board.untilChange = 0;
+            if (board.boss != Board.boss || !board.open) IsReady = false; // another boss: say it again if you still want to
+            Board = board;
+            sinceBoard = 0;
+            // The host doesn't know: tell it again.
+            bool heard = !IsReady || board.ready.Contains(LocalKey);
+            unheardReady = heard ? 0 : unheardReady + 1;
+            if (unheardReady >= 3) { unheardReady = 0; TellReady(); }
+            Changed?.Invoke();
+        }
+
+        // Save ------------------------------------------------------------------------------------
+
+        public void Save(SaveData data)
+        {
+            data.raidTrophies.AddRange(trophies);
+            data.raidNoticedWeekend = noticedWeekend;
+            data.raidPaidGiants.AddRange(paidGiants);
+            SaveHost(data);
+        }
+
+        public void Restore(SaveData data)
+        {
+            foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
+            noticedWeekend = data.raidNoticedWeekend;
+            paidGiants.AddRange(data.raidPaidGiants ?? new());
+            RestoreHost(data);
+            RefreshBoard();
+        }
+    }
+}

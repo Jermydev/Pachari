@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
+    public readonly struct RaidMoment
+    {
+        public readonly CombatEnemyDefinition Foe;
+        /// <summary>How much of a hit gets through (the boss's temper).</summary>
+        public readonly double DamageTaken;
+        /// <summary>How hard the boss hits, as a multiple of its normal blow.</summary>
+        public readonly double BlowStrength;
+
+        public RaidMoment(CombatEnemyDefinition foe, double damageTaken, double blowStrength)
+        {
+            Foe = foe; DamageTaken = damageTaken; BlowStrength = blowStrength;
+        }
+    }
+
+    /// <summary>
+    /// The local player's part in a raid: their hits, the boss's blows on them, their potions and their style. Every
+    /// player's own game runs this for itself and tells the host the damage done. Nothing is lost by falling.
+    /// </summary>
+    public sealed class RaidFighter
+    {
+        public static readonly string[] Styles = { "melee", "ranged", "magic" };
+        private const float Step = .25f;
+        /// <summary>A frozen game catches up on this much at most.</summary>
+        private const float LongestTick = 10f;
+
+        private readonly CombatManager combat;
+        private readonly Inventory inventory;
+        private readonly SkillDatabase database;
+        private readonly Random random;
+        private readonly Dictionary<string, double> damageByStyle = new();
+        private double hitTimer, blowTimer, potionWait;
+
+        public RaidBoss Boss { get; }
+        public int FightId { get; }
+        /// <summary>Tells this stay in the fight from an earlier one, for the host's counting.</summary>
+        public int Stint { get; }
+        public string Style { get; private set; }
+        public float SwitchSecondsLeft { get; private set; }
+        public int Health { get; private set; }
+        public int MaximumHealth => combat.PlayerMaximumHealth;
+        public bool IsDown => Health <= 0;
+        /// <summary>At the giant: seconds until a fallen player stands up again.</summary>
+        public float PauseLeft { get; private set; }
+        public double Damage { get; private set; }
+        public int PotionsUsed { get; private set; }
+        public int LastHit { get; private set; }
+        public int LastBlow { get; private set; }
+        public int Falls { get; private set; }
+        public double SecondsStanding { get; private set; }
+        public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
+
+        public RaidFighter(GameSession session, SkillDatabase database, RaidBoss boss, int fightId, string style, Random random = null)
+        {
+            combat = session.Combat; inventory = session.Inventory; this.database = database;
+            Boss = boss; FightId = fightId;
+            this.random = random ?? new Random();
+            Stint = this.random.Next(1, int.MaxValue);
+            Style = combat.CanFightWith(style) && Array.IndexOf(Styles, style) >= 0 ? style : "melee";
+            Health = MaximumHealth;
+        }
+
+        /// <summary>Changes the fighting style. The player doesn't hit for a moment while they change weapons.</summary>
+        public bool SwitchTo(string style)
+        {
+            if (style == Style || Array.IndexOf(Styles, style) < 0 || !combat.CanFightWith(style)) return false;
+            Style = style;
+            SwitchSecondsLeft = RaidCatalog.StyleSwitchSeconds;
+            hitTimer = 0;
+            return true;
+        }
+
+        /// <summary>Stops fighting a raid: the same as falling.</summary>
+        public void GiveUp() => Health = 0;
+
+        public void Tick(float deltaSeconds, RaidMoment now)
+        {
+            deltaSeconds = Math.Min(deltaSeconds, LongestTick);
+            for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
+        }
+
+        private void Advance(float seconds, RaidMoment now)
+        {
+            if (IsDown)
+            {
+                if (PauseLeft <= 0) return; // out until the raid ends
+                PauseLeft = Math.Max(0, PauseLeft - seconds);
+                if (PauseLeft > 0) return;
+                Health = MaximumHealth;
+                hitTimer = blowTimer = 0;
+                return;
+            }
+            SecondsStanding += seconds;
+            potionWait = Math.Max(0, potionWait - seconds);
+            blowTimer += seconds;
+            if (blowTimer >= now.Foe.AttackInterval)
+            {
+                blowTimer -= now.Foe.AttackInterval;
+                TakeBlow(now);
+                if (IsDown) return;
+            }
+            if (potionWait <= 0 && Health <= combat.AutoPotionHealth) Drink();
+            if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
+            hitTimer += seconds;
+            float every = combat.RaidHitSeconds(Style);
+            if (hitTimer < every) return;
+            hitTimer -= every;
+            Hit(now);
+        }
+
+        private void Hit(RaidMoment now)
+        {
+            if (!combat.CanFightWith(Style)) return;
+            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken));
+            combat.UseRaidAmmo(Style);
+            Damage += LastHit;
+            damageByStyle[Style] = DamageWith(Style) + LastHit;
+        }
+
+        private void TakeBlow(RaidMoment now)
+        {
+            LastBlow = 0;
+            if (random.Next(100) < combat.RaidBlockChance(Style)) return;
+            LastBlow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
+            Health = Math.Max(0, Health - LastBlow);
+            if (!IsDown) return;
+            Falls++;
+            potionWait = 0;
+            SwitchSecondsLeft = 0;
+            if (Boss.IsGiant) PauseLeft = RaidCatalog.GiantPauseSeconds;
+        }
+
+        /// <summary>The same as in any fight: one potion (or healing food) at a time, then a short wait.</summary>
+        private void Drink()
+        {
+            var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
+            if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
+            Health = Math.Min(MaximumHealth, Health + potion.HealingAmount);
+            potionWait = CombatManager.PotionCooldownSeconds;
+            PotionsUsed++;
+        }
+    }
+}

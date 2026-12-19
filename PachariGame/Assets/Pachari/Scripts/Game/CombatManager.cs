@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Pachari.Game
 {
     /// <summary>Idle combat loop for selectable area enemies and multi-wave dungeons.</summary>
-    public sealed class CombatManager
+    public sealed partial class CombatManager
     {
         public const float EnemyRespawnDelaySeconds = 2.75f;
         /// <summary>Share of maximum health the player gets back while the next enemy is on its way.</summary>

@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// The levels and gear a player goes into a raid with. Guests send it to the host, who works out from it the most
+    /// damage that player can do, by the same rules as everyone else's.
+    /// </summary>
+    [Serializable]
+    public sealed class RaidKit
+    {
+        /// <summary>Above the calculated best, for a message that bundles a little more time than the host saw pass.</summary>
+        public const double Margin = 1.1;
+
+        public int melee = 1, ranged = 1, magic = 1, defence = 1;
+        /// <summary>What is worn, as "skill/slot number/item id".</summary>
+        public List<string> worn = new();
+
+        /// <summary>The player's best fighting style decides which raids they can join.</summary>
+        public int BestLevel => Math.Max(Level(melee), Math.Max(Level(ranged), Level(magic)));
+
+        private static int Level(int level) => Math.Clamp(level, XpTable.MinLevel, XpTable.MaxLevel);
+
+        public static RaidKit Of(PlayerSkills skills, EquipmentLoadout equipment)
+        {
+            var kit = new RaidKit
+            {
+                melee = skills.GetLevel("melee"), ranged = skills.GetLevel("ranged"),
+                magic = skills.GetLevel("magic"), defence = skills.GetLevel("defence")
+            };
+            foreach (var entry in equipment.All)
+                if (entry.skillId == "combat" || CombatSkills.Contains(entry.skillId))
+                    kit.worn.Add($"{entry.skillId}/{(int)entry.slot}/{entry.itemId}");
+            kit.worn.Sort(StringComparer.Ordinal);
+            return kit;
+        }
+
+        /// <summary>The fighting rules for someone with these levels and this gear. Gear above their level is left out.</summary>
+        public CombatManager Build(SkillDatabase database)
+        {
+            var skills = new PlayerSkills();
+            skills.SetXp("melee", XpTable.XpForLevel(Level(melee)));
+            skills.SetXp("ranged", XpTable.XpForLevel(Level(ranged)));
+            skills.SetXp("magic", XpTable.XpForLevel(Level(magic)));
+            skills.SetXp("defence", XpTable.XpForLevel(Level(defence)));
+            var bank = new Inventory();
+            var gear = new EquipmentLoadout();
+            var combat = new CombatManager(skills, bank, gear, database);
+            foreach (string line in worn ?? new List<string>())
+            {
+                var parts = line?.Split('/');
+                if (parts == null || parts.Length != 3 || !int.TryParse(parts[1], out int slot) || !Enum.IsDefined(typeof(EquipmentSlot), slot)) continue;
+                var item = database.FindItem(parts[2]);
+                if (item == null || !gear.Restore(parts[0], (EquipmentSlot)slot, item.Id, database, combat.EquipLevel(parts[0], item))) continue;
+                if (item.IsAmmo) bank.Set(item.Id, 1); // loaded, as far as the calculation goes
+            }
+            return combat;
+        }
+
+        /// <summary>The most damage a second this player can do to the boss, whatever its weakness and temper.</summary>
+        public double MostDamagePerSecond(SkillDatabase database, RaidBoss boss)
+        {
+            var combat = Build(database);
+            double most = 0;
+            for (int phase = 0; phase < boss.Phases; phase++)
+                foreach (string style in RaidFighter.Styles)
+                    if (combat.CanFightWith(style))
+                        most = Math.Max(most, combat.RaidHit(boss.Foe(phase, BestLevel), style) / combat.RaidHitSeconds(style));
+            return most * (1 + RaidCatalog.TemperStrength) * Margin;
+        }
+    }
+}

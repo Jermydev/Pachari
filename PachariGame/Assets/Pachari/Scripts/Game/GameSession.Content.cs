@@ -41,6 +41,8 @@ namespace Pachari.Game
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
             Goals.Rewarded += _ => Stats.Add(GameStats.CampGoalsDone, 1);
+            Raids.FightStarted += () => Stats.Add(GameStats.RaidsJoined, 1);
+            Raids.FightEnded += result => { if (result.Won) Stats.Add(GameStats.RaidsWon, 1); };
 
             Bounties = new DailyBounties(Skills, database, Inventory, AddGold);
             Runner.Completed += Bounties.RecordAction;

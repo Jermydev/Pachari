@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// Where the raids stand in this camp, as the host sees it. The host sends it to everyone and draws its own screen
+    /// from it too, so all players see the same. Plain fields, so JsonUtility can write and read it.
+    /// </summary>
+    [Serializable]
+    public sealed class RaidBoard
+    {
+        public bool open;
+        /// <summary>Seconds until the raids close (while open) or open.</summary>
+        public double untilChange;
+        /// <summary>The boss the host has picked.</summary>
+        public string boss = "";
+        public List<string> ready = new();
+        public List<RaidStockLine> stock = new();
+        public List<RaidGiftLine> gifts = new();
+        public RaidGiantLine giant = new();
+        /// <summary>The running fight, or the last one; its id is 0 when there was none.</summary>
+        public RaidFightLine fight = new();
+        /// <summary>Players the host still has a giant's reward for.</summary>
+        public List<RaidOwedLine> owed = new();
+    }
+
+    /// <summary>How much of one supply the camp has put aside for a boss.</summary>
+    [Serializable] public sealed class RaidStockLine { public string boss, item; public int count; }
+    [Serializable] public sealed class RaidGiftLine { public string boss, name, item; public int count; }
+    [Serializable] public sealed class RaidOwedLine { public string player; public int weekend, level; }
+
+    [Serializable]
+    public sealed class RaidGiantLine
+    {
+        public double health, maximum;
+        public bool supplied, down;
+        public List<RaidGiantPart> parts = new();
+    }
+
+    /// <summary>One player's part in wearing down the weekend giant: their share of its health, and what they did.</summary>
+    [Serializable]
+    public sealed class RaidGiantPart
+    {
+        public string player, name;
+        public int level;
+        public double pool, damage;
+    }
+
+    [Serializable]
+    public sealed class RaidFightLine
+    {
+        public int id, phase, temper, state;
+        public string boss = "", reason = "";
+        public double health, maximum, elapsed;
+        public bool recovering, counting;
+        public List<RaidFighterLine> fighters = new();
+        public RaidState State => (RaidState)state;
+        public RaidTemper Temper => (RaidTemper)temper;
+        public RaidFighterLine Find(string player) => fighters.Find(f => f.player == player);
+    }
+
+    [Serializable]
+    public sealed class RaidFighterLine
+    {
+        public string player, name, style;
+        public int health, maximum;
+        public double damage;
+        public float pause;
+        public bool gone;
+    }
+
+    // What guests tell the host, and its answers.
+    [Serializable] public sealed class RaidReadyMessage { public string boss; public bool ready; public string style; public RaidKit kit; }
+    [Serializable] public sealed class RaidGiftMessage { public int gift; public string boss, item; public int count; }
+    [Serializable] public sealed class RaidWeekendMessage { public int weekend; }
+}

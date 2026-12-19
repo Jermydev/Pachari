@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Localization;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>How a boss feels in one part of a raid. The host rolls it, so it is the same luck for the whole group.</summary>
+    public enum RaidTemper { Steady, Hardened, Weary, Furious }
+
+    /// <summary>Something the camp has to give before a raid, for each player who goes.</summary>
+    public readonly struct RaidSupply
+    {
+        public readonly string ItemId;
+        public readonly int PerPlayer;
+        public RaidSupply(string itemId, int perPlayer) { ItemId = itemId; PerPlayer = perPlayer; }
+    }
+
+    /// <summary>One raid boss: its numbers, what it needs, and what it pays.</summary>
+    public sealed class RaidBoss
+    {
+        private readonly string name, description;
+        private readonly int attack, armour, ward;
+        private readonly CombatDamageType[] weaknesses;
+        private readonly Dictionary<(int level, CombatDamageType weakness), CombatEnemyDefinition> foes = new();
+
+        public string Id { get; }
+        public string Name => PachariLocalization.Get($"raid.{Id}", name);
+        public string Description => PachariLocalization.Get($"raid.{Id}.description", description);
+        /// <summary>The level a group should have. The giant has none of its own (0): it fights each player at their level.</summary>
+        public int Level { get; }
+        public bool IsGiant => Level == 0;
+        /// <summary>What one player has to bring down. The boss has this much for everyone in the group.</summary>
+        public int HealthPerPlayer { get; }
+        public float AttackSeconds { get; }
+        public int Gold { get; }
+        /// <summary>XP for the styles used; Defence gets half as much on top, as in any fight.</summary>
+        public int Xp { get; }
+        public string ShardId { get; }
+        /// <summary>A melee, ranged and magic weapon, and a shield or charm.</summary>
+        public IReadOnlyList<string> GearIds { get; }
+        public IReadOnlyList<RaidSupply> Supplies { get; }
+        public int Phases => weaknesses.Length;
+        /// <summary>Nobody further below the boss than <see cref="RaidCatalog.LevelsBelow"/> can go along.</summary>
+        public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : Level - RaidCatalog.LevelsBelow;
+
+        internal RaidBoss(string id, string name, string description, int level, int healthPerPlayer, int attack, int armour,
+            int ward, float attackSeconds, CombatDamageType[] weaknesses, int gold, int xp, string shardId, string[] gear, params RaidSupply[] supplies)
+        {
+            Id = id; this.name = name; this.description = description; Level = level; HealthPerPlayer = healthPerPlayer;
+            this.attack = attack; this.armour = armour; this.ward = ward; AttackSeconds = attackSeconds;
+            this.weaknesses = weaknesses; Gold = gold; Xp = xp; ShardId = shardId; GearIds = gear; Supplies = supplies;
+        }
+
+        /// <summary>The same boss with other numbers, to try them out (RaidSimulation).</summary>
+        public RaidBoss With(int health, int newAttack) => new(Id, name, description, Level, health, newAttack, armour, ward,
+            AttackSeconds, weaknesses, Gold, Xp, ShardId, GearIds.ToArray(), Supplies.ToArray());
+
+        /// <summary>What the boss is weak to in this part of the fight.</summary>
+        public CombatDamageType WeaknessIn(int phase) => weaknesses[((phase % Phases) + Phases) % Phases];
+
+        /// <summary>The part of the fight it is in with this share of its health left (1 is full).</summary>
+        public int PhaseAt(double healthShare) => Math.Clamp((int)Math.Floor((1.0 - healthShare) * Phases + 1e-9), 0, Phases - 1);
+
+        /// <summary>The boss as the fighting rules see it. Its health is kept by the raid, not here.</summary>
+        public CombatEnemyDefinition Foe(int phase, int playerLevel)
+        {
+            int level = IsGiant ? Math.Clamp(playerLevel, 1, XpTable.MaxLevel) : Level;
+            var key = (level, WeaknessIn(phase));
+            if (!foes.TryGetValue(key, out var foe))
+                foes[key] = foe = new CombatEnemyDefinition(Id, name, level, 1, attack, armour, ward,
+                    CombatDamageType.Neutral, key.Item2, CombatDamageType.Neutral, AttackSeconds, 0, null, null, true);
+            return foe;
+        }
+    }
+
+    /// <summary>The four raid bosses, the weekend giant and the rules they share.</summary>
+    public static class RaidCatalog
+    {
+        public const int MinimumPlayers = 2, MaximumPlayers = 4;
+        public const int LevelsBelow = 15;
+        public const int GiantMinimumLevel = 15;
+
+        /// <summary>A raid is lost after this long.</summary>
+        public const float TimeLimitSeconds = 15f * 60f;
+        /// <summary>The boss hits this much harder for every minute the fight lasts.</summary>
+        public const double RagePerMinute = .1;
+        /// <summary>How much a Hardened or Weary boss changes the damage it takes, and a Furious one the damage it does.</summary>
+        public const double TemperStrength = .2;
+
+        /// <summary>Fewer than two living players who hit it within this time: the boss gets its breath back.</summary>
+        public const float HitMemorySeconds = 10f;
+        /// <summary>Share of its full health the boss gets back each second then. Far more than one player can take off.</summary>
+        public const double RecoverPerSecond = .02;
+
+        /// <summary>Seconds without hitting while a player changes fighting style.</summary>
+        public const float StyleSwitchSeconds = 4f;
+        /// <summary>At the giant, a player who falls is back after this long.</summary>
+        public const float GiantPauseSeconds = 60f;
+
+        public const int ShardsForGear = 20;
+        public const int MinimumShards = 1, MaximumShards = 3;
+        public const int GearDropPercent = 5;
+        /// <summary>The share of an even part a player has to do for the whole reward.</summary>
+        public const double FairPart = .25;
+        /// <summary>A lost raid pays this share of the gold and XP at most, by damage done.</summary>
+        public const double LostShare = .5;
+        public const int TrophyXpPercent = 1;
+
+        private const CombatDamageType Melee = CombatDamageType.Melee, Ranged = CombatDamageType.Ranged, Magic = CombatDamageType.Magic;
+
+        public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
+        {
+            new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 28000, 22, 8, 8, 4.5f,
+                new[] { Magic, Melee, Ranged }, 19000, 58000, "mirejaw_shard",
+                new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
+                new RaidSupply("medium_health_potion", 20), new RaidSupply("cooked_bass", 15),
+                new RaidSupply("steel_bar", 10), new RaidSupply("yew_logs", 40)),
+            new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 30, 9, 9, 4.5f,
+                new[] { Ranged, Magic, Melee }, 40000, 245000, "tidemother_shard",
+                new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
+                new RaidSupply("greater_health_potion", 20), new RaidSupply("cooked_pike", 15),
+                new RaidSupply("moonweave_cloth", 8), new RaidSupply("bear_leather", 40)),
+            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72000, 59, 12, 12, 4.5f,
+                new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
+                new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
+                new RaidSupply("grand_health_potion", 20), new RaidSupply("cooked_tuna", 15),
+                new RaidSupply("cobalt_bar", 10), new RaidSupply("bloodroot", 40)),
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 93000, 72, 15, 15, 4.5f,
+                new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
+                new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
+                new RaidSupply("divine_health_potion", 20), new RaidSupply("cooked_swordfish", 15),
+                new RaidSupply("aetherite_bar", 10), new RaidSupply("elderwood_logs", 40)),
+        };
+
+        /// <summary>
+        /// The weekend giant: it meets each player at their own level, keeps its wounds until Sunday ends, and has
+        /// health for each player who joined (see <see cref="GiantPool"/>). Gold is per level of the player.
+        /// </summary>
+        public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. It walks the valley every weekend.", 0,
+            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 12000, 0, "", Array.Empty<string>(),
+            new RaidSupply("large_health_potion", 30), new RaidSupply("cooked_salmon", 30),
+            new RaidSupply("silver_bar", 20), new RaidSupply("maple_logs", 80));
+
+        /// <summary>About this long a player fights to wear down their own part of the giant.</summary>
+        public const double GiantHours = 5;
+        public const int GiantShards = 6;
+
+        public static RaidBoss Find(string id) => id == Giant.Id ? Giant : Bosses.FirstOrDefault(b => b.Id == id);
+        public static RaidBoss ForShard(string itemId) => Bosses.FirstOrDefault(b => b.ShardId == itemId);
+        public static RaidBoss ForGear(string itemId) => Bosses.FirstOrDefault(b => b.GearIds.Contains(itemId));
+
+        /// <summary>Everything the raids can give, for the item library.</summary>
+        public static IEnumerable<ItemDefinition> RewardItems(SkillDatabase database) =>
+            database == null ? Array.Empty<ItemDefinition>() : Bosses.SelectMany(b => b.GearIds.Prepend(b.ShardId)).Select(database.FindItem).Where(i => i != null);
+
+        /// <summary>Where a raid item comes from, one line each; empty for anything else.</summary>
+        public static IEnumerable<string> SourcesOf(ItemDefinition item)
+        {
+            if (item == null) yield break;
+            if (ForShard(item.Id) is { } shards)
+            {
+                yield return $"{shards.Name} (weekend raid, level {shards.Level}) · {MinimumShards} to {MaximumShards} for every win";
+                yield return $"{Giant.Name} (weekend giant) · sometimes";
+            }
+            else if (ForGear(item.Id) is { } gear)
+            {
+                yield return $"{gear.Name} (weekend raid, level {gear.Level}) · {GearDropPercent}% chance of one of its {gear.GearIds.Count} pieces";
+                yield return $"Made on the raid page from {ShardsForGear} {gear.Name} shards";
+            }
+        }
+
+        /// <summary>The giant's health for one player: what crafted gear of this level takes off it in <see cref="GiantHours"/>.</summary>
+        public static double GiantPool(int level) => GiantHours * 3600 * GiantDamagePerSecond(level);
+
+        // Measured with crafted gear (RaidSimulation): mostly one style, some potions, the pauses after falling included.
+        private static double GiantDamagePerSecond(int level) => 2 + .55 * level + .0066 * level * level;
+
+        public static string TemperName(RaidTemper temper) => temper switch
+        {
+            RaidTemper.Hardened => "Hardened", RaidTemper.Weary => "Weary", RaidTemper.Furious => "Furious", _ => "Steady"
+        };
+
+        public static string TemperText(RaidTemper temper) => temper switch
+        {
+            RaidTemper.Hardened => $"Hardened: your hits do {TemperStrength * 100:0}% less",
+            RaidTemper.Weary => $"Weary: your hits do {TemperStrength * 100:0}% more",
+            RaidTemper.Furious => $"Furious: it hits {TemperStrength * 100:0}% harder",
+            _ => "Steady: nothing special"
+        };
+
+        /// <summary>How much of a player's hit gets through.</summary>
+        public static double DamageTaken(RaidTemper temper) => temper switch
+        {
+            RaidTemper.Hardened => 1 - TemperStrength, RaidTemper.Weary => 1 + TemperStrength, _ => 1
+        };
+
+        /// <summary>How hard the boss hits now, as a multiple of the start of the fight. The giant never tires or rages.</summary>
+        public static double BlowStrength(RaidBoss boss, RaidTemper temper, double elapsedSeconds) =>
+            boss.IsGiant ? 1 : (1 + RagePerMinute * Math.Max(0, elapsedSeconds) / 60) * (temper == RaidTemper.Furious ? 1 + TemperStrength : 1);
+
+        public static string StyleOf(CombatDamageType type) => type == Magic ? "magic" : type == Ranged ? "ranged" : "melee";
+    }
+}

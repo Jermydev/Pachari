@@ -124,6 +124,9 @@ namespace Pachari.Game
             foreach (var location in database.Dungeons) if (location.Chest != null) AddOnce(dungeon, location.Chest);
             foreach (var drop in DungeonDrops(database)) AddOnce(dungeon, drop.Item);
             AddIfAny(combat, dungeon);
+            var raid = new CatalogSection("Raid rewards");
+            foreach (var item in RaidCatalog.RewardItems(database)) AddOnce(raid, item);
+            AddIfAny(combat, raid);
             var combatMade = new CatalogSection("Other combat items");
             foreach (var id in CombatSkillIds)
                 foreach (var action in database.Get(id)?.Actions ?? System.Array.Empty<SkillAction>())
@@ -368,6 +371,7 @@ namespace Pachari.Game
                 foreach (var dungeon in database.Dungeons)
                     foreach (var drop in dungeon.ChestDrops.Where(drop => drop?.Item == item))
                         combatDrops.Add($"{dungeon.DisplayName} chest — {drop.ChancePercent}% · {Range(drop)}");
+                combatDrops.UnionWith(RaidCatalog.SourcesOf(item));
             }
             if (combatDrops.Count == 0) combatDrops.Add("Not currently listed as a combat or dungeon drop.");
 
@@ -424,6 +428,7 @@ namespace Pachari.Game
                         AddVisual(found, combatIcon, "Combat", $"{dungeon.DisplayName} chest{via}");
                     if (database.DungeonForChest(target.Id) is { } cleared)
                         AddVisual(found, combatIcon, "Combat", $"Clearing {cleared.DisplayName}{via}");
+                    foreach (string source in RaidCatalog.SourcesOf(target)) AddVisual(found, combatIcon, "Raids", source + via);
                 }
 
                 AddSources(item, "");
