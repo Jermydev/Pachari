@@ -68,12 +68,12 @@ namespace Pachari.Editor
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.isReadable = false;
-            // Icons (256 px) stay uncompressed; the big boss pictures use high quality block compression.
+            // High quality block compression for all of them: at three times the size no difference can be seen, for a
+            // quarter of the memory. It needs sides that are multiples of 4.
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
             importer.maxTextureSize = Mathf.Max(width, height) > 256 ? 1024 : 256;
-            importer.textureCompression = Mathf.Max(width, height) > 256 && width % 4 == 0 && height % 4 == 0
-                ? TextureImporterCompression.CompressedHQ
-                : TextureImporterCompression.Uncompressed;
+            importer.textureCompression = width % 4 == 0 && height % 4 == 0
+                ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
 
         private void OnPreprocessTexture()
@@ -112,9 +112,9 @@ namespace Pachari.Editor
                 : TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
-            // Only the camp art is read on the CPU (FireLighting builds light/shadow overlays from
-            // the character sprites). Anything else readable would keep a second copy in memory.
-            importer.isReadable = assetPath.StartsWith(CampFolder);
+            // Only the camp figures are read on the CPU (FireLighting builds their light and shadow
+            // overlays). Anything else readable would keep a second copy in memory.
+            importer.isReadable = assetPath.StartsWith(CampFolder + "camp_figure");
         }
     }
 }
