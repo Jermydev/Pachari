@@ -687,7 +687,7 @@ namespace Pachari.UI
         private void OnSessionStarted(GameSession session, OfflineReport report)
         {
             Bind(session);
-            if (report != null && report.TimeAway >= TimeSpan.FromMinutes(1))
+            if (report != null && (report.TimeAway >= TimeSpan.FromMinutes(1) || session.LoadNotes.Count > 0))
                 ShowWelcome(session, report);
         }
 

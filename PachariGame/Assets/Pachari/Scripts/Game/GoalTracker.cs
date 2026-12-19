@@ -23,9 +23,12 @@ namespace Pachari.Game
         internal static PinnedGoal Load(string text)
         {
             var parts = (text ?? "").Split('|');
-            return parts.Length == 4 && int.TryParse(parts[0], out int kind) && Enum.IsDefined(typeof(GoalKind), kind) &&
-                   int.TryParse(parts[2], out int target) && long.TryParse(parts[3], out long day)
-                ? new PinnedGoal((GoalKind)kind, parts[1], target, day) : null;
+            if (parts.Length != 4 || !int.TryParse(parts[0], out int kind) || !Enum.IsDefined(typeof(GoalKind), kind) ||
+                !int.TryParse(parts[2], out int target) || !long.TryParse(parts[3], out long day)) return null;
+            // An item that was replaced: the goal is for the new one, and for as many as the old ones became.
+            if ((GoalKind)kind == GoalKind.Item && ReplacedItems.TryGet(parts[1], out var now))
+                (parts[1], target) = (now.id, (int)Math.Min(int.MaxValue, (long)target * now.count));
+            return new PinnedGoal((GoalKind)kind, parts[1], target, day);
         }
     }
 
