@@ -114,4 +114,19 @@ What Valve checks, and where the game stands:
 
 This was built without a Deck at hand. Please try it on a real one before asking for the review.
 
-<!-- button list -->
+### Buttons
+
+The names are those of the Deck and an Xbox controller, with PlayStation in brackets.
+
+| Button | What it does |
+|---|---|
+| Left stick or cross | Go to the next thing in that direction. Left and right also move a slider. |
+| A (Cross) | Choose, as a mouse click. On a text field it opens the Deck's keyboard. |
+| B (Circle) | Close the top window or menu, or go to the skill list |
+| LB and RB (L1 and R1) | Previous and next tab. On a page without tabs: previous and next skill. |
+| LT and RT (L2 and R2) | Previous and next page: the skill, Camp, Town, Bank, Quests, Shop |
+| X (Square) | Bank |
+| Y (Triangle) | Search box of the page, or of the bank |
+| Menu (Options) | Settings |
+| View (Share) | Records |
+| Right stick | Scroll |

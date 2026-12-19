@@ -144,12 +144,16 @@ namespace Pachari.UI
         /// <summary>The thing a click on this element would press: a Button, or something with a clickable class.</summary>
         public static VisualElement ClickTarget(VisualElement element)
         {
-            for (var e = element; e != null; e = e.parent)
-            {
-                if (e is Button) return e;
-                foreach (var name in ClickableClasses) if (e.ClassListContains(name)) return e;
-            }
+            for (var e = element; e != null; e = e.parent) if (IsClickable(e)) return e;
             return null;
+        }
+
+        /// <summary>Whether a click on exactly this does something: a Button, or something with a clickable class.</summary>
+        public static bool IsClickable(VisualElement element)
+        {
+            if (element is Button) return true;
+            foreach (var name in ClickableClasses) if (element.ClassListContains(name)) return true;
+            return false;
         }
 
         public static bool IsTab(VisualElement element)

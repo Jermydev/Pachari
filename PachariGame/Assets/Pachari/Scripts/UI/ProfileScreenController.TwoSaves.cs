@@ -42,7 +42,7 @@ namespace Pachari.UI
             if (!clash.DeletedElsewhere) row.Add(SaveBox(slot, clash, here == clash.Other ? clash.InSlot : clash.Other, false));
             panel.Add(row);
 
-            var later = new Button(CloseTwoSaves) { text = "Decide later" };
+            var later = new Button(CloseTwoSaves) { text = "Decide later", name = "two-saves-close" };
             later.AddToClassList("button");
             later.AddToClassList("modal__button");
             var foot = Box("two-saves__foot");

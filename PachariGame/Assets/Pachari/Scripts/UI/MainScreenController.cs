@@ -368,6 +368,7 @@ namespace Pachari.UI
             SetupOnlineUi(root);
             SetupComfort(root);
             SetupSteam(root);
+            SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
@@ -474,6 +475,7 @@ namespace Pachari.UI
             Unbind();
             UnbindLobby();
             UnbindSteam();
+            UnbindPad();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -508,6 +510,7 @@ namespace Pachari.UI
             UpdatePhoneLayout();
             TickGuide();
             TickSmallWindow();
+            TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();

@@ -182,6 +182,15 @@ namespace Pachari.Game
             set => PlayerPrefs.SetInt(LanguageSelectedKey, value ? 1 : 0);
         }
 
+        public const float HandheldUiScale = 1.2f;
+        /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. True if it changed something.</summary>
+        public static bool UseHandheldDefaults()
+        {
+            if (PlayerPrefs.HasKey(UiScaleKey)) return false;
+            UiScale = HandheldUiScale;
+            return true;
+        }
+
         public static void SetResolution(int width, int height)
         {
             if (width < 640 || height < 360) return;
