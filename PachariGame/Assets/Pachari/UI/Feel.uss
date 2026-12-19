@@ -1,0 +1,66 @@
+/* Feel.uss: help box, movement and readability for every screen (HoverBox.cs, UiFeel.cs). Loaded after MainScreen.uss,
+   in its own file so other work on the screens merges easily. */
+
+/* ===== Clearer screens (HoverBox, UiFeel): the help box ===== */
+.hover-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 360px;
+    padding: 7px 11px;
+    background-color: rgb(17, 18, 19);
+    border-width: 1px;
+    border-color: rgb(150, 124, 74);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    opacity: 0;
+}
+.hover-box--in { opacity: 1; transition-property: opacity; transition-duration: 0.1s; }
+.hover-box__text { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(238, 230, 208); }
+
+/* ===== Clearer screens: movement and light (UiFeel). Needs no class of its own on new screens. ===== */
+/* Colour first: a button lights up under the mouse even with "Screen effects" off. */
+.unity-button:hover:enabled, .clickable:hover { border-color: rgb(226, 190, 110); }
+.unity-button:disabled { opacity: 0.6; }
+
+/* Press down at once, spring back with a small bounce. :active is a Button, is-pressed anything else. */
+.feel .unity-button, .feel .clickable, .feel .skill-row, .feel .action-card, .feel .bank-slot, .feel .total-badge,
+.feel .completion-row, .feel .catalog-category, .feel .catalog-slot, .feel .fishing-area, .feel .fishing-spot,
+.feel .fishing-picker, .feel .raid-card {
+    transition-property: scale, translate, background-color, border-color;
+    transition-duration: 0.17s, 0.17s, 0.1s, 0.1s;
+    transition-timing-function: ease-out-back, ease-out-back, ease-out, ease-out;
+}
+.feel .unity-button:active:enabled, .feel .is-pressed {
+    scale: 0.95;
+    translate: 0 2px;
+    transition-duration: 0.04s, 0.04s, 0.04s, 0.04s;
+    transition-timing-function: ease-out, ease-out, ease-out, ease-out;
+}
+.feel .unity-button.is-wide:active:enabled, .feel .is-pressed.is-wide { scale: 0.985; }
+/* The icons in the top bar grow a little when pointed at. */
+.feel .nav-tile__icon { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
+.feel .nav-tile:hover .nav-tile__icon { scale: 1.08; }
+
+/* A window or screen that just opened. */
+.feel-in { opacity: 0; }
+.feel-in-soft { opacity: 0.3; }
+.feel-in > .modal__panel { translate: 0 10px; }
+.feel-in--go { transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
+.feel-in--go > .modal__panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+
+/* The line that runs from the old tab to the new one. */
+.feel-line { position: absolute; height: 3px; border-radius: 2px; background-color: rgb(244, 208, 124); }
+.feel-line--go { transition-property: left, width; transition-duration: 0.15s; transition-timing-function: ease-out; }
+
+/* Where the keyboard or controller is. */
+.feel-ring { position: absolute; border-width: 3px; border-color: rgb(255, 221, 134); border-radius: 7px; }
+
+/* Bars that move in steps glide to their new length. The ones drawn every frame are not here. */
+.feel .skill-row .bar__fill, .feel .completion-row .bar__fill, .feel .quest-card__bar-fill, .feel .camp-goal__fill,
+.feel .town-need__fill, .feel .raid-supply__fill, .feel .raid-bar__fill, .feel .combat-health-card__fill,
+.feel .records-fill, .feel .skill-hover-tooltip__fill {
+    transition-property: width;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+}

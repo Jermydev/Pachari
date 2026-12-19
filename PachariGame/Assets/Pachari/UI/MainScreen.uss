@@ -4988,7 +4988,7 @@
     max-width: 390px;
     max-height: 300px;
     padding: 7px 9px;
-    background-color: rgba(17, 18, 19, 0.98);
+    background-color: rgb(17, 18, 19);
     border-width: 2px;
     border-color: rgb(105, 91, 66);
     border-bottom-width: 3px;
@@ -5394,7 +5394,7 @@
     min-height: 154px;
     padding: 13px 16px;
     flex-direction: column;
-    background-color: rgba(14, 18, 22, 0.98);
+    background-color: rgb(14, 18, 22);
     border-width: 1px;
     border-color: rgb(116, 96, 54);
     border-left-width: 4px;

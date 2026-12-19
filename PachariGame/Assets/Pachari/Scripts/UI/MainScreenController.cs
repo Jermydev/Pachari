@@ -354,6 +354,7 @@ namespace Pachari.UI
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
             BuildEquipmentTooltip(root);
+            SetupFeel(root);
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
@@ -446,19 +447,6 @@ namespace Pachari.UI
                     evt.StopPropagation();
                 }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
-                // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
-                root.RegisterCallback<ClickEvent>(e =>
-                {
-                    for (var ve = e.target as VisualElement; ve != null; ve = ve.parent)
-                        if (ve is Button || ve.ClassListContains("skill-row") || ve.ClassListContains("action-card")
-                            || ve.ClassListContains("bank-slot") || ve.ClassListContains("badge")
-                            || ve.ClassListContains("town-building") || ve.ClassListContains("total-badge")
-                            || ve.ClassListContains("completion-row"))
-                        {
-                            SoundEffects.PlayUi();
-                            return;
-                        }
-                }, TrickleDown.TrickleDown);
             }
 
             welcomeModal.style.display = DisplayStyle.None;
@@ -496,6 +484,7 @@ namespace Pachari.UI
         private void OnDestroy()
         {
             ClearSettingsHooks();
+            ClearFeelHooks();
             PachariLocalization.ClearLabels();
         }
 

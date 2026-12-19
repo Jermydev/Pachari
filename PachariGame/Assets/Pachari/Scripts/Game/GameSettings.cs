@@ -20,6 +20,8 @@ namespace Pachari.Game
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
         private const string FriendStatusKey = "pachari.settings.friend-status";
+        private const string ScreenEffectsKey = "pachari.settings.screen-effects";
+        private const string HoverSoundsKey = "pachari.settings.hover-sounds";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
         private const string SmallWindowKey = "pachari.settings.small-window";
         private const string SmallWindowTopKey = "pachari.settings.small-window-top";
@@ -29,6 +31,7 @@ namespace Pachari.Game
 
         public static event System.Action MasterVolumeChanged;
         public static event System.Action MasterMutedChanged;
+        public static event System.Action ScreenEffectsChanged;
 
         public static float MasterVolume
         {
@@ -112,6 +115,26 @@ namespace Pachari.Game
         {
             get => PlayerPrefs.GetInt(ActionAnimationsKey, 1) == 1;
             set => PlayerPrefs.SetInt(ActionAnimationsKey, value ? 1 : 0);
+        }
+        /// <summary>
+        /// "Screen effects" in Settings: buttons that bounce, windows that fade in, hits that shake. For looks only:
+        /// with it off everything still works, at once. Anything that moves for show asks this first.
+        /// </summary>
+        public static bool ScreenEffects
+        {
+            get => PlayerPrefs.GetInt(ScreenEffectsKey, 1) == 1;
+            set
+            {
+                if (value == ScreenEffects) return;
+                PlayerPrefs.SetInt(ScreenEffectsKey, value ? 1 : 0);
+                ScreenEffectsChanged?.Invoke();
+            }
+        }
+        /// <summary>The very soft tick when the mouse moves onto a button.</summary>
+        public static bool HoverSounds
+        {
+            get => PlayerPrefs.GetInt(HoverSoundsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(HoverSoundsKey, value ? 1 : 0);
         }
         public static bool ItemNotifications
         {
