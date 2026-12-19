@@ -104,6 +104,16 @@ namespace Pachari.Editor
             return Mathf.Max(ladder, Mathf.FloorToInt((float)(ladder + (gapRate - ladder) * share)));
         }
 
+        /// <summary>
+        /// Sell value of an uncut gem. A gem vein pays about what the other gathering skills earn at that
+        /// level (the first version paid up to 2 times, which left a miner with nothing to buy). Jewellery follows these values.
+        /// </summary>
+        public static int GemValue(string gemName, int level) => gemName.Replace("Uncut ", "") switch
+        {
+            "Jade" => 4, "Amethyst" => 14, "Topaz" => 29, "Sapphire" => 31, "Emerald" => 54, "Ruby" => 67, "Diamond" => 86,
+            _ => GatheringValueAt(level)
+        };
+
         /// <summary>Sell value of a gathered item unlocked at <paramref name="level"/>: TierValue, eased between tiers.</summary>
         public static int GatheringValueAt(int level)
         {
@@ -251,8 +261,8 @@ namespace Pachari.Editor
                     var item = AssetDatabase.LoadAssetAtPath<Pachari.Items.ItemDefinition>(itemPath);
                     if (item == null)
                     {
-                        // Gems are worth twice an ore of the same level.
-                        int value = GatheringValueAt(level) * (itemName.StartsWith("Uncut ") ? 2 : 1);
+                        // Gems have their own values (see GemValue), so a gem vein stays near the other gathering.
+                        int value = itemName.StartsWith("Uncut ") ? GemValue(itemName, level) : GatheringValueAt(level);
                         item = ScriptableObject.CreateInstance<Pachari.Items.ItemDefinition>();
                         item.EditorInit(itemId, itemName, value);
                         AssetDatabase.CreateAsset(item, itemPath);
