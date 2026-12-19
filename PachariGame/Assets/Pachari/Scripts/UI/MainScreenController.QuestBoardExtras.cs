@@ -43,6 +43,7 @@ namespace Pachari.UI
             if (session == null) return;
             session.Bounties.Changed += OnContentChanged;
             session.Bounties.Finished += OnBountyFinished;
+            session.Bounties.AutoPaid += OnBountiesPaid;
             boardTabsBound = true;
             BindCompanions(session);
             BindAchievements(session);
@@ -53,6 +54,7 @@ namespace Pachari.UI
             if (!boardTabsBound || currentSession == null) return;
             currentSession.Bounties.Changed -= OnContentChanged;
             currentSession.Bounties.Finished -= OnBountyFinished;
+            currentSession.Bounties.AutoPaid -= OnBountiesPaid;
             UnbindCompanions();
             UnbindAchievements();
             boardTabsBound = false;
@@ -67,6 +69,13 @@ namespace Pachari.UI
             if (boardTabsTimer < 20f) return;
             boardTabsTimer = 0f;
             if (boardTab != BoardTab.Story && questView?.style.display == DisplayStyle.Flex) questsDirty = true;
+        }
+
+        private void OnBountiesPaid(int jobs, long gold)
+        {
+            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold";
+            ShowNotice(message, listed: false);
+            notifications.AddEvent(message, DateTime.Now);
         }
 
         private void OnBountyFinished(Bounty bounty)

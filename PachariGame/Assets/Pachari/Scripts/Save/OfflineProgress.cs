@@ -88,6 +88,12 @@ namespace Pachari.Save
         /// <summary>Farming harvests collected from the plots while away (item id, amount).</summary>
         public readonly List<(string itemId, long quantity)> Harvests = new();
 
+        /// <summary>Companions found while away (their ids), and the daily bounties finished or paid at a new day.</summary>
+        public readonly List<string> PetsFound = new();
+        public readonly List<string> BountiesFinished = new();
+        public int BountiesPaid;
+        public long BountyGoldPaid;
+
         public void AddHarvest(string itemId, long quantity)
         {
             for (int i = 0; i < Harvests.Count; i++)

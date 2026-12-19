@@ -83,6 +83,8 @@ namespace Pachari.Game
 
             CloseCurrent();
             Current = GameSession.FromSave(slot, data, database);
+            // Pets found and bounties finished while away are listed in the summary: nobody listens yet when they happen.
+            var awayNotes = new AwayNotes(Current);
             var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
                 data.LastSavedUtc, DateTime.UtcNow, Current.Combat);
             // Plots that came ready while away are harvested now; the summary lists them.
@@ -90,6 +92,7 @@ namespace Pachari.Game
             Current.Farming.Harvested += OnHarvest;
             try { Current.Farming.Tick(DateTime.UtcNow); }
             finally { Current.Farming.Harvested -= OnHarvest; }
+            awayNotes.Finish(report);
             SaveNow();
             SessionStarted?.Invoke(Current, report);
             return true;

@@ -52,11 +52,8 @@ namespace Pachari.Game
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += _ => Companions.Defeat(Combat.ActiveSkillId);
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
-            Farming.Harvested += (itemId, _) =>
-            {
-                var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == itemId);
-                if (crop != null) Companions.Work("farming", crop.GrowthHours * 3600.0 / Math.Max(1, Farming.UnlockedPlotCount));
-            };
+            // The harvest event gives the produce, not the rounds: the rounds are worked out from it (a long absence is many rounds).
+            Farming.Harvested += (itemId, quantity) => RecordFarmRounds(itemId, EstimateRounds(itemId, quantity));
 
             Achievements = new Achievements(this, amount => AddGold(amount));
             Quests.Changed += OpenTheHollowThrone;
@@ -99,9 +96,53 @@ namespace Pachari.Game
             return bossIds.Contains(enemyId);
         }
 
+        /// <summary>
+        /// Crops left growing count as work for the farming pet: every finished round stands for its growing time, shared
+        /// by the plots. Hook the farming harvest event (crop, rounds) to this; a long time away is many rounds.
+        /// </summary>
+        public void RecordFarmRounds(string produceItemId, long rounds)
+        {
+            var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
+            if (crop == null || rounds <= 0) return;
+            Companions.Work("farming", crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount));
+        }
+
+        // Until the harvest event carries the rounds: the produce is the crop's yield times the rounds, plus the gear bonus.
+        private long EstimateRounds(string produceItemId, long produced)
+        {
+            var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
+            if (crop == null) return 0;
+            double each = Math.Max(1, crop.HarvestQuantity) * (1 + Math.Clamp(Equipment.YieldBonusPercent("farming", skillDatabase) + ExtraYieldBonusPercent("farming"), 0, 100) / 100.0);
+            return Math.Max(1, (long)Math.Round(produced / each));
+        }
+
+        /// <summary>A profile from before the counters existed starts them from the kills the combat records already hold, once.</summary>
+        internal void SeedKillsFromRecords()
+        {
+            long kills = 0, bosses = 0;
+            foreach (var pair in Combat.Records)
+            {
+                if (!IsEnemyId(pair.Key)) continue;
+                kills += pair.Value;
+                if (IsBoss(skillDatabase, pair.Key)) bosses += pair.Value;
+            }
+            Stats.RaiseTo(GameStats.Kills, kills);
+            Stats.RaiseTo(GameStats.BossKills, bosses);
+        }
+
+        private HashSet<string> enemyIds;
+        private bool IsEnemyId(string id)
+        {
+            if (skillDatabase == null || string.IsNullOrEmpty(id)) return false;
+            enemyIds ??= new HashSet<string>(skillDatabase.CombatAreas.SelectMany(a => a.Enemies)
+                .Concat(skillDatabase.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))).Where(e => e != null).Select(e => e.Id));
+            return enemyIds.Contains(id);
+        }
+
         private void RestoreContent(SaveData data)
         {
             Stats.Restore(data);
+            if (data?.gameStats == null || data.gameStats.Count == 0) SeedKillsFromRecords(); // no counters yet: an older profile
             Bounties.Restore(data, DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);
@@ -114,6 +155,40 @@ namespace Pachari.Game
             Bounties.Save(data);
             Companions.Save(data);
             Achievements.Save(data);
+        }
+    }
+}
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// Listens while time away is played out and puts what it found (companions, finished bounties, bounties paid at
+    /// a new day) into the welcome back summary, because the screens are not listening yet when it happens.
+    /// </summary>
+    public sealed class AwayNotes
+    {
+        private readonly GameSession session;
+        private readonly System.Collections.Generic.List<string> pets = new(), jobs = new();
+
+        public AwayNotes(GameSession session)
+        {
+            this.session = session;
+            session.Companions.Found += OnPet;
+            session.Bounties.Finished += OnJob;
+        }
+
+        private void OnPet(Companion pet) => pets.Add(pet.Id);
+        private void OnJob(Bounty bounty) => jobs.Add(BountyCalendar.Describe(bounty));
+
+        public void Finish(Pachari.Save.OfflineReport report)
+        {
+            session.Companions.Found -= OnPet;
+            session.Bounties.Finished -= OnJob;
+            if (report == null) return;
+            report.PetsFound.AddRange(pets);
+            report.BountiesFinished.AddRange(jobs);
+            report.BountiesPaid = session.Bounties.LastPaidJobs;
+            report.BountyGoldPaid = session.Bounties.LastPaidGold;
         }
     }
 }

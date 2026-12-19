@@ -120,9 +120,34 @@ namespace Pachari.Game
         {
             long day = BountyCalendar.DayOf(local);
             if (HasJobs && day <= Day && day >= Day - ClockSlackDays) return;
+            PayFinishedJobs();
             StartDay(day);
             Changed?.Invoke();
         }
+
+        /// <summary>
+        /// When the day changes, jobs that were finished but not claimed are paid, so finishing at 23:50 and
+        /// opening the game at 00:10 loses nothing. A reward item that no longer fits in the bank is skipped.
+        /// </summary>
+        private void PayFinishedJobs()
+        {
+            if (!HasJobs) return;
+            long goldBefore = TotalPaid;
+            int paid = 0;
+            for (int i = 0; i < Count; i++)
+                if (today[i].Done && !today[i].Claimed && TryClaim(i, true)) paid++;
+            if (paid == 0) return;
+            LastPaidJobs += paid;
+            LastPaidGold += TotalPaid - goldBefore;
+            AutoPaid?.Invoke(paid, TotalPaid - goldBefore);
+        }
+
+        private long TotalPaid;
+        /// <summary>What was paid by day changes since the game opened, for the welcome back window.</summary>
+        public int LastPaidJobs { get; private set; }
+        public long LastPaidGold { get; private set; }
+        /// <summary>Finished jobs were paid on a new day: how many and the gold.</summary>
+        public event Action<int, long> AutoPaid;
 
         private int LevelFor(BountyKind kind, string skillId) =>
             kind == BountyKind.Fight ? CombatManager.CombatLevelFor(skills) : skills.GetLevel(skillId);
@@ -222,20 +247,28 @@ namespace Pachari.Game
 
         // Claiming ---------------------------------------------------------------------------------
 
-        public bool TryClaim(int index)
+        public bool TryClaim(int index) => TryClaim(index, false);
+
+        private bool TryClaim(int index, bool skipItemIfFull)
         {
             if (index < 0 || index >= Count || !HasJobs) return false;
             var bounty = today[index];
             if (!bounty.Done || bounty.Claimed) return false;
             var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
-            if (item != null && !inventory.CanAdd(item.Id)) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+            if (item != null && !inventory.CanAdd(item.Id))
+            {
+                if (!skipItemIfFull) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+                item = null;
+            }
             bounty.Claimed = true;
+            TotalPaid += bounty.Gold;
             awardGold?.Invoke(bounty.Gold);
             if (item != null) inventory.Add(item.Id, bounty.RewardItemCount);
             LastMessage = "Reward claimed.";
             Claimed?.Invoke(bounty);
             if (AllClaimed)
             {
+                TotalPaid += BonusGold;
                 awardGold?.Invoke(BonusGold);
                 LastMessage = $"All three done. Bonus: {BonusGold:N0} gold.";
                 Claimed?.Invoke(null);
@@ -262,7 +295,7 @@ namespace Pachari.Game
             Array.Clear(today, 0, Count);
             Day = long.MinValue;
             long day = BountyCalendar.DayOf(local);
-            if (data?.bounties != null && data.bounties.Count == Count && data.bountyDay > 0 && data.bountyDay <= day + ClockSlackDays && data.bountyDay >= day)
+            if (data?.bounties != null && data.bounties.Count == Count && data.bountyDay > 0 && data.bountyDay <= day + ClockSlackDays)
             {
                 bool valid = true;
                 var loaded = new Bounty[Count];
@@ -275,7 +308,13 @@ namespace Pachari.Game
                             MinLevel = Math.Max(1, e.minLevel), Gold = Math.Max(0, e.gold), RewardItemId = e.rewardItemId ?? "",
                             RewardItemCount = Math.Max(0, e.rewardItemCount), Claimed = e.claimed };
                 }
-                if (valid) { Array.Copy(loaded, today, Count); Day = data.bountyDay; return; }
+                if (valid)
+                {
+                    Array.Copy(loaded, today, Count);
+                    Day = data.bountyDay;
+                    Tick(local); // an older day pays what was finished and starts today's jobs
+                    return;
+                }
             }
             Tick(local);
         }
