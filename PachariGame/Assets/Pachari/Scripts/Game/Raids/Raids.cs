@@ -334,8 +334,8 @@ namespace Pachari.Game
         private void TickFight(float deltaSeconds)
         {
             var fight = Board.fight;
-            var boss = FindBoss(fight.boss);
-            var line = fight.id != 0 && boss != null ? fight.Find(LocalKey) : null;
+            var boss = fight.id != 0 ? FindBoss(fight.boss) : null; // looked up only when there is a fight: this runs every frame
+            var line = boss != null ? fight.Find(LocalKey) : null;
             if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp && asked.Contains(boss.Id)
                 && fight.id != settledFight && fight.id != leftFight)
             {
