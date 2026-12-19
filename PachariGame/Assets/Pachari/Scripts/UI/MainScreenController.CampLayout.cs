@@ -49,7 +49,7 @@ namespace Pachari.UI
             }
             campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");
             campTalkPanel.Body.Clear();
-            campTalk = new ScrollView(ScrollViewMode.Vertical); // a small screen has no room for all of it
+            campTalk = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden }; // a small screen has no room for all of it
             campTalk.AddToClassList("camp-talk__scroll");
             campTalkPanel.Body.Add(campTalk);
             if (tradeRow != null) campTalk.Add(tradeRow);

@@ -76,7 +76,7 @@
                     </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="body">
-                <ui:ScrollView name="skill-list" class="skill-list" />
+                <ui:ScrollView name="skill-list" class="skill-list" horizontal-scroller-visibility="Hidden" />
                 <ui:VisualElement name="skill-detail-host" class="skill-detail-host" style="display: none;">
                     <ui:VisualElement name="skill-backdrop" class="skill-detail-host__backdrop" picking-mode="Ignore" />
                     <ui:VisualElement name="combat-stage" class="combat-stage" style="display: none;">
@@ -229,7 +229,7 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <!-- One tab per skill, plus All and Other; scrolls sideways when they don't fit. -->
-                    <ui:ScrollView mode="Horizontal" class="bank__tabs-scroll" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden">
+                    <ui:ScrollView mode="Horizontal" class="bank__tabs-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
                         <ui:VisualElement name="bank-tabs" class="bank__tabs" />
                     </ui:ScrollView>
                     <!-- Find items by name and choose how the grid is ordered (the bank's own order never changes). -->

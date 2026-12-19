@@ -39,6 +39,7 @@ namespace Pachari.UI
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
 
         private const float CardGap = 12f;
+        private const float SmallWidth = 1400f;
         /// <summary>The part of the picture from the highest roof to the lowest wall, with their name tags.</summary>
         private const float BuildingsHeight = 0.8f;
 
@@ -406,6 +407,8 @@ namespace Pachari.UI
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
+            // On a small part of the screen the welcome panel is only its title, or it would lie over the chapel.
+            root.EnableInClassList("town--small", w < SmallWidth);
             // On a very wide screen covering it would cut into the buildings, so there it stops at their height.
             float scale = Mathf.Min(CampView.CoverScale(w, h, size.x, size.y), h / (size.y * BuildingsHeight));
             float sw = size.x * scale, sh = size.y * scale;
