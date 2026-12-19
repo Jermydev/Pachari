@@ -103,6 +103,7 @@ namespace Pachari.Tests
             saves.Save(0, GameSession.CreateNew(0, "Old", T0).ToSaveData(T0));
             saves.Save(0, GameSession.CreateNew(0, "New", T0).ToSaveData(T0));
             File.WriteAllText(saves.PathFor(0), "{ not json");
+            File.Delete(saves.CopyPathFor(0)); // with the copy there, not even the last save is lost: see CloudSaveTests
             UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
                 new System.Text.RegularExpressions.Regex("Could not read save file"));
             Assert.AreEqual("Old", saves.Load(0).profileName);

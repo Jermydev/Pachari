@@ -27,7 +27,7 @@ namespace Pachari.UI
             var bar = root.Q("header");
             bar.RegisterCallback<GeometryChangedEvent>(e =>
             {
-                bar.EnableInClassList("header--compact", e.newRect.width < 1530);
+                bar.EnableInClassList("header--compact", e.newRect.width < 1640);
                 bar.EnableInClassList("header--stack", e.newRect.width < 1230);
                 if (headerMoreMenu.style.display == DisplayStyle.Flex) PlaceUnder(headerMoreMenu, headerMoreButton);
             });
