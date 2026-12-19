@@ -15,9 +15,9 @@ namespace Pachari.Tests
         public struct Outcome
         {
             public int Tries, Wins;
-            public double Minutes, HealthLeft, PotionsEach;
+            public double Minutes, WinMinutes, HealthLeft, PotionsEach;
             public double WinPercent => 100.0 * Wins / Tries;
-            public override string ToString() => $"{WinPercent:0}% in {Minutes:0.0} min ({HealthLeft:0}% left, {PotionsEach:0} potions)";
+            public override string ToString() => $"{WinPercent:0}% in {Minutes:0.0} min, a win {(Wins > 0 ? WinMinutes / Wins : 0):0.0} ({HealthLeft:0}% left, {PotionsEach:0} potions)";
         }
 
         public static RaidBoss Boss(SkillDatabase database, string id) =>
@@ -48,7 +48,7 @@ namespace Pachari.Tests
                         rest = dungeon.Wave(rested).Count * CombatManager.EnemyRespawnDelaySeconds;
                         foreach (var fighter in fighters) fighter.Heal(dungeon.Wave(rested).Count * CombatManager.RecoveryPercent / 100.0);
                     }
-                    var now = new RaidMoment(dungeon.Foe(battle.Phase, level), 1, 1);
+                    var now = new RaidMoment(dungeon.Foe(battle.Phase, level), 1, RaidCatalog.BlowStrength(dungeon, battle.Temper, battle.Elapsed, players));
                     for (int i = 0; i < players; i++)
                     {
                         var me = fighters[i];
@@ -59,7 +59,11 @@ namespace Pachari.Tests
                     }
                     rest -= step;
                 }
-                if (battle.State == RaidState.Won) outcome.Wins++;
+                if (battle.State == RaidState.Won)
+                {
+                    outcome.Wins++;
+                    outcome.WinMinutes += (battle.Elapsed + RaidBattle.CountdownSeconds) / 60;
+                }
                 outcome.Minutes += (battle.Elapsed + RaidBattle.CountdownSeconds) / 60 / tries; // the group waits through the countdown too
                 outcome.HealthLeft += 100 * battle.Health / battle.MaximumHealth / tries;
                 outcome.PotionsEach += fighters.Average(f => f.PotionsUsed) / tries;
@@ -81,7 +85,11 @@ namespace Pachari.Tests
                 if (!session.Combat.StartDungeon(dungeon.Dungeon, style)) throw new InvalidOperationException(session.Combat.LastMessage);
                 double seconds = 0;
                 for (; session.Combat.IsActive && seconds < 3600; seconds += .5) session.Combat.Tick(.5f);
-                if (session.Combat.DefeatedCount(dungeon.Dungeon.Id) > 0) outcome.Wins++;
+                if (session.Combat.DefeatedCount(dungeon.Dungeon.Id) > 0)
+                {
+                    outcome.Wins++;
+                    outcome.WinMinutes += seconds / 60;
+                }
                 outcome.Minutes += seconds / 60 / tries;
                 outcome.PotionsEach += (double)(before - session.Inventory.Count(potion)) / tries;
             }

@@ -735,12 +735,19 @@ namespace Pachari.Game
             float edge = enemy.Level - defence;
             // Enemies above your Defence hit harder; enemies far below it barely scratch you.
             float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
-            // Archers and mages fight from a distance, so fewer blows reach them than a knight in the thick of it.
-            float style = styleId == "melee" ? 1f : .6f;
+            float style = DistanceFactor(styleId, enemy.Level);
             bool guarding = IsGuarded(styleId);
             float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
             return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
         }
+
+        /// <summary>
+        /// Archers and mages fight from a distance, so a blow on them is weaker than on a knight in the thick of it.
+        /// From level 50 to 95 that help shrinks, because the better leather and cloth then protect well by themselves.
+        /// It shrinks more for archers: leather is stronger than cloth, and they were by far the safest.
+        /// </summary>
+        public static float DistanceFactor(string styleId, int enemyLevel) => styleId == "melee" ? 1f
+            : Mathf.Lerp(.6f, styleId == "ranged" ? .8f : .7f, Mathf.InverseLerp(50, 95, enemyLevel));
 
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {

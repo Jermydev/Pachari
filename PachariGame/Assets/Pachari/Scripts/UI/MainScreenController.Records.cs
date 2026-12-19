@@ -100,7 +100,7 @@ namespace Pachari.UI
             {
                 heading.text = label;
                 float percent = total > 0 ? 100f * amount / total : 0;
-                count.text = $"{amount:N0} / {total:N0}   {Math.Floor(percent * 10) / 10:0.#}%";
+                count.text = $"{amount:N0} / {total:N0}  ({Math.Floor(percent * 10) / 10:0.#}%)";
                 fill.style.width = Length.Percent(percent);
             }
             var controls = RecordElement(panel, new VisualElement(), "controls");
@@ -139,7 +139,7 @@ namespace Pachari.UI
                     var book = currentSession.Book;
                     bool Fought(CombatEnemyDefinition e) => stats.MonstersFought.TryGetValue(e.Id, out long n) && n > 0;
                     Progress("Monsters fought", enemies.Count(Fought), enemies.Count);
-                    count.text += $"   /   Places finished {book.FinishedPlaces} / {book.Places.Count}   /   +{book.TotalGoldPercentFromPlaces}% gold";
+                    count.text += $"   ·   {book.FinishedPlaces} of {book.Places.Count} places finished   ·   +{book.TotalGoldPercentFromPlaces}% gold from fights";
                     RecordBrowser(controls, list, enemies, e => e.DisplayName, Fought, "Fought", e =>
                     {
                         long kills = book.Kills(e.Id);

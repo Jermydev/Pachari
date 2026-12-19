@@ -44,7 +44,7 @@ namespace Pachari.Tests
             var status = session.Pins.StatusOf(session.Pins.Goals[0]);
             Assert.IsFalse(status.Done);
             Assert.That(status.Fraction, Is.InRange(0.001f, 0.99f));
-            Assert.AreEqual("Not being worked on", status.Eta);
+            Assert.AreEqual("Paused", status.Eta);
             session.Skills.AddXp("mining", XpTable.XpForLevel(10));
             status = session.Pins.StatusOf(session.Pins.Goals[0]);
             Assert.IsTrue(status.Done);

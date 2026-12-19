@@ -50,7 +50,7 @@ namespace Pachari.UI
             int stage = PachariRelic.Stage(growth, maximum);
             int next = Mathf.Min(level * PachariRelic.Step, maximum);
             bool capped = growth >= maximum;
-            Line("P A C H A R I    /    BOUND RELIC", 13, amber);
+            Line("P A C H A R I    /    BOUND RELIC", 14, amber);
             var art = new RelicImage();
             art.SetStage(stage);
             art.style.width = art.style.height = 192;
@@ -77,12 +77,13 @@ namespace Pachari.UI
                 int evolution = PachariRelic.NextEvolution(stage, maximum);
                 Line($"Next form  ·  {PachariRelic.Rank(stage + 1)} in {evolution - growth:N0} levels", 15, cream);
             }
-            Line("Bound to this profile. Always equipped, even after death.", 13, muted);
+            Line("Bound to this profile. Always equipped, even after death.", 14, muted);
             var skills = new Button(() => { ClosePachari(); ShowRecords("skills"); }) { text = "View skill levels" };
             skills.AddToClassList("button");
             panel.Add(skills);
             var close = new Button(ClosePachari) { text = "Close" };
             close.AddToClassList("button");
+            close.style.marginTop = 8;
             panel.Add(close);
             shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) ClosePachari(); });
             uiRoot.Add(shade);

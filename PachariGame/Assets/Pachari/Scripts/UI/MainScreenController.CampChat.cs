@@ -71,6 +71,7 @@ namespace Pachari.UI
             chatLink.Changed += MarkChatDirty;
             chatLink.ReactionReceived += OnChatReaction;
             chatLink.Notice += OnChatNotice;
+            chatLink.LineReceived += OnFeelChat;
             RefreshCampChat();
         }
 
@@ -80,6 +81,7 @@ namespace Pachari.UI
             chatLink.Changed -= MarkChatDirty;
             chatLink.ReactionReceived -= OnChatReaction;
             chatLink.Notice -= OnChatNotice;
+            chatLink.LineReceived -= OnFeelChat;
             chatLink = null;
         }
 

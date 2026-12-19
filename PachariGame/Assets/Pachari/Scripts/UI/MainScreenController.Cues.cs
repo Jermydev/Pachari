@@ -19,6 +19,7 @@ namespace Pachari.UI
         private void BindCues(GameSession session)
         {
             UnbindCues();
+            BindFeelSounds(session);
             cueSession = session;
             cueCombat = session.Combat;
             cueFarming = session.Farming;
@@ -36,6 +37,7 @@ namespace Pachari.UI
 
         private void UnbindCues()
         {
+            UnbindFeelSounds();
             if (cueSession == null) return;
             cueCombat.Hit -= OnCueHit;
             cueCombat.AttackBlocked -= OnCueBlock;
@@ -53,7 +55,13 @@ namespace Pachari.UI
         private static void OnCueBlock() => SoundEffects.PlayCue(Cue.Block);
         private static void OnCueDied(long lost, string skill) => SoundEffects.PlayCue(Cue.Fall);
         private static void OnCueQuest() => SoundEffects.PlayCue(Cue.QuestDone);
-        private static void OnCueTrade() => SoundEffects.PlayCue(Cue.Coins);
+        // Buying has its own sound, asked for when the gold went out (MainScreenController.Feel).
+        private void OnCueTrade()
+        {
+            if (wantedCue == Cue.Buy) return;
+            if (PlayerJustActed) WantCue(Cue.Coins);
+            else SoundEffects.PlayCue(Cue.Coins);
+        }
         private static void OnCueHarvest(string itemId, long amount) => SoundEffects.PlayCue(Cue.Harvest);
         private static void OnCueActionError(SkillAction action) => SoundEffects.PlayCue(Cue.Error);
 

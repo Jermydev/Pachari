@@ -88,7 +88,7 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>A contract just reached its goal (for a sound).</summary>
         public event Action QuestCompleted;
-        public string LastMessage { get; private set; } = "Follow the trail to unlock the next contract.";
+        public string LastMessage { get; private set; } = "Finish a quest to open the next one.";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
         public int CurrentActNumber => QuestDefinitions.Where(q => q.IsActFinal).OrderBy(q => q.ActNumber)
@@ -139,7 +139,7 @@ namespace Pachari.Game
 
         public string UnlockReason(QuestDefinition quest)
         {
-            if (quest == null) return "Unknown contract.";
+            if (quest == null) return "Unknown quest.";
             if (!IsActOpen(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
             // Say everything still missing, so a locked contract never hides its requirement.
             string skillText = null;
@@ -156,7 +156,7 @@ namespace Pachari.Game
             if (!PrerequisiteClaimed(quest))
             {
                 var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
-                string first = prerequisite == null ? "Complete the preceding contract" : $"Complete: {prerequisite.Title}";
+                string first = prerequisite == null ? "Finish the quest before it" : $"Finish first: {prerequisite.Title}";
                 return skillText == null ? first : $"{first}. Also needs {skillText}";
             }
             return skillText != null ? $"Requires {skillText}" : "Available to accept";
@@ -169,7 +169,7 @@ namespace Pachari.Game
             if (!IsUnlocked(quest)) { LastMessage = UnlockReason(quest); Changed?.Invoke(); return false; }
             if (progress.TryGetValue(questId, out var current)) return current.accepted || current.claimed ? false : AcceptExisting(current);
             progress.Add(questId, new QuestProgressEntry { id = questId, accepted = true });
-            LastMessage = $"Contract accepted: {quest.Title}";
+            LastMessage = $"Quest accepted: {quest.Title}";
             Changed?.Invoke();
             return true;
         }
@@ -177,7 +177,7 @@ namespace Pachari.Game
         private bool AcceptExisting(QuestProgressEntry entry)
         {
             entry.accepted = true;
-            LastMessage = "Contract accepted. Your progress is being tracked.";
+            LastMessage = "Quest accepted. Your progress counts from now on.";
             Changed?.Invoke();
             return true;
         }
@@ -237,7 +237,7 @@ namespace Pachari.Game
             entry.progress = (int)Math.Min(quest.Goal, (long)entry.progress + Math.Max(0, amount));
             if (entry.progress >= quest.Goal)
             {
-                LastMessage = $"Contract complete: {quest.Title}. Claim its reward from Active to file it in Completed.";
+                LastMessage = $"Quest complete: {quest.Title}. Claim its reward.";
                 QuestCompleted?.Invoke();
             }
             return true;

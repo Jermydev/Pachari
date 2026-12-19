@@ -102,7 +102,7 @@ namespace Pachari.UI
                     button.AddToClassList("button");
                     button.AddToClassList("button--primary");
                     button.AddToClassList("shop-offer__pack-button");
-                    button.SetEnabled(currentSession.Gold >= price);
+                    Allow(button, GoldShort(price));
                     // Not enough gold yet: the pack can be a goal.
                     var column = new VisualElement();
                     column.AddToClassList("shop-offer__pack");
@@ -144,7 +144,7 @@ namespace Pachari.UI
             if (full) return;
             long price = currentSession.BankSlotPrice(1);
             bankMoreButton.text = $"+1 slot · {price:N0} gold";
-            bankMoreButton.SetEnabled(currentSession.Gold >= price);
+            Allow(bankMoreButton, GoldShort(price), "Buy one more bank slot. The shop sells them in fives and tens too.");
         }
     }
 }

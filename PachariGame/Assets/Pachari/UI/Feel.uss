@@ -1,0 +1,151 @@
+/* Feel.uss: help box, movement and readability for every screen (HoverBox.cs, UiFeel.cs). Loaded after MainScreen.uss,
+   in its own file so other work on the screens merges easily. */
+
+/* ===== Clearer screens (HoverBox, UiFeel): the help box ===== */
+.hover-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 360px;
+    padding: 7px 11px;
+    background-color: rgb(17, 18, 19);
+    border-width: 1px;
+    border-color: rgb(150, 124, 74);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    opacity: 0;
+}
+.hover-box--in { opacity: 1; transition-property: opacity; transition-duration: 0.1s; }
+.hover-box__text { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(238, 230, 208); }
+
+/* ===== Clearer screens: movement and light (UiFeel). Needs no class of its own on new screens. ===== */
+/* Colour first: a button lights up under the mouse even with "Screen effects" off. */
+.unity-button:hover:enabled, .clickable:hover { border-color: rgb(226, 190, 110); }
+.unity-button:disabled { opacity: 0.6; }
+
+/* Press down at once, spring back with a small bounce. :active is a Button, is-pressed anything else. */
+.feel .unity-button, .feel .clickable, .feel .skill-row, .feel .action-card, .feel .bank-slot, .feel .total-badge,
+.feel .completion-row, .feel .catalog-category, .feel .catalog-slot, .feel .fishing-area, .feel .fishing-spot,
+.feel .fishing-picker, .feel .raid-card {
+    transition-property: scale, translate, background-color, border-color;
+    transition-duration: 0.17s, 0.17s, 0.1s, 0.1s;
+    transition-timing-function: ease-out-back, ease-out-back, ease-out, ease-out;
+}
+.feel .unity-button:active:enabled, .feel .is-pressed {
+    scale: 0.95;
+    translate: 0 2px;
+    transition-duration: 0.04s, 0.04s, 0.04s, 0.04s;
+    transition-timing-function: ease-out, ease-out, ease-out, ease-out;
+}
+.feel .unity-button.is-wide:active:enabled, .feel .is-pressed.is-wide { scale: 0.985; }
+/* The icons in the top bar grow a little when pointed at. */
+.feel .nav-tile__icon { transition-property: scale; transition-duration: 0.12s; transition-timing-function: ease-out-back; }
+.feel .nav-tile:hover .nav-tile__icon { scale: 1.08; }
+
+/* A window or screen that just opened. */
+.feel-in { opacity: 0; }
+.feel-in-soft { opacity: 0.3; }
+.feel-in > .modal__panel { translate: 0 10px; }
+.feel-in--go { transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
+.feel-in--go > .modal__panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+
+/* The line that runs from the old tab to the new one. */
+.feel-line { position: absolute; height: 3px; border-radius: 2px; background-color: rgb(244, 208, 124); }
+.feel-line--go { transition-property: left, width; transition-duration: 0.15s; transition-timing-function: ease-out; }
+
+/* Where the keyboard or controller is. */
+.feel-ring { position: absolute; border-width: 3px; border-color: rgb(255, 221, 134); border-radius: 7px; }
+
+/* Bars that move in steps glide to their new length. The ones drawn every frame are not here. */
+.feel .skill-row .bar__fill, .feel .completion-row .bar__fill, .feel .quest-card__bar-fill, .feel .camp-goal__fill,
+.feel .town-need__fill, .feel .raid-supply__fill, .feel .raid-bar__fill, .feel .combat-health-card__fill,
+.feel .records-fill, .feel .skill-hover-tooltip__fill {
+    transition-property: width;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+}
+
+/* ===== Readability, screen by screen ===== */
+/* A greyed main button stays readable: dark with light letters instead of faded gold. */
+.button--primary:disabled {
+    opacity: 1;
+    color: rgb(196, 186, 158);
+    background-color: rgb(58, 53, 42);
+    border-color: rgb(104, 92, 64);
+}
+.button:disabled { opacity: 0.85; color: rgb(176, 180, 188); }
+
+/* Scroll bars in windows that sit outside the main screen (statistics, monster book) were plain white. */
+.unity-scroller--vertical { width: 10px; min-width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.unity-scroller--vertical > .unity-scroller__low-button, .unity-scroller--vertical > .unity-scroller__high-button { display: none; }
+.unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(10, 12, 15, 0.6); border-width: 0; }
+.unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 6px; border-width: 0; border-radius: 3px; background-color: rgb(128, 112, 72); }
+.unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(214, 186, 112); }
+
+/* Goals in the header: three lines that can be read, and only a button while there is nothing to show. */
+.goal-box { height: 66px; max-width: 420px; margin-left: 4px; }
+.goal-box__eta { color: rgb(222, 222, 214); }
+.goal-box__fill { background-color: rgba(209, 164, 83, 0.28); }
+.goal-box__fold { width: 40px; padding: 0; letter-spacing: 0; -unity-text-align: middle-center; }
+.goal-box__title, .goal-box__eta { letter-spacing: 0; }
+.goal-box--small .goal-box__fold { width: auto; }
+.goal-box--small { flex-grow: 0; flex-basis: auto; height: 48px; padding: 0; }
+.goal-box--small .goal-box__fold { margin: 0; padding: 0 14px; height: 46px; }
+.goal-box__row { height: 20px; }
+.goal-box__drop { width: 20px; height: 20px; }
+.goal-pin { min-height: 26px; font-size: 14px; }
+
+/* Settings: the right edge of every field stays clear of the scroll bar. */
+.settings-panel__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { margin-right: 8px; }
+
+.settings-panel__field > .unity-base-field__input { margin-left: 0; }
+
+/* Pop-ups of gained items: over the end of the bottom bar, which says the same thing, so they never cover a title or a button. */
+.item-toast-stack { bottom: 84px; }
+.item-toast-stack--top { bottom: auto; }
+.item-toast-stack--combat { bottom: 128px; } /* clear of Pause Fight */
+.content-toast-stack { bottom: 292px; } /* achievements and companions: above two lines of item pop-ups */
+.combat-equipment-choice__clear:disabled { opacity: 0.8; }
+.item-toast-stack--header { top: auto; left: auto; right: 22px; bottom: 16px; }
+
+/* The bottom bar: both lines of every box fit, and what you are doing stays on one line. */
+.resource-change-bar .skill-forecast { height: 58px; }
+.resource-change-bar .skill-forecast__picker, .resource-change-bar .skill-forecast__metric,
+.resource-change-bar .skill-forecast__item, .resource-change-bar .skill-forecast__items { height: 52px; }
+.resource-change-bar .skill-forecast__action { max-width: 190px; }
+.resource-change-bar__title { max-width: 260px; }
+/* The time to the goal, with its pin button beside it instead of hanging out of the box. */
+.resource-change-bar .skill-forecast__metric--eta { padding-right: 104px; }
+.skill-forecast__metric--eta .goal-pin { position: absolute; right: 6px; top: 12px; margin: 0; }
+
+/* Title screen: room for the line that says what each profile is doing. */
+.slots, .slot { height: 278px; min-height: 278px; }
+
+/* The signs said the page's name a second time: without them the list below gets the room. */
+.shop-sign, .quest-board-sign { display: none; }
+.shop-view .side-view__status { min-height: 0; margin-bottom: 4px; }
+.shop-categories__heading { color: rgb(214, 208, 190); }
+/* Gear slots in a fight: the whole name fits. */
+.combat-equipment-slot__name { left: 0; right: 0; letter-spacing: 0; -unity-font-style: normal; }
+/* Bank: two whole lines for a name, clear of the picture. */
+.bank-slot { padding-top: 4px; }
+.bank-slot__name { height: 36px; margin: 0 -5px; padding: 0; letter-spacing: 0; }
+.combat-equipment-slots--compact .combat-equipment-slot__name { top: 31px; height: 16px; }
+.combat-equipment-slots--compact .combat-equipment-slot__item { top: 46px; height: 16px; }
+/* Fishing: the rod's picture clear of the word before it, and closed waters that can be read. */
+.fishing-spot__name { width: 56px; }
+.fishing-area--locked .fishing-area__name, .fishing-spot--unknown .fishing-spot__rod { color: rgb(236, 104, 92); letter-spacing: 1px; }
+.fishing-area--locked .fishing-area__need { color: rgb(186, 176, 170); }
+.fishing-corner--right { bottom: 92px; }
+.action-card--locked { opacity: 0.88; }
+.farm-plot--locked { opacity: 0.9; }
+.action-card__lock { color: rgb(240, 170, 130); }
+.action-card__needs-caption { color: rgb(190, 192, 184); }
+.farm-plot__state--locked { color: rgb(240, 176, 140); }
+.skill-list__title { color: rgb(160, 168, 184); }
+.upgrade-heading { align-self: flex-start; padding: 2px 10px; border-radius: 3px; background-color: rgba(14, 15, 18, 0.86); }
+.bank__sort > .unity-base-field__label { padding: 3px 8px; border-radius: 3px; color: rgb(214, 208, 190); background-color: rgba(14, 15, 18, 0.8); }
+
+/* Empty seats and locked areas sit on pictures. */
+.camp-empty { padding: 2px 8px; border-radius: 3px; color: rgb(206, 200, 182); background-color: rgba(12, 13, 18, 0.72); }
+.combat-area-choice--locked, .combat-area-choice--locked:disabled { opacity: 1; color: rgb(178, 182, 178); background-color: rgb(24, 27, 28); }

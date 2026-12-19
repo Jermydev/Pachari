@@ -124,7 +124,7 @@ namespace Pachari.UI
                 row.Root.EnableInClassList("raid-card--won", session.Combat.DefeatedCount(row.Dungeon.Dungeon.Id) > 0);
             }
             dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
-            dungeonText.text = "The enemies have their full health for each of you, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing.";
+            dungeonText.text = "The enemies have their full health for each of you, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing, and the others hit harder to do your part too.";
             RefreshWaves(dungeon);
             var chest = dungeon.Dungeon.Chest;
             Show(chestLine, chest != null);
