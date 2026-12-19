@@ -24,6 +24,7 @@ namespace Pachari.UI
         private void SetupComfort(VisualElement root)
         {
             forecastWillLast = root.Q<Label>("forecast-will-last");
+            SetupGuide(root);
             if (skillList == null) return;
             // Each time the list changes size, go back to the roomy look and measure again.
             skillList.RegisterCallback<GeometryChangedEvent>(_ => CheckSkillListFit());

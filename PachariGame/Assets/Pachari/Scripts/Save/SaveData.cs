@@ -33,6 +33,9 @@ namespace Pachari.Save
         // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
         public System.Collections.Generic.List<string> lockedItemIds = new();
         public System.Collections.Generic.List<string> autoSellItemIds = new();
+        // Beginner tips: on for new profiles only, and which tip is next. Missing in older saves: off.
+        public bool guideOn;
+        public int guideStep;
         // A surge uses remaining time so it continues naturally across a save/load boundary.
         public string activeSkillEventId;
         public float activeSkillEventRemainingSeconds;

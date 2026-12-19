@@ -49,6 +49,8 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
+        /// <summary>The beginner tips of a new profile.</summary>
+        public BeginnerGuide Guide { get; } = new();
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
         public event Action SkillMasteryChanged;
@@ -100,6 +102,7 @@ namespace Pachari.Game
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
             var session = new GameSession(slot, profileName, nowUtc, database);
+            session.Guide.Start(); // only new profiles get the beginner tips
             var farming = database?.Get("farming");
             var starterCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
             if (starterCrop?.SeedItem != null) session.Inventory.Add(starterCrop.SeedItem.Id, 10);
@@ -169,6 +172,7 @@ namespace Pachari.Game
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
                 }
             session.Inventory.Marks.Restore(data.lockedItemIds, data.autoSellItemIds);
+            session.Guide.Restore(data.guideOn, data.guideStep);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
@@ -507,6 +511,8 @@ namespace Pachari.Game
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             data.lockedItemIds.AddRange(Inventory.Marks.LockedIds);
             data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
+            data.guideOn = Guide.Active;
+            data.guideStep = Guide.Step;
             Goals.Save(data);
             Combat.SaveFight(data);
             return data;
