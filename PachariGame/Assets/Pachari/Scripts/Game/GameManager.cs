@@ -144,6 +144,7 @@ namespace Pachari.Game
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
             Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
+            Current.TickContent(Time.deltaTime);
             Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             Current.Combat.Tick(Time.deltaTime);

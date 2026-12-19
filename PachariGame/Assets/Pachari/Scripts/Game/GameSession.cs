@@ -8,7 +8,7 @@ using Pachari.Skills;
 namespace Pachari.Game
 {
     /// <summary>Live state for one profile and its save conversion.</summary>
-    public class GameSession
+    public partial class GameSession
     {
         public int Slot { get; }
         public string ProfileName { get; }
@@ -111,6 +111,7 @@ namespace Pachari.Game
             Combat.EnemyEncountered += enemy => Statistics.RecordMonster(enemy, Combat.ActiveSkillId);
             Combat.LootDiscovered += item => Statistics.RecordFound(item, Combat.ActiveSkillId);
             Combat.DefenceTrained += () => Statistics.RecordActions("defence", 1);
+            WireContent(database);
         }
         public const string StarterPotionId = "tiny_health_potion";
         public const int StarterPotionCount = 25;
@@ -189,6 +190,7 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
+            session.RestoreContent(data);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -397,14 +399,15 @@ namespace Pachari.Game
 
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId) + PachariRelic.Bonus(Skills, skillDatabase);
+            + Tools.XpBonusFor(skillId) + PachariRelic.Bonus(Skills, skillDatabase) + Companions.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
             + (skillId == "woodcutting" && Skills.GetLevel(skillId) >= 72 ? 3 : 0);
 
         private int MasterySpeedBonusPercent(string skillId) =>
-            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId);
+            (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId)
+            + Companions.SpeedBonusFor(skillId);
 
         /// <summary>Moves the surge on; in a farming surge the planted crops grow faster for exactly as long as it runs.</summary>
         public void TickSkillEvents(float deltaSeconds, string activeSkillId)
@@ -436,6 +439,7 @@ namespace Pachari.Game
             Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
             Add("Pachari", PachariRelic.Bonus(Skills, skillDatabase));
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
+            Add("Companion", Companions.XpBonusFor(skillId));
             Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
@@ -449,6 +453,7 @@ namespace Pachari.Game
             var sources = new List<string>();
             if (skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) && mastery.speed > 0) sources.Add("Mastery");
             if (Tools.SpeedBonusFor(skillId) > 0) sources.Add("tool upgrades");
+            if (Companions.SpeedBonusFor(skillId) > 0) sources.Add("companion");
             if (Equipment.ActionSpeedBonusPercent(skillId, skillDatabase) > 0) sources.Add("gear");
             if (FoodActionSpeedBonusPercent(skillId) > 0) sources.Add("meal");
             if (SkillEvents.SpeedBonusFor(skillId) > 0) sources.Add("surge");
@@ -528,6 +533,7 @@ namespace Pachari.Game
         {
             if (amount <= 0) return;
             Gold = long.MaxValue - Gold < amount ? long.MaxValue : Gold + amount;
+            Stats.Add(GameStats.GoldEarned, amount);
             GoldChanged?.Invoke(Gold);
         }
 
@@ -550,6 +556,7 @@ namespace Pachari.Game
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             Goals.Save(data);
+            SaveContent(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             return data;

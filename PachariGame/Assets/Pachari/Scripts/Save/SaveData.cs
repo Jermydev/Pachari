@@ -52,6 +52,13 @@ namespace Pachari.Save
         public bool fightAwaitingRespawn;
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
+        // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
+        public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
+        public System.Collections.Generic.List<string> achievementsEarned = new();
+        public System.Collections.Generic.List<string> companionsFound = new();
+        public string companionActive;
+        public long bountyDay;
+        public System.Collections.Generic.List<BountyEntry> bounties = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -80,6 +87,13 @@ namespace Pachari.Save
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; }
+    [Serializable] public struct BountyEntry
+    {
+        public string kind, targetId, rewardItemId;
+        public int goal, progress, minLevel, rewardItemCount;
+        public long gold;
+        public bool claimed;
+    }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry

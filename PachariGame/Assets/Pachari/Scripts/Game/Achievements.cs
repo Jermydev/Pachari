@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>One goal that can be earned once per profile.</summary>
+    public sealed class Achievement
+    {
+        public string Id { get; }
+        /// <summary>The name a Steam version registers it under (ACH_...).</summary>
+        public string SteamId { get; }
+        public string Name { get; }
+        public string Text { get; }
+        public string Category { get; }
+        public long Goal { get; }
+        public long GoldReward { get; }
+        public Func<GameSession, long> Progress { get; }
+
+        public Achievement(string id, string category, string name, string text, long goal, long gold, Func<GameSession, long> progress)
+        { Id = id; SteamId = "ACH_" + id.ToUpperInvariant(); Category = category; Name = name; Text = text; Goal = goal; GoldReward = gold; Progress = progress; }
+    }
+
+    /// <summary>
+    /// The place where a Steam version listens: register one and it hears every achievement the moment it is earned
+    /// (and the ones found on load). The game itself makes no Steam calls.
+    /// </summary>
+    public interface IAchievementListener
+    {
+        void OnAchievementEarned(string steamId, string name);
+    }
+
+    public static class AchievementListeners
+    {
+        private static readonly List<IAchievementListener> Listeners = new();
+        public static void Add(IAchievementListener listener) { if (listener != null && !Listeners.Contains(listener)) Listeners.Add(listener); }
+        public static void Remove(IAchievementListener listener) => Listeners.Remove(listener);
+        internal static void Notify(Achievement achievement) { foreach (var listener in Listeners.ToArray()) listener.OnAchievementEarned(achievement.SteamId, achievement.Name); }
+    }
+
+    public static class AchievementCatalog
+    {
+        public static readonly string[] Categories = { "Skills", "Fighting", "Story", "Wealth", "Companions", "Together" };
+        private static readonly string[] GatheringSkills = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
+        private static readonly string[] CraftingSkills = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };
+
+        private static int StartTownLevels => TownCatalog.Buildings.Sum(b => b.StartLevel);
+        private static long TownRaised(GameSession s) => Math.Max(s.Town.TotalLevels - StartTownLevels, s.Stats.Get(GameStats.TownUpgrades));
+
+        private static long Best(GameSession s) => s.Skills.All.Select(pair => (long)s.Skills.GetLevel(pair.Key)).DefaultIfEmpty(1).Max();
+        private static long Total(GameSession s) => s.Skills.All.Sum(pair => (long)s.Skills.GetLevel(pair.Key));
+        private static long ActsDone(GameSession s, int act) =>
+            s.Quests.Definitions.Any(q => q.ActNumber == act && q.IsActFinal && s.Quests.GetProgress(q.Id)?.claimed == true) ? 1 : 0;
+        private static long Clears(GameSession s) => s.Skill == null ? 0 : s.Skill.Dungeons.Count(d => s.Combat.DefeatedCount(d.Id) > 0);
+        private static long Worked(GameSession s, string[] skills) => skills.Sum(id => s.Stats.Get(GameStats.ActionsIn(id)));
+
+        public static readonly IReadOnlyList<Achievement> All = new List<Achievement>
+        {
+            new("level_10", "Skills", "Getting the Hang of It", "Reach level 10 in any skill.", 10, 500, s => Best(s)),
+            new("level_30", "Skills", "Skilled Hands", "Reach level 30 in any skill.", 30, 2000, s => Best(s)),
+            new("level_60", "Skills", "Seasoned", "Reach level 60 in any skill.", 60, 10000, s => Best(s)),
+            new("level_99", "Skills", "Master of One", "Reach level 99 in any skill.", 99, 100000, s => Best(s)),
+            new("all_20", "Skills", "Jack of All Trades", "Reach level 20 in every skill.", 16, 5000, s => s.Skills.All.Count(p => s.Skills.GetLevel(p.Key) >= 20)),
+            new("total_500", "Skills", "Well Rounded", "Reach a total level of 500.", 500, 10000, s => Total(s)),
+            new("total_1000", "Skills", "A Life's Work", "Reach a total level of 1,000.", 1000, 50000, s => Total(s)),
+            new("first_gather", "Skills", "First Haul", "Finish a gathering action.", 1, 100, s => Worked(s, GatheringSkills)),
+            new("first_craft", "Skills", "First Craft", "Finish a crafting action.", 1, 100, s => Worked(s, CraftingSkills)),
+            new("first_harvest", "Skills", "Green Thumb", "Harvest a crop from your plots.", 1, 100, s => s.Stats.Get(GameStats.Harvests)),
+            new("harvest_500", "Skills", "Field Hand", "Harvest 500 crops.", 500, 5000, s => s.Stats.Get(GameStats.Harvests)),
+            new("actions_1000", "Skills", "Busy Hands", "Finish 1,000 actions.", 1000, 1000, s => s.Stats.Get(GameStats.Actions)),
+            new("actions_25000", "Skills", "Never Idle", "Finish 25,000 actions.", 25000, 10000, s => s.Stats.Get(GameStats.Actions)),
+            new("actions_250000", "Skills", "Tireless", "Finish 250,000 actions.", 250000, 100000, s => s.Stats.Get(GameStats.Actions)),
+
+            new("first_kill", "Fighting", "First Blood", "Defeat an enemy.", 1, 100, s => s.Stats.Get(GameStats.Kills)),
+            new("kills_100", "Fighting", "Monster Hunter", "Defeat 100 enemies.", 100, 500, s => s.Stats.Get(GameStats.Kills)),
+            new("kills_1000", "Fighting", "Slayer", "Defeat 1,000 enemies.", 1000, 5000, s => s.Stats.Get(GameStats.Kills)),
+            new("kills_10000", "Fighting", "Legion of One", "Defeat 10,000 enemies.", 10000, 50000, s => s.Stats.Get(GameStats.Kills)),
+            new("first_boss", "Fighting", "Giant Slayer", "Defeat a boss.", 1, 5000, s => s.Stats.Get(GameStats.BossKills)),
+            new("bosses_25", "Fighting", "Boss Rush", "Defeat 25 bosses.", 25, 25000, s => s.Stats.Get(GameStats.BossKills)),
+            new("first_dungeon", "Fighting", "Delver", "Clear a dungeon.", 1, 1000, s => Clears(s)),
+            new("all_dungeons", "Fighting", "Vault Breaker", "Clear every dungeon.", 12, 50000, s => Clears(s)),
+            new("combat_50", "Fighting", "Veteran", "Reach combat level 50.", 50, 5000, s => CombatManager.CombatLevelFor(s.Skills)),
+            new("combat_99", "Fighting", "Warlord", "Reach combat level 99.", 99, 100000, s => CombatManager.CombatLevelFor(s.Skills)),
+            new("first_fall", "Fighting", "Back on Your Feet", "Fall in battle once. Everyone does.", 1, 100, s => s.Stats.Get(GameStats.Deaths)),
+
+            new("act_1", "Story", "The Greenwood Promise", "Finish Act 1.", 1, 2000, s => ActsDone(s, 1)),
+            new("act_2", "Story", "The Ironbound Frontier", "Finish Act 2.", 1, 5000, s => ActsDone(s, 2)),
+            new("act_3", "Story", "The Five Seals", "Finish Act 3.", 1, 25000, s => ActsDone(s, 3)),
+            new("act_4", "Story", "The Last Light", "Finish Act 4.", 1, 100000, s => ActsDone(s, 4)),
+            new("quests_10", "Story", "Contract Worker", "File 10 contracts.", 10, 3000, s => s.Quests.GetCompleted().Count()),
+            new("quests_all", "Story", "Guild Legend", "File every contract.", 1, 50000, s => s.Quests.GetCompleted().Count() >= s.Quests.Definitions.Count ? 1 : 0),
+            new("bounty_1", "Story", "Odd Jobs", "Finish a daily bounty.", 1, 500, s => s.Stats.Get(GameStats.BountiesDone)),
+            new("bounty_30", "Story", "Reliable Hand", "Finish 30 daily bounties.", 30, 10000, s => s.Stats.Get(GameStats.BountiesDone)),
+            new("bounty_sweep", "Story", "Clean Sweep", "Finish all three bounties of a day.", 1, 2000, s => s.Stats.Get(GameStats.BountyDays)),
+            new("bounty_days_10", "Story", "Regular", "Finish all three bounties on 10 different days.", 10, 25000, s => s.Stats.Get(GameStats.BountyDays)),
+
+            new("gold_10k", "Wealth", "Pocket Money", "Earn 10,000 gold.", 10000, 500, s => s.Stats.Get(GameStats.GoldEarned)),
+            new("gold_1m", "Wealth", "Fortune", "Earn 1,000,000 gold.", 1000000, 10000, s => s.Stats.Get(GameStats.GoldEarned)),
+            new("gold_100m", "Wealth", "Dragon's Hoard", "Earn 100,000,000 gold.", 100000000, 100000, s => s.Stats.Get(GameStats.GoldEarned)),
+
+            new("pet_1", "Companions", "A Friend for the Road", "Find a companion.", 1, 2000, s => s.Companions.FoundCount),
+            new("pet_5", "Companions", "Small Menagerie", "Find 5 companions.", 5, 10000, s => s.Companions.FoundCount),
+            new("pet_all", "Companions", "The Whole Pack", "Find every companion.", 15, 100000, s => s.Companions.FoundCount),
+
+            new("town_1", "Together", "First Wall Up", "Raise your first building in town.", 1, 1000, s => TownRaised(s)),
+            new("town_10", "Together", "Builders", "Raise your town by 10 levels.", 10, 10000, s => TownRaised(s)),
+            new("town_all", "Together", "Town Reborn", "Raise every building to its top level.", Math.Max(1, TownCatalog.Buildings.Count * TownCatalog.MaxLevel - StartTownLevels), 200000, s => TownRaised(s)),
+            new("camp_goal", "Together", "Pulling Together", "Finish a camp goal with your campmates.", 1, 2000, s => s.Stats.Get(GameStats.CampGoalsDone)),
+            new("camp_goals_25", "Together", "Camp Hero", "Finish 25 camp goals.", 25, 25000, s => s.Stats.Get(GameStats.CampGoalsDone)),
+            new("camp_10h", "Together", "Good Company", "Spend 10 hours in camp with other players.", 600, 5000, s => s.Stats.Get(GameStats.CampMinutes)),
+            new("camp_100h", "Together", "Campfire Veteran", "Spend 100 hours in camp with other players.", 6000, 50000, s => s.Stats.Get(GameStats.CampMinutes)),
+            new("raid_joined", "Together", "Into the Fray", "Join a weekend raid.", 1, 5000, s => s.Stats.Get(GameStats.RaidsJoined)),
+            new("raid_1", "Together", "Raid Victor", "Win a raid.", 1, 20000, s => s.Stats.Get(GameStats.RaidsWon)),
+            new("raid_10", "Together", "Raid Veteran", "Win 10 raids.", 10, 100000, s => s.Stats.Get(GameStats.RaidsWon)),
+            new("trade_1", "Together", "Fair Trade", "Trade with a campmate.", 1, 1000, s => s.Stats.Get(GameStats.TradesDone)),
+            new("trade_25", "Together", "Merchant Prince", "Trade with campmates 25 times.", 25, 20000, s => s.Stats.Get(GameStats.TradesDone)),
+        };
+
+        public static Achievement Find(string id) => All.FirstOrDefault(a => a.Id == id);
+    }
+
+    /// <summary>
+    /// A profile's achievements. They are checked about once a second. The first check after a profile opens is
+    /// quiet: everything earned before this feature (or while away) is given at once, with one summary instead of a
+    /// pop-up each. Later ones are announced one by one. Each pays a little gold once.
+    /// </summary>
+    public sealed class Achievements
+    {
+        private readonly GameSession session;
+        private readonly Action<long> awardGold;
+        private readonly HashSet<string> earned = new(StringComparer.Ordinal);
+        private bool caughtUp;
+
+        public IReadOnlyCollection<string> Earned => earned;
+        public int EarnedCount => earned.Count;
+        public bool IsEarned(string id) => earned.Contains(id ?? "");
+
+        /// <summary>One just earned, with the gold it paid.</summary>
+        public event Action<Achievement> Unlocked;
+        /// <summary>Several found at once on opening a profile: how many, and the gold they paid altogether.</summary>
+        public event Action<int, long> CaughtUp;
+        public event Action Changed;
+
+        public Achievements(GameSession session, Action<long> awardGold) { this.session = session; this.awardGold = awardGold; }
+
+        public static long ProgressOf(Achievement achievement, GameSession session) => Math.Min(achievement.Goal, Math.Max(0, achievement.Progress(session)));
+
+        public void Check()
+        {
+            var fresh = new List<Achievement>();
+            foreach (var achievement in AchievementCatalog.All)
+                if (!earned.Contains(achievement.Id) && achievement.Progress(session) >= achievement.Goal)
+                    fresh.Add(achievement);
+            bool quiet = !caughtUp;
+            caughtUp = true;
+            if (fresh.Count == 0) return;
+            long gold = 0;
+            foreach (var achievement in fresh)
+            {
+                earned.Add(achievement.Id);
+                gold += achievement.GoldReward;
+                awardGold?.Invoke(achievement.GoldReward);
+                AchievementListeners.Notify(achievement);
+                if (!quiet) Unlocked?.Invoke(achievement);
+            }
+            if (quiet) CaughtUp?.Invoke(fresh.Count, gold);
+            Changed?.Invoke();
+        }
+
+        public void Save(SaveData data) => data.achievementsEarned = earned.ToList();
+
+        /// <summary>Known ids come back as earned; a profile that never had any starts the quiet first check from nothing.</summary>
+        public void Restore(SaveData data)
+        {
+            earned.Clear();
+            caughtUp = false;
+            if (data?.achievementsEarned == null) return;
+            foreach (string id in data.achievementsEarned)
+                if (AchievementCatalog.Find(id) != null) earned.Add(id);
+        }
+    }
+}

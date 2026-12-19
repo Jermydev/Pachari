@@ -78,20 +78,20 @@ namespace Pachari.Tests
         [Test]
         public void OnlyTheLastActSaysThereIsNoNextAct()
         {
-            // Act 1 and 2 finales still open the next act.
-            foreach (var finale in journal.Definitions.Where(q => q.IsActFinal && q.ActNumber < 3))
+            // The Act 1 to 3 finales still open the next act.
+            foreach (var finale in journal.Definitions.Where(q => q.IsActFinal && q.ActNumber < 4))
             {
                 FinishAllBefore(finale.Id);
                 Assert.IsTrue(journal.TryClaim(finale.Id), finale.Id);
-                StringAssert.Contains("next act is now open", journal.LastMessage);
+                StringAssert.Contains("now open", journal.LastMessage);
             }
-            // The last contract of Act 3 does not.
+            // The last contract of Act 4 does not.
             var last = journal.Definitions.Last();
             Assert.IsTrue(last.IsActFinal);
             FinishAllBefore(last.Id);
             Assert.IsTrue(journal.TryClaim(last.Id));
             StringAssert.DoesNotContain("next act", journal.LastMessage);
-            StringAssert.Contains("The Five Seals complete", journal.LastMessage);
+            StringAssert.Contains("The Last Light complete", journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
 

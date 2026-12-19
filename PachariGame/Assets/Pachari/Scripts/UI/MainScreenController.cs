@@ -361,6 +361,7 @@ namespace Pachari.UI
             sfxButton = root.Q<Button>("sfx-button");
             sfxVolume = root.Q<Slider>("sfx-volume");
             SetupGameSettingsUi(root);
+            SetUpBoardTabs(root);
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
             SetUpNotifications(root);
@@ -1006,7 +1007,7 @@ namespace Pachari.UI
         private void RefreshQuestNavigation()
         {
             if (questRowCount == null || currentSession == null) return;
-            int ready = currentSession.Quests.GetReadyToClaim().Count();
+            int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
             // Only quests that can be turned in are worth a line under the icon, in gold.
             questRowCount.text = ready > 0 ? $"{ready} ready" : "";
             questRowCount.EnableInClassList("nav-tile__count--ready", ready > 0);
@@ -1188,6 +1189,7 @@ namespace Pachari.UI
 
         private void SetQuestView(QuestJournalView view)
         {
+            boardTab = BoardTab.Story;
             questViewMode = view;
             RefreshQuestView();
         }

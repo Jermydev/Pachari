@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    public enum BountyKind { Fight, Gather, Craft }
+
+    /// <summary>One small job of the day. Its numbers are fixed when the day starts, so levelling up mid-day changes nothing.</summary>
+    public sealed class Bounty
+    {
+        public BountyKind Kind;
+        /// <summary>The skill to work in; empty for a fight.</summary>
+        public string SkillId = "";
+        public int Goal, Progress;
+        /// <summary>Only enemies, or recipes and finds, of this level or higher count.</summary>
+        public int MinLevel = 1;
+        public long Gold;
+        public string RewardItemId = "";
+        public int RewardItemCount;
+        public bool Claimed;
+
+        public bool Done => Progress >= Goal;
+    }
+
+    /// <summary>What the three jobs of a day are, worked out from the date and the player's levels alone.</summary>
+    public static class BountyCalendar
+    {
+        public const int MinutesLow = 20, MinutesHigh = 40;
+
+        private static readonly string[] Gathering = { "woodcutting", "mining", "fishing", "herbalism", "hunting" };
+        private static readonly string[] Crafting = { "smithing", "cooking", "woodworking", "alchemy", "leatherworking", "weaving" };
+
+        /// <summary>The day number of a local date. Bounties change at the player's own midnight.</summary>
+        public static long DayOf(DateTime local) => local.Date.Ticks / TimeSpan.TicksPerDay;
+
+        public static TimeSpan UntilNext(DateTime local) => local.Date.AddDays(1) - local;
+
+        public static string GatherSkill(long day) => Gathering[(int)(((day * 3 + 1) % Gathering.Length + Gathering.Length) % Gathering.Length)];
+        public static string CraftSkill(long day) => Crafting[(int)(((day * 5 + 2) % Crafting.Length + Crafting.Length) % Crafting.Length)];
+
+        /// <summary>How long a job should take for each of the three jobs of a day: 20 to 40 minutes, in steps of 5.</summary>
+        public static int Minutes(long day, int slot) => MinutesLow + (int)(((day * 7 + slot * 3) % 5 + 5) % 5) * 5;
+
+        /// <summary>
+        /// Defeats an hour of fighting gives at a level, with matching gear (measured with the playtest tool:
+        /// about 340 at level 10 down to 175 from level 40 on, as foes take longer to bring down).
+        /// </summary>
+        public static int KillsPerHour(int combatLevel) => Math.Max(175, 345 - combatLevel * 4);
+
+        /// <summary>Gold for a job of half an hour at a level: about a tenth of what fighting pays in that time.</summary>
+        public static long GoldFor(int level, int minutes) => (long)((2.5 * level * level + 40) * minutes / 30.0);
+
+        public static string Describe(Bounty bounty)
+        {
+            string goal = bounty.Goal.ToString("N0");
+            return bounty.Kind == BountyKind.Fight ? $"Defeat {goal} enemies"
+                : TextFor(bounty.SkillId, goal);
+        }
+
+        private static string TextFor(string skillId, string goal) => skillId switch
+        {
+            "woodcutting" => $"Chop {goal} trees",
+            "mining" => $"Mine {goal} rocks",
+            "fishing" => $"Reel in {goal} catches",
+            "herbalism" => $"Pick {goal} plants",
+            "hunting" => $"Hunt {goal} animals",
+            "cooking" => $"Cook {goal} meals",
+            "alchemy" => $"Brew {goal} potions",
+            _ => $"Finish {goal} {skillId} jobs",
+        };
+    }
+
+    /// <summary>
+    /// The three small jobs of the day: one fight, one gathering and one crafting, each about 20 to 40 minutes of
+    /// work. Rewards are gold and materials that rise with the player's level, and a bonus for all three.
+    /// There is no penalty for a missed day and no streak: the next day simply has new jobs. Progress counts
+    /// while the game is closed, as every action does.
+    /// </summary>
+    public sealed class DailyBounties
+    {
+        public const int Count = 3;
+        /// <summary>The bonus for all three, as a share of the three jobs' gold.</summary>
+        public const int BonusPercent = 50;
+        // A clock set back this many days or less keeps the jobs it had, so they can't be done again.
+        private const int ClockSlackDays = 7;
+
+        private readonly PlayerSkills skills;
+        private readonly SkillDatabase database;
+        private readonly Inventory inventory;
+        private readonly Action<long> awardGold;
+        private readonly Bounty[] today = new Bounty[Count];
+        private Dictionary<string, int> enemyLevels;
+
+        public long Day { get; private set; } = long.MinValue;
+        public IReadOnlyList<Bounty> Today => today;
+        public string LastMessage { get; private set; } = "";
+        public bool AllClaimed => today.All(b => b != null && b.Claimed);
+        public bool HasJobs => today[0] != null;
+        public long BonusGold => today.Sum(b => b?.Gold ?? 0) * BonusPercent / 100;
+        /// <summary>Jobs that are finished and wait to be claimed.</summary>
+        public int ReadyCount => today.Count(b => b != null && b.Done && !b.Claimed);
+
+        public event Action Changed;
+        /// <summary>A job reached its goal.</summary>
+        public event Action<Bounty> Finished;
+        /// <summary>A job's reward was taken (the bonus counts as one more, with a null job).</summary>
+        public event Action<Bounty> Claimed;
+
+        public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold)
+        {
+            this.skills = skills; this.database = database; this.inventory = inventory; this.awardGold = awardGold;
+        }
+
+        /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
+        public void Tick(DateTime local)
+        {
+            long day = BountyCalendar.DayOf(local);
+            if (HasJobs && day <= Day && day >= Day - ClockSlackDays) return;
+            StartDay(day);
+            Changed?.Invoke();
+        }
+
+        private int LevelFor(BountyKind kind, string skillId) =>
+            kind == BountyKind.Fight ? CombatManager.CombatLevelFor(skills) : skills.GetLevel(skillId);
+
+        private void StartDay(long day)
+        {
+            Day = day;
+            today[0] = Make(BountyKind.Fight, "", BountyCalendar.Minutes(day, 0));
+            today[1] = Make(BountyKind.Gather, BountyCalendar.GatherSkill(day), BountyCalendar.Minutes(day, 1));
+            today[2] = Make(BountyKind.Craft, BountyCalendar.CraftSkill(day), BountyCalendar.Minutes(day, 2));
+        }
+
+        private Bounty Make(BountyKind kind, string skillId, int minutes)
+        {
+            int level = LevelFor(kind, skillId);
+            var bounty = new Bounty { Kind = kind, SkillId = skillId, MinLevel = Math.Max(1, level * 6 / 10), Gold = BountyCalendar.GoldFor(level, minutes) };
+            if (kind == BountyKind.Fight)
+                bounty.Goal = RoundToFive(BountyCalendar.KillsPerHour(level) * minutes / 60.0);
+            else
+            {
+                // Every action takes about the same time, so the goal is the number that fills the minutes.
+                bounty.Goal = RoundToFive(minutes * 60.0 / AverageSeconds(skillId, bounty.MinLevel, level));
+                // A crafting job is shorter at the bench: the time to gather the materials is the rest of it.
+                if (kind == BountyKind.Craft) bounty.Goal = Math.Max(5, bounty.Goal * 3 / 5 / 5 * 5);
+            }
+            (bounty.RewardItemId, bounty.RewardItemCount) = RewardFor(bounty, level);
+            return bounty;
+        }
+
+        private static int RoundToFive(double value) => Math.Max(5, (int)Math.Round(value / 5.0) * 5);
+
+        private double AverageSeconds(string skillId, int minLevel, int level)
+        {
+            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
+            return actions != null && actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
+        }
+
+        /// <summary>Materials that suit the job: potions for a fight, the best find for gathering, what the next craft uses.</summary>
+        private (string id, int count) RewardFor(Bounty bounty, int level)
+        {
+            if (database == null) return ("", 0);
+            if (bounty.Kind == BountyKind.Fight)
+            {
+                var potion = database.Get("alchemy")?.Actions
+                    .Where(a => a != null && a.Item != null && a.Item.HealingAmount > 0 && a.Category == "Health Potions" && !a.Id.Contains("batch") && a.RequiredLevel <= level)
+                    .OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
+                return (potion?.Item.Id ?? "", Math.Max(3, bounty.Goal / 3));
+            }
+            var actions = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && a.RequiredLevel <= level).OrderByDescending(a => a.RequiredLevel).ToList();
+            if (actions == null) return ("", 0);
+            if (bounty.Kind == BountyKind.Gather)
+            {
+                var find = actions.Select(a => a.CatchesFromTool ? a.RodTables.SelectMany(t => t.catches).Select(c => c.item).FirstOrDefault(i => i != null) : a.Item)
+                    .FirstOrDefault(i => i != null && !i.IsBait);
+                return (find?.Id ?? "", Math.Max(5, bounty.Goal / 10));
+            }
+            var material = actions.FirstOrDefault(a => a.Ingredients.Any(i => i.item != null && i.fishTier <= 0))?.Ingredients.First(i => i.item != null && i.fishTier <= 0).item;
+            return (material?.Id ?? "", Math.Max(5, bounty.Goal / 5));
+        }
+
+        // Counting ---------------------------------------------------------------------------------
+
+        public void RecordAction(SkillAction action, int completions)
+        {
+            if (action?.Skill == null || completions <= 0 || !HasJobs) return;
+            bool changed = false;
+            foreach (var bounty in today)
+                if (bounty.Kind != BountyKind.Fight && bounty.SkillId == action.Skill.Id && action.RequiredLevel >= bounty.MinLevel)
+                    changed |= Advance(bounty, completions);
+            if (changed) Changed?.Invoke();
+        }
+
+        public void RecordKill(string enemyId)
+        {
+            if (!HasJobs || LevelOfEnemy(enemyId) < today[0].MinLevel) return;
+            if (Advance(today[0], 1)) Changed?.Invoke();
+        }
+
+        private bool Advance(Bounty bounty, int amount)
+        {
+            if (bounty.Done) return false;
+            bounty.Progress = (int)Math.Min(bounty.Goal, (long)bounty.Progress + amount);
+            if (bounty.Done) Finished?.Invoke(bounty);
+            return true;
+        }
+
+        private int LevelOfEnemy(string enemyId)
+        {
+            if (enemyLevels == null && database != null)
+            {
+                enemyLevels = new Dictionary<string, int>();
+                foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
+                    if (enemy != null) enemyLevels[enemy.Id] = enemy.Level;
+            }
+            return enemyLevels != null && enemyId != null && enemyLevels.TryGetValue(enemyId, out int level) ? level : 1;
+        }
+
+        // Claiming ---------------------------------------------------------------------------------
+
+        public bool TryClaim(int index)
+        {
+            if (index < 0 || index >= Count || !HasJobs) return false;
+            var bounty = today[index];
+            if (!bounty.Done || bounty.Claimed) return false;
+            var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
+            if (item != null && !inventory.CanAdd(item.Id)) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+            bounty.Claimed = true;
+            awardGold?.Invoke(bounty.Gold);
+            if (item != null) inventory.Add(item.Id, bounty.RewardItemCount);
+            LastMessage = "Reward claimed.";
+            Claimed?.Invoke(bounty);
+            if (AllClaimed)
+            {
+                awardGold?.Invoke(BonusGold);
+                LastMessage = $"All three done. Bonus: {BonusGold:N0} gold.";
+                Claimed?.Invoke(null);
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
+        // Save -------------------------------------------------------------------------------------
+
+        public void Save(SaveData data)
+        {
+            data.bountyDay = HasJobs ? Day : 0;
+            data.bounties = new List<BountyEntry>();
+            if (!HasJobs) return;
+            foreach (var b in today)
+                data.bounties.Add(new BountyEntry { kind = b.Kind.ToString(), targetId = b.SkillId, goal = b.Goal, progress = b.Progress,
+                    minLevel = b.MinLevel, gold = b.Gold, rewardItemId = b.RewardItemId, rewardItemCount = b.RewardItemCount, claimed = b.Claimed });
+        }
+
+        /// <summary>Takes the saved day back if it is still today (or a clock slightly behind); anything older starts fresh.</summary>
+        public void Restore(SaveData data, DateTime local)
+        {
+            Array.Clear(today, 0, Count);
+            Day = long.MinValue;
+            long day = BountyCalendar.DayOf(local);
+            if (data?.bounties != null && data.bounties.Count == Count && data.bountyDay > 0 && data.bountyDay <= day + ClockSlackDays && data.bountyDay >= day)
+            {
+                bool valid = true;
+                var loaded = new Bounty[Count];
+                for (int i = 0; i < Count && valid; i++)
+                {
+                    var e = data.bounties[i];
+                    valid = Enum.TryParse(e.kind, out BountyKind kind) && e.goal > 0 && (int)kind == i;
+                    if (valid)
+                        loaded[i] = new Bounty { Kind = kind, SkillId = e.targetId ?? "", Goal = e.goal, Progress = Math.Clamp(e.progress, 0, e.goal),
+                            MinLevel = Math.Max(1, e.minLevel), Gold = Math.Max(0, e.gold), RewardItemId = e.rewardItemId ?? "",
+                            RewardItemCount = Math.Max(0, e.rewardItemCount), Claimed = e.claimed };
+                }
+                if (valid) { Array.Copy(loaded, today, Count); Day = data.bountyDay; return; }
+            }
+            Tick(local);
+        }
+    }
+}

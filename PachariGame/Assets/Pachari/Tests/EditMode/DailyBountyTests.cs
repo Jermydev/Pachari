@@ -1,0 +1,243 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>The daily bounties: fixed by the date, fitted to the levels, counted while away, claimed once.</summary>
+    public class DailyBountyTests
+    {
+        private static readonly DateTime Monday = new(2030, 1, 7, 9, 0, 0, DateTimeKind.Local);
+        private SkillDatabase database;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+        }
+
+        private GameSession Player(int level, DateTime day)
+        {
+            var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database);
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
+            session.Bounties.Tick(day.AddDays(-30)); // anything older than the day under test
+            session.Bounties.Tick(day);
+            return session;
+        }
+
+        [Test]
+        public void ThreeJobsAFightAGatheringAndACrafting()
+        {
+            var jobs = Player(1, Monday).Bounties.Today;
+            Assert.AreEqual(3, jobs.Count);
+            CollectionAssert.AreEqual(new[] { BountyKind.Fight, BountyKind.Gather, BountyKind.Craft }, jobs.Select(j => j.Kind).ToArray());
+            Assert.AreEqual("Gathering", database.Get(jobs[1].SkillId).Group.ToString());
+            Assert.AreEqual("Crafting", database.Get(jobs[2].SkillId).Group.ToString());
+        }
+
+        [Test]
+        public void TheDateAloneDecidesAndEverySkillComesRound()
+        {
+            var gathers = new System.Collections.Generic.HashSet<string>();
+            var crafts = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < 30; i++)
+            {
+                var a = Player(40, Monday.AddDays(i)).Bounties.Today;
+                var b = Player(40, Monday.AddDays(i).AddHours(5)).Bounties.Today;
+                for (int k = 0; k < 3; k++) Assert.AreEqual((a[k].SkillId, a[k].Goal, a[k].Gold), (b[k].SkillId, b[k].Goal, b[k].Gold), $"day {i} job {k}");
+                gathers.Add(a[1].SkillId);
+                crafts.Add(a[2].SkillId);
+            }
+            Assert.AreEqual(5, gathers.Count, "all five gathering skills in turn");
+            Assert.AreEqual(6, crafts.Count, "all six crafting skills in turn");
+        }
+
+        [Test]
+        public void EachJobTakesTwentyToFortyMinutes()
+        {
+            foreach (int level in new[] { 1, 10, 30, 60, 99 })
+                for (int day = 0; day < 15; day++)
+                {
+                    var session = Player(level, Monday.AddDays(day));
+                    var jobs = session.Bounties.Today;
+                    double fight = jobs[0].Goal * 3600.0 / BountyCalendar.KillsPerHour(level) / 60;
+                    Assert.That(fight, Is.InRange(17, 43), $"fight at level {level}");
+                    foreach (var job in jobs.Skip(1))
+                    {
+                        var actions = database.Get(job.SkillId).Actions.Where(a => a.RequiredLevel >= job.MinLevel && a.RequiredLevel <= level).ToList();
+                        double minutes = job.Goal * actions.Average(a => (double)a.Duration) / 60;
+                        // Gathering is all the time; a bench job is the part at the bench, the rest is getting the materials.
+                        Assert.That(minutes, job.Kind == BountyKind.Gather ? Is.InRange(17, 43) : Is.InRange(10, 26), $"{job.SkillId} at level {level}");
+                    }
+                }
+        }
+
+        [Test]
+        public void JobsFitTheLevelsAndPayMoreAsTheyRise()
+        {
+            var low = Player(5, Monday).Bounties.Today;
+            var high = Player(90, Monday).Bounties.Today;
+            for (int k = 0; k < 3; k++)
+            {
+                Assert.Greater(high[k].Gold, low[k].Gold * 50, "gold rises with level");
+                Assert.Greater(high[k].MinLevel, low[k].MinLevel, "only work at your level counts");
+                Assert.IsNotEmpty(high[k].RewardItemId);
+                Assert.IsNotNull(database.FindItem(high[k].RewardItemId), high[k].RewardItemId);
+                Assert.Greater(high[k].RewardItemCount, 0);
+            }
+            Assert.AreEqual("tiny_health_potion", low[0].RewardItemId);
+            Assert.AreEqual("divine_health_potion", high[0].RewardItemId, "the best potion Alchemy 88 can brew");
+            Assert.AreNotEqual(low[1].RewardItemId, high[1].RewardItemId, "a better find at a higher level");
+        }
+
+        [Test]
+        public void TheDaysJobsStayPutWhenYouLevelUp()
+        {
+            var session = Player(10, Monday);
+            long gold = session.Bounties.Today[0].Gold;
+            session.Skills.SetXp("melee", XpTable.XpForLevel(90));
+            session.Bounties.Tick(Monday.AddHours(8));
+            Assert.AreEqual(gold, session.Bounties.Today[0].Gold);
+            session.Bounties.Tick(Monday.AddDays(1));
+            Assert.Greater(session.Bounties.Today[0].Gold, gold, "tomorrow's job fits the new level");
+        }
+
+        [Test]
+        public void OnlyWorkAtYourLevelCountsAndOnlyInTheJobsSkill()
+        {
+            var session = Player(60, Monday);
+            var gather = session.Bounties.Today[1];
+            var skill = database.Get(gather.SkillId);
+            var easy = skill.Actions.First(a => a.RequiredLevel < gather.MinLevel);
+            var fit = skill.Actions.First(a => a.RequiredLevel >= gather.MinLevel && a.RequiredLevel <= 60);
+            session.Bounties.RecordAction(easy, 50);
+            Assert.AreEqual(0, gather.Progress, "an easy action does not count");
+            session.Bounties.RecordAction(fit, 7);
+            Assert.AreEqual(7, gather.Progress);
+            var other = database.Skills.First(s => s.Id != gather.SkillId && s.Id != session.Bounties.Today[2].SkillId && s.Group != SkillGroup.Combat && s.Id != "farming");
+            session.Bounties.RecordAction(other.Actions.First(a => a.RequiredLevel >= 30), 99);
+            Assert.AreEqual(7, gather.Progress, "another skill does not count");
+            session.Bounties.RecordAction(fit, 100000);
+            Assert.AreEqual(gather.Goal, gather.Progress, "capped at the goal");
+        }
+
+        [Test]
+        public void FightsCountEnemiesOfTheLevelOrHigher()
+        {
+            var session = Player(60, Monday);
+            var fight = session.Bounties.Today[0];
+            var enemies = database.CombatAreas.SelectMany(a => a.Enemies).ToList();
+            var weak = enemies.First(e => e.Level < fight.MinLevel);
+            var fit = enemies.First(e => e.Level >= fight.MinLevel);
+            session.Bounties.RecordKill(weak.Id);
+            Assert.AreEqual(0, fight.Progress);
+            session.Bounties.RecordKill(fit.Id);
+            Assert.AreEqual(1, fight.Progress);
+        }
+
+        [Test]
+        public void ProgressCountsWhileTheGameIsClosed()
+        {
+            var day = DateTime.Now; while (BountyCalendar.GatherSkill(BountyCalendar.DayOf(day)) != "woodcutting") day = day.AddDays(1);
+            var session = Player(1, day);
+            var gather = session.Bounties.Today[1];
+            var skill = database.Get(gather.SkillId);
+            var action = skill.Actions.First(a => a.RequiredLevel <= 1 && !a.CatchesFromTool && a.Ingredients.Count == 0);
+            Assert.IsTrue(session.Runner.TryStart(action));
+            var start = DateTime.UtcNow;
+            var report = Pachari.Save.OfflineProgress.Apply(session.Runner, session.Skills, session.Inventory, start, start.AddHours(1), session.Combat);
+            Assert.Greater(report.Completions, 100);
+            Assert.AreEqual(Math.Min(gather.Goal, report.Completions), gather.Progress);
+        }
+
+        [Test]
+        public void ClaimingPaysOnceAndAllThreeAddABonus()
+        {
+            var session = Player(30, Monday);
+            var jobs = session.Bounties.Today;
+            long gold = session.Gold;
+            Assert.IsFalse(session.Bounties.TryClaim(0), "not finished yet");
+            for (int i = 0; i < 3; i++)
+            {
+                jobs[i].Progress = jobs[i].Goal;
+                int before = (int)session.Inventory.Count(jobs[i].RewardItemId);
+                Assert.IsTrue(session.Bounties.TryClaim(i));
+                Assert.IsFalse(session.Bounties.TryClaim(i), "only once");
+                Assert.AreEqual(before + jobs[i].RewardItemCount, session.Inventory.Count(jobs[i].RewardItemId));
+            }
+            long expected = jobs.Sum(j => j.Gold);
+            Assert.AreEqual(gold + expected + expected * DailyBounties.BonusPercent / 100, session.Gold);
+            Assert.IsTrue(session.Bounties.AllClaimed);
+            Assert.AreEqual(3, session.Stats.Get(GameStats.BountiesDone));
+            Assert.AreEqual(1, session.Stats.Get(GameStats.BountyDays));
+        }
+
+        [Test]
+        public void AFullBankKeepsTheRewardSafe()
+        {
+            var session = Player(30, Monday);
+            var job = session.Bounties.Today[1];
+            job.Progress = job.Goal;
+            int n = 0;
+            foreach (var item in database.AllItems.Where(i => i.Id != job.RewardItemId))
+                if (session.Inventory.UsedSlots < session.Inventory.Capacity) session.Inventory.Add(item.Id, 1);
+            Assume.That(session.Inventory.CanAdd(job.RewardItemId), Is.False);
+            long gold = session.Gold;
+            Assert.IsFalse(session.Bounties.TryClaim(1));
+            Assert.AreEqual(gold, session.Gold);
+            Assert.IsFalse(job.Claimed);
+            Assert.AreEqual(0, n);
+        }
+
+        [Test]
+        public void MissingADayCostsNothingAndANewDayStartsFresh()
+        {
+            var session = Player(30, Monday);
+            session.Bounties.Today[0].Progress = 3;
+            session.Bounties.Tick(Monday.AddDays(4));
+            Assert.AreEqual(0, session.Bounties.Today[0].Progress);
+            Assert.IsFalse(session.Bounties.Today.Any(j => j.Claimed));
+            Assert.AreEqual(BountyCalendar.DayOf(Monday.AddDays(4)), session.Bounties.Day);
+        }
+
+        [Test]
+        public void ASetBackClockKeepsTheDaysJobsSoTheyCannotBeDoneAgain()
+        {
+            var session = Player(30, Monday);
+            session.Bounties.Today[1].Progress = session.Bounties.Today[1].Goal;
+            Assert.IsTrue(session.Bounties.TryClaim(1));
+            session.Bounties.Tick(Monday.AddDays(-2));
+            Assert.IsTrue(session.Bounties.Today[1].Claimed);
+            Assert.AreEqual(BountyCalendar.DayOf(Monday), session.Bounties.Day);
+        }
+
+        [Test]
+        public void JobsSurviveASaveAndAnOldSaveGetsNewOnes()
+        {
+            var session = GameSession.CreateNew(0, "Save", DateTime.UtcNow, database);
+            var jobs = session.Bounties.Today;
+            jobs[2].Progress = 4;
+            jobs[0].Progress = jobs[0].Goal;
+            session.Bounties.TryClaim(0);
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            var back = GameSession.FromSave(0, data, database);
+            Assert.AreEqual(session.Bounties.Day, back.Bounties.Day);
+            for (int k = 0; k < 3; k++)
+                Assert.AreEqual((jobs[k].Kind, jobs[k].SkillId, jobs[k].Goal, jobs[k].Progress, jobs[k].Gold, jobs[k].RewardItemId, jobs[k].Claimed),
+                    (back.Bounties.Today[k].Kind, back.Bounties.Today[k].SkillId, back.Bounties.Today[k].Goal, back.Bounties.Today[k].Progress,
+                     back.Bounties.Today[k].Gold, back.Bounties.Today[k].RewardItemId, back.Bounties.Today[k].Claimed));
+
+            var old = JsonUtility.FromJson<SaveData>("{\"profileName\":\"Old\",\"version\":9}");
+            Assert.AreEqual(3, GameSession.FromSave(0, old, database).Bounties.Today.Count(j => j != null));
+
+            data.bountyDay -= 1; // saved yesterday
+            Assert.AreEqual(0, GameSession.FromSave(0, data, database).Bounties.Today[2].Progress);
+        }
+    }
+}

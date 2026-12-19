@@ -694,6 +694,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60c5a9c4fba2d6e41bbf2f087a602554, type: 2}
   - {fileID: 11400000, guid: 8770235de5c5b474a818c68aeb741054, type: 2}
   - {fileID: 11400000, guid: 88054b1e4933f7d49bfcdd130bfe13ff, type: 2}
+  - {fileID: 11400000, guid: 813585c2dde1ea0468e5a6f0e16fdc21, type: 2}
+  - {fileID: 11400000, guid: aa351013e93d8514bb09bfb508b11d3a, type: 2}
+  - {fileID: 11400000, guid: 774eea42271c80f408e7273832c94341, type: 2}
+  - {fileID: 11400000, guid: 8bf8fc075c7f8a6409982a3d38322cda, type: 2}
+  - {fileID: 11400000, guid: 8c660655d66fb0445a4239bc667211a4, type: 2}
+  - {fileID: 11400000, guid: 627488523f46b2146aa8f5808cecc59b, type: 2}
+  - {fileID: 11400000, guid: fac97cf4832180842894c240a6ec3913, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest
@@ -2799,6 +2806,75 @@ MonoBehaviour:
         drops: []
       count: 1
     chest: {fileID: 11400000, guid: 3f2b7ed4875f74c42b3548b767808160, type: 2}
+    chestDrops:
+    - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+      chancePercent: 46
+      minimumQuantity: 4
+      maximumQuantity: 9
+    - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+      chancePercent: 30
+      minimumQuantity: 3
+      maximumQuantity: 6
+    - item: {fileID: 11400000, guid: 7b69c438bc4133b4fb6cde756e04f3b7, type: 2}
+      chancePercent: 16
+      minimumQuantity: 2
+      maximumQuantity: 4
+    - item: {fileID: 11400000, guid: 493a66a7c7058dc48b5e746022b4b295, type: 2}
+      chancePercent: 7
+      minimumQuantity: 1
+      maximumQuantity: 2
+    - item: {fileID: 11400000, guid: e0bb5a1de9b9e6f4f94187bc0cb1daef, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: hollow_throne
+    displayName: The Hollow Throne
+    recommendedLevel: 95
+    description: Defeat The Hollow Sovereign to bank the Hollow Reliquary.
+    waves:
+    - enemy:
+        id: star_sentinel
+        displayName: Astral Sentinel
+        level: 95
+        maximumHealth: 595
+        attackDamage: 33
+        armour: 15
+        magicWard: 18
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.1399999
+        experienceReward: 1999
+        boss: 0
+        icon: {fileID: 2800000, guid: 5dfeb37a1c5a451694aec5f0c0361288, type: 3}
+        drops:
+        - item: {fileID: 11400000, guid: f890121e0fa5ce549900a8e4371e559d, type: 2}
+          chancePercent: 65
+          minimumQuantity: 1
+          maximumQuantity: 3
+        - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+          chancePercent: 16
+          minimumQuantity: 1
+          maximumQuantity: 2
+      count: 3
+    - enemy:
+        id: hollow_sovereign
+        displayName: The Hollow Sovereign
+        level: 99
+        maximumHealth: 8000
+        attackDamage: 147
+        armour: 55
+        magicWard: 55
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.45
+        experienceReward: 90000
+        boss: 1
+        icon: {fileID: 2800000, guid: a496736f7ac141d78ed7e088d9ea1f58, type: 3}
+        drops: []
+      count: 1
+    chest: {fileID: 11400000, guid: fac97cf4832180842894c240a6ec3913, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
       chancePercent: 46

@@ -38,7 +38,7 @@ namespace Pachari.Tests
             Assert.AreEqual(SkillGroup.Crafting, weaving.Group);
             Assert.IsNotNull(weaving.Icon);
             Assert.AreEqual(6, weaving.EquipmentItems.Count(), "a starter kit like every skill");
-            Assert.AreEqual(69, weaving.Actions.Count, "10 threads, 9 strings, 10 cloths and 40 pieces of armour");
+            Assert.AreEqual(74, weaving.Actions.Count, "10 threads, 9 strings, 11 cloths and 44 pieces of armour");
             Assert.IsTrue(weaving.Actions.Any(a => a.RequiredLevel == 1), "something to make at level 1");
             SkillAction Maker(string id)
             {
@@ -85,7 +85,7 @@ namespace Pachari.Tests
         {
             var database = Database();
             int guard = -1, power = -1;
-            foreach (var (_, fabric, level) in Line)
+            foreach (var (_, fabric, level) in Line.Append(("", "worldweave", 95)))
             {
                 var set = database.Get("weaving").Actions.Where(a => a.Item.Id.StartsWith($"{fabric}_cloth_")).Select(a => a.Item).ToList();
                 CollectionAssert.AreEquivalent(Body, set.Select(i => i.EquipmentSlot).ToArray());
@@ -103,6 +103,47 @@ namespace Pachari.Tests
                 Assert.Greater(setPower, power, $"{fabric} strengthens spells more than the set before");
                 (guard, power) = (setGuard, setPower);
             }
+        }
+
+        [Test]
+        public void TheLevel95SetIsMadeOfTopThreadAndWorldheart()
+        {
+            var database = Database();
+            var weaving = database.Get("weaving");
+            SkillAction Maker(string id) => weaving.Actions.Single(a => a.Item.Id == id);
+            var cloth = Maker("worldweave_cloth");
+            Assert.AreEqual(95, cloth.RequiredLevel);
+            CollectionAssert.AreEquivalent(new[] { "starsilk_thread", "worldheart_bar" }, cloth.Ingredients.Select(i => i.item.Id).ToArray());
+            Assert.AreEqual(2, cloth.Ingredients.Single(i => i.item.Id == "starsilk_thread").quantity);
+            var pieces = new[] { "hood", "shoes", "leggings", "robe" }.Select(p => Maker($"worldweave_cloth_{p}")).ToList();
+            // The same steps as Thunderbird's leather: boots at 95, then 96, 97 and the body at 99.
+            CollectionAssert.AreEqual(new[] { 96, 95, 97, 99 }, pieces.Select(p => p.RequiredLevel).ToArray());
+            foreach (var piece in pieces)
+            {
+                Assert.AreEqual(95, piece.Item.RequiredSkillLevel, "Defence 95 to wear it");
+                Assert.AreEqual("worldweave_cloth", piece.Ingredients[0].item.Id);
+                Assert.AreEqual("defence", piece.Item.EquipmentSkillId);
+                Assert.IsNotNull(piece.Item.Icon);
+            }
+            CollectionAssert.Contains(pieces[3].Ingredients.Select(i => i.item.Id).ToArray(), "rift_silk", "the robe is trimmed with rift silk");
+            var starsilk = weaving.Actions.Where(a => a.Item.Id.StartsWith("starsilk_cloth_")).Select(a => a.Item).ToList();
+            Assert.Greater(pieces.Sum(p => p.Item.CombatPower), starsilk.Sum(i => i.CombatPower));
+            Assert.Greater(pieces.Sum(p => p.Item.CombatGuard), starsilk.Sum(i => i.CombatGuard));
+            Assert.IsNotNull(database.FindItem("worldweave_cloth").Icon);
+        }
+
+        [Test]
+        public void TheLevel95SetCanBeWornByAMageAtDefence95()
+        {
+            var database = Database();
+            var session = GameSession.CreateNew(0, "Test", DateTime.UtcNow, database);
+            session.Skills.SetXp("magic", XpTable.XpForLevel(99));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(94));
+            var robe = database.FindItem("worldweave_cloth_shoes");
+            session.Inventory.Add(robe.Id, 1);
+            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe), "Defence 94 is not enough");
+            session.Skills.SetXp("defence", XpTable.XpForLevel(95));
+            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Boots, robe));
         }
 
         [Test]

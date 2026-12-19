@@ -48,6 +48,8 @@ namespace Pachari.Game
         public string ActXpSkillId { get; }
         public int ActXpReward { get; }
         public IReadOnlyList<QuestItemReward> ActItemRewards { get; }
+        /// <summary>What the board says when this act's finale is filed; empty uses the standard line.</summary>
+        public string ActEnding { get; }
 
         public QuestDefinition(string id, string title, string description, QuestObjectiveKind objective,
             string skillId, int goal, int goldReward, string xpSkillId, int xpReward,
@@ -55,7 +57,7 @@ namespace Pachari.Game
             string requiredSkillId = null, int requiredSkillLevel = 1, string targetItemId = null,
             string targetEnemyId = null, bool isActFinal = false, QuestItemReward[] itemRewards = null,
             int actGoldReward = 0, string actXpSkillId = null, int actXpReward = 0,
-            QuestItemReward[] actItemRewards = null)
+            QuestItemReward[] actItemRewards = null, string actEnding = null)
         {
             Id = id; Title = title; Description = description; Objective = objective; SkillId = skillId;
             Goal = Math.Max(1, goal); GoldReward = Math.Max(0, goldReward); XpSkillId = xpSkillId;
@@ -66,6 +68,7 @@ namespace Pachari.Game
             ItemRewards = itemRewards ?? Array.Empty<QuestItemReward>(); ActGoldReward = Math.Max(0, actGoldReward);
             ActXpSkillId = actXpSkillId; ActXpReward = Math.Max(0, actXpReward);
             ActItemRewards = actItemRewards ?? Array.Empty<QuestItemReward>();
+            ActEnding = actEnding;
         }
     }
 
@@ -249,6 +252,7 @@ namespace Pachari.Game
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
             LastMessage = !quest.IsActFinal ? $"Rewards claimed for {quest.Title}."
+                : !string.IsNullOrEmpty(quest.ActEnding) ? quest.ActEnding
                 : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
                 : $"{quest.ActTitle} complete! Every seal is broken and every contract is filed. The frontier is yours.";
             Changed?.Invoke();
@@ -404,13 +408,17 @@ namespace Pachari.Game
                 ("astral_hydra", "The Astral Hydra", 90) })
             {
                 string id = "quest.act3." + boss;
-                Add(new QuestDefinition(id, title, $"Clear the dungeon by defeating {title}.",
+                Add(new QuestDefinition(id, title, level == 90
+                    ? "Clear the dungeon by defeating The Astral Hydra. When it falls the last seal breaks, and the summit will not be quiet for long."
+                    : $"Clear the dungeon by defeating {title}.",
                     QuestObjectiveKind.EnemyDefeats, null, 1, Act3Gold(level), "melee", level * level * 20,
                     3, "The Five Seals", "The Five Seals", ++step, previous, requiredSkillId: "combat",
                     requiredSkillLevel: level, targetEnemyId: boss, isActFinal: step == 5,
-                    actXpSkillId: "defence", actXpReward: step == 5 ? 250000 : 0));
+                    actXpSkillId: "defence", actXpReward: step == 5 ? 250000 : 0,
+                    actEnding: step == 5 ? "The Five Seals complete! Every seal is broken, but the summit has gone cold and its stars have stopped. A sixth light still burns up there. Act 4 is now open." : null));
                 previous = id;
             }
+            Act4Quests.Add(quests, previous);
             return quests;
         }
     }

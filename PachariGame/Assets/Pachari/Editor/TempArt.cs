@@ -14,7 +14,7 @@ namespace Pachari.Editor
     public static class TempArt
     {
         private const string IconFolder = "Assets/Pachari/Art/Icons";
-        private enum Shape { Seeds, Round, Fillet, Bowl }
+        private enum Shape { Seeds, Round, Fillet, Bowl, Cloth, Hood, Robe, Leggings, Shoes, Pendant }
 
         // Item id, its shape and colour, and the painted icon whose import settings it copies.
         private static readonly Dictionary<string, (Shape shape, Color color, string neighbour)> Wanted = new()
@@ -37,6 +37,13 @@ namespace Pachari.Editor
             ["hunters_fillet_skewers"] = (Shape.Bowl, new Color(.70f, .50f, .30f), "forgefire_pie"),
             ["coral_fillet_stew"] = (Shape.Bowl, new Color(.90f, .50f, .45f), "forgefire_pie"),
             ["royal_fillet_banquet"] = (Shape.Bowl, new Color(.85f, .72f, .30f), "forgefire_pie"),
+            // Level 95 mage cloth (Worldweave) and the Act 4 charm.
+            ["worldweave_cloth"] = (Shape.Cloth, new Color(.55f, .30f, .78f), "starsilk_cloth"),
+            ["worldweave_cloth_hood"] = (Shape.Hood, new Color(.55f, .30f, .78f), "starsilk_cloth_hood"),
+            ["worldweave_cloth_robe"] = (Shape.Robe, new Color(.55f, .30f, .78f), "starsilk_cloth_robe"),
+            ["worldweave_cloth_leggings"] = (Shape.Leggings, new Color(.55f, .30f, .78f), "starsilk_cloth_leggings"),
+            ["worldweave_cloth_shoes"] = (Shape.Shoes, new Color(.55f, .30f, .78f), "starsilk_cloth_shoes"),
+            ["sealkeepers_lantern"] = (Shape.Pendant, new Color(.95f, .78f, .30f), "sunstone_pendant"),
         };
 
         // A 3 by 5 pixel font for the four letters of TEMP.
@@ -87,6 +94,12 @@ namespace Pachari.Editor
                 float cx = 15.5f, cy = 21.5f, dx = x - cx, dy = y - cy;
                 switch (shape)
                 {
+                    case Shape.Cloth: return Mathf.Abs(dx) <= 11f && Mathf.Abs(dy) <= 6f;
+                    case Shape.Hood: return dy >= -8f && Mathf.Abs(dx) <= (9f - dy) * .7f && dy <= 8f;
+                    case Shape.Robe: return Mathf.Abs(dx) <= 4f + (8f - dy) * .45f && dy >= -8f && dy <= 8f;
+                    case Shape.Leggings: return dy >= -8f && dy <= 8f && (dy > 3f ? Mathf.Abs(dx) <= 8f : Mathf.Abs(dx - 4.5f) <= 3.5f || Mathf.Abs(dx + 4.5f) <= 3.5f);
+                    case Shape.Shoes: return dy >= -4f && dy <= 6f && (dx >= -9f && dx <= 2f && dy >= -4f && dy <= 6f || dx > 2f && dx <= 11f && dy <= 0f);
+                    case Shape.Pendant: return (dx * dx + (dy + 2f) * (dy + 2f) <= 7.5f * 7.5f && dx * dx + (dy + 2f) * (dy + 2f) >= 3.5f * 3.5f) || (Mathf.Abs(dx) <= 1.5f && dy >= 5f && dy <= 9f);
                     case Shape.Round: return dx * dx + dy * dy <= 8.5f * 8.5f;
                     case Shape.Bowl: return dy <= 1f && dy >= -8f && (dx * dx) / (13f * 13f) + ((dy - 1f) * (dy - 1f)) / (9f * 9f) <= 1f;
                     case Shape.Fillet: return (dx * dx) / (13f * 13f) + (dy * dy) / (6f * 6f) <= 1f && !(dx > 9 && Mathf.Abs(dy) < dx - 9);
