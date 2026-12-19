@@ -121,6 +121,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void FoesFarBelowTheFighterCountForLessTowardTheFightingPet()
+        {
+            var skills = new PlayerSkills();
+            skills.SetXp("melee", XpTable.XpForLevel(99));
+            double full = Companions.ChanceFor(99, Companions.SecondsPerDefeat), weak = Companions.ChanceFor(99, Companions.SecondsPerDefeat * .05);
+            double dice = (full + weak) / 2;
+            var grinder = new Companions(skills, () => dice);
+            for (int i = 0; i < 1; i++) grinder.Defeat("melee", 1); // a level 1 foe
+            Assert.AreEqual(0, grinder.FoundCount, "a weak foe barely counts");
+            var fighter = new Companions(skills, () => dice);
+            fighter.Defeat("melee", 90);
+            Assert.AreEqual(1, fighter.FoundCount, "a foe near your level counts in full");
+        }
+
+        [Test]
         public void TheWelcomeBackSummaryListsPetsAndBounties()
         {
             var session = New();

@@ -108,6 +108,19 @@ namespace Pachari.Game
         /// <summary>One defeat while fighting in a style (melee, ranged or magic).</summary>
         public void Defeat(string style) => Work(style, SecondsPerDefeat);
 
+        /// <summary>
+        /// A defeat of an enemy of this level. Foes well below the fighter count for less (down to a twentieth), so grinding
+        /// weak monsters at hundreds an hour is no shortcut; foes from 70% of the style level up count in full.
+        /// </summary>
+        public void Defeat(string style, int enemyLevel)
+        {
+            double fit = Math.Min(1.0, enemyLevel / Math.Max(1.0, skills.GetLevel(style) * FitShare));
+            Work(style, SecondsPerDefeat * Math.Max(.05, fit));
+        }
+
+        /// <summary>The share of the fighter's level an enemy needs to count in full.</summary>
+        public const double FitShare = .7;
+
         public bool TryChoose(string id)
         {
             if (!found.Contains(id ?? "") || ActiveId == id) return false;
