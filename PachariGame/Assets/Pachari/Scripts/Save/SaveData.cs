@@ -115,6 +115,9 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
+        // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
+        public System.Collections.Generic.List<string> titlesEarned = new(), badgesShown = new();
+        public string titleShown;
         // Saved gear sets (see GearSets). Missing in older saves: none.
         public System.Collections.Generic.List<GearSetEntry> gearSets = new();
         public long bountyDay;

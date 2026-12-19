@@ -379,7 +379,7 @@ namespace Pachari.UI
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
-                { Visible = false };
+                { Database = database, Visible = false };
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;

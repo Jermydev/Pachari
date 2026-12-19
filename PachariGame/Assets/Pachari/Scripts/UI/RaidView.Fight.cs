@@ -114,7 +114,7 @@ namespace Pachari.UI
                 if (i >= fighters.Count) continue;
                 var fighter = fighters[i];
                 bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
-                group[i].Name.text = fighter.name;
+                group[i].Name.text = Titled(fighter.name, fighter.player);
                 group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))} · {fighter.damage:N0} damage";
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);

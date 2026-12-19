@@ -121,7 +121,7 @@ namespace Pachari.UI
                 var line = history[i];
                 var row = new VisualElement();
                 row.AddToClassList("camp-chat__line");
-                var name = new Label(line.Name + ":") { enableRichText = false };
+                var name = new Label(line.Name + TitleAfterName(line.From) + ":") { enableRichText = false };
                 name.AddToClassList("camp-chat__name");
                 int seat = ChatSeat(line.From);
                 if (seat >= 0) name.style.color = CampSeats.Color(seat);
