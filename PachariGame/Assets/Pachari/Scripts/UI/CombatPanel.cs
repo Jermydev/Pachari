@@ -30,6 +30,8 @@ namespace Pachari.UI
         private readonly VisualElement enemyHealthFill;
         private readonly Label stageLocation;
         private readonly Label stageMessage;
+        // The pace estimate under the message: defeats and XP an hour, and how long the player would last.
+        private readonly Label stagePace;
         private readonly Label stageBlock;
         private readonly Button stanceButton;
         private readonly Label stageRespawn;
@@ -148,6 +150,12 @@ namespace Pachari.UI
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
             stageLocation = root.Q<Label>("combat-stage-location");
             stageMessage = root.Q<Label>("combat-stage-message");
+            stagePace = new Label { pickingMode = PickingMode.Ignore };
+            foreach (var cls in stageMessage.GetClasses()) stagePace.AddToClassList(cls);
+            // Under the place name at the top, so it never sits on the message at the bottom.
+            stagePace.style.bottom = StyleKeyword.Auto;
+            stagePace.style.top = 30;
+            stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
             stageBlock = root.Q<Label>("combat-stage-block");
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
             stanceButton.AddToClassList("button");
@@ -597,6 +605,8 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
+            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
+            stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
             stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
@@ -939,6 +949,15 @@ namespace Pachari.UI
             bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill);
             return unlocked ? $"{area.DisplayName}\nREADY · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}"
                 : $"{area.DisplayName}\nLOCKED · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}";
+        }
+
+        /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
+        private string PaceText(string style)
+        {
+            string kills = $"{combat.EstimatedKillsPerHour:N0} defeats", xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
+                ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
+                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
 
         private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";
