@@ -4982,7 +4982,7 @@
 .equipment-tooltip {
     width: 360px;
     max-width: 390px;
-    max-height: 300px;
+    max-height: 440px;
     padding: 7px 9px;
     background-color: rgb(17, 18, 19);
     border-width: 2px;
@@ -5045,6 +5045,7 @@
     -unity-font-style: bold;
 }
 .equipment-tooltip__stats {
+    flex-shrink: 0;
     flex-direction: row;
     flex-wrap: wrap;
     padding: 1px 0 3px;
@@ -7633,25 +7634,7 @@
 .camp-trade__buttons { flex-direction: row; justify-content: flex-end; margin-top: 10px; }
 
 
-/* Weekend raids: the line on the camp screen and the raid page (RaidView). ------------------- */
-.camp-raids {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    margin-bottom: 10px;
-    padding: 6px 12px;
-    background-color: rgb(24, 27, 35);
-    border-width: 1px;
-    border-color: rgb(124, 72, 55);
-    border-radius: 4px;
-}
-.camp-raids__countdown { margin: 0 0 0 16px; padding: 0; font-size: 15px; color: rgb(180, 182, 192); }
-.camp-raids__countdown--open { color: rgb(146, 208, 120); -unity-font-style: bold; }
-.camp-raids__shelf { flex-direction: row; margin-left: 24px; }
-.camp-raids__trophy { width: 36px; height: 36px; margin-right: 6px; }
-.camp-raids__trophies { flex-grow: 1; margin: 0; padding: 0; font-size: 14px; color: rgb(150, 154, 168); }
-.camp-raids__button { margin-left: 10px; }
-
+/* Weekend raids: the parts the Party screen and the tower share (RaidView, TowerView). ------------------- */
 .raid { padding: 20px 28px; }
 .raid__header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; }
 .raid__title { flex-direction: row; align-items: center; }
@@ -7723,7 +7706,6 @@
 .raid-supply__fill { height: 100%; background-color: rgb(179, 86, 31); }
 .raid-supply__own { margin: 0; padding: 0; font-size: 14px; color: rgb(150, 154, 168); }
 .raid-gifts { margin: 0; }
-.raid-gifts__scroll { flex-grow: 1; flex-basis: 0; min-height: 40px; }
 
 .raid-player { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 5px; padding: 7px 10px; background-color: rgb(28, 34, 39); flex-shrink: 0; }
 .raid-player__name { margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(233, 222, 196); }
@@ -7916,8 +7898,6 @@
 .outfits__icon { width: 48px; height: 48px; }
 .outfits__swatch { width: 44px; height: 26px; margin: 8px 0 12px 0; border-width: 1px; border-color: rgb(20, 20, 24); border-radius: 3px; }
 /* ===== The Endless Tower and dungeons together (TowerView, RaidView.Dungeons): parts the raid page does not have ===== */
-.raid-pages { flex-direction: row; flex-grow: 1; justify-content: flex-end; margin-right: 24px; }
-.raid-pages__button--on { border-color: rgb(214, 186, 112); background-color: rgb(92, 74, 40); }
 .raid__column--dungeons { width: 26%; }
 .raid-dungeons { flex-grow: 1; flex-basis: 0; min-height: 0; }
 .raid-dungeon { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 8px; background-color: rgb(28, 34, 39); border-width: 2px; border-color: rgb(52, 56, 60); flex-shrink: 0; }

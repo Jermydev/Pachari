@@ -85,7 +85,6 @@
 .party .raid-fight__top { background-color: rgba(27, 19, 15, 0.95); border-color: rgb(150, 92, 54); border-bottom-width: 2px; border-bottom-color: rgb(150, 92, 54); border-radius: 4px; }
 .party .raid-result { background-color: rgba(27, 19, 15, 0.97); border-color: rgb(190, 146, 76); border-bottom-width: 2px; border-radius: 4px; }
 .party .raid__copy { font-size: 16px; }
-.party .raid-gifts__scroll { min-height: 24px; }
 
 .party .raid-card { background-color: rgb(34, 24, 18); border-color: rgb(112, 80, 46); border-radius: 4px; }
 .party .raid-card:hover { background-color: rgb(56, 38, 27); }
@@ -117,10 +116,10 @@
 }
 .party-seat--own { background-color: rgba(54, 37, 26, 0.97); }
 .party-seat--ready { border-color: rgb(126, 190, 102); }
-.party-seat--free { background-color: rgba(24, 17, 13, 0.72); border-color: rgb(72, 54, 36); }
+.party-seat--free { background-color: rgba(24, 17, 13, 0.88); border-color: rgb(72, 54, 36); }
 .party-seat__icon { width: 64px; height: 64px; margin-bottom: 6px; }
 .party-seat__name { max-width: 100%; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(244, 230, 200); }
-.party-seat--free .party-seat__name { color: rgb(150, 132, 106); }
+.party-seat--free .party-seat__name { color: rgb(176, 158, 128); }
 .party-seat__class { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-text-align: middle-center; color: rgb(196, 182, 152); }
 .party-seat__state { max-width: 100%; max-height: 62px; overflow: hidden; margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(226, 178, 120); }
 .party-seat__state--good { font-size: 17px; -unity-font-style: bold; color: rgb(150, 214, 124); }

@@ -130,5 +130,11 @@ namespace Pachari.Tests
             Assert.IsNull(Look(calls, raiders[2]));
             Assert.IsFalse(calls.IsNew);
         }
+
+        [TestCase("You are in a fight.", "Is in a fight")]
+        [TestCase("You are in the Endless Tower. Leave it first.", "Is in the Endless Tower")]
+        [TestCase("You have a trade open. Finish it first.", "Has a trade open")]
+        [TestCase("This dungeon needs Melee level 30.", "This dungeon needs Melee level 30.")]
+        public void AFriendsReasonReadsWellUnderTheirName(string told, string shown) => Assert.AreEqual(shown, Pachari.UI.RaidView.AboutFriend(told));
     }
 }

@@ -41,16 +41,18 @@ namespace Pachari.UI
         {
             if (!CanOpenParty) { RefuseParty(); return false; }
             // An open call is why they press the button, so they land on its page.
-            if (partyCalls.Current is { } call) raidView?.ShowPage(call.Boss.IsDungeon);
+            if (partyCalls.Current is { } call) return OpenParty(call.Boss.IsDungeon, call.Boss.Id);
             ShowParty();
             return true;
         }
 
-        private bool OpenParty(bool dungeons)
+        /// <summary>Opens it at the dungeons or the raids, and there at one boss.</summary>
+        private bool OpenParty(bool dungeons, string bossId = null, VisualElement button = null)
         {
-            if (!CanOpenParty) { RefuseParty(); return false; }
+            if (!CanOpenParty) { RefuseParty(button); return false; }
             raidView?.ShowPage(dungeons);
             ShowParty();
+            if (!dungeons && bossId != null) raidView?.LookAt(bossId);
             return true;
         }
 
@@ -64,10 +66,11 @@ namespace Pachari.UI
             itemToastStack?.AddToClassList("item-toast-stack--party");
         }
 
-        private void RefuseParty()
+        /// <param name="button">What was pressed; the top bar's button when left out.</param>
+        private void RefuseParty(VisualElement button = null)
         {
             if (partyRefusal == null) return;
-            PlaceUnderParty(partyRefusal);
+            PlaceUnderButton(partyRefusal, button ?? partyRow);
             SetDisplay(partyRefusal, true);
             partyRefusal.BringToFront();
             partyRefusalHide?.Pause();
@@ -95,7 +98,7 @@ namespace Pachari.UI
             partyRefusal.text = NeedsParty;
             partyRefusal.pickingMode = PickingMode.Ignore;
             SetDisplay(partyRefusal, false);
-            mainScreen?.Add(partyRefusal);
+            uiRoot?.Add(partyRefusal); // over the window to choose a fight as well
 
             partyPopup = RaidView.Box("party-call");
             partyPopup.name = "party-call";
@@ -124,10 +127,9 @@ namespace Pachari.UI
         private void JoinPartyCall()
         {
             if (boundRaids == null || partyCalls.Current is not { } call) { HidePartyCall(); return; }
-            bool dungeon = call.Boss.IsDungeon;
             partyCalls.Join(boundRaids);
             HidePartyCall();
-            OpenParty(dungeon); // there they see who else comes, or why it did not work
+            OpenParty(call.Boss.IsDungeon, call.Boss.Id); // there they see who else comes, or why it did not work
         }
 
         private void RefusePartyCall()
@@ -199,16 +201,16 @@ namespace Pachari.UI
             if (partyPopupBoss == call.Boss.Id) return;
             partyPopupBoss = call.Boss.Id;
             partyPopupPicture.image = RaidView.PictureOf(call.Boss);
-            PlaceUnderParty(partyPopup);
+            PlaceUnderButton(partyPopup, partyRow);
             SetDisplay(partyPopup, true);
             partyPopup.BringToFront();
         }
 
-        // Both hang under the Party button, so it is clear what they are about.
-        private void PlaceUnderParty(VisualElement box)
+        // Both hang under the button they belong to, so it is clear what they are about.
+        private static void PlaceUnderButton(VisualElement box, VisualElement button)
         {
-            if (partyRow?.panel == null || box?.parent == null) return;
-            var at = box.parent.WorldToLocal(new Vector2(partyRow.worldBound.xMin, partyRow.worldBound.yMax));
+            if (button?.panel == null || box?.parent == null) return;
+            var at = box.parent.WorldToLocal(new Vector2(button.worldBound.xMin, button.worldBound.yMax));
             box.style.left = at.x;
             box.style.top = at.y + 8f;
         }

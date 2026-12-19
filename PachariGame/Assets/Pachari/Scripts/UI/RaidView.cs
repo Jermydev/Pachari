@@ -74,14 +74,12 @@ namespace Pachari.UI
             foreach (var label in new[] { bossName, bossText, bossRules }) left.Add(label);
 
             // Supplies, and who gave them.
-            var middle = Add(columns, Box("raid__column raid__column--supplies"));
+            var middle = Add(Add(columns, Box("raid__column raid__column--supplies")), Scroll());
             Add(middle, Text("raid__caption")).text = "SUPPLIES";
             middle.Add(supplyNote);
             for (int i = 0; i < 4; i++) middle.Add(MakeSupplyRow());
             Add(middle, Text("raid__caption raid__caption--next")).text = "WHO GAVE WHAT";
-            var gifts = Add(middle, new ScrollView());
-            gifts.AddToClassList("raid-gifts__scroll");
-            gifts.Add(giftList);
+            middle.Add(giftList);
 
             // What it gives; for the giant also how far it is.
             var right = Add(Add(columns, Box("raid__column raid__column--last")), Scroll());

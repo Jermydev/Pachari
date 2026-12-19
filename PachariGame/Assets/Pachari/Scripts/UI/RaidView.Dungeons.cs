@@ -134,7 +134,7 @@ namespace Pachari.UI
                 if (line.ready.Contains(id)) return ("Ready", true);
                 string cannot = line.cannot.Find(c => c.player == id)?.why;
                 // The player's own reason stands beside their buttons.
-                return (string.IsNullOrEmpty(cannot) || id == raids.LocalKey ? "Not ready" : cannot, false);
+                return (string.IsNullOrEmpty(cannot) || id == raids.LocalKey ? "Not ready" : AboutFriend(cannot), false);
             });
             lobbyStyles.Refresh(dungeon.WeakStyle(0));
             potionNote.text = PotionLine(false);
@@ -151,6 +151,16 @@ namespace Pachari.UI
             dungeonReady.EnableInClassList("button--primary", !raids.IsReadyForDungeon);
             Show(dungeonStart, raids.IsHost || !raids.InCamp);
             dungeonStart.SetEnabled(raids.IsHost && raids.WhyNotStartDungeon().Length == 0);
+        }
+
+        // A friend's game gives its reason to the friend ("You are in a fight."). Here it stands under their name, and short.
+        internal static string AboutFriend(string why)
+        {
+            if (why.StartsWith("Equip a")) return "Has no weapon for this style";
+            if (why.StartsWith("Free a bank slot")) return "Has no room in the bank";
+            foreach (var (to, about) in new[] { ("You are ", "Is "), ("You have ", "Has ") })
+                if (why.StartsWith(to)) return about + why.Substring(to.Length).Split('.')[0];
+            return why;
         }
 
         // In the fight ----------------------------------------------------------------------------
