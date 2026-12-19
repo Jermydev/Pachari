@@ -120,6 +120,11 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
+        // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
+        public System.Collections.Generic.List<string> titlesEarned = new(), badgesShown = new();
+        public string titleShown;
+        // Saved gear sets (see GearSets). Missing in older saves: none.
+        public System.Collections.Generic.List<GearSetEntry> gearSets = new();
         public long bountyDay;
         public System.Collections.Generic.List<BountyEntry> bounties = new();
         // Random events: training time until the next one, the last one seen, and the one waiting for an answer with its dice
@@ -153,6 +158,7 @@ namespace Pachari.Save
     [Serializable] public struct SkillXpEntry { public string id; public long xp; }
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
+    [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; }

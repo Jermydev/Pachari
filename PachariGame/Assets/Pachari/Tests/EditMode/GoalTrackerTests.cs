@@ -44,7 +44,7 @@ namespace Pachari.Tests
             var status = session.Pins.StatusOf(session.Pins.Goals[0]);
             Assert.IsFalse(status.Done);
             Assert.That(status.Fraction, Is.InRange(0.001f, 0.99f));
-            Assert.AreEqual("Not being worked on", status.Eta);
+            Assert.AreEqual("Paused", status.Eta);
             session.Skills.AddXp("mining", XpTable.XpForLevel(10));
             status = session.Pins.StatusOf(session.Pins.Goals[0]);
             Assert.IsTrue(status.Done);
@@ -81,6 +81,60 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Pins.StatusOf(session.Pins.Goals[0]).Done);
             for (int i = 0; i < 62; i++) session.Pins.Tick(1);
             Assert.AreEqual(0, session.Pins.Goals.Count);
+        }
+
+        [Test]
+        public void AnUpgradeGoalAlsoWaitsForItsLevelAndTheStepBefore([Values("melee", SkillUpgradeCatalog.Everything)] string skill)
+        {
+            var session = New();
+            session.AddTestGold(2_000_000_000);
+            var steps = ToolUpgrades.ForSkill(database, skill);
+            var last = steps.OrderBy(u => u.RequiredLevel).Last(u => u.PreviousId != null || u.RequiredLevel > 1);
+            Assert.IsTrue(session.Pins.Pin(GoalKind.Upgrade, last.Id, 0));
+            var status = session.Pins.StatusOf(session.Pins.Goals[0]);
+            Assert.IsFalse(status.Done);
+            Assert.Less(status.Fraction, 1, "gold alone does not buy it");
+            StringAssert.Contains(skill == "melee" ? "Melee level" : "Total level", status.Detail);
+            session.Tools.Grant(last, database);
+            Assert.IsTrue(session.Pins.StatusOf(session.Pins.Goals[0]).Done);
+        }
+
+        [Test]
+        public void TheNextTowerFloorIsAGoal()
+        {
+            var session = New();
+            session.Skills.SetXp("melee", XpTable.XpForLevel(99));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(99));
+            Assert.IsTrue(session.Pins.Pin(GoalKind.Tower, "tower", session.Tower.BestFloor + 1));
+            GoalStatus Status() => session.Pins.StatusOf(session.Pins.Goals[0]);
+            Assert.AreEqual("Start a climb.", Status().Detail);
+            Assert.AreEqual(0, Status().Fraction);
+            Assert.IsTrue(session.Tower.Enter());
+            Assert.AreEqual("On floor 1", Status().Detail);
+            for (int i = 0; i < 20000 && session.Tower.IsRunning && session.Tower.BestFloor < 1; i++) session.Tower.Tick(.1f);
+            Assert.AreEqual(session.Tower.BestFloor >= 1, Status().Done);
+            var loaded = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
+            Assert.AreEqual(GoalKind.Tower, loaded.Pins.Goals[0].Kind);
+        }
+
+        [Test]
+        public void MoreBankSpaceIsAGoalThatGetsCheaperWithEverySlotBought()
+        {
+            var session = New();
+            Assert.IsTrue(session.Pins.Pin(GoalKind.BankSlots, "bank", 5));
+            GoalStatus Status() => session.Pins.StatusOf(session.Pins.Goals[0]);
+            Assert.AreEqual($"Bank space: {BankSpace.StartSlots + 5} slots", Status().Title);
+            Assert.IsFalse(Status().Done);
+            float before = Status().Fraction;
+            session.AddTestGold(session.BankSlotPrice(1));
+            Assert.Greater(Status().Fraction, before);
+            session.AddTestGold(session.BankSlotPrice(5));
+            Assert.IsTrue(session.BuyBankSlots(1));
+            Assert.IsFalse(Status().Done);
+            Assert.IsTrue(session.BuyBankSlots(4));
+            Assert.IsTrue(Status().Done);
+            session.Pins.Pin(GoalKind.BankSlots, "bank", BankSpace.MostExtra + 1);
+            Assert.IsTrue(Status().Gone, "the bank can not grow that far");
         }
 
         [Test]

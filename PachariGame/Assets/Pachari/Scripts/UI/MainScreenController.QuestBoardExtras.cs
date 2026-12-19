@@ -48,6 +48,7 @@ namespace Pachari.UI
             BindCompanions(session);
             BindAchievements(session);
             BindItemSets(session);
+            BindTitles(session);
             BindGoals(session);
             BindRandomEvents(session);
         }
@@ -61,6 +62,7 @@ namespace Pachari.UI
             UnbindCompanions();
             UnbindAchievements();
             UnbindItemSets();
+            UnbindTitles();
             UnbindGoals();
             UnbindRandomEvents();
             boardTabsBound = false;

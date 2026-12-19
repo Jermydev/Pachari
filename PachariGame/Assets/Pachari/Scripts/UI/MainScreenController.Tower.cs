@@ -9,6 +9,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private TowerView towerView;
+        private Button towerPin;
         private EndlessTower boundTower;
         private Button towerButton;
         private SkillDefinition towerBackTo;
@@ -26,6 +27,10 @@ namespace Pachari.UI
                 if (towerBackTo != null) Select(towerBackTo); else ShowCamp();
             });
             campView.parent.Insert(campView.parent.IndexOf(campView) + 1, towerView.Element);
+            towerPin = new Button(() => { TogglePin(GoalKind.Tower, "tower", boundTower.BestFloor + 1); towerDirty = true; }) { tooltip = "Show this goal in the box at the top" };
+            towerPin.AddToClassList("button");
+            towerPin.AddToClassList("goal-pin");
+            towerView.AddBesideEnter(towerPin);
         }
 
         private void BindTower(GameSession session)
@@ -82,6 +87,7 @@ namespace Pachari.UI
             if (doing != waitingForTower && doing.Length > 0 && doing != "farming") ShowNotice("Your other work waits until you leave the Endless Tower", listed: false);
             waitingForTower = doing;
             towerView?.Refresh();
+            if (towerPin != null) towerPin.text = currentSession?.Pins.IsPinned(GoalKind.Tower, "tower", boundTower.BestFloor + 1) == true ? "Unpin goal" : $"Pin floor {boundTower.BestFloor + 1} as goal";
             if (towerButton == null) return;
             towerButton.text = boundTower.IsRunning ? $"The Endless Tower · you are on floor {boundTower.Floor.Number}"
                 : boundTower.BestFloor > 0 ? $"The Endless Tower · best floor {boundTower.BestFloor}" : $"The Endless Tower · from level {TowerCatalog.MinimumLevel}";

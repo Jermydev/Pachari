@@ -209,6 +209,8 @@ namespace Pachari.UI
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
+        /// <summary>The dungeon list is open in the encounter window.</summary>
+        public bool IsChoosingDungeon => encounterModal.style.display == DisplayStyle.Flex && dungeonView.style.display == DisplayStyle.Flex;
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
@@ -273,6 +275,32 @@ namespace Pachari.UI
             RefreshState();
         }
 
+        public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
+
+        /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
+        public bool CloseTopWindow()
+        {
+            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
+            else return false;
+            return true;
+        }
+
+        /// <summary>Opens the area list on this area.</summary>
+        public void ShowArea(string areaId)
+        {
+            ShowCombat();
+            SelectArea(areas.FindIndex(a => a.Id == areaId));
+        }
+
+        /// <summary>Opens the dungeon list on this dungeon.</summary>
+        public void ShowDungeon(string dungeonId)
+        {
+            ShowDungeons();
+            int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
+            if (index >= 0) SelectDungeon(index);
+        }
+
         public void ShowForSkill(string skillId)
         {
             selectedCombatSkill = skillId == "ranged" || skillId == "magic" ? skillId : "melee";
@@ -291,7 +319,7 @@ namespace Pachari.UI
         private void ResetStartProblem()
         {
             if (encounterModal.Q(className: "encounter-modal__subtitle") is not Label subtitle) return;
-            subtitle.text = "Browse every unlocked combat region, enemy and dungeon.";
+            subtitle.text = "Pick an enemy to fight, or a dungeon with a chest at the end.";
             subtitle.style.color = StyleKeyword.Null;
         }
 
@@ -378,7 +406,7 @@ namespace Pachari.UI
             enemyCards.Clear();
             combatView.Clear();
             if (database.CombatBackdrop != null) combatView.style.backgroundImage = new StyleBackground(database.CombatBackdrop);
-            var head = Header("COMBAT GROUNDS", "Choose a region, study each creature's armor and ward, then exploit its weakness.");
+            var head = Header("COMBAT AREAS", "Pick an area, then an enemy. Attack with what it is weak to.");
             head.Add(CombatModeLabel());
             combatView.Add(head);
             // Each column scrolls independently inside the encounter window.
@@ -415,7 +443,7 @@ namespace Pachari.UI
             dungeonLevelLabels.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
-            var head = Header("DUNGEON DESCENT", "Defeat the final elite to bank a sealed chest. Hover for odds, then open it for one reward.");
+            var head = Header("DUNGEONS", "Beat every wave to win a chest. Open it from your bank for one reward.");
             head.Add(CombatModeLabel());
             dungeonView.Add(head);
             dungeonView.Add(DungeonExtras);
@@ -529,7 +557,7 @@ namespace Pachari.UI
             defence.AddToClassList("enemy-card__stats");
             var attack = new Label(AttackText(enemy, selectedCombatSkill));
             attack.AddToClassList("enemy-card__stats");
-            var matchup = new Label($"WEAK TO  {DamageLabel(enemy.Weakness)}     RESISTS  {DamageLabel(enemy.Resistance)}");
+            var matchup = new Label($"WEAK TO  {DamageLabel(enemy.Weakness)}  ·  RESISTS  {DamageLabel(enemy.Resistance)}");
             matchup.AddToClassList("enemy-card__matchup");
             var requirement = new Label();
             requirement.AddToClassList("enemy-card__gate");
@@ -635,8 +663,8 @@ namespace Pachari.UI
             playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
             playerHealthFill.style.width = Length.Percent(combat.PlayerMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.PlayerHealth / (float)combat.PlayerMaximumHealth));
-            enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No foe selected";
-            enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose an encounter";
+            enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No enemy yet";
+            enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "Choose a fight below";
             enemyHealthFill.style.width = Length.Percent(combat.EnemyMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.EnemyHealth / (float)combat.EnemyMaximumHealth));
             stageLocation.text = hasEnemy
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
@@ -725,7 +753,7 @@ namespace Pachari.UI
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
                 if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
-                var slotName = new Label(slotLabel.ToUpperInvariant());
+                var slotName = new Label(slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
                     ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : item.DisplayName
@@ -826,7 +854,7 @@ namespace Pachari.UI
                 }) { text = slot == EquipmentSlot.Potion ? "Unequip potion · disable auto-heal" : $"Unequip {slotLabel}" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
-                clear.SetEnabled(!string.IsNullOrEmpty(equippedId));
+                MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
                 equipmentPickerItems.Add(clear);
             }
             foreach (var item in candidates)
@@ -916,7 +944,7 @@ namespace Pachari.UI
 
         private VisualElement CombatModeLabel()
         {
-            var label = new Label("Combat style comes from the weapon equipped for this fighting style.");
+            var label = new Label("You fight with the weapon you have equipped for this skill.");
             label.AddToClassList("combat-mode-note");
             return label;
         }

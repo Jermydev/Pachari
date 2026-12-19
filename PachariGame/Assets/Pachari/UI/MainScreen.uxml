@@ -92,10 +92,10 @@
                                 <ui:Label name="combat-potion-caption" class="combat-potion-caption" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-health-card combat-health-card--enemy">
-                                <ui:Label name="combat-stage-enemy-name" text="No foe selected" class="combat-health-card__name" />
+                                <ui:Label name="combat-stage-enemy-name" text="No enemy yet" class="combat-health-card__name" />
                                 <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--enemy">
                                     <ui:VisualElement name="combat-stage-enemy-fill" class="combat-health-card__fill combat-health-card__fill--enemy" />
-                                    <ui:Label name="combat-stage-enemy-health" text="Choose an encounter" class="combat-health-card__value" />
+                                    <ui:Label name="combat-stage-enemy-health" text="Choose a fight below" class="combat-health-card__value" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
@@ -115,8 +115,8 @@
                                 <ui:Label name="combat-stage-message" text="" class="combat-scene__message" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
-                                <ui:Label text="ENEMY INTEL" class="combat-panel-heading" />
-                                <ui:Label name="combat-stage-enemy-empty" text="Enemy stats appear here when you choose a foe." class="combat-panel-caption" />
+                                <ui:Label text="YOUR ENEMY" class="combat-panel-heading" />
+                                <ui:Label name="combat-stage-enemy-empty" text="Its strengths and weaknesses show here once you choose a fight." class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
                                 <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
                                 <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
@@ -124,7 +124,7 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="combat-stage__footer">
                             <ui:Label name="combat-stage-block" text="BLOCK CHANCE 5%" class="combat-stage__block" />
-                            <ui:Button name="combat-stage-open-encounters" text="Choose Area · Enemy · Dungeon" class="button button--primary combat-stage__encounters" />
+                            <ui:Button name="combat-stage-open-encounters" text="Choose a fight" class="button button--primary combat-stage__encounters" />
                             <ui:Button name="combat-stage-pause" text="Pause Fight" class="button combat-stage__pause" />
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -336,7 +336,7 @@
                                 <ui:Button name="quest-tab-achievements" text="Achievements" class="quest-tab quest-tab--extra" />
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:Label name="quest-board-status" text="Your current trail is shown here. Finished contracts move to Completed." class="quest-board-status" />
+                        <ui:Label name="quest-board-status" text="Your quests now, and the next one to come." class="quest-board-status" />
                         <ui:ScrollView name="quest-list" class="side-view__list quest-board-list" />
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -357,7 +357,7 @@
                         <ui:Button name="shop-merchant-button" text="Traveling Merchant · View Goods" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
                     <ui:Label name="shop-status" text="" class="side-view__status" />
-                    <ui:Label text="BROWSE BY SKILL" class="shop-categories__heading" />
+                    <ui:Label text="WHAT ARE YOU LOOKING FOR?" class="shop-categories__heading" />
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
                     <ui:ScrollView name="shop-list" class="side-view__list" />
                 </ui:VisualElement>
@@ -415,22 +415,22 @@
                     <ui:Slider name="ui-volume" low-value="0" high-value="1" value="0.5" tooltip="Interface sound volume" class="sound-panel__volume" />
                     <ui:Button name="ui-button" text="On" tooltip="Turn interface sounds on or off" class="button sound-panel__toggle" />
                 </ui:VisualElement>
-                <ui:Toggle name="settings-hover-sounds" label="Soft tick when pointing at a button" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-hover-sounds" tooltip="A very soft tick when the mouse moves onto a button." label="Soft tick when pointing at a button" class="settings-panel__toggle" />
                 <ui:Label text="DISPLAY" class="settings-panel__section" name="settings-display-heading" />
                 <ui:DropdownField name="settings-resolution" label="Resolution" class="settings-panel__field" />
-                <ui:DropdownField name="settings-display-mode" label="Display mode" class="settings-panel__field" />
-                <ui:DropdownField name="settings-quality" label="Quality" class="settings-panel__field" />
-                <ui:DropdownField name="settings-frame-rate" label="Frame cap" class="settings-panel__field" />
-                <ui:Toggle name="settings-vsync" label="Vertical sync" class="settings-panel__toggle" />
+                <ui:DropdownField name="settings-display-mode" tooltip="Fullscreen, a window without borders, or a normal window." label="Display mode" class="settings-panel__field" />
+                <ui:DropdownField name="settings-quality" tooltip="Lower settings help older computers." label="Quality" class="settings-panel__field" />
+                <ui:DropdownField name="settings-frame-rate" tooltip="How many pictures a second at most. Lower saves power and keeps the computer cooler." label="Frame cap" class="settings-panel__field" />
+                <ui:Toggle name="settings-vsync" tooltip="Matches the screen so the picture does not tear." label="Vertical sync" class="settings-panel__toggle" />
                 <ui:Label text="INTERFACE" class="settings-panel__section" name="settings-interface-heading" />
-                <ui:Slider name="settings-ui-scale" label="UI scale" low-value="0.8" high-value="1.2" value="1" class="settings-panel__field" />
-                <ui:Toggle name="settings-compact-numbers" label="Compact large numbers" class="settings-panel__toggle" />
-                <ui:Toggle name="settings-background-motion" label="Background motion" class="settings-panel__toggle" />
-                <ui:Toggle name="settings-action-animation" label="Action animations" class="settings-panel__toggle" />
+                <ui:Slider name="settings-ui-scale" tooltip="Makes all text and buttons larger or smaller." label="UI scale" low-value="0.8" high-value="1.2" value="1" class="settings-panel__field" />
+                <ui:Toggle name="settings-compact-numbers" tooltip="Shows amounts per hour as 1.2M instead of 1,200,000." label="Compact large numbers" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-background-motion" tooltip="Small movements in the pictures behind the pages." label="Background motion" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-action-animation" tooltip="Moves the picture of what you are working on." label="Action animations" class="settings-panel__toggle" />
                 <ui:Toggle name="settings-screen-effects" label="Screen effects" tooltip="Buttons that bounce, windows that fade in and items that pop into the bank. Switch off for a still screen." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-fight-effects" label="Fight effects" tooltip="Numbers that jump out of a target, a flash on the one hit and a small shake when a boss lands a blow." class="settings-panel__toggle" />
                 <ui:Toggle name="settings-random-events" label="Random events" tooltip="Small things that happen every 30 to 60 minutes while you train. They wait 10 minutes for an answer and never stop your work." class="settings-panel__toggle" />
-                <ui:Toggle name="settings-item-notifications" label="Item notifications" class="settings-panel__toggle" />
+                <ui:Toggle name="settings-item-notifications" tooltip="Shows a small box at the bottom right when you get an item." label="Item notifications" class="settings-panel__toggle" />
                 <ui:Label text="LANGUAGE" class="settings-panel__section" name="settings-language-heading" />
                 <ui:DropdownField name="settings-language" label="Language" class="settings-panel__field settings-language-field" />
                 </ui:ScrollView>
@@ -464,8 +464,8 @@
             <ui:VisualElement class="modal__panel encounter-modal__panel">
                 <ui:VisualElement class="encounter-modal__header">
                     <ui:VisualElement>
-                        <ui:Label text="CHOOSE YOUR BATTLE" class="encounter-modal__title" />
-                        <ui:Label text="Browse every unlocked combat region, enemy and dungeon." class="encounter-modal__subtitle" />
+                        <ui:Label text="CHOOSE A FIGHT" class="encounter-modal__title" />
+                        <ui:Label text="Pick an enemy to fight, or a dungeon with a chest at the end." class="encounter-modal__subtitle" />
                     </ui:VisualElement>
                     <ui:Button name="encounter-modal-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>

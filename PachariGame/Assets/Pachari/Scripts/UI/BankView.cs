@@ -531,7 +531,7 @@ namespace Pachari.UI
             if (inventory == null || selectedItemId == null) return;
             var item = database?.FindItem(selectedItemId);
             long amount = BankListing.ParseAmount(sellAmountField.value, inventory.Count(selectedItemId));
-            sellTypedButton.SetEnabled(amount > 0 && item != null);
+            MainScreenController.Allow(sellTypedButton, amount > 0 && item != null ? null : "Type how many to sell in the box first.");
             sellTypedButton.text = amount > 0 && item != null
                 ? $"Sell {amount:N0} · {SoldFor(amount, item.BaseValue):N0} gold" : "Sell typed amount";
         }
@@ -637,7 +637,9 @@ namespace Pachari.UI
             lockButton.EnableInClassList("bank__mark-button--on", locked);
             bool auto = inventory.Marks.IsAutoSell(selectedItemId);
             // Items worth nothing have nothing to turn into.
-            autoSellButton.SetEnabled(!locked && item != null && item.BaseValue > 0);
+            MainScreenController.Allow(autoSellButton, locked ? "This item is locked. Unlock it first." : item == null || item.BaseValue <= 0 ? "This item is worth no gold." : null,
+                "Sells every new one as soon as you get it.");
+            lockButton.tooltip = locked ? "Lets you sell this item again." : "Keeps this item safe from being sold.";
             autoSellButton.EnableInClassList("bank__mark-button--on", auto);
             autoSellButton.EnableInClassList("bank__sell-button--confirm", autoSellArmedFor == selectedItemId);
             autoSellButton.text = auto ? "Stop selling automatically"

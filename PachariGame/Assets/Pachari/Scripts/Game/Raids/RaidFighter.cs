@@ -148,6 +148,17 @@ namespace Pachari.Game
         }
 
         /// <summary>The same as in any fight: one potion (or healing food) at a time, then a short wait.</summary>
+        /// <summary>The player asks for a potion now: the same potion and the same wait as the automatic one. Says what happened.</summary>
+        public string DrinkNow()
+        {
+            if (IsDown) return "You have fallen. A potion does not help any more.";
+            if (Health >= MaximumHealth) return "Your health is full.";
+            if (potionWait > 0) return "Wait a moment before the next potion.";
+            int used = PotionsUsed, before = (int)Health;
+            Drink();
+            return PotionsUsed > used ? $"You drank a potion and got {(int)Health - before} health." : "You have no potion ready. Put one in the potion slot on a combat page.";
+        }
+
         private void Drink()
         {
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));

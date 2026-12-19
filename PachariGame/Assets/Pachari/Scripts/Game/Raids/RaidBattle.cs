@@ -166,6 +166,7 @@ namespace Pachari.Game
 
         private void Count(Fighter fighter, double damage)
         {
+            if (Boss.IsDungeon) damage *= RaidCatalog.DungeonPush(fighters.Count, Standing.Count());
             fighter.Damage += damage;
             if (Boss.IsGiant) { giantDamage?.Invoke(fighter, damage); return; }
             Health = Math.Max(0, Health - damage);

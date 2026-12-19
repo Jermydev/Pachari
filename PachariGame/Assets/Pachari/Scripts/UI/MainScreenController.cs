@@ -382,7 +382,7 @@ namespace Pachari.UI
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
-                { Visible = false };
+                { Database = database, Visible = false };
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
@@ -439,14 +439,6 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetupHeader(root);
-                root.RegisterCallback<KeyDownEvent>(evt =>
-                {
-                    if (evt.keyCode != KeyCode.Escape) return;
-                    if (relicOverlay != null) ClosePachari();
-                    else if (IsRecordsOpen) CloseRecords();
-                    else return;
-                    evt.StopPropagation();
-                }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
             }
 
@@ -474,6 +466,7 @@ namespace Pachari.UI
             MusicPlayer.AtCamp = false;
             Unbind();
             UnbindLobby();
+            StopShortcuts();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -635,6 +628,7 @@ namespace Pachari.UI
         {
             if (open) PlaceUnder(soundPanel, soundButton);
             soundPanel?.EnableInClassList("sound-panel--open", open);
+            if (itemToastStack != null) itemToastStack.style.visibility = open ? Visibility.Hidden : StyleKeyword.Null; // not over the settings
             soundButton?.EnableInClassList("header__sound--open", open);
         }
 
@@ -1696,7 +1690,7 @@ namespace Pachari.UI
             return parts.Count == 0 ? "no materials" : string.Join(" + ", parts);
         }
 
-        /// <summary>"Takes 2.85s  (5% faster: Mastery)", naming every bonus that counts; "1.2s left of 2.85s" while it runs.</summary>
+        /// <summary>"Takes 2.85s  (5% faster)"; "1.2s left of 2.85s" while it runs. The hover box names what makes it faster.</summary>
         /// <summary>"Lv 10  ·  5 XP": the XP is what this player gets, boosts included, as in the crafting side panel.</summary>
         private string CardInfoText(SkillAction action) =>
             $"Lv {action.RequiredLevel}  ·  {(runner != null ? runner.ExperienceFor(action) : action.Xp):N0} XP";
@@ -1720,7 +1714,7 @@ namespace Pachari.UI
                 text = $"{Mathf.Max(0f, seconds - (float)runner.Elapsed):0.0}s left of {ActionTime(seconds)}";
             else
                 text = !action.CatchesFromTool && seconds < action.Duration - 0.004f
-                    ? $"Takes {ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster: {string.Join(", ", currentSession.SpeedBonusSources(action.Skill.Id))})" : $"Takes {ActionTime(seconds)}";
+                    ? $"Takes {ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster)" : $"Takes {ActionTime(seconds)}";
             if (card.Time.text != text) card.Time.text = text; // changes ten times a second at most
         }
 

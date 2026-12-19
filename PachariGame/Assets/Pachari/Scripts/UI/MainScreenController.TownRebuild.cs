@@ -38,7 +38,7 @@ namespace Pachari.UI
             head.AddToClassList("town-rebuild__head");
             rebuildTitle = new Label();
             rebuildTitle.AddToClassList("town-rebuild__title");
-            var close = new Button(() => town?.Select(null)) { text = "X", tooltip = "Close" };
+            var close = new Button(() => town?.Select(null)) { text = "×", tooltip = "Close" };
             close.AddToClassList("button");
             close.AddToClassList("town-rebuild__close");
             head.Add(rebuildTitle);
@@ -160,7 +160,7 @@ namespace Pachari.UI
                 row.Root.EnableInClassList("town-need--done", left == 0);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
-                row.Give.SetEnabled(canGive > 0);
+                Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : "You have none to give yet.");
                 string buildingId = building.Id;
                 int need_ = i;
                 row.Give.userData = (buildingId, need_);

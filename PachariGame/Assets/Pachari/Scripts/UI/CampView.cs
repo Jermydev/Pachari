@@ -29,6 +29,8 @@ namespace Pachari.UI
             public int Character = -1;
             public VisualElement Contact;
             public Label Name;
+            /// <summary>Holds the name and the badges over (or under) it.</summary>
+            public readonly VisualElement Tag = new() { pickingMode = PickingMode.Ignore }, Badges = new() { pickingMode = PickingMode.Ignore };
             public Label Empty;
             public Label Bubble;
             public IVisualElementScheduledItem BubbleHide;
@@ -122,6 +124,11 @@ namespace Pachari.UI
                 seat.Name.EnableInClassList("camp-name--below", data.front);
                 seat.Name.pickingMode = PickingMode.Ignore;
                 seat.Name.enableRichText = false; // names come from other players
+                seat.Badges.AddToClassList("camp-badges");
+                seat.Tag.AddToClassList("camp-tag");
+                seat.Tag.EnableInClassList("camp-tag--below", data.front);
+                seat.Tag.Add(data.front ? seat.Name : seat.Badges);
+                seat.Tag.Add(data.front ? seat.Badges : seat.Name);
                 seat.Empty.AddToClassList("camp-empty");
                 seat.Empty.pickingMode = PickingMode.Ignore;
                 seat.Bubble.AddToClassList("camp-bubble");
@@ -145,7 +152,7 @@ namespace Pachari.UI
             {
                 if (seat == null) continue;
                 stage.Add(seat.Empty);
-                stage.Add(seat.Name);
+                stage.Add(seat.Tag);
                 stage.Add(seat.Bubble);
             }
 
@@ -181,6 +188,9 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>The game data, for the names and pictures of titles.</summary>
+        public Pachari.Skills.SkillDatabase Database { get; set; }
+
         /// <summary>Puts each player in their own seat; unused seats show as empty.</summary>
         public void SetMembers(IReadOnlyList<CampMember> members)
         {
@@ -201,7 +211,7 @@ namespace Pachari.UI
                     if (m.Seat == i) { member = m; seat.Occupied = true; break; }
                 Show(seat.Figure, seat.Occupied);
                 Show(seat.Contact, seat.Occupied);
-                Show(seat.Name, seat.Occupied);
+                Show(seat.Tag, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
                 int character = CharacterFor(member.Style, member.Level);
@@ -219,8 +229,12 @@ namespace Pachari.UI
                     seat.Character = character;
                 }
                 string you = member.IsLocal ? " (you)" : "";
+                var (title, badges) = Pachari.Game.TitleCatalog.For(Database).Read(member.Title);
+                seat.Badges.Clear();
+                foreach (var badge in badges) seat.Badges.Add(MainScreenController.Badge(badge, Database));
+                string titled = title != null ? "\n" + title.Name : "";
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
-                seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
+                seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{titled}{activity}";
                 seat.Name.style.color = CampSeats.Color(i);
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f),
                     seat.Data.pos[0] > layout.fire[0]);
@@ -281,8 +295,8 @@ namespace Pachari.UI
                 Place(seat.Figure, sx - layout.figure.anchor[0] * size, top, size, size);
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
-                seat.Name.style.left = sx;
-                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);
+                seat.Tag.style.left = sx;
+                seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
                 seat.Empty.style.left = sx;

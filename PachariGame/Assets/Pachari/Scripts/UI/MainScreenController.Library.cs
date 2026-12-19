@@ -107,7 +107,7 @@ namespace Pachari.UI
                 portrait.style.width = portrait.style.height = 64;
                 page.Add(portrait);
                 Text(item.DisplayName, true);
-                Text($"{item.Rarity}    Sell value {item.BaseValue:N0} gold    Bank {currentSession.Inventory.Count(item.Id):N0}");
+                Text($"{item.Rarity}  ·  Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
                 Text(item.Description);
                 if (item.Id.EndsWith("_logs")) Text("Woodcutting Lv 72   ·   All trees gain 3% action speed.");
                 if (item.CombatPower > 0) Text("Combat pauses offline. Gathering and crafting continue for up to 48 hours while supplied.");
@@ -149,7 +149,7 @@ namespace Pachari.UI
                             Text($"{source}   Rod tier {table.rodTier}   {CatchOdds.Percent(table.catches,i,null):0.###}% before bait");
                     if (a.Item != item && !a.Ingredients.Any(x=>x.Accepts(item)) && !a.Byproducts.Any(x=>x.item==item)) continue;
                     // The recipe's item names are links: click one to open that entry.
-                    page.Add(RecipeRow($"{source}   {a.Duration:0.##}s   {a.Xp:N0} XP",
+                    page.Add(RecipeRow($"{source}  ·  {a.Duration:0.##}s  ·  {a.Xp:N0} XP",
                         a.Ingredients.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.DisplayName)).ToList(),
                         (a.Item != null ? new[] { (a.Quantity, a.Item, a.Item.DisplayName) } : new (int, ItemDefinition, string)[0])
                             .Concat(a.Byproducts.Where(x => x.item != null).Select(x => (x.quantity, x.item, x.item.DisplayName))).ToList()));
@@ -190,15 +190,17 @@ namespace Pachari.UI
             search.RegisterValueChangedCallback(_=>{offset=0;Results();});
             back.clicked+=()=>{if(history.Count>0)Read(history.Pop(),false);};
             close.clicked+=()=>panel.style.display=DisplayStyle.None;
-            open.clicked+=()=>{
+            void Open(ItemDefinition first)
+            {
                 items=database.AllItems.OrderBy(x=>x.DisplayName).ToArray();
                 history.Clear();current=null;offset=0;
                 search.SetValueWithoutNotify("");
                 panel.style.display=DisplayStyle.Flex;
                 Results();
-                if(items.Length>0)Read(database.FindItem("pine_logs")??items[0]);
-                search.Focus();
-            };
+                if(items.Length>0)Read(first??items[0]);
+            }
+            open.clicked+=()=>{Open(database.FindItem("pine_logs"));search.Focus();};
+            readInLibrary=Open;
             town.SelectionChanged+=()=>open.text=town.SelectedId=="library"?"Research items":"Library   /   Research";
         }
     }

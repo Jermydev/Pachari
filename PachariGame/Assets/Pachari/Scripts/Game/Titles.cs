@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>A title to show beside the name, and its picture as a badge. Looks only: it changes no numbers.</summary>
+    public sealed class Title
+    {
+        public string Id { get; }
+        public string Name { get; }
+        /// <summary>How to earn it, for the list.</summary>
+        public string How { get; }
+        /// <summary>Skills, Fighting, Adventure or Collections.</summary>
+        public string Group { get; }
+        /// <summary>Where its badge picture comes from: "skill:mining", "trophy:boss" or "item:pine_logs".</summary>
+        public string Picture { get; }
+        /// <summary>True for the titles of item sets. The message about the set names those already.</summary>
+        public bool IsFromSet { get; }
+        internal readonly Func<GameSession, bool> IsEarned;
+
+        internal Title(string id, string name, string how, string group, string picture, Func<GameSession, bool> isEarned, bool fromSet = false)
+        { Id = id; Name = name; How = how; Group = group; Picture = picture; IsEarned = isEarned; IsFromSet = fromSet; }
+    }
+
+    /// <summary>
+    /// Every title there is, in one list: skills at 99, achievements, raid trophies, the monster book, the tower, companions
+    /// and the item sets. Campmates only send ids, so a name on screen always comes from this list.
+    /// </summary>
+    public sealed class TitleCatalog
+    {
+        /// <summary>The most characters a message about title and badges may have.</summary>
+        public const int LongestText = 200;
+        public const int MostBadges = 3;
+
+        private static readonly Dictionary<string, string> Masters = new()
+        {
+            ["woodcutting"] = "Master Woodcutter", ["mining"] = "Master Miner", ["fishing"] = "Master Angler", ["herbalism"] = "Master Herbalist",
+            ["farming"] = "Master Farmer", ["hunting"] = "Master Hunter", ["smithing"] = "Master Smith", ["woodworking"] = "Master Woodworker",
+            ["cooking"] = "Master Cook", ["alchemy"] = "Master Alchemist", ["leatherworking"] = "Master Leatherworker", ["weaving"] = "Master Weaver",
+            ["melee"] = "Master Knight", ["ranged"] = "Master Ranger", ["magic"] = "Master Mage", ["defence"] = "Master Defender",
+        };
+
+        private static SkillDatabase builtFor;
+        private static TitleCatalog built;
+        private readonly Dictionary<string, Title> byId = new(StringComparer.Ordinal);
+
+        public IReadOnlyList<Title> All { get; }
+        public Title Find(string id) => id != null && byId.TryGetValue(id, out var title) ? title : null;
+
+        /// <summary>The list for this game data; made once.</summary>
+        public static TitleCatalog For(SkillDatabase database)
+        {
+            if (built == null || builtFor != database) { built = new TitleCatalog(database); builtFor = database; }
+            return built;
+        }
+
+        private TitleCatalog(SkillDatabase database)
+        {
+            var all = new List<Title>();
+            All = all;
+            if (database == null) return;
+            var skills = database.Skills.Where(s => s != null).ToList();
+            foreach (var skill in skills)
+            {
+                string id = skill.Id;
+                all.Add(new Title("skill." + id, Masters.TryGetValue(id, out string name) ? name : skill.DisplayName + " Master", $"Reach level {XpTable.MaxLevel} in {skill.DisplayName}.",
+                    "Skills", "skill:" + id, s => s.Skills.GetLevel(id) >= XpTable.MaxLevel));
+            }
+            all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "item:worldheart_bar",
+                s => skills.All(k => s.Skills.GetLevel(k.Id) >= XpTable.MaxLevel)));
+
+            void FromAchievement(string id, string name, string group, string picture)
+            {
+                if (AchievementCatalog.Find(id) is { } achievement)
+                    all.Add(new Title("feat." + id, name, achievement.Text, group, picture, s => s.Achievements.IsEarned(id)));
+            }
+            FromAchievement("all_20", "Jack of All Trades", "Skills", "item:carrot");
+            FromAchievement("total_1000", "The Learned", "Skills", "item:crystal_shard");
+            FromAchievement("actions_250000", "The Tireless", "Skills", "item:stone");
+            FromAchievement("kills_10000", "Legion of One", "Fighting", "item:goblin_token");
+            FromAchievement("bosses_25", "Boss Breaker", "Fighting", "item:hobgoblin_crest");
+            FromAchievement("all_dungeons", "Vault Breaker", "Fighting", "item:hobgoblin_sigil");
+            foreach (var boss in RaidCatalog.Bosses)
+            {
+                string id = boss.Id;
+                all.Add(new Title("raid." + id, $"Bane of {boss.Name}", $"Win the weekend raid against {boss.Name}.", "Fighting", "trophy:" + id, s => s.Raids.HasTrophy(id)));
+            }
+            FromAchievement("raid_10", "Raid Veteran", "Fighting", "item:bandit_token");
+            foreach (var (floor, name, picture) in new[] { (20, "Tower Climber", "item:stormglass_shard"), (40, "Above the Clouds", "item:chicken_feather") })
+                all.Add(new Title($"tower.{floor}", name, $"Beat floor {floor} of the Endless Tower.", "Fighting", picture, s => s.Tower.BestFloor >= floor));
+            all.Add(new Title("book.5", "Monster Scholar", "Finish 5 places in the monster book.", "Fighting", "item:marsh_wolf_pelt", s => s.Book.FinishedPlaces >= 5));
+            all.Add(new Title("book.all", "Monster Sage", "Finish every place in the monster book.", "Fighting", "item:ancient_dragon_scale", s => s.Book.Places.Count > 0 && s.Book.FinishedPlaces >= s.Book.Places.Count));
+            FromAchievement("act_4", "Lightbringer", "Adventure", "item:ember_shard");
+            FromAchievement("quests_all", "Guild Legend", "Adventure", "item:minor_tonic");
+            FromAchievement("gold_100m", "Dragon's Heir", "Adventure", "item:dungeon_coins");
+            FromAchievement("town_all", "Town Founder", "Adventure", "item:pine_logs");
+            FromAchievement("camp_goals_25", "Camp Hero", "Adventure", "item:raw_chicken");
+            FromAchievement("trade_25", "Merchant Prince", "Adventure", "item:linen_cloth");
+            FromAchievement("pet_5", "Friend of Beasts", "Adventure", "item:goose_feather");
+            FromAchievement("pet_all", "Pack Leader", "Adventure", "item:cow_leather");
+
+            foreach (var set in ItemSetCatalog.Build(database))
+            {
+                string id = set.Id;
+                if (set.Title != null)
+                    all.Add(new Title("set." + id, set.Title, $"Find all {set.ItemIds.Count} items of the set {set.Name}.", "Collections", "item:" + set.ItemIds[^1], s => s.ItemSets.IsDone(id), fromSet: true));
+            }
+            foreach (var title in all) byId[title.Id] = title;
+        }
+
+        // ---- What campmates send: "title|badge|badge|badge", ids only ----
+
+        public static string Write(string titleId, IEnumerable<string> badgeIds) =>
+            string.IsNullOrEmpty(titleId) && !badgeIds.Any() ? "" : string.Join("|", badgeIds.Prepend(titleId ?? ""));
+
+        /// <summary>Reads a campmate's choice. Anything that is not in the list is left out.</summary>
+        public (Title title, List<Title> badges) Read(string text)
+        {
+            var parts = (text ?? "").Split('|');
+            return (Find(parts[0]), parts.Skip(1).Select(Find).Where(t => t != null).Distinct().Take(MostBadges).ToList());
+        }
+    }
+
+    /// <summary>
+    /// The titles a profile has earned, the one it shows and up to three badges. Earned is earned: losing a level later
+    /// takes nothing away. The first check after opening a profile is quiet, like the achievements.
+    /// </summary>
+    public sealed class Titles
+    {
+        private readonly GameSession session;
+        private readonly TitleCatalog catalog;
+        private readonly HashSet<string> earned = new(StringComparer.Ordinal);
+        private readonly List<string> badges = new();
+        private bool caughtUp;
+
+        public IReadOnlyList<Title> All => catalog.All;
+        public TitleCatalog Catalog => catalog;
+        public int EarnedCount => earned.Count;
+        public bool IsEarned(string id) => id != null && earned.Contains(id);
+        /// <summary>The title shown beside the name, or null.</summary>
+        public Title Chosen { get; private set; }
+        public IReadOnlyList<string> BadgeIds => badges;
+        /// <summary>What campmates get to see (ids only); "" for nothing.</summary>
+        public string Shown { get; private set; } = "";
+
+        /// <summary>New titles while playing. Those of item sets are not in it: their own message names them.</summary>
+        public event Action<IReadOnlyList<Title>> Unlocked;
+        public event Action Changed;
+
+        public Titles(GameSession session, SkillDatabase database) { this.session = session; catalog = TitleCatalog.For(database); }
+
+        public void Check()
+        {
+            List<Title> fresh = null;
+            foreach (var title in catalog.All)
+                if (!earned.Contains(title.Id) && title.IsEarned(session)) (fresh ??= new List<Title>()).Add(title);
+            bool quiet = !caughtUp;
+            caughtUp = true;
+            if (fresh == null) return;
+            foreach (var title in fresh) earned.Add(title.Id);
+            Changed?.Invoke();
+            if (quiet) return;
+            fresh.RemoveAll(t => t.IsFromSet);
+            if (fresh.Count > 0) Unlocked?.Invoke(fresh);
+        }
+
+        /// <summary>Shows this title beside the name; null shows none.</summary>
+        public bool Choose(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && !IsEarned(id)) return false;
+            Chosen = catalog.Find(id);
+            Refresh();
+            return true;
+        }
+
+        public bool HasBadge(string id) => badges.Contains(id);
+
+        /// <summary>Puts a badge on or takes it off. False when three are on already or the title is not earned.</summary>
+        public bool ToggleBadge(string id)
+        {
+            if (!badges.Remove(id))
+            {
+                if (!IsEarned(id) || badges.Count >= TitleCatalog.MostBadges) return false;
+                badges.Add(id);
+            }
+            Refresh();
+            return true;
+        }
+
+        private void Refresh()
+        {
+            Shown = TitleCatalog.Write(Chosen?.Id, badges);
+            Changed?.Invoke();
+        }
+
+        public void Save(SaveData data)
+        {
+            data.titlesEarned = earned.ToList();
+            data.titleShown = Chosen?.Id ?? "";
+            data.badgesShown = badges.ToList();
+        }
+
+        public void Restore(SaveData data)
+        {
+            earned.Clear();
+            badges.Clear();
+            caughtUp = false;
+            if (data?.titlesEarned != null) foreach (string id in data.titlesEarned) if (catalog.Find(id) != null) earned.Add(id);
+            Chosen = IsEarned(data?.titleShown) ? catalog.Find(data.titleShown) : null;
+            if (data?.badgesShown != null)
+                foreach (string id in data.badgesShown) if (IsEarned(id) && badges.Count < TitleCatalog.MostBadges && !badges.Contains(id)) badges.Add(id);
+            Shown = TitleCatalog.Write(Chosen?.Id, badges);
+        }
+    }
+}

@@ -124,7 +124,7 @@ namespace Pachari.UI
                 row.Root.EnableInClassList("raid-card--won", session.Combat.DefeatedCount(row.Dungeon.Dungeon.Id) > 0);
             }
             dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
-            dungeonText.text = "The enemies have their full health for each of you, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing.";
+            dungeonText.text = "The enemies have their full health for each of you, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing, and the others hit harder to do your part too.";
             RefreshWaves(dungeon);
             var chest = dungeon.Dungeon.Chest;
             Show(chestLine, chest != null);
@@ -167,9 +167,9 @@ namespace Pachari.UI
                 string id = m.Key.ToString();
                 bool ready = line.ready.Contains(id);
                 string cannot = line.cannot.Find(c => c.player == id)?.why;
-                return (name: m.Value, text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
+                return (name: Titled(m.Value, id), text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
             }).ToList();
-            if (rows.Count == 0) rows.Add((session.ProfileName, "Alone in the camp", false));
+            if (rows.Count == 0) rows.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
             for (int i = 0; i < dungeonPlayers.Count; i++)
             {
                 Show(dungeonPlayers[i].Root, i < rows.Count);
