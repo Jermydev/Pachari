@@ -176,6 +176,7 @@ namespace Pachari.UI
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
+            if (item.IsAmmo) AddEquipmentTooltipStat("Ammo damage", $"+{item.AmmoDamagePercent}%");
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
             if (item.IsCrossbow)
             {
@@ -274,6 +275,8 @@ namespace Pachari.UI
                 lines.Add("Fishing rod: equip it in Fishing to fish every spot that needs this rod or an older one.");
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
+            else if (item.IsAmmo)
+                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it, one per shot, for {item.AmmoDamagePercent}% more damage. Without it the weapon still works at normal strength.");
             else if (item.IsCrossbow)
                 lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)

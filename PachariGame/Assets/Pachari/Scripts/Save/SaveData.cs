@@ -42,6 +42,11 @@ namespace Pachari.Save
         public float campGoalBonusSeconds;
         public System.Collections.Generic.List<CampGoalEntry> campGoals = new();
         public System.Collections.Generic.List<CampGoalHelperEntry> campGoalHelpers = new();
+        // The area or dungeon fight that was running, so it can carry on while the game is closed. Empty style: none.
+        public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
+        public int fightWave, fightEnemiesLeft, fightHealth;
+        // Styles set to the guarding stance.
+        public System.Collections.Generic.List<string> guardedStyles = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

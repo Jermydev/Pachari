@@ -18,18 +18,19 @@ MonoBehaviour:
   description: 
   baseValue: 1
   icon: {fileID: 2800000, guid: 76bae9bf52bb73f46a756ef649263a9c, type: 3}
-  equipmentSkillId: 
-  equipmentSlot: 0
+  equipmentSkillId: ranged
+  equipmentSlot: 11
   skillXpBonusPercent: 0
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
-  requiredSkillLevel: 1
+  requiredSkillLevel: 5
   toolTier: 0
   biteSeconds: 0
   baitJunkPercent: 0
   baitBigFishPercent: 0
   baitRarePercent: 0
   baitBitePercent: 0
+  ammoDamagePercent: 10
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

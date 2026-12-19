@@ -92,6 +92,9 @@ namespace Pachari.Game
             };
             Combat.EnemyDefeated += enemy => Quests.RecordEnemyDefeat(enemy, Combat.ActiveSkillId);
         }
+        public const string StarterPotionId = "tiny_health_potion";
+        public const int StarterPotionCount = 25;
+
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
             var session = new GameSession(slot, profileName, nowUtc, database);
@@ -100,6 +103,10 @@ namespace Pachari.Game
             if (starterCrop?.SeedItem != null) session.Inventory.Add(starterCrop.SeedItem.Id, 10);
             var potatoCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "potato");
             if (potatoCrop?.SeedItem != null) session.Inventory.Add(potatoCrop.SeedItem.Id, 5);
+            // Some healing to start with, already in the potion slot, so the first fights are not a one-way trip.
+            var starterPotion = database?.FindItem(StarterPotionId);
+            if (starterPotion != null && session.Inventory.Add(starterPotion.Id, StarterPotionCount))
+                session.Equipment.TryEquip("combat", EquipmentSlot.Potion, starterPotion, session.Inventory);
             return session;
         }
 
@@ -158,7 +165,7 @@ namespace Pachari.Game
                         session.AddGold(RetiredItems.ValueOf(itemId));
                         continue;
                     }
-                    if (entry.slot == EquipmentSlot.Potion) continue;
+                    if (entry.slot == EquipmentSlot.Potion || entry.slot == EquipmentSlot.Bait || entry.slot == EquipmentSlot.Ammo) continue; // a pick of which stack to use, not an item
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.
                     if (item != null && item.Fits(owner, entry.slot))
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
@@ -174,6 +181,8 @@ namespace Pachari.Game
             }
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
+            // An area or dungeon fight carries on from where it stopped.
+            session.Combat.RestoreFight(data);
             return session;
         }
 
@@ -444,6 +453,7 @@ namespace Pachari.Game
                 data.activeSkillEventDamageBonusPercent = SkillEvents.Current.DamageBonusPercent;
             }
             Goals.Save(data);
+            Combat.SaveFight(data);
             return data;
         }
     }

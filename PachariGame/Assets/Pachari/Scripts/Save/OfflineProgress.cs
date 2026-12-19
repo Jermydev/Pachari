@@ -20,6 +20,43 @@ namespace Pachari.Save
         ToolMissing,
     }
 
+    /// <summary>Why the fight that carried on while the player was away stopped.</summary>
+    public enum CombatAwayStop
+    {
+        /// <summary>It lasted all the time that counts, and the fight carries on.</summary>
+        StillFighting,
+        /// <summary>The player fell. Nothing was lost; the fight can be started again.</summary>
+        Defeated,
+        /// <summary>Loot was waiting and the bank had no free slot.</summary>
+        BankFull,
+        /// <summary>The last wave fell and the chest was handed over. Dungeons are not repeated while away.</summary>
+        DungeonCleared,
+        /// <summary>Something else ended it, such as the weapon no longer being equipped.</summary>
+        Stopped,
+    }
+
+    /// <summary>What an area or dungeon fight did while the player was away.</summary>
+    public class CombatAwayReport
+    {
+        public string Style, Location, EnemyName;
+        public bool IsDungeon;
+        public int Kills;
+        public long StyleXp, DefenceXp, Gold;
+        public int StyleLevelBefore, StyleLevelAfter;
+        public double SecondsFought;
+        public CombatAwayStop Stop;
+        public (ItemDefinition item, long quantity) PotionsUsed, AmmoUsed;
+        public readonly List<(ItemDefinition item, long quantity)> Loot = new();
+
+        public void AddLoot(ItemDefinition item, long quantity)
+        {
+            if (item == null || quantity <= 0) return;
+            for (int i = 0; i < Loot.Count; i++)
+                if (Loot[i].item == item) { Loot[i] = (item, Loot[i].quantity + quantity); return; }
+            Loot.Add((item, quantity));
+        }
+    }
+
     /// <summary>What happened while the player was away, for the welcome-back summary.</summary>
     public class OfflineReport
     {
@@ -36,6 +73,8 @@ namespace Pachari.Save
         /// <summary>The action stopped because the bank had no slot for its item.</summary>
         public bool BankFull => StopReason == OfflineStopReason.BankFull;
         public SkillAction Action;
+        /// <summary>The area or dungeon fight that carried on while away, if one was running.</summary>
+        public CombatAwayReport Fight;
         public int Completions;
         public long XpGained;
         public long ItemsGained;
@@ -67,7 +106,7 @@ namespace Pachari.Save
         public static readonly TimeSpan MaxOfflineTime = TimeSpan.FromHours(MaxOfflineHours);
 
         public static OfflineReport Apply(ActionRunner runner, PlayerSkills skills, Inventory inventory,
-            DateTime lastSavedUtc, DateTime nowUtc)
+            DateTime lastSavedUtc, DateTime nowUtc, Pachari.Game.CombatManager combat = null)
         {
             var away = nowUtc - lastSavedUtc;
             // A clock moved backwards gives nothing rather than a negative time.
@@ -81,6 +120,8 @@ namespace Pachari.Save
                 WasCapped = away > MaxOfflineTime,
                 Action = runner.Current,
             };
+            // A running fight is played out by the real combat rules; an action and a fight never run together.
+            if (combat != null && combat.IsActive) report.Fight = combat.SimulateAway(applied.TotalSeconds);
             if (runner.Current == null) return report;
 
             var action = runner.Current;

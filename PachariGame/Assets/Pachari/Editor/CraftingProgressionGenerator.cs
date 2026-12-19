@@ -87,7 +87,7 @@ namespace Pachari.Editor
         private static readonly (int level, int power)[] SwordCurve =
         {
             (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
-            (72, 29), (80, 32), (88, 35), (92, 38), (95, 44),
+            (72, 29), (80, 32), (88, 35), (92, 38), (95, 41),
         };
 
         private static int SwordPower(int level)
@@ -274,6 +274,9 @@ namespace Pachari.Editor
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
                 var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
+                // Real ammo goes in the ranger's Ammo slot: about 10 percent more damage at the first tier, 15 at the last.
+                ammo.EditorSetAmmo(bolt ? BoltLevel(tier.level) : tier.level, 10 + (i + 1) / 2);
+                EditorUtility.SetDirty(ammo);
                 var recipe = new List<RecipeIngredient>
                 {
                     need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", top ? 4 : 2),
@@ -434,7 +437,8 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, 32, 0, 300);
+                // The spear matches the Worldheart sword (41) closely; it used to be 32 against 44.
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 39 : 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
