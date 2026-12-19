@@ -47,6 +47,8 @@ namespace Pachari.UI
         private static readonly System.Collections.Generic.Dictionary<(Texture2D, int), Texture2D> WinglessCache = new();
         private int lookCharacter = -1;
         private bool lookBehind;
+        /// <summary>The figure wears an outfit, not only a dye.</summary>
+        public bool IsDressed => lookShown.Length > 0;
 
         /// <summary>Puts an outfit (a painted picture, placed by LookArt) and a dye (only the cloth is painted, see FigureDye) on the figure.</summary>
         /// <param name="look">The look as text, see Wardrobe.Look.</param>

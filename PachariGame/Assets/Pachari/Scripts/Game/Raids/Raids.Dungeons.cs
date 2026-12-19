@@ -34,7 +34,7 @@ namespace Pachari.Game
         private readonly Dictionary<ulong, string> dungeonCannot = new();
         private string chosenDungeon;
         // This player.
-        private string toldDungeon = "";
+        private (string id, bool ready, string style, string why) toldDungeon;
         private float sinceDungeonLook;
         private int restedWaves, unheardDungeon;
 
@@ -80,8 +80,9 @@ namespace Pachari.Game
         {
             if (dungeon?.Dungeon == null) return "There is no such dungeon.";
             if (!InCamp) return "Going together needs 2 to 4 players in the camp. Alone you enter from the combat page.";
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (Fighter != null) return "You are in a fight.";
-            if (session.Tower.IsRunning) return "You are in the Endless Tower. Leave it first.";
+            if (session.Tower.IsRunning) return InTheTower;
             if (IsTrading?.Invoke() == true) return "You have a trade open. Finish it first.";
             return session.Combat.WhyNotDungeon(dungeon.Dungeon, Style);
         }
@@ -91,6 +92,7 @@ namespace Pachari.Game
             if (value == IsReadyForDungeon) return true;
             if (value && WhyNotDungeon(ChosenDungeon).Length > 0) return false;
             IsReadyForDungeon = value;
+            if (value) asked.Add(ChosenDungeon.Id);
             TellDungeon();
             Changed?.Invoke();
             return true;
@@ -98,7 +100,9 @@ namespace Pachari.Game
 
         private void TellDungeon()
         {
+            // While the versions are being compared nobody can start anyway, so what was said before stays as it is.
             if (!InCamp || ChosenDungeon == null) return;
+            if (ClosedReason.Length > 0) { toldDungeon = default; return; } // said again afterwards
             string why = WhyNotDungeon(ChosenDungeon);
             // Without the reason they can't enter anyway, so nobody waits for them.
             if (why.Length > 0) IsReadyForDungeon = false;
@@ -110,14 +114,14 @@ namespace Pachari.Game
             }, HearDungeon);
         }
 
-        private string DungeonAnswer(string why) => $"{ChosenDungeon.Id}|{IsReadyForDungeon}|{Style}|{why}";
+        private (string, bool, string, string) DungeonAnswer(string why) => (ChosenDungeon.Id, IsReadyForDungeon, Style, why);
 
         // Looks now and then whether the answer is still true: a level, a map, other gear, a trade that was opened.
         private void TickDungeon(float deltaSeconds)
         {
             if ((sinceDungeonLook += deltaSeconds) < LookSeconds) return;
             sinceDungeonLook = 0;
-            if (!InCamp || ChosenDungeon == null || string.IsNullOrEmpty(Board.camp)) return;
+            if (!InCamp || ChosenDungeon == null || string.IsNullOrEmpty(Board.camp) || ClosedReason.Length > 0) return;
             string why = WhyNotDungeon(ChosenDungeon);
             if (toldDungeon == DungeonAnswer(why)) return;
             bool was = IsReadyForDungeon;
@@ -129,7 +133,7 @@ namespace Pachari.Game
         private void ForgetDungeon()
         {
             IsReadyForDungeon = false;
-            toldDungeon = "";
+            toldDungeon = default;
         }
 
         private void HearDungeonLine(RaidDungeonLine before)
@@ -140,7 +144,7 @@ namespace Pachari.Game
             unheardDungeon = heard ? 0 : unheardDungeon + 1;
             if (unheardDungeon < 3) return;
             unheardDungeon = 0;
-            toldDungeon = "";
+            toldDungeon = default;
         }
 
         // The host --------------------------------------------------------------------------------
@@ -188,6 +192,7 @@ namespace Pachari.Game
         public string WhyNotStartDungeon()
         {
             if (!InCamp) return WhyNotDungeon(ChosenDungeon);
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (IsFightOn) return FightOnReason;
             return Board.dungeon.ready.Count < RaidCatalog.MinimumPlayers ? $"At least {RaidCatalog.MinimumPlayers} players have to be ready." : "";
         }
@@ -219,6 +224,7 @@ namespace Pachari.Game
         /// </summary>
         private float RestBetweenWaves(RaidBoss dungeon, int phase, float seconds)
         {
+            phase = Math.Clamp(phase, 0, dungeon.Phases); // the number comes from the host's game
             if (restedWaves == 0 && phase == 0) WaveRestLeft = 0; // a new dungeon
             for (; restedWaves < phase; restedWaves++)
             {

@@ -80,7 +80,9 @@ namespace Pachari.Skills
     public class EquipmentLoadout
     {
         private static readonly EquipmentSlot[] Slots = (EquipmentSlot[])Enum.GetValues(typeof(EquipmentSlot));
-        private readonly Dictionary<string, string> equipped = new();
+        // By skill and slot number. Read every frame, so a key must not cost a new string.
+        private readonly Dictionary<(string skillId, int slot), string> equipped = new();
+        [NonSerialized] private HashSet<string> wornIds; // made when asked for, cleared when gear changes
         // Bonus totals per skill, read every frame by the action progress bar. Cleared when gear changes.
         private readonly Dictionary<string, (int xp, int speed, int yield)> bonusCache = new();
         [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
@@ -99,11 +101,16 @@ namespace Pachari.Skills
         {
             bonusCache.Clear();
             armourSets.Clear();
+            wornIds = null;
         }
+
+        /// <summary>True if this item is in any slot of any skill.</summary>
+        public bool Wears(string itemId) => itemId != null && (wornIds ??= new HashSet<string>(equipped.Values)).Contains(itemId);
+
         public event Action<string> Changed;
 
-        private static string Key(string skillId, EquipmentSlot slot) =>
-            $"{(skillId == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : skillId)}:{(int)slot}";
+        private static (string, int) Key(string skillId, EquipmentSlot slot) =>
+            (skillId == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : skillId ?? "", (int)slot);
         public string GetItemId(string skillId, EquipmentSlot slot) =>
             equipped.TryGetValue(Key(skillId, slot), out var id) ? id : null;
 
@@ -112,11 +119,8 @@ namespace Pachari.Skills
             get
             {
                 foreach (var pair in equipped)
-                {
-                    int split = pair.Key.LastIndexOf(':');
-                    if (split <= 0 || !int.TryParse(pair.Key.Substring(split + 1), out int slot)) continue;
-                    yield return new EquipmentEntry { skillId = pair.Key.Substring(0, split), slot = (EquipmentSlot)slot, itemId = pair.Value };
-                }
+                    if (pair.Key.skillId.Length > 0)
+                        yield return new EquipmentEntry { skillId = pair.Key.skillId, slot = (EquipmentSlot)pair.Key.slot, itemId = pair.Value };
             }
         }
 
@@ -126,7 +130,7 @@ namespace Pachari.Skills
             bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait || slot == EquipmentSlot.Ammo;
             bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
             if (!fits || skillLevel < item.RequiredSkillLevel || inventory == null || inventory.Count(item.Id) < 1) return false;
-            string key = Key(skillId, slot);
+            var key = Key(skillId, slot);
             string old = GetItemId(skillId, slot);
             if (old == item.Id) return true;
             // A potion, bait or ammo slot selects which stack to use; it doesn't take one from that stack.
@@ -141,7 +145,7 @@ namespace Pachari.Skills
             if (!inventory.TryRemove(item.Id, 1)) return false;
             if (!string.IsNullOrEmpty(old) && !inventory.AddSilently(old, 1))
             {
-                inventory.AddSilently(item.Id, 1);
+                inventory.PutBack(item.Id, 1);
                 return false;
             }
             equipped[key] = item.Id;
@@ -160,7 +164,7 @@ namespace Pachari.Skills
             void Count(string id, int change) { if (!string.IsNullOrEmpty(id)) toBank[id] = (toBank.TryGetValue(id, out long now) ? now : 0) + change; }
             foreach (var (owner, slot, itemId) in changes)
             {
-                string key = Key(owner, slot);
+                var key = Key(owner, slot);
                 // A potion, bait or ammo slot only names the stack to use.
                 if (slot != EquipmentSlot.Potion && slot != EquipmentSlot.Bait && slot != EquipmentSlot.Ammo) { Count(GetItemId(owner, slot), 1); Count(itemId, -1); }
                 if (string.IsNullOrEmpty(itemId)) equipped.Remove(key); else equipped[key] = itemId;
@@ -179,7 +183,7 @@ namespace Pachari.Skills
 
         public bool Unequip(string skillId, EquipmentSlot slot, Inventory inventory)
         {
-            string key = Key(skillId, slot);
+            var key = Key(skillId, slot);
             if (!equipped.TryGetValue(key, out var old)) return true;
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
             bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait || slot == EquipmentSlot.Ammo;

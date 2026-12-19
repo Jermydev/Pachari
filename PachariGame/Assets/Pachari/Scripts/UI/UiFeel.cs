@@ -352,6 +352,7 @@ namespace Pachari.UI
         {
             (visible, visibleBefore) = (visibleBefore, visible);
             visible.Clear();
+            opensByClass.RemoveWhere(element => element.panel == null); // gone from the screen for good
             int windows = 0;
             bool opened = false;
             for (int i = 0; i < stages.Count; i++)

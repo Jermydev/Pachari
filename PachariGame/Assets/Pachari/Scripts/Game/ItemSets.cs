@@ -160,18 +160,25 @@ namespace Pachari.Game
 
         /// <summary>True for an item found at any time, or held or worn now (an old profile may not have it noted).</summary>
         public bool Has(string itemId) =>
-            session.Statistics.HasFound(itemId) || session.Inventory.Count(itemId) > 0 || session.Equipment.All.Any(e => e.itemId == itemId);
+            session.Statistics.HasFound(itemId) || session.Inventory.Count(itemId) > 0 || session.Equipment.Wears(itemId);
+
+        // Asked every second for every unfinished set, so plain loops: nothing here may make garbage.
+        private bool IsComplete(ItemSet set)
+        {
+            for (int i = 0; i < set.ItemIds.Count; i++) if (!Has(set.ItemIds[i])) return false;
+            return true;
+        }
 
         public int FoundIn(ItemSet set) => set.ItemIds.Count(Has);
 
         public void Check()
         {
-            var fresh = new List<ItemSet>();
-            foreach (var set in All)
-                if (!done.Contains(set.Id) && set.ItemIds.All(Has)) fresh.Add(set);
+            List<ItemSet> fresh = null;
+            for (int i = 0; i < All.Count; i++)
+                if (!done.Contains(All[i].Id) && IsComplete(All[i])) (fresh ??= new List<ItemSet>()).Add(All[i]);
             bool quiet = !caughtUp;
             caughtUp = true;
-            if (fresh.Count == 0) return;
+            if (fresh == null) return;
             long gold = 0;
             foreach (var set in fresh)
             {

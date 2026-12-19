@@ -35,6 +35,9 @@ namespace Pachari.Game
         private double xpPerDamage;
         private string style;
         private int noticedWeekend, settledFight, leftFight, unheardReady;
+        // The bosses, dungeons or giant this profile itself said it wants to fight in this camp. The board only knows the
+        // player, who may have opened another profile since: that one is not in the fight.
+        private readonly HashSet<string> asked = new(StringComparer.Ordinal);
         private double sinceBoard, giantXp;
         private readonly List<RaidHeldGift> heldGifts = new();
         private bool gearChanged;
@@ -90,6 +93,8 @@ namespace Pachari.Game
         // Only a matter between several players: alone nobody can have another version.
         private string ClosedReason => InCamp ? WhyClosed?.Invoke() ?? "" : "";
         public event Action<RaidResult> FightEnded;
+        /// <summary>As the host: a fight is over and the board says how. Everyone has to hear it at once, in case the host goes.</summary>
+        public event Action FightOver;
         /// <summary>A line for the player: a gift arrived, the host said no.</summary>
         public event Action<string> Told;
 
@@ -123,6 +128,7 @@ namespace Pachari.Game
             {
                 if (wasGiving) Told?.Invoke("The camp closed before it answered. The supplies you gave are held until you meet again.");
                 IsReady = false;
+                asked.Clear();
                 ForgetDungeon();
                 // As a guest the fight went with the host: no reward, no loss.
                 if (Fighter != null && battle == null) CutShort("The camp has closed, so the fight is over. You lost nothing.");
@@ -201,6 +207,7 @@ namespace Pachari.Game
         }
 
         private const string NeedsCompany = "Raids need 2 to 4 players in the camp. Nobody can beat these bosses alone.";
+        private const string InTheTower = "You are in the Endless Tower. Leave it first.";
         private const string OnlyWeekends = "Raids are open on Saturday and Sunday.";
 
         /// <summary>Why the player can't go along to this boss now; empty when they can.</summary>
@@ -210,6 +217,7 @@ namespace Pachari.Game
             if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return OnlyWeekends;
             if (Fighter != null) return "You are in a fight.";
+            if (session.Tower.IsRunning) return InTheTower;
             return BestLevel >= boss.MinimumLevel ? ""
                 : $"You need level {boss.MinimumLevel} in Melee, Ranged or Magic. Your best is {BestLevel}.";
         }
@@ -220,6 +228,7 @@ namespace Pachari.Game
             if (value == IsReady) return true;
             if (value && WhyNotReady(Chosen).Length > 0) return false;
             IsReady = value;
+            if (value) asked.Add(Chosen.Id);
             TellReady();
             Changed?.Invoke();
             return true;
@@ -295,7 +304,8 @@ namespace Pachari.Game
             }
         }
 
-        private string ItemName(string id) => database.FindItem(id)?.DisplayName ?? id;
+        private string ItemName(string id) =>
+            (database.FindItem(id) ?? (ReplacedItems.TryGet(id, out var now) ? database.FindItem(now.id) : null))?.DisplayName ?? id;
 
         /// <summary>The supplies on their way to camps that are not here now, for the player to read; empty when there are none.</summary>
         public string HeldText => string.Join("\n", heldGifts.Where(g => DecidesHere || g.camp != Board.camp).Select(g =>
@@ -324,9 +334,9 @@ namespace Pachari.Game
         private void TickFight(float deltaSeconds)
         {
             var fight = Board.fight;
-            var boss = FindBoss(fight.boss);
-            var line = fight.id != 0 && boss != null ? fight.Find(LocalKey) : null;
-            if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp
+            var boss = fight.id != 0 ? FindBoss(fight.boss) : null; // looked up only when there is a fight: this runs every frame
+            var line = boss != null ? fight.Find(LocalKey) : null;
+            if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp && asked.Contains(boss.Id)
                 && fight.id != settledFight && fight.id != leftFight)
             {
                 Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null);
@@ -369,7 +379,19 @@ namespace Pachari.Game
                     RaidCatalog.BlowStrength(boss, fight.Temper, elapsed, fight.fighters.Count)));
                 if (boss.IsGiant && fight.counting && Fighter.Damage > before) GiantHit(Fighter.Damage - before);
             }
-            if (battle != null) battle.Hear(localId, Report());
+            if (battle == null) return;
+            battle.Hear(localId, Report());
+            if (battle.State != RaidState.Running) EndFight();
+        }
+
+        /// <summary>
+        /// The board says that the player's fight is over: they get what it came to now, not with the next frame. The camp may
+        /// be closed by then, and that would end the fight with nothing.
+        /// </summary>
+        private void SettleIfOver()
+        {
+            var fight = Board.fight;
+            if (Fighter != null && fight.id == Fighter.FightId && fight.State != RaidState.Running && fight.Find(LocalKey) is { } line) Settle(fight, line);
         }
 
         /// <summary>Seconds since the first blow of the fight on the board; below zero while everyone gets in place.</summary>
@@ -389,6 +411,7 @@ namespace Pachari.Game
             var report = Report();
             report.left = true;
             Tell("hit", report, HearReport);
+            if (Fighter == null) return; // the last one standing: that was the end of it
             if (Fighter.Boss.IsGiant)
             {
                 leftFight = Fighter.FightId;
@@ -483,6 +506,7 @@ namespace Pachari.Game
             if (WhyNotGiant().Length > 0) return false;
             SetReady(false);
             leftFight = 0;
+            asked.Add(RaidCatalog.Giant.Id);
             Tell("giant", Card(RaidCatalog.Giant.Id, true), HearGiant);
             TickFight(0);
             return true;
@@ -548,14 +572,14 @@ namespace Pachari.Game
         {
             if (!CanMake(gearId)) return false;
             string shard = RaidCatalog.ForGear(gearId).ShardId;
-            // The last shards free their own slot.
-            if (session.Inventory.Count(shard) > RaidCatalog.ShardsForGear && !session.Inventory.CanAdd(gearId))
+            // First the shards: the last ones free their own slot.
+            if (!session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear)) return false;
+            if (!session.Inventory.Add(gearId, 1))
             {
+                session.Inventory.PutBack(shard, RaidCatalog.ShardsForGear);
                 Told?.Invoke("Your bank is full. Free a slot first.");
                 return false;
             }
-            session.Inventory.TryRemove(shard, RaidCatalog.ShardsForGear);
-            session.Inventory.Add(gearId, 1);
             Changed?.Invoke();
             return true;
         }
@@ -571,6 +595,7 @@ namespace Pachari.Game
             if (board.dungeon?.ready == null || board.dungeon.cannot == null) board.dungeon = new RaidDungeonLine();
             Board = board;
             sinceBoard = 0;
+            SettleIfOver();
             HearDungeonLine(dungeonBefore);
             // The host doesn't know: tell it again.
             bool heard = !IsReady || board.ready.Contains(LocalKey);
@@ -596,8 +621,10 @@ namespace Pachari.Game
             noticedWeekend = data.raidNoticedWeekend;
             foughtGiants.AddRange((data.raidFoughtGiants ?? new()).Where(g => g != null));
             foreach (var held in data.raidHeldGifts ?? new())
-                if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && database.FindItem(held.item) != null)
+                if (held != null && held.count > 0 && !string.IsNullOrEmpty(held.camp) && !string.IsNullOrEmpty(held.item))
                 {
+                    // An item that was renamed or retired meanwhile keeps its old name here: the host may have answered for that
+                    // one. What comes back goes through the trade vault, which knows what it is now.
                     held.wait ??= new HeldWait();
                     held.sinceAsked = float.MaxValue;
                     heldGifts.Add(held);

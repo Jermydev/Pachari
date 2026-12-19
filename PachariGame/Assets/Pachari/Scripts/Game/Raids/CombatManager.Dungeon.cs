@@ -20,8 +20,17 @@ namespace Pachari.Game
             string style = ValidStyle(styleId);
             if (!CanEnter(dungeon.RecommendedLevel, style)) return $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}.";
             if (Gate(dungeon.Id) is { Length: > 0 } gate) return gate;
-            if (!FlushPendingLoot()) return "Free a bank slot to collect your pending combat loot first.";
+            if (!PendingLootFits()) return "Free a bank slot to collect your pending combat loot first.";
             return HasRequiredWeapon(style) ? "" : $"Equip a {style} weapon in its tool slot before entering this way.";
+        }
+
+        // Only looks: asking why not must not move anything.
+        private bool PendingLootFits()
+        {
+            if (pendingLoot.Count == 0) return true;
+            var kinds = new HashSet<string>();
+            foreach (var loot in pendingLoot) if (inventory.NeedsNewSlot(loot.item.Id)) kinds.Add(loot.item.Id);
+            return kinds.Count == 0 || inventory.UsedSlots + kinds.Count <= inventory.Capacity;
         }
 
         /// <summary>The gold for defeating this enemy.</summary>

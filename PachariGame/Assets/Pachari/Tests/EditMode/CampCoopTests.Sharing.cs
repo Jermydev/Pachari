@@ -346,7 +346,7 @@ namespace Pachari.Tests
             var data = new SaveData();
             vault.Save(data);
             var again = Fresh().Trade;
-            again.Restore(data, null);
+            again.Restore(data);
             Assert.AreEqual(401, long.Parse(again.NewTradeId().Split('-')[1]) - 1, "numbers go on");
         }
 
