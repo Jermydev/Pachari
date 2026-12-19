@@ -1,0 +1,11 @@
+PLACEHOLDER SOUNDS
+
+The sounds in PlaceholderCues.cs are TEMPORARY. They are simple tones made by code when the game starts
+(no wav files): rare drop, quest done, coins (buying and selling), hit, block, falling, plot harvested and
+error click. Level up uses the recorded clip that was already in Resources/Sfx.
+
+They use the "UI sounds" volume and mute in Settings, never play faster than about 8 a second, and share
+the four sound voices, so only a few can be heard together.
+
+To replace one: put a recorded clip named cue_<name>_1 (for example cue_hit_1.wav, cue_raredrop_1.wav) in
+Resources/Sfx. A recorded clip with the same name is used instead of the made one.

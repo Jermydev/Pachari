@@ -92,7 +92,8 @@ namespace Pachari.Game
                 index = index,
                 cropId = crop.Id,
                 nextHarvestUtcTicks = nowUtc.ToUniversalTime().Ticks + growthTicks,
-                growthDurationTicks = growthTicks
+                growthDurationTicks = growthTicks,
+                noReplant = plots[index].noReplant
             };
             Changed?.Invoke();
             return true;
@@ -136,10 +137,34 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary>Whether the plot plants its crop again by itself after a harvest, while there are seeds. On unless switched off.</summary>
+        public bool ReplantOn(int index) => index >= 0 && index < plots.Count && !plots[index].noReplant;
+
+        public void SetReplant(int index, bool on)
+        {
+            if (index < 0 || index >= plots.Count || plots[index].noReplant == !on) return;
+            var plot = plots[index];
+            plot.noReplant = !on;
+            plots[index] = plot;
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Where the crop chooser starts: the crop of the highest level the player
+        /// has seeds for, or the first one when there are no seeds at all.
+        /// </summary>
+        public static int BestCropIndex(IReadOnlyList<FarmingCropDefinition> crops, Func<FarmingCropDefinition, long> seedsOf)
+        {
+            int best = 0, bestLevel = -1;
+            for (int i = 0; i < crops.Count; i++)
+                if (crops[i].RequiredLevel > bestLevel && seedsOf(crops[i]) > 0) { best = i; bestLevel = crops[i].RequiredLevel; }
+            return best;
+        }
+
         public bool ClearPlot(int index)
         {
             if (index < 0 || index >= plots.Count || string.IsNullOrEmpty(plots[index].cropId)) return false;
-            plots[index] = new FarmingPlotEntry { index = index };
+            plots[index] = new FarmingPlotEntry { index = index, noReplant = plots[index].noReplant };
             Changed?.Invoke();
             return true;
         }
@@ -160,25 +185,52 @@ namespace Pachari.Game
                     continue;
 
                 long durationTicks = Math.Max(TimeSpan.TicksPerMinute, plot.growthDurationTicks > 0 ? plot.growthDurationTicks : TimeSpan.FromHours(crop.GrowthHours).Ticks);
-                long cycles = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
+                long due = (nowTicks - plot.nextHarvestUtcTicks) / durationTicks + 1;
+                long cycles = due;
+                long seedsUsed = 0;
+                bool keepGrowing = true;
+                long seedReturn = Math.Max(0, crop.SeedReturn);
+                if (plot.noReplant)
+                {
+                    // The switch is off: this harvest is the last one and the plot is left empty.
+                    cycles = 1;
+                    keepGrowing = false;
+                }
+                else if (seedReturn == 0)
+                {
+                    // No seed comes back, so each new round needs one from the bank.
+                    long have = inventory.Count(crop.SeedItem.Id);
+                    cycles = Math.Min(due, 1 + have);
+                    seedsUsed = Math.Min(cycles, have);
+                    keepGrowing = seedsUsed == cycles;
+                }
+                else seedsUsed = cycles; // the seed that comes back is planted again
                 int yieldPercent = Math.Clamp((equipment?.YieldBonusPercent("farming", database) ?? 0) +
                     (extraYieldBonus?.Invoke("farming") ?? 0), 0, 100);
                 long baseProduce = Math.Max(1, crop.HarvestQuantity) * cycles;
                 long produceAmount = baseProduce + baseProduce * yieldPercent / 100;
-                long seedAmount = Math.Max(0, crop.SeedReturn) * cycles;
-                if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount))
+                long seedAmount = seedReturn * cycles;
+                if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
                     continue; // Leave it ready so it automatically resumes when bank space is available.
 
                 inventory.Add(crop.ProduceItem.Id, produceAmount);
                 Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
-                bool seedsReturned = seedAmount > 0 && inventory.Add(crop.SeedItem.Id, seedAmount);
-                HarvestCompleted?.Invoke(crop, cycles, seedsReturned);
+                // Seeds back, less the ones planted again; only the difference moves.
+                long seedChange = seedAmount - seedsUsed;
+                if (seedChange > 0) inventory.Add(crop.SeedItem.Id, seedChange);
+                else if (seedChange < 0) inventory.TryRemove(crop.SeedItem.Id, -seedChange);
+                // A seed that came back and was planted again at once still came back.
+                HarvestCompleted?.Invoke(crop, cycles, seedAmount > 0);
                 int xpPercent = Math.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
                     ((rewardXpBonus ?? extraXpBonus)?.Invoke("farming") ?? 0), 0, 100);
                 long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);
                 skills.AddXp("farming", boostedXp);
-                plot.nextHarvestUtcTicks += durationTicks * cycles;
-                plots[i] = plot;
+                if (keepGrowing)
+                {
+                    plot.nextHarvestUtcTicks += durationTicks * due;
+                    plots[i] = plot;
+                }
+                else plots[i] = new FarmingPlotEntry { index = i, noReplant = plot.noReplant };
                 changed = true;
             }
             if (changed) Changed?.Invoke();

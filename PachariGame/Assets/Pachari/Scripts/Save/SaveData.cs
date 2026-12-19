@@ -33,6 +33,12 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
         // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
+        // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
+        public System.Collections.Generic.List<string> lockedItemIds = new();
+        public System.Collections.Generic.List<string> autoSellItemIds = new();
+        // Beginner tips: on for new profiles only, and which tip is next. Missing in older saves: off.
+        public bool guideOn;
+        public int guideStep;
         // A surge uses remaining time so it continues naturally across a save/load boundary.
         public string activeSkillEventId;
         public float activeSkillEventRemainingSeconds;
@@ -86,7 +92,7 @@ namespace Pachari.Save
     [Serializable] public struct ItemCountEntry { public string id; public long count; }
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
-    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; }
+    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; }
     [Serializable] public struct BountyEntry
     {
         public string kind, targetId, rewardItemId;

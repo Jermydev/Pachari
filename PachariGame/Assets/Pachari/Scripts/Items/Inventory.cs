@@ -39,9 +39,25 @@ namespace Pachari.Items
         public long Count(string itemId) =>
             itemId != null && counts.TryGetValue(itemId, out var n) ? n : 0;
 
-        /// <summary>True if the item already has a slot or there is a free slot for it.</summary>
+        /// <summary>Locks and "sell automatically" marks, kept with the bank so every part of the game sees them.</summary>
+        public ItemMarks Marks { get; } = new();
+
+        /// <summary>True if the player locked this item: nothing may sell, trade or donate it.</summary>
+        public bool IsLocked(string itemId) => Marks.IsLocked(itemId);
+
+        /// <summary>Set by the session: true when new arrivals of this item would be turned into gold.</summary>
+        public Func<string, bool> SellsOnArrival { get; set; }
+
+        /// <summary>Set by the session: sells an arrival at once and returns true, or false to bank it.</summary>
+        public Func<string, long, bool> ArrivalHandler { get; set; }
+
+        /// <summary>True if the item already has a slot or there is a free slot for it (or it will be sold on arrival).</summary>
         public bool CanAdd(string itemId) =>
-            !string.IsNullOrEmpty(itemId) && (counts.ContainsKey(itemId) || !IsFull);
+            !string.IsNullOrEmpty(itemId) && (counts.ContainsKey(itemId) || !IsFull || SellsOnArrival?.Invoke(itemId) == true);
+
+        /// <summary>True if getting this item would take a new slot.</summary>
+        public bool NeedsNewSlot(string itemId) =>
+            !string.IsNullOrEmpty(itemId) && !counts.ContainsKey(itemId) && SellsOnArrival?.Invoke(itemId) != true;
 
         /// <summary>Every item held, in slot order, for saving.</summary>
         public IEnumerable<KeyValuePair<string, long>> All
@@ -65,6 +81,8 @@ namespace Pachari.Items
         private bool AddCore(string itemId, long amount, bool notifyAsNew)
         {
             if (amount <= 0 || string.IsNullOrEmpty(itemId)) return false;
+            // Items marked "sell automatically" turn into gold on arrival. Transfers (AddSilently) are not new arrivals.
+            if (notifyAsNew && ArrivalHandler != null && ArrivalHandler(itemId, amount)) return true;
             if (!CanAdd(itemId)) return false;
             if (!counts.ContainsKey(itemId)) order.Add(itemId);
             long n = Count(itemId) + amount;

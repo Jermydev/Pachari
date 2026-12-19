@@ -50,6 +50,8 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
+        /// <summary>The beginner tips of a new profile.</summary>
+        public BeginnerGuide Guide { get; } = new();
         public long Gold { get; private set; }
         public event Action<long> GoldChanged;
         public event Action SkillMasteryChanged;
@@ -68,6 +70,8 @@ namespace Pachari.Game
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
             skillDatabase = database;
             Skills.XpChanged += OnSkillXpChanged;
+            Inventory.SellsOnArrival = ShouldSellOnArrival;
+            Inventory.ArrivalHandler = SellOnArrival;
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
@@ -119,6 +123,7 @@ namespace Pachari.Game
         public static GameSession CreateNew(int slot, string profileName, DateTime nowUtc, SkillDatabase database = null)
         {
             var session = new GameSession(slot, profileName, nowUtc, database);
+            session.Guide.Start(); // only new profiles get the beginner tips
             var farming = database?.Get("farming");
             var starterCrop = farming?.Crops.FirstOrDefault(c => c != null && c.Id == "wheat");
             if (starterCrop?.SeedItem != null) session.Inventory.Add(starterCrop.SeedItem.Id, 10);
@@ -188,6 +193,8 @@ namespace Pachari.Game
                     if (item != null && item.Fits(owner, entry.slot))
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
                 }
+            session.Inventory.Marks.Restore(data.lockedItemIds, data.autoSellItemIds);
+            session.Guide.Restore(data.guideOn, data.guideStep);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
             session.RestoreContent(data);
@@ -294,13 +301,65 @@ namespace Pachari.Game
             return skill?.Actions.FirstOrDefault(a => a != null && a.CatchesFromTool);
         }
 
+        /// <summary>The player sold something or bought something from a shop or the merchant (for a sound).</summary>
+        public event System.Action Traded;
+
         public bool SellItem(string itemId, long quantity, SkillDatabase database)
         {
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || item.BaseValue <= 0 || quantity <= 0 || Inventory.Count(itemId) < quantity) return false;
+            if (Inventory.IsLocked(itemId)) return false; // a locked item never sells
             long value = quantity > long.MaxValue / item.BaseValue ? long.MaxValue : quantity * item.BaseValue;
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            Traded?.Invoke();
+            return true;
+        }
+
+        /// <summary>True if the player locked this item. Selling, trading and donating must check it.</summary>
+        public bool IsLocked(string itemId) => Inventory.IsLocked(itemId);
+
+        // Automatic selling is off while the player is buying, so a purchase always reaches the bank.
+        private bool buying;
+
+        private bool AddBought(string itemId, long quantity)
+        {
+            buying = true;
+            try { return Inventory.CanAdd(itemId) && Inventory.Add(itemId, quantity); }
+            finally { buying = false; }
+        }
+
+        /// <summary>
+        /// Whether a new arrival of this item turns into gold: it is marked, not locked, not worn, and no quest in
+        /// progress is counting it.
+        /// </summary>
+        public bool ShouldSellOnArrival(string itemId)
+        {
+            if (buying || !Inventory.Marks.IsAutoSell(itemId) || Inventory.IsLocked(itemId)) return false;
+            var item = skillDatabase?.FindItem(itemId);
+            if (item == null || item.BaseValue <= 0) return false;
+            foreach (var worn in Equipment.All) if (worn.itemId == itemId) return false;
+            return !IsQuestTarget(itemId);
+        }
+
+        private bool IsQuestTarget(string itemId)
+        {
+            foreach (var quest in Quests.Definitions)
+            {
+                if (quest.Objective != QuestObjectiveKind.ItemProduced || quest.TargetItemId != itemId) continue;
+                var progress = Quests.GetProgress(quest.Id);
+                if (progress != null && progress.accepted && !progress.claimed && progress.progress < quest.Goal) return true;
+            }
+            return false;
+        }
+
+        private bool SellOnArrival(string itemId, long quantity)
+        {
+            if (!ShouldSellOnArrival(itemId)) return false;
+            long each = skillDatabase.FindItem(itemId).BaseValue;
+            long gold = quantity > long.MaxValue / each ? long.MaxValue : quantity * each;
+            AddGold(gold);
+            Inventory.Marks.RecordSale(itemId, quantity, gold);
             return true;
         }
 
@@ -487,9 +546,10 @@ namespace Pachari.Game
             if (offer.UnitsPerPurchase > long.MaxValue / purchaseCount || offer.GoldCost > long.MaxValue / purchaseCount) return false;
             long quantity = (long)offer.UnitsPerPurchase * purchaseCount;
             long cost = (long)offer.GoldCost * purchaseCount;
-            if (Gold < cost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
+            if (Gold < cost || !AddBought(itemId, quantity)) return false;
             Gold -= cost;
             GoldChanged?.Invoke(Gold);
+            Traded?.Invoke();
             return true;
         }
 
@@ -520,9 +580,10 @@ namespace Pachari.Game
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0) return false;
             if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId))) return false;
-            if (Gold < goldCost || !Inventory.CanAdd(itemId) || !Inventory.Add(itemId, quantity)) return false;
+            if (Gold < goldCost || !AddBought(itemId, quantity)) return false;
             Gold -= goldCost;
             GoldChanged?.Invoke(Gold);
+            Traded?.Invoke();
             return true;
         }
 
@@ -555,6 +616,10 @@ namespace Pachari.Game
             // Keep the original JSON key so existing profiles retain previously earned milestones.
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
+            data.lockedItemIds.AddRange(Inventory.Marks.LockedIds);
+            data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
+            data.guideOn = Guide.Active;
+            data.guideStep = Guide.Step;
             Goals.Save(data);
             SaveContent(data);
             Combat.SaveFight(data);

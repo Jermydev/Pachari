@@ -80,6 +80,17 @@ namespace Pachari.UI
                         : WelcomeLine($"+{quantity:N0} {itemId}", "welcome__xp"));
                 }
             }
+            if (report.AutoSold.Count > 0)
+            {
+                details.Add(WelcomeLine("SOLD AUTOMATICALLY", "welcome__heading"));
+                foreach (var (itemId, quantity) in report.AutoSold)
+                {
+                    var item = database?.FindItem(itemId);
+                    details.Add(item != null ? WelcomeItem(item, $"{quantity:N0} sold", false)
+                        : WelcomeLine($"{quantity:N0} {itemId} sold", "welcome__xp"));
+                }
+                details.Add(WelcomeLine($"+{report.AutoSoldGold:N0} gold", "welcome__xp"));
+            }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             welcomeModal.style.display = DisplayStyle.Flex;

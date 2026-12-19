@@ -20,7 +20,8 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button useFoodButton, openChestButton, sellTypedButton;
+        private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton;
+        private string autoSellArmedFor;
         private readonly VisualElement sellPanel, sellChoices;
         private readonly TextField searchField, sellAmountField;
         private readonly DropdownField sortField;
@@ -39,6 +40,7 @@ namespace Pachari.UI
             public string ItemId;
             public Image Icon;
             public Label Name, Count;
+            public VisualElement LockMark, SellMark;
         }
 
         private Inventory inventory;
@@ -90,6 +92,8 @@ namespace Pachari.UI
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
+            lockButton = MarkButton(root, "Lock", "A locked item can not be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
+            autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             sellPanel = root.Q("bank-sell-panel");
             sellChoices = root.Q("bank-sell-choices");
             sellAmountField = root.Q<TextField>("bank-sell-amount");
@@ -167,6 +171,10 @@ namespace Pachari.UI
                 view.Root.Add(view.Icon);
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);
+                view.LockMark = NewMark("bank-slot__lock", "LOCK");
+                view.SellMark = NewMark("bank-slot__autosell", "GOLD");
+                view.Root.Add(view.LockMark);
+                view.Root.Add(view.SellMark);
                 view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
                 view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index));
                 view.Root.RegisterCallback<PointerLeaveEvent>(_ =>
@@ -273,6 +281,8 @@ namespace Pachari.UI
                 view.Name.text = entry.Name;
                 view.Count.text = ShortCount(entry.Count);
                 SetIcon(view.Icon, item != null ? ImageFor(item) : null);
+                SetShown(view.LockMark, inventory.IsLocked(id));
+                SetShown(view.SellMark, inventory.Marks.IsAutoSell(id));
             }
             for (int i = matching; i < slotViews.Count; i++)
             {
@@ -284,6 +294,8 @@ namespace Pachari.UI
                 view.Name.text = "";
                 view.Count.text = "";
                 SetIcon(view.Icon, null);
+                SetShown(view.LockMark, false);
+                SetShown(view.SellMark, false);
             }
 
             slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
@@ -298,6 +310,81 @@ namespace Pachari.UI
             valueLabel.text = $"Value {totalValue:N0} gold";
             RefreshSelectedItem();
             if (hoveredIndex.HasValue) HoverSlot(hoveredIndex.Value);
+        }
+
+
+        // Lock and sell-automatically: the two marks, as small buttons under the item's details.
+        private static Button MarkButton(VisualElement root, string text, string tooltip, Action onClick)
+        {
+            var actions = root.Q(className: "bank__item-actions");
+            var button = new Button(onClick) { text = text, tooltip = tooltip };
+            button.AddToClassList("button");
+            button.AddToClassList("bank__mark-button");
+            actions?.Add(button);
+            return button;
+        }
+
+        // A small picture on a slot: a padlock drawn from two boxes, or a gold coin. Never takes clicks.
+        private static VisualElement NewMark(string className, string name)
+        {
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore, name = name };
+            mark.AddToClassList(className);
+            if (className == "bank-slot__lock")
+            {
+                var shackle = new VisualElement { pickingMode = PickingMode.Ignore };
+                shackle.AddToClassList("bank-slot__lock-shackle");
+                var body = new VisualElement { pickingMode = PickingMode.Ignore };
+                body.AddToClassList("bank-slot__lock-body");
+                mark.Add(shackle);
+                mark.Add(body);
+            }
+            else
+            {
+                var coin = new Label("$") { pickingMode = PickingMode.Ignore };
+                coin.AddToClassList("bank-slot__coin");
+                mark.Add(coin);
+            }
+            mark.style.display = DisplayStyle.None;
+            return mark;
+        }
+
+        private void ToggleLock()
+        {
+            if (inventory == null || selectedItemId == null) return;
+            inventory.Marks.SetLocked(selectedItemId, !inventory.IsLocked(selectedItemId));
+            autoSellArmedFor = null;
+            sellArmedFor = null;
+            Refresh();
+        }
+
+        private void ToggleAutoSell()
+        {
+            if (inventory == null || selectedItemId == null || inventory.IsLocked(selectedItemId)) return;
+            if (inventory.Marks.IsAutoSell(selectedItemId))
+            {
+                inventory.Marks.SetAutoSell(selectedItemId, false);
+                autoSellArmedFor = null;
+                Refresh();
+                return;
+            }
+            // The first time, the player is asked once more: it is easy to switch on by accident.
+            if (!Pachari.Game.GameSettings.AutoSellExplained && autoSellArmedFor != selectedItemId)
+            {
+                string id = selectedItemId;
+                autoSellArmedFor = id;
+                RefreshSelectedItem();
+                root.schedule.Execute(() =>
+                {
+                    if (autoSellArmedFor != id) return;
+                    autoSellArmedFor = null;
+                    if (inventory != null) RefreshSelectedItem();
+                }).StartingIn(8000);
+                return;
+            }
+            Pachari.Game.GameSettings.AutoSellExplained = true;
+            autoSellArmedFor = null;
+            inventory.Marks.SetAutoSell(selectedItemId, true);
+            Refresh();
         }
 
         private void HoverSlot(int index)
@@ -333,6 +420,7 @@ namespace Pachari.UI
                 SetIcon(itemIcon, null);
                 if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
                 sellPanel.style.display = DisplayStyle.None;
+                lockButton.style.display = autoSellButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
@@ -361,6 +449,8 @@ namespace Pachari.UI
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
             if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";
+            if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it can not be sold, traded or given away. Unlock it to sell.";
+            else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";
             itemInfo.text = info;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
             if (useFoodButton != null)
@@ -372,7 +462,9 @@ namespace Pachari.UI
                     useFoodButton.text = $"Eat · {skillName} buff";
                 }
             }
-            bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null;
+            bool locked = inventory.IsLocked(selectedItemId);
+            bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null && !locked;
+            RefreshMarkButtons(item, locked);
             sellPanel.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
             if (!canSell || sellArmedFor == null || !sellArmedFor.StartsWith(selectedItemId + ":")) sellArmedFor = null;
             if (canSell) BuildSellChoices(item, n);
@@ -433,7 +525,7 @@ namespace Pachari.UI
 
         private void Sell(long amount)
         {
-            if (inventory == null || selectedItemId == null || sellItem == null || amount < 1) return;
+            if (inventory == null || selectedItemId == null || sellItem == null || amount < 1 || inventory.IsLocked(selectedItemId)) return;
             long owned = inventory.Count(selectedItemId);
             if (amount > owned) amount = owned;
             string key = $"{selectedItemId}:{amount}";
@@ -493,6 +585,30 @@ namespace Pachari.UI
                     if (drop?.Item == item) return database.Get("melee");
             }
             return null;
+        }
+
+        private static void SetShown(VisualElement element, bool shown)
+        {
+            if (element == null) return;
+            var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (element.style.display != display) element.style.display = display;
+        }
+
+        // The two mark buttons say what they do right now, and the second asks once more the first time.
+        private void RefreshMarkButtons(ItemDefinition item, bool locked)
+        {
+            bool markable = item != null;
+            lockButton.style.display = autoSellButton.style.display = markable ? DisplayStyle.Flex : DisplayStyle.None;
+            lockButton.text = locked ? "Unlock" : "Lock";
+            lockButton.EnableInClassList("bank__mark-button--on", locked);
+            bool auto = inventory.Marks.IsAutoSell(selectedItemId);
+            // Items worth nothing have nothing to turn into.
+            autoSellButton.SetEnabled(!locked && item != null && item.BaseValue > 0);
+            autoSellButton.EnableInClassList("bank__mark-button--on", auto);
+            autoSellButton.EnableInClassList("bank__sell-button--confirm", autoSellArmedFor == selectedItemId);
+            autoSellButton.text = auto ? "Stop selling automatically"
+                : autoSellArmedFor == selectedItemId ? $"Click again: new {item.DisplayName} sell at once for {item.BaseValue:N0} gold each"
+                : "Sell automatically";
         }
 
         /// <summary>Shows the icon, or hides the element for items that have none yet.</summary>

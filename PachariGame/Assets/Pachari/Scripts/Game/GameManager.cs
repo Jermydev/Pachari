@@ -83,7 +83,11 @@ namespace Pachari.Game
 
             CloseCurrent();
             Current = GameSession.FromSave(slot, data, database);
+            Current.Inventory.Marks.TakeSales(); // only what is sold from now on belongs in the welcome summary
             var report = Current.ApplyOfflineProgress(data.LastSavedUtc, DateTime.UtcNow);
+            var (soldItems, soldGold) = Current.Inventory.Marks.TakeSales();
+            foreach (var sold in soldItems) report.AutoSold.Add((sold.Key, sold.Value));
+            report.AutoSoldGold = soldGold;
             SaveNow();
             SessionStarted?.Invoke(Current, report);
             return true;

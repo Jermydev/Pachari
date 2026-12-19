@@ -198,6 +198,7 @@ namespace Pachari.UI
             public Image ArtImage;
             public Label State;
             public Label ArtName;
+            public Toggle Replant;
             public Label GrowthCaption;
             public Label GrowthTime;
             public Label Heading;
@@ -364,6 +365,7 @@ namespace Pachari.UI
             SetUpBoardTabs(root);
             SetupSkillExpansionUi(root);
             SetupOnlineUi(root);
+            SetupComfort(root);
             SetUpNotifications(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
@@ -508,6 +510,8 @@ namespace Pachari.UI
         private void Update()
         {
             UpdatePhoneLayout();
+            TickGuide();
+            TickSmallWindow();
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle))) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
@@ -720,6 +724,7 @@ namespace Pachari.UI
             inventory.ItemAdded += OnItemAdded;
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
+            BindCues(session);
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
             runner.ResourcesChanged += OnActionResourcesChanged;
@@ -779,6 +784,7 @@ namespace Pachari.UI
             town?.Unbind();
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
+            UnbindCues();
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)

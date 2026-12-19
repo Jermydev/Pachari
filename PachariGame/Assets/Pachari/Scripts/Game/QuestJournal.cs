@@ -82,6 +82,8 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly Action<long> awardGold;
         public event Action Changed;
+        /// <summary>A contract just reached its goal (for a sound).</summary>
+        public event Action QuestCompleted;
         public string LastMessage { get; private set; } = "Follow the trail to unlock the next contract.";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
@@ -221,7 +223,11 @@ namespace Pachari.Game
             if (!progress.TryGetValue(quest.Id, out var entry) || !entry.accepted || entry.claimed || entry.progress >= quest.Goal)
                 return false;
             entry.progress = (int)Math.Min(quest.Goal, (long)entry.progress + Math.Max(0, amount));
-            if (entry.progress >= quest.Goal) LastMessage = $"Contract complete: {quest.Title}. Claim its reward from Active to file it in Completed.";
+            if (entry.progress >= quest.Goal)
+            {
+                LastMessage = $"Contract complete: {quest.Title}. Claim its reward from Active to file it in Completed.";
+                QuestCompleted?.Invoke();
+            }
             return true;
         }
 
