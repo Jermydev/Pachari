@@ -29,7 +29,6 @@ namespace Pachari.UI
             campOnlineLabel = root.Q<Label>("camp-online");
             if (campOnlineLabel != null) campOnlineLabel.enableRichText = false; // it names the host
             SetupCampGoals(root);
-            SetupCampScores(root);
             SetupCampTrade(root);
             SetupRaids(root);
             SetupTower(root);
@@ -119,9 +118,9 @@ namespace Pachari.UI
             var list = new List<CampMember>();
             foreach (var player in campLink.Players)
             {
-                string activity = SkillName(player.SkillId);
+                string activity = player.IsLocal ? "" : WorkText(player.SkillId, player.Level > 0 ? player.Level : player.SkillId == player.Style ? player.ClassLevel : 0);
                 list.Add(player.IsLocal
-                    ? LocalCampMember(player.Name, player.Seat, activity)
+                    ? LocalCampMember(player.Name, player.Seat)
                     : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title));
             }
             return list;
@@ -131,10 +130,23 @@ namespace Pachari.UI
 
         private int LocalCampLevel(string style) => currentSession?.Skills.GetLevel(style) ?? XpTable.MinLevel;
 
-        private CampMember LocalCampMember(string name, int seat, string activity = "")
+        /// <summary>What a player does, for the sign at their seat: "Mining 42". Without a number when their level is not known.</summary>
+        private string WorkText(string skillId, int level)
+        {
+            string skill = SkillName(skillId);
+            return skill.Length == 0 || level <= 0 ? skill : $"{skill} {level}";
+        }
+
+        private string LocalWorkText()
+        {
+            string id = currentSession?.ActiveSkillId;
+            return string.IsNullOrEmpty(id) ? "" : WorkText(id, currentSession.Skills.GetLevel(id));
+        }
+
+        private CampMember LocalCampMember(string name, int seat)
         {
             string style = LocalCampStyle;
-            return new CampMember(name, true, seat, activity, style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown);
+            return new CampMember(name, true, seat, LocalWorkText(), style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown);
         }
 
         private string SkillName(string skillId) =>
@@ -176,6 +188,7 @@ namespace Pachari.UI
                     row.CampTags.Add(tag);
                 }
             SetDisplay(row.CampTags, row.CampTags.childCount > 0);
+            row.CampTags.EnableInClassList("skill-row__camp--many", row.CampTags.childCount > 2);
             row.Root.EnableInClassList("skill-row--camp", row.CampTags.childCount > 0);
         }
 

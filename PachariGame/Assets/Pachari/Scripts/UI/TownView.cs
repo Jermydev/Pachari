@@ -39,6 +39,8 @@ namespace Pachari.UI
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
 
         private const float CardGap = 12f;
+        /// <summary>The part of the picture from the highest roof to the lowest wall, with their name tags.</summary>
+        private const float BuildingsHeight = 0.8f;
 
         private readonly VisualElement body;
         private readonly VisualElement info;
@@ -53,14 +55,20 @@ namespace Pachari.UI
         private float visibleTop;
         /// <summary>Half a name tag's height as a fraction of the picture's height, so a tag fits below the cropped top.</summary>
         private float tagHalf;
-        /// <summary>Width on the right the rebuild panel covers, so the card stays clear of it.</summary>
-        private float reservedRight;
+        /// <summary>Width the rebuild panel covers on one side, so the card stays clear of it.</summary>
+        private float reserved;
+        private bool reservedLeft;
 
-        public void SetReservedRight(float width)
+        public void SetReserved(float width, bool onLeft)
         {
-            reservedRight = Mathf.Max(0f, width);
+            reserved = Mathf.Max(0f, width);
+            reservedLeft = onLeft;
             RefreshInfo();
         }
+
+        /// <summary>The building stands in the right part of the picture, so its panel belongs on the left.</summary>
+        public bool IsOnRight(string id) => buildings.TryGetValue(id ?? "", out var element)
+            && element.Entry.Get(LevelOf(id)) is { } entry && (entry.X + entry.Width / 2f) / size.x > 0.58f;
 
         /// <summary>The selected building's id, or null.</summary>
         public string SelectedId { get; private set; }
@@ -320,7 +328,7 @@ namespace Pachari.UI
         }
 
         /// <summary>The building the card shows: the one under the pointer, else the selected one.</summary>
-        private string CardId => hoveredId ?? (reservedRight > 0f ? null : SelectedId);
+        private string CardId => hoveredId ?? (reserved > 0f ? null : SelectedId);
 
         private void RefreshInfo()
         {
@@ -369,7 +377,7 @@ namespace Pachari.UI
             if (id == null || !buildings.TryGetValue(id, out var element) || !element.Shown) return;
 
             Rect area = body.layout;
-            area.width = Mathf.Max(0f, area.width - reservedRight);
+            float from = CardGap + (reservedLeft ? reserved : 0f), to = area.width - CardGap - (reservedLeft ? 0f : reserved);
             Rect building = body.WorldToLocal(element.worldBound);
             float w = info.layout.width, h = info.layout.height;
             if (float.IsNaN(w) || w <= 0) w = info.resolvedStyle.width;
@@ -377,8 +385,8 @@ namespace Pachari.UI
             if (float.IsNaN(area.width) || float.IsNaN(building.x) || float.IsNaN(w)) return;
 
             float x = building.xMax + CardGap;
-            if (x + w > area.width) x = building.xMin - CardGap - w;
-            x = Mathf.Clamp(x, 0f, Mathf.Max(0f, area.width - w));
+            if (x + w > to) x = building.xMin - CardGap - w;
+            x = Mathf.Clamp(x, from, Mathf.Max(from, to - w));
             float y = Mathf.Clamp(building.center.y - h / 2f, 0f, Mathf.Max(0f, area.height - h));
 
             // Moving the card fires its geometry event again; only move it when it is really somewhere else.
@@ -389,7 +397,7 @@ namespace Pachari.UI
         /// <summary>
         /// Fills the host with the picture, keeping its aspect: the picture is scaled to cover the
         /// whole area and the overflow (forest at the edges) is cropped. Vertically most is cropped
-        /// from the top (treetops) than the bottom, where buildings sit near the edge. The buildings
+        /// from the bottom, as the roofs stand near the top edge. The buildings
         /// and outlines sit at percentages of the stage, so they scale with it. Point filtering
         /// keeps the texels crisp at any size, as on the camp screen.
         /// </summary>
@@ -398,12 +406,13 @@ namespace Pachari.UI
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            float scale = Mathf.Min(w / size.x, h / size.y);
+            // On a very wide screen covering it would cut into the buildings, so there it stops at their height.
+            float scale = Mathf.Min(CampView.CoverScale(w, h, size.x, size.y), h / (size.y * BuildingsHeight));
             float sw = size.x * scale, sh = size.y * scale;
             stage.style.width = sw;
             stage.style.height = sh;
-            // The host centres the stage (half the crop off each edge); move it up so about 75% comes off the top (treetops), keeping the inn roof and the bottom ruins.
-            float shiftY = -Mathf.Max(0f, sh - h) * 0.25f;
+            // The host centres the stage (half the crop off each edge). The roofs stand closer to the picture's edge than the lowest walls, so only a fifth comes off the top.
+            float shiftY = Mathf.Max(0f, sh - h) * 0.3f;
             stage.style.translate = new Translate(0, shiftY);
             float newTop = (Mathf.Max(0f, sh - h) / 2f - shiftY) / sh, newHalf = 14f / sh;
             if (Mathf.Abs(newTop - visibleTop) > 0.001f || Mathf.Abs(newHalf - tagHalf) > 0.001f)

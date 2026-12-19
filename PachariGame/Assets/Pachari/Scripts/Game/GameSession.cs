@@ -56,8 +56,6 @@ namespace Pachari.Game
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
         /// <summary>The latest time ever seen on the clock: daily and weekly rewards and time away count only past it.</summary>
         public ClockMark TimeMark { get; } = new();
-        /// <summary>This week's scoreboard of the camp. For fun only.</summary>
-        public CampScores Scores { get; private set; }
         /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
         public Raids Raids { get; }
         /// <summary>The Endless Tower: alone, floor after floor, for pride.</summary>

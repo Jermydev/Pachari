@@ -13,7 +13,7 @@ namespace Pachari.Editor
     {
         // Raise this when a rule below changes. Unity then imports the pictures again after the new rule has compiled; otherwise a
         // project that gets new pictures and a new rule in one update imports the pictures with the old rule and keeps them so.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
@@ -67,7 +67,6 @@ namespace Pachari.Editor
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true;
             importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
@@ -75,8 +74,10 @@ namespace Pachari.Editor
             // High quality block compression for all of them: at three times the size no difference can be seen, for a
             // quarter of the memory. It needs sides that are multiples of 4.
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-            // A wide picture is the background of a whole screen: it keeps its full size, icons and figures do not need it.
-            importer.maxTextureSize = width > height * 3 / 2 ? 2048 : Mathf.Max(width, height) > 256 ? 1024 : 256;
+            // A painting that fills the screen is never drawn much smaller, and Unity cannot compress one with mipmaps whose
+            // sides are not powers of two: without them it takes far less memory.
+            importer.mipmapEnabled = Mathf.Max(width, height) <= 1024;
+            importer.maxTextureSize = Mathf.Max(width, height) switch { > 1024 => 2048, > 256 => 1024, _ => 256 };
             importer.textureCompression = width % 4 == 0 && height % 4 == 0
                 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }

@@ -105,7 +105,7 @@ namespace Pachari.UI
         {
             if (pad.IsTyping) PlatformServices.Current.CloseKeyboard();
             // In the library, Back goes one step back; a menu over it closes first.
-            bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsShown(headerMoreMenu);
+            bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsGoalsOpen || IsShown(headerMoreMenu);
             if (!menu && pad.PressTop(b => b.text == "Back")) return;
             if (!IsShortcutBlocked() && CloseTopWindow()) return;
             if (pad.PressTop(UiFeel.IsWindowClose)) return;

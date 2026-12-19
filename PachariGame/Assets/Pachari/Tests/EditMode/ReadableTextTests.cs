@@ -12,7 +12,7 @@ namespace Pachari.Tests
         public void NoTextOnTheMainScreensIsSmallerThanFourteenPixels()
         {
             var small = new List<string>();
-            foreach (string sheet in new[] { "MainScreen.uss", "Records.uss", "Feel.uss" })
+            foreach (string sheet in new[] { "MainScreen.uss", "Records.uss", "Feel.uss", "WoodTheme.uss" })
             {
                 string uss = Regex.Replace(File.ReadAllText(Path.Combine(Application.dataPath, "Pachari/UI", sheet)), @"/\*.*?\*/", "", RegexOptions.Singleline);
                 foreach (Match rule in Regex.Matches(uss, @"([^{}]+)\{([^{}]*)\}"))

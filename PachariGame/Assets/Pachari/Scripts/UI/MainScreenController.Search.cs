@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The search box in the header and its window. EverythingSearch finds things; this opens the right page for each.</summary>
+    /// <summary>The magnifying glass in the top bar and its window. EverythingSearch finds things; this opens the right page for each.</summary>
     public partial class MainScreenController
     {
         private Button searchBox;
@@ -26,20 +26,16 @@ namespace Pachari.UI
 
         private void SetupSearch(VisualElement root)
         {
-            var name = root.Q<Label>("profile-name");
-            if (name == null) return;
+            var more = root.Q<Button>("header-more");
+            if (more == null) return;
             searchBox?.RemoveFromHierarchy();
-            searchBox = new Button(ShowSearch) { name = "header-search", text = "Search", tooltip = "Find items, recipes, monsters, quests and everything else" };
+            searchBox = new Button(ShowSearch) { name = "header-search", tooltip = "Search: find items, recipes, monsters, quests and everything else" };
+            searchBox.AddToClassList("button");
+            searchBox.AddToClassList("header-new-button");
+            searchBox.AddToClassList("header-picture-button");
             searchBox.AddToClassList("header-search");
-            // Under the profile name, where the header has room to spare.
-            if (name.parent.name != "header-name")
-            {
-                var column = new VisualElement { name = "header-name" };
-                column.AddToClassList("header-name");
-                name.parent.Insert(name.parent.IndexOf(name), column);
-                column.Add(name);
-            }
-            name.parent.Add(searchBox);
+            AddHeaderPicture(searchBox, "header-picture--search");
+            more.parent.Insert(more.parent.IndexOf(more), searchBox);
         }
 
         private void CloseSearch()

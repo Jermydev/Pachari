@@ -119,3 +119,16 @@ lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen
 ## Party screen (2)
 - war_table.png (1680 x 944, PachariGame/Assets/Pachari/Art/Party): the war table in a wooden hall, background of the Party screen. Keeps its full size (a wide "smooth" picture is imported up to 2048 px).
 - nav_party.png (256 px, PachariGame/Assets/Pachari/Resources/Pachari/Party): two swords before a banner, the Party button in the top bar. Scaled down from the 1254 px original.
+
+## Interface frames (Assets/Pachari/Art/UI, December 2026)
+Carved wood with gold edges, made from text descriptions and the theme picture the owner chose. Cut to size and, where the grain was strong, made calmer by a script.
+- button_normal, button_hover, button_pressed, button_disabled, button_primary
+- skill_row, skill_row_selected, nav_button, nav_button_selected, icon_frame, bar_track, bar_fill
+- badge, tab, tab_selected, divider, name_sign, header_bar, panel, card
+- search, nav_goals, nav_more
+- party_banner: crossed swords on a red banner, the camp's short way to raids and dungeons
+
+## Camp painting (Assets/Pachari/Art/Camp, December 2026)
+The clearing drawn twice, by moonlight and by firelight, 1672 x 940. The other layers are cut or mixed from these two by a script.
+- camp_large_moon, camp_large_light_center
+- mixed from them: camp_large_light_left, camp_large_light_right, camp_large_fire_front, camp_large_fire_front_lit

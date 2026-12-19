@@ -112,7 +112,7 @@ namespace Pachari.UI
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
-            pinButton = MarkButton(root, "Pin goal", "Show a goal for this item in the box at the top.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
+            pinButton = MarkButton(root, "Pin goal", "Show a goal for this item under Goals in the top bar.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
             sellPanel = root.Q("bank-sell-panel");
             sellChoices = root.Q("bank-sell-choices");
             sellAmountField = root.Q<TextField>("bank-sell-amount");

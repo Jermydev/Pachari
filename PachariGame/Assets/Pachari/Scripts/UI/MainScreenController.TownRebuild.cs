@@ -42,7 +42,7 @@ namespace Pachari.UI
             close.AddToClassList("button");
             close.AddToClassList("town-rebuild__close");
             head.Add(rebuildTitle);
-            rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal in the box at the top" };
+            rebuildPin = new Button(PinRebuildGoal) { tooltip = "Show this goal under Goals in the top bar" };
             rebuildPin.AddToClassList("button");
             rebuildPin.AddToClassList("goal-pin");
             head.Add(rebuildPin);
@@ -114,7 +114,7 @@ namespace Pachari.UI
             if (rebuildPanel == null || rebuildSession == null || building == null)
             {
                 if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
-                town?.SetReservedRight(0f);
+                town?.SetReserved(0f, false);
                 rebuildBuilding = null;
                 return;
             }
@@ -166,7 +166,10 @@ namespace Pachari.UI
                 row.Give.userData = (buildingId, need_);
             }
             float panelWidth = rebuildPanel.resolvedStyle.width;
-            town?.SetReservedRight((float.IsNaN(panelWidth) || panelWidth <= 0f ? 340f : panelWidth) + 16f);
+            // It lies over the picture, on the side where the building is not.
+            bool onLeft = town != null && town.IsOnRight(building.Id);
+            rebuildPanel.EnableInClassList("town-rebuild--left", onLeft);
+            town?.SetReserved((float.IsNaN(panelWidth) || panelWidth <= 0f ? 360f : panelWidth) + 16f, onLeft);
         }
 
         private readonly Dictionary<string, (string, string)> needSources = new();

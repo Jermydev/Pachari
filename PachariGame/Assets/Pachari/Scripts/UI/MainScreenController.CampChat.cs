@@ -113,6 +113,7 @@ namespace Pachari.UI
             var sync = chatLink;
             bool show = sync != null && sync.CanChat;
             SetDisplay(chatPanel, show);
+            RefreshCampTalk();
             if (!show) return;
 
             chatLog.contentContainer.Clear();

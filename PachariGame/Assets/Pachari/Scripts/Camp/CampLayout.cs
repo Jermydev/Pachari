@@ -34,6 +34,8 @@ namespace Pachari.Camp
         public float[] fire;
         public float[] fireTop;
         public Seat[] seats;
+        /// <summary>The piece of the picture the wood in front of the flame takes (left, top, width, height); none: the whole picture.</summary>
+        public float[] front;
         public Figure figure;
 
         public int Width => image != null && image.Length > 1 ? image[0] : 480;
