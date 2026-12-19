@@ -122,3 +122,9 @@ Carved wood with gold edges, made from text descriptions and the theme picture t
 - skill_row, skill_row_selected, nav_button, nav_button_selected, icon_frame, bar_track, bar_fill
 - badge, tab, tab_selected, divider, name_sign, header_bar, panel, card
 - search, nav_goals, nav_more
+- party_banner: crossed swords on a red banner, the camp's short way to raids and dungeons
+
+## Camp painting (Assets/Pachari/Art/Camp, December 2026)
+The clearing drawn twice, by moonlight and by firelight, 1672 x 940. The other layers are cut or mixed from these two by a script.
+- camp_large_moon, camp_large_light_center
+- mixed from them: camp_large_light_left, camp_large_light_right, camp_large_fire_front, camp_large_fire_front_lit

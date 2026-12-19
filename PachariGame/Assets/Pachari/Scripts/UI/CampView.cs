@@ -8,7 +8,8 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The camp screen: a pixel-art camp fire with four log seats where the players in the
-    /// lobby sit. The backdrop and figures are pre-rendered in Blender (Art/Camp/build_camp.py).
+    /// lobby sit. The picture fills the whole screen part: it is scaled until it covers it and what sticks out is cut off, never
+    /// stretched, and everything else is placed on it through camp_large_layout.json.
     /// Animated here, all from one <see cref="FireFlicker"/>: the flame, the firelight on the
     /// ground (cross-fading baked light layers) and the light and shadow on the players.
     /// Each player keeps their seat's colour and tag: P1 white, P2 blue, P3 red, P4 green.
@@ -28,8 +29,8 @@ namespace Pachari.UI
             public FireLitFigure Figure;
             public int Character = -1;
             public VisualElement Contact;
-            public Label Name;
-            /// <summary>Holds the name and the badges over (or under) it.</summary>
+            public Label Name, Level, Title, Work;
+            /// <summary>Holds the wooden sign with the name, what they are doing under it, and the badges.</summary>
             public readonly VisualElement Tag = new() { pickingMode = PickingMode.Ignore }, Badges = new() { pickingMode = PickingMode.Ignore };
             public Label Empty;
             public Label Bubble;
@@ -91,7 +92,7 @@ namespace Pachari.UI
             stage.Add(lightLeft);
             stage.Add(lightRight);
 
-            fire = new PixelFire { StepInterval = 0.055f };
+            fire = new PixelFire(fine: true) { StepInterval = 0.055f };
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
 
             // Shuffle once per camp; refreshing names and activity must not swap outfits.
@@ -113,22 +114,34 @@ namespace Pachari.UI
                     Data = data,
                     Figure = new FireLitFigure(),
                     Contact = new VisualElement { pickingMode = PickingMode.Ignore },
-                    Name = new Label(),
+                    Name = new Label(), Level = new Label(), Title = new Label(), Work = new Label(),
                     Empty = new Label("Empty seat"),
                     Bubble = new Label(),
                 };
                 seat.Contact.style.position = Position.Absolute;
                 seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
                 stage.Add(seat.Contact);
-                seat.Name.AddToClassList("camp-name");
-                seat.Name.EnableInClassList("camp-name--below", data.front);
-                seat.Name.pickingMode = PickingMode.Ignore;
-                seat.Name.enableRichText = false; // names come from other players
+                var sign = new VisualElement { pickingMode = PickingMode.Ignore };
+                sign.AddToClassList("camp-sign");
+                var line = new VisualElement { pickingMode = PickingMode.Ignore };
+                line.AddToClassList("camp-sign__line");
+                foreach (var (label, style) in new[] { (seat.Name, "camp-sign__name"), (seat.Level, "camp-sign__level"), (seat.Title, "camp-sign__title"), (seat.Work, "camp-sign__work") })
+                {
+                    label.AddToClassList(style);
+                    label.pickingMode = PickingMode.Ignore;
+                    label.enableRichText = false; // names come from other players
+                }
+                line.Add(seat.Name);
+                line.Add(seat.Level);
+                sign.Add(line);
+                sign.Add(seat.Title);
                 seat.Badges.AddToClassList("camp-badges");
                 seat.Tag.AddToClassList("camp-tag");
                 seat.Tag.EnableInClassList("camp-tag--below", data.front);
-                seat.Tag.Add(data.front ? seat.Name : seat.Badges);
-                seat.Tag.Add(data.front ? seat.Badges : seat.Name);
+                if (!data.front) seat.Tag.Add(seat.Badges);
+                seat.Tag.Add(sign);
+                seat.Tag.Add(seat.Work);
+                if (data.front) seat.Tag.Add(seat.Badges);
                 seat.Empty.AddToClassList("camp-empty");
                 seat.Empty.pickingMode = PickingMode.Ignore;
                 seat.Bubble.AddToClassList("camp-bubble");
@@ -232,9 +245,11 @@ namespace Pachari.UI
                 var (title, badges) = Pachari.Game.TitleCatalog.For(Database).Read(member.Title);
                 seat.Badges.Clear();
                 foreach (var badge in badges) seat.Badges.Add(MainScreenController.Badge(badge, Database));
-                string titled = title != null ? "\n" + title.Name : "";
-                string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
-                seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{titled}{activity}";
+                seat.Name.text = member.Name + you;
+                seat.Level.text = member.Level.ToString();
+                seat.Title.text = title != null ? title.Name : "";
+                Show(seat.Title, title != null);
+                seat.Work.text = member.Activity.Length > 0 ? member.Activity : "Resting";
                 seat.Name.style.color = CampSeats.Color(i);
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
                 bool dressed = seat.Figure.IsDressed;
@@ -263,17 +278,16 @@ namespace Pachari.UI
 
         // Layout ----------------------------------------------------------------------------
 
-        /// <summary>
-        /// Fits the stage in its host, keeping the backdrop's aspect. The panel itself rescales
-        /// with the screen, so a whole-number scale here would not be pixel-perfect anyway;
-        /// point filtering keeps the texels crisp at any size.
-        /// </summary>
+        /// <summary>How large the picture is drawn, so it covers the whole area and keeps its shape. The area's middle shows the picture's middle.</summary>
+        public static float CoverScale(float areaWidth, float areaHeight, float pictureWidth, float pictureHeight) =>
+            Mathf.Max(areaWidth / pictureWidth, areaHeight / pictureHeight);
+
         private void Arrange()
         {
             float w = host.resolvedStyle.width, h = host.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            scale = Mathf.Min(w / layout.Width, h / layout.Height);
+            scale = CoverScale(w, h, layout.Width, layout.Height);
             float stageW = layout.Width * scale, stageH = layout.Height * scale;
             stage.style.width = stageW;
             stage.style.height = stageH;
@@ -281,6 +295,9 @@ namespace Pachari.UI
             float fireX = layout.fire[0] * stageW, fireY = layout.fire[1] * stageH;
             Place(fireImage, fireX - fire.Width * scale / 2f, fireY - (fire.Height - 2) * scale,
                 fire.Width * scale, fire.Height * scale);
+            if (layout.front is { Length: 4 } front) // only a piece of the picture: the wood in front of the flame
+                foreach (var wood in new[] { fireFront, fireFrontLit })
+                    Place(wood, front[0] * stageW, front[1] * stageH, front[2] * stageW, front[3] * stageH);
 
             float size = layout.figure.size * scale * .80f;
             foreach (var seat in seats)

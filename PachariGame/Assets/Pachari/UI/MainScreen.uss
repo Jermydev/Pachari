@@ -7869,8 +7869,6 @@
 .camp__side .camp-chat__mutes { margin-left: 0; width: 100%; }
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
 .skill-list .skill-row--camp .skill-row__percent { top: 4px; }
-.town__header { position: relative; }
-#library-research { position: absolute; right: 0; top: 0; margin: 0; }
 
 /* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
 .upgrade-strip { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 8px; }

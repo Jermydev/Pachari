@@ -432,8 +432,180 @@
 .skill-hover-tooltip__track, .quest-card__bar { height: 13px; }
 
 /* ===== Places for things: bank, gear ===== */
-.bank-slot, .combat-equipment-slot, .equipment-doll__slot, .skill-equipment-choice, .catalog-slot {
+.bank-slot { background-color: rgba(20, 9, 5, 0.86); border-radius: 3px; }
+.combat-equipment-slot, .equipment-doll__slot, .skill-equipment-choice, .catalog-slot {
     border-color: rgba(150, 104, 48, 0.6);
     background-color: rgba(20, 9, 5, 0.82);
     border-radius: 3px;
 }
+
+/* ===== Big pictures: a thin gold line around each screen's painting ===== */
+.skill-detail-host, .side-view, .bank, .combat-view, .detail.camp, .detail.town {
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgb(122, 80, 34);
+    background-color: rgb(14, 8, 10);
+}
+
+/* ===== A panel over a picture that folds away (FoldPanel) ===== */
+.fold-panel {
+    flex-shrink: 1;
+    min-height: 0;
+    width: 330px;
+    margin-bottom: 10px;
+    padding: 5px 13px 13px 13px;
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+.fold-panel__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0 2px 0 4px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.fold-panel__title { margin: 0; padding: 0; font-size: 17px; color: rgb(250, 204, 112); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.fold-panel__arrow { width: 22px; height: 22px; margin: 0 0 0 10px; padding: 0; font-size: 18px; -unity-text-align: middle-center; color: rgb(240, 214, 160); border-width: 1px; border-radius: 3px; border-color: rgb(150, 104, 48); background-color: rgb(30, 14, 8); }
+.fold-panel__head:hover .fold-panel__title { color: rgb(255, 238, 190); }
+.fold-panel__head:hover .fold-panel__arrow { color: rgb(48, 20, 6); background-color: rgb(244, 190, 84); }
+.fold-panel__body { flex-shrink: 1; min-height: 0; }
+.fold-panel--folded { width: auto; align-self: flex-start; padding: 4px 11px; }
+.game-fonts .fold-panel__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+
+/* ===== Camp: the picture fills the screen part, panels over its dark corners ===== */
+.detail.camp { padding: 0; overflow: hidden; }
+.camp .camp__stage-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.camp-panels { position: absolute; left: 12px; top: 12px; right: 12px; bottom: 12px; flex-direction: row; justify-content: space-between; }
+.camp-panels__column { height: 100%; align-items: flex-start; }
+.camp-panels__column--right { align-items: flex-end; }
+.camp-panels__column--right .fold-panel--folded { align-self: flex-end; }
+.fold-panel--bottom { margin-top: auto; margin-bottom: 0; }
+
+.camp-panels .camp-goals { margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.camp-panels .camp-goals__head { flex-direction: column; align-items: flex-start; margin: 0 4px 6px 4px; }
+.camp-panels .camp-goals__title { display: none; }
+.camp-panels .camp-goals__bonus, .camp-panels .camp-goals__reset { margin: 0; padding: 0; white-space: normal; font-size: 14px; color: rgb(224, 206, 172); -unity-text-align: upper-left; }
+.camp-panels .camp-goals__bonus--on { color: rgb(168, 232, 140); }
+.camp-panels .camp-goals__reset { color: rgb(190, 166, 130); }
+.camp-panels .camp-goals__list { flex-direction: column; }
+.camp-goal { margin: 0 0 6px 0; padding: 7px 10px; flex-basis: auto; flex-grow: 0; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
+.camp-goal--last { margin-bottom: 0; }
+.camp-goal--done { border-color: rgb(240, 186, 80); background-color: rgba(58, 34, 12, 0.85); }
+.camp-goal__name { font-size: 16px; color: rgb(246, 232, 204); white-space: normal; flex-shrink: 1; }
+.camp-goal__total { font-size: 15px; color: rgb(246, 232, 204); flex-shrink: 0; margin-left: 8px; }
+.camp-goal__own { color: rgb(206, 186, 152); }
+.camp-goal__track { height: 8px; border-width: 1px; border-color: rgb(96, 60, 28); background-color: rgb(14, 6, 3); }
+.camp-goal__fill { background-color: rgb(238, 158, 56); }
+
+.camp-panels .camp__header { flex-direction: column; align-items: stretch; margin: 0 4px; }
+.camp .camp__title { flex-basis: auto; flex-grow: 0; margin: 0; }
+.camp .camp__title .detail__name { display: none; }
+.camp .camp__note { font-size: 15px; color: rgb(224, 206, 172); margin: 0; padding: 0; }
+.camp .camp__online { font-size: 15px; color: rgb(250, 204, 112); margin: 5px 0 0 0; padding: 0; }
+.camp .camp__actions { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.camp .camp__count { width: 100%; margin: 0 0 8px 0; padding: 0; font-size: 16px; -unity-text-align: middle-left; background-color: rgba(0, 0, 0, 0); border-width: 0; color: rgb(246, 232, 204); }
+.camp .camp__button { margin: 0 8px 4px 0; opacity: 1; }
+.camp-party {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 58px;
+    margin: 0;
+    padding: 0 20px 0 10px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/badge.png");
+    -unity-slice-left: 46; -unity-slice-right: 46; -unity-slice-top: 40; -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.33px;
+    transition-property: scale;
+    transition-duration: 0.12s;
+}
+.feel .camp-party:hover { scale: 1.03; }
+.camp-party__picture { width: 44px; height: 44px; margin-right: 10px; background-image: url("../Art/UI/party_banner.png"); -unity-background-scale-mode: scale-to-fit; }
+.camp-party__text { margin: 0; padding: 0; font-size: 17px; color: rgb(250, 232, 190); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.camp-party:hover .camp-party__text { color: rgb(255, 214, 120); }
+.game-fonts .camp-party__text { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
+
+.camp-panels .camp-trade-row { margin: 0 0 8px 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.camp-panels .camp-trade-row__label { width: 100%; margin: 0 0 4px 4px; font-size: 14px; color: rgb(224, 206, 172); }
+.camp-panels .camp-trade-row .button { margin: 0 6px 4px 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.camp-panels .camp-chat { flex-shrink: 1; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.camp-panels .camp-chat__log { height: 140px; min-height: 40px; max-height: 140px; flex-shrink: 1; padding: 4px 8px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
+.camp-panels .camp-chat__log .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
+.camp-panels .camp-chat__line { flex-shrink: 0; margin-top: 2px; }
+.camp-chat__name, .camp-chat__text { font-size: 15px; }
+.camp-panels .camp-chat__mutes { margin: 0; width: 100%; }
+.camp-held-goods { background-color: rgba(18, 8, 4, 0.72); color: rgb(250, 204, 112); }
+
+/* The wooden sign at each player's seat. */
+.camp-sign {
+    align-items: center;
+    min-width: 120px;
+    padding: 24px 20px 9px 20px;
+    background-image: url("../Art/UI/name_sign.png");
+    -unity-slice-left: 58; -unity-slice-right: 58; -unity-slice-top: 56; -unity-slice-bottom: 24;
+    -unity-slice-scale: 0.42px;
+}
+.camp-sign__line { flex-direction: row; align-items: center; justify-content: center; }
+.camp-sign__name { margin: 0; padding: 0; font-size: 17px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.camp-sign__level { margin: 0 0 0 9px; padding: 0 6px; font-size: 15px; -unity-font-style: bold; color: rgb(48, 20, 6); background-color: rgb(240, 190, 90); border-radius: 3px; }
+.camp-sign__title { margin: 1px 0 0 0; padding: 0; font-size: 14px; color: rgb(246, 214, 140); }
+.camp-sign__work { margin: 3px 0 0 0; padding: 2px 10px; font-size: 15px; color: rgb(246, 236, 214); background-color: rgba(14, 6, 3, 0.82); border-width: 1px; border-color: rgba(150, 104, 48, 0.7); border-radius: 3px; }
+.camp-empty { font-size: 15px; -unity-font-style: normal; color: rgb(214, 200, 172); background-color: rgba(14, 6, 3, 0.66); border-width: 1px; border-color: rgba(150, 104, 48, 0.45); padding: 3px 10px; border-radius: 3px; }
+.camp-bubble { font-size: 17px; color: rgb(48, 20, 6); background-color: rgb(250, 232, 196); border-width: 1px; border-color: rgb(150, 104, 48); padding: 4px 12px; }
+
+/* ===== Town: the same ===== */
+.detail.town { padding: 0; overflow: hidden; }
+.town .town__body { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.town .town__header {
+    position: absolute; left: 12px; top: 12px;
+    width: 390px;
+    margin: 0;
+    padding: 12px 18px 14px 18px;
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+.town .town__header .detail__name { font-size: 24px; color: rgb(250, 204, 112); margin: 0; padding: 0; }
+.town .town__note { font-size: 15px; color: rgb(232, 216, 186); margin: 3px 0 8px 0; padding: 0; white-space: normal; }
+.town .town__header .button { position: relative; left: auto; right: auto; top: auto; align-self: flex-start; margin: 0; }
+.town-tag { border-color: rgb(176, 122, 54); background-color: rgba(30, 13, 7, 0.94); color: rgb(246, 228, 192); border-radius: 3px; padding: 3px 10px; }
+.town-tag--active { color: rgb(48, 20, 6); background-color: rgb(244, 196, 96); border-color: rgb(255, 226, 150); }
+.town-info, .town-rebuild {
+    border-width: 0;
+    border-radius: 0;
+    padding: 16px 18px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.36px;
+    -unity-slice-type: tiled;
+}
+.town-rebuild { position: absolute; right: 12px; top: 12px; width: 360px; margin: 0; max-height: 96%; }
+.town-rebuild--left { right: auto; left: 12px; top: 196px; }
+
+/* ===== Shop ===== */
+.shop-view .shop-category { padding-left: 11px; padding-right: 9px; min-width: 156px; }
+.shop-wallet { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; }
+.shop-part, .shop-part--gear, .shop-part--seeds, .shop-part--upgrades { border-width: 0; border-radius: 4px; background-color: rgba(14, 7, 4, 0.62); padding-top: 4px; }
+.shop-part .shop-part__heading, .shop-part--gear .shop-part__heading, .shop-part--seeds .shop-part__heading { margin: 0 0 8px 0; padding: 4px 8px; background-color: rgba(0, 0, 0, 0); color: rgb(250, 204, 112); letter-spacing: 1px; border-bottom-width: 1px; border-bottom-color: rgb(116, 76, 36); }
+
+/* ===== Fishing ===== */
+.fishing__areas--header .fishing-area { border-width: 2px; border-radius: 4px; border-color: rgb(116, 76, 36); }
+.fishing__areas--header .fishing-area--shown { border-color: rgb(255, 206, 104); }
+
+/* ===== Lines of text and pictures that lie right on a painting ===== */
+.quest-board-status, .side-view__status { color: rgb(246, 226, 180); font-size: 15px; text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.quest-board-status { padding: 2px 10px; background-color: rgba(14, 7, 4, 0.72); border-radius: 3px; align-self: flex-start; }
+.pet-card__icon { background-color: rgba(150, 104, 60, 0.32); border-radius: 6px; }
+.combat-area-choice, .combat-browser-layout .combat-area-choice { border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(26, 12, 7, 0.95); }
+.combat-area-choice:hover, .combat-browser-layout .combat-area-choice:hover { border-color: rgb(240, 186, 80); background-color: rgb(58, 30, 14); }
+.combat-area-choice--selected, .combat-browser-layout .combat-area-choice--selected, .combat-browser-layout .combat-area-choice--selected:hover { border-color: rgb(255, 206, 104); background-color: rgb(96, 54, 22); }
+.combat-area-choice--locked, .combat-area-choice--locked:disabled { background-color: rgba(26, 12, 7, 0.95); color: rgb(206, 190, 166); }

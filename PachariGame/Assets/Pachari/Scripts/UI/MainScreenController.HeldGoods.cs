@@ -34,6 +34,7 @@ namespace Pachari.UI
                 if (held.Length > 0) text += text.Length > 0 ? "\n" + held : held;
             if (heldGoodsLabel.text != text) heldGoodsLabel.text = text;
             SetDisplay(heldGoodsLabel, text.Length > 0);
+            RefreshCampTalk();
         }
     }
 }

@@ -3,46 +3,97 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// Where the parts of the camp screen sit. Goals, raids, trading and chat each build their own part; here they get
-    /// their places: raids as a small line under the camp buttons, trading and chat in a column beside the fire. The
-    /// column is empty while alone, so the fire has the whole width then. Nothing lies over the players at the fire, and
-    /// the column is on the left because messages pop up at the bottom right.
+    /// Where the parts of the camp screen sit. The picture fills the whole screen part, and three wooden panels lie over its
+    /// dark corners: today's goals (top left), the camp itself with inviting (top right), trading and chat (bottom left).
+    /// Each folds away. The middle stays free for the players at the fire, and so does the bottom right, where messages pop up.
     /// </summary>
     public partial class MainScreenController
     {
+        private FoldPanel campTalkPanel;
+
         private void ArrangeCamp(VisualElement root)
         {
             var campView = root.Q("camp-view");
             var actions = campView?.Q(className: "camp__actions");
             var stageHost = campView?.Q("camp-stage-host");
-            if (actions == null || stageHost == null) return;
+            var goals = campView?.Q("camp-goals");
+            if (actions == null || stageHost == null || goals == null) return;
 
-            var corner = campView.Q("camp-corner");
-            if (corner == null)
-            {
-                corner = new VisualElement { name = "camp-corner" };
-                corner.AddToClassList("camp__corner");
-                actions.parent.Add(corner);
-                corner.Add(actions);
-            }
-            var raids = campView.Q("camp-raids");
-            if (raids != null) corner.Add(raids);
+            // THE OLD RAID LINE: raids moved to the Party screen, so the line gets no place here. Delete these two lines with it.
+            var raidLine = campView.Q("camp-raids");
+            if (raidLine != null) raidLine.style.display = DisplayStyle.None;
 
-            var body = campView.Q("camp-body");
-            if (body == null)
+            if (campView.Q("camp-panels") == null) // the screen can be set up again on the same root
             {
-                body = new VisualElement { name = "camp-body" };
-                body.AddToClassList("camp__body");
-                campView.Add(body);
-                var column = new VisualElement { name = "camp-side" };
-                column.AddToClassList("camp__side");
-                body.Add(column);
-                body.Add(stageHost);
+                campView.Insert(0, stageHost); // behind everything
+                var panels = new VisualElement { name = "camp-panels", pickingMode = PickingMode.Ignore };
+                panels.AddToClassList("camp-panels");
+                var left = Column("camp-panels__column", panels);
+                var right = Column("camp-panels__column", panels);
+                right.AddToClassList("camp-panels__column--right");
+                campView.Add(panels);
+
+                var goalPanel = new FoldPanel("camp-goals", "Today's camp goals");
+                goalPanel.Body.Add(goals);
+                left.Add(goalPanel);
+                campTalkPanel = new FoldPanel("camp-talk", "Trade and chat");
+                campTalkPanel.AddToClassList("fold-panel--bottom");
+                left.Add(campTalkPanel);
+
+                var campPanel = new FoldPanel("camp-host", "Your camp");
+                campPanel.Body.Add(campView.Q(className: "camp__header"));
+                right.Add(campPanel);
+                right.Add(PartyBanner());
             }
-            var side = body.Q("camp-side");
-            side.Clear(); // the screen can be set up again on the same root
-            if (tradeRow != null) side.Add(tradeRow);
-            if (chatPanel != null) side.Add(chatPanel);
+            campTalkPanel = campView.Q<FoldPanel>("camp-talk-panel");
+            campTalkPanel.Body.Clear();
+            if (tradeRow != null) campTalkPanel.Body.Add(tradeRow);
+            if (chatPanel != null) campTalkPanel.Body.Add(chatPanel);
+            RefreshCampTalk();
+
+            static VisualElement Column(string style, VisualElement parent)
+            {
+                var column = new VisualElement { pickingMode = PickingMode.Ignore };
+                column.AddToClassList(style);
+                parent.Add(column);
+                return column;
+            }
         }
+
+        /// <summary>Trading and chat need campmates; alone the panel is not there at all.</summary>
+        private void RefreshCampTalk()
+        {
+            if (campTalkPanel == null) return;
+            bool any = false;
+            foreach (var part in campTalkPanel.Body.Children()) any |= part.style.display != DisplayStyle.None;
+            SetDisplay(campTalkPanel, any);
+        }
+
+        // The short way from the fire to raids and dungeons together.
+        private VisualElement PartyBanner()
+        {
+            var banner = new Button(OpenPartyScreen) { name = "camp-party", tooltip = "Raids and dungeons with the players in your camp" };
+            banner.AddToClassList("camp-party");
+            var picture = new VisualElement { pickingMode = PickingMode.Ignore };
+            picture.AddToClassList("camp-party__picture");
+            var text = new Label("Raids and dungeons") { pickingMode = PickingMode.Ignore };
+            text.AddToClassList("camp-party__text");
+            banner.Add(picture);
+            banner.Add(text);
+            return banner;
+        }
+
+        /// <summary>The one place the camp opens the Party screen from.</summary>
+        private void OpenPartyScreen()
+        {
+            bool opened = false;
+            ShowParty(ref opened);
+            if (opened) return;
+            raidView?.ShowPage(false); // until there is a Party screen: the raid page
+            ShowRaids();
+        }
+
+        /// <summary>The Party screen's own part fills this in and sets <paramref name="opened"/>.</summary>
+        partial void ShowParty(ref bool opened);
     }
 }

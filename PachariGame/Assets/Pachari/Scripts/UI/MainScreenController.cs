@@ -508,7 +508,7 @@ namespace Pachari.UI
             TickGuide();
             TickSmallWindow();
             TickPad(Time.unscaledDeltaTime);
-            if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew())) RefreshCamp();
+            if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
             RefreshClock();
             UpdateItemToasts();
@@ -1129,10 +1129,14 @@ namespace Pachari.UI
         private bool IsLookNew() => currentSession != null &&
             lastCampLook != (currentSession.Wardrobe.OutfitId, currentSession.Wardrobe.DyeId, currentSession.Titles.Shown);
         private int lastCampLevel;
+        private (string skill, int level) lastCampWork;
+        private (string, int) CampWork => currentSession?.ActiveSkillId is { Length: > 0 } id ? (id, currentSession.Skills.GetLevel(id)) : ("", 0);
+        private bool IsWorkNew() => lastCampWork != CampWork;
         private void RefreshCamp()
         {
             if (camp == null) return;
             lastCampStyle = LocalCampStyle;
+            lastCampWork = CampWork;
             lastCampLevel = LocalCampLevel(lastCampStyle);
             lastCampLook = (currentSession?.Wardrobe.OutfitId, currentSession?.Wardrobe.DyeId, currentSession?.Titles.Shown);
             var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };

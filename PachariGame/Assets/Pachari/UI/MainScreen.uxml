@@ -289,10 +289,6 @@
                     <ui:VisualElement name="camp-stage-host" class="camp__stage-host" />
                 </ui:VisualElement>
                 <ui:VisualElement name="town-view" class="detail town">
-                    <ui:VisualElement class="town__header">
-                        <ui:Label text="Town" class="detail__name" />
-                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Click a building to see what it gives and what it needs." class="town__note" />
-                    </ui:VisualElement>
                     <ui:VisualElement class="town__body">
                         <ui:VisualElement name="town-stage-host" class="town__stage-host" />
                         <ui:VisualElement name="town-info" class="town-info" style="display: none;">
@@ -309,6 +305,10 @@
                                 <ui:Label name="town-info-bonus" class="town-info__soon" />
                             </ui:VisualElement>
                         </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="town__header">
+                        <ui:Label text="Town" class="detail__name" />
+                        <ui:Label name="town-note" text="A town lost to the forest, waiting to be rebuilt. Click a building to see what it gives and what it needs." class="town__note" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="quest-view" class="detail side-view quest-view" style="display: none;">

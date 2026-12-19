@@ -13,7 +13,7 @@ namespace Pachari.Editor
     {
         // Raise this when a rule below changes. Unity then imports the pictures again after the new rule has compiled; otherwise a
         // project that gets new pictures and a new rule in one update imports the pictures with the old rule and keeps them so.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         private const string ArtFolder = "Assets/Pachari/Art/";
         private const string CampFolder = ArtFolder + "Camp/";
@@ -75,7 +75,7 @@ namespace Pachari.Editor
             // High quality block compression for all of them: at three times the size no difference can be seen, for a
             // quarter of the memory. It needs sides that are multiples of 4.
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-            importer.maxTextureSize = Mathf.Max(width, height) > 256 ? 1024 : 256;
+            importer.maxTextureSize = Mathf.Max(width, height) switch { > 1024 => 2048, > 256 => 1024, _ => 256 };
             importer.textureCompression = width % 4 == 0 && height % 4 == 0
                 ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }

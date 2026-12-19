@@ -176,6 +176,7 @@ namespace Pachari.UI
             // The buttons on the camp screen. Made anew only when other players are there.
             bool show = sync != null && lobbyMates.Count > 0;
             SetDisplay(tradeRow, show);
+            RefreshCampTalk();
             string shows = string.Join("\n", lobbyMates.Select(m => m.Id + " " + m.Name));
             if (show && (shows != tradeRowShows || tradeRow.childCount == 0))
             {
