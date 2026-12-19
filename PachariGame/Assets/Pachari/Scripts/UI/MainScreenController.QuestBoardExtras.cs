@@ -51,6 +51,7 @@ namespace Pachari.UI
             BindTitles(session);
             BindGoals(session);
             BindRandomEvents(session);
+            BindNextSteps(session);
         }
 
         private void UnbindContent()
@@ -65,6 +66,7 @@ namespace Pachari.UI
             UnbindTitles();
             UnbindGoals();
             UnbindRandomEvents();
+            UnbindNextSteps();
             boardTabsBound = false;
         }
 

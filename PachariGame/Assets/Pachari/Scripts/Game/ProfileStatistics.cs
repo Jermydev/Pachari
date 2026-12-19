@@ -32,7 +32,7 @@ namespace Pachari.Game
             ActionsCompleted = Math.Max(0, data.actionsCompleted);
             if (data.foundItemIds != null)
                 foreach (string id in data.foundItemIds)
-                    if (!string.IsNullOrEmpty(id)) RecordFound(id);
+                    if (!string.IsNullOrEmpty(id)) RecordFound(ReplacedItems.NameNow(id));
             if (data.monstersFought != null)
                 foreach (var entry in data.monstersFought)
                     RecordMonster(entry.id, entry.count);
@@ -102,7 +102,7 @@ namespace Pachari.Game
             if (data == null) return;
             PlaytimeSeconds = ValidSeconds(data.playtimeSeconds);
             if (data.foundItemIds != null)
-                foreach (string id in data.foundItemIds) RecordFound(id);
+                foreach (string id in data.foundItemIds) RecordFound(ReplacedItems.NameNow(id));
             if (data.monstersFought != null)
                 foreach (var entry in data.monstersFought) RecordMonster(entry.id, count: entry.count);
             if (data.skills == null) return;

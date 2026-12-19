@@ -106,6 +106,9 @@ namespace Pachari.Game
 
         public static bool Contains(string itemId) => itemId != null && Replacements.ContainsKey(itemId);
 
+        /// <summary>The name an item goes by now: its own, unless another took over.</summary>
+        public static string NameNow(string itemId) => TryGet(itemId, out var now) ? now.id : itemId;
+
         /// <summary>What one of an old item is now, and how many.</summary>
         public static bool TryGet(string itemId, out (string id, int count) now)
         {

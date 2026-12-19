@@ -8025,3 +8025,22 @@
 .leave-question__buttons { flex-direction: row; justify-content: flex-end; }
 .leave-question__buttons > .records-button { margin: 0 0 0 10px; padding: 8px 18px; font-size: 16px; }
 .leave-question__buttons > .button--primary { background-color: rgb(214, 186, 112); color: rgb(24, 26, 31); }
+
+/* ===== Pointers to the next step: gear to get, the level a quest waits for, good uses for gold (MainScreenController.NextSteps) ===== */
+.next-gear { flex-shrink: 0; margin: 2px 0 6px 0; padding: 7px 9px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 138, 78); background-color: rgba(48, 38, 26, 0.92); }
+.next-gear__title { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(246, 222, 160); }
+.next-gear__text { margin: 2px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(214, 210, 198); }
+.next-gear__buttons { flex-direction: row; flex-wrap: wrap; }
+.next-gear__button { margin: 5px 6px 0 0; padding: 3px 10px; font-size: 14px; }
+.death-show { margin-top: 8px; }
+.death-advice { color: rgb(246, 222, 160); white-space: normal; }
+.goal-box__row--quest { border-left-width: 3px; border-color: rgb(209, 164, 83); }
+.goal-box__row--quest:hover { background-color: rgb(62, 58, 50); }
+.gold-uses { flex-shrink: 0; margin-bottom: 10px; padding: 8px 12px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 138, 78); background-color: rgba(34, 28, 22, 0.96); }
+.gold-uses__heading { margin: 0 0 4px 0; padding: 0; font-size: 15px; color: rgb(240, 200, 120); }
+.gold-uses__row { flex-direction: row; align-items: center; min-height: 44px; padding: 4px 0; border-top-width: 1px; border-color: rgba(150, 116, 70, 0.35); }
+.gold-uses__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.gold-uses__title { margin: 0; padding: 0; font-size: 16px; color: rgb(244, 236, 218); }
+.gold-uses__detail { margin: 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(190, 196, 190); }
+.gold-uses__button { flex-shrink: 0; width: 190px; margin: 0 0 0 14px; padding: 6px 4px; font-size: 14px; }
+.upgrade-row__place { margin: 2px 10px 2px 0; padding: 2px 8px; font-size: 14px; white-space: normal; }

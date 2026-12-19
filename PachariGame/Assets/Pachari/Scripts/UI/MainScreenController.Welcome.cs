@@ -44,6 +44,12 @@ namespace Pachari.UI
             active.AddToClassList("welcome__stat--last");
             timesRow.Add(active);
 
+            // Gear an update changed must not go unnoticed, so it comes first.
+            if (session.LoadNotes.Count > 0)
+            {
+                details.Add(WelcomeLine("YOUR GEAR", "welcome__heading"));
+                foreach (string note in session.LoadNotes) details.Add(WelcomeLine(note, "welcome__note"));
+            }
             if (report.Action != null)
             {
                 var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");

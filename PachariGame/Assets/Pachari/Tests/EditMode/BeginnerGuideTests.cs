@@ -27,9 +27,9 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ThereAreAboutEightShortTipsInPlainWords()
+        public void ThereAreTenShortTipsInPlainWords()
         {
-            Assert.AreEqual(8, BeginnerGuide.Tips.Length);
+            Assert.AreEqual(10, BeginnerGuide.Tips.Length);
             foreach (var tip in BeginnerGuide.Tips)
             {
                 Assert.LessOrEqual(tip.Text.Split('.').Count(s => s.Trim().Length > 0), 2, tip.Id + " is one or two sentences");
@@ -41,7 +41,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EachTipFollowsTheLastAndTheGuideEndsAfterTheEighth()
+        public void SellingComesRightAfterTheBankAndGearRightAfterTheFirstFight()
+        {
+            var ids = BeginnerGuide.Tips.Select(t => t.Id).ToList();
+            Assert.AreEqual(ids.IndexOf("bank") + 1, ids.IndexOf("sell"));
+            Assert.AreEqual(ids.IndexOf("fight") + 1, ids.IndexOf("gear"));
+            StringAssert.Contains("Sell automatically", BeginnerGuide.Tips.Single(t => t.Id == "sell").Text, "the button has that name");
+        }
+
+        [Test]
+        public void EachTipFollowsTheLastAndTheGuideEndsAfterTheLast()
         {
             var guide = new BeginnerGuide();
             guide.Start();

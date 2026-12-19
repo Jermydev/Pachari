@@ -4,7 +4,7 @@ using Pachari.Localization;
 namespace Pachari.Game
 {
     /// <summary>What a beginner tip is about. The screen decides where each one points.</summary>
-    public enum GuideTarget { WoodcuttingRow, FirstAction, BankIcon, QuestsIcon, EquipmentButton, MeleeRow, PotionSlot, Nothing }
+    public enum GuideTarget { WoodcuttingRow, FirstAction, BankIcon, SellButtons, QuestsIcon, EquipmentButton, MeleeRow, NextGear, PotionSlot, Nothing }
 
     /// <summary>One short tip: its words and what it points at.</summary>
     public sealed class GuideTip
@@ -16,7 +16,7 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// The beginner tips of a new profile: eight short ones, one at a time, each waiting for the player to do
+    /// The beginner tips of a new profile: ten short ones, one at a time, each waiting for the player to do
     /// the real thing it talks about. Skipping, and where the player is up to, are saved with the profile.
     /// Plain C#: the screen checks the player's actions and calls <see cref="Advance"/>.
     /// </summary>
@@ -27,9 +27,11 @@ namespace Pachari.Game
             new("woodcutting", "Welcome. Click Woodcutting in the skill list to start.", GuideTarget.WoodcuttingRow),
             new("tree", "Click a tree to start chopping. It carries on by itself.", GuideTarget.FirstAction),
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
+            new("sell", "Sell what you don't need: gold buys upgrades. \"Sell automatically\" does it for you.", GuideTarget.SellButtons),
             new("quest", "Quests pay gold and XP. Open Quests and accept the first one.", GuideTarget.QuestsIcon),
             new("tool", "Gear makes you faster. Buy or craft it, then wear it from Equipment (starter gear needs level 10).", GuideTarget.EquipmentButton),
             new("fight", "Ready for a fight? Click Melee, then choose an area and an enemy.", GuideTarget.MeleeRow),
+            new("gear", "Falling costs XP. Get a weapon first, then a helmet, chest, legs and boots, one by one.", GuideTarget.NextGear),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
             new("away", "You can close the game. Your work carries on for up to 48 hours.", GuideTarget.Nothing),
         };

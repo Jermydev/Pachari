@@ -187,7 +187,7 @@ namespace Pachari.UI
                 string progressText = state?.claimed == true ? "QUEST COMPLETE  ·  REWARD CLAIMED"
                     : objectiveComplete ? "OBJECTIVE COMPLETE  ·  REWARD READY TO CLAIM"
                     : state?.accepted == true ? $"IN PROGRESS  ·  {state.progress:N0} / {definition.Goal:N0}"
-                    : unlocked ? "NEW QUEST  ·  READY TO ACCEPT" : $"LOCKED  ·  {journal.UnlockReason(definition)}";
+                    : unlocked ? "NEW QUEST  ·  READY TO ACCEPT" : QuestLockText(definition);
                 var progressLabel = new Label(progressText);
                 progressLabel.AddToClassList("quest-card__progress");
                 if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
@@ -270,7 +270,7 @@ namespace Pachari.UI
                     action.SetEnabled(false);
                 }
                 card.Add(body);
-                card.Add(action);
+                card.Add(QuestLevelButton(definition) ?? action); // a quest that only waits for a level takes you to that skill
                 questList.Add(card);
             }
             if (questViewMode != QuestJournalView.Completed) DrawLanternOffer();

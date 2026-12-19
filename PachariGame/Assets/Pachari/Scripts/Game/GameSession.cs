@@ -146,6 +146,9 @@ namespace Pachari.Game
             Combat.DefenceTrained += () => Statistics.RecordActions("defence", 1);
             WireContent(database);
         }
+        /// <summary>Plain lines about what loading an older save changed in the gear worn, for the welcome window.</summary>
+        public List<string> LoadNotes { get; } = new();
+
         public const string StarterPotionId = "tiny_health_potion";
         public const int StarterPotionCount = 25;
 
@@ -226,9 +229,16 @@ namespace Pachari.Game
                     if (entry.slot == EquipmentSlot.Potion || entry.slot == EquipmentSlot.Bait || entry.slot == EquipmentSlot.Ammo) continue; // a pick of which stack to use, not an item
                     // Old saves may contain level-gated gear that was equipped before the requirement existed.
                     if (item != null && item.Fits(owner, entry.slot))
+                    {
                         session.Inventory.Set(item.Id, session.Inventory.Count(item.Id) + 1);
+                        string needs = CombatManager.EquipmentLevelSkill(owner, item);
+                        session.LoadNotes.Add($"Your {item.DisplayName} needs {database.Get(needs)?.DisplayName ?? needs} level {item.RequiredSkillLevel}, so it is in your bank now.");
+                    }
                 }
-            session.Inventory.Marks.Restore(data.lockedItemIds, data.autoSellItemIds);
+            // A mark goes with the item when its name was replaced. Names nothing knows any more are dropped.
+            List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
+                .Where(id => database == null || database.FindItem(id) != null).ToList();
+            session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
@@ -354,9 +364,13 @@ namespace Pachari.Game
             long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            HasSold = true;
             Traded?.Invoke();
             return true;
         }
+
+        /// <summary>Something was sold by hand since the profile was opened (for the beginner tip about selling).</summary>
+        public bool HasSold { get; private set; }
 
         /// <summary>True if the player locked this item. Selling, trading and donating must check it.</summary>
         public bool IsLocked(string itemId) => Inventory.IsLocked(itemId);

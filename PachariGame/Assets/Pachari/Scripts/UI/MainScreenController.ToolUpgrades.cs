@@ -22,6 +22,7 @@ namespace Pachari.UI
             var groups = database.Skills.Where(s => s != null && ToolUpgrades.ForSkill(database, s.Id).Count > 0).Select(s => s.Id).ToList();
             groups.Add(SkillUpgradeCatalog.Everything);
             if (!groups.Contains(upgradeSkillId)) upgradeSkillId = groups[0];
+            AddGoldUses();
 
             var strip = new VisualElement();
             strip.AddToClassList("upgrade-strip");
@@ -112,6 +113,8 @@ namespace Pachari.UI
                     line.AddToClassList("shop-offer__need");
                     line.AddToClassList(have >= cost.Count ? "shop-offer__need--met" : "shop-offer__need--missing");
                     needs.Add(line);
+                    // The next one to buy says where its missing loot is found.
+                    if (next && !locked && have < cost.Count && PlaceButton(cost.ItemId) is { } place) needs.Add(place);
                 }
                 body.Add(needs);
             }

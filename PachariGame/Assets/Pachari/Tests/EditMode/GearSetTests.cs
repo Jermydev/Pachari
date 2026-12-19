@@ -166,6 +166,43 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WithAFullBankPiecesThatOnlyTradePlacesStillGoOn()
+        {
+            var session = New();
+            EquipmentSlot[] armour = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+            foreach (var slot in armour.Skip(1)) Put(session, "melee", slot, Gear("melee", slot));
+            var sparse = session.GearSets.SaveNew("melee"); // no helmet and no weapon in this one
+            foreach (var slot in armour) Put(session, "melee", slot, Gear("melee", slot, 1));
+            Put(session, "melee", EquipmentSlot.Tool, Gear("melee", EquipmentSlot.Tool));
+            FillBank(session);
+            var owned = Owned(session);
+            var report = session.GearSets.Wear(sparse);
+            Assert.AreEqual(3, report.Changed, report.Text);
+            Assert.AreEqual(2, report.Problems.Count, report.Text);
+            foreach (var slot in armour.Skip(1)) Assert.AreEqual(sparse.ItemIn("melee", slot), session.Equipment.GetItemId("melee", slot));
+            Assert.IsNotNull(session.Equipment.GetItemId("melee", EquipmentSlot.Helmet));
+            Assert.AreEqual(session.Inventory.Capacity, session.Inventory.UsedSlots);
+            CollectionAssert.AreEquivalent(owned, Owned(session));
+        }
+
+        [Test]
+        public void ASwapThatLeavesMoreOfThePieceInTheBankNeedsRoomToo()
+        {
+            var session = New();
+            ItemDefinition wanted = Gear("melee", EquipmentSlot.Chest), worn = Gear("melee", EquipmentSlot.Chest, 1);
+            Put(session, "melee", EquipmentSlot.Chest, wanted);
+            var set = session.GearSets.SaveNew("melee");
+            Put(session, "melee", EquipmentSlot.Chest, worn);
+            session.Inventory.Add(wanted.Id, 1); // two of them, so taking one frees no slot
+            FillBank(session);
+            var owned = Owned(session);
+            var report = session.GearSets.Wear(set);
+            Assert.AreEqual(0, report.Changed, report.Text);
+            StringAssert.Contains("Your bank is full", report.Text);
+            CollectionAssert.AreEquivalent(owned, Owned(session));
+        }
+
+        [Test]
         public void RandomSetsOverRandomGearNeverLoseOrMakeAnything()
         {
             var random = new Random(5);

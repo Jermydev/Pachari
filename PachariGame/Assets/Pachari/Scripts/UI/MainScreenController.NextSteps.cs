@@ -1,0 +1,237 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// Small pointers to the next thing worth doing: the next piece of fighting gear, what to do after falling, the skill
+    /// level the next quest waits for, and good uses for the gold a player has. Each one opens the page it talks about.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private VisualElement nextGearBox;
+        private Label nextGearTitle, nextGearText, deathAdvice;
+        private Button nextGearButton, nextGearPotions, deathShow;
+        private GearPiece nextGear, fallGear;
+        private Label shopRowCount;
+        private string questWaited; // the quest that was waiting for a level when last looked
+
+        private void SetUpNextSteps(VisualElement root)
+        {
+            // Under the heading of the worn gear, in place of its one fixed line.
+            if (root.Q("combat-equipment-slots") is { } slots)
+            {
+                nextGearBox?.RemoveFromHierarchy();
+                nextGearBox = Div("next-gear");
+                nextGearTitle = Words("", "next-gear__title");
+                nextGearText = Words("", "next-gear__text");
+                var buttons = Div("next-gear__buttons");
+                nextGearButton = SmallButton("", () => FollowGear(nextGear));
+                nextGearPotions = SmallButton("Buy potions", OpenPotionShop);
+                buttons.Add(nextGearButton);
+                buttons.Add(nextGearPotions);
+                nextGearBox.Add(nextGearTitle);
+                nextGearBox.Add(nextGearText);
+                nextGearBox.Add(buttons);
+                slots.parent.Insert(slots.parent.IndexOf(slots), nextGearBox);
+                nextGearBox.schedule.Execute(RefreshNextGear).Every(1000);
+            }
+            if (root.Q("death-close") is { } close)
+            {
+                deathAdvice?.RemoveFromHierarchy();
+                deathShow?.RemoveFromHierarchy();
+                deathAdvice = Words("", "modal__body", "death-advice");
+                deathShow = new Button(FollowFallAdvice);
+                deathShow.AddToClassList("button");
+                deathShow.AddToClassList("modal__button");
+                deathShow.AddToClassList("death-show");
+                close.parent.Insert(close.parent.IndexOf(close), deathAdvice);
+                close.parent.Add(deathShow);
+            }
+            root.schedule.Execute(RefreshNextStepNotes).Every(3000);
+        }
+
+        private static Button SmallButton(string text, Action click)
+        {
+            var button = new Button(click) { text = text };
+            button.AddToClassList("button");
+            button.AddToClassList("next-gear__button");
+            return button;
+        }
+
+        private void BindNextSteps(GameSession session)
+        {
+            questWaited = session.Quests.WaitingForLevel?.Id;
+            session.Combat.Died += ShowFallAdvice;
+            RefreshNextGear();
+            RefreshNextStepNotes();
+        }
+
+        private void UnbindNextSteps()
+        {
+            if (currentSession != null) currentSession.Combat.Died -= ShowFallAdvice;
+        }
+
+        // ---- Fighting gear ----
+
+        private string ShownStyle => selected != null && RaidFighter.Styles.Contains(selected.Id) ? selected.Id : "melee";
+
+        private void RefreshNextGear()
+        {
+            if (nextGearBox == null || currentSession == null || selected == null || !IsCombatSkill(selected.Id)) return;
+            nextGear = GearPath.Next(GearPath.For(currentSession, database, ShownStyle));
+            bool potions = FallAdvice.NoPotions(currentSession);
+            bool shown = nextGear != null || potions;
+            SetDisplay(nextGearBox, shown);
+            if (nextGearBox.parent.Q(className: "combat-panel-caption") is { } caption) SetDisplay(caption, !shown);
+            if (!shown) return;
+            nextGearTitle.text = nextGear != null ? $"Next gear: {nextGear.Next.DisplayName}" : "No health potions left";
+            nextGearText.text = nextGear != null ? nextGear.Text : "A potion in its slot is drunk when your health is low.";
+            SetDisplay(nextGearButton, nextGear != null);
+            if (nextGear != null) nextGearButton.text = ButtonFor(nextGear);
+            SetDisplay(nextGearPotions, potions);
+        }
+
+        private string ButtonFor(GearPiece piece) => piece.Step == GearStep.Wear ? "Put it on"
+            : PlaceOfMissing(piece) != null ? $"Get {piece.Missing.DisplayName}" : $"Go to {piece.Recipe.Skill.DisplayName}";
+
+        // Where the material that is missing comes from, when the player can go there now.
+        private ItemPlace PlaceOfMissing(GearPiece piece) =>
+            piece.Missing != null && ItemPlaces.Find(currentSession, database, piece.Missing.Id) is { Open: true } place ? place : null;
+
+        private void FollowGear(GearPiece piece)
+        {
+            if (piece == null || currentSession == null) return;
+            HideEquipmentTooltip();
+            if (piece.Step == GearStep.Wear)
+            {
+                currentSession.Combat.TryEquipItem(ShownStyle, piece.Slot, piece.Next);
+                RefreshNextGear();
+            }
+            else if (piece.Step == GearStep.Level) Select(piece.Recipe.Skill);
+            else if (PlaceOfMissing(piece) is { } place) OpenFound(place.Link);
+            else OpenFound(new SearchEntry { Group = SearchGroup.Recipes, Id = piece.Recipe.Id, Extra = piece.Recipe.Skill.Id, Name = piece.Recipe.DisplayName });
+        }
+
+        private void OpenPotionShop() => OpenFound(new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
+
+        // ---- After a fall ----
+
+        private void ShowFallAdvice(long lost, string style)
+        {
+            if (deathAdvice == null || currentSession == null) return;
+            var lines = FallAdvice.For(currentSession, database, style, currentSession.Combat.CurrentEnemy);
+            deathAdvice.text = string.Join("\n", lines);
+            SetDisplay(deathAdvice, lines.Count > 0);
+            fallGear = lines.Count == 0 ? null : GearPath.Next(GearPath.For(currentSession, database, style));
+            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NoPotions(currentSession);
+            SetDisplay(deathShow, fallGear != null || potions);
+            deathShow.text = fallGear != null ? ButtonFor(fallGear) : "Buy potions";
+        }
+
+        private void FollowFallAdvice()
+        {
+            if (currentSession == null) return;
+            var piece = fallGear;
+            currentSession.Combat.Respawn();
+            SetDisplay(uiRoot.Q("death-modal"), false);
+            if (piece != null) FollowGear(piece); else OpenPotionShop();
+        }
+
+        // ---- The next quest ----
+
+        /// <summary>"Go to Cooking" on a quest that only waits for a level; null for any other quest.</summary>
+        private Button QuestLevelButton(QuestDefinition quest)
+        {
+            if (currentSession.Quests.WaitingFor(quest) is not { } need || database.Get(need.skillId) is not { } skill) return null;
+            var button = new Button(() => Select(skill)) { text = $"Go to {skill.DisplayName}" };
+            button.AddToClassList("button");
+            button.AddToClassList("button--primary");
+            button.AddToClassList("quest-card__action");
+            return button;
+        }
+
+        private string QuestLockText(QuestDefinition quest)
+        {
+            string reason = $"LOCKED  ·  {currentSession.Quests.UnlockReason(quest)}";
+            return currentSession.Quests.WaitingFor(quest) is { } need ? $"{reason}. You are level {currentSession.Skills.GetLevel(need.skillId)}" : reason;
+        }
+
+        /// <summary>The line in the goal box for the quest chain while it waits for a level; null when it does not.</summary>
+        private VisualElement NextQuestRow()
+        {
+            var quests = currentSession.Quests;
+            if (quests.WaitingForLevel is not { } quest || quests.WaitingFor(quest) is not { } need || database.Get(need.skillId) is not { } skill) return null;
+            var row = Div("goal-box__row", "goal-box__row--quest");
+            row.Add(Words($"Next quest: {skill.DisplayName} {need.level}", "goal-box__title"));
+            row.Add(Words($"level {currentSession.Skills.GetLevel(skill.Id)}", "goal-box__eta"));
+            row.tooltip = $"{quest.Title}\nNeeds {skill.DisplayName} level {need.level}. Click to go there.";
+            row.RegisterCallback<ClickEvent>(_ => Select(skill));
+            return row;
+        }
+
+        private string NextQuestKey() => currentSession?.Quests.WaitingForLevel is { } quest && currentSession.Quests.WaitingFor(quest) is { } need
+            ? $"{quest.Id} {currentSession.Skills.GetLevel(need.skillId)}" : "";
+
+        // ---- Gold ----
+
+        private void RefreshNextStepNotes()
+        {
+            if (currentSession == null) return;
+            if (shopRowCount != null)
+            {
+                int ready = GoldUses.ReadyCount(currentSession, database);
+                shopRowCount.text = ready > 9 ? "9+ to buy" : ready > 0 ? $"{ready} to buy" : "";
+                shopRowCount.EnableInClassList("nav-tile__count--ready", ready > 0);
+            }
+            RefreshQuestNavigation();
+            var quests = currentSession.Quests;
+            string waiting = quests.WaitingForLevel?.Id;
+            if (waiting == questWaited) return;
+            var opened = quests.Definitions.FirstOrDefault(q => q.Id == questWaited);
+            questWaited = waiting;
+            if (opened != null && quests.GetProgress(opened.Id) == null && quests.IsUnlocked(opened))
+                ShowNotice($"You can take the quest \"{opened.Title}\" now. It is on the Quest Board.");
+        }
+
+        private static string GoldUsesKey(IEnumerable<GoldUse> uses) => string.Join("|", uses.Select(u => u.Title));
+
+        private void AddGoldUses()
+        {
+            var uses = GoldUses.For(currentSession, database);
+            if (uses.Count == 0) return;
+            var box = Div("gold-uses");
+            box.Add(Words("GOOD USES FOR YOUR GOLD", "gold-uses__heading"));
+            foreach (var use in uses)
+            {
+                var row = Div("gold-uses__row");
+                var body = Div("gold-uses__body");
+                body.Add(Words(use.Title, "gold-uses__title"));
+                body.Add(Words(use.Detail, "gold-uses__detail"));
+                row.Add(body);
+                var button = new Button(() => { if (use.Buy != null) BuyToolUpgrade(use.Buy); else OpenFound(use.Link); }) { text = use.Button };
+                button.AddToClassList("button");
+                if (use.Buy != null) button.AddToClassList("button--primary");
+                button.AddToClassList("gold-uses__button");
+                row.Add(button);
+                box.Add(row);
+            }
+            shopList.Add(box);
+        }
+
+        /// <summary>Where a missing material comes from, as a small button that goes there; null when nothing is known.</summary>
+        private Button PlaceButton(string itemId)
+        {
+            if (ItemPlaces.Find(currentSession, database, itemId) is not { } place) return null;
+            var button = new Button(() => OpenFound(place.Link)) { text = $"Find it: {place.Text}" };
+            button.AddToClassList("button");
+            button.AddToClassList("upgrade-row__place");
+            return button;
+        }
+    }
+}

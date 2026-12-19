@@ -218,7 +218,10 @@ namespace Pachari.Game
                 // A bank that is over its limit already (an old save) must only not get fuller.
                 int slots = bank.UsedSlots + after.Count(a => a.Value > 0 && bank.Count(a.Key) == 0) - after.Count(a => a.Value == 0 && bank.Count(a.Key) > 0);
                 if (slots <= Math.Max(bank.Capacity, bank.UsedSlots)) return;
-                var noRoom = changes.LastOrDefault(c => !SelectsStack(c.Slot) && c.Worn.Length > 0 && bank.Count(c.Worn) == 0 && after[c.Worn] > 0);
+                // A piece that only trades places with one from the bank needs no room, unless more of that one stay behind.
+                // So what comes off with nothing in its place stays on first.
+                var needRoom = changes.Where(c => !SelectsStack(c.Slot) && c.Worn.Length > 0 && bank.Count(c.Worn) == 0 && after[c.Worn] > 0).ToList();
+                var noRoom = needRoom.LastOrDefault(c => c.Wanted.Length == 0) ?? needRoom.LastOrDefault(c => after[c.Wanted] > 0) ?? needRoom.LastOrDefault();
                 if (noRoom == null) return; // cannot happen: every extra bank slot comes from a piece taken off
                 changes.Remove(noRoom);
                 report.Problems.Add($"Your bank is full, so you keep your {ItemName(noRoom.Worn)} on.");
