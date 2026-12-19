@@ -162,7 +162,7 @@ namespace Pachari.Game
             if (item == null) yield break;
             if (ForShard(item.Id) is { } shards)
             {
-                yield return $"{shards.Name} (weekend raid, level {shards.Level}) · {MinimumShards} to {MaximumShards} for every win";
+                yield return $"{shards.Name} (weekend raid, level {shards.Level}) · {MinimumShards} to {MaximumShards} for a win, if you did your part";
                 yield return $"{Giant.Name} (weekend giant) · sometimes";
             }
             else if (ForGear(item.Id) is { } gear)

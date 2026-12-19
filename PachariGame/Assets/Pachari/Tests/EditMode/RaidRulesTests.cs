@@ -193,6 +193,42 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AFreezeOfTheHostsGameLosesNobody()
+        {
+            var battle = Battle(Mirejaw, 2);
+            Begin(battle);
+            battle.Hear(1, Report(10));
+            battle.Hear(2, Report(10));
+            battle.Tick(300); // five minutes in one go
+            Assert.AreEqual(RaidState.Running, battle.State);
+            Assert.IsFalse(battle.Find(1).IsOut || battle.Find(2).IsOut);
+            Assert.AreEqual(10, battle.Elapsed, .01);
+        }
+
+        [Test]
+        public void ComingBackToTheGiantNeitherSkipsThePauseNorAllowsDamageInIt()
+        {
+            double counted = 0;
+            var battle = new RaidBattle(7, RaidCatalog.Giant, 1e9, 1e9, (_, damage) => counted += damage);
+            battle.Join(1, "P1", 30, "melee", 100);
+            battle.Join(2, "P2", 30, "melee", 100);
+            battle.Tick(10);
+            battle.Hear(2, Report(0));
+            battle.Hear(1, Report(300));
+            var down = Report(300, 0);
+            down.pause = 60;
+            battle.Hear(1, down);
+            battle.Leave(1);
+            battle.Join(1, "P1", 30, "melee", 100);
+            Assert.AreEqual(0, battle.Find(1).Health, "not healed by coming back");
+            battle.Tick(10);
+            battle.Hear(1, Report(900, 100, stint: 6)); // says they stand and hit already
+            Assert.AreEqual(300, counted);
+            for (int i = 0; i < 6; i++) { battle.Tick(10); battle.Hear(1, Report(900, 100, stint: 6)); battle.Hear(2, Report(0)); }
+            Assert.Greater(counted, 300, "after the pause it counts again");
+        }
+
+        [Test]
         public void FallingInARaidCostsNothingButPotions()
         {
             var db = Database();

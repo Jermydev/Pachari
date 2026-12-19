@@ -57,14 +57,17 @@ namespace Pachari.Game
         public double SecondsStanding { get; private set; }
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
 
-        public RaidFighter(GameSession session, SkillDatabase database, RaidBoss boss, int fightId, string style, Random random = null)
+        /// <summary><paramref name="wounds"/>: the health and pause from an earlier stay at the giant, when those still count.</summary>
+        public RaidFighter(GameSession session, SkillDatabase database, RaidBoss boss, int fightId, string style, Random random = null,
+            (int health, float pause)? wounds = null)
         {
             combat = session.Combat; inventory = session.Inventory; this.database = database;
             Boss = boss; FightId = fightId;
             this.random = random ?? new Random();
             Stint = this.random.Next(1, int.MaxValue);
             Style = combat.CanFightWith(style) && Array.IndexOf(Styles, style) >= 0 ? style : "melee";
-            Health = MaximumHealth;
+            Health = Math.Min(MaximumHealth, wounds?.health ?? MaximumHealth);
+            PauseLeft = IsDown ? wounds?.pause ?? 0 : 0;
         }
 
         /// <summary>Changes the fighting style. The player doesn't hit for a moment while they change weapons.</summary>

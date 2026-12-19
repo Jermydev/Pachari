@@ -27,7 +27,12 @@ namespace Pachari.Game
         private ulong hostId, localId;
 
         private readonly HashSet<string> trophies = new(StringComparer.Ordinal);
-        private readonly List<string> paidGiants = new();
+        private readonly List<RaidFoughtGiant> foughtGiants = new();
+        // The player's state when they last stopped at the giant. After a minute's rest they are fit again.
+        private (int health, float pause) wounds;
+        private float rest;
+        private int xpLevel;
+        private double xpPerDamage;
         private string style;
         private int noticedWeekend, settledFight, leftFight, unheardReady;
         private double sinceBoard, giantXp;
@@ -63,7 +68,14 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>Raids opened this weekend: once, while playing or the first time the profile is opened.</summary>
         public event Action Opened;
+        /// <summary>The player's own fight begins, also when they come back to the giant.</summary>
         public event Action FightStarted;
+        /// <summary>The player took part in a raid or a giant: once for each, however often they come back to the giant.</summary>
+        public event Action<RaidBoss> Joined;
+        /// <summary>The player won a raid, or got the reward for a giant: once for each.</summary>
+        public event Action<RaidBoss> Won;
+        /// <summary>Something went from one player's game to another's, or was paid: both should save now, so a crash can't double or lose it.</summary>
+        public event Action Settled;
         public event Action<RaidResult> FightEnded;
         /// <summary>A line for the player: a gift arrived, the host said no.</summary>
         public event Action<string> Told;
@@ -76,6 +88,8 @@ namespace Pachari.Game
             this.session = session; this.database = database; this.awardGold = awardGold;
             this.random = random ?? new Random();
             session.Equipment.Changed += _ => gearChanged = true;
+            // A long fight with the giant gives levels on the way, and the host allows for damage by level.
+            session.Skills.XpChanged += (skill, before, now) => { if (before != now) gearChanged = true; };
             RefreshBoard();
         }
 
@@ -236,7 +250,11 @@ namespace Pachari.Game
             if (taken == 0) Told?.Invoke($"The camp has enough {name}.");
             // Sold or used while the question was on its way: take the gift back.
             else if (!session.Inventory.TryRemove(gift.item, taken)) Send?.Invoke(hostId, "undo", answer);
-            else Told?.Invoke($"You gave {taken:N0} {name} to the camp.");
+            else
+            {
+                Told?.Invoke($"You gave {taken:N0} {name} to the camp.");
+                Settled?.Invoke();
+            }
             Changed?.Invoke();
         }
 
@@ -250,20 +268,33 @@ namespace Pachari.Game
             if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp
                 && fight.id != settledFight && fight.id != leftFight)
             {
-                Fighter = new RaidFighter(session, database, boss, fight.id, Style, random);
+                Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null);
+                if (!boss.IsGiant) Joined?.Invoke(boss);
+                else if (FoughtGiant(Board.giant.id) == null)
+                {
+                    foughtGiants.Add(new RaidFoughtGiant { giant = Board.giant.id });
+                    if (foughtGiants.Count > 60) foughtGiants.RemoveAt(0);
+                    Joined?.Invoke(boss);
+                }
                 Result = null;
                 IsReady = false;
                 FightStarted?.Invoke();
                 Changed?.Invoke();
             }
-            if (Fighter == null) { CollectGiant(); return; }
+            if (Fighter == null)
+            {
+                rest = Math.Max(0, rest - deltaSeconds);
+                wounds.pause = Math.Max(0, wounds.pause - deltaSeconds);
+                CollectGiant();
+                return;
+            }
             if (line == null || fight.id != Fighter.FightId) { CutShort("The fight is over. You lost nothing."); return; }
             if (fight.State != RaidState.Running) { Settle(fight, line); return; }
             if (line.gone && !Fighter.IsDown)
             {
                 // The host didn't hear from this game for too long.
                 if (!boss.IsGiant) Fighter.GiveUp();
-                else { leftFight = fight.id; Fighter = null; Changed?.Invoke(); return; }
+                else { StopAtGiant(); Changed?.Invoke(); return; }
             }
 
             double elapsed = FightElapsed;
@@ -272,7 +303,7 @@ namespace Pachari.Game
                 double before = Fighter.Damage;
                 Fighter.Tick(deltaSeconds, new RaidMoment(boss.Foe(fight.phase, BestLevel), RaidCatalog.DamageTaken(fight.Temper),
                     RaidCatalog.BlowStrength(boss, fight.Temper, elapsed)));
-                if (boss.IsGiant && fight.counting) GiantXp(Fighter.Damage - before);
+                if (boss.IsGiant && fight.counting && Fighter.Damage > before) GiantHit(Fighter.Damage - before);
             }
             if (battle != null) battle.Hear(localId, Report());
         }
@@ -297,16 +328,25 @@ namespace Pachari.Game
             if (Fighter.Boss.IsGiant)
             {
                 leftFight = Fighter.FightId;
-                Fighter = null;
+                StopAtGiant();
             }
             else Fighter.GiveUp();
             if (DecidesHere) RefreshBoard();
             Changed?.Invoke();
         }
 
+        /// <summary>Stepping out heals nothing at once: a fallen player keeps waiting, a wounded one needs as long to rest.</summary>
+        private void StopAtGiant()
+        {
+            wounds = (Fighter.Health, Fighter.PauseLeft);
+            rest = Fighter.IsDown ? Fighter.PauseLeft : RaidCatalog.GiantPauseSeconds;
+            Fighter = null;
+        }
+
         private void Settle(RaidFightLine fight, RaidFighterLine line)
         {
             var me = Fighter;
+            if (me.Boss.IsGiant) StopAtGiant();
             Fighter = null;
             settledFight = fight.id;
             bool won = fight.State == RaidState.Won;
@@ -317,12 +357,14 @@ namespace Pachari.Game
                 Changed?.Invoke();
                 return;
             }
+            // The host's count decides, but never more than this game saw itself.
+            double damage = Math.Min(line.damage, me.Damage);
             var result = new RaidResult
             {
-                Boss = me.Boss, Won = won, Reason = fight.reason, Damage = line.damage, PotionsUsed = me.PotionsUsed,
+                Boss = me.Boss, Won = won, Reason = fight.reason, Damage = damage, PotionsUsed = me.PotionsUsed,
                 Group = fight.fighters.ToList()
             };
-            double share = RaidRewards.Share(won, line.damage, me.Boss.HealthPerPlayer);
+            double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);
             RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random);
             Pay(result, won && share >= 1);
         }
@@ -335,13 +377,16 @@ namespace Pachari.Game
                 if (!session.Inventory.Add(item.Id, count)) session.Combat.RestoreLoot(item, count); // waits for a free slot
             result.NewTrophy = trophy && trophies.Add(result.Boss.Id);
             Result = result;
+            if (result.Won && (result.Damage > 0 || result.Boss.IsGiant)) Won?.Invoke(result.Boss);
             FightEnded?.Invoke(result);
+            Settled?.Invoke();
             Changed?.Invoke();
         }
 
         private void CutShort(string reason)
         {
             var boss = Fighter.Boss;
+            if (boss.IsGiant) StopAtGiant();
             Fighter = null;
             Result = new RaidResult { Boss = boss, CutShort = true, Reason = reason };
             FightEnded?.Invoke(Result);
@@ -377,9 +422,17 @@ namespace Pachari.Game
             return true;
         }
 
-        private void GiantXp(double damage)
+        private RaidFoughtGiant FoughtGiant(int id) => foughtGiants.Find(g => g.giant == id);
+
+        private void GiantHit(double damage)
         {
-            giantXp += damage * RaidRewards.GiantXpPerDamage(database, BestLevel);
+            if (FoughtGiant(Board.giant.id) is { } fought) fought.damage += damage;
+            if (xpLevel != BestLevel)
+            {
+                xpLevel = BestLevel;
+                xpPerDamage = RaidRewards.GiantXpPerDamage(database, xpLevel);
+            }
+            giantXp += damage * xpPerDamage;
             if (giantXp < 100) return;
             long whole = (long)giantXp;
             giantXp -= whole;
@@ -393,17 +446,21 @@ namespace Pachari.Game
             if (!InCamp || Result != null) return;
             var mine = Board.owed.Find(o => o.player == LocalKey);
             if (mine == null) return;
-            string key = hostId + ":" + mine.weekend;
-            if (!paidGiants.Contains(key))
+            // Fought with another of the player's profiles: the reward waits for that one.
+            var fought = FoughtGiant(mine.giant);
+            if (fought == null) return;
+            int level = Math.Clamp(mine.level, 1, BestLevel);
+            // A little less than the host asks for: the last hits may be missing after a crash.
+            if (!fought.paid && fought.damage < RaidCatalog.GiantPool(level) * RaidCatalog.FairPart * .8) return;
+            if (!fought.paid)
             {
-                paidGiants.Add(key);
-                if (paidGiants.Count > 60) paidGiants.RemoveAt(0);
+                fought.paid = true;
                 var result = new RaidResult { Boss = RaidCatalog.Giant, Reason = $"{RaidCatalog.Giant.Name} has fallen. This is your reward." };
-                RaidRewards.RollGiant(result, Math.Clamp(mine.level, 1, XpTable.MaxLevel), database, random);
+                RaidRewards.RollGiant(result, level, database, random);
                 Pay(result, true);
             }
             if (!DecidesHere) Board.owed.Remove(mine); // until the host's next word
-            Tell("paid", new RaidWeekendMessage { weekend = mine.weekend }, HearPaid);
+            Tell("paid", new RaidPaidMessage { giant = mine.giant }, HearPaid);
         }
 
         // Trophies and gear -----------------------------------------------------------------------
@@ -456,7 +513,7 @@ namespace Pachari.Game
         {
             data.raidTrophies.AddRange(trophies);
             data.raidNoticedWeekend = noticedWeekend;
-            data.raidPaidGiants.AddRange(paidGiants);
+            data.raidFoughtGiants.AddRange(foughtGiants);
             SaveHost(data);
         }
 
@@ -464,7 +521,7 @@ namespace Pachari.Game
         {
             foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
             noticedWeekend = data.raidNoticedWeekend;
-            paidGiants.AddRange(data.raidPaidGiants ?? new());
+            foughtGiants.AddRange((data.raidFoughtGiants ?? new()).Where(g => g != null));
             RestoreHost(data);
             RefreshBoard();
         }

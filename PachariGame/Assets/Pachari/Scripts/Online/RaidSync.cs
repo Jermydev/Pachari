@@ -138,7 +138,7 @@ namespace Pachari.Online
                     case "hit": raids.HearReport(from, JsonUtility.FromJson<RaidReport>(json)); break;
                     case "give": raids.HearGift(from, JsonUtility.FromJson<RaidGiftMessage>(json)); break;
                     case "undo": raids.HearUndo(from, JsonUtility.FromJson<RaidGiftMessage>(json)); break;
-                    case "paid": raids.HearPaid(from, JsonUtility.FromJson<RaidWeekendMessage>(json)); break;
+                    case "paid": raids.HearPaid(from, JsonUtility.FromJson<RaidPaidMessage>(json)); break;
                 }
             }
             catch (ArgumentException) { } // not a message this version understands

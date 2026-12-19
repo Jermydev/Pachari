@@ -28,11 +28,15 @@ namespace Pachari.Game
     /// <summary>How much of one supply the camp has put aside for a boss.</summary>
     [Serializable] public sealed class RaidStockLine { public string boss, item; public int count; }
     [Serializable] public sealed class RaidGiftLine { public string boss, name, item; public int count; }
-    [Serializable] public sealed class RaidOwedLine { public string player; public int weekend, level; }
+    [Serializable] public sealed class RaidOwedLine { public string player; public int giant, level; }
+    /// <summary>In a player's own profile: a giant they fought and what they did to it. Only those can pay a reward.</summary>
+    [Serializable] public sealed class RaidFoughtGiant { public int giant; public double damage; public bool paid; }
 
     [Serializable]
     public sealed class RaidGiantLine
     {
+        /// <summary>Which giant this is: every camp's giant of every weekend has its own number.</summary>
+        public int id;
         public double health, maximum;
         public bool supplied, down;
         public List<RaidGiantPart> parts = new();
@@ -73,5 +77,5 @@ namespace Pachari.Game
     // What guests tell the host, and its answers.
     [Serializable] public sealed class RaidReadyMessage { public string boss; public bool ready; public string style; public RaidKit kit; }
     [Serializable] public sealed class RaidGiftMessage { public int gift; public string boss, item; public int count; }
-    [Serializable] public sealed class RaidWeekendMessage { public int weekend; }
+    [Serializable] public sealed class RaidPaidMessage { public int giant; }
 }

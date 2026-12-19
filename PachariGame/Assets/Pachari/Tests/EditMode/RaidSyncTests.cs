@@ -24,7 +24,7 @@ namespace Pachari.Tests
             public GameSession Session;
             public TestClock Clock;
             public List<RaidResult> Results = new();
-            public List<string> Told = new();
+            public List<string> Told = new(), Story = new();
             public int Openings;
             public Raids Raids => Session.Raids;
             public long Has(string item) => Session.Inventory.Count(item);
@@ -73,6 +73,8 @@ namespace Pachari.Tests
             var net = new Net();
             var host = JoinRaid(net, 1, level: level);
             var guest = JoinRaid(net, 2, level: level);
+            guest.Raids.Joined += b => guest.Story.Add("joined " + b.Id);
+            guest.Raids.Won += b => guest.Story.Add("won " + b.Id);
             host.Raids.Choose(RaidCatalog.Bosses[boss].Id);
             Stock(host, RaidCatalog.Bosses[boss], 2);
             Pass(net, 2, host, guest);
@@ -177,6 +179,60 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void BothSidesSaveWhenAGiftIsSettled()
+        {
+            var net = new Net();
+            var host = JoinRaid(net, 1);
+            var guest = JoinRaid(net, 2);
+            var boss = RaidCatalog.Bosses[0];
+            string item = boss.Supplies[3].ItemId;
+            guest.Session.Inventory.Add(item, 80);
+            Pass(net, 2, host, guest);
+            // What a save at that moment holds, as GameManager makes one.
+            var saved = new List<(string who, long bank, int stock)>();
+            host.Raids.Settled += () => { var s = Reload(host.Session); saved.Add(("host", s.Inventory.Count(item), s.Raids.Stocked(boss, item))); };
+            guest.Raids.Settled += () => { var s = Reload(guest.Session); saved.Add(("guest", s.Inventory.Count(item), s.Raids.Stocked(boss, item))); };
+            guest.Raids.Give(boss, item, 80);
+            Pass(net, 2, host, guest);
+            CollectionAssert.AreEqual(new[] { ("host", 0L, 80), ("guest", 0L, 0) }, saved);
+        }
+
+        [Test]
+        public void MessagesThatMakeNoSenseAreIgnored()
+        {
+            var (net, host, guest) = StartedRaid();
+            foreach (string text in new[] { "raid.", "raid.board", "raid.board:{}", "raid.board:nonsense", "raid.hit:", "raid.hit:{}", "raid.ready:{}", "raid.giant:{}", "raid.give:{}", "raid.gave:{}", "raid.undo:{}", "raid.paid:{}", "raid.gear:{}", "raid.new:{}" })
+            {
+                host.Lobby.SendTo(2, text);
+                guest.Lobby.SendTo(1, text);
+            }
+            int id = host.Raids.Board.fight.id;
+            guest.Lobby.SendTo(1, "raid.board:" + JsonUtility.ToJson(new RaidBoard { boss = "mirejaw" })); // not the host
+            Pass(net, 3, host, guest);
+            Assert.AreEqual(id, guest.Raids.Board.fight.id);
+            Assert.IsTrue(host.Raids.IsFighting && guest.Raids.IsFighting);
+        }
+
+        [Test]
+        public void AHostsMadeUpDamageDoesNotPay()
+        {
+            var (net, host, guest) = StartedRaid();
+            Pass(net, 8, host, guest);
+            double own = guest.Raids.Fighter.Damage;
+            var board = JsonUtility.FromJson<RaidBoard>(JsonUtility.ToJson(host.Raids.Board));
+            board.fight.state = (int)RaidState.Won;
+            board.fight.Find("2").damage = 1e9;
+            guest.Raids.HearBoard(board);
+            guest.Raids.Tick(.01f);
+            var result = guest.Results.Single();
+            Assert.AreEqual(own, result.Damage);
+            Assert.IsTrue(result.SmallPart);
+            Assert.IsFalse(result.NewTrophy);
+            Assert.IsEmpty(result.Loot);
+            Assert.Less(result.Gold, RaidCatalog.Bosses[0].Gold * .2);
+        }
+
+        [Test]
         public void TheRaidNeedsSuppliesForEveryoneAndUsesThemUp()
         {
             var net = new Net();
@@ -217,6 +273,7 @@ namespace Pachari.Tests
                 Assert.IsFalse(raider.Raids.IsFighting);
                 Assert.AreEqual(1, raider.Raids.XpBonusFor("mining"));
             }
+            CollectionAssert.AreEqual(new[] { "joined mirejaw", "won mirejaw" }, guest.Story);
             Assert.AreEqual(gold + RaidCatalog.Bosses[0].Gold, guest.Session.Gold);
             Assert.Greater(host.Session.Skills.GetXp("melee") + host.Session.Skills.GetXp("ranged") + host.Session.Skills.GetXp("magic"), hostXp);
             Assert.AreEqual(guest.Raids.Board.fight.Find("2").damage, guest.Results[0].Damage, 1);
@@ -387,15 +444,107 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void StoppingAtTheGiantNeitherHealsNorSkipsThePause()
+        {
+            var net = new Net();
+            var host = JoinRaid(net, 1);
+            var guest = JoinRaid(net, 2, RaidSimulation.Crafted(Database(), 30, 0));
+            Pass(net, 1, host, guest);
+            Stock(host, RaidCatalog.Giant, 2);
+            Pass(net, 2, host, guest);
+            host.Raids.JoinGiant();
+            guest.Raids.JoinGiant();
+            void StepOut(int seconds)
+            {
+                guest.Raids.LeaveFight();
+                Pass(net, seconds, host, guest);
+                Assert.IsFalse(guest.Raids.IsFighting);
+                Assert.IsTrue(guest.Raids.JoinGiant());
+                Pass(net, 3, host, guest);
+                Assert.IsTrue(guest.Raids.IsFighting);
+            }
+            for (int i = 0; i < 600 && !(guest.Raids.Fighter?.Health < guest.Raids.Fighter?.MaximumHealth / 2); i++) Pass(net, .5, host, guest);
+            int health = guest.Raids.Fighter.Health;
+            Assert.Greater(health, 0);
+            StepOut(5);
+            Assert.LessOrEqual(guest.Raids.Fighter.Health, health);
+
+            for (int i = 0; i < 1200 && !guest.Raids.Fighter.IsDown; i++) Pass(net, .5, host, guest);
+            Assert.IsTrue(guest.Raids.Fighter.IsDown);
+            StepOut(5);
+            Assert.IsTrue(guest.Raids.Fighter.IsDown);
+            Assert.That(guest.Raids.Fighter.PauseLeft, Is.InRange(45f, 56f));
+            StepOut(60);
+            Assert.Greater(guest.Raids.Fighter.Health, guest.Raids.Fighter.MaximumHealth / 2, "a minute's rest is enough");
+        }
+
+        private static GameSession With(int level, Action<SaveData> change)
+        {
+            var data = RaidSimulation.Crafted(Database(), level).ToSaveData(DateTime.UtcNow);
+            change(data);
+            return GameSession.FromSave(0, data, Database());
+        }
+
+        [Test]
+        public void EachGiantPaysTheProfileThatFoughtItOnce()
+        {
+            // One host, two profiles, each with a giant that fell this weekend; the guest fought both.
+            GameSession Host(int giant) => With(30, d => d.raidOwed.Add(new RaidOwedLine { player = "2", giant = giant, level = 30 }));
+            var fighter = With(30, d => d.raidFoughtGiants.AddRange(new[] { 111, 222 }.Select(g => new RaidFoughtGiant { giant = g, damage = RaidCatalog.GiantPool(30) })));
+            var other = With(1, _ => { });
+            var lazy = With(30, d => d.raidFoughtGiants.Add(new RaidFoughtGiant { giant = 111, damage = 5 }));
+
+            var net = new Net();
+            var host = JoinRaid(net, 1, Host(111));
+            foreach (var wrong in new[] { other, lazy })
+            {
+                var visitor = JoinRaid(net, 2, wrong);
+                Pass(net, 5, host, visitor);
+                Assert.IsEmpty(visitor.Results);
+                Assert.AreEqual(1, host.Raids.Board.owed.Count, "it waits for the profile that earned it");
+                net.Leave(visitor.Lobby);
+            }
+            foreach (int giant in new[] { 111, 222, 111 })
+            {
+                net = new Net();
+                host = JoinRaid(net, 1, Host(giant));
+                var guest = JoinRaid(net, 2, fighter);
+                long gold = fighter.Gold;
+                Pass(net, 5, host, guest);
+                Assert.IsEmpty(host.Raids.Board.owed);
+                bool again = giant == 111 && guest.Results.Count == 0;
+                Assert.AreEqual(again ? gold : gold + 30L * RaidCatalog.Giant.Gold, fighter.Gold);
+                guest.Raids.CloseResult();
+                net.Leave(guest.Lobby);
+            }
+            Assert.AreEqual(2 * 30L * RaidCatalog.Giant.Gold, fighter.Gold, "twice, not three times");
+        }
+
+        [Test]
         public void EveryoneWhoDidAFairPartIsPaidOnceAlsoIfTheyWereAway()
         {
             var (net, host, guest) = AtTheGiant();
             var idler = JoinRaid(net, 3);
             Pass(net, 2, host, guest, idler);
+            guest.Raids.Joined += b => guest.Story.Add("joined " + b.Id);
             foreach (var raider in new[] { host, guest, idler }) Assert.IsTrue(raider.Raids.JoinGiant());
             Pass(net, 2, host, guest, idler);
             idler.Raids.LeaveFight();
-            // Nearly down: the weekend's work, put straight into the host's book.
+            guest.Raids.LeaveFight();
+            Pass(net, 2, host, guest, idler);
+            Assert.IsTrue(guest.Raids.JoinGiant());
+            Assert.IsFalse(guest.Raids.Board.giant.down);
+            // A good hour and a half of real work for two, so a fair part for both...
+            for (int minute = 0; minute < 100; minute++)
+            {
+                string weak = RaidCatalog.StyleOf(RaidCatalog.Giant.WeaknessIn(host.Raids.Board.fight.phase));
+                host.Raids.UseStyle(weak);
+                guest.Raids.UseStyle(weak);
+                Pass(net, 60, host, guest, idler);
+            }
+            CollectionAssert.AreEqual(new[] { "joined weekend_giant" }, guest.Story, "once for a giant, not for every stay");
+            foreach (var part in host.Raids.Board.giant.parts.Where(p => p.player != "3")) Assert.Greater(part.damage, part.pool * RaidCatalog.FairPart, part.name);
+            // ...and the rest of the weekend put straight into the host's book.
             foreach (var part in host.Raids.Board.giant.parts) part.damage = part.player == "1" ? part.pool * 1.999 : part.player == "2" ? part.pool * .9995 : 10;
             net.Leave(guest.Lobby);
             var fourth = JoinRaid(net, 4);
@@ -407,7 +556,7 @@ namespace Pachari.Tests
             Assert.IsTrue(host.Raids.Board.giant.down);
             var paid = host.Results.Single(r => r.Boss == RaidCatalog.Giant);
             Assert.IsTrue(paid.Won && paid.NewTrophy);
-            Assert.AreEqual(gold + 30L * RaidCatalog.Giant.Gold, host.Session.Gold);
+            Assert.AreEqual(gold + 30L * RaidCatalog.Giant.Gold, host.Session.Gold, "by the level they joined at");
             Assert.IsEmpty(idler.Results, "too small a part");
             Assert.IsEmpty(fourth.Results);
             CollectionAssert.AreEqual(new[] { "2" }, host.Raids.Board.owed.Select(o => o.player));

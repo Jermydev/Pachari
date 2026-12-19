@@ -63,7 +63,7 @@ namespace Pachari.UI
             boundRaids = session.Raids;
             boundRaids.Changed += OnRaidsChanged;
             boundRaids.Opened += OnRaidsOpened;
-            boundRaids.FightStarted += ShowRaids;
+            boundRaids.FightStarted += OnRaidFightStarted;
             boundRaids.FightEnded += OnRaidFightEnded;
             boundRaids.Told += OnRaidTold;
             raidView?.Bind(session);
@@ -76,7 +76,7 @@ namespace Pachari.UI
             if (boundRaids == null) return;
             boundRaids.Changed -= OnRaidsChanged;
             boundRaids.Opened -= OnRaidsOpened;
-            boundRaids.FightStarted -= ShowRaids;
+            boundRaids.FightStarted -= OnRaidFightStarted;
             boundRaids.FightEnded -= OnRaidFightEnded;
             boundRaids.Told -= OnRaidTold;
             boundRaids = null;
@@ -118,6 +118,12 @@ namespace Pachari.UI
 
         private void OnRaidsChanged() => raidsDirty = true;
         private void OnRaidTold(string message) => ShowNotice(message);
+
+        private void OnRaidFightStarted()
+        {
+            ShowRaids();
+            if (!string.IsNullOrEmpty(currentSession?.ActiveSkillId)) ShowNotice("Your other work waits until the fight is over", listed: false);
+        }
 
         private void OnRaidsOpened()
         {

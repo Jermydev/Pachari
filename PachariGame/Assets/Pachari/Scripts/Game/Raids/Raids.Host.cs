@@ -20,7 +20,7 @@ namespace Pachari.Game
         private readonly Dictionary<ulong, RaidGiftMessage> answered = new();
         private readonly List<RaidGiantPart> giantParts = new();
         private readonly List<RaidOwedLine> owed = new();
-        private int giantWeekend;
+        private int giantWeekend, giantId;
         private bool giantSupplied, giantDown, openForTesting;
         private string chosenBoss = RaidCatalog.Bosses[0].Id;
         private RaidBattle battle;
@@ -54,6 +54,7 @@ namespace Pachari.Game
             {
                 // A new weekend, a new giant. Rewards still owed for the last one stay in the book.
                 giantWeekend = weekend;
+                giantId = random.Next(1, int.MaxValue);
                 giantParts.Clear();
                 giantSupplied = giantDown = false;
                 gifts.RemoveAll(g => g.boss == RaidCatalog.Giant.Id && !stock.ContainsKey((g.boss, g.item)));
@@ -67,8 +68,9 @@ namespace Pachari.Game
             }
             boardAge += deltaSeconds;
             bool over = battle != null && battle.State != RaidState.Running;
-            if (over || boardAge >= (battle != null ? FightBoardSeconds : QuietBoardSeconds)) RefreshBoard();
-            if (!giantSupplied && IsOpenHere && InCamp && HasSupplies(RaidCatalog.Giant))
+            bool refresh = over || boardAge >= (battle != null ? FightBoardSeconds : QuietBoardSeconds);
+            if (refresh) RefreshBoard();
+            if (refresh && !giantSupplied && IsOpenHere && InCamp && HasSupplies(RaidCatalog.Giant))
             {
                 giantSupplied = true;
                 foreach (var supply in RaidCatalog.Giant.Supplies) Use(RaidCatalog.Giant, supply);
@@ -197,7 +199,10 @@ namespace Pachari.Game
         {
             if (!IsHost || !members.ContainsKey(from) || gift == null) return;
             if (!answered.TryGetValue(from, out var answer) || answer.gift != gift.gift)
+            {
                 answered[from] = answer = new RaidGiftMessage { gift = gift.gift, boss = gift.boss, item = gift.item, count = Accept(from, gift) };
+                if (answer.count > 0) Settled?.Invoke(); // kept safe here before the guest lets go of it
+            }
             Send?.Invoke(from, "gave", answer);
         }
 
@@ -213,6 +218,7 @@ namespace Pachari.Game
             var line = gifts.Find(g => g.boss == answer.boss && g.item == answer.item && g.name == NameOf(from));
             if (line != null && (line.count -= answer.count) <= 0) gifts.Remove(line);
             answer.count = 0;
+            Settled?.Invoke();
             RefreshBoard();
             Changed?.Invoke();
         }
@@ -251,14 +257,15 @@ namespace Pachari.Game
             giantDown = true;
             foreach (var helper in giantParts)
                 if (helper.damage >= helper.pool * RaidCatalog.FairPart)
-                    owed.Add(new RaidOwedLine { player = helper.player, weekend = giantWeekend, level = helper.level });
+                    owed.Add(new RaidOwedLine { player = helper.player, giant = giantId, level = helper.level });
+            Settled?.Invoke();
         }
 
-        public void HearPaid(ulong from, RaidWeekendMessage message)
+        public void HearPaid(ulong from, RaidPaidMessage message)
         {
             if (!DecidesHere || message == null) return;
             string player = from.ToString();
-            if (owed.RemoveAll(o => o.player == player && o.weekend == message.weekend) > 0) RefreshBoard();
+            if (owed.RemoveAll(o => o.player == player && o.giant == message.giant) > 0) RefreshBoard();
         }
 
         // The board -------------------------------------------------------------------------------
@@ -274,7 +281,7 @@ namespace Pachari.Game
                 stock = StockLines().ToList(),
                 giant = new RaidGiantLine
                 {
-                    health = GiantHealth, maximum = GiantMaximum, supplied = giantSupplied, down = giantDown, parts = giantParts.ToList()
+                    id = giantId, health = GiantHealth, maximum = GiantMaximum, supplied = giantSupplied, down = giantDown, parts = giantParts.ToList()
                 },
                 fight = battle == null ? lastFight : new RaidFightLine
                 {
@@ -299,6 +306,7 @@ namespace Pachari.Game
             data.raidStock.AddRange(StockLines());
             data.raidGifts.AddRange(gifts);
             data.raidGiantWeekend = giantWeekend;
+            data.raidGiantId = giantId;
             data.raidGiantSupplied = giantSupplied;
             data.raidGiantDown = giantDown;
             data.raidGiantParts.AddRange(giantParts);
@@ -308,11 +316,12 @@ namespace Pachari.Game
         private void RestoreHost(SaveData data)
         {
             if (RaidCatalog.Find(data.raidBoss) is { IsGiant: false }) chosenBoss = data.raidBoss;
+            static bool IsSupply(string boss, string item) => RaidCatalog.Find(boss)?.Supplies.Any(s => s.ItemId == item) == true;
             foreach (var line in data.raidStock ?? new())
-                if (line != null && line.count > 0 && RaidCatalog.Find(line.boss)?.Supplies.Any(s => s.ItemId == line.item) == true)
-                    stock[(line.boss, line.item)] = line.count;
-            gifts.AddRange((data.raidGifts ?? new()).Where(g => g != null && g.count > 0));
+                if (line != null && line.count > 0 && IsSupply(line.boss, line.item)) stock[(line.boss, line.item)] = line.count;
+            gifts.AddRange((data.raidGifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
             giantWeekend = data.raidGiantWeekend;
+            giantId = data.raidGiantId;
             giantSupplied = data.raidGiantSupplied;
             giantDown = data.raidGiantDown;
             giantParts.AddRange((data.raidGiantParts ?? new()).Where(p => p != null && p.pool > 0 && p.damage >= 0));

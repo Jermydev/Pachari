@@ -77,6 +77,8 @@ namespace Pachari.Game
             raidLink.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
+            Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
+            Current.Raids.Settled += SaveNow;
             var campmates = new List<(string, int)>();
             foreach (var player in Camp.Players) if (!player.IsLocal) campmates.Add((player.SkillId, player.Level));
             Current.Camp.SetCampmates(campmates);

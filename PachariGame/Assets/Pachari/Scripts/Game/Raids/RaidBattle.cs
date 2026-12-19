@@ -27,6 +27,8 @@ namespace Pachari.Game
         public const float CountdownSeconds = 5f;
         /// <summary>No word from a player for this long: they are out (a crashed game stays in the lobby for a while).</summary>
         public const float SilentSeconds = 30f;
+        /// <summary>The host's game froze: the fight goes on from there, so nobody counts as silent for the host's own nap.</summary>
+        private const float LongestTick = 10f;
         /// <summary>Time a report may be ahead of the host's own clock.</summary>
         private const double Slack = 4;
 
@@ -44,6 +46,8 @@ namespace Pachari.Game
             public bool IsOut { get; internal set; }
             public float Pause { get; internal set; }
             internal double MostPerSecond, HeardTotal, StintStart;
+            /// <summary>At the giant: no damage is allowed for before this, also after leaving and coming back.</summary>
+            internal double DownUntil;
             internal int Stint;
             internal double LastHitAt = double.NegativeInfinity, LastHeardAt;
         }
@@ -97,8 +101,7 @@ namespace Pachari.Game
             var fighter = Find(id);
             if (fighter == null) fighters.Add(fighter = new Fighter { Id = id });
             fighter.Name = name; fighter.Level = level; fighter.Style = Array.IndexOf(RaidFighter.Styles, style) >= 0 ? style : "melee"; fighter.MostPerSecond = mostPerSecond;
-            fighter.IsOut = false;
-            fighter.Health = fighter.MaximumHealth = Math.Max(1, fighter.MaximumHealth);
+            fighter.IsOut = false; // their health stays what it was: coming back heals nothing
             fighter.Stint = 0; // the first report starts a new count
             fighter.LastHeardAt = fighter.StintStart = Elapsed;
             return fighter;
@@ -134,7 +137,7 @@ namespace Pachari.Game
                 if (fighter.Stint != 0 && !Boss.IsGiant) return;
                 fighter.Stint = report.stint;
                 fighter.HeardTotal = 0;
-                fighter.StintStart = Math.Max(0, Elapsed);
+                fighter.StintStart = Math.Max(Math.Max(0, Elapsed), fighter.DownUntil);
             }
             fighter.LastHeardAt = Elapsed;
             double allowed = fighter.MostPerSecond * (Math.Max(0, Elapsed) - fighter.StintStart + Slack);
@@ -148,8 +151,15 @@ namespace Pachari.Game
             }
             fighter.Style = Array.IndexOf(RaidFighter.Styles, report.style) >= 0 ? report.style : fighter.Style;
             fighter.MaximumHealth = Math.Clamp(report.maximum, 1, 100000);
+            bool stood = fighter.Health > 0;
             fighter.Health = Math.Clamp(report.health, 0, fighter.MaximumHealth);
             fighter.Pause = Math.Clamp(report.pause, 0, RaidCatalog.GiantPauseSeconds);
+            if (Boss.IsGiant && stood && fighter.Health <= 0)
+            {
+                // The time on the ground allows for no damage.
+                fighter.DownUntil = Math.Max(0, Elapsed) + fighter.Pause;
+                fighter.StintStart += fighter.Pause;
+            }
             if (report.left || (fighter.Health <= 0 && !Boss.IsGiant)) fighter.IsOut = true;
             CheckEnd();
         }
@@ -171,6 +181,7 @@ namespace Pachari.Game
         public void Tick(float deltaSeconds)
         {
             if (State != RaidState.Running || deltaSeconds <= 0) return;
+            deltaSeconds = Math.Min(deltaSeconds, LongestTick);
             Elapsed += deltaSeconds;
             foreach (var fighter in fighters)
                 if (!fighter.IsOut && Elapsed - fighter.LastHeardAt > SilentSeconds) fighter.IsOut = true;
