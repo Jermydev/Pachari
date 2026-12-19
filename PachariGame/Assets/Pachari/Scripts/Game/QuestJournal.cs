@@ -351,8 +351,7 @@ namespace Pachari.Game
 
             Add(new QuestDefinition("quest.woodcutting.first-chips", "A Trail Through the Timber",
                 "Work the old pine stand until you have gathered 20 bundles of logs. The quartermaster needs reliable lumber before the road can reopen.",
-                QuestObjectiveKind.SkillActions, "woodcutting", 20, 110, "woodcutting", 700, 1, act1, act1, 1,
-                itemRewards: new[] { R(18, "pine_logs", "logs") }));
+                QuestObjectiveKind.SkillActions, "woodcutting", 20, 220, "woodcutting", 700, 1, act1, act1, 1));
             Add(new QuestDefinition("quest.mining.first-vein", "The First Vein",
                 "Complete 25 mining actions and bring the settlement enough ore to repair its tools.",
                 QuestObjectiveKind.SkillActions, "mining", 25, 140, "mining", 850, 1, act1, act1, 2,

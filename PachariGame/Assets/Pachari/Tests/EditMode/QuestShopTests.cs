@@ -60,12 +60,12 @@ namespace Pachari.Tests
             Assert.IsFalse(session.Quests.GetActiveOrAvailable().Any(q => q.Id == questId));
             Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == questId));
             Assert.IsFalse(session.Quests.TryClaim(questId), "Rewards cannot be claimed twice");
-            Assert.AreEqual(110, session.Gold);
-            Assert.AreEqual(38, session.Inventory.Count(wood.Id), "The action output and quest reward are both banked");
+            Assert.AreEqual(220, session.Gold, "gold, not more of the logs the quest asked for");
+            Assert.AreEqual(20, session.Inventory.Count(wood.Id), "Only what was chopped");
 
             var restored = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
             Assert.IsTrue(restored.Quests.GetProgress(questId).claimed);
-            Assert.AreEqual(110, restored.Gold);
+            Assert.AreEqual(220, restored.Gold);
         }
 
         [Test]
