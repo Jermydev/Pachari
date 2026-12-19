@@ -170,6 +170,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void Act3ExperienceRisesSmoothlyAndIsNeverBelowTheOldValue()
+        {
+            int last = 0;
+            foreach (int level in new[] { 30, 45, 60, 75, 90 })
+            {
+                int xp = QuestJournal.Act3Xp(level);
+                Assert.GreaterOrEqual(xp, level * level * 20);
+                Assert.Greater(xp, last);
+                last = xp;
+            }
+            Assert.Greater(QuestJournal.Act3Xp(90), 2000000, "worth minutes of fighting at level 90, not seconds");
+        }
+
+        [Test]
         public void TheWelcomeBackSummaryListsPetsAndBounties()
         {
             var session = New();
