@@ -251,6 +251,83 @@ namespace Pachari.Tests
             Assert.AreEqual(40, restored.Inventory.Count("oak_arrows"));
         }
 
+        // Dungeon, progression record, required count, area enemy carrying its map.
+        private static readonly object[][] MapGates =
+        {
+            new object[] { "ashen_sanctum", "crystal_golem", 15, "cave_troll" },
+            new object[] { "tidal_court", "ashen_sanctum", 1, "veil_jelly" },
+            new object[] { "spiritwood_hollow", "thorn_treant", 25, "frost_owl" },
+            new object[] { "void_citadel", "blackguard", 35, "dusk_wraith" },
+            new object[] { "starfall_raid", "night_drake", 50, "void_weaver" }
+        };
+
+        [TestCaseSource(nameof(MapGates))]
+        public void DungeonNeedsBothProgressAndMapUnlessPreviouslyCleared(string id, string progress, int goal, string source)
+        {
+            var dungeon = database.Dungeons.Single(d => d.Id == id);
+            var enemy = database.CombatAreas.SelectMany(a => a.Enemies).Single(e => e.Id == source);
+            void Check(int count, bool map, bool cleared, bool allowed)
+            {
+                var data = GameSession.CreateNew(0, "Gate", System.DateTime.UtcNow, database).ToSaveData(System.DateTime.UtcNow);
+                data.combatRecords.Add(new ItemCountEntry { id = progress, count = count });
+                if (map) data.combatRecords.Add(new ItemCountEntry { id = id + "_map", count = 1 });
+                if (cleared) data.combatRecords.Add(new ItemCountEntry { id = id, count = 1 });
+                var session = GameSession.FromSave(0, data, database);
+                session.Skills.SetXp("melee", XpTable.XpForLevel(99));
+                var back = Reloaded(session);
+                var saved = back.ToSaveData(System.DateTime.UtcNow).combatRecords;
+                foreach (var record in data.combatRecords.Where(r => r.count > 0))
+                    Assert.AreEqual(record.count, saved.Single(r => r.id == record.id).count, record.id);
+                string gate = back.Combat.Gate(id);
+                string hint = back.Combat.MapHint(enemy);
+                if (map || cleared) Assert.IsEmpty(hint);
+                else
+                {
+                    StringAssert.Contains(dungeon.DisplayName, hint);
+                    StringAssert.Contains("0.1%", hint);
+                    StringAssert.Contains(enemy.DisplayName, gate);
+                    StringAssert.Contains("0.1%", gate);
+                }
+                Assert.AreEqual(allowed, string.IsNullOrEmpty(gate), $"{id} progress={count} map={map} cleared={cleared}: {gate}");
+                Assert.AreEqual(allowed, back.Combat.StartDungeon(dungeon, "melee"), back.Combat.LastMessage);
+            }
+
+            Check(goal - 1, true, false, false);
+            Check(goal, false, false, false);
+            Check(goal, true, false, true);
+            Check(0, false, true, true);
+        }
+
+        [Test]
+        public void EveryRegionAndDungeonCanUnlockFromAFreshSave()
+        {
+            var data = GameSession.CreateNew(0, "Routes", System.DateTime.UtcNow, database).ToSaveData(System.DateTime.UtcNow);
+            var remaining = database.CombatAreas.Select(a => a.Id).Concat(database.Dungeons.Select(d => d.Id)).ToList();
+            var earned = new System.Collections.Generic.HashSet<string>();
+            while (remaining.Count > 0)
+            {
+                var combat = GameSession.FromSave(0, data, database).Combat;
+                var open = remaining.Where(id => string.IsNullOrEmpty(combat.Gate(id))).ToList();
+                Assert.IsNotEmpty(open, "Unreachable gates: " + string.Join(", ", remaining.Select(id => id + " " + combat.Gate(id))));
+                // Only credit repeatable kills and clears from places already reachable.
+                foreach (var area in database.CombatAreas.Where(a => open.Contains(a.Id)))
+                    foreach (var enemy in area.Enemies)
+                    {
+                        earned.Add(enemy.Id);
+                        foreach (var gate in MapGates)
+                            if ((string)gate[3] == enemy.Id) earned.Add((string)gate[0] + "_map");
+                    }
+                foreach (var dungeon in database.Dungeons.Where(d => open.Contains(d.Id)))
+                {
+                    earned.Add(dungeon.Id);
+                    foreach (var wave in dungeon.Waves) earned.Add(wave.Enemy.Id);
+                    if (dungeon.Id == "void_citadel") earned.Add("summit_map");
+                }
+                data.combatRecords = earned.Select(id => new ItemCountEntry { id = id, count = 999 }).ToList();
+                remaining.RemoveAll(open.Contains);
+            }
+        }
+
         [Test]
         public void DungeonEnemiesDropWhatTheirCardListsAsInTheAreas()
         {

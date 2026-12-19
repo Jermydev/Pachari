@@ -8,7 +8,7 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The title (profile select) screen's retro dressing: a pixel-font title, a rotating
-    /// splash line typed out under it, embers rising from the camp fire, a flickering dithered
+    /// splash line typed in the upper left, embers rising from the camp fire, a flickering dithered
     /// fire glow, a bobbing logo, a slow backdrop drift, CRT scanlines and a dithered vignette.
     /// Everything is drawn in chunky texels (<see cref="Texel"/> screen pixels each).
     /// </summary>
@@ -228,7 +228,7 @@ namespace Pachari.UI
             int scale = Mathf.Clamp(Mathf.FloorToInt(height / 260f), 2, 4);
             while (scale > 1 && title.TexelWidth * scale > width * 0.9f) scale--;
             title.Scale = scale;
-            splashScale = Mathf.Max(2, scale - 1);
+
             footer.Scale = width - 72f >= footer.TexelWidth * 2 ? 2 : 1;
             LayoutSplash();
         }
@@ -265,6 +265,17 @@ namespace Pachari.UI
         private void LayoutSplash()
         {
             if (splashBox == null) return;
+            // Reserve the top edge when the music control is visible.
+            float available = Mathf.Max(1f, Mathf.Min(width * .46f, height * .54f));
+            splashScale = Mathf.Max(2, Mathf.Clamp(Mathf.FloorToInt(height / 260f), 2, 4) - 1);
+            while (splashScale > 1 && (splash.TexelWidth + 6) * splashScale > available) splashScale--;
+            // Position the rotated bounds, including the widest point of the pulse.
+            float w = (splash.TexelWidth + 6) * splashScale;
+            float h = splash.TexelHeight * splashScale;
+            var music = screen.Q<Button>("title-music");
+            float inset = music != null && music.style.display != DisplayStyle.None ? 100f : 36f;
+            splashBox.style.right = 34f + h * .15f;
+            splashBox.style.top = inset + w * .15f;
             splash.Scale = splashScale;
             splashBox.style.width = splash.TexelWidth * splashScale + 6 * splashScale;
             splashBox.style.height = splash.TexelHeight * splashScale;
@@ -312,9 +323,10 @@ namespace Pachari.UI
                 splashBox.style.opacity = Random.value < 0.35f ? 0.15f : 1f - phaseTime / GlitchTime * 0.6f;
             }
             else splashBox.style.opacity = 1;
-            splashBox.style.rotate = new Rotate(-3.5f);
+            splashBox.style.rotate = new Rotate(16f);
             splashBox.style.scale = new Scale(new Vector3(throb, throb, 1));
-            splashBox.style.translate = new Translate(jitterX, jitterY);
+            float bounce = 6f * Mathf.Abs(Mathf.Sin(time * 3.6f));
+            splashBox.style.translate = new Translate(-bounce * .3f + jitterX, bounce + jitterY);
 
             bool blinkOn = phase == SplashPhase.Typing || Mathf.Repeat(time, 0.9f) < 0.5f;
             cursor.style.display = blinkOn && phase != SplashPhase.Glitching ? DisplayStyle.Flex : DisplayStyle.None;

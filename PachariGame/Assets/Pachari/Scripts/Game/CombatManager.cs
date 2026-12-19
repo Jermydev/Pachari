@@ -153,13 +153,24 @@ namespace Pachari.Game
             return true;
         }
 
+        private const int DungeonMapRollSize = 1000;
+        private const string DungeonMapOdds = "0.1%";
+        private static readonly (string DungeonId, string DungeonName, string EnemyId, string EnemyName)[] DungeonMaps =
+        {
+            ("ashen_sanctum", "Ashen Sanctum", "cave_troll", "Cave Troll"),
+            ("tidal_court", "Tidal Court", "veil_jelly", "Veil Jelly"),
+            ("spiritwood_hollow", "Spiritwood Hollow", "frost_owl", "Frostveil Owl"),
+            ("void_citadel", "Void Citadel", "dusk_wraith", "Dusk Wraith"),
+            ("starfall_raid", "Starfall Raid", "void_weaver", "Abyss Weaver")
+        };
+
         internal readonly Dictionary<string,long> Records = new();
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
         public string Gate(string id)
         {
             string Need(string key, int goal, string action) =>
                 Record(key) >= goal ? "" : $"{action}  {Record(key)}/{goal}";
-            return id switch
+            string progressGate = id switch
             {
                 "blight_acres" => Need("goblin_scout", 3, "Goblin Scouts"),
                 "bandit_trail" => Need("goblin_scout", 5, "Goblin Scouts"),
@@ -179,7 +190,45 @@ namespace Pachari.Game
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
                 _ => ""
             };
+
+            foreach (var map in DungeonMaps)
+            {
+                if (map.DungeonId != id) continue;
+                // Existing profiles that completed this dungeon already earned access.
+                if (Record(id) > 0) return "";
+                if (Record(MapRecordId(id)) > 0) break;
+                string mapGate = $"Find the {map.DungeonName} map from {map.EnemyName} ({DungeonMapOdds})";
+                return progressGate.Length == 0 ? mapGate : $"{progressGate} · {mapGate}";
+            }
+            return progressGate;
         }
+
+        private static string MapRecordId(string dungeonId) => dungeonId + "_map";
+
+        private bool IsMapMissing(string dungeonId) => Record(dungeonId) <= 0 && Record(MapRecordId(dungeonId)) <= 0;
+
+        /// <summary>The map this area enemy can still drop, or an empty string when none is needed.</summary>
+        public string MapHint(CombatEnemyDefinition enemy)
+        {
+            if (enemy == null) return "";
+            foreach (var map in DungeonMaps)
+                if (map.EnemyId == enemy.Id && IsMapMissing(map.DungeonId))
+                    return $"{map.DungeonName} map · {DungeonMapOdds} drop chance";
+            return "";
+        }
+
+        private string DiscoverDungeonMap(CombatEnemyDefinition enemy)
+        {
+            foreach (var map in DungeonMaps)
+            {
+                if (map.EnemyId != enemy.Id || !IsMapMissing(map.DungeonId)) continue;
+                if (Random.Range(0, DungeonMapRollSize) != 0) break;
+                Records[MapRecordId(map.DungeonId)] = 1;
+                return $" Discovered the {map.DungeonName} map!";
+            }
+            return "";
+        }
+
         /// <summary>Areas, enemies and dungeons check the level of the style used, so Defence 90 with Ranged 1 gets nowhere.</summary>
         public bool CanEnter(int requiredLevel, string style) => StyleLevel(style) >= requiredLevel;
         public int StyleLevel(string style) => skills.GetLevel(ValidStyle(style));
@@ -841,6 +890,7 @@ namespace Pachari.Game
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
             RollEnemyDrops(defeatedEnemy);
+            if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
             Changed?.Invoke();
         }
 

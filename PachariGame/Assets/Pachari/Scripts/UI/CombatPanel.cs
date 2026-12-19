@@ -50,6 +50,9 @@ namespace Pachari.UI
         private readonly Button dungeonTabButton;
         private readonly VisualElement combatView;
         private readonly VisualElement dungeonView;
+        private readonly List<Button> dungeonTabs = new();
+        private ScrollView dungeonDetails;
+        private int selectedDungeon;
         private readonly VisualElement deathModal;
         private readonly Label deathDescription;
         private readonly Button deathClose;
@@ -105,7 +108,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public CombatAreaDefinition Area;
             public CombatEnemyDefinition Enemy;
-            public Label Gate, Attack;
+            public Label Gate, Attack, Map;
             public Button Fight;
         }
 
@@ -393,7 +396,16 @@ namespace Pachari.UI
             head.Add(CombatModeLabel());
             dungeonView.Add(head);
 
-            // Only the dungeons the player has reached, then the next one hidden.
+            dungeonTabs.Clear();
+            var layout = new VisualElement();
+            layout.AddToClassList("combat-browser-layout");
+            var picker = new ScrollView(ScrollViewMode.Vertical);
+            picker.AddToClassList("combat-area-picker");
+            dungeonDetails = new ScrollView(ScrollViewMode.Vertical);
+            dungeonDetails.AddToClassList("combat-enemy-browser");
+            layout.Add(picker);
+            layout.Add(dungeonDetails);
+            dungeonView.Add(layout);
             foreach (var dungeon in database.Dungeons)
             {
                 if (dungeon == null) continue;
@@ -454,8 +466,22 @@ namespace Pachari.UI
                 dungeonChoices.Add(dungeon);
                 dungeonStartButtons.Add(start);
                 card.Add(start);
-                dungeonView.Add(card);
+                int index = dungeonTabs.Count;
+                var tab = new Button(() => SelectDungeon(index));
+                tab.AddToClassList("combat-area-choice");
+                tab.AddToClassList("dungeon-tab");
+                picker.Add(tab);
+                dungeonTabs.Add(tab);
+                dungeonDetails.Add(card);
             }
+            SelectDungeon(selectedDungeon);
+        }
+
+        private void SelectDungeon(int index)
+        {
+            if (dungeonTabs.Count == 0) return;
+            selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
+            dungeonDetails.scrollOffset = Vector2.zero;
             RefreshDungeonGates();
         }
 
@@ -499,12 +525,15 @@ namespace Pachari.UI
             details.Add(defence);
             details.Add(attack);
             details.Add(matchup);
+            var map = new Label();
+            map.AddToClassList("dungeon-map-hint");
+            details.Add(map);
             details.Add(requirement);
             details.Add(drops);
             details.Add(button);
             card.Add(portraitFrame);
             card.Add(details);
-            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Attack = attack, Fight = button };
+            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Attack = attack, Map = map, Fight = button };
         }
 
         private VisualElement CreateDropChip(CombatDropDefinition drop)
@@ -846,6 +875,8 @@ namespace Pachari.UI
                 bool levelMet = combat != null && combat.CanEnter(required, selectedCombatSkill);
                 bool unlocked = levelMet && combat.Gate(entry.Area.Id).Length == 0;
                 entry.Fight.SetEnabled(unlocked);
+                entry.Map.text = combat?.MapHint(entry.Enemy) ?? "";
+                entry.Map.style.display = entry.Map.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
                 entry.Fight.text = unlocked ? "Fight this enemy" : levelMet ? "Region locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
                 entry.Gate.text = unlocked ? "READY TO FIGHT" : levelMet ? $"LOCKED · {combat.Gate(entry.Area.Id)}"
@@ -932,6 +963,15 @@ namespace Pachari.UI
                 var dungeon = dungeonChoices[i];
                 bool levelMet = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
                 bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
+                var tab = dungeonTabs[i];
+                bool selected = i == selectedDungeon;
+                var gate = combat?.Gate(dungeon.Id) ?? "";
+                var status = unlocked ? $"<color=#9ed788>Ready · Lv {dungeon.RecommendedLevel}</color>"
+                    : $"<color=#ff9186>{DungeonLevelText(dungeon)}{(gate.Length > 0 ? "\n" + gate : "")}</color>";
+                tab.text = $"{dungeon.DisplayName}\n{status}";
+                tab.EnableInClassList("dungeon-tab--locked", !unlocked);
+                tab.EnableInClassList("combat-area-choice--selected", selected);
+                dungeonStartButtons[i].parent.style.display = selected ? DisplayStyle.Flex : DisplayStyle.None;
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 if (i < dungeonLevelLabels.Count)

@@ -486,8 +486,10 @@
 }
 /* Rotating splash line under the title: typed out, tilted, throbbing (TitleScreenFx). */
 .splash {
+    position: absolute;
+    top: 48px;
+    right: 42px;
     flex-shrink: 0;
-    margin-bottom: 4px;
 }
 .splash__clip {
     position: absolute;
@@ -7315,3 +7317,26 @@
 .merchant-toast__portrait { background-color: rgb(49,37,59); border-width: 1px; border-color: rgb(157,109,76); border-radius: 4px; }
 .merchant-toast__shop { background-color: rgb(89,51,89); color: rgb(255,225,171); border-color: rgb(189,136,78); }
 .merchant-toast__shop:hover { background-color: rgb(121,68,109); }
+
+.dungeon-view .dungeon-tab {
+    height: auto;
+    white-space: normal;
+    font-size: 14px;
+    min-height: 58px;
+}
+.dungeon-view .dungeon-tab--locked {
+    color: rgb(192, 187, 180);
+    background-color: rgb(30, 29, 30);
+}
+.dungeon-view .dungeon-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+}
+.dungeon-view .combat-region__level, .dungeon-map-hint {
+    white-space: normal;
+    margin: 4px 0;
+    color: rgb(232, 191, 115);
+}
+.dungeon-view .dungeon-card--locked .combat-region__level {
+    color: rgb(255, 145, 134);
+}

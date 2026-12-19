@@ -455,8 +455,7 @@
                     <ui:Button name="combat-dungeons-tab" text="Dungeons" class="combat-panel-tab" />
                 </ui:VisualElement>
                 <ui:VisualElement name="combat-view" class="combat-view" />
-                <ui:ScrollView name="dungeon-view" class="encounter-modal__scroll dungeon-view">
-                </ui:ScrollView>
+                <ui:VisualElement name="dungeon-view" class="dungeon-view" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -534,10 +533,10 @@
                 <ui:Label text="GATHER · CRAFT · ADVENTURE" class="profile-screen__eyebrow" />
                 <!-- Pixel-font title and a rotating splash line, drawn by TitleScreenFx. -->
                 <ui:VisualElement name="title-pixel" class="profile-screen__title" picking-mode="Ignore" />
-                <ui:VisualElement name="title-splash" class="splash" picking-mode="Ignore" />
                 <ui:VisualElement name="slot-list" class="slots" />
                 <ui:VisualElement name="title-footer" class="profile-screen__footer" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:VisualElement name="title-splash" class="splash" picking-mode="Ignore" />
             <ui:Button name="title-music" text="♪ MUSIC ON" tooltip="Turn the music on or off" class="button title-music" style="display: none;" />
         </ui:VisualElement>
 
