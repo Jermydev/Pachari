@@ -7347,3 +7347,7 @@
 /* Potion packs: three buttons stacked, one per pack size. */
 .shop-offer__packs { flex-direction: column; justify-content: center; }
 .shop-offer__pack-button { margin: 2px 0; min-width: 190px; }
+/* Content tabs on the Quest Board (daily bounties, companions, achievements) */
+.quest-tab--extra { min-width: 0; padding: 7px 8px; margin-left: 4px; }
+.bounty-card__icon { width: 40px; height: 40px; margin-right: 14px; flex-shrink: 0; }
+.bounty-bonus { border-style: solid; border-color: rgba(220, 177, 104, 0.5); }

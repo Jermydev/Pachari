@@ -120,6 +120,7 @@ namespace Pachari.UI
         private void RefreshQuestView()
         {
             if (questList == null || currentSession == null) return;
+            if (RefreshBoardTab()) return;
             questList.Clear();
             var journal = currentSession.Quests;
             var actDefinition = journal.Definitions.FirstOrDefault(q => q.ActNumber == journal.CurrentActNumber);

@@ -1,0 +1,188 @@
+using System;
+using System.Linq;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The Quest Board's extra tabs: daily bounties, companions and achievements. They draw into the same
+    /// list as the story contracts, so the board looks and scrolls the same.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private enum BoardTab { Story, Bounties, Companions, Achievements }
+
+        private BoardTab boardTab = BoardTab.Story;
+        private Button bountiesTabButton, companionsTabButton, achievementsTabButton;
+        private VisualElement boardTabsRoot;
+        private float boardTabsTimer;
+        private bool boardTabsBound;
+
+        private void SetUpBoardTabs(VisualElement root)
+        {
+            bountiesTabButton = root.Q<Button>("quest-tab-bounties");
+            companionsTabButton = root.Q<Button>("quest-tab-companions");
+            achievementsTabButton = root.Q<Button>("quest-tab-achievements");
+            if (boardTabsRoot == root) return;
+            boardTabsRoot = root;
+            if (bountiesTabButton != null) bountiesTabButton.clicked += () => SetBoardTab(BoardTab.Bounties);
+            if (companionsTabButton != null) companionsTabButton.clicked += () => SetBoardTab(BoardTab.Companions);
+            if (achievementsTabButton != null) achievementsTabButton.clicked += () => SetBoardTab(BoardTab.Achievements);
+        }
+
+        private void SetBoardTab(BoardTab tab)
+        {
+            boardTab = tab;
+            RefreshQuestView();
+        }
+
+        private void BindContent(GameSession session)
+        {
+            if (session == null) return;
+            session.Bounties.Changed += OnContentChanged;
+            session.Bounties.Finished += OnBountyFinished;
+            boardTabsBound = true;
+            BindCompanionsAndAchievements(session);
+        }
+
+        private void UnbindContent()
+        {
+            if (!boardTabsBound || currentSession == null) return;
+            currentSession.Bounties.Changed -= OnContentChanged;
+            currentSession.Bounties.Finished -= OnBountyFinished;
+            UnbindCompanionsAndAchievements();
+            boardTabsBound = false;
+        }
+
+        private void OnContentChanged() => questsDirty = true;
+
+        /// <summary>Redraws the open board now and then, so the countdown and progress stay true.</summary>
+        private void TickContentUi(float deltaSeconds)
+        {
+            boardTabsTimer += deltaSeconds;
+            if (boardTabsTimer < 20f) return;
+            boardTabsTimer = 0f;
+            if (boardTab != BoardTab.Story && questView?.style.display == DisplayStyle.Flex) questsDirty = true;
+        }
+
+        private void OnBountyFinished(Bounty bounty)
+        {
+            string message = $"Daily bounty done: {BountyCalendar.Describe(bounty)}. Claim it on the Quest Board";
+            ShowNotice(message, listed: false);
+            notifications.AddEvent(message, DateTime.Now);
+        }
+
+        /// <summary>Draws an extra tab if one is chosen; false leaves the story contracts to the caller.</summary>
+        private bool RefreshBoardTab()
+        {
+            questActiveButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Story && questViewMode == QuestJournalView.Active);
+            questAllButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Story && questViewMode == QuestJournalView.All);
+            questCompletedButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Story && questViewMode == QuestJournalView.Completed);
+            bountiesTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Bounties);
+            companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
+            achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
+            if (boardTab == BoardTab.Story) return false;
+            questList.Clear();
+            switch (boardTab)
+            {
+                case BoardTab.Bounties: DrawBounties(); break;
+                case BoardTab.Companions: DrawCompanions(); break;
+                default: DrawAchievements(); break;
+            }
+            RefreshQuestNavigation();
+            return true;
+        }
+
+        private static VisualElement Div(params string[] classes)
+        {
+            var element = new VisualElement();
+            foreach (string name in classes) element.AddToClassList(name);
+            return element;
+        }
+
+        private static Label Words(string text, params string[] classes)
+        {
+            var label = new Label(text);
+            foreach (string name in classes) label.AddToClassList(name);
+            return label;
+        }
+
+        // Daily bounties ---------------------------------------------------------------------------
+
+        private void DrawBounties()
+        {
+            var bounties = currentSession.Bounties;
+            questActBanner.text = "DAILY BOUNTIES";
+            questCountLabel.text = $"{bounties.ReadyCount} ready";
+            questBoardStatus.text = $"Three small jobs a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
+                "Missing a day costs nothing." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
+            for (int i = 0; i < DailyBounties.Count; i++)
+            {
+                var bounty = bounties.Today[i];
+                int index = i;
+                var card = Div("quest-card", "bounty-card");
+                if (bounty.Claimed) card.AddToClassList("quest-card--complete");
+                if (database?.Get(bounty.Kind == BountyKind.Fight ? "melee" : bounty.SkillId)?.Icon is { } picture)
+                {
+                    var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("bounty-card__icon");
+                    card.Add(icon);
+                }
+                var body = Div("quest-card__body");
+                string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
+                body.Add(Words($"DAILY BOUNTY  /  {kind}", "quest-card__eyebrow"));
+                body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
+                body.Add(Words(bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or higher count."
+                    : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or higher counts.", "quest-card__description"));
+                var status = Words(bounty.Claimed ? "REWARD CLAIMED" : bounty.Done ? "DONE  ·  REWARD READY TO CLAIM" : $"IN PROGRESS  ·  {bounty.Progress:N0} / {bounty.Goal:N0}",
+                    "quest-card__progress");
+                if (bounty.Done) status.AddToClassList("quest-card__progress--complete");
+                body.Add(status);
+                var bar = Div("quest-card__bar");
+                var fill = Div("quest-card__bar-fill");
+                fill.style.width = Length.Percent(100f * Mathf.Clamp01(bounty.Progress / (float)bounty.Goal));
+                bar.Add(fill);
+                body.Add(bar);
+                body.Add(Words($"REWARDS   {bounty.Gold:N0} gold", "quest-card__rewards"));
+                var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
+                if (item != null)
+                {
+                    var strip = Div("quest-reward-strip");
+                    var chip = Div("quest-reward-chip");
+                    if (item.Icon != null)
+                    {
+                        var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                        icon.AddToClassList("quest-reward-chip__icon");
+                        chip.Add(icon);
+                    }
+                    chip.Add(Words($"{bounty.RewardItemCount:N0} × {item.DisplayName}", "quest-reward-chip__name"));
+                    RegisterItemTooltip(chip, item);
+                    strip.Add(chip);
+                    body.Add(strip);
+                }
+                var button = new Button { text = bounty.Claimed ? "Claimed" : bounty.Done ? "Claim rewards" : "In progress" };
+                button.AddToClassList("button");
+                button.AddToClassList("quest-card__action");
+                if (bounty.Done && !bounty.Claimed)
+                {
+                    button.AddToClassList("button--primary");
+                    button.clicked += () => bounties.TryClaim(index);
+                }
+                else button.SetEnabled(false);
+                card.Add(body);
+                card.Add(button);
+                questList.Add(card);
+            }
+            var bonus = Div("quest-card", "bounty-bonus");
+            if (bounties.AllClaimed) bonus.AddToClassList("quest-card--complete");
+            var bonusBody = Div("quest-card__body");
+            bonusBody.Add(Words("ALL THREE", "quest-card__eyebrow"));
+            bonusBody.Add(Words($"Bonus: {bounties.BonusGold:N0} gold", "quest-card__title"));
+            bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three jobs of the day to get it.", "quest-card__description"));
+            bonus.Add(bonusBody);
+            questList.Add(bonus);
+        }
+    }
+}

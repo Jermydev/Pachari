@@ -14,6 +14,8 @@ namespace Pachari.Game
     {
         /// <summary>Running totals by name. Raids, trading and the town add to their own counters here.</summary>
         public GameStats Stats { get; } = new();
+        /// <summary>Today's three small jobs.</summary>
+        public DailyBounties Bounties { get; private set; }
 
         private HashSet<string> bossIds;
 
@@ -32,6 +34,18 @@ namespace Pachari.Game
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
             Goals.Rewarded += _ => Stats.Add(GameStats.CampGoalsDone, 1);
+
+            Bounties = new DailyBounties(Skills, database, Inventory, AddGold);
+            Runner.Completed += Bounties.RecordAction;
+            Combat.EnemyDefeated += Bounties.RecordKill;
+            Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
+            Bounties.Tick(DateTime.Now);
+        }
+
+        /// <summary>Called every frame by the game loop: the date moving on gives new bounties.</summary>
+        public void TickContent(float deltaSeconds)
+        {
+            Bounties.Tick(DateTime.Now);
         }
 
         private bool IsBoss(SkillDatabase database, string enemyId)
@@ -43,8 +57,16 @@ namespace Pachari.Game
             return bossIds.Contains(enemyId);
         }
 
-        private void RestoreContent(SaveData data) => Stats.Restore(data);
+        private void RestoreContent(SaveData data)
+        {
+            Stats.Restore(data);
+            Bounties.Restore(data, DateTime.Now);
+        }
 
-        private void SaveContent(SaveData data) => Stats.Save(data);
+        private void SaveContent(SaveData data)
+        {
+            Stats.Save(data);
+            Bounties.Save(data);
+        }
     }
 }
