@@ -35,7 +35,7 @@ namespace Pachari.Game
         public const double PayShare = .8;
 
         // Measured with crafted gear (TowerSimulation): see TowerBalanceTests for how far each level gets.
-        private const double FirstHealth = 1500, HealthGrowth = 1.022, FirstStrength = 30, StrengthPower = .33;
+        private const double FirstHealth = 1500, HealthGrowth = 1.022, StrengthAtGate = 67, StrengthPerFloor = 2.4;
         private const double BossHealth = 1.6, BossStrength = 1.15;
         // The same for every enemy; the floor's own numbers do the rest.
         private const int FoeAttack = 20, FoeArmour = 12;
@@ -53,7 +53,7 @@ namespace Pachari.Game
 
         /// <summary>The damage a second the enemy deals before armour and blocks. It never stops growing.</summary>
         public static double StrengthOf(int floor) =>
-            FirstStrength * Math.Pow(floor, StrengthPower) * (IsBossFloor(floor) ? BossStrength : 1);
+            (StrengthAtGate + StrengthPerFloor * floor) * (IsBossFloor(floor) ? BossStrength : 1);
 
         /// <summary>Every enemy that can stand in the tower: weak to one of the three fighting styles.</summary>
         public static List<CombatEnemyDefinition> Pool(SkillDatabase database)
@@ -101,7 +101,7 @@ namespace Pachari.Game
         public static TimeSpan UntilNextWeek(DateTime local) =>
             local.Date.AddDays(7 - ((int)local.DayOfWeek + 6) % 7) - local;
 
-        /// <summary>The best gold and XP for one point of an enemy's health in the areas a player of this level can fight in.</summary>
+        /// <summary>The gold and XP for one point of health of the enemy that gives the most XP in the areas a player of this level can fight in.</summary>
         public static (double gold, double xp) BestArea(SkillDatabase database, int level)
         {
             double gold = 0, xp = 0;
@@ -110,8 +110,8 @@ namespace Pachari.Game
                 foreach (var enemy in area.Enemies)
                     if (enemy != null && area.RequiredLevel <= level && enemy.Level <= level)
                     {
-                        gold = Math.Max(gold, CombatManager.GoldFor(enemy) / (double)enemy.MaximumHealth);
-                        xp = Math.Max(xp, enemy.ExperienceReward / (double)enemy.MaximumHealth);
+                        double here = enemy.ExperienceReward / (double)enemy.MaximumHealth;
+                        if (here > xp) (gold, xp) = (CombatManager.GoldFor(enemy) / (double)enemy.MaximumHealth, here);
                     }
             return (gold, xp);
         }

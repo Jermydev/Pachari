@@ -57,12 +57,17 @@ namespace Pachari.Tests
             return outcome;
         }
 
-        /// <summary>The raid gear a player of this level can use, over the crafted set: the best there is.</summary>
+        /// <summary>The raid gear a player of this level can use, where it is stronger than the crafted set.</summary>
         public static void WearRaidGear(SkillDatabase database, GameSession session, int level)
         {
             foreach (var item in RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(database.FindItem).Where(i => i != null && i.RequiredSkillLevel <= level).OrderBy(i => i.RequiredSkillLevel))
                 foreach (var (skill, slot) in new[] { ("melee", EquipmentSlot.Tool), ("ranged", EquipmentSlot.Tool), ("magic", EquipmentSlot.Tool), ("defence", EquipmentSlot.Tool), ("combat", EquipmentSlot.Charm) })
-                    if (item.Fits(skill, slot)) session.Equipment.Restore(skill, slot, item.Id, database, level);
+                {
+                    var worn = database.FindItem(session.Equipment.GetItemId(skill, slot));
+                    if (!item.Fits(skill, slot) || (worn != null && worn.CombatPower + worn.CombatGuard >= item.CombatPower + item.CombatGuard)) continue;
+                    session.Equipment.Unequip(skill, slot, session.Inventory); // a worn piece is never replaced by itself
+                    if (!session.Equipment.Restore(skill, slot, item.Id, database, level)) throw new InvalidOperationException(item.Id);
+                }
         }
 
         /// <summary>

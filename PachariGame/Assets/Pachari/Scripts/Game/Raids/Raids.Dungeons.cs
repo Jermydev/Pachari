@@ -210,11 +210,27 @@ namespace Pachari.Game
 
         // The fight -------------------------------------------------------------------------------
 
-        /// <summary>A breather for every enemy of the waves that are behind: the same healing as after each enemy alone.</summary>
-        private void RestBetweenWaves(RaidBoss dungeon, int phase)
+        /// <summary>Seconds until the next wave of a dungeon comes; 0 while one is fought.</summary>
+        public float WaveRestLeft { get; private set; }
+
+        /// <summary>
+        /// After a wave: the same wait and healing as alone after each of its enemies, so a group is no faster than one
+        /// player, and there is time to change style. Returns what is left of this step for fighting.
+        /// </summary>
+        private float RestBetweenWaves(RaidBoss dungeon, int phase, float seconds)
         {
+            if (restedWaves == 0 && phase == 0) WaveRestLeft = 0; // a new dungeon
             for (; restedWaves < phase; restedWaves++)
-                Fighter.Heal(dungeon.Wave(restedWaves).Count * CombatManager.RecoveryPercent / 100.0);
+            {
+                int enemies = dungeon.Wave(restedWaves).Count;
+                Fighter.Heal(enemies * CombatManager.RecoveryPercent / 100.0);
+                WaveRestLeft = enemies * CombatManager.EnemyRespawnDelaySeconds;
+            }
+            float rest = Math.Min(WaveRestLeft, Math.Max(0, seconds));
+            if (rest <= 0) return seconds;
+            WaveRestLeft -= rest;
+            Fighter.Rest(rest);
+            return seconds - rest;
         }
 
         /// <summary>The dungeon is over: what was beaten is paid, also to players who have fallen, if they did their part.</summary>

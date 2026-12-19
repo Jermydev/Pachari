@@ -337,7 +337,7 @@ namespace Pachari.Game
             }
 
             double elapsed = FightElapsed;
-            if (boss.IsDungeon) RestBetweenWaves(boss, fight.phase);
+            if (boss.IsDungeon) deltaSeconds = RestBetweenWaves(boss, fight.phase, deltaSeconds);
             if (elapsed >= 0 && deltaSeconds > 0)
             {
                 double before = Fighter.Damage;

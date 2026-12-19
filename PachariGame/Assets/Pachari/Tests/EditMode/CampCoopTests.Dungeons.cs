@@ -136,6 +136,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void NobodyAsksForATradeFromInsideADungeon()
+        {
+            var (net, host, guest) = StartedDungeon();
+            var trade = new Pachari.Online.TradeSync(guest.Lobby);
+            trade.SetSession(guest.Session, Database());
+            Assert.IsFalse(trade.CanTrade);
+            Assert.IsFalse(trade.Ask(1));
+            host.Raids.LeaveFight();
+            guest.Raids.LeaveFight();
+            Pass(net, 3, host, guest);
+            Assert.IsTrue(trade.CanTrade);
+        }
+
+        [Test]
         public void OneFightAtATimeInACamp()
         {
             var net = new Net();
@@ -186,6 +200,22 @@ namespace Pachari.Tests
                 Pass(net, .5, host, guest);
             }
             CollectionAssert.AreEqual(Enumerable.Range(0, boss.Phases), seen);
+        }
+
+        [Test]
+        public void BetweenTwoWavesNobodyHitsAndEveryoneRecoversALittle()
+        {
+            var (net, host, guest) = StartedDungeon(level: 45);
+            while (guest.Raids.WaveRestLeft <= 0 && host.Raids.IsFightOn) Pass(net, .5, host, guest);
+            Assert.AreEqual(1, guest.Raids.Board.fight.phase);
+            Assert.Greater(guest.Raids.WaveRestLeft, 4, "two enemies, so twice the wait");
+            double damage = guest.Raids.Fighter.Damage;
+            int health = guest.Raids.Fighter.Health;
+            Pass(net, 3, host, guest);
+            Assert.AreEqual((damage, health), (guest.Raids.Fighter.Damage, guest.Raids.Fighter.Health));
+            Pass(net, 8, host, guest);
+            Assert.AreEqual(0, guest.Raids.WaveRestLeft);
+            Assert.Greater(guest.Raids.Fighter.Damage, damage);
         }
 
         [Test]

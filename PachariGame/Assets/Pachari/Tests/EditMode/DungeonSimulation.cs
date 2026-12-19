@@ -38,24 +38,29 @@ namespace Pachari.Tests
                 var fighters = group.Select(s => new RaidFighter(s, database, dungeon, 1, StyleFor(dungeon, 0, "melee"), random)).ToList();
                 const float step = .5f;
                 int rested = 0;
+                float rest = 0;
                 while (battle.State == RaidState.Running)
                 {
                     battle.Tick(step);
                     if (battle.Elapsed < 0) continue;
                     for (; rested < battle.Phase; rested++)
+                    {
+                        rest = dungeon.Wave(rested).Count * CombatManager.EnemyRespawnDelaySeconds;
                         foreach (var fighter in fighters) fighter.Heal(dungeon.Wave(rested).Count * CombatManager.RecoveryPercent / 100.0);
+                    }
                     var now = new RaidMoment(dungeon.Foe(battle.Phase, level), 1, 1);
                     for (int i = 0; i < players; i++)
                     {
                         var me = fighters[i];
                         me.SwitchTo(StyleFor(dungeon, battle.Phase, me.Style));
-                        me.Tick(step, now);
+                        if (rest > 0) me.Rest(step); else me.Tick(step, now);
                         if (me.IsDown || Math.Floor(battle.Elapsed) != Math.Floor(battle.Elapsed - step))
                             battle.Hear((ulong)(i + 1), new RaidReport { fight = 1, stint = me.Stint, damage = me.Damage, health = me.Health, maximum = me.MaximumHealth, style = me.Style });
                     }
+                    rest -= step;
                 }
                 if (battle.State == RaidState.Won) outcome.Wins++;
-                outcome.Minutes += battle.Elapsed / 60 / tries;
+                outcome.Minutes += (battle.Elapsed + RaidBattle.CountdownSeconds) / 60 / tries; // the group waits through the countdown too
                 outcome.HealthLeft += 100 * battle.Health / battle.MaximumHealth / tries;
                 outcome.PotionsEach += fighters.Average(f => f.PotionsUsed) / tries;
             }

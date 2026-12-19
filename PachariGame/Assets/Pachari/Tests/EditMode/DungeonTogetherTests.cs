@@ -53,6 +53,18 @@ namespace Pachari.Tests
             Assert.LessOrEqual(groups.Max(g => g.Minutes) - groups.Min(g => g.Minutes), groups.Max(g => g.Minutes) * .15, said);
         }
 
+        [TestCase("ashen_sanctum")]
+        [TestCase("void_citadel")]
+        public void AGroupIsNotFasterThanOnePlayer(string id)
+        {
+            // Everyone gets what a player alone gets, so a quicker group would earn more only for being a group.
+            var db = Database();
+            var dungeon = DungeonSimulation.Boss(db, id);
+            double alone = DungeonSimulation.Alone(db, dungeon, dungeon.Level + 5, 5).Minutes;
+            foreach (int players in new[] { 2, 4 })
+                Assert.That(DungeonSimulation.Group(db, dungeon, players, dungeon.Level + 5, 5).Minutes / alone, Is.InRange(.88, 1.15), $"{players} players");
+        }
+
         [Test, Explicit("Prints the whole table; takes some minutes.")]
         public void PrintTheGroupSizes() => TestContext.WriteLine(DungeonSimulation.Table(Database(), 40));
     }
