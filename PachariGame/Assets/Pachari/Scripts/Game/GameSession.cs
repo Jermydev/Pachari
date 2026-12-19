@@ -121,6 +121,9 @@ namespace Pachari.Game
                     if (ReplacedItems.TryGet(entry.id, out var now))
                         session.Inventory.Set(now.id, session.Inventory.Count(now.id) + Math.Max(0, entry.count) * now.count);
             }
+            if (data.combatRecords != null)
+                foreach (var record in data.combatRecords)
+                    if (!string.IsNullOrEmpty(record.id)) session.Combat.Records[record.id] = record.count;
             if (data.pendingCombatLoot != null)
                 foreach (var entry in data.pendingCombatLoot)
                 {
@@ -401,6 +404,7 @@ namespace Pachari.Game
             foreach (var pending in Combat.PendingLoot)
                 data.pendingCombatLoot.Add(new ItemCountEntry { id = pending.item.Id, count = pending.quantity });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
+            foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);

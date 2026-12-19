@@ -173,7 +173,7 @@ namespace Pachari.UI
                 {
                     var group = category.Recipes;
                     var face = group.OrderBy(a => a.RequiredLevel).First();
-                    var tab = Tab(category.Name, face.Item?.Icon);
+                    var tab = Tab(category.Name, face.IsUnlocked(playerSkills) ? face.Item?.Icon : selected.Icon);
                     tab.tooltip = $"{group.Count(a => a.IsUnlocked(playerSkills))} / {group.Count} recipes unlocked";
                     void OpenCategory()
                     {
@@ -198,7 +198,7 @@ namespace Pachari.UI
                         if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name.Substring(0, name.Length - suffix.Length);
                     var first = pieces[0];
                     bool unlocked = first.IsUnlocked(playerSkills);
-                    var tile = Tab(unlocked ? name : "???", unlocked ? (body.IsUnlocked(playerSkills) ? body : first).Item?.Icon : null, "armor-tier");
+                    var tile = Tab(name, unlocked ? (body.IsUnlocked(playerSkills) ? body : first).Item?.Icon : selected.Icon, "armor-tier");
                     if (unlocked && SmithingArmourSet.ForPiece(body.Item.Id) != null) RegisterItemTooltip(tile, first.Item);
                     tile.EnableInClassList("armor-tier--locked", !unlocked);
                     var gate = new Label($"Lv {first.RequiredLevel}") { pickingMode = PickingMode.Ignore };
@@ -215,7 +215,7 @@ namespace Pachari.UI
                 // The Armor tab shows the best set the player can make.
                 var best = sets.LastOrDefault(s => s.Body.IsUnlocked(playerSkills));
                 if (best.Tile == null) best = sets[0];
-                var armorTab = Tab("Armor", best.Body.Item?.Icon);
+                var armorTab = Tab("Armor", best.Body.IsUnlocked(playerSkills) ? best.Body.Item?.Icon : selected.Icon);
                 armorTab.tooltip = $"{sets.Count(s => s.Body.IsUnlocked(playerSkills))} / {sets.Count} armor sets unlocked";
                 stationTabs.Add(armorTab);
                 foreach (var entry in sets)

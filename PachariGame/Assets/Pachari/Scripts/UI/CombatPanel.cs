@@ -344,35 +344,17 @@ namespace Pachari.UI
 
             areaPicker = new ScrollView(ScrollViewMode.Vertical);
             areaPicker.AddToClassList("combat-area-picker");
-            // Only the areas the player has reached, then the next one hidden: its level, not its name.
-            CombatAreaDefinition nextArea = null;
+
             for (int i = 0; i < database.CombatAreas.Count; i++)
             {
                 var area = database.CombatAreas[i];
                 if (area == null) continue;
-                if (area.RequiredLevel > builtForLevel)
-                {
-                    if (nextArea == null || area.RequiredLevel < nextArea.RequiredLevel) nextArea = area;
-                    continue;
-                }
                 areas.Add(area);
                 int areaIndex = areas.Count - 1;
                 var choice = new Button(() => SelectArea(areaIndex)) { text = AreaChoiceText(area) };
                 choice.AddToClassList("combat-area-choice");
                 areaChoices.Add(choice);
                 areaPicker.Add(choice);
-            }
-            if (nextArea != null)
-            {
-                var hidden = new Button
-                {
-                    text = $"???\nUNLOCKS AT COMBAT LV {nextArea.RequiredLevel}",
-                    tooltip = "Reach this combat level to find out what lies here.",
-                };
-                hidden.AddToClassList("combat-area-choice");
-                hidden.AddToClassList("combat-area-choice--locked");
-                hidden.SetEnabled(false);
-                areaPicker.Add(hidden);
             }
             var browserLayout = new VisualElement();
             browserLayout.AddToClassList("combat-browser-layout");
@@ -396,12 +378,9 @@ namespace Pachari.UI
             dungeonView.Add(head);
 
             // Only the dungeons the player has reached, then the next one hidden.
-            int combatLevel = combat?.CombatLevel ?? 1;
-            var nextDungeon = database.Dungeons.Where(d => d != null && d.RecommendedLevel > combatLevel)
-                .OrderBy(d => d.RecommendedLevel).FirstOrDefault();
             foreach (var dungeon in database.Dungeons)
             {
-                if (dungeon == null || dungeon.RecommendedLevel > combatLevel) continue;
+                if (dungeon == null) continue;
                 var card = new VisualElement();
                 card.AddToClassList("dungeon-card");
                 var top = new VisualElement();
@@ -459,19 +438,6 @@ namespace Pachari.UI
                 dungeonStartButtons.Add(start);
                 card.Add(start);
                 dungeonView.Add(card);
-            }
-            if (nextDungeon != null)
-            {
-                var hidden = new VisualElement { tooltip = "Reach this combat level to find out what waits below." };
-                hidden.AddToClassList("dungeon-card");
-                hidden.AddToClassList("dungeon-card--hidden");
-                var title = new Label("???");
-                title.AddToClassList("dungeon-card__title");
-                var unlock = new Label($"UNLOCKS AT COMBAT LV {nextDungeon.RecommendedLevel}");
-                unlock.AddToClassList("combat-region__level");
-                hidden.Add(title);
-                hidden.Add(unlock);
-                dungeonView.Add(hidden);
             }
             RefreshDungeonGates();
         }
@@ -826,7 +792,7 @@ namespace Pachari.UI
             foreach (var entry in enemyCards)
             {
                 int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
-                bool unlocked = combat != null && combat.CanEnter(required);
+                bool unlocked = combat != null && combat.CanEnter(required) && combat.Gate(entry.Area.Id).Length == 0;
                 entry.Fight.SetEnabled(unlocked);
                 entry.Fight.text = unlocked ? "Fight this enemy" : $"Unlock at Combat Lv {required}";
                 entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES COMBAT LEVEL {required}";
@@ -895,9 +861,9 @@ namespace Pachari.UI
         {
             for (int i = 0; i < areaChoices.Count && i < areas.Count; i++)
             {
-                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel);
+                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel) && combat.Gate(areas[i].Id).Length == 0;
                 areaChoices[i].text = AreaChoiceText(areas[i]);
-                areaChoices[i].SetEnabled(true);
+                areaChoices[i].SetEnabled(unlocked);
                 areaChoices[i].EnableInClassList("combat-area-choice--selected", i == selectedAreaIndex);
                 areaChoices[i].EnableInClassList("combat-area-choice--locked", !unlocked);
             }
@@ -909,17 +875,21 @@ namespace Pachari.UI
             for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
             {
                 var dungeon = dungeonChoices[i];
-                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel);
+                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel) && combat.Gate(dungeon.Id).Length == 0;
+                var card = dungeonStartButtons[i].parent;
+                card.EnableInClassList("dungeon-card--locked", !unlocked);
+                var label = card.Q<Label>(className: "combat-region__level");
+                label.text = unlocked ? $"Combat Lv {dungeon.RecommendedLevel}" : $"Combat Lv {dungeon.RecommendedLevel}   {combat?.Gate(dungeon.Id)}";
                 dungeonStartButtons[i].SetEnabled(unlocked);
-                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : $"Unlock at Combat Lv {dungeon.RecommendedLevel}";
+                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : "Locked";
             }
         }
 
         private string AreaChoiceText(CombatAreaDefinition area)
         {
-            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel);
+            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel) && combat.Gate(area.Id).Length == 0;
             return unlocked ? $"{area.DisplayName}\nREADY · COMBAT LV {area.RequiredLevel}"
-                : $"{area.DisplayName}\nLOCKED · COMBAT LV {area.RequiredLevel}";
+                : $"{area.DisplayName}\n<color=#ff8679>Combat Lv {area.RequiredLevel}\n{combat?.Gate(area.Id)}</color>";
         }
 
         private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";

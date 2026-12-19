@@ -603,12 +603,12 @@ namespace Pachari.UI
                 water.Tile.EnableInClassList("fishing-area--shown", isShown);
                 water.Tile.EnableInClassList("fishing-area--active", runner?.Current == water.Shallows || runner?.Current == water.Deep);
                 water.Tile.EnableInClassList("fishing-area--locked", locked);
-                // An undiscovered water: its name stays hidden until the Fishing level opens it.
-                water.Name.text = locked ? "? ? ?" : water.Shallows.WaterName;
-                water.Need.text = locked ? "Undiscovered" : "";
+                // Show the area name while keeping the catches hidden.
+                water.Name.text = water.Shallows.WaterName;
+                water.Need.text = locked ? "Locked" : "";
                 water.Need.style.display = locked ? DisplayStyle.Flex : DisplayStyle.None;
                 water.Tile.tooltip = locked
-                    ? $"An undiscovered water. Reach Fishing level {water.Shallows.RequiredLevel} to find out what it is."
+                    ? $"Requires Fishing level {water.Shallows.RequiredLevel}."
                     : $"{water.Shallows.WaterName}: shallows need {SuitedRodName(water.Shallows)}" +
                       (water.Deep != null ? $", the deep needs {SuitedRodName(water.Deep)}." : ".");
                 foreach (var (spot, chip) in new[] { (water.Shallows, water.ShallowChip), (water.Deep, water.DeepChip) })

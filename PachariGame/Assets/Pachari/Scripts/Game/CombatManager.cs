@@ -132,6 +132,33 @@ namespace Pachari.Game
             return true;
         }
 
+        internal readonly Dictionary<string,long> Records = new();
+        private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
+        public string Gate(string id)
+        {
+            string Need(string key, int goal, string action) =>
+                Record(key) >= goal ? "" : $"{action}  {Record(key)}/{goal}";
+            return id switch
+            {
+                "blight_acres" => Need("goblin_scout", 3, "Goblin Scouts"),
+                "bandit_trail" => Need("goblin_scout", 5, "Goblin Scouts"),
+                "misty_marsh" => Need("bandit_scout", 8, "Bandit Scouts"),
+                "ancient_caves" => Need("hobgoblin_camp", 1, "Clear Hobgoblin Camp"),
+                "ember_crater" => Need("sunken_mine", 1, "Clear Sunken Mine"),
+                "sunken_ruins" => Need("ash_drake", 20, "Ash Drakes"),
+                "spiritwood" => Need("tidal_court", 1, "Clear Tidal Court"),
+                "obsidian_citadel" => Need("moon_stag", 30, "Moonlit Stags"),
+                "voidreach" => Need("spiritwood_hollow", 1, "Clear Spiritwood Hollow"),
+                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Void Citadel map · 25% (clear {Record("void_citadel")}/4)",
+                "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
+                "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
+                "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
+                "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
+                "void_citadel" => Need("blackguard", 35, "Blackguards"),
+                "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
+                _ => ""
+            };
+        }
         public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
         public int CombatLevel => CombatLevelFor(skills);
 
@@ -170,6 +197,7 @@ namespace Pachari.Game
         {
             if (area == null || enemy == null) return false;
             if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
+            if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!CanEnter(area.RequiredLevel)) { LastMessage = $"This area requires combat level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
             if (!CanEnter(enemy.Level)) { LastMessage = $"This enemy requires combat level {enemy.Level}."; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
@@ -186,6 +214,7 @@ namespace Pachari.Game
         public bool StartDungeon(DungeonDefinition dungeon, string skillId)
         {
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
+            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!CanEnter(dungeon.RecommendedLevel)) { LastMessage = $"This dungeon requires combat level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             string style = ValidStyle(skillId);
@@ -476,6 +505,7 @@ namespace Pachari.Game
         private void OnEnemyDefeated()
         {
             string defeatedEnemyId = CurrentEnemy.Id;
+            if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
@@ -506,6 +536,10 @@ namespace Pachari.Game
                 }
                 else
                 {
+                    if (!string.IsNullOrEmpty(activeDungeon.Id)) Records[activeDungeon.Id] = Record(activeDungeon.Id) + 1;
+                    bool foundMap = activeDungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
+                        (Record("void_citadel") >= 4 || UnityEngine.Random.value < .25f);
+                    if (foundMap) Records["summit_map"] = 1;
                     var chest = activeDungeon.Chest;
                     IsActive = false;
                     queuedRespawnEnemy = null;
@@ -516,6 +550,7 @@ namespace Pachari.Game
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";
+                    if (foundMap) LastMessage += " Discovered the Starfall Summit map!";
                 }
             }
             else

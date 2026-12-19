@@ -26,6 +26,7 @@ namespace Pachari.UI
         private Inventory inventory;
         private ItemDefinition selectedItem;
         private readonly Label grantStatus;
+        private readonly Button grant;
         private SkillDatabase database;
         private Texture2D shopIcon;
         private List<CatalogCategory> categories;
@@ -88,7 +89,7 @@ namespace Pachari.UI
             popupValue = new Label();
             popupValue.AddToClassList("catalog-popup__value");
             card.Add(popupValue);
-            var grant = new Button(GrantSelectedItem) { name = "debug-grant-item", text = "Give me 1" };
+            grant = new Button(GrantSelectedItem) { name = "debug-grant-item", text = "Give me 1" };
             grant.AddToClassList("button");
             card.Add(grant);
             grantStatus = Text(card);
@@ -147,7 +148,7 @@ namespace Pachari.UI
                 foreach (var item in c.Items)
                     if (seen.Add(item)) total++;
             title.text = "Item catalogue";
-            intro.text = $"Debug: every item in the game, {total} in all. Pick a category to see its items, then click one for its details.";
+            intro.text = $"{total} items  ·  Browse by source or equipment. Check Needs review before removing assets.";
             backButton.style.display = DisplayStyle.None;
             list.Clear();
             list.scrollOffset = Vector2.zero;
@@ -158,6 +159,7 @@ namespace Pachari.UI
             {
                 var tile = new VisualElement();
                 tile.AddToClassList("catalog-category");
+                if (category.Key == ItemCatalog.ReviewKey) tile.AddToClassList("catalog-review");
                 if (category.Group is { } group) tile.AddToClassList(GroupClass(group));
                 if (category.Icon != null)
                 {
@@ -191,10 +193,12 @@ namespace Pachari.UI
             title.text = category.Title;
             intro.text = category.Key switch
             {
-                ItemCatalog.CombatKey => "Gear for Melee, Ranged, Magic and Defence, then what monsters and dungeons drop.",
+                ItemCatalog.CombatKey => "Monster drops and dungeon rewards. Wearable drops are under Equipment.",
                 ItemCatalog.ShopKey => "Everything the Wayfarer's Supply Shop sells, with its price.",
-                ItemCatalog.OtherKey => "Items the game knows about that no skill, monster or shop lists.",
-                _ => $"Everything {category.Title} gathers, makes, grows or equips.",
+                ItemCatalog.OtherKey => "Quest rewards and additional chest loot.",
+                ItemCatalog.EquipmentKey => "All wearable items grouped by skill, then slot and level.",
+                ItemCatalog.ReviewKey => "No known source or missing registration. Check references and saves before removal.",
+                _ => $"{category.Title} outputs and bonus drops. Wearable items are under Equipment.",
             };
             backButton.style.display = DisplayStyle.Flex;
             list.Clear();
@@ -249,7 +253,17 @@ namespace Pachari.UI
                 : item.IsEquipment ? $"{item.EquipmentSlot} · {database?.Get(item.EquipmentSkillId)?.DisplayName}" : "Item";
             popupMeta.text = $"{kind}  ·  id: {item.Id}" + (item.Icon == null ? "  ·  NO ICON" :
                 item.Icon.width != 32 || item.Icon.height != 32 ? $"  ·  icon {item.Icon.width}x{item.Icon.height}" : "");
+            bool registered = database.FindItem(item.Id) == item;
+            grant.SetEnabled(registered);
             popupDescription.text = ItemCatalog.Describe(item, database);
+            if (open?.Key == ItemCatalog.ReviewKey)
+            {
+                popupDescription.text = registered ? "No source found in the scanned tables. Check scripted rewards and existing saves." :
+                    "Outside the database or duplicate ID. Grant disabled.";
+#if UNITY_EDITOR
+                popupDescription.text += "\n" + UnityEditor.AssetDatabase.GetAssetPath(item);
+#endif
+            }
             popupStats.text = ItemCatalog.Stats(item);
             popupValue.text = item.BaseValue > 0 ? $"{item.BaseValue:N0} gold each" : "No sale value";
             if (entry.Offer != null)

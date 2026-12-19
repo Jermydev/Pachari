@@ -151,7 +151,7 @@ namespace Pachari.Tests
             Talk(net, host, last);
             Assert.AreEqual(50, host.Goals.Total(0), "what they did stays");
             Assert.AreEqual(each * 3, host.Goals.Target(0), "and so does their share; the idler's goes");
-            Assert.AreEqual(each * 2, host.Goals.Target(1));
+            Assert.AreEqual(host.Goals.Goals[1].PerPlayer * 2, host.Goals.Target(1));
             // The helper coming back is not counted twice.
             var back = JoinCamp(net, 2, helper.Session);
             Talk(net, host, back, last);

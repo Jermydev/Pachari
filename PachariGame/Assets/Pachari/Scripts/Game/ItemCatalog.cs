@@ -98,7 +98,7 @@ namespace Pachari.Game
     /// </summary>
     public static class ItemCatalog
     {
-        public const string CombatKey = "combat", ShopKey = "shop", OtherKey = "other";
+        public const string CombatKey = "combat", ShopKey = "shop", OtherKey = "other", EquipmentKey = "equipment", ReviewKey = "review";
         public static string[] CombatSkillIds => CombatSkills.Ids;
 
         public static List<CatalogCategory> Build(SkillDatabase database, Texture2D shopIcon = null)
@@ -110,16 +110,13 @@ namespace Pachari.Game
             {
                 if (skill == null || CombatSkillIds.Contains(skill.Id)) continue;
                 var category = new CatalogCategory(skill.Id, skill.DisplayName, skill.Icon, skill.Group);
-                AddSkillSections(category, skill, database, null);
+                AddSkillSections(category, skill);
+                RemoveRepeats(category);
                 categories.Add(category);
             }
 
             var combatIcon = database.Get("melee")?.Icon;
             var combat = new CatalogCategory(CombatKey, "Combat", combatIcon, SkillGroup.Combat);
-            // Gear per combat skill first, then what monsters and dungeons drop, then anything the
-            // combat skills' own actions produce that no drop covers. Each item is listed once.
-            foreach (var id in CombatSkillIds)
-                if (database.Get(id) is { } skill) AddSkillSections(combat, skill, database, skill.DisplayName, false);
             var drops = new CatalogSection("Monster drops");
             foreach (var drop in AreaDrops(database)) AddOnce(drops, drop.Item);
             AddIfAny(combat, drops);
@@ -146,23 +143,61 @@ namespace Pachari.Game
             }
             categories.Add(shop);
 
-            // Anything the skills, combat and shop tabs do not show.
-            var shown = new HashSet<ItemDefinition>(categories.SelectMany(c => c.Items));
-            var other = new CatalogCategory(OtherKey, "Other", null, null);
-            var ingredients = new HashSet<ItemDefinition>(database.Skills.Where(skill => skill != null)
-                .SelectMany(skill => skill.Actions).Where(action => action != null)
-                .SelectMany(action => action.Ingredients).Select(ingredient => ingredient.item));
-            foreach (var group in database.AllItems.Where(item => !shown.Contains(item))
-                         .OrderBy(item => item.DisplayName)
-                         .GroupBy(item => item.HealingAmount > 0 ? "Healing supplies" :
-                             item.HasSkillBuff ? "Skill buffs" : item.IsEquipment ? "Equipment" :
-                             ingredients.Contains(item) ? "Crafting ingredients" : "Other materials and valuables"))
+            var journal = new QuestJournal(null, null, database, null);
+            var rewards = new CatalogSection("Quest and act rewards");
+            foreach (var quest in journal.Definitions)
+                foreach (var reward in journal.GetResolvedRewards(quest))
+                    AddOnce(rewards, reward.item, $"Act {quest.ActNumber}");
+            var extras = new CatalogCategory(OtherKey, "Quests & chests", rewards.Entries.FirstOrDefault()?.Item.Icon, null);
+            AddIfAny(extras, rewards);
+            var known = new HashSet<ItemDefinition>(categories.SelectMany(c => c.Items).Concat(extras.Items));
+            var loot = new CatalogSection("Chest loot");
+            var pending = new Queue<ItemDefinition>(known.Where(i => i.IsChest));
+            while (pending.Count > 0)
+                foreach (var drop in pending.Dequeue().ChestLoot)
+                    if (drop.item != null && drop.chancePercent > 0 && known.Add(drop.item))
+                    {
+                        AddOnce(loot, drop.item);
+                        if (drop.item.IsChest) pending.Enqueue(drop.item);
+                    }
+            AddIfAny(extras, loot);
+            categories.Add(extras);
+
+            // Keep crafted gear with its maker as well as in the cross-skill equipment index.
+            if (database.FindItem(TravelingMerchant.RelicId) is { } relic) known.Add(relic);
+            var gear = database.AllItems.Where(i => i.IsEquipment).OrderBy(i => i.EquipmentSlot)
+                .ThenBy(i => i.RequiredSkillLevel).ThenBy(i => i.DisplayName).ToList();
+            var equipment = new CatalogCategory(EquipmentKey, "Equipment", gear.FirstOrDefault()?.Icon, null);
+            foreach (var group in gear.GroupBy(i => i.IsForAnySkill ? "Any skill" :
+                         database.Get(i.EquipmentSkillId)?.DisplayName ?? i.EquipmentSkillId).OrderBy(g => g.Key))
             {
                 var section = new CatalogSection(group.Key);
-                foreach (var item in group) section.Entries.Add(new CatalogEntry(item));
-                other.Sections.Add(section);
+                foreach (var item in group) AddOnce(section, item, $"Lv {item.RequiredSkillLevel}");
+                equipment.Sections.Add(section);
             }
-            if (other.Sections.Count > 0) categories.Add(other);
+            categories.Add(equipment);
+            var review = new CatalogCategory(ReviewKey, "Needs review", null, null);
+            var ingredients = new HashSet<ItemDefinition>(database.Skills.Where(sk => sk != null)
+                .SelectMany(sk => sk.Actions).Where(a => a != null).SelectMany(a => a.Ingredients).Select(i => i.item));
+            foreach (var group in database.AllItems.Where(i => !known.Contains(i)).OrderBy(i => i.DisplayName)
+                         .GroupBy(i => ingredients.Contains(i) ? "Recipe inputs without a known source" :
+                             i.IsEquipment ? "Equipment without a known source" : "Other items without a known source"))
+            {
+                var section = new CatalogSection(group.Key);
+                foreach (var item in group) AddOnce(section, item, "No source");
+                review.Sections.Add(section);
+            }
+#if UNITY_EDITOR
+            var outside = new CatalogSection("Assets outside the game database");
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets" }))
+            {
+                var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                var item = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                if (item != null && database.FindItem(item.Id) != item) AddOnce(outside, item, "Unregistered");
+            }
+            AddIfAny(review, outside);
+#endif
+            categories.Add(review);
             return categories;
         }
 
@@ -175,44 +210,29 @@ namespace Pachari.Game
             category.Sections.RemoveAll(s => s.Entries.Count == 0);
         }
 
-        private static void AddSkillSections(CatalogCategory category, SkillDefinition skill, SkillDatabase database,
-            string prefix, bool includeActions = true)
+        private static void AddSkillSections(CatalogCategory category, SkillDefinition skill)
         {
-            string Title(string name) => prefix == null ? name : $"{prefix} · {name}";
-            if (includeActions && skill.Actions.Count > 0)
+            var bonus = new CatalogSection("Bonus drops");
+            foreach (var group in skill.Actions.Where(a => a != null).OrderBy(a => a.RequiredLevel).GroupBy(a => a.Category))
             {
-                // One section per action category (Alchemy: Potions, Health Potions), like the skill's tabs.
-                var groups = skill.Actions.Where(a => a != null).GroupBy(a => a.Category).ToList();
-                foreach (var group in groups)
+                var outputs = new CatalogSection(string.IsNullOrEmpty(group.Key) ? skill.DisplayName : group.Key);
+                foreach (var action in group)
                 {
-                    string name = groups.Count > 1 && !string.IsNullOrEmpty(group.Key) ? group.Key
-                        : skill.Group == SkillGroup.Gathering ? "Gathered" : "Made";
-                    var made = new CatalogSection(Title(name));
-                    foreach (var action in group.OrderBy(a => a.RequiredLevel))
-                    {
-                        AddOnce(made, action.Item, $"Lv {action.RequiredLevel}");
-                        foreach (var drop in action.Byproducts)
-                            AddOnce(made, drop.item, $"Lv {action.RequiredLevel}");
-                    }
-                    AddIfAny(category, made);
+                    string level = $"Lv {action.RequiredLevel}";
+                    if (!action.CatchesFromTool) AddOnce(outputs, action.Item, level);
+                    foreach (var table in action.RodTables)
+                        foreach (var fish in table.catches) AddOnce(outputs, fish.item, level);
+                    foreach (var drop in action.Byproducts) AddOnce(outputs, drop.item, level);
+                    foreach (var drop in action.ChanceDrops)
+                        if (drop.chancePercent > 0) AddOnce(bonus, drop.item, level);
                 }
+                AddIfAny(category, outputs);
             }
-            if (skill.Crops.Count > 0)
-            {
-                var crops = new CatalogSection(Title("Crops"));
-                var seeds = new CatalogSection(Title("Seeds"));
-                foreach (var crop in skill.Crops.Where(c => c != null).OrderBy(c => c.RequiredLevel))
-                {
-                    AddOnce(crops, crop.ProduceItem, $"Lv {crop.RequiredLevel}");
-                    AddOnce(seeds, crop.SeedItem, $"Lv {crop.RequiredLevel}");
-                }
-                AddIfAny(category, crops);
-                AddIfAny(category, seeds);
-            }
-            var gear = new CatalogSection(Title("Equipment"));
-            foreach (var item in database.EquipmentFor(skill.Id).OrderBy(i => i.EquipmentSlot).ThenBy(i => i.RequiredSkillLevel))
-                AddOnce(gear, item, $"Lv {item.RequiredSkillLevel}");
-            AddIfAny(category, gear);
+            AddIfAny(category, bonus);
+            var crops = new CatalogSection("Crops");
+            foreach (var crop in skill.Crops.Where(c => c != null).OrderBy(c => c.RequiredLevel))
+                AddOnce(crops, crop.ProduceItem, $"Lv {crop.RequiredLevel}");
+            AddIfAny(category, crops);
         }
 
         private static void AddOnce(CatalogSection section, ItemDefinition item, string note = null)

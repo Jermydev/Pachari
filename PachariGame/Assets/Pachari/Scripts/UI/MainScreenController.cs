@@ -1274,20 +1274,11 @@ namespace Pachari.UI
             int level = playerSkills.GetLevel(selected.Id);
             var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
             var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
-            // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
-            // shows a tab per category it has reached and only the picked tab's cards. Categories not
-            // reached yet share one "???" tab with the next of them.
-            var categories = new List<string>();
-            foreach (var action in reached)
-                if (!categories.Contains(action.Category)) categories.Add(action.Category);
-            var hiddenCategories = ahead.Where(a => !categories.Contains(a.Category)).ToList();
-            bool hasHiddenTab = hiddenCategories.Count > 0 && categories.Count > 0;
-            bool tabbed = (categories.Count > 1 || hasHiddenTab) && actionTabs != null;
+            var tabNames = selected.Actions.Where(a => a != null).Select(a => a.Category).Distinct().ToList();
+            bool tabbed = tabNames.Count > 1 && actionTabs != null;
             string shownCategory = null;
             if (tabbed)
             {
-                var tabNames = new List<string>(categories);
-                if (hasHiddenTab) tabNames.Add(HiddenCategoryTab);
                 if (!actionCategoryBySkill.TryGetValue(selected.Id, out shownCategory) || !tabNames.Contains(shownCategory))
                     shownCategory = runner?.Current != null && runner.Current.Skill == selected ? runner.Current.Category : tabNames[0];
                 actionTabs.Clear();
@@ -1302,21 +1293,13 @@ namespace Pachari.UI
                 }
             }
             if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
-            if (tabbed && shownCategory == HiddenCategoryTab)
+            foreach (var action in reached)
             {
-                AddNextUnlockCard(hiddenCategories);
+                if (tabbed && action.Category != shownCategory) continue;
+                actionList.Add(CreateCard(action));
                 hasActions = true;
             }
-            else
-            {
-                foreach (var action in reached)
-                {
-                    if (tabbed && action.Category != shownCategory) continue;
-                    actionList.Add(CreateCard(action));
-                    hasActions = true;
-                }
-                hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
-            }
+            hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
             else actionsEmpty.text = "Coming soon.";
@@ -1333,7 +1316,7 @@ namespace Pachari.UI
             actionList.schedule.Execute(() => FitCardsToWidth(actionList));
         }
 
-        private const string HiddenCategoryTab = "???";
+
 
         // Cards are at least this wide; on PC each row stretches its cards to fill the space, so
         // there is no empty strip at the right of the grid. Each card also has a 6px right margin.

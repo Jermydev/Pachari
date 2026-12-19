@@ -487,8 +487,8 @@
         <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
             <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
             <ui:VisualElement class="merchant-toast__content">
-                <ui:Label text="The traveling merchant has appeared, check his goods!" class="merchant-toast__message" />
-                <ui:Button name="merchant-toast-open" text="Shop" class="button merchant-toast__shop" />
+                <ui:Label text="The traveling merchant has arrived." class="merchant-toast__message" />
+                <ui:Button name="merchant-toast-open" text="Browse goods" class="button merchant-toast__shop" />
             </ui:VisualElement>
             <ui:Button name="merchant-toast-close" text="×" class="merchant-toast__close" />
         </ui:VisualElement>

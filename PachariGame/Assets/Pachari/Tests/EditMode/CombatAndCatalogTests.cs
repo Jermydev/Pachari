@@ -229,6 +229,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AreaGatePersistsAcrossSaveAndEnforcesBothConditions()
+        {
+            var data = new SaveData();
+            var area = database.CombatAreas.First(a => a.Id == "bandit_trail");
+            var s = GameSession.FromSave(-1, data, database);
+            s.Skills.SetXp("melee", XpTable.XpForLevel(10));
+            Assert.IsFalse(s.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            data = s.ToSaveData(System.DateTime.UtcNow);
+            data.combatRecords.Add(new ItemCountEntry { id = "goblin_scout", count = 5 });
+            var loaded = GameSession.FromSave(-1, data, database);
+            Assert.IsTrue(loaded.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            Assert.IsTrue(loaded.ToSaveData(System.DateTime.UtcNow).combatRecords.Any(x => x.id == "goblin_scout" && x.count == 5));
+        }
+
+        [Test]
         public void AreasHaveDistinctIllustratedEnemies()
         {
             var enemies = database.CombatAreas.SelectMany(area => area.Enemies).ToList();
@@ -395,7 +410,8 @@ namespace Pachari.Tests
                 Assert.IsTrue(combat.TryEquipItem("ranged", EquipmentSlot.Tool, weapon), weaponId);
                 var area = database.CombatAreas.OrderByDescending(a => a.Enemies.Max(e => e.MaximumHealth)).First();
                 var enemy = area.Enemies.OrderByDescending(e => e.MaximumHealth).First();
-                Assert.IsTrue(combat.StartAreaCombat(area, enemy, "ranged"));
+                var range = new CombatAreaDefinition("test_range", "Range", 1, "", new[] { enemy });
+                Assert.IsTrue(combat.StartAreaCombat(range, enemy, "ranged"));
                 float time = 0;
                 while (combat.EnemyHealth == enemy.MaximumHealth && time < 10f) { combat.Tick(.01f); time += .01f; }
                 return (time, enemy.MaximumHealth - combat.EnemyHealth);
