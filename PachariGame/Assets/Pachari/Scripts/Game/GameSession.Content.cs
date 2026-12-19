@@ -26,6 +26,10 @@ namespace Pachari.Game
         public ItemSets ItemSets { get; private set; }
         /// <summary>Up to three pinned goals with the time left at the current speed.</summary>
         public GoalTracker Pins { get; private set; }
+        /// <summary>Up to six named sets of fighting gear.</summary>
+        public GearSets GearSets { get; private set; }
+        /// <summary>The titles earned, the one shown beside the name and the badges.</summary>
+        public Titles Titles { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -63,6 +67,8 @@ namespace Pachari.Game
             Achievements = new Achievements(this, amount => AddGold(amount));
             ItemSets = new ItemSets(this, database, amount => AddGold(amount));
             Pins = new GoalTracker(this, database);
+            GearSets = new GearSets(this, database);
+            Titles = new Titles(this, database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
@@ -108,6 +114,7 @@ namespace Pachari.Game
                 achievementsChecked = true;
                 Achievements.Check();
                 ItemSets.Check();
+                Titles.Check();
                 OpenTheHollowThrone();
             }
         }
@@ -187,6 +194,8 @@ namespace Pachari.Game
             Achievements.Restore(data);
             ItemSets.Restore(data);
             Pins.Restore(data);
+            GearSets.Restore(data);
+            Titles.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -198,6 +207,8 @@ namespace Pachari.Game
             Achievements.Save(data);
             ItemSets.Save(data);
             Pins.Save(data);
+            GearSets.Save(data);
+            Titles.Save(data);
         }
     }
 }

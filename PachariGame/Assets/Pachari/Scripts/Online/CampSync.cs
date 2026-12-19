@@ -20,10 +20,13 @@ namespace Pachari.Online
         public readonly int ClassLevel;
         /// <summary>Their outfit and dye (see Wardrobe.Look); "" for none.</summary>
         public readonly string Look;
+        /// <summary>Their title and badges as ids (see TitleCatalog.Read); "" for none.</summary>
+        public readonly string Title;
 
         public CampPlayer(ulong id, int seat, string name, bool isLocal, string skillId, int level,
-            string style = "melee", int classLevel = XpTable.MinLevel, string look = "")
+            string style = "melee", int classLevel = XpTable.MinLevel, string look = "", string title = "")
         {
+            Title = title ?? "";
             Look = look ?? "";
             Id = id;
             Seat = seat;
@@ -40,6 +43,7 @@ namespace Pachari.Online
     /// Keeps everyone in the camp lobby up to date on who sits where and what each is training.
     /// Players announce their training with "train:woodcutting:42" and their avatar with "appearance:magic:35".
     /// What they wear goes out as "look:straw_hat:moss"; it changes nothing but the picture.
+    /// The title and badges they show go out as "title:" with ids from the game's own list (TitleCatalog).
     /// The host assigns seats through "seats:id,id,id,id" so everyone sees the same numbers and colours.
     /// Announcements repeat periodically for new arrivals and players who missed a message.
     /// A player's teaching expires if their training messages go quiet.
@@ -52,6 +56,7 @@ namespace Pachari.Online
         private const string AppearancePrefix = "appearance:";
         private const string LookPrefix = "look:";
         private const int LongestLook = 60;
+        private const string TitlePrefix = "title:";
         private const string SeatsPrefix = "seats:";
 
         private sealed class Heard
@@ -62,7 +67,7 @@ namespace Pachari.Online
             public string TrainingStyle = "melee";
             public string ClassStyle;
             public int ClassLevel = XpTable.MinLevel;
-            public string Look = "";
+            public string Look = "", Title = "";
         }
 
         private readonly Func<string, bool> isSkill;
@@ -75,7 +80,8 @@ namespace Pachari.Online
         private int localLevel;
         private string localStyle = "melee";
         private int localClassLevel = XpTable.MinLevel;
-        private string localLook = "";
+        private string localLook = "", localTitle = "";
+        private bool titleUsed; // once a title was shown, "none" is repeated too, for whoever missed it
         private float untilRepeat = RepeatSeconds;
 
         /// <summary>Everyone in the camp in seat order, the local player included. Empty when not in a lobby.</summary>
@@ -146,6 +152,18 @@ namespace Pachari.Online
             Rebuild();
         }
 
+        /// <summary>Announces the title and badges the local player shows.</summary>
+        public void SetLocalTitle(string title)
+        {
+            title ??= "";
+            if (title == localTitle) return;
+            localTitle = title;
+            titleUsed = true;
+            if (!InLobby) return;
+            lobby.SendToAll(TitlePrefix + localTitle);
+            Rebuild();
+        }
+
         public void Tick(float deltaSeconds)
         {
             if (!InLobby || deltaSeconds <= 0f) return;
@@ -174,6 +192,7 @@ namespace Pachari.Online
             if (lobby.IsHost) lobby.SendToAll(SeatsPrefix + string.Join(",", seats));
             lobby.SendToAll(TrainMessage());
             lobby.SendToAll(AppearanceMessage());
+            if (titleUsed) lobby.SendToAll(TitlePrefix + localTitle);
             lobby.SendToAll(LookPrefix + localLook);
         }
 
@@ -250,6 +269,12 @@ namespace Pachari.Online
                 HeardFrom(from).Look = text.Substring(LookPrefix.Length);
                 Rebuild();
             }
+            else if (text.StartsWith(TitlePrefix, StringComparison.Ordinal))
+            {
+                if (text.Length > TitlePrefix.Length + Pachari.Game.TitleCatalog.LongestText) return;
+                HeardFrom(from).Title = text.Substring(TitlePrefix.Length);
+                Rebuild();
+            }
             else if (text.StartsWith(SeatsPrefix, StringComparison.Ordinal) && !lobby.IsHost && IsHost(from))
                 TakeSeats(text.Substring(SeatsPrefix.Length));
         }
@@ -296,7 +321,7 @@ namespace Pachari.Online
                     string style = member.IsLocal ? localStyle : said?.ClassStyle ?? said?.TrainingStyle ?? "melee";
                     int classLevel = member.IsLocal ? localClassLevel : said?.ClassLevel ?? XpTable.MinLevel;
                     next.Add(new CampPlayer(member.Id, seat, member.Name, member.IsLocal, skill, level, style, classLevel,
-                        member.IsLocal ? localLook : said?.Look));
+                        member.IsLocal ? localLook : said?.Look, member.IsLocal ? localTitle : said?.Title));
                     break;
                 }
             bool same = next.Count == players.Count;
@@ -304,7 +329,7 @@ namespace Pachari.Online
                 same = next[i].Id == players[i].Id && next[i].Seat == players[i].Seat && next[i].Name == players[i].Name
                     && next[i].IsLocal == players[i].IsLocal && next[i].SkillId == players[i].SkillId
                     && next[i].Level == players[i].Level && next[i].Style == players[i].Style
-                    && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look;
+                    && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look && next[i].Title == players[i].Title;
             if (same) return;
             players.Clear();
             players.AddRange(next);

@@ -62,9 +62,12 @@ namespace Pachari.Camp
         public readonly int Level;
         /// <summary>Their outfit and dye (see Wardrobe.Look); "" for none.</summary>
         public readonly string Look;
+        /// <summary>Their title and badges as ids (see TitleCatalog.Read); "" for none.</summary>
+        public readonly string Title;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "")
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "", string title = "")
         {
+            Title = title ?? "";
             Look = look ?? "";
             Name = name;
             IsLocal = isLocal;

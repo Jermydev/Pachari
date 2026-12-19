@@ -12,7 +12,7 @@ namespace Pachari.UI
 
     /// <summary>
     /// The one list of controller buttons. Each names an action; what the action does is in
-    /// MainScreenController.DoPadAction, which keyboard shortcuts for the same actions can call too.
+    /// MainScreenController.DoPadAction. Those with a keyboard shortcut too go through the same RunShortcut.
     /// </summary>
     public static class PadButtons
     {

@@ -209,6 +209,8 @@ namespace Pachari.UI
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
+        /// <summary>The dungeon list is open in the encounter window.</summary>
+        public bool IsChoosingDungeon => encounterModal.style.display == DisplayStyle.Flex && dungeonView.style.display == DisplayStyle.Flex;
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
@@ -269,6 +271,32 @@ namespace Pachari.UI
             combatTabButton.EnableInClassList("combat-panel-tab--active", false);
             dungeonTabButton.EnableInClassList("combat-panel-tab--active", true);
             RefreshState();
+        }
+
+        public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
+
+        /// <summary>Closes the gear picker or the battle window, whichever is on top. False when neither is open.</summary>
+        public bool CloseTopWindow()
+        {
+            if (equipmentModal.style.display == DisplayStyle.Flex) { HideEquipmentPicker(); ItemHoverEnded?.Invoke(); }
+            else if (encounterModal.style.display == DisplayStyle.Flex) HideEncounters();
+            else return false;
+            return true;
+        }
+
+        /// <summary>Opens the area list on this area.</summary>
+        public void ShowArea(string areaId)
+        {
+            ShowCombat();
+            SelectArea(areas.FindIndex(a => a.Id == areaId));
+        }
+
+        /// <summary>Opens the dungeon list on this dungeon.</summary>
+        public void ShowDungeon(string dungeonId)
+        {
+            ShowDungeons();
+            int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
+            if (index >= 0) SelectDungeon(index);
         }
 
         public void ShowForSkill(string skillId)

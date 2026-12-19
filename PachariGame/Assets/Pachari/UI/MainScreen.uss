@@ -7946,3 +7946,55 @@
 .pad-on #main-screen { padding-bottom: 38px; }
 .pad-hints__key { margin: 0 5px 0 8px; padding: 1px 7px; min-width: 24px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 14px; color: rgb(20, 20, 22); background-color: rgb(236, 222, 186); border-radius: 10px; }
 .pad-hints__text { margin: 0 6px 0 0; padding: 0; font-size: 14px; color: rgb(228, 222, 206); }
+
+/* ===== Gear sets, search, shortcuts, titles (GearSetStrip, MainScreenController.GearSets, Search, Shortcuts, Titles) ===== */
+.gear-sets { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 6px; }
+.gear-sets__button { margin: 0 4px 4px 0; padding: 4px 8px; min-height: 26px; font-size: 14px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gear-sets__button--on { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
+.gear-sets__edit { background-color: rgba(0, 0, 0, 0); color: rgb(214, 186, 112); }
+.combat-loadout-panel > .gear-sets .gear-sets__button { width: 48%; margin: 0 1% 4px 1%; }
+.dungeon-extras > .gear-sets { margin: 0; flex-shrink: 1; align-items: center; }
+.records-panel.gear-window { height: auto; max-height: 90%; }
+.records-note.gear-window__note { white-space: normal; margin: 8px 6px 4px 6px; min-height: 38px; }
+.records-row.gear-window__row { flex-direction: column; align-items: stretch; }
+.gear-window__line { flex-direction: row; align-items: center; flex-shrink: 0; }
+.gear-window__name { width: 210px; margin: 0 10px 0 0; flex-shrink: 0; }
+.gear-window__name > .unity-base-text-field__input { padding: 4px 8px; min-height: 30px; font-size: 16px; background-color: rgb(16, 18, 23); border-color: rgb(75, 81, 95); color: rgb(240, 238, 221); }
+.gear-window__style { flex-grow: 1; }
+.gear-window__icon { width: 34px; height: 34px; margin: 5px 5px 0 0; background-color: rgb(24, 26, 31); }
+.gear-window__icon--gone { opacity: 0.35; }
+.header-name { flex-direction: column; align-items: stretch; justify-content: center; flex-shrink: 0; min-width: 96px; margin-right: 14px; }
+.header-name .header__profile { margin: 0 0 4px 0; padding: 0; -unity-text-align: middle-left; }
+.header-search { height: 28px; margin: 0; padding: 0 8px; flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(75, 81, 95); background-color: rgb(16, 18, 23); color: rgb(171, 182, 201); font-size: 14px; -unity-text-align: middle-left; }
+.header-search:hover { border-color: rgb(220, 173, 87); color: rgb(235, 221, 191); }
+.header--compact .header-name { min-width: 62px; margin-right: 6px; }
+.phone .header-search { display: none; }
+.records-shade.search-shade { justify-content: flex-start; padding-top: 70px; }
+.records-panel.search-panel { height: auto; max-height: 86%; max-width: 700px; }
+.search-field { flex-grow: 1; margin: 0 8px 0 0; }
+.search-field > .unity-base-text-field__input { padding: 6px 10px; min-height: 38px; font-size: 18px; background-color: rgb(16, 18, 23); border-color: rgb(75, 81, 95); color: rgb(240, 238, 221); }
+.records-list Button.records-row.search-row { padding: 4px 12px; min-height: 36px; margin: 0 3px 2px 3px; border-left-color: rgb(63, 69, 82); }
+.records-list Button.records-row.search-row--chosen { background-color: rgb(75, 58, 34); border-left-color: rgb(209, 164, 83); }
+.search-row__icon { width: 28px; height: 28px; }
+.search-row__name { flex-grow: 1; }
+.search-found { background-color: rgb(75, 58, 34); border-color: rgb(209, 164, 83); transition-property: background-color, border-color; transition-duration: 0.3s; }
+.phone .settings-shortcuts { display: none; }
+.shortcuts-grid { flex-direction: row; flex-wrap: wrap; }
+.records-row.shortcuts-row { width: 48.5%; margin: 0 0.75% 4px 0.75%; padding: 3px 8px 3px 12px; min-height: 42px; }
+.records-button.shortcuts-key { min-width: 108px; flex-shrink: 0; }
+.records-note.shortcuts-warning { color: rgb(240, 170, 110); white-space: normal; font-size: 14px; }
+.title-badge { width: 32px; height: 32px; margin: 0 10px 0 0; padding: 2px; flex-shrink: 0; border-width: 2px; border-radius: 6px; border-color: rgb(109, 183, 115); background-color: rgb(20, 22, 27); }
+.title-badge--fighting { border-color: rgb(205, 92, 84); }
+.title-badge--adventure { border-color: rgb(214, 170, 84); }
+.title-badge--collections { border-color: rgb(112, 152, 214); }
+.title-badge__picture { width: 100%; height: 100%; }
+.records-row.title-shown { border-left-color: rgb(209, 164, 83); background-color: rgb(44, 40, 34); }
+.records-muted .title-badge { opacity: 0.35; border-color: rgb(75, 81, 95); }
+.camp-tag { position: absolute; align-items: center; translate: -50% -100%; }
+.camp-tag--below { translate: -50% 0; }
+.camp-tag > .camp-name { position: relative; translate: 0 0; max-width: 330px; }
+.camp-badges { flex-direction: row; justify-content: center; margin: 3px 0; }
+.camp-badges .title-badge { width: 28px; height: 28px; margin: 0 2px; }
+.shop-offer__pack { flex-direction: row; align-items: center; }
+.shop-offer__pack .shop-offer__pack-button { min-width: 206px; }
+.shop-offer__pack .goal-pin { align-self: center; margin: 0 0 0 6px; width: 84px; }

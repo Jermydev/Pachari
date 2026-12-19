@@ -87,27 +87,27 @@ namespace Pachari.UI
                 case PadAction.NextTab: SwitchTabOrSkill(1); break;
                 case PadAction.PreviousPage: NextPage(-1); break;
                 case PadAction.NextPage: NextPage(1); break;
-                case PadAction.Bank: if (!IsWindowOpen()) ShowBank(); break;
+                case PadAction.Bank: RunFromPad(Shortcuts.Bank); break;
                 case PadAction.Search: SearchHere(); break;
                 case PadAction.Settings:
-                    if (!IsSoundPanelOpen && IsWindowOpen()) break;
-                    SetSoundPanelOpen(!IsSoundPanelOpen);
+                    RunFromPad(Shortcuts.Settings);
                     if (IsSoundPanelOpen) pad.GoIntoMenu(soundPanel);
                     break;
-                case PadAction.Records: if (IsRecordsOpen) CloseRecords(); else if (!IsWindowOpen()) ShowRecords("skills"); break;
+                case PadAction.Records: RunFromPad(Shortcuts.Records); break;
             }
         }
+
+        // The same actions as the keyboard shortcuts. Windows that need an answer first stay.
+        private void RunFromPad(string shortcut) { if (!IsShortcutBlocked()) RunShortcut(shortcut); }
 
         /// <summary>B: closes the topmost menu or window; with none open, goes to the skill list.</summary>
         private void GoBack()
         {
             if (pad.IsTyping) PlatformServices.Current.CloseKeyboard();
-            if (IsSoundPanelOpen) { SetSoundPanelOpen(false); return; }
-            if (IsNotificationsOpen) { SetNotificationsOpen(false); return; }
-            if (IsCompletionOpen) { SetCompletionOpen(false); return; }
-            if (IsDebugSkillsOpen) { SetDebugSkillsOpen(false); return; }
-            if (headerMoreMenu != null && headerMoreMenu.resolvedStyle.display == DisplayStyle.Flex) { SetDisplay(headerMoreMenu, false); return; }
-            if (pad.PressTop(b => b.text == "Back")) return;
+            // In the library, Back goes one step back; a menu over it closes first.
+            bool menu = IsSoundPanelOpen || IsNotificationsOpen || IsCompletionOpen || IsDebugSkillsOpen || IsShown(headerMoreMenu);
+            if (!menu && pad.PressTop(b => b.text == "Back")) return;
+            if (!IsShortcutBlocked() && CloseTopWindow()) return;
             if (pad.PressTop(b => UiFeel.KindOf(b) == ClickKind.Close)) return;
             if (currentSession != null) GoToSkill();
         }
@@ -163,13 +163,12 @@ namespace Pachari.UI
             return null;
         }
 
-        /// <summary>Y: the search box of this page if it has one, else the bank's.</summary>
+        /// <summary>Y: the search box of this page if it has one, else the search through everything.</summary>
         private void SearchHere()
         {
-            var here = VisibleSearch();
-            if (here != null || IsWindowOpen()) { Type(here); return; }
-            ShowBank();
-            uiRoot.schedule.Execute(() => Type(VisibleSearch())).StartingIn(50); // once the bank has been laid out
+            if (VisibleSearch() is { } here) { Type(here); return; }
+            RunFromPad(Shortcuts.Search);
+            uiRoot.schedule.Execute(() => Type(VisibleSearch())).StartingIn(50); // once the window has been laid out
 
             void Type(TextField box)
             {
@@ -182,7 +181,7 @@ namespace Pachari.UI
         private TextField VisibleSearch()
         {
             foreach (var field in uiRoot.Query<TextField>().ToList())
-                if (((field.name ?? "").EndsWith("search") || field.ClassListContains("records-search")) && pad.CanReach(field)) return field;
+                if (((field.name ?? "").EndsWith("search") || field.ClassListContains("records-search") || field == searchField) && pad.CanReach(field)) return field;
             return null;
         }
 

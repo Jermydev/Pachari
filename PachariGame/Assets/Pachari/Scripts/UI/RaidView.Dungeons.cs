@@ -167,9 +167,9 @@ namespace Pachari.UI
                 string id = m.Key.ToString();
                 bool ready = line.ready.Contains(id);
                 string cannot = line.cannot.Find(c => c.player == id)?.why;
-                return (name: m.Value, text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
+                return (name: Titled(m.Value, id), text: ready ? "Ready" : string.IsNullOrEmpty(cannot) ? "Not ready" : cannot, good: ready);
             }).ToList();
-            if (rows.Count == 0) rows.Add((session.ProfileName, "Alone in the camp", false));
+            if (rows.Count == 0) rows.Add((Titled(session.ProfileName, "0"), "Alone in the camp", false));
             for (int i = 0; i < dungeonPlayers.Count; i++)
             {
                 Show(dungeonPlayers[i].Root, i < rows.Count);

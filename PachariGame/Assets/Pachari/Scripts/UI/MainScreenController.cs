@@ -382,7 +382,7 @@ namespace Pachari.UI
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
-                { Visible = false };
+                { Database = database, Visible = false };
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
@@ -439,14 +439,6 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetupHeader(root);
-                root.RegisterCallback<KeyDownEvent>(evt =>
-                {
-                    if (evt.keyCode != KeyCode.Escape) return;
-                    if (relicOverlay != null) ClosePachari();
-                    else if (IsRecordsOpen) CloseRecords();
-                    else return;
-                    evt.StopPropagation();
-                }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
             }
 
@@ -476,6 +468,7 @@ namespace Pachari.UI
             UnbindLobby();
             UnbindSteam();
             UnbindPad();
+            StopShortcuts();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
