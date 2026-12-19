@@ -404,7 +404,7 @@ namespace Pachari.Editor
             };
             var dungeons = new List<DungeonDefinition>
             {
-            new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 1,
+            new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 8,
                 "Push through the scouts and mind-mage, defeat the brute and Ghelbak, then open the camp's sealed reward chest.",
                 new[] { new DungeonWaveDefinition(scout, 2), new DungeonWaveDefinition(mindGoblin, 1),
                         new DungeonWaveDefinition(brute, 1), new DungeonWaveDefinition(chief, 1) },

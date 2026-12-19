@@ -1972,7 +1972,7 @@ MonoBehaviour:
   dungeons:
   - id: hobgoblin_camp
     displayName: Hobgoblin Camp
-    recommendedLevel: 1
+    recommendedLevel: 8
     description: Defeat Ghelbak, the Hob Chief to bank the Warband Chest.
     waves:
     - enemy:
