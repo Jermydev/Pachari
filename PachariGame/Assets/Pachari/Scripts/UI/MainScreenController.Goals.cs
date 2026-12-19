@@ -68,8 +68,9 @@ namespace Pachari.UI
             goalBox.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             if (!shown) return;
             bool folded = PlayerPrefs.GetInt(GoalFoldKey, 0) == 1;
-            goalFold.text = folded || pins.Goals.Count == 0 ? $"Goals ({pins.Goals.Count})" : "-";
+            goalFold.text = folded || pins.Goals.Count == 0 ? $"Goals ({pins.Goals.Count})" : "Hide";
             goalFold.tooltip = pins.Goals.Count == 0 ? "Pin up to three goals from a skill, quest, bounty, town building, shop upgrade or bank item." : folded ? "Show the goals" : "Fold the goals away";
+            goalBox.EnableInClassList("goal-box--small", folded || pins.Goals.Count == 0); // just the button, so the header keeps its room
             goalRows.style.display = folded || pins.Goals.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             if (folded) return;
 
@@ -90,7 +91,7 @@ namespace Pachari.UI
                     title.AddToClassList("goal-box__title");
                     var eta = new Label { pickingMode = PickingMode.Ignore };
                     eta.AddToClassList("goal-box__eta");
-                    var drop = new Button(() => pins.Unpin(goal)) { text = "x", tooltip = "Take this goal off" };
+                    var drop = new Button(() => pins.Unpin(goal)) { text = "×", tooltip = "Take this goal off" };
                     drop.AddToClassList("goal-box__drop");
                     row.Add(fill);
                     row.Add(title);
@@ -105,10 +106,10 @@ namespace Pachari.UI
                 var status = pins.StatusOf(pins.Goals[i]);
                 var view = goalRowViews[i];
                 view.title.text = status.Title;
-                view.eta.text = status.Eta;
+                view.eta.text = status.Eta.Replace("About ", "~"); // as short as the time in the bottom bar
                 view.fill.style.width = Length.Percent(100f * Mathf.Clamp01(status.Fraction));
                 view.fill.EnableInClassList("goal-box__fill--done", status.Done);
-                view.row.tooltip = $"{status.Title}\n{status.Detail}\n{status.Eta}";
+                view.row.tooltip = $"{status.Title}\n{status.Detail}\n{(status.Eta == "Paused" ? "Paused: nothing you do now moves this along." : status.Eta)}";
             }
         }
 

@@ -168,7 +168,7 @@ namespace Pachari.UI
                 card.Replant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
-                card.GrowthCaption.text = !unlocked ? "PLOT SEALED" : planted ? ready ? "HARVEST READY" : growthRate > 1 ? $"SURGE · GROWING {growthRate:0.0#}x AS FAST" : "GROWING IN THE FIELD" : "SOIL READY";
+                card.GrowthCaption.text = !unlocked ? "PLOT LOCKED" : planted ? ready ? "HARVEST READY" : growthRate > 1 ? $"SURGE · GROWING {growthRate:0.0#}x AS FAST" : "GROWING IN THE FIELD" : "SOIL READY";
                 card.GrowthTime.text = !unlocked ? $"LEVEL {farming.UnlockLevelFor(index)}" : planted
                     ? ready ? "COLLECTING" : FormatDuration(timeLeft)
                     : crop != null ? $"{crop.GrowthHours:0.#}H CYCLE" : "NO SEEDS";

@@ -113,12 +113,12 @@ namespace Pachari.Tests
             var next = journal.GetNextLocked();
             Assert.IsNotNull(next, "something is always waiting while the story is unfinished");
             Assert.IsFalse(journal.IsUnlocked(next));
-            StringAssert.StartsWith("Complete:", journal.UnlockReason(next));
+            StringAssert.StartsWith("Finish first:", journal.UnlockReason(next));
 
             // A contract that waits on a quest and on a skill level says both.
             var smithing = Quest("quest.smithing.first-shift");
             string reason = journal.UnlockReason(smithing);
-            StringAssert.Contains("Complete: " + Quest(smithing.PrerequisiteQuestId).Title, reason);
+            StringAssert.Contains("Finish first: " + Quest(smithing.PrerequisiteQuestId).Title, reason);
             StringAssert.Contains("Smithing level 20", reason);
 
             // Once its quest is filed only the level is missing.

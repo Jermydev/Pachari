@@ -12,6 +12,16 @@ namespace Pachari.UI
     /// <summary>How the screens respond to the player: help texts on hover, movement and small sounds, for every screen at once.</summary>
     public partial class MainScreenController
     {
+        /// <summary>Greys a button out with the reason in its hover box; null means it can be pressed (then the box says what it does, if given).</summary>
+        internal static void Allow(Button button, string whyNot, string whatItDoes = null)
+        {
+            button.SetEnabled(whyNot == null);
+            button.tooltip = whyNot ?? whatItDoes ?? "";
+        }
+
+        /// <summary>"You need 1,200 more gold.", or null when there is enough.</summary>
+        private string GoldShort(long price) => currentSession.Gold >= price ? null : $"You need {price - currentSession.Gold:N0} more gold.";
+
         private HoverBox hoverBox;
         private UiFeel feel;
         private VisualElement feelRoot;

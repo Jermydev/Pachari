@@ -180,7 +180,7 @@ namespace Pachari.UI
             if (target is not Button button) return ClickKind.Card;
             if (IsTab(button)) return ClickKind.Tab;
             string text = button.text;
-            return text == "×" || text == "X" || text == "Close" || (button.name ?? "").EndsWith("-close", StringComparison.Ordinal)
+            return text is "×" or "X" or "x" || text == "Close" || (button.name ?? "").EndsWith("-close", StringComparison.Ordinal)
                 ? ClickKind.Close : ClickKind.Button;
         }
 
