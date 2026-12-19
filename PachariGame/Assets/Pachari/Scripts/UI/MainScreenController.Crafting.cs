@@ -433,6 +433,9 @@ namespace Pachari.UI
             container.Add(note);
         }
 
+        // What the panel says now: its words are only made again when a number in them changes, not in every frame.
+        private (SkillAction action, int tenths, int percent, float duration) shownCrafting;
+
         private void UpdateCraftingProgress()
         {
             var current = runner?.Current;
@@ -441,9 +444,16 @@ namespace Pachari.UI
             if (!active)
             {
                 craftingActiveItem = null;
+                shownCrafting = default;
                 craftingStopButton?.SetEnabled(false);
                 return;
             }
+
+            float duration = runner.CurrentDuration, remaining = Mathf.Max(0, duration - (float)runner.Elapsed), progress = runner.Progress;
+            SetMovingFill(craftingProgressFill, progress);
+            var now = (current, Mathf.RoundToInt(remaining * 10f), Mathf.RoundToInt(progress * 100f), duration);
+            if (now == shownCrafting) return;
+            shownCrafting = now;
 
             ItemDefinition output = current.Item ?? current.Byproducts.FirstOrDefault(drop => drop.item != null).item;
             craftingActiveIcon.image = output != null ? output.Icon : null;
@@ -451,9 +461,7 @@ namespace Pachari.UI
             craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
             craftingActiveSkill.text = current.Skill.DisplayName;
             craftingActiveStatus.text = "Crafting is repeating automatically." + (WillLastLine(current) is { } last ? "\n" + last : "");
-            float remaining = Mathf.Max(0, runner.CurrentDuration - (float)runner.Elapsed);
-            craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(runner.CurrentDuration)} · {runner.Progress:P0} complete";
-            SetMovingFill(craftingProgressFill, runner.Progress);
+            craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(duration)} · {progress:P0} complete";
             craftingStopButton?.SetEnabled(true);
         }
 
