@@ -26,6 +26,7 @@ namespace Pachari.Game
         /// <summary>Who is in the camp lobby, their seats and what each is training.</summary>
         public CampSync Camp { get; private set; }
         private CampGoalSync campGoals;
+        private RaidSync raidLink;
         private GameSession campAppliedTo;
 
         /// <summary>Raised when a profile is loaded or created. The report is null for a new profile.</summary>
@@ -41,6 +42,7 @@ namespace Pachari.Game
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;
             campGoals = new CampGoalSync(OnlineServices.Lobby);
+            raidLink = new RaidSync(OnlineServices.Lobby);
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -49,12 +51,14 @@ namespace Pachari.Game
             OnlineServices.Registered -= OnLobbyRegistered;
             Camp?.Dispose();
             campGoals?.Dispose();
+            raidLink?.Dispose();
         }
 
         private void OnLobbyRegistered()
         {
             Camp.Bind(OnlineServices.Lobby);
             campGoals.Bind(OnlineServices.Lobby);
+            raidLink.Bind(OnlineServices.Lobby);
         }
 
         private void OnCampChanged() => campAppliedTo = null;
@@ -68,6 +72,9 @@ namespace Pachari.Game
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
+            raidLink.SetRaids(Current?.Raids);
+            Current?.Raids.Tick(Time.unscaledDeltaTime);
+            raidLink.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             var campmates = new List<(string, int)>();
@@ -140,7 +147,9 @@ namespace Pachari.Game
 
         private void Update()
         {
-            string activeSkill = Current?.ActiveSkillId ?? "";
+            // In a raid the player's own action and fight wait, and go on where they were afterwards.
+            bool inRaid = Current != null && Current.Raids.IsFighting;
+            string activeSkill = inRaid ? "" : Current?.ActiveSkillId ?? "";
             // Farming has no part in the camp: a player with only crops growing counts as idle there.
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
@@ -149,9 +158,9 @@ namespace Pachari.Game
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);
             Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
-            Current.Runner.Tick(Time.deltaTime);
+            if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
-            Current.Combat.Tick(Time.deltaTime);
+            if (!inRaid) Current.Combat.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 
             autosaveTimer += Time.unscaledDeltaTime;

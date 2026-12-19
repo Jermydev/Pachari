@@ -46,6 +46,16 @@ namespace Pachari.Save
         // The area or dungeon fight that was running, so it can carry on while the game is closed. Empty style: none.
         public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
         public int fightWave, fightEnemiesLeft, fightHealth;
+        // Raids: trophies, the last weekend the player was told about, giants already paid for, and, for the camp they
+        // host, the supplies and this weekend's giant. All empty in older saves.
+        public System.Collections.Generic.List<string> raidTrophies = new(), raidPaidGiants = new();
+        public int raidNoticedWeekend, raidGiantWeekend;
+        public string raidBoss;
+        public System.Collections.Generic.List<Pachari.Game.RaidStockLine> raidStock = new();
+        public System.Collections.Generic.List<Pachari.Game.RaidGiftLine> raidGifts = new();
+        public bool raidGiantSupplied, raidGiantDown;
+        public System.Collections.Generic.List<Pachari.Game.RaidGiantPart> raidGiantParts = new();
+        public System.Collections.Generic.List<Pachari.Game.RaidOwedLine> raidOwed = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);

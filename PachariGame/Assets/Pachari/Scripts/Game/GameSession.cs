@@ -47,6 +47,8 @@ namespace Pachari.Game
         public CampTraining Camp { get; }
         /// <summary>Today's goals for the whole camp, and the XP bonus they pay.</summary>
         public CampGoals Goals { get; } = new(DateTime.UtcNow);
+        /// <summary>Weekend raids: trophies, the camp's supplies and the fight the player is in.</summary>
+        public Raids Raids { get; }
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
         public long Gold { get; private set; }
@@ -69,6 +71,7 @@ namespace Pachari.Game
             Skills.XpChanged += OnSkillXpChanged;
             SkillEvents = new SkillEventManager(database);
             Camp = new CampTraining(Skills, database);
+            Raids = new Raids(this, database, AddGold);
             Runner = new ActionRunner(Skills, Inventory, Equipment, database, () => Combat?.Stop(),
                 FoodXpBonusPercent, FoodActionSpeedBonusPercent, ExtraXpBonusPercent, ExtraActionSpeedBonusPercent,
                 ExtraYieldBonusPercent);
@@ -168,6 +171,7 @@ namespace Pachari.Game
                 }
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
+            session.Raids.Restore(data);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -302,7 +306,7 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + Raids.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
             + Tools.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
@@ -345,6 +349,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp goal", Goals.XpBonusFor(skillId));
+            Add("Raid trophies", Raids.XpBonusFor(skillId));
             return sources;
         }
 
@@ -455,6 +460,7 @@ namespace Pachari.Game
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             Goals.Save(data);
+            Raids.Save(data);
             Combat.SaveFight(data);
             return data;
         }
