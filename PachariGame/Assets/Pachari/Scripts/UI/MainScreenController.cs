@@ -79,7 +79,7 @@ namespace Pachari.UI
         private VisualElement bankRow;
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
-        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus;
+        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus, questCountLabel;
         private Button questActiveButton, questAllButton, questCompletedButton;
         private QuestJournalView questViewMode = QuestJournalView.Active;
         private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton, debugAddGoldButton;
@@ -316,6 +316,7 @@ namespace Pachari.UI
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
+            questCountLabel = root.Q<Label>("quest-count");
             questActiveButton = root.Q<Button>("quest-tab-active");
             questAllButton = root.Q<Button>("quest-tab-all");
             questCompletedButton = root.Q<Button>("quest-tab-completed");
