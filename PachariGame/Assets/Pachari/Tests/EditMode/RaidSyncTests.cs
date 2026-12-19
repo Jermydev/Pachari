@@ -336,6 +336,27 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AHostWhoOnlyWatchesAlsoWritesDownThatTheSuppliesAreUsed()
+        {
+            var net = new Net();
+            var (host, second, third) = (JoinRaid(net, 1), JoinRaid(net, 2), JoinRaid(net, 3));
+            Stock(host, RaidCatalog.Bosses[0], 2);
+            Pass(net, 2, host, second, third);
+            Assert.IsTrue(second.Raids.SetReady(true) && third.Raids.SetReady(true));
+            Pass(net, 1, host, second, third);
+            Assert.IsTrue(host.Raids.StartRaid(), host.Raids.WhyNotStart());
+            var last = Reload(host.Session);
+            host.Raids.Settled += () => last = Reload(host.Session);
+            Pass(net, 15, host, second, third);
+            AssertSupplies(last.Raids, 2, "still going on");
+            second.Raids.LeaveFight();
+            third.Raids.LeaveFight();
+            for (int i = 0; i < 40 && second.Results.Count + third.Results.Count == 0; i++) Pass(net, .5, host, second, third);
+            Assert.IsFalse(second.Results.Concat(third.Results).First().CutShort);
+            AssertSupplies(last.Raids, 0, "saved before the first of them was paid");
+        }
+
+        [Test]
         public void ARaidThatPaidAnyoneHasUsedItsSuppliesWheneverTheHostsGameDies()
         {
             var (net, host, guest) = StartedRaid();
