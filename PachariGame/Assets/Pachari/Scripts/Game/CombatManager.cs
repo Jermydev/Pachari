@@ -591,16 +591,23 @@ namespace Pachari.Game
             (database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Tool))?.IsCrossbow ?? false);
 
         /// <summary>What one enemy blow takes off the player, after armour. Not rolled for block.</summary>
-        public int IncomingDamage()
+        public int IncomingDamage() => IncomingDamageFrom(CurrentEnemy, ActiveSkillId);
+
+        /// <summary>
+        /// The same for any enemy and fighting style, with that style's gear and stance: what the encounter
+        /// cards show before a fight starts. The fight itself uses the numbers from here too.
+        /// </summary>
+        public int IncomingDamageFrom(CombatEnemyDefinition enemy, string styleId)
         {
             int defence = skills.GetLevel("defence");
-            float edge = CurrentEnemy.Level - defence;
+            float edge = enemy.Level - defence;
             // Enemies above your Defence hit harder; enemies far below it barely scratch you.
             float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
             // Archers and mages fight from a distance, so fewer blows reach them than a knight in the thick of it.
-            float style = ActiveSkillId == "melee" ? 1f : .6f;
-            float guard = EquippedGuard + defence / 3f + (Guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0);
-            return Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, CurrentEnemy.Maturity) * ArmourMultiplier(guard, CurrentEnemy.Level)));
+            float style = styleId == "melee" ? 1f : .6f;
+            bool guarding = IsGuarded(styleId);
+            float guard = EquippedGuardFor(styleId) + defence / 3f + (guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0);
+            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
         }
 
         private static float ArmourMultiplier(float guard, int attackerLevel)
@@ -708,20 +715,19 @@ namespace Pachari.Game
         private static readonly EquipmentSlot[] ArmourSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
 
-        private int EquippedGuard
+        private int EquippedGuard => EquippedGuardFor(ActiveSkillId);
+
+        private int EquippedGuardFor(string style)
         {
-            get
+            int guard = 0;
+            foreach (var slot in ArmourSlots)
             {
-                int guard = 0;
-                foreach (var slot in ArmourSlots)
-                {
-                    var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
-                    if (armour != null && armour.Fits(ActiveSkillId, slot)) guard += armour.CombatGuard;
-                }
-                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
-                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-                return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (WornSet?.Guard ?? 0);
+                var armour = database?.FindItem(equipment?.GetItemId(style, slot));
+                if (armour != null && armour.Fits(style, slot)) guard += armour.CombatGuard;
             }
+            var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+            if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
+            return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
         }
 
         private void SpawnEnemy(CombatEnemyDefinition enemy)

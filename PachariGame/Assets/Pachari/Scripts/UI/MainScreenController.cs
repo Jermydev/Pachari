@@ -1105,6 +1105,7 @@ namespace Pachari.UI
             if (camp != null) camp.Visible = false;
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--header");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
@@ -1153,6 +1154,7 @@ namespace Pachari.UI
             ClearNavSelection();
             questRow.AddToClassList("skill-row--selected");
             SetDisplay(questView, true);
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshQuestView();
         }
 
@@ -1169,6 +1171,7 @@ namespace Pachari.UI
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshShopView();
             RefreshMerchantView();
         }

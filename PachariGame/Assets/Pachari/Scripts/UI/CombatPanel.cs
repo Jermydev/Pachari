@@ -82,7 +82,7 @@ namespace Pachari.UI
         // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
         private string shownSlotsKey;
         private CombatEnemyDefinition shownDetailsEnemy;
-        private Label enemyHealthStat;
+        private Label enemyHealthStat, enemyAttackStat;
         private static readonly EquipmentSlot[] CombatSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
@@ -105,7 +105,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public CombatAreaDefinition Area;
             public CombatEnemyDefinition Enemy;
-            public Label Gate;
+            public Label Gate, Attack;
             public Button Fight;
         }
 
@@ -155,6 +155,7 @@ namespace Pachari.UI
             // Under the place name at the top, so it never sits on the message at the bottom.
             stagePace.style.bottom = StyleKeyword.Auto;
             stagePace.style.top = 30;
+            stagePace.AddToClassList("combat-scene__pace");
             stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
             stageBlock = root.Q<Label>("combat-stage-block");
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
@@ -507,7 +508,7 @@ namespace Pachari.UI
             identity.AddToClassList("enemy-card__identity");
             var defence = new Label($"ARMOUR {enemy.Armour}  ·  MAGIC WARD {enemy.MagicWard}");
             defence.AddToClassList("enemy-card__stats");
-            var attack = new Label($"ATTACK {DamageLabel(enemy.AttackType)}  ·  {enemy.AttackDamage} power");
+            var attack = new Label(AttackText(enemy, selectedCombatSkill));
             attack.AddToClassList("enemy-card__stats");
             var matchup = new Label($"WEAK TO  {DamageLabel(enemy.Weakness)}     RESISTS  {DamageLabel(enemy.Resistance)}");
             matchup.AddToClassList("enemy-card__matchup");
@@ -534,7 +535,7 @@ namespace Pachari.UI
             details.Add(button);
             card.Add(portraitFrame);
             card.Add(details);
-            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Fight = button };
+            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Attack = attack, Fight = button };
         }
 
         private VisualElement CreateDropChip(CombatDropDefinition drop)
@@ -567,6 +568,19 @@ namespace Pachari.UI
 
         private static string DamageLabel(CombatDamageType type) => type == CombatDamageType.Neutral ? "NONE" : type.ToString().ToUpperInvariant();
 
+        /// <summary>
+        /// What a blow from this enemy really takes off this player, going by the same rules the fight uses
+        /// (level gap, armour, shield, stance), not the enemy's raw attack number.
+        /// </summary>
+        private string AttackStatText(CombatEnemyDefinition enemy) =>
+            combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
+
+        private string AttackText(CombatEnemyDefinition enemy, string style) =>
+            combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}";
+
+        // The style being fought with when a fight is on, otherwise the one chosen on the encounter screen.
+        private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
+
         private void RefreshState()
         {
             if (combat == null) return;
@@ -592,8 +606,8 @@ namespace Pachari.UI
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
-            potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
-            potionCaption.tooltip = "An area fight carries on while the game is closed, for up to 48 hours. It ends if you fall, your bank fills up or a dungeon is cleared. Potions and ammo are used as usual.";
+            potionCaption.text = $"Auto-potion at {combat.AutoPotionHealth} HP or below ({combat.AutoPotionPercent}%)";
+            potionCaption.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock.";
             potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
             playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
@@ -712,16 +726,17 @@ namespace Pachari.UI
             if (enemy != null && enemy == shownDetailsEnemy && enemyHealthStat != null)
             {
                 enemyHealthStat.text = $"{combat.EnemyHealth} / {enemy.MaximumHealth}";
+                if (enemyAttackStat != null) enemyAttackStat.text = AttackStatText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
-            enemyHealthStat = null;
+            enemyHealthStat = enemyAttackStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
             if (enemy == null) return;
             AddEnemyStat("LEVEL", enemy.Level.ToString());
             enemyHealthStat = AddEnemyStat("HEALTH", $"{combat.EnemyHealth} / {enemy.MaximumHealth}");
-            AddEnemyStat("ATTACK", $"{DamageLabel(enemy.AttackType)} · {enemy.AttackDamage}");
+            enemyAttackStat = AddEnemyStat("ATTACK", AttackStatText(enemy));
             AddEnemyStat("ARMOUR", enemy.Armour.ToString());
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
@@ -851,7 +866,7 @@ namespace Pachari.UI
             {
                 int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
                 bool unlocked = combat != null && combat.CanEnter(required, selectedCombatSkill);
-                entry.Fight.SetEnabled(unlocked);
+                entry.Fight.SetEnabled(unlocked);                entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
                 entry.Fight.text = unlocked ? "Fight this enemy" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
                 entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES {StyleLabel(selectedCombatSkill)} LEVEL {required}";
             }

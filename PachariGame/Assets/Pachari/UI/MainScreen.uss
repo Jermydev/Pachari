@@ -7111,3 +7111,84 @@
 .archives-link > .unity-image { position: absolute; left: 3px; top: 2px; width: 32px; height: 32px; }
 #library-search { margin-left: 12px; margin-right: 12px; }
 #library-search .unity-text-field__input { background-color: rgb(31, 38, 45); color: rgb(247, 226, 182); padding: 5px; }
+
+/* Bank: search and sort row, and the choice of how many to sell ------------------------------ */
+.bank__tools { flex-direction: row; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+.bank__search { width: 320px; margin: 0 20px 0 0; }
+.bank__search > .unity-base-text-field__input {
+    padding: 4px 10px; min-height: 30px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.bank__sort { width: 280px; margin: 0; }
+.bank__sort > .unity-base-field__label { min-width: 44px; width: 44px; color: rgb(183, 187, 178); -unity-text-align: middle-left; }
+.bank__sort > .unity-base-field__input {
+    background-color: rgb(27, 32, 39); border-color: rgb(81, 91, 93); border-width: 1px; border-radius: 3px; min-height: 30px;
+}
+.bank__sort .unity-base-popup-field__text { color: rgb(224, 219, 202); }
+.bank__sort .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(214, 186, 112); }
+.bank__sell { margin-top: 6px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.bank__sell-title { font-size: 15px; color: rgb(190, 158, 98); -unity-font-style: bold; margin: 14px 12px 0 0; }
+.bank__sell-choices { flex-direction: row; flex-wrap: wrap; flex-shrink: 1; }
+.bank__sell-typed { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.bank__sell-amount { width: 130px; margin: 6px 8px 0 0; }
+.bank__sell-amount > .unity-base-text-field__input {
+    padding: 4px 8px; min-height: 30px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.bank__sell-button { margin: 6px 8px 0 0; align-self: auto; }
+
+/* Settings panel: fully solid so nothing from the screen behind shows through, and the audio
+   labels are wide enough for "UI sounds" to sit clear of its slider. */
+.sound-panel {
+    background-color: rgb(20, 22, 28);
+    border-color: rgb(214, 186, 112);
+    border-width: 1px;
+}
+.settings-panel__scroll { background-color: rgb(20, 22, 28); }
+.sound-panel__label { width: 92px; flex-shrink: 0; white-space: nowrap; }
+.sound-panel__volume { min-width: 60px; }
+
+/* Combat health bar: the potion marker is a short gold tick on the bar's lower edge, so it never
+   crosses the HP numbers in the middle, and its caption sits under the bar instead of inside it. */
+.combat-potion-threshold {
+    top: auto;
+    bottom: 0;
+    height: 8px;
+    width: 3px;
+    background-color: rgb(255, 208, 111);
+    border-top-left-radius: 1px;
+    border-top-right-radius: 1px;
+}
+.combat-potion-caption {
+    position: relative;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    margin-top: 4px;
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    color: rgb(255, 222, 150);
+    -unity-text-outline-width: 0;
+}
+
+/* The survival and pace line in the arena: larger and on a darker strip, so it reads over the scene. */
+.combat-scene__pace {
+    left: 6%;
+    right: 6%;
+    padding: 6px 12px;
+    background-color: rgba(8, 12, 15, 0.86);
+    border-left-width: 3px;
+    border-left-color: rgb(214, 186, 112);
+    color: rgb(246, 238, 214);
+    font-size: 15px;
+}
+.combat-scene__message { font-size: 13px; background-color: rgba(8, 12, 15, 0.78); }
+
+/* Item pop-ups on the shop and quest screens sit in the header's free space, clear of Buy and Accept buttons. */
+.item-toast-stack--header {
+    top: 8px;
+    bottom: auto;
+    right: auto;
+    left: 596px;
+    width: 282px;
+}
