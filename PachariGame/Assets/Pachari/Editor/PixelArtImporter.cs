@@ -22,7 +22,7 @@ namespace Pachari.Editor
         // This keeps dark outlines and magic effects without fading the entire actor.
         private void OnPostprocessTexture(Texture2D texture)
         {
-            if (!assetPath.StartsWith(FrontierFolder) ||
+            if (IsSmoothPicture || !assetPath.StartsWith(FrontierFolder) ||
                 texture.width <= 32 || texture.width != texture.height) return;
 
             var pixels = texture.GetPixels32();
@@ -52,9 +52,34 @@ namespace Pachari.Editor
             return Mathf.Min(width, height) >= 360 && width % 4 == 0 && height % 4 == 0;
         }
 
+        // Painted pictures that are not pixel art (the AI made icons and bosses) carry this word in their
+        // .meta file (userData). They keep smooth scaling and mipmaps, so they stay clear when drawn
+        // smaller or larger and do not shimmer, and the alpha clean-up above must not thin their edges.
+        public const string SmoothMarker = "smooth";
+        private bool IsSmoothPicture => assetImporter != null && assetImporter.userData == SmoothMarker;
+
+        private void OnPreprocessSmooth(TextureImporter importer)
+        {
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = true;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.isReadable = false;
+            // Icons (256 px) stay uncompressed; the big boss pictures use high quality block compression.
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            importer.maxTextureSize = Mathf.Max(width, height) > 256 ? 1024 : 256;
+            importer.textureCompression = Mathf.Max(width, height) > 256 && width % 4 == 0 && height % 4 == 0
+                ? TextureImporterCompression.CompressedHQ
+                : TextureImporterCompression.Uncompressed;
+        }
+
         private void OnPreprocessTexture()
         {
             var importer = (TextureImporter)assetImporter;
+            if (IsSmoothPicture) { OnPreprocessSmooth(importer); return; }
             if (assetPath.StartsWith(LogoFireFolder) || assetPath == MerchantPortrait)
             {
                 if (IsLargePainting(importer)) importer.textureCompression = TextureImporterCompression.CompressedHQ;
