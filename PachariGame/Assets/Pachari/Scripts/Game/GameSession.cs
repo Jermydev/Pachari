@@ -370,7 +370,7 @@ namespace Pachari.Game
             if (buying || !Inventory.Marks.IsAutoSell(itemId) || Inventory.IsLocked(itemId)) return false;
             var item = skillDatabase?.FindItem(itemId);
             if (item == null || item.BaseValue <= 0) return false;
-            foreach (var worn in Equipment.All) if (worn.itemId == itemId) return false;
+            if (Equipment.Wears(itemId)) return false;
             return !IsQuestTarget(itemId);
         }
 
@@ -612,7 +612,7 @@ namespace Pachari.Game
             if (offer?.Item == null || offer.GoldCost <= 0) return false;
             if (offer.Item.IsEquipment)
             {
-                if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId)) return false;
+                if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId)) return false;
             }
             if (offer.UnitsPerPurchase > long.MaxValue / purchaseCount || offer.GoldCost > long.MaxValue / purchaseCount) return false;
             int unitGold = ShopPrice(offer.GoldCost);
@@ -686,7 +686,7 @@ namespace Pachari.Game
         {
             var item = database != null ? database.FindItem(itemId) : null;
             if (item == null || quantity <= 0 || quantity > 99 || goldCost <= 0) return false;
-            if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.All.Any(entry => entry.itemId == itemId))) return false;
+            if (item.IsEquipment && (quantity != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId))) return false;
             if (Gold < goldCost || !AddBought(itemId, quantity)) return false;
             Gold -= goldCost;
             GoldChanged?.Invoke(Gold);

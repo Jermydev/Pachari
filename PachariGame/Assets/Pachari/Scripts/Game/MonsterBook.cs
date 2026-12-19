@@ -79,9 +79,23 @@ namespace Pachari.Game
         /// <summary>How many of the place's enemies have all four steps.</summary>
         public int FinishedEnemies(MonsterPlace place) => place.Enemies.Count(e => StepsDone(e, kills(e.Id)) >= 4);
 
-        public bool IsFinished(MonsterPlace place) => place.Enemies.Count > 0 && FinishedEnemies(place) == place.Enemies.Count;
+        // The titles ask this every second, so plain loops that stop at the first enemy still missing.
+        public bool IsFinished(MonsterPlace place)
+        {
+            for (int i = 0; i < place.Enemies.Count; i++)
+                if (StepsDone(place.Enemies[i], kills(place.Enemies[i].Id)) < 4) return false;
+            return place.Enemies.Count > 0;
+        }
 
-        public int FinishedPlaces => places.Count(IsFinished);
+        public int FinishedPlaces
+        {
+            get
+            {
+                int finished = 0;
+                for (int i = 0; i < places.Count; i++) if (IsFinished(places[i])) finished++;
+                return finished;
+            }
+        }
 
         /// <summary>The gold bonus from this enemy: 1% for each finished place it lives in.</summary>
         public int GoldPercent(string enemyId)

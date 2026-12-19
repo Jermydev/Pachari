@@ -134,7 +134,7 @@ namespace Pachari.Game
             foreach (var offer in ShopCatalog.GetOffers(database)) Known(offer?.Item);
             foreach (var quest in session.Quests.Definitions) foreach (var (item, _) in session.Quests.GetResolvedRewards(quest)) Known(item);
             dropped.ExceptWith(session.Statistics.FoundItemIds);
-            dropped.RemoveWhere(id => session.Inventory.Count(id) > 0 || session.Equipment.All.Any(e => e.itemId == id));
+            dropped.RemoveWhere(id => session.Inventory.Count(id) > 0 || session.Equipment.Wears(id));
             return dropped;
         }
 
