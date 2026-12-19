@@ -404,5 +404,128 @@ namespace Pachari.Tests
             Assert.AreEqual(48 * 3600, report.Fight.SecondsFought, 3);
             Assert.Less(watch.ElapsedMilliseconds, 2000);
         }
+
+        // ---- Potions and the honest estimate ----
+
+        /// <summary>A level 60 knight in the best gear a level 60 can wear, with an optional potion stack.</summary>
+        private GameSession Knight(string potionId, int potions)
+        {
+            var session = GameSession.CreateNew(0, "Knight", System.DateTime.UtcNow, database);
+            session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
+            session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
+            void Wear(string skill, EquipmentSlot slot, string id)
+            {
+                session.Inventory.Add(id, 1);
+                Assert.IsTrue(session.Combat.TryEquipItem(skill, slot, database.FindItem(id)), id);
+            }
+            Wear("melee", EquipmentSlot.Tool, "bloodstone_sword");
+            Wear("melee", EquipmentSlot.Helmet, "bloodstone_helmet");
+            Wear("melee", EquipmentSlot.Chest, "bloodstone_chestplate");
+            Wear("melee", EquipmentSlot.Legs, "bloodstone_leggings");
+            Wear("melee", EquipmentSlot.Boots, "bloodstone_boots");
+            Wear("defence", EquipmentSlot.Tool, "bloodstone_shield");
+            if (potions > 0)
+            {
+                session.Inventory.Add(potionId, potions);
+                Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, database.FindItem(potionId)));
+            }
+            return session;
+        }
+
+        private (CombatAreaDefinition area, CombatEnemyDefinition enemy) EnemyAround(int level)
+        {
+            CombatAreaDefinition best = null; CombatEnemyDefinition pick = null;
+            foreach (var area in database.CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    if (!enemy.IsBoss && enemy.Level <= level && enemy.Level >= level - 6 && (pick == null || enemy.Level > pick.Level))
+                    { best = area; pick = enemy; }
+            Assert.IsNotNull(pick, $"an enemy near level {level}");
+            return (best, pick);
+        }
+
+        /// <summary>Minutes survived against an enemy (capped), with the level held still so it measures the gear and potions.</summary>
+        private float MinutesSurvived(GameSession session, CombatAreaDefinition area, CombatEnemyDefinition enemy, float capMinutes)
+        {
+            bool died = false;
+            session.Combat.Died += (a, b) => died = true;
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"), session.Combat.LastMessage);
+            long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
+            float t = 0;
+            for (; t < capMinutes * 60f && !died; t += 1f)
+            {
+                session.Skills.SetXp("melee", melee);
+                session.Skills.SetXp("defence", defence);
+                session.Combat.Tick(1f);
+            }
+            return t / 60f;
+        }
+
+        [Test]
+        public void ThePotionOfYourTierBeatsOneThreeTiersLowerAndNoPotionAtAll()
+        {
+            var (area, enemy) = EnemyAround(60);
+            float none = MinutesSurvived(Knight(null, 0), area, enemy, 600);
+            float lower = MinutesSurvived(Knight("medium_health_potion", 150), area, enemy, 600);
+            float right = MinutesSurvived(Knight("superior_health_potion", 150), area, enemy, 600);
+            Assert.Less(none, 6f, "no potion: minutes");
+            Assert.Greater(right, 60f, "the potion of your level: more than an hour");
+            Assert.Greater(right, lower * 1.3f, $"right {right:F0} min against three tiers lower {lower:F0} min");
+        }
+
+        [Test]
+        public void EnemiesFarBelowYouCanBeFoughtForeverWithoutPotions()
+        {
+            var (area, enemy) = EnemyAround(45);
+            Assert.GreaterOrEqual(MinutesSurvived(Knight(null, 0), area, enemy, 120), 120f);
+        }
+
+        [Test]
+        public void OnePotionIsDrunkAtATimeWithAWaitBetween()
+        {
+            var (area, enemy) = EnemyAround(60);
+            var session = Knight("tiny_health_potion", 200);
+            var potion = "tiny_health_potion";
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"));
+            long last = session.Inventory.Count(potion);
+            float lastDrink = -100f;
+            float shortest = 100f;
+            int drinks = 0;
+            for (float t = 0; t < 120f && session.Combat.IsActive; t += .1f)
+            {
+                session.Combat.Tick(.1f);
+                long now = session.Inventory.Count(potion);
+                if (now == last) continue;
+                Assert.AreEqual(last - 1, now, "never more than one potion at once");
+                shortest = Mathf.Min(shortest, t - lastDrink);
+                lastDrink = t; last = now; drinks++;
+            }
+            Assert.Greater(drinks, 1);
+            Assert.GreaterOrEqual(shortest, CombatManager.PotionCooldownSeconds - .15f);
+        }
+
+        [Test]
+        public void TheEstimateCountsEnemyDamageAndPotions()
+        {
+            var (area, hard) = EnemyAround(60);
+            var (easyArea, easy) = EnemyAround(40);
+            var bare = Knight(null, 0);
+            Assert.IsTrue(bare.Combat.StartAreaCombat(easyArea, easy, "melee"));
+            Assert.IsTrue(double.IsInfinity(bare.Combat.EstimatedSecondsToFall));
+            StringAssert.Contains("hold out", bare.Combat.SurvivalText);
+
+            Assert.IsTrue(bare.Combat.StartAreaCombat(area, hard, "melee"));
+            double without = bare.Combat.EstimatedSecondsToFall;
+            Assert.Less(without, 600, "minutes, not hours");
+            StringAssert.Contains("You'd last about", bare.Combat.SurvivalText);
+
+            var stocked = Knight("superior_health_potion", 150);
+            Assert.IsTrue(stocked.Combat.StartAreaCombat(area, hard, "melee"));
+            Assert.Greater(stocked.Combat.EstimatedSecondsToFall, without * 5);
+            StringAssert.Contains("with your potions", stocked.Combat.SurvivalText);
+            // Kills per hour only count the time you stand, so the bare knight is told a smaller number.
+            double ideal = 3600.0 / (System.Math.Ceiling(hard.MaximumHealth / (double)bare.Combat.PlayerDamage()) * 2.1 + CombatManager.EnemyRespawnDelaySeconds);
+            Assert.Less(bare.Combat.EstimatedKillsPerHour, ideal * .5);
+        }
     }
 }

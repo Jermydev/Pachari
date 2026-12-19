@@ -145,9 +145,11 @@ namespace Pachari.UI
                     xpPerHour = combat.EstimatedXpPerHour(selected.Id);
                     bool dungeon = combat.DungeonWaveCount > 0;
                     method = dungeon
-                        ? $"Approximate pace against {combat.CurrentEnemy.DisplayName}; dungeon items come from its reward chest."
+                        ? $"Approximate pace against {combat.CurrentEnemy.DisplayName}; the reward chest comes on top."
                         : $"Approximate pace against {combat.CurrentEnemy.DisplayName}, including equipped combat bonuses.";
-                    if (!dungeon && combat.EstimatedKillsPerHour > 0)
+                    method += " " + combat.SurvivalText;
+                    // Dungeon enemies drop what their card lists too, on top of the chest.
+                    if (combat.EstimatedKillsPerHour > 0)
                         foreach (var drop in combat.CurrentEnemy.Drops)
                             if (drop?.Item != null)
                                 AddForecastOutput(outputs, drop.Item, combat.EstimatedKillsPerHour * drop.ChancePercent / 100.0

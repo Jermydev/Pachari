@@ -155,14 +155,64 @@ namespace Pachari.Game
 
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
-        /// <summary>Approximate sustained defeat rate against the current enemy, assuming the player stays active.</summary>
+        /// <summary>
+        /// How long the player can keep fighting the current enemy before falling, on average: blows that land after block,
+        /// the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
+        /// </summary>
+        public double EstimatedSecondsToFall
+        {
+            get
+            {
+                if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
+                int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
+                double fightSeconds = hitsToDefeat * PlayerAttackInterval;
+                double blowsTaken = fightSeconds / CurrentEnemy.AttackInterval * (1.0 - BlockChancePercent / 100.0);
+                double damagePerFight = blowsTaken * IncomingDamage();
+                double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
+                double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + EnemyRespawnDelaySeconds);
+                if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
+
+                double health = System.Math.Max(1, playerHealth);
+                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
+                double potions = potion != null && potion.HealingAmount > 0 ? inventory?.Count(potion.Id) ?? 0 : 0;
+                if (potions <= 0) return health / lossPerSecond;
+                // One potion per drink, then a wait: a small potion can't keep up with a hard hitter.
+                double healPerSecond = potion.HealingAmount / (double)PotionCooldownSeconds;
+                if (healPerSecond >= lossPerSecond) return (health + potions * potion.HealingAmount) / lossPerSecond;
+                double drinkingSeconds = potions * PotionCooldownSeconds;
+                double netLoss = lossPerSecond - healPerSecond;
+                return health <= netLoss * drinkingSeconds ? health / netLoss
+                    : drinkingSeconds + (health - netLoss * drinkingSeconds) / lossPerSecond;
+            }
+        }
+
+        /// <summary>A short plain line on how long the player would last here, for the pace estimate.</summary>
+        public string SurvivalText
+        {
+            get
+            {
+                double seconds = EstimatedSecondsToFall;
+                if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
+                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
+                bool withPotions = potion != null && potion.HealingAmount > 0 && inventory.Count(potion.Id) > 0;
+                string span = seconds < 90 ? $"{System.Math.Max(1, (int)seconds)} s"
+                    : seconds < 5400 ? $"{(int)System.Math.Round(seconds / 60)} min"
+                    : $"{seconds / 3600:0.#} h";
+                return $"You'd last about {span}{(withPotions ? " with your potions" : "")}.";
+            }
+        }
+
+        /// <summary>Share of the next hour the player is expected to still be standing, from 0 to 1.</summary>
+        private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
+
+        /// <summary>Approximate defeats in the next hour against the current enemy, counting only the time the player lasts.</summary>
         public double EstimatedKillsPerHour
         {
             get
             {
                 if (!IsActive || CurrentEnemy == null) return 0;
                 int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
-                return 3600.0 / (hitsToDefeat * PlayerAttackInterval + EnemyRespawnDelaySeconds);
+                return 3600.0 / (hitsToDefeat * PlayerAttackInterval + EnemyRespawnDelaySeconds) * HourShareStanding;
             }
         }
 
@@ -176,7 +226,7 @@ namespace Pachari.Game
                 int defenceBonus = CombatXpBonusFor("defence");
                 double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), defenceBonus);
                 double perDefeat = BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), defenceBonus);
-                return perBlow * 3600.0 / CurrentEnemy.AttackInterval + perDefeat * EstimatedKillsPerHour;
+                return perBlow * 3600.0 / CurrentEnemy.AttackInterval * HourShareStanding + perDefeat * EstimatedKillsPerHour;
             }
             if (skillId != ActiveSkillId) return 0;
             int bonus = CombatXpBonusPercent;
@@ -196,7 +246,7 @@ namespace Pachari.Game
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
             Changed?.Invoke(); return true;
         }
@@ -211,7 +261,7 @@ namespace Pachari.Game
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
@@ -361,7 +411,7 @@ namespace Pachari.Game
             if (!HasRequiredWeapon(style2)) return false;
             activeArea = area; activeDungeon = dungeon; ActiveSkillId = style2;
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             if (dungeon != null)
             {
                 waveIndex = data.fightWave;
