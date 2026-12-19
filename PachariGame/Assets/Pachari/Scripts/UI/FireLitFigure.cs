@@ -40,6 +40,11 @@ namespace Pachari.UI
         private string lookShown = "";
         private Texture2D plain, dyed;
         private Color dyeColour = Color.clear;
+        private Texture2D source;
+        private bool wingless;
+        private Vector2 fireDirection;
+        private bool facesFire;
+        private static readonly System.Collections.Generic.Dictionary<(Texture2D, int), Texture2D> WinglessCache = new();
         private int lookCharacter = -1;
         private bool lookBehind;
 
@@ -51,6 +56,8 @@ namespace Pachari.UI
         public void SetLook(string look, Color undyed, int character, bool fromBehind)
         {
             var (worn, dye) = Pachari.Game.Wardrobe.Parse(look);
+            bool wantWingless = worn != null && LookArt.MothOverWings(worn.Id, character);
+            if (wantWingless != wingless && source != null) { wingless = wantWingless; Show(wingless ? Wingless(source, character) : source); }
             if (undyed != color) Color = undyed;
             bool moved = character != lookCharacter || fromBehind != lookBehind;
             lookCharacter = character; lookBehind = fromBehind;
@@ -66,20 +73,24 @@ namespace Pachari.UI
             if (fit.Mode == LookArt.Mode.Ring)
             {
                 // A ring seen from slightly above: its far half goes behind the figure, its near half in front.
-                Layer(picture, fit, new Rect(0, .5f, 1, .5f), 0, true);
-                Layer(picture, fit, new Rect(0, 0, 1, .5f), .5f, false);
+                Layer(picture, fit, new Rect(0, .5f, 1, .5f), true);
+                Layer(picture, fit, new Rect(0, 0, 1, .5f), false);
             }
-            else Layer(picture, fit, new Rect(0, 0, 1, 1), 0, fit.Mode == LookArt.Mode.Behind);
+            else
+            {
+                float keep = fromBehind ? LookArt.BackKeep(worn.Id) : 1f;
+                Layer(picture, fit, new Rect(0, 1 - keep, 1, keep), fit.Mode == LookArt.Mode.Behind);
+            }
         }
 
         // One piece of an outfit: the share of the picture (uv) shown at its place, behind the figure or in front of it.
-        private void Layer(Texture2D picture, LookArt.Fit fit, Rect uv, float from, bool behind)
+        private void Layer(Texture2D picture, LookArt.Fit fit, Rect uv, bool behind)
         {
             var image = new Image { image = picture, uv = uv, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore, tintColor = new Color(.92f, .9f, .89f) };
             image.style.position = Position.Absolute;
-            image.style.left = Length.Percent(fit.Area.x * 100);
-            image.style.top = Length.Percent((fit.Area.y + fit.Area.height * from) * 100);
-            image.style.width = Length.Percent(fit.Area.width * 100);
+            image.style.left = Length.Percent((fit.Area.x + fit.Area.width * uv.x) * 100);
+            image.style.top = Length.Percent((fit.Area.y + fit.Area.height * (1 - uv.y - uv.height)) * 100);
+            image.style.width = Length.Percent(fit.Area.width * uv.width * 100);
             image.style.height = Length.Percent(fit.Area.height * uv.height * 100);
             if (fit.Turn != 0) image.style.rotate = new Rotate(new Angle(fit.Turn));
             if (behind) Insert(0, image); else Add(image);
@@ -123,12 +134,43 @@ namespace Pachari.UI
         /// <param name="facesFire">True if we see the side facing the fire (see <see cref="FireLighting.Build"/>).</param>
         public void SetSprite(Texture2D sprite, Vector2 toFire, bool facesFire)
         {
+            source = sprite; fireDirection = toFire; this.facesFire = facesFire; wingless = false;
+            Show(sprite);
+        }
+
+        private void Show(Texture2D sprite)
+        {
             lit?.Dispose();
-            lit = FireLighting.Build(sprite, toFire, facesFire);
+            lit = FireLighting.Build(sprite, fireDirection, facesFire);
             plain = sprite;
             ShowDye();
             shadow.image = lit.Shadow;
             light.image = lit.Light;
+        }
+
+        // A copy of a figure with its own wings cut away (made once per picture, kept: a few small pictures at most).
+        private static Texture2D Wingless(Texture2D sprite, int character)
+        {
+            if (WinglessCache.TryGetValue((sprite, character), out var made)) return made;
+            var pixels = FireLighting.ReadPixels(sprite);
+            var cut = LookArt.WingCut(character);
+            int w = sprite.width, h = sprite.height;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float x = ((i % w) + .5f) / w, y = 1f - ((i / w) + .5f) / h;
+                if (y > .62f || pixels[i].a == 0) continue;
+                bool outer = y < .5f && (x < cut.z || x > cut.w);
+                bool beside = x < cut.x || x > cut.y;
+                if (!outer && !beside) continue;
+                Color.RGBToHSV(pixels[i], out float hue, out float sat, out float val);
+                hue *= 360f;
+                bool orange = (sat > .3f && (hue <= 60f || hue >= 340f) && val > .3f) || pixels[i].a < 250;
+                if (outer || orange) pixels[i].a = 0;
+            }
+            made = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = sprite.filterMode, wrapMode = TextureWrapMode.Clamp, name = sprite.name + "_wingless" };
+            made.SetPixels32(pixels); made.Apply(false, true);
+            WinglessCache[(sprite, character)] = made;
+            return made;
         }
 
         /// <summary>Updates the colours for this frame's fire brightness (0-1).</summary>

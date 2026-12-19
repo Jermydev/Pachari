@@ -39,9 +39,9 @@ namespace Pachari.UI
         // a change for the views from behind. Hats use the hat place, the rest the face.
         private readonly struct Piece
         {
-            public readonly float Ax, Ay, Width, Ox, Oy, BackOx, BackOy; public readonly bool Hat; public readonly Mode Mode, BackMode; public readonly float FrontScale;
-            public Piece(float ax, float ay, float width, float ox, float oy, bool hat, Mode mode = Mode.Front, float backOx = 0, float backOy = 0, Mode? backMode = null, float frontScale = 1f)
-            { Ax = ax; Ay = ay; Width = width; Ox = ox; Oy = oy; Hat = hat; Mode = mode; BackOx = backOx; BackOy = backOy; BackMode = backMode ?? mode; FrontScale = frontScale; }
+            public readonly float Ax, Ay, Width, Ox, Oy, BackOx, BackOy; public readonly bool Hat; public readonly Mode Mode, BackMode; public readonly float FrontScale, BackKeep;
+            public Piece(float ax, float ay, float width, float ox, float oy, bool hat, Mode mode = Mode.Front, float backOx = 0, float backOy = 0, Mode? backMode = null, float frontScale = 1f, float backKeep = 1f)
+            { Ax = ax; Ay = ay; Width = width; Ox = ox; Oy = oy; Hat = hat; Mode = mode; BackOx = backOx; BackOy = backOy; BackMode = backMode ?? mode; FrontScale = frontScale; BackKeep = backKeep; }
         }
 
         private static readonly Dictionary<string, Piece> Pieces = new()
@@ -52,17 +52,31 @@ namespace Pachari.UI
             ["cook_hat"] = new(.50f, .93f, 1.3f, 0f, -.22f, true),
             ["horned_helm"] = new(.50f, .78f, 2.0f, 0f, -.02f, true),
             ["golden_crown"] = new(.50f, .78f, 1.4f, 0f, -.40f, true),
-            ["stag_antlers"] = new(.50f, .76f, 1.9f, 0f, -.30f, true),
-            ["flower_crown"] = new(.50f, .49f, 1.55f, 0f, -.30f, true, Mode.Ring),
+            ["stag_antlers"] = new(.50f, .70f, 1.5f, 0f, -.36f, true, Mode.Behind),
+            ["flower_crown"] = new(.50f, .49f, 1.15f, 0f, -.55f, true, Mode.Ring),
             ["star_halo"] = new(.50f, .49f, 1.35f, 0f, -.75f, true, Mode.Ring),
-            ["wool_scarf"] = new(.50f, .20f, 1.55f, 0f, .80f, false, Mode.Front, -.35f, -.05f),
+            ["wool_scarf"] = new(.50f, .22f, 1.2f, 0f, .5f, false, Mode.Front, 0f, -.05f, null, 1f, .5f),
             ["moth_wings"] = new(.50f, .50f, 4.7f, 0f, 1.1f, false, Mode.Behind, -.9f, .3f),
-            ["travel_cape"] = new(.50f, .12f, 3.4f, 0f, .8f, false, Mode.Behind, -.9f, .1f, Mode.Front, 1.4f),
+            ["travel_cape"] = new(.50f, .12f, 5.2f, 0f, .65f, false, Mode.Behind, 0f, -.1f, Mode.Front, .85f),
         };
 
         // The few places that need more than the table above: (move right, move down, size factor, turn) per outfit and kind.
         private static readonly Dictionary<(string outfit, Kind kind), (float dx, float dy, float size, float turn)> Tweaks = new()
         {
+            // Hats that would cover the face sit a little higher.
+            [("straw_hat", Kind.Bare)] = (0f, -.03f, 1f, 0f),
+            [("feather_cap", Kind.Bare)] = (0f, -.05f, 1f, 0f),
+            [("red_bandana", Kind.Bare)] = (0f, -.045f, 1f, 0f),
+            [("straw_hat", Kind.Helm)] = (0f, -.03f, 1f, 0f),
+            [("feather_cap", Kind.Helm)] = (0f, -.03f, 1f, 0f),
+            [("red_bandana", Kind.Helm)] = (0f, -.045f, 1f, 0f),
+            [("straw_hat", Kind.Hood)] = (0f, -.03f, 1f, 0f),
+            [("feather_cap", Kind.Hood)] = (0f, -.05f, 1f, 0f),
+            [("red_bandana", Kind.Hood)] = (0f, -.045f, 1f, 0f),
+            [("horned_helm", Kind.Bare)] = (0f, -.02f, 1f, 0f),
+            [("horned_helm", Kind.Hood)] = (0f, -.02f, 1f, 0f),
+            [("golden_crown", Kind.Helm)] = (0f, .02f, 1f, 0f),
+            [("golden_crown", Kind.Hood)] = (0f, .02f, 1f, 0f),
             // A hat on a witch hat: smaller and tilted over the brim.
             [("straw_hat", Kind.Witch)] = (0f, .01f, .78f, -14f),
             [("feather_cap", Kind.Witch)] = (0f, .01f, .78f, -14f),
@@ -70,9 +84,13 @@ namespace Pachari.UI
             [("cook_hat", Kind.Witch)] = (0f, .0f, .7f, -14f),
             [("horned_helm", Kind.Witch)] = (0f, .01f, .7f, -14f),
             [("golden_crown", Kind.Witch)] = (0f, .0f, .8f, -14f),
-            [("stag_antlers", Kind.Witch)] = (0f, .0f, .75f, -14f),
-            // The ring across the loose hair of the bare headed figure sits on the brow, not the eyes.
-            [("flower_crown", Kind.Bare)] = (0f, -.05f, 1f, 0f),
+            [("stag_antlers", Kind.Witch)] = (0f, .04f, .75f, -14f),
+            [("stag_antlers", Kind.Bare)] = (0f, .07f, 1f, 0f),
+            [("stag_antlers", Kind.Helm)] = (0f, .1f, 1f, 0f),
+            [("stag_antlers", Kind.Hood)] = (0f, .1f, 1f, 0f),
+            [("flower_crown", Kind.Bare)] = (0f, 0f, 1f, 0f),
+            [("flower_crown", Kind.Helm)] = (0f, .025f, 1f, 0f),
+            [("flower_crown", Kind.Hood)] = (0f, .025f, 1f, 0f),
         };
 
         /// <summary>Where an outfit sits on a camp figure (a character number 0 to 11), seen from the front or from behind.</summary>
@@ -87,8 +105,18 @@ namespace Pachari.UI
             float ox = piece.Ox + (fromBehind ? piece.BackOx : 0), oy = piece.Oy + (fromBehind ? piece.BackOy : 0);
             float x = head.x + ox * head.z + tweak.dx - piece.Ax * width;
             float y = head.y + oy * head.z + tweak.dy - piece.Ay * width;
-            return new Fit(new Rect(x, y, width, width), tweak.turn, fromBehind ? piece.BackMode : piece.Mode);
+            float wide = width;
+            if (!fromBehind && outfitId == "travel_cape") { wide = width * 1.2f; x -= (wide - width) / 2f; }   // wider from the front so its edges show beside the body
+            return new Fit(new Rect(x, y, wide, width), tweak.turn, fromBehind ? piece.BackMode : piece.Mode);
         }
+
+        /// <summary>The share of the picture (from the top) shown from behind: the scarf shows only its wrapped ring there.</summary>
+        public static float BackKeep(string outfitId) => Pieces.TryGetValue(outfitId, out var p) ? p.BackKeep : 1f;
+
+        /// <summary>The knight and the mage who have wings of their own: those are erased from the picture while moth wings are worn (see WingCut: the strip beside the body where only the orange wing colour goes, and the outer strip where everything goes).</summary>
+        public static bool MothOverWings(string outfitId, int character) => outfitId == "moth_wings" && character is 3 or 11;
+
+        public static Vector4 WingCut(int character) => character == 3 ? new Vector4(.24f, .67f, .20f, .72f) : new Vector4(.34f, .68f, .22f, .74f);
 
         /// <summary>The loose hair of the bare headed figure keeps its colour when dyed (hair is not cloth): an area of the picture, or none.</summary>
         public static Rect? HairZone(int character, bool fromBehind) =>
