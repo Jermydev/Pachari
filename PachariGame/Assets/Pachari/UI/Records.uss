@@ -100,3 +100,7 @@
 .records-muted .records-icon { opacity: 0.45; }
 .records-muted .records-name, .records-muted .records-value { color: rgb(159, 168, 182); }
 .records-section { flex-grow: 0; font-size: 16px; margin: 14px 4px 6px; }
+
+/* Monster book, item sets and goal tracker (feat/collect) */
+.records-monster-picture { align-items: center; height: 120px; margin: 4px 0; flex-shrink: 0; }
+.records-monster-image { width: 112px; height: 112px; }

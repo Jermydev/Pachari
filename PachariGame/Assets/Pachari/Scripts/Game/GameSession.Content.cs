@@ -20,6 +20,8 @@ namespace Pachari.Game
         public Companions Companions { get; set; } // settable so tests can give it known dice
         /// <summary>About 50 goals with small gold rewards; a Steam version can listen through AchievementListeners.</summary>
         public Achievements Achievements { get; private set; }
+        /// <summary>Four steps by kills for every enemy; a finished area pays a little gold from its enemies.</summary>
+        public MonsterBook Book { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -55,6 +57,8 @@ namespace Pachari.Game
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
             Achievements = new Achievements(this, amount => AddGold(amount));
+            Book = new MonsterBook(database, Combat.DefeatedCount);
+            Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
         }
 

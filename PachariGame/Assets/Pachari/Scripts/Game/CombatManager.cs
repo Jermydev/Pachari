@@ -54,6 +54,9 @@ namespace Pachari.Game
         public event System.Action<long, string> Died;
         /// <summary>Town bonuses, set by the session: how much of the progress to the next level a death takes (25 normally), how many percent more a potion heals, and the chance of an extra drop.</summary>
         public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
+        /// <summary>The monster book's gold bonus for an enemy (by id), in percent. The part of a gold piece it adds is carried over to the next kill.</summary>
+        public System.Func<string, int> GoldBonusPercent;
+        private int goldCarry;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -857,6 +860,13 @@ namespace Pachari.Game
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
+            int goldBonus = GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0;
+            if (goldBonus > 0)
+            {
+                goldCarry += gold * goldBonus;
+                gold += goldCarry / 100;
+                goldCarry %= 100;
+            }
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);

@@ -64,6 +64,8 @@ namespace Pachari.UI
             var skills = database.Skills.Where(s => s != null).ToList();
             var selectedSkill = skills.FirstOrDefault(s => s.Id == skillId);
             if (page == "skill" && selectedSkill == null) page = "skills";
+            var selectedEnemy = page == "monster" ? RecordEnemies().FirstOrDefault(e => e.Id == skillId) : null;
+            if (page == "monster" && selectedEnemy == null) page = "monsters";
             var stats = currentSession.Statistics;
             var shade = recordsOverlay = RecordElement(uiRoot, new VisualElement { name = "records-overlay", focusable = true }, "shade");
             shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseRecords(); });
@@ -84,7 +86,7 @@ namespace Pachari.UI
             {
                 string name = tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
-                button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills"));
+                button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills") || (page == "monster" && tab == "monsters"));
             }
 
             var summary = RecordElement(panel, new VisualElement(), "summary");
@@ -131,16 +133,23 @@ namespace Pachari.UI
                 case "monsters":
                 {
                     var enemies = RecordEnemies().OrderBy(e => e.Level).ToList();
+                    var book = currentSession.Book;
                     bool Fought(CombatEnemyDefinition e) => stats.MonstersFought.TryGetValue(e.Id, out long n) && n > 0;
                     Progress("Monsters fought", enemies.Count(Fought), enemies.Count);
+                    count.text += $"   /   Places finished {book.FinishedPlaces} / {book.Places.Count}   /   +{book.TotalGoldPercentFromPlaces}% gold";
                     RecordBrowser(controls, list, enemies, e => e.DisplayName, Fought, "Fought", e =>
                     {
+                        long kills = book.Kills(e.Id);
                         stats.MonstersFought.TryGetValue(e.Id, out long n);
                         RecordRow(list, e.DisplayName, $"Level {e.Level}" + (e.IsBoss ? "   /   Boss" : ""),
-                            n > 0 ? $"{n:N0} fought" : "Unseen", e.Icon, n <= 0);
+                            n > 0 || kills > 0 ? StepsText(e, kills) + "   >" : "Unseen   >", e.Icon, n <= 0 && kills <= 0,
+                            () => ShowRecords("monster", e.Id));
                     });
                     break;
                 }
+                case "monster":
+                    DrawMonsterPage(selectedEnemy, list, controls, heading, count, fill);
+                    break;
                 case "quests":
                 {
                     var quests = currentSession.Quests;
