@@ -29,6 +29,7 @@ namespace Pachari.Audio
         private readonly float[] voiceGains = new float[Voices];
         private readonly bool[] voiceIsUi = new bool[Voices];
         private int nextVoice;
+        private readonly CueLimiter cueLimiter = new();
 
         public static SoundEffects Instance { get; private set; }
 
@@ -93,6 +94,13 @@ namespace Pachari.Audio
             if (Instance != null && !string.IsNullOrEmpty(skillId)) Instance.Play(skillId, Volume, Muted || GameSettings.MasterMuted);
         }
 
+        /// <summary>Plays one of the small placeholder cues, using the UI sounds volume and mute.</summary>
+        public static void PlayCue(Cue cue)
+        {
+            if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime)) return;
+            Instance.Play(PlaceholderCues.KeyOf(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
+        }
+
         public static void PlayUi()
         {
             if (Instance != null) Instance.Play("ui", UiVolume, UiMuted || GameSettings.MasterMuted);
@@ -137,6 +145,9 @@ namespace Pachari.Audio
                 pair.Value.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                 takes[pair.Key] = pair.Value.ToArray();
             }
+            // The made-up cues, unless a recorded clip with the same name was added.
+            foreach (Cue cue in Enum.GetValues(typeof(Cue)))
+                if (!takes.ContainsKey(PlaceholderCues.KeyOf(cue))) takes[PlaceholderCues.KeyOf(cue)] = new[] { PlaceholderCues.Build(cue) };
             if (takes.Count == 0) Debug.LogWarning($"No action sounds in Resources/{ClipFolder}: run Art/Sfx/build_sfx.py.");
 
             for (int i = 0; i < Voices; i++)
@@ -190,7 +201,7 @@ namespace Pachari.Audio
             voice.clip = clips[take];
             voice.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
             voiceGains[index] = gain * UnityEngine.Random.Range(0.88f, 1f);
-            voiceIsUi[index] = skillId == "ui";
+            voiceIsUi[index] = skillId == "ui" || skillId.StartsWith("cue_");
             voice.mute = GameSettings.MasterMuted || categoryMuted;
             voice.volume = voiceGains[index] * GameSettings.MasterVolume;
             voice.Play();

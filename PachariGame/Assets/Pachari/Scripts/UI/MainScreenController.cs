@@ -713,6 +713,7 @@ namespace Pachari.UI
             inventory.ItemAdded += OnItemAdded;
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
+            BindCues(session);
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
             runner.ResourcesChanged += OnActionResourcesChanged;
@@ -767,6 +768,7 @@ namespace Pachari.UI
             town?.Unbind();
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
+            UnbindCues();
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)

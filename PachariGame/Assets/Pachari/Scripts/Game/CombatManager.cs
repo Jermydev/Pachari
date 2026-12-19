@@ -45,6 +45,8 @@ namespace Pachari.Game
 
         public event System.Action Changed;
         public event System.Action AttackBlocked;
+        /// <summary>A blow landed: true when the player hit the enemy, false when the enemy hit the player. For sounds.</summary>
+        public event System.Action<bool> Hit;
         public event System.Action<string> EnemyDefeated;
         public event System.Action<long, string> Died;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
@@ -421,6 +423,7 @@ namespace Pachari.Game
                     playerAttackTimer -= interval;
                     playerBlows++;
                     enemyHealth -= PlayerDamage();
+                    Hit?.Invoke(true);
                     ConsumeAmmo();
                     if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
                     continue;
@@ -428,7 +431,7 @@ namespace Pachari.Game
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 bool blocked = Random.Range(0, 100) < BlockChancePercent;
-                if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; }
+                if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; Hit?.Invoke(false); }
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 if (blocked)
                 {

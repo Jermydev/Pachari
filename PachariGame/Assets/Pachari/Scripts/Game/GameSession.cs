@@ -205,6 +205,9 @@ namespace Pachari.Game
             return skill?.Actions.FirstOrDefault(a => a != null && a.CatchesFromTool);
         }
 
+        /// <summary>The player sold something or bought something from a shop or the merchant (for a sound).</summary>
+        public event System.Action Traded;
+
         public bool SellItem(string itemId, long quantity, SkillDatabase database)
         {
             var item = database != null ? database.FindItem(itemId) : null;
@@ -213,6 +216,7 @@ namespace Pachari.Game
             long value = quantity > long.MaxValue / item.BaseValue ? long.MaxValue : quantity * item.BaseValue;
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            Traded?.Invoke();
             return true;
         }
 
@@ -445,6 +449,7 @@ namespace Pachari.Game
             if (Gold < cost || !AddBought(itemId, quantity)) return false;
             Gold -= cost;
             GoldChanged?.Invoke(Gold);
+            Traded?.Invoke();
             return true;
         }
 
@@ -478,6 +483,7 @@ namespace Pachari.Game
             if (Gold < goldCost || !AddBought(itemId, quantity)) return false;
             Gold -= goldCost;
             GoldChanged?.Invoke(Gold);
+            Traded?.Invoke();
             return true;
         }
 
