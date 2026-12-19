@@ -54,6 +54,53 @@ namespace Pachari.Game
         /// <summary>Gold for a job of half an hour at a level: about a tenth of what fighting pays in that time.</summary>
         public static long GoldFor(int level, int minutes) => (long)((2.5 * level * level + 40) * minutes / 30.0);
 
+        /// <summary>
+        /// The skill of the day among those the player has really trained: it starts at the day's turn in the rotation
+        /// and takes the next one whose level is at least half of the best in its group, so nobody gets a job in a
+        /// skill they have hardly touched (which paid a fraction of the gold for the same time).
+        /// </summary>
+        public static string PickSkill(string first, string[] group, Func<string, int> level)
+        {
+            int best = group.Max(level);
+            int start = Array.IndexOf(group, first);
+            for (int i = 0; i < group.Length; i++)
+            {
+                string skill = group[(start + i) % group.Length];
+                if (level(skill) * 2 >= best) return skill;
+            }
+            return first;
+        }
+
+        public static string[] GatheringSkills => Gathering;
+        public static string[] CraftingSkills => Crafting;
+
+        /// <summary>The place or recipe that shows a player where a job's level counts, or empty when none is known.</summary>
+        public static string Example(Bounty bounty, SkillDatabase database)
+        {
+            if (database == null || bounty == null) return "";
+            if (bounty.Kind == BountyKind.Fight)
+            {
+                CombatAreaDefinition best = null;
+                int bestLevel = int.MaxValue;
+                foreach (var area in database.CombatAreas)
+                    foreach (var enemy in area.Enemies)
+                        if (enemy != null && enemy.Level >= bounty.MinLevel && enemy.Level < bestLevel) { best = area; bestLevel = enemy.Level; }
+                return best == null ? "" : $"for example in {best.DisplayName}";
+            }
+            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && a.RequiredLevel >= bounty.MinLevel)
+                .OrderBy(a => a.RequiredLevel).FirstOrDefault();
+            return action == null ? "" : $"for example {action.DisplayName}";
+        }
+
+        /// <summary>The line under a job: what counts, with an example the player can go to.</summary>
+        public static string Rule(Bounty bounty, SkillDatabase database)
+        {
+            string example = Example(bounty, database);
+            string tail = example.Length == 0 ? "." : ", " + example + ".";
+            return bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or more count{tail}"
+                : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or more counts{tail}";
+        }
+
         public static string Describe(Bounty bounty)
         {
             string goal = bounty.Goal.ToString("N0");
@@ -92,8 +139,10 @@ namespace Pachari.Game
         private readonly SkillDatabase database;
         private readonly Inventory inventory;
         private readonly Action<long> awardGold;
+        private readonly Action<string, long> keepUntilThereIsRoom;
         private readonly Bounty[] today = new Bounty[Count];
         private Dictionary<string, int> enemyLevels;
+        private readonly ItemEffort effort;
 
         public long Day { get; private set; } = long.MinValue;
         public IReadOnlyList<Bounty> Today => today;
@@ -110,9 +159,12 @@ namespace Pachari.Game
         /// <summary>A job's reward was taken (the bonus counts as one more, with a null job).</summary>
         public event Action<Bounty> Claimed;
 
-        public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold)
+        /// <param name="keepUntilThereIsRoom">Takes a reward item that does not fit in the bank when a new day pays it, and delivers it later.</param>
+        public DailyBounties(PlayerSkills skills, SkillDatabase database, Inventory inventory, Action<long> awardGold, Action<string, long> keepUntilThereIsRoom = null)
         {
             this.skills = skills; this.database = database; this.inventory = inventory; this.awardGold = awardGold;
+            effort = new ItemEffort(database);
+            this.keepUntilThereIsRoom = keepUntilThereIsRoom;
         }
 
         /// <summary>Moves to a new day when the date has changed. Call it now and then.</summary>
@@ -127,11 +179,12 @@ namespace Pachari.Game
 
         /// <summary>
         /// When the day changes, jobs that were finished but not claimed are paid, so finishing at 23:50 and
-        /// opening the game at 00:10 loses nothing. A reward item that no longer fits in the bank is skipped.
+        /// opening the game at 00:10 loses nothing. A reward item that does not fit in the bank now waits until it does.
         /// </summary>
         private void PayFinishedJobs()
         {
-            if (!HasJobs) return;
+            if (!HasJobs || ReadyCount == 0) return;
+            LastPaidItemsWait = false;
             long goldBefore = TotalPaid;
             int paid = 0;
             for (int i = 0; i < Count; i++)
@@ -146,6 +199,8 @@ namespace Pachari.Game
         /// <summary>What was paid by day changes since the game opened, for the welcome back window.</summary>
         public int LastPaidJobs { get; private set; }
         public long LastPaidGold { get; private set; }
+        /// <summary>Some item of the last payment did not fit in the bank and waits for a free slot.</summary>
+        public bool LastPaidItemsWait { get; private set; }
         /// <summary>Finished jobs were paid on a new day: how many and the gold.</summary>
         public event Action<int, long> AutoPaid;
 
@@ -156,8 +211,8 @@ namespace Pachari.Game
         {
             Day = day;
             today[0] = Make(BountyKind.Fight, "", BountyCalendar.Minutes(day, 0));
-            today[1] = Make(BountyKind.Gather, BountyCalendar.GatherSkill(day), BountyCalendar.Minutes(day, 1));
-            today[2] = Make(BountyKind.Craft, BountyCalendar.CraftSkill(day), BountyCalendar.Minutes(day, 2));
+            today[1] = Make(BountyKind.Gather, BountyCalendar.PickSkill(BountyCalendar.GatherSkill(day), BountyCalendar.GatheringSkills, skills.GetLevel), BountyCalendar.Minutes(day, 1));
+            today[2] = Make(BountyKind.Craft, BountyCalendar.PickSkill(BountyCalendar.CraftSkill(day), BountyCalendar.CraftingSkills, skills.GetLevel), BountyCalendar.Minutes(day, 2));
         }
 
         private Bounty Make(BountyKind kind, string skillId, int minutes)
@@ -169,21 +224,28 @@ namespace Pachari.Game
             else
             {
                 // Every action takes about the same time, so the goal is the number that fills the minutes.
-                bounty.Goal = RoundToFive(minutes * 60.0 / AverageSeconds(skillId, bounty.MinLevel, level));
-                // A crafting job is shorter at the bench: the time to gather the materials is the rest of it.
-                if (kind == BountyKind.Craft) bounty.Goal = Math.Max(5, bounty.Goal * 3 / 5 / 5 * 5);
+                // A crafting job counts the time at the bench plus the time to gather what each one uses up.
+                bounty.Goal = RoundToFive(minutes * 60.0 / (kind == BountyKind.Craft
+                    ? AverageCraftSeconds(skillId, bounty.MinLevel, level) : AverageSeconds(skillId, bounty.MinLevel, level)));
             }
             (bounty.RewardItemId, bounty.RewardItemCount) = RewardFor(bounty, level);
             return bounty;
         }
 
-        private static int RoundToFive(double value) => Math.Max(5, (int)Math.Round(value / 5.0) * 5);
+        private static int RoundToFive(double value) => value < 25 ? Math.Max(1, (int)Math.Round(value)) : (int)Math.Round(value / 5.0) * 5;
 
         private double AverageSeconds(string skillId, int minLevel, int level)
         {
             var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
             return actions != null && actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
         }
+
+        public double AverageCraftSeconds(string skillId, int minLevel, int level)
+        {
+            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
+            return actions != null && actions.Count > 0 ? actions.Average(a => effort.CraftSeconds(a)) : 6.0;
+        }
+
 
         /// <summary>Materials that suit the job: potions for a fight, the best find for gathering, what the next craft uses.</summary>
         private (string id, int count) RewardFor(Bounty bounty, int level)
@@ -249,7 +311,7 @@ namespace Pachari.Game
 
         public bool TryClaim(int index) => TryClaim(index, false);
 
-        private bool TryClaim(int index, bool skipItemIfFull)
+        private bool TryClaim(int index, bool keepItemIfFull)
         {
             if (index < 0 || index >= Count || !HasJobs) return false;
             var bounty = today[index];
@@ -257,7 +319,9 @@ namespace Pachari.Game
             var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
             if (item != null && !inventory.CanAdd(item.Id))
             {
-                if (!skipItemIfFull) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+                if (!keepItemIfFull) { LastMessage = "Bank full. Make room before claiming this reward."; Changed?.Invoke(); return false; }
+                keepUntilThereIsRoom?.Invoke(item.Id, bounty.RewardItemCount);
+                LastPaidItemsWait = true;
                 item = null;
             }
             bounty.Claimed = true;
@@ -289,7 +353,10 @@ namespace Pachari.Game
                     minLevel = b.MinLevel, gold = b.Gold, rewardItemId = b.RewardItemId, rewardItemCount = b.RewardItemCount, claimed = b.Claimed });
         }
 
-        /// <summary>Takes the saved day back if it is still today (or a clock slightly behind); anything older starts fresh.</summary>
+        /// <summary>
+        /// Takes the saved day back as it was at this moment: the one the save was written at, so that time away is first
+        /// counted for that day's jobs. A saved day that was over by then is paid and starts fresh.
+        /// </summary>
         public void Restore(SaveData data, DateTime local)
         {
             Array.Clear(today, 0, Count);

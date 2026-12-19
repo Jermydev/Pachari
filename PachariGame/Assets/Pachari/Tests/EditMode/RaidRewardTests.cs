@@ -188,12 +188,12 @@ namespace Pachari.Tests
             // A save from before raids has none of the fields.
             var old = JsonUtility.FromJson<SaveData>(System.Text.RegularExpressions.Regex.Replace(
                 JsonUtility.ToJson(GameSession.CreateNew(0, "Old", DateTime.UtcNow, Database()).ToSaveData(DateTime.UtcNow)),
-                "\"raid[A-Za-z]+\":(\\[[^\\]]*\\]|\"[^\"]*\"|[^,}]*),?", ""));
+                "\"raid[A-Za-z]+\":(\\{[^}]*\\}|\\[[^\\]]*\\]|\"[^\"]*\"|[^,}]*),?", ""));
             var loaded = GameSession.FromSave(0, old, Database());
             Assert.AreEqual("Old", loaded.ProfileName);
             Assert.AreEqual(RaidCatalog.Bosses[0], loaded.Raids.Chosen);
             Assert.AreEqual(0, loaded.Raids.TrophyCount);
-            old.raidStock = null; old.raidTrophies = null; old.raidFoughtGiants = null; old.raidGifts = null; old.raidGiantParts = null; old.raidOwed = null;
+            old.raidStock = null; old.raidTrophies = null; old.raidFoughtGiants = null; old.raidGifts = null; old.raidGiantParts = null; old.raidOwed = null; old.raidInUse = null;
             Assert.AreEqual("Old", GameSession.FromSave(0, old, Database()).ProfileName);
         }
 

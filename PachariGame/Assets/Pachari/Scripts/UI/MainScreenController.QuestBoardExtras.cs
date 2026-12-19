@@ -77,7 +77,8 @@ namespace Pachari.UI
 
         private void OnBountiesPaid(int jobs, long gold)
         {
-            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold";
+            string message = $"New day: {jobs} finished bount{(jobs == 1 ? "y was" : "ies were")} paid, {gold:N0} gold" +
+                (currentSession?.Bounties.LastPaidItemsWait == true ? ". Your bank is full, so an item waits until there is room" : "");
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
         }
@@ -108,6 +109,27 @@ namespace Pachari.UI
             }
             RefreshQuestNavigation();
             return true;
+        }
+
+        /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>
+        private void DrawLanternOffer()
+        {
+            if (currentSession == null || !currentSession.CanBuyLantern) return;
+            var card = Div("quest-card");
+            var body = Div("quest-card__body");
+            body.Add(Words("THE LAST LIGHT", "quest-card__eyebrow"));
+            body.Add(Words("The Sealkeeper's Lantern", "quest-card__title"));
+            body.Add(Words("Your Lantern is gone. The wardens will forge another for gold.", "quest-card__description"));
+            body.Add(Words($"PRICE   {GameSession.LanternPrice:N0} gold", "quest-card__rewards"));
+            var button = new Button { text = "Buy again" };
+            button.AddToClassList("button");
+            button.AddToClassList("quest-card__action");
+            if (currentSession.Gold >= GameSession.LanternPrice) button.AddToClassList("button--primary");
+            else button.SetEnabled(false);
+            button.clicked += () => { currentSession.TryBuyLantern(); RefreshQuestView(); };
+            card.Add(body);
+            card.Add(button);
+            questList.Add(card);
         }
 
         private static VisualElement Div(params string[] classes)
@@ -188,8 +210,7 @@ namespace Pachari.UI
                 string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
                 body.Add(Words($"DAILY BOUNTY  /  {kind}", "quest-card__eyebrow"));
                 body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
-                body.Add(Words(bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or higher count."
-                    : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or higher counts.", "quest-card__description"));
+                body.Add(Words(BountyCalendar.Rule(bounty, database), "quest-card__description"));
                 var status = Words(bounty.Claimed ? "REWARD CLAIMED" : bounty.Done ? "DONE  ·  REWARD READY TO CLAIM" : $"IN PROGRESS  ·  {bounty.Progress:N0} / {bounty.Goal:N0}",
                     "quest-card__progress");
                 if (bounty.Done) status.AddToClassList("quest-card__progress--complete");

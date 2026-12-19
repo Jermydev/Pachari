@@ -7625,6 +7625,7 @@
 .camp-trade__columns { flex-direction: row; height: 340px; flex-shrink: 1; }
 .camp-trade__column { flex-grow: 1; flex-basis: 0; margin-right: 10px; }
 .camp-trade__column:last-child { margin-right: 0; }
+.camp-trade__column--bank { flex-grow: 1.6; } /* its rows have four buttons */
 .camp-trade__heading { font-size: 13px; color: rgb(214, 196, 140); margin-bottom: 4px; }
 .camp-trade__list { flex-grow: 1; border-width: 1px; border-color: rgba(216, 158, 83, 0.35); background-color: rgba(0, 0, 0, 0.25); }
 .camp-trade__filter { margin-bottom: 4px; }

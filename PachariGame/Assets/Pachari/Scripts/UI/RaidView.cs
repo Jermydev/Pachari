@@ -177,8 +177,8 @@ namespace Pachari.UI
             bossText.text = boss.Description;
             string order = string.Join(", then ", Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))));
             bossRules.text = boss.IsGiant
-                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute."
-                : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
+                ? $"Weak to {order}, then round again. It stays hurt until Sunday ends, and every new player adds about {RaidCatalog.GiantHours:0} hours of work. Fight it whenever 2 or more of you are here. If you fall, you stand up again after a minute. Change your fighting style to the one it is weak to: it matters."
+                : $"Level {boss.Level}. Weak to {order}: it changes when its health drops to two thirds and one third. You have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing. Change your fighting style to the one it is weak to: it matters.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."
                 : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
@@ -205,6 +205,15 @@ namespace Pachari.UI
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
             shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice.";
+        }
+
+        /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
+        private string PotionLine()
+        {
+            string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
+            var potion = id == null ? null : database.FindItem(id);
+            string carried = potion == null ? "You have no potion chosen, so you carry none." : $"You carry {session.Inventory.Count(potion.Id):N0} {potion.DisplayName}.";
+            return $"Each player brings their own {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh} potions for the fight. {carried}";
         }
 
         private void RefreshSupplies(RaidBoss boss)

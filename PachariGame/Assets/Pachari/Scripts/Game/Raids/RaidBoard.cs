@@ -52,8 +52,27 @@ namespace Pachari.Game
         [NonSerialized] public float sinceAsked = float.MaxValue;
     }
 
+    /// <summary>
+    /// In the host's profile: the supplies of the raid that is going on, with who gave them. They are used up when the raid
+    /// ends; if it is cut short (the host left or the game died) they go back to the camp. No fight: the number is 0.
+    /// </summary>
+    [Serializable]
+    public sealed class RaidSuppliesInUse
+    {
+        public int fight;
+        public List<RaidStockLine> stock = new();
+        public List<RaidGiftLine> gifts = new();
+    }
+
     /// <summary>In the host's profile: the last answer to each giver, so the same gift asked again is never taken twice.</summary>
-    [Serializable] public sealed class RaidAnsweredGift { public string giver; public int gift, count; }
+    [Serializable]
+    public sealed class RaidAnsweredGift
+    {
+        public string giver;
+        public int gift, count;
+        /// <summary>It has reached the disk, so the giver may hear it.</summary>
+        [NonSerialized] public bool saved;
+    }
     /// <summary>In a player's own profile: a giant they fought and what they did to it. Only those can pay a reward.</summary>
     [Serializable] public sealed class RaidFoughtGiant { public int giant; public double damage; public bool paid; }
 

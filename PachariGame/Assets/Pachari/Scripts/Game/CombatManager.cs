@@ -534,7 +534,7 @@ namespace Pachari.Game
         /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
-        public CombatAwayReport SimulateAway(double seconds)
+        public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, System.DateTime day)> midnights = null, System.Action<System.DateTime> newDay = null)
         {
             if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
             var report = new CombatAwayReport
@@ -553,11 +553,20 @@ namespace Pachari.Game
             away = report;
             awayDied = false;
             double fought = 0;
+            int nextDay = 0;
             try
             {
                 // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
                 while (fought < seconds && IsActive)
                 {
+                    if (midnights != null && nextDay < midnights.Count && fought >= midnights[nextDay].at)
+                    {
+                        // A new day may hand out potions or ammunition: those were not saved by fighting less.
+                        long potions = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId), ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+                        newDay?.Invoke(midnights[nextDay++].day);
+                        if (!string.IsNullOrEmpty(potionId)) potionsBefore += inventory.Count(potionId) - potions;
+                        if (!string.IsNullOrEmpty(ammoId)) ammoBefore += inventory.Count(ammoId) - ammo;
+                    }
                     float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
                     Tick(step);
                     fought += step;

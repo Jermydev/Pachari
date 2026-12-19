@@ -27,6 +27,7 @@ namespace Pachari.UI
             campHostButton = root.Q<Button>("camp-host");
             campInviteButton = root.Q<Button>("camp-invite");
             campOnlineLabel = root.Q<Label>("camp-online");
+            if (campOnlineLabel != null) campOnlineLabel.enableRichText = false; // it names the host
             SetupCampGoals(root);
             SetupCampTrade(root);
             SetupRaids(root);

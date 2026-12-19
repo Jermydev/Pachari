@@ -39,6 +39,10 @@ namespace Pachari.Game
         public string PrerequisiteQuestId { get; }
         public string RequiredSkillId { get; }
         public int RequiredSkillLevel { get; }
+        /// <summary>A second skill the contract needs, for jobs that mix two skills (empty for most).</summary>
+        public string AlsoSkillId { get; private set; }
+        public int AlsoSkillLevel { get; private set; }
+        public QuestDefinition WithAlsoSkill(string skillId, int level) { AlsoSkillId = skillId; AlsoSkillLevel = Math.Max(1, level); return this; }
         public bool IsActFinal { get; }
         public int GoldReward { get; }
         public string XpSkillId { get; }
@@ -128,7 +132,10 @@ namespace Pachari.Game
 
         public bool IsUnlocked(QuestDefinition quest) => quest != null && IsActOpen(quest) &&
             PrerequisiteClaimed(quest) && (string.IsNullOrEmpty(quest.RequiredSkillId) ||
-            RequirementLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel);
+            RequirementLevel(quest.RequiredSkillId) >= quest.RequiredSkillLevel) && AlsoSkillMet(quest);
+
+        private bool AlsoSkillMet(QuestDefinition quest) =>
+            string.IsNullOrEmpty(quest.AlsoSkillId) || RequirementLevel(quest.AlsoSkillId) >= quest.AlsoSkillLevel;
 
         public string UnlockReason(QuestDefinition quest)
         {
@@ -140,6 +147,11 @@ namespace Pachari.Game
             {
                 string name = quest.RequiredSkillId == "offence" ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
                 skillText = $"{name} level {quest.RequiredSkillLevel}";
+            }
+            if (!AlsoSkillMet(quest))
+            {
+                string also = $"{database?.Get(quest.AlsoSkillId)?.DisplayName ?? quest.AlsoSkillId} level {quest.AlsoSkillLevel}";
+                skillText = skillText == null ? also : $"{skillText} and {also}";
             }
             if (!PrerequisiteClaimed(quest))
             {
@@ -339,8 +351,7 @@ namespace Pachari.Game
 
             Add(new QuestDefinition("quest.woodcutting.first-chips", "A Trail Through the Timber",
                 "Work the old pine stand until you have gathered 20 bundles of logs. The quartermaster needs reliable lumber before the road can reopen.",
-                QuestObjectiveKind.SkillActions, "woodcutting", 20, 110, "woodcutting", 700, 1, act1, act1, 1,
-                itemRewards: new[] { R(18, "pine_logs", "logs") }));
+                QuestObjectiveKind.SkillActions, "woodcutting", 20, 220, "woodcutting", 700, 1, act1, act1, 1));
             Add(new QuestDefinition("quest.mining.first-vein", "The First Vein",
                 "Complete 25 mining actions and bring the settlement enough ore to repair its tools.",
                 QuestObjectiveKind.SkillActions, "mining", 25, 140, "mining", 850, 1, act1, act1, 2,

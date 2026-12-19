@@ -214,11 +214,11 @@ namespace Pachari.Tests
         public void AQuestRewardFitsAFullBankWhenItSellsOnArrival()
         {
             FillBank();
-            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.woodcutting.first-chips", accepted = true, progress = 20 } });
-            Assert.IsFalse(session.Quests.TryClaim("quest.woodcutting.first-chips"), "no room for the reward logs");
-            session.Inventory.Marks.SetAutoSell("pine_logs", true);
+            session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.woodcutting.first-chips", accepted = true, claimed = true, progress = 20 }, new QuestProgressEntry { id = "quest.mining.first-vein", accepted = true, progress = 25 } });
+            Assert.IsFalse(session.Quests.TryClaim("quest.mining.first-vein"), "no room for the reward ore");
+            session.Inventory.Marks.SetAutoSell("copper_ore", true);
             long gold = session.Gold;
-            Assert.IsTrue(session.Quests.TryClaim("quest.woodcutting.first-chips"));
+            Assert.IsTrue(session.Quests.TryClaim("quest.mining.first-vein"));
             Assert.Greater(session.Gold, gold);
         }
     }
