@@ -145,6 +145,14 @@ namespace Pachari.Localization
             else LocalizationSettings.InitializationOperation.Completed += _ => SetLocale(code);
         }
 
+        /// <summary>The styles use the game's own letters (UI/Fonts) only inside an element with this class.</summary>
+        public const string GameFontsClass = "game-fonts";
+
+        // The game's own letters cover these languages. The others keep a font of the computer, so no text shows boxes.
+        private static readonly string[] GameFontLanguages = { "en", "es-ES", "pt-BR", "de", "fr" };
+
+        public static bool UsesGameFonts(string code) => GameFontLanguages.Contains(code, StringComparer.OrdinalIgnoreCase);
+
         public static void ApplyFont(VisualElement root)
         {
             if (root == null) return;
@@ -152,6 +160,8 @@ namespace Pachari.Localization
             string fontName = null;
             foreach (var language in PachariLocalizationContent.Languages)
                 if (string.Equals(language.Code, code, StringComparison.OrdinalIgnoreCase)) { fontName = language.FontName; break; }
+            root.EnableInClassList(GameFontsClass, fontName == null || UsesGameFonts(code));
+            root.style.unityFont = StyleKeyword.Null;
             if (string.IsNullOrEmpty(fontName)) return;
             try
             {
