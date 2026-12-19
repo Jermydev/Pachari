@@ -207,6 +207,7 @@ namespace Pachari.UI
                     body.Add(bar);
                 }
 
+                if (state?.claimed != true) body.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
                 var rewardSummary = new Label(RewardSummary(journal, definition));
                 rewardSummary.AddToClassList("quest-card__rewards");
                 body.Add(rewardSummary);

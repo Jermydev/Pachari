@@ -368,6 +368,8 @@ namespace Pachari.UI
             SetupComfort(root);
             SetUpNotifications(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
+            bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
             catalog.ItemHoverEnded += HideEquipmentTooltip;
@@ -431,6 +433,7 @@ namespace Pachari.UI
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
                 SetUpCompletionPanel(root);
+                SetUpGoalBox(root);
                 SetupHeader(root);
                 root.RegisterCallback<KeyDownEvent>(evt =>
                 {

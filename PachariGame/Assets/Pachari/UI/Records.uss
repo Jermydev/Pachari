@@ -104,3 +104,13 @@
 /* Monster book, item sets and goal tracker (feat/collect) */
 .records-monster-picture { align-items: center; height: 120px; margin: 4px 0; flex-shrink: 0; }
 .records-monster-image { width: 112px; height: 112px; }
+.goal-box { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 340px; height: 56px; margin: 0 12px 0 14px; padding: 2px 4px; border-width: 1px; border-radius: 4px; border-color: rgb(75, 81, 95); background-color: rgba(30, 34, 41, 0.85); }
+.goal-box__fold { flex-shrink: 0; margin: 0 4px 0 0; padding: 0 4px; min-width: 16px; min-height: 16px; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(247, 210, 135); font-size: 11px; -unity-font-style: bold; }
+.goal-box__rows { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
+.goal-box__row { position: relative; flex-direction: row; align-items: center; height: 15px; margin-bottom: 1px; background-color: rgb(40, 44, 53); }
+.goal-box__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgba(209, 164, 83, 0.35); }
+.goal-box__fill--done { background-color: rgba(95, 190, 130, 0.4); }
+.goal-box__title { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 0 0 3px; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(233, 231, 218); font-size: 11px; }
+.goal-box__eta { flex-shrink: 0; margin: 0 2px 0 6px; padding: 0; color: rgb(190, 197, 208); font-size: 11px; white-space: nowrap; }
+.goal-box__drop { width: 14px; height: 14px; margin: 0; padding: 0; min-height: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(159, 168, 182); font-size: 11px; }
+.goal-pin { margin: 4px 0; padding: 2px 8px; min-height: 24px; font-size: 12px; align-self: flex-start; }

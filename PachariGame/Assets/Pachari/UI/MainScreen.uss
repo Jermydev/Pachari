@@ -7194,9 +7194,9 @@
 }
 .combat-scene__message { font-size: 13px; background-color: rgba(8, 12, 15, 0.78); }
 
-/* Item pop-ups on the shop and quest screens sit in the header's free space, clear of Buy and Accept buttons. */
+/* Item pop-ups on the shop and quest screens sit just under the header (the goal box is in its free space), clear of Buy and Accept buttons. */
 .item-toast-stack--header {
-    top: 8px;
+    top: 66px;
     bottom: auto;
     right: auto;
     left: 596px;

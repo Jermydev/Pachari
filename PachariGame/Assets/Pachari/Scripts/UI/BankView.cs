@@ -20,7 +20,7 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton;
+        private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton, pinButton;
         private string autoSellArmedFor;
         private readonly VisualElement sellPanel, sellChoices;
         private readonly TextField searchField, sellAmountField;
@@ -101,6 +101,7 @@ namespace Pachari.UI
             foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
             lockButton = MarkButton(root, "Lock", "A locked item cannot be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
+            pinButton = MarkButton(root, "Pin goal", "Show a goal for this item in the box at the top.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
             sellPanel = root.Q("bank-sell-panel");
             sellChoices = root.Q("bank-sell-choices");
             sellAmountField = root.Q<TextField>("bank-sell-amount");
@@ -134,6 +135,9 @@ namespace Pachari.UI
 
         /// <summary>What selling pays (quantity, value each); null means value times quantity. The town's Market raises it.</summary>
         public Func<long, long, long> SellValue;
+        /// <summary>Pins an item goal (item id, amount held now) or takes it off, and says whether the item is pinned.</summary>
+        public Action<string, long> TogglePin;
+        public Func<string, bool> IsPinned;
 
         private long SoldFor(long amount, long unitValue) => SellValue != null ? SellValue(amount, unitValue) : BankListing.GoldFor(amount, unitValue);
 
@@ -612,6 +616,8 @@ namespace Pachari.UI
             bool markable = item != null;
             lockButton.style.display = autoSellButton.style.display = markable ? DisplayStyle.Flex : DisplayStyle.None;
             lockButton.text = locked ? "Unlock" : "Lock";
+            pinButton.style.display = markable && TogglePin != null ? DisplayStyle.Flex : DisplayStyle.None;
+            pinButton.text = IsPinned != null && IsPinned(selectedItemId) ? "Unpin goal" : "Pin goal";
             lockButton.EnableInClassList("bank__mark-button--on", locked);
             bool auto = inventory.Marks.IsAutoSell(selectedItemId);
             // Items worth nothing have nothing to turn into.
