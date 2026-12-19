@@ -23,10 +23,18 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: d352f4840a76a814caffc14f1f533b9d, type: 2}
     quantity: 1
-  - item: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
+  - item: {fileID: 11400000, guid: c90122843979c1f41be70f0ff09ee598, type: 2}
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
   category: Mythic Feasts
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

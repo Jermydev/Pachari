@@ -295,13 +295,15 @@ namespace Pachari.Editor
             };
             string[] buffs = { "woodcutting", "hunting", "fishing", "mining", "herbalism", "woodworking", "leatherworking", "smithing", "alchemy" };
             string[] sides = { "mint", "wheat", "potato", "carrot", "corn" };
+            // The five crops past level 50 are each the side of a dish near their level.
+            var lateSides = new Dictionary<string, string> { ["lynx"] = "silverbeet", ["griffin"] = "emberroot", ["wyvern"] = "frostmelon", ["phoenix"] = "duskberry", ["thunderbird"] = "dawnfruit" };
             for (int i = 0; i < HuntAnimals.Length; i++)
             {
                 var animal = HuntAnimals[i];
                 var dish = Make(animal.id + "_supper", meals[i], 10 + animal.level * 2);
                 dish.EditorSetSkillBuff(buffs[i % buffs.Length], 3 + i / 4, 1 + i / 8, 300 + i * 15);
                 Recipe("cooking", dish, animal.level, i < 10 ? "Hearth Meals" : i < 20 ? "Wild Game" : "Mythic Feasts",
-                    1, Cost(animal.meatId, 1), Cost(sides[i % sides.Length], 1));
+                    1, Cost(animal.meatId, 1), Cost(lateSides.TryGetValue(animal.id, out var late) ? late : sides[i % sides.Length], 1));
             }
             db.EditorSetCombatContent(db.EditorCatalog.Concat(added).Distinct(), areas, dungeons, db.CombatBackdrop, db.DungeonBackdrop);
             ApplyHuntRewards(db);
