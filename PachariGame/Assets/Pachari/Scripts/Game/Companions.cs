@@ -40,8 +40,18 @@ namespace Pachari.Game
             new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell."),
         };
 
-        public static Companion Find(string id) => id == null ? null : All.FirstOrDefault(c => c.Id == id);
-        public static Companion ForSkill(string skillId) => skillId == null ? null : All.FirstOrDefault(c => c.SkillId == skillId);
+        // Both are asked several times in every frame, so they use a plain loop: LINQ would make garbage each time.
+        public static Companion Find(string id)
+        {
+            for (int i = 0; id != null && i < All.Count; i++) if (All[i].Id == id) return All[i];
+            return null;
+        }
+
+        public static Companion ForSkill(string skillId)
+        {
+            for (int i = 0; skillId != null && i < All.Count; i++) if (All[i].SkillId == skillId) return All[i];
+            return null;
+        }
     }
 
     /// <summary>

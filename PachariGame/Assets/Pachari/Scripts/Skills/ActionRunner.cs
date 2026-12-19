@@ -288,8 +288,12 @@ namespace Pachari.Skills
                     stock = System.Math.Min(stock, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
             if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, action.Category == RelicCategory ? 0 : luck.SavePercent);
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
-            if (action.CatchesFromTool) return TickCatches(action, completions, duration);
+            return action.CatchesFromTool ? TickCatches(action, completions, duration) : FinishRounds(action, completions, paid, duration, luck);
+        }
 
+        // Apart from Tick: its lambda would otherwise cost a little garbage in every frame, also while nothing is finished.
+        private int FinishRounds(SkillAction action, long completions, long paid, double duration, ActionLuck luck)
+        {
             Elapsed = System.Math.Max(0, Elapsed - completions * duration);
             var resourceDeltas = new Dictionary<string, ActionResourceDelta>();
             foreach (var ingredient in action.Ingredients)

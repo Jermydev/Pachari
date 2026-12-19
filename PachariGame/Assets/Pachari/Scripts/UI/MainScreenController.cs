@@ -220,6 +220,7 @@ namespace Pachari.UI
             public List<NeedRow> Needs;
             public VisualElement BarFill;
             public Label Time;
+            public (int tenths, float seconds) ShownTime;   // what Time says now, so it is only written again when that changes
             public Label Info;
             public SkillAction Action;
         }
@@ -1715,13 +1716,18 @@ namespace Pachari.UI
         {
             if (card?.Time == null || runner == null || currentSession == null) return;
             float seconds = runner.DurationFor(action);
+            bool running = runner.Current == action;
+            float left = running ? Mathf.Max(0f, seconds - (float)runner.Elapsed) : 0f;
+            var shown = (running ? Mathf.RoundToInt(left * 10f) : -1, seconds);
+            if (card.ShownTime == shown) return;
+            card.ShownTime = shown;
             string text;
-            if (runner.Current == action)
-                text = $"{Mathf.Max(0f, seconds - (float)runner.Elapsed):0.0}s left of {ActionTime(seconds)}";
+            if (running)
+                text = $"{left:0.0}s left of {ActionTime(seconds)}";
             else
                 text = !action.CatchesFromTool && seconds < action.Duration - 0.004f
                     ? $"Takes {ActionTime(seconds)}  ({(1f - seconds / action.Duration) * 100f:0}% faster)" : $"Takes {ActionTime(seconds)}";
-            if (card.Time.text != text) card.Time.text = text; // changes ten times a second at most
+            if (card.Time.text != text) card.Time.text = text;
         }
 
         private static string ActionTime(float seconds) =>

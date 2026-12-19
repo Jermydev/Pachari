@@ -350,7 +350,8 @@ namespace Pachari.UI
 
         public void UpdateAnimation(float time, float deltaTime, bool animate = true)
         {
-            if (refreshQueued)
+            // While another page is open nothing is redrawn: showing this one redraws it anyway.
+            if (refreshQueued && (combatStage.style.display == DisplayStyle.Flex || encounterModal.style.display == DisplayStyle.Flex))
             {
                 refreshQueued = false;
                 RefreshState();
@@ -645,6 +646,7 @@ namespace Pachari.UI
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
             RefreshCombatStage();
+            if (encounterModal.style.display != DisplayStyle.Flex) return; // the lists of fights are in that window
             RefreshAreaGates();
             RefreshDungeonGates();
         }

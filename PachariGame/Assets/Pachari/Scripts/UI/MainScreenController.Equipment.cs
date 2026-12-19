@@ -144,14 +144,14 @@ namespace Pachari.UI
         }
 
         // Extra lines the item tooltip shows for one anchor, such as where a recipe's XP boost comes from.
-        private readonly Dictionary<VisualElement, string> tooltipNotes = new();
+        // Cards are rebuilt all the time: a note goes away with its card instead of keeping the old card in memory.
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, string> tooltipNotes = new();
 
         private void SetTooltipNote(VisualElement anchor, string note)
         {
             if (anchor == null) return;
             if (string.IsNullOrEmpty(note)) tooltipNotes.Remove(anchor);
-            else tooltipNotes[anchor] = note;
-            if (tooltipNotes.Count > 200) foreach (var gone in tooltipNotes.Keys.Where(k => k.panel == null).ToList()) tooltipNotes.Remove(gone); // rebuilt cards leave old keys behind
+            else tooltipNotes.AddOrUpdate(anchor, note);
         }
 
         // On an action's card: what makes it faster than usual, such as "Mastery, Gear".
