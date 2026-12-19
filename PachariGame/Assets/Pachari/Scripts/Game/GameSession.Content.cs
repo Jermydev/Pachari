@@ -24,6 +24,8 @@ namespace Pachari.Game
         public MonsterBook Book { get; private set; }
         /// <summary>Themes of items to find (all logs, a tier of armour): each finished set pays gold once.</summary>
         public ItemSets ItemSets { get; private set; }
+        /// <summary>Small things that happen now and then while training.</summary>
+        public RandomEvents Events { get; private set; }
         /// <summary>Up to three pinned goals with the time left at the current speed.</summary>
         public GoalTracker Pins { get; private set; }
         private float achievementClock, campClock;
@@ -63,6 +65,7 @@ namespace Pachari.Game
             Achievements = new Achievements(this, amount => AddGold(amount));
             ItemSets = new ItemSets(this, database, amount => AddGold(amount));
             Pins = new GoalTracker(this, database);
+            Events = new RandomEvents(this, database, AddGold);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
@@ -187,6 +190,7 @@ namespace Pachari.Game
             Achievements.Restore(data);
             ItemSets.Restore(data);
             Pins.Restore(data);
+            Events.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -198,6 +202,7 @@ namespace Pachari.Game
             Achievements.Save(data);
             ItemSets.Save(data);
             Pins.Save(data);
+            Events.Save(data);
         }
     }
 }

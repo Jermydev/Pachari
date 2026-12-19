@@ -226,6 +226,7 @@ namespace Pachari.Game
             Current.TickFoodBuff(Time.deltaTime);
             Current.Goals.Tick(Time.deltaTime, DateTime.UtcNow);
             Current.TickContent(Time.deltaTime);
+            Current.Events.Tick(Time.deltaTime, inRaid || Current.Combat.IsActive || !GameSettings.RandomEvents);
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(DateTime.UtcNow);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);

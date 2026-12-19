@@ -117,6 +117,11 @@ namespace Pachari.Save
         public string companionActive;
         public long bountyDay;
         public System.Collections.Generic.List<BountyEntry> bounties = new();
+        // Random events: training time until the next one, the last one seen, and the one waiting for an answer with its dice
+        // (see RandomEvents). Missing in older saves: a new waiting time is picked.
+        public float randomEventNextIn, randomEventSecondsLeft;
+        public string randomEventLast, randomEventId, randomEventAction;
+        public int randomEventRoll;
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

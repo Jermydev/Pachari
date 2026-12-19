@@ -20,6 +20,8 @@ namespace Pachari.Game
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
         private const string ScreenEffectsKey = "pachari.settings.screen-effects";
+        private const string FightEffectsKey = "pachari.settings.fight-effects";
+        private const string RandomEventsKey = "pachari.settings.random-events";
         private const string HoverSoundsKey = "pachari.settings.hover-sounds";
         private const string AutoSellExplainedKey = "pachari.settings.auto-sell-explained";
         private const string SmallWindowKey = "pachari.settings.small-window";
@@ -128,6 +130,18 @@ namespace Pachari.Game
                 PlayerPrefs.SetInt(ScreenEffectsKey, value ? 1 : 0);
                 ScreenEffectsChanged?.Invoke();
             }
+        }
+        /// <summary>"Fight effects" in Settings: damage numbers, the flash on a hit and the shake of a boss's blow.</summary>
+        public static bool FightEffects
+        {
+            get => PlayerPrefs.GetInt(FightEffectsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(FightEffectsKey, value ? 1 : 0);
+        }
+        /// <summary>The small things that happen now and then while training (RandomEvents).</summary>
+        public static bool RandomEvents
+        {
+            get => PlayerPrefs.GetInt(RandomEventsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(RandomEventsKey, value ? 1 : 0);
         }
         /// <summary>The very soft tick when the mouse moves onto a button.</summary>
         public static bool HoverSounds
