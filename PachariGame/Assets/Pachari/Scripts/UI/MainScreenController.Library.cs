@@ -88,7 +88,7 @@ namespace Pachari.UI
                 if (string.IsNullOrWhiteSpace(item.Description))
                 {
                     var uses = database.Skills.SelectMany(sk => sk.Actions)
-                        .Where(a => a.Ingredients.Any(i => i.item == item))
+                        .Where(a => a.Ingredients.Any(i => i.Accepts(item)))
                         .Select(a => a.Skill.DisplayName).Distinct().ToArray();
                     if (uses.Length > 0) Text($"{item.DisplayName} is a material used in {string.Join(", ", uses)}.");
                     else if (item.IsChest) Text($"Open in the bank for {item.ChestRolls} loot roll(s).");
@@ -115,8 +115,8 @@ namespace Pachari.UI
                     for (int i=0;i<table.catches.Count;i++)
                         if (table.catches[i].item == item)
                             Text($"{source}   Rod tier {table.rodTier}   {CatchOdds.Percent(table.catches,i,null):0.###}% before bait");
-                    if (a.Item != item && !a.Ingredients.Any(x=>x.item==item) && !a.Byproducts.Any(x=>x.item==item)) continue;
-                    var inputs = a.Ingredients.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.item.DisplayName}");
+                    if (a.Item != item && !a.Ingredients.Any(x=>x.Accepts(item)) && !a.Byproducts.Any(x=>x.item==item)) continue;
+                    var inputs = a.Ingredients.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.DisplayName}");
                     var output = a.Byproducts.Where(x=>x.item!=null).Select(x=>$"{x.quantity} × {x.item.DisplayName}").ToList();
                     if (a.Item != null) output.Insert(0,$"{a.Quantity} × {a.Item.DisplayName}");
                     Text($"{source}   {a.Duration:0.##}s   {a.Xp:N0} XP\n" + (a.Ingredients.Count>0 ? string.Join(" + ",inputs)+" → " : "") + string.Join(" + ",output));

@@ -23,10 +23,13 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: fe1429ff5a405594b9ba802530833cac, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: 0cf9c1338c34d9547a2b22ae4759fa0b, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 20
   category: Mythic Feasts
   requiredToolTier: 0
   byproducts: []

@@ -23,12 +23,24 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 92284374cc5f422db5ac17288b5b4a41, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: cef03e8dee803de4bb584f6e38595b23, type: 2}
     quantity: 2
+    fishTier: 0
   - item: {fileID: 11400000, guid: a9e8d98d58533dc418d598581e12b8e2, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 20
   category: Hearty Recipes
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

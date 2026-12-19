@@ -23,10 +23,21 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 0a10790d7c501dc498111c98d1ca0d38, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: 682f4b9885a17df4c8f0deee261693d8, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 20
   category: Wild Game
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

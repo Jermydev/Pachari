@@ -23,8 +23,18 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: dad3dcf366ce7894b8e3219090bd41f7, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Simple Meals
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

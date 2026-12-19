@@ -23,10 +23,13 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: bfc82a9aaab0ed845b1033bce8ec3db8, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: 3338e29c27650b3428569fc735d9d5c3, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Bait
   requiredToolTier: 0
   byproducts: []

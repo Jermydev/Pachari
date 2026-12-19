@@ -30,6 +30,7 @@ MonoBehaviour:
   baitBigFishPercent: 0
   baitRarePercent: 0
   baitBitePercent: 0
+  filletTier: 2
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -37,5 +38,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
   chestLoot: []
   chestRolls: 1

@@ -104,7 +104,17 @@ namespace Pachari.Tests
 
         // ---- Crafting skills: counted with the time to gather everything the recipes use ----
 
-        private static readonly string[] CraftingSkills = { "alchemy", "leatherworking", "smithing", "weaving", "woodworking" };
+        private static readonly string[] CraftingSkills = { "alchemy", "cooking", "leatherworking", "smithing", "weaving", "woodworking" };
+
+        /// <summary>Seconds to get one unit of an ingredient: for "any fish" the cheapest fish of its tier.</summary>
+        private static double IngredientSeconds(SkillDatabase database, System.Collections.Generic.Dictionary<string, double> cost, RecipeIngredient input)
+        {
+            if (input.fishTier <= 0) return cost.TryGetValue(input.item.Id, out var each) ? each : double.PositiveInfinity;
+            double best = double.PositiveInfinity;
+            foreach (var fish in database.FishOfTier(input.fishTier))
+                if (cost.TryGetValue(fish.Id, out var c)) best = System.Math.Min(best, c);
+            return best;
+        }
 
         /// <summary>Seconds of work for one of each item from nothing: the cheapest way to make or gather it, ingredients included. Items that need combat or crops are left out (infinite).</summary>
         private static System.Collections.Generic.Dictionary<string, double> SecondsPerItem(SkillDatabase database)
@@ -116,7 +126,7 @@ namespace Pachari.Tests
                 {
                     double seconds = a.Duration;
                     foreach (var input in a.Ingredients)
-                        if (input.item != null) seconds += input.quantity * (cost.TryGetValue(input.item.Id, out var c) ? c : double.PositiveInfinity);
+                        if (input.item != null) seconds += input.quantity * IngredientSeconds(database, cost, input);
                     if (double.IsInfinity(seconds)) continue;
                     void Put(ItemDefinition item, double perCompletion)
                     {
@@ -146,7 +156,7 @@ namespace Pachari.Tests
                 {
                     double seconds = a.Duration;
                     foreach (var input in a.Ingredients)
-                        seconds += input.quantity * (cost.TryGetValue(input.item.Id, out var c) ? c : double.PositiveInfinity);
+                        seconds += input.quantity * IngredientSeconds(database, cost, input);
                     rates[level] = System.Math.Max(rates[level], a.Xp * 3600 / seconds);
                 }
             return rates;
@@ -181,15 +191,6 @@ namespace Pachari.Tests
             // The first 40 levels take a couple of days: not an afternoon, not a week.
             double days40 = DaysToLevel(rates, 40);
             Assert.That(days40, Is.InRange(1.3, 3.7), $"{skillId}: {days40:0.0} days to level 40");
-        }
-
-        [Test]
-        public void CookingXpIsUnchanged()
-        {
-            var cooking = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath).Get("cooking").Actions.Where(a => a != null).ToList();
-            Assert.AreEqual(52, cooking.Count);
-            Assert.AreEqual(41231, cooking.Sum(a => (long)a.Xp), "Cooking XP changed (Cooking keeps its own numbers)");
-            Assert.AreEqual(3673188, cooking.Sum(a => (long)a.Xp * a.RequiredLevel));
         }
     }
 }

@@ -14,7 +14,7 @@ namespace Pachari.Editor
     public static class TempArt
     {
         private const string IconFolder = "Assets/Pachari/Art/Icons";
-        private enum Shape { Seeds, Round, Fillet }
+        private enum Shape { Seeds, Round, Fillet, Bowl }
 
         // Item id, its shape and colour, and the painted icon whose import settings it copies.
         private static readonly Dictionary<string, (Shape shape, Color color, string neighbour)> Wanted = new()
@@ -32,6 +32,11 @@ namespace Pachari.Editor
             ["common_fillet"] = (Shape.Fillet, new Color(.78f, .66f, .60f), "cooked_tuna"),
             ["fine_fillet"] = (Shape.Fillet, new Color(.90f, .55f, .45f), "cooked_tuna"),
             ["prized_fillet"] = (Shape.Fillet, new Color(.95f, .80f, .40f), "cooked_tuna"),
+            ["herbed_fillet_parcel"] = (Shape.Bowl, new Color(.45f, .68f, .40f), "forgefire_pie"),
+            ["smoked_fillet_platter"] = (Shape.Bowl, new Color(.62f, .45f, .35f), "forgefire_pie"),
+            ["hunters_fillet_skewers"] = (Shape.Bowl, new Color(.70f, .50f, .30f), "forgefire_pie"),
+            ["coral_fillet_stew"] = (Shape.Bowl, new Color(.90f, .50f, .45f), "forgefire_pie"),
+            ["royal_fillet_banquet"] = (Shape.Bowl, new Color(.85f, .72f, .30f), "forgefire_pie"),
         };
 
         // A 3 by 5 pixel font for the four letters of TEMP.
@@ -83,6 +88,7 @@ namespace Pachari.Editor
                 switch (shape)
                 {
                     case Shape.Round: return dx * dx + dy * dy <= 8.5f * 8.5f;
+                    case Shape.Bowl: return dy <= 1f && dy >= -8f && (dx * dx) / (13f * 13f) + ((dy - 1f) * (dy - 1f)) / (9f * 9f) <= 1f;
                     case Shape.Fillet: return (dx * dx) / (13f * 13f) + (dy * dy) / (6f * 6f) <= 1f && !(dx > 9 && Mathf.Abs(dy) < dx - 9);
                     default: // Seeds: a small sack with a tied neck
                         if (y >= 13 && y <= 25) return Mathf.Abs(dx) <= 4f + (25 - y) * .35f;

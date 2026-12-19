@@ -307,6 +307,7 @@ namespace Pachari.Editor
             }
             db.EditorSetCombatContent(db.EditorCatalog.Concat(added).Distinct(), areas, dungeons, db.CombatBackdrop, db.DungeonBackdrop);
             ApplyHuntRewards(db);
+            CookingFilletsContent.Apply(db); // fillets, no-crop dishes, healing food, crop dish bonus
         }
     }
 }
