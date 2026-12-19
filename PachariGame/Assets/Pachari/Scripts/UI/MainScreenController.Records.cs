@@ -66,6 +66,8 @@ namespace Pachari.UI
             if (page == "skill" && selectedSkill == null) page = "skills";
             var selectedEnemy = page == "monster" ? RecordEnemies().FirstOrDefault(e => e.Id == skillId) : null;
             if (page == "monster" && selectedEnemy == null) page = "monsters";
+            var selectedSet = page == "set" ? currentSession.ItemSets.Find(skillId) : null;
+            if (page == "set" && selectedSet == null) page = "sets";
             var stats = currentSession.Statistics;
             var shade = recordsOverlay = RecordElement(uiRoot, new VisualElement { name = "records-overlay", focusable = true }, "shade");
             shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseRecords(); });
@@ -86,7 +88,7 @@ namespace Pachari.UI
             {
                 string name = tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
-                button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills") || (page == "monster" && tab == "monsters"));
+                button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills") || (page == "monster" && tab == "monsters") || ((page == "sets" || page == "set") && tab == "items"));
             }
 
             var summary = RecordElement(panel, new VisualElement(), "summary");
@@ -123,6 +125,7 @@ namespace Pachari.UI
                     var items = database.AllItems.Where(i => i != null).OrderByDescending(i => seen.Contains(i.Id))
                         .ThenBy(i => i.DisplayName).ToList();
                     Progress("Items found", items.Count(i => seen.Contains(i.Id)), items.Count);
+                    RecordButton(controls, "Item sets", () => ShowRecords("sets"));
                     RecordBrowser(controls, list, items, i => i.DisplayName, i => seen.Contains(i.Id), "Found", i =>
                     {
                         bool found = seen.Contains(i.Id);
@@ -147,6 +150,12 @@ namespace Pachari.UI
                     });
                     break;
                 }
+                case "sets":
+                    DrawSetsPage(list, controls, Progress);
+                    break;
+                case "set":
+                    DrawSetPage(selectedSet, list, controls, heading, count, fill);
+                    break;
                 case "monster":
                     DrawMonsterPage(selectedEnemy, list, controls, heading, count, fill);
                     break;

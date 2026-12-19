@@ -22,6 +22,8 @@ namespace Pachari.Game
         public Achievements Achievements { get; private set; }
         /// <summary>Four steps by kills for every enemy; a finished area pays a little gold from its enemies.</summary>
         public MonsterBook Book { get; private set; }
+        /// <summary>Themes of items to find (all logs, a tier of armour): each finished set pays gold once.</summary>
+        public ItemSets ItemSets { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -57,6 +59,7 @@ namespace Pachari.Game
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
             Achievements = new Achievements(this, amount => AddGold(amount));
+            ItemSets = new ItemSets(this, database, amount => AddGold(amount));
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
@@ -100,6 +103,7 @@ namespace Pachari.Game
                 achievementClock = 0;
                 achievementsChecked = true;
                 Achievements.Check();
+                ItemSets.Check();
                 OpenTheHollowThrone();
             }
         }
@@ -177,6 +181,7 @@ namespace Pachari.Game
             Bounties.Restore(data, DateTime.Now);
             Companions.Restore(data);
             Achievements.Restore(data);
+            ItemSets.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -186,6 +191,7 @@ namespace Pachari.Game
             Bounties.Save(data);
             Companions.Save(data);
             Achievements.Save(data);
+            ItemSets.Save(data);
         }
     }
 }

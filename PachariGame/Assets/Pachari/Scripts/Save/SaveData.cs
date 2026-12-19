@@ -99,6 +99,7 @@ namespace Pachari.Save
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
+        public System.Collections.Generic.List<string> itemSetsDone = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
         public long bountyDay;

@@ -47,6 +47,7 @@ namespace Pachari.UI
             boardTabsBound = true;
             BindCompanions(session);
             BindAchievements(session);
+            BindItemSets(session);
         }
 
         private void UnbindContent()
@@ -57,6 +58,7 @@ namespace Pachari.UI
             currentSession.Bounties.AutoPaid -= OnBountiesPaid;
             UnbindCompanions();
             UnbindAchievements();
+            UnbindItemSets();
             boardTabsBound = false;
         }
 
