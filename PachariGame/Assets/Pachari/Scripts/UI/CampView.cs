@@ -222,8 +222,7 @@ namespace Pachari.UI
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
                 seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
                 seat.Name.style.color = CampSeats.Color(i);
-                seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f),
-                    seat.Data.pos[0] > layout.fire[0]);
+                seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
                 bool dressed = Pachari.Game.Wardrobe.Parse(member.Look).outfit != null;
                 if (dressed != seat.Dressed) { seat.Dressed = dressed; Arrange(); }
                 seat.Figure.ApplyLight(flicker.Intensity);

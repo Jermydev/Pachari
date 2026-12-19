@@ -78,7 +78,7 @@ namespace Pachari.UI
                 lookFigure.SetSprite(sprite, new Vector2(60, 10), true);
                 lookFigure.userData = sprite;
             }
-            lookFigure.SetLook(Wardrobe.LookText(outfit, dye), Color.white, false);
+            lookFigure.SetLook(Wardrobe.LookText(outfit, dye), Color.white, CampView.CharacterFor(style, LocalCampLevel(style)), false);
             lookFigure.ApplyLight(.5f);
             return lookFigure;
         }

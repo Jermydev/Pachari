@@ -27,7 +27,14 @@ namespace Pachari.Tests
             }
             Assert.AreEqual(24, Wardrobe.Items.Select(i => i.Id).Distinct().Count());
             foreach (var outfit in Wardrobe.Items.Where(i => !i.IsDye))
-                StringAssert.StartsWith("TEMP", LookArt.Outfit(outfit.Id).name, "drawn in code until there is real art");
+            {
+                var picture = LookArt.Outfit(outfit.Id);
+                Assert.IsNotNull(picture, outfit.Id + " has a painted picture in Resources/Pachari/Outfits");
+                Assert.AreEqual(512, picture.width, outfit.Id);
+                for (int character = 0; character < 12; character++)
+                    foreach (bool behind in new[] { false, true })
+                        Assert.Greater(LookArt.FitOf(outfit.Id, character, behind).Area.width, 0f, outfit.Id);
+            }
         }
 
         [Test]

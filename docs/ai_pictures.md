@@ -104,3 +104,8 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 - straw_hat.png
 - travel_cape.png
 - wool_scarf.png
+
+## Still placeholder, for the next batch
+
+- Fishing: fish, finds and chest icons from FishingContentGenerator (most are drawn placeholders).
+- Camp reaction words (CampChat / CampView) are text until there is art.
