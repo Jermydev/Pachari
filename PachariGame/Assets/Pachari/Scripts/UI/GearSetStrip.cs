@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Game;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>A button for every saved gear set and one to look after them. The combat, raid, dungeon and tower pages each have one.</summary>
+    public sealed class GearSetStrip
+    {
+        public VisualElement Root { get; } = new();
+        private readonly List<Button> buttons = new();
+        private readonly Button edit;
+        private readonly Action<GearSet> wear;
+        private GearSets sets;
+
+        public GearSetStrip(Action<GearSet> wear, Action openWindow)
+        {
+            this.wear = wear;
+            Root.AddToClassList("gear-sets");
+            for (int i = 0; i < GearSets.MostSets; i++)
+            {
+                int index = i;
+                buttons.Add(Add(new Button(() => { if (sets != null && index < sets.All.Count) this.wear(sets.All[index]); })));
+            }
+            edit = Add(new Button(openWindow) { name = "gear-sets-edit", tooltip = "Save what you wear as a set, or change your sets" });
+            edit.AddToClassList("gear-sets__edit");
+        }
+
+        private Button Add(Button button)
+        {
+            button.AddToClassList("button");
+            button.AddToClassList("gear-sets__button");
+            Root.Add(button);
+            return button;
+        }
+
+        public void Refresh(GearSets shown)
+        {
+            sets = shown;
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var set = shown != null && i < shown.All.Count ? shown.All[i] : null;
+                buttons[i].style.display = set != null ? DisplayStyle.Flex : DisplayStyle.None;
+                if (set == null) continue;
+                bool worn = shown.IsWorn(set);
+                buttons[i].text = set.Name;
+                buttons[i].tooltip = worn ? $"{CombatManager.StyleName(set.Style)} set. You wear it now." : $"{CombatManager.StyleName(set.Style)} set. Click to wear it.";
+                buttons[i].EnableInClassList("gear-sets__button--on", worn);
+            }
+            edit.text = shown == null || shown.All.Count == 0 ? "Save a gear set" : "Edit sets";
+        }
+    }
+}

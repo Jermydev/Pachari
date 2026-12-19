@@ -209,6 +209,8 @@ namespace Pachari.UI
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
+        /// <summary>The dungeon list is open in the encounter window.</summary>
+        public bool IsChoosingDungeon => encounterModal.style.display == DisplayStyle.Flex && dungeonView.style.display == DisplayStyle.Flex;
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {

@@ -114,6 +114,13 @@ namespace Pachari.UI
             BuildDungeons();
         }
 
+        /// <summary>Puts the saved gear sets under each choice of style: before a raid, before a dungeon and in the fight.</summary>
+        public void AddGearSets(Func<VisualElement> strip)
+        {
+            foreach (var styles in new[] { lobbyStyles, dungeonStyles, fightStyles })
+                styles.Root.parent.Insert(styles.Root.parent.IndexOf(styles.Root) + 1, strip());
+        }
+
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;

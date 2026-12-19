@@ -7935,3 +7935,20 @@
 .raid-wave__icon { width: 44px; height: 44px; margin-right: 10px; flex-shrink: 0; }
 .dungeon-extras { flex-direction: row; flex-shrink: 0; margin: 6px 0 8px 0; }
 .dungeon-extras__button { margin: 0 10px 0 0; padding: 6px 16px; font-size: 15px; }
+
+/* ===== Gear sets, search, shortcuts, titles (GearSetStrip, MainScreenController.GearSets, Search, Shortcuts, Titles) ===== */
+.gear-sets { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 6px; }
+.gear-sets__button { margin: 0 4px 4px 0; padding: 4px 8px; min-height: 26px; font-size: 13px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gear-sets__button--on { border-color: rgb(146, 208, 120); color: rgb(176, 232, 150); }
+.gear-sets__edit { background-color: rgba(0, 0, 0, 0); color: rgb(214, 186, 112); }
+.combat-loadout-panel > .gear-sets .gear-sets__button { width: 48%; margin: 0 1% 4px 1%; }
+.dungeon-extras > .gear-sets { margin: 0; flex-shrink: 1; align-items: center; }
+.records-panel.gear-window { height: auto; max-height: 90%; }
+.records-note.gear-window__note { white-space: normal; margin: 8px 6px 4px 6px; min-height: 38px; }
+.records-row.gear-window__row { flex-direction: column; align-items: stretch; }
+.gear-window__line { flex-direction: row; align-items: center; flex-shrink: 0; }
+.gear-window__name { width: 210px; margin: 0 10px 0 0; flex-shrink: 0; }
+.gear-window__name > .unity-base-text-field__input { padding: 4px 8px; min-height: 30px; font-size: 16px; background-color: rgb(16, 18, 23); border-color: rgb(75, 81, 95); color: rgb(240, 238, 221); }
+.gear-window__style { flex-grow: 1; }
+.gear-window__icon { width: 34px; height: 34px; margin: 5px 5px 0 0; background-color: rgb(24, 26, 31); }
+.gear-window__icon--gone { opacity: 0.35; }

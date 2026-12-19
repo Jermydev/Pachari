@@ -1,0 +1,186 @@
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>Saved gear sets: the buttons on the fighting pages (GearSetStrip) and the window to save, rename, replace and delete them.</summary>
+    public partial class MainScreenController
+    {
+        private readonly List<GearSetStrip> gearStrips = new();
+        private VisualElement gearWindow, gearWindowList;
+        private Label gearWindowNote;
+        private GearSet gearDeleteAsked;
+        private bool gearRenaming;
+        private bool IsGearWindowOpen => gearWindow != null;
+
+        private void SetupGearSets(VisualElement root)
+        {
+            gearStrips.Clear();
+            root.Query(className: "gear-sets").ToList().ForEach(old => old.RemoveFromHierarchy());
+            // In the combat screen under the worn gear, and beside the ways into a dungeon.
+            root.Q("combat-equipment-slots")?.parent.Add(NewGearStrip(fight: false));
+            raidView?.AddGearSets(() => NewGearStrip(fight: true));
+            towerView?.AddGearSets(() => NewGearStrip(fight: true));
+        }
+
+        private VisualElement NewGearStrip(bool fight)
+        {
+            var strip = new GearSetStrip(set => WearGearSet(set, fight), ShowGearSets);
+            gearStrips.Add(strip);
+            return strip.Root;
+        }
+
+        private void BindGearSets(GameSession session)
+        {
+            // The dungeon window is built by the combat panel, so its buttons are added once there is one.
+            if (combatPanel?.DungeonExtras is { } extras && extras.Q(className: "gear-sets") == null) extras.Add(NewGearStrip(fight: false));
+            session.GearSets.Changed += OnGearSetsChanged;
+            session.Equipment.Changed += OnGearWornChanged;
+            RefreshGearSets();
+        }
+
+        private void UnbindGearSets()
+        {
+            CloseGearSets();
+            if (currentSession == null) return;
+            currentSession.GearSets.Changed -= OnGearSetsChanged;
+            currentSession.Equipment.Changed -= OnGearWornChanged;
+        }
+
+        private void OnGearWornChanged(string owner) { if (owner is "melee" or "ranged" or "magic" or "defence" or "combat") RefreshGearSets(); }
+        private void OnGearSetsChanged() => RefreshGearSets();
+
+        private void RefreshGearSets()
+        {
+            foreach (var strip in gearStrips) strip.Refresh(currentSession?.GearSets);
+            if (IsGearWindowOpen && !gearRenaming) DrawGearSets();
+        }
+
+        /// <summary>One click: everything in the set goes on. <paramref name="fight"/>: also fight in its style (raids, dungeons together, the tower).</summary>
+        private void WearGearSet(GearSet set, bool fight)
+        {
+            if (currentSession == null || set == null) return;
+            HideEquipmentTooltip();
+            var report = currentSession.GearSets.Wear(set, fight);
+            if (gearWindowNote != null) gearWindowNote.text = report.Text;
+            else ShowNotice(report.Text, listed: !report.Complete);
+            if (fight) { raidView?.Refresh(); towerView?.Refresh(); return; }
+            // The combat page shows one style's gear: go to the one just put on.
+            if (IsGearWindowOpen || selected == null || !IsCombatSkill(selected.Id) || selected.Id == set.Style || (selected.Id == "defence" && set.Style == "melee")) return;
+            bool choosingDungeon = combatPanel != null && combatPanel.IsChoosingDungeon;
+            Select(database.Get(set.Style));
+            if (choosingDungeon) combatPanel.ShowDungeons();
+        }
+
+        private void CloseGearSets()
+        {
+            gearWindow?.RemoveFromHierarchy();
+            gearWindow = gearWindowList = null;
+            gearWindowNote = null;
+            gearDeleteAsked = null;
+        }
+
+        private void ShowGearSets()
+        {
+            CloseGearSets();
+            if (uiRoot == null || currentSession == null) return;
+            var shade = gearWindow = RecordElement(uiRoot, new VisualElement { name = "gear-sets-window", focusable = true }, "shade");
+            shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseGearSets(); });
+            var panel = RecordElement(shade, new VisualElement(), "panel");
+            panel.AddToClassList("gear-window");
+            var header = RecordElement(panel, new VisualElement(), "header");
+            RecordLabel(header, "Gear sets", "title");
+            RecordButton(header, "Close", CloseGearSets).name = "gear-sets-close";
+            gearWindowNote = RecordLabel(panel, "Save the gear you wear for a fighting style, with shield, rings, charm, ammo and potion. Put it on again with one click.", "note");
+            gearWindowNote.AddToClassList("gear-window__note");
+            gearWindowList = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
+            DrawGearSets();
+            shade.Focus();
+        }
+
+        private void DrawGearSets()
+        {
+            var sets = currentSession?.GearSets;
+            if (sets == null || gearWindowList == null) return;
+            HideEquipmentTooltip();
+            gearWindowList.Clear();
+            foreach (var set in sets.All) gearWindowList.Add(GearSetRow(sets, set));
+            if (sets.IsFull)
+            {
+                RecordLabel(gearWindowList, $"You have {GearSets.MostSets} sets. That is the most you can keep.", "empty");
+                return;
+            }
+            RecordLabel(gearWindowList, $"Save what you wear now as set {sets.All.Count + 1} of {GearSets.MostSets}", "section");
+            var row = RecordElement(gearWindowList, new VisualElement(), "row");
+            foreach (string style in RaidFighter.Styles)
+            {
+                string chosen = style;
+                RecordButton(row, $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} gear", () =>
+                {
+                    var saved = currentSession.GearSets.SaveNew(chosen);
+                    if (gearWindowNote != null)
+                        gearWindowNote.text = saved != null ? $"Saved as {saved.Name}. You can type another name." : $"You wear nothing for {CombatManager.StyleName(chosen)} yet.";
+                }).name = "gear-save-" + style;
+            }
+        }
+
+        private VisualElement GearSetRow(GearSets sets, GearSet set)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("records-row");
+            row.AddToClassList("gear-window__row");
+            var top = new VisualElement();
+            top.AddToClassList("gear-window__line");
+            row.Add(top);
+            var name = new TextField { value = set.Name, maxLength = GearSets.LongestName, tooltip = "Click to type another name" };
+            name.AddToClassList("gear-window__name");
+            name.RegisterCallback<FocusOutEvent>(_ =>
+            {
+                gearRenaming = true; // the rows stay: the click that left the box may be on one of their buttons
+                sets.Rename(set, name.value);
+                gearRenaming = false;
+                name.SetValueWithoutNotify(set.Name);
+            });
+            name.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode is KeyCode.Return or KeyCode.KeypadEnter) { e.StopPropagation(); gearWindow?.Focus(); } }, TrickleDown.TrickleDown);
+            top.Add(name);
+            RecordLabel(top, $"{ItemDefinition.ClassName(set.Style)} · {CombatManager.StyleName(set.Style)}", "note").AddToClassList("gear-window__style");
+            bool worn = sets.IsWorn(set);
+            var wear = RecordButton(top, worn ? "Worn" : "Wear", () => WearGearSet(set, false));
+            wear.SetEnabled(!worn);
+            var replace = RecordButton(top, "Replace", () =>
+            {
+                bool done = sets.Overwrite(set);
+                if (gearWindowNote != null) gearWindowNote.text = done ? $"{set.Name} now holds what you wear." : $"You wear nothing for {CombatManager.StyleName(set.Style)}.";
+            });
+            replace.tooltip = "Put what you wear now in this set instead";
+            replace.SetEnabled(!worn);
+            bool asked = gearDeleteAsked == set;
+            RecordButton(top, asked ? "Click again to delete" : "Delete", () =>
+            {
+                if (gearDeleteAsked == set) { gearDeleteAsked = null; sets.Delete(set); return; }
+                gearDeleteAsked = set;
+                DrawGearSets();
+            }).EnableInClassList("records-selected", asked);
+
+            var icons = new VisualElement();
+            icons.AddToClassList("gear-window__line");
+            row.Add(icons);
+            foreach (var piece in set.Pieces)
+            {
+                var item = database.FindItem(piece.itemId);
+                if (item == null) continue;
+                var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit };
+                icon.AddToClassList("gear-window__icon");
+                bool have = inventory.Count(item.Id) > 0 || equipment.GetItemId(piece.skillId, piece.slot) == item.Id;
+                icon.EnableInClassList("gear-window__icon--gone", !have);
+                RegisterItemTooltip(icon, item);
+                icons.Add(icon);
+            }
+            return row;
+        }
+    }
+}

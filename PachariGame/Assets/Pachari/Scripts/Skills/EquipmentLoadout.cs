@@ -150,6 +150,26 @@ namespace Pachari.Skills
             return true;
         }
 
+        /// <summary>
+        /// Changes several pieces at once ("" empties a slot). The caller has made sure that every piece is there and that
+        /// the bank has room for what comes off (see GearSets). Nothing can get lost on the way: the bank gets the difference.
+        /// </summary>
+        internal void Swap(IReadOnlyList<(string owner, EquipmentSlot slot, string itemId)> changes, Inventory inventory)
+        {
+            var toBank = new Dictionary<string, long>();
+            void Count(string id, int change) { if (!string.IsNullOrEmpty(id)) toBank[id] = (toBank.TryGetValue(id, out long now) ? now : 0) + change; }
+            foreach (var (owner, slot, itemId) in changes)
+            {
+                string key = Key(owner, slot);
+                // A potion, bait or ammo slot only names the stack to use.
+                if (slot != EquipmentSlot.Potion && slot != EquipmentSlot.Bait && slot != EquipmentSlot.Ammo) { Count(GetItemId(owner, slot), 1); Count(itemId, -1); }
+                if (string.IsNullOrEmpty(itemId)) equipped.Remove(key); else equipped[key] = itemId;
+            }
+            InvalidateBonuses();
+            foreach (var pair in toBank) if (pair.Value != 0) inventory.Set(pair.Key, inventory.Count(pair.Key) + pair.Value);
+            foreach (string owner in new HashSet<string>(System.Linq.Enumerable.Select(changes, c => c.owner))) Changed?.Invoke(owner);
+        }
+
         internal void DestroyEquipped(string owner, EquipmentSlot slot)
         {
             if (!equipped.Remove(Key(owner, slot))) return;

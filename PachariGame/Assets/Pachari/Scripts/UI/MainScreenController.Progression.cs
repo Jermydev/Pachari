@@ -50,6 +50,7 @@ namespace Pachari.UI
             BindCampTrade();
             BindRaids(session);
             BindTower(session);
+            BindGearSets(session);
             BindCampChat();
             skillEventUiTimer = 0f;
             RefreshSkillSurge();
@@ -66,6 +67,7 @@ namespace Pachari.UI
                 UnbindCampTrade();
                 UnbindRaids();
                 UnbindTower();
+                UnbindGearSets();
                 UnbindCampChat();
             }
             SetDisplay(skillMasteryModal, false);
