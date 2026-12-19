@@ -285,6 +285,8 @@ namespace Pachari.UI
             shown = -1;
         }
 
+        private float stillFor;
+
         private void TickSplash(float dt)
         {
             if (splashBox == null) return;
@@ -338,6 +340,10 @@ namespace Pachari.UI
         {
             time += dt;
             TickSplash(dt);
+
+            // "Background motion" off: everything behind the buttons stops, once it has been put in its place.
+            stillFor = Pachari.Game.GameSettings.BackgroundMotion ? 0f : stillFor + dt;
+            if (stillFor > 0.5f) return;
 
             // Fire glow: two noise rates for an uneven, living flicker.
             float flicker = Mathf.PerlinNoise(time * 2.3f, 0.3f) * 0.6f + Mathf.PerlinNoise(time * 9f, 4.1f) * 0.4f;
