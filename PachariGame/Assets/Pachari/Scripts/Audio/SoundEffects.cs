@@ -113,9 +113,12 @@ namespace Pachari.Audio
             if (Instance.hoverLimiter.TryPlay(Time.unscaledTime)) Instance.Play(Instance.ReadyCue(Cue.Hover), UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
+        internal const string WoodClick = "cue_wood";
+
+        /// <summary>An ordinary button: a soft knock on wood (cue_wood_1 to _3 in Resources/Sfx).</summary>
         public static void PlayUi()
         {
-            if (Instance != null) Instance.Play("ui", UiVolume, UiMuted || GameSettings.MasterMuted);
+            if (Instance != null) Instance.Play(Instance.takes.ContainsKey(WoodClick) ? WoodClick : "ui", UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
         // Static state survives entering Play Mode when domain reload is turned off.

@@ -21,7 +21,8 @@
 .game-fonts .slot__name, .game-fonts .slot__label, .game-fonts .profile-screen__eyebrow, .game-fonts .station-tab__name,
 .game-fonts .header__profile, .game-fonts .upgrade-heading, .game-fonts .quest-act-banner, .game-fonts .camp-sign__name,
 .game-fonts .content-toast__title, .game-fonts .event-card__title, .game-fonts .debug__title, .game-fonts .skill-mastery-row__title,
-.game-fonts .achievement-card__title, .game-fonts .pet-card__name, .game-fonts .merchant-offer__name, .game-fonts .town-tag {
+.game-fonts .achievement-card__title, .game-fonts .pet-card__name, .game-fonts .merchant-offer__name, .game-fonts .town-tag,
+.game-fonts .raid-card__name, .game-fonts .raid__heading, .game-fonts .party-seat__name, .game-fonts .party-call__title, .game-fonts .raid-fight__name, .game-fonts .raid-result__title, .game-fonts .camp-trade__title {
     -unity-font-definition: url("Fonts/Merriweather-Bold.asset");
     -unity-font-style: normal;
     letter-spacing: 0;
@@ -129,7 +130,7 @@
 }
 
 /* ===== Windows, drop-downs and cards ===== */
-.modal__panel, .records-panel, .sound-panel, .completion-panel, .notifications-panel, .debug-skills-panel, .header-more-menu, .goal-panel, .equipment-drawer {
+.modal__panel, .camp-trade__card, .records-panel, .sound-panel, .completion-panel, .notifications-panel, .debug-skills-panel, .header-more-menu, .goal-panel, .equipment-drawer {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -364,7 +365,7 @@
 
 /* ===== Boxes on a painted background: the same frame as the cards ===== */
 .quest-view .side-view__header, .shop-view .side-view__header, .quest-board-controls, .shop-categories, .shop-card, .upgrade-row, .fishing__table, .fishing-picker, .fishing-menu,
-.bank__header, .bank__item, .resource-change-bar, .skill-forecast, .detail__description, .skill-detail-scroll .detail__description, .fishing__hint, .fishing__about, .camp-trade, .farming-panel__hero {
+.bank__header, .bank__item, .resource-change-bar, .skill-forecast, .detail__description, .skill-detail-scroll .detail__description, .fishing__hint, .fishing__about, .farming-panel__hero {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -657,7 +658,7 @@
 /* ===== The skill menu in special cases ===== */
 /* What runs now: a gold edge, a gold name, and the plaque at full brightness. */
 .skill-list .skill-row--active { border-left-width: 3px; border-left-color: rgb(255, 206, 104); padding-left: 2px; -unity-background-image-tint-color: white; }
-/* Campmates tags stand before the level; three or four of them lie over the end of the XP bar, clear of the name. */
+/* Campmates tags stand before the level; more of them lie over the end of the XP bar, clear of the name. */
 .skill-row__camp { position: absolute; right: 38px; top: 4px; margin: 0; height: 15px; }
 .skill-row__camp--many { right: 0; top: auto; bottom: 1px; }
 .skill-list .skill-row--camp:hover .skill-row__percent { opacity: 0; }
@@ -698,6 +699,7 @@
 /* The work that is going on has a frame that glows. */
 .actions .action-card--active, .actions .action-card--active:hover {
     background-image: url("../Art/UI/nav_button_selected.png");
+    -unity-slice-type: sliced;
     -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
     -unity-slice-scale: 0.42px;
 }
@@ -742,7 +744,7 @@
 #tower-view .raid-supply, #tower-view .raid-gear { border-radius: 4px; background-color: rgba(18, 8, 4, 0.7); }
 
 /* ===== Fight: numbers that read well on the coloured health ===== */
-.combat-health-card__value { font-size: 17px; color: rgb(255, 250, 238); -unity-text-outline-width: 0; text-shadow: 1px 1px 2px rgb(16, 8, 4); }
+.combat-health-card__value, .raid-bar__value { font-size: 17px; color: rgb(255, 250, 238); -unity-text-outline-width: 0; text-shadow: 1px 1px 2px rgb(16, 8, 4); }
 .combat-loadout-panel > .gear-sets .gear-sets__button { width: auto; max-width: 98%; }
 .town--small .town__header { width: 240px; }
 .town--small .town__note { display: none; }
@@ -753,3 +755,100 @@
 .bank__tabs-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { flex-grow: 1; flex-shrink: 1; width: 100%; }
 .bank__tabs { flex-wrap: wrap; flex-shrink: 1; width: 100%; }
 .bank__tab { margin-top: 3px; }
+
+/* ===== The Party screen: wooden boards on the war table ===== */
+.party .raid__column, .party .raid-fight__top, .party .raid-result, .party .raid-dungeon, .party-seat, .party-own, .party-call, .party .raid-card, .combat-stage__block, .raid .raid__countdown, .party-trophies, .party-refusal {
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+}
+.party .raid__column, .party-own { padding: 14px 20px 16px 20px; }
+.party .raid__column--dungeons { padding: 14px; }
+.party .raid-fight__top { padding: 12px 20px 16px 20px; }
+.party .raid-result, .party-call {
+    background-image: url("../Art/UI/panel.png");
+    -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60;
+}
+.party-call { padding: 20px 22px; -unity-slice-scale: 0.4px; }
+.party .raid-result { -unity-slice-scale: 0.5px; }
+.party-header__title { font-size: 32px; color: rgb(250, 214, 132); }
+.party .raid__countdown, .party-trophies { padding: 5px 14px; -unity-slice-scale: 0.26px; }
+
+/* The bosses: a board each; the one that is looked at is lit. */
+.party .raid-card, .party .raid-card:hover { padding: 10px 16px; background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: rgb(206, 190, 176); -unity-slice-scale: 0.34px; }
+.party .raid-card:hover { -unity-background-image-tint-color: white; }
+.party .raid-card.raid-card--viewed, .party .raid-card.raid-card--viewed:hover, .party .raid-dungeon.raid-card--viewed, .party .raid-dungeon.raid-card--viewed:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/nav_button_selected.png");
+    -unity-slice-type: sliced;
+    -unity-background-image-tint-color: white;
+}
+.party .raid-dungeon, .party .raid-dungeon:hover, .party .raid-dungeon.raid-card--viewed, .party .raid-dungeon.raid-card--viewed:hover { padding: 5px 12px; margin-bottom: 4px; -unity-slice-scale: 0.22px; }
+.party .raid-gear, .party .raid-supply, .party .raid-wave, .party .raid-player, .bank__raid-gear > .raid-gear { border-radius: 4px; background-color: rgba(18, 8, 4, 0.66); }
+
+/* The tabs are the big buttons of this page. */
+.party-tab, .party-tab:hover {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/nav_button.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.4px;
+}
+.party-tab:hover { -unity-background-image-tint-color: rgb(255, 232, 190); }
+.party-tab--on, .party-tab--on:hover { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/nav_button_selected.png"); -unity-background-image-tint-color: white; }
+
+/* The seats: who is there sits on the board as at the fire; ready is a green edge, a free one is dark. */
+.party-seat { padding: 8px 12px 12px 12px; -unity-background-image-tint-color: rgb(206, 190, 176); }
+.party-seat--own { -unity-background-image-tint-color: white; }
+.party-seat.party-seat--ready { -unity-background-image-tint-color: rgb(176, 236, 140); }
+.party-seat--free { -unity-background-image-tint-color: rgb(120, 108, 100); }
+.party-seat .party-seat__icon { width: 124px; height: 112px; margin-bottom: 2px; flex-shrink: 1; }
+.party-seat__class { margin-top: 0; }
+.party-seat__state { margin-top: 3px; }
+
+/* Red on dark wood, and a red edge: this is a no. */
+.party-refusal { padding: 11px 20px; color: rgb(255, 132, 112); -unity-slice-scale: 0.3px; -unity-background-image-tint-color: rgb(255, 120, 100); }
+
+/* ===== Bars of health and barrier: the same track and fill as everywhere ===== */
+.combat-health-card__bar, .raid-bar {
+    padding: 0;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/bar_track.png");
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12;
+    -unity-slice-scale: 0.3px;
+}
+.raid-bar--small { height: 14px; border-width: 2px; }
+.combat-health-card__fill, .raid-bar__fill {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/UI/bar_fill.png");
+    -unity-background-image-tint-color: rgb(224, 66, 54);
+}
+.combat-health-card__fill--player, .raid-bar__fill--own { -unity-background-image-tint-color: rgb(92, 190, 74); }
+.combat-health-card__fill.barrier-fill, .raid-bar__fill.barrier-fill { border-left-width: 0; -unity-background-image-tint-color: rgb(84, 160, 246); }
+
+/* What keeps you alive stands on its own small board. */
+.combat-stage__block { padding: 7px 16px; font-size: 16px; color: rgb(246, 226, 180); -unity-slice-scale: 0.28px; }
+
+/* Choosing a style: the one in hand is lit, the best against this enemy is green. */
+.raid-styles__button.raid-styles__button--on { background-image: url("../Art/UI/button_hover.png"); color: rgb(255, 240, 200); }
+.raid-styles__button.raid-styles__button--weak { color: rgb(176, 240, 150); -unity-background-image-tint-color: rgb(160, 236, 130); }
+.raid__why { color: rgb(250, 214, 150); border-radius: 4px; background-color: rgba(18, 8, 4, 0.7); }
+.raid-supply__track { height: 12px; padding: 3px; overflow: hidden; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/bar_track.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.3px; }
+.raid-supply__fill { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/bar_fill.png"); -unity-background-image-tint-color: rgb(248, 180, 70); }
+
+/* Gear slots: both lines of an item's name fit, in the lettering for small text. */
+.combat-equipment-slot__name { top: 41px; }
+.combat-equipment-slot__item { top: 56px; height: 38px; }
+.game-fonts .combat-equipment-slot__item { -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); }
+.combat-scene__respawn { border-width: 1px; border-color: rgb(190, 136, 64); border-radius: 4px; color: rgb(250, 226, 176); background-color: rgba(26, 11, 6, 0.92); }
+.camp-trade__card { padding: 24px 28px; }
+.camp-trade__list { border-color: rgb(146, 98, 42); border-radius: 4px; background-color: rgba(18, 8, 4, 0.6); }
+.camp-trade__column--bank { flex-grow: 2; }

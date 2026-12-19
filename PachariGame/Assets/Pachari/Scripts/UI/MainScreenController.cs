@@ -1148,6 +1148,7 @@ namespace Pachari.UI
 
         private void ClearNavSelection()
         {
+            hoverBox?.Hide(); // it explained something on the page that closes now
             var archive = skillDetailHost.panel?.visualTree.Q("library-panel");
             if (archive != null) archive.style.display = DisplayStyle.None;
             CloseSkillEquipmentPicker();
@@ -1258,6 +1259,7 @@ namespace Pachari.UI
 
         private void Select(SkillDefinition skill)
         {
+            hoverBox?.Hide();
             CloseSkillMastery();
             ClearNavSelection();
             skillDetailHost.style.display = DisplayStyle.Flex;

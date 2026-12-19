@@ -51,6 +51,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheWoodenClickHasThreeSoftTakes()
+        {
+            float Peak(AudioClip clip) { var data = new float[clip.samples]; clip.GetData(data, 0); float most = 0; foreach (float v in data) most = Mathf.Max(most, Mathf.Abs(v)); return most; }
+            float before = Peak(Resources.Load<AudioClip>(SoundEffects.ClipFolder + "/ui_1"));
+            for (int i = 1; i <= 3; i++)
+            {
+                var clip = Resources.Load<AudioClip>($"{SoundEffects.ClipFolder}/{SoundEffects.WoodClick}_{i}");
+                Assert.IsNotNull(clip, "take " + i);
+                Assert.Less(clip.length, .2f, "a click is over before the next one");
+                Assert.Less(Peak(clip), before * .7f, "softer at its loudest than the sharp tick before it");
+                Assert.Greater(Peak(clip), .2f, "but heard");
+            }
+        }
+
+        [Test]
         public void ClipNamesMapToSkills()
         {
             Assert.AreEqual("mining", SoundEffects.SkillOf("mining_2"));

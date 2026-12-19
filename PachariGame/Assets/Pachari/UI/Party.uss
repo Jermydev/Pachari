@@ -98,7 +98,7 @@
 .party .raid-gear, .party .raid-supply, .party .raid-wave, .party .raid-player { background-color: rgb(42, 30, 23); }
 
 /* Pop-ups about items stay above the party, so they never cover the Ready button. */
-.item-toast-stack--party { right: 34px; bottom: 284px; }
+.item-toast-stack--party { right: 34px; bottom: 316px; }
 
 /* ===== The party along the bottom ===== */
 .party-bar { flex-direction: row; flex-shrink: 0; min-height: 236px; margin-top: 12px; }

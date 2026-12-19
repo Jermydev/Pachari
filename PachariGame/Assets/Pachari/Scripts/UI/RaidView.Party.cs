@@ -131,7 +131,8 @@ namespace Pachari.UI
                 string id = alone ? raids.LocalKey : members[i].Key.ToString();
                 bool own = id == raids.LocalKey;
                 var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
-                seat.Icon.image = database.Get(style)?.Icon;
+                // The same figure that sits at the camp fire for this class and level.
+                seat.Icon.image = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(style, level)}") ?? database.Get(style)?.Icon;
                 seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
                 seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
                 var (text, good) = stateOf(id);
