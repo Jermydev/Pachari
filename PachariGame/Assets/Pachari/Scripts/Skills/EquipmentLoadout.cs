@@ -123,13 +123,13 @@ namespace Pachari.Skills
         public bool TryEquip(string skillId, EquipmentSlot slot, ItemDefinition item, Inventory inventory, int skillLevel = 1)
         {
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
-            bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait;
+            bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait || slot == EquipmentSlot.Ammo;
             bool fits = item != null && (isPotionSelection ? item.HealingAmount > 0 : item.Fits(skillId, slot));
             if (!fits || skillLevel < item.RequiredSkillLevel || inventory == null || inventory.Count(item.Id) < 1) return false;
             string key = Key(skillId, slot);
             string old = GetItemId(skillId, slot);
             if (old == item.Id) return true;
-            // A potion or bait slot selects which stack to use; it doesn't take one from that stack.
+            // A potion, bait or ammo slot selects which stack to use; it doesn't take one from that stack.
             if (isStackSelection)
             {
                 equipped[key] = item.Id;
@@ -162,7 +162,7 @@ namespace Pachari.Skills
             string key = Key(skillId, slot);
             if (!equipped.TryGetValue(key, out var old)) return true;
             bool isPotionSelection = slot == EquipmentSlot.Potion && skillId == "combat";
-            bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait;
+            bool isStackSelection = isPotionSelection || slot == EquipmentSlot.Bait || slot == EquipmentSlot.Ammo;
             if (!isStackSelection && !inventory.AddSilently(old, 1)) return false;
             equipped.Remove(key);
             InvalidateBonuses();

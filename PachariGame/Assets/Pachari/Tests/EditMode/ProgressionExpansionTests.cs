@@ -165,11 +165,13 @@ namespace Pachari.Tests
         public void FarmingSurgeSpeedsUpPlantedCropsOnlyWhileItRuns()
         {
             var now = DateTime.UtcNow;
-            var session = Farmer(now, out var wheat);
-            Assert.IsTrue(session.Farming.TryPlant(0, "wheat", now), "planted before the surge");
+            var session = Farmer(now, out _);
+            var wheat = session.Farming.GetCrop("potato"); // an hour to grow: wheat now ripens inside a ten minute surge
+            session.Inventory.Add("potato_seed", 2);
+            Assert.IsTrue(session.Farming.TryPlant(0, "potato", now), "planted before the surge");
             long normal = session.Farming.GetPlot(0).growthDurationTicks;
             TripleSpeedSurge(session, 600f);
-            Assert.IsTrue(session.Farming.TryPlant(1, "wheat", now) == session.Farming.UnlockedPlotCount > 1);
+            Assert.IsTrue(session.Farming.TryPlant(1, "potato", now) == session.Farming.UnlockedPlotCount > 1);
             Assert.AreEqual(3d, session.CropGrowthRate, 0.001);
             var expected = session.TimeUntilRipe(0, now);
             Assert.AreEqual(wheat.GrowthHours * 3600 - 1200, expected.TotalSeconds, 1, "ten surge minutes are worth thirty");

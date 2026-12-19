@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silk Leggings
   rarity: 
   description: 
-  baseValue: 55
+  baseValue: 124
   icon: {fileID: 2800000, guid: 87fcec1df6b5d2c42903b340ade8536f, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2

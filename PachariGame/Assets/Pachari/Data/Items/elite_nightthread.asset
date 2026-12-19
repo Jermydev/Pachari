@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Nightthread
   rarity: 
   description: 
-  baseValue: 23400
+  baseValue: 53820
   icon: {fileID: 2800000, guid: 16500969ec364d6589423bc586156c48, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4

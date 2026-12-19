@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Voidweave Robe
   rarity: 
   description: 
-  baseValue: 110
+  baseValue: 975
   icon: {fileID: 2800000, guid: 127c7e02a539f2b43beb4f4289bd18ec, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

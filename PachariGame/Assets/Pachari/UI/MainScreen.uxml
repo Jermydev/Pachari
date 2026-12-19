@@ -77,11 +77,10 @@
                                 <ui:Label name="combat-stage-player-name" text="Wayfarer · Lv 1" class="combat-health-card__name" />
                                 <ui:VisualElement class="combat-health-card__bar combat-health-card__bar--player">
                                     <ui:VisualElement name="combat-stage-player-fill" class="combat-health-card__fill combat-health-card__fill--player" />
-                                    <ui:VisualElement name="combat-potion-threshold" class="combat-potion-threshold" picking-mode="Ignore">
-                                        <ui:Label name="combat-potion-caption" class="combat-potion-caption" picking-mode="Ignore" />
-                                    </ui:VisualElement>
+                                    <ui:VisualElement name="combat-potion-threshold" class="combat-potion-threshold" picking-mode="Ignore" />
                                     <ui:Label name="combat-stage-player-health" text="100 / 100 HP" class="combat-health-card__value" />
                                 </ui:VisualElement>
+                                <ui:Label name="combat-potion-caption" class="combat-potion-caption" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-health-card combat-health-card--enemy">
                                 <ui:Label name="combat-stage-enemy-name" text="No foe selected" class="combat-health-card__name" />
@@ -225,6 +224,11 @@
                     <ui:ScrollView mode="Horizontal" class="bank__tabs-scroll" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden">
                         <ui:VisualElement name="bank-tabs" class="bank__tabs" />
                     </ui:ScrollView>
+                    <!-- Find items by name and choose how the grid is ordered (the bank's own order never changes). -->
+                    <ui:VisualElement class="bank__tools">
+                        <ui:TextField name="bank-search" class="bank__search" tooltip="Type part of an item name" />
+                        <ui:DropdownField name="bank-sort" label="Sort" class="bank__sort" />
+                    </ui:VisualElement>
                     <!-- Scrolls only when the grid is taller than the room left (a phone); on a monitor it all fits. -->
                     <ui:ScrollView name="bank-scroll" class="bank__scroll" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden">
                         <ui:Label name="bank-tab-empty" text="No items in this tab yet." style="display: none;" />
@@ -240,7 +244,14 @@
                         <ui:VisualElement class="bank__item-actions">
                             <ui:Button name="bank-open-chest" text="Open one chest" class="button button--primary bank__use-food" style="display: none;" />
                             <ui:Button name="bank-use-food" text="Eat for buff" class="button bank__use-food" style="display: none;" />
-                            <ui:Button name="bank-sell" text="Sell all" class="button button--primary bank__sell-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="bank-sell-panel" class="bank__sell">
+                            <ui:Label text="Sell" class="bank__sell-title" />
+                            <ui:VisualElement name="bank-sell-choices" class="bank__sell-choices" />
+                            <ui:VisualElement class="bank__sell-typed">
+                                <ui:TextField name="bank-sell-amount" class="bank__sell-amount" tooltip="Type how many to sell" />
+                                <ui:Button name="bank-sell-typed" text="Sell typed amount" class="button bank__sell-button" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Carve Ashen Staff
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: woodworking.ashen_staff
-  displayName: Carve Ashen Staff
+  displayName: Carve Birch Staff
   skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
   requiredLevel: 10
   duration: 3
   xp: 15
-  item: {fileID: 11400000, guid: 2f57bc91dc1a403395ee8e8996f76b34, type: 2}
+  item: {fileID: 11400000, guid: 78ed62e5dffe4d2468e53bb884835fe0, type: 2}
   quantity: 1
   ingredients:
   - item: {fileID: 11400000, guid: a58288fe85af13742aeb2ffbbc121548, type: 2}
@@ -28,3 +28,11 @@ MonoBehaviour:
   category: Staves
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

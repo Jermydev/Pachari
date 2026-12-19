@@ -47,7 +47,8 @@ namespace Pachari.Game
 
             void Consider(ItemDefinition item, string source, int level)
             {
-                if (item == null || item.BaseValue <= 0 || exclusive.Contains(item.Id) ||
+                // Ammo is not gear (one per owner) and not a plain supply: the merchant leaves it to the fletcher.
+                if (item == null || item.IsAmmo || item.BaseValue <= 0 || exclusive.Contains(item.Id) ||
                     item.Id.StartsWith("elite_", StringComparison.Ordinal) || seen.Contains(item.Id)) return;
                 bool gear = item.IsEquipment;
                 string skill = gear ? item.EquipmentSkillId : source;

@@ -52,7 +52,19 @@ namespace Pachari.Skills
         // Authored enemy values are the level-one baseline for that creature. Higher-level
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.
         private float LevelScale => 1f + Mathf.Max(0, level - 1) * 0.02f;
-        public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt(maximumHealth * LevelScale + 26f + level * 0.6f));
+        // Enemies below level 15 have less health, ramping smoothly into the full numbers, so a new character can win
+        // its first fights. EarlyHealthFloor is how much of the full value an enemy of level 1 keeps.
+        public const int EaseUntilLevel = 15;
+        public const float EarlyHealthFloor = .5f;
+        /// <summary>0 for a level 1 enemy, 1 from level 15 up, smooth in between.</summary>
+        public float Maturity => Ease(0f);
+        private float Ease(float floor)
+        {
+            if (level >= EaseUntilLevel) return 1f;
+            float t = (level - 1) / (float)(EaseUntilLevel - 1);
+            return floor + (1f - floor) * t * t * (3f - 2f * t);
+        }
+        public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt((maximumHealth * LevelScale + 26f + level * 0.6f) * Ease(EarlyHealthFloor)));
         public int AttackDamage
         {
             get

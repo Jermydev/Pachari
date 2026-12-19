@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Boglight Wand
   rarity: 
   description: 
-  baseValue: 5700
+  baseValue: 13110
   icon: {fileID: 2800000, guid: 99636f6014fd4bfbbc986c1736664a14, type: 3}
   equipmentSkillId: magic
   equipmentSlot: 4

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hemp Shoes
   rarity: 
   description: 
-  baseValue: 42
+  baseValue: 55
   icon: {fileID: 2800000, guid: 5a1781921f1143a4d887365e46486d18, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

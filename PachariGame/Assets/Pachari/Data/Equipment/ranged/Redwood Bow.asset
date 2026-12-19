@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Redwood Bow
   rarity: 
   description: 
-  baseValue: 93
+  baseValue: 385
   icon: {fileID: 2800000, guid: 875243d965332114ba9e3fc31729fe5f, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 60
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 20
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

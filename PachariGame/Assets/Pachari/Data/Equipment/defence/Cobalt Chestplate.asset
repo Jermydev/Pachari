@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cobalt Chestplate
   rarity: 
   description: 
-  baseValue: 116
+  baseValue: 248
   icon: {fileID: 2800000, guid: dc30d43b20e125b4e8dd6f41acece86d, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 70
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 37
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

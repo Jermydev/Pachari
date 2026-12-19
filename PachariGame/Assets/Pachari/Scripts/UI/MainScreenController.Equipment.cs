@@ -143,6 +143,17 @@ namespace Pachari.UI
             element.RegisterCallback<MouseMoveEvent>(_ => Show());
         }
 
+        // Extra lines the item tooltip shows for one anchor, such as where a recipe's XP boost comes from.
+        private readonly Dictionary<VisualElement, string> tooltipNotes = new();
+
+        private void SetTooltipNote(VisualElement anchor, string note)
+        {
+            if (anchor == null) return;
+            if (string.IsNullOrEmpty(note)) tooltipNotes.Remove(anchor);
+            else tooltipNotes[anchor] = note;
+            if (tooltipNotes.Count > 200) foreach (var gone in tooltipNotes.Keys.Where(k => k.panel == null).ToList()) tooltipNotes.Remove(gone); // rebuilt cards leave old keys behind
+        }
+
         private void ShowEquipmentTooltip(ItemDefinition item, VisualElement anchor)
         {
             if (item == null || anchor == null || equipmentTooltip == null)
@@ -166,11 +177,13 @@ namespace Pachari.UI
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
                 AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Defence" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
+            if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
+            if (item.IsAmmo) AddEquipmentTooltipStat("Ammo damage", $"+{item.AmmoDamagePercent}%");
             if (item.CombatPower > 0) AddEquipmentTooltipStat("Combat power", $"+{item.CombatPower}");
             if (item.IsCrossbow)
             {
@@ -270,6 +283,8 @@ namespace Pachari.UI
                 lines.Add("Fishing rod: equip it in Fishing to fish every spot that needs this rod or an older one.");
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
+            else if (item.IsAmmo)
+                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it, one per shot, for {item.AmmoDamagePercent}% more damage. Without it the weapon still works at normal strength.");
             else if (item.IsCrossbow)
                 lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)
@@ -283,7 +298,7 @@ namespace Pachari.UI
                 lines.Add($"Use it for a {database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId} boost.");
             if (item.IsChest && item.Description.IndexOf("bank", StringComparison.OrdinalIgnoreCase) < 0) lines.Add("Open it in the bank.");
             bool isMaterial = database != null && database.Skills.Where(s => s != null).Any(s =>
-                s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.item == item)) ||
+                s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
             if (isMaterial) lines.Add("Material: used in the skills listed under Used in.");
             else if (!item.IsChest && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
@@ -455,6 +470,9 @@ namespace Pachari.UI
                 hoveredSlot = null;
                 HideEquipmentTooltip();
             }
+            // Beside the recipe panel, not on top of it, so Create and the ingredients stay visible.
+            bool recipePanelShown = craftingPanels != null && craftingPanels.resolvedStyle.display != DisplayStyle.None;
+            equipmentDrawer.style.right = recipePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
             equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
         }
@@ -545,6 +563,17 @@ namespace Pachari.UI
                 return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
             });
 
+            string equippedNow = equipment?.GetItemId(selected.Id, slot);
+            var worn = !string.IsNullOrEmpty(equippedNow) ? database.FindItem(equippedNow) : null;
+            skillEquipmentCaption.text = worn != null
+                ? $"Wearing {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes. Gear above your level is locked."
+                : "Nothing worn in this slot. Each choice shows what you gain. Gear above your level is locked.";
+            if (candidates.Count == 0)
+            {
+                var none = new Label(EquipmentCompare.EmptyText(PickerSlotName(slot), false, null));
+                none.AddToClassList("skill-equipment-empty");
+                skillEquipmentPickerItems.Add(none);
+            }
             string query = skillEquipmentSearch?.value?.Trim() ?? string.Empty;
             int level = playerSkills.GetLevel(selected.Id);
             int shown = 0;
@@ -566,8 +595,12 @@ namespace Pachari.UI
                     : $"Requires level {item.RequiredSkillLevel}";
                 var info = new Label($"{requirement} · {BonusText(item)}");
                 info.AddToClassList("skill-equipment-choice__info");
+                var change = new Label(item == worn ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(item)));
+                change.AddToClassList("skill-equipment-choice__change");
+                if (item != worn && EquipmentCompare.IsUpgrade(GearStats.Of(worn), GearStats.Of(item))) change.AddToClassList("skill-equipment-choice__change--up");
                 details.Add(name);
                 details.Add(info);
+                details.Add(change);
                 var count = new Label($"×{candidate.Count}");
                 count.AddToClassList("skill-equipment-choice__count");
                 choice.Add(icon);

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Linen Leggings
   rarity: 
   description: 
-  baseValue: 28
+  baseValue: 41
   icon: {fileID: 2800000, guid: ade1927a4aa112440913522c4e8aafd7, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2

@@ -171,7 +171,60 @@ namespace Pachari.Skills
             if (!list.Contains(item)) list.Add(item);
         }
 
-        public void ClearIndex() { skillsById = null; actionsById = null; sourceActionsByItemId = null; itemsById = null; equipmentBySkill = null; }
+        private Dictionary<int, List<Items.ItemDefinition>> fishByTier;
+
+        /// <summary>The raw fish of a fillet tier (1 common, 2 fine, 3 prized), cheapest first: the order a recipe uses them in.</summary>
+        public IReadOnlyList<Items.ItemDefinition> FishOfTier(int tier)
+        {
+            BuildIndex();
+            if (fishByTier == null)
+            {
+                fishByTier = new Dictionary<int, List<Items.ItemDefinition>>();
+                foreach (var item in itemsById.Values.OrderBy(i => i.BaseValue).ThenBy(i => i.Id, System.StringComparer.Ordinal))
+                {
+                    if (item.FilletTier <= 0) continue;
+                    if (!fishByTier.TryGetValue(item.FilletTier, out var list)) fishByTier[item.FilletTier] = list = new List<Items.ItemDefinition>();
+                    list.Add(item);
+                }
+            }
+            return fishByTier.TryGetValue(tier, out var found) ? found : System.Array.Empty<Items.ItemDefinition>();
+        }
+
+        /// <summary>How much of an ingredient the bank holds: for "any fish", all the fish of that tier together.</summary>
+        public long Count(Items.Inventory inventory, RecipeIngredient need)
+        {
+            if (need.item == null) return 0;
+            if (need.fishTier <= 0) return inventory.Count(need.item.Id);
+            long total = 0;
+            foreach (var fish in FishOfTier(need.fishTier)) total += inventory.Count(fish.Id);
+            return total;
+        }
+
+        /// <summary>
+        /// Takes <paramref name="amount"/> of an ingredient out of the bank (the cheapest fish first for "any fish") and
+        /// reports each item taken. Returns false and takes nothing if the bank holds too few.
+        /// </summary>
+        public bool TryTake(Items.Inventory inventory, RecipeIngredient need, long amount, System.Action<string, long> taken = null)
+        {
+            if (need.item == null || amount <= 0 || Count(inventory, need) < amount) return false;
+            if (need.fishTier <= 0)
+            {
+                if (!inventory.TryRemove(need.item.Id, amount)) return false;
+                taken?.Invoke(need.item.Id, amount);
+                return true;
+            }
+            foreach (var fish in FishOfTier(need.fishTier))
+            {
+                long take = System.Math.Min(amount, inventory.Count(fish.Id));
+                if (take <= 0 || !inventory.TryRemove(fish.Id, take)) continue;
+                taken?.Invoke(fish.Id, take);
+                amount -= take;
+                if (amount == 0) break;
+            }
+            return amount == 0;
+        }
+
+        public void ClearIndex() { fishByTier = null; skillsById = null; actionsById = null; sourceActionsByItemId = null; itemsById = null; equipmentBySkill = null; }
         private void OnEnable() => ClearIndex();
 #if UNITY_EDITOR
         private void OnValidate() => ClearIndex();

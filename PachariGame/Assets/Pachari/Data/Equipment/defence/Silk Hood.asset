@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silk Hood
   rarity: 
   description: 
-  baseValue: 53
+  baseValue: 83
   icon: {fileID: 2800000, guid: acc666eea41328548bb74ec2e1c8e86a, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

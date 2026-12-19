@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bloodstone Leggings
   rarity: 
   description: 
-  baseValue: 104
+  baseValue: 172
   icon: {fileID: 2800000, guid: bc16dbe193e1aef45812614f3a52b280, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 60
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 33
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

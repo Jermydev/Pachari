@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Silk Shoes
   rarity: 
   description: 
-  baseValue: 53
+  baseValue: 83
   icon: {fileID: 2800000, guid: 90bc0ad9ec786134ebb4e8c913f0c3d1, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

@@ -336,7 +336,7 @@ namespace Pachari.UI
                     infoPips[i].EnableInClassList("town-info__pip--filled", i < level);
             if (infoState != null)
             {
-                infoState.text = $"{TownCatalog.LevelName(level)}: {TownCatalog.LevelDescription(level)}";
+                infoState.text = TownCatalog.StateText(building, level);
                 infoState.EnableInClassList("town-info__state--destroyed", level == 0);
             }
             if (infoNext != null)

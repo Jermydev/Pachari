@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Worldheart Bolt Heads
   rarity: 
   description: 
-  baseValue: 9
+  baseValue: 4
   icon: {fileID: 2800000, guid: 2d9d4285c559f864f8b411dd1dc4a4b5, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0

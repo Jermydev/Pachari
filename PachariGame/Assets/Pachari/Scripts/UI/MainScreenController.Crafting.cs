@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace Pachari.UI
             craftingOutputs = root.Q("crafting-outputs");
             craftingSelectedIcon = root.Q<Image>("crafting-selected-icon");
             RegisterItemTooltip(craftingSelectedIcon, () => craftingSelectedItem);
+            RegisterItemTooltip(craftingSelectedSummary, () => craftingSelectedItem);
             craftingSelectedName = root.Q<Label>("crafting-selected-name");
             craftingSelectedSummary = root.Q<Label>("crafting-selected-summary");
             craftingSelectedStatus = root.Q<Label>("crafting-selected-status");
@@ -363,6 +365,8 @@ namespace Pachari.UI
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
             craftingSelectedSummary.text = summary;
+            craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.Xp, runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
+            SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.Xp ? currentSession?.XpBonusSources(action.Skill.Id) : null));
 
             craftingInputs.Clear();
             if (action.Ingredients.Count == 0) AddCraftingNote(craftingInputs, "No materials required.");
@@ -370,7 +374,7 @@ namespace Pachari.UI
                 foreach (var ingredient in action.Ingredients)
                     if (ingredient.item != null)
                         AddCraftingItemRow(craftingInputs, ingredient.item, ingredient.quantity,
-                            inventory.Count(ingredient.item.Id), true);
+                            database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id), true, ingredient.fishTier);
 
             craftingOutputs.Clear();
             if (primaryOutput != null)
@@ -399,7 +403,7 @@ namespace Pachari.UI
             UpdateCraftingProgress();
         }
 
-        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input)
+        private void AddCraftingItemRow(VisualElement container, ItemDefinition item, int quantity, long owned, bool input, int fishTier = 0)
         {
             var row = new VisualElement();
             row.AddToClassList("crafting-item-row");
@@ -409,7 +413,7 @@ namespace Pachari.UI
             icon.AddToClassList("crafting-item-row__icon");
             var details = new VisualElement();
             details.AddToClassList("crafting-item-row__details");
-            var name = new Label(item.DisplayName);
+            var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : item.DisplayName);
             name.AddToClassList("crafting-item-row__name");
             var quantityText = input ? $"Required: {quantity:N0} · You have: {owned:N0}" : $"Per action: {quantity:N0} · You have: {owned:N0}";
             var amount = new Label(quantityText);

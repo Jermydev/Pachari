@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Voidweave Shoes
   rarity: 
   description: 
-  baseValue: 106
+  baseValue: 488
   icon: {fileID: 2800000, guid: b13ea163e37a7a24f9b2272cb0802287, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

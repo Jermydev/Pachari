@@ -11,8 +11,20 @@ namespace Pachari.Skills
     {
         public ItemDefinition item;
         [Min(1)] public int quantity;
+        [Tooltip("0: exactly this item. 1 to 3: any raw fish of that fillet tier will do (common, fine, prized), and item is only the one shown.")]
+        [Range(0, 3)] public int fishTier;
 
-        public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; }
+        public RecipeIngredient(ItemDefinition item, int quantity) { this.item = item; this.quantity = quantity; fishTier = 0; }
+        /// <summary>An ingredient that accepts any raw fish of a fillet tier; <paramref name="shown"/> is the fish drawn on the card.</summary>
+        public RecipeIngredient(ItemDefinition shown, int quantity, int fishTier) { item = shown; this.quantity = quantity; this.fishTier = fishTier; }
+
+        public bool IsAnyFish => fishTier > 0;
+        /// <summary>True if this item can pay for the ingredient.</summary>
+        public bool Accepts(ItemDefinition other) => other != null && (other == item || (fishTier > 0 && other.FilletTier == fishTier));
+        public static string TierName(int tier) => tier switch { 1 => "common", 2 => "fine", _ => "prized" };
+        /// <summary>"Raw Trout", or "Any common fish" for an ingredient that takes any fish of a tier.</summary>
+        public string DisplayName => item == null ? "" : fishTier > 0
+            ? PachariLocalization.Get($"recipe.any_fish.{fishTier}", $"Any {TierName(fishTier)} fish") : item.DisplayName;
     }
 
     /// <summary>An item a completion may also find, such as a worm turned up while picking herbs.</summary>
@@ -55,6 +67,8 @@ namespace Pachari.Skills
         [Tooltip("Optional second skill trained by this action, such as Defence in a battle.")]
         [SerializeField] private SkillDefinition secondaryXpSkill;
         [SerializeField, Min(0)] private int secondaryXp;
+        [Tooltip("Extra XP in percent on top of the curve. Cooking dishes that need a farmed crop pay more, as the reward for farming.")]
+        [SerializeField, Range(0, 100)] private int xpBonusPercent;
         [Tooltip("Optional tab in the skill's action list, such as Health Potions. When a skill's actions use more than one, the list shows a tab per category.")]
         [SerializeField] private string category;
         [Tooltip("Tool tier needed in the skill's Tool slot (fishing rods); 0 needs no tool.")]
@@ -89,19 +103,54 @@ namespace Pachari.Skills
         {
             get
             {
-                if (xp <= 0 || skill == null || skill.Group != SkillGroup.Crafting || requiredLevel <= 30)
-                    return xp;
-                // Keep early recipes intact. Reward components as well as finished goods.
-                double effort = 0;
-                foreach (var input in Ingredients) effort += input.quantity;
-                double weight = 1 + Math.Min(12, effort - 1) * .18;
-                double curve = 1.25 * (Math.Pow(1.14, requiredLevel - 30) - 1);
-                // Finishing work pays up to 30% more at the top of the forge.
-                if (skill.Id == "smithing" && requiredLevel > 84)
-                    curve *= 1 + (requiredLevel - 84) * .02;
-                return xp + (int)Math.Round(curve * weight);
+                int total = CurveXp();
+                return xpBonusPercent > 0 ? (int)Math.Round(total * (100 + xpBonusPercent) / 100.0) : total;
             }
         }
+
+        private int CurveXp()
+        {
+            if (xp <= 0 || skill == null || skill.Group != SkillGroup.Crafting)
+                return xp;
+            var tuning = CurveFor(skill.Id);
+            // A skill can pay a share of each recipe's own XP (Cooking does), at every level.
+            int own = tuning.ownShare >= 1 ? xp : Math.Max(1, (int)Math.Round(xp * tuning.ownShare));
+            // Keep early recipes intact. Reward components as well as finished goods.
+            if (requiredLevel <= 30) return own;
+            double effort = 0;
+            foreach (var input in Ingredients) effort += input.quantity;
+            double weight = 1 + Math.Min(12, effort - 1) * tuning.perInput;
+            double curve = tuning.amplitude * (Math.Pow(tuning.growth, requiredLevel - 30) - 1);
+            // Finishing work pays up to 30% more at the top of the forge.
+            if (skill.Id == "smithing" && requiredLevel > 84)
+                curve *= 1 + (requiredLevel - 84) * .02;
+            return own + (int)Math.Round(curve * weight);
+        }
+
+        // How fast each crafting skill's XP grows above level 30. The ingredients take time to gather
+        // too, so these are tuned so each of these skills takes about 60 days of nonstop play to reach 99
+        // (BalanceTests keeps that true). A recipe's XP is its own XP plus
+        //   amplitude * (growth ^ (level - 30) - 1) * (1 + perInput * (ingredients - 1)).
+        // perInput makes a recipe that eats more ingredients pay more, as it takes longer to supply.
+        private readonly struct CraftCurve
+        {
+            public readonly double amplitude, growth, perInput, ownShare;
+            public CraftCurve(double amplitude, double growth, double perInput, double ownShare = 1)
+            { this.amplitude = amplitude; this.growth = growth; this.perInput = perInput; this.ownShare = ownShare; }
+        }
+        private static readonly CraftCurve DefaultCurve = new(1.25, 1.14, .18);
+        private static CraftCurve CurveFor(string skillId) => skillId switch
+        {
+            "alchemy"        => new CraftCurve(2.7, 1.13, .3),
+            "leatherworking" => new CraftCurve(2.3, 1.135, .5),
+            "smithing"       => new CraftCurve(11.8, 1.115, .3),
+            "weaving"        => new CraftCurve(2.7, 1.15, .5),
+            "woodworking"    => new CraftCurve(11, 1.105, .5),
+            // Cooking pays 70% of each recipe's own XP so the first 40 levels last a couple of days, then climbs steeply.
+            // Dishes with a farmed crop are left out of the 60 days (BalanceTests): they pay 20% more on top.
+            "cooking"        => new CraftCurve(8.4, 1.13, .5, .7),
+            _ => DefaultCurve
+        };
         public ItemDefinition Item => item;
         public int Quantity => quantity;
         private static readonly RecipeIngredient[] NoIngredients = Array.Empty<RecipeIngredient>();
@@ -150,6 +199,7 @@ namespace Pachari.Skills
         }
 
         public void EditorSetCategory(string newCategory) => category = newCategory ?? "";
+        public void EditorSetXpBonusPercent(int percent) => xpBonusPercent = Mathf.Clamp(percent, 0, 100);
         public void EditorSetRequiredToolTier(int tier) => requiredToolTier = Mathf.Max(0, tier);
         public void EditorSetCatchesFromTool(bool value) => catchesFromTool = value;
         public void EditorSetArea(IEnumerable<RodCatchTable> tables, string scene, string description, int suitedTier = 0,

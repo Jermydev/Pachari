@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deer Leather Hood
   rarity: 
   description: 
-  baseValue: 53
+  baseValue: 21
   icon: {fileID: 2800000, guid: 6d559229e3df9ec4bb243e5a10f524a2, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 30
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 12
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Worldheart Chestplate
   rarity: 
   description: 
-  baseValue: 176
+  baseValue: 340
   icon: {fileID: 2800000, guid: c050a1200df82544586392a61a900f61, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

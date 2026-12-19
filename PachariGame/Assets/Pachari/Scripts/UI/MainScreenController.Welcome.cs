@@ -19,8 +19,8 @@ namespace Pachari.UI
         private void ShowWelcome(GameSession session, OfflineReport report)
         {
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
-            welcomeBody.text = StopSummary(report);
-            welcomeBody.EnableInClassList("welcome__stop--warn",
+            welcomeBody.text = report.Fight != null ? FightSummary(report) : StopSummary(report);
+            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting :
                 report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning);
 
             // The summary lives in a box under the stop line, rebuilt each time.
@@ -39,8 +39,8 @@ namespace Pachari.UI
             var timesRow = welcomeBody.parent.Q("welcome-times");
             timesRow.Clear();
             timesRow.Add(WelcomeStat("AWAY", FormatDuration(report.TimeAway)));
-            var active = WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : "ACTIVE",
-                report.Action != null ? FormatDuration(report.TimeActive) : "—");
+            var active = WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : report.Fight != null ? "FIGHTING" : "ACTIVE",
+                report.Action != null ? FormatDuration(report.TimeActive) : report.Fight != null ? FormatDuration(TimeSpan.FromSeconds(report.Fight.SecondsFought)) : "—");
             active.AddToClassList("welcome__stat--last");
             timesRow.Add(active);
 
@@ -69,6 +69,7 @@ namespace Pachari.UI
                         details.Add(WelcomeLine($"+{report.SecondaryXpGained:N0} {report.Action.SecondaryXpSkill.DisplayName} XP", "welcome__xp"));
                 }
             }
+            if (report.Fight != null) AddFightDetails(details, report.Fight);
             if (report.Harvests.Count > 0)
             {
                 details.Add(WelcomeLine("FARM HARVESTS", "welcome__heading"));
@@ -110,6 +111,56 @@ namespace Pachari.UI
                     return report.WasCapped
                         ? $"{verb} ran for the full {OfflineProgress.MaxOfflineHours:0} hours and is still going."
                         : $"{verb} ran the whole time and is still going.";
+            }
+        }
+
+        /// <summary>One sentence on the fight that carried on while away and why it ended.</summary>
+        private string FightSummary(OfflineReport report)
+        {
+            var fight = report.Fight;
+            string ran = FormatDuration(TimeSpan.FromSeconds(fight.SecondsFought));
+            switch (fight.Stop)
+            {
+                case CombatAwayStop.Defeated:
+                    return $"You were defeated by {fight.EnemyName} after {ran}. Nothing was lost. Open Combat to fight on.";
+                case CombatAwayStop.BankFull:
+                    return $"Your bank filled up after {ran}. Make room, then open Combat to carry on.";
+                case CombatAwayStop.DungeonCleared:
+                    return $"{fight.Location} was cleared after {ran}. Dungeons are not repeated while you are away.";
+                case CombatAwayStop.Stopped:
+                    return $"The fight stopped after {ran}. Check your weapon in Combat.";
+                default:
+                    return report.WasCapped
+                        ? $"You fought for the full {OfflineProgress.MaxOfflineHours:0} hours and are still at it."
+                        : "You fought the whole time and are still at it.";
+            }
+        }
+
+        private void AddFightDetails(VisualElement details, CombatAwayReport fight)
+        {
+            string style = CombatManager.StyleName(fight.Style);
+            details.Add(WelcomeLine($"{fight.Location}  ·  {fight.Kills:N0} defeated", "welcome__action"));
+            if (fight.StyleXp > 0 || fight.DefenceXp > 0 || fight.Gold > 0)
+            {
+                details.Add(WelcomeLine("REWARDS", "welcome__heading"));
+                string xp = $"+{fight.StyleXp:N0} {style} XP";
+                if (fight.StyleLevelAfter > fight.StyleLevelBefore) xp += $"   ·   level {fight.StyleLevelBefore} → {fight.StyleLevelAfter}!";
+                if (fight.StyleXp > 0) details.Add(WelcomeLine(xp, "welcome__xp"));
+                if (fight.DefenceXp > 0) details.Add(WelcomeLine($"+{fight.DefenceXp:N0} Defence XP", "welcome__xp"));
+                if (fight.Gold > 0) details.Add(WelcomeLine($"+{fight.Gold:N0} gold", "welcome__xp"));
+            }
+            if (fight.Loot.Count > 0)
+            {
+                details.Add(WelcomeLine("LOOT", "welcome__heading"));
+                foreach (var (item, quantity) in fight.Loot) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
+            }
+            bool potions = fight.PotionsUsed.item != null && fight.PotionsUsed.quantity > 0;
+            bool ammo = fight.AmmoUsed.item != null && fight.AmmoUsed.quantity > 0;
+            if (potions || ammo)
+            {
+                details.Add(WelcomeLine("USED", "welcome__heading"));
+                if (potions) details.Add(WelcomeItem(fight.PotionsUsed.item, $"−{fight.PotionsUsed.quantity:N0}", true));
+                if (ammo) details.Add(WelcomeItem(fight.AmmoUsed.item, $"−{fight.AmmoUsed.quantity:N0}", true));
             }
         }
 

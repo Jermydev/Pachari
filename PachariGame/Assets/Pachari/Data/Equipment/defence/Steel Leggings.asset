@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Steel Leggings
   rarity: 
   description: 
-  baseValue: 56
+  baseValue: 103
   icon: {fileID: 2800000, guid: da14e392cb845d744ac1dee3d0d8561d, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 30
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 17
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

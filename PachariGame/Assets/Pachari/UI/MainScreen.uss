@@ -7120,6 +7120,184 @@
 #library-search { margin-left: 12px; margin-right: 12px; }
 #library-search .unity-text-field__input { background-color: rgb(31, 38, 45); color: rgb(247, 226, 182); padding: 5px; }
 
+/* Bank: search and sort row, and the choice of how many to sell ------------------------------ */
+.bank__tools { flex-direction: row; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+.bank__search { width: 320px; margin: 0 20px 0 0; }
+.bank__search > .unity-base-text-field__input {
+    padding: 4px 10px; min-height: 30px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.bank__sort { width: 280px; margin: 0; }
+.bank__sort > .unity-base-field__label { min-width: 44px; width: 44px; color: rgb(183, 187, 178); -unity-text-align: middle-left; }
+.bank__sort > .unity-base-field__input {
+    background-color: rgb(27, 32, 39); border-color: rgb(81, 91, 93); border-width: 1px; border-radius: 3px; min-height: 30px;
+}
+.bank__sort .unity-base-popup-field__text { color: rgb(224, 219, 202); }
+.bank__sort .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(214, 186, 112); }
+.bank__sell { margin-top: 6px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.bank__sell-title { font-size: 15px; color: rgb(190, 158, 98); -unity-font-style: bold; margin: 14px 12px 0 0; }
+.bank__sell-choices { flex-direction: row; flex-wrap: wrap; flex-shrink: 1; }
+.bank__sell-typed { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.bank__sell-amount { width: 130px; margin: 6px 8px 0 0; }
+.bank__sell-amount > .unity-base-text-field__input {
+    padding: 4px 8px; min-height: 30px;
+    background-color: rgb(11, 15, 16); border-color: rgb(78, 83, 72); color: rgb(236, 228, 205);
+}
+.bank__sell-button { margin: 6px 8px 0 0; align-self: auto; }
+
+/* Settings panel: fully solid so nothing from the screen behind shows through, and the audio
+   labels are wide enough for "UI sounds" to sit clear of its slider. */
+.sound-panel {
+    background-color: rgb(20, 22, 28);
+    border-color: rgb(214, 186, 112);
+    border-width: 1px;
+}
+.settings-panel__scroll { background-color: rgb(20, 22, 28); }
+.sound-panel__label { width: 92px; flex-shrink: 0; white-space: nowrap; }
+.sound-panel__volume { min-width: 60px; }
+
+/* Combat health bar: the potion marker is a short gold tick on the bar's lower edge, so it never
+   crosses the HP numbers in the middle, and its caption sits under the bar instead of inside it. */
+.combat-potion-threshold {
+    top: auto;
+    bottom: 0;
+    height: 8px;
+    width: 3px;
+    background-color: rgb(255, 208, 111);
+    border-top-left-radius: 1px;
+    border-top-right-radius: 1px;
+}
+.combat-potion-caption {
+    position: relative;
+    left: 0;
+    top: 0;
+    bottom: auto;
+    margin-top: 4px;
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    color: rgb(255, 222, 150);
+    -unity-text-outline-width: 0;
+}
+
+/* The survival and pace line in the arena: larger and on a darker strip, so it reads over the scene. */
+.combat-scene__pace {
+    left: 6%;
+    right: 6%;
+    padding: 6px 12px;
+    background-color: rgba(8, 12, 15, 0.86);
+    border-left-width: 3px;
+    border-left-color: rgb(214, 186, 112);
+    color: rgb(246, 238, 214);
+    font-size: 15px;
+}
+.combat-scene__message { font-size: 13px; background-color: rgba(8, 12, 15, 0.78); }
+
+/* Item pop-ups on the shop and quest screens sit in the header's free space, clear of Buy and Accept buttons. */
+.item-toast-stack--header {
+    top: 8px;
+    bottom: auto;
+    right: auto;
+    left: 596px;
+    width: 282px;
+}
+
+/* Library recipes: each ingredient and result is a button that opens that entry. */
+.archives-recipe { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.archives-recipe__sign { color: rgb(190, 158, 98); font-size: 15px; margin: 0 6px; -unity-font-style: bold; }
+.archives-chip {
+    margin: 2px 0; padding: 3px 9px; min-height: 26px;
+    background-color: rgb(44, 54, 56); border-color: rgb(120, 104, 62); border-width: 1px; border-radius: 3px;
+    color: rgb(247, 226, 182);
+}
+.archives-chip:hover { background-color: rgb(67, 82, 72); border-color: rgb(214, 186, 112); }
+.archives-chip--here { background-color: rgb(30, 36, 40); border-color: rgb(70, 74, 70); color: rgb(160, 160, 148); }
+
+/* The same slim brass scrollbar in the pop-up windows (mastery, encounters, pickers), which sit outside the main screen. */
+/* Scrollbars: a slim dark track with a brass thumb, no arrow buttons, to match the panels. */
+.root .unity-scroller--vertical {
+    width: 10px;
+    min-width: 10px;
+    margin: 4px 2px 4px 0;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.root .unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+.root .unity-scroller--vertical > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.root .unity-scroller--vertical .unity-base-slider__input {
+    margin: 0;
+}
+.root .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 2px;
+    width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.root .unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+.root .unity-scroller--horizontal {
+    height: 10px;
+    min-height: 10px;
+    margin: 2px 4px 0 4px;
+    border-width: 0;
+    border-radius: 5px;
+    background-color: rgba(8, 10, 13, 0.55);
+}
+.root .unity-scroller--horizontal > .unity-repeat-button {
+    display: none;
+}
+.root .unity-scroller--horizontal > .unity-scroller__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.root .unity-scroller--horizontal .unity-base-slider__input {
+    margin: 0;
+}
+.root .unity-scroller--horizontal .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger {
+    top: 2px;
+    height: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(120, 104, 70);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger:hover {
+    background-color: rgb(214, 186, 112);
+}
+.root .unity-scroller--horizontal .unity-base-slider__dragger-border {
+    display: none;
+}
+
+/* Mastery window: the list takes the whole height left in the window instead of stopping at 58%. */
+.skill-mastery-modal__panel { height: 82%; }
+.skill-mastery-modal__list { max-height: none; flex-shrink: 1; min-height: 0; }
+.skill-mastery-modal__status { flex-shrink: 0; }
+
+/* Equipment pickers: the change a choice makes against what is worn now. */
+.skill-equipment-choice__change,
+.combat-equipment-choice__change { font-size: 12px; margin-top: 2px; color: rgb(214, 186, 112); white-space: normal; }
+.skill-equipment-choice__change--up,
+.combat-equipment-choice__change--up { color: rgb(126, 214, 130); }
+.skill-equipment-empty { color: rgb(236, 226, 198); font-size: 14px; white-space: normal; padding: 14px 10px; }
 /* Encounter requirements and town interiors */
 .combat-area-choice--locked:disabled { opacity: 1; color: rgb(178,175,171); background-color: rgb(27,26,29); min-height: 68px; }
 .dungeon-card--locked { background-color: rgb(33,33,37); border-color: rgb(67,64,64); }

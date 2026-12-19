@@ -1,0 +1,541 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>Checks the combat rebalance against the real game data: style levels, the first fight,
+    /// weapon strength, ammo and dungeon drops.</summary>
+    public class CombatRebalanceTests
+    {
+        /// <summary>A new character with every region and dungeon already unlocked, so a test can fight anywhere its level allows.</summary>
+        private GameSession Unlocked(string name)
+        {
+            var data = GameSession.CreateNew(0, name, System.DateTime.UtcNow, database).ToSaveData(System.DateTime.UtcNow);
+            foreach (var id in database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id).Concat(database.Dungeons.Select(d => d.Id)).Append("summit_map").Distinct())
+                data.combatRecords.Add(new ItemCountEntry { id = id, count = 99 });
+            return GameSession.FromSave(0, data, database);
+        }
+
+        private SkillDatabase database;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            Random.InitState(1234);
+        }
+
+        private static string StarterWeapon(string style) => style == "melee" ? "stone_sword" : style == "ranged" ? "rough_bow" : "pine_staff";
+
+        private GameSession NewCharacter(string style, bool potions)
+        {
+            var session = Unlocked("Rebalance");
+            if (!potions)
+            {
+                session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
+                session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
+            }
+            var weapon = database.FindItem(StarterWeapon(style));
+            Assert.IsNotNull(weapon, StarterWeapon(style));
+            session.Inventory.Add(weapon.Id, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, weapon));
+            return session;
+        }
+
+        private (CombatAreaDefinition area, CombatEnemyDefinition enemy) Scout()
+        {
+            foreach (var area in database.CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    if (enemy.Id == "goblin_scout") return (area, enemy);
+            Assert.Fail("No goblin scout");
+            return (null, null);
+        }
+
+        [Test]
+        public void AreasCheckTheLevelOfTheStyleBeingUsed()
+        {
+            var session = Unlocked("Levels");
+            session.Skills.SetXp("melee", XpTable.XpForLevel(40));
+            session.Skills.SetXp("ranged", XpTable.XpForLevel(3));
+            Assert.IsTrue(session.Combat.CanEnter(30, "melee"));
+            Assert.IsFalse(session.Combat.CanEnter(30, "ranged"));
+            Assert.IsFalse(session.Combat.CanEnter(30, "magic"));
+            // Charm and quests still use the combat level, which follows the best style.
+            Assert.GreaterOrEqual(session.Combat.CombatLevel, 40);
+
+            var area = database.CombatAreas.First(a => a.RequiredLevel >= 20);
+            var enemy = area.Enemies.OrderBy(e => e.Level).First();
+            Assert.IsFalse(session.Combat.StartAreaCombat(area, enemy, "ranged"));
+            StringAssert.Contains("Ranged level", session.Combat.LastMessage);
+        }
+
+        [TestCase("melee")]
+        [TestCase("ranged")]
+        [TestCase("magic")]
+        public void ANewCharacterBeatsEightScoutsWithoutPotions(string style)
+        {
+            var (area, scout) = Scout();
+            int total = 0;
+            const int runs = 6;
+            for (int run = 0; run < runs; run++)
+            {
+                var session = NewCharacter(style, false);
+                int kills = 0;
+                bool died = false;
+                session.Combat.EnemyDefeated += _ => kills++;
+                session.Combat.Died += (a, b) => died = true;
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
+                long xp = session.Skills.GetXp(style);
+                // Hold the level at 1 so the test measures the very first fight, not levelling.
+                for (float t = 0; t < 1800f && !died; t += .5f)
+                {
+                    session.Skills.SetXp(style, xp);
+                    session.Skills.SetXp("defence", 0);
+                    session.Combat.Tick(.5f);
+                }
+                total += kills;
+            }
+            Assert.GreaterOrEqual(total / (float)runs, 8f, $"{style} average scouts beaten");
+        }
+
+        [TestCase("melee")]
+        [TestCase("ranged")]
+        [TestCase("magic")]
+        public void ANewCharacterWithStarterPotionsLastsFifteenMinutes(string style)
+        {
+            var (area, scout) = Scout();
+            var session = NewCharacter(style, true);
+            Assert.AreEqual(GameSession.StarterPotionCount, session.Inventory.Count(GameSession.StarterPotionId));
+            Assert.AreEqual(GameSession.StarterPotionId, session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
+            bool died = false;
+            session.Combat.Died += (a, b) => died = true;
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, style));
+            long xp = session.Skills.GetXp(style);
+            float t = 0;
+            for (; t < 900f && !died; t += .5f)
+            {
+                session.Skills.SetXp(style, xp);
+                session.Skills.SetXp("defence", 0);
+                session.Combat.Tick(.5f);
+            }
+            Assert.IsFalse(died, $"{style} died after {t / 60f:F1} minutes");
+        }
+
+        [Test]
+        public void EarlyEnemiesAreGentlerAndMatchTodayByLevelFifteen()
+        {
+            var (_, scout) = Scout();
+            Assert.Less(scout.MaximumHealth, 40);
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Where(e => e.Level >= CombatEnemyDefinition.EaseUntilLevel))
+                Assert.AreEqual(1f, enemy.Maturity, .001f, enemy.Id);
+        }
+
+        [Test]
+        public void WornGearSurvivesDeathBelowLevelFifteen()
+        {
+            var (area, scout) = Scout();
+            var session = NewCharacter("melee", false);
+            var tool = session.Equipment.GetItemId("melee", EquipmentSlot.Tool);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, scout, "melee"));
+            int died = 0;
+            session.Combat.Died += (a, b) => died++;
+            for (int i = 0; i < 400 && died < 3; i++)
+            {
+                session.Skills.SetXp("melee", 0);
+                session.Combat.Tick(1f);
+                if (!session.Combat.IsActive) session.Combat.StartAreaCombat(area, scout, "melee");
+            }
+            Assert.AreEqual(tool, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
+        }
+
+        [Test]
+        public void BigWeaponsBeatSmallOnesAtTheSameLevel()
+        {
+            float stone = CombatManager.BaseDamage(99, 5, 0), best = CombatManager.BaseDamage(99, 41, 0);
+            Assert.Less(stone, best * .5f, "a stone weapon at level 99 does less than half of the best one");
+            // Every step of weapon power is worth at least 3 percent.
+            for (int power = 2; power < 44; power += 2)
+                Assert.Greater(CombatManager.BaseDamage(60, power + 2, 0), CombatManager.BaseDamage(60, power, 0) * 1.03f, $"power {power}");
+        }
+
+        [Test]
+        public void StarwoodSpearAndWorldheartSwordAreClose()
+        {
+            float sword = database.FindItem("worldheart_sword").CombatPower, spear = database.FindItem("starwood_spear").CombatPower;
+            Assert.LessOrEqual(sword - spear, 3f);
+        }
+
+        // ---- Ammo ----
+
+        private int Damage(GameSession session)
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 20));
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.OrderBy(e => e.Level).First(e => e.Level >= 20), "ranged"));
+            return session.Combat.PlayerDamage();
+        }
+
+        private GameSession Ranger(string weaponId, string ammoId, int ammoCount)
+        {
+            var session = Unlocked("Ranger");
+            session.Skills.SetXp("ranged", XpTable.XpForLevel(99));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(99));
+            var weapon = database.FindItem(weaponId);
+            session.Inventory.Add(weaponId, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, weapon));
+            if (ammoId != null)
+            {
+                session.Inventory.Add(ammoId, ammoCount);
+                Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem(ammoId)), ammoId);
+            }
+            return session;
+        }
+
+        [Test]
+        public void OnlyRealArrowsAndBoltsAreAmmo()
+        {
+            foreach (var id in new[] { "wood_arrow", "yew_arrows", "worldheart_arrows", "pine_bolts", "yew_bolts", "worldheart_bolts" })
+                Assert.IsTrue(database.FindItem(id).IsAmmo, id);
+            foreach (var id in new[] { "stone_arrowheads", "copper_arrowheads", "copper_bolt_heads", "iron_bolt_heads", "hazel_sticks" })
+            {
+                var part = database.FindItem(id);
+                if (part != null) Assert.IsFalse(part.IsAmmo, id);
+            }
+            var ranger = Unlocked("Parts");
+            var head = database.FindItem("copper_bolt_heads");
+            if (head == null) return;
+            ranger.Inventory.Add(head.Id, 10);
+            Assert.IsFalse(ranger.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, head));
+        }
+
+        [Test]
+        public void MatchingAmmoAddsDamageAndIsUsedUpOnePerShot()
+        {
+            var plain = Damage(Ranger("elderwood_bow", null, 0));
+            var session = Ranger("elderwood_bow", "elderwood_arrows", 3);
+            int boosted = Damage(session);
+            Assert.That(boosted / (float)plain, Is.InRange(1.09f, 1.17f));
+
+            // Bolts do nothing for a bow, arrows nothing for a crossbow.
+            Assert.AreEqual(plain, Damage(Ranger("elderwood_bow", "elderwood_bolts", 3)));
+            Assert.AreEqual(Damage(Ranger("elderwood_crossbow", null, 0)),
+                Damage(Ranger("elderwood_crossbow", "elderwood_arrows", 3)));
+
+            for (int i = 0; i < 20 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
+            Assert.AreEqual(0, session.Inventory.Count("elderwood_arrows"), "all three arrows were shot");
+            // The slot keeps the choice, and with the stack gone the bow works at normal strength.
+            Assert.AreEqual(plain, session.Combat.PlayerDamage());
+        }
+
+        [Test]
+        public void AmmoNeedsASuitableRangedLevel()
+        {
+            var session = Unlocked("Low");
+            session.Skills.SetXp("ranged", XpTable.XpForLevel(10));
+            session.Inventory.Add("worldheart_arrows", 5);
+            Assert.IsFalse(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem("worldheart_arrows")));
+        }
+
+        [Test]
+        public void TheAmmoSlotIsKeptInTheSave()
+        {
+            var session = Ranger("oak_bow", "oak_arrows", 40);
+            var restored = GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+            Assert.AreEqual("oak_arrows", restored.Equipment.GetItemId("ranged", EquipmentSlot.Ammo));
+            Assert.AreEqual(40, restored.Inventory.Count("oak_arrows"));
+        }
+
+        [Test]
+        public void DungeonEnemiesDropWhatTheirCardListsAsInTheAreas()
+        {
+            var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
+            var session = Unlocked("Dungeon");
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(99));
+            session.Inventory.Add("worldheart_sword", 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("worldheart_sword")));
+            // Goblin tokens come only from the camp's scouts and mind-mage, never from the chest.
+            Assert.IsFalse(camp.ChestDrops.Any(d => d.Item.Id == "goblin_token"));
+            for (int run = 0; run < 15; run++)
+            {
+                Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"), session.Combat.LastMessage);
+                for (int i = 0; i < 400 && session.Combat.IsActive; i++) session.Combat.Tick(1f);
+            }
+            Assert.Greater(session.Inventory.Count("goblin_token"), 0);
+        }
+
+        // ---- Fighting while away ----
+
+        private GameSession Fighter(string style, int level, string weaponId, string potionId, int potions, string areaId, string enemyId)
+        {
+            var session = Unlocked("Away");
+            session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
+            session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
+            foreach (var skill in new[] { style, "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+            session.Inventory.Add(weaponId, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(style, EquipmentSlot.Tool, database.FindItem(weaponId)));
+            if (potions > 0)
+            {
+                session.Inventory.Add(potionId, potions);
+                Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, database.FindItem(potionId)));
+            }
+            var area = database.CombatAreas.First(a => a.Id == areaId);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == enemyId), style), session.Combat.LastMessage);
+            return session;
+        }
+
+        private GameSession Reloaded(GameSession session) =>
+            GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+
+        [Test]
+        public void AFightIsSavedWithItsStanceAndComesBackOnLoad()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 20 && e.Level <= 30));
+            var enemy = area.Enemies.First(e => e.Level >= 20 && e.Level <= 30);
+            var session = Fighter("melee", 40, "steel_sword", "medium_health_potion", 10, area.Id, enemy.Id);
+            session.Combat.ToggleStance("melee");
+            var back = Reloaded(session).Combat;
+            Assert.IsTrue(back.IsActive);
+            Assert.AreEqual(enemy, back.CurrentEnemy);
+            Assert.AreEqual("melee", back.ActiveSkillId);
+            Assert.IsTrue(back.IsGuarded("melee"));
+        }
+
+        [Test]
+        public void AnOldSaveWithoutAFightLoadsWithNoFight()
+        {
+            var save = new Pachari.Save.SaveData { profileName = "Old", createdUtcTicks = System.DateTime.UtcNow.Ticks, gold = 5 };
+            var session = GameSession.FromSave(0, save, database);
+            Assert.IsFalse(session.Combat.IsActive);
+        }
+
+        [Test]
+        public void TimeAwayRunsTheRealFightAndUsesPotionsAndAmmo()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var session = Fighter("ranged", 30, "yew_bow", "small_health_potion", 500, area.Id, "goblin_scout");
+            session.Inventory.Add("yew_arrows", 100000);
+            Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem("yew_arrows")));
+            var back = Reloaded(session);
+            int quest = 0;
+            back.Combat.EnemyDefeated += _ => quest++;
+            long xpBefore = back.Skills.GetXp("ranged"), goldBefore = back.Gold;
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-1), System.DateTime.UtcNow, back.Combat);
+            var fight = report.Fight;
+            Assert.IsNotNull(fight);
+            Assert.Greater(fight.Kills, 100);
+            Assert.AreEqual(fight.Kills, quest, "quests hear every kill");
+            Assert.AreEqual(back.Skills.GetXp("ranged") - xpBefore, fight.StyleXp);
+            Assert.Greater(back.Gold, goldBefore);
+            Assert.Greater(fight.AmmoUsed.quantity, 0);
+            Assert.AreEqual(100000 - fight.AmmoUsed.quantity, back.Inventory.Count("yew_arrows"));
+            Assert.AreEqual(fight.SecondsFought, 3600, 3);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.StillFighting, fight.Stop);
+            Assert.IsTrue(back.Combat.IsActive, "a fight that can go on resumes");
+        }
+
+        [Test]
+        public void FallingWhileAwayEndsTheFightWithoutLosses()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Level >= 40));
+            var enemy = area.Enemies.OrderByDescending(e => e.Level).First();
+            var session = Fighter("melee", enemy.Level, "stone_sword", null, 0, area.Id, enemy.Id);
+            var tool = session.Equipment.GetItemId("melee", EquipmentSlot.Tool);
+            var back = Reloaded(session);
+            long xpBefore = back.Skills.GetXp("melee");
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-20), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.Defeated, report.Fight.Stop);
+            Assert.Less(report.Fight.SecondsFought, 20 * 3600);
+            Assert.IsFalse(back.Combat.IsActive);
+            Assert.IsFalse(back.Combat.IsDead);
+            Assert.GreaterOrEqual(back.Skills.GetXp("melee"), xpBefore, "no XP is lost");
+            Assert.AreEqual(tool, back.Equipment.GetItemId("melee", EquipmentSlot.Tool), "no gear is lost");
+            back.Combat.Resume();
+            Assert.IsTrue(back.Combat.IsActive, "the same fight can be started again");
+        }
+
+        [Test]
+        public void ADungeonEndsOnceAndIsNotRepeatedWhileAway()
+        {
+            var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
+            var session = Unlocked("Dungeon away");
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
+            session.Inventory.Add("bloodstone_sword", 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("bloodstone_sword")));
+            Assert.IsTrue(session.Combat.StartDungeon(camp, "melee"));
+            var back = Reloaded(session);
+            long chests = back.Inventory.Count(camp.Chest.Id);
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-10), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.DungeonCleared, report.Fight.Stop);
+            Assert.AreEqual(5, report.Fight.Kills);
+            Assert.AreEqual(chests + 1, back.Inventory.Count(camp.Chest.Id));
+            Assert.IsFalse(back.Combat.IsActive);
+        }
+
+        [Test]
+        public void AFullBankStopsTheFightAndKeepsTheLoot()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var session = Fighter("melee", 30, "steel_sword", null, 0, area.Id, "goblin_scout");
+            var back = Reloaded(session);
+            // Fill every free bank slot with junk so no drop fits.
+            int n = 0;
+            foreach (var item in database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null).Select(a => a.Item).Distinct())
+            {
+                if (item.Id == "goblin_token" || item.Id == "iron_ore") continue;
+                if (!back.Inventory.CanAdd(item.Id)) break;
+                back.Inventory.Add(item.Id, 1);
+                if (++n > 5000) break;
+            }
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddHours(-5), System.DateTime.UtcNow, back.Combat);
+            Assert.AreEqual(Pachari.Save.CombatAwayStop.BankFull, report.Fight.Stop);
+            Assert.Greater(back.Combat.PendingLoot.Count, 0);
+        }
+
+        [Test]
+        public void FortyEightHoursAwayIsPlayedOutInUnderTwoSeconds()
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
+            var back = Reloaded(Fighter("ranged", 60, "redwood_bow", "superior_health_potion", 3000, area.Id, "goblin_scout"));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var report = Pachari.Save.OfflineProgress.Apply(back.Runner, back.Skills, back.Inventory,
+                System.DateTime.UtcNow.AddDays(-5), System.DateTime.UtcNow, back.Combat);
+            watch.Stop();
+            Assert.IsTrue(report.WasCapped);
+            Assert.AreEqual(48 * 3600, report.Fight.SecondsFought, 3);
+            Assert.Less(watch.ElapsedMilliseconds, 2000);
+        }
+
+        // ---- Potions and the honest estimate ----
+
+        /// <summary>A level 60 knight in the best gear a level 60 can wear, with an optional potion stack.</summary>
+        private GameSession Knight(string potionId, int potions)
+        {
+            var session = Unlocked("Knight");
+            session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
+            session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
+            foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
+            void Wear(string skill, EquipmentSlot slot, string id)
+            {
+                session.Inventory.Add(id, 1);
+                Assert.IsTrue(session.Combat.TryEquipItem(skill, slot, database.FindItem(id)), id);
+            }
+            Wear("melee", EquipmentSlot.Tool, "bloodstone_sword");
+            Wear("melee", EquipmentSlot.Helmet, "bloodstone_helmet");
+            Wear("melee", EquipmentSlot.Chest, "bloodstone_chestplate");
+            Wear("melee", EquipmentSlot.Legs, "bloodstone_leggings");
+            Wear("melee", EquipmentSlot.Boots, "bloodstone_boots");
+            Wear("defence", EquipmentSlot.Tool, "bloodstone_shield");
+            if (potions > 0)
+            {
+                session.Inventory.Add(potionId, potions);
+                Assert.IsTrue(session.Combat.TryEquipItem("combat", EquipmentSlot.Potion, database.FindItem(potionId)));
+            }
+            return session;
+        }
+
+        private (CombatAreaDefinition area, CombatEnemyDefinition enemy) EnemyAround(int level)
+        {
+            CombatAreaDefinition best = null; CombatEnemyDefinition pick = null;
+            foreach (var area in database.CombatAreas)
+                foreach (var enemy in area.Enemies)
+                    if (!enemy.IsBoss && enemy.Level <= level && enemy.Level >= level - 6 && (pick == null || enemy.Level > pick.Level))
+                    { best = area; pick = enemy; }
+            Assert.IsNotNull(pick, $"an enemy near level {level}");
+            return (best, pick);
+        }
+
+        /// <summary>Minutes survived against an enemy (capped), with the level held still so it measures the gear and potions.</summary>
+        private float MinutesSurvived(GameSession session, CombatAreaDefinition area, CombatEnemyDefinition enemy, float capMinutes)
+        {
+            bool died = false;
+            session.Combat.Died += (a, b) => died = true;
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"), session.Combat.LastMessage);
+            long melee = session.Skills.GetXp("melee"), defence = session.Skills.GetXp("defence");
+            float t = 0;
+            for (; t < capMinutes * 60f && !died; t += 1f)
+            {
+                session.Skills.SetXp("melee", melee);
+                session.Skills.SetXp("defence", defence);
+                session.Combat.Tick(1f);
+            }
+            return t / 60f;
+        }
+
+        [Test]
+        public void ThePotionOfYourTierBeatsOneThreeTiersLowerAndNoPotionAtAll()
+        {
+            var (area, enemy) = EnemyAround(60);
+            float none = MinutesSurvived(Knight(null, 0), area, enemy, 600);
+            float lower = MinutesSurvived(Knight("medium_health_potion", 150), area, enemy, 600);
+            float right = MinutesSurvived(Knight("superior_health_potion", 150), area, enemy, 600);
+            Assert.Less(none, 6f, "no potion: minutes");
+            Assert.Greater(right, 60f, "the potion of your level: more than an hour");
+            Assert.Greater(right, lower * 1.3f, $"right {right:F0} min against three tiers lower {lower:F0} min");
+        }
+
+        [Test]
+        public void EnemiesFarBelowYouCanBeFoughtForeverWithoutPotions()
+        {
+            var (area, enemy) = EnemyAround(45);
+            Assert.GreaterOrEqual(MinutesSurvived(Knight(null, 0), area, enemy, 120), 120f);
+        }
+
+        [Test]
+        public void OnePotionIsDrunkAtATimeWithAWaitBetween()
+        {
+            var (area, enemy) = EnemyAround(60);
+            var session = Knight("tiny_health_potion", 200);
+            var potion = "tiny_health_potion";
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"));
+            long last = session.Inventory.Count(potion);
+            float lastDrink = -100f;
+            float shortest = 100f;
+            int drinks = 0;
+            for (float t = 0; t < 600f && session.Combat.IsActive; t += .1f)
+            {
+                session.Combat.Tick(.1f);
+                long now = session.Inventory.Count(potion);
+                if (now == last) continue;
+                Assert.AreEqual(last - 1, now, "never more than one potion at once");
+                shortest = Mathf.Min(shortest, t - lastDrink);
+                lastDrink = t; last = now; drinks++;
+            }
+            Assert.Greater(drinks, 1);
+            Assert.GreaterOrEqual(shortest, CombatManager.PotionCooldownSeconds - .15f);
+        }
+
+        [Test]
+        public void TheEstimateCountsEnemyDamageAndPotions()
+        {
+            var (area, hard) = EnemyAround(60);
+            var (easyArea, easy) = EnemyAround(40);
+            var bare = Knight(null, 0);
+            Assert.IsTrue(bare.Combat.StartAreaCombat(easyArea, easy, "melee"));
+            Assert.IsTrue(double.IsInfinity(bare.Combat.EstimatedSecondsToFall));
+            StringAssert.Contains("hold out", bare.Combat.SurvivalText);
+
+            Assert.IsTrue(bare.Combat.StartAreaCombat(area, hard, "melee"));
+            double without = bare.Combat.EstimatedSecondsToFall;
+            Assert.Less(without, 600, "minutes, not hours");
+            StringAssert.Contains("You'd last about", bare.Combat.SurvivalText);
+
+            var stocked = Knight("superior_health_potion", 150);
+            Assert.IsTrue(stocked.Combat.StartAreaCombat(area, hard, "melee"));
+            Assert.Greater(stocked.Combat.EstimatedSecondsToFall, without * 5);
+            StringAssert.Contains("with your potions", stocked.Combat.SurvivalText);
+            // Kills per hour only count the time you stand, so the bare knight is told a smaller number.
+            double ideal = 3600.0 / (System.Math.Ceiling(hard.MaximumHealth / (double)bare.Combat.PlayerDamage()) * 2.1 + CombatManager.EnemyRespawnDelaySeconds);
+            Assert.Less(bare.Combat.EstimatedKillsPerHour, ideal * .5);
+        }
+    }
+}

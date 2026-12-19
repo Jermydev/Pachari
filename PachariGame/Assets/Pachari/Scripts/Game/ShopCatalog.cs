@@ -24,6 +24,11 @@ namespace Pachari.Game
     /// <summary>Curated early-game offers. Later gear remains craftable or loot-only.</summary>
     public static class ShopCatalog
     {
+        public const string PotionsCategory = "Health Potions";
+        public const double PotionPriceFactor = 2.5;
+        public const int PotionPackSize = 5;
+        private static readonly string[] HealthPotionIds = { "tiny_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion" };
+
         public static IReadOnlyList<ShopOffer> GetOffers(SkillDatabase database)
         {
             var offers = new List<ShopOffer>();
@@ -53,6 +58,16 @@ namespace Pachari.Game
                     int price = 5 + Math.Max(1, crop.RequiredLevel) * 3;
                     offers.Add(new ShopOffer(seed, 5, price, "Farming supplies", $"5 seeds · grows in {crop.GrowthHours:0.#} hours"));
                 }
+
+            // Health potions, for fighters who don't brew: 2.5 times what one sells for, in packs of five.
+            foreach (string potionId in HealthPotionIds)
+            {
+                var potion = database.FindItem(potionId);
+                if (potion == null) continue;
+                int price = (int)Math.Ceiling(potion.BaseValue * PotionPriceFactor * PotionPackSize);
+                offers.Add(new ShopOffer(potion, PotionPackSize, price, PotionsCategory,
+                    $"{PotionPackSize} potions · heals {potion.HealingAmount} each"));
+            }
 
             return offers;
         }

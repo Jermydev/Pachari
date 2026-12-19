@@ -14,13 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: steel_shield
   displayName: Steel Shield
-  baseValue: 34
+  rarity: 
+  description: 
+  baseValue: 69
   icon: {fileID: 2800000, guid: 8b521453331441aa99660af2fd648774, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 4
   skillXpBonusPercent: 3
   actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
+  requiredSkillLevel: 27
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 2
-  requiredSkillLevel: 27
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

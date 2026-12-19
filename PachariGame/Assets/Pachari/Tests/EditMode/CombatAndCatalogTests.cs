@@ -324,7 +324,7 @@ namespace Pachari.Tests
 
             CombatAreaDefinition area = null;
             foreach (var a in database.CombatAreas)
-                if (a != null && a.Enemies.Count > 0 && combat.CanEnter(a.RequiredLevel)) { area = a; break; }
+                if (a != null && a.Enemies.Count > 0 && combat.CanEnter(a.RequiredLevel, "melee")) { area = a; break; }
             Assert.IsNotNull(area, "No combat area open at level 1");
             Assert.IsTrue(combat.StartAreaCombat(area, area.Enemies[0], "melee"));
 
@@ -373,7 +373,7 @@ namespace Pachari.Tests
             var combat = new CombatManager(new PlayerSkills(), new Inventory(), new EquipmentLoadout(), database);
             CombatAreaDefinition area = null;
             foreach (var candidate in database.CombatAreas)
-                if (candidate != null && candidate.Enemies.Count > 0 && combat.CanEnter(candidate.RequiredLevel))
+                if (candidate != null && candidate.Enemies.Count > 0 && combat.CanEnter(candidate.RequiredLevel, "melee"))
                 { area = candidate; break; }
             Assert.IsNotNull(area);
             var enemy = area.Enemies[0];
@@ -415,7 +415,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void FreshUnarmedPlayersAverageAboutTwoScoutsWithoutPotions()
+        public void FreshUnarmedPlayersAverageAboutFiveScoutsWithoutPotions()
         {
             var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == "goblin_scout"));
             var scout = area.Enemies.First(e => e.Id == "goblin_scout");
@@ -430,10 +430,10 @@ namespace Pachari.Tests
                     var combat = new CombatManager(new PlayerSkills(), new Inventory(), new EquipmentLoadout(), database);
                     combat.EnemyDefeated += id => kills++;
                     Assert.IsTrue(combat.StartAreaCombat(area, scout, "melee"));
-                    for (int tick = 0; tick < 3000 && combat.IsActive; tick++) combat.Tick(.1f);
+                    for (int tick = 0; tick < 12000 && combat.IsActive; tick++) combat.Tick(.1f);
                     Assert.IsTrue(combat.IsDead, $"Seed {seed}");
                 }
-                Assert.That((float)kills / runs, Is.InRange(1.5f, 2.5f));
+                Assert.That((float)kills / runs, Is.InRange(4f, 6.5f));
             }
             finally { UnityEngine.Random.state = state; }
         }
@@ -468,9 +468,9 @@ namespace Pachari.Tests
             finally { UnityEngine.Random.state = state; }
         }
 
-        private static void StartTrainingFight(CombatManager combat, string style)
+        private static void StartTrainingFight(CombatManager combat, string style, int attack = 30)
         {
-            var foe = new CombatEnemyDefinition("dummy", "Dummy", 1, 100000, 30, 0, 0, default, default, default, 1f, 1, null);
+            var foe = new CombatEnemyDefinition("dummy", "Dummy", 1, 100000, attack, 0, 0, default, default, default, 1f, 1, null);
             var area = new CombatAreaDefinition("practice", "Practice", 1, "", new[] { foe });
             Assert.IsTrue(combat.StartAreaCombat(area, foe, style));
         }
@@ -486,7 +486,7 @@ namespace Pachari.Tests
                 var combat = new CombatManager(skills, bank, new EquipmentLoadout(), database);
                 bank.Add(chest.Id, 1);
                 Assert.IsTrue(combat.TryEquipItem("melee", EquipmentSlot.Chest, chest));
-                StartTrainingFight(combat, "melee");
+                StartTrainingFight(combat, "melee", 3000); // hard enough to hurt through Defence 99
                 for (int i = 0; i < 32 && combat.PlayerHealth == combat.PlayerMaximumHealth; i++)
                     combat.Tick(1f);
                 Assert.Less(combat.PlayerHealth, combat.PlayerMaximumHealth);
@@ -532,9 +532,9 @@ namespace Pachari.Tests
             var bow = FirstShot(bowId);
             var crossbow = FirstShot(crossbowId);
             Assert.Greater(crossbow.seconds, bow.seconds * 1.3f);
-            Assert.Greater(crossbow.damage, bow.damage * 1.4f);
-            // Slower shots are paid back: a little more damage over time, not a lot.
-            Assert.That(crossbow.damage / crossbow.seconds / (bow.damage / bow.seconds), Is.InRange(1f, 1.2f));
+            Assert.Greater(crossbow.damage, bow.damage * 1.3f);
+            // Slower shots are paid back: about the same damage over time as the bow, within 8%.
+            Assert.That(crossbow.damage / crossbow.seconds / (bow.damage / bow.seconds), Is.InRange(.92f, 1.08f));
         }
         [Test]
         public void RetiredItemsInAnOldSaveAreSoldOnLoad()

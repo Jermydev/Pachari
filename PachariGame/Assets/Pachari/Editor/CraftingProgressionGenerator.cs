@@ -87,7 +87,7 @@ namespace Pachari.Editor
         private static readonly (int level, int power)[] SwordCurve =
         {
             (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
-            (72, 29), (80, 32), (88, 35), (92, 38), (95, 44),
+            (72, 29), (80, 32), (88, 35), (92, 38), (95, 41),
         };
 
         private static int SwordPower(int level)
@@ -248,9 +248,10 @@ namespace Pachari.Editor
                 int i = Mathf.RoundToInt(PachariSetup.TierPosition(tier.level));
                 string id = $"{tier.head.ToLowerInvariant()}_{(bolt ? "bolt_heads" : "arrowheads")}";
                 string name = $"{tier.head} {(bolt ? "Bolt Heads" : "Arrowheads")}";
-                var heads = item(id, name, top ? 9 : 1 + i / 6);
+                var heads = item(id, name, top ? 4 : 1 + i / 6); // a Worldheart bar bought from the merchant must not pay back in heads
                 action(smith, $"smithing.{id}", $"Cast {name}", ForgeLevel(tier.head, bolt ? "Bolt Heads" : "Arrowheads"),
-                    top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15, need(tier.source, tier.sourceName));
+                    top ? 180 : (CraftXp[i] + 1) / 2, heads, bolt ? "Bolt Heads" : "Arrowheads", top ? 25 : 15,
+                    need(tier.source, tier.sourceName, tier.source == "stone" ? 5 : 1)); // 5 stone: a merchant-bought stone must not pay back in heads
             }
         }
 
@@ -273,6 +274,9 @@ namespace Pachari.Editor
                 string id = bolt ? tier.boltId : tier.arrowId;
                 string name = $"{tier.head} {(bolt ? "Bolts" : "Arrows")}";
                 var ammo = item(id, name, top ? (bolt ? 38 : 35) : 1 + i);
+                // Real ammo goes in the ranger's Ammo slot: about 10 percent more damage at the first tier, 15 at the last.
+                ammo.EditorSetAmmo(bolt ? BoltLevel(tier.level) : tier.level, 10 + (i + 1) / 2);
+                EditorUtility.SetDirty(ammo);
                 var recipe = new List<RecipeIngredient>
                 {
                     need($"{tier.stick.ToLowerInvariant()}_sticks", $"{tier.stick} Sticks", top ? 4 : 2),
@@ -406,11 +410,14 @@ namespace Pachari.Editor
                 action(woodworking, $"woodworking.{spearId}", $"Carve {tier.name} Spear", level,
                     CraftXp[i], spear, "Spears", 1, spearRecipe);
 
-                string staffId = i == 2 ? "ash_staff" : $"{tier.name.ToLowerInvariant()}_staff";
-                string staffName = i == 2 ? "Ashen Staff" : $"{tier.name} Staff";
+                // The Birch recipe keeps its old action id (woodworking.ashen_staff) so saves that hold
+                // it still work, but it now makes its own Birch Staff. Before, it made the Ash Staff,
+                // which needs Magic 50.
+                string staffId = $"{tier.name.ToLowerInvariant()}_staff";
+                string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
                 var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 2 + i * 2, 0, 12 + i * 9);
-                action(woodworking, i == 2 ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
-                    i == 2 ? "Carve Ashen Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
+                action(woodworking, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
+                    tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
 
                 string crossbowId = $"{tier.name.ToLowerInvariant()}_crossbow";
@@ -430,7 +437,8 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, 32, 0, 300);
+                // The spear matches the Worldheart sword (41) closely; it used to be 32 against 44.
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 39 : 32, 0, 300);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
@@ -511,6 +519,7 @@ namespace Pachari.Editor
             database.EditorSetCombatContent(items.Values, database.CombatAreas, database.Dungeons,
                 database.CombatBackdrop, database.DungeonBackdrop);
             BuildFrontier(database);
+            EconomyPricing.Apply(database); // sell-price rules: sticks and finished gear
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

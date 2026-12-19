@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Cedar Crossbow
   rarity: 
   description: 
-  baseValue: 114
+  baseValue: 523
   icon: {fileID: 2800000, guid: ef8f37a0ec4e3ca4f8481fb120e4f213, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 1
   requiredSkillLevel: 70
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 25
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

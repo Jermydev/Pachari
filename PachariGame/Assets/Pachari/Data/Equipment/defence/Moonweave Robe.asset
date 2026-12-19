@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Moonweave Robe
   rarity: 
   description: 
-  baseValue: 78
+  baseValue: 331
   icon: {fileID: 2800000, guid: 7c19ab10668387348abb89120b807f6d, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

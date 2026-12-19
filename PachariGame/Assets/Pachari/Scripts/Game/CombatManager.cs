@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
 
@@ -10,6 +11,15 @@ namespace Pachari.Game
     public sealed class CombatManager
     {
         public const float EnemyRespawnDelaySeconds = 2.75f;
+        /// <summary>Share of maximum health the player gets back while the next enemy is on its way.</summary>
+        public const int RecoveryPercent = 6;
+        /// <summary>Enemies from level 15 up hit this much harder than their listed attack: with the recovery above, an
+        /// enemy of your own level wears you down in minutes while one 15 levels below never does.</summary>
+        public const float EnemyDamageScale = 2.1f;
+        /// <summary>Seconds before another potion can be drunk: one potion per drink, so it has to suit the enemy.</summary>
+        public const float PotionCooldownSeconds = 3f;
+        /// <summary>Below this level in the style, death can't destroy a worn item.</summary>
+        public const int ItemSafeLevel = 15;
         private readonly PlayerSkills skills;
         private readonly Inventory inventory;
         private readonly EquipmentLoadout equipment;
@@ -27,6 +37,7 @@ namespace Pachari.Game
         private int enemiesLeftInWave;
         private double playerAttackTimer;
         private double enemyAttackTimer;
+        private double potionCooldown;
         private int playerHealth;
         private int enemyHealth;
         private float enemyRespawnRemaining;
@@ -41,6 +52,8 @@ namespace Pachari.Game
         public bool IsActive { get; private set; }
         public bool IsDead { get; private set; }
         public long LastDeathXpLoss { get; private set; }
+        /// <summary>Health lost to enemy blows since this manager was made, before recovery and potions.</summary>
+        public long DamageTaken { get; private set; }
         public string LastDeathSkillId { get; private set; }
         public const int PotionMilestoneBonus = 4;
         private static readonly int[] PotionMilestones = { 10, 25, 50, 75, 99 };
@@ -102,6 +115,7 @@ namespace Pachari.Game
 
         public static string EquipmentOwner(EquipmentSlot slot, string style) =>
             slot == EquipmentSlot.Charm || slot == EquipmentSlot.Potion ? "combat" :
+            slot == EquipmentSlot.Ammo ? "ranged" :
             style == "defence" && ItemDefinition.IsBodyArmour(slot) ? "melee" : style;
 
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
@@ -166,18 +180,76 @@ namespace Pachari.Game
                 _ => ""
             };
         }
-        public bool CanEnter(int requiredLevel) => CombatLevel >= requiredLevel;
+        /// <summary>Areas, enemies and dungeons check the level of the style used, so Defence 90 with Ranged 1 gets nowhere.</summary>
+        public bool CanEnter(int requiredLevel, string style) => StyleLevel(style) >= requiredLevel;
+        public int StyleLevel(string style) => skills.GetLevel(ValidStyle(style));
+        public static string StyleName(string style) => style == "ranged" ? "Ranged" : style == "magic" ? "Magic" : "Melee";
+        /// <summary>The highest of the combat skills. Charms, quests and the merchant still go by this.</summary>
         public int CombatLevel => CombatLevelFor(skills);
 
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
-        /// <summary>Approximate sustained defeat rate against the current enemy, assuming the player stays active.</summary>
-        public double EstimatedKillsPerHour => IsActive && CurrentEnemy != null
-            ? 3600.0 / (EstimatedFightSeconds + EnemyRespawnDelaySeconds)
-            : 0;
+        /// <summary>
+        /// How long the player can keep fighting the current enemy before falling, on average: blows that land after block,
+        /// the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
+        /// </summary>
+        public double EstimatedSecondsToFall
+        {
+            get
+            {
+                if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
+                double fightSeconds = EstimatedFightSeconds;
+                double blowsTaken = fightSeconds / CurrentEnemy.AttackInterval * (1.0 - BlockChancePercent / 100.0);
+                double damagePerFight = blowsTaken * IncomingDamage();
+                double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
+                double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + EnemyRespawnDelaySeconds);
+                if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
+
+                double health = System.Math.Max(1, playerHealth);
+                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
+                double potions = potion != null && potion.HealingAmount > 0 ? inventory?.Count(potion.Id) ?? 0 : 0;
+                if (potions <= 0) return health / lossPerSecond;
+                // One potion per drink, then a wait: a small potion can't keep up with a hard hitter.
+                double healPerSecond = potion.HealingAmount / (double)PotionCooldownSeconds;
+                if (healPerSecond >= lossPerSecond) return (health + potions * potion.HealingAmount) / lossPerSecond;
+                double drinkingSeconds = potions * PotionCooldownSeconds;
+                double netLoss = lossPerSecond - healPerSecond;
+                return health <= netLoss * drinkingSeconds ? health / netLoss
+                    : drinkingSeconds + (health - netLoss * drinkingSeconds) / lossPerSecond;
+            }
+        }
+
+        /// <summary>A short plain line on how long the player would last here, for the pace estimate.</summary>
+        public string SurvivalText
+        {
+            get
+            {
+                double seconds = EstimatedSecondsToFall;
+                if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
+                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
+                bool withPotions = potion != null && potion.HealingAmount > 0 && inventory.Count(potion.Id) > 0;
+                string span = seconds < 90 ? $"{System.Math.Max(1, (int)seconds)} s"
+                    : seconds < 5400 ? $"{(int)System.Math.Round(seconds / 60)} min"
+                    : $"{seconds / 3600:0.#} h";
+                return $"You'd last about {span}{(withPotions ? " with your potions" : "")}.";
+            }
+        }
 
         private float EstimatedFightSeconds =>
             Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage())) * PlayerAttackInterval;
+
+        /// <summary>Share of the next hour the player is expected to still be standing, from 0 to 1.</summary>
+        private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
+
+        /// <summary>Approximate defeats in the next hour against the current enemy, counting only the time the player lasts.</summary>
+        public double EstimatedKillsPerHour
+        {
+            get
+            {
+                if (!IsActive || CurrentEnemy == null) return 0;
+                return 3600.0 / (EstimatedFightSeconds + EnemyRespawnDelaySeconds) * HourShareStanding;
+            }
+        }
 
         /// <summary>Approximate current combat XP rate, including the same bonuses used by the combat loop.</summary>
         public double EstimatedXpPerHour(string skillId)
@@ -201,16 +273,16 @@ namespace Pachari.Game
         {
             if (area == null || enemy == null) return false;
             if (!area.Enemies.Contains(enemy)) { LastMessage = "That enemy is not part of this area."; Changed?.Invoke(); return false; }
-            if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
-            if (!CanEnter(area.RequiredLevel)) { LastMessage = $"This area requires combat level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
-            if (!CanEnter(enemy.Level)) { LastMessage = $"This enemy requires combat level {enemy.Level}."; Changed?.Invoke(); return false; }
-            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             string style = ValidStyle(skillId);
+            if (!CanEnter(area.RequiredLevel, style)) { LastMessage = $"This area needs {StyleName(style)} level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
+            if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
+            if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
+            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
             Changed?.Invoke(); return true;
         }
@@ -218,15 +290,15 @@ namespace Pachari.Game
         public bool StartDungeon(DungeonDefinition dungeon, string skillId)
         {
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
-            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
-            if (!CanEnter(dungeon.RecommendedLevel)) { LastMessage = $"This dungeon requires combat level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
-            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             string style = ValidStyle(skillId);
+            if (!CanEnter(dungeon.RecommendedLevel, style)) { LastMessage = $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
+            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
+            if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before entering this way."; Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
@@ -265,19 +337,21 @@ namespace Pachari.Game
                 Changed?.Invoke();
             }
             if (!IsActive || CurrentEnemy == null || deltaSeconds <= 0) return;
+            if (potionCooldown > 0) potionCooldown = System.Math.Max(0, potionCooldown - deltaSeconds);
             if (enemyHealth <= 0)
             {
                 if (queuedRespawnEnemy == null) return;
+                float waited = enemyRespawnRemaining;
                 enemyRespawnRemaining = Mathf.Max(0, enemyRespawnRemaining - deltaSeconds);
-                if (enemyRespawnRemaining <= 0)
-                {
-                    var returningEnemy = queuedRespawnEnemy;
-                    queuedRespawnEnemy = null;
-                    SpawnEnemy(returningEnemy);
-                    LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
-                    Changed?.Invoke();
-                }
-                return;
+                if (enemyRespawnRemaining > 0) return;
+                var returningEnemy = queuedRespawnEnemy;
+                queuedRespawnEnemy = null;
+                SpawnEnemy(returningEnemy);
+                LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
+                Changed?.Invoke();
+                // The time left over after the wait goes to the fight, so a long step loses nothing.
+                deltaSeconds -= waited;
+                if (deltaSeconds <= 0) return;
             }
             if (!HasRequiredWeapon(ActiveSkillId)) { Stop(); return; }
             playerAttackTimer += deltaSeconds;
@@ -298,13 +372,14 @@ namespace Pachari.Game
                     playerAttackTimer -= interval;
                     playerBlows++;
                     enemyHealth -= PlayerDamage();
+                    ConsumeAmmo();
                     if (enemyHealth <= 0) { OnEnemyDefeated(); break; }
                     continue;
                 }
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
                 bool blocked = Random.Range(0, 100) < BlockChancePercent;
-                if (!blocked) playerHealth -= IncomingDamage();
+                if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; }
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 if (blocked)
                 {
@@ -319,9 +394,122 @@ namespace Pachari.Game
                 }
                 AutoDrinkPotions();
             }
+            // The cooldown may end while health is still low and no blow lands: drink then too.
+            if (IsActive && playerHealth > 0) AutoDrinkPotions();
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
             if (playerBlows + enemyBlows > 0) Changed?.Invoke();
         }
+
+        // ---- Fighting while the game is closed ----
+
+        /// <summary>What the fight simulated for the time away is adding up, or null when nobody is away.</summary>
+        private CombatAwayReport away;
+        private bool awayDied;
+
+        /// <summary>Writes the stances and the fight that is running, so it can carry on after a restart.</summary>
+        public void SaveFight(SaveData data)
+        {
+            data.guardedStyles.AddRange(guardedStyles);
+            if (!IsActive || CurrentEnemy == null) return;
+            data.fightStyle = ActiveSkillId;
+            data.fightAreaId = activeArea?.Id;
+            data.fightDungeonId = activeDungeon?.Id;
+            data.fightEnemyId = CurrentEnemy.Id;
+            data.fightWave = waveIndex;
+            data.fightEnemiesLeft = enemiesLeftInWave;
+            data.fightHealth = playerHealth;
+        }
+
+        /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
+        /// or it can no longer be fought (a changed level, a missing weapon).</summary>
+        public bool RestoreFight(SaveData data)
+        {
+            foreach (var style in data.guardedStyles) guardedStyles.Add(ValidStyle(style));
+            if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
+            string style2 = ValidStyle(data.fightStyle);
+            CombatEnemyDefinition enemy;
+            CombatAreaDefinition area = null;
+            DungeonDefinition dungeon = null;
+            if (!string.IsNullOrEmpty(data.fightDungeonId))
+            {
+                dungeon = database.Dungeons.FirstOrDefault(d => d != null && d.Id == data.fightDungeonId);
+                if (dungeon == null || data.fightWave < 0 || data.fightWave >= dungeon.Waves.Count) return false;
+                enemy = dungeon.Waves[data.fightWave].Enemy;
+                if (!CanEnter(dungeon.RecommendedLevel, style2)) return false;
+            }
+            else
+            {
+                area = database.CombatAreas.FirstOrDefault(a => a != null && a.Id == data.fightAreaId);
+                enemy = area?.Enemies.FirstOrDefault(e => e != null && e.Id == data.fightEnemyId);
+                if (enemy == null || !CanEnter(area.RequiredLevel, style2) || !CanEnter(enemy.Level, style2)) return false;
+            }
+            if (!HasRequiredWeapon(style2)) return false;
+            activeArea = area; activeDungeon = dungeon; ActiveSkillId = style2;
+            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
+            if (dungeon != null)
+            {
+                waveIndex = data.fightWave;
+                enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
+            }
+            playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
+            SpawnEnemy(enemy);
+            IsActive = true;
+            LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
+            return true;
+        }
+
+        /// <summary>
+        /// Runs the running fight for the time the player was away, by the same rules as live play, just in coarse steps.
+        /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
+        /// gear: the fight just ends. Returns null when no fight was running.
+        /// </summary>
+        public CombatAwayReport SimulateAway(double seconds)
+        {
+            if (!IsActive || CurrentEnemy == null || seconds <= 0) return null;
+            var report = new CombatAwayReport
+            {
+                Style = ActiveSkillId, Location = ActiveLocationName, EnemyName = CurrentEnemy.DisplayName,
+                IsDungeon = activeDungeon != null,
+            };
+            string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
+            string ammoId = ActiveSkillId == "ranged" ? equipment?.GetItemId("ranged", EquipmentSlot.Ammo) : null;
+            long potionsBefore = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId);
+            long ammoBefore = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+            long styleXpBefore = skills.GetXp(ActiveSkillId), defenceXpBefore = skills.GetXp("defence");
+            report.StyleLevelBefore = skills.GetLevel(ActiveSkillId);
+            void Kill(string _) => report.Kills++;
+            EnemyDefeated += Kill;
+            away = report;
+            awayDied = false;
+            double fought = 0;
+            try
+            {
+                // Two second steps keep the potion wait and the respawn pause close to live play, and 48 hours quick to run.
+                while (fought < seconds && IsActive)
+                {
+                    float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
+                    Tick(step);
+                    fought += step;
+                }
+            }
+            finally { EnemyDefeated -= Kill; away = null; }
+            report.SecondsFought = fought;
+            report.Stop = awayDied ? CombatAwayStop.Defeated
+                : IsActive ? CombatAwayStop.StillFighting
+                : pendingLoot.Count > 0 ? CombatAwayStop.BankFull
+                : CurrentEnemy == null && report.IsDungeon ? CombatAwayStop.DungeonCleared
+                : CombatAwayStop.Stopped;
+            report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
+            report.DefenceXp = skills.GetXp("defence") - defenceXpBefore;
+            report.StyleLevelAfter = skills.GetLevel(report.Style);
+            if (!string.IsNullOrEmpty(potionId)) report.PotionsUsed = (database.FindItem(potionId), potionsBefore - inventory.Count(potionId));
+            if (!string.IsNullOrEmpty(ammoId)) report.AmmoUsed = (database.FindItem(ammoId), ammoBefore - inventory.Count(ammoId));
+            if (report.Stop != CombatAwayStop.StillFighting) report.EnemyName = CurrentEnemy?.DisplayName ?? report.EnemyName;
+            return report;
+        }
+
+        public const float AwayStepSeconds = 2f;
 
         internal void RestoreLoot(ItemDefinition item, int quantity)
         {
@@ -340,23 +528,28 @@ namespace Pachari.Game
 
         private void AutoDrinkPotions()
         {
-            int threshold = AutoPotionHealth;
-            if (playerHealth > 0 && playerHealth <= threshold) DrinkToFull();
+            if (potionCooldown > 0 || playerHealth <= 0 || playerHealth > AutoPotionHealth) return;
+            DrinkOne();
         }
 
-        private void DrinkToFull()
+        /// <summary>One potion per drink, then a short wait: a weak potion can't keep up with a hard hitter.</summary>
+        private void DrinkOne()
         {
             if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return;
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
-            if (potion == null || potion.HealingAmount <= 0) return;
-            int missing = PlayerMaximumHealth - playerHealth;
-            long needed = (missing + potion.HealingAmount - 1L) / potion.HealingAmount;
-            long used = System.Math.Min(needed, inventory.Count(potion.Id));
-            if (used <= 0 || !inventory.TryRemove(potion.Id, used)) return;
-            int heal = (int)System.Math.Min(missing, used * potion.HealingAmount);
-            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + heal);
-            LastMessage = $"Auto-used {used} {potion.DisplayName}{(used == 1 ? "" : "s")} · restored {heal} HP.";
+            if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
+            int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, potion.HealingAmount);
+            playerHealth += heal;
+            potionCooldown = PotionCooldownSeconds;
+            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
+        }
+
+        /// <summary>The player gets some health back while the next enemy is on its way.</summary>
+        private void RecoverBetweenFights()
+        {
+            if (playerHealth <= 0) return;
+            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + Mathf.Max(1, PlayerMaximumHealth * RecoveryPercent / 100));
         }
 
         public string LastDeathItemId { get; private set; }
@@ -377,6 +570,18 @@ namespace Pachari.Game
         private void Die(string enemyName)
         {
             if (IsDead) return;
+            if (away != null)
+            {
+                // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
+                awayDied = true;
+                IsActive = false;
+                playerHealth = PlayerMaximumHealth;
+                enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
+                playerAttackTimer = enemyAttackTimer = 0;
+                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost.";
+                Changed?.Invoke();
+                return;
+            }
             playerHealth = 0;
             IsActive = false;
             IsDead = true;
@@ -385,9 +590,10 @@ namespace Pachari.Game
             long levelProgress = currentXp - XpTable.XpForLevel(skills.GetLevel(ActiveSkillId));
             LastDeathXpLoss = (System.Math.Max(0L, levelProgress) + 3) / 4;
             LastDeathItemId = null;
-            if (equipment != null && Random.Range(0, 5) == 0)
+            // A newcomer can't lose a worn item: that is how the first sword used to vanish.
+            if (equipment != null && skills.GetLevel(ActiveSkillId) >= ItemSafeLevel && Random.Range(0, 5) == 0)
             {
-                var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion &&
+                var candidates = equipment.All.Where(entry => entry.slot != EquipmentSlot.Potion && entry.slot != EquipmentSlot.Ammo &&
                     (entry.skillId == ActiveSkillId || entry.skillId == "combat" || (entry.skillId == "defence" && entry.slot == EquipmentSlot.Tool))).ToList();
                 if (candidates.Count > 0)
                 {
@@ -410,7 +616,7 @@ namespace Pachari.Game
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
-                if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .85f;
+                if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .9f; // a wand casts a little faster, its power is a little lower
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
                 return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
             }
@@ -419,18 +625,30 @@ namespace Pachari.Game
         private bool UsingCrossbow => ActiveSkillId == "ranged" &&
             (database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Tool))?.IsCrossbow ?? false);
 
+        /// <summary>What one enemy blow takes off the player, after armour. Not rolled for block.</summary>
+        public int IncomingDamage() => IncomingDamageFrom(CurrentEnemy, ActiveSkillId);
+
+        /// <summary>
+        /// The same for any enemy and fighting style, with that style's gear and stance: what the encounter
+        /// cards show before a fight starts. The fight itself uses the numbers from here too.
+        /// </summary>
+        public int IncomingDamageFrom(CombatEnemyDefinition enemy, string styleId)
+        {
+            int defence = skills.GetLevel("defence");
+            float edge = enemy.Level - defence;
+            // Enemies above your Defence hit harder; enemies far below it barely scratch you.
+            float levelFactor = edge >= 0 ? 1f + Mathf.Min(edge, 35) * .012f : Mathf.Max(.1f, 1f + Mathf.Max(edge, -25) * .05f);
+            // Archers and mages fight from a distance, so fewer blows reach them than a knight in the thick of it.
+            float style = styleId == "melee" ? 1f : .6f;
+            bool guarding = IsGuarded(styleId);
+            float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
+            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
+        }
+
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
             float penetration = 20f + attackerLevel;
             return penetration / (penetration + Mathf.Max(0f, guard));
-        }
-
-        private int IncomingDamage()
-        {
-            int defenceLevel = skills.GetLevel("defence");
-            float levelPenalty = 1f + Mathf.Clamp(CurrentEnemy.Level - defenceLevel, 0, 35) * .012f;
-            float guard = EquippedGuard * 1.5f + defenceLevel * .8f + (Guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
-            return Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage * levelPenalty * ArmourMultiplier(guard, CurrentEnemy.Level)));
         }
 
         private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
@@ -445,11 +663,15 @@ namespace Pachari.Game
             var type = ActiveSkillId == "magic" ? CombatDamageType.Magic : ActiveSkillId == "ranged" ? CombatDamageType.Ranged : CombatDamageType.Melee;
             int level = skills.GetLevel(ActiveSkillId);
             int defence = type == CombatDamageType.Magic ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
-            float damage = (5f + level * 1.6f + EquippedPower * .8f) * ArmourMultiplier(defence, level);
+            float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
+            var ammo = AmmoInUse;
+            if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
             if (CurrentEnemy.Weakness == type) damage *= 1.3f;
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .92f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
+            // Bows and staffs have lower power than swords at the same tier: this evens that out.
+            damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
@@ -473,15 +695,36 @@ namespace Pachari.Game
         private static long BoostXp(int amount, int bonusPercent) =>
             (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
 
-        private int EquippedPower
+        // A hit is a part that grows with the level, then flattens out, plus the gear's power times a weight that
+        // keeps growing. So a high level on a stone weapon is weak, and the best weapon is worth far more than
+        // the last ten levels. Gear of the matching tier hits about as hard as it did when level counted for more.
+        public const float SupportPowerWeight = .334f;
+
+        /// <summary>The damage of one hit before the enemy's armour, weakness and the other modifiers.</summary>
+        public static float BaseDamage(int level, float weaponPower, float supportPower)
+        {
+            float levelPart = 5.6f + 62.6f * (1f - Mathf.Exp(-(level - 1) / 45f));
+            float powerWeight = 1.09f + .031f * level - .00007f * level * level;
+            return levelPart + powerWeight * (weaponPower + SupportPowerWeight * supportPower);
+        }
+
+        private int WeaponPower
         {
             get
             {
                 var weapon = database?.FindItem(equipment?.GetItemId(ActiveSkillId, EquipmentSlot.Tool));
-                int power = weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
+                return weapon != null && weapon.Fits(ActiveSkillId, EquipmentSlot.Tool) ? weapon.CombatPower : 0;
+            }
+        }
+
+        // The charm, and cloth armour that strengthens spells (forged and leather armour has no power of its own).
+        private int SupportPower
+        {
+            get
+            {
+                int power = 0;
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
-                // Cloth armour strengthens spells; forged and leather armour has no power of its own.
                 foreach (var slot in ArmourSlots)
                 {
                     var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
@@ -491,23 +734,41 @@ namespace Pachari.Game
             }
         }
 
-        private static readonly EquipmentSlot[] ArmourSlots =
-            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
-
-        private int EquippedGuard
+        /// <summary>The ammo in the Ammo slot if this shot can use it: the right kind for the bow, a high enough
+        /// Ranged level, and some left in the bank. Without it the bow works at its normal strength.</summary>
+        public ItemDefinition AmmoInUse
         {
             get
             {
-                int guard = 0;
-                foreach (var slot in ArmourSlots)
-                {
-                    var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
-                    if (armour != null && armour.Fits(ActiveSkillId, slot)) guard += armour.CombatGuard;
-                }
-                var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
-                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
-                return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (WornSet?.Guard ?? 0);
+                if (ActiveSkillId != "ranged" || inventory == null) return null;
+                var ammo = database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo));
+                if (ammo == null || skills.GetLevel("ranged") < ammo.RequiredSkillLevel || inventory.Count(ammo.Id) < 1) return null;
+                return ammo.AmmoFitsWeapon(database.FindItem(equipment.GetItemId("ranged", EquipmentSlot.Tool))) ? ammo : null;
             }
+        }
+
+        private void ConsumeAmmo()
+        {
+            var ammo = AmmoInUse;
+            if (ammo != null) inventory.TryRemove(ammo.Id, 1);
+        }
+
+        private static readonly EquipmentSlot[] ArmourSlots =
+            { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+
+        private int EquippedGuard => EquippedGuardFor(ActiveSkillId);
+
+        private int EquippedGuardFor(string style)
+        {
+            int guard = 0;
+            foreach (var slot in ArmourSlots)
+            {
+                var armour = database?.FindItem(equipment?.GetItemId(style, slot));
+                if (armour != null && armour.Fits(style, slot)) guard += armour.CombatGuard;
+            }
+            var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
+            if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
+            return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
         }
 
         private void SpawnEnemy(CombatEnemyDefinition enemy)
@@ -529,12 +790,14 @@ namespace Pachari.Game
             int gold = Mathf.Max(1, CurrentEnemy.Level * 3 + CurrentEnemy.BaseReward / 5);
             if (CurrentEnemy.IsBoss) gold *= 2;
             awardGold?.Invoke(gold);
+            if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
             skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
             enemyHealth = 0;
             playerAttackTimer = enemyAttackTimer = 0;
+            RecoverBetweenFights();
             if (activeDungeon != null)
             {
                 enemiesLeftInWave--;
@@ -575,8 +838,9 @@ namespace Pachari.Game
                 queuedRespawnEnemy = defeatedEnemy;
                 enemyRespawnRemaining = EnemyRespawnDelaySeconds;
                 LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · returning in a moment.";
-                RollEnemyDrops(defeatedEnemy);
             }
+            // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
+            RollEnemyDrops(defeatedEnemy);
             Changed?.Invoke();
         }
 
@@ -599,6 +863,7 @@ namespace Pachari.Game
                 var reward = pendingLoot[i];
                 if (reward.item == null || !inventory.CanAdd(reward.item.Id)) continue;
                 inventory.Add(reward.item.Id, reward.quantity);
+                away?.AddLoot(reward.item, reward.quantity);
                 pendingLoot.RemoveAt(i);
             }
             return pendingLoot.Count == 0;

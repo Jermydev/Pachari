@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Voidweave Leggings
   rarity: 
   description: 
-  baseValue: 108
+  baseValue: 731
   icon: {fileID: 2800000, guid: fdbf514007d73674a83af3d5b049f979, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2

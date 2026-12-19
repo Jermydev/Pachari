@@ -79,7 +79,7 @@ namespace Pachari.UI
         private VisualElement bankRow;
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
-        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus;
+        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus, questCountLabel;
         private Button questActiveButton, questAllButton, questCompletedButton;
         private QuestJournalView questViewMode = QuestJournalView.Active;
         private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton, debugAddGoldButton;
@@ -219,6 +219,8 @@ namespace Pachari.UI
             public List<NeedRow> Needs;
             public VisualElement BarFill;
             public Label Time;
+            public Label Info;
+            public SkillAction Action;
         }
 
         private sealed class NeedRow
@@ -226,6 +228,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public Label Have;
             public string ItemId;
+            public int FishTier;    // above 0: any raw fish of this tier counts (ItemId is only the one drawn)
             public int Quantity;
             public string Tooltip;
             public bool IsDrop;     // something the action gives, never "missing"
@@ -321,6 +324,7 @@ namespace Pachari.UI
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
+            questCountLabel = root.Q<Label>("quest-count");
             questActiveButton = root.Q<Button>("quest-tab-active");
             questAllButton = root.Q<Button>("quest-tab-all");
             questCompletedButton = root.Q<Button>("quest-tab-completed");
@@ -1113,6 +1117,7 @@ namespace Pachari.UI
             if (camp != null) camp.Visible = false;
             if (town != null) town.Visible = false;
             itemToastStack?.RemoveFromClassList("item-toast-stack--top");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--header");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
@@ -1137,8 +1142,8 @@ namespace Pachari.UI
             ClearNavSelection();
             townRow.AddToClassList("skill-row--selected");
             town.Visible = true;
-            // The town's buildings run along the bottom; item pop-ups go to the forest at the top instead.
-            itemToastStack?.AddToClassList("item-toast-stack--top");
+            // The town's buildings fill the map; item pop-ups go to the free space in the header instead.
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshDebugTools();
         }
 
@@ -1161,6 +1166,7 @@ namespace Pachari.UI
             ClearNavSelection();
             questRow.AddToClassList("skill-row--selected");
             SetDisplay(questView, true);
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshQuestView();
         }
 
@@ -1177,6 +1183,7 @@ namespace Pachari.UI
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
+            itemToastStack?.AddToClassList("item-toast-stack--header");
             RefreshShopView();
             RefreshMerchantView();
         }
@@ -1428,7 +1435,7 @@ namespace Pachari.UI
             // A cast's XP and catch come from the rod, so its card names the time per cast only.
             var info = new Label(action.CatchesFromTool
                 ? "Catch and XP from your rod"
-                : $"Lv {action.RequiredLevel}  ·  {action.Xp:N0} XP");
+                : CardInfoText(action));
             info.AddToClassList("action-card__info");
 
             var heading = new VisualElement();
@@ -1473,7 +1480,7 @@ namespace Pachari.UI
                 row.AddToClassList("action-card__need");
                 var itemIcon = new Image { image = ItemImage(ingredient.item), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 itemIcon.AddToClassList("action-card__need-icon");
-                var amount = new Label($"{ingredient.quantity} × {ingredient.item.DisplayName}");
+                var amount = new Label($"{ingredient.quantity} × {ingredient.DisplayName}");
                 amount.AddToClassList("action-card__need-name");
                 var have = new Label();
                 have.AddToClassList("action-card__need-have");
@@ -1482,8 +1489,8 @@ namespace Pachari.UI
                 row.Add(BankPill(have));
                 RegisterItemTooltip(row, ingredient.item);
                 materials.Add(row);
-                needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, Quantity = ingredient.quantity,
-                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.item.DisplayName}" });
+                needs.Add(new NeedRow { Root = row, Have = have, ItemId = ingredient.item.Id, FishTier = ingredient.fishTier, Quantity = ingredient.quantity,
+                    Tooltip = $"Each one uses {ingredient.quantity} {ingredient.DisplayName}" });
             }
 
             // What one action gives besides its item, such as a hunt's meat and feathers, in the same
@@ -1579,7 +1586,8 @@ namespace Pachari.UI
             card.RegisterCallback<ClickEvent>(_ => OnCardClicked(action));
 
             cards[action] = new ActionCard { Root = card, Icon = icon, Owned = owned, OwnedRow = ownedRow, Materials = materials,
-                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time };
+                Needs = needs, Lock = lockLabel, BarFill = fill, Time = time, Info = info, Action = action };
+            RefreshCardXp(cards[action]);
             RefreshCardTime(action, cards[action]);
             return card;
         }
@@ -1648,13 +1656,27 @@ namespace Pachari.UI
             foreach (var ingredient in action.Ingredients)
             {
                 if (ingredient.item == null) continue;
-                string amount = includeCounts ? $"{inventory.Count(ingredient.item.Id)}/{ingredient.quantity}" : $"{ingredient.quantity}";
-                parts.Add($"{amount} {ingredient.item.DisplayName}");
+                string amount = includeCounts ? $"{(database != null ? database.Count(inventory, ingredient) : inventory.Count(ingredient.item.Id))}/{ingredient.quantity}" : $"{ingredient.quantity}";
+                parts.Add($"{amount} {ingredient.DisplayName}");
             }
             return parts.Count == 0 ? "no materials" : string.Join(" + ", parts);
         }
 
         /// <summary>"Takes 2.85s  (5% faster: Mastery)", naming every bonus that counts; "1.2s left of 2.85s" while it runs.</summary>
+        /// <summary>"Lv 10  ·  5 XP": the XP is what this player gets, boosts included, as in the crafting side panel.</summary>
+        private string CardInfoText(SkillAction action) =>
+            $"Lv {action.RequiredLevel}  ·  {(runner != null ? runner.ExperienceFor(action) : action.Xp):N0} XP";
+
+        private void RefreshCardXp(ActionCard card)
+        {
+            if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
+            long boosted = runner.ExperienceFor(card.Action);
+            string text = CardInfoText(card.Action);
+            if (card.Info.text != text) card.Info.text = text;
+            card.Info.tooltip = XpBonusText.Tooltip(card.Action.Xp, boosted, currentSession.XpBonusSources(card.Action.Skill.Id));
+            SetTooltipNote(card.Root, XpBonusText.Parts(boosted != card.Action.Xp ? currentSession.XpBonusSources(card.Action.Skill.Id) : null));
+        }
+
         private void RefreshCardTime(SkillAction action, ActionCard card)
         {
             if (card?.Time == null || runner == null || currentSession == null) return;
@@ -1697,12 +1719,13 @@ namespace Pachari.UI
                 card.Materials.style.display = card.Needs.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
                 foreach (var need in card.Needs)
                 {
-                    long have = inventory.Count(need.ItemId);
+                    long have = need.FishTier > 0 ? database.Count(inventory, new RecipeIngredient(database.FindItem(need.ItemId), need.Quantity, need.FishTier)) : inventory.Count(need.ItemId);
                     need.Have.text = $"{have:N0} in bank";
                     need.Root.EnableInClassList("action-card__need--missing", !need.IsDrop && have < need.Quantity);
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
                 RefreshCardTime(action, card);
+                RefreshCardXp(card);
                 if (!active) SetMovingFill(card.BarFill, 0f);
             }
         }

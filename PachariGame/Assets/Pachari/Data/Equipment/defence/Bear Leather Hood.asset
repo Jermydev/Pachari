@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Bear Leather Hood
   rarity: 
   description: 
-  baseValue: 74
+  baseValue: 46
   icon: {fileID: 2800000, guid: ac2b60e73d4a6f643875bdb2dabacb70, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 50
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 17
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

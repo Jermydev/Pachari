@@ -178,7 +178,8 @@ namespace Pachari.Game
             categories.Add(equipment);
             var review = new CatalogCategory(ReviewKey, "Needs review", null, null);
             var ingredients = new HashSet<ItemDefinition>(database.Skills.Where(sk => sk != null)
-                .SelectMany(sk => sk.Actions).Where(a => a != null).SelectMany(a => a.Ingredients).Select(i => i.item));
+                .SelectMany(sk => sk.Actions).Where(a => a != null).SelectMany(a => a.Ingredients)
+                .SelectMany(i => i.IsAnyFish ? database.FishOfTier(i.fishTier) : new[] { i.item }));
             foreach (var group in database.AllItems.Where(i => !known.Contains(i)).OrderBy(i => i.DisplayName)
                          .GroupBy(i => ingredients.Contains(i) ? "Recipe inputs without a known source" :
                              i.IsEquipment ? "Equipment without a known source" : "Other items without a known source"))
@@ -329,7 +330,7 @@ namespace Pachari.Game
                             producers.Add(skill.DisplayName);
                         }
 
-                        if (!action.Ingredients.Any(ingredient => ingredient.item == item)) continue;
+                        if (!action.Ingredients.Any(ingredient => ingredient.Accepts(item))) continue;
                         string recipeSkill = action.Skill?.DisplayName ?? skill.DisplayName;
                         if (action.Item != null)
                             craftedFrom.Add($"{action.Item.DisplayName} — {recipeSkill} · {action.DisplayName}");
@@ -445,7 +446,7 @@ namespace Pachari.Game
                     AddVisual(used, boosted.Icon, boosted.DisplayName, $"Boosts {boosted.DisplayName} for {item.SkillBuffDurationSeconds / 60} min.");
                 foreach (var skill in database.Skills.Where(skill => skill != null))
                 {
-                    foreach (var action in skill.Actions.Where(action => action != null && action.Ingredients.Any(i => i.item == item)))
+                    foreach (var action in skill.Actions.Where(action => action != null && action.Ingredients.Any(i => i.Accepts(item))))
                         AddVisual(used, skill.Icon, skill.DisplayName, $"{action.DisplayName} · level {action.RequiredLevel}");
                     foreach (var crop in skill.Crops.Where(crop => crop != null && crop.SeedItem == item))
                         AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}");

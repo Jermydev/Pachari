@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Pig Leather Chaps
   rarity: 
   description: 
-  baseValue: 28
+  baseValue: 10
   icon: {fileID: 2800000, guid: bd8d1ac95ca3c8543ad5d12e1b4c3629, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 2
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 10
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 5
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

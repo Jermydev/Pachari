@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Frostlace Shoes
   rarity: 
   description: 
-  baseValue: 64
+  baseValue: 129
   icon: {fileID: 2800000, guid: 5753452e8360a484b8d9593c1757062c, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3

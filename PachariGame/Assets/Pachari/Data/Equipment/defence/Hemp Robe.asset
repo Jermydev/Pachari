@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hemp Robe
   rarity: 
   description: 
-  baseValue: 46
+  baseValue: 110
   icon: {fileID: 2800000, guid: 78d9a3ded3c2e3b46978716a99685b49, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

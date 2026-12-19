@@ -84,7 +84,7 @@ namespace Pachari.Game
             CloseCurrent();
             Current = GameSession.FromSave(slot, data, database);
             var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
-                data.LastSavedUtc, DateTime.UtcNow);
+                data.LastSavedUtc, DateTime.UtcNow, Current.Combat);
             // Plots that came ready while away are harvested now; the summary lists them.
             void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
             Current.Farming.Harvested += OnHarvest;

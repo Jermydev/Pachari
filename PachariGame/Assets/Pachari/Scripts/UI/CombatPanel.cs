@@ -30,6 +30,8 @@ namespace Pachari.UI
         private readonly VisualElement enemyHealthFill;
         private readonly Label stageLocation;
         private readonly Label stageMessage;
+        // The pace estimate under the message: defeats and XP an hour, and how long the player would last.
+        private readonly Label stagePace;
         private readonly Label stageBlock;
         private readonly Button stanceButton;
         private readonly Label stageRespawn;
@@ -59,6 +61,8 @@ namespace Pachari.UI
         private int builtForLevel = -1;   // combat level the area and dungeon lists were built for
         private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
+        private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
+        private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
         private VisualElement areaPicker;
         private ScrollView enemyBrowser;
@@ -78,7 +82,7 @@ namespace Pachari.UI
         // What the slot buttons and the enemy card last showed, so they are only rebuilt on change.
         private string shownSlotsKey;
         private CombatEnemyDefinition shownDetailsEnemy;
-        private Label enemyHealthStat;
+        private Label enemyHealthStat, enemyAttackStat;
         private static readonly EquipmentSlot[] CombatSlots =
             { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory,
               EquipmentSlot.Ring1, EquipmentSlot.Ring2, EquipmentSlot.Charm, EquipmentSlot.Potion };
@@ -92,6 +96,7 @@ namespace Pachari.UI
             null, EquipmentSlot.Boots, null
         };
 
+        private const int AmmoCell = 12;
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action ItemHoverEnded;
 
@@ -100,7 +105,7 @@ namespace Pachari.UI
             public VisualElement Root;
             public CombatAreaDefinition Area;
             public CombatEnemyDefinition Enemy;
-            public Label Gate;
+            public Label Gate, Attack;
             public Button Fight;
         }
 
@@ -145,6 +150,13 @@ namespace Pachari.UI
             enemyHealthFill = root.Q("combat-stage-enemy-fill");
             stageLocation = root.Q<Label>("combat-stage-location");
             stageMessage = root.Q<Label>("combat-stage-message");
+            stagePace = new Label { pickingMode = PickingMode.Ignore };
+            foreach (var cls in stageMessage.GetClasses()) stagePace.AddToClassList(cls);
+            // Under the place name at the top, so it never sits on the message at the bottom.
+            stagePace.style.bottom = StyleKeyword.Auto;
+            stagePace.style.top = 30;
+            stagePace.AddToClassList("combat-scene__pace");
+            stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
             stageBlock = root.Q<Label>("combat-stage-block");
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
             stanceButton.AddToClassList("button");
@@ -374,6 +386,7 @@ namespace Pachari.UI
         {
             dungeonView.Clear();
             dungeonChoices.Clear();
+            dungeonLevelLabels.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             var head = Header("DUNGEON DESCENT", "Defeat the final elite to bank a sealed chest. Hover for odds, then open it for one reward.");
@@ -390,7 +403,8 @@ namespace Pachari.UI
                 top.AddToClassList("dungeon-card__header");
                 var title = new Label(dungeon.DisplayName);
                 title.AddToClassList("dungeon-card__title");
-                var level = new Label($"RECOMMENDED COMBAT LV {dungeon.RecommendedLevel}");
+                var level = new Label(DungeonLevelText(dungeon));
+                dungeonLevelLabels.Add(level);
                 level.AddToClassList("combat-region__level");
                 top.Add(title);
                 top.Add(level);
@@ -463,7 +477,7 @@ namespace Pachari.UI
             identity.AddToClassList("enemy-card__identity");
             var defence = new Label($"ARMOUR {enemy.Armour}  ·  MAGIC WARD {enemy.MagicWard}");
             defence.AddToClassList("enemy-card__stats");
-            var attack = new Label($"ATTACK {DamageLabel(enemy.AttackType)}  ·  {enemy.AttackDamage} power");
+            var attack = new Label(AttackText(enemy, selectedCombatSkill));
             attack.AddToClassList("enemy-card__stats");
             var matchup = new Label($"WEAK TO  {DamageLabel(enemy.Weakness)}     RESISTS  {DamageLabel(enemy.Resistance)}");
             matchup.AddToClassList("enemy-card__matchup");
@@ -490,7 +504,7 @@ namespace Pachari.UI
             details.Add(button);
             card.Add(portraitFrame);
             card.Add(details);
-            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Fight = button };
+            return new EnemyCardEntry { Root = card, Area = area, Enemy = enemy, Gate = requirement, Attack = attack, Fight = button };
         }
 
         private VisualElement CreateDropChip(CombatDropDefinition drop)
@@ -523,6 +537,19 @@ namespace Pachari.UI
 
         private static string DamageLabel(CombatDamageType type) => type == CombatDamageType.Neutral ? "NONE" : type.ToString().ToUpperInvariant();
 
+        /// <summary>
+        /// What a blow from this enemy really takes off this player, going by the same rules the fight uses
+        /// (level gap, armour, shield, stance), not the enemy's raw attack number.
+        /// </summary>
+        private string AttackStatText(CombatEnemyDefinition enemy) =>
+            combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
+
+        private string AttackText(CombatEnemyDefinition enemy, string style) =>
+            combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}";
+
+        // The style being fought with when a fight is on, otherwise the one chosen on the encounter screen.
+        private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
+
         private void RefreshState()
         {
             if (combat == null) return;
@@ -547,10 +574,10 @@ namespace Pachari.UI
             bool hasEnemy = enemy != null;
             playerPortrait.parent.EnableInClassList("combat-scene--engaged", hasEnemy);
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
-            playerName.text = $"{ItemDefinition.ClassName(style)} · Combat Lv {combat.CombatLevel}";
+            playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
-            potionCaption.text = $"Potion {combat.AutoPotionPercent}%";
-            potionCaption.tooltip = "Combat pauses offline. Gathering and crafting can continue for up to 48 hours.";
+            potionCaption.text = $"Auto-potion at {combat.AutoPotionHealth} HP or below ({combat.AutoPotionPercent}%)";
+            potionCaption.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock.";
             potionThreshold.style.left = Length.Percent(100f * combat.AutoPotionHealth / combat.PlayerMaximumHealth);
             playerHealthFill.parent.tooltip = $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
@@ -562,6 +589,8 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
+            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
+            stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
             stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
@@ -601,6 +630,8 @@ namespace Pachari.UI
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
+            if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
             string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
             if (slotsKey == shownSlotsKey) return;
             shownSlotsKey = slotsKey;
@@ -614,7 +645,8 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear();
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                var position = CombatSlotLayout[i];
+                // The ranger also has an Ammo slot, in the empty bottom left cell.
+                var position = i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : CombatSlotLayout[i];
                 bool shield = i == 8;
                 if (!position.HasValue && !shield)
                 {
@@ -630,10 +662,11 @@ namespace Pachari.UI
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
-                if (slot == EquipmentSlot.Potion) button.AddToClassList("combat-equipment-slot--potion");
-                long count = item != null && slot == EquipmentSlot.Potion ? combat.GetItemCount(item.Id) : 0;
+                if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
+                long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change" : $"{item.DisplayName} · click to change"
+                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change"
+                    : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -642,7 +675,7 @@ namespace Pachari.UI
                 var slotName = new Label(slotLabel.ToUpperInvariant());
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
-                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : item.DisplayName
+                    ? slot == EquipmentSlot.Potion ? $"{count:N0} in bank" : slot == EquipmentSlot.Ammo ? $"{count:N0} left" : item.DisplayName
                     : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
@@ -663,16 +696,17 @@ namespace Pachari.UI
             if (enemy != null && enemy == shownDetailsEnemy && enemyHealthStat != null)
             {
                 enemyHealthStat.text = $"{combat.EnemyHealth} / {enemy.MaximumHealth}";
+                if (enemyAttackStat != null) enemyAttackStat.text = AttackStatText(enemy);
                 return;
             }
             shownDetailsEnemy = enemy;
-            enemyHealthStat = null;
+            enemyHealthStat = enemyAttackStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
             if (enemy == null) return;
             AddEnemyStat("LEVEL", enemy.Level.ToString());
             enemyHealthStat = AddEnemyStat("HEALTH", $"{combat.EnemyHealth} / {enemy.MaximumHealth}");
-            AddEnemyStat("ATTACK", $"{DamageLabel(enemy.AttackType)} · {enemy.AttackDamage}");
+            enemyAttackStat = AddEnemyStat("ATTACK", AttackStatText(enemy));
             AddEnemyStat("ARMOUR", enemy.Armour.ToString());
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
@@ -718,13 +752,13 @@ namespace Pachari.UI
                     .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
-                var empty = new Label(slot == EquipmentSlot.Potion
-                    ? "No healing potions are in your bank. Craft or buy potions, then equip a potion type here to enable auto-healing."
-                    : $"No compatible {slotLabel.ToLowerInvariant()} items are in your bank. Craft or buy one to equip it here.");
+                var empty = new Label(EquipmentCompare.EmptyText(slotLabel, slot == EquipmentSlot.Potion, null));
                 empty.AddToClassList("combat-equipment-empty");
                 equipmentPickerItems.Add(empty);
             }
             string equippedId = combat.GetEquippedItemId(owner, slot);
+            var wornItem = string.IsNullOrEmpty(equippedId) ? null : database.FindItem(equippedId);
+            if (wornItem != null) equipmentPickerCaption.text += $" Wearing {wornItem.DisplayName}; each choice shows what changes.";
             if (!string.IsNullOrEmpty(equippedId))
             {
                 var clear = new Button(() =>
@@ -752,8 +786,16 @@ namespace Pachari.UI
                 name.AddToClassList("combat-equipment-choice__name");
                 var info = new Label(EquipmentInfo(item));
                 info.AddToClassList("combat-equipment-choice__info");
+                Label change = null;
+                if (slot != EquipmentSlot.Potion)
+                {
+                    change = new Label(item == wornItem ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(wornItem), GearStats.Of(item)));
+                    change.AddToClassList("combat-equipment-choice__change");
+                    if (item != wornItem && EquipmentCompare.IsUpgrade(GearStats.Of(wornItem), GearStats.Of(item))) change.AddToClassList("combat-equipment-choice__change--up");
+                }
                 details.Add(name);
                 details.Add(info);
+                if (change != null) details.Add(change);
                 var count = new Label(slot == EquipmentSlot.Potion
                     ? $"×{combat.GetItemCount(item.Id)} · heals {item.HealingAmount} HP"
                     : $"×{combat.GetItemCount(item.Id)}");
@@ -770,6 +812,10 @@ namespace Pachari.UI
             equipmentModal.BringToFront();
         }
 
+        /// <summary>What ammo does, in a few words: the damage it adds and which weapon it suits.</summary>
+        public static string AmmoText(ItemDefinition ammo) =>
+            $"+{ammo.AmmoDamagePercent}% damage with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")}";
+
         private static string EquipmentInfo(ItemDefinition item)
         {
             var parts = new List<string> { item.EquipmentSkillId == "defence" && item.EquipmentSlot == EquipmentSlot.Tool ? $"Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
@@ -779,6 +825,7 @@ namespace Pachari.UI
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
+            if (item.IsAmmo) parts.Add(AmmoText(item));
             if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} guard");
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
             return string.Join(" · ", parts);
@@ -796,10 +843,13 @@ namespace Pachari.UI
             foreach (var entry in enemyCards)
             {
                 int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
-                bool unlocked = combat != null && combat.CanEnter(required) && combat.Gate(entry.Area.Id).Length == 0;
+                bool levelMet = combat != null && combat.CanEnter(required, selectedCombatSkill);
+                bool unlocked = levelMet && combat.Gate(entry.Area.Id).Length == 0;
                 entry.Fight.SetEnabled(unlocked);
-                entry.Fight.text = unlocked ? "Fight this enemy" : $"Unlock at Combat Lv {required}";
-                entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES COMBAT LEVEL {required}";
+                entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
+                entry.Fight.text = unlocked ? "Fight this enemy" : levelMet ? "Region locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
+                entry.Gate.text = unlocked ? "READY TO FIGHT" : levelMet ? $"LOCKED · {combat.Gate(entry.Area.Id)}"
+                    : $"LOCKED · REQUIRES {StyleLabel(selectedCombatSkill)} LEVEL {required}";
             }
         }
 
@@ -836,7 +886,7 @@ namespace Pachari.UI
             areaHeader.AddToClassList("combat-enemy-browser__header");
             var title = new Label(area.DisplayName);
             title.AddToClassList("combat-region__title");
-            var level = new Label($"UNLOCKS AT COMBAT LEVEL {area.RequiredLevel}");
+            var level = areaLevelLabel = new Label(AreaLevelText(area));
             level.AddToClassList("combat-region__level");
             areaHeader.Add(title);
             areaHeader.Add(level);
@@ -865,12 +915,13 @@ namespace Pachari.UI
         {
             for (int i = 0; i < areaChoices.Count && i < areas.Count; i++)
             {
-                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel) && combat.Gate(areas[i].Id).Length == 0;
+                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel, selectedCombatSkill) && combat.Gate(areas[i].Id).Length == 0;
                 areaChoices[i].text = AreaChoiceText(areas[i]);
                 areaChoices[i].SetEnabled(unlocked);
                 areaChoices[i].EnableInClassList("combat-area-choice--selected", i == selectedAreaIndex);
                 areaChoices[i].EnableInClassList("combat-area-choice--locked", !unlocked);
             }
+            if (areaLevelLabel != null && selectedAreaIndex < areas.Count) areaLevelLabel.text = AreaLevelText(areas[selectedAreaIndex]);
             RefreshEnemyGates();
         }
 
@@ -879,21 +930,33 @@ namespace Pachari.UI
             for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
             {
                 var dungeon = dungeonChoices[i];
-                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel) && combat.Gate(dungeon.Id).Length == 0;
-                var card = dungeonStartButtons[i].parent;
-                card.EnableInClassList("dungeon-card--locked", !unlocked);
-                var label = card.Q<Label>(className: "combat-region__level");
-                label.text = unlocked ? $"Combat Lv {dungeon.RecommendedLevel}" : $"Combat Lv {dungeon.RecommendedLevel}   {combat?.Gate(dungeon.Id)}";
+                bool levelMet = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
+                bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
+                dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
-                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : "Locked";
+                if (i < dungeonLevelLabels.Count)
+                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}   {combat?.Gate(dungeon.Id)}";
+                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {dungeon.RecommendedLevel}";
             }
         }
 
+        private string AreaLevelText(CombatAreaDefinition area) => $"NEEDS {StyleLabel(selectedCombatSkill)} LEVEL {area.RequiredLevel}";
+        private string DungeonLevelText(DungeonDefinition dungeon) => $"NEEDS {StyleLabel(selectedCombatSkill)} LV {dungeon.RecommendedLevel}";
+
         private string AreaChoiceText(CombatAreaDefinition area)
         {
-            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel) && combat.Gate(area.Id).Length == 0;
-            return unlocked ? $"{area.DisplayName}\nREADY · COMBAT LV {area.RequiredLevel}"
-                : $"{area.DisplayName}\n<color=#ff8679>Combat Lv {area.RequiredLevel}\n{combat?.Gate(area.Id)}</color>";
+            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill) && combat.Gate(area.Id).Length == 0;
+            return unlocked ? $"{area.DisplayName}\nREADY · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}"
+                : $"{area.DisplayName}\n<color=#ff8679>{StyleLabel(selectedCombatSkill)} Lv {area.RequiredLevel}\n{combat?.Gate(area.Id)}</color>";
+        }
+
+        /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
+        private string PaceText(string style)
+        {
+            string kills = $"{combat.EstimatedKillsPerHour:N0} defeats", xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
+                ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
+                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
 
         private static string StyleLabel(string skillId) => skillId == "ranged" ? "RANGED" : skillId == "magic" ? "MAGIC" : "MELEE";

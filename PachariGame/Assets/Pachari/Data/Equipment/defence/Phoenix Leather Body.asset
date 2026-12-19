@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Phoenix Leather Body
   rarity: 
   description: 
-  baseValue: 118
+  baseValue: 447
   icon: {fileID: 2800000, guid: efd88ce69beed264fa6fb2a0c9d4daaf, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 90
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 28
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

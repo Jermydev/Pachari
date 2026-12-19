@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Starsilk Robe
   rarity: 
   description: 
-  baseValue: 118
+  baseValue: 1488
   icon: {fileID: 2800000, guid: f2ba64f2f70d23641a448b91f305e97a, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

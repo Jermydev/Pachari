@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spidersilk Robe
   rarity: 
   description: 
-  baseValue: 100
+  baseValue: 718
   icon: {fileID: 2800000, guid: a090c6d67aaf8774392b5b70e8447922, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

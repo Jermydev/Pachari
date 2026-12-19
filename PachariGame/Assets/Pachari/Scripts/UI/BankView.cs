@@ -20,7 +20,13 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button sellButton, useFoodButton, openChestButton;
+        private readonly Button useFoodButton, openChestButton, sellTypedButton;
+        private readonly VisualElement sellPanel, sellChoices;
+        private readonly TextField searchField, sellAmountField;
+        private readonly DropdownField sortField;
+        // Remembered while the game runs, so the bank opens the way the player left it.
+        private static BankSortMode sortMode = BankSortMode.Newest;
+        private static string searchText = "";
         private static readonly System.Random ChestRandom = new();
         // What the last item chest held, shown until another item is picked.
         private string lastChestFinds, lastChestId;
@@ -84,8 +90,29 @@ namespace Pachari.UI
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
-            sellButton = root.Q<Button>("bank-sell");
-            sellButton.clicked += SellSelectedStack;
+            sellPanel = root.Q("bank-sell-panel");
+            sellChoices = root.Q("bank-sell-choices");
+            sellAmountField = root.Q<TextField>("bank-sell-amount");
+            sellTypedButton = root.Q<Button>("bank-sell-typed");
+            sellAmountField.RegisterValueChangedCallback(_ => RefreshTypedSell());
+            sellTypedButton.clicked += () => Sell(BankListing.ParseAmount(sellAmountField.value, inventory?.Count(selectedItemId) ?? 0));
+            searchField = root.Q<TextField>("bank-search");
+            searchField.textEdition.placeholder = "Search items";
+            searchField.SetValueWithoutNotify(searchText);
+            searchField.RegisterValueChangedCallback(e =>
+            {
+                searchText = e.newValue ?? "";
+                root.Q<ScrollView>("bank-scroll").scrollOffset = UnityEngine.Vector2.zero;
+                Refresh();
+            });
+            sortField = root.Q<DropdownField>("bank-sort");
+            sortField.choices = new List<string>(BankListing.SortNames);
+            sortField.SetValueWithoutNotify(BankListing.SortNames[(int)sortMode]);
+            sortField.RegisterValueChangedCallback(e =>
+            {
+                sortMode = (BankSortMode)Math.Max(0, Array.IndexOf(BankListing.SortNames, e.newValue));
+                Refresh();
+            });
         }
 
         public bool Visible
@@ -204,6 +231,7 @@ namespace Pachari.UI
         {
             var id = slotViews[index].ItemId;
             if (inventory == null || id == null || inventory.Count(id) == 0) return;
+            if (selectedItemId != id) sellAmountField.SetValueWithoutNotify("");
             selectedItemId = id;
             Refresh();
         }
@@ -214,7 +242,11 @@ namespace Pachari.UI
             if (selectedItemId != null && inventory.Count(selectedItemId) == 0) selectedItemId = null;
 
             long totalValue = 0;
-            int matching = 0;
+            var entries = new List<BankEntry>();
+            var skillOrder = new Dictionary<string, int>();
+            if (database != null)
+                for (int s = 0; s < database.Skills.Count; s++)
+                    if (database.Skills[s] != null) skillOrder[database.Skills[s].Id] = s;
             foreach (var id in inventory.Slots)
             {
                 var n = inventory.Count(id);
@@ -222,15 +254,24 @@ namespace Pachari.UI
                 if (item != null) totalValue += item.BaseValue * n;
                 var skill = SkillFor(id, item);
                 if (activeTab != null && activeTab != (skill?.Id ?? "other")) continue;
-
+                entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.BaseValue : 0,
+                    skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue, skill?.DisplayName ?? "Other"));
+            }
+            // Only what is shown is ordered: the bank itself keeps the order items were gained.
+            int matching = 0;
+            foreach (var entry in BankListing.Arrange(entries, sortMode, searchText))
+            {
+                var id = entry.Id;
+                var item = database?.FindItem(id);
+                var skill = SkillFor(id, item);
                 var view = slotViews[matching++];
                 var slot = view.Root;
                 view.ItemId = id;
                 slot.RemoveFromClassList("bank-slot--empty");
                 SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
                 slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
-                view.Name.text = item != null ? item.DisplayName : id;
-                view.Count.text = ShortCount(n);
+                view.Name.text = entry.Name;
+                view.Count.text = ShortCount(entry.Count);
                 SetIcon(view.Icon, item != null ? ImageFor(item) : null);
             }
             for (int i = matching; i < slotViews.Count; i++)
@@ -246,7 +287,13 @@ namespace Pachari.UI
             }
 
             slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
-            if (emptyTab != null) emptyTab.style.display = matching == 0 && activeTab != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (emptyTab != null)
+            {
+                bool searching = !string.IsNullOrWhiteSpace(searchText);
+                emptyTab.style.display = matching == 0 && (activeTab != null || searching) ? DisplayStyle.Flex : DisplayStyle.None;
+                if (emptyTab is Label emptyLabel)
+                    emptyLabel.text = searching ? $"Nothing matches \"{searchText.Trim()}\"." : "No items in this tab yet.";
+            }
             slotsLabel.EnableInClassList("bank__stat--full", inventory.IsFull);
             valueLabel.text = $"Value {totalValue:N0} gold";
             RefreshSelectedItem();
@@ -285,7 +332,7 @@ namespace Pachari.UI
             {
                 SetIcon(itemIcon, null);
                 if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
-                sellButton.style.display = DisplayStyle.None;
+                sellPanel.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
@@ -303,7 +350,7 @@ namespace Pachari.UI
             if (item != null && dungeon == null)
                 info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {item.BaseValue * n:N0} gold";
             if (source != null && source.Skill != null)
-                info += $"\nGathered with {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
+                info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
                 info += $"\nGear for {owner.DisplayName}";
             if (item != null && item.HasSkillBuff)
@@ -326,16 +373,43 @@ namespace Pachari.UI
                 }
             }
             bool canSell = item != null && item.BaseValue > 0 && n > 0 && sellItem != null;
-            sellButton.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!canSell || sellArmedFor != selectedItemId) sellArmedFor = null;
-            sellButton.EnableInClassList("bank__sell-button--confirm", sellArmedFor != null);
-            if (canSell)
+            sellPanel.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!canSell || sellArmedFor == null || !sellArmedFor.StartsWith(selectedItemId + ":")) sellArmedFor = null;
+            if (canSell) BuildSellChoices(item, n);
+        }
+
+        /// <summary>One button per amount, each showing the gold it gives.</summary>
+        private void BuildSellChoices(ItemDefinition item, long owned)
+        {
+            sellChoices.Clear();
+            foreach (var choice in BankListing.SellChoices(owned))
             {
-                long total = n > long.MaxValue / item.BaseValue ? long.MaxValue : item.BaseValue * n;
-                sellButton.text = sellArmedFor != null
-                    ? $"Click again to sell {n:N0} for {total:N0} gold"
-                    : $"Sell all · {total:N0} gold";
+                long amount = choice.Amount;
+                bool armed = sellArmedFor == $"{selectedItemId}:{amount}";
+                string gold = BankListing.GoldFor(amount, item.BaseValue).ToString("N0");
+                // Half, All but 1 and All name the number they stand for.
+                string label = !char.IsDigit(choice.Label[0]) ? $"{choice.Label} ({amount:N0})" : choice.Label;
+                var button = new Button(() => Sell(amount))
+                {
+                    text = armed ? $"Click again: sell {amount:N0} for {gold} gold" : $"{label} · {gold} gold",
+                };
+                button.AddToClassList("button");
+                button.AddToClassList("bank__sell-button");
+                button.EnableInClassList("bank__sell-button--confirm", armed);
+                sellChoices.Add(button);
             }
+            RefreshTypedSell();
+        }
+
+        // The typed amount's button names the gold it gives, and is off while the box has no usable number.
+        private void RefreshTypedSell()
+        {
+            if (inventory == null || selectedItemId == null) return;
+            var item = database?.FindItem(selectedItemId);
+            long amount = BankListing.ParseAmount(sellAmountField.value, inventory.Count(selectedItemId));
+            sellTypedButton.SetEnabled(amount > 0 && item != null);
+            sellTypedButton.text = amount > 0 && item != null
+                ? $"Sell {amount:N0} · {BankListing.GoldFor(amount, item.BaseValue):N0} gold" : "Sell typed amount";
         }
 
         public void RefreshFoodBuffStatus()
@@ -352,30 +426,34 @@ namespace Pachari.UI
             Refresh();
         }
 
-        // Selling can't be undone, so the first click only arms the button; a second click within
-        // a few seconds sells. Choosing another item, or waiting, puts it back.
+        // Selling can't be undone, so emptying a stack takes a second click within a few seconds.
+        // Smaller amounts go straight through. Choosing another item, or waiting, puts it back.
         private string sellArmedFor;
         private const long SellConfirmMilliseconds = 4000;
 
-        private void SellSelectedStack()
+        private void Sell(long amount)
         {
-            if (inventory == null || selectedItemId == null || sellItem == null) return;
-            if (sellArmedFor != selectedItemId)
+            if (inventory == null || selectedItemId == null || sellItem == null || amount < 1) return;
+            long owned = inventory.Count(selectedItemId);
+            if (amount > owned) amount = owned;
+            string key = $"{selectedItemId}:{amount}";
+            if (amount == owned && sellArmedFor != key)
             {
-                string armed = sellArmedFor = selectedItemId;
+                sellArmedFor = key;
                 RefreshSelectedItem();
                 root.schedule.Execute(() =>
                 {
-                    if (sellArmedFor != armed) return;
+                    if (sellArmedFor != key) return;
                     sellArmedFor = null;
                     if (inventory != null) RefreshSelectedItem();
                 }).StartingIn(SellConfirmMilliseconds);
                 return;
             }
             sellArmedFor = null;
-            if (sellItem(selectedItemId, inventory.Count(selectedItemId)))
+            if (sellItem(selectedItemId, amount))
             {
-                selectedItemId = null;
+                if (inventory.Count(selectedItemId) == 0) selectedItemId = null;
+                sellAmountField.SetValueWithoutNotify("");
                 Refresh();
             }
             else RefreshSelectedItem();

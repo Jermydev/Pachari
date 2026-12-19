@@ -104,6 +104,13 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary>Contracts taken and not yet filed, including finished ones waiting to be claimed.</summary>
+        public int ActiveCount => progress.Values.Count(entry => entry.accepted && !entry.claimed);
+
+        /// <summary>The first contract that is not open yet, so the board can say what it is waiting for.</summary>
+        public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => !progress.ContainsKey(q.Id) &&
+            !(IsActOpen(q) && PrerequisiteClaimed(q)));
+
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
 
@@ -122,17 +129,20 @@ namespace Pachari.Game
         {
             if (quest == null) return "Unknown contract.";
             if (!IsActOpen(quest)) return $"Complete the Act {quest.ActNumber - 1} finale to open this act.";
-            if (!PrerequisiteClaimed(quest))
-            {
-                var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
-                return prerequisite == null ? "Complete the preceding contract." : $"Complete: {prerequisite.Title}";
-            }
+            // Say everything still missing, so a locked contract never hides its requirement.
+            string skillText = null;
             if (!string.IsNullOrEmpty(quest.RequiredSkillId) && RequirementLevel(quest.RequiredSkillId) < quest.RequiredSkillLevel)
             {
                 string name = quest.RequiredSkillId == "offence" ? "Melee, Ranged or Magic" : quest.RequiredSkillId == "combat" ? "Combat" : database?.Get(quest.RequiredSkillId)?.DisplayName ?? quest.RequiredSkillId;
-                return $"Requires {name} level {quest.RequiredSkillLevel}";
+                skillText = $"{name} level {quest.RequiredSkillLevel}";
             }
-            return "Available to accept";
+            if (!PrerequisiteClaimed(quest))
+            {
+                var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
+                string first = prerequisite == null ? "Complete the preceding contract" : $"Complete: {prerequisite.Title}";
+                return skillText == null ? first : $"{first}. Also needs {skillText}";
+            }
+            return skillText != null ? $"Requires {skillText}" : "Available to accept";
         }
 
         public bool TryAccept(string questId)
@@ -238,9 +248,9 @@ namespace Pachari.Game
             skills?.AddXp(entry.rewardStyle ?? quest.XpSkillId, quest.XpReward);
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
-            LastMessage = quest.IsActFinal
-                ? $"{quest.ActTitle} complete! The next act is now open."
-                : $"Rewards claimed for {quest.Title}.";
+            LastMessage = !quest.IsActFinal ? $"Rewards claimed for {quest.Title}."
+                : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
+                : $"{quest.ActTitle} complete! Every seal is broken and every contract is filed. The frontier is yours.";
             Changed?.Invoke();
             return true;
         }
@@ -264,6 +274,9 @@ namespace Pachari.Game
             }
             return resolved;
         }
+
+        // The last act has nothing after it, so its finale must not promise one.
+        private bool HasLaterAct(QuestDefinition quest) => QuestDefinitions.Any(q => q.ActNumber > quest.ActNumber);
 
         private bool IsActOpen(QuestDefinition quest)
         {
@@ -295,6 +308,9 @@ namespace Pachari.Game
                 };
             }
         }
+
+        /// <summary>Gold for a boss contract: about an hour of fighting at its level (some 110 kills), so it matters but draws nothing new.</summary>
+        public static int Act3Gold(int level) => level switch { 30 => 25000, 45 => 40000, 60 => 55000, 75 => 100000, _ => 165000 };
 
         private static QuestItemReward R(long count, params string[] ids) => new(count, ids);
         private static IReadOnlyList<QuestDefinition> BuildQuests()
@@ -331,9 +347,9 @@ namespace Pachari.Game
                 "quest.farming.first-harvest", requiredSkillId: "cooking", requiredSkillLevel: 5,
                 itemRewards: new[] { R(8, "cooked_minnow") }));
             Add(new QuestDefinition("quest.smithing.first-shift", "Iron for the Gate",
-                "Smelt 8 iron bars for the gate repairs. The ore must be mined first; the forge will not accept substitutes.",
+                "Smelt 8 iron bars for the gate repairs. You need Smithing level 20 for iron. Mine the ore at Mining level 20 or win it in a fight; the forge takes either.",
                 QuestObjectiveKind.ItemProduced, null, 8, 240, "smithing", 1500, 1, act1, act1, 7,
-                "quest.cooking.first-supper", requiredSkillId: "mining", requiredSkillLevel: 20,
+                "quest.cooking.first-supper", requiredSkillId: "smithing", requiredSkillLevel: 20,
                 targetItemId: "iron_bar", itemRewards: new[] { R(8, "iron_bar") }));
             Add(new QuestDefinition("quest.combat.goblins-at-the-gate", "Goblins at the Gate",
                 "Drive off 20 enemies threatening the settlement. Bring a weapon and keep healing potions in your combat loadout.",
@@ -359,14 +375,14 @@ namespace Pachari.Game
                 "quest.act2.deep-veins", requiredSkillId: "farming", requiredSkillLevel: 10,
                 targetItemId: "carrot", itemRewards: new[] { R(24, "carrot_seed"), R(18, "carrot") }));
             Add(new QuestDefinition("quest.act2.forge-armor", "A Suit of Iron",
-                "Forge an iron helmet for the outpost guard. Mine iron at Mining level 20 and forge the helmet at Smithing level 20.",
+                "Forge an iron helmet for the outpost guard. You need Smithing level 21 to forge it, and iron bars to work with.",
                 QuestObjectiveKind.ItemProduced, null, 1, 400, "smithing", 2600, 2, act2, act2, 3,
-                "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 20,
+                "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 21,
                 targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }));
             Add(new QuestDefinition("quest.act2.potions-for-the-watch", "Bottles Before Battle",
-                "Brew 12 small healing potions for the frontier watch. Every bottle is counted as it leaves the bench.",
+                "Brew 12 small health potions for the frontier watch. You need Alchemy level 16 to brew them. Every bottle is counted as it leaves the bench.",
                 QuestObjectiveKind.ItemProduced, null, 12, 350, "alchemy", 2500, 2, act2, act2, 4,
-                "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 8,
+                "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 16,
                 targetItemId: "small_health_potion", itemRewards: new[] { R(8, "small_health_potion") }));
             Add(new QuestDefinition("quest.act2.clear-the-highway", "Clear the High Road",
                 "Defeat 35 enemies along the highway so the supply wagons can reach the outpost.",
@@ -374,7 +390,7 @@ namespace Pachari.Game
                 "quest.act2.potions-for-the-watch", requiredSkillId: "offence", requiredSkillLevel: 20,
                 itemRewards: new[] { R(10, "large_health_potion"), R(12, "iron_ore") }));
             Add(new QuestDefinition("quest.act2.stormglass-finale", "The Stormglass Warden",
-                "Defeat 79 foes, then defeat The Lantern Warden in the level 15 dungeon for your final kill.",
+                "Defeat 79 foes, then defeat The Lantern Warden in the Sunken Mine dungeon for your final kill.",
                 QuestObjectiveKind.EnemyDefeats, null, 80, 1200, "melee", 6000, 2, act2, act2, 6,
                 "quest.act2.clear-the-highway", requiredSkillId: "combat", requiredSkillLevel: 30,
                 isActFinal: true, itemRewards: new[] { R(20, "iron_bar"), R(12, "large_health_potion") },
@@ -389,7 +405,7 @@ namespace Pachari.Game
             {
                 string id = "quest.act3." + boss;
                 Add(new QuestDefinition(id, title, $"Clear the dungeon by defeating {title}.",
-                    QuestObjectiveKind.EnemyDefeats, null, 1, level * 150, "melee", level * level * 20,
+                    QuestObjectiveKind.EnemyDefeats, null, 1, Act3Gold(level), "melee", level * level * 20,
                     3, "The Five Seals", "The Five Seals", ++step, previous, requiredSkillId: "combat",
                     requiredSkillLevel: level, targetEnemyId: boss, isActFinal: step == 5,
                     actXpSkillId: "defence", actXpReward: step == 5 ? 250000 : 0));

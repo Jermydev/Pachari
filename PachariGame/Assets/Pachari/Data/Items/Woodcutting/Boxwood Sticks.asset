@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: boxwood_sticks
   displayName: Boxwood Sticks
-  baseValue: 23
+  rarity: 
+  description: 
+  baseValue: 7
   icon: {fileID: 2800000, guid: d8bd6244de989c148b1694342120f19b, type: 3}
   equipmentSkillId: 
   equipmentSlot: 0
@@ -22,6 +24,12 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -29,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Spidersilk Hood
   rarity: 
   description: 
-  baseValue: 96
+  baseValue: 359
   icon: {fileID: 2800000, guid: e45a2e65bc0948d42bf1b79fc795f9e9, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 0

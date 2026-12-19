@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Rootwall
   rarity: 
   description: 
-  baseValue: 15600
+  baseValue: 35880
   icon: {fileID: 2800000, guid: f0d81a1c0ec44185a714779dbc8acb00, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 4

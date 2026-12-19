@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wyvern Leather Boots
   rarity: 
   description: 
-  baseValue: 106
+  baseValue: 199
   icon: {fileID: 2800000, guid: 1694e3b9c9fc236468789154b6789915, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 3
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 80
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 25
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

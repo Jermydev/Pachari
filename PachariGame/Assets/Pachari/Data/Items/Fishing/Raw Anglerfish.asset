@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: raw_anglerfish
   displayName: Raw Anglerfish
+  rarity: 
+  description: 
   baseValue: 39
   icon: {fileID: 2800000, guid: 1ef733a51ce778d4cb751ac535f64a4c, type: 3}
   equipmentSkillId: 
@@ -22,6 +24,13 @@ MonoBehaviour:
   actionSpeedBonusPercent: 0
   yieldBonusPercent: 0
   requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  filletTier: 2
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -29,3 +38,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1

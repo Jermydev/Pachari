@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Stormweave Robe
   rarity: 
   description: 
-  baseValue: 89
+  baseValue: 423
   icon: {fileID: 2800000, guid: 8ba2ef228bebc244fb36e433f9ee3bc1, type: 3}
   equipmentSkillId: defence
   equipmentSlot: 1

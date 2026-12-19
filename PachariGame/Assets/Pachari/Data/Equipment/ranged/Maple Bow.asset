@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Maple Bow
   rarity: 
   description: 
-  baseValue: 66
+  baseValue: 175
   icon: {fileID: 2800000, guid: 524da540d1f6e774ba3a1e2936d4eb39, type: 3}
   equipmentSkillId: ranged
   equipmentSlot: 4
@@ -25,6 +25,11 @@ MonoBehaviour:
   yieldBonusPercent: 0
   requiredSkillLevel: 40
   toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
@@ -32,3 +37,6 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 16
   combatGuard: 0
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1
