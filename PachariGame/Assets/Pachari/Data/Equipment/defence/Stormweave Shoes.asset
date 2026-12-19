@@ -38,7 +38,7 @@ MonoBehaviour:
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
   combatPower: 9
-  combatGuard: 18
+  combatGuard: 21
   autoPotionThresholdBonus: 0
   chestLoot: []
   chestRolls: 1

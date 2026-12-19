@@ -329,9 +329,13 @@ namespace Pachari.Editor
         /// <summary>The guard of every piece of metal armour, by the metal's place in GearTiers.</summary>
         private static int PlateGuard(int index) => 1 + index * 4;
 
-        // Leather and cloth guard per piece, as a share of the metal armour of the same level. The shares are what the
-        // level 20 and 30 sets had all along, so the early sets are the same and the later ones now keep up with metal.
-        private const float LeatherGuardShare = .7f, ClothGuardShare = .55f;
+        /// <summary>Stone and copper get more than the line above gives: a knight has the most guard from the first set on.</summary>
+        private static int PlateGuard(int index, EquipmentSlot slot) =>
+            index == 0 ? (slot == EquipmentSlot.Chest ? 3 : 2) : index == 1 ? 8 : PlateGuard(index);
+
+        // Leather and cloth guard per piece, as a share of the metal armour of the same level. Cloth is a little below
+        // leather: a mage has no chance to block or dodge, only the magic barrier.
+        private const float LeatherGuardShare = .7f, ClothGuardShare = .65f;
 
         /// <summary>
         /// The guard of a leather or cloth piece: its share of the metal piece of that level, but never less than
@@ -351,7 +355,6 @@ namespace Pachari.Editor
             {
                 int index = Array.IndexOf(GearTiers, tier);
                 int power = 2 + index * 3;
-                int guard = PlateGuard(index);
                 string material = tier.name.ToLowerInvariant();
                 string barId = tier.barId;
                 int armourLevel = ArmourTiers.FirstOrDefault(t => t.metal == tier.name).level;
@@ -373,7 +376,7 @@ namespace Pachari.Editor
                     string display = $"{tier.name} {pieces[p]}";
                     string owner = p == 4 ? "melee" : "defence";
                     var output = gear(id, display, owner, slots[p], unlock,
-                        p == 4 ? power + 3 : 0, p == 4 ? 0 : guard, 8 + index * 12);
+                        p == 4 ? power + 3 : 0, p == 4 ? 0 : PlateGuard(index, slots[p]), 8 + index * 12);
                     output.EditorSetValue(8 + index * 12);
                     int cost = p switch { 1 => 8, 2 => 6, 4 => 5, _ => 4 };
                     RecipeIngredient[] recipe = tier.name == "Stone"

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: melee_boots_kit
   displayName: Swiftguard Boots
+  rarity: 
+  description: 
   baseValue: 14
   icon: {fileID: 2800000, guid: e763f243bb842d9429ed9c1e1d2dc7a5, type: 3}
   equipmentSkillId: melee
@@ -21,5 +23,22 @@ MonoBehaviour:
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
   combatPower: 0
-  combatGuard: 1
+  combatGuard: 2
+  autoPotionThresholdBonus: 0
+  chestLoot: []
+  chestRolls: 1
