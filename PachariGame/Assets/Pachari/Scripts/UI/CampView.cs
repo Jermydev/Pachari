@@ -33,6 +33,8 @@ namespace Pachari.UI
             public Label Bubble;
             public IVisualElementScheduledItem BubbleHide;
             public bool Occupied;
+            /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
+            public bool Dressed;
         }
 
         private readonly VisualElement root;
@@ -202,8 +204,7 @@ namespace Pachari.UI
                 Show(seat.Name, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
-                int tier = member.Level >= 99 ? 3 : member.Level >= 70 ? 2 : member.Level >= 35 ? 1 : 0;
-                int character = (member.Style == "magic" ? 8 : member.Style == "ranged" ? 4 : 0) + tier;
+                int character = CharacterFor(member.Style, member.Level);
                 if (character != seat.Character)
                 {
                     var data = seat.Data;
@@ -221,9 +222,19 @@ namespace Pachari.UI
                 string activity = member.Activity.Length > 0 ? "\n" + member.Activity : "";
                 seat.Name.text = $"{CampSeats.Tag(i)}  {member.Name}{you}{activity}";
                 seat.Name.style.color = CampSeats.Color(i);
-                seat.Figure.Color = seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f);
+                seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f),
+                    seat.Data.pos[0] > layout.fire[0]);
+                bool dressed = Pachari.Game.Wardrobe.Parse(member.Look).outfit != null;
+                if (dressed != seat.Dressed) { seat.Dressed = dressed; Arrange(); }
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
+        }
+
+        /// <summary>The number of the character picture for a class and its level.</summary>
+        public static int CharacterFor(string style, int level)
+        {
+            int tier = level >= 99 ? 3 : level >= 70 ? 2 : level >= 35 ? 1 : 0;
+            return (style == "magic" ? 8 : style == "ranged" ? 4 : 0) + tier;
         }
 
         /// <summary>Direction from a seated figure's middle to the fire's light, in texels (y down).</summary>
@@ -271,7 +282,7 @@ namespace Pachari.UI
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.Name.style.left = sx;
-                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - 1 * scale;
+                seat.Name.style.top = seat.Data.front ? sy + FrontTagDrop * scale : top - (seat.Dressed ? .14f * size : scale);
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
                 seat.Empty.style.left = sx;

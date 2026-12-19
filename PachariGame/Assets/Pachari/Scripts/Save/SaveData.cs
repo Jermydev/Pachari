@@ -61,6 +61,9 @@ namespace Pachari.Save
         public int potionLimitLess;
         // Bank slots bought on top of the 60 everyone has (see BankSpace). Missing in older saves: none.
         public int extraBankSlots;
+        // Outfits and dyes the player bought, and the ones they have on (see Wardrobe). Missing in older saves: none.
+        public System.Collections.Generic.List<string> ownedLooks = new();
+        public string wornOutfit, wornDye;
         // Bank marks: items the player locked, and items that turn into gold on arrival. Missing in older saves: none.
         public System.Collections.Generic.List<string> lockedItemIds = new();
         public System.Collections.Generic.List<string> autoSellItemIds = new();

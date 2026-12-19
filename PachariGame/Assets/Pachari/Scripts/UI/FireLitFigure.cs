@@ -36,6 +36,36 @@ namespace Pachari.UI
             ApplyLight(0.8f);
         }
 
+        private Image outfit;
+        private string lookShown = "";
+
+        /// <summary>Puts an outfit (a TEMP picture from LookArt) and a dye (a tint: the art stays as it is) on the figure.</summary>
+        /// <param name="look">The look as text, see Wardrobe.Look.</param>
+        /// <param name="undyed">The figure's own colour, which the dye multiplies.</param>
+        /// <param name="mirrored">The figure is drawn mirrored: the outfit is turned back so its word stays readable.</param>
+        public void SetLook(string look, Color undyed, bool mirrored)
+        {
+            var (worn, dye) = Pachari.Game.Wardrobe.Parse(look);
+            var tinted = undyed * LookArt.Tint(dye);
+            if (tinted != color) Color = tinted;
+            string key = worn == null ? "" : worn.Id + (mirrored ? "/mirrored" : "");
+            if (key == lookShown) return;
+            lookShown = key;
+            outfit?.RemoveFromHierarchy();
+            outfit = null;
+            if (worn == null) return;
+            var (area, behind) = LookArt.PlaceOf(worn.Id);
+            outfit = new Image { image = LookArt.Outfit(worn.Id), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore, tintColor = new Color(.9f, .87f, .86f) };
+            outfit.style.position = Position.Absolute;
+            outfit.style.left = Length.Percent(area.x * 100);
+            outfit.style.top = Length.Percent(area.y * 100);
+            outfit.style.width = Length.Percent(area.width * 100);
+            outfit.style.height = Length.Percent(area.height * 100);
+            if (mirrored) outfit.style.scale = new Scale(new Vector3(-1, 1, 1));
+            if (behind) Insert(0, outfit);
+            else Add(outfit);
+        }
+
         /// <summary>Player colour (the sprite is greyscale and tinted with it).</summary>
         public Color Color
         {

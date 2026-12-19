@@ -7908,3 +7908,14 @@
 .upgrade-potions__step { width: 74px; margin: 0 0 0 8px; }
 .bank__more { margin: 0; padding: 4px 12px; font-size: 14px; }
 .bank__more:disabled { opacity: 0.5; }
+.outfits { flex-direction: row; }
+.outfits__side { width: 300px; flex-shrink: 0; margin-right: 16px; padding: 10px; align-items: center; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(16, 17, 22, 0.94); }
+.outfits__stage { width: 260px; height: 290px; padding-top: 36px; align-items: center; }
+.outfits__figure { width: 250px; height: 250px; }
+.outfits__name { font-size: 18px; color: rgb(244, 236, 218); }
+.outfits__note { font-size: 14px; color: rgb(178, 182, 190); white-space: normal; -unity-text-align: upper-center; margin-bottom: 8px; }
+.outfits__lists { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.outfits__grid { flex-direction: row; flex-wrap: wrap; }
+.outfits__tile { width: 138px; height: 92px; }
+.outfits__icon { width: 48px; height: 48px; }
+.outfits__swatch { width: 44px; height: 26px; margin: 8px 0 12px 0; border-width: 1px; border-color: rgb(20, 20, 24); border-radius: 3px; }

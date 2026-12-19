@@ -15,14 +15,15 @@ namespace Pachari.UI
         private Button bankMoreButton;
         private string goldShopKey;
 
-        private bool IsGoldShopPage => shopSelectedCategory == UpgradesCategory || shopSelectedCategory == BankSpaceCategory;
+        private bool IsGoldShopPage => shopSelectedCategory is UpgradesCategory or BankSpaceCategory or OutfitsCategory;
 
         /// <summary>Fills the list for one of these pages; false for an ordinary shop tab.</summary>
         private bool AddGoldShopPage()
         {
             if (!IsGoldShopPage) return false;
             if (shopSelectedCategory == UpgradesCategory) AddToolUpgradeRows();
-            else AddBankSpaceRows();
+            else if (shopSelectedCategory == BankSpaceCategory) AddBankSpaceRows();
+            else AddOutfitRows();
             goldShopKey = GoldShopKey();
             return true;
         }
@@ -36,7 +37,13 @@ namespace Pachari.UI
         private string GoldShopKey()
         {
             var key = new StringBuilder(shopSelectedCategory).Append('/').Append(currentSession.ExtraBankSlots);
-            if (shopSelectedCategory != UpgradesCategory)
+            if (shopSelectedCategory == OutfitsCategory)
+            {
+                var tried = Wardrobe.Find(triedLookId);
+                return key.Append(triedLookId).Append(currentSession.Wardrobe.Look).Append(tried != null && currentSession.Gold >= tried.GoldCost ? 'y' : 'n')
+                    .Append(CampView.CharacterFor(LocalCampStyle, LocalCampLevel(LocalCampStyle))).ToString();
+            }
+            if (shopSelectedCategory == BankSpaceCategory)
             {
                 foreach (int pack in SlotPacks) key.Append(currentSession.Gold >= currentSession.BankSlotPrice(pack) ? 'y' : 'n');
                 return key.ToString();

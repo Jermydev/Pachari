@@ -56,6 +56,8 @@ namespace Pachari.Game
         public Raids Raids { get; }
         /// <summary>Permanent tool upgrades bought in the shop.</summary>
         public ToolUpgrades Tools { get; } = new();
+        /// <summary>Outfits and dyes: looks only.</summary>
+        public Wardrobe Wardrobe { get; } = new();
         /// <summary>The beginner tips of a new profile.</summary>
         public BeginnerGuide Guide { get; } = new();
         public long Gold { get; private set; }
@@ -160,6 +162,7 @@ namespace Pachari.Game
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
+            session.Wardrobe.Restore(data.ownedLooks, data.wornOutfit, data.wornDye);
             session.Inventory.AddSlots(Math.Clamp(data.extraBankSlots, 0, BankSpace.MostExtra));
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null)
@@ -646,6 +649,17 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>Buys an outfit or a dye and puts it on. False (nothing changes) when it is owned already or the gold is missing.</summary>
+        public bool BuyLook(string id)
+        {
+            var item = Wardrobe.Find(id);
+            if (item == null || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
+            Wardrobe.Add(id);
+            Wardrobe.Wear(id);
+            Traded?.Invoke();
+            return true;
+        }
+
         /// <summary>Bank slots bought on top of the ones everyone starts with.</summary>
         public int ExtraBankSlots => Math.Max(0, Inventory.Capacity - BankSpace.StartSlots);
 
@@ -722,6 +736,9 @@ namespace Pachari.Game
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             data.potionLimitLess = Tools.PotionLimitLess;
             data.extraBankSlots = ExtraBankSlots;
+            data.ownedLooks.AddRange(Wardrobe.OwnedIds);
+            data.wornOutfit = Wardrobe.OutfitId;
+            data.wornDye = Wardrobe.DyeId;
             data.lockedItemIds.AddRange(Inventory.Marks.LockedIds);
             data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
             data.guideOn = Guide.Active;

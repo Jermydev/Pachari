@@ -296,7 +296,7 @@ namespace Pachari.UI
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
 
-            categories.InsertRange(0, new[] { UpgradesCategory, BankSpaceCategory });
+            categories.InsertRange(0, new[] { UpgradesCategory, BankSpaceCategory, OutfitsCategory });
             if (!categories.Contains(shopSelectedCategory, StringComparer.Ordinal))
             {
                 shopSelectedCategory = categories.Contains(shopPreferredCategory, StringComparer.Ordinal)

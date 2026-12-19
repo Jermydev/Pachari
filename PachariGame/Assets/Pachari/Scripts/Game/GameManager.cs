@@ -88,6 +88,7 @@ namespace Pachari.Game
             if (Camp == null) return;
             string style = Current?.CampStyle ?? "melee";
             Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0, style, Current?.Skills.GetLevel(style) ?? XpTable.MinLevel);
+            Camp.SetLocalLook(Current?.Wardrobe.Look);
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);
