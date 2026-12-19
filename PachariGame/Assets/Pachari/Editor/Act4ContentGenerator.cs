@@ -12,7 +12,7 @@ namespace Pachari.Editor
     /// Adds the Act 4 content on top of what is already there (it never rebuilds anything else): the short dungeon
     /// "The Hollow Throne", its boss, its chest and the Sealkeeper's Lantern charm. Safe to run again. If
     /// FrontierContentGenerator is ever run whole it rewrites the dungeon list, so run this one after it.
-    /// The boss picture and the charm icon are TEMP placeholders drawn here in code.
+    /// The boss picture and the charm icon are painted files.
     /// </summary>
     public static class Act4ContentGenerator
     {
@@ -78,60 +78,8 @@ namespace Pachari.Editor
             Debug.Log("Act 4 content generated.");
         }
 
-        // A hooded figure on a throne with glowing eyes and the word TEMP across the front, 248 by 248 like the other bosses.
-        private static Texture2D BossPortrait()
-        {
-            string path = $"{FrontierArt}/{BossId}.png";
-            string full = Path.GetFullPath(path);
-            if (!File.Exists(full))
-            {
-                const int size = 248;
-                var pixels = new Color[size * size];
-                Color robe = new(.17f, .14f, .26f), edge = new(.07f, .06f, .11f), glow = new(.98f, .86f, .45f), throne = new(.30f, .27f, .36f);
-                for (int y = 0; y < size; y++)
-                    for (int x = 0; x < size; x++)
-                    {
-                        float dx = x - 124f, dy = y;
-                        bool seat = (Mathf.Abs(dx) <= 92f && y >= 20 && y <= 150 && (Mathf.Abs(dx) >= 70f || y >= 128)) || (Mathf.Abs(dx) <= 100f && y >= 8 && y <= 30);
-                        bool body = y >= 24 && y <= 168 && Mathf.Abs(dx) <= 24f + (168f - y) * .28f;
-                        bool head = (dx * dx) / (34f * 34f) + ((y - 190f) * (y - 190f)) / (40f * 40f) <= 1f;
-                        bool crown = y >= 222 && y <= 238 && Mathf.Abs(dx) <= 38f && ((int)(dx + 40f) / 12) % 2 == 0;
-                        Color c = Color.clear;
-                        if (seat) c = throne;
-                        if (body || head) c = robe;
-                        if (crown) c = glow;
-                        pixels[y * size + x] = c;
-                    }
-                foreach (float ex in new[] { 112f, 136f })
-                    for (int y = 184; y < 194; y++) for (int x = (int)ex - 5; x < (int)ex + 5; x++) pixels[y * size + x] = glow;
-                // A dark plate behind the word so it reads against the throne.
-                for (int y = 62; y < 112; y++) for (int x = 66; x < 190; x++) pixels[y * size + x] = edge;
-                var copy = (Color[])pixels.Clone();
-                for (int y = 1; y < size - 1; y++)
-                    for (int x = 1; x < size - 1; x++)
-                        if (pixels[y * size + x].a == 0 && (pixels[y * size + x - 1].a > 0 || pixels[y * size + x + 1].a > 0 || pixels[(y - 1) * size + x].a > 0 || pixels[(y + 1) * size + x].a > 0))
-                            copy[y * size + x] = edge;
-                pixels = copy;
-                string[][] font = {
-                    new[] { "111", "010", "010", "010", "010" }, new[] { "111", "100", "110", "100", "111" },
-                    new[] { "101", "111", "111", "101", "101" }, new[] { "111", "101", "111", "100", "100" } };
-                for (int letter = 0; letter < 4; letter++)
-                    for (int row = 0; row < 5; row++)
-                        for (int col = 0; col < 3; col++)
-                            if (font[letter][row][col] == '1')
-                                for (int py = 0; py < 7; py++) for (int px = 0; px < 7; px++)
-                                    pixels[(70 + (4 - row) * 7 + py) * size + 72 + letter * 28 + col * 7 + px] = Color.white;
-                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-                texture.SetPixels(pixels);
-                File.WriteAllBytes(full, texture.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(texture);
-                string neighbour = Path.GetFullPath($"{FrontierArt}/astral_hydra.png.meta");
-                string meta = File.ReadAllText(neighbour);
-                int start = meta.IndexOf("guid: ", StringComparison.Ordinal) + 6, end = meta.IndexOf('\n', start);
-                File.WriteAllText(full + ".meta", meta.Substring(0, start) + Guid.NewGuid().ToString("N") + meta.Substring(end));
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
+        // The painted picture (1024 px) is a file in Resources/Pachari/Frontier; nothing is drawn here any more.
+        private static Texture2D BossPortrait() =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{FrontierArt}/{BossId}.png");
     }
 }

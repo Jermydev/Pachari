@@ -143,7 +143,7 @@ namespace Pachari.Tests
                 Assert.IsTrue(offers.Any(o => o.Item == crop.SeedItem && o.Category == "Farming supplies"), $"{crop.Id} seeds are not sold in Farming supplies");
                 Assert.IsTrue(cooking.Any(a => a.Ingredients.Any(i => i.item == crop.ProduceItem) && Math.Abs(a.RequiredLevel - crop.RequiredLevel) <= 12),
                     $"no cooking recipe near level {crop.RequiredLevel} uses {crop.Id}");
-                // The placeholder icon is there (a TEMP picture until real art is painted).
+                // The placeholder icon is there (painted art).
                 Assert.IsNotNull(crop.SeedItem.Icon, $"{crop.Id} seed icon");
                 Assert.IsNotNull(crop.ProduceItem.Icon, $"{crop.Id} icon");
             }
