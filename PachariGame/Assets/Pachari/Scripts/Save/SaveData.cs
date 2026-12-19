@@ -9,6 +9,9 @@ namespace Pachari.Save
         public const int CurrentVersion = StatisticsVersion;
         public int version = CurrentVersion;
         public string profileName;
+        // A random name for this profile that never changes, so others can tell it from the player's other profiles.
+        // Missing in older saves: they get one on loading.
+        public string profileId;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
         public long gold;
@@ -20,6 +23,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> pendingCombatLoot = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
+        // Hundredths of a crop from the yield bonus that have not made a whole one yet, by crop.
+        public System.Collections.Generic.List<ItemCountEntry> farmingYieldLeftover = new();
         public System.Collections.Generic.List<QuestProgressEntry> quests = new();
         // Town building levels. Missing in older saves: every building then keeps its start level.
         public System.Collections.Generic.List<TownBuildingEntry> town = new();
@@ -34,10 +39,14 @@ namespace Pachari.Save
         public string tradePendingGet;
         public long tradePendingGold;
         public long tradePendingFee;
-        public long tradePendingUtcTicks;
+        public long tradePendingUtcTicks; // when it was accepted; only for looking at a save, nothing goes by it
         public System.Collections.Generic.List<ItemCountEntry> tradePendingItems = new();
-        // Trades this player, as host, decided: kept so a guest who was cut off can ask how it ended.
+        public string tradePendingHostName, tradePendingPartner;
+        public Pachari.Game.HeldWait tradePendingWait = new();
+        // Trades this player, as host, decided: kept so a guest who was cut off can ask how it ended. Also the number of
+        // the last trade, and up to which number finished trades have dropped out of the list.
         public System.Collections.Generic.List<string> tradeFinishedIds = new();
+        public long tradeNumber, tradeForgotten;
         public string currentActionId;
         public double actionElapsed;
         public string foodBuffSkillId;
@@ -82,6 +91,9 @@ namespace Pachari.Save
         public bool raidGiantSupplied, raidGiantDown;
         public System.Collections.Generic.List<Pachari.Game.RaidGiantPart> raidGiantParts = new();
         public System.Collections.Generic.List<Pachari.Game.RaidOwedLine> raidOwed = new();
+        // Supplies this player gave to a camp whose host has not answered yet, and, as host, the last answer to each giver.
+        public System.Collections.Generic.List<Pachari.Game.RaidHeldGift> raidHeldGifts = new();
+        public System.Collections.Generic.List<Pachari.Game.RaidAnsweredGift> raidAnsweredGifts = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.

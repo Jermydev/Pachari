@@ -70,7 +70,11 @@ namespace Pachari.UI
         private void OnCampHostClicked()
         {
             var lobby = OnlineServices.Lobby;
-            if (lobby.State == LobbyState.InLobby) lobby.Leave();
+            if (lobby.State == LobbyState.InLobby)
+            {
+                game?.Trade?.BeforeLeaving();
+                lobby.Leave();
+            }
             else if (lobby.State == LobbyState.Idle) lobby.Host(localName);
         }
 

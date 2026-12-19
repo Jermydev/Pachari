@@ -12,6 +12,8 @@ namespace Pachari.Game
     {
         public int Slot { get; }
         public string ProfileName { get; }
+        /// <summary>A random name for this profile that never changes. Trades and raid supplies name the host's profile by it, because one player may host with several.</summary>
+        public string ProfileId { get; private set; }
         public DateTime CreatedUtc { get; }
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
@@ -72,6 +74,7 @@ namespace Pachari.Game
             System.Collections.Generic.IEnumerable<FarmingPlotEntry> farmingPlots = null)
         {
             Slot = slot; ProfileName = profileName; CreatedUtc = createdUtc;
+            ProfileId = Guid.NewGuid().ToString("N").Substring(0, 16);
             skillDatabase = database;
             Skills.XpChanged += OnSkillXpChanged;
             Inventory.SellsOnArrival = ShouldSellOnArrival;
@@ -150,6 +153,7 @@ namespace Pachari.Game
         public static GameSession FromSave(int slot, SaveData data, SkillDatabase database)
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
+            if (!string.IsNullOrEmpty(data.profileId)) session.ProfileId = data.profileId;
             session.Gold = Math.Max(0, data.gold);
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
@@ -671,7 +675,7 @@ namespace Pachari.Game
 
         public SaveData ToSaveData(DateTime nowUtc)
         {
-            var data = new SaveData { profileName = ProfileName, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
+            var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
                 lastSavedUtcTicks = nowUtc.Ticks, currentActionId = Runner.Current != null ? Runner.Current.Id : "",
                 actionElapsed = Runner.Elapsed, foodBuffSkillId = FoodBuffSkillId, foodBuffXpPercent = FoodBuffXpPercent,
                 foodBuffActionSpeedPercent = FoodBuffActionSpeedPercent, foodBuffRemainingSeconds = FoodBuffRemainingSeconds };

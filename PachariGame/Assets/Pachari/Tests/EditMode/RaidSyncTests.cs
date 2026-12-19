@@ -129,7 +129,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void SuppliesLeaveTheBankWhenTheHostSaysYesAndCountOnce()
+        public void SuppliesLeaveTheBankAtOnceAndCountOnce()
         {
             var net = new Net();
             var host = JoinRaid(net, 1);
@@ -139,7 +139,7 @@ namespace Pachari.Tests
             var supply = boss.Supplies[2];
             guest.Session.Inventory.Add(supply.ItemId, 100);
             Assert.IsTrue(guest.Raids.Give(boss, supply.ItemId, 15));
-            Assert.AreEqual(100, guest.Has(supply.ItemId), "nothing leaves before the host answers");
+            Assert.AreEqual(85, guest.Has(supply.ItemId), "held until the host answers");
             Assert.IsFalse(guest.Raids.Give(boss, supply.ItemId, 1), "one at a time");
             var asked = net.Mail.Single(m => m.text.StartsWith("raid.give:"));
             net.Mail.Enqueue(asked); // the same question again
@@ -161,7 +161,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AGiftSoldBeforeTheAnswerIsTakenBack()
+        public void AGiftIsOutOfTheBankWhileTheAnswerIsOnItsWay()
         {
             var net = new Net();
             var host = JoinRaid(net, 1);
@@ -171,11 +171,10 @@ namespace Pachari.Tests
             string item = boss.Supplies[3].ItemId;
             guest.Session.Inventory.Add(item, 20);
             guest.Raids.Give(boss, item, 20);
-            guest.Session.Inventory.TryRemove(item, 15);
+            Assert.IsFalse(guest.Session.Inventory.TryRemove(item, 1), "it cannot be sold or used as well");
             Pass(net, 2, host, guest);
-            Assert.AreEqual(5, guest.Has(item));
-            Assert.AreEqual(0, host.Raids.Stocked(boss, item));
-            Assert.IsEmpty(host.Raids.Board.gifts);
+            Assert.AreEqual(0, guest.Has(item));
+            Assert.AreEqual(20, host.Raids.Stocked(boss, item));
         }
 
         [Test]
@@ -194,7 +193,7 @@ namespace Pachari.Tests
             guest.Raids.Settled += () => { var s = Reload(guest.Session); saved.Add(("guest", s.Inventory.Count(item), s.Raids.Stocked(boss, item))); };
             guest.Raids.Give(boss, item, 80);
             Pass(net, 2, host, guest);
-            CollectionAssert.AreEqual(new[] { ("host", 0L, 80), ("guest", 0L, 0) }, saved);
+            CollectionAssert.AreEqual(new[] { ("guest", 0L, 0), ("host", 0L, 80), ("guest", 0L, 0) }, saved, "held, then taken, then settled");
         }
 
         [Test]

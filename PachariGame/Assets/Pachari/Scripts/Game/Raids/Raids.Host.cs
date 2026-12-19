@@ -12,12 +12,15 @@ namespace Pachari.Game
     public sealed partial class Raids
     {
         private const int MostGiftLines = 24;
+        // A giver has one gift on its way to a camp at a time, so one answer each is enough to remember.
+        private const int MostGivers = 50;
+        private const int OwedForGiants = 8;
         private const float FightBoardSeconds = .25f, QuietBoardSeconds = 1f;
 
         private readonly Dictionary<(string boss, string item), int> stock = new();
         private readonly List<RaidGiftLine> gifts = new();
         private readonly Dictionary<ulong, RaidReadyMessage> ready = new();
-        private readonly Dictionary<ulong, RaidGiftMessage> answered = new();
+        private readonly List<RaidAnsweredGift> answered = new();
         private readonly List<RaidGiantPart> giantParts = new();
         private readonly List<RaidOwedLine> owed = new();
         private int giantWeekend, giantId;
@@ -52,7 +55,10 @@ namespace Pachari.Game
             if (battle?.Boss.IsGiant == true && !IsOpenHere) battle.End(RaidState.Lost, "The weekend is over. The giant walks back to its hill.");
             if (weekend > giantWeekend && battle?.Boss.IsGiant != true)
             {
-                // A new weekend, a new giant. Rewards still owed for the last one stay in the book.
+                // A new weekend, a new giant. Rewards still owed stay in the book for a while. Counted in giants, not by the
+                // date: a clock that was wrong once does not wipe them.
+                foreach (var line in owed) line.age++;
+                owed.RemoveAll(o => o.age > OwedForGiants);
                 giantWeekend = weekend;
                 giantId = random.Next(1, int.MaxValue);
                 giantParts.Clear();
@@ -194,33 +200,24 @@ namespace Pachari.Game
             return taken;
         }
 
-        /// <summary>A guest offers supplies. The same offer asked twice gets the same answer and counts once.</summary>
+        /// <summary>
+        /// A guest sends supplies that have left their bank. The same gift asked again, also after a restart of either game,
+        /// gets the same answer and counts once. A gift for another profile's camp gets no answer: this one cannot know.
+        /// </summary>
         public void HearGift(ulong from, RaidGiftMessage gift)
         {
-            if (!IsHost || !members.ContainsKey(from) || gift == null) return;
-            if (!answered.TryGetValue(from, out var answer) || answer.gift != gift.gift)
+            if (!IsHost || !members.ContainsKey(from) || gift == null || gift.camp != session.ProfileId ||
+                string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40) return;
+            var answer = answered.Find(a => a.giver == gift.giver);
+            if (answer == null || answer.gift != gift.gift)
             {
-                answered[from] = answer = new RaidGiftMessage { gift = gift.gift, boss = gift.boss, item = gift.item, count = Accept(from, gift) };
-                if (answer.count > 0) Settled?.Invoke(); // kept safe here before the guest lets go of it
+                int taken = Accept(from, gift);
+                answered.Remove(answer);
+                answered.Add(answer = new RaidAnsweredGift { giver = gift.giver, gift = gift.gift, count = taken });
+                if (answered.Count > MostGivers) answered.RemoveAt(0);
+                Settled?.Invoke(); // written down here before the guest hears it
             }
-            Send?.Invoke(from, "gave", answer);
-        }
-
-        /// <summary>The guest no longer had what they offered: it comes off the supplies again.</summary>
-        public void HearUndo(ulong from, RaidGiftMessage gift)
-        {
-            if (!IsHost || gift == null || !answered.TryGetValue(from, out var answer) || answer.gift != gift.gift || answer.count <= 0) return;
-            var key = (answer.boss, answer.item);
-            if (stock.TryGetValue(key, out int had))
-            {
-                if (had > answer.count) stock[key] = had - answer.count; else stock.Remove(key);
-            }
-            var line = gifts.Find(g => g.boss == answer.boss && g.item == answer.item && g.name == NameOf(from));
-            if (line != null && (line.count -= answer.count) <= 0) gifts.Remove(line);
-            answer.count = 0;
-            Settled?.Invoke();
-            RefreshBoard();
-            Changed?.Invoke();
+            Send?.Invoke(from, "gave", new RaidGiftMessage { gift = answer.gift, camp = gift.camp, giver = gift.giver, boss = gift.boss, item = gift.item, count = answer.count });
         }
 
         // The weekend giant -----------------------------------------------------------------------
@@ -276,7 +273,7 @@ namespace Pachari.Game
             sinceBoard = 0;
             Board = new RaidBoard
             {
-                open = IsOpenHere, untilChange = RaidCalendar.UntilChange(LocalNow).TotalSeconds, boss = chosenBoss,
+                camp = session.ProfileId, open = IsOpenHere, untilChange = RaidCalendar.UntilChange(LocalNow).TotalSeconds, boss = chosenBoss,
                 ready = ready.Keys.Select(id => id.ToString()).ToList(), gifts = gifts.ToList(), owed = owed.ToList(),
                 stock = StockLines().ToList(),
                 giant = new RaidGiantLine
@@ -311,6 +308,7 @@ namespace Pachari.Game
             data.raidGiantDown = giantDown;
             data.raidGiantParts.AddRange(giantParts);
             data.raidOwed.AddRange(owed);
+            data.raidAnsweredGifts.AddRange(answered);
         }
 
         private void RestoreHost(SaveData data)
@@ -326,6 +324,7 @@ namespace Pachari.Game
             giantDown = data.raidGiantDown;
             giantParts.AddRange((data.raidGiantParts ?? new()).Where(p => p != null && p.pool > 0 && p.damage >= 0));
             owed.AddRange((data.raidOwed ?? new()).Where(o => o != null));
+            answered.AddRange((data.raidAnsweredGifts ?? new()).Where(a => a != null && !string.IsNullOrEmpty(a.giver)));
         }
     }
 }

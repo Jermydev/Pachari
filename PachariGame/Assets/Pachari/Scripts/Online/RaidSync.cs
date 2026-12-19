@@ -97,7 +97,8 @@ namespace Pachari.Online
                 if (sinceSent < (unsent || raids.IsFightOn ? FightSeconds : RepeatSeconds)) return;
                 sinceSent = 0;
                 unsent = false;
-                SendTo(0, "board", raids.Board);
+                foreach (ulong id in raids.Members.Keys)
+                    if (id.ToString() != raids.LocalKey) SendTo(id, "board", raids.Board.For(id.ToString()));
                 return;
             }
             var report = raids.Report();
@@ -137,7 +138,6 @@ namespace Pachari.Online
                     case "giant": raids.HearGiant(from, JsonUtility.FromJson<RaidReadyMessage>(json)); break;
                     case "hit": raids.HearReport(from, JsonUtility.FromJson<RaidReport>(json)); break;
                     case "give": raids.HearGift(from, JsonUtility.FromJson<RaidGiftMessage>(json)); break;
-                    case "undo": raids.HearUndo(from, JsonUtility.FromJson<RaidGiftMessage>(json)); break;
                     case "paid": raids.HearPaid(from, JsonUtility.FromJson<RaidPaidMessage>(json)); break;
                 }
             }

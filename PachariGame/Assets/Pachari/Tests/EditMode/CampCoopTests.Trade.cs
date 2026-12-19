@@ -33,14 +33,19 @@ namespace Pachari.Tests
             trader.Session.AddTestGold(gold);
             trader.Session.Inventory.AddSilently(Bar, 100);
             trader.Session.Inventory.AddSilently(Coal, 100);
-            trader.Sync = new TradeSync(trader.Lobby);
-            trader.Sync.SetSession(trader.Session, Database());
-            trader.Sync.Notice += text => trader.Notes.Add(text);
-            trader.Sync.Completed += () => trader.Completed++;
             trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
-            trader.Sync.SaveRequested += () => trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
-            trader.Sync.Completed += () => trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
+            Follow(trader);
             return trader;
+        }
+
+        /// <summary>Gives a player a game to trade with, which saves whenever the real one does.</summary>
+        private static void Follow(Trader trader)
+        {
+            trader.Sync = new TradeSync(trader.Lobby);
+            trader.Sync.Notice += text => trader.Notes.Add(text);
+            trader.Sync.Completed += () => { trader.Completed++; trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow); };
+            trader.Sync.SaveRequested += () => trader.Saved = trader.Session.ToSaveData(DateTime.UtcNow);
+            trader.Sync.SetSession(trader.Session, Database());
         }
 
         /// <summary>Everything the players own: bank, set-aside and waiting items, and gold, so a trade can be checked for loss or gain.</summary>
@@ -222,6 +227,12 @@ namespace Pachari.Tests
             Assert.AreEqual(TradeStage.None, a.Sync.Stage);
             StringAssert.Contains("said no", a.LastNote);
 
+            // Asking the same player again at once is turned down by the host; they see nothing of it.
+            Assert.IsTrue(a.Sync.Ask(2));
+            net.Deliver();
+            Assert.AreEqual((TradeStage.None, TradeStage.None), (a.Sync.Stage, b.Sync.Stage));
+            StringAssert.Contains("Wait a little", a.LastNote);
+            a.Sync.Tick(31);
             StartTrade(net, a, b);
             Assert.IsTrue(c.Sync.Ask(2));
             net.Deliver();

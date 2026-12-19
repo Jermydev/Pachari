@@ -55,6 +55,7 @@ namespace Pachari.Game
             chat = new ChatSync(OnlineServices.Lobby);
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
+            trade.IsMuted = chat.IsMuted;
             OnlineServices.Registered += OnLobbyRegistered;
         }
 
@@ -139,7 +140,7 @@ namespace Pachari.Game
 
         public void DeleteProfile(int slot)
         {
-            if (Current != null && Current.Slot == slot) Current = null;
+            if (Current != null && Current.Slot == slot) { Unlink(); Current = null; }
             Saves.Delete(slot);
         }
 
@@ -167,8 +168,19 @@ namespace Pachari.Game
         private void CloseCurrent()
         {
             if (Current == null) return;
+            Unlink();
             SaveNow();
             Current = null;
+        }
+
+        /// <summary>
+        /// Before the last save: from here on no message may reach this profile, or it could give or take something that is
+        /// never written down. Open trades end, and the campmates are told.
+        /// </summary>
+        private void Unlink()
+        {
+            trade?.SetSession(null, null);
+            raidLink?.SetRaids(null);
         }
 
         private void Update()
@@ -207,7 +219,11 @@ namespace Pachari.Game
             if (paused) SaveNow();
         }
 
-        private void OnApplicationQuit() => SaveNow();
+        private void OnApplicationQuit()
+        {
+            Unlink();
+            SaveNow();
+        }
 
         private void OnDisable() => SaveNow();
     }
