@@ -196,5 +196,15 @@ namespace Pachari.Tests
             Assert.AreEqual(2, odd.Companions.FoundCount, "an unknown pet is dropped");
             Assert.AreEqual("", odd.Companions.ActiveId);
         }
+
+        [Test]
+        public void ALongRunFollowsTheLevelAsItRoseInsteadOfUsingTheLastOne()
+        {
+            double flat = Companions.ChanceForRun(30, 30, 48 * 3600);
+            Assert.AreEqual(Companions.ChanceFor(30, 48 * 3600), flat, 1e-9, "no change of level is the plain chance");
+            double rising = Companions.ChanceForRun(1, 60, 48 * 3600);
+            Assert.Less(rising, Companions.ChanceFor(60, 48 * 3600), "not as if all of it were at the final level");
+            Assert.Greater(rising, Companions.ChanceFor(1, 48 * 3600), "more than at the first level");
+        }
     }
 }
