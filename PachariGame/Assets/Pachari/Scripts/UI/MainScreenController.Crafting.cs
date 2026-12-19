@@ -397,7 +397,7 @@ namespace Pachari.UI
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
             else if (!hasMaterials) craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
-            else craftingSelectedStatus.text = "Ready · materials are consumed when each action completes.";
+            else craftingSelectedStatus.text = "Ready · materials are consumed when each action completes." + (WillLastLine(action) is { } last ? "\n" + last : "");
             craftingCreateButton.SetEnabled(unlocked && hasTool && hasMaterials && hasRoom);
             craftingCreateButton.text = runner.Current == action ? "Stop" : "Create";
             UpdateCraftingProgress();
@@ -450,7 +450,7 @@ namespace Pachari.UI
             craftingActiveItem = output;
             craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
             craftingActiveSkill.text = current.Skill.DisplayName;
-            craftingActiveStatus.text = "Crafting is repeating automatically.";
+            craftingActiveStatus.text = "Crafting is repeating automatically." + (WillLastLine(current) is { } last ? "\n" + last : "");
             float remaining = Mathf.Max(0, runner.CurrentDuration - (float)runner.Elapsed);
             craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(runner.CurrentDuration)} · {runner.Progress:P0} complete";
             SetMovingFill(craftingProgressFill, runner.Progress);

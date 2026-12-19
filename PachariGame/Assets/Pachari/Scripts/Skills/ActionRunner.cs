@@ -187,6 +187,26 @@ namespace Pachari.Skills
             else if (inventory.TryRemove(ingredient.item.Id, amount)) taken(ingredient.item.Id, amount);
         }
 
+        /// <summary>
+        /// How many times the bank's materials let this action run, and the ingredient that runs out first.
+        /// long.MaxValue when it needs nothing. (There are no ingredient-saving bonuses in the game, only yield bonuses.)
+        /// </summary>
+        public long CompletionsPossible(SkillAction action, out string limitingName)
+        {
+            limitingName = null;
+            long most = long.MaxValue;
+            if (action == null) return most;
+            foreach (var ingredient in action.Ingredients)
+            {
+                if (ingredient.item == null) continue;
+                long times = Have(ingredient) / System.Math.Max(1, ingredient.quantity);
+                if (times >= most) continue;
+                most = times;
+                limitingName = ingredient.DisplayName;
+            }
+            return most;
+        }
+
         public bool HasMaterials(SkillAction action)
         {
             if (action == null) return false;

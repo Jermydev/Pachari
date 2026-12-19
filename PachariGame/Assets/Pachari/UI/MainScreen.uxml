@@ -355,7 +355,10 @@
 
             <ui:VisualElement name="resource-change-bar" class="resource-change-bar" style="display: none;">
                 <ui:VisualElement name="skill-forecast" class="skill-forecast skill-forecast--bottom">
-                    <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
+                    <ui:VisualElement class="skill-forecast__action-box">
+                        <ui:Label name="forecast-current-action" text="Idle" class="skill-forecast__action" />
+                        <ui:Label name="forecast-will-last" class="skill-forecast__last" style="display: none;" />
+                    </ui:VisualElement>
                     <ui:DropdownField name="forecast-action" label="Estimate action" class="skill-forecast__picker" style="display: none;" />
                     <ui:DropdownField name="forecast-target" label="GOAL LEVEL" class="skill-forecast__picker skill-forecast__picker--goal" />
                     <ui:VisualElement class="skill-forecast__metric">

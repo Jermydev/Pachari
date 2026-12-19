@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
 using UnityEngine;
@@ -15,9 +16,14 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private bool skillListTightChecking;
+        private Label forecastWillLast;
+        private SkillAction willLastAction;
+        private string willLastText;
+        private float willLastAt;
 
         private void SetupComfort(VisualElement root)
         {
+            forecastWillLast = root.Q<Label>("forecast-will-last");
             if (skillList == null) return;
             // Each time the list changes size, go back to the roomy look and measure again.
             skillList.RegisterCallback<GeometryChangedEvent>(_ => CheckSkillListFit());
@@ -40,6 +46,34 @@ namespace Pachari.UI
             if (!overflows || step >= 2) { skillListTightChecking = false; return; }
             skillList.AddToClassList(step == 0 ? "skill-list--tight" : "skill-list--tighter");
             skillList.schedule.Execute(() => TightenSkillList(step + 1)).StartingIn(30);
+        }
+
+
+        // Will last: under the running action in the bottom bar.
+        private void RefreshWillLast()
+        {
+            if (forecastWillLast == null) return;
+            var running = runner?.Current;
+            string text = !phoneLayout && running != null && selected != null && running.Skill?.Id == selected.Id
+                ? WillLast.Line(runner, running) : null;
+            forecastWillLast.text = text ?? "";
+            SetDisplay(forecastWillLast, text != null);
+            if (forecastWillLast.parent != null) SetDisplay(forecastWillLast.parent, !phoneLayout);
+            var time = running != null ? WillLast.Time(runner, running, out _) : null;
+            forecastWillLast.EnableInClassList("skill-forecast__last--low", time != null && time.Value.TotalMinutes < 10);
+        }
+
+        // Will last on the recipe page and the crafting panel. Worked out at most twice a second.
+        private string WillLastLine(SkillAction action)
+        {
+            if (action == null) return null;
+            if (action != willLastAction || Time.unscaledTime >= willLastAt)
+            {
+                willLastAction = action;
+                willLastText = WillLast.Line(runner, action);
+                willLastAt = Time.unscaledTime + 0.5f;
+            }
+            return willLastText;
         }
 
         // Library page: the skills that make an item and the things made from it, as buttons.
