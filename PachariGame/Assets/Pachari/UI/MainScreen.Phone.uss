@@ -42,7 +42,7 @@
 .phone .total-badge,
 .phone .header__clock,
 .phone .header__debug-skills,
-.phone .debug-skills-panel,
+
 .phone .completion-panel {
     display: none;
 }
@@ -388,3 +388,9 @@
     top: 88px;
     bottom: auto;
 }
+
+.phone .header__clock { display: flex; }
+.phone .total-badge { display: flex; }
+.phone .header-more-menu .header__debug-skills { display: flex; }
+.phone .header-more-menu { top: 56px; right: 8px; }
+.phone .header-new-button { padding-left: 6px; padding-right: 6px; }

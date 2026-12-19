@@ -1,0 +1,102 @@
+.records-shade {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgba(6, 8, 12, 0.82);
+    align-items: center;
+    justify-content: center;
+    color: rgb(233, 231, 218);
+    font-size: 15px;
+}
+.records-panel {
+    width: 96%;
+    height: 94%;
+    max-width: 850px;
+    max-height: 890px;
+    padding: 12px;
+    border-width: 2px;
+    border-color: rgb(154, 128, 76);
+    background-color: rgb(24, 26, 31);
+}
+.records-header, .records-tabs, .records-summary, .records-controls {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+.records-book {
+    width: 36px;
+    height: 36px;
+    margin-right: 9px;
+    background-image: url('../Art/Icons/nav_journal_temp.png');
+    -unity-background-scale-mode: scale-to-fit;
+}
+.records-title, .records-heading, .records-section {
+    flex-grow: 1;
+    color: rgb(247, 210, 135);
+    -unity-font-style: bold;
+    font-size: 21px;
+}
+.records-tabs { margin-top: 8px; flex-wrap: wrap; }
+.records-button {
+    margin: 2px;
+    padding: 5px 10px;
+    min-height: 32px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgb(75, 81, 95);
+    border-bottom-width: 3px;
+    background-color: rgb(44, 49, 59);
+    color: rgb(227, 230, 237);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+.records-tabs .records-button { flex-grow: 1; }
+.records-button:hover, .records-list Button.records-row:hover { background-color: rgb(53, 63, 77); }
+.records-button.records-selected {
+    border-color: rgb(209, 164, 83);
+    background-color: rgb(75, 58, 34);
+    color: rgb(255, 219, 149);
+}
+.records-summary { margin: 12px 4px 6px; }
+.records-heading { font-size: 18px; }
+.records-count, .records-value {
+    color: rgb(147, 219, 184);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    flex-shrink: 0;
+}
+.records-bar { height: 5px; flex-shrink: 0; background-color: rgb(51, 56, 66); margin: 0 4px 6px; }
+.records-fill { height: 100%; background-color: rgb(105, 191, 153); }
+.records-controls { margin: 2px 0 4px; }
+.records-search { flex-grow: 1; min-width: 120px; margin-right: 8px; }
+.records-search .unity-base-field__label { min-width: 0; width: 58px; color: rgb(191, 198, 211); }
+.records-search .unity-text-field__input {
+    padding: 5px;
+    background-color: rgb(16, 18, 23);
+    color: rgb(240, 238, 221);
+}
+.records-page { min-width: 62px; -unity-text-align: middle-center; }
+.records-list { flex-grow: 1; min-height: 0; margin-top: 4px; }
+.records-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 7px 12px;
+    min-height: 41px;
+    margin: 0 3px 3px;
+    background-color: rgb(34, 38, 46);
+    border-radius: 2px;
+    border-width: 0;
+    border-left-width: 3px;
+    border-left-color: rgb(73, 124, 105);
+    -unity-text-align: middle-left;
+}
+.records-list Button.records-row { border-left-color: rgb(176, 142, 82); }
+.records-icon { width: 35px; height: 35px; margin-right: 12px; flex-shrink: 0; }
+.records-body { flex-grow: 1; min-width: 0; margin-right: 8px; }
+.records-name { color: rgb(238, 237, 229); font-size: 16px; white-space: normal; }
+.records-note, .records-empty { color: rgb(171, 182, 201); font-size: 14px; }
+.records-empty { margin: 12px; -unity-text-align: middle-center; }
+.records-muted { border-left-color: rgb(63, 69, 82); }
+.records-muted .records-icon { opacity: 0.45; }
+.records-muted .records-name, .records-muted .records-value { color: rgb(159, 168, 182); }
+.records-section { flex-grow: 0; font-size: 16px; margin: 14px 4px 6px; }

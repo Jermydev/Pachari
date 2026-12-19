@@ -17,6 +17,37 @@ namespace Pachari.Tests
         private SkillAction mineStone;
         private ItemDefinition stone;
 
+        [Test]
+        public void BoundRelicAwardsOnePercentAfterOneHundredGainedLevels()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            var session = GameSession.CreateNew(0, "Relic", DateTime.UtcNow, db);
+            Assert.AreEqual(1, PachariRelic.Level(session.Skills, db));
+            session.Skills.SetXp("mining", XpTable.XpForLevel(99));
+            session.Skills.SetXp("fishing", XpTable.XpForLevel(2));
+            Assert.AreEqual(0, PachariRelic.Bonus(session.Skills, db));
+            session.Skills.SetXp("fishing", XpTable.XpForLevel(3));
+            Assert.AreEqual(2, PachariRelic.Level(session.Skills, db));
+            var loaded = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), db);
+            Assert.AreEqual(1, PachariRelic.Bonus(loaded.Skills, db));
+            Assert.GreaterOrEqual(loaded.ExtraXpBonusPercent("cooking"), 1);
+        }
+
+        [Test]
+        public void RelicEvolvesAtMilestonesWithReadableArt()
+        {
+            int[] milestones = { 0, 100, 400, 800, 1200, 1568 };
+            for (int i = 0; i < milestones.Length; i++)
+            {
+                Assert.AreEqual(i, PachariRelic.Stage(milestones[i], 1568));
+                if (i > 0) Assert.AreEqual(i - 1, PachariRelic.Stage(milestones[i] - 1, 1568));
+                var tex = Resources.Load<Texture2D>($"Pachari/Relic/seal_{i}");
+                Assert.IsNotNull(tex);
+                Assert.IsTrue(tex.isReadable);
+                Assert.AreEqual(tex.width, tex.height);
+            }
+        }
+
         [SetUp]
         public void SetUp()
         {

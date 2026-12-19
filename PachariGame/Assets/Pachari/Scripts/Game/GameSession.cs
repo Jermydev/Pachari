@@ -15,6 +15,7 @@ namespace Pachari.Game
         public DateTime CreatedUtc { get; }
         public PlayerSkills Skills { get; } = new();
         public Inventory Inventory { get; } = new();
+        public ProfileStatistics Statistics { get; } = new();
         public EquipmentLoadout Equipment { get; } = new();
         public PassiveFarming Farming { get; }
         public CombatManager Combat { get; }
@@ -78,19 +79,38 @@ namespace Pachari.Game
                 ExtraXpBonusPercent, ExtraActionSpeedBonusPercent, extraDamageBonus: SkillEvents.DamageBonusFor);
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, AddGold);
+            Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Farming.Harvested += Quests.RecordItemProduced;
+            Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
+            {
+                Statistics.RecordActions("farming", cycles);
+                Statistics.RecordFound(crop.ProduceItem.Id, "farming");
+                if (seedsReturned) Statistics.RecordFound(crop.SeedItem.Id, "farming");
+            };
             Runner.Completed += Quests.RecordAction;
+            Runner.Completed += (action, count) => Statistics.RecordActions(action.Skill.Id, count);
             Runner.Completed += Goals.RecordAction;
             Runner.CurrentChanged += _ => actionPaidOff = false;
             Runner.Completed += (_, _) => actionPaidOff = true;
             // A cast's catch isn't its action's item, so "catch N trout" quests count what came up.
             Runner.ResourcesChanged += (action, _, deltas) =>
             {
-                if (action == null || !action.CatchesFromTool) return;
+                if (action == null) return;
                 foreach (var change in deltas)
-                    if (change.Value.Gained > 0) Quests.RecordItemProduced(change.Key, change.Value.Gained);
+                {
+                    if (change.Value.Gained <= 0) continue;
+                    Statistics.RecordFound(change.Key, action.Skill.Id);
+                    if (action.CatchesFromTool) Quests.RecordItemProduced(change.Key, change.Value.Gained);
+                }
             };
-            Combat.EnemyDefeated += enemy => Quests.RecordEnemyDefeat(enemy, Combat.ActiveSkillId);
+            Combat.EnemyDefeated += enemy =>
+            {
+                Quests.RecordEnemyDefeat(enemy, Combat.ActiveSkillId);
+                Statistics.RecordActions(Combat.ActiveSkillId, 1);
+            };
+            Combat.EnemyEncountered += enemy => Statistics.RecordMonster(enemy, Combat.ActiveSkillId);
+            Combat.LootDiscovered += item => Statistics.RecordFound(item, Combat.ActiveSkillId);
+            Combat.DefenceTrained += () => Statistics.RecordActions("defence", 1);
         }
         public const string StarterPotionId = "tiny_health_potion";
         public const int StarterPotionCount = 25;
@@ -114,6 +134,7 @@ namespace Pachari.Game
         {
             var session = new GameSession(slot, data.profileName, data.CreatedUtc, database, data.farmingPlots);
             session.Gold = Math.Max(0, data.gold);
+            session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null)
@@ -175,11 +196,84 @@ namespace Pachari.Game
                 if (starterCrop?.SeedItem != null && session.Inventory.Count(starterCrop.SeedItem.Id) == 0 && session.Inventory.CanAdd(starterCrop.SeedItem.Id))
                     session.Inventory.Add(starterCrop.SeedItem.Id, 10);
             }
+            if (data.statistics == null || data.version < SaveData.StatisticsVersion) session.SeedLegacyStatistics();
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
             return session;
+        }
+
+        private void SeedLegacyStatistics()
+        {
+            foreach (var (id, _) in Inventory.All) Statistics.RecordFound(id);
+            foreach (var entry in Equipment.All) Statistics.RecordFound(entry.itemId, entry.skillId);
+            foreach (var pending in Combat.PendingLoot) Statistics.RecordFound(pending.item.Id, "combat");
+            if (skillDatabase == null) return;
+
+            foreach (var plot in Farming.AllPlots)
+            {
+                var seed = Farming.GetCrop(plot.cropId)?.SeedItem;
+                if (seed != null) Statistics.RecordFound(seed.Id, "farming");
+            }
+
+            var knownItems = new HashSet<string>(Statistics.FoundItemIds, StringComparer.Ordinal);
+            foreach (var skill in skillDatabase.Skills)
+            {
+                if (skill == null) continue;
+                void AttributeOwned(ItemDefinition item)
+                {
+                    if (item != null && knownItems.Contains(item.Id)) Statistics.RecordFound(item.Id, skill.Id);
+                }
+                foreach (var action in skill.Actions)
+                {
+                    if (action == null) continue;
+                    AttributeOwned(action.Item);
+                    foreach (var drop in action.Byproducts) AttributeOwned(drop.item);
+                    foreach (var drop in action.ChanceDrops) AttributeOwned(drop.item);
+                    foreach (var table in action.RodTables)
+                        foreach (var entry in table.catches) AttributeOwned(entry.item);
+                }
+                foreach (var crop in skill.Crops)
+                {
+                    AttributeOwned(crop?.SeedItem);
+                    AttributeOwned(crop?.ProduceItem);
+                }
+            }
+
+            var enemies = skillDatabase.CombatAreas.SelectMany(area => area.Enemies)
+                .Concat(skillDatabase.Dungeons.SelectMany(dungeon => dungeon.Waves.Select(wave => wave.Enemy)));
+            foreach (var enemyId in enemies.Where(enemy => enemy != null).Select(enemy => enemy.Id).Distinct())
+                if (!string.IsNullOrEmpty(enemyId) && Combat.Records.TryGetValue(enemyId, out long kills))
+                    Statistics.RecordMonster(enemyId, count: kills);
+        }
+
+        public void TrackOnlineTime(double seconds)
+        {
+            Statistics.RecordPlaytime(seconds);
+            string active = ActiveSkillId;
+            Statistics.RecordTime(active, seconds, offline: false);
+            if (Combat.IsActive) Statistics.RecordTime("defence", seconds, offline: false);
+            if (active != "farming" && Farming.HasPlantedPlots) Statistics.RecordTime("farming", seconds, offline: false);
+        }
+
+        public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
+        {
+            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat);
+            string actionSkill = report.Action?.Skill?.Id;
+            Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
+            if (report.Fight is { } fight)
+            {
+                Statistics.RecordTime(fight.Style, fight.SecondsFought, offline: true);
+                Statistics.RecordTime("defence", fight.SecondsFought, offline: true);
+            }
+            if (Farming.HasPlantedPlots && actionSkill != "farming")
+                Statistics.RecordTime("farming", report.TimeAway.TotalSeconds, offline: true);
+            void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
+            Farming.Harvested += OnHarvest;
+            try { Farming.Tick(nowUtc); }
+            finally { Farming.Harvested -= OnHarvest; }
+            return report;
         }
 
         /// <summary>
@@ -303,7 +397,7 @@ namespace Pachari.Game
 
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId);
+            + Tools.XpBonusFor(skillId) + PachariRelic.Bonus(Skills, skillDatabase);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
@@ -340,6 +434,7 @@ namespace Pachari.Game
             var sources = new List<(string, int)>();
             void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
             Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
+            Add("Pachari", PachariRelic.Bonus(Skills, skillDatabase));
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
             Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));
             Add("Meal", FoodXpBonusPercent(skillId));
@@ -456,6 +551,7 @@ namespace Pachari.Game
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             Goals.Save(data);
             Combat.SaveFight(data);
+            data.statistics = Statistics.Save();
             return data;
         }
     }

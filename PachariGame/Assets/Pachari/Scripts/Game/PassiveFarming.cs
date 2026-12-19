@@ -23,6 +23,7 @@ namespace Pachari.Game
 
         public event Action Changed;
         public event Action<string, long> Harvested;
+        internal event Action<FarmingCropDefinition, long, bool> HarvestCompleted;
         public int PlotCount => PlotUnlockLevels.Length;
         public bool HasPlantedPlots
         {
@@ -170,7 +171,8 @@ namespace Pachari.Game
 
                 inventory.Add(crop.ProduceItem.Id, produceAmount);
                 Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
-                if (seedAmount > 0) inventory.Add(crop.SeedItem.Id, seedAmount);
+                bool seedsReturned = seedAmount > 0 && inventory.Add(crop.SeedItem.Id, seedAmount);
+                HarvestCompleted?.Invoke(crop, cycles, seedsReturned);
                 int xpPercent = Math.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
                     ((rewardXpBonus ?? extraXpBonus)?.Invoke("farming") ?? 0), 0, 100);
                 long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);

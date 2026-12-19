@@ -46,6 +46,9 @@ namespace Pachari.Game
         public event System.Action Changed;
         public event System.Action AttackBlocked;
         public event System.Action<string> EnemyDefeated;
+        internal event System.Action<string> EnemyEncountered;
+        internal event System.Action<string> LootDiscovered;
+        internal event System.Action DefenceTrained;
         public event System.Action<long, string> Died;
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
@@ -430,6 +433,7 @@ namespace Pachari.Game
                 bool blocked = Random.Range(0, 100) < BlockChancePercent;
                 if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; }
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
+                DefenceTrained?.Invoke();
                 if (blocked)
                 {
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
@@ -467,6 +471,7 @@ namespace Pachari.Game
             data.fightWave = waveIndex;
             data.fightEnemiesLeft = enemiesLeftInWave;
             data.fightHealth = playerHealth;
+            data.fightAwaitingRespawn = IsEnemyRespawning;
         }
 
         /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
@@ -502,7 +507,7 @@ namespace Pachari.Game
                 enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
             }
             playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
-            SpawnEnemy(enemy);
+            SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
             IsActive = true;
             LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
             return true;
@@ -820,13 +825,14 @@ namespace Pachari.Game
             return guard + (ShieldEquipped ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
         }
 
-        private void SpawnEnemy(CombatEnemyDefinition enemy)
+        private void SpawnEnemy(CombatEnemyDefinition enemy, bool trackEncounter = true)
         {
             CurrentEnemy = enemy;
             enemyHealth = enemy != null ? enemy.MaximumHealth : 0;
             enemyRespawnRemaining = 0;
             enemyAttackTimer = playerAttackTimer = 0;
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
+            if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }
 
         private void OnEnemyDefeated()
@@ -875,7 +881,7 @@ namespace Pachari.Game
                     enemyRespawnRemaining = 0;
                     activeDungeon = null;
                     CurrentEnemy = null;
-                    pendingLoot.Add(new CombatLootResult(chest, 1));
+                    QueueLoot(chest, 1);
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";
@@ -898,12 +904,18 @@ namespace Pachari.Game
         {
             foreach (var drop in enemy.Drops)
                 if (drop?.Item != null && Random.Range(0, 100) < drop.ChancePercent)
-                    pendingLoot.Add(new CombatLootResult(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1)));
+                    QueueLoot(drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1));
             if (!FlushPendingLoot() && IsActive)
             {
                 IsActive = false;
                 LastMessage = "Bank full · combat loot is waiting. Free a slot, then resume.";
             }
+        }
+
+        private void QueueLoot(ItemDefinition item, int count)
+        {
+            pendingLoot.Add(new CombatLootResult(item, count));
+            LootDiscovered?.Invoke(item.Id);
         }
 
         private bool FlushPendingLoot()

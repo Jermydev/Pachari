@@ -83,13 +83,7 @@ namespace Pachari.Game
 
             CloseCurrent();
             Current = GameSession.FromSave(slot, data, database);
-            var report = OfflineProgress.Apply(Current.Runner, Current.Skills, Current.Inventory,
-                data.LastSavedUtc, DateTime.UtcNow, Current.Combat);
-            // Plots that came ready while away are harvested now; the summary lists them.
-            void OnHarvest(string itemId, long amount) => report.AddHarvest(itemId, amount);
-            Current.Farming.Harvested += OnHarvest;
-            try { Current.Farming.Tick(DateTime.UtcNow); }
-            finally { Current.Farming.Harvested -= OnHarvest; }
+            var report = Current.ApplyOfflineProgress(data.LastSavedUtc, DateTime.UtcNow);
             SaveNow();
             SessionStarted?.Invoke(Current, report);
             return true;
@@ -145,6 +139,7 @@ namespace Pachari.Game
             string campSkill = activeSkill == "farming" ? "" : activeSkill;
             UpdateCamp(campSkill);
             if (Current == null) return;
+            Current.TrackOnlineTime(Time.unscaledDeltaTime);
             Current.TickSkillEvents(Time.deltaTime, activeSkill);
             Current.Camp.Tick(Time.deltaTime, campSkill);
             Current.TickFoodBuff(Time.deltaTime);

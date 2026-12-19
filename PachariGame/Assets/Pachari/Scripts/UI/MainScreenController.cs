@@ -427,6 +427,15 @@ namespace Pachari.UI
                 forecastTargetPicker.RegisterValueChangedCallback(_ => OnForecastTargetChanged());
                 SetUpDebugTools(root);
                 SetUpCompletionPanel(root);
+                SetupHeader(root);
+                root.RegisterCallback<KeyDownEvent>(evt =>
+                {
+                    if (evt.keyCode != KeyCode.Escape) return;
+                    if (relicOverlay != null) ClosePachari();
+                    else if (IsRecordsOpen) CloseRecords();
+                    else return;
+                    evt.StopPropagation();
+                }, TrickleDown.TrickleDown);
                 SetUpPhoneLayout(root);
                 // A soft click for anything clickable: buttons, skill rows, action cards and item tiles.
                 root.RegisterCallback<ClickEvent>(e =>
@@ -610,8 +619,9 @@ namespace Pachari.UI
         /// Hangs a drop-down just below the header control that opens it, right edges lined up, so
         /// it never covers its own button (or its neighbours) at any screen size or UI scale.
         /// </summary>
-        private static void PlaceUnder(VisualElement menu, VisualElement anchor)
+        private void PlaceUnder(VisualElement menu, VisualElement anchor)
         {
+            if (headerMoreMenu != null && anchor?.parent == headerMoreMenu) anchor = headerMoreButton;
             if (menu?.parent == null || anchor == null || anchor.panel == null) return;
             var bounds = anchor.worldBound;
             var corner = menu.parent.WorldToLocal(new Vector2(bounds.xMax, bounds.yMax));
@@ -731,6 +741,7 @@ namespace Pachari.UI
             OnOnlineSessionStarted();
             RefreshCamp();
             selected = null;
+            RefreshHeader();
             debugSkill = null;
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
@@ -751,6 +762,10 @@ namespace Pachari.UI
 
         private void Unbind()
         {
+            CloseRecords();
+            ClosePachari();
+            if (headerMoreMenu != null) SetDisplay(headerMoreMenu, false);
+            shownRelicLevel = 0;
             MusicPlayer.InSession = false;
             UnbindSkillExpansionSession();
             if (playerSkills != null) playerSkills.XpChanged -= OnXpChanged;
@@ -1103,6 +1118,7 @@ namespace Pachari.UI
             if (selected != null && rows.TryGetValue(selected.Id, out var old))
                 old.Root.RemoveFromClassList("skill-row--selected");
             selected = null;
+            RefreshHeader();
             bankRow?.RemoveFromClassList("skill-row--selected");
             campRow?.RemoveFromClassList("skill-row--selected");
             townRow?.RemoveFromClassList("skill-row--selected");
@@ -1207,6 +1223,7 @@ namespace Pachari.UI
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             selected = skill;
+            RefreshHeader();
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
             RefreshSkillSurge();
             debugSkill = skill;
@@ -1946,6 +1963,8 @@ namespace Pachari.UI
         {
             // The language can finish loading before a profile is open: nothing to total yet.
             if (database == null || playerSkills == null || totalLevelPercent == null) return;
+            UpdateRelic();
+            RefreshHeader();
             int skills = database.Skills.Count;
             int max = skills * XpTable.MaxLevel;
             int total = playerSkills.TotalLevel(database.Skills);
@@ -1961,7 +1980,7 @@ namespace Pachari.UI
                 string range = tier < TotalLevelRanks.Length - 1
                     ? $"{rank.name}: {rank.from:0.0}% to {TotalLevelRanks[tier + 1].from - 0.1f:0.0}%. Next: {TotalLevelRanks[tier + 1].name} at {TotalLevelRanks[tier + 1].from:0.0}%."
                     : "Legend: every skill is at 99.";
-                totalLevelBadge.tooltip = $"Game {percent:0.0}% complete (total level {total:N0} of {max:N0}).\n{range}";
+                totalLevelBadge.tooltip = $"Skills {percent:0.0}% complete (total level {total:N0} of {max:N0}).\n{range}";
             }
         }
 

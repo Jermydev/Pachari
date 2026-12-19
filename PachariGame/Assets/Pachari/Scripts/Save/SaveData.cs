@@ -5,12 +5,15 @@ namespace Pachari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 10;
+        public const int StatisticsVersion = 11;
+        public const int CurrentVersion = StatisticsVersion;
         public int version = CurrentVersion;
         public string profileName;
         public long createdUtcTicks;
         public long lastSavedUtcTicks;
         public long gold;
+        // Null in saves created before statistics tracking.
+        public ProfileStatisticsData statistics;
         public System.Collections.Generic.List<SkillXpEntry> skills = new();
         public System.Collections.Generic.List<ItemCountEntry> items = new();
         public System.Collections.Generic.List<ItemCountEntry> combatRecords = new();
@@ -46,10 +49,30 @@ namespace Pachari.Save
         // The area or dungeon fight that was running, so it can carry on while the game is closed. Empty style: none.
         public string fightStyle, fightAreaId, fightDungeonId, fightEnemyId;
         public int fightWave, fightEnemiesLeft, fightHealth;
+        public bool fightAwaitingRespawn;
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
+    }
+
+    [Serializable]
+    public sealed class ProfileStatisticsData
+    {
+        public double playtimeSeconds;
+        public System.Collections.Generic.List<SkillStatisticsData> skills = new();
+        public System.Collections.Generic.List<string> foundItemIds = new();
+        public System.Collections.Generic.List<ItemCountEntry> monstersFought = new();
+    }
+
+    [Serializable]
+    public sealed class SkillStatisticsData
+    {
+        public string skillId;
+        public double onlineSeconds, offlineSeconds;
+        public long actionsCompleted;
+        public System.Collections.Generic.List<string> foundItemIds = new();
+        public System.Collections.Generic.List<ItemCountEntry> monstersFought = new();
     }
 
     [Serializable] public struct SkillXpEntry { public string id; public long xp; }

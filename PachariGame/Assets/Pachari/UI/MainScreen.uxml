@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Pachari/UI/MainScreen.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Records.uss?fileID=7433441132597879392&amp;guid=913c8949522d4f98a5f89aeb1c23d358&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
@@ -23,8 +24,13 @@
                     <!-- Game completion: a journal and the percent complete. Click it for every skill's progress to 99. -->
                     <ui:VisualElement name="total-level-badge" class="total-badge">
                         <ui:VisualElement class="total-badge__icon" picking-mode="Ignore" />
+                        <ui:Label text="Completion" class="completion-caption" picking-mode="Ignore" />
                         <ui:Label name="total-level-percent" text="0.0%" class="total-badge__percent" picking-mode="Ignore" />
                     </ui:VisualElement>
+                    <ui:Button name="header-statistics" text="Statistics" class="button header-new-button" />
+                    <ui:Button name="header-skill-stats" text="Skill stats" class="button header-new-button" />
+                    <ui:Button name="header-pachari" text="Pachari" class="button header-new-button" />
+                    <ui:Button name="header-more" text="More" class="button header-new-button" />
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="debug-skills-button" text="Debug Skills" tooltip="Developer tools for the selected skill or building: XP, levels, merchant, skill surge, gold" class="button header__debug header__debug-skills" />
                     <ui:Button name="sound-button" text="Settings" tooltip="Audio, display, interface and language settings" class="button header__sound" />
@@ -36,6 +42,7 @@
                     <ui:Button name="notifications-button" text="Notifications" tooltip="Past pop-ups: items gained and messages" class="button header__notifications" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="header-more-menu" class="header-more-menu" style="display: none;" />
             <!-- Short messages ("Bank full", "Out of materials") fade in under the header. -->
             <ui:Label name="status-text" text="" class="status-notice" picking-mode="Ignore" />
             <!-- The Debug Skills button's drop-down: works on the last skill picked, or the selected building in town. -->

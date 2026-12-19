@@ -7347,3 +7347,43 @@
 /* Potion packs: three buttons stacked, one per pack size. */
 .shop-offer__packs { flex-direction: column; justify-content: center; }
 .shop-offer__pack-button { margin: 2px 0; min-width: 190px; }
+
+/* Compact header actions and More menu. */
+.header-more-menu { position: absolute; top: 58px; right: 116px; width: 180px; padding: 6px; background-color: rgb(25, 27, 33); border-width: 1px; border-color: rgb(154, 110, 56); border-radius: 5px; }
+.header-more-menu .button { width: auto; margin: 2px; min-height: 32px; }
+.header-new-button { flex-shrink: 0; }
+
+.header {
+    background-color: rgb(21, 23, 26);
+    border-bottom-color: rgb(111, 84, 46);
+    padding: 5px 10px 6px 10px;
+}
+.header .header__left { width: auto; flex-shrink: 0; }
+.header .header__profile { max-width: 122px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header .header__right .header-new-button, .header .total-badge, .header .gold-wallet {
+    height: 48px;
+    margin: 0 0 0 7px;
+    padding: 4px 11px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: rgb(83, 77, 61);
+    background-color: rgb(32, 33, 34);
+    color: rgb(235, 221, 191);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+.header .header__right #header-pachari { width: 158px; min-width: 158px; padding-left: 46px; color: rgb(255, 207, 123); border-color: rgb(160, 100, 43); background-color: rgb(48, 33, 21); }
+.relic-gem { position: absolute; left: 4px; top: 3px; width: 40px; height: 40px; }
+.header .header__right .header-new-button:hover, .header .total-badge:hover, .header .header__right #header-pachari:hover { background-color: rgb(70, 54, 34); border-color: rgb(220, 173, 87); }
+.completion-caption { font-size: 13px; color: rgb(232, 209, 163); margin-right: 5px; }
+.header--compact .header__profile { display: none; }
+.header--compact .header-nav .nav-half { margin-right: 3px; width: 52px; }
+.header--compact .header__brand { width: 88px; margin-right: 6px; }
+.header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { margin-left: 4px; padding-left: 6px; padding-right: 6px; font-size: 13px; }
+.header--compact .header__clock { margin-left: 6px; }
+.header--compact .completion-caption { display: none; }
+.header.header--stack { flex-direction: column; align-items: stretch; }
+.header--stack .header__left { justify-content: center; }
+.header--stack .header__right { flex-wrap: wrap; justify-content: center; }
+.header-more-menu { border-color: rgb(157, 116, 58); padding: 8px; }
+.header-more-menu .button { margin: 2px 0; }

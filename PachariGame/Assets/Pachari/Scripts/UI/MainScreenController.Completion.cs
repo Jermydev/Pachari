@@ -35,7 +35,7 @@ namespace Pachari.UI
             completionPercent = root.Q<Label>("completion-percent");
             completionSummary = root.Q<Label>("completion-summary");
             completionPanel?.BringToFront();
-            totalLevelBadge?.RegisterCallback<ClickEvent>(_ => SetCompletionOpen(!IsCompletionOpen));
+            totalLevelBadge?.RegisterCallback<ClickEvent>(_ => ShowRecords("skills"));
         }
 
         private void SetCompletionOpen(bool open)
