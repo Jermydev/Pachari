@@ -819,6 +819,126 @@ MonoBehaviour:
         chancePercent: 16
         minimumQuantity: 1
         maximumQuantity: 2
+  - id: blight_acres
+    displayName: Blight Acres
+    requiredLevel: 3
+    description: A flock twisted by violet spores. Hunt for meat, leather and fletching feathers.
+    enemies:
+    - id: bristlecomb
+      displayName: Bristlecomb the Giant
+      level: 3
+      maximumHealth: 40
+      attackDamage: 4
+      armour: 2
+      magicWard: 1
+      attackType: 0
+      weakness: 1
+      resistance: 0
+      attackInterval: 2.8
+      experienceReward: 28
+      boss: 0
+      icon: {fileID: 2800000, guid: 689c10249793402385a52a61ed9613f5, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 99421e59627d17e42921360324e0abc2, type: 2}
+        chancePercent: 100
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: daee210179f911547942c99bccc496a7, type: 2}
+        chancePercent: 35
+        minimumQuantity: 1
+        maximumQuantity: 5
+    - id: gloam_ox
+      displayName: Gloam Ox
+      level: 5
+      maximumHealth: 57
+      attackDamage: 6
+      armour: 3
+      magicWard: 2
+      attackType: 1
+      weakness: 2
+      resistance: 1
+      attackInterval: 2.8
+      experienceReward: 37
+      boss: 0
+      icon: {fileID: 2800000, guid: 3fa40235f164485286b49194ce981f48, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: d68af558109246f4ba263cf4f8bedced, type: 2}
+        chancePercent: 100
+        minimumQuantity: 1
+        maximumQuantity: 2
+      - item: {fileID: 11400000, guid: 51f84a2b90c704f4181fabaa75ffcf68, type: 2}
+        chancePercent: 35
+        minimumQuantity: 1
+        maximumQuantity: 2
+    - id: veil_crow
+      displayName: Veil Crow
+      level: 7
+      maximumHealth: 74
+      attackDamage: 8
+      armour: 4
+      magicWard: 3
+      attackType: 2
+      weakness: 0
+      resistance: 2
+      attackInterval: 2.8
+      experienceReward: 46
+      boss: 0
+      icon: {fileID: 2800000, guid: 0cd3e4544d224a08bfad8f0098a9b5ed, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: daee210179f911547942c99bccc496a7, type: 2}
+        chancePercent: 100
+        minimumQuantity: 1
+        maximumQuantity: 5
+      - item: {fileID: 11400000, guid: 99421e59627d17e42921360324e0abc2, type: 2}
+        chancePercent: 35
+        minimumQuantity: 1
+        maximumQuantity: 2
+    - id: pale_goose
+      displayName: Pale Honker
+      level: 8
+      maximumHealth: 85
+      attackDamage: 7
+      armour: 4
+      magicWard: 2
+      attackType: 0
+      weakness: 1
+      resistance: 0
+      attackInterval: 2.8
+      experienceReward: 51
+      boss: 0
+      icon: {fileID: 2800000, guid: f55237f683874c6697b2bba56893ff9a, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: fa656bf30c2b3f84dae589ea25851b3e, type: 2}
+        chancePercent: 65
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: fa5f8342d8376f241a90430b985914d3, type: 2}
+        chancePercent: 65
+        minimumQuantity: 1
+        maximumQuantity: 3
+    - id: night_ram
+      displayName: Nightfall Ram
+      level: 9
+      maximumHealth: 97
+      attackDamage: 8
+      armour: 5
+      magicWard: 2
+      attackType: 1
+      weakness: 2
+      resistance: 1
+      attackInterval: 2.8
+      experienceReward: 57
+      boss: 0
+      icon: {fileID: 2800000, guid: 49010d251f8c4fa6bfd9bfda79d74c07, type: 3}
+      drops:
+      - item: {fileID: 11400000, guid: 3b388f4255bdd3443b949fa5331f2e0c, type: 2}
+        chancePercent: 65
+        minimumQuantity: 1
+        maximumQuantity: 3
+      - item: {fileID: 11400000, guid: d68af558109246f4ba263cf4f8bedced, type: 2}
+        chancePercent: 65
+        minimumQuantity: 1
+        maximumQuantity: 3
   - id: bandit_trail
     displayName: Bandit Trail
     requiredLevel: 5

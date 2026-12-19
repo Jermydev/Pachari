@@ -99,7 +99,7 @@ namespace Pachari.UI
         private IVisualElementScheduledItem noticeHide;
         private VisualElement uiRoot, skillHoverTooltip, skillHoverProgressFill;
         private Image skillHoverIcon;
-        private Label skillHoverName, skillHoverLevel, skillHoverRemaining, skillHoverCamp;
+        private Label skillHoverName, skillHoverXp, skillHoverLevel, skillHoverRemaining, skillHoverCamp;
         private SkillDefinition hoveredSkill;
         private ScrollView skillList;
         private VisualElement headerNav;   // Camp, Town, Bank, Quests and Shop, beside the title
@@ -269,6 +269,12 @@ namespace Pachari.UI
             skillHoverIcon = root.Q<Image>("skill-hover-icon");
             skillHoverName = root.Q<Label>("skill-hover-name");
             skillHoverLevel = root.Q<Label>("skill-hover-level");
+            skillHoverXp = root.Q<Label>("skill-hover-xp");
+            skillHoverTooltip?.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                if (evt.newRect.size != evt.oldRect.size && hoveredSkill != null && rows.TryGetValue(hoveredSkill.Id, out var row))
+                    UpdateSkillHoverTooltip(hoveredSkill, row.Root);
+            });
             skillHoverRemaining = root.Q<Label>("skill-hover-remaining");
             skillHoverCamp = root.Q<Label>("skill-hover-camp");
             if (skillHoverCamp != null) skillHoverCamp.enableRichText = false; // names come from other players
@@ -361,7 +367,7 @@ namespace Pachari.UI
             bank = new BankView(root.Q("bank-view")) { Visible = false, ImageFor = ItemImage };
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
             catalog.ItemHovered += ShowEquipmentTooltip;
-            catalog.ItemHoverEnded += ScheduleEquipmentTooltipHide;
+            catalog.ItemHoverEnded += HideEquipmentTooltip;
             debugButton = root.Q<Button>("debug-button");
             // A developer tool: shown in the editor and development builds only.
             if (debugButton != null) SetDisplay(debugButton, Debug.isDebugBuild);
@@ -378,7 +384,7 @@ namespace Pachari.UI
                 wiredRoot = root;
                 combatPanel = new CombatPanel(root);
                 combatPanel.ItemHovered += ShowEquipmentTooltip;
-                combatPanel.ItemHoverEnded += ScheduleEquipmentTooltipHide;
+                combatPanel.ItemHoverEnded += HideEquipmentTooltip;
                 root.Q<Button>("profiles-button").clicked += () => game.ExitToProfiles();
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
                 HookGameSettingsUi();
@@ -729,7 +735,7 @@ namespace Pachari.UI
             RefreshDebugTools();
             bank.Bind(inventory, database, (itemId, quantity) => session.SellItem(itemId, quantity, database),
                 itemId => session.ConsumeFood(itemId, database), () => session.FoodBuffSummary(database),
-                ShowEquipmentTooltip, ScheduleEquipmentTooltipHide);
+                ShowEquipmentTooltip, HideEquipmentTooltip);
             catalog.Bind(database, shopIcon, inventory);
             RefreshGold();
             RefreshMerchantView();
@@ -1281,20 +1287,11 @@ namespace Pachari.UI
             int level = playerSkills.GetLevel(selected.Id);
             var reached = selected.Actions.Where(a => a != null && a.RequiredLevel <= level).ToList();
             var ahead = selected.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
-            // A skill whose actions name more than one category (Alchemy: Potions, Health Potions)
-            // shows a tab per category it has reached and only the picked tab's cards. Categories not
-            // reached yet share one "???" tab with the next of them.
-            var categories = new List<string>();
-            foreach (var action in reached)
-                if (!categories.Contains(action.Category)) categories.Add(action.Category);
-            var hiddenCategories = ahead.Where(a => !categories.Contains(a.Category)).ToList();
-            bool hasHiddenTab = hiddenCategories.Count > 0 && categories.Count > 0;
-            bool tabbed = (categories.Count > 1 || hasHiddenTab) && actionTabs != null;
+            var tabNames = selected.Actions.Where(a => a != null).Select(a => a.Category).Distinct().ToList();
+            bool tabbed = tabNames.Count > 1 && actionTabs != null;
             string shownCategory = null;
             if (tabbed)
             {
-                var tabNames = new List<string>(categories);
-                if (hasHiddenTab) tabNames.Add(HiddenCategoryTab);
                 if (!actionCategoryBySkill.TryGetValue(selected.Id, out shownCategory) || !tabNames.Contains(shownCategory))
                     shownCategory = runner?.Current != null && runner.Current.Skill == selected ? runner.Current.Category : tabNames[0];
                 actionTabs.Clear();
@@ -1309,21 +1306,13 @@ namespace Pachari.UI
                 }
             }
             if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
-            if (tabbed && shownCategory == HiddenCategoryTab)
+            foreach (var action in reached)
             {
-                AddNextUnlockCard(hiddenCategories);
+                if (tabbed && action.Category != shownCategory) continue;
+                actionList.Add(CreateCard(action));
                 hasActions = true;
             }
-            else
-            {
-                foreach (var action in reached)
-                {
-                    if (tabbed && action.Category != shownCategory) continue;
-                    actionList.Add(CreateCard(action));
-                    hasActions = true;
-                }
-                hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
-            }
+            hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
             else actionsEmpty.text = "Coming soon.";
@@ -1340,7 +1329,7 @@ namespace Pachari.UI
             actionList.schedule.Execute(() => FitCardsToWidth(actionList));
         }
 
-        private const string HiddenCategoryTab = "???";
+
 
         // Cards are at least this wide; on PC each row stretches its cards to fill the space, so
         // there is no empty strip at the right of the grid. Each card also has a 6px right margin.
@@ -1910,7 +1899,9 @@ namespace Pachari.UI
 
             if (skillHoverIcon != null) skillHoverIcon.image = skill.Icon;
             if (skillHoverName != null) skillHoverName.text = skill.DisplayName;
-            if (skillHoverLevel != null) skillHoverLevel.text = maxed ? "MAX LEVEL" : $"LEVEL {level} / {XpTable.MaxLevel}";
+            if (skillHoverLevel != null) skillHoverLevel.text = maxed ? $"LEVEL {level}   ·   MAX" : $"LEVEL {level} / {XpTable.MaxLevel}    ·    {Mathf.FloorToInt(XpTable.ProgressInLevel(xp) * 100f)}% TO NEXT";
+            if (skillHoverXp != null)
+                skillHoverXp.text = maxed ? $"{xp:N0} total XP" : $"{xp:N0} / {XpTable.XpForLevel(level + 1):N0} XP";
             if (skillHoverRemaining != null)
                 skillHoverRemaining.text = maxed ? "All skill levels mastered" : $"{XpTable.XpToNextLevel(xp):N0} XP left to level {level + 1}";
             string campLine = CampLineFor(skill);
@@ -1921,8 +1912,9 @@ namespace Pachari.UI
 
             Rect rootBounds = uiRoot.worldBound;
             Rect rowBounds = rowRoot.worldBound;
-            const float tooltipWidth = 264f;
-            float tooltipHeight = float.IsNaN(skillHoverTooltip.resolvedStyle.height) ? 110f : Mathf.Max(96f, skillHoverTooltip.resolvedStyle.height);
+            float tooltipWidth = Mathf.Clamp(rootBounds.width - 16f, 1f, 352f);
+            skillHoverTooltip.style.width = tooltipWidth;
+            float tooltipHeight = float.IsNaN(skillHoverTooltip.resolvedStyle.height) ? 170f : Mathf.Max(154f, skillHoverTooltip.resolvedStyle.height);
             float left = rowBounds.xMax - rootBounds.xMin + 10f;
             if (left + tooltipWidth > rootBounds.width - 8f)
                 left = rowBounds.xMin - rootBounds.xMin - tooltipWidth - 10f;

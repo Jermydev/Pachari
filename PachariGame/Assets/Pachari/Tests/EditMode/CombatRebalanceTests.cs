@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -12,6 +13,15 @@ namespace Pachari.Tests
     /// weapon strength, ammo and dungeon drops.</summary>
     public class CombatRebalanceTests
     {
+        /// <summary>A new character with every region and dungeon already unlocked, so a test can fight anywhere its level allows.</summary>
+        private GameSession Unlocked(string name)
+        {
+            var data = GameSession.CreateNew(0, name, System.DateTime.UtcNow, database).ToSaveData(System.DateTime.UtcNow);
+            foreach (var id in database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id).Concat(database.Dungeons.Select(d => d.Id)).Append("summit_map").Distinct())
+                data.combatRecords.Add(new ItemCountEntry { id = id, count = 99 });
+            return GameSession.FromSave(0, data, database);
+        }
+
         private SkillDatabase database;
 
         [SetUp]
@@ -26,7 +36,7 @@ namespace Pachari.Tests
 
         private GameSession NewCharacter(string style, bool potions)
         {
-            var session = GameSession.CreateNew(0, "Rebalance", System.DateTime.UtcNow, database);
+            var session = Unlocked("Rebalance");
             if (!potions)
             {
                 session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
@@ -51,7 +61,7 @@ namespace Pachari.Tests
         [Test]
         public void AreasCheckTheLevelOfTheStyleBeingUsed()
         {
-            var session = GameSession.CreateNew(0, "Levels", System.DateTime.UtcNow, database);
+            var session = Unlocked("Levels");
             session.Skills.SetXp("melee", XpTable.XpForLevel(40));
             session.Skills.SetXp("ranged", XpTable.XpForLevel(3));
             Assert.IsTrue(session.Combat.CanEnter(30, "melee"));
@@ -173,7 +183,7 @@ namespace Pachari.Tests
 
         private GameSession Ranger(string weaponId, string ammoId, int ammoCount)
         {
-            var session = GameSession.CreateNew(0, "Ranger", System.DateTime.UtcNow, database);
+            var session = Unlocked("Ranger");
             session.Skills.SetXp("ranged", XpTable.XpForLevel(99));
             session.Skills.SetXp("defence", XpTable.XpForLevel(99));
             var weapon = database.FindItem(weaponId);
@@ -197,7 +207,7 @@ namespace Pachari.Tests
                 var part = database.FindItem(id);
                 if (part != null) Assert.IsFalse(part.IsAmmo, id);
             }
-            var ranger = GameSession.CreateNew(0, "Parts", System.DateTime.UtcNow, database);
+            var ranger = Unlocked("Parts");
             var head = database.FindItem("copper_bolt_heads");
             if (head == null) return;
             ranger.Inventory.Add(head.Id, 10);
@@ -226,7 +236,7 @@ namespace Pachari.Tests
         [Test]
         public void AmmoNeedsASuitableRangedLevel()
         {
-            var session = GameSession.CreateNew(0, "Low", System.DateTime.UtcNow, database);
+            var session = Unlocked("Low");
             session.Skills.SetXp("ranged", XpTable.XpForLevel(10));
             session.Inventory.Add("worldheart_arrows", 5);
             Assert.IsFalse(session.Combat.TryEquipItem("ranged", EquipmentSlot.Ammo, database.FindItem("worldheart_arrows")));
@@ -245,7 +255,7 @@ namespace Pachari.Tests
         public void DungeonEnemiesDropWhatTheirCardListsAsInTheAreas()
         {
             var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
-            var session = GameSession.CreateNew(0, "Dungeon", System.DateTime.UtcNow, database);
+            var session = Unlocked("Dungeon");
             foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(99));
             session.Inventory.Add("worldheart_sword", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("worldheart_sword")));
@@ -263,7 +273,7 @@ namespace Pachari.Tests
 
         private GameSession Fighter(string style, int level, string weaponId, string potionId, int potions, string areaId, string enemyId)
         {
-            var session = GameSession.CreateNew(0, "Away", System.DateTime.UtcNow, database);
+            var session = Unlocked("Away");
             session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
             session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
             foreach (var skill in new[] { style, "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
@@ -355,7 +365,7 @@ namespace Pachari.Tests
         public void ADungeonEndsOnceAndIsNotRepeatedWhileAway()
         {
             var camp = database.Dungeons.First(d => d.Id == "hobgoblin_camp");
-            var session = GameSession.CreateNew(0, "Dungeon away", System.DateTime.UtcNow, database);
+            var session = Unlocked("Dungeon away");
             foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
             session.Inventory.Add("bloodstone_sword", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Tool, database.FindItem("bloodstone_sword")));
@@ -410,7 +420,7 @@ namespace Pachari.Tests
         /// <summary>A level 60 knight in the best gear a level 60 can wear, with an optional potion stack.</summary>
         private GameSession Knight(string potionId, int potions)
         {
-            var session = GameSession.CreateNew(0, "Knight", System.DateTime.UtcNow, database);
+            var session = Unlocked("Knight");
             session.Combat.TryUnequipItem("combat", EquipmentSlot.Potion);
             session.Inventory.TryRemove(GameSession.StarterPotionId, GameSession.StarterPotionCount);
             foreach (var skill in new[] { "melee", "defence" }) session.Skills.SetXp(skill, XpTable.XpForLevel(60));
@@ -491,7 +501,7 @@ namespace Pachari.Tests
             float lastDrink = -100f;
             float shortest = 100f;
             int drinks = 0;
-            for (float t = 0; t < 120f && session.Combat.IsActive; t += .1f)
+            for (float t = 0; t < 600f && session.Combat.IsActive; t += .1f)
             {
                 session.Combat.Tick(.1f);
                 long now = session.Inventory.Count(potion);

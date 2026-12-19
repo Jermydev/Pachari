@@ -130,6 +130,9 @@ namespace Pachari.Game
                     if (ReplacedItems.TryGet(entry.id, out var now))
                         session.Inventory.Set(now.id, session.Inventory.Count(now.id) + Math.Max(0, entry.count) * now.count);
             }
+            if (data.combatRecords != null)
+                foreach (var record in data.combatRecords)
+                    if (!string.IsNullOrEmpty(record.id)) session.Combat.Records[record.id] = record.count;
             if (data.pendingCombatLoot != null)
                 foreach (var entry in data.pendingCombatLoot)
                 {
@@ -140,25 +143,18 @@ namespace Pachari.Game
             session.Tools.Restore(data.toolUpgradeIds, database);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (DateTime.UtcNow - data.LastSavedUtc).TotalSeconds) : 0;
-            session.SkillEvents.Restore(data.activeSkillEventId, data.activeSkillEventRemainingSeconds,
-                data.activeSkillEventDurationSeconds, awaySeconds, data.activeSkillEventSpeedBonusPercent,
-                data.activeSkillEventXpBonusPercent, data.activeSkillEventDamageBonusPercent);
             session.Goals.Restore(data, awaySeconds);
-            // Crops kept growing faster for as much of a farming surge as passed while away.
-            if (data.activeSkillEventId == "farming")
-                session.Farming.GrowDuringSurge(Math.Min(awaySeconds, data.activeSkillEventRemainingSeconds),
-                    ActiveSkillEvent.GrowthRateFor(data.activeSkillEventSpeedBonusPercent));
+            // Surges are session-only. Ignore legacy saved effects during offline catch-up.
             if (data.equipment != null)
                 foreach (var entry in data.equipment)
                 {
                     string itemId = ReplacedItems.TryGet(entry.itemId, out var now) ? now.id : entry.itemId;
                     var item = database?.FindItem(itemId);
-                    // Old profiles stored both plate and leather under Defence. Keep the original
-                    // level requirement and bank a second piece if two saved racks map to one slot.
+                    // Old profiles stored both plate and leather under Defence. Map the item to its
+                    // class loadout and apply the current equip gate before restoring it.
                     string owner = entry.skillId == "defence" && item?.ArmourStyle != null
                         ? item.ArmourStyle : entry.skillId;
-                    int level = owner == "combat" ? session.Combat.CombatLevel :
-                        session.Skills.GetLevel(item?.ArmourStyle != null ? item.EquipmentSkillId : owner);
+                    int level = session.Combat.EquipLevel(owner, item);
                     if (session.Equipment.Restore(owner, entry.slot, itemId, database, level)) continue;
                     if (RetiredItems.Contains(itemId) && item == null)
                     {
@@ -451,21 +447,13 @@ namespace Pachari.Game
             foreach (var pending in Combat.PendingLoot)
                 data.pendingCombatLoot.Add(new ItemCountEntry { id = pending.item.Id, count = pending.quantity });
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
+            foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);
             // Keep the original JSON key so existing profiles retain previously earned milestones.
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
-            if (SkillEvents.Current != null)
-            {
-                data.activeSkillEventId = SkillEvents.Current.SkillId;
-                data.activeSkillEventDurationSeconds = SkillEvents.Current.DurationSeconds;
-                data.activeSkillEventRemainingSeconds = SkillEvents.Current.RemainingSeconds;
-                data.activeSkillEventSpeedBonusPercent = SkillEvents.Current.SpeedBonusPercent;
-                data.activeSkillEventXpBonusPercent = SkillEvents.Current.XpBonusPercent;
-                data.activeSkillEventDamageBonusPercent = SkillEvents.Current.DamageBonusPercent;
-            }
             Goals.Save(data);
             Combat.SaveFight(data);
             return data;

@@ -22,13 +22,12 @@ namespace Pachari.UI
         private Label equipmentTooltipName, equipmentTooltipRarity;
         private Label equipmentTooltipValue;
         private VisualElement equipmentTooltipAnchor;
-        private IVisualElementScheduledItem equipmentTooltipHideSchedule;
 
         private void BuildEquipmentTooltip(VisualElement root)
         {
             if (root == null || equipmentTooltipHost == root) return;
             equipmentTooltipHost = root;
-            equipmentTooltip = new VisualElement { pickingMode = PickingMode.Position };
+            equipmentTooltip = new VisualElement { pickingMode = PickingMode.Ignore };
             equipmentTooltip.AddToClassList("equipment-tooltip");
             var header = new VisualElement();
             header.AddToClassList("equipment-tooltip__header");
@@ -66,8 +65,6 @@ namespace Pachari.UI
             equipmentTooltip.Add(equipmentTooltipDetails);
             equipmentTooltip.style.position = Position.Absolute;
             equipmentTooltip.style.display = DisplayStyle.None;
-            equipmentTooltip.RegisterCallback<PointerEnterEvent>(_ => CancelEquipmentTooltipHide());
-            equipmentTooltip.RegisterCallback<PointerLeaveEvent>(_ => ScheduleEquipmentTooltipHide());
             // Re-place after a resize on the NEXT frame, never inside the layout pass: placing it during
             // layout could nudge it by a fraction of a pixel, change its rounded size and resize it again,
             // an endless loop that froze the game. The mouse-side tooltip doesn't need its size at all.
@@ -164,8 +161,6 @@ namespace Pachari.UI
                 HideEquipmentTooltip();
                 return;
             }
-            // Still over the same item: keep it up (cancel a pending hide) without rebuilding it.
-            CancelEquipmentTooltipHide();
             if (equipmentTooltipAnchor == anchor && equipmentTooltip.style.display == DisplayStyle.Flex) return;
             equipmentTooltipAnchor = anchor;
             equipmentTooltip.EnableInClassList("equipment-tooltip--large", anchor.ClassListContains(CursorTooltipAnchor));
@@ -180,7 +175,7 @@ namespace Pachari.UI
             equipmentTooltipStats.Clear();
             if (item.ArmourStyle != null) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle));
             if (item.IsEquipment && item.RequiredSkillLevel > 0)
-                AddEquipmentTooltipStat("Level", item.RequiredSkillLevel.ToString());
+                AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Defence" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
@@ -272,6 +267,7 @@ namespace Pachari.UI
                     equipmentTooltipDetails.Add(group);
                 }
             }
+            IgnoreTooltipPicking(equipmentTooltip);
             equipmentTooltip.style.display = DisplayStyle.Flex;
             equipmentTooltip.BringToFront();
             equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
@@ -440,28 +436,17 @@ namespace Pachari.UI
             if (equipmentTooltipAnchor == anchor) HideEquipmentTooltip();
         }
 
+        // Newly generated stat rows and source chips can intercept hits independently of their parent.
+        private static void IgnoreTooltipPicking(VisualElement node)
+        {
+            node.pickingMode = PickingMode.Ignore;
+            for (int i = 0; i < node.hierarchy.childCount; i++) IgnoreTooltipPicking(node.hierarchy[i]);
+        }
+
         private void HideEquipmentTooltip()
         {
-            CancelEquipmentTooltipHide();
             if (equipmentTooltip != null) equipmentTooltip.style.display = DisplayStyle.None;
             equipmentTooltipAnchor = null;
-        }
-
-        private void ScheduleEquipmentTooltipHide()
-        {
-            if (equipmentTooltip == null) return;
-            CancelEquipmentTooltipHide();
-            equipmentTooltipHideSchedule = equipmentTooltip.schedule.Execute(() =>
-            {
-                equipmentTooltipHideSchedule = null;
-                HideEquipmentTooltip();
-            }).StartingIn(0); // next frame: gone at once, yet moving onto the item's next part cancels it
-        }
-
-        private void CancelEquipmentTooltipHide()
-        {
-            equipmentTooltipHideSchedule?.Pause();
-            equipmentTooltipHideSchedule = null;
         }
 
         private void ShowSkillEquipmentTooltip(EquipmentSlot slot, VisualElement anchor)
@@ -523,13 +508,13 @@ namespace Pachari.UI
                         hoveredSlot = slot;
                         equipmentInfo.text = card.Info;
                         ShowSkillEquipmentTooltip(slot, button);
-                    }, TrickleDown.TrickleDown);
+                    });
                     button.RegisterCallback<PointerLeaveEvent>(_ =>
                     {
                         hoveredSlot = null;
                         equipmentInfo.text = EquipmentHint;
-                        ScheduleEquipmentTooltipHide();
-                    }, TrickleDown.TrickleDown);
+                        HideTooltipFor(button);
+                    });
                     line.Add(button);
                     equipmentCards[slot] = card;
                 }

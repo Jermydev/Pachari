@@ -83,7 +83,8 @@ namespace Pachari.Game
         private ItemDefinition EquippedShield => database?.FindItem(equipment?.GetItemId("defence", EquipmentSlot.Tool));
         public bool ShieldEquipped => EquippedShield?.EquipmentSkillId == "defence" && EquippedShield.EquipmentSlot == EquipmentSlot.Tool;
         private bool Guarding => IsGuarded(ActiveSkillId);
-        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 5 + EquippedGuard / 2 + (Guarding ? 8 : 0) + (ShieldEquipped ? 4 : 0), 5, 50);
+        public int BlockChancePercent => Mathf.Clamp(5 + skills.GetLevel("defence") / 4 + EquippedGuard / 2 +
+            (Guarding ? 10 : 0) + (ShieldEquipped ? 6 : 0), 5, 55);
         public int EnemyHealth => enemyHealth;
         public int EnemyMaximumHealth => CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
         public bool IsEnemyDefeated => CurrentEnemy != null && enemyHealth <= 0;
@@ -120,8 +121,14 @@ namespace Pachari.Game
         public SmithingArmourSet SetFor(string style) => equipment?.ArmourSetFor(style);
         private SmithingArmourSet WornSet => SetFor(ActiveSkillId);
 
-        public int EquipLevel(string owner, ItemDefinition item) =>
-            owner == "combat" ? CombatLevel : skills.GetLevel(item.ArmourStyle != null ? item.EquipmentSkillId : owner);
+        public static string EquipmentLevelSkill(string owner, ItemDefinition item) =>
+            item?.ArmourStyle != null || item?.EquipmentSkillId == "defence" ? "defence" : owner;
+
+        public int EquipLevel(string owner, ItemDefinition item)
+        {
+            string levelSkill = EquipmentLevelSkill(owner, item);
+            return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
+        }
 
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
@@ -146,6 +153,33 @@ namespace Pachari.Game
             return true;
         }
 
+        internal readonly Dictionary<string,long> Records = new();
+        private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
+        public string Gate(string id)
+        {
+            string Need(string key, int goal, string action) =>
+                Record(key) >= goal ? "" : $"{action}  {Record(key)}/{goal}";
+            return id switch
+            {
+                "blight_acres" => Need("goblin_scout", 3, "Goblin Scouts"),
+                "bandit_trail" => Need("goblin_scout", 5, "Goblin Scouts"),
+                "misty_marsh" => Need("bandit_scout", 8, "Bandit Scouts"),
+                "ancient_caves" => Need("hobgoblin_camp", 1, "Clear Hobgoblin Camp"),
+                "ember_crater" => Need("sunken_mine", 1, "Clear Sunken Mine"),
+                "sunken_ruins" => Need("ash_drake", 20, "Ash Drakes"),
+                "spiritwood" => Need("tidal_court", 1, "Clear Tidal Court"),
+                "obsidian_citadel" => Need("moon_stag", 30, "Moonlit Stags"),
+                "voidreach" => Need("spiritwood_hollow", 1, "Clear Spiritwood Hollow"),
+                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Void Citadel map · 25% (clear {Record("void_citadel")}/4)",
+                "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
+                "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
+                "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
+                "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
+                "void_citadel" => Need("blackguard", 35, "Blackguards"),
+                "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
+                _ => ""
+            };
+        }
         /// <summary>Areas, enemies and dungeons check the level of the style used, so Defence 90 with Ranged 1 gets nowhere.</summary>
         public bool CanEnter(int requiredLevel, string style) => StyleLevel(style) >= requiredLevel;
         public int StyleLevel(string style) => skills.GetLevel(ValidStyle(style));
@@ -164,8 +198,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
-                int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
-                double fightSeconds = hitsToDefeat * PlayerAttackInterval;
+                double fightSeconds = EstimatedFightSeconds;
                 double blowsTaken = fightSeconds / CurrentEnemy.AttackInterval * (1.0 - BlockChancePercent / 100.0);
                 double damagePerFight = blowsTaken * IncomingDamage();
                 double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
@@ -202,6 +235,9 @@ namespace Pachari.Game
             }
         }
 
+        private float EstimatedFightSeconds =>
+            Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage())) * PlayerAttackInterval;
+
         /// <summary>Share of the next hour the player is expected to still be standing, from 0 to 1.</summary>
         private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
 
@@ -211,8 +247,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return 0;
-                int hitsToDefeat = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage()));
-                return 3600.0 / (hitsToDefeat * PlayerAttackInterval + EnemyRespawnDelaySeconds) * HourShareStanding;
+                return 3600.0 / (EstimatedFightSeconds + EnemyRespawnDelaySeconds) * HourShareStanding;
             }
         }
 
@@ -220,13 +255,13 @@ namespace Pachari.Game
         public double EstimatedXpPerHour(string skillId)
         {
             if (!IsActive || CurrentEnemy == null) return 0;
-            // Defence earns XP from each blow taken and from each defeat, as in Tick and OnEnemyDefeated.
             if (skillId == "defence")
             {
                 int defenceBonus = CombatXpBonusFor("defence");
-                double perBlow = BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), defenceBonus);
-                double perDefeat = BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), defenceBonus);
-                return perBlow * 3600.0 / CurrentEnemy.AttackInterval * HourShareStanding + perDefeat * EstimatedKillsPerHour;
+                int attacksBeforeDefeat = Mathf.Max(0, Mathf.CeilToInt(EstimatedFightSeconds / CurrentEnemy.AttackInterval) - 1);
+                long perAttack = BoostXp(DefenceXpPerEnemyAttack, defenceBonus);
+                long perDefeat = BoostXp(DefenceXpPerDefeat, defenceBonus);
+                return (perAttack * attacksBeforeDefeat + perDefeat) * EstimatedKillsPerHour;
             }
             if (skillId != ActiveSkillId) return 0;
             int bonus = CombatXpBonusPercent;
@@ -241,6 +276,7 @@ namespace Pachari.Game
             string style = ValidStyle(skillId);
             if (!CanEnter(area.RequiredLevel, style)) { LastMessage = $"This area needs {StyleName(style)} level {area.RequiredLevel}."; Changed?.Invoke(); return false; }
             if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
+            if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
             runner?.Stop();
@@ -256,6 +292,7 @@ namespace Pachari.Game
             if (dungeon == null || dungeon.Waves.Count == 0 || dungeon.Chest == null) return false;
             string style = ValidStyle(skillId);
             if (!CanEnter(dungeon.RecommendedLevel, style)) { LastMessage = $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}."; Changed?.Invoke(); return false; }
+            if (Gate(dungeon.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
             if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before entering this way."; Changed?.Invoke(); return false; }
             runner?.Stop();
@@ -341,17 +378,15 @@ namespace Pachari.Game
                 }
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
-                if (Random.Range(0, 100) < BlockChancePercent)
+                bool blocked = Random.Range(0, 100) < BlockChancePercent;
+                if (!blocked) { int taken = IncomingDamage(); playerHealth -= taken; DamageTaken += taken; }
+                skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
+                if (blocked)
                 {
-                    skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                     LastMessage = $"Blocked {CurrentEnemy.DisplayName}'s attack.";
                     AttackBlocked?.Invoke();
                     continue;
                 }
-                int incomingDamage = IncomingDamage();
-                playerHealth -= incomingDamage;
-                DamageTaken += incomingDamage;
-                skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * (Guarding ? 2 : 1) + (ShieldEquipped ? 1 : 0), CombatXpBonusFor("defence", true)));
                 if (playerHealth <= 0)
                 {
                     Die(CurrentEnemy.DisplayName);
@@ -606,7 +641,7 @@ namespace Pachari.Game
             // Archers and mages fight from a distance, so fewer blows reach them than a knight in the thick of it.
             float style = styleId == "melee" ? 1f : .6f;
             bool guarding = IsGuarded(styleId);
-            float guard = EquippedGuardFor(styleId) + defence / 3f + (guarding ? 4 : 0) + (ShieldEquipped ? 3 : 0);
+            float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (ShieldEquipped ? 5f : 0f);
             return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
         }
 
@@ -615,6 +650,12 @@ namespace Pachari.Game
             float penetration = 20f + attackerLevel;
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
+
+        private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
+        private int DefenceXpPerEnemyAttack =>
+            Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * DefenceStanceXpMultiplier + (ShieldEquipped ? 1 : 0);
+        private int DefenceXpPerDefeat =>
+            Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * DefenceStanceXpMultiplier;
 
         /// <summary>What one of the player's hits takes off the current enemy.</summary>
         public int PlayerDamage()
@@ -627,7 +668,7 @@ namespace Pachari.Game
             if (ammo != null) damage *= 1f + ammo.AmmoDamagePercent / 100f;
             if (CurrentEnemy.Weakness == type) damage *= 1.3f;
             if (CurrentEnemy.Resistance == type) damage *= .8f;
-            if (Guarding) damage *= .86f;
+            if (Guarding) damage *= .92f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             // Bows and staffs have lower power than swords at the same tier: this evens that out.
             damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
@@ -742,6 +783,7 @@ namespace Pachari.Game
         private void OnEnemyDefeated()
         {
             string defeatedEnemyId = CurrentEnemy.Id;
+            if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
             EnemyDefeated?.Invoke(defeatedEnemyId);
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
@@ -750,7 +792,7 @@ namespace Pachari.Game
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
-            skills.AddXp("defence", BoostXp(Mathf.Max(1, CurrentEnemy.ExperienceReward / 2), CombatXpBonusFor("defence", true)));
+            skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
             enemyHealth = 0;
@@ -774,6 +816,10 @@ namespace Pachari.Game
                 }
                 else
                 {
+                    if (!string.IsNullOrEmpty(activeDungeon.Id)) Records[activeDungeon.Id] = Record(activeDungeon.Id) + 1;
+                    bool foundMap = activeDungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
+                        (Record("void_citadel") >= 4 || UnityEngine.Random.value < .25f);
+                    if (foundMap) Records["summit_map"] = 1;
                     var chest = activeDungeon.Chest;
                     IsActive = false;
                     queuedRespawnEnemy = null;
@@ -784,6 +830,7 @@ namespace Pachari.Game
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";
+                    if (foundMap) LastMessage += " Discovered the Starfall Summit map!";
                 }
             }
             else

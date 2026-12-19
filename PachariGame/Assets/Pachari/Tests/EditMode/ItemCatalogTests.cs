@@ -19,6 +19,29 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void SkillTabsIncludeOutputsAndEquipmentHasACompleteIndex()
+        {
+            var db = LoadDatabase();
+            var tabs = ItemCatalog.Build(db);
+            CollectionAssert.AreEquivalent(db.AllItems.Where(i => i.IsEquipment),
+                tabs.Single(c => c.Key == ItemCatalog.EquipmentKey).Items);
+            foreach (var skill in db.Skills.Where(sk => !ItemCatalog.CombatSkillIds.Contains(sk.Id)))
+            {
+                var items = tabs.Single(c => c.Key == skill.Id).Items.ToList();
+                Assert.IsTrue(items.All(i => skill.Actions.Any(a => a.Item == i ||
+                    a.Byproducts.Any(b => b.item == i) || a.ChanceDrops.Any(d => d.item == i) ||
+                    a.RodTables.Any(t => t.catches.Any(c => c.item == i))) || skill.Crops.Any(c => c.ProduceItem == i)));
+                Assert.AreEqual(items.Count, items.Distinct().Count());
+                foreach (var action in skill.Actions)
+                {
+                    var drops = action.ChanceDrops.Where(d => d.chancePercent > 0).Select(d => d.item)
+                        .Concat(action.RodTables.SelectMany(t => t.catches).Select(c => c.item));
+                    foreach (var item in drops.Where(i => i != null)) Assert.Contains(item, items);
+                }
+            }
+        }
+
+        [Test]
         public void EveryItemAppearsInTheCatalogue()
         {
             var database = LoadDatabase();

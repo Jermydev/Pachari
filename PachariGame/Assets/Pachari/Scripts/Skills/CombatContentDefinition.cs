@@ -52,9 +52,10 @@ namespace Pachari.Skills
         // Authored enemy values are the level-one baseline for that creature. Higher-level
         // variants gain 2% per level while keeping their own armor, ward, and attack profile.
         private float LevelScale => 1f + Mathf.Max(0, level - 1) * 0.02f;
-        // Enemies below level 15 are gentler, ramping smoothly into the full numbers, so a new character can win
-        // its first fights. `floor` is how much of the full value an enemy of level 1 keeps.
+        // Enemies below level 15 have less health, ramping smoothly into the full numbers, so a new character can win
+        // its first fights. EarlyHealthFloor is how much of the full value an enemy of level 1 keeps.
         public const int EaseUntilLevel = 15;
+        public const float EarlyHealthFloor = .5f;
         /// <summary>0 for a level 1 enemy, 1 from level 15 up, smooth in between.</summary>
         public float Maturity => Ease(0f);
         private float Ease(float floor)
@@ -64,8 +65,16 @@ namespace Pachari.Skills
             return floor + (1f - floor) * t * t * (3f - 2f * t);
         }
         public int MaximumHealth => Mathf.Max(1, Mathf.CeilToInt((maximumHealth * LevelScale + 26f + level * 0.6f) * Ease(EarlyHealthFloor)));
-        public int AttackDamage => Mathf.Max(0, attackDamage <= 0 ? 0 : Mathf.CeilToInt((attackDamage * LevelScale + 9f + (level - 1) * 0.15f) * Ease(EarlyAttackFloor)));
-        public const float EarlyHealthFloor = .5f, EarlyAttackFloor = .37f;
+        public int AttackDamage
+        {
+            get
+            {
+                if (attackDamage <= 0) return 0;
+                // Ramp in the flat damage bonus through the early regions.
+                float earlyBonus = Mathf.Lerp(2f, 9f, (level - 1) / 24f);
+                return Mathf.CeilToInt(attackDamage * LevelScale + earlyBonus + (level - 1) * .15f);
+            }
+        }
         public int Armour => Mathf.Max(0, Mathf.CeilToInt(armour * LevelScale));
         public int MagicWard => Mathf.Max(0, Mathf.CeilToInt(magicWard * LevelScale));
         public CombatDamageType AttackType => attackType;

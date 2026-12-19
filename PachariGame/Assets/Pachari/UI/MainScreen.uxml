@@ -498,8 +498,8 @@
         <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
             <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
             <ui:VisualElement class="merchant-toast__content">
-                <ui:Label text="The traveling merchant has appeared, check his goods!" class="merchant-toast__message" />
-                <ui:Button name="merchant-toast-open" text="Shop" class="button merchant-toast__shop" />
+                <ui:Label text="The traveling merchant has arrived." class="merchant-toast__message" />
+                <ui:Button name="merchant-toast-open" text="Browse goods" class="button merchant-toast__shop" />
             </ui:VisualElement>
             <ui:Button name="merchant-toast-close" text="×" class="merchant-toast__close" />
         </ui:VisualElement>
@@ -578,11 +578,13 @@
                     <ui:Label name="skill-hover-level" text="" class="skill-hover-tooltip__level" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
-            <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-xp" class="skill-hover-tooltip__xp" picking-mode="Ignore" />
             <ui:VisualElement class="skill-hover-tooltip__track" picking-mode="Ignore">
                 <ui:VisualElement name="skill-hover-progress-fill" class="skill-hover-tooltip__fill" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Label name="skill-hover-remaining" text="" class="skill-hover-tooltip__remaining" picking-mode="Ignore" />
+            <ui:Label name="skill-hover-camp" text="" class="skill-hover-tooltip__camp" style="display: none;" picking-mode="Ignore" />
+
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

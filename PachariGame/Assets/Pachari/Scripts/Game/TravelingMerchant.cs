@@ -30,6 +30,7 @@ namespace Pachari.Game
     /// <summary>Short-lived, limited stock for the wandering Gloam Peddler.</summary>
     public sealed class TravelingMerchant
     {
+        internal const string RelicId = "gloamward_charm";
         public const float VisitDurationSeconds = 150f;
         private const float MinimumArrivalSeconds = 300f;
         private const float MaximumArrivalSeconds = 720f;
@@ -57,7 +58,7 @@ namespace Pachari.Game
                 if (gear && (player.Inventory.Count(item.Id) > 0 || player.Equipment.All.Any(e => e.itemId == item.Id))) return;
                 seen.Add(item.Id);
                 int quantity = gear ? 1 : item.HealingAmount > 0 || item.HasSkillBuff ? 3 : 12;
-                bool relic = item.Id == "gloamward_charm";
+                bool relic = item.Id == RelicId;
                 int price = relic ? 375000 : gear ? Math.Max(item.BaseValue * 5, 25 + level * level * 2)
                     : Math.Max(1, item.BaseValue) * quantity * 3;
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;
@@ -92,8 +93,8 @@ namespace Pachari.Game
             Draw(pool.FindAll(o => !o.Item.IsEquipment));
             if (UnityEngine.Random.value < .15f)
             {
-                Consider(database.FindItem("gloamward_charm"), "combat", 30);
-                var charm = pool.Find(o => o.Item.Id == "gloamward_charm");
+                Consider(database.FindItem(RelicId), "combat", 30);
+                var charm = pool.Find(o => o.Item.Id == RelicId);
                 if (charm != null) { offers.Add(charm); return; }
             }
             Draw(pool);

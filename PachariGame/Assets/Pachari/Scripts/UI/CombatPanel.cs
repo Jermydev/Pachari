@@ -330,13 +330,16 @@ namespace Pachari.UI
                 int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
                 if (playerPortrait.image != sequence[pose]) playerPortrait.image = sequence[pose];
             }
-            if (!animate) return;
-            float breath = (Mathf.Sin(time * 2.7f) + 1f) * .5f;
-            float hit = hitPulse > 0 ? hitPulse * 1.6f : 0;
-            if (playerPortrait != null)
-                playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
-            if (enemyPortrait != null)
-                enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .026f + hit * .035f, 1f + breath * .026f - hit * .06f));
+            float breath = animate && !combat.IsEnemyDefeated ? (Mathf.Sin(time * 2.7f) + 1f) * .5f : 0f;
+            float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
+            float recoil = Mathf.Sin(hit * Mathf.PI) * hit;
+            float guard = animate ? Mathf.Clamp01(blockRemaining / BlockDuration) : 0f;
+            playerPortrait.tintColor = Color.Lerp(new Color(.96f, .91f, .88f), new Color(.54f, .88f, 1f), guard * guard);
+            playerPortrait.style.scale = new Scale(new Vector2(1f + breath * .018f, 1f - breath * .018f));
+            enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
+            enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
+            enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
+                : Color.Lerp(new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
         }
 
         private void BuildCombatView()
@@ -356,35 +359,17 @@ namespace Pachari.UI
 
             areaPicker = new ScrollView(ScrollViewMode.Vertical);
             areaPicker.AddToClassList("combat-area-picker");
-            // Only the areas the player has reached, then the next one hidden: its level, not its name.
-            CombatAreaDefinition nextArea = null;
+
             for (int i = 0; i < database.CombatAreas.Count; i++)
             {
                 var area = database.CombatAreas[i];
                 if (area == null) continue;
-                if (area.RequiredLevel > builtForLevel)
-                {
-                    if (nextArea == null || area.RequiredLevel < nextArea.RequiredLevel) nextArea = area;
-                    continue;
-                }
                 areas.Add(area);
                 int areaIndex = areas.Count - 1;
                 var choice = new Button(() => SelectArea(areaIndex)) { text = AreaChoiceText(area) };
                 choice.AddToClassList("combat-area-choice");
                 areaChoices.Add(choice);
                 areaPicker.Add(choice);
-            }
-            if (nextArea != null)
-            {
-                var hidden = new Button
-                {
-                    text = $"???\nUNLOCKS AT LV {nextArea.RequiredLevel} IN A COMBAT STYLE",
-                    tooltip = "Reach this level in a combat style to find out what lies here.",
-                };
-                hidden.AddToClassList("combat-area-choice");
-                hidden.AddToClassList("combat-area-choice--locked");
-                hidden.SetEnabled(false);
-                areaPicker.Add(hidden);
             }
             var browserLayout = new VisualElement();
             browserLayout.AddToClassList("combat-browser-layout");
@@ -409,12 +394,9 @@ namespace Pachari.UI
             dungeonView.Add(head);
 
             // Only the dungeons the player has reached, then the next one hidden.
-            int combatLevel = combat?.CombatLevel ?? 1;
-            var nextDungeon = database.Dungeons.Where(d => d != null && d.RecommendedLevel > combatLevel)
-                .OrderBy(d => d.RecommendedLevel).FirstOrDefault();
             foreach (var dungeon in database.Dungeons)
             {
-                if (dungeon == null || dungeon.RecommendedLevel > combatLevel) continue;
+                if (dungeon == null) continue;
                 var card = new VisualElement();
                 card.AddToClassList("dungeon-card");
                 var top = new VisualElement();
@@ -473,19 +455,6 @@ namespace Pachari.UI
                 dungeonStartButtons.Add(start);
                 card.Add(start);
                 dungeonView.Add(card);
-            }
-            if (nextDungeon != null)
-            {
-                var hidden = new VisualElement { tooltip = "Reach this level in a combat style to find out what waits below." };
-                hidden.AddToClassList("dungeon-card");
-                hidden.AddToClassList("dungeon-card--hidden");
-                var title = new Label("???");
-                title.AddToClassList("dungeon-card__title");
-                var unlock = new Label($"UNLOCKS AT LV {nextDungeon.RecommendedLevel} IN A COMBAT STYLE");
-                unlock.AddToClassList("combat-region__level");
-                hidden.Add(title);
-                hidden.Add(unlock);
-                dungeonView.Add(hidden);
             }
             RefreshDungeonGates();
         }
@@ -549,7 +518,7 @@ namespace Pachari.UI
             chip.Add(icon);
             chip.Add(text);
             chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
-            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+            chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
             return chip;
         }
 
@@ -590,7 +559,8 @@ namespace Pachari.UI
                 BuildCombatView();
                 BuildDungeonView();
             }
-            if (combat.CurrentEnemy != previousEnemy || (previousEnemyHealth >= 0 && combat.EnemyHealth < previousEnemyHealth)) hitPulse = .34f;
+            if (combat.CurrentEnemy != previousEnemy || combat.EnemyHealth > previousEnemyHealth) hitPulse = 0f;
+            else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = .24f;
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
             RefreshCombatStage();
@@ -624,7 +594,7 @@ namespace Pachari.UI
             stageBlock.text = $"BLOCK CHANCE {combat.BlockChancePercent}%";
             bool guarded = combat.IsGuarded(style);
             stanceButton.text = style == "magic" ? (guarded ? "Stance: Ward" : "Stance: Focus") : (guarded ? "Stance: Guard" : "Stance: Attack");
-            stanceButton.tooltip = "Switch stance. Guard and Ward improve block and Defence XP at the cost of damage.";
+            stanceButton.tooltip = "Switch stance. Guard and Ward improve blocking and double base Defence XP. Deal 8% less damage.";
             stagePause.text = combat.IsActive ? "Pause Fight" : "Resume Fight";
             stagePause.SetEnabled(hasEnemy && !combat.IsDead);
             stagePause.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
@@ -715,7 +685,7 @@ namespace Pachari.UI
                 {
                     if (item != null) ItemHovered?.Invoke(item, button);
                 }, TrickleDown.TrickleDown);
-                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+                button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 combatEquipmentSlots.Add(button);
             }
         }
@@ -834,7 +804,7 @@ namespace Pachari.UI
                 choice.Add(details);
                 choice.Add(count);
                 choice.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(item, choice), TrickleDown.TrickleDown);
-                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke(), TrickleDown.TrickleDown);
+                choice.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 choice.SetEnabled(slot == EquipmentSlot.Potion || combat.EquipLevel(owner, item) >= item.RequiredSkillLevel);
                 equipmentPickerItems.Add(choice);
             }
@@ -848,8 +818,8 @@ namespace Pachari.UI
 
         private static string EquipmentInfo(ItemDefinition item)
         {
-            var parts = new List<string> { item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
-                : $"{ItemDefinition.ClassName(item.ArmourStyle)} · {item.EquipmentSkillId} level {item.RequiredSkillLevel}" };
+            var parts = new List<string> { item.EquipmentSkillId == "defence" && item.EquipmentSlot == EquipmentSlot.Tool ? $"Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
+                : $"{ItemDefinition.ClassName(item.ArmourStyle)} · Defence level {item.RequiredSkillLevel}" };
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
@@ -873,10 +843,13 @@ namespace Pachari.UI
             foreach (var entry in enemyCards)
             {
                 int required = Mathf.Max(entry.Area.RequiredLevel, entry.Enemy.Level);
-                bool unlocked = combat != null && combat.CanEnter(required, selectedCombatSkill);
-                entry.Fight.SetEnabled(unlocked);                entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
-                entry.Fight.text = unlocked ? "Fight this enemy" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
-                entry.Gate.text = unlocked ? "READY TO FIGHT" : $"LOCKED · REQUIRES {StyleLabel(selectedCombatSkill)} LEVEL {required}";
+                bool levelMet = combat != null && combat.CanEnter(required, selectedCombatSkill);
+                bool unlocked = levelMet && combat.Gate(entry.Area.Id).Length == 0;
+                entry.Fight.SetEnabled(unlocked);
+                entry.Attack.text = AttackText(entry.Enemy, selectedCombatSkill);
+                entry.Fight.text = unlocked ? "Fight this enemy" : levelMet ? "Region locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {required}";
+                entry.Gate.text = unlocked ? "READY TO FIGHT" : levelMet ? $"LOCKED · {combat.Gate(entry.Area.Id)}"
+                    : $"LOCKED · REQUIRES {StyleLabel(selectedCombatSkill)} LEVEL {required}";
             }
         }
 
@@ -942,9 +915,9 @@ namespace Pachari.UI
         {
             for (int i = 0; i < areaChoices.Count && i < areas.Count; i++)
             {
-                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel, selectedCombatSkill);
+                bool unlocked = combat != null && combat.CanEnter(areas[i].RequiredLevel, selectedCombatSkill) && combat.Gate(areas[i].Id).Length == 0;
                 areaChoices[i].text = AreaChoiceText(areas[i]);
-                areaChoices[i].SetEnabled(true);
+                areaChoices[i].SetEnabled(unlocked);
                 areaChoices[i].EnableInClassList("combat-area-choice--selected", i == selectedAreaIndex);
                 areaChoices[i].EnableInClassList("combat-area-choice--locked", !unlocked);
             }
@@ -957,10 +930,13 @@ namespace Pachari.UI
             for (int i = 0; i < dungeonStartButtons.Count && i < dungeonChoices.Count; i++)
             {
                 var dungeon = dungeonChoices[i];
-                bool unlocked = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
+                bool levelMet = combat != null && combat.CanEnter(dungeon.RecommendedLevel, selectedCombatSkill);
+                bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
+                dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
-                if (i < dungeonLevelLabels.Count) dungeonLevelLabels[i].text = DungeonLevelText(dungeon);
-                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {dungeon.RecommendedLevel}";
+                if (i < dungeonLevelLabels.Count)
+                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}   {combat?.Gate(dungeon.Id)}";
+                dungeonStartButtons[i].text = unlocked ? "Enter Dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} Lv {dungeon.RecommendedLevel}";
             }
         }
 
@@ -969,9 +945,9 @@ namespace Pachari.UI
 
         private string AreaChoiceText(CombatAreaDefinition area)
         {
-            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill);
+            bool unlocked = combat != null && combat.CanEnter(area.RequiredLevel, selectedCombatSkill) && combat.Gate(area.Id).Length == 0;
             return unlocked ? $"{area.DisplayName}\nREADY · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}"
-                : $"{area.DisplayName}\nLOCKED · {StyleLabel(selectedCombatSkill)} LV {area.RequiredLevel}";
+                : $"{area.DisplayName}\n<color=#ff8679>{StyleLabel(selectedCombatSkill)} Lv {area.RequiredLevel}\n{combat?.Gate(area.Id)}</color>";
         }
 
         /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
