@@ -404,6 +404,130 @@ namespace Pachari.Tests
             Assert.AreEqual("", gone.Raids.HeldText);
         }
 
+        // The third review -------------------------------------------------------------------------
+
+        [Test]
+        public void NothingIsAcceptedOrGivenThatCouldNotBeSaved()
+        {
+            var (net, host, guest) = OffersOnTheTable();
+            var before = Totals(host, guest);
+            guest.Sync.SaveNow = () => false;
+            Assert.IsFalse(guest.Sync.Accept());
+            StringAssert.Contains("could not be saved", guest.LastNote);
+            Assert.IsFalse(guest.Sync.MyAccepted || guest.Session.Trade.HasPending);
+            Assert.IsEmpty(net.Mail, "the host hears nothing");
+            Assert.AreEqual(0, guest.Session.Trade.FeeGold);
+            guest.Sync.SaveNow = null;
+            Assert.IsTrue(guest.Sync.Accept());
+            net.Deliver();
+            // The host can save its own acceptance, but not the decision.
+            int saves = 0;
+            host.Sync.SaveNow = () => ++saves == 1;
+            Assert.IsTrue(host.Sync.Accept());
+            net.Deliver();
+            Assert.AreEqual((2, 0, 0), (saves, host.Completed, guest.Completed));
+            Assert.AreEqual((TradeStage.None, TradeStage.None), (host.Sync.Stage, guest.Sync.Stage));
+            Assert.IsFalse(host.Session.Trade.HasPending || guest.Session.Trade.HasPending);
+            Assert.AreEqual(100, guest.Session.Inventory.Count(Coal));
+            AssertNothingMadeOrLost(before, host, guest);
+
+            net = new Net();
+            var camp = JoinRaid(net, 1);
+            var giver = JoinRaid(net, 2);
+            var boss = RaidCatalog.Bosses[0];
+            string item = boss.Supplies[3].ItemId;
+            giver.Session.Inventory.Add(item, 10);
+            Pass(net, 2, camp, giver);
+            giver.Raids.SaveNow = () => false;
+            Assert.IsFalse(giver.Raids.Give(boss, item, 10));
+            StringAssert.Contains("could not be saved", giver.Told.Last());
+            Assert.AreEqual(10, giver.Has(item));
+            giver.Raids.SaveNow = null;
+            // The host cannot save: no answer until it can, and then one that counts once.
+            camp.Raids.SaveNow = () => false;
+            Assert.IsTrue(giver.Raids.Give(boss, item, 10));
+            Pass(net, 8, camp, giver);
+            Assert.IsTrue(giver.Raids.IsGiving);
+            camp.Raids.SaveNow = null;
+            Pass(net, 8, camp, giver);
+            Assert.IsFalse(giver.Raids.IsGiving);
+            Assert.AreEqual((10, 0L), (camp.Raids.Stocked(boss, item), giver.Has(item)));
+        }
+
+        [Test]
+        public void ADifferentVersionClosesTradingAndRaidsAndSaysWho()
+        {
+            var net = new Net();
+            Trader host = JoinTrader(net, 1), guest = JoinTrader(net, 2);
+            VersionSync hosts = new(host.Lobby), guests = new(guest.Lobby, VersionSync.Current + 1);
+            host.Sync.WhyClosed = () => hosts.Problem;
+            guest.Sync.WhyClosed = () => guests.Problem;
+            StringAssert.StartsWith("Checking", hosts.Problem);
+            Assert.IsFalse(host.Sync.CanTrade, "not before they have heard from each other");
+            net.Deliver();
+            StringAssert.StartsWith("You have an older version of Pachari than Player 2", hosts.Problem);
+            StringAssert.StartsWith("Player 1 has an older version", guests.Problem);
+            Assert.IsFalse(host.Sync.CanTrade || guest.Sync.CanTrade || host.Sync.Ask(2));
+            // A game that does not check for itself is turned down by the host.
+            guest.Sync.WhyClosed = null;
+            Assert.IsTrue(guest.Sync.Ask(1));
+            net.Deliver();
+            Assert.AreEqual((TradeStage.None, TradeStage.None), (host.Sync.Stage, guest.Sync.Stage));
+            StringAssert.Contains("older version", guest.LastNote);
+
+            // They leave, update and come back.
+            net.Leave(guest.Lobby);
+            Assert.AreEqual("", hosts.Problem);
+            guest = JoinTrader(net, 2);
+            guests = new VersionSync(guest.Lobby);
+            net.Deliver();
+            Assert.AreEqual(("", ""), (hosts.Problem, guests.Problem));
+            Assert.IsTrue(host.Sync.CanTrade);
+            StartTrade(net, host, guest);
+        }
+
+        [Test]
+        public void AGameThatNeverSaysItsVersionIsAnOlderOneAndALostWordIsSaidAgain()
+        {
+            var net = new Net();
+            var host = new VersionSync(net.Join(1).lobby);
+            var silent = net.Join(2).lobby;
+            StringAssert.StartsWith("Checking", host.Problem);
+            host.Tick(VersionSync.SilentSeconds + 1);
+            StringAssert.StartsWith("Player 2 has an older version", host.Problem);
+            net.Leave(silent);
+            var late = new VersionSync(net.Join(3).lobby);
+            net.Mail.Clear(); // the first words are lost
+            host.Tick(5);
+            late.Tick(5);
+            net.Deliver();
+            Assert.AreEqual(("", ""), (host.Problem, late.Problem));
+        }
+
+        [Test]
+        public void RaidsAreClosedForADifferentVersionAndAGiftStaysInTheBank()
+        {
+            var net = new Net();
+            var host = JoinRaid(net, 1);
+            var guest = JoinRaid(net, 2);
+            Pass(net, 2, host, guest);
+            const string why = "Player 2 has an older version of Pachari.";
+            host.Raids.WhyClosed = guest.Raids.WhyClosed = () => why;
+            var boss = RaidCatalog.Bosses[0];
+            string item = boss.Supplies[3].ItemId;
+            guest.Session.Inventory.Add(item, 10);
+            Assert.AreEqual(why, guest.Raids.WhyNotReady(boss));
+            Assert.AreEqual(why, host.Raids.WhyNotStart());
+            Assert.AreEqual(why, guest.Raids.WhyNotGiant());
+            Assert.IsFalse(guest.Raids.SetReady(true));
+            Assert.IsFalse(guest.Raids.Give(boss, item, 10));
+            Assert.AreEqual((why, 10L), (guest.Told.Last(), guest.Has(item)));
+            host.Raids.WhyClosed = guest.Raids.WhyClosed = null;
+            Assert.IsTrue(guest.Raids.Give(boss, item, 10));
+            Pass(net, 2, host, guest);
+            Assert.AreEqual(10, host.Raids.Stocked(boss, item));
+        }
+
         [Test]
         public void SavesFromBeforeTheseFieldsStillOpenWithTheirHeldTrade()
         {

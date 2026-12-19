@@ -90,6 +90,19 @@ namespace Pachari.Online
         public event Action Completed;
         /// <summary>The profile must be saved now: a trade was accepted, or (as host) decided, and a crash right after must not lose or double anything.</summary>
         public event Action SaveRequested;
+        /// <summary>Saves and says whether that worked. Nothing is accepted or decided that could not be written down first.</summary>
+        public Func<bool> SaveNow;
+        /// <summary>Says why trading is closed for this camp; empty while it is open.</summary>
+        public Func<string> WhyClosed;
+
+        private bool SaveFirst()
+        {
+            if (SaveNow != null) return SaveNow();
+            SaveRequested?.Invoke();
+            return true;
+        }
+
+        private string ClosedReason => WhyClosed?.Invoke() ?? "";
 
         public TradeSync(ILobbyService lobby) => Bind(lobby);
 
@@ -149,7 +162,7 @@ namespace Pachari.Online
             return list;
         }
 
-        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending;
+        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending && ClosedReason.Length == 0;
 
         // ---- Sending ----
 
@@ -234,6 +247,7 @@ namespace Pachari.Online
         {
             if (f.Length < 2 || !ulong.TryParse(f[1], out ulong partner) || partner == from || !IsMember(partner))
             { SendMember(from, "refused|That player is not in the camp."); return; }
+            if (ClosedReason.Length > 0) { SendMember(from, "refused|" + ClosedReason); return; }
             if (Busy(from) || Busy(partner))
             { SendMember(from, "refused|" + (Busy(partner) ? NameOf(partner) + " is busy with another trade." : "You are already in a trade.")); return; }
             if (quietUntil.TryGetValue((from, partner), out float until) && clock < until)
@@ -273,10 +287,15 @@ namespace Pachari.Online
             SendMember(trade.Other(from), $"accepted|{trade.Tid}|{from}");
             if (!(trade.AccA && trade.AccB)) return;
             // Both have accepted these exact offers: the one decision, sent to both, and the trade is closed.
-            hub.Remove(trade.Tid);
             // Written down and saved first: a player cut off before hearing "commit" asks this player how it ended.
             session.Trade.MarkFinished(trade.Tid);
-            SaveRequested?.Invoke();
+            if (!SaveFirst())
+            {
+                session.Trade.UnmarkFinished(trade.Tid);
+                HubEnd(trade, "The host's game could not be saved, so the trade is off. Your things are back in your bank.");
+                return;
+            }
+            hub.Remove(trade.Tid);
             SendMember(trade.A, $"commit|{trade.Tid}");
             SendMember(trade.B, $"commit|{trade.Tid}");
         }
@@ -324,7 +343,7 @@ namespace Pachari.Online
                 case "asked":
                     if (f.Length < 3 || !ulong.TryParse(f[2], out ulong from)) return;
                     if (IsMuted?.Invoke(from) == true) { SendHost("no|" + tid); return; }
-                    if (Stage != TradeStage.None || session.Trade.HasPending) { SendHost("busy|" + tid); return; }
+                    if (Stage != TradeStage.None || session.Trade.HasPending || ClosedReason.Length > 0) { SendHost("busy|" + tid); return; }
                     if (session.Raids.IsFighting)
                     {
                         // Nothing opens over a raid: just a line, and the other player is told why.
@@ -522,6 +541,7 @@ namespace Pachari.Online
         {
             if (session == null || Stage != TradeStage.None || !session.Trade.HasPending || !InCamp) return;
             if (SettleOwn()) return;
+            if (ClosedReason.Length > 0) return; // an older game may answer "no" where it should say it does not know
             pendingAge = 0f;
             if (ulong.TryParse(session.Trade.PendingHost, out ulong id) && id != LocalId && IsMember(id)) lobby.SendTo(id, Prefix + "status|" + session.Trade.PendingId);
         }
@@ -531,7 +551,7 @@ namespace Pachari.Online
         // remember, gets a "?", and the other keeps waiting.
         private void AnswerStatus(ulong from, string tid)
         {
-            if (session == null) return;
+            if (session == null || (from != LocalId && ClosedReason.Length > 0)) return; // they ask again
             if (hub.TryGetValue(tid, out var open))
             {
                 if (!open.Has(from)) return;
@@ -661,7 +681,13 @@ namespace Pachari.Online
             session.Trade.SetPending(Tid, HostId.ToString(), Theirs.ToString(), NameOf(HostId), PartnerName);
             acceptance++;
             takeBackAge = float.MaxValue;
-            SaveRequested?.Invoke();
+            if (!SaveFirst())
+            {
+                // Not on the disk as held: if the game died now, the goods would be back here and with the other player too.
+                OpenAgain();
+                Say("Your game could not be saved, so nothing was accepted. Check that your disk is not full.");
+                return false;
+            }
             Changed?.Invoke();
             SendHost($"accept|{Tid}|{myRev}|{theirRev}|{acceptance}");
             Pump();

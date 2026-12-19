@@ -35,7 +35,16 @@ namespace Pachari.Tests
             public bool Online => Lobby != null && Lobby.State == LobbyState.InLobby;
 
             /// <summary>What the game does at the moments it saves by itself, and what is left after it died.</summary>
-            public void Save() { if (Session != null) Disk[Slot] = Written(Session); }
+            public bool Save()
+            {
+                if (Session == null || Broken?.Invoke() == true) return false;
+                Disk[Slot] = Written(Session);
+                return true;
+            }
+            /// <summary>Now and then the disk refuses.</summary>
+            public Func<bool> Broken;
+            public int Refused;
+            public void Break(System.Random random) => Broken = () => { if (random.Next(20) > 0) return false; Refused++; return true; };
             public abstract void Start(Net net);
             public abstract void Stop();
             public abstract void Tick(float seconds);
@@ -50,6 +59,7 @@ namespace Pachari.Tests
             /// <summary>Closing the profile in good order: ends what is open, then saves, as GameManager does.</summary>
             public void Close(Net net)
             {
+                Broken = null; // (a game that closes on a full disk is the same as one that died)
                 Stop();
                 Save();
                 Session = null;
@@ -117,7 +127,8 @@ namespace Pachari.Tests
                 Lobby = net.Join(Id).lobby;
                 Sync = new TradeSync(Lobby);
                 Sync.Completed += () => { Finished++; Save(); };
-                Sync.SaveRequested += Save;
+                Sync.SaveRequested += () => Save();
+                Sync.SaveNow = Save;
                 Sync.SetSession(Session, Db);
             }
 
@@ -157,7 +168,7 @@ namespace Pachari.Tests
             const int runs = 3000;
             var fresh = new[] { TraderSave("A"), TraderSave("A2"), TraderSave("B") };
             var before = Everything(fresh);
-            int finished = 0, crashes = 0, switches = 0, held = 0, oneSided = 0;
+            int refused = 0, finished = 0, crashes = 0, switches = 0, held = 0, oneSided = 0;
             for (int run = 0; run < runs; run++)
             {
                 var post = new Post(1000 + run);
@@ -170,6 +181,7 @@ namespace Pachari.Tests
                 var both = new[] { host, guest };
                 int steps = random.Next(20, 70);
                 bool wild = random.Next(4) > 0; // some runs are calm, so that trades also simply finish
+                if (run % 3 == 0) { host.Break(random); guest.Break(random); }
                 for (int step = 0; step < steps; step++)
                 {
                     var who = both[random.Next(2)];
@@ -208,6 +220,7 @@ namespace Pachari.Tests
                     host.Close(later.Net);
                     guest.Close(later.Net);
                 }
+                refused += host.Refused + guest.Refused;
                 string where = $"run {run}";
                 var disks = host.Disk.Concat(guest.Disk).ToList();
                 foreach (var data in disks) Assert.IsEmpty(data.tradePendingId, where + ": still held");
@@ -220,9 +233,10 @@ namespace Pachari.Tests
                     else Assert.That(a, Is.InRange(b - Fees(disks), b), where + ": gold, less the fees");
                 }
                 finished += disks.Take(2).Sum(d => d.tradeFinishedIds.Count);
-                Assert.AreEqual(host.Finished, guest.Finished, where + ": finished for both or for neither");
+                // (Someone who finished, could not save it and then crashed is told once more, so they count it twice.)
+                if (host.Refused + guest.Refused == 0) Assert.AreEqual(host.Finished, guest.Finished, where + ": finished for both or for neither");
             }
-            Debug.Log($"{runs} runs: {finished} trades finished, {crashes} crashes, {switches} profiles closed by the host, {held} runs ended with goods held, {oneSided} settled later");
+            Debug.Log($"{runs} runs: {finished} trades finished, {crashes} crashes, {switches} profiles closed by the host, {held} runs ended with goods held, {refused} saves refused, {oneSided} settled later");
             Assert.Greater(finished, runs / 10);
             Assert.Greater(crashes, runs / 10);
             Assert.Greater(held, runs / 50);
@@ -270,7 +284,8 @@ namespace Pachari.Tests
             {
                 var raids = Session.Raids;
                 raids.Clock = Clock;
-                raids.Settled += Save;
+                raids.Settled += () => Save();
+                raids.SaveNow = Save;
                 int fight = 0;
                 raids.FightStarted += () => fight = raids.Fighter.FightId;
                 raids.FightEnded += result => { if (result.CutShort) CutShort++; else Paid.Add(fight); };
@@ -310,7 +325,7 @@ namespace Pachari.Tests
                 // What was won is not part of it: raids give gold, XP, shards and gear, never supplies.
                 0L);
             var before = supplies.ToDictionary(i => i, i => All(fresh, i));
-            int gifts = 0, crashes = 0, held = 0, raidsUsed = 0, cut = 0, paidRaids = 0;
+            int refused = 0, gifts = 0, crashes = 0, held = 0, raidsUsed = 0, cut = 0, paidRaids = 0;
             for (int run = 0; run < runs; run++)
             {
                 var post = new Post(5000 + run);
@@ -323,6 +338,7 @@ namespace Pachari.Tests
                 guest.Open(net, 0);
                 var both = new[] { host, guest };
                 bool raiding = run % 3 == 0; // these fill the supplies first and then fight
+                if (run % 3 == 1) { host.Break(random); guest.Break(random); }
                 if (raiding)
                     foreach (var supply in boss.Supplies) host.Session.Raids.Give(boss, supply.ItemId, supply.PerPlayer * 2);
                 int steps = random.Next(20, 60);
@@ -366,6 +382,7 @@ namespace Pachari.Tests
                     host.Close(later.Net);
                     guest.Close(later.Net);
                 }
+                refused += host.Refused + guest.Refused;
                 string where = $"run {run}";
                 var disks = host.Disk.Concat(guest.Disk).ToList();
                 foreach (var data in disks) Assert.IsEmpty(data.raidHeldGifts, where + ": still held");
@@ -377,7 +394,7 @@ namespace Pachari.Tests
                 paidRaids += paid.Count;
                 cut += host.CutShort + guest.CutShort;
             }
-            Debug.Log($"{runs} runs: {gifts} gifts, {crashes} crashes, {held} runs ended with a gift held, {raidsUsed} raids used their supplies, {paidRaids} paid, {cut} times a raid was cut short for someone");
+            Debug.Log($"{runs} runs: {gifts} gifts, {crashes} crashes, {held} runs ended with a gift held, {refused} saves refused, {raidsUsed} raids used their supplies, {paidRaids} paid, {cut} times a raid was cut short for someone");
             Assert.Greater(gifts, runs);
             Assert.Greater(held, runs / 50);
             Assert.Greater(paidRaids, 10);

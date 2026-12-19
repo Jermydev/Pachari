@@ -139,6 +139,7 @@ namespace Pachari.Game
         public string WhyNotStart()
         {
             if (!InCamp) return NeedsCompany;
+            if (ClosedReason.Length > 0) return ClosedReason;
             if (!IsOpen) return OnlyWeekends;
             if (IsFightOn) return Board.fight.boss == RaidCatalog.Giant.Id ? "Players are fighting the giant. They have to stop first." : "A raid is going on.";
             if (Board.ready.Count < RaidCatalog.MinimumPlayers) return $"At least {RaidCatalog.MinimumPlayers} players have to be ready.";
@@ -243,7 +244,7 @@ namespace Pachari.Game
         public void HearGift(ulong from, RaidGiftMessage gift)
         {
             if (!IsHost || !members.ContainsKey(from) || gift == null || gift.camp != session.ProfileId ||
-                string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40) return;
+                string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40 || ClosedReason.Length > 0) return;
             var answer = answered.Find(a => a.giver == gift.giver);
             if (answer == null || answer.gift != gift.gift)
             {
@@ -251,8 +252,9 @@ namespace Pachari.Game
                 answered.Remove(answer);
                 answered.Add(answer = new RaidAnsweredGift { giver = gift.giver, gift = gift.gift, count = taken });
                 if (answered.Count > MostGivers) answered.RemoveAt(0);
-                Settled?.Invoke(); // written down here before the guest hears it
             }
+            // Written down here before the giver hears it. If that fails they get no answer, keep waiting and ask again.
+            if (!answer.saved && !(answer.saved = SaveFirst())) return;
             Send?.Invoke(from, "gave", new RaidGiftMessage { gift = answer.gift, camp = gift.camp, giver = gift.giver, boss = gift.boss, item = gift.item, count = answer.count });
         }
 
@@ -264,7 +266,7 @@ namespace Pachari.Game
 
         public void HearGiant(ulong from, RaidReadyMessage message)
         {
-            if (!IsHost || !members.ContainsKey(from) || message?.kit == null || !IsOpenHere || giantDown || !giantSupplied) return;
+            if (!IsHost || !members.ContainsKey(from) || message?.kit == null || !IsOpenHere || giantDown || !giantSupplied || ClosedReason.Length > 0) return;
             int level = message.kit.BestLevel;
             if (level < RaidCatalog.GiantMinimumLevel || (battle != null && !battle.Boss.IsGiant)) return;
             string player = from.ToString();

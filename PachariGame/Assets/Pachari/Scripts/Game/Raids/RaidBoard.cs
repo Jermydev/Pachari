@@ -65,7 +65,14 @@ namespace Pachari.Game
     }
 
     /// <summary>In the host's profile: the last answer to each giver, so the same gift asked again is never taken twice.</summary>
-    [Serializable] public sealed class RaidAnsweredGift { public string giver; public int gift, count; }
+    [Serializable]
+    public sealed class RaidAnsweredGift
+    {
+        public string giver;
+        public int gift, count;
+        /// <summary>It has reached the disk, so the giver may hear it.</summary>
+        [NonSerialized] public bool saved;
+    }
     /// <summary>In a player's own profile: a giant they fought and what they did to it. Only those can pay a reward.</summary>
     [Serializable] public sealed class RaidFoughtGiant { public int giant; public double damage; public bool paid; }
 
