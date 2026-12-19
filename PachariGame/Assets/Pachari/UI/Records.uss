@@ -26,7 +26,7 @@
     width: 36px;
     height: 36px;
     margin-right: 9px;
-    background-image: url('../Art/Icons/nav_journal_temp.png');
+    background-image: url('../Art/Icons/nav_journal.png');
     -unity-background-scale-mode: scale-to-fit;
 }
 .records-title, .records-heading, .records-section {
