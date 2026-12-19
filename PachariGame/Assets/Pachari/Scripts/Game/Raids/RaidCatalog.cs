@@ -182,11 +182,6 @@ namespace Pachari.Game
         // Measured with crafted gear (RaidSimulation): mostly one style, some potions, the pauses after falling included.
         private static double GiantDamagePerSecond(int level) => 2 + .55 * level + .0066 * level * level;
 
-        public static string TemperName(RaidTemper temper) => temper switch
-        {
-            RaidTemper.Hardened => "Hardened", RaidTemper.Weary => "Weary", RaidTemper.Furious => "Furious", _ => "Steady"
-        };
-
         public static string TemperText(RaidTemper temper) => temper switch
         {
             RaidTemper.Hardened => $"Hardened: your hits do {TemperStrength * 100:0}% less",

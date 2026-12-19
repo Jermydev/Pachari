@@ -62,7 +62,6 @@ namespace Pachari.Game
         private readonly Dictionary<string, KeyChord> changed = new();
 
         public IReadOnlyList<ShortcutAction> Actions => actions;
-        public bool AnyChanged => changed.Count > 0;
 
         public Shortcuts(SkillDatabase database, string saved = "")
         {

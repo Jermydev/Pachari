@@ -20,14 +20,6 @@ namespace Pachari.Game
         private const uint NoSize = 0x0001, ShowWindow = 0x0040;
 #endif
 
-        /// <summary>True when "always on top" can work (a Windows game build).</summary>
-        public static bool CanStayOnTop =>
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            true;
-#else
-            false;
-#endif
-
         /// <summary>Turns the window into the strip. Remembers the window it was.</summary>
         public static void Enter(bool atTop)
         {
