@@ -24,7 +24,7 @@ namespace Pachari.UI
         {
             string text = $"{pet.Name} the {pet.Kind} joined you while you trained {SkillName(pet.SkillId)}.";
             notifications.AddEvent($"New companion: {pet.Name} the {pet.Kind}", DateTime.Now);
-            ShowContentToast(CompanionArt.Icon(pet, false), "A companion joined you!", text, () => OpenBoardTab(BoardTab.Companions));
+            ShowContentToast(CompanionArt.Icon(pet), "A companion joined you!", text, () => OpenBoardTab(BoardTab.Companions));
         }
 
         private void DrawCompanions()
@@ -60,7 +60,8 @@ namespace Pachari.UI
                 var card = Div("quest-card", "pet-card");
                 if (!known) card.AddToClassList("quest-card--locked");
                 if (active) card.AddToClassList("pet-card--chosen");
-                var icon = new Image { image = CompanionArt.Icon(pet, !known), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = CompanionArt.Icon(pet), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                if (!known) icon.tintColor = CompanionArt.SilhouetteTint;
                 icon.AddToClassList("pet-card__icon");
                 card.Add(icon);
                 var body = Div("pet-card__body");

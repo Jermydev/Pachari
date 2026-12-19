@@ -7396,7 +7396,7 @@
 .pet-grid { flex-direction: row; flex-wrap: wrap; }
 .pet-card { width: 32.4%; min-width: 280px; min-height: 168px; margin-right: 6px; align-items: flex-start; padding: 12px 12px; }
 .pet-card--chosen { border-width: 2px; border-color: rgb(189, 129, 51); background-color: rgba(48, 31, 19, 0.98); }
-.pet-card__icon { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
+.pet-card__icon { width: 96px; height: 96px; margin-right: 12px; flex-shrink: 0; }
 .pet-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .pet-card__name { font-size: 17px; }
 .pet-card__text { font-size: 12px; min-height: 32px; }
