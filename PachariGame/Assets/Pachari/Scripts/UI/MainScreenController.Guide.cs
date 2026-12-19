@@ -51,6 +51,7 @@ namespace Pachari.UI
             root.Add(guideBox);
 
             // Settings: tips can be started again.
+            settingsGuideButton?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             settingsGuideButton = new Button(() => { currentSession?.Guide.Start(); guideShownStep = -1; ShowNotice("Beginner tips are back."); })
                 { text = "Show beginner tips again" };
             settingsGuideButton.AddToClassList("button");

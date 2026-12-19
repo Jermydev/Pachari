@@ -241,7 +241,7 @@ namespace Pachari.Game
                 Changed?.Invoke();
                 return false;
             }
-            int newSlots = rewards.Select(r => r.item.Id).Distinct().Count(id => inventory.Count(id) == 0);
+            int newSlots = rewards.Select(r => r.item.Id).Distinct().Count(id => inventory.NeedsNewSlot(id));
             if (inventory.UsedSlots + newSlots > inventory.Capacity)
             {
                 LastMessage = "Bank full. Make room before claiming this reward.";

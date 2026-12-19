@@ -74,6 +74,9 @@ namespace Pachari.Audio
         }
 
         public static string KeyOf(Cue cue) => "cue_" + cue.ToString().ToLowerInvariant();
+
+        /// <summary>Rare moments that must always be heard, even right after a hit or a block.</summary>
+        public static bool IsImportant(Cue cue) => cue == Cue.Fall || cue == Cue.QuestDone || cue == Cue.RareDrop;
     }
 
     /// <summary>Stops sounds from repeating too fast: at most about eight a second.</summary>
@@ -82,10 +85,11 @@ namespace Pachari.Audio
         public const float MinimumGap = 0.125f;
         private float last = float.NegativeInfinity;
 
-        /// <summary>True if a sound may play at this time (seconds). The time is remembered when it may.</summary>
-        public bool TryPlay(float now)
+        /// <summary>True if a sound may play at this time (seconds). The time is remembered when it plays. Important sounds always may.</summary>
+        public bool TryPlay(float now, bool important = false)
         {
-            if (now - last < MinimumGap) return false;
+            // Important sounds are rare, so they skip the limit; they still count for the sounds that follow.
+            if (!important && now - last < MinimumGap) return false;
             last = now;
             return true;
         }

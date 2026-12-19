@@ -57,5 +57,18 @@ namespace Pachari.Tests
         [Test]
         public void ThePlaceholderNoteIsNextToTheSounds() =>
             Assert.IsTrue(System.IO.File.Exists("Assets/Pachari/Scripts/Audio/PlaceholderCues.txt"));
+
+        [Test]
+        public void ImportantSoundsAlwaysPlayEvenRightAfterAHit()
+        {
+            var limiter = new CueLimiter();
+            Assert.IsTrue(limiter.TryPlay(1f, PlaceholderCues.IsImportant(Cue.Hit)));
+            Assert.IsFalse(limiter.TryPlay(1.01f, PlaceholderCues.IsImportant(Cue.Block)), "a second hit sound is held back");
+            Assert.IsTrue(limiter.TryPlay(1.01f, PlaceholderCues.IsImportant(Cue.Fall)));
+            Assert.IsTrue(limiter.TryPlay(1.01f, PlaceholderCues.IsImportant(Cue.QuestDone)));
+            Assert.IsTrue(limiter.TryPlay(1.01f, PlaceholderCues.IsImportant(Cue.RareDrop)));
+            Assert.IsFalse(PlaceholderCues.IsImportant(Cue.Hit));
+            Assert.IsFalse(PlaceholderCues.IsImportant(Cue.Block));
+        }
     }
 }

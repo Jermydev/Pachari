@@ -28,8 +28,11 @@ namespace Pachari.UI
             SetupSmallWindow(root);
             if (skillList == null) return;
             // Each time the list changes size, go back to the roomy look and measure again.
-            skillList.RegisterCallback<GeometryChangedEvent>(_ => CheckSkillListFit());
+            skillList.UnregisterCallback<GeometryChangedEvent>(OnSkillListGeometry);
+            skillList.RegisterCallback<GeometryChangedEvent>(OnSkillListGeometry);
         }
+
+        private void OnSkillListGeometry(GeometryChangedEvent _) => CheckSkillListFit();
 
         private void CheckSkillListFit()
         {

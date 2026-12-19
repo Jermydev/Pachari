@@ -363,7 +363,7 @@ namespace Pachari.Skills
                 bool useBait = baitUsed < baitLeft;
                 var entry = Roll(table, useBait ? baited : plain, useBait ? baitedTotal : plainTotal);
                 if (entry.item == null) continue;
-                if (!caught.ContainsKey(entry.item) && inventory.Count(entry.item.Id) == 0)
+                if (!caught.ContainsKey(entry.item) && inventory.NeedsNewSlot(entry.item.Id))
                 {
                     if (freeSlots <= 0) { bankFull = true; break; }
                     freeSlots--;

@@ -1158,6 +1158,7 @@ namespace Pachari.UI
             ClearNavSelection();
             bankRow.AddToClassList("skill-row--selected");
             bank.Visible = true;
+            itemToastStack?.AddToClassList("item-toast-stack--header"); // not over the sell buttons
         }
 
         private void ShowCatalog()
@@ -1247,6 +1248,8 @@ namespace Pachari.UI
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";
             }
             else combatPanel?.Hide();
+            // Crafting pop-ups would cover the recipe panels on the right, so they sit in the header like in the shop.
+            if (IsCraftingSkill(skill)) itemToastStack?.AddToClassList("item-toast-stack--header");
             UpdateForecastVisibility();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;

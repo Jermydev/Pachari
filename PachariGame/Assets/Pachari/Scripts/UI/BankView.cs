@@ -92,6 +92,8 @@ namespace Pachari.UI
                 itemHoverEnded?.Invoke();
                 Refresh();
             };
+            // A new view on the same root must not leave the old buttons behind.
+            foreach (var old in root.Query<Button>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
             lockButton = MarkButton(root, "Lock", "A locked item can not be sold, traded or given away. Recipes you start can still use it.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             sellPanel = root.Q("bank-sell-panel");
