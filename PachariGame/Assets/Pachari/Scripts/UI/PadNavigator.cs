@@ -10,7 +10,7 @@ namespace Pachari.UI
     /// the cross goes to the nearest clickable thing in that direction, A clicks it, and hover boxes open for it as if the
     /// mouse rested there. What counts as clickable is the same list that gives buttons their movement (UiFeel), and the
     /// ring around it is UiFeel's too. Things under an open window cannot be reached, just as with the mouse.
-    /// The arrow keys and Enter work the same way.
+    /// The arrow keys and Enter work the same way. Tab goes through the same places one after another.
     /// </summary>
     public sealed class PadNavigator
     {
@@ -89,13 +89,38 @@ namespace Pachari.UI
                 NavigationMoveEvent.Direction.Right => Vector2.right,
                 NavigationMoveEvent.Direction.Up => Vector2.down, // the screen counts downwards
                 NavigationMoveEvent.Direction.Down => Vector2.up,
-                _ => Vector2.zero, // the Tab key keeps its own order
+                _ => Vector2.zero,
             };
+            if (evt.direction is NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous)
+            {
+                if (!Step(evt.direction == NavigationMoveEvent.Direction.Next ? 1 : -1)) return;
+                evt.StopPropagation();
+                root.focusController?.IgnoreEvent(evt);
+                return;
+            }
             if (way == Vector2.zero || (!pad && IsTyping)) return; // while typing, the arrow keys belong to the text
             evt.StopPropagation();
             root.focusController?.IgnoreEvent(evt);
             if (pad) SetActive(true);
             Move(way);
+        }
+
+        /// <summary>The Tab key: the next or previous place in the order of the page. What lies under an open window is skipped, so Tab stays inside the window.</summary>
+        private bool Step(int by)
+        {
+            Gather();
+            spots.RemoveAll(s => !s.canGrabFocus);
+            if (spots.Count == 0) return false;
+            int at = spots.IndexOf(Focused ?? current);
+            if (at < 0 && by < 0) at = spots.Count;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                at = (at + by + spots.Count) % spots.Count;
+                if (spots[at] == Focused || !CanReach(spots[at])) continue;
+                Go(spots[at]);
+                return true;
+            }
+            return false;
         }
 
         public bool IsTyping => Focused is TextField;
