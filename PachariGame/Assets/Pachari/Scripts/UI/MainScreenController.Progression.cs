@@ -51,6 +51,7 @@ namespace Pachari.UI
             BindTower(session);
             BindGearSets(session);
             ResetGear();
+            BindSkillParty(session);
             BindCampChat();
             skillEventUiTimer = 0f;
             RefreshSkillSurge();

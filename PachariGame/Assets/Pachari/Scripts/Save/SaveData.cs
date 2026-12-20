@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -141,6 +141,8 @@ namespace Pachari.Save
         public float randomEventNextIn, randomEventSecondsLeft;
         public string randomEventLast, randomEventId, randomEventAction;
         public int randomEventRoll;
+        // Skills at level 99: when, after how many hours, and if the party was held (see MaxedSkills). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Game.MaxedSkill> maxedSkills = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

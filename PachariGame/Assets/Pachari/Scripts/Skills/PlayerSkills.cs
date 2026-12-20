@@ -20,10 +20,14 @@ namespace Pachari.Skills
 
         public int GetLevel(string skillId) => XpTable.LevelForXp(GetXp(skillId));
 
+        /// <summary>XP that was earned, also the part that is lost at the highest level.</summary>
+        internal event Action<string, long> XpOffered;
+
         /// <summary>Adds XP, capped at the max-level XP. Negative amounts are ignored.</summary>
         public void AddXp(string skillId, long amount)
         {
             if (amount <= 0 || string.IsNullOrEmpty(skillId)) return;
+            XpOffered?.Invoke(skillId, amount);
             long oldXp = GetXp(skillId);
             long newXp = Math.Min(XpTable.MaxXp, oldXp + amount);
             if (newXp == oldXp) return;

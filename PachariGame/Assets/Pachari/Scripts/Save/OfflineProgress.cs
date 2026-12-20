@@ -97,6 +97,8 @@ namespace Pachari.Save
         public int BountiesPaid;
         public long BountyGoldPaid;
         public bool BountyItemsWait;
+        /// <summary>Skills that reached level 99 while away (their ids).</summary>
+        public readonly List<string> MaxedSkills = new();
 
         public void AddHarvest(string itemId, long quantity)
         {
