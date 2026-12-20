@@ -1054,6 +1054,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2e5e17b950bc2c44a8c8f8574222d073, type: 2}
   - {fileID: 11400000, guid: 8bd2c74143ec65d4d84ffd2714b825e6, type: 2}
   - {fileID: 11400000, guid: e35caa237605b5d438971371686806a7, type: 2}
+  - {fileID: 11400000, guid: d48daf98a68b08b49848c4636f6be411, type: 2}
+  - {fileID: 11400000, guid: 54b8439a9e1df8a41be23df56e3a2988, type: 2}
+  - {fileID: 11400000, guid: 263b380d0560b8d4ba8f3b041ef27a66, type: 2}
+  - {fileID: 11400000, guid: fe268f6b7789dad4a930e2d6ad2784a4, type: 2}
+  - {fileID: 11400000, guid: d7685a2cabbae3046b2eeb2292ab4e62, type: 2}
+  - {fileID: 11400000, guid: a4362d6173b62dd4f9e9faa30f558416, type: 2}
+  - {fileID: 11400000, guid: 6f0fad4b7fadc654caf720cbada47159, type: 2}
+  - {fileID: 11400000, guid: 2be9a4a7b145f004eb5171af1d63bc61, type: 2}
+  - {fileID: 11400000, guid: 94af65770d964ee4192ca939c8b31ed9, type: 2}
+  - {fileID: 11400000, guid: 3fc912e6e206984419e1c9bfbc5a5bfe, type: 2}
+  - {fileID: 11400000, guid: 2c2d7e58c801f9a4f8dfc1ddf3898df8, type: 2}
+  - {fileID: 11400000, guid: d4128f2448b335e4d88fe31f6e5a464b, type: 2}
+  - {fileID: 11400000, guid: b97226dca83850344be669b5cb46ae15, type: 2}
+  - {fileID: 11400000, guid: f53324f6c0ef24d489549ad1580f0951, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest
@@ -2877,6 +2891,126 @@ MonoBehaviour:
       chancePercent: 1
       minimumQuantity: 1
       maximumQuantity: 1
+  - id: clockwork_cellar
+    displayName: The Clockmaker's Cellar
+    recommendedLevel: 45
+    description: Defeat Old Tock, the Clock King to win the Clockmaker's Strongbox.
+    waves:
+    - enemy:
+        id: windup_mouse
+        displayName: Wind-up Mouse
+        level: 42
+        maximumHealth: 225
+        attackDamage: 15
+        armour: 8
+        magicWard: 6
+        attackType: 0
+        weakness: 2
+        resistance: 0
+        attackInterval: 2.6
+        experienceReward: 500
+        boss: 0
+        icon: {fileID: 2800000, guid: ae75e336427abd4b45d20d0c1a8967ee, type: 3}
+        drops: []
+      count: 2
+    - enemy:
+        id: tin_soldier
+        displayName: Tin Soldier
+        level: 44
+        maximumHealth: 265
+        attackDamage: 18
+        armour: 11
+        magicWard: 5
+        attackType: 1
+        weakness: 2
+        resistance: 1
+        attackInterval: 3.2
+        experienceReward: 560
+        boss: 0
+        icon: {fileID: 2800000, guid: 7ddcc65aeb25b0c90a1ebd29b7e56ea8, type: 3}
+        drops: []
+      count: 2
+    - enemy:
+        id: cuckoo_sentry
+        displayName: Cuckoo Sentry
+        level: 46
+        maximumHealth: 290
+        attackDamage: 17
+        armour: 7
+        magicWard: 9
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 2.9
+        experienceReward: 600
+        boss: 0
+        icon: {fileID: 2800000, guid: 54f906c33bdb2e103d623e10fdac258d, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: music_box_dancer
+        displayName: Music Box Dancer
+        level: 48
+        maximumHealth: 300
+        attackDamage: 19
+        armour: 6
+        magicWard: 11
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3.1
+        experienceReward: 640
+        boss: 0
+        icon: {fileID: 2800000, guid: e6cc525c0824c12b20baebfe663339b0, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: clock_king
+        displayName: Old Tock, the Clock King
+        level: 52
+        maximumHealth: 700
+        attackDamage: 20
+        armour: 11
+        magicWard: 8
+        attackType: 0
+        weakness: 2
+        resistance: 0
+        attackInterval: 3.7
+        experienceReward: 1620
+        boss: 1
+        icon: {fileID: 2800000, guid: cfb947e858095dda093c4f919f31b711, type: 3}
+        drops: []
+      count: 1
+    chest: {fileID: 11400000, guid: a4362d6173b62dd4f9e9faa30f558416, type: 2}
+    chestDrops:
+    - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
+      chancePercent: 45
+      minimumQuantity: 4
+      maximumQuantity: 9
+    - item: {fileID: 11400000, guid: a1b927cebe3c69041a282c86306ef228, type: 2}
+      chancePercent: 30
+      minimumQuantity: 3
+      maximumQuantity: 6
+    - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
+      chancePercent: 15
+      minimumQuantity: 2
+      maximumQuantity: 4
+    - item: {fileID: 11400000, guid: fcca0dcb56ba723459eeddbb958ff052, type: 2}
+      chancePercent: 7
+      minimumQuantity: 1
+      maximumQuantity: 2
+    - item: {fileID: 11400000, guid: 263b380d0560b8d4ba8f3b041ef27a66, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: fe268f6b7789dad4a930e2d6ad2784a4, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: d7685a2cabbae3046b2eeb2292ab4e62, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
   - id: spiritwood_hollow
     displayName: Spiritwood Hollow
     recommendedLevel: 60
@@ -2968,6 +3102,126 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: cafdc1252f5084d47b5d8a54c901936f, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: frostbound_crypt
+    displayName: The Frostbound Crypt
+    recommendedLevel: 65
+    description: Defeat Hroth, the Winter King to win the Frozen Coffer.
+    waves:
+    - enemy:
+        id: snow_shade
+        displayName: Snow Shade
+        level: 62
+        maximumHealth: 385
+        attackDamage: 24
+        armour: 8
+        magicWard: 17
+        attackType: 2
+        weakness: 1
+        resistance: 2
+        attackInterval: 3
+        experienceReward: 900
+        boss: 0
+        icon: {fileID: 2800000, guid: e72a9c5fa25b80f82d1b00c5d9009dd3, type: 3}
+        drops: []
+      count: 2
+    - enemy:
+        id: frozen_squire
+        displayName: Frozen Squire
+        level: 64
+        maximumHealth: 410
+        attackDamage: 23
+        armour: 17
+        magicWard: 9
+        attackType: 0
+        weakness: 2
+        resistance: 0
+        attackInterval: 3.3
+        experienceReward: 950
+        boss: 0
+        icon: {fileID: 2800000, guid: 14a5fac8ad73eb745e0bedf2709724d1, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: icebone_archer
+        displayName: Icebone Archer
+        level: 66
+        maximumHealth: 400
+        attackDamage: 25
+        armour: 11
+        magicWard: 12
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 3
+        experienceReward: 1000
+        boss: 0
+        icon: {fileID: 2800000, guid: b5a3c6b7d8ca201984275a7a4356ed28, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: glacier_golem
+        displayName: Glacier Golem
+        level: 70
+        maximumHealth: 470
+        attackDamage: 27
+        armour: 20
+        magicWard: 8
+        attackType: 0
+        weakness: 1
+        resistance: 0
+        attackInterval: 3.9
+        experienceReward: 1080
+        boss: 0
+        icon: {fileID: 2800000, guid: cc78aba2f9457e331d155c83d3349c48, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: winter_king
+        displayName: Hroth, the Winter King
+        level: 74
+        maximumHealth: 1020
+        attackDamage: 31
+        armour: 14
+        magicWard: 15
+        attackType: 4
+        weakness: 0
+        resistance: 4
+        attackInterval: 3.8
+        experienceReward: 2700
+        boss: 1
+        icon: {fileID: 2800000, guid: dc824bc14c4bdb7fae82257b19e79692, type: 3}
+        drops: []
+      count: 1
+    chest: {fileID: 11400000, guid: 3fc912e6e206984419e1c9bfbc5a5bfe, type: 2}
+    chestDrops:
+    - item: {fileID: 11400000, guid: 2f4f29db564b97a4b97ed477f4a83ba2, type: 2}
+      chancePercent: 45
+      minimumQuantity: 4
+      maximumQuantity: 9
+    - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
+      chancePercent: 30
+      minimumQuantity: 3
+      maximumQuantity: 6
+    - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
+      chancePercent: 15
+      minimumQuantity: 2
+      maximumQuantity: 4
+    - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
+      chancePercent: 7
+      minimumQuantity: 1
+      maximumQuantity: 2
+    - item: {fileID: 11400000, guid: 6f0fad4b7fadc654caf720cbada47159, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 2be9a4a7b145f004eb5171af1d63bc61, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: 94af65770d964ee4192ca939c8b31ed9, type: 2}
       chancePercent: 1
       minimumQuantity: 1
       maximumQuantity: 1
@@ -3087,6 +3341,126 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 9bb8b162f3c834648aca5531491cd15a, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+  - id: buried_sun
+    displayName: Temple of the Buried Sun
+    recommendedLevel: 88
+    description: Defeat Neferis, the Buried Sun to win the Sun Queen's Casket.
+    waves:
+    - enemy:
+        id: sun_scarab
+        displayName: Sun Scarab
+        level: 84
+        maximumHealth: 540
+        attackDamage: 32
+        armour: 18
+        magicWard: 14
+        attackType: 0
+        weakness: 1
+        resistance: 0
+        attackInterval: 2.9
+        experienceReward: 1500
+        boss: 0
+        icon: {fileID: 2800000, guid: cc35a333aa66682b025ccc7bd32b3fda, type: 3}
+        drops: []
+      count: 2
+    - enemy:
+        id: dune_viper
+        displayName: Dune Viper
+        level: 86
+        maximumHealth: 560
+        attackDamage: 34
+        armour: 14
+        magicWard: 17
+        attackType: 1
+        weakness: 0
+        resistance: 1
+        attackInterval: 3
+        experienceReward: 1580
+        boss: 0
+        icon: {fileID: 2800000, guid: d91545194b5d5a471118a98179db1130, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: linen_guardian
+        displayName: Linen Guardian
+        level: 89
+        maximumHealth: 620
+        attackDamage: 34
+        armour: 20
+        magicWard: 15
+        attackType: 0
+        weakness: 3
+        resistance: 0
+        attackInterval: 3.7
+        experienceReward: 1680
+        boss: 0
+        icon: {fileID: 2800000, guid: 48aed237d5c794333db57d3cc9f3f283, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: jackal_lancer
+        displayName: Jackal Lancer
+        level: 92
+        maximumHealth: 620
+        attackDamage: 36
+        armour: 19
+        magicWard: 18
+        attackType: 0
+        weakness: 2
+        resistance: 0
+        attackInterval: 3.2
+        experienceReward: 1780
+        boss: 0
+        icon: {fileID: 2800000, guid: b1ea6ed18202496e3721bb1aff893903, type: 3}
+        drops: []
+      count: 1
+    - enemy:
+        id: sun_queen
+        displayName: Neferis, the Buried Sun
+        level: 97
+        maximumHealth: 1270
+        attackDamage: 41
+        armour: 16
+        magicWard: 19
+        attackType: 3
+        weakness: 2
+        resistance: 3
+        attackInterval: 4
+        experienceReward: 4300
+        boss: 1
+        icon: {fileID: 2800000, guid: a933b756180e9ace7f33445e6b23ae00, type: 3}
+        drops: []
+      count: 1
+    chest: {fileID: 11400000, guid: f53324f6c0ef24d489549ad1580f0951, type: 2}
+    chestDrops:
+    - item: {fileID: 11400000, guid: 789609b4a62b1f04a943fb880e2d3d76, type: 2}
+      chancePercent: 45
+      minimumQuantity: 4
+      maximumQuantity: 9
+    - item: {fileID: 11400000, guid: 71027347833183b449251eacd7ac58b9, type: 2}
+      chancePercent: 30
+      minimumQuantity: 3
+      maximumQuantity: 6
+    - item: {fileID: 11400000, guid: 93d519e214a4e8a4090a89b9f0b02697, type: 2}
+      chancePercent: 15
+      minimumQuantity: 2
+      maximumQuantity: 4
+    - item: {fileID: 11400000, guid: 493a66a7c7058dc48b5e746022b4b295, type: 2}
+      chancePercent: 7
+      minimumQuantity: 1
+      maximumQuantity: 2
+    - item: {fileID: 11400000, guid: 2c2d7e58c801f9a4f8dfc1ddf3898df8, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: d4128f2448b335e4d88fe31f6e5a464b, type: 2}
+      chancePercent: 1
+      minimumQuantity: 1
+      maximumQuantity: 1
+    - item: {fileID: 11400000, guid: b97226dca83850344be669b5cb46ae15, type: 2}
       chancePercent: 1
       minimumQuantity: 1
       maximumQuantity: 1

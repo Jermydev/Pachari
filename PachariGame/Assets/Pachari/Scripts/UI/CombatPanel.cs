@@ -538,6 +538,7 @@ namespace Pachari.UI
             if (dungeonTabs.Count == 0) return;
             selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
+            dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
             RefreshDungeonGates();
         }
 
@@ -666,7 +667,7 @@ namespace Pachari.UI
             enemyStatRows.parent.style.visibility = hasEnemy ? Visibility.Visible : Visibility.Hidden; // an empty sheet says nothing
             enemyHealthFill.style.width = Length.Percent(combat.EnemyMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.EnemyHealth / (float)combat.EnemyMaximumHealth));
             stageLocation.text = hasEnemy
-                ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
+                ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
             stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;

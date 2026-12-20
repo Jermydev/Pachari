@@ -39,7 +39,10 @@ namespace Pachari.Tests
         [TestCase("sunken_mine")]
         [TestCase("ashen_sanctum")]
         [TestCase("tidal_court")]
+        [TestCase("clockwork_cellar")]
         [TestCase("spiritwood_hollow")]
+        [TestCase("frostbound_crypt")]
+        [TestCase("buried_sun")]
         [TestCase("void_citadel")]
         [TestCase("starfall_raid")]
         public void AGroupHasItAsHardWhateverItsSize(string id)

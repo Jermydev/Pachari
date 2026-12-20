@@ -16,7 +16,7 @@ namespace Pachari.UI
         }
 
         /// <summary>Opens an empty window with a title and a Close button; what comes next is added to the panel.</summary>
-        private VisualElement OpenFightWindow(string name, string title)
+        private VisualElement OpenFightWindow(string name, string title, string helpPage)
         {
             CloseFightWindow();
             HideEquipmentTooltip();
@@ -26,6 +26,9 @@ namespace Pachari.UI
             panel.AddToClassList("fights-window");
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordLabel(header, title, "title");
+            var help = RecordButton(header, "?", () => { CloseFightWindow(); ShowHelp(helpPage); });
+            help.AddToClassList("help-mark");
+            help.tooltip = "What can I do here?";
             RecordButton(header, "Close", CloseFightWindow).name = name + "-close";
             shade.Focus();
             return panel;
@@ -33,6 +36,7 @@ namespace Pachari.UI
 
         private void SetupFights(VisualElement root)
         {
+            SetupContracts(root);
             if (raidView != null) raidView.SpecialsWanted += () => ShowSpecials(currentSession?.Raids.Style, true);
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
@@ -40,12 +44,16 @@ namespace Pachari.UI
         private void BindFights(GameSession session)
         {
             BindGolden(session);
-            if (combatPanel != null) { combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials; }
+            BindContracts(session);
+            if (combatPanel == null) return;
+            combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
+            combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
         }
 
         private void UnbindFights()
         {
             UnbindGolden();
+            UnbindContracts();
             CloseFightWindow();
         }
     }

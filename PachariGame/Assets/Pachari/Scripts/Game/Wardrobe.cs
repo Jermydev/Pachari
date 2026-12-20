@@ -59,7 +59,15 @@ namespace Pachari.Game
             new LookItem("dragon_jade", "Dragon Jade", 60_000_000, (40, 215, 120)),
         };
 
-        public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id);
+        /// <summary>The looks Garrick Thorn gives for contract marks. They are never sold for gold.</summary>
+        public static readonly IReadOnlyList<LookItem> HunterItems = new[]
+        {
+            new LookItem("monster_hunter_hat", "Monster Hunter's Hat", 0),
+            new LookItem("hunter_green", "Hunter Green", 0, (95, 140, 80)),
+        };
+        public static bool IsHunterLook(LookItem item) => item != null && HunterItems.Contains(item);
+
+        public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id) ?? HunterItems.FirstOrDefault(i => i.Id == id);
 
         private readonly HashSet<string> owned = new(StringComparer.Ordinal);
         /// <summary>What is worn; "" for nothing.</summary>

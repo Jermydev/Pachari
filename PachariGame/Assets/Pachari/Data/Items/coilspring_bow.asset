@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: coilspring_bow
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: coilspring_bow
+  displayName: Coilspring Bow
+  rarity: 
+  description: 
+  baseValue: 3600
+  icon: {fileID: 2800000, guid: 6d207b87ba9ce83a832db2a9379f58eb, type: 3}
+  equipmentSkillId: ranged
+  equipmentSlot: 4
+  skillXpBonusPercent: 7
+  actionSpeedBonusPercent: 5
+  yieldBonusPercent: 0
+  requiredSkillLevel: 45
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 21
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot: []
+  chestRolls: 1

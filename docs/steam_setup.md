@@ -55,6 +55,10 @@ already has.
 | `ACH_KILLS_10000` | Legion of One | Defeat 10,000 enemies. | No |
 | `ACH_FIRST_BOSS` | Big Game | Defeat a boss. | No |
 | `ACH_BOSSES_25` | Boss Rush | Defeat 25 bosses. | No |
+| `ACH_GOLDEN_1` | All That Glitters | Defeat a golden enemy. | No |
+| `ACH_GOLDEN_25` | Golden Touch | Defeat 25 golden enemies. | No |
+| `ACH_CONTRACT_1` | Hired Blade | Finish a contract for Garrick Thorn. | No |
+| `ACH_CONTRACT_50` | Garrick's Best | Finish 50 contracts. | No |
 | `ACH_FIRST_DUNGEON` | Delver | Clear a dungeon. | No |
 | `ACH_ALL_DUNGEONS` | Vault Breaker | Clear every dungeon. | No |
 | `ACH_COMBAT_50` | Veteran | Reach combat level 50. | No |

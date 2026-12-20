@@ -112,6 +112,7 @@ namespace Pachari.UI
                 // A line where the weakness changes.
                 markedBoss = boss.Id;
                 fightPicture.image = Resources.Load<Texture2D>(PicturePath + boss.Id);
+                fightPicture.parent.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(boss.Dungeon?.Id));
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }

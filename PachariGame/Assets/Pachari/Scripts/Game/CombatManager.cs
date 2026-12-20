@@ -107,6 +107,7 @@ namespace Pachari.Game
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
+        public string ActiveDungeonId => activeDungeon?.Id ?? "";
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         public string LastMessage { get; private set; } = "Choose a fight to begin.";
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
@@ -175,8 +176,11 @@ namespace Pachari.Game
         {
             ("ashen_sanctum", "Ashen Sanctum", "cave_troll", "Cave Troll"),
             ("tidal_court", "Tidal Court", "veil_jelly", "Veil Jelly"),
+            ("clockwork_cellar", "The Clockmaker's Cellar", "reef_marauder", "Reef Marauder"),
             ("spiritwood_hollow", "Spiritwood Hollow", "frost_owl", "Frostveil Owl"),
+            ("frostbound_crypt", "The Frostbound Crypt", "basalt_gargoyle", "Basalt Gargoyle"),
             ("void_citadel", "Void Citadel", "dusk_wraith", "Dusk Wraith"),
+            ("buried_sun", "Temple of the Buried Sun", "night_drake", "Night Drake"),
             ("starfall_raid", "Starfall Raid", "void_weaver", "Abyss Weaver")
         };
 
@@ -205,8 +209,11 @@ namespace Pachari.Game
                 "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
                 "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
                 "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
+                "clockwork_cellar" => Need("bell_crab", 20, "Bell Tower Crabs"),
                 "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
+                "frostbound_crypt" => Need("obsidian_golem", 30, "Obsidian Golems"),
                 "void_citadel" => Need("blackguard", 35, "Blackguards"),
+                "buried_sun" => Need("veil_magus", 45, "Veil Magi"),
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
                 "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Accept the last quest of Act 4, The Hollow Throne",
                 _ => ""

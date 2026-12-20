@@ -78,6 +78,8 @@ namespace Pachari.Game
             if ((RaidCatalog.ForShard(item.Id) ?? RaidCatalog.ForGear(item.Id)) is { } boss)
                 routes.Add(new ItemRoute { Text = boss.Name, Note = $"weekend raid, level {boss.Level}", Order = 160, Open = session.Raids.InCamp, Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = boss.Id, Name = boss.Name, Extra = "raid" } });
             AddFinds(routes, session, database, item);
+            if (Contracts.Goods.FirstOrDefault(g => g.ItemId == item.Id) is { } reward)
+                routes.Add(new ItemRoute { Text = $"{Contracts.HunterName}'s rewards", Note = $"{reward.Price:N0} contract marks", Order = 60, Open = session.Contracts.IsOpen, Link = Page("contracts") });
             foreach (var quest in session.Quests.Definitions)
                 if (session.Quests.GetProgress(quest.Id)?.claimed != true && session.Quests.GetResolvedRewards(quest).Any(r => r.item == item))
                     routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = "reward", Order = 300 + quest.ActNumber, Open = session.Quests.GetProgress(quest.Id) != null || session.Quests.IsUnlocked(quest),

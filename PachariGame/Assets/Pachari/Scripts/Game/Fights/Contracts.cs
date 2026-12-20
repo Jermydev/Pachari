@@ -78,6 +78,8 @@ namespace Pachari.Game
         public string LastMessage { get; private set; } = "";
 
         public event Action Changed;
+        /// <summary>One more was beaten, and the job is not done yet.</summary>
+        public event Action Counted;
         /// <summary>A job is done and was paid.</summary>
         public event Action<Contract> Finished;
 
@@ -198,7 +200,7 @@ namespace Pachari.Game
         {
             if (Current == null || Current.EnemyId != enemyId) return;
             Current.Progress++;
-            if (Current.Done) Pay();
+            if (Current.Done) Pay(); else Counted?.Invoke();
         }
 
         private void Pay()
@@ -226,9 +228,28 @@ namespace Pachari.Game
         public ItemDefinition Potion => database?.Get("alchemy")?.Actions.Where(a => a?.Item != null && a.Item.HealingAmount > 0 && a.RequiredLevel <= Math.Max(Level, 1))
             .OrderByDescending(a => a.Item.HealingAmount).Select(a => a.Item).FirstOrDefault();
 
-        private ItemDefinition ItemOf(ContractGood good) => good.Id == Potions ? Potion : good.ItemId.Length > 0 ? database?.FindItem(good.ItemId) : null;
+        internal ItemDefinition ItemOf(ContractGood good) => good.Id == Potions ? Potion : good.ItemId.Length > 0 ? database?.FindItem(good.ItemId) : null;
 
-        public bool Owns(ContractGood good) => Wardrobe.Find(good.Id) != null ? session.Wardrobe.Owns(good.Id) : bought.Contains(good.Id);
+        public string NameOf(ContractGood good) => good.Id == Potions && Potion is { } potion ? $"{PotionPack} × {potion.DisplayName}" : good.Name;
+
+        /// <summary>What it does, in one sentence. A charm says what it gives.</summary>
+        public string TextOf(ContractGood good)
+        {
+            var item = ItemOf(good);
+            if (good.Id == Potions) return item == null ? "" : $"Each heals {item.HealingAmount:N0} health.";
+            if (item == null) return good.Text;
+            var extras = item.GearPerks.Select(p => GearPerks.Describe(p.perk, p.amount, "combat")).Prepend($"+{item.CombatPower} power, +{item.CombatGuard} defence");
+            return $"{good.Text} {string.Join(", ", extras)}.";
+        }
+
+        /// <summary>About how many hours of fighting are left on a job, with the gear worn now.</summary>
+        public double HoursLeft(Contract job) => EnemyOf(job) is { } enemy ? (job.Goal - job.Progress) / Math.Max(1, session.Combat.KillsPerHour(enemy, BestStyle)) : 0;
+
+        /// <summary>A charm that was lost or sold can be bought again.</summary>
+        public bool Owns(ContractGood good) =>
+            Wardrobe.Find(good.Id) != null ? session.Wardrobe.Owns(good.Id)
+            : good.ItemId.Length > 0 ? session.Inventory.Count(good.ItemId) > 0 || session.Equipment.GetItemId("combat", EquipmentSlot.Charm) == good.ItemId
+            : bought.Contains(good.Id);
 
         /// <summary>Why it can't be bought now, or empty.</summary>
         public string WhyNot(ContractGood good)

@@ -118,6 +118,12 @@ namespace Pachari.UI
                     details.Add(WelcomeLine($"{report.BountiesPaid} finished bount{(report.BountiesPaid == 1 ? "y" : "ies")} from before today paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
                 if (report.BountyItemsWait) details.Add(WelcomeLine("Your bank is full, so a reward item waits until there is room", "welcome__note"));
             }
+            if (report.ContractsFinished.Count > 0)
+            {
+                details.Add(WelcomeLine("CONTRACT", "welcome__heading"));
+                foreach (string done in report.ContractsFinished) details.Add(WelcomeLine(done, "welcome__xp"));
+                details.Add(WelcomeLine("Garrick Thorn has new ones for you in the town.", "welcome__note"));
+            }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             FinishWelcome(report);

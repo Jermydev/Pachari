@@ -35,6 +35,10 @@ namespace Pachari.UI
             manager.CloudHurt -= OnCloudShown;
         }
 
+        /// <summary>The fight went into or out of a dungeon: some have a picture of their own.</summary>
+        public event System.Action DungeonSceneChanged;
+        private string sceneDungeon = "";
+
         private bool IsStageShown => combatStage.style.display == DisplayStyle.Flex;
 
         private void OnSpecialShown(SpecialAttack attack, int damage, int healed)
@@ -53,6 +57,11 @@ namespace Pachari.UI
         private void ShowMoves()
         {
             if (combat == null || effects?.Moves == null) return;
+            if (sceneDungeon != combat.ActiveDungeonId)
+            {
+                sceneDungeon = combat.ActiveDungeonId;
+                DungeonSceneChanged?.Invoke();
+            }
             effects.Moves.Warn();
             string style = ShownStyle;
             effects.Specials.Show(combat.Special.Pair(style, combat.StyleLevel(style)), combat.SpecialCharge);
