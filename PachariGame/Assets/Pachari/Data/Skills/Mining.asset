@@ -15,7 +15,7 @@ MonoBehaviour:
   id: mining
   displayName: Mining
   group: 0
-  description: Dig ore and stone for smithing and camp buildings, and gem veins for uncut gems.
+  description: Dig ore and stone for Smithing and the town, and gems.
   icon: {fileID: 2800000, guid: f58dda785f3e34d4cb0074d3fb659174, type: 3}
   backdrop: {fileID: 2800000, guid: 43425d2545354754b6e5ce3933b54a0a, type: 3}
   actions:

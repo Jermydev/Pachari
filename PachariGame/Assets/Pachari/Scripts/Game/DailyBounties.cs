@@ -97,6 +97,7 @@ namespace Pachari.Game
         {
             string example = Example(bounty, database);
             string tail = example.Length == 0 ? "." : ", " + example + ".";
+            if (bounty.MinLevel <= 1) return bounty.Kind == BountyKind.Fight ? $"Every enemy counts{tail}" : $"All {bounty.SkillId} work counts{tail}";
             return bounty.Kind == BountyKind.Fight ? $"Only enemies of level {bounty.MinLevel} or more count{tail}"
                 : $"Only {bounty.SkillId} work of level {bounty.MinLevel} or more counts{tail}";
         }

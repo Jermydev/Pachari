@@ -201,16 +201,14 @@
                                 <ui:Image name="farming-header-icon" class="farming-panel__hero-icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-copy">
-                                <ui:Label text="THE EVERGROVE" class="farming-panel__eyebrow" />
                                 <ui:Label text="A field that grows while you roam" class="farming-panel__title" />
-                                <ui:Label text="Plant a seed, then head back to your adventures. Crops grow in real time and harvest automatically when ready." class="farming-panel__intro" />
+                                <ui:Label text="Plant a seed and go on with your work. The crop grows by itself, also with the game closed, and lands in your bank." class="farming-panel__intro" />
                             </ui:VisualElement>
                             <ui:VisualElement class="farming-panel__hero-stats">
-                                <ui:Label name="farming-overview" text="1 / 6 PLOTS · FARMING LV 1" class="farming-panel__overview" />
-                                <ui:Label text="PASSIVE HARVESTS" class="farming-panel__passive-tag" />
+                                <ui:Label name="farming-overview" text="1 of 6 plots open" class="farming-panel__overview" />
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:Label text="FIELD PLOTS" class="farming-panel__section-title" />
+                        <ui:Label text="YOUR PLOTS" class="farming-panel__section-title" />
                         <ui:VisualElement name="farming-plot-list" class="farming-plots" />
                     </ui:VisualElement>
                 </ui:ScrollView>
@@ -318,7 +316,7 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                                 <ui:Label text="Quest Board" class="detail__name" />
-                                <ui:Label text="Accept a quest, do what it asks, then come back for the reward." class="side-view__intro" />
+                                <ui:Label name="quest-intro" text="Accept a quest, do what it asks, then come back for the reward." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>

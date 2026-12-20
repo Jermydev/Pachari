@@ -261,6 +261,7 @@ namespace Pachari.UI
             if ((entry == null || sprite == null) && reportedMissing.Add(spriteName))
                 Debug.LogWarning($"Town art is missing {spriteName}: rebuild the town art, then run Pachari/Update Main Screen Scene.");
             element.Show(sprite, entry, size);
+            if (tags.TryGetValue(element.Id, out var tag)) tag.text = (TownCatalog.Find(element.Id)?.Name ?? element.Id) + (level > 0 ? $" · level {level}" : "");
             if (marks.TryGetValue(element.Id, out var mark)) PlaceOutline(mark, element.Id);
             PlaceTag(element);
         }

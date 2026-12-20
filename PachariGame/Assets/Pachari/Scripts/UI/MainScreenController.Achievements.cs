@@ -43,8 +43,8 @@ namespace Pachari.UI
         {
             var board = currentSession.Achievements;
             questActBanner.text = "ACHIEVEMENTS";
-            questCountLabel.text = $"{board.EarnedCount} / {AchievementCatalog.All.Count} earned";
-            questBoardStatus.text = "Goals from across the game. Each pays a little gold once. Progress also counts while you are away.";
+            questCountLabel.text = $"{board.EarnedCount} of {AchievementCatalog.All.Count} earned";
+            questBoardStatus.text = "Goals from the whole game. Each pays gold once, by itself. They also count while you are away.";
 
             var filters = Div("achievement-filters");
             foreach (string name in new[] { "All", "Earned", "To do" }.Concat(AchievementCatalog.Categories))
@@ -72,18 +72,18 @@ namespace Pachari.UI
                 body.Add(Words(achievement.Name, "quest-card__title", "achievement-card__name"));
                 body.Add(Words(achievement.Text, "quest-card__description", "achievement-card__text"));
                 long progress = Achievements.ProgressOf(achievement, currentSession);
-                if (earned) body.Add(Words("EARNED", "quest-card__progress", "quest-card__progress--complete"));
+                if (earned) body.Add(Words("Earned", "quest-card__progress", "quest-card__progress--complete"));
                 else if (achievement.GoalFor(currentSession) > 1)
                 {
-                    body.Add(Words($"{progress:N0} / {achievement.GoalFor(currentSession):N0}", "quest-card__progress"));
+                    body.Add(Words($"{progress:N0} of {achievement.GoalFor(currentSession):N0}", "quest-card__progress"));
                     var bar = Div("quest-card__bar");
                     var fill = Div("quest-card__bar-fill");
                     fill.style.width = Length.Percent(100f * Mathf.Clamp01(progress / (float)achievement.GoalFor(currentSession)));
                     bar.Add(fill);
                     body.Add(bar);
                 }
-                else body.Add(Words("NOT YET", "quest-card__progress"));
-                body.Add(Words($"{achievement.GoldReward:N0} gold", "quest-card__rewards"));
+                else body.Add(Words("Not done yet", "quest-card__progress"));
+                body.Add(Words($"REWARD   {achievement.GoldReward:N0} gold", "quest-card__rewards"));
                 card.Add(body);
                 grid.Add(card);
             }

@@ -282,7 +282,7 @@ namespace Pachari.Game
             if (!string.IsNullOrWhiteSpace(item.Description)) lines.Add(item.Description.Trim());
             if (item.IsForAnySkill)
             {
-                lines.Add($"A ring for either ring slot of any skill. Requires level {item.RequiredSkillLevel} " +
+                lines.Add($"A ring for either ring slot of any skill. Needs level {item.RequiredSkillLevel} " +
                           "in the skill that wears it.");
             }
             else if (item.IsEquipment)
@@ -298,7 +298,7 @@ namespace Pachari.Game
                 }
                 else
                 lines.Add($"{skillName} equipment for the {item.EquipmentSlot.ToString().ToLowerInvariant()} slot. " +
-                          $"Requires {skillName} level {item.RequiredSkillLevel}.");
+                          $"Needs {skillName} level {item.RequiredSkillLevel}.");
             }
             if (database != null)
             {

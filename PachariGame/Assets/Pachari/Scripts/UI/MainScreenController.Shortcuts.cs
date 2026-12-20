@@ -116,11 +116,14 @@ namespace Pachari.UI
             if (currentSession == null || database == null) return false;
             if (id == Shortcuts.Close) return CloseTopWindow();
             if (id == Shortcuts.Potion) { DrinkPotionNow(); return true; }
-            bool wasSearch = IsSearchOpen, wasRecords = IsRecordsOpen, wasSettings = IsSoundPanelOpen;
+            // Help explains what is open, so it leaves everything open.
+            if (id == Shortcuts.Help) { if (IsHelpOpen) CloseHelp(); else ShowHelp(HelpPageNow() ?? "next"); return true; }
+            bool wasMusic = IsMusicOpen, wasSearch = IsSearchOpen, wasRecords = IsRecordsOpen, wasSettings = IsSoundPanelOpen;
             CloseEverythingOpen();
             switch (id)
             {
                 case Shortcuts.Search: if (!wasSearch) ShowSearch(); break;
+                case Shortcuts.Music: if (!wasMusic) ShowMusic(); break;
                 case Shortcuts.Records: if (!wasRecords) ShowRecords("you"); break;
                 case Shortcuts.Settings:
                     if (wasSettings) break;

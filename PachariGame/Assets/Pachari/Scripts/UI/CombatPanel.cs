@@ -942,7 +942,7 @@ namespace Pachari.UI
 
         private static string EquipmentInfo(ItemDefinition item)
         {
-            var parts = new List<string> { item.IsShield ? $"Knight · Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
+            var parts = new List<string> { item.IsShield ? $"Knight · Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Needs level {item.RequiredSkillLevel}"
                 : $"{ItemDefinition.ClassName(item.ArmourStyle)} · Defence level {item.RequiredSkillLevel}" };
             if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");

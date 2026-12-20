@@ -643,7 +643,7 @@ namespace Pachari.UI
                 choice.Add(count);
                 RegisterItemTooltip(choice, item);
                 choice.tooltip = item.RequiredSkillLevel > level
-                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
+                    ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
                     : $"Equip {item.DisplayName}";
                 choice.SetEnabled(item.RequiredSkillLevel <= level);
                 skillEquipmentPickerItems.Add(choice);
@@ -669,7 +669,7 @@ namespace Pachari.UI
             if (!equipment.TryEquip(selected.Id, slot, item, inventory, level))
             {
                 skillEquipmentCaption.text = item.RequiredSkillLevel > level
-                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}."
+                    ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}."
                     : "Your bank is full; make room before swapping this gear.";
                 return;
             }

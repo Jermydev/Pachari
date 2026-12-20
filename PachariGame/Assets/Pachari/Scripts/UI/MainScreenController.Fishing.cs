@@ -132,7 +132,7 @@ namespace Pachari.UI
             {
                 fishingHeaderWaters = new VisualElement();
                 fishingHeaderWaters.AddToClassList("fishing-header");
-                var caption = new Label("WHERE TO FISH  ·  each spot shows the rod it needs  ·  green: equipped  ·  orange: in your bank  ·  red: not owned");
+                var caption = new Label("WHERE TO FISH  ·  the rod a spot needs is green when you hold it, orange when it is in your bank");
                 caption.AddToClassList("fishing-header__caption");
                 fishingHeaderWaters.Add(caption);
                 heading.Insert(heading.IndexOf(headerSpot), fishingHeaderWaters);
@@ -213,7 +213,14 @@ namespace Pachari.UI
             fishingStartButton = new Button(() =>
             {
                 CloseFishingMenu();
-                if (runner?.Current != fishingCast && !CanFishSpot(fishingCast, notify: true)) return;
+                if (runner?.Current != fishingCast && !CanFishSpot(fishingCast, notify: false))
+                {
+                    // Nothing to fish with: to the recipe of the rod, or to the rods in the bank.
+                    if (RodToMake() is { } recipe) OpenFound(Pachari.Game.NextSteps.RecipeLink(recipe));
+                    else if (fishingCast.RequiredLevel <= playerSkills.GetLevel("fishing") && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
+                    else CanFishSpot(fishingCast, notify: true);
+                    return;
+                }
                 OnCardClicked(fishingCast);
                 RefreshFishingPanel();
             });
@@ -265,7 +272,7 @@ namespace Pachari.UI
                 about.AddToClassList("fishing__about");
                 castColumn.Add(about);
             }
-            var castHint = new Label("Each water has shallows and a deep spot, and each spot needs a rod: every new rod opens the deep water where you are and the shallows of the next water. Better rods wait a little longer for a bite, but reach bigger fish and bring up less junk and more treasure.");
+            var castHint = new Label("Each new rod opens the deep water here and the shallows of the next water. Better rods catch bigger fish, less junk and more treasure.");
             castHint.AddToClassList("fishing__hint");
             castColumn.Add(castHint);
             fishingTable = new VisualElement();
@@ -608,7 +615,7 @@ namespace Pachari.UI
                 water.Need.text = locked ? "Locked" : "";
                 water.Need.style.display = locked ? DisplayStyle.Flex : DisplayStyle.None;
                 water.Tile.tooltip = locked
-                    ? $"Requires Fishing level {water.Shallows.RequiredLevel}."
+                    ? $"Needs Fishing level {water.Shallows.RequiredLevel}."
                     : $"{water.Shallows.WaterName}: shallows need {SuitedRodName(water.Shallows)}" +
                       (water.Deep != null ? $", the deep needs {SuitedRodName(water.Deep)}." : ".");
                 foreach (var (spot, chip) in new[] { (water.Shallows, water.ShallowChip), (water.Deep, water.DeepChip) })
@@ -641,14 +648,14 @@ namespace Pachari.UI
             fishingRodPickIcon.image = equipped?.Icon;
             fishingRodPickName.text = equipped != null ? equipped.DisplayName : "No rod equipped";
             bool cantReach = equipped != null && equipped.ToolTier < fishingCast.RequiredToolTier;
-            fishingRodPickSub.text = equipped == null ? "Pick one of your rods"
+            fishingRodPickSub.text = equipped == null ? FishingRods().Any(r => inventory.Count(r.Id) > 0) ? "Click to pick one of your rods" : "You don't have one yet"
                 : cantReach ? $"Can't fish here: needs {SuitedRodName(fishingCast)} or better"
                 : $"bite every {BiteSecondsFor(equipped, bait):0.#}s  ·  ~{CatchOdds.ExpectedXp(fishingCast.CatchTableFor(equipped.ToolTier), bait):N0} XP per catch here";
             fishingRodPicker.EnableInClassList("fishing-picker--weak", cantReach);
             var onHook = EquippedBait();
             fishingBaitPickIcon.image = onHook?.Icon;
             fishingBaitPickName.text = onHook == null ? "No bait" : onHook.DisplayName;
-            fishingBaitPickSub.text = onHook == null ? "Optional: fishing with the rod alone"
+            fishingBaitPickSub.text = onHook == null ? "You can fish without it"
                 : bait == null ? "None left: fishing without bait"
                 : $"{inventory.Count(bait.Id):N0} left  ·  {bait.BaitEffectText}";
             fishingBaitPicker.EnableInClassList("fishing-picker--on", bait != null);
@@ -657,11 +664,14 @@ namespace Pachari.UI
             bool fishingHere = runner?.Current == fishingCast;
             bool canFish = CanFishSpot(fishingCast, notify: false);
             fishingStartButton.EnableInClassList("fishing-start--running", fishingHere);
-            fishingStartButton.EnableInClassList("fishing-start--blocked", !fishingHere && !canFish);
-            fishingStartTitle.text = fishingHere ? "■  STOP FISHING" : canFish ? "▶  START FISHING" : "CAN'T FISH HERE";
+            fishingStartButton.EnableInClassList("fishing-start--blocked", !fishingHere && !canFish && RodToMake() == null);
+            // The spot's own box is only its progress bar, so it shows while there is progress.
+            if (fishingSideGear != null && cards.TryGetValue(fishingCast, out var spotCard)) SetDisplay(spotCard.Root, fishingHere);
+            fishingStartTitle.text = fishingHere ? "■  STOP FISHING" : canFish ? "▶  START FISHING" : RodToMake() is { } rodRecipe ? $"MAKE {WithArticle(rodRecipe.Item.DisplayName).ToUpperInvariant()}" : "CAN'T FISH HERE";
             fishingStartSub.text = fishingHere ? $"at {SpotName(fishingCast)}"
                 : canFish ? $"at {SpotName(fishingCast)}"
-                : fishingCast.RequiredLevel > level ? $"Needs Fishing {fishingCast.RequiredLevel}"
+                : fishingCast.RequiredLevel > level ? $"Needs Fishing level {fishingCast.RequiredLevel}"
+                : RodToMake() != null ? "You need it to fish here"
                 : $"Needs {SuitedRodName(fishingCast)}";
 
             foreach (var (item, count) in fishingCounts)
@@ -840,10 +850,20 @@ namespace Pachari.UI
             var recipe = database?.Get("woodworking")?.Actions.FirstOrDefault(a => a != null && a.Item == rod);
             string how = rod.RequiredSkillLevel > level ? $"Needs Fishing {rod.RequiredSkillLevel}"
                 : inventory.Count(rod.Id) > 0 ? "In your bank"
-                : recipe != null ? $"Carve it: Woodworking {recipe.RequiredLevel}" : "Not owned";
+                : recipe != null ? playerSkills.GetLevel("woodworking") >= recipe.RequiredLevel ? "You can make it" : $"Needs Woodworking level {recipe.RequiredLevel}" : "Not owned";
             var state = new Label(how);
             state.AddToClassList("fishing-table__state");
             return state;
+        }
+
+        // The recipe of the rod this spot needs, when the player has none that does and can make it now; null otherwise.
+        private SkillAction RodToMake()
+        {
+            if (fishingCast == null || fishingCast.RequiredLevel > playerSkills.GetLevel("fishing")) return null;
+            if (FishingRods().Any(r => r.ToolTier >= fishingCast.RequiredToolTier && (inventory.Count(r.Id) > 0 || r == EquippedFishingRod()))) return null;
+            var rod = database?.ToolForTier("fishing", fishingCast.RequiredToolTier);
+            var recipe = rod == null ? null : database.Get("woodworking")?.Actions.FirstOrDefault(a => a != null && a.Item == rod);
+            return recipe != null && recipe.IsUnlocked(playerSkills) ? recipe : null;
         }
 
         // The rod a spot needs, such as "a Yew Rod" (or an undiscovered rod, while its name is hidden).

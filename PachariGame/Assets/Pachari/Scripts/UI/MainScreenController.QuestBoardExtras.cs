@@ -105,7 +105,11 @@ namespace Pachari.UI
             bountiesTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Bounties);
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
-            if (boardTab == BoardTab.Story) return false;
+            // One line says what the tab is for: in the header on the extra tabs, where the quest sentence would be wrong.
+            bool story = boardTab == BoardTab.Story;
+            SetDisplay(questBoardStatus, story);
+            if (questIntro != null && story) questIntro.text = QuestIntro;
+            if (story) return false;
             questList.Clear();
             switch (boardTab)
             {
@@ -113,9 +117,13 @@ namespace Pachari.UI
                 case BoardTab.Companions: DrawCompanions(); break;
                 default: DrawAchievements(); break;
             }
+            if (questIntro != null) questIntro.text = questBoardStatus.text;
             RefreshQuestNavigation();
             return true;
         }
+
+        private const string QuestIntro = "Accept a quest, do what it asks, then come back for the reward.";
+        private Label questIntro;
 
         /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>
         private void DrawLanternOffer()
@@ -198,8 +206,7 @@ namespace Pachari.UI
             var bounties = currentSession.Bounties;
             questActBanner.text = "DAILY BOUNTIES";
             questCountLabel.text = $"{bounties.ReadyCount} ready";
-            questBoardStatus.text = $"Three small bounties a day, each about 20 to 40 minutes. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}. " +
-                "Missing a day costs nothing." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
+            questBoardStatus.text = $"Three small jobs a day, about 20 to 40 minutes each. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
             for (int i = 0; i < DailyBounties.Count; i++)
             {
                 var bounty = bounties.Today[i];
@@ -214,10 +221,10 @@ namespace Pachari.UI
                 }
                 var body = Div("quest-card__body");
                 string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
-                body.Add(Words($"DAILY BOUNTY  /  {kind}", "quest-card__eyebrow"));
+                body.Add(Words(kind, "quest-card__eyebrow"));
                 body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
                 body.Add(Words(BountyCalendar.Rule(bounty, database), "quest-card__description"));
-                var status = Words(bounty.Claimed ? "REWARD CLAIMED" : bounty.Done ? "DONE  ·  REWARD READY TO CLAIM" : $"IN PROGRESS  ·  {bounty.Progress:N0} / {bounty.Goal:N0}",
+                var status = Words(bounty.Claimed ? "Reward claimed" : bounty.Done ? "Done! Your reward is ready" : $"{bounty.Progress:N0} of {bounty.Goal:N0} done",
                     "quest-card__progress");
                 if (bounty.Done) status.AddToClassList("quest-card__progress--complete");
                 body.Add(status);
@@ -226,8 +233,8 @@ namespace Pachari.UI
                 fill.style.width = Length.Percent(100f * Mathf.Clamp01(bounty.Progress / (float)bounty.Goal));
                 bar.Add(fill);
                 body.Add(bar);
-                body.Add(Words($"REWARDS   {bounty.Gold:N0} gold", "quest-card__rewards"));
-                if (!bounty.Claimed) body.Add(GoalPinButton(GoalKind.Bounty, index.ToString(), index));
+                body.Add(Words($"REWARD   {bounty.Gold:N0} gold", "quest-card__rewards"));
+                if (!bounty.Done) body.Add(GoalPinButton(GoalKind.Bounty, index.ToString(), index));
                 var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
                 if (item != null)
                 {
@@ -245,17 +252,18 @@ namespace Pachari.UI
                     strip.Add(chip);
                     body.Add(strip);
                 }
-                var button = new Button { text = bounty.Claimed ? "Claimed" : bounty.Done ? "Claim rewards" : "In progress" };
-                button.AddToClassList("button");
-                button.AddToClassList("quest-card__action");
-                if (bounty.Done && !bounty.Claimed)
-                {
-                    button.AddToClassList("button--primary");
-                    button.clicked += () => bounties.TryClaim(index);
-                }
-                else button.SetEnabled(false);
                 card.Add(body);
-                card.Add(button);
+                // Claim it, or go where it is done; a claimed one has nothing left to press.
+                if (!bounty.Claimed)
+                {
+                    var skill = database?.Get(bounty.Kind == BountyKind.Fight ? currentSession.CampStyle : bounty.SkillId);
+                    var button = new Button { text = bounty.Done ? "Claim reward" : "Go there" };
+                    button.AddToClassList("button");
+                    button.AddToClassList("button--primary");
+                    button.AddToClassList("quest-card__action");
+                    button.clicked += () => { if (bounty.Done) bounties.TryClaim(index); else if (skill != null) Select(skill); };
+                    card.Add(button);
+                }
                 questList.Add(card);
             }
             var bonus = Div("quest-card", "bounty-bonus");

@@ -13,7 +13,7 @@ namespace Pachari.UI
         {
             host.Q("library-research")?.RemoveFromHierarchy();
             host.Q("library-panel")?.RemoveFromHierarchy();
-            var open = new Button { text = "Library   /   Research", name = "library-research" };
+            var open = new Button { text = "Item library", name = "library-research", tooltip = "Read about every item: where it comes from and what it is for" };
             open.AddToClassList("button");
             host.Q(className: "town__header").Add(open);
             var panel = new VisualElement { name = "library-panel" };
@@ -24,15 +24,15 @@ namespace Pachari.UI
             var bar = new VisualElement();
             bar.AddToClassList("archives-row");
             panel.Add(bar);
-            bar.Add(new Label("TOWN LIBRARY"));
+            bar.Add(new Label("ITEM LIBRARY"));
             var search = new TextField { name = "library-search" };
             search.style.flexGrow = 1;
             bar.Add(search);
             var history = new Stack<ItemDefinition>();
-            var back = new Button { text = "Back" };
-            var close = new Button { text = "Return to town" };
+            var back = new Button { text = "Last item", tooltip = "Back to the item you read before" };
+            var close = new Button { text = "Close" };
             foreach (var b in new[] {back,close}) { b.AddToClassList("button"); bar.Add(b); }
-            panel.Add(new Label("Search by item name or part of its name. Click an item name in a recipe to open that entry."));
+            search.textEdition.placeholder = "Search items";
             var body = new VisualElement();
             body.AddToClassList("archives-row");
             body.style.flexGrow = 1;
@@ -107,15 +107,13 @@ namespace Pachari.UI
                 portrait.style.width = portrait.style.height = 64;
                 page.Add(portrait);
                 Text(item.DisplayName, true);
-                Text($"{item.Rarity}  ·  Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
+                Text((string.IsNullOrEmpty(item.Rarity) ? "" : item.Rarity + "  ·  ") + $"Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
                 Text(item.Description);
-                if (item.Id.EndsWith("_logs")) Text("Woodcutting Lv 72   ·   All trees gain 3% action speed.");
-                if (item.CombatPower > 0) Text("Combat pauses offline. Gathering and crafting continue for up to 48 hours while supplied.");
                 var stats = ItemCatalog.Stats(item);
                 if (stats != "None") Text(stats);
-                if (item.IsEquipment) Text($"{item.EquipmentSkillId}   /   {item.EquipmentSlot}   /   Level {item.RequiredSkillLevel}");
+                if (item.IsEquipment) Text($"{database.Get(item.EquipmentSkillId)?.DisplayName ?? "Any skill"}  ·  {PickerSlotName(item.EquipmentSlot)}  ·  {(item.RequiredSkillLevel > 1 ? $"needs level {item.RequiredSkillLevel}" : "no level needed")}");
                 var offer = ShopCatalog.FindOffer(item.Id, database);
-                if (offer != null) Text($"Shop   {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold");
+                if (offer != null) Text($"In the Shop: {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold");
                 var links = new HashSet<ItemDefinition>();
                 if (string.IsNullOrWhiteSpace(item.Description))
                 {
@@ -123,20 +121,20 @@ namespace Pachari.UI
                         .Where(a => a.Ingredients.Any(i => i.Accepts(item)))
                         .Select(a => a.Skill.DisplayName).Distinct().ToArray();
                     if (uses.Length > 0) Text($"{item.DisplayName} is a material used in {string.Join(", ", uses)}.");
-                    else if (item.IsChest) Text($"Open in the bank for {item.ChestRolls} loot roll(s).");
+                    else if (item.IsChest) Text($"Open it in your bank: there {(item.ChestRolls == 1 ? "is 1 find" : $"are {item.ChestRolls} finds")} inside.");
                     else if (item.IsBait) Text(item.BaitEffectText);
                     else if (item.IsFishingRod) Text($"Tier {item.ToolTier} fishing rod. Base bite time {item.BiteSeconds:0.##} seconds.");
-                    else if (!item.IsEquipment && stats == "None") Text("No crafting recipes currently require this item.");
+                    else if (!item.IsEquipment && stats == "None") Text("No recipe needs this item.");
                 }
                 foreach(var chest in items)
                 foreach(var drop in chest.ChestLoot)
-                    if(drop.item == item) { Text($"{chest.DisplayName}   {drop.chancePercent}% per roll"); links.Add(chest); }
+                    if(drop.item == item) { Text($"In a {chest.DisplayName}: {drop.chancePercent}% per find"); links.Add(chest); }
                 foreach(var drop in item.ChestLoot.OrderByDescending(x=>x.chancePercent))
                     if(drop.item != null) { Text($"{drop.item.DisplayName}   ×{drop.minimum}–{drop.maximum}   {drop.chancePercent}%"); links.Add(drop.item); }
                 if(database.DungeonForChest(item.Id) is { } dungeon)
                     foreach(var drop in dungeon.ChestDrops.OrderByDescending(x=>x.ChancePercent))
                         if(drop.Item != null) { Text($"{drop.Item.DisplayName}   {drop.ChancePercent}%"); links.Add(drop.Item); }
-                Text("Sources and recipes",true);
+                Text("Where it comes from and what it makes",true);
                 foreach (var skill in database.Skills)
                 foreach (var a in skill.Actions)
                 {
@@ -201,7 +199,6 @@ namespace Pachari.UI
             }
             open.clicked+=()=>{Open(database.FindItem("pine_logs"));search.Focus();};
             readInLibrary=Open;
-            town.SelectionChanged+=()=>open.text=town.SelectedId=="library"?"Research items":"Library   /   Research";
         }
     }
 }

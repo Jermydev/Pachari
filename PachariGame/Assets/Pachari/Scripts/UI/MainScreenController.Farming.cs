@@ -114,9 +114,18 @@ namespace Pachari.UI
             var plot = farming.GetPlot(index);
             if (!string.IsNullOrEmpty(plot.cropId))
             {
+                // Clearing throws the crop away, so it takes a second click.
+                if (Time.unscaledTime > card.ClearAskedUntil)
+                {
+                    card.ClearAskedUntil = Time.unscaledTime + 5f;
+                    RefreshFarmingPlots();
+                    return;
+                }
+                card.ClearAskedUntil = 0;
                 farming.ClearPlot(index);
                 return;
             }
+            if (card.NeedsSeeds) { OpenShopAt(new SearchEntry { Extra = "farming", Name = card.Crops[card.Crop.index].SeedItem.DisplayName }); return; }
             if (card.Crops.Count == 0 || card.Crop.index < 0 || card.Crop.index >= card.Crops.Count) return;
             if (!farming.TryPlant(index, card.Crops[card.Crop.index].Id, DateTime.UtcNow))
                 ShowNotice("You need the selected seeds in your bank to plant this plot");
@@ -128,11 +137,11 @@ namespace Pachari.UI
             if (farming == null || inventory == null || farmPlotCards.Count == 0) return;
             int level = playerSkills.GetLevel("farming");
             int unlockedPlots = farming.UnlockedPlotCount;
-            if (farmingOverview != null) farmingOverview.text = $"{unlockedPlots} / {farming.PlotCount} PLOTS · FARMING LV {level}";
+            if (farmingOverview != null) farmingOverview.text = $"{unlockedPlots} of {farming.PlotCount} plots open";
             // The crops on offer are the same for every plot: worked out once per refresh (this
             // runs every second while the farming page is open), not once per plot.
             var crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
-            var cropOptions = crops.Select(c => $"{c.DisplayName} · {c.GrowthHours:0.#}h").ToList();
+            var cropOptions = crops.Select(c => $"{c.DisplayName} · {GrowthText(c)}").ToList();
             if (cropOptions.Count == 0) cropOptions.Add("No crops unlocked");
             foreach (var (index, card) in farmPlotCards)
             {
@@ -146,10 +155,10 @@ namespace Pachari.UI
                 double growthRate = currentSession?.CropGrowthRate ?? 1;
                 card.Root.EnableInClassList("farm-plot--planted", unlocked && planted);
                 card.Root.EnableInClassList("farm-plot--ripe", unlocked && ready);
-                card.State.text = !unlocked ? "LOCKED" : ready ? "RIPE" : planted ? "GROWING" : "OPEN";
+                card.State.text = !unlocked ? "LOCKED" : ready ? "RIPE" : planted ? "GROWING" : "EMPTY";
                 card.State.EnableInClassList("farm-plot__state--locked", !unlocked);
                 card.State.EnableInClassList("farm-plot__state--ready", unlocked && ready);
-                card.Heading.text = unlocked ? $"Plot {index + 1}" : $"Plot {index + 1} · unlocks at level {farming.UnlockLevelFor(index)}";
+                card.Heading.text = $"Plot {index + 1}";
                 card.Crops = crops;
                 if (!cropOptions.SequenceEqual(card.Crop.choices))
                 {
@@ -161,17 +170,21 @@ namespace Pachari.UI
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
                 // An empty plot is bare soil: no crop picture, so it never looks like Wheat is growing.
                 card.Root.EnableInClassList("farm-plot--empty", unlocked && !planted);
-                card.ArtName.text = !unlocked ? "A field for later" : planted ? crop?.DisplayName ?? "Growing" : "Bare soil";
+                card.ArtName.text = planted ? crop?.DisplayName ?? "Growing" : "";
+                card.ArtName.style.display = planted ? DisplayStyle.Flex : DisplayStyle.None;
+                card.ArtPanel.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.image = unlocked && planted ? crop?.ProduceItem?.Icon : null;
                 card.ArtImage.userData = unlocked && planted ? crop?.ProduceItem : null;
                 card.Replant.SetValueWithoutNotify(farming.ReplantOn(index));
                 card.Replant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.style.opacity = !unlocked ? 0.22f : planted ? 1f : 0.64f;
-                card.GrowthCaption.text = !unlocked ? "PLOT LOCKED" : planted ? ready ? "HARVEST READY" : growthRate > 1 ? $"SURGE · GROWING {growthRate:0.0#}x AS FAST" : "GROWING IN THE FIELD" : "SOIL READY";
-                card.GrowthTime.text = !unlocked ? $"LEVEL {farming.UnlockLevelFor(index)}" : planted
-                    ? ready ? "COLLECTING" : FormatDuration(timeLeft)
-                    : crop != null ? $"{crop.GrowthHours:0.#}H CYCLE" : "NO SEEDS";
+                card.GrowthCaption.parent.style.display = planted ? DisplayStyle.Flex : DisplayStyle.None; // only while there is something to wait for
+                card.GrowthCaption.text = ready ? "Ready" : growthRate > 1 ? $"Surge: {growthRate:0.0#} times as fast. Ready in" : "Ready in";
+                card.GrowthTime.text = ready ? "" : FormatDuration(timeLeft);
+                card.NeedsSeeds = false;
+                card.Plant.EnableInClassList("button--primary", !planted);
+                if (!planted) card.ClearAskedUntil = 0;
                 float progress = planted
                     ? ready ? 1f : 1f - Mathf.Clamp01((float)remainingTicks / Math.Max(1, plot.growthDurationTicks))
                     : 0f;
@@ -182,7 +195,7 @@ namespace Pachari.UI
                 card.Plant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!unlocked)
                 {
-                    card.Status.text = "Reach the farming level shown above to unlock this plot.";
+                    card.Status.text = $"Opens at Farming level {farming.UnlockLevelFor(index)}";
                     card.Supplies.text = "";
                     card.Plant.text = "Locked";
                     card.Plant.SetEnabled(false);
@@ -191,28 +204,32 @@ namespace Pachari.UI
                 {
                     if (remainingTicks > 0)
                     {
-                        card.Status.text = $"Growing · ready in {FormatDuration(timeLeft)}";
-                        card.Supplies.text = $"Harvest: {crop.HarvestQuantity} {crop.ProduceItem.DisplayName} · +{crop.Xp} Farming XP";
+                        card.Status.text = GivesText(crop);
+                        card.Supplies.text = "";
                     }
                     else
                     {
                         bool canCollect = inventory.CanAdd(crop.ProduceItem.Id) && (crop.SeedReturn <= 0 || inventory.CanAdd(crop.SeedItem.Id));
-                        card.Status.text = canCollect ? "Ready · collecting automatically" : "Ready · make room in your bank to collect";
-                        card.Supplies.text = $"Returns {crop.SeedReturn} seed per harvest so this plot keeps growing.";
+                        card.Status.text = canCollect ? "It goes into your bank by itself." : "Your bank is full. Make room and it is collected.";
+                        card.Supplies.text = "";
                     }
-                    card.Plant.text = "Clear plot";
+                    card.Plant.text = Time.unscaledTime < card.ClearAskedUntil ? "Click again: the crop is lost" : "Clear plot";
                     card.Plant.SetEnabled(true);
                 }
                 else
                 {
                     long seedCount = crop?.SeedItem != null ? inventory.Count(crop.SeedItem.Id) : 0;
-                    card.Status.text = crop == null ? "No crops unlocked yet." : $"Empty · {crop.GrowthHours:0.#} hour{(crop.GrowthHours == 1 ? "" : "s")} per harvest";
-                    card.Supplies.text = crop == null ? "" : $"{crop.SeedItem.DisplayName}: {seedCount:N0} · a seed is returned on each harvest";
-                    card.Plant.text = seedCount > 0 ? "Plant" : "Need seeds";
-                    card.Plant.SetEnabled(crop != null && seedCount > 0);
+                    card.Status.text = crop == null ? "No crops unlocked yet." : $"{GivesText(crop)} every {GrowthText(crop)}";
+                    card.Supplies.text = crop == null ? "" : $"You have {seedCount:N0} {crop.SeedItem.DisplayName}." + (crop.SeedReturn > 0 ? " A harvest gives the seed back." : "");
+                    card.NeedsSeeds = crop != null && seedCount == 0;
+                    card.Plant.text = card.NeedsSeeds ? "Get seeds in the Shop" : "Plant";
+                    card.Plant.SetEnabled(crop != null);
                 }
             }
         }
+
+        private static string GrowthText(FarmingCropDefinition crop) => crop.GrowthHours < 1 ? $"{crop.GrowthHours * 60:0} min" : crop.GrowthHours == 1 ? "1 hour" : $"{crop.GrowthHours:0.#} hours";
+        private static string GivesText(FarmingCropDefinition crop) => $"Gives {crop.HarvestQuantity} {crop.ProduceItem.DisplayName} and {crop.Xp:N0} XP";
 
         private bool IsFarmingShown => selected != null && selected.Id == "farming";
 

@@ -10,10 +10,10 @@ namespace Pachari.UI
     /// <summary>The page for one enemy in the Monsters tab of the records: picture, home, weakness, kill steps and drops.</summary>
     public partial class MainScreenController
     {
-        private static string KillsText(long n) => n == 1 ? "1 kill" : $"{n:N0} kills";
+        private static string KillsText(long n) => $"Beaten {n:N0} time{(n == 1 ? "" : "s")}";
 
         private static string StepsText(CombatEnemyDefinition enemy, long kills) =>
-            $"{KillsText(kills)}   {MonsterBook.StepsDone(enemy, kills)}/4";
+            $"{KillsText(kills)}  ·  step {MonsterBook.StepsDone(enemy, kills)} of 4";
 
         private void DrawMonsterPage(CombatEnemyDefinition enemy, ScrollView list, VisualElement controls, Label heading, Label count,
             VisualElement fill)
@@ -22,8 +22,8 @@ namespace Pachari.UI
             long kills = book.Kills(enemy.Id);
             int done = MonsterBook.StepsDone(enemy, kills);
             int next = MonsterBook.NextStep(enemy, kills);
-            heading.text = $"{enemy.DisplayName}   /   Level {enemy.Level}" + (enemy.IsBoss ? "   /   Boss" : "");
-            count.text = next > 0 ? $"{KillsText(kills)}   /   next step at {next:N0}" : $"{KillsText(kills)}   /   all steps done";
+            heading.text = $"{enemy.DisplayName}  ·  Level {enemy.Level}" + (enemy.IsBoss ? "  ·  Boss" : "");
+            count.text = next > 0 ? $"{KillsText(kills)}  ·  next step at {next:N0}" : $"{KillsText(kills)}  ·  all steps done";
             int previous = done > 0 ? MonsterBook.StepsFor(enemy)[done - 1] : 0;
             fill.style.width = Length.Percent(next > 0 ? 100f * (kills - previous) / Mathf.Max(1, next - previous) : 100f);
             RecordButton(controls, "Back to monsters", () => ShowRecords("monsters"));
@@ -39,12 +39,12 @@ namespace Pachari.UI
             var steps = MonsterBook.StepsFor(enemy);
             for (int i = 0; i < steps.Length; i++)
                 RecordRow(list, $"Step {i + 1}", $"Defeat it {steps[i]:N0} time{(steps[i] == 1 ? "" : "s")}",
-                    i < done ? "Done" : $"{kills:N0} / {steps[i]:N0}", null, i >= done);
+                    i < done ? "Done" : $"{kills:N0} of {steps[i]:N0}", null, i >= done);
 
             BookSection(list, "Finishing a place");
             foreach (var place in places)
                 RecordRow(list, place.Name, $"All {place.Enemies.Count} enemies here with all four steps: +{MonsterBook.PlaceGoldPercent}% gold from them.",
-                    book.IsFinished(place) ? "Finished" : $"{book.FinishedEnemies(place)} / {place.Enemies.Count}", null, !book.IsFinished(place));
+                    book.IsFinished(place) ? "Finished" : $"{book.FinishedEnemies(place)} of {place.Enemies.Count}", null, !book.IsFinished(place));
 
             BookSection(list, "Drops");
             var found = new HashSet<string>(currentSession.Statistics.FoundItemIds);
@@ -53,7 +53,7 @@ namespace Pachari.UI
             {
                 if (drop?.Item == null) continue;
                 if (!found.Contains(drop.Item.Id)) { hidden++; continue; }
-                string amount = drop.MaximumQuantity > 1 ? $"{drop.MinimumQuantity} to {drop.MaximumQuantity}   /   " : "";
+                string amount = drop.MaximumQuantity > 1 ? $"{drop.MinimumQuantity} to {drop.MaximumQuantity}  ·  " : "";
                 RecordRow(list, drop.Item.DisplayName, amount + string.Format("{0}% chance", drop.ChancePercent), "Found", drop.Item.Icon);
             }
             if (hidden > 0) RecordLabel(list, hidden == 1 ? "1 more drop is still unknown." : $"{hidden} more drops are still unknown.", "empty");

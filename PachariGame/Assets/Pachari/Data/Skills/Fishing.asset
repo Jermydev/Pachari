@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fishing
   displayName: Fishing
   group: 0
-  description: Catch fish to cook into food for combat and raids.
+  description: Catch fish to cook into meals.
   icon: {fileID: 2800000, guid: 4972c2340182c844aa0233553bb277f4, type: 3}
   backdrop: {fileID: 2800000, guid: 4f5c5d0ee54b4bab86b88785c4db853e, type: 3}
   actions:

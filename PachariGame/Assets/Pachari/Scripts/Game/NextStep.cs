@@ -125,6 +125,6 @@ namespace Pachari.Game
         private static SearchEntry PageLink(string id, string name = "") => new() { Group = SearchGroup.Pages, Id = id, Name = name };
         private static SearchEntry QuestLink(QuestDefinition quest) => new() { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title };
         private static SearchEntry SkillLink(SkillDatabase database, string skillId) => database.Get(skillId) is { } skill ? new() { Group = SearchGroup.Skills, Id = skill.Id, Name = skill.DisplayName } : null;
-        private static SearchEntry RecipeLink(SkillAction recipe) => new() { Group = SearchGroup.Recipes, Id = recipe.Id, Extra = recipe.Skill.Id, Name = recipe.DisplayName };
+        public static SearchEntry RecipeLink(SkillAction recipe) => new() { Group = SearchGroup.Recipes, Id = recipe.Id, Extra = recipe.Skill.Id, Name = recipe.DisplayName };
     }
 }

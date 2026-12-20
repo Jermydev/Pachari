@@ -76,3 +76,11 @@
 .space-row__cell { flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center; }
 .space-row__heading { font-size: 16px; color: rgb(246, 228, 184); -unity-font-style: bold; }
 .space-row__price { font-size: 14px; color: rgb(178, 208, 168); }
+
+/* ===== Companions and achievements ===== */
+.pet-card { min-height: 140px; }
+.pet-card__with { font-size: 15px; color: rgb(150, 214, 140); margin-top: 10px; }
+.achievement-card { align-items: flex-start; }
+
+/* ===== Farming: a plot for later is one short line ===== */
+.farm-plot--locked { align-self: flex-start; min-height: 0; padding-bottom: 14px; }

@@ -55,7 +55,7 @@ namespace Pachari.Game
     public sealed class Shortcuts
     {
         public const string Search = "search", Bank = "bank", Shop = "shop", Quests = "quests", Camp = "camp", Town = "town", Party = "party",
-            Records = "records", Library = "library", Settings = "settings", Potion = "potion", Close = "close";
+            Records = "records", Library = "library", Settings = "settings", Potion = "potion", Help = "help", Music = "music", Close = "close";
         public const string SkillPrefix = "skill.";
 
         private readonly List<ShortcutAction> actions = new();
@@ -73,10 +73,12 @@ namespace Pachari.Game
             Add(Quests, "Quests", KeyCode.Q);
             Add(Shop, "Shop", KeyCode.S);
             Add(Party, "Party", KeyCode.G); // P is the potion; G as in group
-            Add(Library, "Library", KeyCode.L);
+            Add(Library, "Item library", KeyCode.L);
             Add(Records, "Records", KeyCode.R);
             Add(Settings, "Settings", KeyCode.O);
             Add(Potion, "Drink a potion", KeyCode.P);
+            Add(Help, "Help for this page", KeyCode.H);
+            Add(Music, "Music", KeyCode.M);
 
             // 1 to 9 and 0, then the same keys with Shift, in the order of the skill list.
             int number = 0;

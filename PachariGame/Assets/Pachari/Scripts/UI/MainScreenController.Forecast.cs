@@ -133,8 +133,8 @@ namespace Pachari.UI
                         AddForecastOutput(outputs, crop.SeedItem, crop.SeedReturn / hours);
                 }
                 method = plantedPlots > 0
-                    ? $"Passive rate across {plantedPlots} planted plot{(plantedPlots == 1 ? "" : "s")}; assumes harvests can be collected."
-                    : "Plant a crop to estimate passive farming XP and harvests per hour.";
+                    ? $"What your {plantedPlots} planted plot{(plantedPlots == 1 ? " gives" : "s give")} while the bank has room."
+                    : "Plant a crop to see its XP and harvest per hour.";
             }
             else if (IsCombatSkill(selected.Id))
             {
@@ -143,8 +143,8 @@ namespace Pachari.UI
                     xpPerHour = combat.EstimatedXpPerHour(selected.Id);
                     bool dungeon = combat.DungeonWaveCount > 0;
                     method = dungeon
-                        ? $"Approximate pace against {combat.CurrentEnemy.DisplayName}; the reward chest comes on top."
-                        : $"Approximate pace against {combat.CurrentEnemy.DisplayName}, including equipped combat bonuses.";
+                        ? $"About what {combat.CurrentEnemy.DisplayName} gives. The reward chest comes on top."
+                        : $"About what {combat.CurrentEnemy.DisplayName} gives with the gear you wear.";
                     method += " " + combat.SurvivalText;
                     // Dungeon enemies drop what their card lists too, on top of the chest.
                     if (combat.EstimatedKillsPerHour > 0)
@@ -153,9 +153,9 @@ namespace Pachari.UI
                                 AddForecastOutput(outputs, drop.Item, combat.EstimatedKillsPerHour * drop.ChancePercent / 100.0
                                     * (drop.MinimumQuantity + drop.MaximumQuantity) / 2.0);
                     if (xpPerHour <= 0)
-                        method = $"Switch to {selected.DisplayName} in the fighting style picker to estimate this skill's XP.";
+                        method = $"You are not training {selected.DisplayName} in this fight.";
                 }
-                else method = "Start a combat encounter to estimate XP and expected drops per hour.";
+                else method = "Start a fight to see its XP and items per hour.";
             }
             else
             {
@@ -196,21 +196,21 @@ namespace Pachari.UI
                     foreach (var drop in action.Byproducts)
                         if (drop.item != null)
                             AddForecastOutput(outputs, drop.item, Math.Max(1, drop.quantity) * (100.0 + yieldBonus) / 100.0 * 3600.0 / seconds);
-                    method = $"{action.DisplayName} · {seconds:0.#} sec per action, with equipped bonuses.";
+                    method = $"{action.DisplayName} · {seconds:0.#}s each, with the gear you wear.";
                 }
-                else method = "No unlocked action is available for this skill yet.";
+                else method = "Nothing is open in this skill yet.";
             }
 
             if (selected.Id == "farming")
-                forecastCurrentAction.text = "Passive farming · plots growing";
+                forecastCurrentAction.text = "Your plots";
             else if (IsCombatSkill(selected.Id))
                 forecastCurrentAction.text = combat?.CurrentEnemy != null
                     ? $"Fighting {combat.CurrentEnemy.DisplayName}"
-                    : $"Combat · {selected.DisplayName}";
+                    : selected.DisplayName;
             else
             {
                 SkillAction running = runner?.Current;
-                forecastCurrentAction.text = running?.Skill?.Id == selected.Id ? running.DisplayName : "Skill activity";
+                forecastCurrentAction.text = running?.Skill?.Id == selected.Id ? running.DisplayName : selected.DisplayName;
             }
             forecastXpRate.text = xpPerHour > 0 ? $"{FormatForecastRate(xpPerHour)} XP / hr" : "— XP / hr";
             int goalLevel = forecastTargetPicker.index >= 0 && forecastTargetPicker.index < forecastGoalLevels.Count

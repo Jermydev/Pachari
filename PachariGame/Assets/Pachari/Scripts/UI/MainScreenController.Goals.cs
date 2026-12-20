@@ -43,7 +43,7 @@ namespace Pachari.UI
             goalPanel.style.display = DisplayStyle.None;
             var title = new Label("GOALS");
             title.AddToClassList("goal-panel__title");
-            goalEmpty = new Label("Pin up to three goals from a skill, quest, bounty, town building, shop upgrade, bank item, bank space or the Endless Tower.");
+            goalEmpty = new Label("Nothing pinned yet. Press Pin goal on a quest, an item or an upgrade and it shows here. You can pin three.");
             goalEmpty.AddToClassList("goal-panel__empty");
             goalRows = new VisualElement();
             goalRows.AddToClassList("goal-box__rows");

@@ -11,7 +11,7 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const string NeedsParty = "You need a party of 2 or more players.";
+        private const string NeedsParty = "You need a friend for this. Invite one on the Camp page.";
         private const float PartyLookSeconds = .25f, GlowSeconds = .7f;
 
         private VisualElement partyRow, partyPopup;

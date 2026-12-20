@@ -31,9 +31,8 @@ namespace Pachari.UI
         {
             var pets = currentSession.Companions;
             questActBanner.text = "COMPANIONS";
-            questCountLabel.text = $"{pets.FoundCount} / {CompanionCatalog.All.Count} found";
-            questBoardStatus.text = "Rare companions turn up now and then while you train, even while the game is closed. " +
-                "One companion at a time gives its skill a little extra XP and speed.";
+            questCountLabel.text = $"{pets.FoundCount} of {CompanionCatalog.All.Count} found";
+            questBoardStatus.text = "Now and then a companion joins you while you train. You can take one along.";
 
             var chosen = pets.Active;
             var summary = Div("quest-card", "pet-summary");
@@ -41,12 +40,12 @@ namespace Pachari.UI
             summaryBody.Add(Words("YOUR COMPANION", "quest-card__eyebrow"));
             summaryBody.Add(Words(chosen == null ? "None chosen" : $"{chosen.Name} the {chosen.Kind}", "quest-card__title"));
             summaryBody.Add(Words(chosen == null
-                ? "Find a companion, then choose it here."
-                : $"+{Companions.XpPercent}% {SkillName(chosen.SkillId)} XP and +{Companions.SpeedPercent}% faster while chosen.", "quest-card__description"));
+                ? pets.FoundCount > 0 ? "Pick one below to take it along." : "None has joined you yet. Keep training any skill."
+                : $"+{Companions.XpPercent}% {SkillName(chosen.SkillId)} XP and {Companions.SpeedPercent}% faster work while it is with you.", "quest-card__description"));
             summary.Add(summaryBody);
             if (chosen != null)
             {
-                var send = new Button(() => pets.Dismiss()) { text = "Send home" };
+                var send = new Button(() => pets.Dismiss()) { text = "Send home", tooltip = "It waits here until you take it along again" };
                 send.AddToClassList("button");
                 send.AddToClassList("quest-card__action");
                 summary.Add(send);
@@ -65,19 +64,18 @@ namespace Pachari.UI
                 icon.AddToClassList("pet-card__icon");
                 card.Add(icon);
                 var body = Div("pet-card__body");
-                body.Add(Words(known ? pet.Name : "???", "quest-card__title", "pet-card__name"));
-                body.Add(Words(known ? $"{pet.Kind}. {pet.Blurb}" : $"Found while you train {SkillName(pet.SkillId)}.", "quest-card__description", "pet-card__text"));
-                if (known) body.Add(Words($"+{Companions.XpPercent}% {SkillName(pet.SkillId)} XP, +{Companions.SpeedPercent}% speed", "quest-card__rewards"));
-                var button = new Button { text = active ? "Chosen" : known ? "Choose" : "Not found yet" };
-                button.AddToClassList("button");
-                button.AddToClassList("pet-card__button");
-                if (known && !active)
+                body.Add(Words(known ? $"{pet.Name} the {pet.Kind}" : "Not found yet", "quest-card__title", "pet-card__name"));
+                body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.", "quest-card__description", "pet-card__text"));
+                if (known) body.Add(Words($"+{Companions.XpPercent}% {SkillName(pet.SkillId)} XP · {Companions.SpeedPercent}% faster", "quest-card__rewards"));
+                if (active) body.Add(Words("With you now", "pet-card__with"));
+                else if (known)
                 {
+                    var button = new Button(() => pets.TryChoose(pet.Id)) { text = "Take along" };
+                    button.AddToClassList("button");
                     button.AddToClassList("button--primary");
-                    button.clicked += () => pets.TryChoose(pet.Id);
+                    button.AddToClassList("pet-card__button");
+                    body.Add(button);
                 }
-                else button.SetEnabled(false);
-                body.Add(button);
                 card.Add(body);
                 grid.Add(card);
             }

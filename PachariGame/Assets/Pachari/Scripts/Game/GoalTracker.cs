@@ -210,7 +210,7 @@ namespace Pachari.Game
             return new GoalStatus
             {
                 Title = quest.Title,
-                Detail = claimed ? "Filed" : taken ? $"{progress:N0} / {quest.Goal:N0}" : "Not taken yet",
+                Detail = claimed ? "Done" : taken ? $"{progress:N0} / {quest.Goal:N0}" : "Not taken yet",
                 Fraction = claimed ? 1 : quest.Goal <= 0 ? 0 : (float)progress / quest.Goal,
                 Done = claimed || (taken && progress >= quest.Goal),
             };

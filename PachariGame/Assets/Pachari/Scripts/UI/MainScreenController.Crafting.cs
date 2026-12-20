@@ -273,6 +273,17 @@ namespace Pachari.UI
             RefreshCraftingPanels();
         }
 
+        /// <summary>"You need more Cotton first: Herbalism, level 5."</summary>
+        private string MissingText(SkillAction action)
+        {
+            var first = action.Ingredients.FirstOrDefault(i => i.item != null && database.Count(inventory, i) < i.quantity);
+            if (first.item == null) return "You need more materials first.";
+            return $"You need more {first.DisplayName} first" + (ItemPlaces.Find(currentSession, database, first.item.Id) is { } place ? $": {place.Text}." : ".");
+        }
+
+        // The first material the selected recipe still needs and the page where it is found.
+        private (ItemDefinition item, SearchEntry link)? missingMaterial;
+
         private void StartSelectedCraftingRecipe()
         {
             var action = selectedCraftingRecipe;
@@ -282,9 +293,10 @@ namespace Pachari.UI
                 runner.Stop();
                 return;
             }
+            if (missingMaterial?.link is { } way) { OpenFound(way); return; }
             if (!action.IsUnlocked(playerSkills))
             {
-                craftingSelectedStatus.text = $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}.";
+                craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
                 return;
             }
             if (!runner.HasTool(action))
@@ -328,6 +340,7 @@ namespace Pachari.UI
                 craftingSelectedStatus.text = "Select a recipe to begin.";
                 craftingInputs.Clear();
                 craftingOutputs.Clear();
+                missingMaterial = null;
                 craftingCreateButton.SetEnabled(false);
                 craftingCreateButton.text = "Make";
                 UpdateCraftingProgress();
@@ -345,6 +358,7 @@ namespace Pachari.UI
                 craftingSelectedStatus.text = string.Empty;
                 craftingInputs.Clear();
                 craftingOutputs.Clear();
+                missingMaterial = null;
                 craftingCreateButton.text = "Locked";
                 craftingCreateButton.SetEnabled(false);
                 UpdateCraftingProgress();
@@ -358,11 +372,10 @@ namespace Pachari.UI
             GearLook.MarkName(craftingSelectedName, primaryOutput);
 
             long outputQuantity = primaryOutput != null ? runner.OutputQuantityFor(action, action.Quantity) : 0;
-            string summary = $"Takes {ActionTime(runner.DurationFor(action))} each · +{runner.ExperienceFor(action):N0} XP";
+            string summary = $"Takes {ActionTime(runner.DurationFor(action))} · +{runner.ExperienceFor(action):N0} XP";
             if (primaryOutput != null)
             {
-                summary += $" · {outputQuantity:N0} per action";
-                summary += $" · value {primaryOutput.BaseValue:N0} gold each";
+                summary += $" · worth {primaryOutput.BaseValue * outputQuantity:N0} gold"; // how many it makes stands under MAKES
             }
             if (action.Category == "Armor" && primaryOutput != null)
                 summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs Defence {primaryOutput.RequiredSkillLevel}";
@@ -397,15 +410,19 @@ namespace Pachari.UI
             bool hasTool = runner.HasTool(action);
             bool hasMaterials = runner.HasMaterials(action);
             bool hasRoom = runner.HasRoomFor(action);
-            if (!unlocked) craftingSelectedStatus.text = $"Requires {action.Skill.DisplayName} level {action.RequiredLevel}.";
+            if (!unlocked) craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
-            else if (!hasMaterials) craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
+            else if (!hasMaterials) craftingSelectedStatus.text = MissingText(action);
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
             else craftingSelectedStatus.text = "Ready to make." + (WillLastLine(action) is { } last ? " " + last + "." : "");
             bool making = runner.Current == action;
             if (making) craftingSelectedStatus.text = "Making one after another." + (WillLastLine(action) is { } left ? " " + left + "." : "");
-            craftingCreateButton.SetEnabled(making || (unlocked && hasTool && hasMaterials && hasRoom));
-            craftingCreateButton.text = making ? "Stop" : "Make";
+            // Without the materials the button takes the player to the first one that is missing.
+            missingMaterial = making || !unlocked || !hasTool || hasMaterials || runner.LockedMaterial(action) != null ? null
+                : action.Ingredients.Where(i => i.item != null && database.Count(inventory, i) < i.quantity).Select(i => ItemPlaces.Find(currentSession, database, i.item.Id) is { Open: true } place ? (i.item, place.Link) : ((ItemDefinition, SearchEntry)?)null)
+                    .FirstOrDefault(p => p != null);
+            craftingCreateButton.SetEnabled(making || missingMaterial?.link != null || (unlocked && hasTool && hasMaterials && hasRoom));
+            craftingCreateButton.text = making ? "Stop" : missingMaterial?.link != null ? $"Get {missingMaterial.Value.item.DisplayName}" : "Make";
             craftingCreateButton.EnableInClassList("button--primary", !making);
             UpdateCraftingProgress();
         }

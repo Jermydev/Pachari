@@ -198,6 +198,8 @@ namespace Pachari.UI
             public Label State;
             public Label ArtName;
             public Toggle Replant;
+            public bool NeedsSeeds;
+            public float ClearAskedUntil;
             public Label GrowthCaption;
             public Label GrowthTime;
             public Label Heading;
@@ -325,6 +327,7 @@ namespace Pachari.UI
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
+            questIntro = root.Q<Label>("quest-intro");
             questCountLabel = root.Q<Label>("quest-count");
             questActiveButton = root.Q<Button>("quest-tab-active");
             questAllButton = root.Q<Button>("quest-tab-all");
@@ -1642,7 +1645,7 @@ namespace Pachari.UI
             var owned = new Label();
             owned.AddToClassList("action-card__owned-count");
             ownedRow.Add(owned);
-            var lockLabel = new Label($"Requires level {action.RequiredLevel}");
+            var lockLabel = new Label($"Needs level {action.RequiredLevel}");
             lockLabel.AddToClassList("action-card__lock");
 
             var fill = new VisualElement();
@@ -1798,7 +1801,7 @@ namespace Pachari.UI
                 card.Root.EnableInClassList("action-card--selected", IsCraftingSkill(action.Skill) && action == selectedCraftingRecipe);
                 // Unlocked by level but missing the tool (a fishing rod): the lock line names the tool.
                 bool hasTool = runner.HasTool(action);
-                card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Requires level {action.RequiredLevel}";
+                card.Lock.text = unlocked ? $"Needs {ToolNeeded(action)}" : $"Needs level {action.RequiredLevel}";
                 card.Lock.style.display = unlocked && hasTool ? DisplayStyle.None : DisplayStyle.Flex;
                 bool showOwned = action.Item != null && (unlocked || IsCraftingSkill(action.Skill));
                 card.OwnedRow.style.display = showOwned ? DisplayStyle.Flex : DisplayStyle.None;

@@ -42,6 +42,22 @@ namespace Pachari.Game
                         (main ? 5000 : 1000) - action.RequiredLevel);
                 }
 
+            // Fish come up in a water, crops grow on a plot.
+            foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
+            {
+                ItemPlace On(bool open, string text) => new() { Open = open, Text = text, Link = new SearchEntry { Group = SearchGroup.Skills, Id = skill.Id, Extra = skill.Id, Name = skill.DisplayName } };
+                foreach (var water in skill.Actions.Where(a => a != null && a.RodTables.Any(t => t.catches.Any(c => c.item == item))))
+                {
+                    bool open = water.IsUnlocked(session.Skills);
+                    Consider(On(open, open ? $"{water.DisplayName} in {skill.DisplayName}" : $"{skill.DisplayName}, level {water.RequiredLevel}"), 5000 - water.RequiredLevel);
+                }
+                foreach (var crop in skill.Crops.Where(c => c != null && c.ProduceItem == item))
+                {
+                    bool open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel;
+                    Consider(On(open, open ? $"{crop.DisplayName} in {skill.DisplayName}" : $"{skill.DisplayName}, level {crop.RequiredLevel}"), 5000 - crop.RequiredLevel);
+                }
+            }
+
             string style = BestStyle(session);
             if (GearFinds.IsFound(item)) ConsiderFinds(session, database, item, style, Consider);
             foreach (var area in database.CombatAreas.Where(a => a != null))

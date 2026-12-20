@@ -15,7 +15,7 @@ MonoBehaviour:
   id: hunting
   displayName: Hunting
   group: 0
-  description: Hunt animals for leather and meat; birds also drop feathers for arrows.
+  description: Hunt animals for leather, meat and feathers.
   icon: {fileID: 2800000, guid: 22ee02c1e60aded49a2299cb3fc12edd, type: 3}
   backdrop: {fileID: 2800000, guid: 0d1a61602c834144ab61bfdb5573254b, type: 3}
   actions:

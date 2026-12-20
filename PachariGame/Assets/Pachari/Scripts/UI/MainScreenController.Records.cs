@@ -82,7 +82,6 @@ namespace Pachari.UI
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordElement(header, new VisualElement(), "book");
             RecordLabel(header, "You", "title");
-            RecordButton(header, "Refresh", () => ShowRecords(page, skillId));
             RecordButton(header, "Close", CloseRecords);
             var tabs = RecordElement(panel, new VisualElement(), "tabs");
             foreach (var tab in new[] { "you", "skills", "items", "monsters", "quests", "pets", "titles", "achievements", "stats" })
@@ -113,8 +112,8 @@ namespace Pachari.UI
                 {
                     long xp = playerSkills.GetXp(skill.Id);
                     int level = playerSkills.GetLevel(skill.Id);
-                    RecordRow(list, skill.DisplayName, $"{xp:N0} XP   /   {XpPercent(xp):0.0}% to max",
-                        $"Lv {level}   >", skill.Icon, false, () => ShowRecords("skill", skill.Id));
+                    RecordRow(list, skill.DisplayName, level >= XpTable.MaxLevel ? $"{xp:N0} XP" : $"{xp:N0} XP  ·  {XpPercent(xp):0.0}% of the way to level {XpTable.MaxLevel}",
+                        $"Level {level}   >", skill.Icon, false, () => ShowRecords("skill", skill.Id));
                 }
             }
 
@@ -130,7 +129,7 @@ namespace Pachari.UI
                     RecordBrowser(controls, list, items, i => i.DisplayName, i => seen.Contains(i.Id), "Found", i =>
                     {
                         bool found = seen.Contains(i.Id);
-                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Unseen", i.Icon, !found);
+                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
                         GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
@@ -141,13 +140,13 @@ namespace Pachari.UI
                     var book = currentSession.Book;
                     bool Fought(CombatEnemyDefinition e) => stats.MonstersFought.TryGetValue(e.Id, out long n) && n > 0;
                     Progress("Monsters fought", enemies.Count(Fought), enemies.Count);
-                    count.text += $"   ·   {book.FinishedPlaces} of {book.Places.Count} places finished   ·   +{book.TotalGoldPercentFromPlaces}% gold from fights";
+                    count.text += $"  ·  {book.FinishedPlaces} of {book.Places.Count} places finished" + (book.TotalGoldPercentFromPlaces > 0 ? $"  ·  +{book.TotalGoldPercentFromPlaces}% gold from fights" : "");
                     RecordBrowser(controls, list, enemies, e => e.DisplayName, Fought, "Fought", e =>
                     {
                         long kills = book.Kills(e.Id);
                         stats.MonstersFought.TryGetValue(e.Id, out long n);
                         RecordRow(list, e.DisplayName, $"Level {e.Level}" + (e.IsBoss ? "   /   Boss" : ""),
-                            n > 0 || kills > 0 ? StepsText(e, kills) + "   >" : "Unseen   >", e.Icon, n <= 0 && kills <= 0,
+                            n > 0 || kills > 0 ? StepsText(e, kills) + "   >" : "Not fought yet   >", e.Icon, n <= 0 && kills <= 0,
                             () => ShowRecords("monster", e.Id));
                     });
                     break;
@@ -177,41 +176,47 @@ namespace Pachari.UI
                     Progress("Quests completed", done.Count, quests.Definitions.Count);
                     RecordBrowser(controls, list, quests.Definitions, q => q.Title, q => done.Contains(q.Id), "Completed", q =>
                         RecordRow(list, q.Title, $"Act {q.ActNumber}   /   {q.Questline}",
-                            done.Contains(q.Id) ? "Complete" : "Incomplete", null, !done.Contains(q.Id)));
+                            done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id)));
                     break;
                 }
                 case "pets":
                     heading.text = "Companions";
-                    count.text = $"{currentSession.Companions.FoundCount} / {Pachari.Game.CompanionCatalog.All.Count} found";
+                    count.text = $"{currentSession.Companions.FoundCount} of {Pachari.Game.CompanionCatalog.All.Count} found";
                     bar.style.display = DisplayStyle.None;
-                    foreach (var skill in skills)
-                        RecordRow(list, Pachari.Game.CompanionCatalog.ForSkill(skill.Id)?.Name ?? skill.DisplayName, Pachari.Game.CompanionCatalog.ForSkill(skill.Id)?.Kind ?? "No companion", currentSession.Companions.Has("pet." + skill.Id) ? "Found" : "Unseen", skill.Icon, !currentSession.Companions.Has("pet." + skill.Id));
+                    // The same words and pictures as on the Quest Board, where a companion is taken along.
+                    foreach (var pet in Pachari.Game.CompanionCatalog.All)
+                    {
+                        bool known = currentSession.Companions.Has(pet.Id);
+                        RecordRow(list, known ? $"{pet.Name} the {pet.Kind}" : "Not found yet", known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.",
+                            currentSession.Companions.ActiveId == pet.Id ? "With you now" : known ? "Found" : "", CompanionArt.Icon(pet), !known);
+                        if (!known && list.contentContainer.Children().Last().Q<Image>() is { } picture) picture.tintColor = CompanionArt.SilhouetteTint;
+                    }
                     break;
                 case "stats":
                     heading.text = currentSession.ProfileName;
                     count.text = $"Total level {playerSkills.TotalLevel(skills):N0}";
                     bar.style.display = DisplayStyle.None;
                     int days = Math.Max(0, (DateTime.UtcNow - currentSession.CreatedUtc).Days);
-                    RecordRow(list, "Profile age", "Created " + currentSession.CreatedUtc.ToLocalTime().ToString("d"),
+                    RecordRow(list, "Profile age", "Started on " + currentSession.CreatedUtc.ToLocalTime().ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture),
                         days == 1 ? "1 day" : $"{days:N0} days");
-                    RecordRow(list, "Playtime", "Counted from the update that added this.", RecordTime(stats.PlaytimeSeconds));
-                    RecordRow(list, "Online skill time", "Skills can run at the same time.", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OnlineSeconds)));
-                    RecordRow(list, "Offline skill time", "Skills can run at the same time.", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OfflineSeconds)));
+                    RecordRow(list, "Time played", "", RecordTime(stats.PlaytimeSeconds));
+                    RecordRow(list, "Work with the game open", "Farming counts beside other work.", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OnlineSeconds)));
+                    RecordRow(list, "Work with the game closed", "", RecordTime(skills.Sum(s => stats.ForSkill(s.Id).OfflineSeconds)));
                     RecordRow(list, "Actions completed", "", skills.Sum(s => stats.ForSkill(s.Id).ActionsCompleted).ToString("N0"));
                     RecordRow(list, "Total XP", "", skills.Sum(s => playerSkills.GetXp(s.Id)).ToString("N0"));
-                    RecordRow(list, "Gold", "Current balance", currentSession.Gold.ToString("N0"));
-                    Section("Skill statistics");
+                    RecordRow(list, "Gold", "What you have now.", currentSession.Gold.ToString("N0"));
+                    Section("Your skills");
                     SkillRows();
                     break;
                 case "skill":
                     var detail = stats.ForSkill(selectedSkill.Id);
                     int lv = playerSkills.GetLevel(selectedSkill.Id);
-                    heading.text = selectedSkill.DisplayName + "   /   Lv " + lv;
+                    heading.text = selectedSkill.DisplayName + "  ·  Level " + lv;
                     long experience = playerSkills.GetXp(selectedSkill.Id);
-                    count.text = $"{experience:N0} XP   /   {XpPercent(experience):0.0}% to max";
+                    count.text = $"{experience:N0} XP" + (lv >= XpTable.MaxLevel ? "" : $"  ·  {XpPercent(experience):0.0}% of the way to level {XpTable.MaxLevel}");
                     fill.style.width = Length.Percent(XpPercent(experience));
-                    RecordRow(list, "Online time", "Counted from the update that added this.", RecordTime(detail.OnlineSeconds));
-                    RecordRow(list, "Offline time", "", RecordTime(detail.OfflineSeconds));
+                    RecordRow(list, "Work with the game open", "", RecordTime(detail.OnlineSeconds));
+                    RecordRow(list, "Work with the game closed", "", RecordTime(detail.OfflineSeconds));
                     RecordRow(list, "Actions completed", "", detail.ActionsCompleted.ToString("N0"));
                     RecordSkillItems(list, selectedSkill, detail.FoundItemIds);
                     var fought = RecordEnemies().Where(e => detail.MonstersFought.ContainsKey(e.Id)).ToList();
