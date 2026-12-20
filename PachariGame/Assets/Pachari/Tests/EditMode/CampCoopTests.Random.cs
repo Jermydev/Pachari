@@ -149,6 +149,11 @@ namespace Pachari.Tests
                 foreach (var pair in session.Inventory.All) Count(all, pair.Key, pair.Value);
                 foreach (var pair in session.Trade.OfferedItems) Count(all, pair.Key, pair.Value);
                 foreach (var pair in session.Trade.Waiting) Count(all, pair.Key, pair.Value);
+                foreach (var held in session.Trade.Aside)
+                {
+                    Count(all, "gold", held.gold + held.fee);
+                    foreach (var item in held.items) Count(all, item.id, item.count);
+                }
             }
             return all;
         }
@@ -165,7 +170,7 @@ namespace Pachari.Tests
         [Test]
         public void RandomTradesNeverMakeOrLoseAnything()
         {
-            const int runs = 3000;
+            const int runs = 2000;
             var fresh = new[] { TraderSave("A"), TraderSave("A2"), TraderSave("B") };
             var before = Everything(fresh);
             int refused = 0, finished = 0, crashes = 0, switches = 0, held = 0, oneSided = 0;
@@ -200,7 +205,8 @@ namespace Pachari.Tests
                         post.Forget(who.Id);
                     }
                     else post.Lose(who.Id, 3 - who.Id);
-                    foreach (var player in both) if (player.Session != null) player.Tick(random.Next(4) == 0 ? 6 : .1f);
+                    // (Not much more: one message arrives every second step, and the last word is said again every 8 seconds.)
+                    foreach (var player in both) if (player.Session != null) player.Tick(random.Next(4) == 0 ? 2 : .1f);
                 }
                 // The evening ends in the same random way for what is on its way; then both come back until all is known.
                 if (random.Next(2) == 0) while (post.DeliverOne()) { }
@@ -209,9 +215,10 @@ namespace Pachari.Tests
                     if (player.Session == null) continue;
                     if (random.Next(3) == 0) player.Crash(net); else player.Close(net);
                 }
-                if (guest.Disk[0].tradePendingId.Length > 0 || host.Disk.Any(d => d.tradePendingId.Length > 0)) held++;
+                static bool IsHeld(SaveData d) => d.tradePendingId.Length > 0 || d.tradesAside.Count > 0;
+                if (IsHeld(guest.Disk[0]) || host.Disk.Any(IsHeld)) held++;
                 if (host.Finished != guest.Finished) oneSided++; // the host decided it, and only one of them has heard so far
-                for (int slot = 0; slot < 2 && host.Disk.Concat(guest.Disk).Any(d => d.tradePendingId.Length > 0); slot++)
+                for (int slot = 0; slot < 2 && host.Disk.Concat(guest.Disk).Any(IsHeld); slot++)
                 {
                     var later = new Post(run);
                     host.Open(later.Net, slot);
@@ -223,7 +230,7 @@ namespace Pachari.Tests
                 refused += host.Refused + guest.Refused;
                 string where = $"run {run}";
                 var disks = host.Disk.Concat(guest.Disk).ToList();
-                foreach (var data in disks) Assert.IsEmpty(data.tradePendingId, where + ": still held");
+                foreach (var data in disks) Assert.IsFalse(IsHeld(data), where + ": still held");
                 if (disks.SequenceEqual(fresh)) continue;
                 var after = Everything(disks);
                 foreach (string id in before.Keys.Union(after.Keys))

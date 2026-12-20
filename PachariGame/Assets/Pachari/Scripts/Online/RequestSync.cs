@@ -9,15 +9,17 @@ namespace Pachari.Online
 {
     /// <summary>
     /// Carries the camp request board between the players ("req:verb|field|field"). Everyone tells the others what they ask
-    /// for, with the name of their profile, when it changes and now and then. A gift goes straight to the one who asked, and
-    /// only they say how many they took (see CampRequests): "give", then "took", then "done". A gift with no answer is sent
-    /// again while that profile is here. Nobody else has a say, so the host leaving changes nothing about a gift.
+    /// for, with the name of their profile, when it changes and now and then. A gift goes straight to the one who asked (see
+    /// CampRequests): "give" asks how many they will take, "ok" says it, "yours" hands them over, "took" says they are in the
+    /// bank, and "done" ends it. What gets no answer is sent again while that profile is here. Nobody else has a say, so the
+    /// host leaving changes nothing about a gift.
     /// Games that do not know these messages ignore them, and a list with another number at the front is not understood.
     /// </summary>
     public sealed class RequestSync : IDisposable
     {
         public const float RepeatSeconds = 15f, SendAgainSeconds = 5f, ThanksAfterSeconds = 1.5f;
-        private const string Prefix = "req:", Edition = "1";
+        private const float OnTheirWaySeconds = 10f;
+        private const string Prefix = "req:", Edition = "2";
 
         private sealed class Friend
         {
@@ -35,6 +37,8 @@ namespace Pachari.Online
         private readonly Dictionary<ulong, Friend> friends = new();
         private readonly List<Thanks> thanks = new();
         private readonly Dictionary<ulong, float> lastThanks = new();
+        // Gifts this player has said yes to and that are not here yet, so two friends who give at once do not give too much.
+        private readonly Dictionary<string, (string request, int count, float until)> coming = new();
         private float untilRepeat = RepeatSeconds, clock;
         private bool unsent;
 
@@ -79,6 +83,7 @@ namespace Pachari.Online
         {
             thanks.Clear();
             lastThanks.Clear();
+            coming.Clear();
             if (friends.Count == 0) return;
             friends.Clear();
             Changed?.Invoke();
@@ -93,6 +98,7 @@ namespace Pachari.Online
                 TickThanks(ThanksAfterSeconds); // the friend is still thanked
                 board.Changed -= OnBoardChanged;
             }
+            coming.Clear();
             board = session?.Requests;
             profile = session?.ProfileId ?? "";
             database = db;
@@ -145,9 +151,14 @@ namespace Pachari.Online
                 ulong asker = Here(gift.asker);
                 if (asker == 0) { gift.sinceSent = float.MaxValue; board.Wait(gift, deltaSeconds); continue; }
                 if ((gift.sinceSent += deltaSeconds) < SendAgainSeconds) continue;
-                gift.sinceSent = 0f;
-                lobby.SendTo(asker, $"{Prefix}give|{gift.id}|{gift.asker}|{gift.request}|{gift.item}|{gift.count}");
+                Send(asker, gift);
             }
+        }
+
+        private void Send(ulong asker, CampHeldGift gift)
+        {
+            gift.sinceSent = 0f;
+            lobby.SendTo(asker, $"{Prefix}{(gift.sure ? "yours" : "give")}|{gift.id}|{gift.asker}|{gift.request}|{gift.item}|{gift.count}");
         }
 
         // The player who has this profile open now; 0 when nobody has.
@@ -207,7 +218,12 @@ namespace Pachari.Online
             switch (f[0])
             {
                 case "list": if (f.Length == 4 && f[1] == Edition && IsPlain(f[2])) HearList(from, friend, f[2], f[3]); break;
-                case "give": if (f.Length == 6 && f[2] == profile && IsPlain(f[1]) && int.TryParse(f[5], out int count)) HearGift(from, f[1], f[3], f[4], count); break;
+                case "give": if (f.Length == 6 && f[2] == profile && IsPlain(f[1]) && int.TryParse(f[5], out int offered)) HearOffer(from, f[1], f[3], f[4], offered); break;
+                case "ok":
+                    if (f.Length == 4 && f[2] == friend.Profile && int.TryParse(f[3], out int wanted) && wanted > 0
+                        && board.Held.FirstOrDefault(g => g.id == f[1] && g.asker == f[2]) is { sure: false } gift && board.Promise(gift, wanted)) Send(from, gift);
+                    break;
+                case "yours": if (f.Length == 6 && f[2] == profile && IsPlain(f[1]) && int.TryParse(f[5], out int count)) HearGift(from, f[1], f[3], f[4], count); break;
                 case "took":
                     // Only the profile the gift was for can answer.
                     if (f.Length == 5 && f[2] == friend.Profile && int.TryParse(f[3], out int took) && board.Settle(f[1], f[2], took, f[4])) lobby.SendTo(from, $"{Prefix}done|{f[1]}");
@@ -221,6 +237,7 @@ namespace Pachari.Online
         {
             bool other = friend.Profile != theirProfile;
             if (!other && Describe(friend.Requests) == list) return;
+            if (friend.Profile.Length == 0) unsent = true; // their first word: what was sent before may have come too early for them
             friend.Profile = theirProfile;
             friend.Requests = Parse(list, database);
             if (friend.Seen.Count > 200) friend.Seen.Clear();
@@ -229,8 +246,20 @@ namespace Pachari.Online
             if (fresh.Count > 0 && IsMuted?.Invoke(from) != true) Asked?.Invoke(NameOf(from), fresh);
         }
 
+        // A friend would like to give this. Said again for a gift that is here already: they get their answer.
+        private void HearOffer(ulong from, string giftId, string requestId, string item, int count)
+        {
+            if (board.HasTaken(giftId)) { HearGift(from, giftId, requestId, item, count); return; }
+            if (count < 1 || count > CampRequests.MostPieces) return;
+            foreach (string old in coming.Where(c => c.Value.until <= clock).Select(c => c.Key).ToList()) coming.Remove(old);
+            int take = board.WouldTake(requestId, item, count, coming.Where(c => c.Key != giftId && c.Value.request == requestId).Sum(c => c.Value.count), out string why);
+            if (take > 0) coming[giftId] = (requestId, take, clock + OnTheirWaySeconds);
+            lobby.SendTo(from, take > 0 ? $"{Prefix}ok|{giftId}|{profile}|{take}" : $"{Prefix}took|{giftId}|{profile}|0|{why}");
+        }
+
         private void HearGift(ulong from, string giftId, string requestId, string item, int count)
         {
+            coming.Remove(giftId);
             var answer = board.Receive(giftId, requestId, item, count);
             if (answer == null) return;
             lobby.SendTo(from, $"{Prefix}took|{giftId}|{profile}|{answer.count}|{answer.why}");

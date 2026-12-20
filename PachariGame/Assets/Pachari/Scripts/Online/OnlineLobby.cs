@@ -74,6 +74,9 @@ namespace Pachari.Online
 
         /// <summary>Raised when a platform registers its lobby service (screens re-subscribe to it).</summary>
         public static event Action Registered;
+        /// <summary>Raised when the player takes an invitation while in a camp: the last moment to tell the old camp something.</summary>
+        public static event Action SwitchingCamp;
+        public static void BeforeSwitchingCamp() => SwitchingCamp?.Invoke();
 
         public static void Register(ILobbyService service)
         {
@@ -87,6 +90,7 @@ namespace Pachari.Online
         {
             lobby = null;
             Registered = null;
+            SwitchingCamp = null;
         }
     }
 

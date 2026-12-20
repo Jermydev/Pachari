@@ -30,10 +30,13 @@ namespace Pachari.Online
     /// a number, so an answer to an older one changes nothing. Every trade id names the host's profile, so only that profile
     /// says "it did not finish"; any other answers "I do not know", which changes nothing either. A player who was cut off asks
     /// again until they know. Only after <see cref="HeldWait.Days"/> days of play without an answer do the goods go back.
+    ///
+    /// A short break of the line can swallow a message while everyone stays in the camp. So a player's game says its last word
+    /// again now and then until something new happens, and the host passes it on again. Hearing anything twice changes nothing.
     /// </summary>
     public sealed class TradeSync : IDisposable
     {
-        public const float AskSeconds = 60f;
+        public const float AskSeconds = 60f, SayAgainSeconds = 8f;
         private const string Prefix = "trade:";
 
         private sealed class Hub
@@ -79,6 +82,9 @@ namespace Pachari.Online
         public long Fee { get; private set; }
         private int myRev, theirRev, acceptance;
         private float askAge, takeBackAge = float.MaxValue;
+        private string lastTid = ""; // the trade or request before this one
+        private string lastWord = ""; // what the host was told last
+        private float lastWordAge;
 
         /// <summary>Says whether this player has muted someone: their requests are turned down without a word.</summary>
         public Func<ulong, bool> IsMuted;
@@ -165,7 +171,7 @@ namespace Pachari.Online
             return list;
         }
 
-        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && !session.Trade.HasPending && ClosedReason.Length == 0 && !session.Raids.IsFighting;
+        public bool CanTrade => InCamp && session != null && Stage == TradeStage.None && session.Trade.HasRoomForTrade && ClosedReason.Length == 0 && !session.Raids.IsFighting;
 
         // ---- Sending ----
 
@@ -174,6 +180,16 @@ namespace Pachari.Online
             if (lobby.IsHost) localMail.Enqueue("h" + LocalId + "|" + text);
             else lobby.SendTo(HostId, Prefix + text);
         }
+
+        // The same, and again every few seconds until the trade has moved on.
+        private void Tell(string text)
+        {
+            lastWord = text;
+            lastWordAge = 0f;
+            SendHost(text);
+        }
+
+        private string MyOffer => $"offer|{Tid}|{myRev}|{Mine}";
 
         private void SendMember(ulong id, string text)
         {
@@ -226,12 +242,18 @@ namespace Pachari.Online
             if (!InCamp || !IsMember(from)) return;
             var f = Split(text, 5);
             // Someone still bound to a trade that is over here: they missed how it ended, so they are told again.
-            if ((f[0] == "accept" || f[0] == "unaccept" || f[0] == "cancel") && f.Length >= 2 && !hub.ContainsKey(f[1])) { AnswerStatus(from, f[1]); return; }
+            if ((f[0] == "offer" || f[0] == "accept" || f[0] == "unaccept" || f[0] == "cancel") && f.Length >= 2 && !hub.ContainsKey(f[1])) { AnswerStatus(from, f[1]); return; }
             switch (f[0])
             {
                 case "ask": HubAsk(from, f); break;
-                case "yes": if (HubFind(f, from, out var yes) && !yes.Started && from == yes.B) { yes.Started = true; SendMember(yes.A, $"started|{yes.Tid}|{yes.B}"); SendMember(yes.B, $"started|{yes.Tid}|{yes.A}"); } break;
-                case "no": if (HubFind(f, from, out var no) && !no.Started && from == no.B) HubEnd(no, NameOf(from) + " cannot trade just now. Try again a little later."); break;
+                case "yes":
+                    if (!HubFind(f, from, out var yes) || from != yes.B) break;
+                    if (!yes.Started) HubStart(yes); else if (yes.RevB == 0) SendMember(from, $"started|{yes.Tid}|{yes.A}"); // they did not hear it
+                    break;
+                case "no":
+                    if (HubFind(f, from, out var no) && from == no.B)
+                        HubEnd(no, NameOf(from) + (no.Started ? " is no longer in the trade." : " cannot trade just now. Try again a little later."));
+                    break;
                 case "busy": if (HubFind(f, from, out var busy) && !busy.Started && from == busy.B) HubEnd(busy, NameOf(from) + (f.Length > 2 && f[2] == "fight" ? " is in a fight. Ask again later." : " cannot trade right now.")); break;
                 case "offer": HubOffer(from, f); break;
                 case "accept": HubAccept(from, f); break;
@@ -246,6 +268,13 @@ namespace Pachari.Online
             return f.Length >= 2 && hub.TryGetValue(f[1], out trade) && trade.Has(from);
         }
 
+        private void HubStart(Hub trade)
+        {
+            trade.Started = true;
+            SendMember(trade.A, $"started|{trade.Tid}|{trade.B}");
+            SendMember(trade.B, $"started|{trade.Tid}|{trade.A}");
+        }
+
         private bool Busy(ulong id) { foreach (var t in hub.Values) if (t.Has(id)) return true; return false; }
 
         private void HubAsk(ulong from, string[] f)
@@ -253,6 +282,27 @@ namespace Pachari.Online
             if (f.Length < 2 || !ulong.TryParse(f[1], out ulong partner) || partner == from || !IsMember(partner))
             { SendMember(from, "refused|That player is not in the camp."); return; }
             if (ClosedReason.Length > 0) { SendMember(from, "refused|" + ClosedReason); return; }
+            foreach (var old in new List<Hub>(hub.Values))
+            {
+                // Both asked each other in the same moment: that is a yes.
+                if (!old.Started && !old.Waiting && old.A == partner && old.B == from)
+                {
+                    SendMember(from, $"asking|{old.Tid}|{partner}");
+                    HubStart(old);
+                    return;
+                }
+                // The same request again, because an answer may have been lost.
+                if (old.A == from && old.B == partner && (!old.Started || old.RevA == 0))
+                {
+                    SendMember(from, $"asking|{old.Tid}|{partner}");
+                    if (old.Started) SendMember(from, $"started|{old.Tid}|{partner}");
+                    else if (!old.Waiting) SendMember(partner, $"asked|{old.Tid}|{from}");
+                    return;
+                }
+                // Who asks has no trade in their own game. One that still stands here is from before that game died and came
+                // back, sooner than anyone saw it go.
+                if (old.Started ? old.Has(from) : old.A == from) HubEnd(old, NameOf(from) + " is no longer in the trade.");
+            }
             // Only asked, nothing begun: this one waits in line. Someone in a trade is busy.
             if (Busy(from) || Trading(partner))
             { SendMember(from, "refused|" + (Trading(partner) ? NameOf(partner) + " is busy with another trade." : "You are already in a trade.")); return; }
@@ -293,7 +343,14 @@ namespace Pachari.Online
             if (f.Length < 5 || !HubFind(f, from, out var trade) || !trade.Started || !int.TryParse(f[2], out int rev)) return;
             if (!TradeRules.TryParse(f[3] + "|" + f[4], out var offer)) return;
             bool isA = from == trade.A;
-            if (rev <= (isA ? trade.RevA : trade.RevB)) return; // an old message, arriving late
+            if (rev < (isA ? trade.RevA : trade.RevB)) return; // an old message, arriving late
+            if (rev == (isA ? trade.RevA : trade.RevB))
+            {
+                // Said again: the other one may have missed it, or that it is no longer accepted.
+                SendMember(trade.Other(from), $"offered|{trade.Tid}|{from}|{rev}|{f[3]}|{f[4]}");
+                if (!(isA ? trade.AccA : trade.AccB)) SendMember(trade.Other(from), $"unaccepted|{trade.Tid}|{from}");
+                return;
+            }
             bool wasAccepted = isA ? trade.AccA : trade.AccB;
             if (isA) { trade.RevA = rev; trade.EmptyA = offer.IsEmpty; } else { trade.RevB = rev; trade.EmptyB = offer.IsEmpty; }
             trade.AccA = trade.AccB = false;
@@ -306,7 +363,14 @@ namespace Pachari.Online
             // accept|tid|my revision|their revision|number
             if (f.Length < 5 || !HubFind(f, from, out var trade) || !trade.Started || !int.TryParse(f[4], out int number)) return;
             bool isA = from == trade.A;
-            if (number <= (isA ? trade.NumA : trade.NumB)) return; // the same one again
+            if (number < (isA ? trade.NumA : trade.NumB)) return;
+            if (number == (isA ? trade.NumA : trade.NumB))
+            {
+                // The same one again: it counts already, or it is off and they have not heard that.
+                if (isA ? trade.AccA : trade.AccB) SendMember(trade.Other(from), $"accepted|{trade.Tid}|{from}");
+                else SendMember(from, $"open|{trade.Tid}|{number}");
+                return;
+            }
             if (isA) trade.NumA = number; else trade.NumB = number;
             int mine = 0, theirs = 0;
             bool numbers = int.TryParse(f[2], out mine) && int.TryParse(f[3], out theirs);
@@ -363,16 +427,22 @@ namespace Pachari.Online
             if (verb == "refused") { if (Stage == TradeStage.Asking) { Reset(); Say(f.Length > 1 ? f[1] : "The trade could not start."); } return; }
             if (f.Length < 2) return;
             string tid = f[1];
+            if ((verb == "offered" || verb == "accepted") && tid != Tid)
+            {
+                // This game died and came back before anyone saw it go: the other one still sits in front of the window.
+                if (session.Trade.PendingId != tid && !IsAside(tid)) SendHost("cancel|" + tid);
+                return;
+            }
             switch (verb)
             {
                 case "asking":
                     if (Stage == TradeStage.Asking && f.Length >= 3 && ulong.TryParse(f[2], out ulong asked) && asked == PartnerId) Tid = tid;
-                    else SendHost("cancel|" + tid); // asked, then changed their mind before the host answered
+                    else if (tid != Tid) SendHost("cancel|" + tid); // asked, then changed their mind before the host answered
                     break;
                 case "asked":
-                    if (f.Length < 3 || !ulong.TryParse(f[2], out ulong from)) return;
-                    if (IsMuted?.Invoke(from) == true) { SendHost("no|" + tid); return; }
-                    if (Stage != TradeStage.None || session.Trade.HasPending || ClosedReason.Length > 0) { SendHost("busy|" + tid); return; }
+                    if (f.Length < 3 || !ulong.TryParse(f[2], out ulong from) || tid == Tid) return;
+                    if (tid == lastTid || IsMuted?.Invoke(from) == true) { SendHost("no|" + tid); return; } // turned down before
+                    if (Stage != TradeStage.None || !session.Trade.HasRoomForTrade || ClosedReason.Length > 0) { SendHost("busy|" + tid); return; }
                     if (session.Raids.IsFighting)
                     {
                         // Nothing opens over a raid: just a line, and the other player is told why.
@@ -380,21 +450,25 @@ namespace Pachari.Online
                         Say($"{NameOf(from)} would like to trade with you after the fight.");
                         return;
                     }
+                    session.Trade.SetAside(); // before anything here could give its goods back
                     Stage = TradeStage.Asked; Tid = tid; PartnerId = from; PartnerName = NameOf(from); askAge = 0f;
                     Say($"{PartnerName} wants to trade with you.");
                     Changed?.Invoke();
                     break;
                 case "started":
+                    if (tid == Tid && Stage == TradeStage.Open) return;
                     if (tid != Tid || (Stage != TradeStage.Asking && Stage != TradeStage.Asked)) { SendHost("cancel|" + tid); return; }
                     Stage = TradeStage.Open;
                     Mine = new TradeOffer(); Theirs = new TradeOffer(); myRev = theirRev = acceptance = 0;
                     MyAccepted = TheirAccepted = TheirOfferBad = false;
+                    lastWord = MyOffer;
+                    lastWordAge = 0f;
                     Changed?.Invoke();
                     break;
                 case "offered": ClientOffered(f); break;
                 case "open": if (IsMyAcceptance(f)) OpenAgain(); break;
-                case "accepted": if (tid == Tid && Stage == TradeStage.Open) { TheirAccepted = true; Changed?.Invoke(); } break;
-                case "unaccepted": if (tid == Tid && Stage == TradeStage.Open) { TheirAccepted = false; Changed?.Invoke(); } break;
+                case "accepted": if (Stage == TradeStage.Open && !TheirAccepted) { TheirAccepted = true; Changed?.Invoke(); } break;
+                case "unaccepted": if (tid == Tid && Stage == TradeStage.Open && TheirAccepted) { TheirAccepted = false; Changed?.Invoke(); } break;
                 case "stale": if (IsMyAcceptance(f)) { OpenAgain(); Say("The offer changed. Have another look."); } break;
                 case "commit": if (tid == Tid && Stage == TradeStage.Open && MyAccepted) Finish(); break;
                 case "ended": if (tid == Tid && Stage != TradeStage.None) { Reset(); Say(f.Length > 2 ? f[2] : "The trade ended."); } break;
@@ -411,8 +485,7 @@ namespace Pachari.Online
             Theirs = TheirOfferBad ? new TradeOffer() : offer;
             TheirAccepted = false;
             // Anything I accepted was for the offer that has just gone.
-            if (MyAccepted) { MyAccepted = false; ReleaseFee(); }
-            Changed?.Invoke();
+            if (MyAccepted) OpenAgain(); else Changed?.Invoke();
         }
 
         // open|tid|number, stale|tid|number: only about the acceptance that stands now.
@@ -422,6 +495,7 @@ namespace Pachari.Online
         private void OpenAgain()
         {
             MyAccepted = false;
+            lastWord = MyOffer;
             ReleaseFee();
             Changed?.Invoke();
         }
@@ -449,10 +523,12 @@ namespace Pachari.Online
         {
             if (giveBack && session != null) session.Trade.ReturnAll();
             Stage = TradeStage.None;
+            if (Tid.Length > 0) lastTid = Tid;
             Tid = ""; PartnerId = 0; PartnerName = "";
             Mine = new TradeOffer(); Theirs = new TradeOffer();
             MyAccepted = TheirAccepted = TheirOfferBad = false;
             Fee = 0; myRev = theirRev = acceptance = 0; askAge = 0f;
+            lastWord = "";
             Changed?.Invoke();
         }
 
@@ -508,6 +584,13 @@ namespace Pachari.Online
             clock += deltaSeconds;
             takeBackAge += deltaSeconds;
             TickPending(deltaSeconds);
+            TickAside(deltaSeconds);
+            if (lastWord.Length > 0 && (lastWordAge += deltaSeconds) >= SayAgainSeconds && InCamp)
+            {
+                lastWordAge = 0f;
+                SendHost(lastWord);
+                Pump();
+            }
             if (Stage != TradeStage.Asking && Stage != TradeStage.Asked) return;
             askAge += deltaSeconds;
             if (askAge >= AskSeconds) Cancel();
@@ -518,6 +601,52 @@ namespace Pachari.Online
         private const float PendingAskSeconds = 10f;
         private float pendingAge = PendingAskSeconds;
 
+        private bool IsAside(string tid)
+        {
+            foreach (var held in session.Trade.Aside) if (held.id == tid) return true;
+            return false;
+        }
+
+        // The same for trades that were set aside for newer ones. These are settled at any time, also during another trade.
+        private float asideAge = PendingAskSeconds;
+        private void TickAside(float deltaSeconds)
+        {
+            if (session == null || session.Trade.Aside.Count == 0) return;
+            asideAge += deltaSeconds;
+            bool ask = asideAge >= PendingAskSeconds;
+            if (ask) asideAge = 0f;
+            foreach (var held in new List<HeldTrade>(session.Trade.Aside))
+            {
+                if (session.Trade.DecidedHere(held.id) && !hub.ContainsKey(held.id) && session.Trade.OutcomeOf(held.id) is var own && own != TradeOutcome.Unknown)
+                {
+                    ResolveAside(held, own == TradeOutcome.Finished);
+                    continue;
+                }
+                if (held.wait.Tick(deltaSeconds, Now())) Changed?.Invoke();
+                if (held.wait.IsOver)
+                {
+                    session.Trade.ResolveAside(held.id, false);
+                    Say(NeverSaid(held.hostName));
+                    SaveRequested?.Invoke();
+                    Changed?.Invoke();
+                }
+                else if (ask && InCamp && ClosedReason.Length == 0 && ulong.TryParse(held.host, out ulong id) && id != LocalId && IsMember(id))
+                    lobby.SendTo(id, Prefix + "status|" + held.id);
+            }
+        }
+
+        private void ResolveAside(HeldTrade held, bool happened)
+        {
+            if (!session.Trade.ResolveAside(held.id, happened)) return;
+            string with = string.IsNullOrEmpty(held.partner) ? "An earlier trade" : $"Your earlier trade with {held.partner}";
+            Say(happened ? with + " did finish. You have what you were given." : with + " did not finish. Your things are back in your bank.");
+            if (happened) Completed?.Invoke(); else SaveRequested?.Invoke();
+            Changed?.Invoke();
+        }
+
+        private static string NeverSaid(string host) =>
+            $"{(string.IsNullOrEmpty(host) ? "The host" : host)} never said how your trade ended, so your things are back in your bank.";
+
         private void TickPending(float deltaSeconds)
         {
             if (session == null || Stage != TradeStage.None || !session.Trade.HasPending || SettleOwn()) return;
@@ -526,7 +655,7 @@ namespace Pachari.Online
             {
                 string host = session.Trade.PendingHostName;
                 session.Trade.ResolvePending(false);
-                Say($"{(host.Length > 0 ? host : "The host")} never said how your trade ended, so your things are back in your bank.");
+                Say(NeverSaid(host));
                 SaveRequested?.Invoke();
                 Changed?.Invoke();
                 return;
@@ -551,18 +680,31 @@ namespace Pachari.Online
         {
             get
             {
-                if (session == null || Stage != TradeStage.None || !session.Trade.HasPending) return "";
+                if (session == null) return "";
                 var vault = session.Trade;
-                var held = new List<string>();
-                foreach (var pair in vault.OfferedItems) held.Add($"{pair.Value:N0} {database?.FindItem(pair.Key)?.DisplayName ?? pair.Key}");
-                if (vault.OfferedGold + vault.FeeGold > 0) held.Add($"{vault.OfferedGold + vault.FeeGold:N0} gold");
-                string host = vault.PendingHostName.Length > 0 ? vault.PendingHostName : "the host";
-                string partner = vault.PendingPartner.Length > 0 ? " with " + vault.PendingPartner : "";
-                int days = vault.PendingWait.DaysLeft;
-                return $"Held from your trade{partner}: {(held.Count == 0 ? "nothing of yours" : string.Join(", ", held))}. " +
-                    $"It was cut off, and only {host} knows if it finished. Meet {host} in a camp again, on the profile they had then, to settle it. " +
-                    $"Otherwise your things come back after {days} more day{(days == 1 ? "" : "s")} of play. You cannot trade until then.";
+                var lines = new List<string>();
+                if (Stage == TradeStage.None && vault.HasPending)
+                    lines.Add(HeldLine(vault.OfferedItems, vault.OfferedGold + vault.FeeGold, vault.PendingHostName, vault.PendingPartner, vault.PendingWait.DaysLeft));
+                foreach (var h in vault.Aside)
+                {
+                    var items = new Dictionary<string, long>();
+                    foreach (var item in h.items) items[item.id] = item.count;
+                    lines.Add(HeldLine(items, h.gold + h.fee, h.hostName, h.partner, h.wait.DaysLeft));
+                }
+                if (Stage == TradeStage.None && !vault.HasRoomForTrade) lines.Add("Too many of your trades were cut off. You cannot start another one until one of them is settled.");
+                return string.Join("\n", lines);
             }
+        }
+
+        private string HeldLine(IReadOnlyDictionary<string, long> items, long gold, string host, string partner, int days)
+        {
+            var held = new List<string>();
+            foreach (var pair in items) held.Add($"{pair.Value:N0} {database?.FindItem(pair.Key)?.DisplayName ?? pair.Key}");
+            if (gold > 0) held.Add($"{gold:N0} gold");
+            if (string.IsNullOrEmpty(host)) host = "the host";
+            return $"Held from your trade{(string.IsNullOrEmpty(partner) ? "" : " with " + partner)}: {(held.Count == 0 ? "nothing of yours" : string.Join(", ", held))}. " +
+                $"It was cut off, and only {host} knows if it finished. Meet {host} in a camp again, on the profile they had then, to settle it. " +
+                $"Otherwise your things come back after {days} more day{(days == 1 ? "" : "s")} of play.";
         }
 
         /// <summary>Asks the player who decided the held trade (not necessarily the host now) how it ended, once they are in the camp.</summary>
@@ -595,7 +737,21 @@ namespace Pachari.Online
         private void Settled(ulong from, string text)
         {
             var f = text.Split('|');
-            if (f.Length < 2 || session == null || !session.Trade.HasPending || session.Trade.PendingId != f[0]) return;
+            if (f.Length < 2 || session == null) return;
+            foreach (var held in session.Trade.Aside)
+                if (held.id == f[0])
+                {
+                    if (from.ToString() == held.host && (f[1] == "1" || f[1] == "0")) ResolveAside(held, f[1] == "1");
+                    return;
+                }
+            if (!session.Trade.HasPending && Stage == TradeStage.Open && Tid == f[0] && from == HostId && f[1] != "1")
+            {
+                // Over, and the word of it got lost. Nothing was accepted here, so everything goes back.
+                Reset();
+                Say("The trade is off. Your things are back in your bank.");
+                return;
+            }
+            if (!session.Trade.HasPending || session.Trade.PendingId != f[0]) return;
             if (from.ToString() != session.Trade.PendingHost || (f[1] != "1" && f[1] != "0")) return; // only the one who decided it, and only if they know
             bool happened = f[1] == "1";
             if (Stage == TradeStage.None) Resolve(f[0], happened);
@@ -618,10 +774,10 @@ namespace Pachari.Online
         /// <summary>Asks a campmate to trade.</summary>
         public bool Ask(ulong partnerId)
         {
-            if (!CanTrade || !IsMember(partnerId) || partnerId == LocalId) return false;
+            if (!CanTrade || !IsMember(partnerId) || partnerId == LocalId || !session.Trade.SetAside()) return false;
             Stage = TradeStage.Asking; PartnerId = partnerId; PartnerName = NameOf(partnerId); Tid = ""; askAge = 0f;
             Changed?.Invoke();
-            SendHost("ask|" + partnerId);
+            Tell("ask|" + partnerId);
             Pump();
             return true;
         }
@@ -630,7 +786,7 @@ namespace Pachari.Online
         public void Reply(bool yes)
         {
             if (Stage != TradeStage.Asked) return;
-            SendHost((yes ? "yes|" : "no|") + Tid);
+            if (yes) Tell("yes|" + Tid); else SendHost("no|" + Tid);
             if (!yes) Reset();
             Pump();
         }
@@ -677,7 +833,7 @@ namespace Pachari.Online
             myRev++;
             TheirAccepted = false;
             Changed?.Invoke();
-            SendHost($"offer|{Tid}|{myRev}|{Mine}");
+            Tell(MyOffer);
             Pump();
         }
 
@@ -718,7 +874,7 @@ namespace Pachari.Online
                 return false;
             }
             Changed?.Invoke();
-            SendHost($"accept|{Tid}|{myRev}|{theirRev}|{acceptance}");
+            Tell($"accept|{Tid}|{myRev}|{theirRev}|{acceptance}");
             Pump();
             return true;
         }
@@ -728,7 +884,7 @@ namespace Pachari.Online
         {
             if (Stage != TradeStage.Open || !MyAccepted || takeBackAge < TakeBackAgainSeconds) return;
             takeBackAge = 0f;
-            SendHost($"unaccept|{Tid}|{acceptance}");
+            Tell($"unaccept|{Tid}|{acceptance}");
             Pump();
         }
 
@@ -748,7 +904,7 @@ namespace Pachari.Online
                     Reset();
                     break;
                 case TradeStage.Open:
-                    SendHost("cancel|" + Tid);
+                    Tell("cancel|" + Tid);
                     if (!MyAccepted) { Reset(); Say("You cancelled the trade. Your things are back in your bank."); }
                     break;
             }

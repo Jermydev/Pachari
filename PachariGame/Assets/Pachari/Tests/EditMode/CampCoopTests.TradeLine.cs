@@ -81,6 +81,57 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TwoWhoAskEachOtherInTheSameMomentGetTheirTrade([Values(1, 2, 9)] int host)
+        {
+            var net = new Net();
+            if (host == 9) JoinTrader(net, 9);
+            Trader a = JoinTrader(net, host == 2 ? 2ul : 1ul), b = JoinTrader(net, host == 2 ? 1ul : 2ul);
+            net.Slow = true;
+            Assert.IsTrue(a.Sync.Ask(b.Id) && b.Sync.Ask(a.Id));
+            net.Deliver();
+            Assert.AreEqual((TradeStage.Open, TradeStage.Open, b.Id, a.Id), (a.Sync.Stage, b.Sync.Stage, a.Sync.PartnerId, b.Sync.PartnerId));
+        }
+
+        /// <summary>While both stay in the camp, any one message of a trade may be swallowed by the line: the trade still finishes, once.</summary>
+        [Test]
+        public void AnyOneLostMessageIsMadeUpFor([Values(1, 9)] int host, [Range(0, 16)] int lost)
+        {
+            var net = new Net();
+            Trader third = host == 9 ? JoinTrader(net, 9) : null, a = JoinTrader(net, 1), b = JoinTrader(net, 2);
+            var all = new[] { third, a, b }.Where(t => t != null).ToArray();
+            net.Slow = true;
+            int sent = 0;
+            void Pass(float seconds)
+            {
+                for (float t = 0; t < seconds; t += 1)
+                {
+                    foreach (var p in all) p.Sync.Tick(1);
+                    while (net.Mail.Count > 0)
+                    {
+                        var (from, to, text) = net.Mail.Dequeue();
+                        if (!text.StartsWith("trade:") || sent++ != lost) net.Order.First(o => o.Id == to).Receive(from, text);
+                    }
+                }
+            }
+            a.Sync.Ask(2);
+            Pass(20);
+            Assert.AreEqual(TradeStage.Asked, b.Sync.Stage);
+            b.Sync.Reply(true);
+            Pass(20);
+            Assert.AreEqual((TradeStage.Open, TradeStage.Open), (a.Sync.Stage, b.Sync.Stage));
+            Assert.IsTrue(a.Sync.SetItem(Bar, 10) && b.Sync.SetItem(Coal, 30));
+            Pass(20);
+            Assert.AreEqual((30L, 10L), (a.Sync.Theirs.Items[Coal], b.Sync.Theirs.Items[Bar]));
+            Assert.IsTrue(a.Sync.Accept(), a.LastNote);
+            Pass(20);
+            Assert.IsTrue(b.Sync.TheirAccepted);
+            Assert.IsTrue(b.Sync.Accept(), b.LastNote);
+            Pass(20);
+            foreach (var p in all) Assert.AreEqual((TradeStage.None, false), (p.Sync.Stage, p.Session.Trade.HasPending));
+            Assert.AreEqual((90L, 130L, 110L, 70L), (a.Session.Inventory.Count(Bar), a.Session.Inventory.Count(Coal), b.Session.Inventory.Count(Bar), b.Session.Inventory.Count(Coal)));
+        }
+
+        [Test]
         public void ARequestNobodyAnswersMakesWayForTheNext()
         {
             var (net, asked, first, second) = TwoAsk(9);

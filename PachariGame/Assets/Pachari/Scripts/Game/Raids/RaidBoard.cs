@@ -66,7 +66,7 @@ namespace Pachari.Game
         public List<RaidGiftLine> gifts = new();
     }
 
-    /// <summary>In the host's profile: the last answer to each giver, so the same gift asked again is never taken twice.</summary>
+    /// <summary>In the host's profile: the last answers to givers, so the same gift asked again is never taken twice.</summary>
     [Serializable]
     public sealed class RaidAnsweredGift
     {

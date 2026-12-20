@@ -243,7 +243,8 @@ namespace Pachari.UI
             {
                 var item = database.FindItem(gift.item);
                 RequestRow(list, item, $"{gift.count:N0} {item?.DisplayName ?? gift.item} for {gift.name}", out var note);
-                note.text = requestLink?.IsWaiting(gift) != false ? $"They get it when you play together again. If not, it comes back to you after {gift.wait.DaysLeft} more days of play." : "It arrives in a moment.";
+                note.text = requestLink?.IsWaiting(gift) == false ? "It arrives in a moment."
+                    : "They get it when you play together again." + (gift.sure ? "" : $" If not, it comes back to you after {gift.wait.DaysLeft} more days of play.");
             }
         }
 
