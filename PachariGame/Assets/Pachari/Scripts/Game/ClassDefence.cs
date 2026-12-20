@@ -63,9 +63,9 @@ namespace Pachari.Game
 
         public static string Explain(string style) => style switch
         {
-            "ranged" => "Evasion is your chance to dodge a hit. You lose nothing and your next shot comes sooner. Leather armour gives it.",
+            "ranged" => "Evasion is your chance to dodge a hit. You lose nothing and your next shot comes sooner. Leather armor gives it.",
             "magic" => "The magic barrier takes the first damage of every fight and is full again for the next enemy. In a long fight it comes back slowly. Robes give it, and a spell book adds to it.",
-            _ => "Block is your chance to stop a whole hit. Metal armour and a shield give it."
+            _ => "Block is your chance to stop a whole hit. Metal armor and a shield give it."
         };
 
         // A quarter each in whole percents; what is left over goes to the chest, the legs and the helmet, in this order.

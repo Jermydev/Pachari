@@ -138,7 +138,7 @@ namespace Pachari.Game
             ["herbalism"] = new[] { Faster("Nimble Fingers"), Twice("Full Baskets"), Third("Forager's Eye", UpgradeKind.RareFinds, 15, 15, 20, 10) },
             ["hunting"] = new[] { Faster("Fresh Tracks"), Twice("Second Catch"), Third("Careful Skinning", UpgradeKind.Spare, 5, 5, 5, 3) },
             ["farming"] = new[] { Faster("Rich Soil"), Twice("Lucky Harvest"), Third("Wider Beds", UpgradeKind.Yield, 5, 5, 5, 3) },
-            ["smithing"] = new[] { Faster("Hotter Forge"), Twice("Twin Moulds"), Saver("Scrap Bin") },
+            ["smithing"] = new[] { Faster("Hotter Forge"), Twice("Twin Molds"), Saver("Scrap Bin") },
             ["woodworking"] = new[] { Faster("Sharp Chisels"), Twice("Twin Cuts"), Saver("Offcut Box") },
             ["cooking"] = new[] { Faster("Steady Flame"), Twice("Second Helping"), Saver("Tidy Pantry") },
             ["alchemy"] = new[] { Faster("Quick Stirring"), Twice("Second Flask"), Saver("Careful Measures") },

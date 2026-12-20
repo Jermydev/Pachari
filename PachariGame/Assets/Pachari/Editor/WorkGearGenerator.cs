@@ -82,7 +82,7 @@ namespace Pachari.Editor
 
         private static readonly (string id, string name, int value, string description, (string id, float chance, int least, int most)[] loot)[] Finds =
         {
-            ("dusty_geode", "Dusty Geode", 10, "A round grey stone that rattles. Crack it open.", new[]
+            ("dusty_geode", "Dusty Geode", 10, "A round gray stone that rattles. Crack it open.", new[]
                 { ("uncut_jade", 30f, 1, 3), ("uncut_amethyst", 16f, 1, 1), ("quartz", 14f, 2, 5), ("iron_ore", 14f, 3, 6), ("coal", 12f, 4, 8), ("carrot_seed", 8f, 2, 4), ("uncut_topaz", 6f, 1, 1) }),
             ("crystal_geode", "Crystal Geode", 30, "Light comes out of the cracks. So might something else.", new[]
                 { ("uncut_amethyst", 24f, 1, 3), ("uncut_topaz", 20f, 1, 2), ("uncut_sapphire", 16f, 1, 1), ("silver_ore", 12f, 3, 6), ("obsidian", 10f, 3, 6), ("corn_seed", 10f, 2, 4), ("uncut_emerald", 8f, 1, 1) }),

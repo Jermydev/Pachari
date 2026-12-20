@@ -51,7 +51,7 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<Building> Buildings = new[]
         {
-            new Building("inn", "Inn", "Food, beds and news for travellers: the heart of the town.", 1),
+            new Building("inn", "Inn", "Food, beds and news for travelers: the heart of the town.", 1),
             new Building("town_hall", "Town Hall", "Where the town is run: its records, its laws and its council.", 0),
             new Building("library", "Library", "Old books, maps and records, kept for anyone who can read them.", 0, "Research and the item library work from the Library / Research button above."),
             new Building("blacksmith", "Blacksmith", "A forge and an anvil for tools, nails, horseshoes and arms.", 0),

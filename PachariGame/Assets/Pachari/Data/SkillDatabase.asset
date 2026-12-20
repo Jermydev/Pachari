@@ -2086,7 +2086,7 @@ MonoBehaviour:
   - id: obsidian_citadel
     displayName: Obsidian Citadel
     requiredLevel: 60
-    description: Black stone halls shelter heavily armoured golems, guards and dusk wraiths.
+    description: Black stone halls shelter heavily armored golems, guards and dusk wraiths.
     enemies:
     - id: obsidian_golem
       displayName: Obsidian Golem

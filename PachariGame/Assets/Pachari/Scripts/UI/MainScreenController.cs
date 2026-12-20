@@ -79,7 +79,7 @@ namespace Pachari.UI
         private VisualElement bankRow;
         private Label bankRowCount;
         private VisualElement questRow, shopRow, questView, shopView, questList, shopList, shopCategories;
-        private Label questRowCount, shopGold, shopStatus, questActBanner, questBoardStatus, questCountLabel;
+        private Label questRowCount, shopStatus, questActBanner, questBoardStatus, questCountLabel;
         private Button questActiveButton, questAllButton, questCompletedButton;
         private QuestJournalView questViewMode = QuestJournalView.Active;
         private Button shopMerchantButton, merchantToastOpen, merchantToastClose, merchantClose, debugSpawnMerchantButton, debugAddGoldButton;
@@ -332,7 +332,6 @@ namespace Pachari.UI
             shopView = root.Q("shop-view");
             shopList = root.Q("shop-list");
             shopCategories = root.Q("shop-categories");
-            shopGold = root.Q<Label>("shop-gold");
             shopStatus = root.Q<Label>("shop-status");
             shopMerchantButton = root.Q<Button>("shop-merchant-button");
             merchantToast = root.Q("merchant-toast");
@@ -353,6 +352,7 @@ namespace Pachari.UI
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
+            SetupNowBar();
             BuildEquipmentTooltip(root);
             SetupFeel(root);
             skillDetail = root.Q("skill-detail");
@@ -519,6 +519,7 @@ namespace Pachari.UI
             TickMusic();
             TickHelp();
             TickSmallWindow();
+            TickNowBar();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
@@ -555,6 +556,9 @@ namespace Pachari.UI
             {
                 questsDirty = false;
                 RefreshQuestNavigation();
+                string boardState = $"{currentSession.Quests.ActiveCount} {currentSession.Quests.GetReadyToClaim().Count()} {currentSession.Bounties.ReadyCount}";
+                if (boardState != whatNextBoard) QueueWhatNext();
+                whatNextBoard = boardState;
                 if (questView != null && questView.style.display == DisplayStyle.Flex) RefreshQuestView();
             }
             if (runner != null)
@@ -701,7 +705,7 @@ namespace Pachari.UI
         private void OnSessionStarted(GameSession session, OfflineReport report)
         {
             Bind(session);
-            if (report != null && (report.TimeAway >= TimeSpan.FromMinutes(1) || session.LoadNotes.Count > 0))
+            if (report != null && (IsWorthTelling(report) || session.LoadNotes.Count > 0))
                 ShowWelcome(session, report);
         }
 
@@ -976,7 +980,7 @@ namespace Pachari.UI
             text.Add(campTags);
             row.Add(text);
 
-            row.RegisterCallback<ClickEvent>(_ => Select(skill));
+            row.RegisterCallback<ClickEvent>(_ => { Select(skill); HideSkillHoverTooltip(skill); }); // the box would lie over the first card
 
             rows[skill.Id] = new SkillRow { Skill = skill, Root = row, Name = name, Level = level, BarFill = fill, Percent = percent, CampTags = campTags };
             RefreshRow(skill);
@@ -1459,9 +1463,10 @@ namespace Pachari.UI
                     preview.AddToClassList("action-card");
                     preview.AddToClassList("action-card--mystery");
                     GatherLandscape(preview, milestone.First(), true);
-                    var caption = new Label($"Undiscovered  ·  Lv {milestone.Key}");
+                    var caption = new Label("Undiscovered");
                     caption.AddToClassList("action-card__name");
                     preview.Add(caption);
+                    preview.Add(Words($"Unlocks at {selected.DisplayName} level {milestone.Key}", "action-card__mystery-level"));
                     actionList.Add(preview);
                 }
                 return true;
@@ -1711,12 +1716,12 @@ namespace Pachari.UI
         private void OnBankFull(SkillAction action)
         {
             string item = action.Item != null ? action.Item.DisplayName : action.DisplayName;
-            ShowNotice($"Bank full: no free slot for {item}");
+            StoppedBecause($"Bank full: no free slot for {item}");
         }
         private void OnMaterialsMissing(SkillAction action)
         {
             string locked = runner.LockedMaterial(action);
-            ShowNotice(locked != null ? TradeRules.LockedMessage(locked) : $"Out of materials for {action.DisplayName}");
+            StoppedBecause(locked != null ? TradeRules.LockedMessage(locked) : $"Out of materials for {action.DisplayName}");
         }
         private void OnToolMissing(SkillAction action) => ShowNotice($"{action.DisplayName} needs {ToolNeeded(action)} in the Tool slot");
         private void OnToolSwapped(SkillAction action) => ShowNotice($"Rod swapped: stopped fishing at {action.DisplayName}. Start again to fish with the new rod.");
@@ -1875,7 +1880,6 @@ namespace Pachari.UI
         private void OnGoldChanged(long amount)
         {
             RefreshGold();
-            if (shopGold != null) shopGold.text = amount.ToString("N0");
             RefreshGoldShopIfNeeded();
             if (merchantModal?.style.display == DisplayStyle.Flex) RefreshMerchantView();
         }

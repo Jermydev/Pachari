@@ -193,7 +193,7 @@ namespace Pachari.UI
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }
-            if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Action time", $"−{item.ActionSpeedBonusPercent}%");
+            if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Faster by", $"{item.ActionSpeedBonusPercent}%");
             if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
@@ -230,7 +230,7 @@ namespace Pachari.UI
                 string buffSkill = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
                 string parts = item.SkillBuffXpPercent > 0 ? $"+{item.SkillBuffXpPercent}% XP" : "";
                 if (item.SkillBuffActionSpeedPercent > 0)
-                    parts += (parts.Length > 0 ? " · " : "") + $"−{item.SkillBuffActionSpeedPercent}% time";
+                    parts += (parts.Length > 0 ? " · " : "") + $"{item.SkillBuffActionSpeedPercent}% faster";
                 AddEquipmentTooltipStat($"{buffSkill} buff", $"{parts} · {item.SkillBuffDurationSeconds / 60} min");
             }
             var dungeon = database?.DungeonForChest(item.Id);
@@ -317,12 +317,11 @@ namespace Pachari.UI
             else if (item.IsCrossbow)
                 lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)
-                lines.Add($"Equipment: wear it in any skill's {SlotName(item.EquipmentSlot)} slot.");
+                lines.Add($"{WornAs(item)} to wear in any skill.");
             else if (item.IsEquipment && item.ToolTier > 0)
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
-                lines.Add(item.EquipmentSkillId == "combat" ? $"Equipment: wear it in the {(ItemDefinition.IsRingSlot(item.EquipmentSlot) ? "Ring" : SlotName(item.EquipmentSlot))} slot on a combat page."
-                    : $"Equipment: wear it in {skill}'s {SlotName(item.EquipmentSlot)} slot.");
+                lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {skill}.");
             if (item.HealingAmount > 0) lines.Add($"Food: eaten in combat, heals {item.HealingAmount} HP.");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for a {database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId} boost.");
@@ -330,11 +329,15 @@ namespace Pachari.UI
             bool isMaterial = database != null && database.Skills.Where(s => s != null).Any(s =>
                 s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
-            if (isMaterial) lines.Add("Material: used in the skills listed under Used in.");
-            else if (!item.IsChest && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
+            if (!isMaterial && !item.IsChest && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
                 lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {item.BaseValue:N0} gold." : "A keepsake: it has no use yet.");
             return string.Join("\n", lines);
         }
+
+        // "Helmet", "Ring", "Sword" for a fighter's tool, "Tool" for everyone else's.
+        private static string WornAs(ItemDefinition item) =>
+            ItemDefinition.IsRingSlot(item.EquipmentSlot) ? "Ring"
+            : item.EquipmentSlot == EquipmentSlot.Tool && RaidFighter.Styles.Contains(item.EquipmentSkillId) ? "Weapon" : PickerSlotName(item.EquipmentSlot);
 
         // "Open in bank" sits on its own line above a chest's finds.
         private void MarkLastTooltipStatFullWidth()
@@ -504,7 +507,7 @@ namespace Pachari.UI
             bool recipePanelShown = craftingPanels != null && craftingPanels.resolvedStyle.display != DisplayStyle.None;
             equipmentDrawer.style.right = recipePanelShown ? 330 : 0;
             if (open) equipmentDrawer.BringToFront();   // draw over the skill header and action cards
-            equipmentToggle.text = open ? "Hide Equipment" : "Equipment";
+            equipmentToggle.text = open ? "Hide" : "Equipment";
         }
 
         private void BuildEquipment()
@@ -556,7 +559,7 @@ namespace Pachari.UI
             equipmentList.Add(equipmentInfo);
         }
 
-        private const string EquipmentHint = "Hover a slot for details · click to choose gear from your bank";
+        private const string EquipmentHint = "Click a slot to choose gear from your bank.";
 
         private void OpenSkillEquipmentPicker(EquipmentSlot slot)
         {
@@ -565,7 +568,6 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             skillEquipmentPickerSlot = slot;
             skillEquipmentTitle.text = $"{selected.DisplayName} {PickerSlotName(slot)}";
-            skillEquipmentCaption.text = "Only compatible items in your bank are shown. Gear above your level is locked.";
             if (skillEquipmentSearch != null) skillEquipmentSearch.value = string.Empty;
             skillEquipmentModal.style.display = DisplayStyle.Flex;
             skillEquipmentModal.BringToFront();
@@ -598,8 +600,8 @@ namespace Pachari.UI
             string equippedNow = equipment?.GetItemId(selected.Id, slot);
             var worn = !string.IsNullOrEmpty(equippedNow) ? database.FindItem(equippedNow) : null;
             skillEquipmentCaption.text = worn != null
-                ? $"Wearing {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes. Gear above your level is locked."
-                : "Nothing worn in this slot. Each choice shows what you gain. Gear above your level is locked.";
+                ? $"You wear {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes."
+                : "You wear nothing here. Click a piece to put it on.";
             if (candidates.Count == 0)
             {
                 var none = new Label(EquipmentCompare.EmptyText(PickerSlotName(slot), false, null));
@@ -623,11 +625,10 @@ namespace Pachari.UI
                 var name = new Label(item.DisplayName);
                 name.AddToClassList("skill-equipment-choice__name");
                 GearLook.Mark(choice, item);
-                string requirement = item.GearRarity != GearRarity.None && item.RequiredSkillLevel <= 1 ? item.Rarity
-                    : item.RequiredSkillLevel > level
-                    ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
-                    : $"Requires level {item.RequiredSkillLevel}";
-                var info = new Label($"{requirement} · {BonusText(item)}");
+                // The level is only worth a word while it is missing.
+                string requirement = item.RequiredSkillLevel > level ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel} · "
+                    : item.GearRarity != GearRarity.None ? item.Rarity + " · " : "";
+                var info = new Label(requirement + BonusText(item));
                 info.AddToClassList("skill-equipment-choice__info");
                 var change = new Label(item == worn ? "Worn now" : GearLook.Difference(worn, item));
                 change.AddToClassList("skill-equipment-choice__change");
@@ -735,7 +736,11 @@ namespace Pachari.UI
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
             int yield = equipment.YieldBonusPercent(selected.Id, database);
             RefreshWornSets();
-            equipmentBonuses.text = xp + speed + yield == 0 ? "No bonuses yet · gear is unique to each skill, rings fit any" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
+            var worn = new List<string>();
+            if (xp > 0) worn.Add($"+{xp}% XP");
+            if (speed > 0) worn.Add($"{speed}% faster");
+            if (yield > 0) worn.Add($"+{yield}% yield");
+            equipmentBonuses.text = worn.Count == 0 ? $"Only for {selected.DisplayName}. Rings fit every skill." : $"Your gear gives  {string.Join("  ·  ", worn)}";
         }
 
         private void OnEquipmentChanged(string skillId)
@@ -753,19 +758,21 @@ namespace Pachari.UI
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {
-            EquipmentSlot.Tool => "Weapon / Tool", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
+            EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
             _ => slot.ToString(),
         };
-        private static string PickerSlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Tool" : SlotName(slot);
+        private static string PickerSlotName(EquipmentSlot slot) => ItemDefinition.IsRingSlot(slot) ? "Ring" : SlotName(slot);
         private static string BonusText(ItemDefinition item)
         {
             if (item.IsBait) return item.BaitEffectText;
             if (item.GearRarity != GearRarity.None) return GearLook.Effects(item);
-            string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
-            if (item.CombatPower > 0) bonuses += $" · +{item.CombatPower} combat power";
-            if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} defence";
-            if (ClassDefence.TextOf(item) is { Length: > 0 } own) bonuses += $" · {own}";
-            return bonuses;
+            // Only what the piece really gives, in the words used everywhere else.
+            var gives = new List<string>();
+            if (GearLook.Effects(item) is { Length: > 0 } effects) gives.Add(effects);
+            if (item.CombatPower > 0) gives.Add($"+{item.CombatPower} combat power");
+            if (item.CombatGuard > 0) gives.Add($"+{item.CombatGuard} defence");
+            if (ClassDefence.TextOf(item) is { Length: > 0 } own) gives.Add(own);
+            return gives.Count == 0 ? "no bonus" : string.Join(" · ", gives);
         }
     }
 }

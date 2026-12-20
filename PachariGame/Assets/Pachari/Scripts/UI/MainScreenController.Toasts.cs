@@ -27,8 +27,8 @@ namespace Pachari.UI
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;
             // While a skill is being worked on desktop, its outputs are listed in the bottom bar
-            // (with the bank total) instead of popping up over the scene.
-            if (!phoneLayout && forecastSkillId != null && forecastSkillId != "mining" && forecastSkillId != "woodcutting" && IsCurrentActionOutput(itemId)) return;
+            // (with the bank total) instead of popping up over the page. Only the open scenes of mining and woodcutting show both.
+            if (!phoneLayout && forecastSkillId != "mining" && forecastSkillId != "woodcutting" && IsCurrentActionOutput(itemId)) return;
 
             notifications.AddItem(itemId, item.DisplayName, amount, DateTime.Now);
             float now = Time.unscaledTime;

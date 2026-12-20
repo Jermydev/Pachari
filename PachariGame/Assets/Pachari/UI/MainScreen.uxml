@@ -6,6 +6,7 @@
     <Style src="project://database/Assets/Pachari/UI/Party.uss" />
     <Style src="project://database/Assets/Pachari/UI/WoodTheme.uss" />
     <Style src="project://database/Assets/Pachari/UI/Comfort.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Clear.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
@@ -117,7 +118,7 @@
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
                                 <ui:Label text="YOUR ENEMY" class="combat-panel-heading" />
-                                <ui:Label name="combat-stage-enemy-empty" text="Its strengths and weaknesses show here once you choose a fight." class="combat-panel-caption" />
+                                <ui:Label name="combat-stage-enemy-empty" text="" class="combat-panel-caption" />
                                 <ui:VisualElement name="combat-stage-enemy-stats" class="combat-enemy-sheet__stats" />
                                 <ui:Label text="POSSIBLE DROPS" class="combat-enemy-sheet__drop-heading" />
                                 <ui:VisualElement name="combat-stage-enemy-drops" class="combat-enemy-sheet__drops" />
@@ -168,14 +169,14 @@
                                         </ui:VisualElement>
                                     </ui:VisualElement>
                                     <ui:Label name="crafting-selected-status" text="Select a recipe to begin." class="crafting-panel__status" />
-                                    <ui:Label text="INPUT" class="crafting-panel__section" />
+                                    <ui:Label text="USES" class="crafting-panel__section" />
                                     <ui:VisualElement name="crafting-inputs" class="crafting-panel__items" />
-                                    <ui:Label text="OUTPUT" class="crafting-panel__section crafting-panel__output-caption" />
+                                    <ui:Label text="MAKES" class="crafting-panel__section crafting-panel__output-caption" />
                                     <ui:VisualElement name="crafting-outputs" class="crafting-panel__items" />
-                                    <ui:Button name="crafting-create" text="Create" class="button button--primary crafting-panel__create" />
+                                    <ui:Button name="crafting-create" text="Make" class="button button--primary crafting-panel__create" />
                                 </ui:VisualElement>
                                 <ui:VisualElement name="crafting-active-panel" class="crafting-panel crafting-panel--active" style="display: none;">
-                                    <ui:Label text="Creating" class="crafting-panel__heading" />
+                                    <ui:Label text="Being made now" class="crafting-panel__heading" />
                                     <ui:VisualElement class="crafting-panel__item-head">
                                         <ui:Image name="crafting-active-icon" class="crafting-panel__icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                         <ui:VisualElement class="crafting-panel__item-copy">
@@ -183,12 +184,12 @@
                                             <ui:Label name="crafting-active-skill" text="" class="crafting-panel__summary" />
                                         </ui:VisualElement>
                                     </ui:VisualElement>
-                                    <ui:Label name="crafting-active-status" text="Choose a recipe and press Create." class="crafting-panel__status" />
+                                    <ui:Label name="crafting-active-status" text="Choose a recipe and press Make." class="crafting-panel__status" />
                                     <ui:VisualElement class="bar crafting-panel__progress">
                                         <ui:VisualElement name="crafting-progress-fill" class="bar__fill" />
                                     </ui:VisualElement>
                                     <ui:Label name="crafting-progress-time" text="" class="crafting-panel__progress-time" />
-                                    <ui:Button name="crafting-stop" text="Stop crafting" class="button crafting-panel__stop" />
+                                    <ui:Button name="crafting-stop" text="Stop" class="button crafting-panel__stop" />
                                 </ui:VisualElement>
                             </ui:ScrollView>
                         </ui:VisualElement>
@@ -216,7 +217,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="equipment-drawer" class="equipment-drawer">
                     <ui:VisualElement class="equipment-drawer__header">
-                        <ui:Label text="Loadout" class="equipment-drawer__title" />
+                        <ui:Label text="Equipment" class="equipment-drawer__title" />
                         <ui:Button name="equipment-close" text="×" class="equipment-drawer__close" />
                     </ui:VisualElement>
                     <ui:Label name="equipment-bonuses" text="No equipment bonuses" class="equipment__summary" />
@@ -317,7 +318,7 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                                 <ui:Label text="Quest Board" class="detail__name" />
-                                <ui:Label text="Follow the chapters, prepare the settlement, and earn your place beyond the frontier." class="side-view__intro" />
+                                <ui:Label text="Accept a quest, do what it asks, then come back for the reward." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>
@@ -349,15 +350,11 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                             <ui:Label text="Wayfarer's Supply Shop" class="detail__name" />
-                            <ui:Label text="Starter kits give modest bonuses. Each one shows the skill and level it needs." class="side-view__intro" />
+                            <ui:Label text="Pick a skill to see its gear and upgrades." class="side-view__intro" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="shop-wallet">
-                            <ui:Label text="GOLD" class="gold-wallet__caption" />
-                            <ui:Label name="shop-gold" text="0" class="gold-wallet__amount" />
-                        </ui:VisualElement>
+                        <ui:Label name="shop-status" text="" class="side-view__status shop-status" />
                         <ui:Button name="shop-merchant-button" text="Traveling Merchant · View Goods" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
-                    <ui:Label name="shop-status" text="" class="side-view__status" />
                     <ui:Label text="WHAT ARE YOU LOOKING FOR?" class="shop-categories__heading" />
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
                     <ui:ScrollView name="shop-list" class="side-view__list" />
@@ -466,7 +463,7 @@
                 <ui:VisualElement class="encounter-modal__header">
                     <ui:VisualElement>
                         <ui:Label text="CHOOSE A FIGHT" class="encounter-modal__title" />
-                        <ui:Label text="Pick an enemy to fight, or a dungeon with a chest at the end." class="encounter-modal__subtitle" />
+                        <ui:Label text="Pick an area, then an enemy. A dungeon has several fights and a chest at the end." class="encounter-modal__subtitle" />
                     </ui:VisualElement>
                     <ui:Button name="encounter-modal-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>

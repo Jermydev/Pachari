@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ivory_spindle
   displayName: Ivory Spindle
   rarity: Rare
-  description: It spins so evenly that no fibre is left behind.
+  description: It spins so evenly that no fiber is left behind.
   baseValue: 75000
   icon: {fileID: 2800000, guid: 8b7fb1f746790e4479953189d9483b4b, type: 3}
   equipmentSkillId: weaving

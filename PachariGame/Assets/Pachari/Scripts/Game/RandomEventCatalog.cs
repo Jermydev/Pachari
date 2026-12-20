@@ -47,7 +47,7 @@ namespace Pachari.Game
 
         public static readonly RandomEvent[] All =
         {
-            new("lost_traveller", "A lost traveller", "A traveller with a very big hat asks you the way to town.", Any,
+            new("lost_traveller", "A lost traveler", "A traveler with a very big hat asks you the way to town.", Any,
                 Gold("Show them the way", "They thank you and give you {0}."),
                 Xp("Talk about your work", "Explaining it teaches you something too: {0}."),
                 Items("Ask what is in the bag", "It is full of things you can use: {0}.", "It is full of old socks. Nothing for you.")),

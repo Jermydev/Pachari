@@ -283,7 +283,7 @@ dancing_silk_shoes | Dancing Silk Shoes | weaving | boots | rare | xp 3, speed 3
 steps_of_the_moon_spider | Steps of the Moon Spider | weaving | boots | legendary | xp 4, speed 5, double 8 | Eight soft steps, and only two of them are yours.
 silver_thread_shuttle | Silver Thread Shuttle | weaving | tool | crafted | xp 5, speed 3 | Back and forth, and never a knot.
 bone_knitting_needles | Bone Knitting Needles | weaving | tool | found | xp 4, speed 3, double 4 | Click, click, two socks.
-ivory_spindle | Ivory Spindle | weaving | tool | rare | xp 5, speed 4, save 3 | It spins so evenly that no fibre is left behind.
+ivory_spindle | Ivory Spindle | weaving | tool | rare | xp 5, speed 4, save 3 | It spins so evenly that no fiber is left behind.
 spindle_of_fate | Spindle of Fate | weaving | tool | legendary | xp 8, speed 5, again 6, double 10 | Do not prick your finger. You have things to do.
 silver_thread_thimble | Silver Thread Thimble | weaving | accessory | crafted | xp 3, speed 1, yield 4 | Small, shiny, saved many fingers.
 pincushion_bracelet | Pincushion Bracelet | weaving | accessory | found | xp 3, speed 1, yield 3, insight 2 | You learn where the pins are. Quickly.

@@ -100,7 +100,7 @@ namespace Pachari.Game
         }
 
         /// <summary>Where a quest is done, in words and as a page.</summary>
-        private static (string text, SearchEntry link)? Goal(GameSession session, SkillDatabase database, QuestDefinition quest)
+        public static (string text, SearchEntry link)? Goal(GameSession session, SkillDatabase database, QuestDefinition quest)
         {
             switch (quest.Objective)
             {

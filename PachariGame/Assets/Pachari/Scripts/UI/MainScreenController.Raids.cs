@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -86,6 +87,8 @@ namespace Pachari.UI
         private void OnRaidsOpened()
         {
             const string message = "The weekend raids are open until Sunday night";
+            // No news for someone who is far too new to join one.
+            if (RaidFighter.Styles.Max(style => currentSession?.Skills.GetLevel(style) ?? 0) < RaidCatalog.GiantMinimumLevel) return;
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
         }

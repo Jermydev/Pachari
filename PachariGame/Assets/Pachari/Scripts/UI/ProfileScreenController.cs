@@ -156,7 +156,7 @@ namespace Pachari.UI
             card.AddToClassList("slot");
 
             var top = new VisualElement();
-            var label = new Label($"SAVE  /  {slot + 1:00}");
+            var label = new Label($"SAVE {slot + 1}");
             label.AddToClassList("slot__label");
             top.Add(label);
             card.Add(top);
@@ -184,7 +184,7 @@ namespace Pachari.UI
                 int level = TotalLevel(data, out string strongest);
                 AddText(top, $"Total level {level:N0}   ·   {data.gold:N0} gold", "slot__stats");
                 if (strongest != null) AddText(top, strongest, "slot__line");
-                AddText(top, $"Last played {data.LastSavedUtc.ToLocalTime():d MMM yyyy, HH:mm}", "slot__line");
+                AddText(top, $"Last played {data.LastSavedUtc.ToLocalTime().ToString("MMM d, h:mm tt", System.Globalization.CultureInfo.InvariantCulture)}", "slot__line");
                 AddText(top, CurrentActivity(data), "slot__line");
 
                 var play = new Button(() => game.Play(slot)) { text = "Play" };
@@ -207,7 +207,7 @@ namespace Pachari.UI
                 nameField.AddToClassList("slot__field");
                 top.Add(nameField);
 
-                var create = new Button(() => game.CreateProfile(slot, nameField.value)) { text = "New profile" };
+                var create = new Button(() => game.CreateProfile(slot, nameField.value)) { text = "Start a new game" };
                 create.AddToClassList("button");
                 create.AddToClassList("button--primary");
                 buttons.Add(create);
@@ -222,6 +222,7 @@ namespace Pachari.UI
         {
             var delete = new Button { text = "Delete" };
             delete.AddToClassList("button");
+            delete.AddToClassList("slot__delete");
             bool armed = false;
             delete.clicked += () =>
             {
@@ -247,7 +248,7 @@ namespace Pachari.UI
         private string CurrentActivity(SaveData data)
         {
             var action = game.Database != null ? game.Database.FindAction(data.currentActionId) : null;
-            return action == null ? "Idle" : $"{action.Skill.DisplayName}: {action.DisplayName}";
+            return action == null ? "Nothing running" : $"{action.Skill.DisplayName}: {action.DisplayName}";
         }
 
         private int TotalLevel(SaveData data, out string strongest)

@@ -249,7 +249,7 @@ namespace Pachari.Editor
         // Trophy fish: rare catches worth far more than their kin. (id, name, value, hue, description).
         private static readonly (string id, string name, int value, int hue, string description)[] Trophies =
         {
-            ("rainbow_trout", "Rainbow Trout", 120, 300, "A trout with every colour on its scales. A creek angler's pride."),
+            ("rainbow_trout", "Rainbow Trout", 120, 300, "A trout with every color on its scales. A creek angler's pride."),
             ("golden_koi", "Golden Koi", 300, 45, "A koi of pure gold. Said to bring luck to whoever lands it."),
             ("ghost_pike", "Ghost Pike", 450, 190, "A pale, nearly see-through pike. Most anglers think it is a story."),
             ("pearlfish", "Pearlfish", 600, 30, "A silver fish with a pearl-white sheen. Rare and prized at market."),

@@ -1,0 +1,108 @@
+using System.Linq;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The bar at the bottom always says what the character is doing: the running work, the fight, or that nothing runs and
+    /// how to start something. It keeps one height, so nothing on the page moves when work starts or stops.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const float NowLookSeconds = .25f;
+        private const int OneThingNotices = 3; // how often "Mining stopped" is told before the player knows it
+
+        private Label nowText;
+        private Button nowGo;
+        private float nowNextLook;
+        private string nowWork = "", nowWhy = "", nowGoTo = "";
+
+        private void SetupNowBar()
+        {
+            if (resourceChangeBar == null) return;
+            nowText?.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            nowGo?.RemoveFromHierarchy();
+            nowText = Words("", "now-bar__text");
+            resourceChangeBar.Insert(0, nowText);
+            nowGo = new Button(() => { if (database?.Get(nowGoTo) is { } skill) Select(skill); }) { name = "now-go" };
+            nowGo.AddToClassList("button");
+            nowGo.AddToClassList("now-bar__go");
+            resourceChangeBar.Add(nowGo);
+        }
+
+        // Called from Update.
+        private void TickNowBar()
+        {
+            if (nowText == null || currentSession == null || Time.unscaledTime < nowNextLook) return;
+            nowNextLook = Time.unscaledTime + NowLookSeconds;
+            TellSwitch();
+            RefreshNowBar();
+        }
+
+        private void RefreshNowBar()
+        {
+            if (nowText == null || currentSession == null) return;
+            var action = runner?.Current;
+            string text = "", go = "";
+            if (currentSession.Raids.IsFighting) text = "Fighting with your party";
+            else if (currentSession.Tower.IsRunning) text = "Climbing the Endless Tower";
+            else if (combat != null && (combat.IsActive || combat.IsDead))
+            {
+                string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
+                double rate = combat.IsDead ? 0 : combat.EstimatedXpPerHour(combat.ActiveSkillId);
+                text = combat.IsDead ? "You fell in the fight" : $"Fighting {combat.CurrentEnemy?.DisplayName}{place}"
+                    + (rate > 0 ? $"  ·  {FormatForecastRate(rate)} {database.Get(combat.ActiveSkillId)?.DisplayName} XP / hr" : "");
+                go = combat.ActiveSkillId;
+            }
+            else if (action?.Skill != null)
+            {
+                if (!IsShown(resourceChangeRow)) text = $"{action.Skill.DisplayName}  ·  {action.DisplayName}";
+                go = action.Skill.Id;
+            }
+            else
+            {
+                text = (nowWhy.Length > 0 ? nowWhy + ". " : "Nothing is running. ") + HowToStart();
+            }
+            if (IsForecastShown) { text = ""; go = ""; } // the page of the running skill shows its numbers here
+            if (selected != null && selected.Id == go) go = "";
+            if (nowText.text != text) nowText.text = text;
+            SetDisplay(nowText, text.Length > 0);
+            nowText.EnableInClassList("now-bar__text--idle", action == null && go.Length == 0 && combat?.IsActive != true);
+            nowGoTo = go;
+            SetDisplay(nowGo, go.Length > 0);
+            if (go.Length > 0) nowGo.text = $"Go to {database.Get(go)?.DisplayName}";
+        }
+
+        // The next click, for the page that is open.
+        private string HowToStart()
+        {
+            if (selected == null) return "Pick a skill on the left to start.";
+            if (IsCombatSkill(selected.Id)) return "Press Choose a fight to start.";
+            if (IsCraftingSkill(selected)) return "Pick a recipe, then press Make.";
+            return selected.Id == "farming" ? "Crops grow by themselves once you plant them." : "Click what you want to gather to start.";
+        }
+
+        // A new player may not know that starting one thing stops the other: the first few times it is said.
+        private void TellSwitch()
+        {
+            string work = runner?.Current?.Skill?.Id ?? (combat != null && combat.IsActive ? combat.ActiveSkillId : "");
+            if (work == nowWork) return;
+            string before = nowWork;
+            nowWork = work;
+            if (work.Length == 0 || before.Length == 0) { if (work.Length > 0) nowWhy = ""; return; }
+            nowWhy = "";
+            if (Enumerable.Range(1, OneThingNotices).FirstOrDefault(n => !HelpSeen.Has("one-thing-" + n)) is not (> 0 and var time)) return;
+            HelpSeen.Add("one-thing-" + time);
+            ShowNotice($"{database.Get(before)?.DisplayName} stopped. You can do one thing at a time.", listed: false);
+        }
+
+        /// <summary>Why the work stopped, for the bar: it stays there after the short notice is gone.</summary>
+        private void StoppedBecause(string why)
+        {
+            nowWhy = why;
+            ShowNotice(why);
+        }
+    }
+}

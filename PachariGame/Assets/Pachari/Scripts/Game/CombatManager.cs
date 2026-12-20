@@ -108,7 +108,7 @@ namespace Pachari.Game
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
-        public string LastMessage { get; private set; } = "Choose an area and enemy to begin.";
+        public string LastMessage { get; private set; } = "Choose a fight to begin.";
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
@@ -189,7 +189,7 @@ namespace Pachari.Game
         public string Gate(string id)
         {
             string Need(string key, int goal, string action) =>
-                Record(key) >= goal ? "" : $"{action}  {Record(key)}/{goal}";
+                Record(key) >= goal ? "" : goal == 1 ? action : $"Beat {goal} {action}: {Record(key)} done";
             string progressGate = id switch
             {
                 "blight_acres" => Need("goblin_scout", 3, "Goblin Scouts"),
@@ -668,7 +668,7 @@ namespace Pachari.Game
             activeDungeon = null;
             activeArea = null;
             playerAttackTimer = enemyAttackTimer = enemyRespawnRemaining = 0;
-            LastMessage = "Respawned. Choose an encounter when ready.";
+            LastMessage = "You are back on your feet. Choose a fight when you are ready.";
             Changed?.Invoke();
         }
 

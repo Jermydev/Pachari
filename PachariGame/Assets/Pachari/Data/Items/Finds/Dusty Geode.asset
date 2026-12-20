@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dusty_geode
   displayName: Dusty Geode
   rarity: 
-  description: A round grey stone that rattles. Crack it open.
+  description: A round gray stone that rattles. Crack it open.
   baseValue: 10
   icon: {fileID: 2800000, guid: 33277bead4ecf1048908eafb1da276be, type: 3}
   equipmentSkillId: 

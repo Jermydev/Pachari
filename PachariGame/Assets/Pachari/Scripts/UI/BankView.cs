@@ -306,6 +306,7 @@ namespace Pachari.UI
             long totalValue = 0;
             var entries = new List<BankEntry>();
             var skillOrder = new Dictionary<string, int>();
+            var filled = new HashSet<string>();
             if (database != null)
                 for (int s = 0; s < database.Skills.Count; s++)
                     if (database.Skills[s] != null) skillOrder[database.Skills[s].Id] = s;
@@ -315,6 +316,7 @@ namespace Pachari.UI
                 var item = database?.FindItem(id);
                 if (item != null) totalValue += item.BaseValue * n;
                 var skill = SkillFor(id, item);
+                filled.Add(skill?.Id ?? "other");
                 if (activeTab != null && activeTab != (skill?.Id ?? "other")) continue;
                 entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.BaseValue : 0,
                     skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue, skill?.DisplayName ?? "Other"));
@@ -329,6 +331,10 @@ namespace Pachari.UI
             }
             for (int i = matching; i < slotViews.Count; i++) slotViews[i].ItemId = null;
             DrawSlots();
+            // Only tabs with something in them: a new bank would show seventeen empty ones.
+            if (tabs != null)
+                foreach (var tab in tabs.Children())
+                    tab.style.display = tab.userData is not string key || key == activeTab || filled.Contains(key) ? DisplayStyle.Flex : DisplayStyle.None;
 
             slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
             if (emptyTab != null)
@@ -471,10 +477,10 @@ namespace Pachari.UI
                 sellPanel.style.display = DisplayStyle.None;
                 infoButton.style.display = lockButton.style.display = autoSellButton.style.display = pinButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
-                itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
+                itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Click an item to use or sell it";
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
-                    ? "Items you gather are stored here. Each different item uses one slot."
-                    : "Click an item to see how many you have and what it's worth.");
+                    ? "Items you gather are stored here. Each different item uses one slot." : "");
+                itemInfo.style.display = itemInfo.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 return;
             }
 
@@ -485,9 +491,9 @@ namespace Pachari.UI
             itemName.text = item != null ? item.DisplayName : selectedItemId;
             GearLook.Mark(itemPanel, item);
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
-            string info = $"Owned: {n:N0}";
+            string info = $"You have {n:N0}";
             if (item != null && dungeon == null)
-                info += $"  ·  Value: {item.BaseValue:N0} gold each  ·  Total: {SoldFor(n, item.BaseValue):N0} gold";
+                info += $"  ·  worth {item.BaseValue:N0} gold each, {SoldFor(n, item.BaseValue):N0} gold in all";
             if (source != null && source.Skill != null)
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
@@ -506,6 +512,7 @@ namespace Pachari.UI
             if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it is never used up. It cannot be sold, traded, given away, eaten or used for recipes and upgrades. Unlock it first.";
             else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";
             itemInfo.text = info;
+            itemInfo.style.display = DisplayStyle.Flex;
             bool canUseFood = item != null && item.HasSkillBuff && n > 0 && useFood != null;
             if (useFoodButton != null)
             {
@@ -564,7 +571,9 @@ namespace Pachari.UI
             if (foodBuffStatus == null) return;
             string summary = getFoodBuffSummary != null ? getFoodBuffSummary() : "No active meal buff";
             foodBuffStatus.text = summary;
-            foodBuffStatus.EnableInClassList("bank__food-buff--active", !string.IsNullOrEmpty(summary) && summary != "No active meal buff");
+            bool active = !string.IsNullOrEmpty(summary) && summary != "No active meal buff";
+            foodBuffStatus.EnableInClassList("bank__food-buff--active", active);
+            foodBuffStatus.style.display = active ? DisplayStyle.Flex : DisplayStyle.None; // no line to say there is nothing to say
         }
 
         private void UseSelectedFood()

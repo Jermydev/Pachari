@@ -22,7 +22,7 @@ namespace Pachari.UI
             int level = currentSession.UpgradeLevel(upgrades[0]);
             var part = Div("shop-part", "shop-part--upgrades");
             part.Add(Words("UPGRADES", "shop-part__heading"));
-            part.Add(Words(everything ? $"They ask for your total level, which is {level:N0}" : $"Your {tab.Name.ToLowerInvariant()} level is {level}", "upgrade-heading"));
+            part.Add(Words(everything ? $"They ask for your total level, which is {level:N0}" : $"Your {tab.Name} level is {level}", "upgrade-heading"));
             if (tab.Key == "defence" && currentSession.Tools.PotionLimitMost > 0) part.Add(PotionLimitRow());
 
             var list = new VisualElement();
@@ -100,7 +100,7 @@ namespace Pachari.UI
             side.Add(button);
             // One short reason under the price: the level first, then the step before, then the gold.
             string why = missing.Count == 0 ? null
-                : locked ? $"Needs {upgrade.SkillName.ToLowerInvariant()} level {upgrade.RequiredLevel:N0}"
+                : locked ? $"Needs {upgrade.SkillName} level {upgrade.RequiredLevel:N0}"
                 : missing[0].EndsWith(" first", StringComparison.Ordinal) ? missing[0]
                 : currentSession.Gold < upgrade.GoldCost ? "Not enough gold yet" : "Materials missing";
             if (why != null)

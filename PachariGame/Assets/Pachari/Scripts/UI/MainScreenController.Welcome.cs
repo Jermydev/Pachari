@@ -41,10 +41,11 @@ namespace Pachari.UI
             var timesRow = welcomeBody.parent.Q("welcome-times");
             timesRow.Clear();
             timesRow.Add(WelcomeStat("AWAY", FormatDuration(report.TimeAway)));
+            bool worked = report.Action != null || report.Fight != null;
             var active = WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : report.Fight != null ? "FIGHTING" : "ACTIVE",
                 report.Action != null ? FormatDuration(report.TimeActive) : report.Fight != null ? FormatDuration(TimeSpan.FromSeconds(report.Fight.SecondsFought)) : "—");
             active.AddToClassList("welcome__stat--last");
-            timesRow.Add(active);
+            if (worked) timesRow.Add(active); // "Active: nothing" is no news
 
             // Gear an update changed must not go unnoticed, so it comes first.
             if (session.LoadNotes.Count > 0)
@@ -122,6 +123,11 @@ namespace Pachari.UI
             FinishWelcome(report);
             welcomeModal.style.display = DisplayStyle.Flex;
         }
+
+        /// <summary>A short break with nothing running has nothing to tell: no window to click away.</summary>
+        private static bool IsWorthTelling(OfflineReport report) =>
+            report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0
+                || report.BountiesPaid > 0 || report.BountiesFinished.Count > 0 || report.TimeAway >= TimeSpan.FromMinutes(30));
 
         /// <summary>One sentence on how long the action ran and why it stopped.</summary>
         private string StopSummary(OfflineReport report)

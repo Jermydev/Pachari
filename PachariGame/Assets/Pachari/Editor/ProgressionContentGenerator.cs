@@ -418,7 +418,7 @@ namespace Pachari.Editor
                 new("ember_crater", "Ember Crater", 30, "A volcanic basin where ash drakes and fire spirits circle the molten rock.", new[] { ashDrake, ashElemental }),
                 new("sunken_ruins", "Sunken Ruins", 40, "Flooded temples house reef marauders and fast-moving tide serpents.", new[] { reefMarauder, tideSerpent }),
                 new("spiritwood", "Spiritwood", 50, "Ancient roots and moonlit clearings are home to thorn treants and spectral stags.", new[] { thornTreant, moonStag }),
-                new("obsidian_citadel", "Obsidian Citadel", 60, "Black stone halls shelter heavily armoured golems, guards and dusk wraiths.", new[] { obsidianGolem, blackguard, duskWraith }),
+                new("obsidian_citadel", "Obsidian Citadel", 60, "Black stone halls shelter heavily armored golems, guards and dusk wraiths.", new[] { obsidianGolem, blackguard, duskWraith }),
                 new("voidreach", "Voidreach", 75, "The sky darkens beyond the rift. Void stalkers hunt beside night drakes.", new[] { voidStalker, nightDrake }),
                 new("starfall_summit", "Starfall Summit", 90, "Climb above the clouds to face the Starfall Tyrant and the level 99 Ancient Dragon.", new[] { starTyrant, ancientDragon })
             };

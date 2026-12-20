@@ -59,7 +59,7 @@ namespace Pachari.UI
         {
             int bought = tab.Upgrades.Count(u => currentSession.Tools.Owns(u.Id));
             bool canBuy = tab.Kind != ShopTabKind.Potions && (tab.Upgrades.Any(u => currentSession.MissingFor(u).Count == 0)
-                || tab.Gear.Any(o => OfferState(o) == 'y'));
+                || tab.Gear.Any(o => OfferState(o) == 'y' && !IsTooEarly(o)));
             var button = new Button(() => { shopSelectedCategory = tab.Key; (shopList as ScrollView).scrollOffset = Vector2.zero; RefreshShopView(); }) { name = "shop-tab-" + tab.Key, tooltip = canBuy ? $"{tab.Name}: you can buy something here" : tab.Name };
             button.AddToClassList("upgrade-group");
             button.EnableInClassList("upgrade-group--selected", tab.Key == shopSelectedCategory);
@@ -76,8 +76,7 @@ namespace Pachari.UI
             var name = new Label(tab.Name) { pickingMode = PickingMode.Ignore };
             name.AddToClassList("upgrade-group__name");
             text.Add(name);
-            string note = tab.Upgrades.Count > 0 ? $"{bought} / {tab.Upgrades.Count}" : "";
-            if (canBuy) note = note.Length > 0 ? note + " · buy" : "Can buy";
+            string note = canBuy ? "You can buy" : tab.Upgrades.Count > 0 ? $"{bought} of {tab.Upgrades.Count} bought" : "";
             if (note.Length > 0)
             {
                 var count = new Label(note) { pickingMode = PickingMode.Ignore };
@@ -91,9 +90,12 @@ namespace Pachari.UI
         private void AddSkillShopPage(ShopTab tab)
         {
             if (tab.Kind == ShopTabKind.Everything) AddGoldUses();
-            AddShopPart("GEAR", tab.Gear.Select(OfferCard), true);
+            // What helps today comes first: gear that can't be worn yet goes under the upgrades.
+            bool gearLater = tab.Gear.Count > 0 && tab.Gear.All(IsTooEarly);
+            if (!gearLater) AddShopPart("GEAR", tab.Gear.Select(OfferCard), true);
             AddShopPart("SEEDS", tab.Seeds.Select(OfferCard), true);
             if (tab.Upgrades.Count > 0) AddToolUpgradeRows(tab);
+            if (gearLater) AddShopPart("GEAR FOR LATER", tab.Gear.Select(OfferCard), true);
         }
 
         private VisualElement AddShopPart(string title, IEnumerable<VisualElement> rows, bool grid = false)
@@ -101,7 +103,7 @@ namespace Pachari.UI
             var list = rows.ToList();
             if (list.Count == 0) return null;
             var part = Div("shop-part");
-            part.AddToClassList("shop-part--" + title.ToLowerInvariant());
+            part.AddToClassList("shop-part--" + title.ToLowerInvariant().Split(' ')[0]);
             part.Add(Words(title, "shop-part__heading"));
             var holder = part;
             if (grid)
@@ -122,6 +124,10 @@ namespace Pachari.UI
             if (!inventory.CanAdd(offer.Item.Id)) return 'f';
             return currentSession.Gold >= currentSession.ShopPrice(offer.GoldCost) ? 'y' : 'n';
         }
+
+        /// <summary>Gear for a level the player has not reached: it can be bought, but not worn yet, so nothing points at it.</summary>
+        private bool IsTooEarly(ShopOffer offer) =>
+            offer.Item.IsEquipment && offer.SkillId != null && playerSkills.GetLevel(offer.SkillId) < offer.Item.RequiredSkillLevel;
 
         // Fitting pictures the game already has; the tabs without one show none.
         private UnityEngine.Texture2D ShopTabPicture(ShopTab tab) => tab.Kind switch
@@ -148,7 +154,14 @@ namespace Pachari.UI
             var body = new VisualElement();
             body.AddToClassList("shop-card__body");
             body.Add(Words(offer.Item.DisplayName, "shop-card__name"));
-            body.Add(Words(offer.Detail, "shop-card__detail"));
+            bool early = IsTooEarly(offer);
+            if (offer.Item.IsEquipment)
+            {
+                // Which slot it goes in, then what it does; the level only while it still stands in the way.
+                body.Add(Words($"{PickerSlotName(offer.Item.EquipmentSlot)} · {BonusText(offer.Item)}", "shop-card__detail"));
+                if (early) body.Add(Words($"To wear at {database.Get(offer.SkillId)?.DisplayName} level {offer.Item.RequiredSkillLevel} (you are {playerSkills.GetLevel(offer.SkillId)})", "shop-card__detail", "shop-card__early"));
+            }
+            else body.Add(Words(offer.Detail, "shop-card__detail"));
             top.Add(body);
             card.Add(top);
             MakeItemLink(top, offer.Item);
@@ -156,7 +169,7 @@ namespace Pachari.UI
             char state = OfferState(offer);
             var button = new Button(() => BuyShopOffer(offer));
             button.AddToClassList("button");
-            button.AddToClassList("button--primary");
+            button.EnableInClassList("button--primary", !early);
             button.AddToClassList("shop-card__button");
             button.text = state == 'o' ? "Owned" : state == 'f' ? "Bank full" : $"Buy · {currentSession.ShopPrice(offer.GoldCost):N0} gold";
             Allow(button, state == 'y' ? null : state == 'o' ? "You already have this." : state == 'f' ? "Your bank is full. Sell something first." : GoldShort(currentSession.ShopPrice(offer.GoldCost)));

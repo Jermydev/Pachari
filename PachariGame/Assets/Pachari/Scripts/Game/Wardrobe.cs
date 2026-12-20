@@ -34,7 +34,7 @@ namespace Pachari.Game
             new LookItem("cook_hat", "Cook's Hat", 120_000),
             new LookItem("stag_antlers", "Stag Antlers", 250_000),
             new LookItem("horned_helm", "Horned Helm", 500_000),
-            new LookItem("travel_cape", "Traveller's Cape", 900_000),
+            new LookItem("travel_cape", "Traveler's Cape", 900_000),
             new LookItem("moth_wings", "Moth Wings", 1_800_000),
             new LookItem("golden_crown", "Golden Crown", 4_000_000),
             new LookItem("star_halo", "Star Halo", 8_000_000),

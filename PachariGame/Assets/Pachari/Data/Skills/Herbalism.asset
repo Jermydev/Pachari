@@ -15,7 +15,7 @@ MonoBehaviour:
   id: herbalism
   displayName: Herbalism
   group: 0
-  description: Gather herbs for potions, and fibre plants to spin into thread.
+  description: Gather herbs for potions, and fiber plants to spin into thread.
   icon: {fileID: 2800000, guid: c0fe62d3488163e47b25d202c67513b2, type: 3}
   backdrop: {fileID: 2800000, guid: 94e1817b86b24f0a9270abd298c5aa00, type: 3}
   actions:

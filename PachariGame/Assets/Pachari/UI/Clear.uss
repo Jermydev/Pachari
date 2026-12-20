@@ -1,0 +1,45 @@
+/* Clear.uss: the bar that says what you are doing, and small fixes that make pages easier to read. The wood and gold come from WoodTheme.uss. */
+
+/* ===== The bar at the bottom (MainScreenController.NowBar): one height, whatever runs ===== */
+.resource-change-bar--steady { height: 68px; min-height: 68px; }
+.now-bar__text { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 4px; padding: 0; font-size: 17px; color: rgb(246, 226, 178); white-space: normal; }
+.now-bar__text--idle { color: rgb(255, 214, 122); }
+.button.now-bar__go { margin: 0 4px 0 auto; padding: 4px 18px; height: 36px; flex-shrink: 0; }
+/* The line of what was gained uses the whole bar while the numbers of a skill are not in it. */
+.resource-change-bar__row.resource-change-bar__row--alone { flex-grow: 1; max-width: 100%; border-left-width: 0; margin-left: 0; padding-left: 4px; }
+.resource-change-bar__row--alone .resource-change-bar__title { max-width: 420px; font-size: 16px; }
+
+/* Item pop-ups stand above that bar on every page. */
+.item-toast-stack--header { bottom: 92px; }
+.item-toast-stack { bottom: 92px; }
+.item-toast-stack--combat { bottom: 136px; }
+
+/* ===== Cards of things not found yet ===== */
+.actions--wide .action-card--mystery > .action-card__mystery-level { margin: 2px 8px 8px 2px; font-size: 15px; color: rgb(226, 206, 170); }
+
+/* ===== Shop ===== */
+.side-view__status.shop-status { min-height: 0; max-width: 60%; margin: 0 4px 0 auto; padding: 0; font-size: 17px; white-space: normal; -unity-text-align: middle-right; color: rgb(176, 226, 158); }
+.shop-view .shop-categories { margin-top: 10px; }
+.shop-card__early { color: rgb(244, 158, 124); }
+
+/* ===== Quests ===== */
+.quest-card__progress { font-size: 16px; color: rgb(250, 214, 132); }
+.quest-card__progress--complete { color: rgb(160, 220, 138); }
+.quest-card__description { font-size: 16px; color: rgb(226, 212, 184); }
+.quest-card__rewards { font-size: 15px; }
+.quest-card__action { min-width: 136px; }
+.quest-card--locked .quest-card__progress { color: rgb(206, 182, 146); }
+.resource-change-bar .skill-forecast__action-box { padding-left: 8px; }
+
+/* ===== Title screen: Play is the button to press, Delete stands back ===== */
+.slots, .slot { height: 296px; min-height: 296px; }
+.slot__line, .slot__stats { font-size: 15px; }
+.slot__buttons .button.button--primary { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); -unity-font-style: bold; }
+.slot__buttons .button.slot__delete { flex-grow: 0; min-width: 90px; -unity-font-style: normal; color: rgb(206, 184, 150); }
+.slot__buttons .button.slot__delete.button--danger { color: rgb(255, 214, 200); -unity-font-style: bold; }
+
+/* ===== Fights ===== */
+.enemy-card__matchup { color: rgb(246, 222, 160); }
+.enemy-card__matchup--good { color: rgb(158, 222, 136); }
+.enemy-card__matchup--bad { color: rgb(255, 160, 120); }
+.enemy-card__gate { color: rgb(255, 160, 120); }

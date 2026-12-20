@@ -15,7 +15,7 @@ MonoBehaviour:
   id: rainbow_trout
   displayName: Rainbow Trout
   rarity: Trophy
-  description: A trout with every colour on its scales. A creek angler's pride.
+  description: A trout with every color on its scales. A creek angler's pride.
   baseValue: 120
   icon: {fileID: 2800000, guid: b418fa1046d0e174e9df2d2897f6296f, type: 3}
   equipmentSkillId: 

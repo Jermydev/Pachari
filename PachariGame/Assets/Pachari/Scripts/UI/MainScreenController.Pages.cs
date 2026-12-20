@@ -65,6 +65,16 @@ namespace Pachari.UI
 
         // ---- What next ----
 
+        // Something it talks about just changed: the line follows at once, not a few seconds later.
+        private bool whatNextQueued;
+        private string whatNextBoard;   // quests taken, quests done and bounties done when last looked
+        private void QueueWhatNext()
+        {
+            if (whatNextQueued || whatNextBox == null) return;
+            whatNextQueued = true;
+            whatNextBox.schedule.Execute(() => { whatNextQueued = false; RefreshWhatNext(); }).StartingIn(250);
+        }
+
         private void RefreshWhatNext()
         {
             if (currentSession == null || whatNextBox == null) return;

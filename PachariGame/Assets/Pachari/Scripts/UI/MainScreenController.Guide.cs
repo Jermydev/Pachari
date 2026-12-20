@@ -145,7 +145,8 @@ namespace Pachari.UI
             if (guideShownStep != step)
             {
                 guideText.text = tip.Text;
-                guideCount.text = $"Tip {step + 1} of {BeginnerGuide.Tips.Length}";
+                // A new profile opens on Woodcutting, so the first tip is done before it shows: the one after it counts as number 1.
+                guideCount.text = $"Tip {Mathf.Max(1, step)} of {BeginnerGuide.Tips.Length - 1}";
                 guideGotIt.text = "Got it";
                 guideBox.style.display = DisplayStyle.Flex;
                 guideBox.BringToFront();
@@ -167,6 +168,8 @@ namespace Pachari.UI
                 float right = box.xMax - panel.x + GuideGap, leftSide = box.x - panel.x - GuideGap - width;
                 // A wide card is pointed at from underneath so the box never hides its neighbour.
                 if (tip.Target == GuideTarget.FirstAction) { left = box.x - panel.x + 24f; top = box.yMax - panel.y + GuideGap; side = "top"; }
+                // A button of the top bar is pointed at from below: beside it the box would cover the next buttons.
+                else if (target == bankRow || target == questRow) { left = cx - width * 0.5f; top = box.yMax - panel.y + GuideGap; side = "top"; }
                 else if (right + width <= panel.width - 8f) { left = right; top = cy - height * 0.5f; side = "left"; }
                 else if (leftSide >= 8f) { left = leftSide; top = cy - height * 0.5f; side = "right"; }
                 else { left = cx - width * 0.5f; top = box.yMax - panel.y + GuideGap; side = "top"; }

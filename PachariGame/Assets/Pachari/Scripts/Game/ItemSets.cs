@@ -59,7 +59,7 @@ namespace Pachari.Game
             var worn = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             foreach (var tier in database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == "defence" && worn.Contains(i.EquipmentSlot))
                          .GroupBy(i => i.RequiredSkillLevel).OrderBy(g => g.Key))
-                Add($"armour.{tier.Key}", $"Level {tier.Key} armour", tier.OrderBy(i => i.Id), tier.Key);
+                Add($"armour.{tier.Key}", $"Level {tier.Key} armor", tier.OrderBy(i => i.Id), tier.Key);
 
             foreach (var area in database.CombatAreas.Where(a => a != null))
                 Add($"drops.{area.Id}", $"Drops of {area.DisplayName}", area.Enemies.Where(e => e != null).SelectMany(e => e.Drops).Select(d => d?.Item), area.RequiredLevel);

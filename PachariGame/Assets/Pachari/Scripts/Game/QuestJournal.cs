@@ -88,7 +88,7 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>A contract just reached its goal (for a sound).</summary>
         public event Action QuestCompleted;
-        public string LastMessage { get; private set; } = "Finish a quest to open the next one.";
+        public string LastMessage { get; private set; } = "";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
         public int CurrentActNumber => QuestDefinitions.Where(q => q.IsActFinal).OrderBy(q => q.ActNumber)

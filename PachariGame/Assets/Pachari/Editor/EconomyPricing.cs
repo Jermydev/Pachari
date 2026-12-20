@@ -29,7 +29,7 @@ namespace Pachari.Editor
 
         public static readonly string[] CraftingSkillIds = { "smithing", "woodworking", "leatherworking", "weaving" };
 
-        /// <summary>True for finished weapons, armour and shields (not jewellery, skill tools or ammunition).</summary>
+        /// <summary>True for finished weapons, armor and shields (not jewellery, skill tools or ammunition).</summary>
         public static bool IsWeaponOrArmour(ItemDefinition item) => item != null && item.IsEquipment && CombatSkills.Contains(item.EquipmentSkillId)
             && item.EquipmentSlot is EquipmentSlot.Helmet or EquipmentSlot.Chest or EquipmentSlot.Legs or EquipmentSlot.Boots or EquipmentSlot.Tool;
 

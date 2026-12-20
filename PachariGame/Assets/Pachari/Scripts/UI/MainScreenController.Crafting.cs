@@ -289,7 +289,7 @@ namespace Pachari.UI
             }
             if (!runner.HasTool(action))
             {
-                craftingSelectedStatus.text = $"Equip {ToolNeeded(action)} to create this recipe.";
+                craftingSelectedStatus.text = $"Equip {ToolNeeded(action)} to make this.";
                 return;
             }
             if (!runner.HasMaterials(action))
@@ -329,7 +329,7 @@ namespace Pachari.UI
                 craftingInputs.Clear();
                 craftingOutputs.Clear();
                 craftingCreateButton.SetEnabled(false);
-                craftingCreateButton.text = "Create";
+                craftingCreateButton.text = "Make";
                 UpdateCraftingProgress();
                 return;
             }
@@ -401,9 +401,12 @@ namespace Pachari.UI
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
             else if (!hasMaterials) craftingSelectedStatus.text = $"Missing materials: {FormatIngredients(action, true)}.";
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
-            else craftingSelectedStatus.text = "Ready to make. Materials are used up one at a time." + (WillLastLine(action) is { } last ? "\n" + last : "");
-            craftingCreateButton.SetEnabled(unlocked && hasTool && hasMaterials && hasRoom);
-            craftingCreateButton.text = runner.Current == action ? "Stop" : "Create";
+            else craftingSelectedStatus.text = "Ready to make." + (WillLastLine(action) is { } last ? " " + last + "." : "");
+            bool making = runner.Current == action;
+            if (making) craftingSelectedStatus.text = "Making one after another." + (WillLastLine(action) is { } left ? " " + left + "." : "");
+            craftingCreateButton.SetEnabled(making || (unlocked && hasTool && hasMaterials && hasRoom));
+            craftingCreateButton.text = making ? "Stop" : "Make";
+            craftingCreateButton.EnableInClassList("button--primary", !making);
             UpdateCraftingProgress();
         }
 
@@ -420,7 +423,7 @@ namespace Pachari.UI
             var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : item.DisplayName);
             name.AddToClassList("crafting-item-row__name");
             GearLook.MarkName(name, item);
-            var quantityText = input ? $"Required: {quantity:N0} · You have: {owned:N0}" : $"Per action: {quantity:N0} · You have: {owned:N0}";
+            var quantityText = input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
             var amount = new Label(quantityText);
             amount.AddToClassList("crafting-item-row__amount");
             details.Add(name);
@@ -446,7 +449,8 @@ namespace Pachari.UI
         {
             var current = runner?.Current;
             bool active = current != null && IsCraftingSkill(current.Skill);
-            SetDisplay(craftingActivePanel, active);
+            // The panel above already shows the picked recipe while it is made; this one is for work on another recipe.
+            SetDisplay(craftingActivePanel, active && current != selectedCraftingRecipe);
             if (!active)
             {
                 craftingActiveItem = null;
@@ -466,7 +470,7 @@ namespace Pachari.UI
             craftingActiveItem = output;
             craftingActiveName.text = output != null ? output.DisplayName : current.DisplayName;
             craftingActiveSkill.text = current.Skill.DisplayName;
-            craftingActiveStatus.text = "Crafting is repeating automatically." + (WillLastLine(current) is { } last ? "\n" + last : "");
+            craftingActiveStatus.text = "Making one after another." + (WillLastLine(current) is { } last ? "\n" + last : "");
             craftingProgressTime.text = $"{remaining:0.0}s left of {ActionTime(duration)} · {progress:P0} complete";
             craftingStopButton?.SetEnabled(true);
         }
@@ -553,9 +557,12 @@ namespace Pachari.UI
         private void RefreshBottomBarVisibility()
         {
             // Phones skip the "last action" row: the item pop-ups already show what each action gave.
-            bool hasResourceChanges = !phoneLayout && resourceChangeItems != null && resourceChangeItems.childCount > 0;
+            bool hasResourceChanges = !phoneLayout && resourceChangeItems != null && resourceChangeItems.childCount > 0 && runner?.Current != null;
             if (resourceChangeRow != null) SetDisplay(resourceChangeRow, hasResourceChanges);
-            if (resourceChangeBar != null) SetDisplay(resourceChangeBar, IsForecastShown || hasResourceChanges);
+            resourceChangeRow?.EnableInClassList("resource-change-bar__row--alone", !IsForecastShown);
+            // On a computer the bar is always there and always as high, so the page never moves (NowBar).
+            resourceChangeBar?.EnableInClassList("resource-change-bar--steady", !phoneLayout);
+            if (resourceChangeBar != null) SetDisplay(resourceChangeBar, !phoneLayout || IsForecastShown);
         }
 
         private void ResetCraftingUi()
