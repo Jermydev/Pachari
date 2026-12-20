@@ -84,7 +84,7 @@ namespace Pachari.Game
             new HelpPage("bank", "Your bank",
                 new HelpCard("Everything lands here", "Click an item to see what it does, where it comes from and what it is used for.", "nav:bank", "item:pine_logs"),
                 new HelpCard("Selling", "Sell what you do not need. \"Sell automatically\" does it every time the item comes in.", "item:stone"),
-                new HelpCard("Keep it safe", "Lock an item and it can never be sold or traded by mistake.", "item:iron_sword"),
+                new HelpCard("Keep it tidy and safe", "Press New tab to make a tab of your own, then drag items there or right click them. Lock an item and it can never be sold or traded by mistake.", "item:iron_sword"),
                 new HelpCard("More room", "Every kind of item takes one slot. At level 20, 40, 60 and 80 most gathering and crafting skills sell 20 more slots in the Shop.", "nav:shop")),
             new HelpPage("shop", "The shop",
                 new HelpCard("Upgrades stay", "An upgrade makes a skill better forever. The first ones are cheap, the last ones cost millions.", "nav:shop"),

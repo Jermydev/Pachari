@@ -42,6 +42,7 @@ namespace Pachari.Game
             new Page("you.stats", "Statistics", "On your own page", "time played numbers records totals"),
             new Page("bounties", "Daily bounties", "On the Quest Board", "jobs today"),
             new Page("goals", "Goals", "Window", "pinned next what to do"),
+            new Page("banktabs", "Your own bank tabs", "In the bank", "tab folder sort order group category move drag"),
             new Page("stopafter", "Stop after an amount", "Window, for the work that runs", "goal limit level count end automatically stop at target"),
             new Page("news", "Notifications", "Window", "messages history log"),
             new Page("music", "Music player", "Window", "songs sound shuffle"),

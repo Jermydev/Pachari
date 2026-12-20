@@ -143,6 +143,8 @@ namespace Pachari.Save
         public int randomEventRoll;
         // "Stop after" goals for the work that runs (see WorkGoals). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Skills.WorkGoal> workGoals = new();
+        // The player's own bank tabs (see BankTabs). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.BankTab> bankTabs = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

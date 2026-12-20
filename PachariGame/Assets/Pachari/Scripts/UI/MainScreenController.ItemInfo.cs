@@ -35,6 +35,7 @@ namespace Pachari.UI
             if (e.button != 1 || tooltipItem == null || !IsShown(equipmentTooltip) || currentSession == null) return;
             var item = tooltipItem;
             e.StopPropagation();
+            if (bank != null && bank.Visible && bank.ItemAt(e.target as VisualElement) is { } inBank) { bank.AskMove(inBank); return; }
             ShowItemInfo(item);
         }
 
