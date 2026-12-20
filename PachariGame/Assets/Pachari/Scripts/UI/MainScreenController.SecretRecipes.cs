@@ -13,11 +13,17 @@ namespace Pachari.UI
     {
         private void OnSecretRecipe(SkillAction action)
         {
+            // The message of its level goal has named it already.
+            if (SecretRecipes.Find(action.Id)?.Source != SecretSource.Level) TellAboutSecretRecipe(action);
+            if (selected == action.Skill && IsCraftingSkill(selected)) BuildCraftingRecipeList();
+            OnJournalChanged();
+        }
+
+        private void TellAboutSecretRecipe(SkillAction action)
+        {
             notifications.AddEvent($"Secret recipe found: {action.Item.DisplayName}", DateTime.Now);
             ShowContentToast(action.Item.Icon, "You found a secret recipe", $"{action.Item.DisplayName}, {action.Skill.DisplayName} level {action.RequiredLevel}", () => ShowJournal(JournalTab.Recipes));
             SoundEffects.PlayCue(Cue.Page);
-            if (selected == action.Skill && IsCraftingSkill(selected)) BuildCraftingRecipeList();
-            OnJournalChanged();
         }
 
         private void DrawRecipesTab()

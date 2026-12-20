@@ -112,7 +112,7 @@ namespace Pachari.UI
         private void OnLevelGoalReached(LevelGoal goal)
         {
             if (database?.Get(goal.SkillId) is not { } skill) return;
-            string reward = goal.RewardText(currentSession.Titles.Catalog);
+            string reward = goal.RewardText(currentSession.Titles.Catalog, database);
             notifications.AddEvent($"Level goal, {skill.DisplayName} {goal.Level}: {reward}", DateTime.Now);
             RefreshNextGoal(true);
             RefreshSkillMasteryIfOpen();
@@ -187,6 +187,8 @@ namespace Pachari.UI
                     tile.Add(icon);
                 }
                 tile.Add(Words(goal.BonusText, "level-goal__bonus"));
+                if (goal.RecipeId != null)
+                    tile.Add(Words(reached && database.FindAction(goal.RecipeId)?.Item is { } made ? $"Secret recipe: {made.DisplayName}" : "A secret recipe", "level-goal__bonus"));
                 tile.Add(Words(reached ? "YOURS" : goal == next ? LevelsToGo(goal.Level - level) : "", "level-goal__state"));
                 row.Add(tile);
             }
@@ -268,7 +270,7 @@ namespace Pachari.UI
             }
             foreach (string id in report.GoalsReached)
                 if (LevelGoalCatalog.Find(id) is { } goal && goal.Level < XpTable.MaxLevel && database?.Get(goal.SkillId) is { } skill)
-                    Line(skill, $"Level goal, {skill.DisplayName} {goal.Level}: {goal.RewardText(currentSession.Titles.Catalog)}");
+                    Line(skill, $"Level goal, {skill.DisplayName} {goal.Level}: {goal.RewardText(currentSession.Titles.Catalog, database)}");
             foreach (string id in report.ChoicesOpened.Distinct())
                 if (database?.Get(id) is { } skill)
                     Line(skill, $"A {skill.DisplayName} Mastery bonus waits for you to choose. Press Mastery on its page.");

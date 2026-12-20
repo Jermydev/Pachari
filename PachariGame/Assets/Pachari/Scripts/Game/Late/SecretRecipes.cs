@@ -13,7 +13,7 @@ namespace Pachari.Game
         Story,
         /// <summary>In a treasure chest.</summary>
         Chest,
-        /// <summary>Comes with a level in the skill it is for.</summary>
+        /// <summary>Part of a level goal (see LevelGoals), which also tells the player about it.</summary>
         Level,
     }
 
@@ -32,8 +32,8 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// Twelve crafting recipes that no list shows until the player has found them: on a story page, in a treasure chest or at
-    /// a level of the skill they are for. They are kept apart from a skill's other recipes (SkillDefinition.SecretActions), so
+    /// Twelve crafting recipes that no list shows until the player has found them: on a story page, in a treasure chest or with
+    /// a level goal. They are kept apart from a skill's other recipes (SkillDefinition.SecretActions), so
     /// nothing else in the game can give them away. Other code may hand one out with <see cref="Learn"/>.
     /// </summary>
     public sealed class SecretRecipes
@@ -53,6 +53,8 @@ namespace Pachari.Game
             new SecretRecipe("secret.lantern_shawl", SecretSource.Chest, "", 0, "Lies in a treasure chest."),
             new SecretRecipe("secret.eclipse_coat", SecretSource.Level, "alchemy", 75, "Some brews need the dark. Reach Alchemy level 75."),
         };
+        /// <summary>The recipe that comes with this level goal, or null.</summary>
+        internal static SecretRecipe OfGoal(string skillId, int level) => All.FirstOrDefault(r => r.Source == SecretSource.Level && r.Target == skillId && r.Level == level);
         public static SecretRecipe Find(string id) => All.FirstOrDefault(r => r.Id == id);
         /// <summary>How often a chest holds one, while there are any left that lie in chests.</summary>
         public const int ChestPercent = 40;
@@ -87,7 +89,7 @@ namespace Pachari.Game
         private bool IsEarned(SecretRecipe recipe) => recipe.Source switch
         {
             SecretSource.Story => session.Stories.Has(Stories.FindPage(recipe.Target)),
-            SecretSource.Level => session.Skills.GetLevel(recipe.Target) >= recipe.Level,
+            SecretSource.Level => session.LevelGoals.IsReached(recipe.Target, recipe.Level),
             _ => false,
         };
 

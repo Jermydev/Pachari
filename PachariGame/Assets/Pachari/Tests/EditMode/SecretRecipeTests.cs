@@ -87,6 +87,29 @@ namespace Pachari.Tests
             Assert.IsFalse(New().Secrets.Learn("secret.nothing"));
         }
 
+        /// <summary>One system, not two: the recipes "at a level" are part of that level goal, which names them when it is reached.</summary>
+        [Test]
+        public void RecipesOfALevelAreGivenByItsLevelGoal()
+        {
+            var session = New();
+            var all = SecretRecipes.All.Where(r => r.Source == SecretSource.Level).ToList();
+            CollectionAssert.AreEquivalent(all.Select(r => r.Id), LevelGoalCatalog.All.Where(g => g.RecipeId != null).Select(g => g.RecipeId));
+            foreach (var recipe in all)
+            {
+                var goal = LevelGoalCatalog.Find(recipe.Target + "." + recipe.Level);
+                string name = database.FindAction(recipe.Id).Item.DisplayName;
+                StringAssert.EndsWith("a secret recipe", goal.RewardText(session.Titles.Catalog));
+                StringAssert.DoesNotContain(name, goal.RewardText(session.Titles.Catalog), "not told before");
+                StringAssert.EndsWith(name, goal.RewardText(session.Titles.Catalog, database));
+                session.Skills.SetXp(recipe.Target, XpTable.XpForLevel(recipe.Level) - 1);
+                session.TickContent(1.1f);
+                Assert.IsFalse(session.Secrets.Knows(recipe.Id), recipe.Id);
+                session.Skills.SetXp(recipe.Target, XpTable.XpForLevel(recipe.Level));
+                session.TickContent(1.1f);
+                Assert.IsTrue(session.Secrets.Knows(recipe.Id), recipe.Id);
+            }
+        }
+
         [Test]
         public void AllTwelveCanBeFoundByAPlayerAlone()
         {
