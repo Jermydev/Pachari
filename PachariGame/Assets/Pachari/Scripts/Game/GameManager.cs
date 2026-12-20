@@ -166,6 +166,12 @@ namespace Pachari.Game
             if (data == null) return false;
 
             CloseCurrent();
+            Open(slot, data);
+            return true;
+        }
+
+        private void Open(int slot, SaveData data)
+        {
             Current = GameSession.FromSave(slot, data, database);
             Current.Inventory.Marks.TakeSales(); // only what is sold from now on belongs in the welcome summary
             // Pets found and bounties finished while away are listed in the summary: nobody listens yet when they happen.
@@ -177,7 +183,19 @@ namespace Pachari.Game
             report.AutoSoldGold = soldGold;
             SaveNow();
             SessionStarted?.Invoke(Current, report);
-            return true;
+        }
+
+        private readonly SleepWatch sleepWatch = new();
+        private long lastFrameTicks; // the profile's time in the last frame
+
+        /// <summary>
+        /// The computer slept with the game open. Without this the time would be gone, while closing the game first would have
+        /// paid it: so the profile is closed as it was before the sleep and opened again, welcome back window and all.
+        /// </summary>
+        private void PlayTimeAsleep()
+        {
+            Unlink(); // the camp is gone by now, and open trades end as they do when the game closes
+            Open(Current.Slot, Current.SaveDataAsOf(lastFrameTicks));
         }
 
         public void CreateProfile(int slot, string profileName)
@@ -272,6 +290,9 @@ namespace Pachari.Game
 
         private void Update()
         {
+            var asleep = sleepWatch.Look(Environment.TickCount);
+            if (asleep > TimeSpan.Zero && Current != null && !Application.isEditor) { PlayTimeAsleep(); return; }
+
             // In a raid the player's own action and fight wait, and go on where they were afterwards.
             // The Endless Tower is the same: everything else goes on when the player is down again.
             bool inRaid = Current != null && (Current.Raids.IsFighting || Current.Tower.IsRunning);
@@ -303,6 +324,7 @@ namespace Pachari.Game
 
             saveClock.Tick(Time.unscaledDeltaTime);
             AutosaveWhenDue();
+            lastFrameTicks = Current.TimeMark.Ticks;
         }
 
         private void OnApplicationFocus(bool focused)
