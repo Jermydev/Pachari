@@ -68,7 +68,7 @@ namespace Pachari.UI
             if (e.keyCode == KeyCode.None) return;
             if (shortcutWaiting != null) { TakeShortcutKey(e); return; }
             // Help and the item window can lie on top of a window that waits for an answer: Escape closes them first.
-            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment) || IsSkillPartyOpen);
+            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment) || IsSkillPartyOpen || IsShown(welcomeModal));
             if (e.altKey || e.commandKey || IsShortcutBlocked() && !closesTop) return;
 
             var focused = shortcutKeys.focusController?.focusedElement as VisualElement;
@@ -106,7 +106,7 @@ namespace Pachari.UI
 
         private static bool IsShown(VisualElement element) => element != null && element.resolvedStyle.display != DisplayStyle.None;
 
-        /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade. A legendary find is closed with Escape as well (see closesTop).</summary>
+        /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade. A legendary find and welcome back are closed with Escape as well (see closesTop).</summary>
         private bool IsShortcutBlocked() =>
             IsShown(gearMoment) || IsSkillPartyOpen || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(uiRoot?.Q("language-first-run-modal")) || IsShown(tradeWindow);
 
@@ -161,6 +161,7 @@ namespace Pachari.UI
             if (leaveQuestion != null) CloseLeaveQuestion();
             else if (IsSkillPartyOpen) CloseSkillParty();
             else if (IsShown(gearMoment)) CloseGearMoment();
+            else if (IsShown(welcomeModal) && !IsHelpOpen && !IsItemInfoOpen) CloseWelcome();
             else if (IsSearchOpen) CloseSearch();
             else if (IsShown(bonusModal)) SetDisplay(bonusModal, false);
             else if (IsMusicOpen) CloseMusic();

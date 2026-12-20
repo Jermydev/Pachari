@@ -106,3 +106,26 @@
 .feel-in > .records-panel { translate: 0 10px; }
 .feel-in--go > .records-panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
 .event-card__text { padding-right: 34px; }
+/* The merchant calls from the free part of the header, over nothing. With large buttons there is no room: then above Pause Fight, and item pop-ups above him. */
+.merchant-toast { left: 700px; right: auto; top: 6px; bottom: auto; min-height: 78px; padding-top: 2px; padding-bottom: 2px; }
+.merchant-toast--low { left: auto; right: 22px; top: auto; bottom: 130px; }
+.item-toast-stack--lifted { bottom: 222px; }
+/* Beside the recipe panel and above the "Goal reached" card. */
+.content-toast-stack--crafting { right: 340px; bottom: 250px; }
+/* The last action in the bar: two short lines instead of names lying over each other. Beside the numbers of a skill its title would only say the name again. */
+.resource-change-bar__row { flex-shrink: 0; }
+.resource-change-bar__row .resource-change-bar__title { display: none; }
+.resource-change-bar__row--alone .resource-change-bar__title { display: flex; }
+.resource-change-bar__items { flex-wrap: wrap; }
+.resource-change-entry { flex-shrink: 0; }
+/* Name and "Enough ... for 14 min" get the room they need, one line each on a wide screen. */
+.resource-change-bar .skill-forecast__action-box { max-width: 300px; min-width: 190px; }
+.resource-change-bar .skill-forecast__action-box .skill-forecast__action { max-width: 300px; }
+
+/* ===== Town ===== */
+/* The library button stands beside the title, so the box ends above the chapel's sign. */
+.town .town__header .button { position: absolute; left: auto; right: 14px; top: 10px; }
+/* A building's window: on the right below the "?", on the left as high as it goes, or its last buttons would lie below the screen. */
+.town-rebuild { top: 56px; }
+.town-rebuild--left { top: 12px; }
+.town--window-left .town__header, .town--window-left .garrick-card { display: none; }

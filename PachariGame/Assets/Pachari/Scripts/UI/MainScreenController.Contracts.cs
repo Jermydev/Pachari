@@ -210,7 +210,7 @@ namespace Pachari.UI
             });
             back.name = "contract-back";
             foot.Add(back);
-            var go = new Button(() => OpenFound(new SearchEntry { Group = SearchGroup.Areas, Id = contracts.AreaOf(job).Id, Name = contracts.AreaOf(job).DisplayName })) { text = $"Go to {contracts.AreaOf(job).DisplayName}", name = "contract-go" };
+            var go = new Button(() => { OpenFound(new SearchEntry { Group = SearchGroup.Areas, Id = contracts.AreaOf(job).Id, Name = contracts.AreaOf(job).DisplayName }); PointOut(uiRoot, enemy.DisplayName); }) { text = $"Go to {contracts.AreaOf(job).DisplayName}", name = "contract-go" };
             go.AddToClassList("button");
             go.AddToClassList("button--primary");
             foot.Add(go);

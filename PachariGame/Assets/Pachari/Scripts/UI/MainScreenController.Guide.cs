@@ -126,6 +126,8 @@ namespace Pachari.UI
             {
                 case "tree": return selected != null && selected.Id == "woodcutting" && !IsCombatSkill(selected.Id);
                 case "gear": case "potion": return selected != null && IsCombatSkill(selected.Id);
+                // These hang under the top bar, right over your health in a fight: they wait until you look at another page.
+                case "bank": case "sell": case "quest": return !(IsFightingNow && selected != null && IsCombatSkill(selected.Id));
                 default: return true;
             }
         }

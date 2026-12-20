@@ -32,6 +32,16 @@ namespace Pachari.UI
             merchantToastTimer = 12f;
             notifications.AddEvent("The traveling merchant has arrived", DateTime.Now);
             SetDisplay(merchantToast, true);
+            // In the free part of the header. With large buttons there is none: then at the bottom right, under the item pop-ups.
+            bool low = uiRoot?.Q("header")?.ClassListContains("header--compact") == true;
+            merchantToast.EnableInClassList("merchant-toast--low", low);
+            itemToastStack?.EnableInClassList("item-toast-stack--lifted", low);
+        }
+
+        private void HideMerchantToast()
+        {
+            SetDisplay(merchantToast, false);
+            itemToastStack?.RemoveFromClassList("item-toast-stack--lifted");
         }
 
         private void OnMerchantChanged()

@@ -57,7 +57,7 @@ namespace Pachari.UI
 
             var foot = Div("specials__foot");
             bool own = loadout.IsChosen(specialsStyle, specialsBig);
-            foot.Add(Words(own ? "You chose these two yourself." : "The game picks the two newest for you until you choose.", "specials__hint"));
+            foot.Add(Words(own ? "You chose these two yourself." : "Until you choose, the game picks the two newest that are good in any fight.", "specials__hint"));
             var usual = SmallButton("Let the game pick", () => { loadout.UseUsual(specialsStyle, specialsBig); DrawSpecials(); });
             usual.name = "specials-usual";
             usual.SetEnabled(own);

@@ -94,6 +94,10 @@ namespace Pachari.UI
         private void DrawSales()
         {
             if (soldList == null || currentSession == null) return;
+            // A redraw must not take the place of a keyboard or controller player away: it comes with every sale.
+            var held = soldList.panel?.focusController.focusedElement as Button;
+            int heldRow = held?.parent?.parent == soldList ? soldList.IndexOf(held.parent) : -1;
+            object heldSale = heldRow >= 0 ? held.userData : null;
             soldList.Clear();
             if (boundSales.All.Count == 0) soldList.Add(Words("You have not sold anything yet. What you sell shows up here.", "sold-panel__empty"));
             foreach (var sale in boundSales.All)
@@ -108,7 +112,7 @@ namespace Pachari.UI
                 body.Add(Words($"{(sale.auto ? "Sold automatically" : "Sold")} for {sale.gold:N0} gold, {TimeAgo(sale.when)}", "sold-row__detail"));
                 row.Add(body);
                 long amount = Math.Min(buyBackAmount, sale.amount), price = SoldLately.PriceOf(sale, amount);
-                var button = new Button(() => BuyBack(sale, amount)) { text = $"Buy back {(amount == sale.amount ? "all" : amount.ToString("N0"))} · {price:N0} gold" };
+                var button = new Button(() => BuyBack(sale, amount)) { text = $"Buy back {(amount == sale.amount ? "all" : amount.ToString("N0"))} · {price:N0} gold", userData = sale };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("sold-row__button");
@@ -117,6 +121,9 @@ namespace Pachari.UI
                 RegisterItemTooltip(row, item);
                 soldList.Add(row);
             }
+            if (heldRow < 0) return;
+            var buttons = soldList.Query<Button>(className: "sold-row__button").ToList();
+            (buttons.Find(b => b.userData == heldSale) ?? (buttons.Count > 0 ? buttons[Math.Min(heldRow, buttons.Count - 1)] : null))?.Focus();
         }
 
         private void BuyBack(Sale sale, long amount)
