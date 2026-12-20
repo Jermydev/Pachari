@@ -17,6 +17,8 @@ namespace Pachari.Game
         public const string Kills = "kills";
         public const string BossKills = "bosses";
         public const string Deaths = "deaths";
+        public const string Golden = "golden";
+        public const string Contracts = "contracts";
         public const string Actions = "actions";
         public const string GoldEarned = "gold.earned";
         public const string Harvests = "farming.harvests";

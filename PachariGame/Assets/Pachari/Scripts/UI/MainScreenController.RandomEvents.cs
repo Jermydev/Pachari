@@ -135,7 +135,7 @@ namespace Pachari.UI
             if (eventCard == null || eventCard.style.display != DisplayStyle.Flex) return;
             // A window that needs an answer goes over the card, so the card must not peek out above it.
             bool covered = IsShortcutBlocked() || IsShown(merchantModal) || IsShown(skillEquipmentModal) || IsShown(skillMasteryModal)
-                || IsRecordsOpen || IsRequestsOpen || IsFriendOpen || IsSearchOpen || IsGearWindowOpen || shortcutWindow != null;
+                || IsRecordsOpen || IsRequestsOpen || IsFriendOpen || IsSearchOpen || IsGearWindowOpen || IsFightWindowOpen || shortcutWindow != null;
             eventCard.style.visibility = covered ? Visibility.Hidden : StyleKeyword.Null;
             bool onTop = (camp != null && camp.Visible) || (itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--header"));
             // On a fighting page the gear sets are in that corner.

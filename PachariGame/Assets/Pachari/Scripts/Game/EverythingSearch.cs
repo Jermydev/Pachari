@@ -97,6 +97,8 @@ namespace Pachari.Game
             foreach (var upgrade in ToolUpgrades.All(database))
                 Add(SearchGroup.Shop, upgrade.Id, upgrade.FullName, session.Tools.Owns(upgrade.Id) ? "Upgrade, you have it" : $"Upgrade, {upgrade.GoldCost:N0} gold", database.Get(upgrade.SkillId)?.Icon, "upgrade");
             Add(SearchGroup.Shop, "bankspace", "Bank space", $"{session.Inventory.Capacity} slots now", null, "bankspace");
+            foreach (var look in Wardrobe.HunterItems)
+                Add(SearchGroup.Shop, look.Id, look.Name, $"{(look.IsDye ? "Dye" : "Outfit")}, {(session.Wardrobe.Owns(look.Id) ? "yours" : "for contract marks")}", null, "outfit");
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
             foreach (var page in GamePages.All)

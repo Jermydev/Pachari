@@ -113,6 +113,7 @@ namespace Pachari.Tests
             var piece = Pieces().FirstOrDefault(p => p.GearPerks.Any(g => g.perk == GearPerk.LastStand));
             Assert.IsNotNull(piece);
             var boss = RaidCatalog.Bosses.First(b => !b.IsGiant);
+            var foe = db.CombatAreas[0].Enemies[0]; // one without moves, so every deadly blow is one blow
             int Blows(bool worn)
             {
                 var session = RaidSimulation.Crafted(db, 99, potions: 0);
@@ -120,7 +121,7 @@ namespace Pachari.Tests
                 var fighter = new RaidFighter(session, db, boss, 1, "melee", new Random(1));
                 int blows = 0;
                 fighter.Struck += (what, _) => { if (what == RaidStrike.Blow) blows++; };
-                for (float t = 0; t < 600 && !fighter.IsDown; t += .25f) fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 99), 1, 1000));
+                for (float t = 0; t < 600 && !fighter.IsDown; t += .25f) fighter.Tick(.25f, new RaidMoment(foe, 1, 100000));
                 Assert.IsTrue(fighter.IsDown, "only once");
                 return blows;
             }

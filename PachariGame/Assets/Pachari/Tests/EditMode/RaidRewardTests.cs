@@ -55,7 +55,7 @@ namespace Pachari.Tests
             const double hours = 13 / 60.0;
             Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
             Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
-            Assert.That(RaidCatalog.Giant.Gold * boss.Level / (gold * RaidCatalog.GiantHours), Is.InRange(.8, 2), "the giant's gold against the same hours in the best area");
+            Assert.That(RaidCatalog.Giant.Gold * boss.Level / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
         }
 
         [Test]

@@ -717,7 +717,7 @@ namespace Pachari.Game
         public bool BuyLook(string id)
         {
             var item = Wardrobe.Find(id);
-            if (item == null || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
+            if (item == null || Wardrobe.IsHunterLook(item) || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
             Wardrobe.Add(id);
             Wardrobe.Wear(id);
             Traded?.Invoke();

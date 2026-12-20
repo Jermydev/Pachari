@@ -53,6 +53,9 @@ namespace Pachari.Game
             if (session.Quests.GetActiveOrAvailable().FirstOrDefault(q => session.Quests.GetProgress(q.Id) == null && session.Quests.IsUnlocked(q)) is { } open)
                 Add("accept", "Take a new quest", $"\"{open.Title}\" is waiting on the Quest Board.", QuestLink(open));
 
+            if (session.Contracts is { IsOpen: true, Current: null })
+                Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you can fight anyway.", PageLink("contracts"));
+
             // What moves the story on, and what gold can do.
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
                 Add("potions", "Get health potions", "You have none left, and fights are won with them. The Shop sells them.",

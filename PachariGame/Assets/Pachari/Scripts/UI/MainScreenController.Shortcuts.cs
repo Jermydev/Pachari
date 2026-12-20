@@ -173,6 +173,7 @@ namespace Pachari.UI
             else if (IsSoldLatelyOpen) CloseSoldLately();
             else if (IsClockIconOpen) CloseClockIcon();
             else if (IsGearWindowOpen) CloseGearSets();
+            else if (IsFightWindowOpen) CloseFightWindow();
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsTradeCallOpen) RefuseTradeCall();
             else if (IsRecordsOpen) CloseRecords();

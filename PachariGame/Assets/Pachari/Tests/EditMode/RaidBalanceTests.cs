@@ -22,7 +22,7 @@ namespace Pachari.Tests
             {
                 // Nobody falls (FairFightTests). Only a boss that is Hardened again and again can still outlast the clock.
                 Assert.GreaterOrEqual(outcome.WinPercent, 95, $"{boss.Name}: {said}");
-                Assert.Greater(outcome.PotionsEach, 25, $"{boss.Name} is paid in potions");
+                Assert.Greater(outcome.PotionsEach, 18, $"{boss.Name} is paid in potions"); // fewer since special attacks make raids shorter
                 Assert.That(outcome.Minutes, Is.InRange(10.0, 15.0), $"{boss.Name}: {said}");
             }
         }
@@ -46,7 +46,7 @@ namespace Pachari.Tests
             var db = Database();
             double with = RaidSimulation.Giant(db, level, true).damagePerSecond, without = RaidSimulation.Giant(db, level, false).damagePerSecond;
             double hours = RaidCatalog.GiantPool(level) / ((with + without) / 2) / 3600;
-            Assert.That(hours, Is.InRange(3.8, 6.0), $"{with:0} a second with potions, {without:0} without");
+            Assert.That(hours, Is.InRange(3.5, 6.0), $"{with:0} a second with potions, {without:0} without"); // a tenth less than before there were special attacks
         }
 
         [Test, Explicit("Prints the whole table; takes some minutes.")]

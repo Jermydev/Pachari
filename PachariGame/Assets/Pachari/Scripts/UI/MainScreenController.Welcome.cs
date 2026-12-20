@@ -118,6 +118,12 @@ namespace Pachari.UI
                     details.Add(WelcomeLine($"{report.BountiesPaid} finished bount{(report.BountiesPaid == 1 ? "y" : "ies")} from before today paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
                 if (report.BountyItemsWait) details.Add(WelcomeLine("Your bank is full, so a reward item waits until there is room", "welcome__note"));
             }
+            if (report.ContractsFinished.Count > 0)
+            {
+                details.Add(WelcomeLine("CONTRACT", "welcome__heading"));
+                foreach (string done in report.ContractsFinished) details.Add(WelcomeLine(done, "welcome__xp"));
+                details.Add(WelcomeLine("Garrick Thorn has new ones for you in the town.", "welcome__note"));
+            }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             FinishWelcome(report);
@@ -188,6 +194,7 @@ namespace Pachari.UI
         {
             string style = CombatManager.StyleName(fight.Style);
             details.Add(WelcomeLine($"{fight.Location}  ·  {fight.Kills:N0} defeated", "welcome__action"));
+            if (fight.Golden > 0) details.Add(WelcomeLine(fight.Golden == 1 ? "★ One of them was golden!" : $"★ {fight.Golden:N0} of them were golden!", "golden-count"));
             if (fight.StyleXp > 0 || fight.DefenceXp > 0 || fight.Gold > 0)
             {
                 details.Add(WelcomeLine("REWARDS", "welcome__heading"));

@@ -110,6 +110,9 @@ namespace Pachari.UI
                 OwnSide = 1f,
                 FoeHealth = () => tower.Floor.Health, FoeIsBoss = () => tower.Floor.IsBoss, FoeIsWeak = () => tower.Fighter?.Style == tower.Floor.WeakStyle
             };
+            effects.Moves = new BossMoveFx(scene, foePicture, () => tower?.Fighter?.Warning ?? default);
+            effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
+            scene.Add(effects.Specials.Root);
             var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
             nextFloor = MakeFloorRow(next);
@@ -122,6 +125,9 @@ namespace Pachari.UI
             foreach (var part in new VisualElement[] { resultTitle, resultText, resultPay }) panel.Add(part);
             Add(panel, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close", "button--primary"));
         }
+
+        /// <summary>The player wants to choose special attacks.</summary>
+        public event Action SpecialsWanted;
 
         /// <summary>Adds something beside the button that starts a climb.</summary>
         public void AddBesideEnter(VisualElement element) => enterButton.parent.Add(element);
@@ -189,6 +195,7 @@ namespace Pachari.UI
         private void RefreshClimb()
         {
             effects.Watch(tower.Fighter);
+            effects.ShowFighter(tower.Fighter.Style, session.Skills.GetLevel(tower.Fighter.Style));
             var floor = tower.Floor;
             var me = tower.Fighter;
             bool resting = tower.RestLeft > 0;

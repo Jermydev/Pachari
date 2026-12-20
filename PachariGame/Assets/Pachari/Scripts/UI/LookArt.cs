@@ -102,6 +102,7 @@ namespace Pachari.UI
             "royal_phoenix_cape" => ("travel_cape", kind == Kind.Hood ? .95f : 1.08f), // no longer than down to the feet
             "crown_of_a_thousand_suns" => ("golden_crown", 1.2f),
             "dragonlord_wings" => ("moth_wings", 1.15f),
+            "monster_hunter_hat" => ("feather_cap", 1.1f),
             _ => (outfitId, 1f),
         };
 

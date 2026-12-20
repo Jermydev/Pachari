@@ -19,6 +19,7 @@ namespace Pachari.UI
                 effectsCombat.AttackDodged -= OnDodgeShown;
                 effectsCombat.BarrierHit -= OnBarrierShown;
                 effectsCombat.Healed -= OnHealShown;
+                UnbindMoves(effectsCombat);
             }
             effectsCombat = manager;
             if (manager == null) return;
@@ -28,6 +29,7 @@ namespace Pachari.UI
             manager.AttackDodged += OnDodgeShown;
             manager.BarrierHit += OnBarrierShown;
             manager.Healed += OnHealShown;
+            BindMoves(manager);
         }
 
         private void OnHitShown(bool byPlayer)

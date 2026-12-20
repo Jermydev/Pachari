@@ -471,7 +471,7 @@ namespace Pachari.Tests
             var giant = host.Raids.Board.giant;
             Assert.AreEqual(RaidCatalog.GiantPool(30) * 2, giant.maximum, .01);
             Assert.Less(giant.health, giant.maximum - 1000);
-            Assert.AreEqual(giant.maximum - giant.parts.Sum(p => p.damage), giant.health, .01);
+            Assert.AreEqual(giant.maximum - giant.parts.Sum(p => p.damage), giant.health, 60, "but for a wound that bit since the board was drawn");
 
             host.Raids.LeaveFight();
             guest.Raids.LeaveFight();

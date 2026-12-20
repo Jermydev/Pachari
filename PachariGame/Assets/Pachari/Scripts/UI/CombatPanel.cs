@@ -364,6 +364,7 @@ namespace Pachari.UI
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
             // isn't repainted on every other screen of the game.
+            if (combatStage.style.display == DisplayStyle.Flex) ShowMoves();
             bool shown = combat?.CurrentEnemy != null && combatStage.style.display == DisplayStyle.Flex;
             if (!shown) return;
             if (stageRespawn != null)
@@ -399,7 +400,8 @@ namespace Pachari.UI
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
             enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
             enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
-                : Color.Lerp(new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
+                : Color.Lerp(combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
+            ShowGolden(time, animate);
         }
 
         private void BuildCombatView()
@@ -493,6 +495,8 @@ namespace Pachari.UI
                     waveName.AddToClassList("dungeon-wave__name");
                     var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
                     waveInfo.AddToClassList("dungeon-wave__info");
+                    if (wave?.Enemy != null && BossMoves.Of(wave.Enemy.Id) is { Count: > 0 } moves)
+                        waveRow.tooltip = "Its moves:\n" + string.Join("\n", moves.Select(m => $"{m.Name}: {m.Text}"));
                     waveText.Add(waveName);
                     waveText.Add(waveInfo);
                     waveRow.Add(image);
@@ -534,6 +538,7 @@ namespace Pachari.UI
             if (dungeonTabs.Count == 0) return;
             selectedDungeon = Mathf.Clamp(index, 0, dungeonTabs.Count - 1);
             dungeonDetails.scrollOffset = Vector2.zero;
+            dungeonView.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeonChoices[selectedDungeon].Id) ?? database.DungeonBackdrop);
             RefreshDungeonGates();
         }
 
@@ -653,7 +658,8 @@ namespace Pachari.UI
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.AutoPotionHealth);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
-            enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No enemy yet";
+            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{enemy.DisplayName} · Lv {enemy.Level}";
+            enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "";
             // The gold button is for the next step: choosing a fight, and not any more while one goes on.
             encounterOpenButton.text = hasEnemy ? "Change fight" : "Choose a fight";
@@ -661,7 +667,7 @@ namespace Pachari.UI
             enemyStatRows.parent.style.visibility = hasEnemy ? Visibility.Visible : Visibility.Hidden; // an empty sheet says nothing
             enemyHealthFill.style.width = Length.Percent(combat.EnemyMaximumHealth <= 0 ? 0 : 100f * Mathf.Clamp01(combat.EnemyHealth / (float)combat.EnemyMaximumHealth));
             stageLocation.text = hasEnemy
-                ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName
+                ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
             stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
@@ -694,7 +700,7 @@ namespace Pachari.UI
             enemyPortrait.image = enemy?.Icon;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
-            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : new Color(.96f, .93f, .91f);
+            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f);
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshEquipmentSlots(selectedCombatSkill);
             RefreshEnemyDetails(enemy);
@@ -828,6 +834,7 @@ namespace Pachari.UI
             AddEnemyStat("MAGIC WARD", enemy.MagicWard.ToString());
             AddEnemyStat("WEAK TO", DamageLabel(enemy.Weakness));
             AddEnemyStat("RESISTS", DamageLabel(enemy.Resistance));
+            foreach (var move in BossMoves.Of(enemy.Id)) AddEnemyStat("BOSS MOVE", move.Name).parent.tooltip = $"{move.Name}: {move.Text}";
             AddEnemyStat("XP REWARD", enemy.ExperienceReward.ToString("N0"));
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)

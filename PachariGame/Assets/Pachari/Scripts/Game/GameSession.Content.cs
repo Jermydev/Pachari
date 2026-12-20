@@ -37,6 +37,7 @@ namespace Pachari.Game
         public CampRequests Requests { get; private set; }
         /// <summary>The friends met at the fire, as they were last seen.</summary>
         public FriendBook Friends { get; private set; }
+        public Contracts Contracts { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -52,6 +53,7 @@ namespace Pachari.Game
                 if (IsBoss(database, enemyId)) Stats.Add(GameStats.BossKills, 1);
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
+            Combat.GoldenBeaten += (_, _) => { Stats.Add(GameStats.Golden, 1); FindGear(GoldenEnemies.Gear, GearFinds.AnyWork, fight: true); };
             Goals.Rewarded += _ => Stats.Add(GameStats.CampGoalsDone, 1);
             Raids.Joined += _ => Stats.Add(GameStats.RaidsJoined, 1);
             Raids.Won += _ => Stats.Add(GameStats.RaidsWon, 1);
@@ -81,6 +83,7 @@ namespace Pachari.Game
             Friends = new FriendBook(database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
+            Contracts = new Contracts(this, database, AddGold);
             Quests.Changed += OpenTheHollowThrone;
         }
 
@@ -212,6 +215,8 @@ namespace Pachari.Game
             Requests.Restore(data);
             Friends.Restore(data);
             RestoreGear(data);
+            Combat.Specials.Restore(data);
+            Contracts.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -229,6 +234,8 @@ namespace Pachari.Game
             Requests.Save(data);
             Friends.Save(data);
             SaveGear(data);
+            Combat.Specials.Save(data);
+            Contracts.Save(data);
         }
     }
 }
@@ -251,7 +258,11 @@ namespace Pachari.Game
             session.Companions.Found += OnPet;
             session.Bounties.Finished += OnJob;
             session.GearFound += gear.Add;
+            session.Contracts.Finished += OnContract;
         }
+
+        private readonly System.Collections.Generic.List<string> contracts = new();
+        private void OnContract(Contract job) => contracts.Add(session.Contracts.LastMessage);
 
         private void OnPet(Companion pet) => pets.Add(pet.Id);
         private void OnJob(Bounty bounty) => jobs.Add(BountyCalendar.Describe(bounty));
@@ -261,7 +272,9 @@ namespace Pachari.Game
             session.Companions.Found -= OnPet;
             session.Bounties.Finished -= OnJob;
             session.GearFound -= gear.Add;
+            session.Contracts.Finished -= OnContract;
             if (report == null) return;
+            report.ContractsFinished.AddRange(contracts);
             foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));
             report.PetsFound.AddRange(pets);
             report.BountiesFinished.AddRange(jobs);

@@ -1319,9 +1319,7 @@ namespace Pachari.UI
             detailBadgeIcon.image = skill.Icon;
             detailBadgeIcon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
             detailBadgeLetter.style.display = hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
-            skillBackdrop.style.backgroundImage = skill.Backdrop != null
-                ? new StyleBackground(skill.Backdrop)
-                : new StyleBackground(StyleKeyword.None);
+            skillBackdrop.style.backgroundImage = SkillPicture(skill);
             detailName.text = skill.DisplayName;
             detailGroup.text = skill.Group.ToString();
             detailDescription.text = skill.Description;

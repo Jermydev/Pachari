@@ -12,7 +12,7 @@ namespace Pachari.Online
     public sealed class VersionSync : IDisposable
     {
         /// <summary>Raise this whenever a trade or raid message changes its meaning or its parts.</summary>
-        public const int Current = 3; // 3: block, evasion and the magic barrier (what a player can do and take in a raid)
+        public const int Current = 4; // 4: special attacks, boss moves and three more dungeons (what happens in a raid and where a party can go)
         public const float SilentSeconds = 12f;
         private const float RepeatSeconds = 4f;
         private const string Prefix = "ver:";

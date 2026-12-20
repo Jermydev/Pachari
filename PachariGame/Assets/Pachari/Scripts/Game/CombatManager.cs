@@ -116,6 +116,7 @@ namespace Pachari.Game
         public int DungeonWave => activeDungeon != null ? waveIndex + 1 : 0;
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
+        public string ActiveDungeonId => activeDungeon?.Id ?? "";
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         public string LastMessage { get; private set; } = "Choose a fight to begin.";
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
@@ -184,8 +185,11 @@ namespace Pachari.Game
         {
             ("ashen_sanctum", "Ashen Sanctum", "cave_troll", "Cave Troll"),
             ("tidal_court", "Tidal Court", "veil_jelly", "Veil Jelly"),
+            ("clockwork_cellar", "The Clockmaker's Cellar", "reef_marauder", "Reef Marauder"),
             ("spiritwood_hollow", "Spiritwood Hollow", "frost_owl", "Frostveil Owl"),
+            ("frostbound_crypt", "The Frostbound Crypt", "basalt_gargoyle", "Basalt Gargoyle"),
             ("void_citadel", "Void Citadel", "dusk_wraith", "Dusk Wraith"),
+            ("buried_sun", "Temple of the Buried Sun", "night_drake", "Night Drake"),
             ("starfall_raid", "Starfall Raid", "void_weaver", "Abyss Weaver")
         };
 
@@ -214,8 +218,11 @@ namespace Pachari.Game
                 "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
                 "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
                 "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
+                "clockwork_cellar" => Need("bell_crab", 20, "Bell Tower Crabs"),
                 "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
+                "frostbound_crypt" => Need("obsidian_golem", 30, "Obsidian Golems"),
                 "void_citadel" => Need("blackguard", 35, "Blackguards"),
+                "buried_sun" => Need("veil_magus", 45, "Veil Magi"),
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
                 "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Accept the last quest of Act 4, The Hollow Throne",
                 _ => ""
@@ -282,7 +289,7 @@ namespace Pachari.Game
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
-                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100);
+                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
                 double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
 
@@ -435,9 +442,11 @@ namespace Pachari.Game
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             barrier.Recover(deltaSeconds);
+            Special.Wait(deltaSeconds);
+            Moves.Wait(deltaSeconds);
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
-            int playerBlows = 0, enemyBlows = 0;
+            int playerBlows = 0, enemyBlows = 0, bites = 0;
             while (IsActive && CurrentEnemy != null && enemyHealth > 0)
             {
                 float interval = PlayerAttackInterval;
@@ -445,30 +454,45 @@ namespace Pachari.Game
                 double enemyDue = enemyAttackTimer - CurrentEnemy.AttackInterval;
                 bool playerReady = playerDue >= 0 && playerBlows < 8;
                 bool enemyReady = enemyDue >= 0 && enemyBlows < 8;
-                if (!playerReady && !enemyReady) break;
+                double woundDue = Special.WoundDue;
+                double cloudDue = Moves.CloudDue;
+                if (!playerReady && !enemyReady && woundDue < 0 && cloudDue < 0) break;
+                if (cloudDue >= 0 && cloudDue >= woundDue && (!playerReady || cloudDue >= playerDue) && (!enemyReady || cloudDue >= enemyDue))
+                {
+                    // A boss's cloud hurts once a second.
+                    bites++;
+                    if (potionCooldown + cloudDue < 0) AutoDrinkPotions(-potionCooldown);
+                    SufferCloud();
+                    if (playerHealth <= 0) { Die(CurrentEnemy.DisplayName); return; }
+                    AutoDrinkPotions(cloudDue);
+                    continue;
+                }
+                if (woundDue >= 0 && (!playerReady || woundDue >= playerDue) && (!enemyReady || woundDue >= enemyDue))
+                {
+                    bites++;
+                    enemyHealth -= Special.Bite();
+                    if (enemyHealth > 0) continue;
+                    FinishEnemy((float)woundDue);
+                    break;
+                }
                 if (playerReady && (!enemyReady || playerDue >= enemyDue))
                 {
                     playerAttackTimer -= interval;
                     playerBlows++;
-                    enemyHealth -= PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
+                    int hit = PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
+                    enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
                     Hit?.Invoke(true);
                     ConsumeAmmo();
-                    if (enemyHealth <= 0)
-                    {
-                        // What is left of this step belongs to the wait for the next enemy. Away from the game a step is two
-                        // seconds: without this a fight there would be slower than the same fight played live.
-                        float left = Mathf.Min(deltaSeconds, (float)playerAttackTimer);
-                        OnEnemyDefeated();
-                        if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
-                        break;
-                    }
-                    continue;
+                    StrikeSpecials(interval, playerDue);
+                    if (enemyHealth > 0) continue;
+                    FinishEnemy((float)playerAttackTimer);
+                    break;
                 }
                 // A wait that ended before this blow: the potion comes first. Only steps longer than a frame notice it.
                 if (potionCooldown + enemyDue < 0) AutoDrinkPotions(-potionCooldown);
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
-                bool avoided = TakeBlow();
+                bool avoided = TakeTurn(enemyDue);
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 DefenceTrained?.Invoke();
                 if (avoided) continue;
@@ -482,7 +506,16 @@ namespace Pachari.Game
             // The cooldown may end while health is still low and no blow lands: drink then too.
             if (IsActive && playerHealth > 0 && potionCooldown <= 0) AutoDrinkPotions(-potionCooldown);
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
-            if (playerBlows + enemyBlows > 0) Changed?.Invoke();
+            if (playerBlows + enemyBlows + bites > 0) Changed?.Invoke();
+
+            // What is left of this step belongs to the wait for the next enemy. Away from the game a step is two seconds: without
+            // this a fight there would be slower than the same fight played live.
+            void FinishEnemy(float since)
+            {
+                float left = Mathf.Min(deltaSeconds, since);
+                OnEnemyDefeated();
+                if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
+            }
         }
 
         // ---- Fighting while the game is closed ----
@@ -504,6 +537,7 @@ namespace Pachari.Game
             data.fightEnemiesLeft = enemiesLeftInWave;
             data.fightHealth = playerHealth;
             data.fightAwaitingRespawn = IsEnemyRespawning;
+            data.fightGolden = IsGolden || goldenNext != null;
         }
 
         /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
@@ -539,6 +573,7 @@ namespace Pachari.Game
                 enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
             }
             playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
+            goldenNext = data.fightGolden ? enemy.Id : null;
             SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
             IsActive = true;
             LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
@@ -628,7 +663,7 @@ namespace Pachari.Game
         /// wait between two potions has to be as long there as it is live.</param>
         private void AutoDrinkPotions(double secondsAgo)
         {
-            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > AutoPotionHealth) return;
+            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > DrinkAt) return;
             if (DrinkOne()) potionCooldown -= System.Math.Max(0, secondsAgo);
         }
 
@@ -908,6 +943,9 @@ namespace Pachari.Game
             enemyAttackTimer = playerAttackTimer = 0;
             barrier.Fill(); // it takes the first damage of every fight
             lastStandUsed = false;
+            Special.NewEnemy();
+            Moves.Start(enemy);
+            ShowGolden(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }
@@ -928,6 +966,7 @@ namespace Pachari.Game
                 goldCarry %= 100;
             }
             gold = WithGoldLuck(gold);
+            if (IsGolden) gold *= GoldenEnemies.GoldTimes;
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
@@ -977,7 +1016,11 @@ namespace Pachari.Game
                 LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold} gold";
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
+            goldenLoot = IsGolden;
             RollEnemyDrops(defeatedEnemy);
+            if (goldenLoot) BeatGolden(defeatedEnemy, gold);
+            goldenLoot = false;
+            if (activeArea != null) RollGolden(defeatedEnemy);
             if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
             if (activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true) StopAtGoal(defeatedEnemyId);
             Changed?.Invoke();

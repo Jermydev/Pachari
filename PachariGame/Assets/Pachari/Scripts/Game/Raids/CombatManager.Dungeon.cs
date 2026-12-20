@@ -41,7 +41,7 @@ namespace Pachari.Game
         {
             var found = new List<(ItemDefinition, int)>();
             foreach (var drop in enemy.Drops)
-                if (drop?.Item != null && Random.Range(0f, 100f) < DropChance(drop.ChancePercent))
+                if (drop?.Item != null && Random.Range(0f, 100f) < DropChance(goldenLoot ? GoldenEnemies.DropChance(drop.ChancePercent) : drop.ChancePercent))
                 {
                     int extra = Random.Range(0, 100) < (LootBonusPercent?.Invoke() ?? 0) + UpgradeSum(ActiveSkillId, UpgradeKind.EnemyLoot) ? 1 : 0;
                     found.Add((drop.Item, Random.Range(drop.MinimumQuantity, drop.MaximumQuantity + 1) + extra));

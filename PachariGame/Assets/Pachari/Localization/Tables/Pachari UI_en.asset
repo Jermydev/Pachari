@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927379969
-    m_Localized: UI sounds
+    m_Localized: Buttons
     m_Metadata:
       m_Items: []
   - m_Id: 3927379970
@@ -95,7 +95,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3927379983
-    m_Localized: UI scale
+    m_Localized: Text and button size
     m_Metadata:
       m_Items: []
   - m_Id: 3927379984

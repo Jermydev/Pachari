@@ -1,0 +1,98 @@
+/* Fights.uss: special attacks, boss moves, golden enemies and contracts. */
+
+/* ===== The two special attacks beside a fight (SpecialBar) ===== */
+.special-bar { position: absolute; left: 8px; top: 34px; flex-direction: row; }
+.special-slot { position: relative; width: 58px; height: 58px; margin: 0 6px 0 0; padding: 0; overflow: hidden; border-width: 2px; border-radius: 6px; border-color: rgb(122, 92, 58); background-color: rgba(26, 14, 9, 0.88); background-image: none; }
+.special-slot:hover, .special-slot:focus { border-color: rgb(246, 226, 178); }
+.special-slot__picture { position: absolute; left: 3px; right: 3px; top: 3px; bottom: 3px; }
+.special-slot__shade { position: absolute; left: 0; right: 0; top: 0; height: 100%; background-color: rgba(12, 7, 5, 0.68); }
+.special-slot--full { border-color: rgb(255, 208, 96); }
+.special-slot--empty .special-slot__picture { opacity: 0.35; }
+.special-slot--flash { border-color: rgb(255, 250, 226); background-color: rgb(255, 222, 130); }
+.feel .special-slot { transition-property: scale, background-color; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
+.feel .special-slot--flash { scale: 1.22; transition-duration: 0s; }
+.fight-number--special { color: rgb(255, 190, 70); }
+
+/* ===== A boss move is coming (BossMoveFx) ===== */
+.move-warning { position: absolute; left: 28%; right: 28%; top: 66px; height: 34px; overflow: hidden; border-width: 2px; border-radius: 5px; border-color: rgb(255, 214, 120); background-color: rgba(24, 11, 7, 0.92); }
+.move-warning__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
+.move-warning__text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(20, 12, 8); }
+.move-fx { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.move-fx__veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.move-fx__puff { position: absolute; }
+
+/* ===== The window of special attacks and contracts ===== */
+.records-panel.fights-window { width: 1080px; max-width: 94%; height: auto; max-height: 94%; }
+.records-note.fights-window__note { white-space: normal; margin: 8px 6px 6px 6px; font-size: 15px; }
+.fights-tabs { flex-direction: row; flex-wrap: wrap; margin: 2px 4px 8px 4px; }
+.fights-tabs__gap { margin-left: auto; }
+.specials { flex-shrink: 1; }
+.specials__cards { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.special-card { flex-direction: row; align-items: center; width: 49.4%; min-height: 126px; margin: 0 0 8px 0; padding: 8px 10px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
+.special-card--on { border-color: rgb(146, 208, 120); background-color: rgb(48, 40, 24); }
+.special-card__picture { width: 76px; height: 76px; margin-right: 12px; flex-shrink: 0; }
+.special-card__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.special-card__name { margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; color: rgb(246, 226, 178); }
+.special-card__text { margin: 3px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.special-card__charge { margin: 0; padding: 0; font-size: 14px; color: rgb(255, 208, 96); }
+.special-card__side { width: 104px; margin-left: 8px; flex-shrink: 0; align-items: stretch; }
+.special-card__level { font-size: 14px; white-space: normal; -unity-text-align: middle-center; color: rgb(236, 190, 110); }
+.special-card--closed .special-card__picture { opacity: 0.35; }
+.special-card--closed .special-card__name, .special-card--closed .special-card__text { color: rgb(170, 160, 146); }
+.specials__foot { flex-direction: row; align-items: center; justify-content: space-between; margin: 2px 4px 4px 4px; }
+.specials__hint { margin: 0; padding: 0; font-size: 15px; color: rgb(203, 187, 158); }
+.fights-tabs .button.records-selected, .fights-tabs .button.records-selected:hover, .special-card__side .button.records-selected, .special-card__side .button.records-selected:hover { background-image: url("../Art/UI/tab_selected.png"); color: rgb(255, 240, 200); }
+
+/* Raids, dungeons together and the tower have more room at the top of the picture. */
+.raid-fight__scene .special-bar { top: 4px; left: 4px; }
+.raid-fight__scene .move-warning { top: 4px; left: 150px; right: 20px; }
+
+/* ===== Golden enemies ===== */
+.golden-glow { position: absolute; }
+.golden-spark { position: absolute; width: 9px; height: 9px; rotate: 45deg; background-color: rgb(255, 238, 170); }
+.enemy-name--golden { color: rgb(255, 214, 92); }
+.records-value.records-value--golden, .golden-count { color: rgb(255, 214, 92); }
+
+/* ===== Contracts of the monster hunter ===== */
+.garrick-card { position: absolute; left: 14px; bottom: 12px; height: 74px; flex-direction: row; align-items: center; padding: 4px 18px 4px 10px; }
+.garrick-card__picture { width: 58px; height: 58px; margin-right: 10px; flex-shrink: 0; }
+.garrick-card__words { flex-shrink: 1; align-items: flex-start; }
+.garrick-card__name { margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; color: rgb(246, 226, 178); }
+.garrick-card__note { margin: 2px 0 0 0; padding: 0; font-size: 15px; color: rgb(232, 228, 216); }
+.contracts { flex-shrink: 1; }
+.contracts__top { flex-direction: row; align-items: center; margin: 4px 4px 10px 4px; }
+.contracts__garrick { width: 96px; height: 96px; margin-right: 14px; flex-shrink: 0; }
+.contracts__talk { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.contracts__name { margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; color: rgb(246, 226, 178); }
+.contracts__says { margin: 4px 0 0 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(232, 228, 216); }
+.contracts__purse { flex-direction: row; align-items: center; margin-left: 14px; flex-shrink: 0; }
+.contracts__mark { width: 40px; height: 40px; margin-right: 6px; }
+.contracts__marks { margin: 0; padding: 0; font-size: 20px; -unity-font-style: bold; color: rgb(255, 208, 96); }
+.contracts__closed { margin: 30px 4px; font-size: 17px; -unity-text-align: middle-center; color: rgb(236, 190, 110); }
+.contracts__cards { flex-direction: row; justify-content: space-between; margin-bottom: 8px; }
+.contract-card { width: 32.6%; align-items: center; padding: 10px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
+.contract-card__picture { width: 120px; height: 120px; margin-bottom: 6px; }
+.contract-card__name { margin: 0 0 4px 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; color: rgb(246, 226, 178); }
+.contract-card__text { margin: 0 0 3px 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(232, 228, 216); }
+.contract-card > .button { margin-top: auto; align-self: stretch; }
+.contract-pay { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin: 6px 0 8px 0; }
+.contract-pay__part { margin: 0 12px 0 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 208, 96); }
+.contract-pay__marks { flex-direction: row; align-items: center; }
+.contract-pay__marks .contract-pay__part { margin-right: 0; }
+.contract-pay__mark { width: 26px; height: 26px; margin-right: 4px; }
+.contract-now { flex-direction: row; align-items: center; margin-bottom: 8px; padding: 12px; border-width: 1px; border-radius: 5px; border-color: rgb(146, 208, 120); background-color: rgb(48, 40, 24); }
+.contract-now__picture { width: 170px; height: 170px; margin-right: 18px; flex-shrink: 0; }
+.contract-now__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: flex-start; }
+.contract-now__bar { align-self: stretch; height: 28px; margin: 8px 0; border-width: 2px; border-radius: 4px; border-color: rgb(150, 114, 62); background-color: rgb(26, 14, 9); overflow: hidden; }
+.contract-now__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(96, 142, 62); }
+.contract-now__count { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 250, 232); }
+.contract-goods { flex-shrink: 1; max-height: 560px; }
+.contract-goods .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.contract-good { flex-direction: row; align-items: center; width: 49.4%; min-height: 86px; margin: 0 0 8px 0; padding: 8px 10px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
+.contract-good--yours { border-color: rgb(146, 208, 120); background-color: rgb(48, 40, 24); }
+.contract-good__picture { width: 62px; height: 62px; margin-right: 12px; flex-shrink: 0; }
+.contract-good__swatch { width: 46px; height: 46px; margin: 0 20px 0 8px; flex-shrink: 0; }
+.contract-good__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.contract-good__name { margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; color: rgb(246, 226, 178); }
+.contract-good__text { margin: 2px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.contract-good__buy { width: 112px; margin-left: 8px; flex-shrink: 0; }

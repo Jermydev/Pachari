@@ -45,6 +45,8 @@ namespace Pachari.Save
         public string Style, Location, EnemyName;
         public bool IsDungeon;
         public int Kills;
+        /// <summary>How many of them were golden.</summary>
+        public int Golden;
         public long StyleXp, DefenceXp, Gold;
         public int StyleLevelBefore, StyleLevelAfter;
         public double SecondsFought;
@@ -100,6 +102,8 @@ namespace Pachari.Save
 
         /// <summary>Companions found while away (their ids), and the daily bounties finished or paid at a new day.</summary>
         public readonly List<string> PetsFound = new();
+        /// <summary>What Garrick said about contracts that were finished.</summary>
+        public readonly List<string> ContractsFinished = new();
         public readonly List<string> BountiesFinished = new();
         public int BountiesPaid;
         public long BountyGoldPaid;

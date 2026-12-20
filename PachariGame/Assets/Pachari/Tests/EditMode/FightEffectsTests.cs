@@ -40,8 +40,9 @@ namespace Pachari.Tests
             int health = me.Health, blocked = 0, healed = 0;
             me.Struck += (strike, amount) =>
             {
-                if (strike == RaidStrike.Hit) hits += amount;
-                else if (strike == RaidStrike.Blow) health = Math.Max(0, health - amount);
+                if (strike is RaidStrike.Hit or RaidStrike.Special or RaidStrike.Wound) hits += amount;
+                else if (strike == RaidStrike.Move) return;
+                else if (strike is RaidStrike.Blow or RaidStrike.Cloud) health = Math.Max(0, health - amount);
                 else if (strike == RaidStrike.Healed) { health += amount; healed++; }
                 else blocked++;
             };

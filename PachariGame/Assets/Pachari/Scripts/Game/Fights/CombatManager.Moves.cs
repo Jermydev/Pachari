@@ -1,0 +1,60 @@
+using System;
+using UnityEngine;
+
+namespace Pachari.Game
+{
+    /// <summary>The moves of a boss in the normal fight (see BossMoves), and how the player's class answers them.</summary>
+    public sealed partial class CombatManager
+    {
+        /// <summary>The boss's moves in this fight.</summary>
+        public BossMoveClock Moves { get; } = new();
+        /// <summary>Health lost to a cloud. For showing it.</summary>
+        public event Action<int> CloudHurt;
+
+        /// <summary>The move that is on its way and the seconds left, or null when none is near.</summary>
+        public (BossMove move, double seconds) Warning
+        {
+            get
+            {
+                if (!IsActive || CurrentEnemy == null || IsEnemyDefeated) return (null, 0);
+                var (move, seconds, _) = Moves.Warning(enemyAttackTimer);
+                return (move, seconds);
+            }
+        }
+
+        /// <summary>Below this a potion is drunk now: the usual limit, or enough to stand the move that is coming.</summary>
+        private int DrinkAt => PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage);
+
+        internal static int PotionLimit(int usual, (BossMove move, double seconds, double worst) warning, Func<int> blow) =>
+            warning.move == null ? usual : Math.Max(usual, (int)Math.Ceiling(blow() * warning.worst) + 1);
+
+        /// <summary>The boss's turn: a normal blow or a move. Returns true when nothing got through.</summary>
+        private bool TakeTurn(double sinceBlow)
+        {
+            var blow = Moves.Next(sinceBlow);
+            if (blow.Move != null)
+            {
+                barrier.GetBack(BossMoves.WarnedBarrier);
+                if (blow.Move.Kind == MoveKind.Daze) playerAttackTimer -= PlayerAttackInterval * BossMoves.DazeWait;
+            }
+            bool avoided = true;
+            for (int i = 0; i < blow.Hits && playerHealth > 0; i++) avoided &= TakeBlow(blow.Strength, blow.Move);
+            return avoided;
+        }
+
+        /// <summary>How much more likely the class defence is against a move the player saw coming.</summary>
+        internal static int WarnedFor(string style, BossMove move) =>
+            move == null ? 0 : style == "melee" ? BossMoves.WarnedBlock : style == "ranged" ? BossMoves.WarnedEvasion : 0;
+
+        private void SufferCloud()
+        {
+            int hurt = Mathf.Max(1, Mathf.RoundToInt(IncomingDamage() * (float)Moves.Cloud())), held = barrier.Take(hurt, MaximumBarrier);
+            hurt -= held;
+            if (hurt >= playerHealth && LastStand()) hurt = playerHealth - 1;
+            playerHealth -= hurt;
+            DamageTaken += hurt;
+            if (held > 0) BarrierHit?.Invoke(held);
+            if (hurt > 0) CloudHurt?.Invoke(hurt);
+        }
+    }
+}

@@ -161,6 +161,8 @@ namespace Pachari.UI
                 case "requests": ShowRequests(); break;
                 case "friends": ShowFriends(); break;
                 case "fight": ShowFightingPage(); break;
+                case "specials": ShowSpecials(); break;
+                case "contracts": ShowContracts(); break;
                 case "library": RunShortcut(Shortcuts.Library); break;
                 case "looks": OpenShopAt(new SearchEntry { Extra = "outfit", Id = Wardrobe.Items[0].Id }); break;
                 case "bankspace": OpenShopAt(new SearchEntry { Extra = "bankspace" }); break;
