@@ -84,7 +84,7 @@ namespace Pachari.UI
             RecordLabel(header, "You", "title");
             RecordButton(header, "Close", CloseRecords);
             var tabs = RecordElement(panel, new VisualElement(), "tabs");
-            foreach (var tab in new[] { "you", "skills", "items", "monsters", "quests", "pets", "titles", "achievements", "stats" })
+            foreach (var tab in new[] { "you", "skills", "items", "monsters", "quests", "pets", "titles", "achievements", "progress", "stats" })
             {
                 string name = tab == "you" ? "Overview" : tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
@@ -191,6 +191,9 @@ namespace Pachari.UI
                             currentSession.Companions.ActiveId == pet.Id ? "With you now" : known ? "Found" : "", CompanionArt.Icon(pet), !known);
                         if (!known && list.contentContainer.Children().Last().Q<Image>() is { } picture) picture.tintColor = CompanionArt.SilhouetteTint;
                     }
+                    break;
+                case "progress":
+                    DrawProgressPage(list, heading, count, bar);
                     break;
                 case "stats":
                     heading.text = currentSession.ProfileName;

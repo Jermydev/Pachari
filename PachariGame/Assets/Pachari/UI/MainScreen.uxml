@@ -11,6 +11,7 @@
     <Style src="project://database/Assets/Pachari/UI/BankTabs.uss?fileID=7433441132597879392&amp;guid=7901c06203b1a7648942d1a4d3a86a0d&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/SoldLately.uss?fileID=7433441132597879392&amp;guid=6a08ea1c909f7d14494c43c450942cde&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/Desk.uss?fileID=7433441132597879392&amp;guid=2aa66c5734cd4d841bf95e843774c6d2&amp;type=3" />
+    <Style src="project://database/Assets/Pachari/UI/Progress.uss?fileID=7433441132597879392&amp;guid=397c99687f7a2254a8c405f378512dab&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">

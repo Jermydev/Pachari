@@ -35,8 +35,30 @@ namespace Pachari.Game
             return true;
         }
 
+        /// <summary>What was earned on each of the last days, for the charts.</summary>
+        public ProgressLog Progress { get; private set; }
+        private const float ProgressEvery = 5f;
+        private float progressClock;
+
+        private void TickComfort(float deltaSeconds)
+        {
+            progressClock += deltaSeconds;
+            if (progressClock < ProgressEvery) return;
+            progressClock = 0;
+            Progress.Look(DateTime.Now);
+        }
+
+        /// <summary>A midnight passes while away: the bounties change, and the charts begin a new day.</summary>
+        private void NewDayAway(DateTime day)
+        {
+            Progress.Look(day);
+            Bounties.Tick(day);
+        }
+
         private void WireComfort()
         {
+            Progress = new ProgressLog(skillDatabase != null ? skillDatabase.Skills.Where(s => s != null).Select(s => s.Id) : Enumerable.Empty<string>(),
+                Skills.GetXp, () => Stats.Get(GameStats.GoldEarned), () => Statistics.PlaytimeSeconds);
             BankTabs = new BankTabs(Inventory);
             WorkGoals = new WorkGoals(Skills);
             Runner.Goals = WorkGoals;
@@ -49,6 +71,7 @@ namespace Pachari.Game
             WorkGoals.Restore(data.workGoals);
             BankTabs.Restore(data.bankTabs, KnownNow);
             SoldLately.Restore(data.soldLately, KnownNow);
+            Progress.Restore(data.progress, data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
         }
 
         // What an item from an older save is called now; null for one the game no longer has.
@@ -63,6 +86,8 @@ namespace Pachari.Game
             data.workGoals = WorkGoals.Save();
             data.bankTabs = BankTabs.Save();
             data.soldLately = SoldLately.Save();
+            Progress.Look(DateTime.Now);
+            data.progress = Progress.Save();
         }
     }
 }

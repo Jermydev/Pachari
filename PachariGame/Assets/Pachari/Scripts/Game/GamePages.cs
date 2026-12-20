@@ -39,6 +39,7 @@ namespace Pachari.Game
             new Page("you.pets", "Companions", "On your own page", "pets animals"),
             new Page("you.titles", "Titles", "On your own page", "name rank"),
             new Page("you.achievements", "Achievements", "On your own page", "goals trophies"),
+            new Page("you.progress", "Progress charts", "On your own page", "graph bars per day xp gold hours best day history"),
             new Page("you.stats", "Statistics", "On your own page", "time played numbers records totals"),
             new Page("bounties", "Daily bounties", "On the Quest Board", "jobs today"),
             new Page("goals", "Goals", "Window", "pinned next what to do"),

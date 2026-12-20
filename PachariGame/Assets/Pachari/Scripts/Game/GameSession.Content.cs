@@ -104,6 +104,7 @@ namespace Pachari.Game
         public void TickContent(float deltaSeconds)
         {
             Bounties.Tick(DateTime.Now);
+            TickComfort(deltaSeconds);
             Pins.Tick(deltaSeconds);
             Trade.Tick();
             // Camp time: minutes spent in the camp with at least one other player.

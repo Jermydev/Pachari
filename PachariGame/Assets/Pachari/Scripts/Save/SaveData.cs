@@ -147,6 +147,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Items.BankTab> bankTabs = new();
         // The last sales, to buy back (see SoldLately). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Items.Sale> soldLately = new();
+        // XP, gold and time of each of the last 60 days (see ProgressLog). Missing in older saves: the charts begin empty.
+        public Pachari.Game.ProgressSave progress = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

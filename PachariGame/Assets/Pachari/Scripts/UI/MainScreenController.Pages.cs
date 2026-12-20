@@ -239,6 +239,7 @@ namespace Pachari.UI
             Of("monsters", "Monster book", enemies.Count(e => session.Statistics.MonstersFought.TryGetValue(e.Id, out long n) && n > 0), enemies.Count, "fought", enemies.FirstOrDefault()?.Icon);
             Of("quests", "Quests", session.Quests.GetCompleted().Count(), session.Quests.Definitions.Count, "done", questIcon);
             Of("pets", "Companions", session.Companions.FoundCount, CompanionCatalog.All.Count, "found", database.Get("hunting")?.Icon);
+            Card("progress", "Progress", session.Progress.BestDay is { } best ? $"Best day: {ProgressLog.DateOf(best.day).ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture)}, {best.TotalXp:N0} XP" : "Your days as bars", -1, database.Get("farming")?.Icon);
             Card("stats", "Statistics", $"{skills.Sum(s => session.Statistics.ForSkill(s.Id).ActionsCompleted):N0} actions, {skills.Sum(s => playerSkills.GetXp(s.Id)):N0} XP", -1, shopIcon);
         }
 
