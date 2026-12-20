@@ -63,7 +63,7 @@ namespace Pachari.UI
             var top = RecordElement(panel, new VisualElement(), "header");
             searchField = new TextField { name = "search-field", maxLength = 40 };
             searchField.AddToClassList("search-field");
-            searchField.textEdition.placeholder = "Find an item, recipe, monster, quest...";
+            searchField.textEdition.placeholder = "Find an item, monster, page, setting...";
             searchField.textEdition.hidePlaceholderOnFocus = false;
             top.Add(searchField);
             RecordButton(top, "Close", CloseSearch);
@@ -193,6 +193,9 @@ namespace Pachari.UI
                 case SearchGroup.Shop:
                     OpenShopAt(entry);
                     break;
+                case SearchGroup.Pages:
+                    OpenPage(entry);
+                    break;
             }
         }
 
@@ -243,6 +246,7 @@ namespace Pachari.UI
         {
             CloseSearch();
             CloseMusic();
+            CloseHelp();
             CloseGearSets();
             CloseShortcuts();
             CloseRecords();

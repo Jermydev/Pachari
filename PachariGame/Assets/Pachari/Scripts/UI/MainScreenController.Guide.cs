@@ -52,7 +52,7 @@ namespace Pachari.UI
 
             // Settings: tips can be started again.
             settingsGuideButton?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            settingsGuideButton = new Button(() => { currentSession?.Guide.Start(); guideShownStep = -1; ShowNotice("Beginner tips are back."); })
+            settingsGuideButton = new Button(() => { currentSession?.Guide.Start(); guideShownStep = -1; HelpSeen.Forget(); ShowNotice("Beginner tips and help are back."); })
                 { text = "Show beginner tips again" };
             settingsGuideButton.AddToClassList("button");
             settingsGuideButton.AddToClassList("settings-panel__guide-button");
@@ -68,7 +68,7 @@ namespace Pachari.UI
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
             // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
-            bool quiet = tip == null || phoneLayout || (welcomeModal != null && welcomeModal.style.display == DisplayStyle.Flex)
+            bool quiet = tip == null || phoneLayout || IsHelpOpen || (welcomeModal != null && welcomeModal.style.display == DisplayStyle.Flex)
                 || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
             if (quiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))

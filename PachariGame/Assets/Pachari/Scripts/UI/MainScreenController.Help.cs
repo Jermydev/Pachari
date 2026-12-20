@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The question marks: one on every page, each opens a short window with a few cards. The words are in HelpBook. The first
+    /// time a page is seen its help opens by itself, never during a fight and never over another window, and a switch in the
+    /// settings stops that.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const float HelpLookSeconds = .25f, HelpWaitSeconds = .9f;
+
+        private VisualElement helpWindow, helpCards;
+        private Label helpTitle, helpNote;
+        private Button helpTopics;
+        private Toggle settingsHelpToggle;
+        private string helpPageNow;
+        private float helpNextLook, helpPageSince;
+        private bool IsHelpOpen => helpWindow != null;
+
+        /// <summary>These pages have a beginner tip of their own; while the tips run, the help waits.</summary>
+        private static readonly HashSet<string> PagesWithTips = new() { "gathering", "crafting", "bank", "quests" };
+
+        private void SetupHelp(VisualElement root)
+        {
+            foreach (var old in root.Query<Button>(className: "help-mark").ToList()) old.RemoveFromHierarchy(); // the screen can be set up again on the same root
+
+            // Where every page has its other buttons; pages without a row of buttons get it in their corner.
+            Mark(root.Q("skill-detail")?.Q(className: "detail__heading"));
+            Mark(root.Q("combat-stage")?.Q(className: "combat-stage__footer"));
+            Mark(root.Q("encounter-modal")?.Q(className: "encounter-modal__header"), before: "encounter-modal-close", page: "dungeons");
+            Mark(root.Q("raid-view")?.Q(className: "party-header__side"));
+            Mark(root.Q("tower-view")?.Q(className: "raid__header"));
+            Mark(root.Q("bank-view")?.Q(className: "bank__stats"));
+            Mark(root.Q("camp-view")?.Q(className: "camp__actions"));
+            Mark(root.Q("quest-view")?.Q(className: "side-view__header"));
+            Mark(root.Q("shop-view")?.Q(className: "side-view__header"));
+            Mark(root.Q("town-view"), corner: true);
+            Mark(root.Q("camp-trade-card"), corner: true, page: "trade");
+            Mark(root.Q("equipment-drawer")?.Q(className: "equipment-drawer__header"), before: "equipment-close", page: "gear");
+            Mark(root.Q("skill-equipment-modal")?.Q(className: "encounter-modal__header"), before: "skill-equipment-close", page: "gear");
+            Mark(root.Q("combat-equipment-modal")?.Q(className: "encounter-modal__header"), before: "combat-equipment-close", page: "gear");
+            Mark(root.Q("combat-equipment-heading")?.parent, corner: true, page: "gear");
+            Mark(goalPanel, corner: true, page: "next");
+
+            settingsHelpToggle?.RemoveFromHierarchy();
+            settingsHelpToggle = new Toggle("Open help the first time I see a page") { name = "settings-help-opens", value = HelpSeen.OpensByItself };
+            settingsHelpToggle.AddToClassList("settings-panel__toggle");
+            settingsHelpToggle.RegisterValueChangedCallback(e => HelpSeen.OpensByItself = e.newValue);
+            if (settingsGuideButton?.parent is { } settings) settings.Insert(settings.IndexOf(settingsGuideButton), settingsHelpToggle);
+
+            void Mark(VisualElement host, string before = null, bool corner = false, string page = null)
+            {
+                if (host == null) return;
+                var mark = new Button(() => ShowHelp(page ?? HelpPageNow() ?? "next")) { text = "?", tooltip = "What can I do here?" };
+                mark.AddToClassList("button");
+                mark.AddToClassList("help-mark");
+                if (corner) mark.AddToClassList("help-mark--corner");
+                int at = before == null ? -1 : host.IndexOf(host.Q(before));
+                if (at >= 0) host.Insert(at, mark); else host.Add(mark);
+            }
+        }
+
+        /// <summary>The help that fits what is on the screen now; null when there is none.</summary>
+        private string HelpPageNow()
+        {
+            if (currentSession == null) return null;
+            if (IsShown(tradeWindow)) return "trade";
+            if (IsShown(uiRoot.Q("encounter-modal"))) return "dungeons";
+            if (IsShown(skillEquipmentModal) || IsShown(uiRoot.Q("combat-equipment-modal")) || IsShown(equipmentDrawer)) return "gear";
+            if (towerView != null && towerView.Visible) return "tower";
+            if (raidView != null && raidView.Visible) return raidView.ShowsDungeons ? "party" : "raids";
+            if (bank != null && bank.Visible) return "bank";
+            if (camp != null && camp.Visible) return "camp";
+            if (IsShown(uiRoot.Q("town-view"))) return "town";
+            if (IsShown(questView)) return "quests";
+            if (IsShown(shopView)) return "shop";
+            if (selected == null) return null;
+            if (IsCombatSkill(selected.Id)) return "combat";
+            return selected.Id == "farming" ? "farming" : IsCraftingSkill(selected) ? "crafting" : "gathering";
+        }
+
+        // Called from Update. Waits until the page has been looked at for a moment, so paging through does not set it off.
+        private void TickHelp()
+        {
+            if (Time.unscaledTime < helpNextLook) return;
+            helpNextLook = Time.unscaledTime + HelpLookSeconds;
+            if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
+            string page = HelpPageNow();
+            if (page != helpPageNow) { helpPageNow = page; helpPageSince = Time.unscaledTime; return; }
+            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || IsHelpUnwelcome(page)) return;
+            ShowHelp(page, byItself: true);
+        }
+
+        private bool IsHelpUnwelcome(string page) =>
+            combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
+            || currentSession.Guide.Current != null && PagesWithTips.Contains(page)
+            || page != "trade" && IsShortcutBlocked()
+            || IsSearchOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
+
+        private void CloseHelp()
+        {
+            helpWindow?.RemoveFromHierarchy();
+            helpWindow = null;
+        }
+
+        private void ShowHelp(string page, bool byItself = false)
+        {
+            if (uiRoot == null || HelpBook.Find(page) == null) return;
+            CloseHelp();
+            SetGoalsOpen(false);
+            HideEquipmentTooltip();
+            var shade = helpWindow = RecordElement(uiRoot, new VisualElement { name = "help-window" }, "shade");
+            shade.RegisterCallback<ClickEvent>(e => { if (e.target == shade) CloseHelp(); });
+            var panel = RecordElement(shade, new VisualElement(), "panel");
+            panel.AddToClassList("help-panel");
+            var header = RecordElement(panel, new VisualElement(), "header");
+            helpTitle = RecordLabel(header, "", "title");
+            RecordButton(header, "Close", CloseHelp).name = "help-close";
+            helpCards = Div("help-cards");
+            panel.Add(helpCards);
+            var foot = Div("help-foot");
+            helpNote = Words("", "help-foot__note");
+            foot.Add(helpNote);
+            helpTopics = new Button(ShowHelpTopics) { text = "All help", name = "help-topics" };
+            helpTopics.AddToClassList("button");
+            foot.Add(helpTopics);
+            panel.Add(foot);
+            DrawHelp(page);
+            helpNote.text = byItself ? "This opened by itself because the page is new to you. The ? button opens it again." : "";
+        }
+
+        private void DrawHelp(string page)
+        {
+            var help = HelpBook.Find(page);
+            HelpSeen.Add(page);
+            helpTitle.text = help.Name;
+            helpNote.text = "";
+            SetDisplay(helpTopics, true);
+            helpCards.Clear();
+            foreach (var card in help.Cards)
+            {
+                var row = Div("help-card");
+                var pictures = Div("help-card__pictures");
+                foreach (string picture in card.Pictures)
+                    if (HelpPicture(picture) is { } texture)
+                    {
+                        var image = new Image { image = texture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                        image.AddToClassList("help-card__picture");
+                        pictures.Add(image);
+                    }
+                pictures.EnableInClassList("help-card__pictures--one", pictures.childCount == 1);
+                row.Add(pictures);
+                var words = Div("help-card__words");
+                words.Add(Words(card.Title, "help-card__title"));
+                words.Add(Words(card.Text, "help-card__text"));
+                row.Add(words);
+                helpCards.Add(row);
+            }
+        }
+
+        private void ShowHelpTopics()
+        {
+            if (!IsHelpOpen) ShowHelp("next");
+            helpTitle.text = "All help";
+            helpNote.text = "";
+            SetDisplay(helpTopics, false);
+            helpCards.Clear();
+            var list = Div("help-topics");
+            foreach (var page in HelpBook.Pages)
+            {
+                string id = page.Id;
+                var button = new Button(() => DrawHelp(id)) { name = "help-topic-" + id };
+                button.AddToClassList("records-row");
+                button.AddToClassList("help-topic");
+                var picture = page.Cards.SelectMany(c => c.Pictures).Select(HelpPicture).FirstOrDefault(t => t != null);
+                var image = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                image.AddToClassList("help-topic__picture");
+                button.Add(image);
+                button.Add(Words(page.Name, "help-topic__name"));
+                list.Add(button);
+            }
+            helpCards.Add(list);
+        }
+
+        private Texture2D HelpPicture(string picture)
+        {
+            int at = picture.IndexOf(':');
+            string kind = picture[..at], id = picture[(at + 1)..];
+            return kind switch
+            {
+                "item" => database.FindItem(id)?.Icon,
+                "skill" => database.Get(id)?.Icon,
+                "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
+                "look" => LookArt.Outfit(id),
+                "boss" => RaidCatalog.Bosses.FirstOrDefault(b => b.Id == id) is { } boss ? RaidView.PictureOf(boss) : null,
+                "nav" => id switch
+                {
+                    "bank" => bankIcon, "quests" => questIcon, "shop" => shopIcon, "camp" => campIcon, "town" => townIcon,
+                    "party" => Resources.Load<Texture2D>("Pachari/Party/nav_party"), _ => null,
+                },
+                _ => null,
+            };
+        }
+    }
+}

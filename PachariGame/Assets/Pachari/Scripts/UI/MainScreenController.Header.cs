@@ -50,7 +50,7 @@ namespace Pachari.UI
                     SetMoreMenuOpen(false);
             }, TrickleDown.TrickleDown);
             var statistics = root.Q<Button>("header-statistics");
-            if (statistics != null) statistics.clicked += () => ShowRecords("stats");
+            if (statistics != null) { statistics.text = "You"; statistics.tooltip = "Your levels, records, titles, achievements and statistics"; statistics.clicked += () => ShowRecords("you"); }
             if (headerSkillStats != null) headerSkillStats.clicked += () => { if (selected != null) ShowRecords("skill", selected.Id); };
             if (headerPachari != null)
             {

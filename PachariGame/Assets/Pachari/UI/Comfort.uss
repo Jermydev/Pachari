@@ -39,3 +39,56 @@
 /* ===== The other hand of a staff or a bow (CombatPanel.BothHandsCell) ===== */
 .combat-equipment-slot--taken, .combat-equipment-slot--taken:hover { -unity-background-image-tint-color: rgb(150, 140, 132); background-color: rgba(0, 0, 0, 0.35); }
 .combat-equipment-slot--taken .combat-equipment-slot__name { color: rgb(190, 174, 150); }
+
+/* ===== Help: the question marks and their window (MainScreenController.Help) ===== */
+.button.help-mark { width: 38px; min-width: 38px; height: 32px; min-height: 32px; margin: 0 0 0 8px; padding: 0; font-size: 19px; -unity-text-align: middle-center; color: rgb(255, 214, 122); flex-shrink: 0; flex-grow: 0; align-self: center; }
+.side-view__header > .bank__stat, .side-view__header > .shop-wallet { margin-left: auto; }
+.raid__header > .help-mark { margin-left: 10px; }
+#tower-back { margin-left: auto; }
+.equipment-drawer__header > .help-mark, .encounter-modal__header > .help-mark { margin-left: auto; margin-right: 8px; }
+.button.help-mark--corner { position: absolute; right: 12px; top: 12px; margin: 0; }
+.detail__heading > .help-mark { align-self: flex-start; }
+.records-panel.help-panel { width: 720px; height: auto; max-height: 92%; padding: 20px 24px; }
+.help-cards { margin: 10px 0 0 0; flex-shrink: 1; }
+.help-card { flex-direction: row; align-items: center; min-height: 92px; margin: 0 0 8px 0; padding: 10px 14px 10px 10px; background-color: rgba(18, 9, 5, 0.72); border-width: 1px; border-color: rgb(116, 76, 36); flex-shrink: 0; }
+.help-card__pictures { width: 150px; flex-direction: row; justify-content: center; align-items: center; margin-right: 14px; flex-shrink: 0; }
+.help-card__picture { width: 46px; height: 46px; margin: 0 2px; flex-shrink: 0; }
+.help-card__pictures--one .help-card__picture { width: 66px; height: 66px; }
+.help-card__words { flex-grow: 1; flex-shrink: 1; }
+.help-card__title { font-size: 19px; color: rgb(250, 204, 112); margin: 0 0 3px 0; padding: 0; -unity-font-style: bold; }
+.help-card__text { font-size: 17px; color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
+.help-foot { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 4px; flex-shrink: 0; }
+.help-foot__note { font-size: 15px; color: rgb(200, 182, 150); white-space: normal; flex-shrink: 1; flex-grow: 1; margin: 0 12px 0 0; padding: 0; }
+.help-topics { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.records-row.help-topic { width: 49%; height: 56px; margin: 0 0 8px 0; padding: 4px 12px; }
+.help-topic__picture { width: 38px; height: 38px; margin-right: 12px; flex-shrink: 0; }
+.help-topic__name { font-size: 18px; color: rgb(244, 230, 200); margin: 0; padding: 0; }
+
+/* ===== What next: under the skill list and in the goals window ===== */
+.what-next { height: 48px; margin: 6px 0 0 0; padding: 5px 10px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(209, 164, 83); background-color: rgb(38, 21, 10); -unity-text-align: upper-left; overflow: hidden; }
+.what-next:hover { background-color: rgb(70, 40, 18); }
+.what-next__caption { font-size: 14px; color: rgb(250, 204, 112); margin: 0; padding: 0; letter-spacing: 1px; }
+.what-next__title { font-size: 15px; color: rgb(244, 230, 200); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-list--collapsed .what-next, .phone .what-next { display: none; }
+.goal-ideas { margin-top: 14px; flex-shrink: 0; }
+.goal-idea { margin: 0 0 6px 0; padding: 7px 10px; border-width: 1px; border-radius: 2px; border-color: rgb(116, 76, 36); background-color: rgb(24, 12, 7); -unity-text-align: upper-left; }
+.goal-idea:hover { background-color: rgb(62, 35, 16); border-color: rgb(209, 164, 83); }
+.goal-idea__title { font-size: 17px; color: rgb(250, 222, 160); margin: 0; padding: 0; white-space: normal; }
+.goal-idea__text { font-size: 15px; color: rgb(214, 198, 168); margin: 1px 0 0 0; padding: 0; white-space: normal; }
+
+/* ===== Skill gear: something better lies in the bank ===== */
+.better-mark { position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 8px; border-width: 2px; border-color: rgb(30, 16, 8); background-color: rgb(120, 214, 92); }
+.button.equipment-toggle { min-width: 156px; } /* its mark is inside it, so it no longer measures its own words */
+.button.equipment-toggle--better { color: rgb(176, 240, 150); }
+.equipment-drawer > .next-gear { margin: 0 0 10px 0; }
+
+/* ===== You: the first page of your own window ===== */
+.records-panel.you-panel { max-width: 1040px; }
+.you-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin: 4px 2px 0 2px; }
+.records-row.you-card { width: 49.2%; height: 104px; margin: 0 0 10px 0; padding: 10px 18px 10px 14px; }
+.you-card__picture { width: 64px; height: 64px; margin-right: 18px; flex-shrink: 0; }
+.you-card__body { flex-grow: 1; flex-shrink: 1; }
+.you-card__name { font-size: 20px; color: rgb(250, 214, 132); margin: 0; padding: 0; -unity-font-style: bold; }
+.you-card__value { font-size: 16px; color: rgb(226, 212, 184); margin: 2px 0 0 0; padding: 0; white-space: normal; }
+.you-card__bar { height: 7px; margin-top: 7px; background-color: rgb(24, 12, 7); border-radius: 2px; }
+.you-card__fill { height: 100%; background-color: rgb(214, 160, 66); border-radius: 2px; }

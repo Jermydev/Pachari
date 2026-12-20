@@ -78,15 +78,16 @@ namespace Pachari.UI
                 CloseRecords();
             });
             var panel = RecordElement(shade, new VisualElement(), "panel");
+            panel.AddToClassList("you-panel");
             var header = RecordElement(panel, new VisualElement(), "header");
             RecordElement(header, new VisualElement(), "book");
-            RecordLabel(header, "Completion & Statistics", "title");
+            RecordLabel(header, "You", "title");
             RecordButton(header, "Refresh", () => ShowRecords(page, skillId));
             RecordButton(header, "Close", CloseRecords);
             var tabs = RecordElement(panel, new VisualElement(), "tabs");
-            foreach (var tab in new[] { "skills", "items", "monsters", "quests", "pets", "titles", "stats" })
+            foreach (var tab in new[] { "you", "skills", "items", "monsters", "quests", "pets", "titles", "achievements", "stats" })
             {
-                string name = tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
+                string name = tab == "you" ? "Overview" : tab == "stats" ? "Statistics" : tab == "pets" ? "Companions" : char.ToUpperInvariant(tab[0]) + tab.Substring(1);
                 var button = RecordButton(tabs, name, () => ShowRecords(tab));
                 button.EnableInClassList("records-selected", page == tab || (page == "skill" && tab == "skills") || (page == "monster" && tab == "monsters") || ((page == "sets" || page == "set") && tab == "items"));
             }
@@ -158,6 +159,12 @@ namespace Pachari.UI
                     break;
                 case "monster":
                     DrawMonsterPage(selectedEnemy, list, controls, heading, count, fill);
+                    break;
+                case "you":
+                    DrawYouPage(list, heading, count, bar);
+                    break;
+                case "achievements":
+                    DrawAchievementRecords(list, controls, Progress);
                     break;
                 case "titles":
                     DrawTitlesPage(list, controls, Progress);

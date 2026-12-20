@@ -51,7 +51,7 @@ namespace Pachari.UI
         {
             if (searchBox == null) return;
             string key = shortcuts.KeyOf(Shortcuts.Search).Text;
-            searchBox.tooltip = $"Search{(key.Length > 0 ? $" ({key})" : "")}\nFind items, recipes, monsters, quests and everything else";
+            searchBox.tooltip = $"Search{(key.Length > 0 ? $" ({key})" : "")}\nFind items, recipes, monsters, quests, pages and settings";
         }
 
         private void OnShortcutKeyUp(KeyUpEvent e) { if (e.keyCode == shortcutHeld) shortcutHeld = KeyCode.None; }
@@ -119,7 +119,7 @@ namespace Pachari.UI
             switch (id)
             {
                 case Shortcuts.Search: if (!wasSearch) ShowSearch(); break;
-                case Shortcuts.Records: if (!wasRecords) ShowRecords("skills"); break;
+                case Shortcuts.Records: if (!wasRecords) ShowRecords("you"); break;
                 case Shortcuts.Settings:
                     if (wasSettings) break;
                     SetSoundPanelOpen(true);
@@ -156,6 +156,7 @@ namespace Pachari.UI
             if (leaveQuestion != null) CloseLeaveQuestion();
             else if (IsSearchOpen) CloseSearch();
             else if (IsMusicOpen) CloseMusic();
+            else if (IsHelpOpen) CloseHelp();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();

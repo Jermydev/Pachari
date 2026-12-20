@@ -82,6 +82,7 @@ namespace Pachari.UI
             if (goalPanel == null) return;
             if (open) { PlaceUnder(goalPanel, goalFold); goalPanel.BringToFront(); }
             FadeMenu(goalPanel, open, on => SetDisplay(goalPanel, on));
+            if (open) RefreshWhatNext();
             RefreshGoalBox();
         }
 

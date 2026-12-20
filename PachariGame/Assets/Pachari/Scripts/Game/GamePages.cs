@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// The pages, windows and settings of the game by name, so the search box finds them as well as items and monsters.
+    /// The screen knows how to open each one (MainScreenController.Pages).
+    /// </summary>
+    public static class GamePages
+    {
+        public sealed class Page
+        {
+            public readonly string Id, Name, Note;
+            /// <summary>Other words a player may type for it.</summary>
+            public readonly string Words;
+            public Page(string id, string name, string note, string words) { Id = id; Name = name; Note = note; Words = words; }
+        }
+
+        public const string Setting = "setting.";
+
+        public static readonly IReadOnlyList<Page> All = new[]
+        {
+            new Page("bank", "Bank", "Page", "items inventory storage sell slots"),
+            new Page("camp", "Camp", "Page", "friends multiplayer online host invite fire together"),
+            new Page("town", "Town", "Page", "buildings build"),
+            new Page("quests", "Quests", "Page", "story missions contracts"),
+            new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
+            new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
+            new Page("fight", "Combat", "Page", "fighting battle enemy weapon armour gear"),
+            new Page("library", "Library", "In the town", "items where from used for"),
+            new Page("looks", "Outfits and dyes", "In the shop", "looks clothes skins colours cosmetics"),
+            new Page("bankspace", "Bank space", "In the shop", "more slots bigger"),
+            new Page("you", "You", "Levels, records, titles and achievements", "profile character me overview"),
+            new Page("you.skills", "Skill levels", "On your own page", "total level completion xp progress"),
+            new Page("you.items", "Items found", "On your own page", "collection sets records completion"),
+            new Page("you.monsters", "Monster book", "On your own page", "kills enemies drops records"),
+            new Page("you.pets", "Companions", "On your own page", "pets animals"),
+            new Page("you.titles", "Titles", "On your own page", "name rank"),
+            new Page("you.achievements", "Achievements", "On your own page", "goals trophies"),
+            new Page("you.stats", "Statistics", "On your own page", "time played numbers records totals"),
+            new Page("bounties", "Daily bounties", "On the Quest Board", "jobs today"),
+            new Page("goals", "Goals", "Window", "pinned next what to do"),
+            new Page("news", "Notifications", "Window", "messages history log"),
+            new Page("music", "Music player", "Window", "songs sound shuffle"),
+            new Page("help", "Help", "Window", "how explain tips question tutorial"),
+            new Page("settings", "Settings", "Window", "options menu"),
+            new Page("keys", "Keyboard shortcuts", "Window", "keys controls buttons hotkeys"),
+            new Page(Setting + "master-volume", "Volume", "Setting", "sound loud audio mute master"),
+            new Page(Setting + "music-volume", "Music volume", "Setting", "sound loud audio mute"),
+            new Page(Setting + "sfx-volume", "Sound effects", "Setting", "volume loud audio mute"),
+            new Page(Setting + "settings-resolution", "Resolution", "Setting", "screen size display"),
+            new Page(Setting + "settings-display-mode", "Full screen or window", "Setting", "fullscreen borderless display mode"),
+            new Page(Setting + "settings-frame-rate", "Frame cap", "Setting", "fps speed power"),
+            new Page(Setting + "settings-ui-scale", "Text and button size", "Setting", "ui scale bigger smaller font"),
+            new Page(Setting + "settings-screen-effects", "Screen effects", "Setting", "animations shake motion"),
+            new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
+            new Page(Setting + "settings-random-events", "Random events", "Setting", "events off"),
+            new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
+            new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
+            new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
+        };
+
+        public static Page Find(string id) => All.FirstOrDefault(p => p.Id == id);
+    }
+}

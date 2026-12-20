@@ -443,6 +443,8 @@ namespace Pachari.UI
                 SetUpNextSteps(root);
                 SetupMusic(root);
                 SetupHeader(root);
+                SetupPages(root);
+                SetupHelp(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
@@ -476,6 +478,7 @@ namespace Pachari.UI
             UnbindPad();
             StopShortcuts();
             StopMusicWindow();
+            CloseHelp();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -510,6 +513,7 @@ namespace Pachari.UI
             UpdatePhoneLayout();
             TickGuide();
             TickMusic();
+            TickHelp();
             TickSmallWindow();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
@@ -887,6 +891,7 @@ namespace Pachari.UI
                     skillList.Add(CreateRow(skill));
                 }
             }
+            if (whatNextBox != null) skillList.Add(whatNextBox);
             ApplySkillListCollapsed();
         }
 

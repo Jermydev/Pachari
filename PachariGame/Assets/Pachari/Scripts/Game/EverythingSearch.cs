@@ -7,13 +7,15 @@ using UnityEngine;
 
 namespace Pachari.Game
 {
-    public enum SearchGroup { Skills, Items, Recipes, Monsters, Areas, Dungeons, Quests, Town, Shop }
+    public enum SearchGroup { Skills, Items, Recipes, Monsters, Areas, Dungeons, Quests, Town, Shop, Pages }
 
     /// <summary>One thing the search box can find. <see cref="Id"/> and <see cref="Extra"/> say what to open.</summary>
     public sealed class SearchEntry
     {
         public SearchGroup Group;
         public string Id = "", Extra = "", Name = "", Note = "";
+        /// <summary>Other words that find it too, when nothing is called by them.</summary>
+        public string Words = "";
         public Texture2D Icon;
     }
 
@@ -42,6 +44,7 @@ namespace Pachari.Game
             SearchGroup.Areas => "Combat areas",
             SearchGroup.Dungeons => "Dungeons and raids",
             SearchGroup.Town => "Town buildings",
+            SearchGroup.Pages => "Pages and settings",
             _ => group.ToString(),
         };
 
@@ -96,6 +99,8 @@ namespace Pachari.Game
             Add(SearchGroup.Shop, "bankspace", "Bank space", $"{session.Inventory.Capacity} slots now", null, "bankspace");
             foreach (var look in Wardrobe.Items)
                 Add(SearchGroup.Shop, look.Id, look.Name, session.Wardrobe.Owns(look.Id) ? $"{(look.IsDye ? "Dye" : "Outfit")}, yours" : $"{(look.IsDye ? "Dye" : "Outfit")}, {look.GoldCost:N0} gold", null, "outfit");
+            foreach (var page in GamePages.All)
+                entries.Add(new SearchEntry { Group = SearchGroup.Pages, Id = page.Id, Name = page.Name, Note = page.Note, Words = page.Words });
         }
 
         private void Add(SearchGroup group, string id, string name, string note, Texture2D icon, string extra = "")
@@ -152,6 +157,7 @@ namespace Pachari.Game
             foreach (var entry in entries)
             {
                 int rank = Rank(entry.Name, text, words);
+                if (rank < 0 && entry.Words.Length > 0 && Rank(entry.Words, text, words) is >= 0 and < 3) rank = 4;
                 if (rank >= 0) found.Add((entry, rank));
             }
             foreach (var group in found.GroupBy(f => f.entry.Group).OrderBy(g => g.Min(f => f.rank)).ThenBy(g => g.Key))

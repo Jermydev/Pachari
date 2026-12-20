@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>One good thing to do now, and the page that opens for it.</summary>
+    public sealed class NextStep
+    {
+        public string Id = "", Title = "", Detail = "";
+        public SearchEntry Link;
+    }
+
+    /// <summary>
+    /// What to do next. Looks at the whole profile and lists the best ideas, the one that helps most and costs least effort
+    /// first. There is always at least one: a player is never left without anything to do.
+    /// </summary>
+    public static class NextSteps
+    {
+        public const int Most = 4;
+
+        public static List<NextStep> For(GameSession session, SkillDatabase database)
+        {
+            var steps = new List<NextStep>();
+            if (session == null || database == null) return steps;
+            void Add(string id, string title, string detail, SearchEntry link)
+            {
+                if (link != null && steps.All(s => s.Id != id)) steps.Add(new NextStep { Id = id, Title = title, Detail = detail, Link = link });
+            }
+
+            // What waits for one click.
+            if (session.Inventory.UsedSlots >= session.Inventory.Capacity)
+                Add("bank", "Make room in your bank", "It is full. Sell what you don't need or buy more space.", PageLink("bank"));
+            if (session.Quests.GetReadyToClaim().FirstOrDefault() is { } done)
+                Add("claim", "Collect your quest reward", $"\"{done.Title}\" is finished.", QuestLink(done));
+            if (session.Bounties.ReadyCount > 0)
+                Add("bounty", "Collect your bounty", "A daily bounty is finished.", PageLink("bounties"));
+            string style = session.CampStyle;
+            var fighting = GearPath.Next(GearPath.For(session, database, style));
+            if (fighting is { Step: GearStep.Wear })
+                Add("gear", $"Put on the {fighting.Next.DisplayName}", "It is in your bank and better than what you wear in fights.", SkillLink(database, style));
+            foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).OrderByDescending(s => s.Id == session.ActiveSkillId))
+                if (SkillGear.Better(session, database, skill).FirstOrDefault() is { item: { } better })
+                {
+                    Add("skillgear", $"Wear the {better.DisplayName}", $"It is in your bank and helps you in {skill.DisplayName}.", PageLink("equipment." + skill.Id, better.DisplayName));
+                    break;
+                }
+            if (session.Quests.GetActiveOrAvailable().FirstOrDefault(q => session.Quests.GetProgress(q.Id) == null && session.Quests.IsUnlocked(q)) is { } open)
+                Add("accept", "Take a new quest", $"\"{open.Title}\" is waiting on the Quest Board.", QuestLink(open));
+
+            // What moves the story on, and what gold can do.
+            if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
+                Add("potions", "Get health potions", "You have none left, and fights are won with them. The Shop sells them.",
+                    new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
+            foreach (var quest in session.Quests.GetActiveOrAvailable())
+                if (session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal && Goal(session, database, quest) is { } where)
+                {
+                    Add("quest", $"Quest: {quest.Title}", $"{progress.progress:N0} of {quest.Goal:N0} done. {where.text}", where.link);
+                    break;
+                }
+            if (ToolUpgrades.All(database).Where(u => GoldUses.CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } upgrade)
+                Add("upgrade", $"Buy {upgrade.DisplayName}", $"{upgrade.EffectSummary}. You can pay for it now.",
+                    new SearchEntry { Group = SearchGroup.Shop, Id = upgrade.Id, Extra = "upgrade", Name = upgrade.DisplayName });
+            if (fighting is { Step: GearStep.Make or GearStep.Materials })
+                Add("makegear", $"Make the {fighting.Next.DisplayName}", fighting.Text, RecipeLink(fighting.Recipe));
+            if (session.Quests.WaitingForLevel is { } waiting && session.Quests.WaitingFor(waiting) is { } need && database.Get(need.skillId) is { } trained)
+                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then you can take the quest \"{waiting.Title}\". You are level {session.Skills.GetLevel(trained.Id)}.", SkillLink(database, trained.Id));
+            if (NextUnlock(session, database) is { } unlock) Add(unlock.Id, unlock.Title, unlock.Detail, unlock.Link);
+
+            // For a player who has done it all.
+            if (session.Skills.GetLevel(style) >= TowerCatalog.MinimumLevel)
+                Add("tower", $"Beat floor {session.Tower.BestFloor + 1} of the Endless Tower", "Every new floor is your own record.", new SearchEntry { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower", Name = "" });
+            if (steps.Count == 0) Add("town", "Build up your town", "Every building gives a bonus that stays.", PageLink("town"));
+            return steps.Take(Most).ToList();
+        }
+
+        /// <summary>The skill that opens something new with the least XP to go.</summary>
+        private static NextStep NextUnlock(GameSession session, SkillDatabase database)
+        {
+            NextStep best = null;
+            long least = long.MaxValue;
+            foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
+            {
+                int level = session.Skills.GetLevel(skill.Id);
+                var ahead = skill.Actions.Where(a => a != null && a.RequiredLevel > level).ToList();
+                if (ahead.Count == 0) continue;
+                int next = ahead.Min(a => a.RequiredLevel);
+                long left = XpTable.XpForLevel(next) - session.Skills.GetXp(skill.Id);
+                // Half as much is asked of the skill the player is busy with, so the idea does not jump about.
+                if (skill.Id == session.ActiveSkillId) left /= 2;
+                if (left >= least) continue;
+                least = left;
+                int count = ahead.Count(a => a.RequiredLevel == next);
+                best = new NextStep { Id = "unlock", Title = $"Reach {skill.DisplayName} level {next}", Link = SkillLink(database, skill.Id),
+                    Detail = $"It opens {(count == 1 ? "something new" : $"{count} new things")} to {(skill.Group == SkillGroup.Gathering ? "gather" : "make")}. You are level {level}." };
+            }
+            return best;
+        }
+
+        /// <summary>Where a quest is done, in words and as a page.</summary>
+        private static (string text, SearchEntry link)? Goal(GameSession session, SkillDatabase database, QuestDefinition quest)
+        {
+            switch (quest.Objective)
+            {
+                case QuestObjectiveKind.EnemyDefeats:
+                    foreach (var area in database.CombatAreas.Where(a => a != null))
+                        if (area.Enemies.FirstOrDefault(e => e != null && e.Id == quest.TargetEnemyId) is { } enemy)
+                            return ($"Fight {enemy.DisplayName} in {area.DisplayName}.", new SearchEntry { Group = SearchGroup.Areas, Id = area.Id, Name = area.DisplayName });
+                    foreach (var dungeon in database.Dungeons.Where(d => d != null))
+                        if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave)
+                            return ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName });
+                    return ("Any enemy counts.", SkillLink(database, session.CampStyle));
+                case QuestObjectiveKind.ItemProduced:
+                    return database.FindItem(quest.TargetItemId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Text}.", place.Link) : null;
+                default:
+                    return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
+            }
+        }
+
+        private static SearchEntry PageLink(string id, string name = "") => new() { Group = SearchGroup.Pages, Id = id, Name = name };
+        private static SearchEntry QuestLink(QuestDefinition quest) => new() { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title };
+        private static SearchEntry SkillLink(SkillDatabase database, string skillId) => database.Get(skillId) is { } skill ? new() { Group = SearchGroup.Skills, Id = skill.Id, Name = skill.DisplayName } : null;
+        private static SearchEntry RecipeLink(SkillAction recipe) => new() { Group = SearchGroup.Recipes, Id = recipe.Id, Extra = recipe.Skill.Id, Name = recipe.DisplayName };
+    }
+}
