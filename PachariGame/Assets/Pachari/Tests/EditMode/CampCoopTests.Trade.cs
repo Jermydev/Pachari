@@ -60,7 +60,8 @@ namespace Pachari.Tests
                 foreach (var pair in s.Inventory.All) Add(pair.Key, pair.Value);
                 foreach (var pair in s.Trade.OfferedItems) Add(pair.Key, pair.Value);
                 foreach (var pair in s.Trade.Waiting) Add(pair.Key, pair.Value);
-                gold += s.Gold + s.Trade.OfferedGold + s.Trade.FeeGold;
+                foreach (var held in s.Trade.Aside) foreach (var item in held.items) Add(item.id, item.count);
+                gold += s.Gold + s.Trade.OfferedGold + s.Trade.FeeGold + s.Trade.Aside.Sum(h => h.gold + h.fee);
             }
             return (items, gold);
         }

@@ -98,6 +98,8 @@ namespace Pachari.Tests
                 evening.Steam.Junk = 0;
                 foreach (var p in evening.Players) p.Close();
                 evening.Pass(30);
+                evening.CheckThatAllWorks(); // also while something is still held for a friend who is not there
+                evening.CheckGiftsAndRaids();
                 evening.MeetUntilNothingIsHeld();
                 evening.CheckThatAllWorks();
                 CollectionAssert.IsEmpty(evening.Steam.Errors.Distinct().Take(5), evening.Name);

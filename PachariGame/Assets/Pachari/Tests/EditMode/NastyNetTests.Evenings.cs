@@ -219,6 +219,8 @@ namespace Pachari.Tests
                     if (a.Raids.HeldGifts.Any(g => a.Lobby.Members.Any(m => m.IsHost && Here(m.Id)?.Session.ProfileId == g.camp))) Assert.Fail($"{Name}: {a.Id} still holds supplies for this camp");
                     if (a.Session.Trade.HasPending && a.Trade.Stage == TradeStage.None)
                         Assert.IsNull(Players.Find(p => Here(p.Id) != null && p.Id.ToString() == a.Session.Trade.PendingHost && a.Session.Trade.PendingId.StartsWith("t" + p.Session.ProfileId)), $"{Name}: {a.Id} still waits for the end of a trade");
+                    foreach (var old in a.Session.Trade.Aside)
+                        Assert.IsNull(Players.Find(p => Here(p.Id) != null && p.Id.ToString() == old.host && old.id.StartsWith("t" + p.Session.ProfileId)), $"{Name}: {a.Id} still waits for the end of an older trade");
                     if (a.Trade.Stage == TradeStage.None) continue;
                     var b = Here(a.Trade.PartnerId);
                     Assert.IsNotNull(b, $"{Name}: {a.Id} trades with someone who is gone");
@@ -239,7 +241,7 @@ namespace Pachari.Tests
 
             // The end -----------------------------------------------------------------------------------
 
-            private static bool IsHeld(SaveData d) => d.tradePendingId.Length > 0 || d.campHeldGifts.Count > 0 || d.raidHeldGifts.Count > 0;
+            private static bool IsHeld(SaveData d) => d.tradePendingId.Length > 0 || d.tradesAside.Count > 0 || d.campHeldGifts.Count > 0 || d.raidHeldGifts.Count > 0;
 
             /// <summary>Everyone goes home, some by a crash. Then they all meet in every mixture until nothing is held any more, and everything is counted.</summary>
             public void Settle()
@@ -252,6 +254,7 @@ namespace Pachari.Tests
                     for (int slot = 0; slot < p.Disk.Count; slot++)
                     {
                         Assert.IsEmpty(p.Disk[slot].tradePendingId, $"{Name}: trade still held by {p.Id}");
+                        Assert.IsEmpty(p.Disk[slot].tradesAside, $"{Name}: older trade still held by {p.Id}");
                         Assert.IsEmpty(p.Disk[slot].campHeldGifts, $"{Name}: gift still held by {p.Id}");
                         Assert.IsEmpty(p.Disk[slot].raidHeldGifts, $"{Name}: supplies still held by {p.Id}");
                     }
@@ -304,6 +307,45 @@ namespace Pachari.Tests
             }
 
             /// <summary>After all that everyone is in one camp again, and everything works for everybody.</summary>
+            /// <summary>Everyone can give a friend something, bring supplies and go on a raid, whatever is still held from before.</summary>
+            public void CheckGiftsAndRaids()
+            {
+                Steam.Calm = true;
+                foreach (var p in Players) p.Slot = 0;
+                Meet(Players[0], Players.Skip(1).ToArray());
+                Pass(20);
+                var boss = Players[0].Raids.Chosen;
+                for (int i = 0; i < Players.Count; i++)
+                {
+                    Player a = Players[i], b = Players[(i + 1) % Players.Count];
+                    foreach (var old in b.Session.Requests.Own.ToList()) b.Session.Requests.Remove(old.id);
+                    Assert.IsTrue(b.Session.Requests.Ask("coal", 5), Name);
+                    Pass(12);
+                    long had = b.Session.Inventory.Count("coal");
+                    a.Session.Inventory.Add("coal", 5);
+                    Assert.IsTrue(a.Requests.Give(b.Id, b.Session.Requests.Own.Single().id, 5), $"{Name}: {a.Id} gives to {b.Id}");
+                    Pass(12);
+                    Assert.AreEqual(had + 5, b.Session.Inventory.Count("coal"), $"{Name}: {a.Id} gave to {b.Id}");
+                    foreach (var supply in boss.Supplies)
+                    {
+                        int part = Math.Min(a.Raids.RoomFor(boss, supply.ItemId), i == Players.Count - 1 ? int.MaxValue : 1);
+                        if (part <= 0) continue;
+                        int stocked = a.Raids.Stocked(boss, supply.ItemId);
+                        a.Session.Inventory.Add(supply.ItemId, part);
+                        Assert.IsTrue(a.Raids.Give(boss, supply.ItemId, part), $"{Name}: {a.Id} brings supplies");
+                        Pass(3);
+                        Assert.AreEqual(stocked + part, a.Raids.Stocked(boss, supply.ItemId), $"{Name}: {a.Id} brought supplies");
+                    }
+                }
+                foreach (var p in Players) Assert.IsTrue(p.Raids.SetReady(true), $"{Name}: {p.Id} goes along: {p.Raids.WhyNotReady(boss)}");
+                Pass(3);
+                Assert.AreEqual("", Players[0].Raids.WhyNotStart(), Name);
+                Players[0].StartRaid();
+                Pass(3);
+                foreach (var p in Players) Assert.IsTrue(p.Raids.IsFighting, $"{Name}: {p.Id} is in the raid");
+                foreach (var p in Players) p.Close();
+            }
+
             public void CheckThatAllWorks()
             {
                 Steam.Calm = true;

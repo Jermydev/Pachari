@@ -15,6 +15,19 @@ namespace Pachari.Game
     }
 
     /// <summary>
+    /// In a player's profile: a trade they accepted and were cut off from. What they offered is out of their hands until they
+    /// hear how it ended. Meanwhile they trade on with others.
+    /// </summary>
+    [Serializable]
+    public sealed class HeldTrade
+    {
+        public string id, host, get, hostName, partner;
+        public long gold, fee, utcTicks;
+        public List<ItemCountEntry> items = new();
+        public HeldWait wait = new();
+    }
+
+    /// <summary>
     /// Where a player's things wait while they are in a trade, so they cannot be spent, sold or offered twice.
     ///
     /// Offered items and gold leave the bank for the vault as soon as they are put in the offer, and the fee
@@ -58,6 +71,60 @@ namespace Pachari.Game
         {
             PendingId = tradeId ?? ""; PendingHost = hostId ?? ""; PendingGet = get ?? ""; PendingSince = DateTime.UtcNow;
             PendingHostName = hostName ?? ""; PendingPartner = partner ?? ""; PendingWait = new HeldWait();
+        }
+
+        /// <summary>So many cut off trades can wait at once. Nobody comes near it who does not break the line on purpose.</summary>
+        public const int MostSetAside = 8;
+        private readonly List<HeldTrade> aside = new();
+        /// <summary>Accepted trades without an answer that made room for newer ones.</summary>
+        public IReadOnlyList<HeldTrade> Aside => aside;
+        public bool HasRoomForTrade => !HasPending || aside.Count < MostSetAside;
+
+        /// <summary>A new trade begins: one that still has no answer moves over, with all that belongs to it.</summary>
+        public bool SetAside()
+        {
+            if (!HasPending) return true;
+            if (!HasRoomForTrade) return false;
+            var held = new HeldTrade
+            {
+                id = PendingId, host = PendingHost, get = PendingGet, hostName = PendingHostName, partner = PendingPartner,
+                gold = OfferedGold, fee = FeeGold, utcTicks = PendingSince.Ticks, wait = PendingWait,
+            };
+            foreach (var pair in offered) held.items.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
+            aside.Add(held);
+            offered.Clear();
+            OfferedGold = FeeGold = 0;
+            ClearPending();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>It is known now how a trade that was set aside ended: the player receives their part, or everything goes back.</summary>
+        public bool ResolveAside(string tradeId, bool happened)
+        {
+            var held = aside.Find(h => h.id == tradeId);
+            if (held == null) return false;
+            aside.Remove(held);
+            TradeOffer received = null;
+            if (happened)
+            {
+                if (!TradeRules.TryParse(held.get, out received)) received = new TradeOffer();
+                Receive(received);
+            }
+            else
+            {
+                if (held.gold + held.fee > 0) session.GiveGold(held.gold + held.fee);
+                foreach (var item in held.items) GiveBack(item.id, item.count);
+            }
+            Changed?.Invoke();
+            if (received != null) TradeFinished?.Invoke(received);
+            return true;
+        }
+
+        private void Receive(TradeOffer received)
+        {
+            if (received.Gold > 0) session.GiveGold(received.Gold);
+            foreach (var pair in received.Items) GiveBack(pair.Key, pair.Value);
         }
 
         public void ClearPending()
@@ -209,11 +276,7 @@ namespace Pachari.Game
             FeeGold = 0;
             OfferedGold = 0;
             offered.Clear();
-            if (received != null)
-            {
-                if (received.Gold > 0) session.GiveGold(received.Gold);
-                foreach (var pair in received.Items) GiveBack(pair.Key, pair.Value);
-            }
+            if (received != null) Receive(received);
             ClearPending();
             Changed?.Invoke();
             if (received != null) TradeFinished?.Invoke(received);
@@ -278,8 +341,18 @@ namespace Pachari.Game
                 data.tradeHeldGold = OfferedGold + FeeGold;
             }
             foreach (var pair in all) data.tradeHeldItems.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
+            data.tradesAside = new List<HeldTrade>();
+            foreach (var h in aside) data.tradesAside.Add(Copy(h));
             data.tradeFinishedIds = new List<string>(finishedOrder);
         }
+
+        private static HeldTrade Copy(HeldTrade h) => new()
+        {
+            id = h.id, host = h.host ?? "", get = h.get ?? "", hostName = h.hostName ?? "", partner = h.partner ?? "",
+            gold = Math.Max(0, h.gold), fee = Math.Max(0, h.fee), utcTicks = h.utcTicks,
+            items = (h.items ?? new List<ItemCountEntry>()).FindAll(i => !string.IsNullOrEmpty(i.id) && i.count > 0),
+            wait = h.wait == null ? new HeldWait() : new HeldWait { days = h.wait.days, day = h.wait.day, open = h.wait.open },
+        };
 
         /// <summary>
         /// Opening a profile that was closed in the middle of a trade: the things come back (to the bank, or to waiting if
@@ -292,6 +365,7 @@ namespace Pachari.Game
             if (data != null && data.tradeHeldGold > 0) session.GiveGold(data.tradeHeldGold);
             if (data != null) (lastNumber, forgotten) = (Math.Max(0, data.tradeNumber), Math.Max(0, data.tradeForgotten));
             if (data?.tradeFinishedIds != null) foreach (var id in data.tradeFinishedIds) MarkFinished(id);
+            if (data?.tradesAside != null) foreach (var h in data.tradesAside) if (h != null && !string.IsNullOrEmpty(h.id)) aside.Add(Copy(h));
             if (data == null || string.IsNullOrEmpty(data.tradePendingId)) return;
             // Quit after accepting: hold the goods, and the trade's host says whether it finished.
             if (data.tradePendingItems != null)

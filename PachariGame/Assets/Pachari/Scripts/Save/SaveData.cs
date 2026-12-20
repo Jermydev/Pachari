@@ -53,6 +53,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> tradePendingItems = new();
         public string tradePendingHostName, tradePendingPartner;
         public Pachari.Game.HeldWait tradePendingWait = new();
+        // Older trades like that one, which made room for newer ones.
+        public System.Collections.Generic.List<Pachari.Game.HeldTrade> tradesAside = new();
         // Trades this player, as host, decided: kept so a guest who was cut off can ask how it ended. Also the number of
         // the last trade, and up to which number finished trades have dropped out of the list.
         public System.Collections.Generic.List<string> tradeFinishedIds = new();

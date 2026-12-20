@@ -172,6 +172,69 @@ namespace Pachari.Tests
             Assert.AreEqual(100, session.Inventory.Count(Coal));
         }
 
+        [TestCase(true, Description = "the new friend asks")]
+        [TestCase(false, Description = "the player asks")]
+        public void ATradeWithoutAnAnswerDoesNotStopNewTrades(bool friendAsks)
+        {
+            // The host decided, the guest never heard it and meets somebody else.
+            var (net, host, guest, before) = DecidedButNotHeard();
+            net.Leave(host.Lobby);
+            var other = new Net();
+            var friend = JoinTrader(other, 3);
+            var start = Totals(friend);
+            guest = Reopened(other, guest);
+            string old = guest.Session.Trade.PendingId;
+            Assert.IsNotEmpty(old);
+            Assert.IsTrue(guest.Sync.CanTrade);
+            if (friendAsks) StartTrade(other, friend, guest); else StartTrade(other, guest, friend);
+            Assert.AreEqual(old, guest.Session.Trade.Aside.Single().id);
+            guest.Sync.SetItem(Coal, 5);
+            friend.Sync.SetItem(Bar, 7);
+            other.Deliver();
+            Both(other, guest, friend);
+            Assert.AreEqual((1, 1), (guest.Completed, friend.Completed));
+            Assert.AreEqual((65L, 107L), (guest.Session.Inventory.Count(Coal), guest.Session.Inventory.Count(Bar)));
+            StringAssert.Contains("Player 1", guest.Sync.HeldText);
+            other.Leave(guest.Lobby);
+
+            // It is still in the save, and the right host settles it once.
+            var again = new Net();
+            host.Saved = host.Session.ToSaveData(DateTime.UtcNow);
+            host = Reopened(again, host);
+            guest = Reopened(again, guest);
+            Assert.AreEqual(old, guest.Session.Trade.Aside.Single().id);
+            for (int i = 0; i < 3; i++) { guest.Sync.Tick(11); again.Deliver(); }
+            Assert.IsEmpty(guest.Session.Trade.Aside);
+            Assert.AreEqual("", guest.Sync.HeldText);
+            Assert.AreEqual((65L, 157L), (guest.Session.Inventory.Count(Coal), guest.Session.Inventory.Count(Bar)));
+            var all = (before.items.ToDictionary(p => p.Key, p => p.Value + (start.items.TryGetValue(p.Key, out long n) ? n : 0)), before.gold + start.gold);
+            AssertSameItems(all.Item1, Totals(host, guest, friend).items);
+        }
+
+        [Test]
+        public void AnOlderTradeComesBackAfterTheWaitingTimeToo()
+        {
+            var (net, host, guest, _) = DecidedButNotHeard();
+            net.Leave(host.Lobby);
+            var other = new Net();
+            var friend = JoinTrader(other, 3);
+            guest = Reopened(other, guest);
+            StartTrade(other, friend, guest);
+            guest.Sync.Cancel();
+            other.Deliver();
+            other.Leave(guest.Lobby);
+            var session = guest.Session;
+            for (int day = 0; day <= HeldWait.Days; day++)
+            {
+                Assert.AreEqual((1, 70L), (session.Trade.Aside.Count, session.Inventory.Count(Coal)), $"day {day}");
+                session = GameSession.FromSave(0, Copy(session), Database());
+                var sync = new TradeSync(new FakeLobby { Net = other }) { Now = () => new DateTime(2030, 1, 1).AddDays(day) };
+                sync.SetSession(session, Database());
+                for (int minute = 0; minute < 61; minute++) sync.Tick(60f);
+            }
+            Assert.AreEqual((0, 100L, 100L), (session.Trade.Aside.Count, session.Inventory.Count(Coal), session.Inventory.Count(Bar)));
+        }
+
         [Test]
         public void AFinishedTradeIsRememberedByItsHostAcrossSaves()
         {

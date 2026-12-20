@@ -499,8 +499,8 @@ namespace Pachari.Tests
         /// <summary>Everything of one kind in these saves: in the bank, offered, held, waiting, given, and with the camp.</summary>
         private static long Total(IEnumerable<SaveData> disks, string what) => disks.Sum(d =>
         {
-            if (what == "gold") return d.gold + d.tradeHeldGold + d.tradePendingGold + d.tradePendingFee;
-            return d.items.Concat(d.tradeHeldItems).Concat(d.tradePendingItems).Where(e => e.id == what).Sum(e => e.count)
+            if (what == "gold") return d.gold + d.tradeHeldGold + d.tradePendingGold + d.tradePendingFee + d.tradesAside.Sum(h => h.gold + h.fee);
+            return d.items.Concat(d.tradeHeldItems).Concat(d.tradePendingItems).Concat(d.tradesAside.SelectMany(h => h.items)).Where(e => e.id == what).Sum(e => e.count)
                 + d.campHeldGifts.Where(g => g.item == what).Sum(g => (long)g.count) + d.raidHeldGifts.Where(g => g.item == what).Sum(g => (long)g.count)
                 + d.raidStock.Concat(d.raidInUse.stock).Where(l => l.item == what).Sum(l => (long)l.count);
         });
