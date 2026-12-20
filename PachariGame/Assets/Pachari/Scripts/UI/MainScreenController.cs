@@ -1749,14 +1749,16 @@ namespace Pachari.UI
         private string CardInfoText(SkillAction action) =>
             $"Lv {action.RequiredLevel}  ·  {(runner != null ? runner.ExperienceFor(action) : action.Xp):N0} XP";
 
-        private void RefreshCardXp(ActionCard card)
+        /// <param name="sources">Where the skill's XP boost comes from. The same for all its cards, so a refresh of many asks only once.</param>
+        private void RefreshCardXp(ActionCard card, List<(string source, int percent)> sources = null)
         {
             if (card?.Info == null || card.Action == null || card.Action.CatchesFromTool || runner == null || currentSession == null) return;
             long boosted = runner.ExperienceFor(card.Action);
             string text = CardInfoText(card.Action);
             if (card.Info.text != text) card.Info.text = text;
-            card.Info.tooltip = XpBonusText.Tooltip(card.Action.Xp, boosted, currentSession.XpBonusSources(card.Action.Skill.Id));
-            SetTooltipNote(card.Root, XpBonusText.Parts(boosted != card.Action.Xp ? currentSession.XpBonusSources(card.Action.Skill.Id) : null));
+            sources ??= currentSession.XpBonusSources(card.Action.Skill.Id);
+            card.Info.tooltip = XpBonusText.Tooltip(card.Action.Xp, boosted, sources);
+            SetTooltipNote(card.Root, XpBonusText.Parts(boosted != card.Action.Xp ? sources : null));
         }
 
         private void RefreshCardTime(SkillAction action, ActionCard card)
@@ -1784,6 +1786,7 @@ namespace Pachari.UI
         {
             if (selected == null) return; // another page is open: choosing a skill builds its cards anew
             RefreshFishingPanel();
+            var sources = currentSession?.XpBonusSources(selected.Id);
             foreach (var (action, card) in cards)
             {
                 bool unlocked = action.IsUnlocked(playerSkills);
@@ -1813,7 +1816,7 @@ namespace Pachari.UI
                     need.Root.tooltip = $"{need.Tooltip}. You have {have:N0} in your bank.";
                 }
                 RefreshCardTime(action, card);
-                RefreshCardXp(card);
+                RefreshCardXp(card, action.Skill.Id == selected.Id ? sources : null);
                 if (!active) SetMovingFill(card.BarFill, 0f);
             }
         }

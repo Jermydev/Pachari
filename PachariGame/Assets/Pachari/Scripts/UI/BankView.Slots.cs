@@ -21,17 +21,57 @@ namespace Pachari.UI
             waiting.Clear();
             bool all = slotViews.Count <= AllAtOnce;
             var scroll = all ? null : root.Q<ScrollView>("bank-scroll");
-            float top = all ? 0 : scroll.scrollOffset.y - Margin, bottom = all ? 0 : scroll.scrollOffset.y + scroll.contentViewport.layout.height + Margin;
-            bool measured = !all && !float.IsNaN(bottom) && bottom > top + 2 * Margin && slotViews[0].Root.layout.height > 0;
+            if (!all) WatchScrolling(scroll);
+            var onScreen = all ? default : OnScreen(scroll);
             for (int i = 0; i < slotViews.Count; i++)
             {
-                var place = slotViews[i].Root.layout;
-                // A slot that has no place yet (hidden until now) counts as on screen when it is one of the first.
-                bool near = all || (measured && place.height > 0 ? place.yMax > top && place.yMin < bottom : i < AllAtOnce);
+                bool near = all || IsNear(i, onScreen);
+                ShowContent(slotViews[i], near);
                 if (near) DrawSlot(i); else waiting.Enqueue(i);
             }
             if (waiting.Count == 0) { drawing?.Pause(); return; }
             if (drawing == null) drawing = root.schedule.Execute(DrawWaiting).Every(0); else drawing.Resume();
+        }
+
+        private static (bool measured, float top, float bottom) OnScreen(ScrollView scroll)
+        {
+            float top = scroll.scrollOffset.y - Margin, bottom = scroll.scrollOffset.y + scroll.contentViewport.layout.height + Margin;
+            return (!float.IsNaN(bottom) && bottom > top + 2 * Margin, top, bottom);
+        }
+
+        // A slot that has no place yet (hidden until now) counts as on screen when it is one of the first.
+        private bool IsNear(int index, (bool measured, float top, float bottom) onScreen)
+        {
+            var place = slotViews[index].Root.layout;
+            return onScreen.measured && place.height > 0 ? place.yMax > onScreen.top && place.yMin < onScreen.bottom : index < AllAtOnce;
+        }
+
+        // Every slot keeps its frame and its place, but only those on screen have their picture and words laid out.
+        private static void ShowContent(SlotView view, bool shown)
+        {
+            if (view.HasContent == shown) return;
+            view.HasContent = shown;
+            SetShown(view.Icon, shown);
+            SetShown(view.Name, shown);
+            SetShown(view.Count, shown);
+        }
+
+        private ScrollView watched;
+        private void WatchScrolling(ScrollView scroll)
+        {
+            if (watched == scroll) return;
+            watched = scroll;
+            scroll.verticalScroller.valueChanged += _ => ShowWhatIsOnScreen();
+            scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => ShowWhatIsOnScreen());
+            grid.RegisterCallback<GeometryChangedEvent>(_ => ShowWhatIsOnScreen());
+        }
+
+        private void ShowWhatIsOnScreen()
+        {
+            if (slotViews.Count <= AllAtOnce) return;
+            var onScreen = OnScreen(watched);
+            if (!onScreen.measured) return;
+            for (int i = 0; i < slotViews.Count; i++) ShowContent(slotViews[i], IsNear(i, onScreen));
         }
 
         private void DrawWaiting()

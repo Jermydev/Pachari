@@ -49,6 +49,7 @@ namespace Pachari.UI
             public Image Icon;
             public Label Name, Count;
             public VisualElement LockMark, SellMark;
+            public bool HasContent = true;
         }
 
         private Inventory inventory;
