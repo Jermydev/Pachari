@@ -5093,6 +5093,8 @@
 }
 .equipment-tooltip__section-empty {
     padding-top: 4px;
+    white-space: normal;
+    max-width: 100%;
     color: rgb(159, 135, 98);
     font-size: 14px;
 }
