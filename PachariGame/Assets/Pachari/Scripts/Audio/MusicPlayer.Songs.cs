@@ -139,7 +139,9 @@ namespace Pachari.Audio
             }
 
             bool on = turn && audible && onDeck != null;
-            UpdateTrack(Deck, on ? level : 0f, level, snap, songFadeSeconds);
+            // The last two seconds fade, for the songs that were written as a loop and would stop short.
+            float end = onDeck != null && Deck.Source.isPlaying ? Mathf.Clamp((Deck.Source.clip.length - Deck.Source.time) / 2f, .02f, 1f) : 1f;
+            UpdateTrack(Deck, on ? level * end : 0f, level, snap, songFadeSeconds);
             if (on && Deck.Source.isPlaying)
             {
                 if (startAt > 0f) { Deck.Source.time = Mathf.Min(startAt, Mathf.Max(0f, Deck.Source.clip.length - 1f)); startAt = 0f; }
