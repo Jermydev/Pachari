@@ -46,3 +46,9 @@
 /* Raids, dungeons together and the tower have more room at the top of the picture. */
 .raid-fight__scene .special-bar { top: 4px; left: 4px; }
 .raid-fight__scene .move-warning { top: 4px; left: 150px; right: 20px; }
+
+/* ===== Golden enemies ===== */
+.golden-glow { position: absolute; }
+.golden-spark { position: absolute; width: 9px; height: 9px; rotate: 45deg; background-color: rgb(255, 238, 170); }
+.enemy-name--golden { color: rgb(255, 214, 92); }
+.records-value.records-value--golden, .golden-count { color: rgb(255, 214, 92); }

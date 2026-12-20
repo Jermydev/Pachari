@@ -143,6 +143,13 @@ namespace Pachari.Save
         public int randomEventRoll;
         // The special attacks the player chose for each style (see SpecialLoadout). Missing in older saves: the game picks.
         public System.Collections.Generic.List<string> specialPicks = new();
+        /// <summary>The enemy in front of the player (or the next one) is a golden one.</summary>
+        public bool fightGolden;
+        // Garrick's contracts (see Contracts): marks, what was bought for them, the job taken and the ones on offer.
+        public long contractMarks;
+        public string contractLast = "";
+        public System.Collections.Generic.List<string> contractGoods = new();
+        public System.Collections.Generic.List<ContractEntry> contractJobs = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -181,6 +188,7 @@ namespace Pachari.Save
         public long gold;
         public bool claimed;
     }
+    [Serializable] public struct ContractEntry { public string enemyId; public int goal, progress, marks; public long gold, xp; public bool taken; }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry

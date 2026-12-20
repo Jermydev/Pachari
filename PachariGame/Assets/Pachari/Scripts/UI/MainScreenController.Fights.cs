@@ -1,4 +1,4 @@
-using System;
+using Pachari.Game;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -37,11 +37,16 @@ namespace Pachari.UI
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
 
-        private void BindFights()
+        private void BindFights(GameSession session)
         {
+            BindGolden(session);
             if (combatPanel != null) { combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials; }
         }
 
-        private void UnbindFights() => CloseFightWindow();
+        private void UnbindFights()
+        {
+            UnbindGolden();
+            CloseFightWindow();
+        }
     }
 }

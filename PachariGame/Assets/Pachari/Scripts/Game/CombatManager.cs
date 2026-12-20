@@ -519,6 +519,7 @@ namespace Pachari.Game
             data.fightEnemiesLeft = enemiesLeftInWave;
             data.fightHealth = playerHealth;
             data.fightAwaitingRespawn = IsEnemyRespawning;
+            data.fightGolden = IsGolden || goldenNext != null;
         }
 
         /// <summary>Puts the saved stances back and, when a fight was running, carries on with it. False if there was none
@@ -554,6 +555,7 @@ namespace Pachari.Game
                 enemiesLeftInWave = Mathf.Clamp(data.fightEnemiesLeft, 1, dungeon.Waves[waveIndex].Count);
             }
             playerHealth = Mathf.Clamp(data.fightHealth, 1, PlayerMaximumHealth);
+            goldenNext = data.fightGolden ? enemy.Id : null;
             SpawnEnemy(enemy, trackEncounter: data.fightAwaitingRespawn || data.statistics == null || data.version < SaveData.StatisticsVersion);
             IsActive = true;
             LastMessage = $"Fighting {enemy.DisplayName} in {ActiveLocationName}.";
@@ -922,6 +924,7 @@ namespace Pachari.Game
             lastStandUsed = false;
             Special.NewEnemy();
             Moves.Start(enemy);
+            ShowGolden(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }
@@ -942,6 +945,7 @@ namespace Pachari.Game
                 goldCarry %= 100;
             }
             gold = WithGoldLuck(gold);
+            if (IsGolden) gold *= GoldenEnemies.GoldTimes;
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
@@ -991,7 +995,11 @@ namespace Pachari.Game
                 LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold} gold";
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
+            goldenLoot = IsGolden;
             RollEnemyDrops(defeatedEnemy);
+            if (goldenLoot) BeatGolden(defeatedEnemy, gold);
+            goldenLoot = false;
+            if (activeArea != null) RollGolden(defeatedEnemy);
             if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
             Changed?.Invoke();
         }

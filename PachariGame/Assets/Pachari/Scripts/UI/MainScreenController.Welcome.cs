@@ -184,6 +184,7 @@ namespace Pachari.UI
         {
             string style = CombatManager.StyleName(fight.Style);
             details.Add(WelcomeLine($"{fight.Location}  ·  {fight.Kills:N0} defeated", "welcome__action"));
+            if (fight.Golden > 0) details.Add(WelcomeLine(fight.Golden == 1 ? "★ One of them was golden!" : $"★ {fight.Golden:N0} of them were golden!", "golden-count"));
             if (fight.StyleXp > 0 || fight.DefenceXp > 0 || fight.Gold > 0)
             {
                 details.Add(WelcomeLine("REWARDS", "welcome__heading"));

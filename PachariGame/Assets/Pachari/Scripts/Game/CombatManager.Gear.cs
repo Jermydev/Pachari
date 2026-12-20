@@ -62,7 +62,7 @@ namespace Pachari.Game
         }
 
         /// <summary>The chance of a drop, in percent, with gear that finds more of the rare ones.</summary>
-        private float DropChance(int percent) =>
+        private float DropChance(float percent) =>
             percent <= RareLootPercent ? percent * (100 + GearSum(GearPerk.RareLoot)) / 100f : percent;
     }
 }

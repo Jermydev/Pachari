@@ -50,7 +50,7 @@ namespace Pachari.UI
             BindRaids(session);
             BindTower(session);
             BindGearSets(session);
-            BindFights();
+            BindFights(session);
             ResetGear();
             BindCampChat();
             skillEventUiTimer = 0f;

@@ -145,7 +145,8 @@ namespace Pachari.UI
                     {
                         long kills = book.Kills(e.Id);
                         stats.MonstersFought.TryGetValue(e.Id, out long n);
-                        RecordRow(list, e.DisplayName, $"Level {e.Level}" + (e.IsBoss ? "   /   Boss" : ""),
+                        long golden = currentSession.Combat.GoldenCount(e.Id);
+                        RecordRow(list, e.DisplayName, $"Level {e.Level}" + (e.IsBoss ? "   /   Boss" : "") + (golden > 0 ? $"   /   {GoldenText(golden)}" : ""),
                             n > 0 || kills > 0 ? StepsText(e, kills) + "   >" : "Not fought yet   >", e.Icon, n <= 0 && kills <= 0,
                             () => ShowRecords("monster", e.Id));
                     });

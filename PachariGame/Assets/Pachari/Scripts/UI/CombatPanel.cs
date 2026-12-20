@@ -400,7 +400,8 @@ namespace Pachari.UI
             enemyPortrait.style.translate = new Translate(9f * recoil, -3f * recoil);
             enemyPortrait.style.scale = new Scale(new Vector2(1f + breath * .024f + recoil * .05f, 1f + breath * .018f - recoil * .06f));
             enemyPortrait.tintColor = combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f)
-                : Color.Lerp(new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
+                : Color.Lerp(combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f), new Color(1f, .52f, .34f), hit * hit);
+            ShowGolden(time, animate);
         }
 
         private void BuildCombatView()
@@ -656,7 +657,8 @@ namespace Pachari.UI
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.AutoPotionHealth);
             playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
-            enemyName.text = hasEnemy ? $"{enemy.DisplayName} · Lv {enemy.Level}" : "No enemy yet";
+            enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{enemy.DisplayName} · Lv {enemy.Level}";
+            enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);
             enemyHealth.text = hasEnemy ? $"{Mathf.Max(0, combat.EnemyHealth)} / {combat.EnemyMaximumHealth} HP" : "";
             // The gold button is for the next step: choosing a fight, and not any more while one goes on.
             encounterOpenButton.text = hasEnemy ? "Change fight" : "Choose a fight";
@@ -697,7 +699,7 @@ namespace Pachari.UI
             enemyPortrait.image = enemy?.Icon;
             enemyPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.style.scale = new Scale(new Vector2(1f, 1f));
-            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : new Color(.96f, .93f, .91f);
+            enemyPortrait.tintColor = hasEnemy && combat.IsEnemyDefeated ? new Color(.45f, .47f, .45f, .8f) : combat.IsGolden ? GoldenTint : new Color(.96f, .93f, .91f);
             enemyEmptyHint.style.display = hasEnemy ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshEquipmentSlots(selectedCombatSkill);
             RefreshEnemyDetails(enemy);
