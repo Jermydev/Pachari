@@ -254,6 +254,7 @@ namespace Pachari.UI
             CloseBankTabWindow();
             CloseSoldLately();
             CloseClockIcon();
+            CloseFightWindow(); // contracts and special attacks
             if (bonusModal != null) SetDisplay(bonusModal, false);
             CloseGearSets();
             CloseShortcuts();
