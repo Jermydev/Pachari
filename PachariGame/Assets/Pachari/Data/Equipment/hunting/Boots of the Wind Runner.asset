@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: fffd5d86bf8b9a04ab76a60599eed335, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 3
-  skillXpBonusPercent: 0
-  actionSpeedBonusPercent: 5
+  skillXpBonusPercent: 2
+  actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
   gearRarity: 3
   gearSetId: hunting.legendary
   gearPerks:
-  - perk: 17
-    amount: 2
+  - perk: 9
+    amount: 10
   chestLoot: []
   chestRolls: 1

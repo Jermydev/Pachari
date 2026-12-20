@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 5a2a499a1cf0cfc4182a031e615a0112, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 0
-  skillXpBonusPercent: 0
-  actionSpeedBonusPercent: 0
+  skillXpBonusPercent: 2
+  actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0

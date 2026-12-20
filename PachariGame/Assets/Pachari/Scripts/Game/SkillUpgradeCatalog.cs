@@ -124,8 +124,9 @@ namespace Pachari.Game
 
         // The steps with a price of their own are for players with millions: a small effect, and something to save for. Their prices
         // go a little up or down with what the skill earns.
-        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (62, 1, 600_000), (78, 1, 3_500_000), (92, 1, 12_000_000));
-        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (88, 2, 8_000_000));
+        // Speed adds up with the speed of gear, so these come late: with the best gear the way to 99 stays about a quarter shorter.
+        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (92, 1, 9_000_000), (98, 1, 15_000_000));
+        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (84, 1, 3_000_000), (88, 2, 8_000_000));
         private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 25_000_000));
         private static Line Saver(string name) => Third(name, UpgradeKind.Save, 4, 4, 4, 2);
 

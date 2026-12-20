@@ -29,8 +29,17 @@ namespace Pachari.Tests
 
         // With the farming upgrades bought when their level comes (other skills pay for them) and Mastery.
         private static double HoursToLevel(int target) => Hours[target];
-        private static double[] Hours => hours ??= new UpgradeBuyer(Database, "farming", level => new[]
-            { new UpgradeBuyer.Work { Xp = PlotsAt(level) * BestXpPerHourAt(level), OwnSeconds = 3600 } }, paidByOthers: true).HoursToLevels();
+        private static double[] Hours => hours ??= HoursWith(null);
+        private static double[] HoursWith(Action<UpgradeBuyer> dress)
+        {
+            var database = Database;
+            var work = Enumerable.Range(0, 100).Select(level => level == 0 ? null : new[] { new UpgradeBuyer.Work { Xp = PlotsAt(level) * BestXpPerHourAt(level), OwnSeconds = 3600 } }).ToArray();
+            var buyer = new UpgradeBuyer(database, "farming", level => work[level], paidByOthers: true);
+            dress?.Invoke(buyer);
+            return buyer.HoursToLevels();
+        }
+        /// <summary>The days to level 99 with this gear on from the first level.</summary>
+        internal static double DaysTo99(Action<UpgradeBuyer> dress) => HoursWith(dress)[99] / 24;
         private static double[] hours;
 
         [TestCase(5, 8.0, 0.10)]

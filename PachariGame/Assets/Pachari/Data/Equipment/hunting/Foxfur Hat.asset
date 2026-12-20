@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: d3d137ac5742e2049b292e9980a1ea77, type: 3}
   equipmentSkillId: hunting
   equipmentSlot: 0
-  skillXpBonusPercent: 0
-  actionSpeedBonusPercent: 0
+  skillXpBonusPercent: 2
+  actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0

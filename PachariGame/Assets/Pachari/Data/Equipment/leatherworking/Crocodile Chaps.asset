@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: leatherworking
   equipmentSlot: 2
   skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 0
+  actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: 
   gearPerks:
   - perk: 4
-    amount: 5
+    amount: 4
   chestLoot: []
   chestRolls: 1

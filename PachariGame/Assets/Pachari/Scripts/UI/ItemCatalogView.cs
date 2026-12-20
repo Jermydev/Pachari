@@ -230,6 +230,7 @@ namespace Pachari.UI
             tile.Add(icon);
             var name = new Label(item.DisplayName);
             name.AddToClassList("bank-slot__name");
+            GearLook.FitName(tile, name);
             tile.Add(name);
             var note = new Label(entry.Note);
             note.AddToClassList("bank-slot__count");

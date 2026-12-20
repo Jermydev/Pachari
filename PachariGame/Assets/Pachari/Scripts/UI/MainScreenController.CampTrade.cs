@@ -322,11 +322,11 @@ namespace Pachari.UI
                 var line = new TradeLine { Id = id, Root = new VisualElement(), Text = new Label() };
                 line.Root.AddToClassList("camp-trade__row");
                 line.Text.AddToClassList("camp-trade__row-text");
-                var icon = new Image { image = database?.FindItem(id)?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var icon = new Image { image = database?.FindItem(id)?.Icon, scaleMode = ScaleMode.ScaleToFit };
                 icon.AddToClassList("camp-trade__row-icon");
                 icon.EnableInClassList("camp-trade__row-icon--gold", id.Length == 0);
                 GearLook.Mark(line.Root, database?.FindItem(id));
-                RegisterItemTooltip(line.Root, database?.FindItem(id)); // what it does and is worth, before saying yes
+                foreach (var part in new VisualElement[] { icon, line.Text }) RegisterItemTooltip(part, database?.FindItem(id)); // not over the buttons
                 line.Root.Add(icon);
                 line.Root.Add(line.Text);
                 addButtons(line);
