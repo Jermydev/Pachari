@@ -82,6 +82,7 @@ namespace Pachari.Online
         public long Fee { get; private set; }
         private int myRev, theirRev, acceptance;
         private float askAge, takeBackAge = float.MaxValue;
+        private string lastTid = ""; // the trade or request before this one
         private string lastWord = ""; // what the host was told last
         private float lastWordAge;
 
@@ -440,7 +441,7 @@ namespace Pachari.Online
                     break;
                 case "asked":
                     if (f.Length < 3 || !ulong.TryParse(f[2], out ulong from) || tid == Tid) return;
-                    if (IsMuted?.Invoke(from) == true) { SendHost("no|" + tid); return; }
+                    if (tid == lastTid || IsMuted?.Invoke(from) == true) { SendHost("no|" + tid); return; } // turned down before
                     if (Stage != TradeStage.None || session.Trade.HasPending || ClosedReason.Length > 0) { SendHost("busy|" + tid); return; }
                     if (session.Raids.IsFighting)
                     {
@@ -521,6 +522,7 @@ namespace Pachari.Online
         {
             if (giveBack && session != null) session.Trade.ReturnAll();
             Stage = TradeStage.None;
+            if (Tid.Length > 0) lastTid = Tid;
             Tid = ""; PartnerId = 0; PartnerName = "";
             Mine = new TradeOffer(); Theirs = new TradeOffer();
             MyAccepted = TheirAccepted = TheirOfferBad = false;
