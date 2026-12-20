@@ -59,14 +59,14 @@ namespace Pachari.Game
             HiddenItems = secret.Count;
             foreach (var item in database.AllItems)
             {
-                if (item == null || secret.Contains(item.Id)) continue;
+                if (item == null || secret.Contains(item.Id) || session.Secrets.IsHidden(item)) continue;
                 long have = session.Inventory.Count(item.Id);
                 Add(SearchGroup.Items, item.Id, item.DisplayName, have > 0 ? $"{have:N0} in your bank" : "", item.Icon);
             }
 
             foreach (var skill in skills)
             {
-                foreach (var action in skill.Actions)
+                foreach (var action in skill.Actions.Concat(session.Secrets.KnownOf(skill)))
                     if (action != null && action.IsUnlocked(session.Skills))
                         Add(SearchGroup.Recipes, action.Id, action.DisplayName, $"{skill.DisplayName}, level {action.RequiredLevel}", action.Item != null ? action.Item.Icon : skill.Icon, skill.Id);
                 foreach (var crop in skill.Crops)

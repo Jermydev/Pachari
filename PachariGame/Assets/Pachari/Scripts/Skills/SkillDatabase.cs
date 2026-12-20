@@ -123,6 +123,13 @@ namespace Pachari.Skills
                     AddItem(crop.SeedItem, "farming");
                     AddItem(crop.ProduceItem, "farming");
                 }
+                foreach (var secret in skill.SecretActions)
+                {
+                    if (secret == null) continue;
+                    actionsById.TryAdd(secret.Id, secret);
+                    AddItem(secret.Item, null);
+                    if (secret.Item != null) sourceActionsByItemId.TryAdd(secret.Item.Id, secret);
+                }
                 foreach (var action in skill.Actions)
                 {
                     if (action == null) continue;

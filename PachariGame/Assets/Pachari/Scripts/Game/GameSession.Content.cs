@@ -131,6 +131,7 @@ namespace Pachari.Game
                 Achievements.Check();
                 ItemSets.Check();
                 Stories.Check();
+                Secrets.Check();
                 Titles.Check();
                 OpenTheHollowThrone();
             }

@@ -169,3 +169,10 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 
 ## Store pictures (3 paintings, docs/steam_store/pictures.md), 20 December 2026
 Art/Store/key_wide.png, key_tall.png and hero_wide.png, made from text descriptions with the game's own camp and figures as examples. The capsules and library pictures are cut from these by a script; the logo on them is the game's own file.
+
+## Added with the late game
+- Companions grown up (30), Assets/Pachari/Resources/Pachari/Pets: <skill>_2.png (young) and <skill>_3.png (full grown) for all 15 companions. The picture without a number is the small one and was there before.
+- Treasure maps (20), Assets/Pachari/Resources/Pachari/Maps: goblin_forest, blight_acres, bandit_trail, misty_marsh, ancient_caves, ember_crater, sunken_ruins, spiritwood, obsidian_citadel, voidreach, starfall_summit, willow_creek, misty_falls, glowmoss_grotto, starfall_lagoon, pine_stand, forge, kitchen, garden, alchemist
+- Stories (5), Assets/Pachari/Resources/Pachari/Stories: fall_of_pachari, five_keepers, old_road, great_beasts, forgotten_crowns
+- Journal (5), Assets/Pachari/Resources/Pachari/Journal: journal, map_piece, story_page, secret_recipe, treasure
+- Assets/Pachari/Art/Icons (12): item_weavers_honey_cakes, item_night_watch_pie, item_stargazer_tea, item_everbloom_tonic, item_ashkeepers_tongs, item_drowned_bell, item_wayfarers_stick, item_hollow_hart_flute, item_old_road_boots, item_ash_drake_gloves, item_lantern_shawl, item_eclipse_coat

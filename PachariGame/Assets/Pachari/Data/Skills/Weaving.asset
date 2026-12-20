@@ -125,6 +125,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 97e14a082bd837242aab969e7b68820d, type: 2}
   - {fileID: 11400000, guid: c53b7224ab2616b4581b3f7019c95353, type: 2}
   - {fileID: 11400000, guid: c02c3ab5d08a75741a8fb086b02a10be, type: 2}
+  secretActions:
+  - {fileID: 11400000, guid: 022369a51c92b80469598334948a6395, type: 2}
+  - {fileID: 11400000, guid: 36e170f060674d9499fbc8f9735e2abf, type: 2}
   equipmentItems:
   - {fileID: 11400000, guid: baa720804b597a84b8884d27b2d03b24, type: 2}
   - {fileID: 11400000, guid: d0f5b8d9fc4f2e843ba993664ba58e05, type: 2}

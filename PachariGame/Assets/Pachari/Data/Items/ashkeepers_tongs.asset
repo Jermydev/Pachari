@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: ashkeepers_tongs
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: ashkeepers_tongs
+  displayName: Ashkeeper's Tongs
+  rarity: 
+  description: Karn made them to hold a piece of a star.
+  baseValue: 6000
+  icon: {fileID: 2800000, guid: c4061a5e412b40e7904b5f597a817d72, type: 3}
+  equipmentSkillId: smithing
+  equipmentSlot: 5
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 1
+  yieldBonusPercent: 3
+  requiredSkillLevel: 35
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks:
+  - perk: 4
+    amount: 3
+  chestLoot: []
+  chestRolls: 1

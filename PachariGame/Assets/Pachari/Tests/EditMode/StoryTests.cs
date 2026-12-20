@@ -46,6 +46,11 @@ namespace Pachari.Tests
         public void EveryPlaceOfAPageExistsAndItsHintNamesIt()
         {
             foreach (var page in Pages)
+            {
+                var place = Stories.PlaceOf(page);
+                if (place.Group == SearchGroup.Pages) Assert.IsTrue(GamePages.All.Any(p => p.Id == place.Id), page.Id);
+            }
+            foreach (var page in Pages)
                 switch (page.Source)
                 {
                     case PageSource.Skill: Assert.IsNotNull(database.Get(page.Target), page.Id); break;

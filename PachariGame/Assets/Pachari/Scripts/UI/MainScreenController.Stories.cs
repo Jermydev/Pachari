@@ -55,7 +55,7 @@ namespace Pachari.UI
             }
             list.Add(Words("Pages turn up while you work and fight. All five pages of a story give you a title.", "journal__small"));
 
-            var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "story-pages", focusable = true };
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "story-pages" };
             scroll.AddToClassList("stories__pages");
             row.Add(scroll);
             var picture = new Image { image = StoryPicture(chosen), scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
@@ -66,26 +66,21 @@ namespace Pachari.UI
             {
                 var page = chosen.Pages[i];
                 bool known = stories.Has(page);
-                var sheet = Div("stories__page");
+                // A button, so that the arrow keys and a controller can go from page to page. A missing one leads to where it lies.
+                var sheet = new Button(() => { if (known) return; CloseFightWindow(); OpenFound(Stories.PlaceOf(page)); }) { name = "page-" + page.Id };
+                sheet.AddToClassList("stories__page");
                 sheet.EnableInClassList("stories__page--missing", !known);
+                if (!known) sheet.tooltip = "Go there";
                 sheet.Add(Words($"Page {i + 1}", "stories__number"));
                 sheet.Add(Words(known ? page.Text : page.Hint, "stories__text"));
+                if (known && SecretRecipes.All.FirstOrDefault(r => r.Source == SecretSource.Story && r.Target == page.Id) is { } recipe && database.FindAction(recipe.Id) is { } action)
+                    sheet.Add(Words($"On the back: how to make {action.Item.DisplayName} ({action.Skill.DisplayName} level {action.RequiredLevel}).", "stories__recipe"));
                 scroll.Add(sheet);
                 newPages.Remove(page.Id);
             }
             scroll.verticalScroller.valueChanged += _ => storyScroll = scroll.scrollOffset;
             var keep = storyScroll;
             scroll.schedule.Execute(() => scroll.scrollOffset = keep);
-            // Keyboard and controller players read on with up and down.
-            scroll.RegisterCallback<NavigationMoveEvent>(e =>
-            {
-                if (e.target != scroll || e.direction is not (NavigationMoveEvent.Direction.Up or NavigationMoveEvent.Direction.Down)) return;
-                float before = scroll.scrollOffset.y;
-                scroll.scrollOffset += new Vector2(0, e.direction == NavigationMoveEvent.Direction.Down ? 120 : -120);
-                if (Mathf.Approximately(before, scroll.scrollOffset.y)) return;
-                scroll.focusController?.IgnoreEvent(e);
-                e.StopPropagation();
-            });
         }
     }
 }

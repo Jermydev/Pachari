@@ -67,7 +67,7 @@ namespace Pachari.Game
         {
             new Story("fall_of_pachari", "The Fall of Pachari", "Keeper of the Star",
                 new StoryPage(PageSource.Skill, "woodcutting", 0, "Cut wood. Something was carved into an old tree.",
-                    "When this tree was young, a star stood still above our valley. We called it Pachari, and the town we built under it took the same name. The star never moved and never set. Nobody here owned a lamp."),
+                    "When this tree was young, a star stood still above our valley. We called it Pachari, and the town we built under it took the same name. The star never moved and never set. Nobody here was afraid of the dark."),
                 new StoryPage(PageSource.Skill, "mining", 0, "Mine. The old miners left a note.",
                     "We dig by starlight, even in the deepest shaft. The light goes through stone the way water goes through cloth. Every crystal keeps a little of it. That is why they glow when you hold them."),
                 new StoryPage(PageSource.Skill, "herbalism", 0, "Pick herbs. A garden book lies in the grass.",
@@ -130,6 +130,18 @@ namespace Pachari.Game
         public static StoryPage FindPage(string id) => id != null && ById.TryGetValue(id, out var page) ? page : null;
         public static Story FindStory(string id) => All.FirstOrDefault(s => s.Id == id);
         public static int PageCount => ById.Count;
+
+        /// <summary>What to open to look for a page.</summary>
+        public static SearchEntry PlaceOf(StoryPage page) => page.Source switch
+        {
+            PageSource.Skill => new SearchEntry { Group = SearchGroup.Skills, Id = page.Target },
+            PageSource.Area => new SearchEntry { Group = SearchGroup.Areas, Id = page.Target },
+            PageSource.Dungeon => new SearchEntry { Group = SearchGroup.Dungeons, Id = page.Target },
+            PageSource.Tower => new SearchEntry { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower" },
+            PageSource.Treasure => new SearchEntry { Group = SearchGroup.Pages, Id = "journal.map" },
+            PageSource.Raid => new SearchEntry { Group = SearchGroup.Pages, Id = "contracts" },
+            _ => new SearchEntry { Group = SearchGroup.Pages, Id = "town" },
+        };
 
         private readonly GameSession session;
         private readonly HashSet<string> found = new(StringComparer.Ordinal);

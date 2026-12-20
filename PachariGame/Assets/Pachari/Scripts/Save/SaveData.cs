@@ -175,6 +175,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
         // Story pages found (see Stories).
         public System.Collections.Generic.List<string> storyPages = new();
+        // Secret recipes found (see SecretRecipes).
+        public System.Collections.Generic.List<string> secretRecipes = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

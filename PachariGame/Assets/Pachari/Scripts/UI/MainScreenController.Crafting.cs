@@ -78,7 +78,7 @@ namespace Pachari.UI
             actionList.Clear();
             SetDisplay(craftingPanels, true);
 
-            var recipes = selected.Actions.Where(action => action != null).ToList();
+            var recipes = selected.Actions.Where(action => action != null).Concat(currentSession.Secrets.KnownOf(selected)).ToList();
             if (selected.Id == "smithing")
                 recipes = recipes.OrderBy(a => a.Category switch
                 {

@@ -45,6 +45,9 @@ namespace Pachari.Game
                     else if (action.RodTables.Any(t => t.catches != null && t.catches.Any(c => c.item == item))) how = "with the right rod";
                     if (how != null) routes.Add(Action(session, action, how, action.Item != null && how.Length == 0 ? action.Item.Icon : skill.Icon, how.Length == 0 ? 0 : 200));
                 }
+                foreach (var action in skill.SecretActions.Where(a => a != null && a.Item == item))
+                    routes.Add(session.Secrets.Knows(action.Id) ? Action(session, action, "", item.Icon, 0)
+                        : new ItemRoute { Text = "Made with a secret recipe", Note = "you have not found it yet", Icon = skill.Icon, Order = 10, Link = Page("journal.recipes") });
                 foreach (var crop in skill.Crops.Where(c => c != null && c.ProduceItem == item))
                 {
                     bool open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel;

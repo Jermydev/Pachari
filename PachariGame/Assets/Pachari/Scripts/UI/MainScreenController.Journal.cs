@@ -8,10 +8,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The traveler's journal: one window with a tab for the treasure map and one for the stories.</summary>
+    /// <summary>The traveler's journal: one window with a tab for the treasure map, the stories and the secret recipes.</summary>
     public partial class MainScreenController
     {
-        private enum JournalTab { Map, Stories }
+        private enum JournalTab { Map, Stories, Recipes }
 
         private JournalTab journalTab = JournalTab.Map;
         private VisualElement journalBody;
@@ -39,6 +39,7 @@ namespace Pachari.UI
             session.Maps.PieceFound += OnMapPiece;
             session.Maps.Changed += OnJournalChanged;
             session.Stories.Found += OnStoryPage;
+            session.Secrets.Learned += OnSecretRecipe;
             newPages.Clear();
             RefreshJournalButton();
         }
@@ -49,6 +50,7 @@ namespace Pachari.UI
             journalSession.Maps.PieceFound -= OnMapPiece;
             journalSession.Maps.Changed -= OnJournalChanged;
             journalSession.Stories.Found -= OnStoryPage;
+            journalSession.Secrets.Learned -= OnSecretRecipe;
             journalSession = null;
         }
 
@@ -63,7 +65,7 @@ namespace Pachari.UI
             if (journalButton == null || currentSession == null) return;
             bool waiting = currentSession.Maps.HasMap;
             journalButton.EnableInClassList("quest-tab--waiting", waiting);
-            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps and stories";
+            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps, stories and secret recipes";
         }
 
         private void OnMapPiece()
@@ -104,8 +106,14 @@ namespace Pachari.UI
             }
             Tab(JournalTab.Map, "Treasure map");
             Tab(JournalTab.Stories, "Stories");
+            Tab(JournalTab.Recipes, "Secret recipes");
             journalBody.Add(tabs);
-            if (journalTab == JournalTab.Stories) DrawStoriesTab(); else DrawTreasureTab();
+            switch (journalTab)
+            {
+                case JournalTab.Stories: DrawStoriesTab(); break;
+                case JournalTab.Recipes: DrawRecipesTab(); break;
+                default: DrawTreasureTab(); break;
+            }
             // A redraw must not take the place of a keyboard or controller player away.
             if (!string.IsNullOrEmpty(focused)) (journalBody.Q<Button>(focused) is { enabledSelf: true } same ? same : journalBody.Q<Button>(TabButton(journalTab)))?.Focus();
         }

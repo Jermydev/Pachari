@@ -435,7 +435,7 @@ namespace Pachari.Skills
 
         // Relics and pieces of special gear are made once: nothing doubles them or makes them free.
         private static bool MadeOnce(SkillAction action) =>
-            action.Category == "Relics" || (action.Item != null && action.Item.GearRarity != GearRarity.None);
+            action.Category == "Relics" || action.IsSecretGear || (action.Item != null && action.Item.GearRarity != GearRarity.None);
 
         /// <summary>The next better kind of what a gathering action gives: oak after birch. Null for the best one.</summary>
         public static SkillAction NextBetter(SkillAction action)

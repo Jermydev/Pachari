@@ -10,6 +10,7 @@ namespace Pachari.Game
     {
         public TreasureMaps Maps { get; private set; }
         public Stories Stories { get; private set; }
+        public SecretRecipes Secrets { get; private set; }
 
         /// <summary>
         /// Real time worked, whatever the work: the skill, the place (an area, a dungeon or an action) and the seconds. It is
@@ -33,6 +34,7 @@ namespace Pachari.Game
             Worked += (skillId, _, seconds) => Maps.Work(skillId, seconds);
             Worked += (_, _, seconds) => Companions.Grow(seconds);
 
+            Secrets = new SecretRecipes(this, database);
             Stories = new Stories(this);
             Worked += (skillId, placeId, seconds) => Stories.Work(skillId, placeId, seconds);
             Combat.DungeonCleared += Stories.DungeonCleared;
@@ -40,12 +42,15 @@ namespace Pachari.Game
         }
 
         /// <summary>What else lies in a treasure chest, in words, or empty.</summary>
-        internal string TreasureExtra() => Stories.FromTreasure() is { } page ? $"An old page lay in the chest, too: {page.Story.Name}." : "";
+        internal string TreasureExtra() =>
+            Stories.FromTreasure() is { } page ? $"An old page lay in the chest, too: {page.Story.Name}."
+            : Secrets.FromTreasure(Maps.Dice) is { } recipe ? $"A secret recipe lay in the chest, too: {recipe.Item.DisplayName}, for {recipe.Skill.DisplayName} level {recipe.RequiredLevel}." : "";
 
         private void RestoreLate(SaveData data)
         {
             Maps.Restore(data);
             Stories.Restore(data);
+            Secrets.Restore(data);
         }
 
         /// <summary>What an older profile has earned already, all at once and in one quiet line. Needs the raids and the tower.</summary>
@@ -53,12 +58,15 @@ namespace Pachari.Game
         {
             int pages = Stories.CatchUp();
             if (pages > 0) LoadNotes.Add(pages == 1 ? "An old story page was in your bag. Read it in your journal, under Quests." : $"{pages} old story pages were in your bag. Read them in your journal, under Quests.");
+            int recipes = Secrets.CatchUp();
+            if (recipes > 0) LoadNotes.Add(recipes == 1 ? "You know a secret recipe now. It is in your journal, under Quests." : $"You know {recipes} secret recipes now. They are in your journal, under Quests.");
         }
 
         private void SaveLate(SaveData data)
         {
             Maps.Save(data);
             Stories.Save(data);
+            Secrets.Save(data);
         }
     }
 }

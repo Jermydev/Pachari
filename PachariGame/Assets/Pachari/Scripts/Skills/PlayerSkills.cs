@@ -12,6 +12,11 @@ namespace Pachari.Skills
         /// <summary>Raised after XP changes: (skillId, oldLevel, newLevel).</summary>
         public event Action<string, int, int> XpChanged;
 
+        // Secret recipes the player has found (see SecretRecipes).
+        private readonly HashSet<string> knownRecipes = new(StringComparer.Ordinal);
+        public bool KnowsRecipe(string actionId) => actionId != null && knownRecipes.Contains(actionId);
+        internal bool LearnRecipe(string actionId) => !string.IsNullOrEmpty(actionId) && knownRecipes.Add(actionId);
+
         /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>
         internal int LevelsVersion { get; private set; }
 

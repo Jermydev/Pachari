@@ -130,7 +130,7 @@ namespace Pachari.UI
                     RecordBrowser(controls, list, items, i => i.DisplayName, i => seen.Contains(i.Id), "Found", i =>
                     {
                         bool found = seen.Contains(i.Id);
-                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
+                        RecordRow(list, currentSession.Secrets.IsHidden(i) ? "Made with a secret recipe" : i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
                         GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
