@@ -51,7 +51,7 @@ namespace Pachari.Game
                 new HelpCard("Use its weakness", "Every enemy is weak to one style and strong against another. Look at \"Your enemy\" and hit it with what it is weak to.", "skill:melee", "skill:ranged", "skill:magic"),
                 new HelpCard("Staying alive", "Metal and a shield block whole hits, leather dodges them. Robes have a magic barrier that takes the first damage.", "slot:Shield", "slot:Chest"),
                 new HelpCard("Potions", "Put a health potion in the potion slot. It is drunk for you when your health gets low, as long as you have some.", "item:minor_health_potion"),
-                new HelpCard("Why did I lose?", "Your potions ran out, your armour is too weak, or the enemy is far above your Defence. A fall costs some XP and, from level 15 on, sometimes a piece of gear.", "skill:defence")),
+                new HelpCard("Why did I lose?", "Your potions ran out, your armour is too weak, or the enemy is far above your Defence. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence")),
             new HelpPage("gear", "Gear and bonuses",
                 new HelpCard("Every skill has its own", "Fighting gear and skill gear are worn apart, so you never have to change clothes. Click a slot to see what fits from your bank.", "slot:Helmet", "slot:Chest", "slot:Boots"),
                 new HelpCard("Rarities", "Green is uncommon, blue is rare and gold is legendary. These pieces do special things, and most of them need no level.", "item:acorn_hood"),

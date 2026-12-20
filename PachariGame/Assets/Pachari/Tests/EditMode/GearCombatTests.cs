@@ -149,6 +149,34 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AFallNeverTakesALegendaryPiece()
+        {
+            var db = Database();
+            var session = RaidSimulation.Crafted(db, 99);
+            var legendary = Pieces().Where(i => i.GearRarity == GearRarity.Legendary).ToList();
+            var rings = legendary.Where(i => ItemDefinition.IsRingSlot(i.EquipmentSlot)).ToList();
+            Wear(session, "melee", rings[0], EquipmentSlot.Ring1);
+            Wear(session, "melee", rings[1], EquipmentSlot.Ring2);
+            Wear(session, "melee", legendary.First(i => i.EquipmentSlot == EquipmentSlot.Charm));
+            Wear(session, "melee", legendary.First(i => i.EquipmentSlot == EquipmentSlot.Accessory));
+            string[] Legendaries() => session.Equipment.All.Where(e => db.FindItem(e.itemId).GearRarity == GearRarity.Legendary).Select(e => e.itemId).OrderBy(id => id).ToArray();
+            var worn = Legendaries();
+            Assert.AreEqual(4, worn.Length);
+            var die = typeof(CombatManager).GetMethod("Die", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            int others = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                session.Skills.SetXp("melee", XpTable.XpForLevel(99));
+                Assert.IsTrue(session.Combat.StartAreaCombat(db.CombatAreas[0], db.CombatAreas[0].Enemies[0], "melee"));
+                die.Invoke(session.Combat, new object[] { "Test" });
+                if (session.Combat.LastDeathItemId != null) others++;
+                session.Combat.Respawn();
+            }
+            CollectionAssert.AreEqual(worn, Legendaries());
+            Assert.Greater(others, 0, "other gear is still at risk");
+        }
+
+        [Test]
         public void WorkGearIsNeverFighterGear()
         {
             foreach (var item in Database().AllItems.Where(i => i.GearRarity != GearRarity.None))

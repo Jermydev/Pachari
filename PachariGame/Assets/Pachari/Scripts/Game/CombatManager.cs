@@ -703,8 +703,12 @@ namespace Pachari.Game
                 if (candidates.Count > 0)
                 {
                     var lost = candidates[Random.Range(0, candidates.Count)];
-                    LastDeathItemId = lost.itemId;
-                    equipment.DestroyEquipped(lost.skillId, lost.slot);
+                    // A legendary piece is never lost. When the dice pick one, nothing is, so the other pieces are in no more danger.
+                    if (database?.FindItem(lost.itemId)?.GearRarity != GearRarity.Legendary)
+                    {
+                        LastDeathItemId = lost.itemId;
+                        equipment.DestroyEquipped(lost.skillId, lost.slot);
+                    }
                 }
             }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
