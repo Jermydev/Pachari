@@ -134,6 +134,14 @@ namespace Pachari.Tests
             Assert.IsTrue(UiFeel.IsClickable(new Button()));
         }
 
+        [TestCase(720, true)]
+        [TestCase(768, true)]
+        [TestCase(800, true)]
+        [TestCase(900, false)]
+        [TestCase(1080, false)]
+        [TestCase(0, false)]
+        public void SmallLaptopScreensGetLargerText(int height, bool small) => Assert.AreEqual(small, GameSettings.IsSmallScreen(height));
+
         [Test]
         public void ADeckStartsWithLargerTextOnlyOnce()
         {

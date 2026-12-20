@@ -61,11 +61,14 @@ namespace Pachari.Game
         }
         public static int ResolutionWidth => PlayerPrefs.GetInt(ResolutionWidthKey, Screen.currentResolution.width);
         public static int ResolutionHeight => PlayerPrefs.GetInt(ResolutionHeightKey, Screen.currentResolution.height);
+        /// <summary>The player picked a screen size or mode in Settings.</summary>
+        public static bool HasDisplayChoice => PlayerPrefs.HasKey(DisplayModeKey) || PlayerPrefs.HasKey(ResolutionWidthKey);
         public static int DisplayModeIndex
         {
-            get => Mathf.Clamp(PlayerPrefs.GetInt(DisplayModeKey, 0), 0, 2);
+            get => Mathf.Clamp(PlayerPrefs.GetInt(DisplayModeKey, IndexOf(Screen.fullScreenMode)), 0, 2); // not picked yet: what it is now
             set => PlayerPrefs.SetInt(DisplayModeKey, Mathf.Clamp(value, 0, 2));
         }
+        private static int IndexOf(FullScreenMode mode) => mode switch { FullScreenMode.ExclusiveFullScreen => 0, FullScreenMode.Windowed => 2, _ => 1 };
         public static int QualityIndex
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
@@ -206,6 +209,8 @@ namespace Pachari.Game
         }
 
         public const float HandheldUiScale = 1.2f;
+        /// <summary>A small laptop screen (1366x768, 1280x720): at 100% its letters would be 9 pixels high.</summary>
+        public static bool IsSmallScreen(int height) => height > 0 && height <= 800;
         /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. Only once, so going back to 100% stays. True if it changed something.</summary>
         public static bool UseHandheldDefaults()
         {
@@ -232,14 +237,36 @@ namespace Pachari.Game
                 2 => FullScreenMode.Windowed,
                 _ => FullScreenMode.ExclusiveFullScreen,
             };
-            Screen.SetResolution(ResolutionWidth, ResolutionHeight, mode);
+            int width = ResolutionWidth, height = ResolutionHeight;
+            if (mode == FullScreenMode.Windowed && !Application.isEditor)
+            {
+                var free = Screen.mainWindowDisplayInfo.workArea; // without the taskbar
+                int title = Mathf.CeilToInt(40f * Mathf.Max(96f, Screen.dpi) / 96f);
+                (width, height) = FitWindow(width, height, free.width - 16, free.height - title);
+            }
+            Screen.SetResolution(width, height, mode);
         }
 
-        public static void Apply()
+        /// <summary>A window as large as the screen would hang over its lower edge, with the bar at the bottom out of sight. It keeps its shape and gets just small enough.</summary>
+        public static (int width, int height) FitWindow(int width, int height, int roomWidth, int roomHeight)
         {
-            QualitySettings.SetQualityLevel(QualityIndex, true);
+            if (roomWidth < 640 || roomHeight < 360 || width <= roomWidth && height <= roomHeight) return (width, height);
+            float by = Mathf.Min((float)roomWidth / width, (float)roomHeight / height);
+            return (Mathf.RoundToInt(width * by), Mathf.RoundToInt(height * by));
+        }
+
+        /// <summary>At the start of the game: how well and how often to draw, as chosen last time. Unity remembers only the window by itself.</summary>
+        public static void ApplyDrawing()
+        {
+            if (!Application.isEditor) QualitySettings.SetQualityLevel(QualityIndex, true); // in the editor it would change the project
             ApplyFrameRate();
-            ApplyDisplayMode();
+        }
+
+        private static double screenRate;
+        /// <summary>The window may have gone to another screen, or the screen has another refresh rate now: 60 frames are another share of it.</summary>
+        public static void WatchScreen()
+        {
+            if (Screen.currentResolution.refreshRateRatio.value != screenRate) ApplyFrameRate();
         }
 
         private static WindowPlace place;
@@ -267,8 +294,9 @@ namespace Pachari.Game
         private static void ApplyFrameRate()
         {
             int cap = QuietDrawing.FramesFor(place, FrameRateLimit);
+            screenRate = Screen.currentResolution.refreshRateRatio.value;
             QualitySettings.vSyncCount = VSync && place == WindowPlace.Front
-                ? VSyncCountFor(cap, Screen.currentResolution.refreshRateRatio.value) : 0;
+                ? VSyncCountFor(cap, screenRate) : 0;
             Application.targetFrameRate = cap <= 0 ? -1 : cap;
         }
 

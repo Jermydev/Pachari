@@ -23,7 +23,7 @@ namespace Pachari.Tests
         [SetUp]
         public void SetUp()
         {
-            directory = Path.Combine(Path.GetTempPath(), "pachari-tests-" + Guid.NewGuid().ToString("N"));
+            directory = Path.Combine(Path.GetTempPath(), "pachari tests Zoë 日本 ł " + Guid.NewGuid().ToString("N"));
             saves = new SaveSystem(directory);
 
             mining = ScriptableObject.CreateInstance<SkillDefinition>();

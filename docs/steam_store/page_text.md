@@ -119,17 +119,17 @@ Character Customization, Cozy.
 
 ## System requirements (Windows)
 
-Measured on one PC only (Ryzen 7 9800X3D, RTX 5080, 32 GB, Windows 11), in a test build of December 20 with a late save.
+Measured on one PC only (Ryzen 7 9800X3D, 32 GB, Windows 11), in test builds of December 20 with a late save. For the graphics the small chip inside the processor (AMD Radeon, 2 units) was used, not the RTX 5080.
 
 | Field | Minimum | Where it comes from |
 |---|---|---|
 | Operating system | Windows 10 64-bit | **To test.** Only Windows 11 was used. |
-| Processor | to test | The game needs 1 to 2 ms a frame on the test PC, so it is light, but that says nothing sure about an old one. |
-| Memory | 4 GB RAM | Measured: the game itself takes 0.8 to 0.9 GB. 4 GB leaves room for Windows. **Test on a 4 or 8 GB PC.** |
-| Graphics | to test | Measured: 0.17 GB of textures. The test PC used DirectX 12. Try one laptop with built-in graphics. |
-| DirectX | to test | Version 12 was used. Whether it falls back to 11 was not tried. |
+| Processor | to test | Measured: 11 to 21% of one core at 60 frames a second. Held back to two threads at about a ninth of their speed it still made 39 to 51 frames, with waits of up to 3.5 seconds when a late save opens. **No really old processor was tried.** |
+| Memory | 4 GB RAM | Measured: the game takes 0.9 to 1.0 GB with DirectX 11. 4 GB leaves room for Windows. **Test on a 4 or 8 GB PC.** |
+| Graphics | Built-in graphics with DirectX 11 | Measured on the small AMD chip: 240 to 300 frames a second at 1920x1080, 75 to 90 at 3840x2160. 0.18 GB of textures. The quality setting makes no difference in speed. **Intel chips and older ones were not tried.** |
+| DirectX | Version 11 | Measured: the game runs with 11 (start option `-force-d3d11`) and with 12. That it picks 11 by itself on a PC without 12 was not tried. |
 | Network | Broadband, only for playing together | From the code: alone it plays without internet |
-| Storage | 500 MB | Measured: a release build of 325 MB, rounded up for updates |
+| Storage | 500 MB | Measured: a release build of 335 MB, rounded up for updates. A start reads about 185 MB |
 | Sound | any | |
 
 Leave the column "recommended" empty; Steam allows that. Minimum must be filled in before the review.

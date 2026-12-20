@@ -122,6 +122,7 @@ namespace Pachari.Audio
                 deck.Level = Mathf.MoveTowards(deck.Level, deck.Place == settled ? 1f : 0f, seconds / FadeSeconds);
                 if (deck.Level <= 0f && deck.Place != settled) { Release(deck); continue; }
                 deck.Source.volume = loud * Shape(deck.Level);
+                if (!deck.Source.isPlaying) deck.Source.Play(); // stopped by Unity when the sound goes to another device
             }
         }
 

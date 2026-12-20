@@ -139,6 +139,7 @@ namespace Pachari.UI
             playerPortrait.parent.RegisterCallback<GeometryChangedEvent>(evt =>
             {
                 float half = evt.newRect.width * .5f;
+                playerPortrait.parent.EnableInClassList("combat-scene--narrow", evt.newRect.width < 700f);
                 float size = Mathf.Min(half * .98f, evt.newRect.height * 1.055f);
                 float inset = (half - size) * .5f;
                 playerPortrait.style.width = playerPortrait.style.height = size;

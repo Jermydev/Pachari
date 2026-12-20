@@ -35,7 +35,7 @@ namespace Pachari.Desk
         private static readonly ManualResetEventSlim saved = new(false);
         private static WindowProc proc; // kept, or the garbage collector takes it while Windows still calls it
         private static Thread thread;
-        private static IntPtr window, picture;
+        private static IntPtr window;
         private static uint taskbarCreated;
         private static volatile bool shown; // the icon is there
         private static bool wanted; // the player wants it there
@@ -67,13 +67,6 @@ namespace Pachari.Desk
             return false;
         }
 
-        /// <param name="png">A square picture; null or unreadable shows the game's own icon.</param>
-        public static void SetPicture(byte[] png) => Order(() =>
-        {
-            if (png != null) picture = CreateIconFromResourceEx(png, (uint)png.Length, true, 0x00030000, 32, 32, 0);
-            if (shown) Tell(1, Note(0x2));
-        });
-
         /// <summary>The icon stays next to the clock, or goes.</summary>
         public static void Show(bool on) => Order(() => { wanted = on; if (on) Add(); else Remove(); });
 
@@ -87,7 +80,7 @@ namespace Pachari.Desk
             note.szInfoTitle = Cut(title, 63);
             note.szInfo = Cut(text, 255);
             note.dwInfoFlags = 0x4 | 0x20 | 0x10 | 0x80; // the game's picture, large, no Windows sound (the game has its own), not in quiet hours
-            note.hBalloonIcon = picture != IntPtr.Zero ? picture : OwnIcon();
+            note.hBalloonIcon = OwnIcon(small: false);
             Tell(1, note);
             if (!wanted) SetTimer(window, (IntPtr)1, AloneMilliseconds, IntPtr.Zero);
         });
@@ -294,14 +287,15 @@ namespace Pachari.Desk
         private static NotifyIconData Note(uint parts) => new()
         {
             cbSize = (uint)Marshal.SizeOf<NotifyIconData>(), hWnd = window, uID = IconId, uFlags = parts, uCallbackMessage = FromIcon,
-            hIcon = picture != IntPtr.Zero ? picture : OwnIcon(), szTip = Cut(tip.Length > 0 ? tip : product, 127), szInfo = "", szInfoTitle = "",
+            hIcon = OwnIcon(small: true), szTip = Cut(tip.Length > 0 ? tip : product, 127), szInfo = "", szInfoTitle = "",
         };
 
-        private static IntPtr ownIcon;
-        private static IntPtr OwnIcon()
+        private static IntPtr largeIcon, smallIcon;
+        // The picture of the exe itself.
+        private static IntPtr OwnIcon(bool small)
         {
-            if (ownIcon == IntPtr.Zero && Process.GetCurrentProcess().MainModule?.FileName is { } path) ExtractIconEx(path, 0, out _, out ownIcon, 1);
-            return ownIcon;
+            if (smallIcon == IntPtr.Zero && Process.GetCurrentProcess().MainModule?.FileName is { } path) ExtractIconEx(path, 0, out largeIcon, out smallIcon, 1);
+            return small ? smallIcon : largeIcon;
         }
 
         private static bool Tell(uint what, NotifyIconData note) => Shell_NotifyIcon(what, ref note);
@@ -363,11 +357,9 @@ namespace Pachari.Desk
         [DllImport("user32.dll")] private static extern bool SetMenuDefaultItem(IntPtr menu, uint item, uint byPosition);
         [DllImport("user32.dll")] private static extern int TrackPopupMenu(IntPtr menu, uint flags, int x, int y, int reserved, IntPtr hWnd, IntPtr area);
         [DllImport("user32.dll")] private static extern bool DestroyMenu(IntPtr menu);
-        [DllImport("user32.dll")] private static extern IntPtr CreateIconFromResourceEx(byte[] data, uint size, bool icon, uint version, int width, int height, uint flags);
 #else
         public static void Prepare(string productName, string noteFile) { }
         public static bool WakeHiddenGame() => false;
-        public static void SetPicture(byte[] png) { }
         public static void Show(bool on) { }
         public static void SetTip(string text) { }
         public static void Say(string title, string text) { }

@@ -121,6 +121,7 @@ namespace Pachari.UI
         {
             slotList.Clear();
             latest = null;
+            if (OldHome.Problem != null) { ShowOldSavesWait(); return; }
             for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
                 slotList.Add(CreateSlotCard(slot));
         }
