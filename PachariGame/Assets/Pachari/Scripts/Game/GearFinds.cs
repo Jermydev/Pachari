@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>The chance of each rarity, in percent, for one opening, one win or one action.</summary>
+    public readonly struct GearOdds
+    {
+        public readonly double Uncommon, Rare, Legendary;
+        public GearOdds(double uncommon, double rare, double legendary) { Uncommon = uncommon; Rare = rare; Legendary = legendary; }
+        public double Of(GearRarity rarity) => rarity switch
+        { GearRarity.Uncommon => Uncommon, GearRarity.Rare => Rare, GearRarity.Legendary => Legendary, _ => 0 };
+        public double Total => Uncommon + Rare + Legendary;
+        public GearOdds Times(double factor) => new(Uncommon * factor, Rare * factor, Legendary * factor);
+        public bool IsNone => Total <= 0;
+    }
+
+    /// <summary>
+    /// Where uncommon, rare and legendary gear comes from, with every chance in one place. The crafted sets come from recipes;
+    /// everything else is found here. Hunting never finds any. A busy player sees an uncommon piece every hour or two, a rare
+    /// one about every 10 hours and a legendary one about every 60 to 100 hours (GearFindTests measures it).
+    /// </summary>
+    public static class GearFinds
+    {
+        /// <summary>Something to open that turns up at work: a geode in a rock, a hollow log among the trees.</summary>
+        public sealed class WorkFind
+        {
+            public readonly string Id, SkillId;
+            public readonly int FromLevel, ToLevel, LeastGold, MostGold;
+            public WorkFind(string id, string skillId, int from, int to, int leastGold, int mostGold)
+            { Id = id; SkillId = skillId; FromLevel = from; ToLevel = to; LeastGold = leastGold; MostGold = mostGold; }
+        }
+
+        /// <summary>The chance of a geode or hollow log with every action.</summary>
+        public const float FindPercent = 1f;
+
+        public static readonly IReadOnlyList<WorkFind> WorkFinds = new[]
+        {
+            new WorkFind("dusty_geode", "mining", 1, 29, 40, 120),
+            new WorkFind("crystal_geode", "mining", 30, 59, 150, 450),
+            new WorkFind("starlit_geode", "mining", 60, 99, 400, 1200),
+            new WorkFind("small_hollow_log", "woodcutting", 1, 29, 40, 120),
+            new WorkFind("mossy_hollow_log", "woodcutting", 30, 59, 150, 450),
+            new WorkFind("glowing_hollow_log", "woodcutting", 60, 99, 400, 1200),
+        };
+
+        public static WorkFind WorkFindFor(string skillId, int level) =>
+            WorkFinds.FirstOrDefault(f => f.SkillId == skillId && level >= f.FromLevel && level <= f.ToLevel);
+        public static WorkFind WorkFindOf(string itemId) => WorkFinds.FirstOrDefault(f => f.Id == itemId);
+
+        // ---- Chances ----
+
+        /// <summary>One opened geode or hollow log.</summary>
+        public static readonly GearOdds Opening = new(6, .8, .1);
+        public static readonly GearOdds DungeonChest = new(5, .7, .1);
+        public static readonly GearOdds RaidBossWin = new(15, 2, .1);
+        /// <summary>The weekend giant comes once a week, so it is more generous.</summary>
+        public static readonly GearOdds GiantWin = new(40, 5, .1);
+        /// <summary>Each reward of the Endless Tower: for floors reached the first time, and for the week.</summary>
+        public static readonly GearOdds TowerReward = new(25, 4, .1);
+
+        // Finds while working, in percent per hour of the action's own time. Faster work finds more.
+        private static readonly GearOdds WorkPerHour = new(60, 9, 1.2);
+        // Crops grow on six plots at once, day and night, so an hour of one plot counts for little.
+        private static readonly GearOdds PlotPerHour = new(3, .4, .05);
+        private static readonly GearOdds WaterPerHour = new(70, 10, 1.3);
+        /// <summary>Fishing spots below these levels never bring up rare or legendary gear.</summary>
+        public const int RareWaterLevel = 24, LegendaryWaterLevel = 53;
+
+        private static readonly HashSet<string> WorkSkills = new(StringComparer.Ordinal)
+            { "herbalism", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+        public static bool FindsWhileWorking(string skillId) => skillId != null && WorkSkills.Contains(skillId);
+
+        /// <summary>The chance, in percent, that one round of an action turns up a piece of that skill's gear.</summary>
+        public static GearOdds ForAction(SkillAction action)
+        {
+            if (action?.Skill == null || action.IsOneOff) return default;
+            if (action.CatchesFromTool) return ForWater(action);
+            return FindsWhileWorking(action.Skill.Id) ? WorkPerHour.Times(action.Duration / 3600.0) : default;
+        }
+
+        /// <summary>Only the deep spots bring up gear, better pieces in the higher ones.</summary>
+        public static GearOdds ForWater(SkillAction water)
+        {
+            if (water == null || !water.CatchesFromTool || !water.IsDeepSpot) return default;
+            int level = water.RequiredLevel;
+            return new GearOdds(WaterPerHour.Uncommon, level >= RareWaterLevel ? WaterPerHour.Rare : 0,
+                level >= LegendaryWaterLevel ? WaterPerHour.Legendary : 0).Times(water.Duration / 3600.0);
+        }
+
+        public static GearOdds ForHarvest(FarmingCropDefinition crop) => crop == null ? default : PlotPerHour.Times(crop.GrowthHours);
+
+        // ---- What can come up ----
+
+        private static SkillDatabase builtFor;
+        private static int builtItems;
+        private static readonly Dictionary<(string owner, GearRarity rarity), List<ItemDefinition>> pools = new();
+
+        /// <summary>The key for gear of any gathering or crafting skill; a skill's own id gives only that skill's.</summary>
+        public const string AnyWork = "";
+        public const string Fighters = "combat";
+
+        /// <summary>True for a piece that is found, not made.</summary>
+        public static bool IsFound(ItemDefinition item) =>
+            item != null && item.GearRarity != GearRarity.None && SkillSets.Of(item) is not { IsLegendary: false };
+
+        public static IReadOnlyList<ItemDefinition> Pool(SkillDatabase database, string owner, GearRarity rarity)
+        {
+            if (database == null) return Array.Empty<ItemDefinition>();
+            int count = database.AllItems.Count();
+            if (!ReferenceEquals(builtFor, database) || builtItems != count)
+            {
+                pools.Clear();
+                foreach (var item in database.AllItems.Where(IsFound).OrderBy(i => i.Id, StringComparer.Ordinal))
+                {
+                    void Put(string key)
+                    {
+                        if (!pools.TryGetValue((key, item.GearRarity), out var list)) pools[(key, item.GearRarity)] = list = new List<ItemDefinition>();
+                        list.Add(item);
+                    }
+                    Put(item.EquipmentSkillId);
+                    if (item.EquipmentSkillId != Fighters) Put(AnyWork);
+                }
+                (builtFor, builtItems) = (database, count);
+            }
+            return pools.TryGetValue((owner ?? AnyWork, rarity), out var found) ? found : (IReadOnlyList<ItemDefinition>)Array.Empty<ItemDefinition>();
+        }
+
+        private static ItemDefinition Pick(IReadOnlyList<ItemDefinition> pool, Random random) => pool.Count == 0 ? null : pool[random.Next(pool.Count)];
+
+        /// <summary>One roll: at most one piece, the best rarity first. Fights give a combat piece half of the time.</summary>
+        public static ItemDefinition Roll(GearOdds odds, string owner, SkillDatabase database, Random random, bool fight = false)
+        {
+            if (odds.IsNone) return null;
+            double ticket = random.NextDouble() * 100;
+            GearRarity rarity;
+            if (ticket < odds.Legendary) rarity = GearRarity.Legendary;
+            else if (ticket < odds.Legendary + odds.Rare) rarity = GearRarity.Rare;
+            else if (ticket < odds.Total) rarity = GearRarity.Uncommon;
+            else return null;
+            return Pick(Pool(database, fight && random.Next(2) == 0 ? Fighters : owner, rarity), random);
+        }
+
+        // ---- Where a piece comes from, in words ----
+
+        private static string Percent(double percent) => $"{percent:0.##}%";
+
+        /// <summary>"about 1 in 2,000" for a chance in percent.</summary>
+        public static string OneIn(double percent)
+        {
+            if (percent <= 0) return "never";
+            double one = 100 / percent;
+            double step = Math.Pow(10, Math.Max(0, Math.Floor(Math.Log10(one)) - 1));
+            return $"about 1 in {Math.Round(one / step) * step:N0}";
+        }
+
+        /// <summary>Every place a found piece can come from. Empty for anything else (the crafted sets have a recipe).</summary>
+        public static List<(string place, string detail)> PlacesOf(ItemDefinition item, SkillDatabase database)
+        {
+            var places = new List<(string, string)>();
+            if (!IsFound(item) || database == null) return places;
+            var rarity = item.GearRarity;
+            string name = GearPerks.RarityName(rarity).ToLowerInvariant();
+            string a = rarity == GearRarity.Uncommon ? "an" : "a";
+            if (item.EquipmentSkillId != Fighters)
+            {
+                places.Add(("Geodes", $"Mining turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece for one of the skills."));
+                places.Add(("Hollow Logs", $"Woodcutting turns them up. Each one you open has a {Percent(Opening.Of(rarity))} chance of {a} {name} piece for one of the skills."));
+                string skillId = item.EquipmentSkillId;
+                string skill = database.Get(skillId)?.DisplayName ?? skillId;
+                if (skillId == "fishing")
+                {
+                    var waters = database.Get("fishing").Actions.Where(w => ForWater(w).Of(rarity) > 0).OrderBy(w => w.RequiredLevel).ToList();
+                    if (waters.Count > 0)
+                        places.Add(("Fishing", $"Deep spots from {waters[0].DisplayName} (level {waters[0].RequiredLevel}) up bring up {a} {name} piece now and then."));
+                }
+                else if (skillId == "farming") places.Add(("Farming", $"A small chance of {a} {name} Farming piece with every harvest."));
+                else if (FindsWhileWorking(skillId)) places.Add((skill, $"A tiny chance of {a} {name} {skill} piece while you work."));
+            }
+            places.Add(("Dungeon chests", $"Every dungeon chest has a {Percent(DungeonChest.Of(rarity))} chance of {a} {name} piece."));
+            places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
+            places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));
+            if (rarity != GearRarity.Uncommon) places.Add(("Traveling merchant", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
+            return places;
+        }
+
+        /// <summary>The picture beside one of the places above.</summary>
+        public static UnityEngine.Texture2D IconOf(string place, SkillDatabase database) => place switch
+        {
+            "Geodes" => database.FindItem("crystal_geode")?.Icon, "Hollow Logs" => database.FindItem("mossy_hollow_log")?.Icon,
+            "Traveling merchant" => null, _ => database.Get("melee")?.Icon,
+        };
+
+        // ---- The traveling merchant ----
+
+        public const int MerchantRarePercent = 10, MerchantLegendaryPercent = 1;
+        public static int MerchantPrice(GearRarity rarity) => rarity == GearRarity.Legendary ? 30_000_000 : 3_000_000;
+
+        /// <summary>The special piece he brings on this visit, or null. <paramref name="roll"/> gives a whole number below its argument.</summary>
+        public static ItemDefinition MerchantPiece(SkillDatabase database, Func<int, int> roll)
+        {
+            int ticket = roll(100);
+            var rarity = ticket < MerchantLegendaryPercent ? GearRarity.Legendary
+                : ticket < MerchantLegendaryPercent + MerchantRarePercent ? GearRarity.Rare : GearRarity.None;
+            if (rarity == GearRarity.None) return null;
+            var pool = Pool(database, roll(4) == 0 ? Fighters : AnyWork, rarity);
+            return pool.Count == 0 ? null : pool[roll(pool.Count)];
+        }
+    }
+}

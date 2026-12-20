@@ -70,6 +70,15 @@ namespace Pachari.Game
             item != null && !string.IsNullOrEmpty(item.Rarity) && FeeByRarity.TryGetValue(item.Rarity, out int percent) ? percent : FeeByRarity["Common"];
 
         /// <summary>
+        /// Uncommon, rare and legendary gear has a fixed fee for each piece instead, so it can be given to a friend but never
+        /// cheaply. The gold leaves the game, so passing gear around makes nobody rich. 0 for everything else.
+        /// </summary>
+        public static long FixedFee(ItemDefinition item) => item?.GearRarity switch
+        {
+            GearRarity.Uncommon => 100_000, GearRarity.Rare => 1_500_000, GearRarity.Legendary => 15_000_000, _ => 0,
+        };
+
+        /// <summary>
         /// What the receiver pays for these items: the fee on each stack's base value added up, rounded to the
         /// nearest gold, and at least 1 gold when any item is received. Gold carries no fee.
         /// </summary>
@@ -83,7 +92,8 @@ namespace Pachari.Game
                 any = true;
                 var item = database?.FindItem(pair.Key);
                 if (item == null) continue;
-                fee += (double)item.BaseValue * pair.Value * FeePercent(item) / 100.0;
+                long each = FixedFee(item);
+                fee += each > 0 ? (double)each * pair.Value : (double)item.BaseValue * pair.Value * FeePercent(item) / 100.0;
             }
             if (!any) return 0;
             return Math.Max(1, (long)Math.Round(fee, MidpointRounding.AwayFromZero));

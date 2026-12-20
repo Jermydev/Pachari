@@ -46,8 +46,16 @@ namespace Pachari.Tests
         }
 
         /// <summary>Hours to reach each level for a player who buys the upgrades (or who never does).</summary>
-        private static double[] GatheringHours(SkillDatabase database, string skillId, bool buys = true) =>
-            new UpgradeBuyer(database, skillId, level => UpgradeBuyer.Gathering(database.Get(skillId), level), buys).HoursToLevels();
+        private static double[] GatheringHours(SkillDatabase database, string skillId, bool buys = true, System.Action<UpgradeBuyer> dress = null)
+        {
+            var buyer = new UpgradeBuyer(database, skillId, level => UpgradeBuyer.Gathering(database.Get(skillId), level), buys);
+            dress?.Invoke(buyer);
+            return buyer.HoursToLevels();
+        }
+
+        /// <summary>The days to level 99 with this gear on from the first level. Materials take as long as without gear.</summary>
+        internal static double DaysTo99(SkillDatabase database, string skillId, System.Action<UpgradeBuyer> dress) =>
+            (GatheringSkills.Contains(skillId) ? GatheringHours(database, skillId, true, dress) : CraftingHours(database, skillId, true, dress))[99] / 24;
 
         [Test]
         public void EachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
@@ -163,7 +171,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>What a crafting skill can do at a level: each recipe with the time its ingredients take.</summary>
-        private static double[] CraftingHours(SkillDatabase database, string skillId, bool buys = true)
+        private static double[] CraftingHours(SkillDatabase database, string skillId, bool buys = true, System.Action<UpgradeBuyer> dress = null)
         {
             var cost = SecondsPerItem(database);
             var works = database.Get(skillId).Actions.Where(a => a != null && a.Category != "Relics").Select(a => (a.RequiredLevel, work: new UpgradeBuyer.Work
@@ -171,7 +179,9 @@ namespace Pachari.Tests
                 Xp = a.Xp, OwnSeconds = a.Duration, Gold = UpgradeBuyer.ValueOf(a),
                 MaterialSeconds = a.Ingredients.Sum(i => i.quantity * IngredientSeconds(database, cost, i)),
             })).Where(w => !double.IsInfinity(w.work.MaterialSeconds)).ToList();
-            return new UpgradeBuyer(database, skillId, level => works.Where(w => w.RequiredLevel <= level).Select(w => w.work), buys).HoursToLevels();
+            var buyer = new UpgradeBuyer(database, skillId, level => works.Where(w => w.RequiredLevel <= level).Select(w => w.work), buys);
+            dress?.Invoke(buyer);
+            return buyer.HoursToLevels();
         }
 
         [Test]

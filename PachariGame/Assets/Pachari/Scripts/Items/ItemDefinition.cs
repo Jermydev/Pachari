@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace Pachari.Items
 {
-    // Saves store a slot as its number: add new slots at the end only.
     // Saves store the number: add new slots at the end only.
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo }
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo, Tackle }
 
     /// <summary>
     /// One line of a tool's catch table (a fishing rod): what can come up, its weight and the XP it gives.
@@ -99,6 +98,12 @@ namespace Pachari.Items
         [SerializeField, Min(0)] private int combatPower;
         [SerializeField, Min(0)] private int combatGuard;
         [SerializeField, Min(0)] private int autoPotionThresholdBonus;
+        [Header("Uncommon, rare and legendary gear (optional)")]
+        [SerializeField] private GearRarity gearRarity;
+        [Tooltip("The set it belongs to (SkillSets), or empty.")]
+        [SerializeField] private string gearSetId;
+        [Tooltip("What it does besides XP, speed and yield.")]
+        [SerializeField] private System.Collections.Generic.List<GearPerkAmount> gearPerks = new();
 
         public string Id => id;
         public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
@@ -111,6 +116,11 @@ namespace Pachari.Items
         public int SkillXpBonusPercent => skillXpBonusPercent;
         public int ActionSpeedBonusPercent => actionSpeedBonusPercent;
         public int YieldBonusPercent => yieldBonusPercent;
+        /// <summary>None for plain gear, also for the older gear whose rarity text says Rare.</summary>
+        public GearRarity GearRarity => gearRarity;
+        public string GearSetId => gearSetId ?? "";
+        private static readonly GearPerkAmount[] NoPerks = System.Array.Empty<GearPerkAmount>();
+        public System.Collections.Generic.IReadOnlyList<GearPerkAmount> GearPerks => gearPerks != null ? (System.Collections.Generic.IReadOnlyList<GearPerkAmount>)gearPerks : NoPerks;
         // Existing Gathering/Crafting _kit assets are the level-10 starter sets; combat gear keeps its own requirement.
         public int RequiredSkillLevel => id != null && id.EndsWith("_kit", System.StringComparison.Ordinal) && !IsCombatSkill(equipmentSkillId)
             ? Mathf.Max(10, requiredSkillLevel) : Mathf.Max(1, requiredSkillLevel);
@@ -228,11 +238,15 @@ namespace Pachari.Items
             "ranged" => "Ranger", "magic" => "Mage", "melee" or "defence" => "Knight", _ => ""
         };
 
+        /// <summary>Rings and cloaks for fighting: owned by "combat", worn in the slots of the three styles.</summary>
+        public bool IsFighterGear => equipmentSkillId == "combat" && (IsRingSlot(equipmentSlot) || equipmentSlot == EquipmentSlot.Accessory);
+
         // A ring fits either ring slot. Gear for any skill fits every skill's loadout, but not the
         // shared "combat" one (charms, necklaces and potions).
         public bool Fits(string skillId, EquipmentSlot slot) =>
             IsEquipment && !string.IsNullOrEmpty(skillId) &&
             (ArmourStyle != null ? ArmourStyle == (skillId == "defence" ? "melee" : skillId)
+                                 : IsFighterGear ? skillId is "melee" or "ranged" or "magic"
                                  : equipmentSkillId == skillId || (IsForAnySkill && skillId != "combat")) &&
             (equipmentSlot == slot || (IsRingSlot(equipmentSlot) && IsRingSlot(slot)));
 
@@ -253,6 +267,7 @@ namespace Pachari.Items
             skillBuffXpPercent = skillBuffActionSpeedPercent = skillBuffDurationSeconds = 0;
             combatPower = combatGuard = 0;
             ammoDamagePercent = 0;
+            gearRarity = GearRarity.None; gearSetId = ""; gearPerks = new();
         }
 
         public void EditorInitEquipment(string newId, string newName, int newBaseValue, string skillId,
@@ -268,6 +283,13 @@ namespace Pachari.Items
             combatPower = combatGuard = 0;
         }
 
+        public void EditorSetGear(GearRarity newRarity, string setId, System.Collections.Generic.IEnumerable<GearPerkAmount> perks)
+        {
+            gearRarity = newRarity;
+            rarity = Items.GearPerks.RarityName(newRarity);
+            gearSetId = setId ?? "";
+            gearPerks = new System.Collections.Generic.List<GearPerkAmount>(perks ?? NoPerks);
+        }
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetCombatStats(int power, int guard) { combatPower = Mathf.Max(0, power); combatGuard = Mathf.Max(0, guard); }
         public void EditorSetHealingAmount(int amount) => healingAmount = Mathf.Max(0, amount);

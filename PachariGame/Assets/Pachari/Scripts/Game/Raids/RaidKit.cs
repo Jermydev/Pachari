@@ -73,7 +73,9 @@ namespace Pachari.Game
                         double every = combat.RaidHitSeconds(style);
                         // An archer who dodges everything: each dodge brings the next shot closer.
                         double quick = combat.EvasionFor(style) > 0 ? ClassDefence.QuickShot * every / foe.AttackInterval : 0;
-                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick));
+                        // Rings that sometimes hit harder: half as lucky again as they are on average.
+                        double lucky = 1 + (combat.LuckyHitsOnAverage(style) - 1) * 1.5;
+                        most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick) * lucky);
                     }
             return most * (1 + RaidCatalog.TemperStrength) * Margin;
         }

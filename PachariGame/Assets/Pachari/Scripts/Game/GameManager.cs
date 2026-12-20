@@ -34,6 +34,9 @@ namespace Pachari.Game
         private RaidSync raidLink;
         private TradeSync trade;
         private ChatSync chat;
+        private FindSync finds;
+        /// <summary>News of legendary finds for the camp.</summary>
+        public FindSync Finds => finds;
         private VersionSync versions;
         private GameSession campAppliedTo;
         private readonly FriendStatus friendStatus = new();
@@ -56,6 +59,8 @@ namespace Pachari.Game
             raidLink = new RaidSync(OnlineServices.Lobby);
             trade = new TradeSync(OnlineServices.Lobby);
             chat = new ChatSync(OnlineServices.Lobby);
+            finds = new FindSync(OnlineServices.Lobby) { NameOfLegendary = id => database?.FindItem(id) is { GearRarity: Pachari.Items.GearRarity.Legendary } item ? item.DisplayName : null };
+            finds.Found += chat.AddNews;
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             trade.IsMuted = chat.IsMuted;
@@ -79,6 +84,7 @@ namespace Pachari.Game
             raidLink?.Dispose();
             trade?.Dispose();
             chat?.Dispose();
+            finds?.Dispose();
             versions?.Dispose();
         }
 
@@ -93,6 +99,7 @@ namespace Pachari.Game
             raidLink.Bind(OnlineServices.Lobby);
             trade.Bind(OnlineServices.Lobby);
             chat.Bind(OnlineServices.Lobby);
+            finds.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
         }
 
@@ -128,6 +135,7 @@ namespace Pachari.Game
             trade.SetSession(Current, database);
             trade.Tick(Time.unscaledDeltaTime);
             chat.Tick(Time.unscaledDeltaTime);
+            finds.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes

@@ -51,7 +51,7 @@ namespace Pachari.Game
                 var actions = skill.Actions.Where(a => a != null).ToList();
                 if (skill.Group == SkillGroup.Gathering) AddGathering(skill, actions, Add);
                 else
-                    foreach (var group in actions.Where(a => !a.CatchesFromTool && a.Item != null && a.Category != "Armor").GroupBy(a => a.Category))
+                    foreach (var group in actions.Where(a => !a.CatchesFromTool && a.Item != null && a.Category != "Armor" && !a.MakesSpecialGear).GroupBy(a => a.Category))
                         Add($"{skill.Id}.{group.Key}", string.IsNullOrEmpty(group.Key) ? skill.DisplayName : $"{skill.DisplayName}: {group.Key}", group.Select(a => a.Item));
             }
 
@@ -69,9 +69,11 @@ namespace Pachari.Game
                     dungeon.RecommendedLevel);
             foreach (var boss in RaidCatalog.Bosses)
                 Add($"raid.{boss.Id}", $"Raid gear of {boss.Name}", boss.GearIds.Prepend(boss.ShardId).Select(database.FindItem), boss.Level);
+            foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
+                Add($"gear.{set.Id}", $"{set.Name} gear", database.AllItems.Where(i => i.GearSetId == set.Id).OrderBy(i => i.Id));
             foreach (string rarity in new[] { "Valuable", "Rare", "Trophy" })
                 Add($"rarity.{rarity}", rarity switch { "Valuable" => "Valuables", "Rare" => "Rare finds", _ => "Trophies" },
-                    database.AllItems.Where(i => i.Rarity == rarity).OrderBy(i => i.Id));
+                    database.AllItems.Where(i => i.Rarity == rarity && i.GearRarity == GearRarity.None).OrderBy(i => i.Id));
             Add("heals", "Everything that heals", database.HealingItems.OrderBy(i => i.HealingAmount));
             return sets;
         }

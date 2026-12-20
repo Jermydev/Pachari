@@ -101,6 +101,9 @@ namespace Pachari.Online
             if (had) Changed?.Invoke();
         }
 
+        /// <summary>A line of news about a campmate, such as a legendary find (FindSync), among the chat lines.</summary>
+        public void AddNews(ulong about, string text) { if (InCamp) GuestReceive($"said|{about}|{text}"); }
+
         // ---- Sending ----
 
         /// <summary>Says something to the camp. False if there is no camp, nothing worth sending, or it is too soon: then the player keeps their text.</summary>

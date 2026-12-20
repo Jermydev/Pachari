@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Dusty Geode
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: dusty_geode
+  displayName: Dusty Geode
+  rarity: 
+  description: A round grey stone that rattles. Crack it open.
+  baseValue: 10
+  icon: {fileID: 2800000, guid: 33277bead4ecf1048908eafb1da276be, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot:
+  - item: {fileID: 11400000, guid: d9af2e33c64a084439b2c7e0da7f59f0, type: 2}
+    chancePercent: 30
+    minimum: 1
+    maximum: 3
+  - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+    chancePercent: 16
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: e9498759dcc4de049bdb0107742f7ee2, type: 2}
+    chancePercent: 14
+    minimum: 2
+    maximum: 5
+  - item: {fileID: 11400000, guid: 1990ff7c72534dc4c8715e8c5ec61fd9, type: 2}
+    chancePercent: 14
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: 4c9ee63d22127cd4281b73b2e08b5148, type: 2}
+    chancePercent: 12
+    minimum: 4
+    maximum: 8
+  - item: {fileID: 11400000, guid: 939906ad74ba4b1459bc6773b4f74979, type: 2}
+    chancePercent: 8
+    minimum: 2
+    maximum: 4
+  - item: {fileID: 11400000, guid: fafd877671e24804aa6f6cc207ebb193, type: 2}
+    chancePercent: 6
+    minimum: 1
+    maximum: 1
+  chestRolls: 2

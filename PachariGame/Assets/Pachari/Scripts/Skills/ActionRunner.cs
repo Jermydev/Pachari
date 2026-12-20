@@ -207,7 +207,7 @@ namespace Pachari.Skills
                 most = times;
                 limitingName = ingredient.DisplayName;
             }
-            int save = LuckFor(action).SavePercent;
+            int save = MadeOnce(action) ? 0 : LuckFor(action).SavePercent;
             return save > 0 && most < long.MaxValue ? most * 100 / (100 - save) : most;
         }
 
@@ -301,7 +301,7 @@ namespace Pachari.Skills
             foreach (var ingredient in action.Ingredients)
                 if (ingredient.item != null)
                     stock = System.Math.Min(stock, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
-            if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, action.Category == RelicCategory ? 0 : luck.SavePercent);
+            if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, MadeOnce(action) ? 0 : luck.SavePercent);
             if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
             return action.CatchesFromTool ? TickCatches(action, completions, duration) : FinishRounds(action, completions, paid, duration, luck);
         }
@@ -319,29 +319,40 @@ namespace Pachari.Skills
                     TakeIngredient(ingredient, consumed, (id, count) => AddConsumed(resourceDeltas, id, count));
                 }
 
-            skills.AddXp(action.Skill.Id, ExperienceForReward(action, completions));
+            // Rounds that count twice (gear): the item, the XP and the finds again, for the materials of one.
+            bool once = MadeOnce(action);
+            long rounds = completions + (once ? 0 : Lucky(completions, luck.AgainPercent));
+            skills.AddXp(action.Skill.Id, ExperienceForReward(action, rounds + Lucky(completions, luck.InsightPercent)));
             if (action.SecondaryXpSkill != null)
             {
                 var rewardBonusProvider = rewardXpBonus ?? extraXpBonus;
                 int secondaryBonus = (equipment?.SkillXpBonusPercent(action.SecondaryXpSkill.Id, database) ?? 0) +
                                      (foodXpBonus?.Invoke(action.SecondaryXpSkill.Id) ?? 0) +
                                      (rewardBonusProvider?.Invoke(action.SecondaryXpSkill.Id) ?? 0);
-                skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(completions, action.SecondaryXp, secondaryBonus));
+                skills.AddXp(action.SecondaryXpSkill.Id, BoostedAmount(rounds, action.SecondaryXp, secondaryBonus));
             }
 
             int yieldPercent = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
                                (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
             if (action.Item != null)
             {
-                long gained = WithYield(action.Item.Id, completions * action.Quantity, yieldPercent);
-                if (action.Category != RelicCategory) gained += Lucky(completions, luck.DoublePercent) * action.Quantity;
-                if (inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
+                // Now and then the next better kind comes instead. Of the best kind there is simply one more.
+                long better = once ? 0 : Lucky(rounds, luck.BetterPercent), normal = rounds;
+                if (better > 0 && NextBetter(action) is { } next && inventory.CanAdd(next.Item.Id) && inventory.Add(next.Item.Id, better * next.Quantity))
+                {
+                    AddGained(resourceDeltas, next.Item.Id, better * next.Quantity);
+                    normal -= better;
+                }
+                else normal += better;
+                long gained = once ? normal * action.Quantity : WithYield(action.Item.Id, normal * action.Quantity, yieldPercent);
+                if (!once) gained += Lucky(rounds, luck.DoublePercent) * action.Quantity;
+                if (gained > 0 && inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
             }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
                 {
                     long each = System.Math.Max(1, drop.quantity);
-                    long gained = WithYield(drop.item.Id, completions * each, yieldPercent) + Lucky(completions, luck.SparePercent) * each;
+                    long gained = WithYield(drop.item.Id, rounds * each, yieldPercent) + Lucky(rounds, luck.SparePercent) * each;
                     if (inventory.Add(drop.item.Id, gained)) AddGained(resourceDeltas, drop.item.Id, gained);
                 }
             // Lucky finds: each completion rolls once. They never stop the action; a full bank just misses them.
@@ -349,8 +360,10 @@ namespace Pachari.Skills
             {
                 if (drop.item == null || drop.chancePercent <= 0) continue;
                 long found = 0;
-                for (long i = 0; i < completions; i++)
-                    if (Random.NextDouble() * 100.0 < drop.chancePercent * (100 + luck.RarePercent) / 100.0)
+                // Geodes and hollow logs go by their own luck, the other finds by the luck for rare finds.
+                double chance = drop.chancePercent * (100 + (drop.item.IsChest ? luck.TreasurePercent : luck.RarePercent)) / 100.0;
+                for (long i = 0; i < rounds; i++)
+                    if (Random.NextDouble() * 100.0 < chance)
                         found += drop.Minimum == drop.Maximum ? drop.Minimum : Random.Next(drop.Minimum, drop.Maximum + 1);
                 if (found > 0 && inventory.CanAdd(drop.item.Id) && inventory.Add(drop.item.Id, found))
                     AddGained(resourceDeltas, drop.item.Id, found);
@@ -360,6 +373,11 @@ namespace Pachari.Skills
                 long gems = Lucky(completions, luck.GemPercent);
                 if (gems > 0 && inventory.CanAdd(gem.Id) && inventory.Add(gem.Id, gems)) AddGained(resourceDeltas, gem.Id, gems);
             }
+            if (luck.SeedPercent > 0 && SeedFor(action.RequiredLevel, database) is { } seed)
+            {
+                long seeds = Lucky(completions, luck.SeedPercent);
+                if (seeds > 0 && inventory.CanAdd(seed.Id) && inventory.Add(seed.Id, seeds)) AddGained(resourceDeltas, seed.Id, seeds);
+            }
             Completed?.Invoke(action, (int)completions);
             if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
@@ -367,8 +385,31 @@ namespace Pachari.Skills
             return (int)completions;
         }
 
-        // Relics are made once: nothing doubles them or makes them free.
-        private const string RelicCategory = "Relics";
+        // Relics and pieces of special gear are made once: nothing doubles them or makes them free.
+        private static bool MadeOnce(SkillAction action) =>
+            action.Category == "Relics" || (action.Item != null && action.Item.GearRarity != GearRarity.None);
+
+        /// <summary>The next better kind of what a gathering action gives: oak after birch. Null for the best one.</summary>
+        public static SkillAction NextBetter(SkillAction action)
+        {
+            SkillAction best = null;
+            if (action?.Skill == null) return null;
+            foreach (var other in action.Skill.Actions)
+                if (other != null && other.Item != null && !other.CatchesFromTool && other.Category == action.Category &&
+                    other.RequiredLevel > action.RequiredLevel && (best == null || other.RequiredLevel < best.RequiredLevel)) best = other;
+            return best;
+        }
+
+        /// <summary>The seed found while working at this level: of the best crop up to it.</summary>
+        public static ItemDefinition SeedFor(int level, SkillDatabase database)
+        {
+            FarmingCropDefinition best = null;
+            var crops = database?.Get("farming")?.Crops;
+            if (crops == null) return null;
+            foreach (var crop in crops)
+                if (crop != null && crop.SeedItem != null && crop.RequiredLevel <= level && (best == null || crop.RequiredLevel > best.RequiredLevel)) best = crop;
+            return best?.SeedItem;
+        }
 
         /// <summary>The gem a lucky miner finds: better stone for better rock.</summary>
         public static string GemFor(int level) => level < 30 ? "uncut_jade" : level < 60 ? "uncut_amethyst" : "uncut_topaz";
@@ -413,9 +454,11 @@ namespace Pachari.Skills
             var baited = new float[table.Count];
             for (int i = 0; i < table.Count; i++)
             {
-                float rare = table[i].rare ? (100 + luck.RarePercent) / 100f : 1f;
-                plain[i] = CatchOdds.Weight(table, i, null) * rare;
-                baited[i] = CatchOdds.Weight(table, i, bait) * rare;
+                float part = table[i].rare ? (100 + luck.RarePercent) / 100f
+                    : table[i].junk ? (100 - Math.Min(90, luck.LessJunkPercent)) / 100f
+                    : luck.BigFishPercent > 0 && CatchOdds.IsBestFish(table, i) ? (100 + luck.BigFishPercent) / 100f : 1f;
+                plain[i] = CatchOdds.Weight(table, i, null) * part;
+                baited[i] = CatchOdds.Weight(table, i, bait) * part;
             }
             float plainTotal = 0, baitedTotal = 0;
             for (int i = 0; i < table.Count; i++) { plainTotal += plain[i]; baitedTotal += baited[i]; }
@@ -436,9 +479,10 @@ namespace Pachari.Skills
                     freeSlots--;
                 }
                 caught.TryGetValue(entry.item, out long count);
-                caught[entry.item] = count + 1;
-                xp += entry.xp;
-                if (useBait) baitUsed++;
+                int times = 1 + (int)Lucky(1, luck.AgainPercent);
+                caught[entry.item] = count + times + (entry.rare ? Lucky(1, luck.RareTwicePercent) : 0);
+                xp += entry.xp * (double)(times + Lucky(1, luck.InsightPercent));
+                if (useBait && Lucky(1, luck.BaitSavePercent) == 0) baitUsed++;
             }
 
             Elapsed = System.Math.Max(0, Elapsed - done * duration);

@@ -164,6 +164,12 @@ namespace Pachari.Game
                         if (drop.item.IsChest) pending.Enqueue(drop.item);
                     }
             AddIfAny(extras, loot);
+            foreach (var group in database.AllItems.Where(GearFinds.IsFound).OrderBy(i => i.DisplayName, StringComparer.Ordinal).GroupBy(i => i.GearRarity).OrderBy(g => g.Key))
+            {
+                var pieces = new CatalogSection($"{GearPerks.RarityName(group.Key)} gear to find");
+                foreach (var item in group) { AddOnce(pieces, item); known.Add(item); }
+                AddIfAny(extras, pieces);
+            }
             categories.Add(extras);
 
             // Keep crafted gear with its maker as well as in the cross-skill equipment index.
@@ -175,7 +181,7 @@ namespace Pachari.Game
                          database.Get(i.EquipmentSkillId)?.DisplayName ?? i.EquipmentSkillId).OrderBy(g => g.Key))
             {
                 var section = new CatalogSection(group.Key);
-                foreach (var item in group) AddOnce(section, item, $"Lv {item.RequiredSkillLevel}");
+                foreach (var item in group) AddOnce(section, item, item.RequiredSkillLevel <= 1 && item.GearRarity != GearRarity.None ? item.Rarity : $"Lv {item.RequiredSkillLevel}");
                 equipment.Sections.Add(section);
             }
             categories.Add(equipment);
@@ -283,6 +289,14 @@ namespace Pachari.Game
             {
                 var owner = database?.Get(item.EquipmentSkillId);
                 string skillName = owner != null ? owner.DisplayName : item.EquipmentSkillId;
+                if (item.GearRarity != GearRarity.None)
+                {
+                    lines.Add($"{item.Rarity} {skillName} gear. " + (item.RequiredSkillLevel > 1 ? $"Needs level {item.RequiredSkillLevel}." : "Anyone can wear it."));
+                    foreach (var part in GearPerks.Of(item)) lines.Add(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId) + ".");
+                    if (SkillSets.Of(item) is { } set)
+                        foreach (var (pieces, bonus) in set.Steps) lines.Add($"{set.Name}, {pieces} pieces: {SkillSet.BonusText(bonus, set.SkillId)}.");
+                }
+                else
                 lines.Add($"{skillName} equipment for the {item.EquipmentSlot.ToString().ToLowerInvariant()} slot. " +
                           $"Requires {skillName} level {item.RequiredSkillLevel}.");
             }
@@ -314,9 +328,10 @@ namespace Pachari.Game
             {
                 if (item.IsEquipment && database.Get(item.EquipmentSkillId) is { } equipmentSkill)
                 {
-                    origins.Add($"Part of the {equipmentSkill.DisplayName} equipment set ({item.EquipmentSlot}).");
+                    if (item.GearRarity == GearRarity.None) origins.Add($"Part of the {equipmentSkill.DisplayName} equipment set ({item.EquipmentSlot}).");
                     producers.Add(equipmentSkill.DisplayName);
                 }
+                foreach (var (place, detail) in GearFinds.PlacesOf(item, database)) origins.Add($"{place}: {detail}");
 
                 foreach (var skill in database.Skills.Where(skill => skill != null))
                 {
@@ -432,6 +447,8 @@ namespace Pachari.Game
                 }
 
                 AddSources(item, "");
+                foreach (var (place, detail) in GearFinds.PlacesOf(item, database))
+                    AddVisual(found, database.Skills.FirstOrDefault(s => s != null && s.DisplayName == place)?.Icon ?? GearFinds.IconOf(place, database), place, detail);
                 // Found inside a chest: named by the skills that chest comes from.
                 foreach (var chest in database.AllItems.Where(chest => chest != null && chest.IsChest && chest != item))
                     if (chest.ChestLoot.Any(drop => drop.item == item))
@@ -489,6 +506,7 @@ namespace Pachari.Game
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
+            foreach (var perk in item.GearPerks) parts.Add(GearPerks.Sentence(perk.perk, perk.amount, item.EquipmentSkillId));
             if (item.CombatPower > 0) parts.Add($"Power {item.CombatPower}");
             if (item.CombatGuard > 0) parts.Add($"Defence {item.CombatGuard}");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);

@@ -75,8 +75,9 @@ namespace Pachari.Game
                 AttackDodged?.Invoke();
                 return true;
             }
-            int blow = IncomingDamage(), held = barrier.Take(blow, MaximumBarrier);
+            int blow = AtLowHealth(IncomingDamage(), ActiveSkillId, playerHealth), held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
+            if (LastBlow >= playerHealth && LastStand()) LastBlow = playerHealth - 1;
             playerHealth -= LastBlow;
             DamageTaken += LastBlow;
             if (held > 0) BarrierHit?.Invoke(held);
@@ -95,7 +96,7 @@ namespace Pachari.Game
             get
             {
                 float every = PlayerAttackInterval;
-                float seconds = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (float)PlayerDamage())) * every;
+                float seconds = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId)))) * every;
                 return seconds / (1f + EvasionPercent / 100f * (float)ClassDefence.QuickShot * every / CurrentEnemy.AttackInterval);
             }
         }

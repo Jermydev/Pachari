@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Carve Bubbling Flask Stirrer
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: woodworking.bubbling_flask_stirrer
+  displayName: Carve Bubbling Flask Stirrer
+  skill: {fileID: 11400000, guid: b86839f63a46b964c9f5e007f98cdb1c, type: 2}
+  requiredLevel: 42
+  duration: 3
+  xp: 40
+  item: {fileID: 11400000, guid: 8c8c8d03eb948be47a826d83db87185b, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: fc9054740a0e23443b3f6bfbe64f1cf2, type: 2}
+    quantity: 310
+    fishTier: 0
+  - item: {fileID: 11400000, guid: 1587c9193b9a2d24299fb298bb4b7a5b, type: 2}
+    quantity: 155
+    fishTier: 0
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: Work Gear
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

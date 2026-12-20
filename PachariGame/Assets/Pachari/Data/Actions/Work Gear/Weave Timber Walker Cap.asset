@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Weave Timber Walker Cap
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: weaving.timber_walker_cap
+  displayName: Weave Timber Walker Cap
+  skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
+  requiredLevel: 23
+  duration: 3
+  xp: 40
+  item: {fileID: 11400000, guid: 40d6a761f2fcf4c44a4494d3cea22a09, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 2cd55905bbad5b3408620f21a855cea9, type: 2}
+    quantity: 200
+    fishTier: 0
+  - item: {fileID: 11400000, guid: 01f7e20cc9527e343b47e7a116efba0e, type: 2}
+    quantity: 250
+    fishTier: 0
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: Work Gear
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

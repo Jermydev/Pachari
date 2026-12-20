@@ -188,7 +188,7 @@ namespace Pachari.Game
                 string got = Give(TowerCatalog.FirstTimeReward(number)); // on its own line: with nobody listening it still has to be given
                 Told?.Invoke($"Floor {number} for the first time! {got}");
             }
-            Fighter.Heal(TowerCatalog.RestHealing);
+            Fighter.Heal(TowerCatalog.RestHealing + session.Combat.GearPerkFor(Fighter.Style, Pachari.Items.GearPerk.HealAfterWin) / 100.0);
             Begin(number + 1);
             Changed?.Invoke();
         }
@@ -232,9 +232,11 @@ namespace Pachari.Game
         {
             awardGold?.Invoke(reward.gold);
             var item = database?.FindItem(reward.itemId);
-            if (item == null) return $"You get {reward.gold:N0} gold.";
+            var gear = session.FindGear(GearFinds.TowerReward, GearFinds.AnyWork, fight: true);
+            string also = gear != null ? $" And a {gear.Rarity.ToLowerInvariant()} piece of gear: {gear.DisplayName}!" : "";
+            if (item == null) return $"You get {reward.gold:N0} gold.{also}";
             if (!session.Inventory.Add(item.Id, reward.count)) session.Combat.RestoreLoot(item, reward.count); // waits for a free slot
-            return $"You get {reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.";
+            return $"You get {reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.{also}";
         }
 
         /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>

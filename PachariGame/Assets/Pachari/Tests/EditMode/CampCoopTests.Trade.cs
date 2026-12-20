@@ -97,7 +97,7 @@ namespace Pachari.Tests
         public void TheFeeFollowsRarityAndIsAtLeastOneGold()
         {
             var db = Database();
-            var rare = db.AllItems.First(i => i.Rarity == "Rare" && i.BaseValue > 0);
+            var rare = db.AllItems.First(i => i.Rarity == "Rare" && i.GearRarity == Pachari.Items.GearRarity.None && i.BaseValue > 0);
             var common = db.FindItem("iron_bar");
             Assert.AreEqual(5, TradeRules.FeePercent(common));
             Assert.AreEqual(12, TradeRules.FeePercent(rare));

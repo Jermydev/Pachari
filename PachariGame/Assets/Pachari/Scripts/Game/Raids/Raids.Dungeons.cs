@@ -229,7 +229,7 @@ namespace Pachari.Game
             for (; restedWaves < phase; restedWaves++)
             {
                 int enemies = dungeon.Wave(restedWaves).Count;
-                Fighter.Heal(enemies * CombatManager.RecoveryPercent / 100.0);
+                Fighter.Heal(enemies * (CombatManager.RecoveryPercent + session.Combat.GearPerkFor(Fighter.Style, Pachari.Items.GearPerk.HealAfterWin)) / 100.0);
                 WaveRestLeft = enemies * CombatManager.EnemyRespawnDelaySeconds;
             }
             float rest = Math.Min(WaveRestLeft, Math.Max(0, seconds));

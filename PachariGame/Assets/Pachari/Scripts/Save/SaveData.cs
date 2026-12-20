@@ -125,6 +125,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
+        // Rare and legendary gear that was found but not shown yet (see GameSession.Gear). Missing in older saves: none.
+        public System.Collections.Generic.List<string> gearUnseen = new();
         // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
         public System.Collections.Generic.List<string> titlesEarned = new(), badgesShown = new();
         public string titleShown;

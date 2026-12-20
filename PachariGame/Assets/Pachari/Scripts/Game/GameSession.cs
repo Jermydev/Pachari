@@ -105,8 +105,7 @@ namespace Pachari.Game
             Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
-            Runner.Luck = Tools.LuckFor;
-            Farming.DoublePercent = () => Tools.Sum("farming", UpgradeKind.Double);
+            WireGear();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
@@ -471,7 +470,7 @@ namespace Pachari.Game
             FoodBuffSkillId = food.SkillBuffSkillId;
             FoodBuffXpPercent = food.SkillBuffXpPercent;
             FoodBuffActionSpeedPercent = food.SkillBuffActionSpeedPercent;
-            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town) + Tools.SharedSum(UpgradeKind.MealLength)) / 100f;
+            FoodBuffRemainingSeconds = food.SkillBuffDurationSeconds * (100 + TownBonuses.MealLengthPercent(Town) + Tools.SharedSum(UpgradeKind.MealLength) + MealGearPercent(FoodBuffSkillId)) / 100f;
             FoodBuffChanged?.Invoke();
             return true;
         }

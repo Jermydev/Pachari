@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>Uncommon, rare and legendary gear: the pieces, their bonuses, the sets, and what they do to the way to 99.</summary>
+    public class GearTests
+    {
+        private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+        private static readonly string[] WorkSkills =
+            { "woodcutting", "mining", "fishing", "herbalism", "farming", "hunting", "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving" };
+
+        private static GameSession Player(int level = 99)
+        {
+            var session = GameSession.CreateNew(0, "Gear", DateTime.UtcNow, Database());
+            foreach (var skill in Database().Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
+            session.GearDice = new Random(7);
+            session.Runner.Random = new Random(7);
+            return session;
+        }
+
+        private static List<ItemDefinition> Pieces(string owner) => Database().AllItems.Where(i => i.GearRarity != GearRarity.None && i.EquipmentSkillId == owner).ToList();
+
+        private static void Wear(GameSession session, string owner, IEnumerable<ItemDefinition> pieces, EquipmentSlot? slot = null)
+        {
+            foreach (var piece in pieces)
+            {
+                session.Inventory.AddSilently(piece.Id, 1);
+                Assert.IsTrue(session.Equipment.TryEquip(owner, slot ?? piece.EquipmentSlot, piece, session.Inventory, 99), $"{piece.DisplayName} fits {owner}");
+            }
+        }
+
+        private static List<ItemDefinition> LegendarySet(string skill) => Pieces(skill).Where(i => i.GearRarity == GearRarity.Legendary).ToList();
+
+        // ---- The pieces ----
+
+        [Test]
+        public void EverySkillHasTwentyFourPiecesFourForEachOfSixSlots([ValueSource(nameof(WorkSkills))] string skill)
+        {
+            var pieces = Pieces(skill);
+            Assert.AreEqual(24, pieces.Count);
+            Assert.AreEqual(12, pieces.Count(i => i.GearRarity == GearRarity.Uncommon));
+            Assert.AreEqual(6, pieces.Count(i => i.GearRarity == GearRarity.Rare));
+            Assert.AreEqual(6, pieces.Count(i => i.GearRarity == GearRarity.Legendary));
+            var slots = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, skill == "fishing" ? EquipmentSlot.Tackle : EquipmentSlot.Tool, EquipmentSlot.Accessory };
+            foreach (var slot in slots) Assert.AreEqual(4, pieces.Count(i => i.EquipmentSlot == slot), $"{skill} {slot}");
+            foreach (var piece in pieces)
+            {
+                Assert.LessOrEqual(piece.RequiredSkillLevel, 1, $"{piece.DisplayName} has no level requirement");
+                Assert.IsTrue(piece.Fits(skill, piece.EquipmentSlot), piece.DisplayName);
+                Assert.IsFalse(piece.IsFighterGear, piece.DisplayName);
+            }
+        }
+
+        [Test]
+        public void EveryPieceHasItsWorthARarityAPictureAndAWordOfItsOwn()
+        {
+            var all = Database().AllItems.Where(i => i.GearRarity != GearRarity.None).ToList();
+            Assert.AreEqual(312, all.Count);
+            Assert.AreEqual(24, Pieces("combat").Count);
+            foreach (var piece in all)
+            {
+                Assert.AreEqual(piece.GearRarity switch { GearRarity.Uncommon => 5_000, GearRarity.Rare => 75_000, _ => 1_000_000 }, piece.BaseValue, piece.DisplayName);
+                Assert.AreEqual(piece.GearRarity.ToString(), piece.Rarity, piece.DisplayName);
+                Assert.IsNotNull(piece.Icon, piece.DisplayName);
+                Assert.That(piece.Description.Length, Is.InRange(15, 140), piece.DisplayName);
+                foreach (string dash in new[] { "—", "–", " - " }) StringAssert.DoesNotContain(dash, piece.Description, piece.DisplayName);
+                Assert.IsNotEmpty(GearPerks.Of(piece).ToList(), $"{piece.DisplayName} does something");
+                foreach (var part in GearPerks.Of(piece)) Assert.IsNotEmpty(GearPerks.Describe(part.perk, part.amount, piece.EquipmentSkillId), $"{piece.DisplayName} {part.perk}");
+            }
+            CollectionAssert.AllItemsAreUnique(all.Select(i => i.DisplayName));
+            CollectionAssert.AllItemsAreUnique(all.Select(i => i.Description));
+        }
+
+        [Test]
+        public void BetterRaritiesDoMoreAndCraftedPiecesStayPlain()
+        {
+            foreach (string skill in WorkSkills)
+                foreach (var piece in Pieces(skill))
+                {
+                    bool crafted = SkillSets.Of(piece) is { IsLegendary: false };
+                    if (crafted) Assert.IsEmpty(piece.GearPerks, $"{piece.DisplayName} is crafted and plain");
+                    else Assert.That(piece.GearPerks.Count, Is.GreaterThanOrEqualTo(1), $"{piece.DisplayName} has an effect of its own");
+                    if (piece.GearRarity == GearRarity.Legendary) Assert.IsTrue(SkillSets.Of(piece)?.IsLegendary, piece.DisplayName);
+                }
+        }
+
+        // ---- Sets ----
+
+        [Test]
+        public void ACraftedSetWorksFromThreePiecesAndALegendaryOneAgainAtFive()
+        {
+            var session = Player();
+            var db = Database();
+            var crafted = SkillSets.Find(SkillSet.IdOf("mining", false));
+            var parts = Pieces("mining").Where(i => i.GearSetId == crafted.Id).ToList();
+            Assert.AreEqual(6, parts.Count);
+            Wear(session, "mining", parts.Take(2));
+            Assert.AreEqual("2 of 3 worn", crafted.Progress(crafted.CountWorn(session.Equipment, db)));
+            int before = session.Equipment.SkillXpBonusPercent("mining", db) + session.Equipment.YieldBonusPercent("mining", db) + session.Equipment.ActionSpeedBonusPercent("mining", db);
+            int third = GearPerks.Of(parts[2]).Sum(p => p.amount);
+            Wear(session, "mining", parts.Skip(2).Take(1));
+            int after = session.Equipment.SkillXpBonusPercent("mining", db) + session.Equipment.YieldBonusPercent("mining", db) + session.Equipment.ActionSpeedBonusPercent("mining", db);
+            Assert.Greater(after, before + third, "the set adds something at three pieces");
+
+            var legend = SkillSets.Find(SkillSet.IdOf("mining", true));
+            CollectionAssert.AreEqual(new[] { 3, 5 }, legend.Steps.Select(s => s.pieces));
+            int Again(int worn) { var s = Player(); Wear(s, "mining", LegendarySet("mining").Take(worn)); return s.Equipment.Perk("mining", GearPerk.Again, db); }
+            Assert.AreEqual(4, Again(5) - LegendarySet("mining").Take(5).Sum(i => i.GearPerks.Where(p => p.perk == GearPerk.Again).Sum(p => p.amount)), "the strong bonus needs five");
+            Assert.AreEqual(0, Again(4) - LegendarySet("mining").Take(4).Sum(i => i.GearPerks.Where(p => p.perk == GearPerk.Again).Sum(p => p.amount)));
+        }
+
+        [Test]
+        public void EverySkillHasACraftedAndALegendarySetOfSixPieces()
+        {
+            Assert.AreEqual(24, SkillSets.All.Count());
+            foreach (var set in SkillSets.All)
+            {
+                Assert.AreEqual(6, Database().AllItems.Count(i => i.GearSetId == set.Id), set.Name);
+                foreach (var (_, bonus) in set.Steps) Assert.IsNotEmpty(SkillSet.BonusText(bonus, set.SkillId), set.Name);
+            }
+        }
+
+        // ---- Bonuses ----
+
+        [Test]
+        public void SavingAndDoublingNeverPassHalfWhateverIsWorn()
+        {
+            foreach (string skill in WorkSkills)
+            {
+                var session = Player();
+                // The best piece of each slot for saving and for doubling, with every upgrade on top.
+                foreach (var slot in Pieces(skill).GroupBy(i => i.EquipmentSlot))
+                    Wear(session, skill, slot.OrderByDescending(i => i.GearPerks.Where(p => p.perk is GearPerk.Save or GearPerk.Double).Sum(p => p.amount)).Take(1));
+                var luck = session.LuckFor(skill);
+                Assert.That(luck.SavePercent, Is.InRange(0, 50), skill);
+                Assert.That(luck.DoublePercent, Is.InRange(0, 50), skill);
+                Assert.That(luck.AgainPercent, Is.InRange(0, 50), skill);
+            }
+        }
+
+        [Test]
+        public void CraftedGearNeverEarnsGoldByItself()
+        {
+            var db = Database();
+            var recipes = db.Skills.SelectMany(s => s.Actions).Where(a => a.MakesSpecialGear).ToList();
+            Assert.AreEqual(72, recipes.Count);
+            foreach (var recipe in recipes)
+            {
+                long worth = recipe.Ingredients.Sum(i => (long)i.item.BaseValue * i.quantity);
+                Assert.Greater(worth, recipe.Item.BaseValue * 1.1, $"{recipe.DisplayName}: its materials sell for more");
+                Assert.That(recipe.RequiredLevel, Is.InRange(15, 60), recipe.DisplayName);
+                foreach (var input in recipe.Ingredients)
+                    Assert.That(LevelToGet(db, input.item), Is.LessThanOrEqualTo(recipe.RequiredLevel), $"{recipe.DisplayName}: {input.item.DisplayName}");
+            }
+        }
+
+        private static int LevelToGet(SkillDatabase db, ItemDefinition item) =>
+            db.Get("farming").Crops.FirstOrDefault(c => c.ProduceItem == item)?.RequiredLevel ?? db.FindSourceAction(item.Id)?.RequiredLevel ?? 99;
+
+        [Test]
+        public void MoreFindsComeWithLuckyGearInRealWork()
+        {
+            long Made(bool dressed)
+            {
+                var session = Player();
+                var action = Database().Get("mining").Actions.Where(a => a.Item != null).OrderBy(a => a.RequiredLevel).First();
+                if (dressed) Wear(session, "mining", LegendarySet("mining"));
+                session.Equipment.TryEquip("mining", EquipmentSlot.Tool, Database().Get("mining").EquipmentItems.First(i => i.Id.EndsWith("_kit") && i.EquipmentSlot == EquipmentSlot.Tool), session.Inventory, 99);
+                Assert.IsTrue(session.Runner.TryStart(action), action.DisplayName);
+                int rounds = 0;
+                session.Runner.Completed += (_, n) => rounds += n;
+                while (rounds < 4000) session.Runner.Tick(60);
+                return session.Inventory.Count(action.Item.Id) * 4000 / rounds;
+            }
+            Assert.Greater(Made(true), Made(false) * 1.05);
+        }
+
+        /// <summary>Reads what is worn into the numbers of the pacing test.</summary>
+        private static Action<UpgradeBuyer> Dress(GameSession session, string skill) => buyer =>
+        {
+            var db = Database();
+            int Perk(GearPerk perk) => session.Equipment.Perk(skill, perk, db);
+            buyer.GearXp = session.Equipment.SkillXpBonusPercent(skill, db);
+            buyer.GearSpeed = session.Equipment.ActionSpeedBonusPercent(skill, db);
+            buyer.GearYield = session.Equipment.YieldBonusPercent(skill, db);
+            buyer.GearDouble = Perk(GearPerk.Double); buyer.GearSave = Perk(GearPerk.Save);
+            buyer.GearAgain = Perk(GearPerk.Again); buyer.GearInsight = Perk(GearPerk.Insight);
+        };
+
+        [Test]
+        public void AFullLegendarySetShortensTheWayTo99ByAboutAQuarterAtMost([ValueSource(nameof(WorkSkills))] string skill)
+        {
+            if (skill == "farming") Assert.Ignore("Farming has its own test: FarmingBalanceTests.");
+            var db = Database();
+            double Days(Func<ItemDefinition, bool> pick)
+            {
+                var session = Player();
+                var pieces = db.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == skill && pick(i)).GroupBy(i => i.EquipmentSlot).Select(g => g.First()).ToList();
+                foreach (var piece in pieces) { session.Inventory.AddSilently(piece.Id, 1); session.Equipment.TryEquip(skill, piece.EquipmentSlot, piece, session.Inventory, 99); }
+                return BalanceTests.DaysTo99(db, skill, Dress(session, skill));
+            }
+            double none = Days(_ => false), starter = Days(i => i.Id.EndsWith("_kit")), crafted = Days(i => SkillSets.Of(i) is { IsLegendary: false }),
+                rare = Days(i => i.GearRarity == GearRarity.Rare), legendary = Days(i => i.GearRarity == GearRarity.Legendary);
+            string numbers = $"{skill}: {none:0.0} days without gear, starter {starter:0.0}, crafted {crafted:0.0}, rare {rare:0.0}, legendary {legendary:0.0} ({100 - legendary / none * 100:0}% shorter)";
+            TestContext.WriteLine(numbers);
+            UnityEngine.Debug.Log("[way99] " + numbers);
+            Assert.GreaterOrEqual(legendary, none * .74, numbers);
+            Assert.Less(legendary, starter, "worth wearing: " + numbers);
+            Assert.Less(legendary, rare, numbers);
+        }
+
+        // ---- Saving ----
+
+        [Test]
+        public void WornGearUnseenFindsAndTheTackleSlotSurviveASave()
+        {
+            var session = Player();
+            Wear(session, "fishing", LegendarySet("fishing"));
+            var legendary = LegendarySet("mining")[0];
+            var rare = Pieces("mining").First(i => i.GearRarity == GearRarity.Rare);
+            session.GiveFoundGear(rare);
+            session.GiveFoundGear(legendary);
+            var loaded = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), Database());
+            Assert.AreEqual(LegendarySet("fishing").First(i => i.EquipmentSlot == EquipmentSlot.Tackle).Id, loaded.Equipment.GetItemId("fishing", EquipmentSlot.Tackle));
+            Assert.AreEqual(2, loaded.UnseenFinds.Count);
+            Assert.AreEqual(legendary, loaded.TakeUnseenFind(), "the legendary one first");
+            Assert.AreEqual(rare, loaded.TakeUnseenFind());
+            Assert.IsNull(loaded.TakeUnseenFind());
+            Assert.AreEqual(1, loaded.Inventory.Count(legendary.Id));
+        }
+
+        // ---- The overview ----
+
+        [Test]
+        public void TheBonusOverviewAddsUpToWhatTheGameUses()
+        {
+            var db = Database();
+            foreach (string skill in WorkSkills)
+            {
+                var session = Player();
+                Wear(session, skill, LegendarySet(skill));
+                var lines = BonusOverview.For(session, db, skill);
+                int Total(GearPerk kind) => lines.Find(l => l.Kind == kind)?.Parts.Sum(p => p.amount) ?? 0;
+                Assert.AreEqual(session.XpBonusSources(skill).Sum(s => s.percent), Total(GearPerk.Xp), $"{skill} XP");
+                Assert.AreEqual(session.LuckFor(skill).DoublePercent, Math.Min(50, Total(GearPerk.Double)), $"{skill} double");
+                Assert.AreEqual(session.LuckFor(skill).SavePercent, Math.Min(50, Total(GearPerk.Save)), $"{skill} save");
+                foreach (var line in lines)
+                {
+                    Assert.IsNotEmpty(line.Text, $"{skill} {line.Kind}");
+                    Assert.IsTrue(line.Parts.All(p => p.source.Length > 0 && p.amount > 0));
+                }
+                Assert.IsTrue(lines.SelectMany(l => l.Parts).Any(p => p.source.StartsWith(SkillSets.Find(SkillSet.IdOf(skill, true)).Name)), $"{skill}: the set is named");
+                var action = db.Get(skill).Actions.FirstOrDefault(a => a != null && !a.CatchesFromTool && a.Duration > 0);
+                if (action == null) continue;
+                Assert.AreEqual(1 - Math.Min(80, Total(GearPerk.Speed)) / 100.0, session.Runner.DurationFor(action) / action.Duration, .011, $"{skill} speed");
+            }
+        }
+    }
+}

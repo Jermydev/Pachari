@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Items;
 using Pachari.Save;
 using Pachari.Skills;
 
@@ -60,7 +61,7 @@ namespace Pachari.Game
             Bounties.Claimed += job => Stats.Add(job != null ? GameStats.BountiesDone : GameStats.BountyDays, 1);
             Bounties.Tick(DateTime.Now);
 
-            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck) };
+            Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), GearLuckPercent = id => GearPerkOf(id, GearPerk.Companion) };
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
@@ -201,6 +202,7 @@ namespace Pachari.Game
             Events.Restore(data);
             GearSets.Restore(data);
             Titles.Restore(data);
+            RestoreGear(data);
             OpenTheHollowThrone();
         }
 
@@ -215,6 +217,7 @@ namespace Pachari.Game
             Events.Save(data);
             GearSets.Save(data);
             Titles.Save(data);
+            SaveGear(data);
         }
     }
 }
@@ -229,12 +232,14 @@ namespace Pachari.Game
     {
         private readonly GameSession session;
         private readonly System.Collections.Generic.List<string> pets = new(), jobs = new();
+        private readonly System.Collections.Generic.List<ItemDefinition> gear = new();
 
         public AwayNotes(GameSession session)
         {
             this.session = session;
             session.Companions.Found += OnPet;
             session.Bounties.Finished += OnJob;
+            session.GearFound += gear.Add;
         }
 
         private void OnPet(Companion pet) => pets.Add(pet.Id);
@@ -244,7 +249,9 @@ namespace Pachari.Game
         {
             session.Companions.Found -= OnPet;
             session.Bounties.Finished -= OnJob;
+            session.GearFound -= gear.Add;
             if (report == null) return;
+            foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));
             report.PetsFound.AddRange(pets);
             report.BountiesFinished.AddRange(jobs);
             report.BountiesPaid = session.Bounties.LastPaidJobs;

@@ -23,6 +23,8 @@ namespace Pachari.Tests
         private readonly List<ToolUpgrade> left;
         private readonly Dictionary<UpgradeKind, int> have = new();
         public double Gold, Spent, Earned;
+        /// <summary>Worn from the first level on, in percent: for GearTests, which asks how much the best gear shortens the way.</summary>
+        public int GearXp, GearSpeed, GearYield, GearDouble, GearSave, GearAgain, GearInsight;
 
         public UpgradeBuyer(SkillDatabase database, string skillId, Func<int, IEnumerable<Work>> workAt, bool buys = true, bool paidByOthers = false, Func<ToolUpgrade, bool> only = null)
         {
@@ -45,10 +47,10 @@ namespace Pachari.Tests
                 while (xpLeft > 1e-3) // never to exactly 0: rounding could go on for ever
                 {
                     BuyWhatItCan(level);
-                    double xpBonus = 1 + (mastery.Sum(m => m.XpBonusPercent) + Has(UpgradeKind.Xp)) / 100.0;
-                    double speed = 1 - (mastery.Sum(m => m.SpeedBonusPercent) + Has(UpgradeKind.Speed)) / 100.0;
-                    double more = 1 + (mastery.Sum(m => m.YieldBonusPercent) + Has(UpgradeKind.Yield) + Has(UpgradeKind.Double)) / 100.0;
-                    double Seconds(Work w) => w.OwnSeconds * speed + w.MaterialSeconds * (100 - Has(UpgradeKind.Save)) / 100.0;
+                    double xpBonus = 1 + (mastery.Sum(m => m.XpBonusPercent) + Has(UpgradeKind.Xp) + GearXp) / 100.0 * (1 + GearInsight / 100.0);
+                    double speed = 1 - (mastery.Sum(m => m.SpeedBonusPercent) + Has(UpgradeKind.Speed) + GearSpeed) / 100.0;
+                    double more = 1 + (mastery.Sum(m => m.YieldBonusPercent) + Has(UpgradeKind.Yield) + Has(UpgradeKind.Double) + GearYield + GearDouble) / 100.0;
+                    double Seconds(Work w) => (w.OwnSeconds * speed + w.MaterialSeconds * (100 - Math.Min(50, Has(UpgradeKind.Save) + GearSave)) / 100.0) / (1 + GearAgain / 100.0);
                     var best = workAt(level).OrderByDescending(w => w.Xp / Seconds(w)).First();
                     double xpPerHour = best.Xp * xpBonus / Seconds(best) * 3600, goldPerHour = best.Gold * more / Seconds(best) * 3600;
                     double step = xpLeft / xpPerHour;

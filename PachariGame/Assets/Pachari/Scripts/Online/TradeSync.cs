@@ -731,5 +731,7 @@ namespace Pachari.Online
 
         /// <summary>The gold the trade fee will take, shown before accepting.</summary>
         public long FeePreview => database == null ? 0 : TradeRules.Fee(Theirs.Items, database);
+        /// <summary>The fee the other player would pay for what this one gives.</summary>
+        public long TheirFeePreview => database == null ? 0 : TradeRules.Fee(Mine.Items, database);
     }
 }

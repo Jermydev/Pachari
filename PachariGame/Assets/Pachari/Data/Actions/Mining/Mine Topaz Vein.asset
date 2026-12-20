@@ -23,6 +23,19 @@ MonoBehaviour:
   ingredients: []
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: 
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops:
+  - item: {fileID: 11400000, guid: 00b819a4b361c0a489e6abe3d6da501d, type: 2}
+    chancePercent: 1
+    minimum: 1
+    maximum: 1
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

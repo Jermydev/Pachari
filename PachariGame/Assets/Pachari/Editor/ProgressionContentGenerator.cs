@@ -227,6 +227,7 @@ namespace Pachari.Editor
             database.EditorSetCombatContent(itemIndex.Values, enemies.areas, enemies.dungeons, combatBackdrop, dungeonBackdrop);
             BuildFrontier(database);
             RaidContentGenerator.Apply(database);
+            WorkGearGenerator.Apply(database);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

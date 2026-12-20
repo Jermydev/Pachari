@@ -48,7 +48,7 @@ namespace Pachari.Game
             void Consider(ItemDefinition item, string source, int level)
             {
                 // Ammo is not gear (one per owner) and not a plain supply: the merchant leaves it to the fletcher.
-                if (item == null || item.IsAmmo || item.BaseValue <= 0 || exclusive.Contains(item.Id) ||
+                if (item == null || item.IsAmmo || item.GearRarity != GearRarity.None || item.BaseValue <= 0 || exclusive.Contains(item.Id) ||
                     item.Id.StartsWith("elite_", StringComparison.Ordinal) || seen.Contains(item.Id)) return;
                 bool gear = item.IsEquipment;
                 string skill = gear ? item.EquipmentSkillId : source;
@@ -100,6 +100,17 @@ namespace Pachari.Game
             Draw(pool);
         }
 
+        /// <summary>Sometimes he has one rare piece of gear with him, seldom a legendary one, for a fixed price.</summary>
+        private void BringSpecialPiece()
+        {
+            if (database == null || player == null) return;
+            var piece = GearFinds.MerchantPiece(database, most => UnityEngine.Random.Range(0, most));
+            if (piece == null || player.Inventory.Count(piece.Id) > 0 || player.Equipment.Wears(piece.Id)) return;
+            string owner = piece.EquipmentSkillId == GearFinds.Fighters ? "Combat" : database.Get(piece.EquipmentSkillId)?.DisplayName ?? piece.EquipmentSkillId;
+            offers.Add(new TravelingMerchantOffer(piece, GearFinds.MerchantPrice(piece.GearRarity), 1, 1, piece.Rarity.ToUpperInvariant(),
+                piece.RequiredSkillLevel > 1 ? $"{owner} Lv {piece.RequiredSkillLevel} · {GearPerks.SlotWord(piece.EquipmentSlot)}" : $"{owner} · {GearPerks.SlotWord(piece.EquipmentSlot)}"));
+        }
+
         private readonly SkillDatabase database;
         private readonly List<TravelingMerchantOffer> offers = new();
         private float arrivalRemaining;
@@ -143,6 +154,7 @@ namespace Pachari.Game
         {
             offers.Clear();
             RollStock();
+            BringSpecialPiece();
             IsPresent = true;
             visitRemaining = VisitDurationSeconds;
             Changed?.Invoke();

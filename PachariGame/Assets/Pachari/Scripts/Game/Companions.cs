@@ -88,6 +88,8 @@ namespace Pachari.Game
 
         /// <summary>How much more often companions turn up, in percent (the Friendly Whistle in the shop); set by the session.</summary>
         public Func<int> LuckPercent { get; set; }
+        /// <summary>The same from the gear worn in one skill; set by the session.</summary>
+        public Func<string, int> GearLuckPercent { get; set; }
 
         public Companions(PlayerSkills skills, Func<double> roll = null)
         {
@@ -130,7 +132,7 @@ namespace Pachari.Game
             var pet = CompanionCatalog.ForSkill(skillId);
             if (pet == null || found.Contains(pet.Id) || seconds <= 0) return;
             if (skillId == "farming") seconds *= FarmingWorkMultiplier;
-            seconds *= (100 + (LuckPercent?.Invoke() ?? 0)) / 100.0;
+            seconds *= (100 + (LuckPercent?.Invoke() ?? 0) + (GearLuckPercent?.Invoke(skillId) ?? 0)) / 100.0;
             int end = skills.GetLevel(skillId);
             int start = lastLevel.TryGetValue(skillId, out int before) ? Math.Min(before, end) : end;
             lastLevel[skillId] = end;
