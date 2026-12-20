@@ -89,7 +89,6 @@ namespace Pachari.Skills
         // What special gear and its sets do besides that, by skill and GearPerk. Read every frame as well.
         private readonly Dictionary<string, int[]> perkCache = new();
         [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
-        public SmithingArmourSet ActiveArmourSet => ArmourSetFor("melee");
 
         public SmithingArmourSet ArmourSetFor(string style)
         {

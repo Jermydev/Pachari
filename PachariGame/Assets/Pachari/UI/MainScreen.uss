@@ -3056,14 +3056,6 @@
     background-color: rgb(75, 34, 29);
     border-color: rgb(148, 77, 55);
 }
-.encounter-modal__scroll {
-    flex-grow: 1;
-    min-height: 0;
-    background-color: rgba(17, 10, 7, 0.88);
-}
-.encounter-modal__scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
-    flex-grow: 1;
-}
 .combat-view,
 .dungeon-view {
     flex-grow: 1;
@@ -7681,7 +7673,6 @@
 .raid-player { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 5px; padding: 7px 10px; background-color: rgb(45, 28, 20); flex-shrink: 0; }
 .raid-player__name { margin: 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(233, 222, 196); }
 .raid-player__state { margin: 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(200, 187, 166); }
-.raid-player__state--good { color: rgb(146, 208, 120); }
 .raid-player--down { opacity: 0.6; }
 
 .raid-styles { flex-direction: row; }
@@ -7805,7 +7796,6 @@
 /* A campmate's tag moves the level up, so the percent stands beside the tag instead of on the level. */
 
 /* ===== Gold upgrades, bank space and outfits (MainScreenController.ToolUpgrades, GoldShop, Outfits) ===== */
-.upgrade-strip { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 8px; }
 .upgrade-group { width: 118px; height: 66px; margin: 0 6px 6px 0; padding: 4px; align-items: center; justify-content: center; border-width: 2px; border-radius: 3px; border-color: rgba(120, 92, 56, 0.6); background-color: rgba(35, 21, 14, 0.94); }
 .upgrade-group:hover { border-color: rgb(214, 170, 96); }
 .upgrade-group--ready { border-color: rgb(112, 168, 108); }

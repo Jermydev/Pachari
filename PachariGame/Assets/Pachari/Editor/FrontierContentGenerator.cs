@@ -22,13 +22,6 @@ namespace Pachari.Editor
 
         // Also applied by the existing full and crafting-only generators. Reuse authored
         // assets, combat stats, quest IDs, area gates and the original dungeon approach waves.
-        public static void RefreshHuntRewards()
-        {
-            var db = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            ApplyHuntRewards(db);
-            AssetDatabase.SaveAssets();
-        }
-
         private static void ApplyHuntRewards(SkillDatabase db)
         {
             var enemies = db.CombatAreas.SelectMany(area => area.Enemies).ToDictionary(e => e.Id);

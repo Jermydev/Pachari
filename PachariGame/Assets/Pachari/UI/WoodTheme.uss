@@ -13,15 +13,13 @@
 .game-fonts .encounter-modal__title, .game-fonts .merchant-modal__title, .game-fonts .settings-panel__title, .game-fonts .settings-panel__section,
 .game-fonts .completion-panel__rank, .game-fonts .notifications-panel__title, .game-fonts .equipment-drawer__title,
 .game-fonts .action-card__name, .game-fonts .crafting-panel__heading, .game-fonts .crafting-panel__item-name,
-.game-fonts .quest-card__title, .game-fonts .shop-offer__name, .game-fonts .shop-part__title, .game-fonts .shop-categories__heading,
-.game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name, .game-fonts .combat-area-choice__name,
-.game-fonts .enemy-card__name, .game-fonts .dungeon-card__name, .game-fonts .encounter-header__title, .game-fonts .combat-enemy-browser__title,
+.game-fonts .quest-card__title, .game-fonts .shop-offer__name, .game-fonts .shop-categories__heading,
+.game-fonts .bank__item-name, .game-fonts .combat-panel-heading, .game-fonts .combat-health-card__name, .game-fonts .encounter-header__title,
 .game-fonts .town-info__name, .game-fonts .farming-panel__title, .game-fonts .farm-plot__heading, .game-fonts .fishing-table__title,
 .game-fonts .equipment-tooltip__name, .game-fonts .skill-hover-tooltip__name, .game-fonts .raid__title, .game-fonts .goal-panel__title,
 .game-fonts .slot__name, .game-fonts .slot__label, .game-fonts .profile-screen__eyebrow, .game-fonts .station-tab__name,
 .game-fonts .header__profile, .game-fonts .upgrade-heading, .game-fonts .quest-act-banner, .game-fonts .camp-sign__name,
-.game-fonts .content-toast__title, .game-fonts .event-card__title, .game-fonts .debug__title, .game-fonts .skill-mastery-row__title,
-.game-fonts .achievement-card__title, .game-fonts .pet-card__name, .game-fonts .merchant-offer__name, .game-fonts .town-tag,
+.game-fonts .content-toast__title, .game-fonts .event-card__title, .game-fonts .debug__title, .game-fonts .pet-card__name, .game-fonts .merchant-offer__name, .game-fonts .town-tag,
 .game-fonts .raid-card__name, .game-fonts .raid__heading, .game-fonts .party-seat__name, .game-fonts .party-call__title, .game-fonts .raid-fight__name, .game-fonts .raid-result__title, .game-fonts .camp-trade__title {
     -unity-font-definition: url("Fonts/Merriweather-Bold.asset");
     -unity-font-style: normal;
@@ -84,7 +82,7 @@
 .button--danger { -unity-background-image-tint-color: rgb(255, 150, 130); color: rgb(255, 214, 200); }
 /* Small ones: a thinner frame, so the corners do not meet. */
 .goal-pin, .next-gear__button, .sound-panel__toggle, .skill-list__toggle, .archives-chip, .camp-chat .button, .header-more-menu .button,
-.notifications-panel__clear, .bank__mark-button, .upgrade-strip .button, .quest-tab, .achievement-filters .button {
+.notifications-panel__clear, .bank__mark-button, .quest-tab, .achievement-filters .button {
     -unity-slice-scale: 0.26px;
     min-height: 28px;
     padding: 3px 11px;
@@ -106,7 +104,7 @@
 .equipment-drawer__close:hover, .merchant-toast__close:hover, .event-card__close:hover { background-image: url("../Art/UI/button_hover.png"); background-color: rgba(0, 0, 0, 0); }
 
 /* ===== Tabs ===== */
-.quest-tab, .combat-panel-tab, .shop-category, .bank__tab, .station-tab, .records-tabs .records-button, .fishing-tab {
+.quest-tab, .combat-panel-tab, .shop-category, .bank__tab, .station-tab, .records-tabs .records-button {
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
