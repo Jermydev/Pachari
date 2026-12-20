@@ -178,7 +178,7 @@ namespace Pachari.Skills
                 for (int j = 0; j < i; j++) counted |= action.Byproducts[j].item == drop;
                 if (!counted) newSlots++;
             }
-            return newSlots <= inventory.Capacity - inventory.UsedSlots;
+            return inventory.HasSlotsFor(newSlots);
         }
         /// <summary>How many of an ingredient may be used up: what the bank holds, but never a locked stack. For "any fish", all the fish of that tier together.</summary>
         private long Have(RecipeIngredient ingredient) =>

@@ -562,10 +562,22 @@ namespace Pachari.Game
                 current.speed + milestone.SpeedBonusPercent, current.yield + milestone.YieldBonusPercent);
         }
 
+        // Asked for with every bit of XP, so kept until a level changes.
+        private int relicBonus, relicBonusVersion = -1;
+        private int RelicBonus
+        {
+            get
+            {
+                if (relicBonusVersion == Skills.LevelsVersion) return relicBonus;
+                relicBonusVersion = Skills.LevelsVersion;
+                return relicBonus = PachariRelic.Bonus(Skills, skillDatabase);
+            }
+        }
+
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
             + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId) + PachariRelic.Bonus(Skills, skillDatabase) + Companions.XpBonusFor(skillId);
+            + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
@@ -603,7 +615,7 @@ namespace Pachari.Game
             var sources = new List<(string, int)>();
             void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
             Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
-            Add("Pachari", PachariRelic.Bonus(Skills, skillDatabase));
+            Add("Pachari", RelicBonus);
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
             Add("Companion", Companions.XpBonusFor(skillId));
             Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));

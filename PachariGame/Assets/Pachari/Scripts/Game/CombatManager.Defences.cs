@@ -23,20 +23,20 @@ namespace Pachari.Game
         public int BlockChanceFor(string style)
         {
             if (ValidStyle(style) != "melee") return 0;
-            int chance = ClassDefence.BaseBlock + WornPercent("melee", ClassDefence.BlockOf)
+            int chance = ClassDefence.BaseBlock + Worn("melee", WornSum.Block, ClassDefence.BlockOf)
                 + (UsesShield(style) ? ClassDefence.BlockOf(EquippedShield) : 0) + (IsGuarded("melee") ? ClassDefence.StanceBlock : 0);
             return Mathf.Clamp(chance, ClassDefence.BaseBlock, ClassDefence.MostBlock);
         }
 
         /// <summary>Chance to dodge a whole hit, in percent. Only ranged dodges.</summary>
         public int EvasionFor(string style) => ValidStyle(style) != "ranged" ? 0
-            : Mathf.Min(ClassDefence.MostEvasion, WornPercent("ranged", ClassDefence.EvasionOf) + (IsGuarded("ranged") ? ClassDefence.StanceEvasion : 0));
+            : Mathf.Min(ClassDefence.MostEvasion, Worn("ranged", WornSum.Evasion, ClassDefence.EvasionOf) + (IsGuarded("ranged") ? ClassDefence.StanceEvasion : 0));
 
         /// <summary>The full magic barrier in health points. Only magic has one.</summary>
         public int MaximumBarrierFor(string style)
         {
             if (ValidStyle(style) != "magic") return 0;
-            int percent = WornPercent("magic", ClassDefence.BarrierOf) + ClassDefence.BarrierOf(BookFor("magic")) + (IsGuarded("magic") ? ClassDefence.StanceBarrier : 0);
+            int percent = Worn("magic", WornSum.Barrier, ClassDefence.BarrierOf) + ClassDefence.BarrierOf(BookFor("magic")) + (IsGuarded("magic") ? ClassDefence.StanceBarrier : 0);
             return Mathf.RoundToInt(PlayerMaximumHealth * percent / 100f);
         }
 
@@ -47,15 +47,23 @@ namespace Pachari.Game
         public int BarrierNow(string style) => ValidStyle(style) == ActiveSkillId ? barrier.Left(MaximumBarrier) : MaximumBarrierFor(style);
         public int Barrier => BarrierNow(ActiveSkillId);
 
-        private int WornPercent(string style, Func<ItemDefinition, int> percentOf)
+        private enum WornSum { Block, Evasion, Barrier, Guard, Power }
+        // Asked for with every blow, so kept until the gear changes.
+        private readonly System.Collections.Generic.Dictionary<(string, WornSum), int> wornSums = new();
+        private int wornSumsVersion = -1;
+
+        /// <summary>A sum over the four pieces of armour worn for a style.</summary>
+        private int Worn(string style, WornSum what, Func<ItemDefinition, int> percentOf)
         {
-            int sum = 0;
+            if (equipment == null) return 0;
+            if (wornSumsVersion != equipment.Version) { wornSums.Clear(); wornSumsVersion = equipment.Version; }
+            if (wornSums.TryGetValue((style, what), out int sum)) return sum;
             foreach (var slot in ArmourSlots)
             {
                 var armour = database?.FindItem(equipment?.GetItemId(style, slot));
                 if (armour != null && armour.Fits(style, slot)) sum += percentOf(armour);
             }
-            return sum;
+            return wornSums[(style, what)] = sum;
         }
 
         /// <summary>One blow of the current enemy. Returns true when it was blocked or dodged and nothing got through.</summary>

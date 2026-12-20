@@ -30,7 +30,7 @@ namespace Pachari.Game
             if (pendingLoot.Count == 0) return true;
             var kinds = new HashSet<string>();
             foreach (var loot in pendingLoot) if (inventory.NeedsNewSlot(loot.item.Id)) kinds.Add(loot.item.Id);
-            return kinds.Count == 0 || inventory.UsedSlots + kinds.Count <= inventory.Capacity;
+            return inventory.HasSlotsFor(kinds.Count);
         }
 
         /// <summary>The gold for defeating this enemy.</summary>

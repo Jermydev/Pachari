@@ -43,7 +43,6 @@ namespace Pachari.Editor
         private const string GearFolder = "Assets/Pachari/Data/Equipment/magic", ActionFolder = "Assets/Pachari/Data/Actions";
         public const string BookCategory = "Spell Books";
         public static string BookId(string name) => name.ToLowerInvariant().Replace(' ', '_');
-        public static IEnumerable<(string id, int level)> AllBooks => Books.Select(b => (BookId(b.name), b.level));
 
         [MenuItem("Pachari/Refresh Wands and Spell Books")]
         public static void Refresh()

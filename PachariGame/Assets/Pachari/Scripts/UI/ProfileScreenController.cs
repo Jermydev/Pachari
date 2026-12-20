@@ -120,20 +120,18 @@ namespace Pachari.UI
         private void Refresh()
         {
             slotList.Clear();
+            latest = null;
             for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
                 slotList.Add(CreateSlotCard(slot));
         }
+
+        // The profile played last, for the greeting.
+        private SaveData latest;
 
         /// <summary>Splash lines for right now: a welcome for the last profile played, the hour.</summary>
         private System.Collections.Generic.List<string> MomentLines()
         {
             var lines = new System.Collections.Generic.List<string>();
-            SaveData latest = null;
-            for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
-            {
-                var data = game.Saves.Load(slot);
-                if (data != null && (latest == null || data.LastSavedUtc > latest.LastSavedUtc)) latest = data;
-            }
             if (latest != null && IsPlainName(latest.profileName))
                 lines.Add($"WELCOME BACK, {latest.profileName.Trim().ToUpperInvariant()}!");
             int hour = DateTime.Now.Hour;
@@ -164,20 +162,21 @@ namespace Pachari.UI
             var buttons = new VisualElement();
             buttons.AddToClassList("slot__buttons");
 
-            if (game.Saves.NeedsNewerGame(slot))
+            var (needsNewerGame, clash, data) = game.Saves.Look(slot);
+            if (data != null && (latest == null || data.LastSavedUtc > latest.LastSavedUtc)) latest = data;
+            if (needsNewerGame)
             {
                 AddText(top, "Newer save", "slot__empty");
                 AddText(top, "This save was made by a newer version of Pachari. Update the game to open it.", "slot__note");
                 card.Add(buttons);
                 return card;
             }
-            if (game.Saves.FindClash(slot) is { } clash)
+            if (clash != null)
             {
                 FillClashCard(slot, clash, top, buttons);
                 card.Add(buttons);
                 return card;
             }
-            var data = game.Saves.Load(slot);
             if (data != null)
             {
                 AddText(top, data.profileName, "slot__name");

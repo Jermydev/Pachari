@@ -128,7 +128,6 @@ namespace Pachari.Audio
         { this.songs = songs; this.mayPlay = mayPlay; this.random = random ?? new System.Random(); }
 
         public Song Current => played.Count > 0 ? played[^1] : null;
-        public bool HasPrevious => played.Take(Math.Max(0, played.Count - 1)).Any(mayPlay);
 
         /// <summary>The songs that may come now. In a fight the epic ones; otherwise the others, or all when only epic ones are left on.</summary>
         public List<Song> Candidates(bool fight)

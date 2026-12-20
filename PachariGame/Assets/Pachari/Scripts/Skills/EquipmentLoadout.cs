@@ -89,7 +89,6 @@ namespace Pachari.Skills
         // What special gear and its sets do besides that, by skill and GearPerk. Read every frame as well.
         private readonly Dictionary<string, int[]> perkCache = new();
         [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
-        public SmithingArmourSet ActiveArmourSet => ArmourSetFor("melee");
 
         public SmithingArmourSet ArmourSetFor(string style)
         {
@@ -100,8 +99,12 @@ namespace Pachari.Skills
             return armourSets[style] = set?.Style == style && set.CountWorn(this) == 4 ? set : null;
         }
 
+        /// <summary>Goes up whenever any gear changes, for sums over the gear that are kept elsewhere.</summary>
+        internal int Version { get; private set; }
+
         private void InvalidateBonuses()
         {
+            Version++;
             bonusCache.Clear();
             perkCache.Clear();
             armourSets.Clear();

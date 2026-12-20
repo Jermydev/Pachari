@@ -660,7 +660,7 @@ namespace Pachari.Online
             if (TheirOfferBad) return "Something in their offer cannot be read. Ask them to change it.";
             if (Mine.IsEmpty && Theirs.IsEmpty) return "Put something in the offer first.";
             long fee = TradeRules.Fee(Theirs.Items, database);
-            long free = session.Inventory.Capacity - session.Inventory.UsedSlots;
+            long free = Math.Max(0, session.Inventory.Capacity - session.Inventory.UsedSlots);
             int fresh = 0;
             foreach (var id in Theirs.Items.Keys) if (session.Inventory.Count(id) == 0 && session.Trade.WaitingCount(id) == 0) fresh++;
             if (fresh > free) return $"Your bank is full. Make room for {fresh - free} more kind{(fresh - free == 1 ? "" : "s")} of item first.";

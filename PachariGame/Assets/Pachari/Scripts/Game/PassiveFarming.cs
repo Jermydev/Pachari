@@ -260,7 +260,7 @@ namespace Pachari.Game
             if (!inventory.CanAdd(seedId)) return false;
 
             int newSlots = (inventory.NeedsNewSlot(produceId) ? 1 : 0) + (inventory.NeedsNewSlot(seedId) ? 1 : 0);
-            return inventory.UsedSlots + newSlots <= inventory.Capacity;
+            return inventory.HasSlotsFor(newSlots);
         }
 
         public IEnumerable<FarmingPlotEntry> AllPlots => plots;

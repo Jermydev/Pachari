@@ -21,17 +21,57 @@ namespace Pachari.UI
             waiting.Clear();
             bool all = slotViews.Count <= AllAtOnce;
             var scroll = all ? null : root.Q<ScrollView>("bank-scroll");
-            float top = all ? 0 : scroll.scrollOffset.y - Margin, bottom = all ? 0 : scroll.scrollOffset.y + scroll.contentViewport.layout.height + Margin;
-            bool measured = !all && !float.IsNaN(bottom) && bottom > top + 2 * Margin && slotViews[0].Root.layout.height > 0;
+            if (!all) WatchScrolling(scroll);
+            var onScreen = all ? default : OnScreen(scroll);
             for (int i = 0; i < slotViews.Count; i++)
             {
-                var place = slotViews[i].Root.layout;
-                // A slot that has no place yet (hidden until now) counts as on screen when it is one of the first.
-                bool near = all || (measured && place.height > 0 ? place.yMax > top && place.yMin < bottom : i < AllAtOnce);
+                bool near = all || IsNear(i, onScreen);
+                ShowContent(slotViews[i], near);
                 if (near) DrawSlot(i); else waiting.Enqueue(i);
             }
             if (waiting.Count == 0) { drawing?.Pause(); return; }
             if (drawing == null) drawing = root.schedule.Execute(DrawWaiting).Every(0); else drawing.Resume();
+        }
+
+        private static (bool measured, float top, float bottom) OnScreen(ScrollView scroll)
+        {
+            float top = scroll.scrollOffset.y - Margin, bottom = scroll.scrollOffset.y + scroll.contentViewport.layout.height + Margin;
+            return (!float.IsNaN(bottom) && bottom > top + 2 * Margin, top, bottom);
+        }
+
+        // A slot that has no place yet (hidden until now) counts as on screen when it is one of the first.
+        private bool IsNear(int index, (bool measured, float top, float bottom) onScreen)
+        {
+            var place = slotViews[index].Root.layout;
+            return onScreen.measured && place.height > 0 ? place.yMax > onScreen.top && place.yMin < onScreen.bottom : index < AllAtOnce;
+        }
+
+        // Every slot keeps its frame and its place, but only those on screen have their picture and words laid out.
+        private static void ShowContent(SlotView view, bool shown)
+        {
+            if (view.HasContent == shown) return;
+            view.HasContent = shown;
+            SetShown(view.Icon, shown);
+            SetShown(view.Name, shown);
+            SetShown(view.Count, shown);
+        }
+
+        private ScrollView watched;
+        private void WatchScrolling(ScrollView scroll)
+        {
+            if (watched == scroll) return;
+            watched = scroll;
+            scroll.verticalScroller.valueChanged += _ => ShowWhatIsOnScreen();
+            scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => ShowWhatIsOnScreen());
+            grid.RegisterCallback<GeometryChangedEvent>(_ => ShowWhatIsOnScreen());
+        }
+
+        private void ShowWhatIsOnScreen()
+        {
+            if (slotViews.Count <= AllAtOnce) return;
+            var onScreen = OnScreen(watched);
+            if (!onScreen.measured) return;
+            for (int i = 0; i < slotViews.Count; i++) ShowContent(slotViews[i], IsNear(i, onScreen));
         }
 
         private void DrawWaiting()
@@ -53,8 +93,8 @@ namespace Pachari.UI
                 view.Name.text = "";
                 view.Count.text = "";
                 SetIcon(view.Icon, null);
-                SetShown(view.LockMark, false);
-                SetShown(view.SellMark, false);
+                ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", false);
+                ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", false);
                 return;
             }
             var entry = shown[index];
@@ -67,8 +107,34 @@ namespace Pachari.UI
             view.Name.text = entry.Name;
             view.Count.text = ShortCount(entry.Count);
             SetIcon(view.Icon, item != null ? ImageFor(item) : null);
-            SetShown(view.LockMark, inventory.IsLocked(entry.Id));
-            SetShown(view.SellMark, inventory.Marks.IsAutoSell(entry.Id));
+            ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", inventory.IsLocked(entry.Id));
+            ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", inventory.Marks.IsAutoSell(entry.Id));
+        }
+
+        // Few slots ever have a mark, so one is made when it is first needed: five parts less in each of a thousand slots.
+        private static void ShowMark(SlotView view, ref VisualElement mark, string className, string name, bool shown)
+        {
+            if (mark == null)
+            {
+                if (!shown) return;
+                view.Root.Add(mark = NewMark(className, name));
+            }
+            SetShown(mark, shown);
+        }
+
+        // While another page is open the slots are made a few per frame, so neither loading a profile nor opening the bank waits for all of them.
+        private const int MadePerFrame = 40;
+        private IVisualElementScheduledItem making;
+
+        private void MakeSlotsInAdvance()
+        {
+            if (making == null) making = root.schedule.Execute(MakeSome).Every(0); else making.Resume();
+        }
+
+        private void MakeSome()
+        {
+            if (inventory != null) GrowGrid(MadePerFrame);
+            if (inventory == null || slotViews.Count >= SlotsNeeded) making.Pause();
         }
     }
 }

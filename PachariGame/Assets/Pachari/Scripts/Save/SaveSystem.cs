@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Pachari.Save
@@ -62,25 +63,59 @@ namespace Pachari.Save
         /// <summary>The save the player did not pick last time, kept in case they regret it.</summary>
         public string NotPickedPathFor(int slot) => Path.Combine(local, $"slot{slot + 1}.notpicked");
 
-        public bool HasSave(int slot) => File.Exists(PathFor(slot)) || File.Exists(PathFor(slot) + ".bak");
+        // The autosave's files are written by another thread, so a slow disk never holds up a frame. One save at a time:
+        // everything here that touches the files waits for it first.
+        private Task writing = Task.CompletedTask;
+
+        /// <summary>Waits until the save that is being written is on the disk, or has failed (whoever asked for it looks at that).</summary>
+        private void Finish()
+        {
+            if (!writing.IsCompleted) ((IAsyncResult)writing).AsyncWaitHandle.WaitOne();
+        }
+
+        public bool HasSave(int slot)
+        {
+            Finish();
+            return File.Exists(PathFor(slot)) || File.Exists(PathFor(slot) + ".bak");
+        }
 
         public void Save(int slot, SaveData data)
         {
-            Directory.CreateDirectory(directory);
+            Finish();
+            Prepare(slot, data)();
+        }
+
+        /// <summary>The same, but another thread writes the files. The task fails like Save would throw.</summary>
+        public Task SaveInBackground(int slot, SaveData data)
+        {
+            Finish();
+            return writing = Task.Run(Prepare(slot, data));
+        }
+
+        // Turns the save into text here and now, because the game goes on changing what is in it. What is left only needs files.
+        private Action Prepare(int slot, SaveData data)
+        {
             string path = PathFor(slot);
+            var before = new SaveData { profileId = data.profileId, lastSavedUtcTicks = data.lastSavedUtcTicks, writtenBy = new List<SaveWriterEntry>(data.writtenBy ?? new List<SaveWriterEntry>()) };
+            CountWrite(data);
+            string json = JsonUtility.ToJson(data, true);
+            return () => Write(slot, path, json, before);
+        }
+
+        /// <param name="ours">Who wrote the save before this time, to compare with a file somebody else put there.</param>
+        private void Write(int slot, string path, string json, SaveData ours)
+        {
+            Directory.CreateDirectory(directory);
             var look = LookOf(path);
             // A newer game's save arrived while this one was being played: it stays, and what was played here is kept beside
             // it on this PC. After the update the player picks between the two. If it can't be read now, the save fails and is tried again.
-            bool newerArrived = look != null && look != seen[slot] && VersionOf(File.ReadAllText(path)) > SaveData.CurrentVersion;
-            if (!newerArrived) KeepStrangersSave(slot, data);
-            CountWrite(data);
-            string json = JsonUtility.ToJson(data, true);
-            if (newerArrived)
+            if (look != null && look != seen[slot] && VersionOf(File.ReadAllText(path)) > SaveData.CurrentVersion)
             {
                 Directory.CreateDirectory(local);
                 WriteWhole(CopyPathFor(slot), json, null, true);
                 return;
             }
+            KeepStrangersSave(slot, ours);
             WriteWhole(path, json, path + ".bak", true);
             seen[slot] = LookOf(path);
             try
@@ -100,12 +135,27 @@ namespace Pachari.Save
         /// </summary>
         public SaveData Load(int slot)
         {
-            if (NeedsNewerGame(slot)) return null;
+            Finish();
+            return Load(slot, new Reader());
+        }
+
+        private SaveData Load(int slot, Reader files)
+        {
+            if (NeedsNewerGame(slot, files)) return null;
             string path = PathFor(slot);
             var look = LookOf(path);
-            var data = TryRead(path);
+            var data = files.TryRead(path);
             if (data != null) { seen[slot] = look; return data; }
-            return Newest(TryRead(CopyPathFor(slot)), TryRead(path + ".bak"));
+            return Newest(files.TryRead(CopyPathFor(slot)), files.TryRead(path + ".bak"));
+        }
+
+        /// <summary>Everything the title screen shows of a slot at once. Asking one by one reads the same files again for every question.</summary>
+        public (bool needsNewerGame, SaveClash clash, SaveData data) Look(int slot)
+        {
+            Finish();
+            var files = new Reader();
+            if (NeedsNewerGame(slot, files)) return (true, null, null);
+            return (false, FindClash(slot, files), Load(slot, files));
         }
 
         /// <summary>
@@ -114,16 +164,23 @@ namespace Pachari.Save
         /// </summary>
         public bool NeedsNewerGame(int slot)
         {
+            Finish();
+            return NeedsNewerGame(slot, new Reader());
+        }
+
+        private bool NeedsNewerGame(int slot, Reader files)
+        {
             string path = PathFor(slot);
-            if (IsNewer(path, out _)) return true;
-            var inSlot = TryRead(path);
+            if (files.IsNewer(path, out _)) return true;
+            var inSlot = files.TryRead(path);
             foreach (string file in new[] { CopyPathFor(slot), FoundPathFor(slot) })
-                if (IsNewer(file, out var newer) && (inSlot == null || newer == null || !Includes(inSlot, newer))) return true;
-            return inSlot == null && IsNewer(path + ".bak", out _);
+                if (files.IsNewer(file, out var newer) && (inSlot == null || newer == null || !Includes(inSlot, newer))) return true;
+            return inSlot == null && files.IsNewer(path + ".bak", out _);
         }
 
         public void Delete(int slot)
         {
+            Finish();
             string path = PathFor(slot);
             // The slot file goes last: if this is cut short, the profile is still there instead of looking half deleted.
             foreach (var file in new[] { NotPickedPathFor(slot), FoundPathFor(slot), CopyPathFor(slot), path + ".tmp", path + ".bak", path })
@@ -137,13 +194,19 @@ namespace Pachari.Save
         /// <summary>Two saves of this slot that each have something the other has not; null when all is well.</summary>
         public SaveClash FindClash(int slot)
         {
-            if (NeedsNewerGame(slot)) return null;
+            Finish();
+            return FindClash(slot, new Reader());
+        }
+
+        private SaveClash FindClash(int slot, Reader files)
+        {
+            if (NeedsNewerGame(slot, files)) return null;
             string path = PathFor(slot);
-            var copy = TryRead(CopyPathFor(slot));
-            var found = TryRead(FoundPathFor(slot));
+            var copy = files.TryRead(CopyPathFor(slot));
+            var found = files.TryRead(FoundPathFor(slot));
             if (copy == null && found == null) return null;
             // A damaged file is not somebody else's save: Load repairs it without asking. A missing one was deleted elsewhere.
-            var inSlot = File.Exists(path) ? Load(slot) : null;
+            var inSlot = File.Exists(path) ? Load(slot, files) : null;
             foreach (var other in new[] { found, copy })
                 if (other != null && (inSlot == null || !Includes(inSlot, other)))
                     return new SaveClash { InSlot = inSlot, Other = other };
@@ -290,38 +353,52 @@ namespace Pachari.Save
 
         private static int VersionOf(string json) => VersionPattern.Match(json) is { Success: true } found ? int.Parse(found.Groups[1].Value) : 0;
 
-        /// <summary>The file is from a newer game. Its data holds only what this game knows of it, for comparing; null if unreadable.</summary>
-        private static bool IsNewer(string file, out SaveData data)
-        {
-            data = null;
-            if (!File.Exists(file)) return false;
-            try
-            {
-                string json = File.ReadAllText(file);
-                if (VersionOf(json) <= SaveData.CurrentVersion) return false;
-                try { data = JsonUtility.FromJson<SaveData>(json); } catch (ArgumentException) { }
-                return true;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } // then it cannot be opened either
-        }
+        private static SaveData TryRead(string file) => new Reader().TryRead(file);
 
-        /// <summary>A save this game can use; null for a missing, damaged or newer one.</summary>
-        private static SaveData TryRead(string file)
+        /// <summary>Reads each file once for one look at a slot. What it hands out may be the same object twice.</summary>
+        private sealed class Reader
         {
-            if (!File.Exists(file)) return null;
-            try
+            private sealed class Opened { public int Version; public SaveData Data; public string Problem; }
+            private readonly Dictionary<string, Opened> opened = new();
+
+            // Null for a missing file, or one that cannot be opened right now.
+            private Opened Open(string file)
             {
-                string json = File.ReadAllText(file);
-                if (VersionOf(json) > SaveData.CurrentVersion) return null;
-                var data = JsonUtility.FromJson<SaveData>(json);
+                if (opened.TryGetValue(file, out var known)) return known;
+                Opened found = null;
+                try
+                {
+                    if (File.Exists(file))
+                    {
+                        string json = File.ReadAllText(file);
+                        found = new Opened { Version = VersionOf(json) };
+                        try { found.Data = JsonUtility.FromJson<SaveData>(json); } catch (ArgumentException e) { found.Problem = e.Message; }
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Debug.LogWarning($"Could not read save file {file}: {e.Message}"); }
+                return opened[file] = found;
+            }
+
+            /// <summary>The file is from a newer game. Its data holds only what this game knows of it, for comparing; null if unreadable.</summary>
+            public bool IsNewer(string file, out SaveData data)
+            {
+                var found = Open(file);
+                bool newer = found != null && found.Version > SaveData.CurrentVersion;
+                data = newer ? found.Data : null;
+                return newer;
+            }
+
+            /// <summary>A save this game can use; null for a missing, damaged or newer one.</summary>
+            public SaveData TryRead(string file)
+            {
+                var found = Open(file);
+                if (found == null || found.Version > SaveData.CurrentVersion) return null;
+                if (found.Problem != null) Debug.LogWarning($"Could not read save file {file}: {found.Problem}");
+                found.Problem = null; // said once
+                var data = found.Data;
                 if (data == null || data.version <= 0 || string.IsNullOrEmpty(data.profileName)) return null;
                 data.writtenBy ??= new List<SaveWriterEntry>();
                 return data;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"Could not read save file {file}: {e.Message}");
-                return null;
             }
         }
     }

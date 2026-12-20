@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Pachari.Online;
 using Pachari.Save;
 using Pachari.Skills;
@@ -212,6 +213,7 @@ namespace Pachari.Game
         public bool TrySave()
         {
             if (Current == null) return false;
+            autosave = null; // this one is newer, so only it counts
             try
             {
                 Saves.Save(Current.Slot, Current.ToSaveData(DateTime.UtcNow));
@@ -224,6 +226,30 @@ namespace Pachari.Game
                 saveClock.Failed(autosaveInterval);
                 return false;
             }
+        }
+
+        // The autosave another thread is writing; null when there is none.
+        private Task autosave;
+
+        /// <summary>The save every half minute: the disk may take its time, so the game does not wait for it.</summary>
+        private void AutosaveWhenDue()
+        {
+            if (autosave != null)
+            {
+                if (!autosave.IsCompleted) return;
+                if (autosave.IsFaulted) AutosaveFailed(autosave.Exception.GetBaseException());
+                else saveClock.Worked();
+                autosave = null;
+            }
+            if (!saveClock.IsDue(autosaveInterval)) return;
+            try { autosave = Saves.SaveInBackground(Current.Slot, Current.ToSaveData(DateTime.UtcNow)); }
+            catch (Exception e) { AutosaveFailed(e); }
+        }
+
+        private void AutosaveFailed(Exception e)
+        {
+            Debug.LogError($"Saving slot {Current.Slot + 1} failed: {e}");
+            saveClock.Failed(autosaveInterval);
         }
 
         private void CloseCurrent()
@@ -276,7 +302,7 @@ namespace Pachari.Game
             Current.Merchant.Tick(Time.deltaTime);
 
             saveClock.Tick(Time.unscaledDeltaTime);
-            if (saveClock.IsDue(autosaveInterval)) SaveNow();
+            AutosaveWhenDue();
         }
 
         private void OnApplicationFocus(bool focused)

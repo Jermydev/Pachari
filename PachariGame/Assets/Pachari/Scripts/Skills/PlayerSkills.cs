@@ -12,6 +12,9 @@ namespace Pachari.Skills
         /// <summary>Raised after XP changes: (skillId, oldLevel, newLevel).</summary>
         public event Action<string, int, int> XpChanged;
 
+        /// <summary>Goes up whenever a level changes, for sums over the levels that are kept elsewhere.</summary>
+        internal int LevelsVersion { get; private set; }
+
         public long GetXp(string skillId) =>
             xpBySkill.TryGetValue(skillId, out var xp) ? xp : 0;
 
@@ -26,8 +29,10 @@ namespace Pachari.Skills
             if (newXp == oldXp) return;
 
             int oldLevel = XpTable.LevelForXp(oldXp);
+            int newLevel = XpTable.LevelForXp(newXp);
             xpBySkill[skillId] = newXp;
-            XpChanged?.Invoke(skillId, oldLevel, XpTable.LevelForXp(newXp));
+            if (newLevel != oldLevel) LevelsVersion++;
+            XpChanged?.Invoke(skillId, oldLevel, newLevel);
         }
 
         /// <summary>Every skill with XP, for saving.</summary>
@@ -41,6 +46,7 @@ namespace Pachari.Skills
             long newXp = Math.Clamp(xp, 0, XpTable.MaxXp);
             if (newXp == 0) xpBySkill.Remove(skillId);
             else xpBySkill[skillId] = newXp;
+            LevelsVersion++;
             if (newXp != oldXp)
                 XpChanged?.Invoke(skillId, XpTable.LevelForXp(oldXp), XpTable.LevelForXp(newXp));
         }

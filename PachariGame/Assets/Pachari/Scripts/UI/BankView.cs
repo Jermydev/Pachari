@@ -49,6 +49,7 @@ namespace Pachari.UI
             public Image Icon;
             public Label Name, Count;
             public VisualElement LockMark, SellMark;
+            public bool HasContent = true;
         }
 
         private Inventory inventory;
@@ -172,7 +173,7 @@ namespace Pachari.UI
             selectedItemId = null;
             hoveredIndex = null;
             inventory.Changed += OnChanged;
-            inventory.CapacityChanged += Refresh;
+            inventory.CapacityChanged += OnCapacityChanged;
             activeTab = null;
             if (tabs != null)
             {
@@ -186,17 +187,19 @@ namespace Pachari.UI
 
             grid.Clear();
             slotViews.Clear();
-            GrowGrid();
-            Refresh();
+            if (Visible) Refresh();
+            else MakeSlotsInAdvance(); // opening the page draws them
         }
 
         private const int LeastSquares = 60, FreeSquares = 40;
 
         // One square per item and some free ones after them: hundreds of empty squares would only be slow and say nothing, the
         // number on top tells how many are free. (An old save may hold more kinds of items than it has slots.)
-        private void GrowGrid()
+        private int SlotsNeeded => Math.Max(inventory.UsedSlots, Math.Min(inventory.Capacity, Math.Max(LeastSquares, inventory.UsedSlots + FreeSquares)));
+
+        private void GrowGrid(int most = int.MaxValue)
         {
-            int slots = Math.Max(inventory.UsedSlots, Math.Min(inventory.Capacity, Math.Max(LeastSquares, inventory.UsedSlots + FreeSquares)));
+            int slots = (int)Math.Min(SlotsNeeded, slotViews.Count + (long)most);
             for (int i = slotViews.Count; i < slots; i++)
             {
                 int index = i;
@@ -216,10 +219,6 @@ namespace Pachari.UI
                 view.Root.Add(view.Icon);
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);
-                view.LockMark = NewMark("bank-slot__lock", "LOCK");
-                view.SellMark = NewMark("bank-slot__autosell", "GOLD");
-                view.Root.Add(view.LockMark);
-                view.Root.Add(view.SellMark);
                 view.Root.RegisterCallback<ClickEvent>(_ => OnSlotClicked(index));
                 view.Root.RegisterCallback<PointerEnterEvent>(_ => HoverSlot(index));
                 view.Root.RegisterCallback<PointerLeaveEvent>(_ =>
@@ -235,7 +234,7 @@ namespace Pachari.UI
 
         public void Unbind()
         {
-            if (inventory != null) { inventory.Changed -= OnChanged; inventory.CapacityChanged -= Refresh; }
+            if (inventory != null) { inventory.Changed -= OnChanged; inventory.CapacityChanged -= OnCapacityChanged; }
             inventory = null;
             sellItem = null;
             useFood = null;
@@ -267,6 +266,11 @@ namespace Pachari.UI
         // One action completion changes several counts (ingredients out, output in): the grid is
         // redrawn once, on the next frame, instead of once per change.
         private bool refreshQueued;
+
+        private void OnCapacityChanged()
+        {
+            if (Visible) Refresh(); else MakeSlotsInAdvance();
+        }
 
         private void OnChanged(string itemId, long count)
         {
@@ -385,7 +389,6 @@ namespace Pachari.UI
                 coin.AddToClassList("bank-slot__coin");
                 mark.Add(coin);
             }
-            mark.style.display = DisplayStyle.None;
             return mark;
         }
 

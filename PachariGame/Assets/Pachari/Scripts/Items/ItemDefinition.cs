@@ -143,11 +143,11 @@ namespace Pachari.Items
         {
             if (!IsChest || bank == null || bank.Count(id) < 1) return false;
             // Opening the last one frees its slot. Each roll may need a new slot of its own.
-            int free = bank.Capacity - bank.UsedSlots + (bank.Count(id) == 1 ? 1 : 0);
+            int freed = bank.Count(id) == 1 ? 1 : 0;
             int newKinds = 0;
             foreach (var drop in ChestLoot)
                 if (drop.item != null && bank.NeedsNewSlot(drop.item.Id)) newKinds++;
-            return free >= System.Math.Min(newKinds, ChestRolls);
+            return newKinds == 0 || bank.HasSlotsFor(System.Math.Min(newKinds, ChestRolls) - freed);
         }
 
         /// <summary>Opens one chest: rolls the loot <see cref="ChestRolls"/> times and banks the results.</summary>
