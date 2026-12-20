@@ -2607,9 +2607,12 @@
 .drop-chip__icon {
     width: 24px;
     height: 24px;
+    flex-shrink: 0;
     margin-right: 4px;
 }
 .drop-chip__text {
+    flex-shrink: 1;
+    white-space: normal;
     color: rgb(198, 194, 177);
     font-size: 14px;
 }

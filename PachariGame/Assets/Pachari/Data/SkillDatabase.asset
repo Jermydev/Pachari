@@ -3392,7 +3392,7 @@ MonoBehaviour:
         armour: 20
         magicWard: 15
         attackType: 0
-        weakness: 3
+        weakness: 2
         resistance: 0
         attackInterval: 3.7
         experienceReward: 1680
@@ -3409,7 +3409,7 @@ MonoBehaviour:
         armour: 19
         magicWard: 18
         attackType: 0
-        weakness: 2
+        weakness: 1
         resistance: 0
         attackInterval: 3.2
         experienceReward: 1780

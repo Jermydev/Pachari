@@ -164,6 +164,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void OffersThatAreFarTooEasyMakeRoomForNewOnes()
+        {
+            var session = Hunter(20);
+            var first = session.Contracts.Offered.ToList();
+            session.Contracts.Look();
+            CollectionAssert.AreEqual(first, session.Contracts.Offered, "looking again changes nothing");
+            session.Skills.SetXp("melee", XpTable.XpForLevel(80));
+            session.Contracts.Look();
+            Assert.AreEqual(3, session.Contracts.Offered.Count);
+            foreach (var job in session.Contracts.Offered) Assert.GreaterOrEqual(session.Contracts.EnemyOf(job).Level, 48);
+        }
+
+        [Test]
         public void GivingItBackLosesWhatWasDone()
         {
             var contracts = Hunter(45).Contracts;

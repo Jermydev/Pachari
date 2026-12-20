@@ -158,8 +158,9 @@ namespace Pachari.Game
         /// <summary>Makes sure there are offers to look at. Called when the window opens.</summary>
         public void Look()
         {
-            if (!IsOpen || database == null || offers.Count > 0) return;
-            MakeOffers();
+            if (!IsOpen || database == null || Current != null) return;
+            // Offers the player has outgrown by far make room for new ones.
+            if (offers.Count == 0 || offers.All(o => EnemyOf(o).Level < Level * 6 / 10) && Fightable().Any(e => e.Level >= Level * 6 / 10)) MakeOffers();
         }
 
         /// <summary>Gold for three other offers.</summary>

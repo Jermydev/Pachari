@@ -68,8 +68,8 @@ namespace Pachari.Editor
                     {
                         new DungeonWaveDefinition(Foe("sun_scarab", "Sun Scarab", 84, 540, 32, 18, 14, Melee, Ranged, 2.9f, 1500), 2),
                         new DungeonWaveDefinition(Foe("dune_viper", "Dune Viper", 86, 560, 34, 14, 17, Ranged, Melee, 3.0f, 1580), 1),
-                        new DungeonWaveDefinition(Foe("linen_guardian", "Linen Guardian", 89, 620, 34, 20, 15, Melee, Fire, 3.7f, 1680), 1),
-                        new DungeonWaveDefinition(Foe("jackal_lancer", "Jackal Lancer", 92, 620, 36, 19, 18, Melee, Magic, 3.2f, 1780), 1),
+                        new DungeonWaveDefinition(Foe("linen_guardian", "Linen Guardian", 89, 620, 34, 20, 15, Melee, Magic, 3.7f, 1680), 1),
+                        new DungeonWaveDefinition(Foe("jackal_lancer", "Jackal Lancer", 92, 620, 36, 19, 18, Melee, Ranged, 3.2f, 1780), 1),
                         new DungeonWaveDefinition(Foe("sun_queen", "Neferis, the Buried Sun", 97, 1270, 41, 16, 19, Fire, Magic, 4.0f, 4300, true), 1)
                     },
                     Loot(("starmetal_bar", 45, 4, 9), ("rift_silk", 30, 3, 6), ("phoenix_feather", 15, 2, 4), ("divine_health_potion", 7, 1, 2),
