@@ -768,6 +768,14 @@ namespace Pachari.Game
             GiveGold(amount);
         }
 
+        /// <summary>A copy of everything, as if it had been saved at this time: opening it pays the time since then.</summary>
+        public SaveData SaveDataAsOf(long utcTicks)
+        {
+            var data = ToSaveData(DateTime.UtcNow);
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = utcTicks;
+            return UnityEngine.JsonUtility.FromJson<SaveData>(UnityEngine.JsonUtility.ToJson(data));
+        }
+
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
