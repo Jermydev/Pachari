@@ -26,7 +26,8 @@ Add one line for each row below. The API name must be copied exactly, capital le
 empty and "Set by" on Client. Rows marked Yes under Hidden get the hidden tick: Steam then shows only the name until they
 are earned.
 
-Each one needs two square pictures, 256 x 256: one in colour (earned) and one in grey (not yet). They are not made yet.
+Each one needs two square pictures, 256 x 256: one in colour (earned) and one in grey (not yet). They are in
+[steam_store/achievements](steam_store/achievements): `<API name>.png` is the earned one, `<API name>_locked.png` the grey one.
 
 Players who earned something earlier lose nothing. When they open a profile, the game sends everything that profile
 already has.
