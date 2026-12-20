@@ -36,7 +36,7 @@ namespace Pachari.Game
                 new HelpCard("Grow in turns", "Gather materials, craft better gear from them, then fight stronger enemies. They drop what the next gear needs.", "item:iron_ore", "item:iron_bar", "item:iron_sword"),
                 new HelpCard("See how far you came", "Press the button with the quill at the top, then Progress. Every day you play has its own bar.", "skill:mining")),
             new HelpPage("gathering", "Gathering",
-                new HelpCard("One click, then it runs", "Click a card to start: it goes on by itself, also for up to 48 hours with the game closed. Press Stop after in the bar at the bottom to end it at an amount or a level.", "item:pine_logs", "item:copper_ore", "item:chamomile"),
+                new HelpCard("One click, then it runs", "Click a card to start: it goes on by itself, also up to 48 hours with the game closed. The card marked Best XP pays the most XP, and Stop after ends the work at an amount or a level.", "item:pine_logs", "item:copper_ore", "item:chamomile"),
                 new HelpCard("Geodes and hollow logs", "Mining sometimes turns up a geode, woodcutting a hollow log. Open them from your bank: there is gold inside, and now and then a special piece of gear.", "item:crystal_geode", "item:mossy_hollow_log"),
                 new HelpCard("Dress for the work", "Every skill has its own tool and clothes. Press Equipment to wear them: you work faster and get more out of it.", "item:deep_shaft_pick", "item:harbor_hand_coat", "item:meadow_keeper_bonnet"),
                 new HelpCard("Goals and Mastery", "Levels 25, 50, 75 and 99 each give a reward, and Mastery gives more in between. Press Mastery to see it all and to choose a bonus at some steps.", "skill:mining")),

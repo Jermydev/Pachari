@@ -1328,6 +1328,7 @@ namespace Pachari.UI
             detailDescription.text = skill.Description;
             StyleSkillScene(skill);
             BuildActionCards();
+            PlaceBestXp();
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
@@ -1965,6 +1966,7 @@ namespace Pachari.UI
                     if (skill != null && skill.Actions.Any(a => a != null && a.RequiredLevel > oldLevel && a.RequiredLevel <= newLevel))
                         BuildActionCards();
                     else RefreshCards();
+                    PlaceBestXp();
                     BuildSkillForecast();
                 }
                 else QueueForecastRefresh(); // XP lands on every blow and action: redraw once, later

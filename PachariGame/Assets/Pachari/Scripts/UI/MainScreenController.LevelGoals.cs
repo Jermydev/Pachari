@@ -95,6 +95,7 @@ namespace Pachari.UI
             {
                 if (narrow) identity.Add(nextGoalButton); else heading.Insert(heading.IndexOf(equipmentToggle), nextGoalButton);
             }
+            else if (narrow) nextGoalButton.BringToFront(); // the rod and bait buttons are made anew: it stays below them
             nextGoalButton.EnableInClassList("next-goal--under", narrow);
             var next = currentSession.LevelGoals.NextFor(selected.Id);
             SetDisplay(nextGoalButton, next != null);
