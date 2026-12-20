@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: cooking.legendary
   gearPerks:
   - perk: 3
-    amount: 4
+    amount: 8
   chestLoot: []
   chestRolls: 1

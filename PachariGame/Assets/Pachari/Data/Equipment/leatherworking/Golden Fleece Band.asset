@@ -44,10 +44,10 @@ MonoBehaviour:
   gearSetId: leatherworking.legendary
   gearPerks:
   - perk: 11
-    amount: 12
+    amount: 25
   - perk: 6
-    amount: 50
+    amount: 75
   - perk: 3
-    amount: 6
+    amount: 12
   chestLoot: []
   chestRolls: 1

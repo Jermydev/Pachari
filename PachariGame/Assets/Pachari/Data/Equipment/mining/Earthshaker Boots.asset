@@ -45,5 +45,7 @@ MonoBehaviour:
   gearPerks:
   - perk: 17
     amount: 2
+  - perk: 3
+    amount: 10
   chestLoot: []
   chestRolls: 1

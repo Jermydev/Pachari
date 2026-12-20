@@ -50,7 +50,7 @@ namespace Pachari.Game
                         route.Open = session.Skills.GetLevel(session.CampStyle) >= TowerCatalog.MinimumLevel;
                         break;
                     case "Traveling merchant":
-                        (route.Text, route.Note) = ("The travelling merchant, now and then", $"{GearFinds.MerchantPrice(rarity):N0} gold");
+                        (route.Text, route.Note) = ("The traveling merchant, now and then", $"{GearFinds.MerchantPrice(rarity):N0} gold");
                         break;
                     default: // a skill whose work turns it up
                         if (database.Skills.FirstOrDefault(s => s != null && s.DisplayName == place) is not { } skill) { route.Note = detail; break; }

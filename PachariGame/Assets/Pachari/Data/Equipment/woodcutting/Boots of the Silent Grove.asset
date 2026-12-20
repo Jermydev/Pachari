@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: woodcutting.legendary
   gearPerks:
   - perk: 6
-    amount: 25
+    amount: 40
   chestLoot: []
   chestRolls: 1

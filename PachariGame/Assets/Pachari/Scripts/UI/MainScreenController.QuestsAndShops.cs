@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The travelling merchant, the quest journal and the shop.</summary>
+    /// <summary>The traveling merchant, the quest journal and the shop.</summary>
     public partial class MainScreenController
     {
         private void SummonMerchant()

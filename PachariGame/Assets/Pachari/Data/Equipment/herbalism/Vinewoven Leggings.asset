@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: herbalism.legendary
   gearPerks:
   - perk: 16
-    amount: 9
+    amount: 18
   chestLoot: []
   chestRolls: 1

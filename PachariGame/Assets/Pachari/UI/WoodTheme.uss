@@ -675,7 +675,8 @@
 /* Less height: the rows and then the pictures get smaller, so all skills stay in sight. */
 .skill-list--tight .skill-row { height: 45px; padding: 0 11px 0 5px; margin-bottom: 2px; }
 .skill-list--tight .group-title { font-size: 16px; margin: 2px 4px 1px 4px; }
-.skill-list--tighter .skill-row { height: 39px; padding: 0 11px 0 5px; margin-bottom: 1px; }
+.skill-list--tight .skill-row__percent { top: -7px; }
+.skill-list--tighter .skill-row { height: 43px; padding: 0 11px 0 5px; margin-bottom: 1px; }
 .skill-list--tighter .skill-row .badge--icon { width: 34px; height: 34px; }
 .skill-list--tighter .skill-row .badge__icon { width: 27px; height: 27px; }
 .skill-list--tighter .skill-row__name { font-size: 15px; }

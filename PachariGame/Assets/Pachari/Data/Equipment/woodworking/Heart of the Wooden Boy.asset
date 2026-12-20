@@ -44,10 +44,10 @@ MonoBehaviour:
   gearSetId: woodworking.legendary
   gearPerks:
   - perk: 6
-    amount: 60
+    amount: 90
   - perk: 11
-    amount: 8
+    amount: 16
   - perk: 3
-    amount: 6
+    amount: 12
   chestLoot: []
   chestRolls: 1

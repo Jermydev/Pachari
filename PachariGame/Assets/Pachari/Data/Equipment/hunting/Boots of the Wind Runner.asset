@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: hunting.legendary
   gearPerks:
   - perk: 9
-    amount: 10
+    amount: 20
   chestLoot: []
   chestRolls: 1

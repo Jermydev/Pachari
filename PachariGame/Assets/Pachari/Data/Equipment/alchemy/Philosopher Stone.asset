@@ -44,10 +44,10 @@ MonoBehaviour:
   gearSetId: alchemy.legendary
   gearPerks:
   - perk: 11
-    amount: 15
+    amount: 30
   - perk: 6
-    amount: 50
+    amount: 75
   - perk: 3
-    amount: 5
+    amount: 10
   chestLoot: []
   chestRolls: 1

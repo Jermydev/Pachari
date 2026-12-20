@@ -44,8 +44,8 @@ MonoBehaviour:
   gearSetId: farming.legendary
   gearPerks:
   - perk: 11
-    amount: 12
+    amount: 25
   - perk: 6
-    amount: 60
+    amount: 90
   chestLoot: []
   chestRolls: 1

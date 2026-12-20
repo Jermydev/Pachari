@@ -28,7 +28,7 @@
 .button.music-row__switch { width: 104px; margin: 0; padding: 2px 4px; font-size: 14px; }
 .music-announce { margin: 10px 0 0 0; flex-shrink: 0; }
 .song-line {
-    position: absolute; left: 24px; bottom: 22px; flex-direction: row; align-items: center; padding: 9px 18px 9px 14px;
+    position: absolute; left: 306px; bottom: 96px; flex-direction: row; align-items: center; padding: 9px 18px 9px 14px;
     opacity: 0; translate: 0 10px; transition-property: opacity, translate; transition-duration: 0.4s;
     background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled;
 }

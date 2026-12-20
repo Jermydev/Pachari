@@ -46,8 +46,8 @@ MonoBehaviour:
   - perk: 4
     amount: 4
   - perk: 11
-    amount: 10
+    amount: 20
   - perk: 6
-    amount: 50
+    amount: 75
   chestLoot: []
   chestRolls: 1

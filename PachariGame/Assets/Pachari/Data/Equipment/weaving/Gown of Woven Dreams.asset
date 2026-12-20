@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: weaving.legendary
   gearPerks:
   - perk: 3
-    amount: 9
+    amount: 18
   chestLoot: []
   chestRolls: 1

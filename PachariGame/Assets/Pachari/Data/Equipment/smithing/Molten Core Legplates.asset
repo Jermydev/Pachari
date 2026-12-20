@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: smithing.legendary
   gearPerks:
   - perk: 3
-    amount: 8
+    amount: 16
   chestLoot: []
   chestRolls: 1

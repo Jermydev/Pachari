@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: fishing.legendary
   gearPerks:
   - perk: 7
-    amount: 30
+    amount: 45
   chestLoot: []
   chestRolls: 1
