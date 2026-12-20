@@ -231,10 +231,10 @@ namespace Pachari.UI
                 var label = page.Query<Label>().Where(l => (l.text == name || orName != null && l.text == orName) && l.resolvedStyle.display != DisplayStyle.None && l.worldBound.width > 0).ToList()
                     .FirstOrDefault(l => l.GetFirstAncestorOfType<ScrollView>() != null);
                 if (label == null) return;
-                // Climb from the name to its card: the first thing that has others of its kind beside it.
+                // Climb from the name to its card: a recipe card, the first thing that has others of its kind beside it, or what lies in the list itself (its "parent" is the ScrollView).
                 VisualElement card = label;
                 var scroll = label.GetFirstAncestorOfType<ScrollView>();
-                while (card.parent != scroll.contentContainer && !card.parent.Children().Any(other => other != card && other.GetClasses().Any(c => !c.StartsWith("unity-") && card.ClassListContains(c))))
+                while (!card.ClassListContains("action-card") && card.parent != scroll && card.parent != scroll.contentContainer && !card.parent.Children().Any(other => other != card && other.GetClasses().Any(c => !c.StartsWith("unity-") && card.ClassListContains(c))))
                     card = card.parent;
                 scroll.ScrollTo(card);
                 card.AddToClassList("search-found");
