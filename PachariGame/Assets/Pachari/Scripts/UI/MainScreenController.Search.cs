@@ -259,6 +259,7 @@ namespace Pachari.UI
             while (combatPanel?.CloseTopWindow() == true) { }
             SetSoundPanelOpen(false);
             SetNotificationsOpen(false);
+            if (IsGoalsOpen) SetGoalsOpen(false);
             SetCompletionOpen(false);
             SetDebugSkillsOpen(false);
             SetMoreMenuOpen(false);
