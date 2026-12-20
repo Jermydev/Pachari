@@ -49,8 +49,9 @@ namespace Pachari.UI
                 button.EnableInClassList("stories__story--shown", story == chosen);
                 button.Add(Words(story.Name, "stories__name"));
                 bool fresh = story.Pages.Any(p => newPages.Contains(p.Id));
-                button.Add(Words(stories.IsWhole(story) ? $"Title: {story.Title}" : $"{stories.CountOf(story)} of {story.Pages.Count} pages" + (fresh ? ", new" : ""),
-                    fresh ? "stories__count stories__count--new" : "stories__count"));
+                var count = Words(stories.IsWhole(story) ? $"Title: {story.Title}" : $"{stories.CountOf(story)} of {story.Pages.Count} pages" + (fresh ? ", new" : ""), "stories__count");
+                count.EnableInClassList("stories__count--new", fresh);
+                button.Add(count);
                 list.Add(button);
             }
             list.Add(Words("Pages turn up while you work and fight. All five pages of a story give you a title.", "journal__small"));

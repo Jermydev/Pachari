@@ -129,3 +129,11 @@
 .town-rebuild { top: 56px; }
 .town-rebuild--left { top: 12px; }
 .town--window-left .town__header, .town--window-left .garrick-card { display: none; }
+
+/* ===== Welcome back ===== */
+/* Everything between the title and the two buttons is one list that scrolls, so nothing is pressed together or runs out of the window. */
+.welcome-panel .welcome__details { flex-grow: 0; flex-shrink: 1; min-height: 0; }
+.welcome-panel .welcome__times { flex-shrink: 0; }
+.welcome-panel .welcome__details > .unity-scroll-view__content-and-vertical-scroll-container { flex-shrink: 1; min-height: 0; }
+.welcome__note { margin-top: 5px; font-size: 16px; white-space: normal; }
+.welcome-rest { max-height: none; }

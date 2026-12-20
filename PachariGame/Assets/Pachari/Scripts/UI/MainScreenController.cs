@@ -1333,6 +1333,7 @@ namespace Pachari.UI
             StyleSkillScene(skill);
             BuildActionCards();
             PlaceBestXp();
+            RefreshNextGoal(); // at once, not with its next look a second later
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
