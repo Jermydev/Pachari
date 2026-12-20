@@ -194,7 +194,7 @@ namespace Pachari.UI
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
             if (SpeedNoteFor(anchor) is { } faster) { AddEquipmentTooltipStat("Faster", faster); MarkLastTooltipStatFullWidth(); }
             if (item.ActionSpeedBonusPercent > 0) AddEquipmentTooltipStat("Faster by", $"{item.ActionSpeedBonusPercent}%");
-            if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Yield", $"+{item.YieldBonusPercent}%");
+            if (item.YieldBonusPercent > 0) AddEquipmentTooltipStat("Items", $"+{item.YieldBonusPercent}%");
             if (item.ToolTier > 0) AddEquipmentTooltipStat("Tool tier", item.ToolTier.ToString());
             if (item.BiteSeconds > 0) AddEquipmentTooltipStat("Bite every", $"{item.BiteSeconds:0.#}s");
             if (item.IsBait) AddEquipmentTooltipStat("Bait", item.BaitEffectText);
@@ -739,7 +739,7 @@ namespace Pachari.UI
             var worn = new List<string>();
             if (xp > 0) worn.Add($"+{xp}% XP");
             if (speed > 0) worn.Add($"{speed}% faster");
-            if (yield > 0) worn.Add($"+{yield}% yield");
+            if (yield > 0) worn.Add($"{yield}% more items");
             equipmentBonuses.text = worn.Count == 0 ? $"Only for {selected.DisplayName}. Rings fit every skill." : $"Your gear gives  {string.Join("  ·  ", worn)}";
         }
 

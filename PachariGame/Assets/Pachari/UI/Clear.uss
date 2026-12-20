@@ -12,7 +12,7 @@
 /* Item pop-ups stand above that bar on every page. */
 .item-toast-stack--header { bottom: 92px; }
 .item-toast-stack { bottom: 92px; }
-.item-toast-stack--combat { bottom: 136px; }
+.item-toast-stack--combat { bottom: 144px; }
 
 /* ===== Cards of things not found yet ===== */
 .actions--wide .action-card--mystery > .action-card__mystery-level { margin: 2px 8px 8px 2px; font-size: 15px; color: rgb(226, 206, 170); }
@@ -84,3 +84,24 @@
 
 /* ===== Farming: a plot for later is one short line ===== */
 .farm-plot--locked { align-self: flex-start; min-height: 0; padding-bottom: 14px; }
+
+/* Gear slots in a fight: the second line is whole. */
+.combat-equipment-slots--compact .combat-equipment-slot, .combat-equipment-slots--compact .combat-equipment-spacer { height: 70px; }
+.combat-equipment-slots--compact .combat-equipment-slot__item { top: 46px; height: 18px; }
+.skill-mastery-modal__panel { height: auto; }
+
+/* The tower: few words, in a size that reads well, with air between the parts. */
+#tower-view .raid__copy { font-size: 17px; margin-top: 8px; }
+#tower-view .raid__caption { margin-top: 18px; }
+#tower-enter { padding: 10px 28px; font-size: 18px; }
+
+/* "Beaten!" stands over the enemy, clear of both faces. */
+.combat-scene__respawn { left: 50%; right: 2%; top: 22%; }
+.death-buttons { flex-direction: row; justify-content: flex-end; margin-top: 14px; }
+.death-buttons > .modal__button { margin: 0 0 0 10px; align-self: auto; }
+/* The recipe that is picked: the bright frame, without the glow of running work. */
+.actions .action-card--selected, .actions .action-card--selected:hover { background-image: url("../Art/UI/nav_button_selected.png"); -unity-slice-type: sliced; -unity-background-image-tint-color: rgb(226, 206, 180); }
+.actions .action-card--active, .actions .action-card--active:hover { -unity-background-image-tint-color: white; }
+/* Help, music, search, records and the other newer windows open with the same short rise as the rest. */
+.feel-in > .records-panel { translate: 0 10px; }
+.feel-in--go > .records-panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }

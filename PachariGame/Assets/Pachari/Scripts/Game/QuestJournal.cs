@@ -288,7 +288,7 @@ namespace Pachari.Game
             LastMessage = !quest.IsActFinal ? $"Rewards claimed for {quest.Title}."
                 : !string.IsNullOrEmpty(quest.ActEnding) ? quest.ActEnding
                 : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
-                : $"{quest.ActTitle} complete! Every seal is broken and every contract is filed. The frontier is yours.";
+                : $"{quest.ActTitle} complete! Every seal is broken and every quest is done. The frontier is yours.";
             Changed?.Invoke();
             return true;
         }

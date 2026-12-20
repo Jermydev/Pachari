@@ -2475,7 +2475,7 @@ MonoBehaviour:
   - id: hobgoblin_camp
     displayName: Hobgoblin Camp
     recommendedLevel: 8
-    description: Defeat Ghelbak, the Hob Chief to bank the Warband Chest.
+    description: Defeat Ghelbak, the Hob Chief to win the Warband Chest.
     waves:
     - enemy:
         id: goblin_scout
@@ -2594,7 +2594,7 @@ MonoBehaviour:
   - id: sunken_mine
     displayName: Sunken Mine
     recommendedLevel: 15
-    description: Defeat The Lantern Warden to bank the Geode Strongbox.
+    description: Defeat The Lantern Warden to win the Geode Strongbox.
     waves:
     - enemy:
         id: bandit_scout
@@ -2688,7 +2688,7 @@ MonoBehaviour:
   - id: ashen_sanctum
     displayName: Ashen Sanctum
     recommendedLevel: 30
-    description: Defeat Karn, King of Cinders to bank the Furnace Chest.
+    description: Defeat Karn, King of Cinders to win the Furnace Chest.
     waves:
     - enemy:
         id: ash_elemental
@@ -2786,7 +2786,7 @@ MonoBehaviour:
   - id: tidal_court
     displayName: Tidal Court
     recommendedLevel: 45
-    description: Defeat The Drowned Crown to bank the Coral Reliquary.
+    description: Defeat The Drowned Crown to win the Coral Reliquary.
     waves:
     - enemy:
         id: reef_marauder
@@ -2880,7 +2880,7 @@ MonoBehaviour:
   - id: spiritwood_hollow
     displayName: Spiritwood Hollow
     recommendedLevel: 60
-    description: Defeat The Hollow Hart to bank the Briar Chest.
+    description: Defeat The Hollow Hart to win the Briar Chest.
     waves:
     - enemy:
         id: thorn_treant
@@ -2974,7 +2974,7 @@ MonoBehaviour:
   - id: void_citadel
     displayName: Void Citadel
     recommendedLevel: 75
-    description: Defeat Veyra, Eclipse Queen to bank the Eclipse Coffer.
+    description: Defeat Veyra, Eclipse Queen to win the Eclipse Coffer.
     waves:
     - enemy:
         id: blackguard
@@ -3093,7 +3093,7 @@ MonoBehaviour:
   - id: starfall_raid
     displayName: Starfall Raid
     recommendedLevel: 90
-    description: Defeat The Astral Hydra to bank the Astral Treasury.
+    description: Defeat The Astral Hydra to win the Astral Treasury.
     waves:
     - enemy:
         id: night_drake
@@ -3187,7 +3187,7 @@ MonoBehaviour:
   - id: hollow_throne
     displayName: The Hollow Throne
     recommendedLevel: 95
-    description: Defeat The Hollow Sovereign to bank the Hollow Reliquary.
+    description: Defeat The Hollow Sovereign to win the Hollow Reliquary.
     waves:
     - enemy:
         id: star_sentinel

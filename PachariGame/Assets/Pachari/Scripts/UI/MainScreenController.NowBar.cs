@@ -17,6 +17,7 @@ namespace Pachari.UI
         private Label nowText;
         private Button nowGo;
         private float nowNextLook;
+        private bool nowWorkWaits;
         private string nowWork = "", nowWhy = "", nowGoTo = "";
 
         private void SetupNowBar()
@@ -70,6 +71,8 @@ namespace Pachari.UI
             if (nowText.text != text) nowText.text = text;
             SetDisplay(nowText, text.Length > 0);
             nowText.EnableInClassList("now-bar__text--idle", action == null && go.Length == 0 && combat?.IsActive != true);
+            bool waits = currentSession.Raids.IsFighting || currentSession.Tower.IsRunning;
+            if (waits != nowWorkWaits) { nowWorkWaits = waits; RefreshBottomBarVisibility(); }
             nowGoTo = go;
             SetDisplay(nowGo, go.Length > 0);
             if (go.Length > 0) nowGo.text = $"Go to {database.Get(go)?.DisplayName}";

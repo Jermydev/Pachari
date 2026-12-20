@@ -50,8 +50,12 @@ namespace Pachari.UI
                 deathShow.AddToClassList("button");
                 deathShow.AddToClassList("modal__button");
                 deathShow.AddToClassList("death-show");
-                close.parent.Insert(close.parent.IndexOf(close), deathAdvice);
-                close.parent.Add(deathShow);
+                // The screen can be set up again on the same root: the row of buttons is there then.
+                var buttons = close.parent.ClassListContains("death-buttons") ? close.parent : Div("death-buttons");
+                if (buttons.parent == null) close.parent.Add(buttons);
+                buttons.parent.Insert(buttons.parent.IndexOf(buttons), deathAdvice);
+                buttons.Add(deathShow);
+                buttons.Add(close);
             }
             root.schedule.Execute(RefreshNextStepNotes).Every(3000);
         }
@@ -90,7 +94,7 @@ namespace Pachari.UI
             SetDisplay(nextGearBox, shown);
             if (nextGearBox.parent.Q(className: "combat-panel-caption") is { } caption) SetDisplay(caption, !shown);
             if (!shown) return;
-            nextGearTitle.text = nextGear != null ? $"Next gear: {nextGear.Next.DisplayName}" : "No health potions left";
+            nextGearTitle.text = nextGear != null ? $"Better: {nextGear.Next.DisplayName}" : "No health potions left";
             nextGearText.text = nextGear != null ? nextGear.Text : "A potion in its slot is drunk when your health is low.";
             SetDisplay(nextGearButton, nextGear != null);
             if (nextGear != null) nextGearButton.text = ButtonFor(nextGear);

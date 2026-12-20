@@ -64,8 +64,8 @@ already has.
 | `ACH_ACT_2` | The Ironbound Frontier | Finish Act 2. | No |
 | `ACH_ACT_3` | The Five Seals | Finish Act 3. | Yes |
 | `ACH_ACT_4` | The Last Light | Finish Act 4. | Yes |
-| `ACH_QUESTS_10` | Contract Worker | File 10 contracts. | No |
-| `ACH_QUESTS_ALL` | Guild Legend | File every contract. | No |
+| `ACH_QUESTS_10` | Contract Worker | Finish 10 quests. | No |
+| `ACH_QUESTS_ALL` | Guild Legend | Finish every quest. | No |
 | `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty. | No |
 | `ACH_BOUNTY_30` | Reliable Hand | Finish 30 daily bounties. | No |
 | `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three bounties of a day. | No |

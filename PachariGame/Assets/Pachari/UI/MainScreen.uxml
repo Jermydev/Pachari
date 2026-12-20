@@ -33,7 +33,7 @@
                     <ui:Button name="header-statistics" text="Statistics" class="button header-new-button" />
                     <ui:Button name="header-skill-stats" text="Skill stats" class="button header-new-button" />
                     <ui:Button name="header-pachari" text="Pachari" class="button header-new-button" />
-                    <ui:Button name="header-more" tooltip="More: statistics, settings, profiles and notifications" class="button header-new-button header-picture-button" />
+                    <ui:Button name="header-more" tooltip="More: you, notifications, help, music, settings and profiles" class="button header-new-button header-picture-button" />
                     <ui:Button name="debug-button" text="Debug" tooltip="Item catalogue: every item in the game and its icon" class="button header__debug" />
                     <ui:Button name="debug-skills-button" text="Debug Skills" tooltip="Developer tools for the selected skill or building: XP, levels, merchant, skill surge, gold" class="button header__debug header__debug-skills" />
                     <ui:Button name="sound-button" text="Settings" tooltip="Audio, display, interface and language settings" class="button header__sound" />
@@ -113,7 +113,7 @@
                                 <ui:Image name="combat-stage-player-portrait" class="combat-scene__fighter" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                 <ui:Image name="combat-stage-enemy-portrait" class="combat-scene__enemy" scale-mode="ScaleToFit" picking-mode="Ignore" />
                                 <ui:Label name="combat-stage-location" text="" class="combat-scene__location" />
-                                <ui:Label name="combat-stage-respawn" text="DEFEATED · RETURNS IN 3s" class="combat-scene__respawn" style="display: none;" picking-mode="Ignore" />
+                                <ui:Label name="combat-stage-respawn" text="" class="combat-scene__respawn" style="display: none;" picking-mode="Ignore" />
                                 <ui:Label name="combat-stage-message" text="" class="combat-scene__message" />
                             </ui:VisualElement>
                             <ui:VisualElement class="combat-enemy-sheet">
@@ -147,7 +147,7 @@
                             <ui:Label name="detail-description" text="" class="detail__description" />
                         </ui:VisualElement>
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
-                        <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Earn permanent bonuses by reaching skill milestones" class="button skill-mastery-button" />
+                        <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Bonuses you keep for reaching levels 10, 20, 35, 55 and 75" class="button skill-mastery-button" />
                     </ui:VisualElement>
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />
@@ -452,7 +452,6 @@
                     <ui:Button name="skill-mastery-close" text="×" class="button skill-mastery-modal__close" />
                 </ui:VisualElement>
                 <ui:ScrollView name="skill-mastery-list" class="skill-mastery-modal__list" />
-                <ui:Label name="skill-mastery-status" text="Milestone bonuses are permanent once earned." class="skill-mastery-modal__status" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -569,9 +568,9 @@
 
         <ui:VisualElement name="death-modal" class="modal death-modal" style="display: none;">
             <ui:VisualElement class="modal__panel death-modal__panel">
-                <ui:Label name="death-title" text="You Died!" class="modal__title death-modal__title" />
-                <ui:Label name="death-description" text="You lost 0 Combat XP." class="modal__body" />
-                <ui:Button name="death-close" text="OK - Respawn" class="button button--primary modal__button" />
+                <ui:Label name="death-title" text="You fell in the fight" class="modal__title death-modal__title" />
+                <ui:Label name="death-description" text="" class="modal__body" />
+                <ui:Button name="death-close" text="Get up again" class="button button--primary modal__button" />
             </ui:VisualElement>
         </ui:VisualElement>
 

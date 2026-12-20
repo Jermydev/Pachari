@@ -201,14 +201,14 @@ namespace Pachari.Game
                 "spiritwood" => Need("tidal_court", 1, "Clear Tidal Court"),
                 "obsidian_citadel" => Need("moon_stag", 30, "Moonlit Stags"),
                 "voidreach" => Need("spiritwood_hollow", 1, "Clear Spiritwood Hollow"),
-                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Void Citadel map · 25% (clear {Record("void_citadel")}/4)",
+                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in Void Citadel: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
                 "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
                 "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
                 "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
                 "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
                 "void_citadel" => Need("blackguard", 35, "Blackguards"),
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
-                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Take the final Act 4 contract, The Hollow Throne",
+                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Accept the last quest of Act 4, The Hollow Throne",
                 _ => ""
             };
 
@@ -218,7 +218,7 @@ namespace Pachari.Game
                 // Existing profiles that completed this dungeon already earned access.
                 if (Record(id) > 0) return "";
                 if (Record(MapRecordId(id)) > 0) break;
-                string mapGate = $"Find the {map.DungeonName} map from {map.EnemyName} ({DungeonMapOdds})";
+                string mapGate = $"Find its map: {map.EnemyName} drops it ({DungeonMapOdds})";
                 return progressGate.Length == 0 ? mapGate : $"{progressGate} · {mapGate}";
             }
             return progressGate;
@@ -969,7 +969,7 @@ namespace Pachari.Game
             {
                 queuedRespawnEnemy = defeatedEnemy;
                 enemyRespawnRemaining = RespawnDelaySeconds;
-                LastMessage = $"Defeated {defeatedName} · {xp:N0} {ActiveSkillId} XP · +{gold} gold · returning in a moment.";
+                LastMessage = $"Defeated {defeatedName} · {xp:N0} {StyleName(ActiveSkillId)} XP · +{gold} gold";
             }
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
             RollEnemyDrops(defeatedEnemy);

@@ -74,7 +74,7 @@ namespace Pachari.Items
             GearPerk.Speed when skillId == "fishing" => $"fish bite {amount}% sooner",
             GearPerk.Speed when skillId is "combat" or "melee" or "ranged" or "magic" => $"attacks {amount}% faster",
             GearPerk.Speed => $"{amount}% faster",
-            GearPerk.Yield => $"+{amount}% yield",
+            GearPerk.Yield => $"{amount}% more items",
             GearPerk.Double when skillId == "farming" => $"{amount}% chance of a double harvest",
             GearPerk.Double when skillId == "fishing" => $"{amount}% chance to catch two",
             GearPerk.Double => $"{amount}% chance to get two",

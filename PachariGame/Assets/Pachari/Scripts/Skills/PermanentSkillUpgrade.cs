@@ -31,7 +31,7 @@ namespace Pachari.Skills
             YieldBonusPercent = yieldBonus;
         }
 
-        public string EffectSummary => $"+{XpBonusPercent}% XP · +{SpeedBonusPercent}% action speed · +{YieldBonusPercent}% yield";
+        public string EffectSummary => $"+{XpBonusPercent}% XP · {SpeedBonusPercent}% faster · {YieldBonusPercent}% more items";
 
         private static string Roman(int tier) => tier switch
         {

@@ -258,7 +258,12 @@ namespace Pachari.UI
             if (selectedCraftingRecipe == null && selectedCraftingRecipeIds.TryGetValue(selected.Id, out var recipeId))
                 selectedCraftingRecipe = recipes.FirstOrDefault(action => action.Id == recipeId && action.IsUnlocked(playerSkills));
             if (selectedCraftingRecipe == null)
-                selectedCraftingRecipe = recipes.FirstOrDefault(action => action.IsUnlocked(playerSkills)) ?? recipes[0];
+            {
+                // The first look goes to the best thing the player can make now, not to the first recipe of the game.
+                selectedCraftingRecipe = recipes.Where(action => action.Category == recipes[0].Category && action.IsUnlocked(playerSkills))
+                    .OrderByDescending(action => runner != null && runner.HasMaterials(action)).ThenByDescending(action => action.RequiredLevel).FirstOrDefault()
+                    ?? recipes.FirstOrDefault(action => action.IsUnlocked(playerSkills)) ?? recipes[0];
+            }
             selectedCraftingRecipeIds[selected.Id] = selectedCraftingRecipe.Id;
         }
 
@@ -555,7 +560,7 @@ namespace Pachari.UI
                     row.Add(gain);
                     if (inventory != null)
                     {
-                        var banked = new Label($"{inventory.Count(pair.Id):N0} in Bank");
+                        var banked = new Label($"{inventory.Count(pair.Id):N0} in bank");
                         banked.AddToClassList("resource-change-entry__bank");
                         row.Add(banked);
                     }
@@ -574,7 +579,8 @@ namespace Pachari.UI
         private void RefreshBottomBarVisibility()
         {
             // Phones skip the "last action" row: the item pop-ups already show what each action gave.
-            bool hasResourceChanges = !phoneLayout && resourceChangeItems != null && resourceChangeItems.childCount > 0 && runner?.Current != null;
+            bool hasResourceChanges = !phoneLayout && resourceChangeItems != null && resourceChangeItems.childCount > 0 && runner?.Current != null
+                && currentSession?.Raids.IsFighting != true && currentSession?.Tower.IsRunning != true; // the work waits while one of these goes on
             if (resourceChangeRow != null) SetDisplay(resourceChangeRow, hasResourceChanges);
             resourceChangeRow?.EnableInClassList("resource-change-bar__row--alone", !IsForecastShown);
             // On a computer the bar is always there and always as high, so the page never moves (NowBar).
@@ -584,6 +590,8 @@ namespace Pachari.UI
 
         private void ResetCraftingUi()
         {
+            skillScrolls.Clear();
+            scrolledSkillId = null;
             selectedCraftingRecipe = null;
             selectedCraftingRecipeIds.Clear();
             resourceChangeItems?.Clear();

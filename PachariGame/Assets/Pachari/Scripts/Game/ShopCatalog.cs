@@ -48,7 +48,7 @@ namespace Pachari.Game
                     if (item == null || !item.IsEquipment || string.IsNullOrEmpty(item.Id) || !item.Id.EndsWith("_kit", StringComparison.Ordinal)) continue;
                     if (skill.Group == SkillGroup.Combat && item.ArmourStyle == null) continue;
                     string category = skill.Group == SkillGroup.Combat ? ItemDefinition.ClassName(skill.Id) : skill.DisplayName;
-                    string detail = $"Needs {skill.DisplayName} level {item.RequiredSkillLevel}" + Bonus(item.SkillXpBonusPercent, "XP") + Bonus(item.ActionSpeedBonusPercent, "speed") + Bonus(item.YieldBonusPercent, "yield");
+                    string detail = $"Needs {skill.DisplayName} level {item.RequiredSkillLevel}" + Bonus(item.SkillXpBonusPercent, "XP") + Bonus(item.ActionSpeedBonusPercent, "speed") + Bonus(item.YieldBonusPercent, "items");
                     int price = (int)Math.Min(int.MaxValue, Math.Max(20L, (long)item.BaseValue * 3));
                     offers.Add(new ShopOffer(item, 1, price, category, detail, skill.Id));
                 }

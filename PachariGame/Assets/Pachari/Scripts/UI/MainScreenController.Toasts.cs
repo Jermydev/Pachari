@@ -36,7 +36,7 @@ namespace Pachari.UI
             {
                 existing.AmountGained += amount;
                 existing.Gain.text = $"+{existing.AmountGained:N0} {item.DisplayName}";
-                existing.BankCount.text = $"{newCount:N0} in Bank";
+                existing.BankCount.text = $"{newCount:N0} in bank";
                 existing.ExpiresAt = now + ItemToastLifetime;
                 existing.RemoveAt = 0f;
                 existing.Root.RemoveFromClassList("item-toast--leaving");
@@ -80,7 +80,7 @@ namespace Pachari.UI
             gain.pickingMode = PickingMode.Ignore;
             gain.AddToClassList("item-toast__gain");
             GearLook.MarkName(gain, item);
-            var bankCount = new Label($"{newCount:N0} in Bank");
+            var bankCount = new Label($"{newCount:N0} in bank");
             bankCount.pickingMode = PickingMode.Ignore;
             bankCount.AddToClassList("item-toast__bank-count");
             content.Add(gain);

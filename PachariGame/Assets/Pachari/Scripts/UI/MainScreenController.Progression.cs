@@ -12,7 +12,7 @@ namespace Pachari.UI
         private Button skillMasteryButton;
         private VisualElement skillMasteryModal, skillMasteryList;
         private Button skillMasteryClose, debugStartSkillEvent;
-        private Label skillMasteryTitle, skillMasterySummary, skillMasteryStatus;
+        private Label skillMasteryTitle, skillMasterySummary;
         private float skillEventUiTimer;
 
         private void SetupSkillExpansionUi(VisualElement root)
@@ -22,7 +22,6 @@ namespace Pachari.UI
             skillMasteryList = root.Q("skill-mastery-list");
             skillMasteryTitle = root.Q<Label>("skill-mastery-title");
             skillMasterySummary = root.Q<Label>("skill-mastery-summary");
-            skillMasteryStatus = root.Q<Label>("skill-mastery-status");
             skillMasteryClose = root.Q<Button>("skill-mastery-close");
             debugStartSkillEvent = root.Q<Button>("debug-start-skill-event");
             SetupEventFx();
@@ -143,15 +142,14 @@ namespace Pachari.UI
             foreach (var milestone in milestones)
                 if (currentSession.HasSkillMastery(milestone.Id)) earned++;
             skillMasteryTitle.text = $"{selected.DisplayName} Mastery";
-            skillMasterySummary.text = $"{earned} / {milestones.Count} milestones earned · bonuses unlock automatically.";
+            skillMasterySummary.text = $"{earned} of {milestones.Count} earned. They come by themselves as you level up, and you keep them.";
 
             if (milestones.Count == 0)
             {
-                skillMasteryList.Add(new Label("This skill has no mastery milestones configured."));
+                skillMasteryList.Add(new Label("This skill has no mastery."));
                 return;
             }
 
-            int level = playerSkills.GetLevel(selected.Id);
             foreach (var milestone in milestones)
             {
                 bool isEarned = currentSession.HasSkillMastery(milestone.Id);
@@ -165,17 +163,12 @@ namespace Pachari.UI
                 body.AddToClassList("skill-mastery-row__body");
                 var name = new Label(milestone.DisplayName);
                 name.AddToClassList("skill-mastery-row__name");
-                var details = new Label(isEarned
-                    ? $"Earned automatically at level {milestone.RequiredLevel}."
-                    : $"Reach level {milestone.RequiredLevel} to earn this automatically.");
-                details.AddToClassList("skill-mastery-row__details");
                 var effects = new Label(milestone.EffectSummary);
                 effects.AddToClassList("skill-mastery-row__effects");
                 body.Add(name);
-                body.Add(details);
                 body.Add(effects);
 
-                string stateText = isEarned ? "MASTERED" : $"LEVEL {level} / {milestone.RequiredLevel}";
+                string stateText = isEarned ? "EARNED" : $"At level {milestone.RequiredLevel}";
                 var state = new Label(stateText);
                 state.AddToClassList("skill-mastery-row__status");
                 row.Add(tier);

@@ -62,10 +62,10 @@ namespace Pachari.UI
             var columns = Add(gatePage, Box("raid__columns"));
             var left = Add(columns, Box("raid__column raid__column--boss"));
             Add(left, Text("raid__caption")).text = "HOW IT WORKS";
-            Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last, and a boss on every 10th. You climb until you fall or leave. " +
-                $"Your health carries over, with {TowerCatalog.RestHealing * 100:0}% back after every floor.";
-            Add(left, Text("raid__copy")).text = "You always see the next floor, so you can change your style in time. The floors change every Monday.";
-            Add(left, Text("raid__copy")).text = "Falling costs nothing. Every floor pays gold and XP at once. Your other work waits while you climb, and closing the game ends the climb.";
+            Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
+            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. Change your style when the next enemy is weak to another.";
+            Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
+            Add(left, Text("raid__copy")).text = "Your other work waits while you climb. Closing the game ends the climb.";
             Add(left, Text("raid__caption")).text = "REWARDS";
             left.Add(rewards);
             var middle = Add(columns, Box("raid__column raid__column--supplies"));
@@ -166,9 +166,9 @@ namespace Pachari.UI
         {
             int next = TowerCatalog.NextRewardAfter(tower.PaidFloor);
             int weekly = Math.Max(1, tower.WeekBest);
-            rewards.text = $"Floor {next} for the first time: {RewardText(TowerCatalog.FirstTimeReward(next))}. Every 5th floor has one.\n" +
+            rewards.text = $"Floor {next} for the first time: {RewardText(TowerCatalog.FirstTimeReward(next))}. Every 5th floor has such a reward.\n\n" +
                 (tower.WeekBest > 0 ? $"After this week: {RewardText(TowerCatalog.WeeklyReward(weekly))} for floor {weekly}. The higher you get, the more."
-                    : "Your best floor of every week pays a little too, on the Monday after.");
+                    : "On Monday your best floor of the week pays a little more, and the floors change.");
             var left = tower.UntilNextWeek;
             records.text = $"Best floor ever: {FloorText(tower.BestFloor)}\nBest floor this week: {FloorText(tower.WeekBest)}\n" +
                 $"The week ends in {(left.TotalDays >= 1 ? $"{(int)left.TotalDays} d {left.Hours} h" : $"{(int)left.TotalHours} h {left.Minutes} min")}";

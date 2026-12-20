@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
 using Pachari.Game;
@@ -40,13 +42,34 @@ namespace Pachari.UI
 
         private static Texture2D ItemImage(ItemDefinition item) => item != null ? item.Icon : null;
 
+        private readonly Dictionary<string, float> skillScrolls = new();
+        private string scrolledSkillId;
+
+        // Every skill page opens where it was left. The first time it opens on what runs there, or on the best the player has reached.
+        private void KeepScrollOf(SkillDefinition skill)
+        {
+            if (skillDetail is not ScrollView scroll) return;
+            if (scrolledSkillId != null) skillScrolls[scrolledSkillId] = scroll.scrollOffset.y;
+            scrolledSkillId = skill.Id;
+            scroll.scrollOffset = Vector2.zero;
+            scroll.schedule.Execute(() =>
+            {
+                if (selected != skill) return;
+                if (skillScrolls.TryGetValue(skill.Id, out float y)) { scroll.scrollOffset = new Vector2(0, y); return; }
+                if (skill.Id is "fishing" or "farming" || IsCombatSkill(skill.Id)) return;
+                var goal = runner?.Current?.Skill == skill ? runner.Current : IsCraftingSkill(skill) ? selectedCraftingRecipe
+                    : skill.Actions.Where(a => a != null && a.IsUnlocked(playerSkills) && cards.ContainsKey(a)).OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
+                if (goal != null && cards.TryGetValue(goal, out var card)) scroll.ScrollTo(card.Root);
+            }).StartingIn(30);
+        }
+
         private void StyleSkillScene(SkillDefinition skill)
         {
             if (skill.Id != "fishing") RemoveFishingHeaderWaters();
+            KeepScrollOf(skill);
             if (sceneClass != null) skillDetailHost.RemoveFromClassList(sceneClass);
             sceneClass = "scene-" + skill.Id;
             skillDetailHost.AddToClassList(sceneClass);
-            if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
             var title = actionsSection.Q<Label>(className: "section-title");
             if (title != null) title.text = skill.Id switch
             {

@@ -13,7 +13,7 @@ namespace Pachari.UI
         // What lives in the More menu, from often to seldom used. The last two are for developers.
         private static readonly string[] MoreMenuButtons =
         {
-            "header-statistics", "header-skill-stats", "notifications-button", "header-music", "sound-button", "profiles-button",
+            "header-statistics", "header-skill-stats", "notifications-button", "header-help", "header-music", "sound-button", "profiles-button",
             "debug-button", "debug-skills-button",
         };
 
@@ -24,6 +24,13 @@ namespace Pachari.UI
             headerSkillStats = root.Q<Button>("header-skill-stats");
             headerPachari = root.Q<Button>("header-pachari");
             if (headerMoreMenu == null || headerMoreButton == null) return;
+            if (root.Q("header-help") == null)
+            {
+                var help = new Button(ShowHelpTopics) { name = "header-help", text = "Help", tooltip = "Short cards about every part of the game" };
+                help.AddToClassList("button");
+                help.AddToClassList("header-new-button");
+                headerMoreMenu.Add(help);
+            }
             foreach (var id in MoreMenuButtons)
             {
                 var button = root.Q<Button>(id);

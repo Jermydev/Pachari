@@ -67,7 +67,7 @@ namespace Pachari.Editor
             };
             var waves = new[] { new DungeonWaveDefinition(sentinel, 3), new DungeonWaveDefinition(boss, 1) };
             var dungeon = new DungeonDefinition(DungeonId, "The Hollow Throne", 95,
-                "Defeat The Hollow Sovereign to bank the Hollow Reliquary.", waves, drops, chest);
+                "Defeat The Hollow Sovereign to win the Hollow Reliquary.", waves, drops, chest);
 
             db.EditorSetCombatContent(db.EditorCatalog.Where(i => i != null).Concat(new[] { charm, chest }).Distinct().ToList(), db.CombatAreas,
                 db.Dungeons.Where(d => d.Id != DungeonId).Append(dungeon).ToList(), db.CombatBackdrop, db.DungeonBackdrop);

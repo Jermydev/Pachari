@@ -377,7 +377,7 @@ namespace Pachari.UI
                     shownRespawn = respawn;
                     stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
                     if (defeated)
-                        stageRespawn.text = respawn >= 0 ? $"DEFEATED · RETURNS IN {respawn}s" : "DEFEATED · DUNGEON CLEARED";
+                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next one comes in {respawn}s" : "Beaten! The dungeon is cleared";
                 }
             }
             if (playerPoses != null && playerPortrait != null)
@@ -489,7 +489,7 @@ namespace Pachari.UI
                     var waveText = new VisualElement();
                     waveText.style.flexShrink = 1;
                     waveText.style.minWidth = 0;
-                    var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "ELITE" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
+                    var waveName = new Label($"{(wave?.Enemy?.IsBoss == true && waveIndex == dungeon.Waves.Count ? "BOSS" : $"WAVE {waveIndex}")}  ·  {wave?.Count ?? 0} × {wave?.Enemy?.DisplayName ?? "Unknown"}");
                     waveName.AddToClassList("dungeon-wave__name");
                     var waveInfo = new Label(wave?.Enemy == null ? "" : $"Lv {wave.Enemy.Level} · {wave.Enemy.MaximumHealth} HP · weak to {DamageLabel(wave.Enemy.Weakness)}");
                     waveInfo.AddToClassList("dungeon-wave__info");
@@ -502,7 +502,7 @@ namespace Pachari.UI
                 card.Add(waveList);
                 var chestPreview = new VisualElement();
                 chestPreview.AddToClassList("dungeon-preview");
-                var chestHeading = new Label($"{dungeon.Chest?.DisplayName ?? "Sealed chest"}  ·  ONE REWARD");
+                var chestHeading = new Label($"{dungeon.Chest?.DisplayName ?? "Sealed chest"}  ·  you get one of these");
                 chestHeading.AddToClassList("encounter-kicker");
                 chestPreview.Add(chestHeading);
                 foreach (var drop in dungeon.ChestDrops)
@@ -947,7 +947,7 @@ namespace Pachari.UI
             if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
-            if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
+            if (item.YieldBonusPercent > 0) parts.Add($"{item.YieldBonusPercent}% more items");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
             else if (MageWeapons.ShortText(item) is { Length: > 0 } hands) parts.Add(hands);
@@ -1062,7 +1062,7 @@ namespace Pachari.UI
                 bool unlocked = levelMet && combat.Gate(dungeon.Id).Length == 0;
                 var tab = dungeonTabs[i];
                 bool selected = i == selectedDungeon;
-                var gate = combat?.Gate(dungeon.Id) ?? "";
+                var gate = (combat?.Gate(dungeon.Id) ?? "").Replace(" · ", "\n"); // one thing to do on each line
                 string level = levelMet ? "" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
                 var status = unlocked ? $"<color=#9ed788>Level {dungeon.RecommendedLevel} and up</color>"
                     : $"<color=#ff9186>{level}{(level.Length > 0 && gate.Length > 0 ? "\n" : "")}{gate}</color>";
@@ -1073,7 +1073,7 @@ namespace Pachari.UI
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 if (i < dungeonLevelLabels.Count)
-                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}   {combat?.Gate(dungeon.Id)}";
+                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}\n{gate}";
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
         }
@@ -1116,8 +1116,8 @@ namespace Pachari.UI
         private void ShowDeathModal(long xpLost, string skillId)
         {
             if (deathDescription != null)
-                deathDescription.text = $"You lost {xpLost:N0} {StyleLabel(skillId)} XP. " +
-                    (combat.LastDeathItemId == null ? "Your gear survived." : $"Equipment lost: {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.");
+                deathDescription.text = $"{combat.CurrentEnemy?.DisplayName ?? "The enemy"} was too strong.\n" + (xpLost > 0 ? $"You lost {xpLost:N0} {CombatManager.StyleName(skillId)} XP" : "You lost no XP") +
+                    (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.");
             deathModal.style.display = DisplayStyle.Flex;
         }
     }

@@ -37,7 +37,7 @@ namespace Pachari.UI
             Add(parts, candidate.Barrier - worn.Barrier, "% barrier");
             Add(parts, candidate.XpPercent - worn.XpPercent, "% XP");
             Add(parts, candidate.SpeedPercent - worn.SpeedPercent, "% speed");
-            Add(parts, candidate.YieldPercent - worn.YieldPercent, "% yield");
+            Add(parts, candidate.YieldPercent - worn.YieldPercent, "% items");
             return parts.Count == 0 ? "No change" : string.Join(", ", parts);
         }
 
