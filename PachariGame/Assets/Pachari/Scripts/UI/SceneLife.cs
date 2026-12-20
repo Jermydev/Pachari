@@ -20,7 +20,7 @@ namespace Pachari.UI
         private const long StepMs = 50, LookMs = 500;
         /// <summary>Never more moving things than this in one picture.</summary>
         public const int Most = 64;
-        private const int GlowSides = 16, RippleDots = 10;
+        private const int GlowSides = 20, GlowRings = 4, RippleDots = 14, PuffDots = 7;
 
         private readonly IVisualElementScheduledItem step, look;
         private IReadOnlyList<LifeSpot> spots = Array.Empty<LifeSpot>();
@@ -125,19 +125,31 @@ namespace Pachari.UI
             float flicker = .8f + .12f * Mathf.Sin(t * 2.3f + seed) + .08f * Mathf.Sin(t * 7.1f + seed * 2.7f);
             var centre = new Vector2(whole.x + spot.Area.x * whole.width, whole.y + spot.Area.y * whole.height);
             float radius = spot.Area.width * whole.height * (.94f + .06f * flicker);
-            Color middle = spot.Colour, rim = spot.Colour;
-            middle.a = .2f * flicker;
-            rim.a = 0f;
-            var mesh = context.Allocate(GlowSides + 1, GlowSides * 3);
-            mesh.SetNextVertex(At(centre.x, centre.y, middle));
-            for (int i = 0; i < GlowSides; i++)
+            var colour = spot.Colour;
+            colour.a = .2f * flicker;
+            var mesh = context.Allocate(GlowSides * GlowRings + 1, GlowSides * 3 + GlowSides * (GlowRings - 1) * 6);
+            mesh.SetNextVertex(At(centre.x, centre.y, colour));
+            for (int ring = 1; ring <= GlowRings; ring++)
             {
-                float angle = i * 2f * Mathf.PI / GlowSides;
-                mesh.SetNextVertex(At(centre.x + Mathf.Cos(angle) * radius, centre.y + Mathf.Sin(angle) * radius, rim));
+                // Fades quickly at first and very slowly at the end: no edge can be seen, also on a black wall.
+                float far = ring / (float)GlowRings;
+                colour.a = .2f * flicker * (1f - far) * (1f - far) * (1f - far);
+                for (int i = 0; i < GlowSides; i++)
+                {
+                    float angle = i * 2f * Mathf.PI / GlowSides;
+                    mesh.SetNextVertex(At(centre.x + Mathf.Cos(angle) * radius * far, centre.y + Mathf.Sin(angle) * radius * far, colour));
+                }
             }
             for (int i = 0; i < GlowSides; i++)
             {
-                mesh.SetNextIndex(0); mesh.SetNextIndex((ushort)(i + 1)); mesh.SetNextIndex((ushort)((i + 1) % GlowSides + 1));
+                int next = (i + 1) % GlowSides;
+                mesh.SetNextIndex(0); mesh.SetNextIndex((ushort)(i + 1)); mesh.SetNextIndex((ushort)(next + 1));
+                for (int ring = 0; ring < GlowRings - 1; ring++)
+                {
+                    int inner = 1 + ring * GlowSides, outer = inner + GlowSides;
+                    mesh.SetNextIndex((ushort)(inner + i)); mesh.SetNextIndex((ushort)(outer + i)); mesh.SetNextIndex((ushort)(outer + next));
+                    mesh.SetNextIndex((ushort)(inner + i)); mesh.SetNextIndex((ushort)(outer + next)); mesh.SetNextIndex((ushort)(inner + next));
+                }
             }
         }
 
@@ -231,20 +243,25 @@ namespace Pachari.UI
                 }
                 case LifeKind.Steam:
                 {
-                    float size = cell * (3f + 6f * u);
-                    float sx = x + Mathf.Sin(t * .8f + seed) * cell * 3f * u, sy = area.yMax - u * area.height;
-                    Square(sx, sy, size, size, .10f * soft);
-                    Square(sx + size * .3f, sy - size * .35f, size * .7f, size * .7f, .08f * soft);
+                    // A puff of loose pixels that spreads while it rises and drifts to the right.
+                    float wide = cell * (1.5f + 6f * u);
+                    float sx = x + Mathf.Sin(t * .8f + seed) * cell * 2f * u + u * u * cell * 9f, sy = area.yMax - u * area.height;
+                    for (int k = 0; k < PuffDots; k++)
+                    {
+                        float angle = (k + Chance(seed, 6, k)) * 2f * Mathf.PI / PuffDots + u, far = wide * (.25f + .75f * Chance(seed, 7, k));
+                        float size = cell * (1.1f + 1.2f * Chance(seed, 8, k));
+                        Square(sx + Mathf.Cos(angle) * far, sy + Mathf.Sin(angle) * far * .7f, size, size, .13f * soft);
+                    }
                     break;
                 }
                 case LifeKind.Ripple:
                 {
                     // A flat ring that widens; seen from the side, so it is much wider than high.
-                    float wide = cell * (2f + 15f * u), alpha = .42f * (1f - u) * Mathf.Min(1f, u * 8f);
+                    float wide = cell * (2f + 13f * u), alpha = .32f * (1f - u) * Mathf.Min(1f, u * 8f), step = wide * 2f * Mathf.PI / RippleDots;
                     for (int k = 0; k < RippleDots; k++)
                     {
                         float angle = (k + .5f) * 2f * Mathf.PI / RippleDots;
-                        Square(x + Mathf.Cos(angle) * wide, y + Mathf.Sin(angle) * wide * .3f, cell * (1f + 1.6f * Mathf.Abs(Mathf.Sin(angle))), cell * .8f, alpha);
+                        Square(x + Mathf.Cos(angle) * wide, y + Mathf.Sin(angle) * wide * .3f, Mathf.Max(cell, step * Mathf.Abs(Mathf.Sin(angle))), cell * .8f, alpha);
                     }
                     break;
                 }

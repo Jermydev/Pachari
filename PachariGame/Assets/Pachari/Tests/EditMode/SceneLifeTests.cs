@@ -41,7 +41,7 @@ namespace Pachari.Tests
                 {
                     squares.Clear();
                     SceneLife.Fill(spots, whole, t, squares);
-                    Assert.Less(squares.Count, 160, picture);
+                    Assert.Less(squares.Count, 200, picture);
                     foreach (var (box, colour) in squares)
                     {
                         Assert.IsTrue(near.Overlaps(box), $"{picture}: {box}");
