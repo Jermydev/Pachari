@@ -158,3 +158,11 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 
 ## Added with the friends features
 - Friends (4), Assets/Pachari/Resources/Pachari/Friends: together, request_board, gift, big_moment
+
+## Added with the fighting features and the three new dungeons
+- Assets/Pachari/Art/Icons (14): item_buried_sun_chest, item_clockwork_cellar_chest, item_coilspring_bow, item_dunewind_bow, item_frostbound_crypt_chest, item_hunters_compass, item_mainspring_sabre, item_pendulum_staff, item_rime_crosier, item_sun_scepter, item_sunfang_khopesh, item_trophy_necklace, item_whitewind_bow, item_winterbite
+- Assets/Pachari/Resources/Pachari/Contracts (2): contract_mark, garrick_thorn
+- Assets/Pachari/Resources/Pachari/Dungeons (3): buried_sun, clockwork_cellar, frostbound_crypt
+- Assets/Pachari/Resources/Pachari/Frontier (15): clock_king, cuckoo_sentry, dune_viper, frozen_squire, glacier_golem, icebone_archer, jackal_lancer, linen_guardian, music_box_dancer, snow_shade, sun_queen, sun_scarab, tin_soldier, windup_mouse, winter_king
+- Assets/Pachari/Resources/Pachari/Outfits (1): monster_hunter_hat
+- Assets/Pachari/Resources/Pachari/Specials (18): aimed_shot, arrow_rain, banishing_light, deep_cut, dragon_piercer, falling_star, firebrand, flurry, giant_slayer, heavy_blow, mirror_ward, poison_arrow, second_wind, shield_wall, smoke_step, soul_sip, spark_storm, thin_the_herd
