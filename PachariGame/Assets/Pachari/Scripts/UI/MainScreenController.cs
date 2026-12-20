@@ -791,6 +791,7 @@ namespace Pachari.UI
         private void Unbind()
         {
             CloseRecords();
+            CloseRequests();
             ClosePachari();
             SetMoreMenuOpen(false);
             shownRelicLevel = 0;

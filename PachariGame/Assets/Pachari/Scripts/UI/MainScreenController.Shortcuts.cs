@@ -165,6 +165,7 @@ namespace Pachari.UI
             else if (IsMusicOpen) CloseMusic();
             else if (IsHelpOpen) CloseHelp();
             else if (IsItemInfoOpen) CloseItemInfo();
+            else if (IsRequestsOpen) CloseRequests();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();

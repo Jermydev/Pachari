@@ -141,6 +141,11 @@ namespace Pachari.Save
         public float randomEventNextIn, randomEventSecondsLeft;
         public string randomEventLast, randomEventId, randomEventAction;
         public int randomEventRoll;
+        // The camp request board: what this player asks for, gifts on their way to a friend who has not answered, and the gifts
+        // they took themselves (see CampRequests). All empty in older saves.
+        public System.Collections.Generic.List<Pachari.Game.CampRequest> campRequests = new();
+        public System.Collections.Generic.List<Pachari.Game.CampHeldGift> campHeldGifts = new();
+        public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

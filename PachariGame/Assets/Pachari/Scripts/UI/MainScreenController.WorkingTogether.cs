@@ -23,7 +23,8 @@ namespace Pachari.UI
             var picture = new Image { image = FriendPicture("together"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("together__picture");
             togetherLine.Add(picture);
-            togetherLine.Add(togetherText = Words("", "together__text")); // names come from other players: Words reads no tags
+            togetherLine.Add(togetherText = Words("", "together__text"));
+            togetherText.enableRichText = false; // names come from other players
             identity.Add(togetherLine);
             identity.schedule.Execute(RefreshWorkingTogether).Every(500); // another page or another task: a moment later it is right
             RefreshWorkingTogether();

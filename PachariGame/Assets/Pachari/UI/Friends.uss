@@ -10,3 +10,26 @@
 .camp-sign__together { flex-direction: row; align-items: center; margin: 3px 0 0 0; padding: 1px 8px 1px 4px; background-color: rgba(14, 6, 3, 0.86); border-width: 1px; border-color: rgb(120, 176, 96); border-radius: 3px; }
 .camp-sign__together-picture { width: 22px; height: 22px; margin-right: 5px; }
 .camp-sign__together-text { margin: 0; padding: 0; font-size: 14px; color: rgb(176, 232, 150); }
+
+/* ===== The camp request board ===== */
+.camp-requests { margin-top: 8px; }
+.camp-requests__picture { width: 44px; height: 44px; margin-right: 10px; }
+.camp-requests--open .camp-party__text { color: rgb(255, 214, 120); }
+.ask-friends { margin-top: 6px; white-space: normal; }
+.records-panel.requests-panel { width: 820px; max-width: 94%; height: 720px; max-height: 92%; padding: 18px 22px; }
+.requests__board { width: 44px; height: 44px; margin-right: 12px; flex-shrink: 0; }
+.requests__body { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.requests__about { margin: 6px 4px; padding: 0; font-size: 16px; white-space: normal; flex-shrink: 1; color: rgb(238, 226, 202); }
+.requests__about--no { color: rgb(255, 176, 120); }
+.requests__top { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.requests__row .records-name { font-size: 17px; }
+.requests__row .records-body { flex-shrink: 1; }
+.requests__row .records-note { font-size: 15px; white-space: normal; }
+.requests__button { flex-shrink: 0; margin: 0 0 0 8px; }
+.records-button.requests__ask { align-self: flex-start; margin: 6px 3px 2px 3px; padding: 8px 20px; font-size: 16px; }
+.requests__chosen { flex-shrink: 0; margin-top: 10px; }
+.requests__amount { flex-direction: row; align-items: center; flex-shrink: 0; margin: 12px 3px 6px 3px; }
+.records-search.requests__count { flex-grow: 0; width: 150px; margin: 0 4px 0 0; }
+.requests__count .unity-text-field__input { font-size: 22px; -unity-text-align: middle-center; }
+.records-button.requests__send { align-self: flex-start; margin: 10px 3px; padding: 10px 28px; font-size: 18px; flex-shrink: 0; }
+.requests__body > .records-search { flex-grow: 0; flex-shrink: 0; height: 36px; margin: 6px 4px; }

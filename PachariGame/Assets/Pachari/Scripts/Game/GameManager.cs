@@ -38,6 +38,9 @@ namespace Pachari.Game
         private FindSync finds;
         /// <summary>News of legendary finds for the camp.</summary>
         public FindSync Finds => finds;
+        private RequestSync requests;
+        /// <summary>The camp request board.</summary>
+        public RequestSync Requests => requests;
         private VersionSync versions;
         private GameSession campAppliedTo;
         private readonly FriendStatus friendStatus = new();
@@ -62,6 +65,8 @@ namespace Pachari.Game
             chat = new ChatSync(OnlineServices.Lobby);
             finds = new FindSync(OnlineServices.Lobby) { NameOfLegendary = id => database?.FindItem(id) is { GearRarity: Pachari.Items.GearRarity.Legendary } item ? item.DisplayName : null };
             finds.Found += chat.AddNews;
+            requests = new RequestSync(OnlineServices.Lobby) { IsMuted = chat.IsMuted };
+            requests.Thanked += chat.AddNews;
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             trade.IsMuted = chat.IsMuted;
@@ -86,6 +91,7 @@ namespace Pachari.Game
             trade?.Dispose();
             chat?.Dispose();
             finds?.Dispose();
+            requests?.Dispose();
             versions?.Dispose();
         }
 
@@ -101,6 +107,7 @@ namespace Pachari.Game
             trade.Bind(OnlineServices.Lobby);
             chat.Bind(OnlineServices.Lobby);
             finds.Bind(OnlineServices.Lobby);
+            requests.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
         }
 
@@ -137,6 +144,9 @@ namespace Pachari.Game
             trade.Tick(Time.unscaledDeltaTime);
             chat.Tick(Time.unscaledDeltaTime);
             finds.Tick(Time.unscaledDeltaTime);
+            if (Current != null) Current.Requests.SaveNow ??= TrySave;
+            requests.SetSession(Current, database);
+            requests.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
@@ -268,6 +278,7 @@ namespace Pachari.Game
         {
             trade?.SetSession(null, null);
             raidLink?.SetRaids(null);
+            requests?.SetSession(null, null);
         }
 
         private void Update()

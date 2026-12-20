@@ -27,6 +27,7 @@ namespace Pachari.Game
             new Page("quests", "Quests", "Page", "story missions contracts"),
             new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
             new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
+            new Page("requests", "Camp requests", "At your camp", "ask friends need materials give gift help board missing"),
             new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear"),
             new Page("library", "Item library", "In the town", "items where from used for"),
             new Page("looks", "Outfits and dyes", "In the shop", "looks clothes skins colors cosmetics"),

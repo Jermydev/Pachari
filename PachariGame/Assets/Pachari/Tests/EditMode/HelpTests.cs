@@ -20,7 +20,7 @@ namespace Pachari.Tests
         public void EveryHelpWindowIsShortAndHasItsPictures()
         {
             CollectionAssert.AllItemsAreUnique(HelpBook.Pages.Select(p => p.Id));
-            foreach (string id in new[] { "next", "gathering", "crafting", "farming", "combat", "gear", "dungeons", "raids", "party", "tower", "bank", "shop", "camp", "town", "trade", "quests" })
+            foreach (string id in new[] { "next", "gathering", "crafting", "farming", "combat", "gear", "dungeons", "raids", "party", "tower", "bank", "shop", "camp", "town", "trade", "quests", "requests" })
                 Assert.IsNotNull(HelpBook.Find(id), id);
             foreach (var page in HelpBook.Pages)
             {
@@ -39,6 +39,7 @@ namespace Pachari.Tests
                         else if (kind == "skill") Assert.IsNotNull(database.Get(id)?.Icon, picture);
                         else if (kind == "slot") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()), picture);
                         else if (kind == "look") Assert.IsTrue(Wardrobe.Items.Any(l => l.Id == id), picture);
+                        else if (kind == "friend") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Friends/" + id), picture);
                         else if (kind == "boss") Assert.IsTrue(RaidCatalog.Bosses.Any(b => b.Id == id), picture);
                         else Assert.AreEqual("nav", kind, picture);
                     }
