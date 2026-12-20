@@ -108,6 +108,10 @@ namespace Pachari.Game
             FromAchievement("pet_5", "Friend of Beasts", "Adventure", "item:goose_feather");
             FromAchievement("pet_all", "Pack Leader", "Adventure", "item:cow_leather");
 
+            foreach (var (story, picture) in new[] { ("fall_of_pachari", "starfall_core"), ("five_keepers", "sealkeepers_lantern"), ("old_road", "cow_leather_boots"), ("great_beasts", "mirejaw_shard"), ("forgotten_crowns", "crown_of_golden_wheat") })
+                if (Stories.FindStory(story) is { } tale)
+                    all.Add(new Title("story." + story, tale.Title, $"Find all {tale.Pages.Count} pages of the story {tale.Name}.", "Adventure", "item:" + picture, s => s.Stories.IsWhole(tale)));
+
             foreach (var set in ItemSetCatalog.Build(database))
             {
                 string id = set.Id;

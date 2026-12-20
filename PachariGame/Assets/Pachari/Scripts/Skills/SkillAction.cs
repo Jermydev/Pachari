@@ -98,8 +98,13 @@ namespace Pachari.Skills
         /// A one-off recipe: a relic (paid by dungeon currency, worth 20 to 50 normal crafts), the lone charm or a piece of special gear.
         /// Camp sharing never counts these, since nobody makes them again and again.
         /// </summary>
-        public bool IsOneOff => Category == "Relics" || Category == "Charms" || (id != null && id.Contains(".elite_")) ||
+        public bool IsOneOff => IsSecretGear || Category == "Relics" || Category == "Charms" || (id != null && id.Contains(".elite_")) ||
             MakesSpecialGear;
+        public const string SecretCategory = "Secret";
+        /// <summary>Has to be found before it can be used (see SecretRecipes).</summary>
+        public bool IsSecret => Category == SecretCategory;
+        /// <summary>A secret piece of gear is made once; secret meals are cooked again and again.</summary>
+        public bool IsSecretGear => IsSecret && item != null && item.IsEquipment;
         /// <summary>The recipe of an uncommon piece of gear: hours of materials for one piece.</summary>
         public bool MakesSpecialGear => item != null && item.GearRarity != GearRarity.None;
         public string DisplayName => PachariLocalization.Get($"action.{id}", displayName);
@@ -199,7 +204,7 @@ namespace Pachari.Skills
 
         private static readonly ChanceDrop[] NoChanceDrops = Array.Empty<ChanceDrop>();
         public IReadOnlyList<ChanceDrop> ChanceDrops => chanceDrops != null ? (IReadOnlyList<ChanceDrop>)chanceDrops : NoChanceDrops;
-        public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel;
+        public bool IsUnlocked(PlayerSkills skills) => skill != null && skills.GetLevel(skill.Id) >= requiredLevel && (!IsSecret || skills.KnowsRecipe(id));
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, SkillDefinition newSkill, int newRequiredLevel,

@@ -112,6 +112,7 @@ namespace Pachari.UI
                     if (pet != null) details.Add(WelcomeLine($"{pet.Name} the {pet.Kind} joined you", "welcome__xp"));
                 }
             }
+            foreach (string grew in report.PetsGrown) details.Add(WelcomeLine(grew, "welcome__xp"));
             if (report.BountiesFinished.Count > 0 || report.BountiesPaid > 0)
             {
                 details.Add(WelcomeLine("DAILY BOUNTIES", "welcome__heading"));

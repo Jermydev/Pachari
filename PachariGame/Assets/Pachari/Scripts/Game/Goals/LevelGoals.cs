@@ -19,21 +19,24 @@ namespace Pachari.Game
         public string TitleId { get; }
         /// <summary>The dye that comes with it (see LevelGoalCatalog.Dyes), or null.</summary>
         public string LookId { get; }
+        /// <summary>The secret recipe that comes with it (see SecretRecipes), or null.</summary>
+        public string RecipeId { get; }
         public string Id => SkillId + "." + Level;
 
         internal LevelGoal(string skillId, int level, GearPerk perk, int amount, string titleId = null, string lookId = null)
-        { SkillId = skillId; Level = level; Perk = perk; Amount = amount; TitleId = titleId; LookId = lookId; }
+        { SkillId = skillId; Level = level; Perk = perk; Amount = amount; TitleId = titleId; LookId = lookId; RecipeId = SecretRecipes.OfGoal(skillId, level)?.Id; }
 
         /// <summary>"+2% XP", without the name of the skill.</summary>
         public string BonusText => GearPerks.Sentence(Perk, Amount, SkillId);
 
-        /// <summary>Everything it gives: "Title Rock Breaker, 3% more items".</summary>
-        public string RewardText(TitleCatalog titles)
+        /// <summary>Everything it gives: "Title Rock Breaker, 3% more items". The name of its secret recipe is told only once it is <paramref name="reached"/>.</summary>
+        public string RewardText(TitleCatalog titles, SkillDatabase reached = null)
         {
             var parts = new List<string>();
             if (titles?.Find(TitleId) is { } title) parts.Add($"Title {title.Name}");
             if (Wardrobe.Find(LookId) is { } look) parts.Add($"Dye {look.Name}");
             parts.Add(parts.Count == 0 ? BonusText : GearPerks.Describe(Perk, Amount, SkillId));
+            if (RecipeId != null) parts.Add(reached?.FindAction(RecipeId)?.Item is { } item ? $"secret recipe {item.DisplayName}" : "a secret recipe");
             return string.Join(", ", parts);
         }
     }

@@ -55,6 +55,9 @@ namespace Pachari.Game
             if (session.Quests.GetActiveOrAvailable().FirstOrDefault(q => session.Quests.GetProgress(q.Id) == null && session.Quests.IsUnlocked(q)) is { } open)
                 Add("accept", "Take a new quest", $"\"{open.Title}\" is waiting on the Quest Board.", QuestLink(open));
 
+            if (session.Maps.HasMap)
+                Add("treasure", "Dig up a treasure", "Your map is whole. Read the riddle and find the place.", PageLink("journal.map"));
+
             if (session.Contracts is { IsOpen: true, Current: null })
                 Add("contract", "Take a contract", $"{Contracts.HunterName} in the town pays extra for monsters you can fight anyway.", PageLink("contracts"));
 

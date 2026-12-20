@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -167,6 +167,16 @@ namespace Pachari.Save
         public string contractLast = "";
         public System.Collections.Generic.List<string> contractGoods = new();
         public System.Collections.Generic.List<ContractEntry> contractJobs = new();
+        // Treasure maps (see TreasureMaps): pieces held, where the map on top leads, work seconds until the next piece, maps dug up.
+        public int mapPieces, mapsDug;
+        public string mapPlace = "";
+        public double mapNextPiece;
+        // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
+        public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
+        // Story pages found (see Stories).
+        public System.Collections.Generic.List<string> storyPages = new();
+        // Secret recipes found (see SecretRecipes).
+        public System.Collections.Generic.List<string> secretRecipes = new();
         // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.
         public System.Collections.Generic.List<string> levelGoals = new();
         public System.Collections.Generic.List<ItemCountEntry> masteryChoices = new();

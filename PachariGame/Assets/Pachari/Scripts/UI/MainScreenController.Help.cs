@@ -205,6 +205,8 @@ namespace Pachari.UI
                 "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
                 "look" => LookArt.Outfit(id),
                 "friend" => FriendPicture(id),
+                "journal" => JournalPicture(id),
+                "pet" => Resources.Load<Texture2D>("Pachari/Pets/" + id),
                 "special" => Resources.Load<Texture2D>("Pachari/Specials/" + id),
                 "boss" => RaidCatalog.Bosses.FirstOrDefault(b => b.Id == id) is { } boss ? RaidView.PictureOf(boss) : null,
                 "nav" => id switch

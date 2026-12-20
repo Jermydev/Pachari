@@ -86,6 +86,7 @@ namespace Pachari.Game
             WireLevelGoals();
             LowCards = new LowCards(this);
             Contracts = new Contracts(this, database, AddGold);
+            WireLate(database);
             Quests.Changed += OpenTheHollowThrone;
         }
 
@@ -131,6 +132,8 @@ namespace Pachari.Game
                 achievementsChecked = true;
                 Achievements.Check();
                 ItemSets.Check();
+                Stories.Check();
+                Secrets.Check();
                 Titles.Check();
                 OpenTheHollowThrone();
             }
@@ -161,7 +164,10 @@ namespace Pachari.Game
         {
             var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
             if (crop == null || rounds <= 0) return;
-            Companions.Work("farming", crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount));
+            double seconds = crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount);
+            Companions.Work("farming", seconds);
+            // Other work goes on at the same time and is counted already, so crops only count when nothing else runs.
+            if (Runner.Current == null && !Combat.IsActive) Companions.Grow(seconds);
         }
 
 
@@ -220,6 +226,7 @@ namespace Pachari.Game
             Maxed.Restore(data);
             Combat.Specials.Restore(data);
             Contracts.Restore(data);
+            RestoreLate(data);
             RestoreLevelGoals(data);
             LowCards.Restore(data);
             OpenTheHollowThrone();
@@ -242,6 +249,7 @@ namespace Pachari.Game
             Maxed.Save(data);
             Combat.Specials.Save(data);
             Contracts.Save(data);
+            SaveLate(data);
             SaveLevelGoals(data);
             LowCards.Save(data);
         }
@@ -267,6 +275,9 @@ namespace Pachari.Game
             session.Bounties.Finished += OnJob;
             session.GearFound += gear.Add;
             session.Contracts.Finished += OnContract;
+            session.Maps.PieceFound += OnMapPiece;
+            session.Companions.Grew += OnGrew;
+            session.Stories.Found += OnStoryPage;
             session.LevelGoals.Reached += OnGoal;
             open = OpenChoices();
         }
@@ -274,6 +285,14 @@ namespace Pachari.Game
         private readonly System.Collections.Generic.List<string> contracts = new();
         private void OnContract(Contract job) => contracts.Add(session.Contracts.LastMessage);
 
+        private int mapPieces;
+        private void OnMapPiece() => mapPieces++;
+
+        private readonly System.Collections.Generic.List<string> grown = new();
+        private void OnGrew(Companion pet, CompanionGrowth.Step step) => grown.Add(MainText.Grew(pet, step));
+
+        private readonly System.Collections.Generic.List<string> storyPages = new();
+        private void OnStoryPage(StoryPage page) => storyPages.Add(page.Id);
         private readonly System.Collections.Generic.List<string> goals = new();
         private readonly System.Collections.Generic.HashSet<MasteryChoice> open;
         private System.Collections.Generic.HashSet<MasteryChoice> OpenChoices() => new(MasteryChoiceCatalog.All.Where(session.Choices.IsOpen));
@@ -288,9 +307,15 @@ namespace Pachari.Game
             session.Bounties.Finished -= OnJob;
             session.GearFound -= gear.Add;
             session.Contracts.Finished -= OnContract;
+            session.Maps.PieceFound -= OnMapPiece;
+            session.Companions.Grew -= OnGrew;
+            session.Stories.Found -= OnStoryPage;
             session.LevelGoals.Reached -= OnGoal;
             if (report == null) return;
             report.ContractsFinished.AddRange(contracts);
+            report.MapPieces = mapPieces;
+            report.PetsGrown.AddRange(grown);
+            report.StoryPages.AddRange(storyPages);
             report.GoalsReached.AddRange(goals);
             report.ChoicesOpened.AddRange(OpenChoices().Where(c => !open.Contains(c)).Select(c => c.SkillId));
             foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));

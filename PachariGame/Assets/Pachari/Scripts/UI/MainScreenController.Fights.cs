@@ -37,6 +37,7 @@ namespace Pachari.UI
         private void SetupFights(VisualElement root)
         {
             SetupContracts(root);
+            SetupJournal(root);
             if (raidView != null) raidView.SpecialsWanted += () => ShowSpecials(currentSession?.Raids.Style, true);
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
@@ -45,6 +46,7 @@ namespace Pachari.UI
         {
             BindGolden(session);
             BindContracts(session);
+            BindJournal(session);
             if (combatPanel == null) return;
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;
@@ -54,6 +56,7 @@ namespace Pachari.UI
         {
             UnbindGolden();
             UnbindContracts();
+            UnbindJournal();
             CloseFightWindow();
         }
     }

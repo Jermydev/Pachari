@@ -164,6 +164,9 @@ namespace Pachari.Game
                         if (drop.item.IsChest) pending.Enqueue(drop.item);
                     }
             AddIfAny(extras, loot);
+            var secrets = new CatalogSection("Secret recipes");
+            foreach (var action in database.Skills.Where(s => s != null).SelectMany(s => s.SecretActions).Where(a => a?.Item != null)) { AddOnce(secrets, action.Item); known.Add(action.Item); }
+            AddIfAny(extras, secrets);
             foreach (var group in database.AllItems.Where(GearFinds.IsFound).OrderBy(i => i.DisplayName, StringComparer.Ordinal).GroupBy(i => i.GearRarity).OrderBy(g => g.Key))
             {
                 var pieces = new CatalogSection($"{GearPerks.RarityName(group.Key)} gear to find");
@@ -426,7 +429,7 @@ namespace Pachari.Game
                 {
                     foreach (var skill in database.Skills.Where(skill => skill != null))
                     {
-                        foreach (var action in skill.Actions.Where(action => action != null))
+                        foreach (var action in skill.Actions.Concat(skill.SecretActions).Where(action => action != null))
                         {
                             bool makes = action.Item == target
                                 || action.Byproducts.Any(drop => drop.item == target)

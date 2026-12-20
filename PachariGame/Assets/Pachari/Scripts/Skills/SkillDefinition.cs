@@ -17,6 +17,8 @@ namespace Pachari.Skills
         [SerializeField] private Texture2D icon;
         [SerializeField] private Texture2D backdrop;
         [SerializeField] private List<SkillAction> actions = new();
+        [Tooltip("Recipes no list shows until the player has found them (see SecretRecipes).")]
+        [SerializeField] private List<SkillAction> secretActions = new();
         [SerializeField] private List<ItemDefinition> equipmentItems = new();
         [SerializeField] private List<FarmingCropDefinition> crops = new();
 
@@ -27,6 +29,8 @@ namespace Pachari.Skills
         public Texture2D Icon => icon;
         public Texture2D Backdrop => backdrop;
         public IReadOnlyList<SkillAction> Actions => actions;
+        /// <summary>Hidden recipes, on purpose not part of <see cref="Actions"/>. The database finds them by id.</summary>
+        public IReadOnlyList<SkillAction> SecretActions => secretActions ?? (IReadOnlyList<SkillAction>)System.Array.Empty<SkillAction>();
         public IReadOnlyList<ItemDefinition> EquipmentItems => equipmentItems;
         public IReadOnlyList<FarmingCropDefinition> Crops => crops ?? (IReadOnlyList<FarmingCropDefinition>)System.Array.Empty<FarmingCropDefinition>();
 
@@ -36,6 +40,7 @@ namespace Pachari.Skills
         public void EditorSetIcon(Texture2D newIcon) => icon = newIcon;
         public void EditorSetBackdrop(Texture2D newBackdrop) => backdrop = newBackdrop;
         public void EditorSetActions(IEnumerable<SkillAction> newActions) => actions = new List<SkillAction>(newActions);
+        public void EditorSetSecretActions(IEnumerable<SkillAction> newActions) => secretActions = new List<SkillAction>(newActions);
         public void EditorSetEquipment(IEnumerable<ItemDefinition> newItems) => equipmentItems = new List<ItemDefinition>(newItems);
         public void EditorSetCrops(IEnumerable<FarmingCropDefinition> newCrops) => crops = new List<FarmingCropDefinition>(newCrops);
 #endif

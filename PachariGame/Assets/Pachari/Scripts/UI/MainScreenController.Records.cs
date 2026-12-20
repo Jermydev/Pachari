@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Pachari.Game;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -129,7 +130,7 @@ namespace Pachari.UI
                     RecordBrowser(controls, list, items, i => i.DisplayName, i => seen.Contains(i.Id), "Found", i =>
                     {
                         bool found = seen.Contains(i.Id);
-                        RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
+                        RecordRow(list, currentSession.Secrets.IsHidden(i) ? "Made with a secret recipe" : i.DisplayName, i.Rarity, found ? "Found" : "Not found yet", i.Icon, !found);
                         GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
@@ -188,8 +189,8 @@ namespace Pachari.UI
                     foreach (var pet in Pachari.Game.CompanionCatalog.All)
                     {
                         bool known = currentSession.Companions.Has(pet.Id);
-                        RecordRow(list, known ? $"{pet.Name} the {pet.Kind}" : "Not found yet", known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.",
-                            currentSession.Companions.ActiveId == pet.Id ? "With you now" : known ? "Found" : "", CompanionArt.Icon(pet), !known);
+                        RecordRow(list, known ? $"{pet.Name} the {currentSession.Companions.KindOf(pet)}" : "Not found yet", known ? $"{CompanionGrowth.StageName(currentSession.Companions.StageOf(pet.Id))}. {pet.Blurb}" : $"May join you while you train {SkillName(pet.SkillId)}.",
+                            currentSession.Companions.ActiveId == pet.Id ? "With you now" : known ? "Found" : "", CompanionArt.Icon(pet, currentSession.Companions.StageOf(pet.Id)), !known);
                         if (!known && list.contentContainer.Children().Last().Q<Image>() is { } picture) picture.tintColor = CompanionArt.SilhouetteTint;
                     }
                     break;

@@ -24,6 +24,9 @@ namespace Pachari.Game
         public string WorkSkill = "";
         public readonly List<string> Pets = new(), Achievements = new();
         public string ActivePet = "";
+        /// <summary>How far the companions have grown; a small one is not in it.</summary>
+        public readonly Dictionary<string, int> PetStages = new();
+        public int StageOf(string petId) => PetStages.TryGetValue(petId ?? "", out int stage) ? stage : CompanionGrowth.Small;
         /// <summary>What they do now: a kind and an id, see <see cref="DoingText"/>.</summary>
         public string Doing = "", DoingId = "";
 
@@ -40,6 +43,7 @@ namespace Pachari.Game
             string work = session.ActiveSkillId;
             if (!string.IsNullOrEmpty(work) && !IsFighting(work)) Gear(card.WorkSkill = work, card.WorkGear);
             card.Pets.AddRange(session.Companions.FoundIds);
+            foreach (string id in card.Pets) if (session.Companions.StageOf(id) is > CompanionGrowth.Small and var stage) card.PetStages[id] = stage;
             card.ActivePet = session.Companions.ActiveId ?? "";
             card.Achievements.AddRange(session.Achievements.Earned);
             (card.Doing, card.DoingId) = DoingOf(session, database);
@@ -92,7 +96,7 @@ namespace Pachari.Game
 
         public string Write() => string.Join("|", Edition, Profile, Name, Title.Replace("|", ""), Style, Look.Replace("|", ""),
             string.Join(",", Levels.Select(l => l.Key + ":" + l.Value)), Ids(FightGear), WorkSkill, Ids(WorkGear),
-            string.Join(",", Pets), ActivePet, string.Join(",", Achievements), Doing, DoingId);
+            string.Join(",", Pets.Select(p => PetStages.TryGetValue(p, out int stage) ? p + ":" + stage : p)), ActivePet, string.Join(",", Achievements), Doing, DoingId);
 
         private static string Ids(List<ItemDefinition> items) => string.Join(",", items.Select(i => i.Id));
 
@@ -111,7 +115,13 @@ namespace Pachari.Game
             }
             Gear(f[7], card.FightGear);
             if (database.Get(f[8]) != null) { card.WorkSkill = f[8]; Gear(f[9], card.WorkGear); }
-            card.Pets.AddRange(f[10].Split(',').Distinct().Where(id => CompanionCatalog.Find(id) != null));
+            foreach (string part in f[10].Split(','))
+            {
+                var pet = part.Split(':');
+                if (CompanionCatalog.Find(pet[0]) == null || card.Pets.Contains(pet[0])) continue;
+                card.Pets.Add(pet[0]);
+                if (pet.Length == 2 && int.TryParse(pet[1], out int stage) && stage is CompanionGrowth.Young or CompanionGrowth.Grown) card.PetStages[pet[0]] = stage;
+            }
             if (card.Pets.Contains(f[11])) card.ActivePet = f[11];
             card.Achievements.AddRange(f[12].Split(',').Distinct().Where(id => AchievementCatalog.Find(id) != null));
             bool known = f[13] switch

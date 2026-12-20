@@ -589,6 +589,7 @@ namespace Pachari.Tests
                 .Concat(Contracts.Goods.Where(g => g.ItemId.Length > 0).Select(g => database.FindItem(g.ItemId)))
                 .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
                 .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
+            found.UnionWith(SecretRecipes.All.Select(r => database.FindAction(r.Id)?.Item).Where(i => i != null)); // SecretRecipeTests checks that each of them can be found
             found.UnionWith(database.AllItems.Where(GearFinds.IsFound)); // GearTests checks that each of them has a place
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
             CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i)).Select(i => i.Id));

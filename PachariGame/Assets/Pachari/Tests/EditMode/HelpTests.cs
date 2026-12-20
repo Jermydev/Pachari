@@ -40,6 +40,8 @@ namespace Pachari.Tests
                         else if (kind == "slot") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()), picture);
                         else if (kind == "special") Assert.IsNotNull(SpecialAttacks.Find(id), picture);
                         else if (kind == "look") Assert.IsTrue(Wardrobe.Items.Any(l => l.Id == id), picture);
+                        else if (kind == "pet") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Pets/" + id), picture);
+                        else if (kind == "journal") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Journal/" + id), picture);
                         else if (kind == "friend") Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Friends/" + id), picture);
                         else if (kind == "boss") Assert.IsTrue(RaidCatalog.Bosses.Any(b => b.Id == id), picture);
                         else Assert.AreEqual("nav", kind, picture);
