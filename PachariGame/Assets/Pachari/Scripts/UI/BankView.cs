@@ -12,7 +12,7 @@ namespace Pachari.UI
     /// The bank panel: a grid with one slot per bank slot (filled slots show the item and count,
     /// the rest are empty), slot usage and total value, and details for the selected item.
     /// </summary>
-    public class BankView
+    public sealed partial class BankView
     {
         private readonly VisualElement root;
         private readonly VisualElement grid;
@@ -308,36 +308,14 @@ namespace Pachari.UI
             }
             // Only what is shown is ordered: the bank itself keeps the order items were gained.
             int matching = 0;
+            shown.Clear();
             foreach (var entry in BankListing.Arrange(entries, sortMode, searchText))
             {
-                var id = entry.Id;
-                var item = database?.FindItem(id);
-                var skill = SkillFor(id, item);
-                var view = slotViews[matching++];
-                var slot = view.Root;
-                view.ItemId = id;
-                slot.RemoveFromClassList("bank-slot--empty");
-                SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
-                slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
-                view.Name.text = entry.Name;
-                view.Count.text = ShortCount(entry.Count);
-                SetIcon(view.Icon, item != null ? ImageFor(item) : null);
-                SetShown(view.LockMark, inventory.IsLocked(id));
-                SetShown(view.SellMark, inventory.Marks.IsAutoSell(id));
+                slotViews[matching++].ItemId = entry.Id;
+                shown.Add(entry);
             }
-            for (int i = matching; i < slotViews.Count; i++)
-            {
-                var view = slotViews[i];
-                view.ItemId = null;
-                SetGroupClass(view.Root, null);
-                view.Root.AddToClassList("bank-slot--empty");
-                view.Root.RemoveFromClassList("bank-slot--selected");
-                view.Name.text = "";
-                view.Count.text = "";
-                SetIcon(view.Icon, null);
-                SetShown(view.LockMark, false);
-                SetShown(view.SellMark, false);
-            }
+            for (int i = matching; i < slotViews.Count; i++) slotViews[i].ItemId = null;
+            DrawSlots();
 
             slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
             if (emptyTab != null)
@@ -473,7 +451,7 @@ namespace Pachari.UI
                 SetIcon(itemIcon, null);
                 if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
                 sellPanel.style.display = DisplayStyle.None;
-                infoButton.style.display = lockButton.style.display = autoSellButton.style.display = DisplayStyle.None;
+                infoButton.style.display = lockButton.style.display = autoSellButton.style.display = pinButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
@@ -703,8 +681,8 @@ namespace Pachari.UI
         /// <summary>1,234 · 12.3K · 4.56M — keeps counts inside a small slot.</summary>
         public static string ShortCount(long n)
         {
-            if (n >= 1_000_000_000) return $"{n / 1_000_000_000d:0.##}B";
-            if (n >= 1_000_000) return $"{n / 1_000_000d:0.##}M";
+            if (n >= 999_995_000) return $"{n / 1_000_000_000d:0.##}B";
+            if (n >= 999_950) return $"{n / 1_000_000d:0.##}M";
             if (n >= 10_000) return $"{n / 1_000d:0.#}K";
             return n.ToString("N0");
         }

@@ -138,6 +138,7 @@ namespace Pachari.Tests
         {
             Assert.AreEqual("9,999", BankView.ShortCount(9_999));
             Assert.AreEqual("74.1K", BankView.ShortCount(74_057));
+            Assert.AreEqual("1M", BankView.ShortCount(999_980), "never 1000K");
             Assert.AreEqual("1.25M", BankView.ShortCount(1_250_000));
         }
     }

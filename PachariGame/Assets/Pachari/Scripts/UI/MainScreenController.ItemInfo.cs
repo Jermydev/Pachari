@@ -109,7 +109,7 @@ namespace Pachari.UI
             var row = new Button(() =>
             {
                 if (route.Item != null) ShowItemInfo(route.Item);
-                else if (route.Link != null) OpenFound(route.Link); // closes this window too
+                else if (route.Link != null) { CloseWelcome(); OpenFound(route.Link); } // closes this window too, and the welcome window under it
             });
             row.AddToClassList("records-row");
             row.AddToClassList("item-route");

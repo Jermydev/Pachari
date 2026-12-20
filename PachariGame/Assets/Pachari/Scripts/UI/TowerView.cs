@@ -152,6 +152,7 @@ namespace Pachari.UI
             if (tower?.Fighter == null) effects?.Watch(null);
             if (tower == null || !Visible) return;
             best.text = tower.BestFloor > 0 ? $"Best floor: {tower.BestFloor}" : "";
+            best.style.display = tower.BestFloor > 0 ? DisplayStyle.Flex : DisplayStyle.None; // no empty badge before the first climb
             bool climbing = tower.IsRunning, result = !climbing && tower.Result != null;
             Show(climbPage, climbing);
             Show(resultPage, result);

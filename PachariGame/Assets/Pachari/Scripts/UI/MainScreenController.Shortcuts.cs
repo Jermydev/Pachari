@@ -67,7 +67,9 @@ namespace Pachari.UI
             }
             if (e.keyCode == KeyCode.None) return;
             if (shortcutWaiting != null) { TakeShortcutKey(e); return; }
-            if (e.altKey || e.commandKey || IsShortcutBlocked()) return;
+            // Help and the item window can lie on top of a window that waits for an answer: Escape closes them first.
+            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen);
+            if (e.altKey || e.commandKey || IsShortcutBlocked() && !closesTop) return;
 
             var focused = shortcutKeys.focusController?.focusedElement as VisualElement;
             bool typing = IsTyping(focused);

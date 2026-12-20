@@ -138,3 +138,8 @@
 .welcome-rest { max-height: 300px; margin-top: 6px; padding-right: 8px; }
 .welcome-buttons { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
 .welcome-buttons .button { margin: 0 0 0 10px; min-width: 130px; }
+.party-header__side > .help-mark { position: absolute; right: 100%; top: 12px; margin: 0 10px 0 0; } /* beside the two lines, not under them: the boss cards start there */
+/* A long list of reasons (XP boost) takes a second line instead of running out of the tooltip. */
+.equipment-tooltip__stat > .equipment-tooltip__stat-value { flex-shrink: 1; white-space: normal; }
+.equipment-tooltip__stat > .equipment-tooltip__stat-name { flex-shrink: 0; }
+.equipment-tooltip__stat--drop > .equipment-tooltip__stat-name { flex-shrink: 1; }
