@@ -186,6 +186,7 @@ namespace Pachari.UI
         {
             if (partyPopup == null) return;
             bool wanted = call != null && partyCalls.IsNew;
+            DeskParty(wanted ? call : null);
             bool watchesFight = selected != null && IsCombatSkill(selected.Id) && currentSession?.Combat.IsActive == true;
             if (!wanted) partyNoticeBoss = null;
             else if (watchesFight && partyNoticeBoss != call.Boss.Id)

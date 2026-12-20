@@ -251,6 +251,7 @@ namespace Pachari.UI
             CloseStopAfter();
             CloseBankTabWindow();
             CloseSoldLately();
+            CloseClockIcon();
             if (bonusModal != null) SetDisplay(bonusModal, false);
             CloseGearSets();
             CloseShortcuts();

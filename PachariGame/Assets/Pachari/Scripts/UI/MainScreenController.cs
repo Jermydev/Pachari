@@ -362,6 +362,7 @@ namespace Pachari.UI
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
+            SetupDesk();
             musicButton = root.Q<Button>("music-button");
             musicVolume = root.Q<Slider>("music-volume");
             sfxButton = root.Q<Button>("sfx-button");
@@ -526,6 +527,7 @@ namespace Pachari.UI
             TickHelp();
             TickSmallWindow();
             TickNowBar();
+            TickDesk();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
@@ -749,6 +751,7 @@ namespace Pachari.UI
             farming.Changed += OnFarmingChanged;
             BindCues(session);
             BindStopAfter(session);
+            BindDesk(session);
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
             runner.ResourcesChanged += OnActionResourcesChanged;
@@ -813,6 +816,7 @@ namespace Pachari.UI
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
             UnbindCues();
             UnbindStopAfter();
+            UnbindDesk();
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)

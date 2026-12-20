@@ -109,6 +109,7 @@ namespace Pachari.UI
         {
             nowWhy = why;
             ShowNotice(why);
+            DeskSay(Desk.DeskNews.WorkStopped, why);
         }
     }
 }

@@ -219,6 +219,7 @@ namespace Pachari.UI
             nowWhy = done;
             notifications.AddMessage($"Goal reached: {done}. The work stopped.", DateTime.Now);
             ShowGoalDone(goal, done);
+            DeskSay(Desk.DeskNews.WorkStopped, $"{done}.", title: "Goal reached");
         }
 
         private void CloseGoalDone()

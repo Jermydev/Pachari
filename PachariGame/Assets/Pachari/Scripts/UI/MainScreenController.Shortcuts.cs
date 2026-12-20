@@ -169,6 +169,7 @@ namespace Pachari.UI
             else if (IsStopAfterOpen) CloseStopAfter();
             else if (IsBankTabWindowOpen) CloseBankTabWindow();
             else if (IsSoldLatelyOpen) CloseSoldLately();
+            else if (IsClockIconOpen) CloseClockIcon();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsRecordsOpen) CloseRecords();
