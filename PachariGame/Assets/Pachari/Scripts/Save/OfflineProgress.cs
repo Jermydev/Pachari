@@ -106,6 +106,8 @@ namespace Pachari.Save
         public readonly List<string> ContractsFinished = new();
         /// <summary>What to say about companions that grew.</summary>
         public readonly List<string> PetsGrown = new();
+        /// <summary>Ids of the story pages that turned up.</summary>
+        public readonly List<string> StoryPages = new();
         /// <summary>Pieces of treasure maps that turned up.</summary>
         public int MapPieces;
         public readonly List<string> BountiesFinished = new();

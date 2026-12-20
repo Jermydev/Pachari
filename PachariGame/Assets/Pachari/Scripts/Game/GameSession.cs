@@ -251,6 +251,7 @@ namespace Pachari.Game
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);
+            session.CatchUpLate();
             session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();

@@ -251,6 +251,20 @@ def goal(r, take):
     return mix(1.3, (0, wood(r, 210, 1.8), 0.5), (0.12, harp(67 + k, 0.4), 0.75), (0.25, harp(72 + k, 0.6), 0.9), (0.25, harp(60 + k, 0.6), 0.5), (0.25, mallet(79 + k, 0.5, 0.15), 0.4))
 
 
+def page(r, take):
+    """An old piece of paper is picked up and unfolded, and something about it glows a little."""
+    k = key(take)
+    return mix(1.15, (0, paper(r, 0.16), 0.5), (0.15, paper(r, 0.2, False), 0.45), (0.24, harp(67 + k, 0.5), 0.6), (0.36, harp(74 + k, 0.6), 0.7), (0.36, glow(74 + k, 0.7, 0.24), 0.3))
+
+
+def dig(r, take):
+    """A spade goes into the soil twice; the earth falls beside the hole."""
+    def spade(size):
+        soil = peak1(fx.swept(0.16, lambda u: 1300 - 700 * u, 0.9, r) * env(0.16, 0.01, 0.05))
+        return mix(0.34, (0, thud(r, 140, 0.16), 0.7 * size), (0, soil, 0.5 * size), (0.15, cloth(r, 0.17, 250, 1500), 0.3 * size))
+    return mix(0.85, (0, spade(1.0), 1.0), (0.36 + r.uniform(0, 0.03), spade(0.85), 0.9))
+
+
 # --- clicks: shorter and softer, because they are heard all day ------------------------------
 
 def hover(r, take):
@@ -320,6 +334,7 @@ CUES = {
     "cue_tradedone": (tradedone, 3, -3, 0.12), "cue_claim": (claim, 3, -4, 0.12), "cue_fall": (fall, 3, -2, 0.14),
     "cue_special": (special, 4, -5, 0.08), "cue_bossmove": (bossmove, 3, -3, 0.12), "cue_golden": (golden, 3, -3, 0.16),
     "cue_friend": (friend, 3, -3, 0.16), "cue_gift": (gift, 3, -4, 0.12), "cue_tradeasked": (tradeasked, 3, -4, 0.12), "cue_goal": (goal, 3, -3, 0.14),
+    "cue_page": (page, 3, -4, 0.12), "cue_dig": (dig, 3, -4, 0.04),
     "cue_coins": (coins, 4, -6, 0.05), "cue_buy": (buy, 4, -6, 0.05), "cue_donate": (donate, 3, -4, 0.06), "cue_harvest": (harvest, 4, -5, 0.04),
     "cue_hit": (hit, 4, -5, 0.03), "cue_block": (block, 4, -5, 0.05), "cue_error": (error, 3, -7, 0.03),
     "cue_equip": (equip, 3, -8, 0.03), "cue_unequip": (unequip, 3, -9, 0.03), "cue_eat": (eat, 4, -8, 0.02),

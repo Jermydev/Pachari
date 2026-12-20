@@ -9,6 +9,7 @@ namespace Pachari.Game
     public partial class GameSession
     {
         public TreasureMaps Maps { get; private set; }
+        public Stories Stories { get; private set; }
 
         /// <summary>
         /// Real time worked, whatever the work: the skill, the place (an area, a dungeon or an action) and the seconds. It is
@@ -31,19 +32,33 @@ namespace Pachari.Game
             Maps = new TreasureMaps(this, database, AddGold);
             Worked += (skillId, _, seconds) => Maps.Work(skillId, seconds);
             Worked += (_, _, seconds) => Companions.Grow(seconds);
+
+            Stories = new Stories(this);
+            Worked += (skillId, placeId, seconds) => Stories.Work(skillId, placeId, seconds);
+            Combat.DungeonCleared += Stories.DungeonCleared;
+            Raids.Won += boss => Stories.BossBeaten(boss.Id);
         }
 
         /// <summary>What else lies in a treasure chest, in words, or empty.</summary>
-        internal string TreasureExtra() => "";
+        internal string TreasureExtra() => Stories.FromTreasure() is { } page ? $"An old page lay in the chest, too: {page.Story.Name}." : "";
 
         private void RestoreLate(SaveData data)
         {
             Maps.Restore(data);
+            Stories.Restore(data);
+        }
+
+        /// <summary>What an older profile has earned already, all at once and in one quiet line. Needs the raids and the tower.</summary>
+        private void CatchUpLate()
+        {
+            int pages = Stories.CatchUp();
+            if (pages > 0) LoadNotes.Add(pages == 1 ? "An old story page was in your bag. Read it in your journal, under Quests." : $"{pages} old story pages were in your bag. Read them in your journal, under Quests.");
         }
 
         private void SaveLate(SaveData data)
         {
             Maps.Save(data);
+            Stories.Save(data);
         }
     }
 }

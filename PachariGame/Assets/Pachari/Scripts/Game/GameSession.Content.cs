@@ -130,6 +130,7 @@ namespace Pachari.Game
                 achievementsChecked = true;
                 Achievements.Check();
                 ItemSets.Check();
+                Stories.Check();
                 Titles.Check();
                 OpenTheHollowThrone();
             }
@@ -269,6 +270,7 @@ namespace Pachari.Game
             session.Contracts.Finished += OnContract;
             session.Maps.PieceFound += OnMapPiece;
             session.Companions.Grew += OnGrew;
+            session.Stories.Found += OnStoryPage;
         }
 
         private readonly System.Collections.Generic.List<string> contracts = new();
@@ -279,6 +281,9 @@ namespace Pachari.Game
 
         private readonly System.Collections.Generic.List<string> grown = new();
         private void OnGrew(Companion pet, CompanionGrowth.Step step) => grown.Add(MainText.Grew(pet, step));
+
+        private readonly System.Collections.Generic.List<string> storyPages = new();
+        private void OnStoryPage(StoryPage page) => storyPages.Add(page.Id);
 
         private void OnPet(Companion pet) => pets.Add(pet.Id);
         private void OnJob(Bounty bounty) => jobs.Add(BountyCalendar.Describe(bounty));
@@ -291,10 +296,12 @@ namespace Pachari.Game
             session.Contracts.Finished -= OnContract;
             session.Maps.PieceFound -= OnMapPiece;
             session.Companions.Grew -= OnGrew;
+            session.Stories.Found -= OnStoryPage;
             if (report == null) return;
             report.ContractsFinished.AddRange(contracts);
             report.MapPieces = mapPieces;
             report.PetsGrown.AddRange(grown);
+            report.StoryPages.AddRange(storyPages);
             foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));
             report.PetsFound.AddRange(pets);
             report.BountiesFinished.AddRange(jobs);

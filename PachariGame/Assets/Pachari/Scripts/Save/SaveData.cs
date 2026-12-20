@@ -173,6 +173,8 @@ namespace Pachari.Save
         public double mapNextPiece;
         // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
+        // Story pages found (see Stories).
+        public System.Collections.Generic.List<string> storyPages = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

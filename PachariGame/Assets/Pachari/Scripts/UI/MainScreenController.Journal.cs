@@ -8,10 +8,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The traveler's journal: one window with a tab for the treasure map, the stories and the secret recipes.</summary>
+    /// <summary>The traveler's journal: one window with a tab for the treasure map and one for the stories.</summary>
     public partial class MainScreenController
     {
-        private enum JournalTab { Map, Stories, Recipes }
+        private enum JournalTab { Map, Stories }
 
         private JournalTab journalTab = JournalTab.Map;
         private VisualElement journalBody;
@@ -20,6 +20,7 @@ namespace Pachari.UI
         private string journalNote = "";
         private Treasure journalFind;
 
+        private static string TabButton(JournalTab tab) => "journal-" + tab.ToString().ToLowerInvariant();
         private bool IsJournalOpen => IsFightWindowOpen && journalBody?.panel != null;
 
         internal static Texture2D JournalPicture(string name) => Resources.Load<Texture2D>("Pachari/Journal/" + name);
@@ -37,6 +38,8 @@ namespace Pachari.UI
             journalNote = "";
             session.Maps.PieceFound += OnMapPiece;
             session.Maps.Changed += OnJournalChanged;
+            session.Stories.Found += OnStoryPage;
+            newPages.Clear();
             RefreshJournalButton();
         }
 
@@ -45,6 +48,7 @@ namespace Pachari.UI
             if (journalSession == null) return;
             journalSession.Maps.PieceFound -= OnMapPiece;
             journalSession.Maps.Changed -= OnJournalChanged;
+            journalSession.Stories.Found -= OnStoryPage;
             journalSession = null;
         }
 
@@ -59,7 +63,7 @@ namespace Pachari.UI
             if (journalButton == null || currentSession == null) return;
             bool waiting = currentSession.Maps.HasMap;
             journalButton.EnableInClassList("quest-tab--waiting", waiting);
-            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps, stories and secret recipes";
+            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps and stories";
         }
 
         private void OnMapPiece()
@@ -69,7 +73,7 @@ namespace Pachari.UI
             string text = have == 0 ? "The map is whole. Find out where to dig!" : $"You have {have} of {TreasureMaps.PiecesPerMap} pieces.";
             notifications.AddEvent(have == 0 ? "A treasure map is whole" : $"Found a map piece, {have} of {TreasureMaps.PiecesPerMap}", DateTime.Now);
             ShowContentToast(JournalPicture("map_piece"), "You found a map piece", text, () => ShowJournal(JournalTab.Map));
-            SoundEffects.PlayCue(Cue.RareDrop);
+            SoundEffects.PlayCue(Cue.Page);
             QueueWhatNext();
         }
 
@@ -94,15 +98,16 @@ namespace Pachari.UI
             void Tab(JournalTab tab, string text)
             {
                 var button = SmallButton(text, () => { journalTab = tab; journalFind = null; journalNote = ""; DrawJournal(); });
-                button.name = "journal-" + tab.ToString().ToLowerInvariant();
+                button.name = TabButton(tab);
                 button.EnableInClassList("records-selected", journalTab == tab);
                 tabs.Add(button);
             }
             Tab(JournalTab.Map, "Treasure map");
+            Tab(JournalTab.Stories, "Stories");
             journalBody.Add(tabs);
-            DrawTreasureTab();
+            if (journalTab == JournalTab.Stories) DrawStoriesTab(); else DrawTreasureTab();
             // A redraw must not take the place of a keyboard or controller player away.
-            if (!string.IsNullOrEmpty(focused)) (journalBody.Q<Button>(focused) is { enabledSelf: true } same ? same : journalBody.Q<Button>("journal-" + journalTab.ToString().ToLowerInvariant()))?.Focus();
+            if (!string.IsNullOrEmpty(focused)) (journalBody.Q<Button>(focused) is { enabledSelf: true } same ? same : journalBody.Q<Button>(TabButton(journalTab)))?.Focus();
         }
 
         // ---- Treasure map ----
@@ -182,7 +187,7 @@ namespace Pachari.UI
                     journalBody.Q<Button>("treasure-next")?.Focus();
                     break;
                 case DigResult.WrongPlace:
-                    SoundEffects.PlayCue(Cue.Block);
+                    SoundEffects.PlayCue(Cue.Dig);
                     break;
             }
         }
