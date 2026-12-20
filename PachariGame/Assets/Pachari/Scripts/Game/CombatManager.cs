@@ -273,7 +273,7 @@ namespace Pachari.Game
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
-                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100);
+                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
                 double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
 
@@ -424,9 +424,11 @@ namespace Pachari.Game
             playerAttackTimer += deltaSeconds;
             enemyAttackTimer += deltaSeconds;
             barrier.Recover(deltaSeconds);
+            Special.Wait(deltaSeconds);
+            Moves.Wait(deltaSeconds);
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
-            int playerBlows = 0, enemyBlows = 0;
+            int playerBlows = 0, enemyBlows = 0, bites = 0;
             while (IsActive && CurrentEnemy != null && enemyHealth > 0)
             {
                 float interval = PlayerAttackInterval;
@@ -434,30 +436,45 @@ namespace Pachari.Game
                 double enemyDue = enemyAttackTimer - CurrentEnemy.AttackInterval;
                 bool playerReady = playerDue >= 0 && playerBlows < 8;
                 bool enemyReady = enemyDue >= 0 && enemyBlows < 8;
-                if (!playerReady && !enemyReady) break;
+                double woundDue = Special.WoundDue;
+                double cloudDue = Moves.CloudDue;
+                if (!playerReady && !enemyReady && woundDue < 0 && cloudDue < 0) break;
+                if (cloudDue >= 0 && cloudDue >= woundDue && (!playerReady || cloudDue >= playerDue) && (!enemyReady || cloudDue >= enemyDue))
+                {
+                    // A boss's cloud hurts once a second.
+                    bites++;
+                    if (potionCooldown + cloudDue < 0) AutoDrinkPotions(-potionCooldown);
+                    SufferCloud();
+                    if (playerHealth <= 0) { Die(CurrentEnemy.DisplayName); return; }
+                    AutoDrinkPotions(cloudDue);
+                    continue;
+                }
+                if (woundDue >= 0 && (!playerReady || woundDue >= playerDue) && (!enemyReady || woundDue >= enemyDue))
+                {
+                    bites++;
+                    enemyHealth -= Special.Bite();
+                    if (enemyHealth > 0) continue;
+                    FinishEnemy((float)woundDue);
+                    break;
+                }
                 if (playerReady && (!enemyReady || playerDue >= enemyDue))
                 {
                     playerAttackTimer -= interval;
                     playerBlows++;
-                    enemyHealth -= PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
+                    int hit = PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
+                    enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
                     Hit?.Invoke(true);
                     ConsumeAmmo();
-                    if (enemyHealth <= 0)
-                    {
-                        // What is left of this step belongs to the wait for the next enemy. Away from the game a step is two
-                        // seconds: without this a fight there would be slower than the same fight played live.
-                        float left = Mathf.Min(deltaSeconds, (float)playerAttackTimer);
-                        OnEnemyDefeated();
-                        if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
-                        break;
-                    }
-                    continue;
+                    StrikeSpecials(interval, playerDue);
+                    if (enemyHealth > 0) continue;
+                    FinishEnemy((float)playerAttackTimer);
+                    break;
                 }
                 // A wait that ended before this blow: the potion comes first. Only steps longer than a frame notice it.
                 if (potionCooldown + enemyDue < 0) AutoDrinkPotions(-potionCooldown);
                 enemyBlows++;
                 enemyAttackTimer -= CurrentEnemy.AttackInterval;
-                bool avoided = TakeBlow();
+                bool avoided = TakeTurn(enemyDue);
                 skills.AddXp("defence", BoostXp(DefenceXpPerEnemyAttack, CombatXpBonusFor("defence", true)));
                 DefenceTrained?.Invoke();
                 if (avoided) continue;
@@ -471,7 +488,16 @@ namespace Pachari.Game
             // The cooldown may end while health is still low and no blow lands: drink then too.
             if (IsActive && playerHealth > 0 && potionCooldown <= 0) AutoDrinkPotions(-potionCooldown);
             // Health only moves when a blow lands: the panel is redrawn then, not every frame.
-            if (playerBlows + enemyBlows > 0) Changed?.Invoke();
+            if (playerBlows + enemyBlows + bites > 0) Changed?.Invoke();
+
+            // What is left of this step belongs to the wait for the next enemy. Away from the game a step is two seconds: without
+            // this a fight there would be slower than the same fight played live.
+            void FinishEnemy(float since)
+            {
+                float left = Mathf.Min(deltaSeconds, since);
+                OnEnemyDefeated();
+                if (queuedRespawnEnemy != null) enemyRespawnRemaining = Mathf.Max(.001f, enemyRespawnRemaining - left);
+            }
         }
 
         // ---- Fighting while the game is closed ----
@@ -614,7 +640,7 @@ namespace Pachari.Game
         /// wait between two potions has to be as long there as it is live.</param>
         private void AutoDrinkPotions(double secondsAgo)
         {
-            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > AutoPotionHealth) return;
+            if (potionCooldown + secondsAgo > 0 || playerHealth <= 0 || playerHealth > DrinkAt) return;
             if (DrinkOne()) potionCooldown -= System.Math.Max(0, secondsAgo);
         }
 
@@ -894,6 +920,8 @@ namespace Pachari.Game
             enemyAttackTimer = playerAttackTimer = 0;
             barrier.Fill(); // it takes the first damage of every fight
             lastStandUsed = false;
+            Special.NewEnemy();
+            Moves.Start(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }

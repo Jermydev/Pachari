@@ -85,7 +85,7 @@ namespace Pachari.Game
         public const int GiantMinimumLevel = 15;
 
         /// <summary>A raid is lost after this long.</summary>
-        public const float TimeLimitSeconds = 15f * 60f;
+        public const float TimeLimitSeconds = 14f * 60f; // 15 before the special attacks, which make every raid a tenth shorter
         /// <summary>The boss hits this much harder for every minute the fight lasts.</summary>
         public const double RagePerMinute = .03;
         /// <summary>How much a Hardened or Weary boss changes the damage it takes, and a Furious one the damage it does.</summary>
@@ -132,7 +132,7 @@ namespace Pachari.Game
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("bloodroot", 150)),
-            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 88000, 58, 15, 15, 4.5f,
+            new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),

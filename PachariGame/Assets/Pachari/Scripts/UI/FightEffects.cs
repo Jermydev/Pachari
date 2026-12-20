@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>What a number over a fighter is about; each has its own colour in Lively.uss.</summary>
-    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend, Dodged, Barrier }
+    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend, Dodged, Barrier, Special }
 
     /// <summary>
     /// The numbers that jump out of a fighter and fade, the small shake when a boss lands a blow and the short flash
@@ -93,7 +93,8 @@ namespace Pachari.UI
         }
 
         /// <summary>A number jumps out: of the enemy for the group's hits, of the player for everything else.</summary>
-        public void Say(FightNumber kind, long amount, int size = 0)
+        /// <param name="words">Said instead of the number alone.</param>
+        public void Say(FightNumber kind, long amount, int size = 0, string words = null)
         {
             if (!Wanted) return;
             int slot = next;
@@ -106,14 +107,14 @@ namespace Pachari.UI
             number.Kind = kind switch
             {
                 FightNumber.Hit => "fight-number--hit", FightNumber.Blow => "fight-number--blow", FightNumber.Blocked => "fight-number--blocked",
-                FightNumber.Heal => "fight-number--heal", FightNumber.Dodged => "fight-number--dodged", FightNumber.Barrier => "fight-number--barrier", _ => "fight-number--friend"
+                FightNumber.Heal => "fight-number--heal", FightNumber.Dodged => "fight-number--dodged", FightNumber.Barrier => "fight-number--barrier", FightNumber.Special => "fight-number--special", _ => "fight-number--friend"
             };
             number.Size = Sizes[Mathf.Clamp(size, 0, 2)];
             label.AddToClassList(number.Kind);
             if (number.Size.Length > 0) label.AddToClassList(number.Size);
-            label.text = TextOf(kind, amount);
+            label.text = words ?? TextOf(kind, amount);
             // Each slot has its own place, so numbers that come quickly after each other don't cover one another.
-            bool onFoe = kind == FightNumber.Hit || kind == FightNumber.Friend;
+            bool onFoe = kind is FightNumber.Hit or FightNumber.Friend or FightNumber.Special;
             label.style.left = Length.Percent((onFoe ? 62f : OwnSide) + slot * 7 % 5 * 4f);
             label.style.top = Length.Percent((onFoe ? 34f : 44f) + slot * 5 % 3 * 5f);
             label.style.display = DisplayStyle.Flex;
@@ -149,6 +150,23 @@ namespace Pachari.UI
             return Color.Lerp(usual, new Color(1f, .42f, .34f), part * part);
         }
 
+        private const long BetweenQuickHitsMs = 90;
+
+        /// <summary>A special attack went off: its name with its damage, and for the quick ones a number for every hit.</summary>
+        public void Special(SpecialAttack attack, long damage)
+        {
+            SoundEffects.PlayCue(Cue.Special);
+            if (!Wanted) return;
+            long each = damage / attack.Hits;
+            Say(FightNumber.Special, each, 1, damage <= 0 ? attack.Name : $"{attack.Name} {each:N0}");
+            for (int i = 1; i < attack.Hits; i++) layer.schedule.Execute(() => Say(FightNumber.Special, each)).StartingIn(i * BetweenQuickHitsMs);
+        }
+
+        /// <summary>The warning and the pictures of a boss's moves, where this fight shows them.</summary>
+        public BossMoveFx Moves;
+        /// <summary>The two special attacks beside the fight.</summary>
+        public SpecialBar Specials;
+
         // Raids, dungeons together and the tower ------------------------------------------------------
 
         /// <summary>Follows this fighter's blows; null when there is none.</summary>
@@ -158,12 +176,25 @@ namespace Pachari.UI
             if (watched != null) watched.Struck -= OnStruck;
             watched = fighter;
             if (watched != null) watched.Struck += OnStruck;
+            else Moves?.Stop();
+        }
+
+        /// <summary>What has to be drawn anew while this fighter fights.</summary>
+        public void ShowFighter(string style, int styleLevel)
+        {
+            if (watched == null) return;
+            Moves?.Warn();
+            Specials?.Show(watched.Special.Pair(style, styleLevel), watched.SpecialCharge);
         }
 
         private void OnStruck(RaidStrike strike, int amount)
         {
             if (!LivelyTouches.IsShown(layer)) return;
-            if (strike == RaidStrike.Hit)
+            if (strike == RaidStrike.Special) { Specials?.Flash(watched.LastSpecial); Special(watched.LastSpecial, amount); }
+            else if (strike == RaidStrike.Wound) Say(FightNumber.Special, amount);
+            else if (strike == RaidStrike.Move) Moves?.Land(watched.LastMove);
+            else if (strike == RaidStrike.Cloud) Blow(amount, watched.MaximumHealth, false);
+            else if (strike == RaidStrike.Hit)
             {
                 SoundEffects.PlayCue(Cue.Hit);
                 Say(FightNumber.Hit, amount, FoeIsWeak?.Invoke() == true ? 2 : Math.Max(1, SizeOf(amount, FoeHealth?.Invoke() ?? 0)));

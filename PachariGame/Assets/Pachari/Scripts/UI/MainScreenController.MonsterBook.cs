@@ -35,6 +35,12 @@ namespace Pachari.UI
             RecordRow(list, "Lives in", "", places.Count == 0 ? "Unknown" : string.Join(", ", places.Select(p => p.Name)));
             RecordRow(list, "Weak to", "Hits of this kind do more damage.", MonsterBook.WeaknessText(enemy));
 
+            if (BossMoves.Of(enemy.Id) is { Count: > 0 } moves)
+            {
+                BookSection(list, "Its moves");
+                foreach (var move in moves) RecordRow(list, move.Name, move.Text, "");
+            }
+
             BookSection(list, "Steps");
             var steps = MonsterBook.StepsFor(enemy);
             for (int i = 0; i < steps.Length; i++)

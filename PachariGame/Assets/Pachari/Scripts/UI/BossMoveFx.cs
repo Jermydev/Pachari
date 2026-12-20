@@ -1,0 +1,218 @@
+using System;
+using Pachari.Audio;
+using Pachari.Game;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The moves of a boss on the screen: a warning with its name that fills up, and what follows, made in code over the
+    /// pictures that are there: the boss lunges, the ground shakes, fire or frost rolls over the player. "Fight effects" off
+    /// leaves only the warning. Nothing runs while no boss is on.
+    /// </summary>
+    public sealed class BossMoveFx
+    {
+        private const int Puffs = 14;
+        private const long FrameMs = 30;
+
+        private readonly VisualElement scene, foe, layer, veil, warning, fill;
+        private readonly Label words;
+        private readonly VisualElement[] puffs = new VisualElement[Puffs];
+        private readonly IVisualElementScheduledItem timer;
+        private readonly Func<(BossMove move, double seconds)> coming;
+        private BossMove shown, playing;
+        private int shownTenths = -1;
+        private float age, length;
+        private double lastFrame;
+        private readonly System.Random dice = new(7);
+
+        /// <param name="scene">The picture area of the fight.</param>
+        /// <param name="foe">The boss's picture, which lunges.</param>
+        /// <param name="coming">The move that is on its way; null when there is none.</param>
+        public BossMoveFx(VisualElement scene, VisualElement foe, Func<(BossMove move, double seconds)> coming)
+        {
+            this.scene = scene; this.foe = foe; this.coming = coming;
+            layer = Box("move-fx");
+            veil = Box("move-fx__veil");
+            layer.Add(veil);
+            for (int i = 0; i < Puffs; i++) { layer.Add(puffs[i] = Box("move-fx__puff")); puffs[i].style.display = DisplayStyle.None; }
+            veil.style.opacity = 0;
+            scene.Add(layer);
+            warning = Box("move-warning");
+            warning.name = "boss-warning";
+            fill = Box("move-warning__fill");
+            words = new Label { pickingMode = PickingMode.Ignore };
+            words.AddToClassList("move-warning__text");
+            warning.Add(fill);
+            warning.Add(words);
+            warning.style.display = DisplayStyle.None;
+            scene.Add(warning);
+            timer = layer.schedule.Execute(Frame).Every(FrameMs);
+            timer.Pause();
+        }
+
+        private static VisualElement Box(string style)
+        {
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.AddToClassList(style);
+            return box;
+        }
+
+        /// <summary>Shows how far the next move is. Called from the loop that draws the fight.</summary>
+        public void Warn()
+        {
+            var (move, seconds) = coming();
+            int tenths = move == null ? -1 : (int)Math.Ceiling(seconds * 10);
+            if (move == shown && tenths == shownTenths) return;
+            if (move == null) { if (shown != null) warning.style.display = DisplayStyle.None; shown = null; shownTenths = -1; return; }
+            if (shown != move)
+            {
+                var (colour, _) = ColoursOf(move.Look);
+                fill.style.backgroundColor = new Color(colour.r * .75f, colour.g * .75f, colour.b * .75f, .95f);
+                warning.style.display = DisplayStyle.Flex;
+                warning.BringToFront();
+            }
+            if (shown != move || (tenths + 9) / 10 != (shownTenths + 9) / 10) words.text = $"{move.Name} in {Math.Max(1, (tenths + 9) / 10)} s";
+            shown = move;
+            shownTenths = tenths;
+            fill.style.width = Length.Percent(100f * Mathf.Clamp01(1f - (float)(seconds / BossMoves.WarnSeconds)));
+        }
+
+        /// <summary>The fight is over or another one is on.</summary>
+        public void Stop()
+        {
+            warning.style.display = DisplayStyle.None;
+            shown = null;
+            shownTenths = -1;
+            End();
+        }
+
+        /// <summary>The move lands.</summary>
+        public void Land(BossMove move)
+        {
+            if (move == null || !LivelyTouches.IsShown(scene)) return;
+            SoundEffects.PlayCue(Cue.BossMove);
+            if (!GameSettings.FightEffects) return;
+            End();
+            playing = move;
+            age = 0;
+            lastFrame = Time.realtimeSinceStartupAsDouble;
+            length = move.Kind == MoveKind.Cloud ? BossMoves.CloudSeconds + .6f : move.Kind == MoveKind.Harden ? 1.6f : 1.1f;
+            var (first, second) = ColoursOf(move.Look);
+            veil.style.backgroundColor = move.Look == MoveLook.Night ? new Color(.02f, .01f, .08f) : first;
+            for (int i = 0; i < Puffs; i++)
+            {
+                var puff = puffs[i];
+                puff.style.backgroundColor = i % 3 == 0 ? second : first;
+                bool soft = move.Look is MoveLook.Fire or MoveLook.Poison or MoveLook.Frost or MoveLook.Water or MoveLook.Sand or MoveLook.Night or MoveLook.Quake;
+                float size = soft ? 34 + dice.Next(46) : 14 + dice.Next(22);
+                puff.style.width = puff.style.height = size;
+                float round = soft ? size / 2 : move.Look is MoveLook.Stars or MoveLook.Light ? size / 4 : 2;
+                puff.style.borderTopLeftRadius = puff.style.borderTopRightRadius = puff.style.borderBottomLeftRadius = puff.style.borderBottomRightRadius = round;
+                puff.style.rotate = new Rotate(soft ? 0 : 45);
+                puff.style.opacity = 0;
+                puff.style.display = DisplayStyle.Flex;
+                puff.userData = new Vector4(dice.Next(1000) / 1000f, dice.Next(1000) / 1000f, dice.Next(1000) / 1000f, i / (float)Puffs);
+            }
+            timer.Resume();
+        }
+
+        private void End()
+        {
+            timer.Pause();
+            if (playing == null) return;
+            playing = null;
+            veil.style.opacity = 0;
+            foreach (var puff in puffs) puff.style.display = DisplayStyle.None;
+            foe.style.marginRight = StyleKeyword.Null;
+            if (GameSettings.ScreenEffects) scene.style.translate = StyleKeyword.Null;
+        }
+
+        private void Frame()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            age += Mathf.Min(.1f, (float)(now - lastFrame));
+            lastFrame = now;
+            if (playing == null || age >= length) { End(); return; }
+            float part = age / length;
+
+            // The boss comes at the player and goes back: once for a hard blow, three times for a flurry.
+            float lunge = playing.Kind switch
+            {
+                MoveKind.Crush => Bump(age, .55f), MoveKind.Flurry => Mathf.Abs(Mathf.Sin(Mathf.Min(1f, age / .75f) * Mathf.PI * 3)) * .6f, _ => Bump(age, .4f) * .25f
+            };
+            foe.style.marginRight = lunge <= .001f ? StyleKeyword.Null : new StyleLength(lunge * scene.layout.width * .2f); // its place is set elsewhere
+
+            // The whole scene shakes for hard moves.
+            if (GameSettings.ScreenEffects && playing.Kind is MoveKind.Crush or MoveKind.Daze)
+            {
+                float force = Mathf.Max(0, 1 - age / .5f) * (playing.Kind == MoveKind.Crush ? 9 : 5);
+                scene.style.translate = new Translate(Mathf.Sin(age * 70) * force, Mathf.Cos(age * 55) * force * .6f);
+            }
+
+            float flash = playing.Look == MoveLook.Night ? .62f * Bump(age, length) : playing.Kind == MoveKind.Cloud ? .1f * (1 - part) : .3f * Mathf.Max(0, 1 - age / .35f);
+            veil.style.opacity = flash;
+            for (int i = 0; i < Puffs; i++) MovePuff(puffs[i], (Vector4)puffs[i].userData);
+        }
+
+        private static float Bump(float at, float length) => at >= length ? 0 : Mathf.Sin(at / length * Mathf.PI);
+
+        // dice: three random numbers and the puff's place in the row, all from 0 to 1.
+        private void MovePuff(VisualElement puff, Vector4 dice)
+        {
+            float x, y, show;
+            if (playing.Kind == MoveKind.Cloud)
+            {
+                // It rolls over the player's side and drifts there while it hurts.
+                float turn = Mathf.Repeat(age * (.28f + .12f * dice.z) + dice.w, 1f);
+                x = 4 + 42 * dice.x + 5 * Mathf.Sin(age * 1.6f + dice.y * 6);
+                y = 88 - 62 * turn;
+                show = Mathf.Sin(turn * Mathf.PI) * Mathf.Clamp01(age * 4) * Mathf.Clamp01((length - age) * 2) * .5f;
+            }
+            else if (playing.Kind == MoveKind.Harden)
+            {
+                // Pieces close around the boss.
+                float angle = dice.w * Mathf.PI * 2, far = Mathf.Lerp(34, 13, Mathf.Clamp01(age / .5f));
+                x = 74 + Mathf.Cos(angle) * far * .7f;
+                y = 55 + Mathf.Sin(angle) * far;
+                show = Mathf.Clamp01(age * 5) * Mathf.Clamp01((length - age) * 2) * .85f;
+            }
+            else if (playing.Look is MoveLook.Stone or MoveLook.Stars or MoveLook.Gears or MoveLook.Light or MoveLook.Water)
+            {
+                // They come down on the player.
+                float fall = Mathf.Clamp01((age - dice.x * .35f) / .45f);
+                x = 8 + 40 * dice.y + (1 - fall) * 14;
+                y = Mathf.Lerp(-8, 86 - 10 * dice.z, fall * fall);
+                show = fall <= 0 ? 0 : Mathf.Clamp01((length - age) * 3) * .9f;
+            }
+            else
+            {
+                // Dust and sparks fly up where the blow lands.
+                float up = Mathf.Clamp01(age / .8f);
+                x = 26 + (dice.x - .5f) * 60 * up;
+                y = 88 - Mathf.Sin(up * Mathf.PI * .8f) * (16 + 26 * dice.y);
+                show = Mathf.Clamp01((1 - up) * 1.6f) * .6f;
+            }
+            puff.style.left = Length.Percent(x);
+            puff.style.top = Length.Percent(y);
+            puff.style.opacity = show;
+        }
+
+        public static (Color first, Color second) ColoursOf(MoveLook look) => look switch
+        {
+            MoveLook.Fire => (new Color(1f, .45f, .12f), new Color(1f, .8f, .3f)),
+            MoveLook.Poison => (new Color(.45f, .62f, .16f), new Color(.75f, .85f, .35f)),
+            MoveLook.Frost => (new Color(.55f, .82f, 1f), new Color(.95f, .99f, 1f)),
+            MoveLook.Water => (new Color(.2f, .5f, .85f), new Color(.65f, .88f, .98f)),
+            MoveLook.Sand => (new Color(.82f, .66f, .36f), new Color(.96f, .86f, .6f)),
+            MoveLook.Night => (new Color(.32f, .2f, .6f), new Color(.6f, .45f, .95f)),
+            MoveLook.Stars => (new Color(.72f, .62f, 1f), new Color(1f, .96f, .75f)),
+            MoveLook.Light => (new Color(1f, .9f, .55f), new Color(1f, 1f, .92f)),
+            MoveLook.Thorns => (new Color(.35f, .5f, .2f), new Color(.6f, .42f, .24f)),
+            MoveLook.Stone => (new Color(.6f, .56f, .5f), new Color(.8f, .76f, .7f)),
+            MoveLook.Gears => (new Color(.85f, .62f, .25f), new Color(.98f, .86f, .5f)),
+            _ => (new Color(.72f, .58f, .42f), new Color(.9f, .8f, .66f)),
+        };
+    }
+}

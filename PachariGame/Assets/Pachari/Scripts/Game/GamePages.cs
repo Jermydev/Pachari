@@ -28,6 +28,7 @@ namespace Pachari.Game
             new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
             new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
             new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear"),
+            new Page("specials", "Special attacks", "Window, for fighting", "skills abilities specials powers slots charge heavy blow"),
             new Page("library", "Item library", "In the town", "items where from used for"),
             new Page("looks", "Outfits and dyes", "In the shop", "looks clothes skins colors cosmetics"),
             new Page("bankspace", "Bank space", "In the shop", "more slots bigger full"),

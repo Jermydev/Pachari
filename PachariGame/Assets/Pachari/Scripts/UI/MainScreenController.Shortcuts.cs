@@ -167,6 +167,7 @@ namespace Pachari.UI
             else if (IsItemInfoOpen) CloseItemInfo();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
+            else if (IsFightWindowOpen) CloseFightWindow();
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();

@@ -5,7 +5,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier }
+    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier, Special, Wound, Move, Cloud }
 
     /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
     public readonly struct RaidMoment
@@ -41,8 +41,10 @@ namespace Pachari.Game
         private readonly Random random;
         private readonly Dictionary<string, double> damageByStyle = new();
         private readonly MagicBarrier barrier = new();
+        private readonly SpecialFight special;
         private double hitTimer, blowTimer, potionWait;
         private int enemy;
+        private string foeId;
         private bool lastStandUsed;
 
         /// <summary>The player hit, was hit, blocked, dodged or drank, and how much it was. Only for showing it.</summary>
@@ -66,6 +68,24 @@ namespace Pachari.Game
         public int PotionsUsed { get; private set; }
         public int LastHit { get; private set; }
         public int LastBlow { get; private set; }
+        /// <summary>The special attacks of this fight, and the last one that went off.</summary>
+        public SpecialFight Special => special;
+        public SpecialAttack LastSpecial { get; private set; }
+        /// <summary>The boss's moves against this player, and the last one that landed.</summary>
+        public BossMoveClock Moves { get; } = new();
+        public BossMove LastMove { get; private set; }
+        /// <summary>The move that is on its way and the seconds left, or null when none is near.</summary>
+        public (BossMove move, double seconds) Warning
+        {
+            get
+            {
+                if (IsDown) return (null, 0);
+                var (move, seconds, _) = Moves.Warning(blowTimer);
+                return (move, seconds);
+            }
+        }
+        /// <summary>How full one is, from 0 to 1.</summary>
+        public double SpecialCharge(SpecialAttack attack) => attack?.Style == Style && !IsDown ? special.ShownCharge(attack, hitTimer) : special.ChargeOf(attack);
         public int Falls { get; private set; }
         public double SecondsStanding { get; private set; }
         public double DamageWith(string style) => damageByStyle.TryGetValue(style, out double damage) ? damage : 0;
@@ -75,6 +95,10 @@ namespace Pachari.Game
             (int health, float pause)? wounds = null)
         {
             combat = session.Combat; inventory = session.Inventory; this.database = database;
+            special = new SpecialFight(combat.Specials, true);
+            special.Used += (attack, damage, _) => { LastSpecial = attack; Struck?.Invoke(RaidStrike.Special, damage); };
+            Moves.Landed += move => { LastMove = move; Struck?.Invoke(RaidStrike.Move, 0); };
+            special.Wounded += (attack, damage) => { LastSpecial = attack; Struck?.Invoke(RaidStrike.Wound, damage); };
             Boss = boss; FightId = fightId;
             this.random = random ?? new Random();
             Stint = this.random.Next(1, int.MaxValue);
@@ -99,8 +123,9 @@ namespace Pachari.Game
         public void Tick(float deltaSeconds, RaidMoment now)
         {
             deltaSeconds = Math.Min(deltaSeconds, LongestTick);
-            if (enemy != now.Enemy) { barrier.Fill(); lastStandUsed = false; }
+            if (enemy != now.Enemy) { barrier.Fill(); lastStandUsed = false; special.NewEnemy(); foeId = null; }
             enemy = now.Enemy;
+            if (foeId != now.Foe.Id) { foeId = now.Foe.Id; Moves.Start(now.Foe); } // a raid boss changes its weakness, but it is the same one
             for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
         }
 
@@ -114,19 +139,34 @@ namespace Pachari.Game
                 Health = MaximumHealth;
                 hitTimer = blowTimer = 0;
                 barrier.Fill();
+                foeId = null;
                 return;
             }
             SecondsStanding += seconds;
             potionWait = Math.Max(0, potionWait - seconds);
             blowTimer += seconds;
             barrier.Recover(seconds);
+            special.Wait(seconds);
+            while (special.WoundDue >= 0) Count(special.Bite());
+            Moves.Wait(seconds);
+            while (Moves.CloudDue >= 0)
+            {
+                Suffer(Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength * Moves.Cloud())), RaidStrike.Cloud);
+                if (IsDown) return;
+            }
             if (blowTimer >= now.Foe.AttackInterval)
             {
                 blowTimer -= now.Foe.AttackInterval;
-                TakeBlow(now);
+                var blow = Moves.Next(blowTimer);
+                if (blow.Move != null)
+                {
+                    barrier.GetBack(BossMoves.WarnedBarrier);
+                    if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style) * BossMoves.DazeWait;
+                }
+                for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
                 if (IsDown) return;
             }
-            if (potionWait <= 0 && Health <= combat.AutoPotionHealth) Drink();
+            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(combat.AutoPotionHealth, Moves.Warning(blowTimer), () => (int)Math.Ceiling(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength))) Drink();
             if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
             hitTimer += seconds;
             float every = combat.RaidHitSeconds(Style);
@@ -138,25 +178,40 @@ namespace Pachari.Game
         private void Hit(RaidMoment now)
         {
             if (!combat.CanFightWith(Style)) return;
-            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken) * combat.LuckyHits(Style, random.Next));
+            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
-            Damage += LastHit;
-            damageByStyle[Style] = DamageWith(Style) + LastHit;
+            Count(LastHit);
             Struck?.Invoke(RaidStrike.Hit, LastHit);
+            float every = combat.RaidHitSeconds(Style);
+            double perSecond = combat.RaidHit(now.Foe, Style) * now.DamageTaken * combat.LuckyHitsOnAverage(Style) / every;
+            Count(special.Strike(Style, combat.StyleLevel(Style), every, perSecond, now.Foe.IsBoss, int.MaxValue, MaximumHealth, 0, out int healed));
+            Health = Math.Min(MaximumHealth, Health + healed);
         }
 
-        private void TakeBlow(RaidMoment now)
+        private void Count(int damage)
+        {
+            Damage += damage;
+            damageByStyle[Style] = DamageWith(Style) + damage;
+        }
+
+        private void TakeBlow(RaidMoment now, BossBlow turn)
         {
             LastBlow = 0;
+            if (special.Guard()) { Struck?.Invoke(Style == "ranged" ? RaidStrike.Dodged : RaidStrike.Blocked, 0); return; }
             // The same rules as in any fight: a knight blocks, an archer dodges and shoots sooner, a mage has the barrier.
-            if (random.Next(100) < combat.BlockChanceFor(Style) + combat.EvasionFor(Style))
+            if (random.Next(100) < combat.BlockChanceFor(Style) + combat.EvasionFor(Style) + CombatManager.WarnedFor(Style, turn.Move))
             {
                 bool dodged = Style == "ranged";
                 if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style) * ClassDefence.QuickShot;
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
                 return;
             }
-            int blow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
+            Suffer(Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength * turn.Strength)), RaidStrike.Blow);
+        }
+
+        /// <summary>The barrier takes what it can, the rest is lost.</summary>
+        private void Suffer(int blow, RaidStrike kind)
+        {
             blow = combat.AtLowHealth(blow, Style, Health);
             int held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
@@ -164,7 +219,7 @@ namespace Pachari.Game
             if (LastBlow >= Health && !lastStandUsed && combat.GearPerkFor(Style, GearPerk.LastStand) > 0) { lastStandUsed = true; LastBlow = Health - 1; }
             Health = Math.Max(0, Health - LastBlow);
             if (held > 0) Struck?.Invoke(RaidStrike.Barrier, held);
-            if (LastBlow > 0) Struck?.Invoke(RaidStrike.Blow, LastBlow);
+            if (LastBlow > 0) Struck?.Invoke(kind, LastBlow);
             if (!IsDown) return;
             Falls++;
             potionWait = 0;

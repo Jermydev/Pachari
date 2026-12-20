@@ -77,7 +77,7 @@ namespace Pachari.Game
                         double lucky = 1 + (combat.LuckyHitsOnAverage(style) - 1) * 1.5;
                         most = Math.Max(most, combat.RaidHit(foe, style) / every * (1 + quick) * lucky);
                     }
-            return most * (1 + RaidCatalog.TemperStrength) * Margin;
+            return most * (1 + RaidCatalog.TemperStrength) * Margin * CombatManager.MostWithSpecials;
         }
     }
 }

@@ -68,6 +68,10 @@ namespace Pachari.UI
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
             };
 
+            effects.Moves = new BossMoveFx(scene, fightPicture, () => raids?.Fighter?.Warning ?? default);
+            effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
+            scene.Add(effects.Specials.Root);
+
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(others, Text("raid__caption")).text = "YOUR PARTY";
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
@@ -76,6 +80,9 @@ namespace Pachari.UI
                 group[i].Fill = Add(Add(row, Box("raid-bar raid-bar--small")), Box("raid-bar__fill raid-bar__fill--own"));
             }
         }
+
+        /// <summary>The player wants to choose special attacks.</summary>
+        public event Action SpecialsWanted;
 
         // There is no way back into a raid, so giving up takes a second click.
         private void Leave()
@@ -89,6 +96,7 @@ namespace Pachari.UI
         private void RefreshFight(RaidFightLine fight)
         {
             effects.Watch(raids.Fighter);
+            if (raids.Fighter is { } own) effects.ShowFighter(own.Style, session.Skills.GetLevel(own.Style));
             effects.WatchFriends(fight, raids.LocalKey);
             var boss = raids.FindBoss(fight.boss);
             if (boss == null) return;

@@ -203,6 +203,7 @@ namespace Pachari.Game
             GearSets.Restore(data);
             Titles.Restore(data);
             RestoreGear(data);
+            Combat.Specials.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -218,6 +219,7 @@ namespace Pachari.Game
             GearSets.Save(data);
             Titles.Save(data);
             SaveGear(data);
+            Combat.Specials.Save(data);
         }
     }
 }

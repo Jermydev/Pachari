@@ -12,6 +12,8 @@ namespace Pachari.Audio
         Hover, Tab, Open, Close, SwitchOn, SwitchOff, Equip, Unequip, Eat, Plant, Buy, Donate, Claim, Pin, Chat, TradeDone,
         // A legendary piece of gear was found.
         Legendary,
+        // Fights: a special attack goes off, a boss move lands, a golden enemy shows up.
+        Special, BossMove, Golden,
     }
 
     /// <summary>
@@ -71,6 +73,12 @@ namespace Pachari.Audio
             { Cue.Pin, new[] { new Note(3600f, 0f, 0.05f, gain: 0.7f, noise: 1f), new Note(1250f, 0.005f, 0.07f, 0.2f, 0.4f) } },
             { Cue.Chat, new[] { new Note(880f, 0f, 0.07f, gain: 0.5f), new Note(1175f, 0.05f, 0.11f, gain: 0.5f) } },
             { Cue.TradeDone, new[] { new Note(523f, 0f, 0.3f, 0f, 0.7f), new Note(784f, 0.02f, 0.3f, 0f, 0.7f), new Note(1047f, 0.13f, 0.36f, 0f, 0.8f) } },
+            // A quick swish with a bright ring at the end.
+            { Cue.Special, new[] { new Note(1400f, 0f, 0.12f, gain: 0.8f, noise: 1f, glide: 1.8f), new Note(440f, 0.05f, 0.14f, 0.3f, 0.8f, glide: 1.5f), new Note(1320f, 0.09f, 0.2f, gain: 0.45f) } },
+            // A low thump with dust in it.
+            { Cue.BossMove, new[] { new Note(92f, 0f, 0.3f, 0.35f, 1.2f, glide: 0.6f), new Note(500f, 0f, 0.22f, gain: 0.8f, noise: 1f) } },
+            // Small gold bells going up.
+            { Cue.Golden, new[] { new Note(1047f, 0f, 0.2f, 0f, 0.7f), new Note(1319f, 0.08f, 0.2f, 0f, 0.7f), new Note(1568f, 0.16f, 0.22f, 0f, 0.7f), new Note(2093f, 0.24f, 0.34f, 0f, 0.6f) } },
             // A short golden fanfare: a low bell under four quick steps up, and a shimmer on top.
             { Cue.Legendary, new[] { new Note(262f, 0f, 0.6f, 0.15f, 0.8f), new Note(523f, 0f, 0.12f), new Note(659f, 0.07f, 0.12f), new Note(784f, 0.14f, 0.14f), new Note(1047f, 0.21f, 0.39f), new Note(1319f, 0.24f, 0.36f, 0f, 0.6f), new Note(2093f, 0.3f, 0.3f, 0f, 0.35f) } },
         };

@@ -141,6 +141,8 @@ namespace Pachari.Save
         public float randomEventNextIn, randomEventSecondsLeft;
         public string randomEventLast, randomEventId, randomEventAction;
         public int randomEventRoll;
+        // The special attacks the player chose for each style (see SpecialLoadout). Missing in older saves: the game picks.
+        public System.Collections.Generic.List<string> specialPicks = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

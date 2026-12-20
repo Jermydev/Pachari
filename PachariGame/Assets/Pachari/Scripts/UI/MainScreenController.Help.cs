@@ -104,7 +104,7 @@ namespace Pachari.UI
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
             || currentSession.Guide.Current != null && PagesWithTips.Contains(page)
             || page != "trade" && IsShortcutBlocked()
-            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
 
         private void CloseHelp()
@@ -202,6 +202,7 @@ namespace Pachari.UI
                 "skill" => database.Get(id)?.Icon,
                 "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
                 "look" => LookArt.Outfit(id),
+                "special" => Resources.Load<Texture2D>("Pachari/Specials/" + id),
                 "boss" => RaidCatalog.Bosses.FirstOrDefault(b => b.Id == id) is { } boss ? RaidView.PictureOf(boss) : null,
                 "nav" => id switch
                 {

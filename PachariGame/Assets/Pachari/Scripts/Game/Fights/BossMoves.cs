@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Localization;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>What a boss move does.</summary>
+    public enum MoveKind
+    {
+        /// <summary>One hard blow; the boss needs a breath after it, so its next one is light.</summary>
+        Crush,
+        /// <summary>Three light blows at once.</summary>
+        Flurry,
+        /// <summary>A light blow that leaves a cloud: it hurts once a second for a while.</summary>
+        Cloud,
+        /// <summary>It hardens: the player's next hits do less.</summary>
+        Harden,
+        /// <summary>The player's next hit comes later.</summary>
+        Daze
+    }
+
+    /// <summary>What a move looks like: colours and shapes made in code (BossMoveFx).</summary>
+    public enum MoveLook { Quake, Fire, Poison, Frost, Water, Sand, Night, Stars, Light, Thorns, Stone, Gears }
+
+    /// <summary>A named move of one boss.</summary>
+    public sealed class BossMove
+    {
+        private readonly string name;
+        public string Id { get; }
+        public MoveKind Kind { get; }
+        public MoveLook Look { get; }
+        public string Name => PachariLocalization.Get($"move.{Id}", name);
+        internal BossMove(string name, MoveKind kind, MoveLook look)
+        { Id = name.ToLowerInvariant().Replace(' ', '_').Replace("'", ""); this.name = name; Kind = kind; Look = look; }
+
+        /// <summary>What it does, in one short sentence.</summary>
+        public string Text => Kind switch
+        {
+            MoveKind.Crush => "One hard blow, then a light one.",
+            MoveKind.Flurry => "Three light blows at once.",
+            MoveKind.Cloud => $"A light blow that goes on hurting for {BossMoves.CloudSeconds} seconds.",
+            MoveKind.Harden => $"Your next {BossMoves.HardHits} hits do {BossMoves.HardPercent}% less.",
+            _ => "Your next hit comes later."
+        };
+    }
+
+    /// <summary>
+    /// The moves of every boss. They take the place of normal blows and add up to the same damage, so a boss is not
+    /// stronger than before: it is more to see, and the player's own defence has something to answer. FairFightTests plays
+    /// out the worst luck of every one of them.
+    /// </summary>
+    public static class BossMoves
+    {
+        /// <summary>The warning fills for this long before the move. Longer than the wait between two potions: whoever is too
+        /// weak for the move has time to drink first.</summary>
+        public const double WarnSeconds = 3.5;
+        /// <summary>At least this long between two moves, and before the first one.</summary>
+        private const double BetweenSeconds = 11, FirstSeconds = 5;
+        public const int CloudSeconds = 4, HardHits = 3, HardPercent = 25;
+        internal const double DazeBlow = .8, DazeWait = .5;
+        // The whole damage of a move in normal blows; what is more than one is taken off the next blow.
+        private const double CrushTotal = 1.5, SpreadTotal = 1.2;
+        /// <summary>The part of a cloud that lands at once. The rest comes in the seconds after it.</summary>
+        internal const double CloudAtOnce = 1 / 3.0;
+        internal const int FlurryHits = 3;
+        /// <summary>The warning helps: a knight is this much more likely to block the move, an archer to dodge it (in points), and a
+        /// mage gets this share of the barrier back just before it.</summary>
+        public const int WarnedBlock = 20, WarnedEvasion = 12;
+        public const double WarnedBarrier = .25;
+
+        private static BossMove Move(string name, MoveKind kind, MoveLook look) => new(name, kind, look);
+
+        private static readonly Dictionary<string, BossMove[]> Book = new(StringComparer.Ordinal)
+        {
+            // Dungeons
+            ["hobgoblin_chief"] = new[] { Move("Skull Splitter", MoveKind.Crush, MoveLook.Quake), Move("War Cry", MoveKind.Daze, MoveLook.Fire) },
+            ["geode_warden"] = new[] { Move("Lantern Flare", MoveKind.Daze, MoveLook.Light), Move("Rock Fall", MoveKind.Crush, MoveLook.Stone), Move("Crystal Shell", MoveKind.Harden, MoveLook.Frost) },
+            ["kiln_king"] = new[] { Move("Furnace Breath", MoveKind.Cloud, MoveLook.Fire), Move("Molten Hammer", MoveKind.Crush, MoveLook.Quake) },
+            ["drowned_crown"] = new[] { Move("Drowning Tide", MoveKind.Cloud, MoveLook.Water), Move("Crown of Spray", MoveKind.Flurry, MoveLook.Water), Move("Deep Pull", MoveKind.Daze, MoveLook.Night) },
+            ["antler_saint"] = new[] { Move("Antler Charge", MoveKind.Crush, MoveLook.Quake), Move("Thorn Field", MoveKind.Cloud, MoveLook.Thorns), Move("Bark Skin", MoveKind.Harden, MoveLook.Stone) },
+            ["eclipse_queen"] = new[] { Move("Dark Noon", MoveKind.Daze, MoveLook.Night), Move("Moon Blades", MoveKind.Flurry, MoveLook.Light), Move("Shadow Veil", MoveKind.Harden, MoveLook.Night) },
+            ["astral_hydra"] = new[] { Move("Five Heads", MoveKind.Flurry, MoveLook.Quake), Move("Starfire", MoveKind.Cloud, MoveLook.Stars), Move("Tail Sweep", MoveKind.Crush, MoveLook.Quake) },
+            ["hollow_sovereign"] = new[] { Move("Crushing Blow", MoveKind.Crush, MoveLook.Quake), Move("Hollow Echo", MoveKind.Flurry, MoveLook.Light), Move("The King's Word", MoveKind.Daze, MoveLook.Night) },
+            ["clock_king"] = new[] { Move("Twelve Strikes", MoveKind.Flurry, MoveLook.Gears), Move("Stopped Clock", MoveKind.Daze, MoveLook.Light), Move("Falling Weight", MoveKind.Crush, MoveLook.Gears) },
+            ["winter_king"] = new[] { Move("Axe of Winter", MoveKind.Crush, MoveLook.Frost), Move("Blizzard", MoveKind.Cloud, MoveLook.Frost), Move("Ice Armor", MoveKind.Harden, MoveLook.Frost) },
+            ["sun_queen"] = new[] { Move("Burning Gaze", MoveKind.Cloud, MoveLook.Fire), Move("Sandstorm", MoveKind.Daze, MoveLook.Sand), Move("Sunspear", MoveKind.Crush, MoveLook.Light) },
+            // Areas
+            ["star_tyrant"] = new[] { Move("Star Hammer", MoveKind.Crush, MoveLook.Stars), Move("Cold Orbit", MoveKind.Daze, MoveLook.Stars) },
+            ["ancient_dragon"] = new[] { Move("Dragon Breath", MoveKind.Cloud, MoveLook.Fire), Move("Wing Storm", MoveKind.Flurry, MoveLook.Sand), Move("Iron Scales", MoveKind.Harden, MoveLook.Stone) },
+            // Raids
+            ["mirejaw"] = new[] { Move("Mud Breath", MoveKind.Cloud, MoveLook.Poison), Move("Death Roll", MoveKind.Flurry, MoveLook.Water), Move("Tail Slam", MoveKind.Crush, MoveLook.Quake) },
+            ["tidemother"] = new[] { Move("Flood Wave", MoveKind.Crush, MoveLook.Water), Move("Salt Mist", MoveKind.Cloud, MoveLook.Water), Move("Song of the Deep", MoveKind.Daze, MoveLook.Night) },
+            ["cinderhorn"] = new[] { Move("Horn Charge", MoveKind.Crush, MoveLook.Quake), Move("Black Glass Skin", MoveKind.Harden, MoveLook.Stone), Move("Heart of the Furnace", MoveKind.Cloud, MoveLook.Fire) },
+            ["nightmaw"] = new[] { Move("Bite of Night", MoveKind.Crush, MoveLook.Night), Move("Swallowed Light", MoveKind.Daze, MoveLook.Night), Move("Falling Stars", MoveKind.Flurry, MoveLook.Stars) },
+            ["weekend_giant"] = new[] { Move("Boulder Throw", MoveKind.Crush, MoveLook.Stone), Move("Stone Skin", MoveKind.Harden, MoveLook.Stone), Move("Ground Stomp", MoveKind.Daze, MoveLook.Quake) },
+        };
+
+        public static IReadOnlyList<BossMove> Of(string enemyId) => enemyId != null && Book.TryGetValue(enemyId, out var moves) ? moves : Array.Empty<BossMove>();
+        /// <summary>The last boss hits so hard and so often that a move cannot be harder than a normal blow: it only looks so.</summary>
+        private const string HardestBoss = "hollow_sovereign";
+
+        /// <summary>The whole damage of a move, as a multiple of a normal blow.</summary>
+        internal static double TotalOf(string enemyId, BossMove move) =>
+            move.Kind is MoveKind.Harden or MoveKind.Daze || enemyId == HardestBoss ? 1 : move.Kind == MoveKind.Crush ? CrushTotal : SpreadTotal;
+        public static IEnumerable<string> Bosses => Book.Keys;
+
+        /// <summary>The most a move takes before a potion can help, as a multiple of a normal blow.</summary>
+        public static double WorstOf(string enemyId, BossMove move) => TotalOf(enemyId, move);
+
+        /// <summary>One of how many blows is a move, and which one is the first, for a boss that hits this often.</summary>
+        internal static (int first, int every) RhythmOf(double interval) =>
+            (Math.Max(2, (int)Math.Ceiling(FirstSeconds / interval)), Math.Max(3, (int)Math.Ceiling(BetweenSeconds / interval)));
+    }
+
+    /// <summary>One blow of a boss as it lands: how hard, and the move it is part of.</summary>
+    public readonly struct BossBlow
+    {
+        public readonly BossMove Move;
+        /// <summary>A multiple of the normal blow, for each of its hits.</summary>
+        public readonly double Strength;
+        public readonly int Hits;
+        public BossBlow(BossMove move, double strength, int hits = 1) { Move = move; Strength = strength; Hits = hits; }
+    }
+
+    /// <summary>
+    /// Counts the blows of the boss that is being fought and says which are moves. Both fights use it (the normal one and the
+    /// raids). It goes by blows, not by a clock of its own, so a fight while the game is closed has the same moves.
+    /// </summary>
+    public sealed class BossMoveClock
+    {
+        private string enemyId;
+        private IReadOnlyList<BossMove> moves = Array.Empty<BossMove>();
+        private double interval = 1, weaker;
+        private int blow, first, every, hardHits, cloudTicks;
+        private double cloudTimer, cloudTick;
+
+        /// <summary>A move lands now. Comes before its blow.</summary>
+        public event Action<BossMove> Landed;
+
+        public bool HasMoves => moves.Count > 0;
+
+        /// <summary>A new enemy, with its moves from the start.</summary>
+        public void Start(CombatEnemyDefinition foe)
+        {
+            enemyId = foe?.Id;
+            moves = foe is { IsBoss: true } ? BossMoves.Of(enemyId) : Array.Empty<BossMove>();
+            interval = foe?.AttackInterval ?? 1;
+            (first, every) = BossMoves.RhythmOf(interval);
+            blow = hardHits = cloudTicks = 0;
+            weaker = 0;
+        }
+
+        private bool IsMove(int number) => moves.Count > 0 && number >= first && (number - first) % every == 0;
+        private BossMove MoveAt(int number) => moves[(number - first) / every % moves.Count];
+
+        /// <summary>The move that comes next, and in how many seconds.</summary>
+        /// <param name="sinceBlow">Seconds since the last blow.</param>
+        public (BossMove move, double seconds) Coming(double sinceBlow)
+        {
+            if (moves.Count == 0) return (null, 0);
+            int number = blow + 1 <= first ? first : first + ((blow - first) / every + 1) * every;
+            return (MoveAt(number), Math.Max(0, (number - blow) * interval - sinceBlow));
+        }
+
+        /// <summary>The move being warned of, with how hard it can hit; null when none is near.</summary>
+        public (BossMove move, double seconds, double worst) Warning(double sinceBlow)
+        {
+            if (moves.Count == 0) return (null, 0, 0);
+            var (move, seconds) = Coming(sinceBlow);
+            return seconds <= BossMoves.WarnSeconds ? (move, seconds, BossMoves.WorstOf(enemyId, move)) : (null, 0, 0);
+        }
+
+        /// <summary>The next blow.</summary>
+        public BossBlow Next(double sinceBlow)
+        {
+            blow++;
+            if (moves.Count == 0) return new BossBlow(null, 1);
+            if (!IsMove(blow))
+            {
+                double strength = 1 - weaker;
+                weaker = 0;
+                return new BossBlow(null, strength);
+            }
+            var move = MoveAt(blow);
+            Landed?.Invoke(move);
+            double total = BossMoves.TotalOf(enemyId, move);
+            switch (move.Kind)
+            {
+                case MoveKind.Crush:
+                    weaker = total - 1;
+                    return new BossBlow(move, total);
+                case MoveKind.Flurry:
+                    weaker = total - 1;
+                    return new BossBlow(move, total / BossMoves.FlurryHits, BossMoves.FlurryHits);
+                case MoveKind.Cloud:
+                    weaker = total - 1;
+                    cloudTick = total * (1 - BossMoves.CloudAtOnce) / BossMoves.CloudSeconds;
+                    cloudTicks = BossMoves.CloudSeconds;
+                    cloudTimer = sinceBlow;
+                    return new BossBlow(move, total * BossMoves.CloudAtOnce);
+                case MoveKind.Harden:
+                    hardHits = BossMoves.HardHits;
+                    return new BossBlow(move, 1);
+                default:
+                    return new BossBlow(move, BossMoves.DazeBlow);
+            }
+        }
+
+        public void Wait(double seconds) { if (cloudTicks > 0) cloudTimer += seconds; }
+        public bool InCloud => cloudTicks > 0;
+        /// <summary>How long ago the cloud should have hurt again; below zero when that is still to come.</summary>
+        public double CloudDue => cloudTicks > 0 ? cloudTimer - 1 : double.NegativeInfinity;
+        /// <summary>The cloud hurts once: a multiple of the normal blow.</summary>
+        public double Cloud()
+        {
+            cloudTimer -= 1;
+            cloudTicks--;
+            return cloudTick;
+        }
+
+        public bool IsHard => hardHits > 0;
+        /// <summary>What gets through of the player's next hit while the boss is hardened.</summary>
+        public double HitThrough()
+        {
+            if (hardHits <= 0) return 1;
+            hardHits--;
+            return 1 - BossMoves.HardPercent / 100.0;
+        }
+    }
+}
