@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>The short version of a time away: the best finds, the levels and the gold. The long lists stay in the OfflineReport.</summary>
+    public sealed class WelcomeSummary
+    {
+        /// <summary>How many finds are shown on top. Rare and legendary ones are always all shown.</summary>
+        public const int FindsShown = 4;
+
+        public readonly struct Find
+        {
+            public readonly ItemDefinition Item; public readonly long Count; public readonly bool Golden;
+            public Find(ItemDefinition item, long count, bool golden) { Item = item; Count = count; Golden = golden; }
+        }
+
+        public readonly struct Gain
+        {
+            public readonly string SkillId; public readonly long Xp; public readonly int From, To;
+            public Gain(string skillId, long xp, int from, int to) { SkillId = skillId; Xp = xp; From = from; To = to; }
+        }
+
+        public readonly List<Find> Finds = new();
+        public readonly List<Gain> Gains = new();
+        public long Gold;
+
+        public bool HasGold => Finds.Any(f => f.Golden);
+
+        /// <summary>2 for legendary, 1 for rare, 0 for the rest.</summary>
+        public static int RankOf(ItemDefinition item) => item == null ? 0 : item.Rarity switch { "Legendary" => 2, "Rare" => 1, _ => 0 };
+
+        public static WelcomeSummary For(OfflineReport report, PlayerSkills skills, Func<string, ItemDefinition> findItem)
+        {
+            var summary = new WelcomeSummary();
+            if (report == null) return summary;
+
+            var found = new Dictionary<ItemDefinition, long>();
+            void Add(ItemDefinition item, long count)
+            {
+                if (item == null || count <= 0) return;
+                found[item] = (found.TryGetValue(item, out long had) ? had : 0) + count;
+            }
+            foreach (var (item, count) in report.Produced) Add(item, count);
+            if (report.Fight != null) foreach (var (item, count) in report.Fight.Loot) Add(item, count);
+            foreach (var (id, count) in report.Harvests) Add(findItem(id), count);
+            // Rare first, then what is worth most all together.
+            var best = found.OrderByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.BaseValue * (double)f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
+            for (int i = 0; i < best.Count && (i < FindsShown || RankOf(best[i].Key) > 0); i++)
+                summary.Finds.Add(new Find(best[i].Key, best[i].Value, RankOf(best[i].Key) > 0));
+
+            void Learn(string skillId, long xp)
+            {
+                if (skillId == null || xp <= 0 || skills == null) return;
+                long now = skills.GetXp(skillId);
+                summary.Gains.Add(new Gain(skillId, xp, XpTable.LevelForXp(Math.Max(0, now - xp)), XpTable.LevelForXp(now)));
+            }
+            if (report.Action != null)
+            {
+                Learn(report.Action.Skill.Id, report.XpGained);
+                if (report.Action.SecondaryXpSkill != null) Learn(report.Action.SecondaryXpSkill.Id, report.SecondaryXpGained);
+            }
+            if (report.Fight != null) { Learn(report.Fight.Style, report.Fight.StyleXp); Learn("defence", report.Fight.DefenceXp); }
+
+            summary.Gold = (report.Fight?.Gold ?? 0) + report.AutoSoldGold + report.BountyGoldPaid;
+            return summary;
+        }
+    }
+}

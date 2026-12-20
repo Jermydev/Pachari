@@ -50,6 +50,7 @@ namespace Pachari.UI
                 details.Add(WelcomeLine("YOUR GEAR", "welcome__heading"));
                 foreach (string note in session.LoadNotes) details.Add(WelcomeLine(note, "welcome__note"));
             }
+            details = AddWelcomeSummary(details, report);
             if (report.Action != null)
             {
                 var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");
@@ -116,6 +117,7 @@ namespace Pachari.UI
             }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
+            FinishWelcome(report);
             welcomeModal.style.display = DisplayStyle.Flex;
         }
 

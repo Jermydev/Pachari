@@ -115,3 +115,26 @@
 /* The longest look names take two lines, so the tiles are a little higher and the name stays inside. */
 .outfits__tile { height: 108px; }
 .outfits__tile .upgrade-group__name { white-space: normal; max-width: 126px; -unity-text-align: middle-center; flex-shrink: 1; }
+
+/* ===== Welcome back, the short part (MainScreenController.WelcomeShort) ===== */
+.modal__panel.welcome-panel { width: 720px; max-height: 92%; }
+.welcome-panel .welcome__details { flex-shrink: 1; min-height: 0; margin-bottom: 14px; }
+.welcome-finds { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 4px; }
+.welcome-find { flex-direction: row; align-items: center; width: 49%; height: 62px; padding: 4px 10px; margin-bottom: 6px; background-color: rgba(31, 19, 13, 0.9); border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); }
+.welcome-find:hover { background-color: rgba(64, 40, 26, 0.95); }
+.welcome-find__icon { width: 48px; height: 48px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.welcome-find__words { flex-grow: 1; flex-shrink: 1; }
+.welcome-find__name { font-size: 17px; color: rgb(238, 226, 202); margin: 0; padding: 0; white-space: normal; }
+.welcome-find__count { font-size: 16px; color: rgb(150, 214, 138); margin: 0; padding: 0; }
+.welcome-find--gold { background-color: rgba(92, 60, 16, 0.92); border-width: 2px; border-color: rgb(255, 204, 92); }
+.welcome-find--gold .welcome-find__name { color: rgb(255, 220, 128); -unity-font-style: bold; }
+.welcome-find--gold .welcome-find__count { color: rgb(255, 240, 200); }
+.welcome-gains { margin-top: 8px; }
+.welcome-gain { flex-direction: row; justify-content: space-between; align-items: center; height: 30px; }
+.welcome-gain__name { font-size: 18px; color: rgb(226, 212, 184); margin: 0; padding: 0; }
+.welcome-gain__amount { font-size: 18px; color: rgb(150, 214, 138); margin: 0; padding: 0; }
+.welcome-gain--up .welcome-gain__name { color: rgb(255, 214, 116); -unity-font-style: bold; }
+.welcome-more { align-self: flex-start; height: 34px; margin: 10px 0 0 0; font-size: 16px; }
+.welcome-rest { max-height: 300px; margin-top: 6px; padding-right: 8px; }
+.welcome-buttons { flex-direction: row; justify-content: flex-end; flex-shrink: 0; }
+.welcome-buttons .button { margin: 0 0 0 10px; min-width: 130px; }

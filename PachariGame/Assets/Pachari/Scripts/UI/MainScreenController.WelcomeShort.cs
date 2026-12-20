@@ -1,0 +1,140 @@
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>The top of the welcome back window: best finds, levels and gold. The full lists sit behind one button, and a second button goes on with what you did.</summary>
+    public partial class MainScreenController
+    {
+        private ScrollView welcomeRest;
+        private Button welcomeMore, welcomeGoOn;
+
+        /// <summary>Adds the short part and gives back the box the long lists go in.</summary>
+        private VisualElement AddWelcomeSummary(VisualElement details, OfflineReport report)
+        {
+            var summary = WelcomeSummary.For(report, currentSession.Skills, id => database.FindItem(id));
+            if (summary.Finds.Count > 0 || report.PetsFound.Count > 0)
+            {
+                details.Add(WelcomeLine(summary.HasGold || report.PetsFound.Count > 0 ? "BEST FINDS" : "WHAT YOU GOT", "welcome__heading"));
+                var finds = new VisualElement();
+                finds.AddToClassList("welcome-finds");
+                details.Add(finds);
+                foreach (string id in report.PetsFound)
+                    if (CompanionCatalog.Find(id) is { } pet) finds.Add(WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true));
+                foreach (var find in summary.Finds)
+                {
+                    var card = WelcomeFind(find.Item, find.Item.DisplayName, find.Golden ? $"{find.Item.Rarity}  +{find.Count:N0}" : $"+{find.Count:N0}", find.Golden);
+                    finds.Add(card);
+                }
+            }
+            if (summary.Gains.Count > 0 || summary.Gold > 0)
+            {
+                var gains = new VisualElement();
+                gains.AddToClassList("welcome-gains");
+                details.Add(gains);
+                foreach (var gain in summary.Gains)
+                {
+                    var skill = database.Get(gain.SkillId);
+                    string name = skill != null ? skill.DisplayName : gain.SkillId;
+                    bool up = gain.To > gain.From;
+                    gains.Add(WelcomeGain(up ? $"{name} level {gain.From} to {gain.To}" : $"{name} level {gain.To}", $"+{gain.Xp:N0} XP", up));
+                }
+                if (summary.Gold > 0) gains.Add(WelcomeGain("Gold", $"+{summary.Gold:N0}", true));
+            }
+
+            welcomeMore = new Button(() => ShowWelcomeRest(welcomeRest.style.display == DisplayStyle.None)) { name = "welcome-more" };
+            welcomeMore.AddToClassList("button");
+            welcomeMore.AddToClassList("welcome-more");
+            details.Add(welcomeMore);
+            welcomeRest = new ScrollView(ScrollViewMode.Vertical) { name = "welcome-rest" };
+            welcomeRest.AddToClassList("welcome-rest");
+            details.Add(welcomeRest);
+            ShowWelcomeRest(false);
+            return welcomeRest;
+        }
+
+        private void ShowWelcomeRest(bool shown)
+        {
+            welcomeRest.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            welcomeMore.text = shown ? "Show less" : "Show everything";
+        }
+
+        private VisualElement WelcomeFind(ItemDefinition item, string name, string count, bool golden)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("welcome-find");
+            card.EnableInClassList("welcome-find--gold", golden);
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("welcome-find__icon");
+            if (item?.Icon != null) icon.style.backgroundImage = new StyleBackground(item.Icon);
+            else icon.style.display = DisplayStyle.None;
+            card.Add(icon);
+            var words = new VisualElement { pickingMode = PickingMode.Ignore };
+            words.AddToClassList("welcome-find__words");
+            words.Add(WelcomeLine(name, "welcome-find__name"));
+            words.Add(WelcomeLine(count, "welcome-find__count"));
+            card.Add(words);
+            if (item != null) RegisterItemTooltip(card, item);
+            return card;
+        }
+
+        private static VisualElement WelcomeGain(string name, string amount, bool bright)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("welcome-gain");
+            row.EnableInClassList("welcome-gain--up", bright);
+            row.Add(WelcomeLine(name, "welcome-gain__name"));
+            row.Add(WelcomeLine(amount, "welcome-gain__amount"));
+            return row;
+        }
+
+        // Called when the lists are filled: nothing to unfold means no button, and the second button gets its name.
+        private void FinishWelcome(OfflineReport report)
+        {
+            welcomeMore.style.display = welcomeRest.contentContainer.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            var close = welcomeModal.Q<Button>("welcome-close");
+            if (welcomeGoOn == null)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("welcome-buttons");
+                close.parent.Add(row);
+                row.Add(close);
+                welcomeGoOn = new Button(() => welcomeGoesOn?.Invoke()) { name = "welcome-go-on" };
+                welcomeGoOn.AddToClassList("button");
+                welcomeGoOn.AddToClassList("button--primary");
+                row.Add(welcomeGoOn);
+                close.RemoveFromClassList("button--primary");
+                // The window closes on any click outside: not on one inside it.
+                welcomeModal.Q(className: "modal__panel").AddToClassList("welcome-panel");
+                welcomeModal.Q(className: "modal__panel").RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            }
+            close.text = "Close";
+            var (text, go) = WayOn(report);
+            welcomeGoOn.text = text;
+            welcomeGoesOn = () => { CloseWelcome(); go(); };
+        }
+
+        private System.Action welcomeGoesOn;
+
+        /// <summary>What the second button does: back to the same work, or to what stopped it.</summary>
+        private (string text, System.Action go) WayOn(OfflineReport report)
+        {
+            bool full = report.StopReason == OfflineStopReason.BankFull || report.Fight?.Stop == CombatAwayStop.BankFull;
+            if (full) return ("Make room in the bank", ShowBank);
+            if (report.Fight != null) return (report.Fight.Stop == CombatAwayStop.StillFighting ? "Watch the fight" : "Fight on", ShowFightingPage);
+            if (report.Action != null)
+            {
+                var action = report.Action;
+                if (report.StopReason == OfflineStopReason.OutOfMaterials && report.MissingItem != null)
+                    return ($"Get more {report.MissingItem.DisplayName}", () => ShowItemInfo(report.MissingItem));
+                return ($"Go on with {action.Skill.DisplayName}", () => OpenRecipe(new SearchEntry { Group = SearchGroup.Recipes, Id = action.Id, Name = action.DisplayName, Extra = action.Skill.Id }));
+            }
+            var next = NextSteps.For(currentSession, database)[0];
+            return (next.Title, () => FollowNextStep(next));
+        }
+    }
+}
