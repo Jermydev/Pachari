@@ -12,8 +12,8 @@ namespace Pachari.Game
     public sealed partial class Raids
     {
         private const int MostGiftLines = 24;
-        // A giver has one gift on its way to a camp at a time, so one answer each is enough to remember.
-        private const int MostGivers = 50;
+        // A giver has one gift on its way to a camp at a time, but an older one can come once more after a broken line.
+        private const int MostAnswers = 200;
         private const int OwedForGiants = 8;
         private const float FightBoardSeconds = .25f, QuietBoardSeconds = 1f, AloneBoardSeconds = 60f;
 
@@ -260,13 +260,12 @@ namespace Pachari.Game
         {
             if (!IsHost || !members.ContainsKey(from) || gift == null || gift.camp != session.ProfileId ||
                 string.IsNullOrEmpty(gift.giver) || gift.giver.Length > 40 || ClosedReason.Length > 0) return;
-            var answer = answered.Find(a => a.giver == gift.giver);
-            if (answer == null || answer.gift != gift.gift)
+            var answer = answered.Find(a => a.giver == gift.giver && a.gift == gift.gift);
+            if (answer == null)
             {
                 int taken = Accept(from, gift);
-                answered.Remove(answer);
                 answered.Add(answer = new RaidAnsweredGift { giver = gift.giver, gift = gift.gift, count = taken });
-                if (answered.Count > MostGivers) answered.RemoveAt(0);
+                if (answered.Count > MostAnswers) answered.RemoveAt(0);
             }
             // Written down here before the giver hears it. If that fails they get no answer, keep waiting and ask again.
             if (!answer.saved && !(answer.saved = SaveFirst())) return;

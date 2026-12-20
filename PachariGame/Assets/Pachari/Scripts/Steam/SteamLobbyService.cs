@@ -387,8 +387,9 @@ namespace Pachari.Steam
             {
                 // "Restart": after a short break of the line, or when a friend left and came back, Steam would otherwise refuse
                 // every further message to them without a word, for as long as the camp is open.
+                // "NoNagle": it goes out now, also when the game is just closing.
                 var result = SteamNetworkingMessages.SendMessageToUser(ref identity, handle.AddrOfPinnedObject(), (uint)bytes.Length,
-                    Constants.k_nSteamNetworkingSend_Reliable | Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession, Channel);
+                    Constants.k_nSteamNetworkingSend_ReliableNoNagle | Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession, Channel);
                 if (result == EResult.k_EResultOK) unreachable.Remove(memberId);
                 else if (unreachable.Add(memberId)) Debug.LogWarning($"Steam did not take a message for a friend in the camp: {result}");
             }

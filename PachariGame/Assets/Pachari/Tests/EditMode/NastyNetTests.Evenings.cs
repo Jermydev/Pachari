@@ -381,6 +381,7 @@ namespace Pachari.Tests
                 catch (Exception e) { failed.AppendLine($"SEED {seed}: {e.Message.Trim()}\n{string.Join("\n", (e.StackTrace ?? "").Split('\n').Where(l => l.Contains("Nasty")).Take(4))}"); }
             Debug.Log($"NASTY {runs} evenings: " + string.Join(", ", sum.Select(p => $"{p.Value} {p.Key}")) + "\nlongest: " + string.Join(", ", longest.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}")));
             Assert.IsEmpty(failed.ToString());
+            if (runs < 12) return; // too few for a bit of everything
             foreach (string what in new[] { "trades", "gifts", "raids", "dungeons", "giants", "crashes", "lost", "doubled" }) Assert.Greater(sum[what], 0, what);
         }
     }

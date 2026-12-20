@@ -179,6 +179,29 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnOldGiftThatComesOnceMoreAfterANewerOneIsNotTakenAgain()
+        {
+            var net = new Net();
+            Raider host = JoinRaid(net, 1), guest = JoinRaid(net, 2);
+            var boss = RaidCatalog.Bosses[0];
+            string item = boss.Supplies[0].ItemId;
+            guest.Session.Inventory.Set(item, 100);
+            Pass(net, 2, host, guest);
+            net.Slow = true;
+            string first = null;
+            foreach (int count in new[] { 10, 20 })
+            {
+                Assert.IsTrue(guest.Raids.Give(boss, item, count));
+                first ??= net.Mail.Last(m => m.text.StartsWith("raid.give:")).text;
+                Pass(net, 4, host, guest);
+            }
+            Assert.AreEqual(30, host.Raids.Stocked(boss, item));
+            host.Lobby.Receive(2, first); // the line broke and the last messages came twice
+            Pass(net, 2, host, guest);
+            Assert.AreEqual((30, 70L), (host.Raids.Stocked(boss, item), guest.Has(item)));
+        }
+
+        [Test]
         public void BothSidesSaveWhenAGiftIsSettled()
         {
             var net = new Net();

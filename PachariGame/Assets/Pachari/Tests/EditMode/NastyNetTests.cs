@@ -40,6 +40,9 @@ namespace Pachari.Tests
             public int Lost, Doubled, Breaks;
             public readonly Dictionary<string, (int count, int longest, long letters)> Sent = new();
             public readonly List<string> Errors = new();
+            /// <summary>One message in so many comes a second time with something wrong in it; 0 for never.</summary>
+            public int Junk;
+
             /// <summary>To look into one evening: every message as it goes and comes (NASTY_TRACE=file).</summary>
             public Action<string> Trace;
 
@@ -81,6 +84,11 @@ namespace Pachari.Tests
                 if (text.StartsWith("req:") || text.StartsWith("trade:") || text.StartsWith("chat:")) kind = text.Split('|')[0];
                 Sent.TryGetValue(kind, out var so);
                 Sent[kind] = (so.count + 1, Math.Max(so.longest, text.Length), so.letters + text.Length);
+                if (Junk > 0 && Random.Next(Junk) == 0 && alive.TryGetValue(to, out var victim))
+                {
+                    string wrong = Spoil(text);
+                    At(Now + Delay(), () => { if (!victim.IsDead) victim.Arrive(from.Id, wrong); });
+                }
 
                 Trace?.Invoke($"{Now:0.00} {from.Id}>{to} {text}");
                 var road = RoadOf(from.Id, to);
@@ -97,6 +105,32 @@ namespace Pachari.Tests
                     if (road.Delivered.Count > 3) road.Delivered.Dequeue();
                     target.Arrive(from.Id, text);
                 });
+            }
+
+            private static readonly string[] Wrongs = { "", "-1", "0", "99999999999999999999", "2147483647", "-2147483648", "NaN", "1e308", "null", "|", "||||||", ":", ",", "*", "{}", "[]", "\"", "{\"fight\":null}", "x", "\u0000", "💥", "<color=red>", "1", "2" };
+
+            /// <summary>The same message with a piece cut out, put in, doubled or replaced.</summary>
+            private string Spoil(string text)
+            {
+                for (int times = Random.Next(1, 4); times > 0 && text.Length > 0; times--)
+                {
+                    int at = Random.Next(text.Length), length = Math.Min(Random.Next(1, 12), text.Length - at);
+                    string wrong = Wrongs[Random.Next(Wrongs.Length)];
+                    switch (Random.Next(6))
+                    {
+                        case 0: text = text.Substring(0, at); break;
+                        case 1: text = text.Remove(at, length); break;
+                        case 2: text = text.Insert(at, wrong); break;
+                        case 3: text = text.Insert(at, text.Substring(at, length)); break;
+                        default:
+                            // A whole field, as somebody would who wants to cheat.
+                            var parts = text.Split('|', ',', ':');
+                            string part = parts[Random.Next(parts.Length)];
+                            if (part.Length > 0) text = text.Substring(0, text.IndexOf(part, StringComparison.Ordinal)) + wrong + text.Substring(text.IndexOf(part, StringComparison.Ordinal) + part.Length);
+                            break;
+                    }
+                }
+                return text;
             }
 
             /// <summary>The connection between two players breaks and comes back at once.</summary>
@@ -422,6 +456,8 @@ namespace Pachari.Tests
                 Cards?.Tick(seconds);
                 moments?.Tick(seconds);
                 Session.Trade.Tick();
+                // (Saved at once: the real game writes it within half a minute, but this way the book below always knows.)
+                if (Raids.InCamp && Raids.IsHost && Raids.Board.giant.supplied && ledger.SuppliedGiants.Add(Raids.Board.giant.id)) Save();
                 if ((sinceSave += seconds) >= 30) Save();
             }
 
