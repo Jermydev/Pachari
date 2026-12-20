@@ -208,6 +208,7 @@ namespace Pachari.UI
             var action = database.FindAction(entry.Id);
             if (action != null && IsCraftingSkill(skill)) selectedCraftingRecipeIds[skill.Id] = action.Id;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
+            openedCard = action; // shown even when the low cards are folded away
             Select(skill);
             PointOut(skillDetail, entry.Name, action?.Item?.DisplayName); // most cards carry the name of what they give
         }

@@ -109,9 +109,11 @@ namespace Pachari.UI
                 button.EnableInClassList("shop-category--selected", region == huntingRegion);
                 actionTabs.Add(button);
             }
-            foreach (var action in selected.Actions)
-                if (action != null && (huntingRegion == HuntingRegions[0] || Habitat(Species(action)).place == huntingRegion))
-                    actionList.Add(CreateCard(action));
+            var trail = selected.Actions.Where(a => a != null && (huntingRegion == HuntingRegions[0] || Habitat(Species(a)).place == huntingRegion)).ToList();
+            int low = FoldLowCards(trail);
+            foreach (var action in trail)
+                if (!foldedCards.Contains(action)) actionList.Add(CreateCard(action));
+            AddLowCardsLine(low);
             SetDisplay(actionsEmpty, false);
             SetDisplay(actionsHint, false);
             RefreshCards();

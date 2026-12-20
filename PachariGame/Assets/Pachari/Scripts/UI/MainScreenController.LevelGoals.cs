@@ -248,7 +248,9 @@ namespace Pachari.UI
         private void RefreshAndFocus(MasteryChoice choice, int pick)
         {
             RefreshSkillMasteryIfOpen();
-            skillMasteryList?.Q<Button>($"choice-{choice.Tier}-{pick}")?.Focus();
+            if (skillMasteryList?.Q<Button>($"choice-{choice.Tier}-{pick}") is not { } button) return;
+            button.Focus();
+            if (pad?.Active == true) pad.Go(button);
         }
 
         // ---- The welcome window ----

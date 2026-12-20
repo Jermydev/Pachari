@@ -84,6 +84,7 @@ namespace Pachari.Game
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             WireLevelGoals();
+            LowCards = new LowCards(this);
             Contracts = new Contracts(this, database, AddGold);
             Quests.Changed += OpenTheHollowThrone;
         }
@@ -220,6 +221,7 @@ namespace Pachari.Game
             Combat.Specials.Restore(data);
             Contracts.Restore(data);
             RestoreLevelGoals(data);
+            LowCards.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -241,6 +243,7 @@ namespace Pachari.Game
             Combat.Specials.Save(data);
             Contracts.Save(data);
             SaveLevelGoals(data);
+            LowCards.Save(data);
         }
     }
 }

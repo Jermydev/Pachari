@@ -41,7 +41,7 @@ namespace Pachari.Game
                 new HelpCard("Dress for the work", "Every skill has its own tool and clothes. Press Equipment to wear them: you work faster and get more out of it.", "item:deep_shaft_pick", "item:harbor_hand_coat", "item:meadow_keeper_bonnet"),
                 new HelpCard("Goals and Mastery", "Levels 25, 50, 75 and 99 each give a reward, and Mastery gives more in between. Press Mastery to see it all and to choose a bonus at some steps.", "skill:mining")),
             new HelpPage("crafting", "Crafting",
-                new HelpCard("Pick a recipe", "Click a recipe to see what it needs, then press Make. It goes on until the materials run out.", "item:copper_ore", "item:copper_bar", "item:copper_sword"),
+                new HelpCard("Pick a recipe", "Click a recipe to see what it needs, then press Make: it goes on until the materials run out. Hide low recipes at the end of a list folds the old ones away.", "item:copper_ore", "item:copper_bar", "item:copper_sword"),
                 new HelpCard("Something is missing?", "The Make button then takes you to where it is found. Click a material to see every place it comes from.", "item:iron_ore", "nav:bank"),
                 new HelpCard("Use what you make", "Wear gear, eat meals for a bonus and drink potions in fights. Sell the rest for gold.", "item:minor_health_potion", "nav:shop"),
                 new HelpCard("Only as many as you want", "Press Stop after, pick an amount or a level, then press Make. The work ends there by itself, also while you are away.", "item:copper_bar")),

@@ -130,8 +130,11 @@ namespace Pachari.UI
                 cards.Clear();
                 actionList.Clear();
                 shownProgress = -1;
+                // An armor set is one tile already, so its pieces always stay together.
+                int low = FoldLowCards(armour ? new List<SkillAction>() : group);
                 foreach (var recipe in group.OrderBy(r => r.RequiredLevel))
                 {
+                    if (foldedCards.Contains(recipe)) continue;
                     if (recipe.IsUnlocked(playerSkills)) actionList.Add(CreateCard(recipe));
                     else
                     {
@@ -150,7 +153,8 @@ namespace Pachari.UI
                         actionList.Add(hidden);
                     }
                 }
-                SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group[0]);
+                AddLowCardsLine(low);
+                SelectCraftingRecipe(group.Contains(selectedCraftingRecipe) && !foldedCards.Contains(selectedCraftingRecipe) ? selectedCraftingRecipe : group.First(r => !foldedCards.Contains(r)));
                 FitCardsToWidth(actionList);
                 if (skillDetail is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
             }

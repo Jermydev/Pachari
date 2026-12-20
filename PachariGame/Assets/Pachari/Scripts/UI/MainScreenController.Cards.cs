@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Skills;
@@ -5,10 +6,12 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The "Best XP" mark on one card of a gathering page.</summary>
+    /// <summary>The "Best XP" mark on one card of a gathering page, and the line that folds low cards away and shows them again.</summary>
     public partial class MainScreenController
     {
         private Label bestXpMark;
+        private SkillAction openedCard; // opened on purpose, from the search or a link: it shows even when it is a low one
+        private readonly HashSet<SkillAction> foldedCards = new();
 
         private void SetupCardMarks(VisualElement root)
         {
@@ -39,6 +42,47 @@ namespace Pachari.UI
             string help = $"Gives you the most {selected.DisplayName} XP per hour now: {BestXp.PerHour(currentSession, best):N0}";
             if (bestXpMark.tooltip != help) bestXpMark.tooltip = help;
             if (bestXpMark.parent != place) place.Add(bestXpMark);
+        }
+
+        // ---- Low cards ----
+
+        /// <summary>Works out which of the cards about to be shown are folded away. Call it before they are made.</summary>
+        private int FoldLowCards(IEnumerable<SkillAction> shown)
+        {
+            foldedCards.Clear();
+            if (currentSession == null) return 0;
+            var low = currentSession.LowCards.Among(shown, requestLink?.Open().Select(o => o.request.item), openedCard);
+            if (currentSession.LowCards.AreHidden(selected.Id)) foldedCards.UnionWith(low);
+            return low.Count;
+        }
+
+        /// <summary>The line under the cards: a quiet button to fold the low ones, or how many are folded and a way back.</summary>
+        private void AddLowCardsLine(int low)
+        {
+            if (low <= 0) return;
+            string skillId = selected.Id, what = (IsCraftingSkill(selected) ? "recipe" : "card") + (low == 1 ? "" : "s");
+            bool hidden = currentSession.LowCards.AreHidden(skillId);
+            var line = Div("low-cards");
+            var button = new Button(() =>
+            {
+                currentSession.LowCards.SetHidden(skillId, !hidden);
+                openedCard = null;
+                BuildActionCards();
+                PlaceBestXp();
+                // The keyboard and the controller stay on this button, and after folding it is still in view.
+                var again = actionList.Q<Button>("low-cards-button");
+                again?.Focus();
+                if (again != null && pad?.Active == true) pad.Go(again);
+                if (!hidden) again?.schedule.Execute(() => again.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(again)).StartingIn(60);
+            })
+            {
+                name = "low-cards-button",
+                text = hidden ? $"{low} low {what} hidden  ·  Show" : $"Hide {low} low {what}",
+                tooltip = hidden ? "Shows them again" : $"Folds away what is {LowCards.LevelsBelow} levels or more below yours. You can show it again here.",
+            };
+            button.AddToClassList("low-cards__button");
+            line.Add(button);
+            actionList.Add(line);
         }
     }
 }
