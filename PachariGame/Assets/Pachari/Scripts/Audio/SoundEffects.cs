@@ -135,6 +135,7 @@ namespace Pachari.Audio
             }
             voice.clip = clip;
             Instance.momentGain = gain;
+            Instance.momentEnding = false;
             voice.volume = gain * GameSettings.MasterVolume;
             voice.Play();
             MusicPlayer.Dip(clip.length - 1f);

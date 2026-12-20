@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Pachari.Audio;
 using Pachari.Game;
+using Pachari.Online;
 using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
@@ -26,6 +27,7 @@ namespace Pachari.UI
         private Button skillPartySave;
         private MaxedSkill skillPartyShown;
         private MaxedSkills boundMaxed;
+        private float skillPartyBegan; // long ago for a card that is only looked at again
 
         private static readonly Dictionary<string, Color> SkillColours = new()
         {
@@ -98,12 +100,21 @@ namespace Pachari.UI
 
         private bool IsFightingNow => combat != null && combat.IsActive || currentSession != null && (currentSession.Raids.IsFighting || currentSession.Tower.IsRunning);
 
-        private bool MustSkillPartyWait => IsFightingNow || GameSettings.InBackground || GameSettings.SmallWindow || !IsShown(mainScreen) || IsShortcutBlocked()
-            || IsHelpOpen || IsItemInfoOpen || IsSearchOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || shortcutWindow != null || leaveQuestion != null
-            || IsShown(bonusModal) || IsShown(merchantModal) || eventCardOpen;
+        /// <summary>A friend asks to trade or calls for a party: that goes first, they are waiting for an answer.</summary>
+        private bool SomeoneCalls => tradeLink != null && tradeLink.Stage == TradeStage.Asked || partyCalls.Current != null && partyCalls.IsNew;
+
+        // The same moments in which a help window would be in the way.
+        private bool MustSkillPartyWait => IsFightingNow || SomeoneCalls || GameSettings.InBackground || GameSettings.SmallWindow || !IsShown(mainScreen) || IsHelpOpen || IsHelpUnwelcome("");
 
         private void ShowNextSkillParty()
         {
+            if (IsSkillPartyOpen && (SomeoneCalls || IsFightingNow))
+            {
+                // It never covers a call or a fight. Cut short, it comes again afterwards.
+                if (Time.unscaledTime - skillPartyBegan < Fireworks.Seconds) skillPartyShown.celebrated = false;
+                CloseSkillParty();
+                return;
+            }
             if (currentSession?.Maxed.Waiting is not { } next || MustSkillPartyWait) return;
             next.celebrated = true;
             ShowSkillParty(next, true);
@@ -117,6 +128,7 @@ namespace Pachari.UI
             HideEquipmentTooltip();
             hoverBox?.Hide();
             skillPartyShown = made;
+            skillPartyBegan = first ? Time.unscaledTime : float.NegativeInfinity;
             var colour = ColourOfSkill(skill.Id);
             skillPartyIcon.image = skill.Icon;
             skillPartySkill.text = skill.DisplayName;

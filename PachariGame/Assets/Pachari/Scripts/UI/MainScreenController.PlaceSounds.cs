@@ -69,11 +69,12 @@ namespace Pachari.UI
         {
             if (currentSession == null) return SoundPlace.None;
             if (camp != null && camp.Visible) return SoundPlace.Camp;
-            if (towerView != null && towerView.Visible || raidView != null && raidView.Visible) return SoundPlace.Dungeon;
+            if (raidView != null && raidView.Visible) return SoundPlaces.OfDungeon(currentSession.Raids.Fighter?.Boss.Dungeon?.Id);
+            if (towerView != null && towerView.Visible) return SoundPlace.Dungeon;
             if (selected == null) return SoundPlace.Town; // the bank, the quest board, the shop and the town itself
             if (!IsCombatSkill(selected.Id)) return SoundPlaces.OfSkill(selected.Id);
             bool fights = combat != null && combat.IsActive;
-            return SoundPlaces.OfFight(fights ? combat.ActiveAreaId : null, fights && combat.DungeonWave > 0);
+            return SoundPlaces.OfFight(fights ? combat.ActiveAreaId : null, fights ? combat.ActiveDungeonId : null);
         }
     }
 }

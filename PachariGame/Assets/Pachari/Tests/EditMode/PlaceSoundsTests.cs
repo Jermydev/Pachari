@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pachari.Audio;
 using Pachari.Skills;
+using Pachari.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(AudioClipLoadType.Streaming, ((AudioImporter)AssetImporter.GetAtPath(path)).defaultSampleSettings.loadType, $"{place}: read while it plays");
                 bytes += new System.IO.FileInfo(path).Length;
             }
-            Assert.Less(bytes, 10_000_000, "all together a few MB");
+            Assert.Less(bytes, 12_000_000, "all together a few MB");
         }
 
         [Test]
@@ -36,10 +37,11 @@ namespace Pachari.Tests
         {
             foreach (var skill in Database.Skills)
                 Assert.AreEqual(skill.Group == SkillGroup.Combat, SoundPlaces.OfSkill(skill.Id) == SoundPlace.None, skill.Id);
-            Assert.AreEqual(SoundPlace.Forest, SoundPlaces.OfFight(null, false));
-            Assert.AreEqual(SoundPlace.Forest, SoundPlaces.OfFight("goblin_forest", false));
-            Assert.AreEqual(SoundPlace.Dungeon, SoundPlaces.OfFight("goblin_forest", true));
-            Assert.AreEqual(SoundPlace.Dungeon, SoundPlaces.OfFight("an_area_of_next_year", false));
+            Assert.AreEqual(SoundPlace.Forest, SoundPlaces.OfFight(null, null));
+            Assert.AreEqual(SoundPlace.Forest, SoundPlaces.OfFight("goblin_forest", ""));
+            Assert.AreEqual(SoundPlace.Dungeon, SoundPlaces.OfFight("an_area_of_next_year", null));
+            foreach (var dungeon in Database.Dungeons)
+                Assert.AreEqual(DungeonScenes.Of(dungeon.Id) != null, SoundPlaces.OfFight(null, dungeon.Id) != SoundPlace.Dungeon, $"{dungeon.Id}: a dungeon with its own picture has its own sound");
         }
 
         [Test]

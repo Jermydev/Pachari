@@ -1,6 +1,7 @@
 """
 Pachari background sounds: one quiet loop for each kind of place (forest, mine, water, meadow, forge, kitchen,
-workshop, camp at night, town, dungeon). The game fades them into each other (Scripts/Audio/PlaceSounds.cs).
+workshop, camp at night, town, dungeon, and three dungeons of their own: the clockmaker's cellar, the frozen crypt and
+the temple of the buried sun). The game fades them into each other (Scripts/Audio/PlaceSounds.cs).
 
 How a loop has no seam: everything is made on a circle. Noise is drawn as a spectrum over the whole length, slow
 changes are waves that fit the length a whole number of times, echoes are added around the circle, and whatever
@@ -432,11 +433,80 @@ def dungeon(loop):
     loop.add(loop.far(drops, 3.4, 0.95, 1500, 0.6), 1.1)
 
 
+def clockcellar(loop):
+    """Clocks of every size behind the walls: one great slow pendulum, smaller ones that never quite agree."""
+    r = loop.rng
+    loop.add(loop.noise(band(45, 160, 2, 0.5), 0.3) * loop.drift(0.02, 0.15, 0.6, 1.0)[:, None], 0.3)
+    loop.add(loop.noise(band(140, 480, 1, 1.5), 0.7) * loop.drift(0.02, 0.12, 0.5, 1.0)[:, None], 0.2)
+
+    def tick(f, decay, seconds):
+        t = secs(seconds)
+        return sum(a * np.sin(TAU * f * k * t) * np.exp(-t * k / decay) for k, a in [(1, 1), (2.3, 0.45), (4.1, 0.15)]) * np.clip(t / 0.002, 0, 1)
+    clocks = loop.layer()
+    # (swings in the loop, low tone, high tone, how long it rings, gain, side): whole numbers, so the beat has no seam either
+    for swings, low, high, ring, gain, pan in [(54, 130, 165, 0.05, 1.0, -0.15), (131, 390, 450, 0.016, 0.16, 0.65), (173, 560, 640, 0.012, 0.09, -0.7), (227, 800, 860, 0.009, 0.05, 0.3)]:
+        near = loop.drift(0.5 / loop.seconds, 0.06, 0.35, 1.0)
+        for i in range(swings):
+            at = loop.seconds * (i + 0.5) / swings
+            loop.put(clocks, at, tick(high if i % 2 else low, ring, 0.25 if ring > 0.03 else 0.1), gain * near[int(at * SR) % loop.n] * r.uniform(0.92, 1.0), pan)
+    for at in loop.times(4):                                   # a wheel is wound: a short run of soft clicks
+        side, count = r.uniform(-0.7, 0.7), r.integers(9, 15)
+        for k in range(count): loop.put(clocks, at + k * 0.075, tick(r.uniform(500, 560), 0.01, 0.08), 0.18 * np.sin(np.pi * (k + 0.5) / count), side)
+    loop.add(loop.far(clocks, 1.4, 0.5, 1700, 0.7), 1.1)
+    chimes = loop.layer()                                      # an old clock strikes three, rooms away
+    for k in range(3): loop.put(chimes, loop.seconds * 0.4 + 2.2 * k, bell(392, 5.0), 0.7 - 0.08 * k, 0.45)
+    loop.add(loop.far(chimes, 2.6, 0.8, 1200, 0.35), 0.3)
+
+
+def frostcrypt(loop):
+    """Still, frozen air: a thin wind, ice that settles, and now and then a glassy drop."""
+    loop.add(loop.noise(band(40, 120, 2, 0.5), 0.3) * loop.drift(0.02, 0.12, 0.5, 1.0)[:, None], 0.28)
+    for f, g in [(230, 0.6), (345, 0.55), (520, 0.4), (780, 0.24), (1170, 0.12)]:
+        loop.add(loop.noise(peak(f, 9), 0.85) * (loop.drift(0.5 / loop.seconds, 0.12) ** 2)[:, None], g)
+    loop.add(loop.noise(band(1500, 3800, 1, 1.0), 0.9) * (loop.drift(0.03, 0.25) ** 2)[:, None], 0.05)        # snow blown over stone
+    r, ice = loop.rng, loop.layer()
+    for at in loop.times(6):                                   # the ice settles: a low creak that slides down
+        s = r.uniform(0.5, 0.9)
+        x = glide(r.uniform(330, 420), r.uniform(170, 220), s, 0.03, r.uniform(17, 24), 0.15, 0.15, r)
+        loop.put(ice, at, x, r.uniform(0.25, 0.45), r.uniform(-0.8, 0.8))
+    for at in loop.times(9):                                   # a drop on ice rings like a small glass
+        f, t = r.choice([1175, 1318, 1568, 1760]) * r.uniform(0.995, 1.005), secs(1.2)
+        x = (np.sin(TAU * f * t) * np.exp(-t / 0.22) + 0.3 * np.sin(TAU * f * 2.4 * t) * np.exp(-t / 0.07)) * np.clip(t / 0.004, 0, 1)
+        loop.put(ice, at, x, r.uniform(0.12, 0.26), r.uniform(-0.8, 0.8))
+    loop.add(loop.far(ice, 3.6, 0.9, 2000, 0.55), 1.1)
+
+
+def suntemple(loop):
+    """Under the desert: warm stone that hums, sand running somewhere, torches, a bronze bowl far inside."""
+    r = loop.rng
+    t = np.arange(loop.n) / SR
+    for note, g in [(73.4, 0.34), (110.0, 0.26), (146.8, 0.16), (220.0, 0.06)]:
+        f = round(note * loop.seconds) / loop.seconds            # whole swings in the loop
+        swell = loop.drift(0.5 / loop.seconds, 0.08, 0.25, 1.0)
+        hum = np.stack([np.sin(TAU * f * t), np.sin(TAU * (f + round(0.22 * loop.seconds) / loop.seconds) * t + 1)], 1)
+        loop.add(hum * swell[:, None], g)
+    loop.add(loop.noise(band(60, 340, 1, 1.2), 0.6) * loop.drift(0.02, 0.2, 0.4, 1.0)[:, None], 0.34)
+    fire(loop, 4, 0.3, 450, 2400, 0.4)
+    sand = loop.layer()
+    for at in loop.times(8):
+        s = r.uniform(2.0, 4.5)
+        x = filtered(r.standard_normal(int(s * SR)), band(1300, 3600, 1, 1.0)) * bump(int(s * SR), 0.2) ** 1.3 * (0.7 + 0.3 * np.sin(TAU * 13 * secs(s)[:int(s * SR)]))
+        loop.put(sand, at, x / np.sqrt(np.mean(x ** 2)), r.uniform(0.05, 0.11), r.uniform(-0.8, 0.8))
+    loop.add(loop.far(sand, 0.8, 0.35, 2600, 0.8), 1.0)
+    bowls = loop.layer()
+    for at, note in zip(loop.times(4, 0.2), (293.7, 220.0, 329.6, 220.0)):
+        s = secs(6.0)
+        x = sum(a * np.sin(TAU * note * k * s + 0.4 * np.sin(TAU * 0.9 * s)) * np.exp(-s / d) for k, a, d in [(1, 1, 2.2), (2.71, 0.25, 1.0), (5.2, 0.05, 0.4)])
+        loop.put(bowls, at, x * np.clip(s / 0.08, 0, 1) * np.clip((6 - s) / 1.0, 0, 1), r.uniform(0.5, 0.8), r.uniform(-0.6, 0.6))
+    loop.add(loop.far(bowls, 3.2, 0.8, 1300, 0.4), 0.26)
+
+
 # place: how it is made, how long (longer where single sounds would be recognised), loudness beside the others
 PLACES = {
     "forest": (forest, 110, 0), "mine": (mine, 80, 0), "water": (water, 75, 0), "meadow": (meadow, 90, 0),
     "forge": (forge, 65, 0), "kitchen": (kitchen, 65, 0), "workshop": (workshop, 80, -1), "camp": (camp, 100, -1),
     "town": (town, 110, -1), "dungeon": (dungeon, 90, 0),
+    "clockcellar": (clockcellar, 95, -1), "frostcrypt": (frostcrypt, 90, 0), "suntemple": (suntemple, 95, 0),
 }
 
 

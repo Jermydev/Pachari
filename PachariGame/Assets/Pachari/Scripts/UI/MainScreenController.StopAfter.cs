@@ -215,7 +215,7 @@ namespace Pachari.UI
         private void OnGoalReached(WorkGoal goal)
         {
             string done = GoalDoneText(goal);
-            SoundEffects.PlayCue(Cue.QuestDone);
+            SoundEffects.PlayCue(Cue.Goal);
             nowWhy = done;
             notifications.AddMessage($"Goal reached: {done}. The work stopped.", DateTime.Now);
             ShowGoalDone(goal, done);

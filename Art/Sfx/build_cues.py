@@ -203,6 +203,54 @@ def donate(r, take):
     return mix(0.75, (0, thud(r, 120, 0.2), 0.8), (0.004, wood(r, 170, 2.0, 0.2), 0.5), (0.05, cloth(r, 0.22, 250, 1600), 0.3), (0.22, mallet(64 + key(take), 0.4, 0.12), 0.45))
 
 
+def special(r, take):
+    """A special attack goes off: a swing that rises and one bright step at its end."""
+    k = key(take)
+    swing = fx.swept(0.2, lambda u: 500 + 1300 * u ** 1.5, 0.8, r) * np.sin(np.pi * np.linspace(0, 1, n_of(0.2)) ** 1.6) ** 1.3
+    return mix(0.75, (0, peak1(swing), 0.75), (0.15, mallet(67 + k, 0.35, 0.1), 0.6), (0.19, harp(74 + k, 0.3), 0.75), (0.15, thud(r, 130, 0.14), 0.5))
+
+
+def bossmove(r, take):
+    """A boss strikes the ground: deep, with stones rolling after it."""
+    events = [(0, thud(r, 62, 0.45), 1.0), (0, thud(r, 95, 0.3), 0.6), (0.004, cloth(r, 0.3, 200, 1000, 0.6), 0.35)]
+    events += [(0.12 + 0.07 * i + r.uniform(0, 0.03), wood(r, r.uniform(260, 420), 1.4, 0.07, q=(5, 9)), 0.22 * 0.75 ** i) for i in range(4)]
+    return mix(0.8, *events)
+
+
+def golden(r, take):
+    """A golden enemy steps out: coins glint, and small bells go up after them."""
+    k = key(take)
+    events = [(0, coin(r, 2300, 0.6, 0.25), 0.35), (0.05, coin(r, 2750, 0.5, 0.2), 0.25)]
+    events += [(0.08 + 0.085 * i, glow(n + k, 0.9, 0.24), 0.75 - 0.08 * i) for i, n in enumerate((72, 76, 79, 84))]
+    events += [(0.08 + 0.085 * i, harp(n + k, 0.3), 0.35) for i, n in enumerate((72, 76, 79, 84))]
+    return mix(1.4, *events)
+
+
+def friend(r, take):
+    """News of a friend: a call of two notes, answered by the whole chord."""
+    k = key(take)
+    return mix(1.6, (0, harp(60 + k, 0.5), 0.6), (0.16, harp(67 + k, 0.5), 0.8), (0.42, harp(64 + k, 0.6), 0.6), (0.45, harp(67 + k, 0.6), 0.6), (0.48, harp(72 + k, 0.7), 0.85), (0.42, glow(60 + k, 1.1, 0.4), 0.45))
+
+
+def gift(r, take):
+    """Paper opens, and something nice is in it."""
+    k = key(take)
+    return mix(1.15, (0, paper(r, 0.14), 0.3), (0.10, cloth(r, 0.12, 500, 2400), 0.2), (0.20, mallet(72 + k), 0.75), (0.29, mallet(76 + k), 0.8), (0.40, mallet(81 + k), 0.9), (0.40, glow(81 + k, 0.7, 0.22), 0.35))
+
+
+def tradeasked(r, take):
+    """Somebody knocks on the door, twice, politely."""
+    k = key(take) // 2
+    f = 235 + 12 * (take % 3)
+    return mix(1.0, (0, wood(r, f, 1.6, 0.2), 0.85), (0.17, wood(r, f * 1.03, 1.6, 0.2), 1.0), (0.36, harp(67 + k, 0.5), 0.6), (0.36, harp(60 + k, 0.5), 0.45))
+
+
+def goal(r, take):
+    """As much as was asked for: the last one is put down, and two notes close the list."""
+    k = key(take)
+    return mix(1.3, (0, wood(r, 210, 1.8), 0.5), (0.12, harp(67 + k, 0.4), 0.75), (0.25, harp(72 + k, 0.6), 0.9), (0.25, harp(60 + k, 0.6), 0.5), (0.25, mallet(79 + k, 0.5, 0.15), 0.4))
+
+
 # --- clicks: shorter and softer, because they are heard all day ------------------------------
 
 def hover(r, take):
@@ -270,6 +318,8 @@ CUES = {
     "weaving": (weaving, 5, -3, 0.06), "levelup": (levelup, 3, 0, 0.14),
     "cue_raredrop": (raredrop, 3, -3, 0.16), "cue_questdone": (questdone, 3, -2, 0.14), "cue_legendary": (legendary, 2, 1, 0.2),
     "cue_tradedone": (tradedone, 3, -3, 0.12), "cue_claim": (claim, 3, -4, 0.12), "cue_fall": (fall, 3, -2, 0.14),
+    "cue_special": (special, 4, -5, 0.08), "cue_bossmove": (bossmove, 3, -3, 0.12), "cue_golden": (golden, 3, -3, 0.16),
+    "cue_friend": (friend, 3, -3, 0.16), "cue_gift": (gift, 3, -4, 0.12), "cue_tradeasked": (tradeasked, 3, -4, 0.12), "cue_goal": (goal, 3, -3, 0.14),
     "cue_coins": (coins, 4, -6, 0.05), "cue_buy": (buy, 4, -6, 0.05), "cue_donate": (donate, 3, -4, 0.06), "cue_harvest": (harvest, 4, -5, 0.04),
     "cue_hit": (hit, 4, -5, 0.03), "cue_block": (block, 4, -5, 0.05), "cue_error": (error, 3, -7, 0.03),
     "cue_equip": (equip, 3, -8, 0.03), "cue_unequip": (unequip, 3, -9, 0.03), "cue_eat": (eat, 4, -8, 0.02),

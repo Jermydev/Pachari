@@ -39,7 +39,7 @@ namespace Pachari.UI
             ShowContentToast(MomentPicture(moment), "A friend's big moment", text, () => ShowFriend(who));
             if (contentToastStack != null && contentToastStack.childCount > 0) contentToastStack[contentToastStack.childCount - 1].AddToClassList("friend-moment");
             notifications.AddMessage(text, DateTime.Now);
-            SoundEffects.PlayCue(Cue.RareDrop);
+            SoundEffects.PlayCue(Cue.Friend);
         }
 
         private Texture2D MomentPicture(FriendMoment moment) => (moment.Kind switch
