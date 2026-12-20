@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
@@ -37,7 +38,13 @@ namespace Pachari.Game
         };
 
         public static List<GearPiece> For(GameSession session, SkillDatabase database, string style) =>
-            session == null || database == null ? new List<GearPiece>() : Slots.Select(s => Piece(session, database, style, s.slot, s.name)).ToList();
+            session == null || database == null ? new List<GearPiece>() : Slots.Concat(HasFreeHand(session, database, style) ? BookSlot : Array.Empty<(EquipmentSlot slot, string name)>())
+                .Select(s => Piece(session, database, style, s.slot, s.name)).ToList();
+
+        // A mage with a wand has a hand free for a spell book.
+        private static readonly (EquipmentSlot slot, string name)[] BookSlot = { (EquipmentSlot.Book, "Spell book") };
+        private static bool HasFreeHand(GameSession session, SkillDatabase database, string style) =>
+            style == "magic" && database.FindItem(session.Equipment.GetItemId("magic", EquipmentSlot.Tool)).IsWand();
 
         /// <summary>The one piece to get next, or null when all five are as good as they can be for now.</summary>
         public static GearPiece Next(IReadOnlyList<GearPiece> pieces)
@@ -53,7 +60,7 @@ namespace Pachari.Game
             var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
             double worn = Worth(piece.Worn);
             var better = database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot) && Worth(i) > worn &&
-                (style != "magic" || slot != EquipmentSlot.Tool || i.EquipmentSkillId == "magic") &&
+                (style != "magic" || slot != EquipmentSlot.Tool || i.EquipmentSkillId == "magic" && (piece.Worn == null || i.IsWand() == piece.Worn.IsWand())) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 
             if (better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault() is { } owned)
@@ -91,8 +98,8 @@ namespace Pachari.Game
             if (item == null) return 0;
             double power = item.CombatPower;
             if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
-            else if (item.Id.EndsWith("_wand", System.StringComparison.Ordinal)) power /= .9;
-            return power + item.CombatGuard;
+            else if (item.IsWand()) power *= MageWeapons.WandDamage / MageWeapons.WandInterval;
+            return power + item.CombatGuard + (item.IsSpellBook() ? ClassDefence.BarrierOf(item) : 0);
         }
     }
 

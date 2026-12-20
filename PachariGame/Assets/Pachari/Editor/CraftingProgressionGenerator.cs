@@ -514,9 +514,9 @@ namespace Pachari.Editor
             string[] order = skillId switch
             {
                 "smithing" => new[] { "Smelting", "Arrowheads", "Bolt Heads", "Armor", "Swords", "Shields", "Necklaces", "Rings", "Tools" },
-                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", FishingRodsCategory },
+                "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands", FishingRodsCategory },
                 "leatherworking" => new[] { "Armor", "Charms" },
-                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },
+                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor", MageGearGenerator.BookCategory },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

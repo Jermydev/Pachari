@@ -35,3 +35,7 @@
 .song-line--shown { opacity: 1; translate: 0 0; }
 .song-line .music-glyph { width: 16px; height: 16px; margin-right: 8px; }
 .song-line__text { margin: 0; padding: 0; font-size: 15px; color: rgb(246, 226, 178); }
+
+/* ===== The other hand of a staff or a bow (CombatPanel.BothHandsCell) ===== */
+.combat-equipment-slot--taken, .combat-equipment-slot--taken:hover { -unity-background-image-tint-color: rgb(150, 140, 132); background-color: rgba(0, 0, 0, 0.35); }
+.combat-equipment-slot--taken .combat-equipment-slot__name { color: rgb(190, 174, 150); }

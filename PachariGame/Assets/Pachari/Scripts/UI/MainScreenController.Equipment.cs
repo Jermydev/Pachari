@@ -202,6 +202,12 @@ namespace Pachari.UI
                 AddEquipmentTooltipStat("Damage per shot", $"+{(ItemDefinition.CrossbowDamageMultiplier - 1f) * 100f:0}%");
                 AddEquipmentTooltipStat("Time between shots", $"+{(ItemDefinition.CrossbowIntervalMultiplier - 1f) * 100f:0}%");
             }
+            if (item.IsTwoHanded()) AddEquipmentTooltipStat("Hands", "Both");
+            if (item.IsWand())
+            {
+                AddEquipmentTooltipStat("Damage per spell", $"−{(1f - MageWeapons.WandDamage) * 100f:0}%");
+                AddEquipmentTooltipStat("Time between spells", $"−{(1f - MageWeapons.WandInterval) * 100f:0}%");
+            }
             if (item.AutoPotionThresholdBonus > 0) AddEquipmentTooltipStat("Auto-potion threshold", $"+{item.AutoPotionThresholdBonus} percentage points");
             if (item.CombatGuard > 0) AddEquipmentTooltipStat("Defence", $"+{item.CombatGuard}");
             if (ClassDefence.BlockOf(item) is > 0 and var block) AddEquipmentTooltipStat("Chance to block a hit", $"+{block}%");
@@ -300,6 +306,8 @@ namespace Pachari.UI
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
             else if (item.IsAmmo)
                 lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it, one per shot, for {item.AmmoDamagePercent}% more damage. Without it the weapon still works at normal strength.");
+            else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
+                lines.Add(mage);
             else if (item.IsCrossbow)
                 lines.Add($"Crossbow: equip it in {skill}. Slower than a bow, but each shot hits harder.");
             else if (item.IsForAnySkill)
@@ -732,7 +740,7 @@ namespace Pachari.UI
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {
-            EquipmentSlot.Tool => "Weapon / Tool", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
+            EquipmentSlot.Tool => "Weapon / Tool", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
             _ => slot.ToString(),
         };
         private static string PickerSlotName(EquipmentSlot slot) => slot == EquipmentSlot.Tool ? "Tool" : SlotName(slot);

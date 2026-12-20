@@ -43,9 +43,9 @@ namespace Pachari.Game
         public static int EvasionOf(ItemDefinition item) =>
             item?.ArmourStyle == "ranged" ? Part(SetEvasion(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
-        /// <summary>Magic barrier, in percent of maximum health: cloth armour.</summary>
+        /// <summary>Magic barrier, in percent of maximum health: cloth armour and a spell book.</summary>
         public static int BarrierOf(ItemDefinition item) =>
-            item?.ArmourStyle == "magic" ? Part(SetBarrier(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
+            item.IsSpellBook() ? MageWeapons.BarrierOfBook(item.RequiredSkillLevel) : item?.ArmourStyle == "magic" ? Part(SetBarrier(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>The class part of a piece in words, as "+9% block"; empty for everything else.</summary>
         public static string TextOf(ItemDefinition item) =>
@@ -64,7 +64,7 @@ namespace Pachari.Game
         public static string Explain(string style) => style switch
         {
             "ranged" => "Evasion is your chance to dodge a hit. You lose nothing and your next shot comes sooner. Leather armour gives it.",
-            "magic" => "The magic barrier takes the first damage of every fight and is full again for the next enemy. In a long fight it comes back slowly. Robes give it.",
+            "magic" => "The magic barrier takes the first damage of every fight and is full again for the next enemy. In a long fight it comes back slowly. Robes give it, and a spell book adds to it.",
             _ => "Block is your chance to stop a whole hit. Metal armour and a shield give it."
         };
 

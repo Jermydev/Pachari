@@ -233,6 +233,7 @@ namespace Pachari.Game
                         session.LoadNotes.Add($"Your {item.DisplayName} needs {database.Get(needs)?.DisplayName ?? needs} level {item.RequiredSkillLevel}, so it is in your bank now.");
                     }
                 }
+            if (session.Combat.TidyHands() is { } heldBook) session.LoadNotes.Add($"A staff needs both hands, so your {heldBook.DisplayName} is in your bank now.");
             // A mark goes with the item when its name was replaced. Names nothing knows any more are dropped.
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
                 .Where(id => database == null || database.FindItem(id) != null).ToList();

@@ -36,7 +36,7 @@ namespace Pachari.Game
         public int MaximumBarrierFor(string style)
         {
             if (ValidStyle(style) != "magic") return 0;
-            int percent = WornPercent("magic", ClassDefence.BarrierOf) + (IsGuarded("magic") ? ClassDefence.StanceBarrier : 0);
+            int percent = WornPercent("magic", ClassDefence.BarrierOf) + ClassDefence.BarrierOf(BookFor("magic")) + (IsGuarded("magic") ? ClassDefence.StanceBarrier : 0);
             return Mathf.RoundToInt(PlayerMaximumHealth * percent / 100f);
         }
 

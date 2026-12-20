@@ -149,9 +149,11 @@ namespace Pachari.Game
             bool validItem = item != null && (slot == EquipmentSlot.Potion ? item.HealingAmount > 0 : item.Fits(owner, slot));
             if (!validItem || equipment == null || inventory == null || skills == null) return false;
             int level = EquipLevel(owner, item);
+            if (!MakeRoomInHands(item, out var putAway)) { Changed?.Invoke(); return false; }
             bool equippedItem = equipment.TryEquip(owner, slot, item, inventory, level);
+            if (!equippedItem && putAway != null) equipment.TryEquip("magic", EquipmentSlot.Book, putAway, inventory, level);
             LastMessage = equippedItem
-                ? $"{item.DisplayName} equipped."
+                ? putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
                 : $"Reach level {item.RequiredSkillLevel} and keep the item in your bank to equip it.";
             Changed?.Invoke();
             return equippedItem;
@@ -718,7 +720,7 @@ namespace Pachari.Game
                 float baseTime = ActiveSkillId == "magic" ? 2.55f : ActiveSkillId == "ranged" ? 2.35f : 2.1f;
                 int speed = Mathf.Clamp((equipment?.ActionSpeedBonusPercent(ActiveSkillId, database) ?? 0) +
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
-                if (ActiveSkillId == "magic" && (equipment?.GetItemId("magic", EquipmentSlot.Tool)?.EndsWith("_wand") ?? false)) baseTime *= .9f; // a wand casts a little faster, its power is a little lower
+                if (UsingWand) baseTime *= MageWeapons.WandInterval;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
                 return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
             }
@@ -782,6 +784,7 @@ namespace Pachari.Game
             if (CurrentEnemy.Resistance == type) damage *= .8f;
             if (Guarding) damage *= .92f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
+            if (UsingWand) damage *= MageWeapons.WandDamage;
             // Bows and staffs have lower power than swords at the same tier: this evens that out.
             damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
@@ -844,6 +847,7 @@ namespace Pachari.Game
                     var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
                     if (armour != null && armour.Fits(ActiveSkillId, slot)) power += armour.CombatPower;
                 }
+                power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
                 return power;
             }
         }

@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace Pachari.Items
 {
-    // Saves store a slot as its number: add new slots at the end only.
-    // Saves store the number: add new slots at the end only.
-    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo }
+    // Saves store the number: add new slots at the end only. Book (the mage's other hand) has its own number,
+    // so a slot added after Ammo in another branch can't get the same one.
+    public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo, Book = 20 }
 
     /// <summary>
     /// One line of a tool's catch table (a fishing rod): what can come up, its weight and the XP it gives.

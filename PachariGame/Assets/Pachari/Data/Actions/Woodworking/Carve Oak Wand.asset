@@ -23,8 +23,18 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 01f7e20cc9527e343b47e7a116efba0e, type: 2}
     quantity: 8
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Wands
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

@@ -95,13 +95,14 @@ namespace Pachari.UI
         {
             null, EquipmentSlot.Helmet, null,
             EquipmentSlot.Ring1, EquipmentSlot.Charm, EquipmentSlot.Accessory,
-            EquipmentSlot.Tool, EquipmentSlot.Chest, null, // see OffHandCell. The shield uses the Defence tool loadout.
+            EquipmentSlot.Tool, EquipmentSlot.Chest, null, // see OffHandCell
             EquipmentSlot.Potion, EquipmentSlot.Legs, EquipmentSlot.Ring2,
-            null, EquipmentSlot.Boots, null
+            null, EquipmentSlot.Boots, null // see AmmoCell
         };
 
-        // Beside the chest: a knight's shield or an archer's ammo. A mage has neither.
-        private const int OffHandCell = 8;
+        // Beside the chest, the other hand: a knight's shield (which uses the Defence tool loadout), a mage's spell book, or
+        // "Both hands" for a staff or a bow. An archer's ammo is at the bottom right.
+        private const int OffHandCell = 8, AmmoCell = 14;
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
         public event System.Action ItemHoverEnded;
 
@@ -720,6 +721,7 @@ namespace Pachari.UI
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
             if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
             string slotsKey = key.Append('/').Append(combat.AutoPotionPercent).ToString();
@@ -735,7 +737,8 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear();
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                var position = i == OffHandCell && style == "ranged" ? EquipmentSlot.Ammo : CombatSlotLayout[i];
+                if (i == OffHandCell && (style == "ranged" || combat.BothHandsTaken(style))) { combatEquipmentSlots.Add(BothHandsCell(style)); continue; }
+                var position = i == AmmoCell && style == "ranged" ? EquipmentSlot.Ammo : i == OffHandCell && style == "magic" ? EquipmentSlot.Book : CombatSlotLayout[i];
                 bool shield = i == OffHandCell && style == "melee";
                 if (!position.HasValue && !shield)
                 {
@@ -783,6 +786,23 @@ namespace Pachari.UI
                 button.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
                 combatEquipmentSlots.Add(button);
             }
+        }
+
+        /// <summary>The other hand's place while the weapon needs both: shown as taken, with the weapon itself faded.</summary>
+        private VisualElement BothHandsCell(string style)
+        {
+            var weapon = database?.FindItem(combat.GetEquippedItemId(style, EquipmentSlot.Tool));
+            var cell = new VisualElement { tooltip = style == "magic" ? "A staff needs both hands. Wear a wand to hold a spell book here." : "A bow or crossbow needs both hands." };
+            cell.AddToClassList("combat-equipment-slot");
+            cell.AddToClassList("combat-equipment-slot--taken");
+            var icon = new Image { image = weapon?.Icon ?? EquipmentSlotIcons.For(EquipmentSlot.Tool, combat: true), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("combat-equipment-slot__icon");
+            icon.AddToClassList("combat-equipment-slot__icon--empty");
+            cell.Add(icon);
+            var name = new Label("Both hands") { pickingMode = PickingMode.Ignore };
+            name.AddToClassList("combat-equipment-slot__name");
+            cell.Add(name);
+            return cell;
         }
 
         /// <summary>A gear name that fits its slot: the first and last word on a line each, or only the first. The whole name shows on hover.</summary>
@@ -933,6 +953,7 @@ namespace Pachari.UI
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
             if (item.CombatPower > 0) parts.Add($"{item.CombatPower} power");
             if (item.IsCrossbow) parts.Add("slower, harder shots");
+            else if (MageWeapons.ShortText(item) is { Length: > 0 } hands) parts.Add(hands);
             if (item.IsAmmo) parts.Add(AmmoText(item));
             if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} defence");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
@@ -943,7 +964,7 @@ namespace Pachari.UI
 
         private static string SlotName(EquipmentSlot slot) => slot switch
         {
-            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2",
+            EquipmentSlot.Tool => "Weapon", EquipmentSlot.Ring1 => "Ring 1", EquipmentSlot.Ring2 => "Ring 2", EquipmentSlot.Book => "Spell book",
             _ => slot.ToString(),
         };
 

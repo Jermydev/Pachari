@@ -1,0 +1,45 @@
+using System;
+
+namespace Pachari.Items
+{
+    /// <summary>
+    /// Which weapons need both hands, and what a mage's staff, wand and spell book do. A staff takes both hands and its
+    /// spells come slowly and hit hard. A wand takes one hand: quick, weaker spells, and a spell book in the other hand.
+    /// Wand and book of a level are together as good as the staff of that level (MageWeaponTests measures it).
+    /// Bows and crossbows take both hands as well. The one place for these numbers: fights, estimates and texts read them here.
+    /// </summary>
+    public static class MageWeapons
+    {
+        /// <summary>A wand's spell needs this share of a staff's time, and does this share of its damage (before its own lower power).</summary>
+        public const float WandInterval = .72f, WandDamage = .69f;
+
+        public static bool IsWand(this ItemDefinition item) =>
+            IsMageWeapon(item) && item.Id != null && item.Id.EndsWith("_wand", StringComparison.Ordinal);
+
+        public static bool IsStaff(this ItemDefinition item) => IsMageWeapon(item) && !item.IsWand();
+
+        public static bool IsSpellBook(this ItemDefinition item) =>
+            item != null && item.EquipmentSlot == EquipmentSlot.Book && item.EquipmentSkillId == "magic";
+
+        /// <summary>No hand is left for a shield or a book.</summary>
+        public static bool IsTwoHanded(this ItemDefinition item) =>
+            item.IsStaff() || item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "ranged";
+
+        private static bool IsMageWeapon(ItemDefinition item) =>
+            item != null && item.EquipmentSlot == EquipmentSlot.Tool && item.EquipmentSkillId == "magic";
+
+        // The barrier of the ten books, by the level they need: 1, 10, 20 ... 70, 85 and 95. In percent of full health.
+        public static int BarrierOfBook(int level) => level >= 95 ? 4 : level >= 85 ? 3 : level >= 20 ? 2 : 1;
+
+        /// <summary>How the weapon fights, in a few words, or "".</summary>
+        public static string ShortText(ItemDefinition item) =>
+            item.IsWand() ? "one hand, quick spells" : item.IsStaff() ? "both hands, slow hard spells"
+            : item.IsSpellBook() ? "goes with a wand" : item.IsTwoHanded() ? "both hands" : "";
+
+        /// <summary>One sentence for the item's own text, or "".</summary>
+        public static string LongText(ItemDefinition item) =>
+            item.IsWand() ? "Wand: one hand. Quick spells that hit less hard. Hold a spell book in your other hand."
+            : item.IsStaff() ? "Staff: both hands. Slow spells that hit hard. There is no hand free for a spell book."
+            : item.IsSpellBook() ? "Spell book: hold it beside a wand. It makes your spells and your magic barrier stronger." : "";
+    }
+}

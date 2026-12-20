@@ -23,10 +23,13 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: d9c7d954eec3b0e40a1c75b178d12514, type: 2}
     quantity: 12
+    fishTier: 0
   - item: {fileID: 11400000, guid: 7b69c438bc4133b4fb6cde756e04f3b7, type: 2}
     quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Wands
   requiredToolTier: 0
   byproducts: []

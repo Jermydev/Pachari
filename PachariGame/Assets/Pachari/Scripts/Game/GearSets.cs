@@ -56,7 +56,7 @@ namespace Pachari.Game
             EquipmentSlot.Accessory, EquipmentSlot.Ring1, EquipmentSlot.Ring2,
         };
 
-        /// <summary>Every slot a set of this style covers: its own gear, the charm, the potion, for Melee the shield and for Ranged the ammo.</summary>
+        /// <summary>Every slot a set of this style covers: its own gear, the charm, the potion, for Melee the shield, for Ranged the ammo and for Magic the spell book.</summary>
         public static IEnumerable<(string owner, EquipmentSlot slot)> SlotsOf(string style)
         {
             foreach (var slot in OwnSlots) yield return (CombatManager.EquipmentOwner(slot, style), slot);
@@ -64,6 +64,7 @@ namespace Pachari.Game
             yield return ("combat", EquipmentSlot.Charm);
             yield return ("combat", EquipmentSlot.Potion);
             if (style == "ranged") yield return ("ranged", EquipmentSlot.Ammo);
+            if (style == "magic") yield return ("magic", EquipmentSlot.Book);
         }
 
         private static bool IsStyle(string style) => Array.IndexOf(RaidFighter.Styles, style) >= 0;
