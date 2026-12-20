@@ -456,7 +456,6 @@ namespace Pachari.UI
                 SetupPages(root);
                 SetupItemInfo(root);
                 SetupHelp(root);
-                SetupPlaceSounds(root);
                 SetupSceneLife();
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
@@ -529,7 +528,6 @@ namespace Pachari.UI
             TickMusic();
             TickHelp();
             TickSmallWindow();
-            TickPlaceSounds();
             TickNowBar();
             TickDesk();
             TickPad(Time.unscaledDeltaTime);

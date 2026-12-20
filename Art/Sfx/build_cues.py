@@ -14,6 +14,7 @@ Writes Resources/Sfx/<name>_<take>.ogg and Resources/Moments/level99.ogg.
 """
 import importlib.util
 import os
+import subprocess
 import sys
 import types
 import numpy as np
@@ -32,10 +33,18 @@ def borrow(name, *path):
 sys.modules.setdefault("aud", types.ModuleType("aud"))      # build_sfx writes with Blender's library, which is not needed here
 fx = borrow("build_sfx", "build_sfx.py")
 songs = borrow("build_songs", "..", "Music", "build_songs.py")
-ambience = borrow("build_ambience", "build_ambience.py")
 from_fx = fx.mix, fx.strike, fx.material, fx.env, fx.band, fx.n_of, fx.peak1
 mix, strike, material, env, band, n_of, peak1 = from_fx
 SR = fx.SR
+
+
+def write(path, x, sr, quality):
+    """One sound as an Ogg Vorbis file, the same bytes on every run."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    channels = 1 if x.ndim == 1 else x.shape[1]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", str(channels), "-i", "-", "-map_metadata", "-1",
+                    "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(quality), path],
+                   input=x.astype("<f4").tobytes(), check=True)
 
 
 # --- the things that make the sounds --------------------------------------------------------
@@ -391,7 +400,7 @@ def build(names=None, folder=None):
             level99(os.path.join(folder or os.path.join(RESOURCES, "Moments"), "level99.ogg"))
             continue
         for take in range(1, CUES[name][1] + 1):
-            ambience.write(os.path.join(folder or os.path.join(RESOURCES, "Sfx"), f"{name}_{take}.ogg"), render(name, take), SR, 4)
+            write(os.path.join(folder or os.path.join(RESOURCES, "Sfx"), f"{name}_{take}.ogg"), render(name, take), SR, 4)
         print(name, "done", flush=True)
 
 

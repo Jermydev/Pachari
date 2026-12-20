@@ -1,8 +1,8 @@
 # the second cut, to Oathbreaker (138 beats a minute)
 set beat 0.4347826
 shot r01_alone 0.0 8 0.92 0
+hit 0 0.6
 in 1.6
-bed camp 1.6 8
 word 2.6 4.6 One fire.
 black 1
 shot r02_loom 1.6 2 0.8 2
@@ -43,7 +43,6 @@ shot r16_c 8.35 2 0.95 4
 musicend 0.06
 shot r19_four_still 1.5 10 0.95 0
 hit 0 0.7
-bed camp 1.6 10
 word 2.2 7 Keep the fire burning.
 shot r17_end win-4 8 0.95 3
 hit 4 0.9
@@ -53,6 +52,5 @@ shot r18_logo 0.4 13 0.85 0
 hit 0 1
 in 0.25
 out 1.2
-bed camp 1.0 13
 tail oathbreaker 0 0.8 5.4
 small 2 10 An idle RPG for one to four players

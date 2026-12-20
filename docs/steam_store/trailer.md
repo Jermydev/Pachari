@@ -6,7 +6,7 @@ Rules: [steam_facts.md](steam_facts.md).
 **The direction (from the owner):** dark and heavy, like the title song. **The idea in one sentence:** one small fire in a dark forest, work that
 never stops, and something huge that you face alone or with three friends.
 
-- It opens in the dark: one fire, one player, only crackling. Then three deep hits, each with a monster, and silence between them.
+- It opens in the dark: one fire, one player, one soft deep hit. Then three deep hits, each with a monster, and silence between them.
 - The fire is the only warm thing. Calm work is short, dark and close.
 - Few, heavy words, gold on dark, four at most. No jokes, no pets.
 - One soft breath near the end, the four at the fire, then the last hit and the name.
@@ -38,9 +38,11 @@ No release date and no "wishlist now" in the video, so it can stay up for years.
 - **Main cut: the title song** ("Pachari", 140 beats a minute). All cuts are counted in its beats. Its soft first bars lie under the work, its drop on
   the forge, and the soft bars come back under the name.
 - **Second cut to compare: Oathbreaker** (138 beats a minute, darker and slower to build). Same pictures, same plan, other beat.
-- The deep hit is made from the first beat of our title song, a boss sound and the falling sound, one octave down, in a big room. Nothing from outside.
-- The game's own sounds (axe, pickaxe, anvil, hits, flash) are in, quieter than the music, recorded together with the picture.
-- Loudness about -15 LUFS, highest point about -1.4 dB. **Nobody has listened to it yet**: it was only measured. The owner should listen first.
+- The deep hit is made from the first beat of our title song, a boss sound and the falling sound, one octave down, with a few echoes. Nothing from outside, and no noise.
+- Only the music and the deep hits are heard. The clips' own sounds (axe, pickaxe, anvil, hits) are switched off: they were recorded with
+  background loops of noise under them, which the owner did not like. `set own 1` in a plan brings them back once the clips are recorded again.
+- Loudness about -14.5 LUFS, highest point about -1.4 dB. The owner listened to the first version (20 December 2026) and found it noisy; this
+  version without the noise has only been measured. The owner should listen again.
 
 ## Taking every shot again
 

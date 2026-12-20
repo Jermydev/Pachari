@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pachari.Audio;
 using Pachari.Skills;
@@ -102,6 +104,36 @@ namespace Pachari.Tests
                 SoundEffects.Muted = originalMuted;
                 SoundEffects.Volume = originalVolume;
             }
+        }
+
+        /// <summary>Every moment and click has recorded takes now; the tones made by code are only the net under them.</summary>
+        [Test]
+        public void EverySmallSoundHasRecordedTakes()
+        {
+            var names = Resources.LoadAll<AudioClip>(SoundEffects.ClipFolder).Select(c => c.name).ToList();
+            foreach (Cue cue in Enum.GetValues(typeof(Cue)))
+            {
+                if (cue == Cue.Plant) continue; // uses the herb rustle
+                int takes = names.Count(n => n.StartsWith("cue_" + cue.ToString().ToLowerInvariant() + "_"));
+                Assert.That(takes, Is.InRange(2, 5), $"{cue}: run Art/Sfx/build_cues.py");
+            }
+            Assert.That(names.Count(n => n.StartsWith("weaving_")), Is.InRange(3, 5));
+            Assert.That(names.Count(n => n.StartsWith("levelup_")), Is.InRange(3, 5));
+        }
+
+        [Test]
+        public void TheFanfareIsThere()
+        {
+            var clip = Resources.Load<AudioClip>(SoundEffects.MomentFolder + SoundEffects.Level99);
+            Assert.IsNotNull(clip);
+            Assert.That(clip.length, Is.InRange(5f, 9f));
+        }
+
+        [Test]
+        public void NoSteadyNoiseLoopsPlayUnderTheMusic()
+        {
+            // The background loops made in code were mostly hiss and were taken out. Only real recordings may come back.
+            Assert.IsEmpty(Resources.LoadAll<AudioClip>("Ambience"));
         }
     }
 }

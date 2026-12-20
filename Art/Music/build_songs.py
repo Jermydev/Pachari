@@ -495,7 +495,7 @@ def the_last_gate():
 
 
 def rain_on_canvas():
-    """Under a tent in the rain: electric piano, soft drums, a lot of room."""
+    """Under a tent in the rain: electric piano, soft drums, a lot of room. The rain itself is left to the listener."""
     a = line("-:1 A5:.5 G5:.5 E5 C5 | D5:2.5 -:1.5 | -:1 F5:.5 E5:.5 D5 A4 | B4:.5 C5:2 -:1.5 | "
              "-:1 D5:.5 F5:.5 A5 F5 | G5:1.5 E5:.5 C5:2 | -:1 Bb4:.5 D5:.5 F5 A5 | G5:2 -:2")
     b = line("C6:1.5 A5:.5 F5:2 | -:1 G5 B5 G5 | A5:1.5 F5:.5 D5:2 | -:1 E5:.5 G5:.5 C5:2 | "
@@ -519,13 +519,7 @@ def rain_on_canvas():
                 for k in (1.5, 3.5): s.add(guitar(v[3], 0.5), x + k, 0.07, 0.5, 0.4)
         if tune: s.tune(keys if full == 1 else guitar, tune, at, 0.27 if full == 1 else 0.32, 0.15, 0.45, 0, 0.85)
         if tune and full == 2: s.tune(flute, tune, at, 0.05, -0.3, 0.6)
-    n = len(s.dry)
-    sway = 1 + 0.25 * np.sin(2 * np.pi * np.arange(n) / SR / 17)
-    for side in (0, 1):
-        rain = band(rng.normal(size=n), 900, 6500) * sway * 0.010
-        drops = np.zeros(n)
-        drops[rng.integers(0, n, n // SR * 9)] = rng.uniform(0.1, 1, n // SR * 9) ** 3
-        s.dry[:, side] += (rain + band(drops, 1200, 4200) * 0.9) * shape(n, 3, 5)
+    # No rain sound under it: a steady hiss made in code reads as noise, not as rain.
     return s
 
 
