@@ -14,9 +14,9 @@ After every change on the site, open the **Publish** tab and publish it. Without
    `steam_appid.txt` to Steam with the released game. Leave it out of the depot.
 4. Every tester needs the app in their Steam library (a beta key or a place in your partner group).
 
-Before the first public build, also decide the company name in Unity (Edit, Project Settings, Player). It says
-`DefaultCompany` now, and it is part of the folder where saves are kept. Changing it later makes the game look in a new,
-empty folder, so old saves would have to be moved by hand. If you change it, change the path in step 3 as well.
+The maker's name in Unity (Edit, Project Settings, Player) is `Pachari Games`. It is part of the folder where saves are kept,
+so leave it as it is. Until December 20, 2026 it said `DefaultCompany`: the first start of a newer version copies the saves
+and settings from there by itself and leaves the old folder alone (`Scripts/Save/OldHome.cs`).
 
 ## 2. Achievements
 
@@ -113,7 +113,7 @@ Add one Auto-Cloud path:
 | Field | Value |
 |---|---|
 | Root | `WinAppDataLocalLow` |
-| Subdirectory | `DefaultCompany/Pachari/saves` |
+| Subdirectory | `Pachari Games/Pachari/saves` |
 | Pattern | `slot*.json` |
 | OS | All OSes |
 | Recursive | No (leave it off) |
@@ -123,8 +123,8 @@ Add one Auto-Cloud path:
   better not to change files under a running game.
 - Leave "Enable cloud support for developers only" **on** until you have tested it, then switch it off.
 - The Steam Deck plays the Windows version, so it needs no path of its own. Only if you ever ship a Linux or Mac version, add
-  a root override: Linux `LinuxHome` with `.config/unity3d/DefaultCompany/Pachari/saves`, Mac `MacAppSupport` with
-  `DefaultCompany/Pachari/saves`.
+  a root override: Linux `LinuxHome` with `.config/unity3d/Pachari Games/Pachari/saves`, Mac `MacAppSupport` with
+  `Pachari Games/Pachari/saves`.
 
 **Two versions of the game.** A save from a newer version is never opened or written over by an older one: its card says "This
 save was made by a newer version of Pachari. Update the game to open it." For this to work, raise `SaveData.CurrentVersion` in

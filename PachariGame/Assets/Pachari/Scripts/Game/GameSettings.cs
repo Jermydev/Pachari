@@ -61,6 +61,8 @@ namespace Pachari.Game
         }
         public static int ResolutionWidth => PlayerPrefs.GetInt(ResolutionWidthKey, Screen.currentResolution.width);
         public static int ResolutionHeight => PlayerPrefs.GetInt(ResolutionHeightKey, Screen.currentResolution.height);
+        /// <summary>The player picked a screen size or mode in Settings.</summary>
+        public static bool HasDisplayChoice => PlayerPrefs.HasKey(DisplayModeKey) || PlayerPrefs.HasKey(ResolutionWidthKey);
         public static int DisplayModeIndex
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt(DisplayModeKey, 0), 0, 2);

@@ -72,7 +72,6 @@ namespace Pachari.UI
 
             if (DeskHost.Instance == null) return;
             DeskHost.Instance.Explain = ShowClockIcon;
-            if (ClockIcon.Available) ClockIcon.SetPicture(PictureForWindows(campIcon));
 
             static Label Heading(string text)
             {
@@ -169,7 +168,7 @@ namespace Pachari.UI
             RecordLabel(header, "The game goes on", "title");
             RecordButton(header, "Close", CloseClockIcon).name = "clock-icon-close";
             var row = Div("clock-icon-panel__row");
-            var picture = new Image { image = campIcon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var picture = new Image { image = Resources.Load<Texture2D>("UI/game_icon"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("clock-icon-panel__picture");
             row.Add(picture);
             row.Add(Words("Closing the window hides the game as this small icon next to the Windows clock. Your work goes on. Click the icon to come back.\n\nYou do not see it? Click the small arrow next to the clock.", "clock-icon-panel__text"));
@@ -181,24 +180,6 @@ namespace Pachari.UI
             buttons.Add(PanelButton("Quit really", () => DeskHost.Instance?.QuitReally(), "clock-icon-quit"));
             panel.Add(buttons);
             hide.schedule.Execute(() => hide.Focus()).StartingIn(50);
-        }
-
-        /// <summary>A picture of the game as Windows wants it: a small PNG. The textures themselves can't be read.</summary>
-        private static byte[] PictureForWindows(Texture2D source)
-        {
-            if (source == null) return null;
-            const int size = 32;
-            var target = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            var before = RenderTexture.active;
-            Graphics.Blit(source, target);
-            RenderTexture.active = target;
-            var copy = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            copy.ReadPixels(new Rect(0, 0, size, size), 0, 0);
-            RenderTexture.active = before;
-            RenderTexture.ReleaseTemporary(target);
-            byte[] png = copy.EncodeToPNG();
-            Destroy(copy);
-            return png;
         }
     }
 }
