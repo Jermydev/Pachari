@@ -44,6 +44,7 @@ namespace Pachari.UI
                 var buttons = new VisualElement();
                 buttons.AddToClassList("shop-tabgroup__tabs");
                 foreach (var tab in mine) buttons.Add(ShopTabButton(tab));
+                if (name == "FOR ALL") buttons.Add(SoldLatelyButton("shop-sold-lately"));
                 group.Add(buttons);
                 shopCategories.Add(group);
             }

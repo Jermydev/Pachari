@@ -371,13 +371,13 @@ namespace Pachari.UI
                 // Only touch the label when what it says changes (once a second while counting down):
                 // a new string every frame is garbage, and each text change re-lays out the stage.
                 bool defeated = combat.IsEnemyDefeated;
-                int respawn = !defeated ? -2 : combat.IsEnemyRespawning ? Mathf.CeilToInt(combat.EnemyRespawnSecondsRemaining) : -1;
+                int respawn = !defeated ? -2 : !combat.IsActive && combat.IsEnemyRespawning ? -3 : combat.IsEnemyRespawning ? Mathf.CeilToInt(combat.EnemyRespawnSecondsRemaining) : -1;
                 if (respawn != shownRespawn)
                 {
                     shownRespawn = respawn;
                     stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
                     if (defeated)
-                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next one comes in {respawn}s" : "Beaten! The dungeon is cleared";
+                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next one comes in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
                 }
             }
             if (playerPoses != null && playerPortrait != null)

@@ -22,8 +22,8 @@ namespace Pachari.UI
             session.RareFindsWereShown();
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
             welcomeBody.text = report.Fight != null ? FightSummary(report) : StopSummary(report);
-            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting :
-                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning);
+            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting && report.Fight.Stop != CombatAwayStop.GoalReached :
+                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning && report.StopReason != OfflineStopReason.GoalReached);
 
             // The summary lives in a box under the stop line, rebuilt each time.
             var details = welcomeBody.parent.Q("welcome-details");
@@ -151,6 +151,8 @@ namespace Pachari.UI
                         : $"{verb} ran for {ran} before your bank filled up.";
                 case OfflineStopReason.ToolMissing:
                     return $"{verb} didn't start: it needs {ToolNeeded(report.Action)}.";
+                case OfflineStopReason.GoalReached:
+                    return $"Goal reached: {GoalDoneText(report.Goal)}. The work stopped there after {ran}.";
                 default:
                     return report.WasCapped
                         ? $"{verb} ran for the full {OfflineProgress.MaxOfflineHours:0} hours and is still going."
@@ -171,6 +173,8 @@ namespace Pachari.UI
                     return $"Your bank filled up after {ran}. Make room, then open Combat to carry on.";
                 case CombatAwayStop.DungeonCleared:
                     return $"{fight.Location} was cleared after {ran}. Dungeons are not repeated while you are away.";
+                case CombatAwayStop.GoalReached:
+                    return $"Goal reached: {GoalDoneText(fight.Goal)}. The fight stopped there after {ran}.";
                 case CombatAwayStop.Stopped:
                     return $"The fight stopped after {ran}. Check your weapon in Combat.";
                 default:

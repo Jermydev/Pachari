@@ -106,6 +106,7 @@ namespace Pachari.Game
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
             WireGear();
+            WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
@@ -263,6 +264,7 @@ namespace Pachari.Game
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
+            session.RestoreComfort(data);
             return session;
         }
 
@@ -322,7 +324,7 @@ namespace Pachari.Game
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
             // At each midnight on the way the day's bounties change, so work counts for the day it was done.
-            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, Bounties.Tick);
+            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
             Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
@@ -367,6 +369,7 @@ namespace Pachari.Game
             long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            SoldLately.Record(itemId, quantity, value, DateTime.UtcNow);
             HasSold = true;
             Traded?.Invoke();
             return true;
@@ -430,6 +433,7 @@ namespace Pachari.Game
             long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
+            SoldLately.Record(itemId, quantity, gold, DateTime.UtcNow, auto: true);
             return true;
         }
 
@@ -807,6 +811,7 @@ namespace Pachari.Game
             Tower.Save(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
+            SaveComfort(data);
             return data;
         }
     }

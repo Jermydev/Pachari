@@ -58,6 +58,15 @@ namespace Pachari.Game
         public System.Func<int> DeathLossPercent, HealBonusPercent, LootBonusPercent;
         /// <summary>The shop's upgrades, set by the session. They are comfort only: never damage, defence or health.</summary>
         public ToolUpgrades Upgrades;
+        /// <summary>"Stop after" goals, set by the session.</summary>
+        public WorkGoals Goals;
+        public bool CanHaveGoal => IsActive && activeArea != null && CurrentEnemy != null; // dungeons end by themselves
+        private void StopAtGoal(string enemyId)
+        {
+            IsActive = false;
+            LastMessage = "Your goal is reached. The fight is over.";
+            Goals.Finish(WorkGoals.FightId(enemyId));
+        }
         private int UpgradeSum(string skillId, UpgradeKind kind) => Upgrades?.Sum(skillId, kind) ?? 0;
         /// <summary>Seconds until the next enemy, with the upgrades of the style in use.</summary>
         public float RespawnDelaySeconds => EnemyRespawnDelaySeconds - UpgradeSum(ActiveSkillId, UpgradeKind.Respawn) / 100f;
@@ -353,6 +362,7 @@ namespace Pachari.Game
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
             queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
+            Goals?.Started(WorkGoals.FightId(enemy.Id));
             Changed?.Invoke(); return true;
         }
 
@@ -367,6 +377,7 @@ namespace Pachari.Game
             queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
+            Goals?.Started("");
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
             Changed?.Invoke(); return true;
         }
@@ -554,7 +565,9 @@ namespace Pachari.Game
             long styleXpBefore = skills.GetXp(ActiveSkillId), defenceXpBefore = skills.GetXp("defence");
             report.StyleLevelBefore = skills.GetLevel(ActiveSkillId);
             void Kill(string _) => report.Kills++;
+            void AtGoal(WorkGoal goal) => report.Goal = goal;
             EnemyDefeated += Kill;
+            if (Goals != null) Goals.Reached += AtGoal;
             away = report;
             awayDied = false;
             double fought = 0;
@@ -577,11 +590,12 @@ namespace Pachari.Game
                     fought += step;
                 }
             }
-            finally { EnemyDefeated -= Kill; away = null; }
+            finally { EnemyDefeated -= Kill; away = null; if (Goals != null) Goals.Reached -= AtGoal; }
             report.SecondsFought = fought;
             report.Stop = awayDied ? CombatAwayStop.Defeated
                 : IsActive ? CombatAwayStop.StillFighting
                 : pendingLoot.Count > 0 ? CombatAwayStop.BankFull
+                : report.Goal != null ? CombatAwayStop.GoalReached
                 : CurrentEnemy == null && report.IsDungeon ? CombatAwayStop.DungeonCleared
                 : CombatAwayStop.Stopped;
             report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
@@ -965,6 +979,7 @@ namespace Pachari.Game
             // Dungeon enemies drop what their card lists too, as in the areas. The chest comes on top.
             RollEnemyDrops(defeatedEnemy);
             if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
+            if (activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true) StopAtGoal(defeatedEnemyId);
             Changed?.Invoke();
         }
 

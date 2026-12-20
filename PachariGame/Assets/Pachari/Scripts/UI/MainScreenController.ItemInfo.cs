@@ -27,7 +27,15 @@ namespace Pachari.UI
             root.UnregisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerDownEvent>(OnItemRightClick, TrickleDown.TrickleDown);
             if (equipmentTooltip != null && equipmentTooltip.Q(className: "tooltip-more") == null)
-                equipmentTooltip.Add(Words("Right click: where it comes from and what it is for", "tooltip-more"));
+                equipmentTooltip.Add(tooltipMore = Words("", "tooltip-more"));
+        }
+
+        private Label tooltipMore;
+
+        /// <summary>What a right click does where the mouse is: in the bank it opens the item's menu.</summary>
+        private void RefreshTooltipMore(VisualElement over)
+        {
+            if (tooltipMore != null) tooltipMore.text = bank != null && bank.Visible && bank.ItemAt(over) != null ? "Right click: move it to a tab, where it comes from" : "Right click: where it comes from and what it is for";
         }
 
         private void OnItemRightClick(PointerDownEvent e)
@@ -35,6 +43,7 @@ namespace Pachari.UI
             if (e.button != 1 || tooltipItem == null || !IsShown(equipmentTooltip) || currentSession == null) return;
             var item = tooltipItem;
             e.StopPropagation();
+            if (bank != null && bank.Visible && bank.ItemAt(e.target as VisualElement) is { } inBank) { bank.AskMove(inBank); return; }
             ShowItemInfo(item);
         }
 

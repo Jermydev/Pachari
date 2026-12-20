@@ -166,6 +166,9 @@ namespace Pachari.UI
                 case "bankspace": OpenShopAt(new SearchEntry { Extra = "bankspace" }); break;
                 case "bounties": OpenBoardTab(BoardTab.Bounties); break;
                 case "goals": SetGoalsOpen(true); RefreshWhatNext(); break;
+                case "soldlately": ShowSoldLately(); break;
+                case "banktabs": ShowBank(); ShowNotice("Press New tab, or right click an item, to make a tab of your own.", listed: false); break;
+                case "stopafter": if (RunningWork() is { } work) ShowStopAfter(work); else ShowNotice("Start some work first. Then press Stop after in the bar at the bottom.", listed: false); break;
                 case "news": SetNotificationsOpen(true); break;
                 case "music": ShowMusic(); break;
                 case "bonuses": if (selected == null) Select(database.Get("woodcutting")); ShowBonuses(); break;
@@ -238,6 +241,7 @@ namespace Pachari.UI
             Of("monsters", "Monster book", enemies.Count(e => session.Statistics.MonstersFought.TryGetValue(e.Id, out long n) && n > 0), enemies.Count, "fought", enemies.FirstOrDefault()?.Icon);
             Of("quests", "Quests", session.Quests.GetCompleted().Count(), session.Quests.Definitions.Count, "done", questIcon);
             Of("pets", "Companions", session.Companions.FoundCount, CompanionCatalog.All.Count, "found", database.Get("hunting")?.Icon);
+            Card("progress", "Progress", session.Progress.BestDay is { } best ? $"Best day: {ProgressLog.DateOf(best.day).ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture)}, {best.TotalXp:N0} XP" : "Your days as bars", -1, database.Get("farming")?.Icon);
             Card("stats", "Statistics", $"{skills.Sum(s => session.Statistics.ForSkill(s.Id).ActionsCompleted):N0} actions, {skills.Sum(s => playerSkills.GetXp(s.Id)):N0} XP", -1, shopIcon);
         }
 

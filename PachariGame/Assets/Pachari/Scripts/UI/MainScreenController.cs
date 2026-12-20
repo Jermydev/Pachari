@@ -356,11 +356,13 @@ namespace Pachari.UI
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
             SetupNowBar();
+            SetupStopAfter();
             BuildEquipmentTooltip(root);
             SetupFeel(root);
             skillDetail = root.Q("skill-detail");
             soundButton = root.Q<Button>("sound-button");
             soundPanel = root.Q("sound-panel");
+            SetupDesk();
             musicButton = root.Q<Button>("music-button");
             musicVolume = root.Q<Slider>("music-volume");
             sfxButton = root.Q<Button>("sfx-button");
@@ -377,6 +379,8 @@ namespace Pachari.UI
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = (id, most) => currentSession?.Open(id, most), RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            SetupBankTabs();
+            SetupSoldLately(root);
             bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
@@ -524,6 +528,7 @@ namespace Pachari.UI
             TickHelp();
             TickSmallWindow();
             TickNowBar();
+            TickDesk();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
             TickSkillExpansionUi(Time.unscaledDeltaTime);
@@ -746,6 +751,8 @@ namespace Pachari.UI
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
             BindCues(session);
+            BindStopAfter(session);
+            BindDesk(session);
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
             runner.ResourcesChanged += OnActionResourcesChanged;
@@ -811,6 +818,8 @@ namespace Pachari.UI
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
             UnbindCues();
+            UnbindStopAfter();
+            UnbindDesk();
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)
@@ -1851,6 +1860,7 @@ namespace Pachari.UI
         private void OnCurrentActionChanged(SkillAction action)
         {
             shownProgress = -1f;
+            if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();

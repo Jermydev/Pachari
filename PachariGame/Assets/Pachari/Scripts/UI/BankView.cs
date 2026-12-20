@@ -108,6 +108,7 @@ namespace Pachari.UI
             raidGear = new RaidGearList(Refresh) { ItemHovered = (item, over) => itemHovered?.Invoke(item, over), ItemHoverEnded = () => itemHoverEnded?.Invoke() };
             raidGear.AddToClassList("bank__raid-gear");
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
+            SetUpTabs();
             infoButton = MarkButton(root, "Where from, what for", "Where this item comes from and what it is used for, with the way there.", () => { if (selectedItemId != null) ShowInfo?.Invoke(selectedItemId); });
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
@@ -175,15 +176,7 @@ namespace Pachari.UI
             inventory.Changed += OnChanged;
             inventory.CapacityChanged += OnCapacityChanged;
             activeTab = null;
-            if (tabs != null)
-            {
-                tabs.Clear();
-                AddTab(null, "All");
-                if (database != null)
-                    foreach (var skill in database.Skills)
-                        if (skill != null) AddTab(skill.Id, skill.DisplayName);
-                AddTab("other", "Other");
-            }
+            BindTabs();
 
             grid.Clear();
             slotViews.Clear();
@@ -235,6 +228,7 @@ namespace Pachari.UI
         public void Unbind()
         {
             if (inventory != null) { inventory.Changed -= OnChanged; inventory.CapacityChanged -= OnCapacityChanged; }
+            UnbindTabs();
             inventory = null;
             sellItem = null;
             useFood = null;
@@ -314,6 +308,7 @@ namespace Pachari.UI
             var entries = new List<BankEntry>();
             var skillOrder = new Dictionary<string, int>();
             var filled = new HashSet<string>();
+            bool everywhere = !string.IsNullOrWhiteSpace(searchText); // a search looks in all tabs
             if (database != null)
                 for (int s = 0; s < database.Skills.Count; s++)
                     if (database.Skills[s] != null) skillOrder[database.Skills[s].Id] = s;
@@ -323,8 +318,9 @@ namespace Pachari.UI
                 var item = database?.FindItem(id);
                 if (item != null) totalValue += item.BaseValue * n;
                 var skill = SkillFor(id, item);
-                filled.Add(skill?.Id ?? "other");
-                if (activeTab != null && activeTab != (skill?.Id ?? "other")) continue;
+                string key = tabsNow?.TabOf(id) is { } own ? KeyOf(own) : skill?.Id ?? "other";
+                filled.Add(key);
+                if (!everywhere && activeTab != null && activeTab != key) continue;
                 entries.Add(new BankEntry(id, item != null ? item.DisplayName : id, n, item != null ? item.BaseValue : 0,
                     skill != null && skillOrder.TryGetValue(skill.Id, out var order) ? order : int.MaxValue, skill?.DisplayName ?? "Other"));
             }
@@ -341,7 +337,7 @@ namespace Pachari.UI
             // Only tabs with something in them: a new bank would show seventeen empty ones.
             if (tabs != null)
                 foreach (var tab in tabs.Children())
-                    tab.style.display = tab.userData is not string key || key == activeTab || filled.Contains(key) ? DisplayStyle.Flex : DisplayStyle.None;
+                    tab.style.display = tab.userData is not string key || key == activeTab || IsOwn(key) || filled.Contains(key) ? DisplayStyle.Flex : DisplayStyle.None;
 
             slotsLabel.text = $"{inventory.UsedSlots:N0} / {inventory.Capacity:N0} slots";
             if (emptyTab != null)
@@ -349,7 +345,7 @@ namespace Pachari.UI
                 bool searching = !string.IsNullOrWhiteSpace(searchText);
                 emptyTab.style.display = matching == 0 && (activeTab != null || searching) ? DisplayStyle.Flex : DisplayStyle.None;
                 if (emptyTab is Label emptyLabel)
-                    emptyLabel.text = searching ? $"Nothing matches \"{searchText.Trim()}\"." : "No items in this tab yet.";
+                    emptyLabel.text = searching ? $"Nothing matches \"{searchText.Trim()}\"." : OpenTab != null ? "This tab is empty. Drag items onto it, or right click an item and pick this tab." : "No items in this tab yet.";
             }
             slotsLabel.EnableInClassList("bank__stat--full", inventory.IsFull);
             valueLabel.text = $"Value {totalValue:N0} gold";
@@ -455,6 +451,7 @@ namespace Pachari.UI
         private void RefreshSelectedItem()
         {
             RefreshFoodBuffStatus();
+            RefreshTabTools();
             var raidBoss = RaidCatalog.ForShard(selectedItemId);
             var raids = raidBoss != null ? RaidsOf?.Invoke() : null;
             raidGearButton.style.display = raids != null ? DisplayStyle.Flex : DisplayStyle.None;

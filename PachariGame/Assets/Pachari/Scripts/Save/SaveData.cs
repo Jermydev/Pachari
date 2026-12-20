@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -148,6 +148,14 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
         // Friends as they were when last seen at the fire (see FriendBook). Empty in older saves.
         public System.Collections.Generic.List<Pachari.Game.FriendCardEntry> friendCards = new();
+        // "Stop after" goals for the work that runs (see WorkGoals). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Skills.WorkGoal> workGoals = new();
+        // The player's own bank tabs (see BankTabs). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.BankTab> bankTabs = new();
+        // The last sales, to buy back (see SoldLately). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.Sale> soldLately = new();
+        // XP, gold and time of each of the last 60 days (see ProgressLog). Missing in older saves: the charts begin empty.
+        public Pachari.Game.ProgressSave progress = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
