@@ -1,0 +1,23 @@
+#stage
+# the picture of the store: the mage against the Starfall Tyrant
+hero 3 Soot magic 92 1512350 defence=93 town=4 mining=81 smithing=88 woodcutting=78
+wait 5
+cam 960 540 1
+click Magic
+fight starfall_summit star_tyrant magic
+wait 6
+foehp 60
+charge 0.8 0.9
+move 0
+wait 0.5
+pic p_mage1
+wait 0.4
+pic p_mage2
+wait 0.4
+pic p_mage3
+wait 0.4
+pic p_mage4
+wait 0.4
+pic p_mage5
+wait 0.4
+pic p_mage6

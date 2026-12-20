@@ -1,0 +1,21 @@
+#stage
+call gm.ExitToProfiles
+wait 2
+hide slot-list
+hide title-pixel
+hide title-footer
+hide title-splash
+hide title-music
+hide .profile-screen__frame
+hide .profile-screen__eyebrow
+wait 1
+cam 960 540 1.45
+rec r18_logo 9
+0 cam 960 540 1.2 9 smooth
+end
+unhide slot-list
+unhide title-pixel
+unhide title-footer
+unhide title-splash
+unhide .profile-screen__frame
+unhide .profile-screen__eyebrow

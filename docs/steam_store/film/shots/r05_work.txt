@@ -1,0 +1,51 @@
+#stage
+hero 1 Soot melee 95 1612350 mining=86 woodcutting=91 fishing=77 cooking=73 smithing=93 defence=96 town=2
+wait 6
+hide .status-notice
+click Woodcutting
+start woodcutting.elderwood
+wait 1
+show Elderwood Logs
+wait 1
+elapsed 0.35
+camto 3.2 0 Elderwood Logs
+rec r05_axe 5
+0 camto 3.7 4.5 Elderwood Logs
+end
+click Mining
+start mining.starmetal_ore
+wait 1
+show Undiscovered
+wait 1
+elapsed 0.35
+camto 2.5 0 Starmetal Ore
+rec r05_mine 5
+0 camto 3.1 4.5 Starmetal Ore
+end
+click Smithing
+click Swords
+click Starmetal Sword
+give starmetal_bar 612
+wait 1
+start smithing.starmetal_sword
+wait 1
+elapsed 0.25
+camto 2.4 0 Starmetal Sword
+rec r05_forge 5
+0 camto 2.9 4.5 Starmetal Sword
+end
+cam 1500 430 1.7
+elapsed 0.2
+rec r05_forge_wide 5
+0 cam 1540 410 2.0 4.5
+end
+click Fishing
+wait 1
+click Start fishing
+wait 1
+cam 1106 560 1.2
+elapsed 0.6
+rec r05_grotto 5
+0 cam 1106 560 1.35 4.5
+end
+unhide .status-notice

@@ -1,0 +1,15 @@
+#stage
+hide .combat-scene__message
+hero 2 Soot ranged 78 512350 defence=79 town=3
+wait 5
+click Ranged
+fight voidreach void_stalker ranged
+wait 2
+cam 1106 560 1.2
+rec r11_fight 12
+0 cam 1112 609 1.87 3 smooth
+0.8 charge 1 0
+3.5 charge 0 1
+7 charge 1 1
+end
+unhide .combat-scene__message

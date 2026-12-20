@@ -1,74 +1,74 @@
-# Trailer plan
+# Trailer
 
-Length 55 seconds, 1920 x 1080, 60 frames a second, all of it recorded from the real game. No drawn film parts, no voice.
-Rules: [steam_facts.md](steam_facts.md). The real clips are not recorded yet: that needs Unity.
+A first cut exists, 1 minute 2 seconds, 1920 x 1080, 60 frames a second, all of it recorded from the real game. No drawn film parts, no voice.
+Rules: [steam_facts.md](steam_facts.md).
 
-**The idea in one sentence:** you sit at a fire with your friends, your work goes on, and together you beat something huge.
+**The direction (from the owner):** dark and heavy, like the title song. **The idea in one sentence:** one small fire in a dark forest, work that
+never stops, and something huge that you face alone or with three friends.
 
-Steam people often watch without sound and leave within 10 seconds. So the game is on screen from the first frame, the first 10 seconds
-already show camp, work and a fight, and the words on screen are few and large.
+- It opens in the dark: one fire, one player, only crackling. Then three deep hits, each with a monster, and silence between them.
+- The fire is the only warm thing. Calm work is short, dark and close.
+- Few, heavy words, gold on dark, four at most. No jokes, no pets.
+- One soft breath near the end, the four at the fire, then the last hit and the name.
+- Honest: only real pictures of the game. The cut makes them a little darker at the edges; nothing is added except the words. The three
+  friends are pretend players, and the raid was really fought to the end by the game's own rules.
 
-## Shot by shot
+## Shot by shot (the main cut, to the title song)
 
-| # | Time | What is seen | Page and state of the game | Words on screen |
-|---|---|---|---|---|
-| 1 | 0:00 to 0:03 | The fire burns, four players around it, sparks go up. The picture slowly moves in. | Camp, four players, levels 40 to 75, side panels folded | none |
-| 2 | 0:03 to 0:05 | Hard cut: a hit lands on a boss, big number, flash | Dungeon, Old Tock the Clock King, about 40 percent health | none |
-| 3 | 0:05 to 0:09 | A click on a tree card. The bar runs, logs fly in. | Woodcutting, level 30 | Pick a job. |
-| 4 | 0:09 to 0:13 | Four quick cuts of one second: rod, pickaxe, oven, anvil, each at the moment something is done | Fishing (level 45), Mining (50), Cooking (40), Smithing (55) | It keeps going. |
-| 5 | 0:13 to 0:17 | The game closes. A dark second. The "Welcome back" window with finds and levels counting up. | Title screen, then welcome back after 9 hours away | Even when you are away. |
-| 6 | 0:17 to 0:21 | Ore, bar, sword: three pages, the same item moves on | Mining, Smithing, then the gear window with the new sword | Everything you make is useful. |
-| 7 | 0:21 to 0:24 | A legendary find: the golden flash, the piece large | A chest opened in the bank, level 70 | none |
-| 8 | 0:24 to 0:33 | Fights: knight against Hroth in the ice, archer against the Frostveil Owl, mage against an Obsidian Golem; a special attack goes off in each | Frostbound Crypt, Spiritwood, Obsidian Citadel; one fighter each of level 65 to 80 | Knight. Archer. Mage. |
-| 9 | 0:33 to 0:37 | A ruined building, a click, it stands new. Then the whole town. | Town, Blacksmith from level 0 to 1, then about half of the town done | Rebuild a town. |
-| 10 | 0:37 to 0:41 | Friends: one asks for ore, one click gives it, a trade closes, a reaction above a head | Camp, request board and trade window | Help your friends. |
-| 11 | 0:41 to 0:50 | The raid: everybody presses Ready, Nightmaw fills the picture, the weakness changes, styles change, the last hit, the reward | Party, then raid, four players of level 90, boss last at 5 percent | Raids every weekend. |
-| 12 | 0:50 to 0:55 | Back at the fire, calm. The logo comes up. | Camp, as in shot 1, then the logo picture | Pachari |
+| Time | What is seen | Words on screen | Shot file |
+|---|---|---|---|
+| 0:00 | Black, then the fire with one player. Only the fire is heard. | One fire. | r01_alone |
+| 0:04 | Deep hit: the Clock King. Black. Hit: Hroth in the ice. Black. Hit: Nightmaw. Black. | none | r02, r03, r16 |
+| 0:08 | The two soft bars of the song: elderwood at night, then starmetal in the mine | Your work never stops. | r05_work |
+| 0:11 | The song drops: a starmetal sword at the forge, then fishing at the Starfall Lagoon | none | r05_work |
+| 0:15 | "Welcome back" after 9 hours away | Even while you sleep. | r09_back |
+| 0:19 | The golden flash of a legendary find, the Cloak of the Night King | none | r10_legend |
+| 0:22 | Knight against Hroth, knight against the Clock King, archer against the Void Stalker, mage against the Starfall Tyrant until his hammer lands | Face the dark. | r03, r02, r11, r12 |
+| 0:31 | The ruins of the town around one fire; all ten buildings rise | Rebuild what fell. | r14_town |
+| 0:36 | The party page: one after the other is ready | Alone, or four together. | r16_raid |
+| 0:39 | The raid on Nightmaw, cuts get shorter | none | r16_raid |
+| 0:48 | The music stops. Four at the fire, only crackling. | Keep the fire burning. | r19_four |
+| 0:52 | Nearly silent. The last hit lands with the deep hit: "Nightmaw is beaten". | none | r16_raid |
+| 0:56 | Black, the last deep hit, the fire and the name | An idle RPG for one to four players | r18_logo |
 
 No release date and no "wishlist now" in the video, so it can stay up for years. Steam has its own button next to it.
 
 ## Sound
 
-| Time | Song from the game | Why |
-|---|---|---|
-| 0:00 to 0:21 | Lantern Road (cozy) | Calm start, 2 minutes long, so there is room to choose a part |
-| 0:21 to 0:50 | Oathbreaker (epic) | Takes over with the golden flash, ends with the last hit of the raid |
-| 0:50 to 0:55 | Hearthlight (cozy) | Home again |
+- **Main cut: the title song** ("Pachari", 140 beats a minute). All cuts are counted in its beats. Its soft first bars lie under the work, its drop on
+  the forge, and the soft bars come back under the name.
+- **Second cut to compare: Oathbreaker** (138 beats a minute, darker and slower to build). Same pictures, same plan, other beat.
+- The deep hit is made from the first beat of our title song, a boss sound and the falling sound, one octave down, in a big room. Nothing from outside.
+- The game's own sounds (axe, pickaxe, anvil, hits, flash) are in, quieter than the music, recorded together with the picture.
+- Loudness about -15 LUFS, highest point about -1.4 dB. **Nobody has listened to it yet**: it was only measured. The owner should listen first.
 
-I chose them by mood and length from the game's song list; I can't listen to them. **The owner should listen first.** If one change is
-too much, use The Last Gate (epic, 2:34) for everything. Keep the game's own sounds in, quieter than the music: the axe, the anvil, the hit,
-the golden flash, the fire at the end.
+## Taking every shot again
 
-## Words on screen
+Everything lies in [film/](film/). It only works in a test copy of the project, never in the real one:
 
-- The game's own font, light cream with a dark edge, low in the middle, never over the health bars.
-- Each line stays at least 1.5 seconds. Nothing flies in; a short fade is enough.
-- Readable when the video is 600 pixels wide. Check that before the upload.
-- For other languages later: keep a version of the video without the words.
+1. Copy `Film.cs`, `Film.Cast.cs`, `Film.Mates.cs` to `Assets/Pachari/Editor/Playtest/` and `FilmTime.cs` to `Assets/Pachari/Scripts/` of the copy.
+   Do not commit them there. `Film.Cast.cs` writes into the saves of that copy, so the copy needs its own product name.
+2. Put the folder with the scripts next to the copy and set the folder at the top of `film.sh` and `look.sh`. `u.sh` starts and stops Unity.
+3. Start Unity, start Play Mode, then:
+   - `film.sh r05_work` records one shot again, `film.sh all` all of them, `store.sh` the nine store pictures.
+   - `cut.sh title` or `cut.sh oathbreaker` cuts the trailer. The plan is in `cut/title.txt`, in beats: which clip, from which second, how long, which words.
+   - `check.sh <video>` makes sheets with a picture every half second, `look.sh <clip>` the same for one clip. Look at them every time.
 
-## How to record the clips (after "Unity is free")
+Good to know:
 
-1. Work in a copy, with profiles made for this. The owner's save is never opened.
-2. Game view at exactly 1920 x 1080. The game's clock is fixed to 60 steps a second (`Time.captureFramerate = 60`) and every frame is saved as
-   a picture, so nothing stutters even when saving is slow.
-3. Each clip is 2 seconds longer than needed on both ends. Pictures to video with ffmpeg: H.264, `-crf 12`, for cutting.
-4. Final file: MP4, H.264 high, 60 frames a second, about 20,000 Kbps, AAC 320 Kbps at 48 kHz. Steam asks for 5,000 Kbps or more.
-5. Sound is not in the pictures: the songs come from the files in `Resources/Music`, the game sounds from `Resources/Sfx`, laid under the right frames.
-6. Disk space: one minute of PNG frames is about 12 GB (3,600 pictures of roughly 3.5 MB). Record clip by clip and delete the pictures after each one.
-7. Memory: wait until nobody plays a game on the PC. Unity needs 3 to 4 GB.
+- Fights are never the same twice. After recording `r16_raid` again, look at `r16_a`, `r16_b` and `r16_c` and choose the seconds in `cut/*.txt` anew. The moment
+  Nightmaw falls is found by itself (`win-4`).
+- Raids are only open on Saturday and Sunday. On other days use `mates test` in the shot, and keep the words it brings out of the picture.
+- `film.sh` reports words that must not be seen (TEMP, test player, Debug). The reactions above the players are still plain words; leave them out.
+- The videos are not in git. They lie in the folder of the scripts.
 
-## Must not be seen
+## Before the upload
 
-TEMP pictures, buttons and lines for testing, help windows, error lines, real people's names, the mouse pointer unless the shot is about a click,
-and any feature that will not be in the first release.
+- The owner watches and listens, and picks one of the two cuts.
+- Record again what has changed in the game since December 20, 2026: grown pets, treasure maps and the rest of the late game came later.
+- Steam takes MP4, H.264, 5,000 Kbps or more; ours has about 20,000.
 
-## Check before recording
+## Two short versions (not made yet)
 
-- Shot 10 uses the reactions above the players. In the code they are still plain words, marked as temporary. Draw them first or leave them out.
-- Shot 11 says "every weekend": raids are open on Saturday and Sunday in the game's rules today.
-- The special attack pictures were TEMP in the screenshots I saw (about 1 AM on December 20); finished ones were added after that. Look again.
-
-## Two short versions
-
-- **15 seconds** for posts: shots 1, 2, 4, 7, 11 (last hit), 12.
-- **6 seconds, looping, no sound** for the store text: the fire with four players (shot 1), longer.
+- **15 seconds** for posts: the fire, the three hits, the mage, the raid, the last hit, the name.
+- **6 seconds, looping, no sound** for the store text: `r19_four` at the fire.

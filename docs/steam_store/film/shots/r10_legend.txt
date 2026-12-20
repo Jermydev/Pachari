@@ -1,0 +1,12 @@
+#stage
+hero 1 Soot melee 88 912350 mining=76 woodcutting=71 fishing=67 cooking=73 smithing=83 defence=89 town=3
+wait 6
+click Bank
+wait 2
+cam 960 540 1.15
+rec r10_legend 7
+0.4 call s.GiveFoundGear cloak_of_the_night_king
+0.4 cam 960 540 1.6 5 smooth
+end
+wait 1
+click gear-moment-close

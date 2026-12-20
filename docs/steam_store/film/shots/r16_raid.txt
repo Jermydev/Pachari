@@ -1,0 +1,78 @@
+quiet
+size 3840 2160
+mates leave
+hero 1 Soot melee 98 1612350 mining=86 woodcutting=91 fishing=77 cooking=73 smithing=93 defence=96 ranged=98 magic=98 town=5
+wait 6
+mates join host Ember:ranged:96:mining Bramble:magic:97:alchemy Thimble:melee:95:smithing:+sky
+wait 1
+click Party
+wait 1
+click Nightmaw
+mates stock
+mates mategive 1
+mates mategive 2
+mates mategive 3
+wait 2
+mates mategive 1
+wait 2
+mates mategive 2
+wait 14
+find / 300
+cam 880 760 1.6
+rec r15_party 8
+0 cam 880 800 1.8 6 smooth
+1.29 mates ready 1
+1.71 mates ready 2
+2.14 mates ready 3
+2.57 click raid-ready
+4.6 click raid-start
+end
+wait 5
+cam 1100 650 3.35
+rec r04_loom 5
+0 cam 1100 650 3.08 4.5 out
+end
+style ranged
+mates until 70
+wait 1
+cam 1106 560 1.2
+charge 0 0
+rec r16_a 9
+0 cam 1100 600 1.6 4 smooth
+0 move 0
+0.6 charge 1 0
+3 charge 0 1
+6 charge 1 1
+end
+mates until 66
+style melee
+mates until 50
+wait 1
+cam 1100 630 1.75
+charge 0 0
+rec r16_b 10
+0 cam 1100 600 1.45 8 smooth
+0 move 2
+1.5 charge 1 0
+6.5 charge 1 1
+end
+mates until 33
+style magic
+mates until 12
+wait 1
+cam 1100 600 1.5
+charge 0 0
+rec r16_c 10
+0 cam 1100 640 2.3 7 smooth
+0 move 0
+1 charge 0 1
+8 charge 1 1
+end
+mates until 0.7
+charge 1 1
+cam 1100 600 1.5
+rec r17_end 9
+0 cam 1100 560 1.25 8 smooth
+end
+pic c_won
+mates state

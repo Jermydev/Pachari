@@ -1,0 +1,33 @@
+#stage
+hide .status-notice
+hide .now-bar
+town all 0
+click Town
+wait 2
+hide .town__header
+hide town-garrick
+cam 1100 520 1.7
+rec r14_town 10
+0 cam 1100 575 1.22 6 smooth
+2.0 town tavern 1
+2.43 town market 1
+2.86 town blacksmith 1
+3.29 town inn 1
+3.71 town library 1
+4.14 town townhall 1
+4.14 town town_hall 1
+4.57 town chapel 1
+5.0 town apothecary 1
+5.43 town bakery 1
+5.86 town watchtower 1
+6.29 town all 2
+6.71 town all 3
+7.14 town all 4
+7.57 town all 5
+end
+list town
+tree town-view 3
+X
+unhide .status-notice
+unhide .town__header
+unhide town-garrick

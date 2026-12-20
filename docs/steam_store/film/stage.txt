@@ -1,0 +1,6 @@
+quiet
+size 3840 2160
+mates leave
+hide raid-debug
+hero 1 Soot melee 72 412350 mining=52 woodcutting=34 fishing=47 cooking=43 smithing=61 defence=74 town=3
+wait 6
