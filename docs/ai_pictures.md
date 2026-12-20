@@ -155,3 +155,6 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 ## Added with the special gear
 - Outfits (3): crown_of_a_thousand_suns, dragonlord_wings, royal_phoenix_cape
 - Empty slot pictures (2), Assets/Pachari/Resources/Pachari/EquipmentSlots: book, tackle
+
+## Added with the friends features
+- Friends (4), Assets/Pachari/Resources/Pachari/Friends: together, request_board, gift, big_moment
