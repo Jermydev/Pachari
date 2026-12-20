@@ -147,7 +147,7 @@ namespace Pachari.Items
             int newKinds = 0;
             foreach (var drop in ChestLoot)
                 if (drop.item != null && bank.NeedsNewSlot(drop.item.Id)) newKinds++;
-            return newKinds == 0 || bank.HasSlotsFor(System.Math.Min(newKinds, ChestRolls) - freed);
+            return newKinds == 0 || bank.UsedSlots - freed + System.Math.Min(newKinds, ChestRolls) <= bank.Capacity;
         }
 
         /// <summary>Opens one chest: rolls the loot <see cref="ChestRolls"/> times and banks the results.</summary>

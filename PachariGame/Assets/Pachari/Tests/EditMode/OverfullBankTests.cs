@@ -59,6 +59,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheLastChestStaysClosedWhileItsLootHasNoPlace()
+        {
+            var chest = database.AllItems.First(i => i.IsChest && i.ChestLoot.Count > 1);
+            var loot = chest.ChestLoot.Select(d => d.item).First(i => i != null && i != chest);
+            session.Inventory.Set(loot.Id, 0);
+            session.Inventory.Set(chest.Id, 1);
+            // Opening it frees one slot, but the bank still holds more than it has slots: the loot would be gone.
+            Assert.Greater(session.Inventory.UsedSlots - 1, session.Inventory.Capacity);
+            Assert.IsNull(session.Open(chest.Id));
+            Assert.AreEqual(1, session.Inventory.Count(chest.Id));
+        }
+
+        [Test]
         public void QuestRewardsArePaid()
         {
             var quest = session.Quests.Definitions.First(q => q.ItemRewards.Count > 0);
