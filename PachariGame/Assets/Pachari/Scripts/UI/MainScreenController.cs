@@ -615,7 +615,7 @@ namespace Pachari.UI
         private string SampleSkillId => runner?.Current?.Skill != null ? runner.Current.Skill.Id
             : selected != null ? selected.Id : "mining";
 
-        private bool IsSoundPanelOpen => soundPanel != null && soundPanel.ClassListContains("sound-panel--open");
+        private bool IsSoundPanelOpen => soundPanel != null && soundPanel.ClassListContains("sound-panel--open") && !IsFadingOut(soundPanel);
 
         /// <summary>
         /// Hangs a drop-down just below the header control that opens it, right edges lined up, so
@@ -634,7 +634,7 @@ namespace Pachari.UI
         private void SetSoundPanelOpen(bool open)
         {
             if (open) PlaceUnder(soundPanel, soundButton);
-            soundPanel?.EnableInClassList("sound-panel--open", open);
+            FadeMenu(soundPanel, open, on => soundPanel?.EnableInClassList("sound-panel--open", on));
             if (itemToastStack != null) itemToastStack.style.visibility = open ? Visibility.Hidden : StyleKeyword.Null; // not over the settings
             soundButton?.EnableInClassList("header__sound--open", open);
         }
@@ -773,7 +773,7 @@ namespace Pachari.UI
         {
             CloseRecords();
             ClosePachari();
-            if (headerMoreMenu != null) SetDisplay(headerMoreMenu, false);
+            SetMoreMenuOpen(false);
             shownRelicLevel = 0;
             MusicPlayer.InSession = false;
             UnbindSkillExpansionSession();
@@ -874,7 +874,8 @@ namespace Pachari.UI
                     if (skill == null || skill.Group != group) continue;
                     if (!any)
                     {
-                        var title = new Label(group.ToString().ToUpperInvariant());
+                        // The arrow button lies on the line of the first title, so a title must let the pointer through.
+                        var title = new Label(group.ToString().ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
                         title.AddToClassList("group-title");
                         skillList.Add(title);
                         any = true;

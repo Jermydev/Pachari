@@ -85,6 +85,7 @@ namespace Pachari.UI
 
         private void RefreshOnlineUi()
         {
+            RefreshTestParty();
             var lobby = OnlineServices.Lobby;
             if (campOnlineLabel != null) campOnlineLabel.text = lobby.Status;
             if (campHostButton != null)

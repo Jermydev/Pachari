@@ -30,7 +30,7 @@ namespace Pachari.UI
                 if (button == null) continue;
                 button.RemoveFromHierarchy();
                 headerMoreMenu.Add(button);
-                button.clicked += () => headerMoreMenu.style.display = DisplayStyle.None;
+                button.clicked += () => SetMoreMenuOpen(false);
             }
             AddHeaderPicture(headerMoreButton, "header-picture--more");
             var bar = root.Q("header");
@@ -38,21 +38,16 @@ namespace Pachari.UI
             {
                 bar.EnableInClassList("header--compact", e.newRect.width < 1700);
                 bar.EnableInClassList("header--stack", e.newRect.width < 1230);
-                if (headerMoreMenu.style.display == DisplayStyle.Flex) PlaceUnder(headerMoreMenu, headerMoreButton);
+                if (IsMoreMenuOpen) PlaceUnder(headerMoreMenu, headerMoreButton);
                 if (IsGoalsOpen) PlaceUnder(goalPanel, goalFold);
             });
             headerMoreMenu.BringToFront();
-            headerMoreButton.clicked += () =>
-            {
-                bool open = headerMoreMenu.resolvedStyle.display == DisplayStyle.None;
-                if (open) PlaceUnder(headerMoreMenu, headerMoreButton);
-                SetDisplay(headerMoreMenu, open);
-            };
+            headerMoreButton.clicked += () => SetMoreMenuOpen(!IsMoreMenuOpen);
             root.RegisterCallback<PointerDownEvent>(e =>
             {
                 var target = e.target as VisualElement;
                 if (target != null && target != headerMoreButton && !headerMoreButton.Contains(target) && !headerMoreMenu.Contains(target))
-                    headerMoreMenu.style.display = DisplayStyle.None;
+                    SetMoreMenuOpen(false);
             }, TrickleDown.TrickleDown);
             var statistics = root.Q<Button>("header-statistics");
             if (statistics != null) statistics.clicked += () => ShowRecords("stats");
@@ -65,6 +60,15 @@ namespace Pachari.UI
                 headerPachari.Add(headerRelicArt);
             }
             RefreshHeader();
+        }
+
+        private bool IsMoreMenuOpen => IsShown(headerMoreMenu) && !IsFadingOut(headerMoreMenu);
+
+        private void SetMoreMenuOpen(bool open)
+        {
+            if (headerMoreMenu == null || open == IsMoreMenuOpen) return;
+            if (open) PlaceUnder(headerMoreMenu, headerMoreButton);
+            FadeMenu(headerMoreMenu, open, on => SetDisplay(headerMoreMenu, on));
         }
 
         private static void AddHeaderPicture(Button button, string picture)

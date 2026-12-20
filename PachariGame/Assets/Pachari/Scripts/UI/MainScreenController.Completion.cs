@@ -25,7 +25,7 @@ namespace Pachari.UI
         private readonly List<CompletionRow> completionRows = new List<CompletionRow>();
         private bool completionRowsBuilt;
 
-        private bool IsCompletionOpen => completionPanel != null && completionPanel.ClassListContains("completion-panel--open");
+        private bool IsCompletionOpen => completionPanel != null && completionPanel.ClassListContains("completion-panel--open") && !IsFadingOut(completionPanel);
 
         private void SetUpCompletionPanel(VisualElement root)
         {
@@ -41,7 +41,7 @@ namespace Pachari.UI
         private void SetCompletionOpen(bool open)
         {
             if (completionPanel == null) return;
-            completionPanel.EnableInClassList("completion-panel--open", open);
+            FadeMenu(completionPanel, open, on => completionPanel.EnableInClassList("completion-panel--open", on));
             totalLevelBadge?.EnableInClassList("total-badge--open", open);
             if (!open) return;
             PlaceUnder(completionPanel, totalLevelBadge);

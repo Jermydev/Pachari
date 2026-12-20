@@ -44,6 +44,7 @@ namespace Pachari.UI
             boundRaids.Told += OnRaidTold;
             raidView?.Bind(session);
             raidsDirty = true;
+            RefreshTestParty();
         }
 
         private void UnbindRaids()

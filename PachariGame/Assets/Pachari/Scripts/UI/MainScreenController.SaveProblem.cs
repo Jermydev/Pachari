@@ -28,7 +28,7 @@ namespace Pachari.UI
             if (game == null) return;
             if (currentSession == null || game.TrySave()) { game.ExitToProfiles(); return; }
             CloseLeaveQuestion();
-            SetDisplay(headerMoreMenu, false);
+            SetMoreMenuOpen(false);
             var shade = leaveQuestion = RecordElement(uiRoot, new VisualElement { name = "leave-question", focusable = true }, "shade");
             var panel = RecordElement(shade, new VisualElement(), "panel");
             panel.AddToClassList("leave-question");

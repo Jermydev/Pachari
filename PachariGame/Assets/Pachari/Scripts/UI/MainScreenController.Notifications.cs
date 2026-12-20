@@ -17,7 +17,7 @@ namespace Pachari.UI
         private bool notificationsDirty, notificationsHovered;
         private float notificationsRefreshedAt;
 
-        private bool IsNotificationsOpen => notificationsPanel != null && notificationsPanel.ClassListContains("notifications-panel--open");
+        private bool IsNotificationsOpen => notificationsPanel != null && notificationsPanel.ClassListContains("notifications-panel--open") && !IsFadingOut(notificationsPanel);
 
         private void SetUpNotifications(VisualElement root)
         {
@@ -36,7 +36,7 @@ namespace Pachari.UI
         private void SetNotificationsOpen(bool open)
         {
             if (notificationsPanel == null) return;
-            notificationsPanel.EnableInClassList("notifications-panel--open", open);
+            FadeMenu(notificationsPanel, open, on => notificationsPanel.EnableInClassList("notifications-panel--open", on));
             notificationsButton?.EnableInClassList("header__notifications--open", open);
             if (!open) return;
             PlaceUnder(notificationsPanel, notificationsButton);

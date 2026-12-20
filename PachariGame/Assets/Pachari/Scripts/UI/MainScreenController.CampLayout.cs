@@ -30,7 +30,7 @@ namespace Pachari.UI
                 right.AddToClassList("camp-panels__column--right");
                 campView.Add(panels);
 
-                var goalPanel = new FoldPanel("camp-goals", "Today's camp goals");
+                var goalPanel = new FoldPanel("camp-goals", "Today's camp tasks");
                 goalPanel.Body.Add(goals);
                 left.Add(goalPanel);
                 campTalkPanel = new FoldPanel("camp-talk", "Trade and chat");

@@ -54,6 +54,17 @@ namespace Pachari.UI
             if (feel != null) feel.Moving = GameSettings.ScreenEffects;
         }
 
+        /// <summary>Opens or closes a drop-down menu; a closing one fades out first. "set" does the real work.</summary>
+        private void FadeMenu(VisualElement menu, bool open, Action<bool> set)
+        {
+            if (feel == null || menu == null) { set(open); return; }
+            if (open) { feel.Stay(menu); set(true); }
+            else if (IsShown(menu)) feel.Leave(menu, () => set(false));
+            else set(false);
+        }
+
+        private bool IsFadingOut(VisualElement menu) => feel != null && feel.IsLeaving(menu);
+
         private void ClearFeelHooks() => GameSettings.ScreenEffectsChanged -= ApplyScreenEffects;
 
         private void OnAnythingClicked(ClickKind kind, VisualElement target)

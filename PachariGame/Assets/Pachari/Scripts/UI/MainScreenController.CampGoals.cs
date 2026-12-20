@@ -78,7 +78,7 @@ namespace Pachari.UI
 
         private void OnCampGoalRewarded(CampGoal goal)
         {
-            string message = $"Camp goal finished: {SkillName(goal.SkillId)}. +{CampGoals.BonusXpPercent}% XP for an hour";
+            string message = $"Camp task finished: {SkillName(goal.SkillId)}. +{CampGoals.BonusXpPercent}% XP for an hour";
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
             QueueForecastRefresh();
@@ -121,7 +121,7 @@ namespace Pachari.UI
                 : boundGoals.InCamp ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour"
                 : $"Needs {CampGoals.MinimumPlayers} or more players in the camp. Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour";
             campGoalsBonus.EnableInClassList("camp-goals__bonus--on", bonus);
-            campGoalsReset.text = $"New goals in {FormatDuration(CampGoalCalendar.UntilNext(DateTime.UtcNow))}";
+            campGoalsReset.text = $"New tasks in {FormatDuration(CampGoalCalendar.UntilNext(DateTime.UtcNow))}";
         }
     }
 }

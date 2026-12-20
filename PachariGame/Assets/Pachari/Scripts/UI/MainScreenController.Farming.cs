@@ -91,7 +91,6 @@ namespace Pachari.UI
                 card.Root.Add(card.Header);
                 card.Root.Add(card.ArtPanel);
                 card.Root.Add(growthRow);
-                card.Root.Add(card.ProgressTrack);
                 card.Root.Add(card.Status);
                 card.Root.Add(card.Supplies);
                 card.Replant = new Toggle("Replant by itself");
@@ -101,6 +100,7 @@ namespace Pachari.UI
                 card.Root.Add(card.Crop);
                 card.Root.Add(card.Replant);
                 card.Root.Add(card.Plant);
+                card.Root.Add(card.ProgressTrack); // at the bottom of the card, like the bar of every action
                 farmingPlotList.Add(card.Root);
                 farmPlotCards[i] = card;
             }
@@ -177,7 +177,7 @@ namespace Pachari.UI
                     : 0f;
                 card.ProgressFill.style.width = Length.Percent(progress * 100f);
                 card.ProgressFill.EnableInClassList("farm-plot__progress-fill--ripe", ready);
-                card.ProgressTrack.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+                card.ProgressTrack.style.visibility = unlocked && planted ? Visibility.Visible : Visibility.Hidden; // only while something grows
                 card.Crop.style.display = unlocked && !planted ? DisplayStyle.Flex : DisplayStyle.None;
                 card.Plant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!unlocked)

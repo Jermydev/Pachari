@@ -273,7 +273,7 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="camp__actions">
                             <ui:Label name="camp-count" text="1 / 4 at the fire" class="bank__stat camp__count" />
-                            <ui:Button name="camp-debug-fill" text="Preview full camp" class="button camp__button" />
+                            <ui:Button name="camp-debug-fill" text="Add 3 test players" class="button camp__button" />
                             <ui:Button name="camp-host" text="Host camp" class="button button--primary camp__button" />
                             <ui:Button name="camp-invite" text="Invite friends" enabled="false" class="button camp__button" />
                         </ui:VisualElement>
@@ -281,7 +281,7 @@
                     <!-- Today's goals for the whole camp; the cards are built in MainScreenController.CampGoals. -->
                     <ui:VisualElement name="camp-goals" class="camp-goals">
                         <ui:VisualElement class="camp-goals__head">
-                            <ui:Label text="TODAY'S CAMP GOALS" class="camp-goals__title" />
+                            <ui:Label text="TODAY'S CAMP TASKS" class="camp-goals__title" />
                             <ui:Label name="camp-goals-bonus" text="" class="camp-goals__bonus" />
                             <ui:Label name="camp-goals-reset" text="" class="camp-goals__reset" />
                         </ui:VisualElement>

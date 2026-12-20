@@ -254,7 +254,7 @@ namespace Pachari.UI
             SetNotificationsOpen(false);
             SetCompletionOpen(false);
             SetDebugSkillsOpen(false);
-            if (headerMoreMenu != null) SetDisplay(headerMoreMenu, false);
+            SetMoreMenuOpen(false);
         }
     }
 }

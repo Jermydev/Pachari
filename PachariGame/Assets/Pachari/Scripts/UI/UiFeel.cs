@@ -23,8 +23,8 @@ namespace Pachari.UI
         /// <summary>On the root while screen effects are on. Every movement in the stylesheet needs it.</summary>
         public const string OnClass = "feel";
         private const string PressedClass = "is-pressed", WideClass = "is-wide", KeysClass = "feel-keys";
-        private const string EnterClass = "feel-in", EnterSoftClass = "feel-in-soft", GoClass = "feel-in--go";
-        private const long EnterMs = 220, SlideMs = 170;
+        private const string EnterClass = "feel-in", EnterSoftClass = "feel-in-soft", GoClass = "feel-in--go", LeaveClass = "feel-out";
+        private const long EnterMs = 220, SlideMs = 170, LeaveMs = 130;
         private const float WideFrom = 320f, ShortBelow = 80f;
 
         // Things that are clicked but are not Buttons, besides "clickable".
@@ -52,6 +52,9 @@ namespace Pachari.UI
         // Set by a click and done in Scan, so the start of a movement is drawn before its end is set.
         private bool slideWanted;
         private VisualElement softenWanted;
+        private readonly List<(VisualElement element, Action hide)> leaving = new();
+        private readonly IVisualElementScheduledItem leaveTimer;
+        private bool showQueued;
 
         /// <summary>A click landed on something clickable. Raised after the click has done its work.</summary>
         public event Action<ClickKind, VisualElement> Clicked;
@@ -79,6 +82,8 @@ namespace Pachari.UI
             ring = Overlay("feel-ring");
             scanTimer = Timer(Scan); goTimer = Timer(Go); doneTimer = Timer(Done);
             slideTimer = Timer(Slide); glideTimer = Timer(Glide); slideDoneTimer = Timer(() => line.style.display = DisplayStyle.None);
+            leaveTimer = Timer(HideLeft);
+            root.RegisterCallback<ShowEvent>(_ => { showQueued = false; ShowOpened(); });
             ringTimer = ring.schedule.Execute(FollowFocus).Every(100); ringTimer.Pause();
 
             root.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
@@ -93,7 +98,7 @@ namespace Pachari.UI
             {
                 LastInput = Time.unscaledTime;
                 if (e.keyCode == KeyCode.Tab) SetKeys(true);
-                scanTimer.ExecuteLater(0); // Escape and shortcuts open and close things too
+                ScanSoon(); // Escape and shortcuts open and close things too
             }, TrickleDown.TrickleDown);
             root.RegisterCallback<FocusInEvent>(_ => { if (keys) ShowRing(); }, TrickleDown.TrickleDown);
         }
@@ -121,7 +126,7 @@ namespace Pachari.UI
         }
 
         /// <summary>Looks at what changed before the next frame is drawn, as after a click.</summary>
-        public void Settle() => scanTimer.ExecuteLater(0);
+        public void Settle() => ScanSoon();
 
         private VisualElement Overlay(string name)
         {
@@ -250,6 +255,7 @@ namespace Pachari.UI
         private void OnClick(ClickEvent evt)
         {
             Release();
+            ShowSoon(); // a card does its work only now, after it was let go
             var target = ClickTarget(evt.target as VisualElement);
             if (target == null || target != lastClicked) Click(target); // not already counted when it was let go
         }
@@ -271,7 +277,7 @@ namespace Pachari.UI
 
         private void AfterClick(VisualElement target)
         {
-            scanTimer.ExecuteLater(0); // runs before this frame is drawn, so nothing flashes
+            ScanSoon();
             if (target == null) return;
             lastKind = KindOf(target);
             lastClicked = target;
@@ -339,11 +345,12 @@ namespace Pachari.UI
         public void Soften(VisualElement element)
         {
             softenWanted = element;
-            scanTimer.ExecuteLater(0);
+            ScanSoon();
         }
 
         private bool IsOpen(VisualElement element)
         {
+            if (IsLeaving(element)) return false;
             // Some menus open with a class instead ("sound-panel--open").
             foreach (var name in element.GetClasses())
                 if (name.EndsWith("--open", StringComparison.Ordinal)) { opensByClass.Add(element); return true; }
@@ -352,6 +359,64 @@ namespace Pachari.UI
             var inline = element.style.display;
             return inline.keyword == StyleKeyword.Undefined ? inline.value != DisplayStyle.None
                 : element.resolvedStyle.display != DisplayStyle.None;
+        }
+
+        // The click's own work is done by now but nothing of it has been drawn, so what it opened starts out unseen.
+        // (The timers alone can be a frame late: then a window stood there in full, vanished and faded in.)
+        private sealed class ShowEvent : EventBase<ShowEvent> { }
+
+        private void ScanSoon()
+        {
+            scanTimer.ExecuteLater(0);
+            ShowSoon();
+        }
+
+        // Sent while an event is being handled it waits for that one to be finished.
+        private void ShowSoon()
+        {
+            if (!Moving || showQueued || root.panel == null) return;
+            showQueued = true;
+            using var show = ShowEvent.GetPooled();
+            show.target = root;
+            root.SendEvent(show);
+        }
+
+        private void ShowOpened()
+        {
+            if (!Moving) return;
+            foreach (var stage in stages)
+                foreach (var child in stage.Children())
+                    if (child.pickingMode != PickingMode.Ignore && !visible.Contains(child) && IsOpen(child)) Enter(child, EnterClass);
+            if (softenWanted != null && IsOpen(softenWanted)) Enter(softenWanted, EnterSoftClass);
+            softenWanted = null;
+        }
+
+        /// <summary>Fades a menu out and then calls hide, which really closes it. It counts as closed from now on.</summary>
+        public void Leave(VisualElement element, Action hide)
+        {
+            if (IsLeaving(element)) return;
+            if (!Moving || element.panel == null) { hide(); return; }
+            element.AddToClassList(LeaveClass);
+            leaving.Add((element, hide));
+            leaveTimer.ExecuteLater(LeaveMs);
+        }
+
+        public bool IsLeaving(VisualElement element)
+        {
+            foreach (var one in leaving) if (one.element == element) return true;
+            return false;
+        }
+
+        /// <summary>Opened again before it was gone: it comes straight back.</summary>
+        public void Stay(VisualElement element)
+        {
+            if (leaving.RemoveAll(one => one.element == element) > 0) element.RemoveFromClassList(LeaveClass);
+        }
+
+        private void HideLeft()
+        {
+            foreach (var (element, hide) in leaving) { hide(); element.RemoveFromClassList(LeaveClass); }
+            leaving.Clear();
         }
 
         private void Scan()

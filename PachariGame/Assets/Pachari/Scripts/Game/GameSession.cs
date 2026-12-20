@@ -604,7 +604,7 @@ namespace Pachari.Game
             Add("Gear", Equipment.SkillXpBonusPercent(skillId, skillDatabase));
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
-            Add("Camp goal", Goals.XpBonusFor(skillId));
+            Add("Camp task", Goals.XpBonusFor(skillId));
             Add(TownBonuses.SharedHelps(Town, skillId) ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             Add("Raid trophies", Raids.XpBonusFor(skillId));
             return sources;

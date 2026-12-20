@@ -160,7 +160,7 @@ namespace Pachari.UI
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();
-            else if (IsShown(headerMoreMenu)) SetDisplay(headerMoreMenu, false);
+            else if (IsMoreMenuOpen) SetMoreMenuOpen(false);
             else if (IsGoalsOpen) SetGoalsOpen(false);
             else if (IsSoundPanelOpen) SetSoundPanelOpen(false);
             else if (IsNotificationsOpen) SetNotificationsOpen(false);

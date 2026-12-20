@@ -15,7 +15,7 @@ namespace Pachari.UI
     {
         private VisualElement goalPanel, goalRows, goalBadgeFill;
         private Label goalEmpty;
-        private bool IsGoalsOpen => goalPanel != null && goalPanel.style.display == DisplayStyle.Flex;
+        private bool IsGoalsOpen => goalPanel != null && goalPanel.style.display == DisplayStyle.Flex && !IsFadingOut(goalPanel);
         private Button goalFold, forecastPin;
         private string goalRowsKey = "";
         private readonly List<(Label title, Label eta, VisualElement fill, VisualElement row)> goalRowViews = new();
@@ -81,7 +81,7 @@ namespace Pachari.UI
         {
             if (goalPanel == null) return;
             if (open) { PlaceUnder(goalPanel, goalFold); goalPanel.BringToFront(); }
-            SetDisplay(goalPanel, open);
+            FadeMenu(goalPanel, open, on => SetDisplay(goalPanel, on));
             RefreshGoalBox();
         }
 

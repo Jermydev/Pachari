@@ -301,6 +301,7 @@
 }
 .skill-list__head { position: absolute; right: 0; top: 0; margin: 0; }
 .skill-list__title { display: none; }
+.skill-list .skill-list__toggle { width: 36px; height: 23px; min-height: 23px; }
 .group-title { font-size: 17px; color: rgb(246, 222, 170); margin: 4px 4px 3px 4px; padding: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
 .skill-list .skill-row {
     height: 48px;
@@ -644,7 +645,17 @@
     -unity-slice-type: tiled;
 }
 .slot:hover { background-color: rgba(0, 0, 0, 0); }
-.action-card .bar, .crafting-panel .bar { height: 12px; margin-top: 6px; }
+.crafting-panel .bar { height: 12px; margin-top: 6px; }
+/* The bar of an action: always at the very bottom of its card, and only there while that action runs. The card keeps the
+   room for it, so nothing moves when work starts or stops. */
+.action-card, .actions .action-card { padding-bottom: 28px; }
+.action-card > .bar { position: absolute; left: 10px; right: 10px; bottom: 10px; width: auto; height: 12px; margin: 0; visibility: hidden; }
+.action-card--active > .bar { visibility: visible; }
+.fishing-side .fishing__cast .action-card { padding-bottom: 0; }
+.fishing-side .fishing__cast .action-card--active > .bar { position: relative; left: 0; right: 0; bottom: 0; height: 12px; }
+/* The growth bar of a plot sits at the bottom of its card in the same way; it is there only while something grows. */
+.farm-plot { padding-bottom: 28px; }
+.farm-plot .farm-plot__progress-track { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 12px; margin: 0; }
 .completion-row__bar, .town-need__track, .records-bar { height: 12px; }
 .action-card .bar__fill, .crafting-panel .bar__fill, .completion-row__bar > *, .town-need__fill, .records-fill, .quest-card__bar-fill, .skill-hover-tooltip__fill, .farm-plot__progress-fill {
     height: 100%;

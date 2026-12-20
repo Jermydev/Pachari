@@ -48,6 +48,8 @@
 .feel-in > .modal__panel { translate: 0 10px; }
 .feel-in--go { transition-property: opacity; transition-duration: 0.14s; transition-timing-function: ease-out; }
 .feel-in--go > .modal__panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+/* A drop-down menu that closes. */
+.feel .feel-out { opacity: 0; transition-property: opacity; transition-duration: 0.11s; transition-timing-function: ease-in; }
 
 /* The line that runs from the old tab to the new one. */
 .feel-line { position: absolute; height: 3px; border-radius: 2px; background-color: rgb(244, 208, 124); }
