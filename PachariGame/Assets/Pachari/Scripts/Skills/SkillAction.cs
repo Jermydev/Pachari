@@ -117,7 +117,7 @@ namespace Pachari.Skills
             }
         }
 
-        // Later actions pay a little less than written, to make room for the upgrades in the shop (see SkillPace).
+        // What an action pays without any bonus (see SkillPace).
         private int Paced(int written) => skill == null ? written : SkillPace.Apply(written, skill.Id, skill.Group, requiredLevel);
 
         private int CurveXp()

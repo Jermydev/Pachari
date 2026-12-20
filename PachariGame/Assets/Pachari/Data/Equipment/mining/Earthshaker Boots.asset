@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 02092ae55954eee49be2aa410b30b7df, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 3
-  skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 3
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   gearSetId: mining.legendary
   gearPerks:
   - perk: 17
-    amount: 2
+    amount: 4
   - perk: 3
     amount: 10
   chestLoot: []

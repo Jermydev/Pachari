@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: e5b2f72d59582c0468783fd09f6dea9a, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 5
-  skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 1
+  skillXpBonusPercent: 6
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 3
   requiredSkillLevel: 1
   toolTier: 0

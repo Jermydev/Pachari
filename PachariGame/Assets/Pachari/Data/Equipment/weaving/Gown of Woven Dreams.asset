@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 454a17b0af21ea740b30425faf32cc4b, type: 3}
   equipmentSkillId: weaving
   equipmentSlot: 1
-  skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 1
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0

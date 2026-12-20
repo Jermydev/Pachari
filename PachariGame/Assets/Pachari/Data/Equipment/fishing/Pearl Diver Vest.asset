@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 70a8a158a581d3a42a90a1ddff0153e0, type: 3}
   equipmentSkillId: fishing
   equipmentSlot: 1
-  skillXpBonusPercent: 3
+  skillXpBonusPercent: 4
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1

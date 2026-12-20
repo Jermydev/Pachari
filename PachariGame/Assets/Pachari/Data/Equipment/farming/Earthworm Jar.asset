@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: f05fb75bee5015140831621cdeb7511e, type: 3}
   equipmentSkillId: farming
   equipmentSlot: 5
-  skillXpBonusPercent: 3
+  skillXpBonusPercent: 4
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
   requiredSkillLevel: 1

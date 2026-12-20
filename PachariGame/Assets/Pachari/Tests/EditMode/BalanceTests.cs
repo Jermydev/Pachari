@@ -7,9 +7,8 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// Checks the real data against the pacing targets for a player who always runs the best unlocked action and buys
-    /// the skill's upgrades in the shop as soon as they can (see UpgradeBuyer): about 30 days from level 1 to 99 in a
-    /// gathering skill, split 1-40 ~1.25 days, 40-60 ~3.75 days, 60-80 ~8.75 days and 80-99 ~16.9 days.
+    /// Checks the real data against the pacing targets for a player who always runs the best unlocked action and has no
+    /// bonus at all: about 30 days from level 1 to 99 in a gathering skill (bonuses then shorten that for real), split 1-40 ~1.25 days, 40-60 ~3.75 days, 60-80 ~8.75 days and 80-99 ~16.9 days.
     /// </summary>
     public class BalanceTests
     {
@@ -57,28 +56,42 @@ namespace Pachari.Tests
         internal static double DaysTo99(SkillDatabase database, string skillId, System.Action<UpgradeBuyer> dress) =>
             (GatheringSkills.Contains(skillId) ? GatheringHours(database, skillId, true, dress) : CraftingHours(database, skillId, true, dress))[99] / 24;
 
+        /// <summary>No upgrades, no mastery, no gear: the climb without a single bonus.</summary>
+        private static readonly System.Action<UpgradeBuyer> Plain = buyer => buyer.Mastery = false;
+
         [Test]
-        public void EachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
+        public void WithoutAnyBonusEachBandAndTheWholeClimbTo99TakeTheTargetTime([ValueSource(nameof(GatheringSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             Assert.IsNotNull(database, "SkillDatabase asset missing");
             var skill = database.Get(skillId);
             Assert.IsNotNull(skill, skillId);
 
-            var hours = GatheringHours(database, skillId);
+            var hours = GatheringHours(database, skillId, false, Plain);
             foreach (var (from, to, days) in Bands)
             {
                 double actualDays = (hours[to] - hours[from]) / 24;
-                // The first day may go a little quicker: the early actions pay their full XP (see SkillPace).
-                Assert.That(actualDays, Is.EqualTo(days).Within(days * (from == 1 ? .2 : Tolerance)),
+                Assert.That(actualDays, Is.EqualTo(days).Within(days * Tolerance),
                     $"{skill.DisplayName} {from}-{to}: {actualDays:0.00} days, target {days} days");
             }
             // The whole climb is held tighter than each band: 30 days, within 5%.
             double total = hours[99] / 24;
             Assert.That(total, Is.EqualTo(30).Within(30 * 0.05), $"{skill.DisplayName}: {total:0.00} days to 99");
-            // The upgrades are worth buying, but the climb is possible without them.
-            double without = GatheringHours(database, skillId, buys: false)[99] / 24;
-            Assert.That(without / total, Is.InRange(1.15, 1.45), $"{skill.DisplayName}: {without:0.0} days without upgrades, {total:0.0} with them");
+        }
+
+        /// <summary>Bonuses are never balanced away: upgrades and mastery, XP gear and a skill surge each shorten the climb for real.</summary>
+        [Test]
+        public void EveryBonusShortensTheClimb([ValueSource(nameof(GatheringSkills))] string skillId)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            double Days(bool buys, System.Action<UpgradeBuyer> with) => GatheringHours(database, skillId, buys, with)[99] / 24;
+            double plain = Days(false, Plain), mastery = Days(false, null), bought = Days(true, null);
+            Assert.Less(mastery, plain * .97, "mastery");
+            Assert.Less(bought, mastery * .9, "upgrades");
+            Assert.That(bought / plain, Is.InRange(.6, .8), $"{skillId}: {plain:0.0} days plain, {bought:0.0} with upgrades and mastery");
+            Assert.That(Days(false, b => { b.Mastery = false; b.GearXp = 25; }), Is.EqualTo(plain / 1.25).Within(.05), "25% more XP is a quarter more XP, all the way");
+            foreach (var action in database.Get(skillId).Actions)
+                Assert.AreEqual(100, SkillPace.PercentFor(skillId, SkillGroup.Gathering, action.RequiredLevel), "no hidden cut");
         }
 
         [Test]
@@ -185,11 +198,11 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
+        public void WithoutAnyBonusEachCraftingSkillTakesAboutSixtyDaysToReach99CountingGathering([ValueSource(nameof(CraftingSkills))] string skillId)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            double days = CraftingHours(database, skillId)[99] / 24;
-            Assert.That(days, Is.EqualTo(60).Within(6), $"{skillId}: {days:0.0} days to 99 including gathering the ingredients");
+            double days = CraftingHours(database, skillId, false, Plain)[99] / 24;
+            Assert.That(days, Is.EqualTo(60).Within(3), $"{skillId}: {days:0.0} days to 99 including gathering the ingredients");
         }
 
         [Test]
@@ -203,7 +216,7 @@ namespace Pachari.Tests
             for (int level = 31; level + 15 < 99; level++)
                 Assert.GreaterOrEqual(rates[level + 15], rates[level] * 1.2, $"{skillId}: level {level} to {level + 15} barely improves");
             // The first 40 levels take a couple of days: not an afternoon, not a week.
-            double days40 = CraftingHours(database, skillId)[40] / 24;
+            double days40 = CraftingHours(database, skillId, false, Plain)[40] / 24;
             Assert.That(days40, Is.InRange(1.3, 3.7), $"{skillId}: {days40:0.0} days to level 40");
         }
     }

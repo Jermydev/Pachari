@@ -206,7 +206,7 @@ namespace Pachari.Tests
         };
 
         [Test]
-        public void EachKindOfSetIsFasterThanTheLastAndALegendaryOneShortensTheWayTo99ByAboutAQuarterAtMost([ValueSource(nameof(WorkSkills))] string skill)
+        public void EachKindOfSetIsClearlyFasterThanTheLast([ValueSource(nameof(WorkSkills))] string skill)
         {
             var db = Database();
             double Days(Func<ItemDefinition, bool> pick)
@@ -221,14 +221,14 @@ namespace Pachari.Tests
             string numbers = $"{skill}: {none:0.0} days without gear, starter {starter:0.0}, crafted {crafted:0.0}, rare {rare:0.0}, legendary {legendary:0.0} ({100 - legendary / none * 100:0}% shorter)";
             TestContext.WriteLine(numbers);
             UnityEngine.Debug.Log("[way99] " + numbers);
-            Assert.GreaterOrEqual(legendary, none * .74, numbers);
+            Assert.That(legendary / none, Is.InRange(.5, .75), "a legendary set is felt for real: " + numbers);
             Assert.That(crafted / starter, Is.InRange(.92, .962), "a crafted set is clearly better than the starter kit: " + numbers);
-            Assert.Less(rare, crafted, numbers);
-            Assert.Less(legendary, rare, numbers);
+            Assert.Less(rare, crafted * .98, numbers);
+            Assert.Less(legendary, rare * .92, numbers);
         }
 
         [Test]
-        public void EvenTheBestMixOfPiecesStaysCloseToAQuarter([ValueSource(nameof(WorkSkills))] string skill)
+        public void EvenTheBestMixOfPiecesLeavesMostOfTheWay([ValueSource(nameof(WorkSkills))] string skill)
         {
             var db = Database();
             var choices = Pieces(skill).GroupBy(i => i.EquipmentSlot).Select(g => g.ToList()).ToList();
@@ -260,7 +260,7 @@ namespace Pachari.Tests
             }
             string text = $"{skill}: the fastest mix takes {best:0.0} of {none:0.0} days ({100 - best / none * 100:0}% shorter)";
             UnityEngine.Debug.Log("[mix99] " + text);
-            Assert.GreaterOrEqual(best, none * .70, text);
+            Assert.GreaterOrEqual(best, none * .48, text);
         }
 
         [Test]

@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: fac5b6e5567b0324fad716ea87ab9414, type: 3}
   equipmentSkillId: herbalism
   equipmentSlot: 5
-  skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 1
+  skillXpBonusPercent: 6
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 3
   requiredSkillLevel: 1
   toolTier: 0

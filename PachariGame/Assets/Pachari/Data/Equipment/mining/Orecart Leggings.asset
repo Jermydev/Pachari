@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 63b7e2a0964a5ea4faa088e04e549965, type: 3}
   equipmentSkillId: mining
   equipmentSlot: 2
-  skillXpBonusPercent: 3
+  skillXpBonusPercent: 4
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1

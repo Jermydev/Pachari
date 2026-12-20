@@ -8,8 +8,8 @@ using UnityEditor;
 namespace Pachari.Tests
 {
     /// <summary>
-    /// Farming pacing for a player who keeps every open plot planted with the best crop they can grow:
-    /// Farming 5 in about 8 hours, 10 in about a day, 50 in about 2 weeks and 99 in about 90 days.
+    /// Farming pacing for a player who keeps every open plot planted with the best crop they can grow, without any bonus:
+    /// Farming 5 in about 8 hours, 10 in less than a day, 50 in about 2 weeks and 99 in about 90 days.
     /// </summary>
     public class FarmingBalanceTests
     {
@@ -27,14 +27,15 @@ namespace Pachari.Tests
         private static double BestXpPerHourAt(int level) =>
             Database.Get("farming").Crops.Where(c => c.RequiredLevel <= level).Max(c => c.Xp / (double)c.GrowthHours);
 
-        // With the farming upgrades bought when their level comes (other skills pay for them) and Mastery.
+        // Without any bonus: no upgrades, no Mastery, no gear.
         private static double HoursToLevel(int target) => Hours[target];
-        private static double[] Hours => hours ??= HoursWith(null);
-        private static double[] HoursWith(Action<UpgradeBuyer> dress)
+        private static double[] Hours => hours ??= HoursWith(b => b.Mastery = false, false);
+        // With a bonus or two: the farming upgrades are bought when their level comes (other skills pay for them).
+        private static double[] HoursWith(Action<UpgradeBuyer> dress, bool buys = true)
         {
             var database = Database;
             var work = Enumerable.Range(0, 100).Select(level => level == 0 ? null : new[] { new UpgradeBuyer.Work { Xp = PlotsAt(level) * BestXpPerHourAt(level), OwnSeconds = 3600 } }).ToArray();
-            var buyer = new UpgradeBuyer(database, "farming", level => work[level], paidByOthers: true);
+            var buyer = new UpgradeBuyer(database, "farming", level => work[level], buys, paidByOthers: true);
             dress?.Invoke(buyer);
             return buyer.HoursToLevels();
         }

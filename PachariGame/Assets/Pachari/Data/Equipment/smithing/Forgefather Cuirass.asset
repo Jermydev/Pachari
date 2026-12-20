@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 5c256e05c4848474595e192fc54ad580, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 1
-  skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 1
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   gearSetId: smithing.legendary
   gearPerks:
   - perk: 4
-    amount: 5
+    amount: 10
   - perk: 11
     amount: 16
   chestLoot: []

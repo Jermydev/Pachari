@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 3a1805f4f0fb24f48b1addc4738368f4, type: 3}
   equipmentSkillId: smithing
   equipmentSlot: 5
-  skillXpBonusPercent: 3
+  skillXpBonusPercent: 4
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 3
   requiredSkillLevel: 1

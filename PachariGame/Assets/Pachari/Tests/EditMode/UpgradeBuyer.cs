@@ -23,6 +23,8 @@ namespace Pachari.Tests
         private readonly List<ToolUpgrade> left;
         private readonly Dictionary<UpgradeKind, int> have = new();
         public double Gold, Spent, Earned;
+        /// <summary>Mastery comes with the levels; switched off for the plain climb, with no bonus of any kind.</summary>
+        public bool Mastery = true;
         /// <summary>Worn from the first level on, in percent: for GearTests, which asks how much the best gear shortens the way.</summary>
         public int GearXp, GearSpeed, GearYield, GearDouble, GearSave, GearAgain, GearInsight;
 
@@ -43,7 +45,7 @@ namespace Pachari.Tests
             for (int level = 1; level < 99; level++)
             {
                 double xpLeft = XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level);
-                var mastery = SkillMasteryCatalog.ForSkill(database, skill.Id).Where(m => m.RequiredLevel <= level).ToList();
+                var mastery = SkillMasteryCatalog.ForSkill(database, skill.Id).Where(m => Mastery && m.RequiredLevel <= level).ToList();
                 while (xpLeft > 1e-3) // never to exactly 0: rounding could go on for ever
                 {
                     BuyWhatItCan(level);

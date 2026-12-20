@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 35898c8ccbb6d0b418443cf452f2e9d7, type: 3}
   equipmentSkillId: leatherworking
   equipmentSlot: 3
-  skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 3
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 5
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0

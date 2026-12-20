@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: e86c3b5aea9c6924ca81d4c3e32ce9d7, type: 3}
   equipmentSkillId: cooking
   equipmentSlot: 0
-  skillXpBonusPercent: 2
+  skillXpBonusPercent: 3
   actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1
