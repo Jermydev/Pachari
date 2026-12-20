@@ -156,3 +156,6 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .welcome-find.gear--uncommon .welcome-find__name { color: rgb(142, 216, 134); }
 .welcome-find.gear--rare .welcome-find__name { color: rgb(134, 194, 255); }
 .welcome-find.gear--rare { border-color: rgb(88, 156, 232); }
+
+/* A search or a tab of the bank without items: it has to be readable, or the bank looks empty. */
+#bank-tab-empty { color: rgb(240, 222, 184); font-size: 20px; margin: 8px 4px 12px 4px; }

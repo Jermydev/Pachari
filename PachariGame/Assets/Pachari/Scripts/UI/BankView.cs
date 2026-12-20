@@ -32,6 +32,7 @@ namespace Pachari.UI
         // Remembered while the game runs, so the bank opens the way the player left it.
         private static BankSortMode sortMode = BankSortMode.Newest;
         private static string searchText = "";
+        private static readonly WeakReference<Inventory> searchedIn = new(null);
         private readonly Button openAllButton;
         private const int MostOpenedAtOnce = 1000;
         /// <summary>Opens up to this many of a chest, geode or hollow log (GameSession.Open).</summary>
@@ -159,6 +160,9 @@ namespace Pachari.UI
         {
             Unbind();
             inventory = newInventory;
+            // Another player's bank starts without the search of the last one: it would look empty.
+            if (!searchedIn.TryGetTarget(out var last) || last != newInventory) searchField.SetValueWithoutNotify(searchText = "");
+            searchedIn.SetTarget(newInventory);
             database = newDatabase;
             sellItem = onSellItem;
             useFood = onUseFood;
