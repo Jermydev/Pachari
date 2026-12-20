@@ -106,6 +106,7 @@ namespace Pachari.Game
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
             WireGear();
+            WireMaxedSkills();
             WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
@@ -324,6 +325,7 @@ namespace Pachari.Game
         public OfflineReport ApplyOfflineProgress(DateTime lastSavedUtc, DateTime nowUtc)
         {
             // At each midnight on the way the day's bounties change, so work counts for the day it was done.
+            var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
             var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
             Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
@@ -339,6 +341,7 @@ namespace Pachari.Game
             Farming.Harvested += OnHarvest;
             try { Farming.Tick(nowUtc); }
             finally { Farming.Harvested -= OnHarvest; }
+            maxed(report);
             return report;
         }
 

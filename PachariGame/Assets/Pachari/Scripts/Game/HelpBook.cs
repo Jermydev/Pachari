@@ -136,6 +136,10 @@ namespace Pachari.Game
                 new HelpCard("Take and finish", "Accept a quest, do what it asks, then come back for the reward. The next one opens after it.", "nav:quests"),
                 new HelpCard("Bounties", "Small jobs that are new every day. They are on their own tab.", "nav:shop"),
                 new HelpCard("Waiting for a level", "Some quests need a skill level first. The card has a button that takes you to that skill.", "skill:mining")),
+            new HelpPage("sights", "Sounds and pictures",
+                new HelpCard("Background sounds", "Every place has its own quiet sound: wind in the forest, drips in the mine, a fire at the camp. Background sounds in the settings makes them louder, softer or silent.", "skill:woodcutting", "skill:mining", "nav:camp"),
+                new HelpCard("Moving pictures", "Leaves fall, water ripples and sparks fly on the pages of your skills. Screen effects in the settings switches that off.", "skill:fishing", "skill:smithing"),
+                new HelpCard("The party for level 99", "Reach level 99 in a skill and there are fireworks and a card with your name. You can save the card as a picture, and see it again under You, Skills.", "skill:herbalism")),
         };
 
         public static HelpPage Find(string id) => Pages.FirstOrDefault(p => p.Id == id);

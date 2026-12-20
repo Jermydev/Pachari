@@ -218,6 +218,13 @@ namespace Pachari.UI
                     int lv = playerSkills.GetLevel(selectedSkill.Id);
                     heading.text = selectedSkill.DisplayName + "  ·  Level " + lv;
                     long experience = playerSkills.GetXp(selectedSkill.Id);
+                    if (currentSession.Maxed.Of(selectedSkill.Id) is { } maxed)
+                    {
+                        var again = new Button(() => { CloseRecords(); ShowSkillParty(maxed, false); }) { text = $"See your level {XpTable.MaxLevel} card", name = "records-level99" };
+                        again.AddToClassList("button");
+                        again.AddToClassList("records__level99");
+                        controls.Add(again);
+                    }
                     count.text = $"{experience:N0} XP" + (lv >= XpTable.MaxLevel ? "" : $"  ·  {XpPercent(experience):0.0}% of the way to level {XpTable.MaxLevel}");
                     fill.style.width = Length.Percent(XpPercent(experience));
                     RecordRow(list, "Work with the game open", "", RecordTime(detail.OnlineSeconds));

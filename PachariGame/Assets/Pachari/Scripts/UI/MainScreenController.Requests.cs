@@ -127,7 +127,7 @@ namespace Pachari.UI
             string text = $"{name} gave you {count:N0} {item.DisplayName}";
             ShowContentToast(FriendPicture("gift"), "A gift from a friend", PlainNames(text) + ".", () => ShowRequests());
             notifications.AddMessage(PlainNames(text) + ".", DateTime.Now);
-            SoundEffects.PlayCue(Cue.Claim);
+            SoundEffects.PlayCue(Cue.Gift);
         }
 
         // ---- From a recipe and from an item ----

@@ -219,6 +219,7 @@ namespace Pachari.Game
             Requests.Restore(data);
             Friends.Restore(data);
             RestoreGear(data);
+            Maxed.Restore(data);
             Combat.Specials.Restore(data);
             Contracts.Restore(data);
             RestoreLate(data);
@@ -239,6 +240,7 @@ namespace Pachari.Game
             Requests.Save(data);
             Friends.Save(data);
             SaveGear(data);
+            Maxed.Save(data);
             Combat.Specials.Save(data);
             Contracts.Save(data);
             SaveLate(data);

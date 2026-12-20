@@ -185,6 +185,8 @@ namespace Pachari.Audio
         private const float DipLevel = .3f, DipDownSeconds = .12f, DipUpSeconds = 1.5f;
         private static float dipUntil;
         private float dip = 1f;
+        /// <summary>1 as usual, less while a great sound plays. The sounds of the places follow it.</summary>
+        public static float DipNow => Instance != null ? Instance.dip : 1f;
 
         private void Update()
         {

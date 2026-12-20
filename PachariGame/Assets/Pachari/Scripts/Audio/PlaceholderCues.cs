@@ -14,12 +14,15 @@ namespace Pachari.Audio
         Legendary,
         // Fights: a special attack goes off, a boss move lands, a golden enemy shows up.
         Special, BossMove, Golden,
+        // Between friends, and an amount of work that is done: news of a friend, a gift, somebody wants to trade, "stop after" is reached.
+        Friend, Gift, TradeAsked, Goal,
     }
 
     /// <summary>
     /// PLACEHOLDER sounds, made from simple tones in code when the game starts (see PlaceholderCues.txt).
     /// Each is short and quiet: a soft tone with a quick fade in and a smooth fade out, so nothing clicks or startles.
-    /// The level up sound already exists as a recorded clip and is not made here.
+    /// The level up sound already exists as a recorded clip and is not made here. Every other one has clips of its own now too
+    /// (Art/Sfx/build_cues.py): these tones are only the net under them.
     /// </summary>
     public static class PlaceholderCues
     {
@@ -79,6 +82,10 @@ namespace Pachari.Audio
             { Cue.BossMove, new[] { new Note(92f, 0f, 0.3f, 0.35f, 1.2f, glide: 0.6f), new Note(500f, 0f, 0.22f, gain: 0.8f, noise: 1f) } },
             // Small gold bells going up.
             { Cue.Golden, new[] { new Note(1047f, 0f, 0.2f, 0f, 0.7f), new Note(1319f, 0.08f, 0.2f, 0f, 0.7f), new Note(1568f, 0.16f, 0.22f, 0f, 0.7f), new Note(2093f, 0.24f, 0.34f, 0f, 0.6f) } },
+            { Cue.Friend, new[] { new Note(523f, 0f, 0.16f), new Note(784f, 0.1f, 0.18f), new Note(1047f, 0.24f, 0.34f) } },
+            { Cue.Gift, new[] { new Note(1500f, 0f, 0.1f, gain: 0.5f, noise: 1f), new Note(784f, 0.1f, 0.12f), new Note(988f, 0.18f, 0.28f) } },
+            { Cue.TradeAsked, new[] { new Note(235f, 0f, 0.09f, 0.4f), new Note(242f, 0.15f, 0.09f, 0.4f), new Note(784f, 0.28f, 0.28f, 0f, 0.6f) } },
+            { Cue.Goal, new[] { new Note(784f, 0f, 0.12f), new Note(1047f, 0.11f, 0.32f) } },
             // A short golden fanfare: a low bell under four quick steps up, and a shimmer on top.
             { Cue.Legendary, new[] { new Note(262f, 0f, 0.6f, 0.15f, 0.8f), new Note(523f, 0f, 0.12f), new Note(659f, 0.07f, 0.12f), new Note(784f, 0.14f, 0.14f), new Note(1047f, 0.21f, 0.39f), new Note(1319f, 0.24f, 0.36f, 0f, 0.6f), new Note(2093f, 0.3f, 0.3f, 0f, 0.35f) } },
         };
@@ -134,7 +141,8 @@ namespace Pachari.Audio
         public static string KeyOf(Cue cue) => Keys[(int)cue];
 
         /// <summary>Rare moments that must always be heard, even right after a hit or a block.</summary>
-        public static bool IsImportant(Cue cue) => cue == Cue.Fall || cue == Cue.QuestDone || cue == Cue.RareDrop || cue == Cue.TradeDone || cue == Cue.Legendary;
+        public static bool IsImportant(Cue cue) => cue == Cue.Fall || cue == Cue.QuestDone || cue == Cue.RareDrop || cue == Cue.TradeDone || cue == Cue.Legendary
+            || cue == Cue.Friend || cue == Cue.Gift || cue == Cue.TradeAsked || cue == Cue.Goal;
     }
 
     /// <summary>Stops sounds from repeating too fast: at most about eight a second.</summary>
