@@ -851,6 +851,7 @@ namespace Pachari.UI
             skillEquipmentPickerDirty = false;
             questsDirty = false;
             playerSkills = null;
+            nowWhy = nowWork = ""; // and the bar does not tell what the last one did
             skillScrolls.Clear(); // another profile starts with pages of its own
             scrolledSkillId = null;
             currentSession = null;
