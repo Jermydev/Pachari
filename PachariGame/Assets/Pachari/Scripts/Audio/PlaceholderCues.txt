@@ -1,7 +1,7 @@
 PLACEHOLDER SOUNDS
 
 Since December 2026 every sound below has calculated clips (cue_<name>_1 and on) in Resources/Sfx, made by
-Art/Sfx/build_cues.py. Those are played. The tones in PlaceholderCues.cs are only heard if a clip is missing.
+Art/Sfx/build_sounds.py. Those are played. The tones in PlaceholderCues.cs are only heard if a clip is missing.
 
 The sounds in PlaceholderCues.cs are TEMPORARY. They are simple tones and rustles made by code the first time
 they are needed (no wav files), each in three takes that differ a little.
@@ -9,7 +9,7 @@ they are needed (no wav files), each in three takes that differ a little.
 Moments: rare drop, quest done, coins (selling), hit, block, falling, plot harvested and error click.
 The player's own clicks: pointing at a button (very soft, can be switched off in Settings), tab, window opening and
 closing, switch on and off, equip, unequip, eat, buy, donate, claim, lock an item, chat line, trade done.
-Planting uses the recorded herb rustle, an ordinary button a soft knock on wood (cue_wood_1 to _3, made by calculation; ui_1 is the one before it), and level up its own clip,
+Planting uses the recorded herb rustle, an ordinary button a soft knock on wood (cue_wood_1 to _3, made by calculation), and level up its own clip,
 all already in Resources/Sfx.
 
 They use the "UI sounds" volume and mute in Settings, never play faster than about 8 a second, and share

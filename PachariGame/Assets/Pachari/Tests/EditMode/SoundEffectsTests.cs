@@ -31,7 +31,7 @@ namespace Pachari.Tests
             {
                 if (skill.Actions.Count == 0) continue;     // farming runs on plots, not actions
                 Assert.IsTrue(takes.TryGetValue(skill.Id, out int count),
-                    $"{skill.Id} has actions but no sound: add one to Art/Sfx/build_sfx.py");
+                    $"{skill.Id} has actions but no sound: add one to Art/Sfx/build_sounds.py");
                 Assert.GreaterOrEqual(count, 2, $"{skill.Id}: more than one take, so repeats vary");
             }
         }
@@ -40,7 +40,7 @@ namespace Pachari.Tests
         public void ActionSoundsAreShortMonoAndReadyToPlay()
         {
             var clips = Resources.LoadAll<AudioClip>(SoundEffects.ClipFolder);
-            Assert.IsNotEmpty(clips, "No action sounds: run Art/Sfx/build_sfx.py");
+            Assert.IsNotEmpty(clips, "No action sounds: run Art/Sfx/build_sounds.py");
             foreach (var clip in clips)
             {
                 Assert.AreEqual(1, clip.channels, $"{clip.name}: mono");
@@ -62,7 +62,7 @@ namespace Pachari.Tests
                 var clip = Resources.Load<AudioClip>($"{SoundEffects.ClipFolder}/{SoundEffects.WoodClick}_{i}");
                 Assert.IsNotNull(clip, "take " + i);
                 Assert.Less(clip.length, .2f, "a click is over before the next one");
-                Assert.Less(Peak(clip), before * .7f, "softer at its loudest than the sharp tick before it");
+                Assert.Less(Peak(clip), before * .7f, "a click heard all day stays softer than the sharp tick that was here first");
                 Assert.Greater(Peak(clip), .2f, "but heard");
             }
         }
@@ -115,7 +115,7 @@ namespace Pachari.Tests
             {
                 if (cue == Cue.Plant) continue; // uses the herb rustle
                 int takes = names.Count(n => n.StartsWith("cue_" + cue.ToString().ToLowerInvariant() + "_"));
-                Assert.That(takes, Is.InRange(2, 5), $"{cue}: run Art/Sfx/build_cues.py");
+                Assert.That(takes, Is.InRange(2, 5), $"{cue}: run Art/Sfx/build_sounds.py");
             }
             Assert.That(names.Count(n => n.StartsWith("weaving_")), Is.InRange(3, 5));
             Assert.That(names.Count(n => n.StartsWith("levelup_")), Is.InRange(3, 5));
@@ -126,7 +126,7 @@ namespace Pachari.Tests
         {
             var clip = Resources.Load<AudioClip>(SoundEffects.MomentFolder + SoundEffects.Level99);
             Assert.IsNotNull(clip);
-            Assert.That(clip.length, Is.InRange(5f, 9f));
+            Assert.That(clip.length, Is.InRange(2f, 5f), "a quick moment, not a piece of music");
         }
 
         [Test]

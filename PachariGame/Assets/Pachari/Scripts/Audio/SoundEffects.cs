@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Pachari.Audio
 {
     /// <summary>
-    /// Action sounds (Art/Sfx/build_sfx.py): a pickaxe on stone when a mining action completes,
+    /// Action sounds (Art/Sfx/build_sounds.py): a pickaxe on stone when a mining action completes,
     /// an axe in a trunk for woodcutting, and so on. Each skill has a few takes, played in a
     /// shuffled order with a little pitch drift so repeated actions don't sound mechanical.
     /// Starts itself after the first scene loads. Mute and volume are remembered between sessions.
@@ -113,7 +113,7 @@ namespace Pachari.Audio
             if (Instance.hoverLimiter.TryPlay(Time.unscaledTime)) Instance.Play(Instance.ReadyCue(Cue.Hover), UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
-        /// <summary>The fanfares, longer than any other sound (Resources/Moments).</summary>
+        /// <summary>The fanfare of level 99 (Resources/Moments, Art/Sfx/build_fanfare.py): a few seconds, with its own voice.</summary>
         public const string MomentFolder = "Moments/", Level99 = "level99";
         private AudioSource momentVoice;
         private float momentGain;
@@ -204,7 +204,7 @@ namespace Pachari.Audio
             // Grass being parted is just right for planting. Recorded and already in the game.
             string plant = PlaceholderCues.KeyOf(Cue.Plant);
             if (!takes.ContainsKey(plant) && takes.TryGetValue("herbalism", out var rustle)) takes[plant] = rustle;
-            if (takes.Count == 0) Debug.LogWarning($"No action sounds in Resources/{ClipFolder}: run Art/Sfx/build_sfx.py.");
+            if (takes.Count == 0) Debug.LogWarning($"No action sounds in Resources/{ClipFolder}: run Art/Sfx/build_sounds.py.");
 
             for (int i = 0; i < Voices; i++)
             {

@@ -115,7 +115,7 @@ Art is built by **Python scripts run in Blender** (through the Blender MCP), the
 | Camp scene, light layers, figures | `Art/Camp/build_camp.py` | `Assets/Pachari/Art/Camp/` |
 | Skill, item and button icons | `Art/Icons/build_icons.py` | `Assets/Pachari/Art/Icons/` |
 | Background music (an original slow cave theme, synthesised, seamless loop) | `Art/Music/build_music.py` | `Assets/Pachari/Resources/Music/cave_theme.ogg` |
-| Action sounds (one per skill, 3 takes each, played when an action completes) | `Art/Sfx/build_sfx.py` | `Assets/Pachari/Resources/Sfx/<skill>_<n>.ogg` |
+| Action sounds, moments and clicks (one per skill and per cue, 2 to 5 takes each) | `Art/Sfx/build_sounds.py` | `Assets/Pachari/Resources/Sfx/<skill>_<n>.ogg` |
 
 ### Running the icon builder
 

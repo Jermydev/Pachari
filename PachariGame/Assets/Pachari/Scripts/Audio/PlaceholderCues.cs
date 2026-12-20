@@ -24,7 +24,7 @@ namespace Pachari.Audio
     /// PLACEHOLDER sounds, made from simple tones in code when the game starts (see PlaceholderCues.txt).
     /// Each is short and quiet: a soft tone with a quick fade in and a smooth fade out, so nothing clicks or startles.
     /// The level up sound already exists as a recorded clip and is not made here. Every other one has clips of its own now too
-    /// (Art/Sfx/build_cues.py): these tones are only the net under them.
+    /// (Art/Sfx/build_sounds.py): these tones are only the net under them.
     /// </summary>
     public static class PlaceholderCues
     {
