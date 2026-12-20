@@ -128,7 +128,7 @@ namespace Pachari.Tests
         private static readonly string[] CraftingSkills = { "alchemy", "cooking", "leatherworking", "smithing", "weaving", "woodworking" };
 
         /// <summary>Seconds to get one unit of an ingredient: for "any fish" the cheapest fish of its tier.</summary>
-        private static double IngredientSeconds(SkillDatabase database, System.Collections.Generic.Dictionary<string, double> cost, RecipeIngredient input)
+        internal static double IngredientSeconds(SkillDatabase database, System.Collections.Generic.Dictionary<string, double> cost, RecipeIngredient input)
         {
             if (input.fishTier <= 0) return cost.TryGetValue(input.item.Id, out var each) ? each : double.PositiveInfinity;
             double best = double.PositiveInfinity;
@@ -138,7 +138,7 @@ namespace Pachari.Tests
         }
 
         /// <summary>Seconds of work for one of each item from nothing: the cheapest way to make or gather it, ingredients included. Items that need combat or crops are left out (infinite).</summary>
-        private static System.Collections.Generic.Dictionary<string, double> SecondsPerItem(SkillDatabase database)
+        internal static System.Collections.Generic.Dictionary<string, double> SecondsPerItem(SkillDatabase database)
         {
             var actions = database.Skills.SelectMany(s => s.Actions).Where(a => a != null).ToList();
             var cost = new System.Collections.Generic.Dictionary<string, double>();

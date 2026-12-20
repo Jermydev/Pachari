@@ -19,14 +19,16 @@ namespace Pachari.Game
         public string Picture { get; }
         /// <summary>True for the titles of item sets. The message about the set names those already.</summary>
         public bool IsFromSet { get; }
+        /// <summary>True for the titles of level goals, which are named in the message about the goal.</summary>
+        public bool IsFromGoal { get; }
         internal readonly Func<GameSession, bool> IsEarned;
 
-        internal Title(string id, string name, string how, string group, string picture, Func<GameSession, bool> isEarned, bool fromSet = false)
-        { Id = id; Name = name; How = how; Group = group; Picture = picture; IsEarned = isEarned; IsFromSet = fromSet; }
+        internal Title(string id, string name, string how, string group, string picture, Func<GameSession, bool> isEarned, bool fromSet = false, bool fromGoal = false)
+        { Id = id; Name = name; How = how; Group = group; Picture = picture; IsEarned = isEarned; IsFromSet = fromSet; IsFromGoal = fromGoal; }
     }
 
     /// <summary>
-    /// Every title there is, in one list: skills at 99, achievements, raid trophies, the monster book, the tower, companions
+    /// Every title there is, in one list: skills at 50 and 99, achievements, raid trophies, the monster book, the tower, companions
     /// and the item sets. Campmates only send ids, so a name on screen always comes from this list.
     /// </summary>
     public sealed class TitleCatalog
@@ -69,6 +71,10 @@ namespace Pachari.Game
                 all.Add(new Title("skill." + id, Masters.TryGetValue(id, out string name) ? name : skill.DisplayName + " Master", $"Reach level {XpTable.MaxLevel} in {skill.DisplayName}.",
                     "Skills", "skill:" + id, s => s.Skills.GetLevel(id) >= XpTable.MaxLevel));
             }
+            // The halfway titles of the level goals: their own message names them.
+            foreach (var (id, name, picture) in LevelGoalCatalog.Titles)
+                if (skills.Find(k => k.Id == id) is { } trained)
+                    all.Add(new Title(LevelGoalCatalog.TitleIdFor(id), name, $"Reach level 50 in {trained.DisplayName}.", "Skills", picture, s => s.LevelGoals.IsReached(id, 50), fromGoal: true));
             all.Add(new Title("skills.all", "Grandmaster", $"Reach level {XpTable.MaxLevel} in every skill.", "Skills", "item:worldheart_bar",
                 s => skills.All(k => s.Skills.GetLevel(k.Id) >= XpTable.MaxLevel)));
 
@@ -146,7 +152,7 @@ namespace Pachari.Game
         /// <summary>What campmates get to see (ids only); "" for nothing.</summary>
         public string Shown { get; private set; } = "";
 
-        /// <summary>New titles while playing. Those of item sets are not in it: their own message names them.</summary>
+        /// <summary>New titles while playing. Those of item sets and level goals are not in it: their own messages name them.</summary>
         public event Action<IReadOnlyList<Title>> Unlocked;
         public event Action Changed;
 
@@ -163,7 +169,7 @@ namespace Pachari.Game
             foreach (var title in fresh) earned.Add(title.Id);
             Changed?.Invoke();
             if (quiet) return;
-            fresh.RemoveAll(t => t.IsFromSet);
+            fresh.RemoveAll(t => t.IsFromSet || t.IsFromGoal);
             if (fresh.Count > 0) Unlocked?.Invoke(fresh);
         }
 

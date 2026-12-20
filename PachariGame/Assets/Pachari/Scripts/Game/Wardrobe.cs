@@ -67,7 +67,10 @@ namespace Pachari.Game
         };
         public static bool IsHunterLook(LookItem item) => item != null && HunterItems.Contains(item);
 
-        public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id) ?? HunterItems.FirstOrDefault(i => i.Id == id);
+        /// <summary>The dyes for reaching level 75 in a skill. They are never sold either.</summary>
+        public static bool IsGoalLook(LookItem item) => item != null && LevelGoalCatalog.FindDye(item.Id) == item;
+
+        public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id) ?? HunterItems.FirstOrDefault(i => i.Id == id) ?? LevelGoalCatalog.FindDye(id);
 
         private readonly HashSet<string> owned = new(StringComparer.Ordinal);
         /// <summary>What is worn; "" for nothing.</summary>

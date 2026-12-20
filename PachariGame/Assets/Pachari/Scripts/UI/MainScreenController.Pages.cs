@@ -173,6 +173,9 @@ namespace Pachari.UI
                 case "stopafter": if (RunningWork() is { } work) ShowStopAfter(work); else ShowNotice("Start some work first. Then press Stop after in the bar at the bottom.", listed: false); break;
                 case "news": SetNotificationsOpen(true); break;
                 case "music": ShowMusic(); break;
+                case "mastery":
+                    if ((database.Get(entry.Extra) ?? selected ?? database.Get("woodcutting")) is { } ofSkill) OpenMasteryOf(ofSkill);
+                    break;
                 case "bonuses": if (selected == null) Select(database.Get("woodcutting")); ShowBonuses(); break;
                 case "help": ShowHelpTopics(); break;
                 case "settings": ShowSetting(null); break;
