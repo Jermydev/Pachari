@@ -452,6 +452,7 @@ namespace Pachari.UI
                 SetupItemInfo(root);
                 SetupHelp(root);
                 SetupPlaceSounds(root);
+                SetupSceneLife();
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
