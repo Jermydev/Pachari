@@ -111,3 +111,7 @@
 .item-link:hover { background-color: rgba(214, 160, 66, 0.16); }
 .tooltip-more { font-size: 14px; color: rgb(186, 164, 124); margin: 8px 2px 0 2px; padding: 0; white-space: normal; }
 .equipment-drawer { top: 64px; } /* under the Equipment button, so that still reads and closes it */
+
+/* The longest look names take two lines, so the tiles are a little higher and the name stays inside. */
+.outfits__tile { height: 108px; }
+.outfits__tile .upgrade-group__name { white-space: normal; max-width: 126px; -unity-text-align: middle-center; flex-shrink: 1; }

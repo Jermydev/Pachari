@@ -38,6 +38,9 @@ namespace Pachari.Game
             new LookItem("moth_wings", "Moth Wings", 1_800_000),
             new LookItem("golden_crown", "Golden Crown", 4_000_000),
             new LookItem("star_halo", "Star Halo", 8_000_000),
+            new LookItem("royal_phoenix_cape", "Royal Phoenix Cape", 25_000_000),
+            new LookItem("crown_of_a_thousand_suns", "Crown of a Thousand Suns", 50_000_000),
+            new LookItem("dragonlord_wings", "Dragonlord Wings", 100_000_000),
 
             new LookItem("moss", "Moss", 1_000, (150, 190, 120)),
             new LookItem("rust", "Rust", 2_500, (225, 140, 100)),
@@ -51,6 +54,9 @@ namespace Pachari.Game
             new LookItem("midnight", "Midnight", 1_800_000, (95, 105, 175)),
             new LookItem("sunlit_gold", "Sunlit Gold", 3_500_000, (255, 205, 70)),
             new LookItem("blood_moon", "Blood Moon", 7_000_000, (205, 60, 75)),
+            new LookItem("royal_violet", "Royal Violet", 15_000_000, (150, 70, 215)),
+            new LookItem("frostfire", "Frostfire", 30_000_000, (80, 235, 245)),
+            new LookItem("dragon_jade", "Dragon Jade", 60_000_000, (40, 215, 120)),
         };
 
         public static LookItem Find(string id) => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(i => i.Id == id);

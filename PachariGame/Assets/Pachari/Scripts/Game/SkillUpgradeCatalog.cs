@@ -33,7 +33,7 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// Everything on the shop's Upgrades page: about a dozen upgrades for each gathering and crafting skill, nine for each combat
+    /// Everything on the shop's Upgrades page: about seventeen upgrades for each gathering and crafting skill, a dozen for each combat
     /// skill, and a few that help everything. Combat upgrades are comfort only: never damage, defence or health.
     /// </summary>
     public static class SkillUpgradeCatalog
@@ -100,28 +100,43 @@ namespace Pachari.Game
         private static long PriceFor(string skillId, int level, double factor = 1) =>
             Math.Max(50, Round(HoursFor(level) * EarningsPerHour(skillId, level) * factor));
 
+        // One step of a line: its level, its amount and, for the dear ones, its own price.
+        private readonly struct Step
+        {
+            public readonly int Level, Amount;
+            public readonly long Gold;
+            private Step(int level, int amount, long gold) { Level = level; Amount = amount; Gold = gold; }
+            public static implicit operator Step((int level, int amount) s) => new(s.level, s.amount, 0);
+            public static implicit operator Step((int level, int amount, long gold) s) => new(s.level, s.amount, s.gold);
+        }
+
+        private static long DearPrice(SkillDefinition skill, long gold) => skill.Group == SkillGroup.Combat ? gold
+            : Round(gold * Math.Clamp(EarningsPerHour(skill.Id, 90) / 100_000, .5, 1.5));
+
         // One line of upgrades: its name, what it does and the level and amount of each step.
         private sealed class Line
         {
             public string Key, Name;
             public UpgradeKind Kind;
-            public (int level, int amount)[] Steps;
-            public Line(string key, string name, UpgradeKind kind, params (int, int)[] steps) { Key = key; Name = name; Kind = kind; Steps = steps; }
+            public Step[] Steps;
+            public Line(string key, string name, UpgradeKind kind, params Step[] steps) { Key = key; Name = name; Kind = kind; Steps = steps; }
         }
 
-        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2));
-        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4));
-        private static Line Third(string name, UpgradeKind kind, int a, int b, int c) => new("third", name, kind, (10, a), (60, b), (95, c));
-        private static Line Saver(string name) => Third(name, UpgradeKind.Save, 4, 4, 4);
+        // The steps with a price of their own are for players with millions: a small effect, and something to save for. Their prices
+        // go a little up or down with what the skill earns.
+        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (62, 1, 600_000), (78, 1, 3_500_000), (92, 1, 12_000_000));
+        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (88, 2, 8_000_000));
+        private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 25_000_000));
+        private static Line Saver(string name) => Third(name, UpgradeKind.Save, 4, 4, 4, 2);
 
         private static readonly Dictionary<string, Line[]> SkillLines = new()
         {
-            ["mining"] = new[] { Faster("Balanced Grip"), Twice("Deep Sacks"), Third("Gem Lantern", UpgradeKind.Gems, 5, 5, 10) },
-            ["woodcutting"] = new[] { Faster("Keen Edge"), Twice("Clean Splits"), Third("Forest Eye", UpgradeKind.RareFinds, 15, 15, 20) },
-            ["fishing"] = new[] { Faster("Lively Lure"), Twice("Second Hook"), Third("Quiet Waters", UpgradeKind.RareFinds, 15, 15, 20) },
-            ["herbalism"] = new[] { Faster("Nimble Fingers"), Twice("Full Baskets"), Third("Forager's Eye", UpgradeKind.RareFinds, 15, 15, 20) },
-            ["hunting"] = new[] { Faster("Fresh Tracks"), Twice("Second Catch"), Third("Careful Skinning", UpgradeKind.Spare, 5, 5, 5) },
-            ["farming"] = new[] { Faster("Rich Soil"), Twice("Lucky Harvest"), Third("Wider Beds", UpgradeKind.Yield, 5, 5, 5) },
+            ["mining"] = new[] { Faster("Balanced Grip"), Twice("Deep Sacks"), Third("Gem Lantern", UpgradeKind.Gems, 5, 5, 10, 5) },
+            ["woodcutting"] = new[] { Faster("Keen Edge"), Twice("Clean Splits"), Third("Forest Eye", UpgradeKind.RareFinds, 15, 15, 20, 10) },
+            ["fishing"] = new[] { Faster("Lively Lure"), Twice("Second Hook"), Third("Quiet Waters", UpgradeKind.RareFinds, 15, 15, 20, 10) },
+            ["herbalism"] = new[] { Faster("Nimble Fingers"), Twice("Full Baskets"), Third("Forager's Eye", UpgradeKind.RareFinds, 15, 15, 20, 10) },
+            ["hunting"] = new[] { Faster("Fresh Tracks"), Twice("Second Catch"), Third("Careful Skinning", UpgradeKind.Spare, 5, 5, 5, 3) },
+            ["farming"] = new[] { Faster("Rich Soil"), Twice("Lucky Harvest"), Third("Wider Beds", UpgradeKind.Yield, 5, 5, 5, 3) },
             ["smithing"] = new[] { Faster("Hotter Forge"), Twice("Twin Moulds"), Saver("Scrap Bin") },
             ["woodworking"] = new[] { Faster("Sharp Chisels"), Twice("Twin Cuts"), Saver("Offcut Box") },
             ["cooking"] = new[] { Faster("Steady Flame"), Twice("Second Helping"), Saver("Tidy Pantry") },
@@ -133,17 +148,17 @@ namespace Pachari.Game
             ["magic"] = Fighter("Beacon Light", "Gilded Runes", "Finder's Glow"),
             ["defence"] = new[]
             {
-                new Line("limit", "Potion Belt", UpgradeKind.PotionLimit, (5, 4), (30, 4), (55, 4), (80, 4)),
-                new Line("sips", "Slow Sips", UpgradeKind.PotionSave, (15, 3), (45, 3), (90, 4)),
-                new Line("gold", "Toll Chest", UpgradeKind.EnemyGold, (1, 1), (65, 2)),
+                new Line("limit", "Potion Belt", UpgradeKind.PotionLimit, (5, 4), (30, 4), (55, 4), (80, 4), (92, 2, 10_000_000)),
+                new Line("sips", "Slow Sips", UpgradeKind.PotionSave, (15, 3), (45, 3), (90, 4), (97, 2, 25_000_000)),
+                new Line("gold", "Toll Chest", UpgradeKind.EnemyGold, (1, 1), (65, 2), (85, 1, 5_000_000)),
             },
         };
 
         private static Line[] Fighter(string sooner, string gold, string loot) => new[]
         {
-            new Line("respawn", sooner, UpgradeKind.Respawn, (1, 10), (25, 15), (55, 15), (85, 20)),
-            new Line("gold", gold, UpgradeKind.EnemyGold, (8, 3), (40, 3), (92, 4)),
-            new Line("loot", loot, UpgradeKind.EnemyLoot, (15, 2), (70, 3)),
+            new Line("respawn", sooner, UpgradeKind.Respawn, (1, 10), (25, 15), (55, 15), (85, 20), (95, 10, 15_000_000)),
+            new Line("gold", gold, UpgradeKind.EnemyGold, (8, 3), (40, 3), (92, 4), (97, 2, 25_000_000)),
+            new Line("loot", loot, UpgradeKind.EnemyLoot, (15, 2), (70, 3), (88, 2, 8_000_000)),
         };
 
         // Upgrades for everything: the total level they ask for, the price and the amount.
@@ -167,9 +182,9 @@ namespace Pachari.Game
                 foreach (var line in lines)
                     for (int i = 0; i < line.Steps.Length; i++)
                     {
-                        var (level, amount) = line.Steps[i];
+                        var step = line.Steps[i];
                         mine.Add(new ToolUpgrade($"up.{skill.Id}.{line.Key}.{i + 1}", skill.Id, skill.DisplayName, i + 1, NameOf(line.Name, i + 1),
-                            level, PriceFor(skill.Id, level), null, (line.Kind, amount)));
+                            step.Level, step.Gold > 0 ? DearPrice(skill, step.Gold) : PriceFor(skill.Id, step.Level), null, (line.Kind, step.Amount)) { IsDear = step.Gold > 0 });
                     }
                 all.AddRange(mine.OrderBy(u => u.RequiredLevel));
             }

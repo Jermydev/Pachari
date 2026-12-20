@@ -35,13 +35,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void EverySkillHasEightToTwelveUpgradesFromLevelOneUp()
+        public void EverySkillHasAboutAScoreOfUpgradesFromLevelOneUp()
         {
             Assert.AreEqual(16, database.Skills.Count);
             foreach (var skill in database.Skills)
             {
                 var list = ToolUpgrades.ForSkill(database, skill.Id);
-                Assert.That(list.Count, Is.InRange(8, 12), skill.Id);
+                Assert.That(list.Count, Is.InRange(12, 18), skill.Id);
                 Assert.AreEqual(1, list[0].RequiredLevel, skill.Id);
                 Assert.That(list[0].GoldCost, Is.InRange(50, 500), $"{skill.Id}: the first gold has a use in the first minutes");
                 CollectionAssert.IsOrdered(list.Select(u => u.RequiredLevel));
@@ -56,6 +56,13 @@ namespace Pachari.Tests
                 var before = ToolUpgrades.Find(database, upgrade.PreviousId);
                 Assert.IsNotNull(before, upgrade.Id);
                 Assert.Less(before.GoldCost, upgrade.GoldCost, upgrade.Id);
+            }
+            foreach (var skill in database.Skills)
+            {
+                var dear = ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.IsDear).ToList();
+                Assert.GreaterOrEqual(dear.Count, 3, skill.Id);
+                Assert.That(dear.Min(u => u.GoldCost), Is.InRange(200_000, 10_000_000), skill.Id);
+                Assert.That(dear.Max(u => u.GoldCost), Is.InRange(12_000_000, 40_000_000), skill.Id);
             }
             Assert.IsTrue(ToolUpgrades.ForSkill(database, SkillUpgradeCatalog.Everything).Any(u => u.GoldCost >= 20_000_000), "something for the richest");
         }
@@ -75,13 +82,13 @@ namespace Pachari.Tests
             foreach (string id in CombatSkills.Ids) BuyAll(session, id);
             Assert.AreEqual((damage, health, block), (session.Combat.PlayerDamage(), session.Combat.PlayerMaximumHealth, session.Combat.BlockChancePercent));
             Assert.AreEqual(0, session.ExtraActionSpeedBonusPercent("melee"));
-            Assert.AreEqual(potion + 16, session.Combat.AutoPotionPercent);
+            Assert.AreEqual(potion + 18, session.Combat.AutoPotionPercent);
             session.Tools.PotionLimitLess = 6;
-            Assert.AreEqual(potion + 10, Reload(session).Combat.AutoPotionPercent, "the player's own setting is kept");
+            Assert.AreEqual(potion + 12, Reload(session).Combat.AutoPotionPercent, "the player's own setting is kept");
             session.Tools.PotionLimitLess = 99;
             Assert.AreEqual(potion, session.Combat.AutoPotionPercent, "never lower than without the belt");
-            Assert.That(session.Combat.RespawnDelaySeconds, Is.EqualTo(CombatManager.EnemyRespawnDelaySeconds - .6f).Within(.001f));
-            Assert.AreEqual(13, session.Tools.EnemyGoldFor("melee"));
+            Assert.That(session.Combat.RespawnDelaySeconds, Is.EqualTo(CombatManager.EnemyRespawnDelaySeconds - .7f).Within(.001f));
+            Assert.AreEqual(16, session.Tools.EnemyGoldFor("melee"));
         }
 
         // Runs an action for many rounds with and without every upgrade of its skill.
@@ -113,8 +120,8 @@ namespace Pachari.Tests
                 Assert.Less(lucky.Inventory.Count(input.item.Id), input.quantity, "the freed materials are used as well, also in one long time away");
             }
             double ratio = lucky.Inventory.Count(action.Item.Id) / (double)plain.Inventory.Count(action.Item.Id);
-            // 12% of rounds free = 1/0.88 more rounds; 10% doubles and 4% yield on top of Mastery's 5%.
-            Assert.That(ratio, Is.EqualTo(1 / .88 * (1.09 + .10) / 1.05).Within(.03));
+            // 14% of rounds free = 1/0.86 more rounds; 12% doubles and 4% yield on top of Mastery's 5%.
+            Assert.That(ratio, Is.EqualTo(1 / .86 * (1.09 + .12) / 1.05).Within(.03));
         }
 
         [Test]
@@ -126,7 +133,7 @@ namespace Pachari.Tests
             Assert.IsNotNull(database.FindItem(ActionRunner.GemFor(99)));
             Assert.AreEqual(0, plain.Inventory.Count(gem));
             double percent = lucky.Inventory.Count(gem) / (rounds * 1.5) * 100;
-            Assert.That(percent, Is.EqualTo(2).Within(.4));
+            Assert.That(percent, Is.EqualTo(2.5).Within(.4));
         }
 
         [Test]
@@ -145,7 +152,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, start));
             session.Farming.Tick(start.AddDays(60));
             long rounds = session.Statistics.ForSkill("farming").ActionsCompleted;
-            Assert.That(got / (double)(rounds * crop.HarvestQuantity), Is.EqualTo(1.24 + .10).Within(.04));
+            Assert.That(got / (double)(rounds * crop.HarvestQuantity), Is.EqualTo(1.27 + .12).Within(.04));
         }
 
         [Test]
@@ -174,7 +181,7 @@ namespace Pachari.Tests
                     double real = UpgradeBuyer.Gathering(database.Get(id), level).Max(w => w.Gold / w.OwnSeconds) * 3600;
                     Assert.That(SkillUpgradeCatalog.EarningsPerHour(id, level) / real, Is.InRange(.5, 2), $"{id} at level {level}: {real:0} gold an hour");
                 }
-            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything))
+            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear))
             {
                 double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.RequiredLevel);
                 if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(14, 21), upgrade.Id);

@@ -15,17 +15,18 @@ namespace Pachari.Tests
         [SetUp] public void SetUp() => database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         [Test]
-        public void ThereAreTwelveOutfitsAndTwelveDyesFromAThousandToMillions()
+        public void ThereAreFifteenOutfitsAndFifteenDyesFromAThousandToAHundredMillion()
         {
             foreach (bool dyes in new[] { false, true })
             {
                 var items = Wardrobe.Items.Where(i => i.IsDye == dyes).ToList();
-                Assert.AreEqual(12, items.Count);
+                Assert.AreEqual(15, items.Count);
                 Assert.AreEqual(1_000, items[0].GoldCost);
                 CollectionAssert.IsOrdered(items.Select(i => i.GoldCost));
                 Assert.Greater(items[11].GoldCost, 3_000_000);
+                Assert.AreEqual(dyes ? 60_000_000 : 100_000_000, items[14].GoldCost);
             }
-            Assert.AreEqual(24, Wardrobe.Items.Select(i => i.Id).Distinct().Count());
+            Assert.AreEqual(30, Wardrobe.Items.Select(i => i.Id).Distinct().Count());
             foreach (var outfit in Wardrobe.Items.Where(i => !i.IsDye))
             {
                 var picture = LookArt.Outfit(outfit.Id);

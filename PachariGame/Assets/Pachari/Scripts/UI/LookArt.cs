@@ -96,15 +96,25 @@ namespace Pachari.UI
             [("flower_crown", Kind.Hood)] = (0f, .025f, 1f, 0f),
         };
 
+        // The three dearest looks have the shape of an earlier one and sit where that one sits, a bit bigger.
+        private static (string like, float size) ShapeOf(string outfitId, Kind kind = Kind.Bare) => outfitId switch
+        {
+            "royal_phoenix_cape" => ("travel_cape", kind == Kind.Hood ? .95f : 1.08f), // no longer than down to the feet
+            "crown_of_a_thousand_suns" => ("golden_crown", 1.2f),
+            "dragonlord_wings" => ("moth_wings", 1.15f),
+            _ => (outfitId, 1f),
+        };
+
         /// <summary>Where an outfit sits on a camp figure (a character number 0 to 11), seen from the front or from behind.</summary>
         public static Fit FitOf(string outfitId, int character, bool fromBehind)
         {
-            if (!Pieces.TryGetValue(outfitId, out var piece)) return new Fit(new Rect(.3f, 0f, .4f, .4f), 0, Mode.Front);
             var kind = KindOf(character);
+            float bigger; (outfitId, bigger) = ShapeOf(outfitId, kind);
+            if (!Pieces.TryGetValue(outfitId, out var piece)) return new Fit(new Rect(.3f, 0f, .4f, .4f), 0, Mode.Front);
             var head = (piece.Hat ? fromBehind ? HatBack : HatFront : fromBehind ? FaceBack : FaceFront)[(int)kind];
             Tweaks.TryGetValue((outfitId, kind), out var tweak);
             if (tweak.size == 0) tweak.size = 1;
-            float width = piece.Width * head.z * tweak.size * (fromBehind ? 1f : piece.FrontScale);
+            float width = bigger * piece.Width * head.z * tweak.size * (fromBehind ? 1f : piece.FrontScale);
             float ox = piece.Ox + (fromBehind ? piece.BackOx : 0), oy = piece.Oy + (fromBehind ? piece.BackOy : 0);
             float x = head.x + ox * head.z + tweak.dx - piece.Ax * width;
             float y = head.y + oy * head.z + tweak.dy - piece.Ay * width;
@@ -114,10 +124,10 @@ namespace Pachari.UI
         }
 
         /// <summary>The share of the picture (from the top) shown from behind: the scarf shows only its wrapped ring there.</summary>
-        public static float BackKeep(string outfitId) => Pieces.TryGetValue(outfitId, out var p) ? p.BackKeep : 1f;
+        public static float BackKeep(string outfitId) => Pieces.TryGetValue(ShapeOf(outfitId).like, out var p) ? p.BackKeep : 1f;
 
         /// <summary>The knight and the mage who have wings of their own: those are erased from the picture while moth wings are worn (see WingCut: the strip beside the body where only the orange wing colour goes, and the outer strip where everything goes).</summary>
-        public static bool MothOverWings(string outfitId, int character) => outfitId == "moth_wings" && character is 3 or 11;
+        public static bool MothOverWings(string outfitId, int character) => ShapeOf(outfitId).like == "moth_wings" && character is 3 or 11;
 
         public static Vector4 WingCut(int character) => character == 3 ? new Vector4(.24f, .67f, .20f, .72f) : new Vector4(.34f, .68f, .22f, .74f);
 

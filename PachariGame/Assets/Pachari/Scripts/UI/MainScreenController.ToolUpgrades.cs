@@ -94,7 +94,7 @@ namespace Pachari.UI
             if (next) button.AddToClassList("button--primary");
             button.AddToClassList("upgrade-row__buy");
             button.SetEnabled(missing.Count == 0);
-            if (missing.Count == 0) button.text = "Buy · " + button.text;
+            if (missing.Count == 0) button.text = IsBigBuyAsked(upgrade.Id) ? "Click again to buy" : "Buy · " + button.text;
             var side = new VisualElement();
             side.AddToClassList("upgrade-row__side");
             side.Add(button);
@@ -148,6 +148,7 @@ namespace Pachari.UI
         private void BuyToolUpgrade(ToolUpgrade upgrade)
         {
             if (upgrade == null || currentSession == null) return;
+            if (currentSession.MissingFor(upgrade).Count == 0 && AsksBigBuy(upgrade.Id, upgrade.DisplayName, upgrade.GoldCost)) return;
             bool bought = currentSession.BuyToolUpgrade(upgrade.Id);
             shopStatus.text = bought ? $"Bought {upgrade.DisplayName}: {upgrade.EffectSummary}." : "Cannot buy that upgrade yet: see what it is missing.";
             RefreshShopView();

@@ -41,7 +41,7 @@ namespace Pachari.UI
             {
                 bool owns = wardrobe.Owns(tried.Id), worn = wardrobe.IsWorn(tried.Id);
                 var button = new Button(() => UseLook(tried))
-                    { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : $"Buy · {tried.GoldCost:N0} gold" };
+                    { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : IsBigBuyAsked(tried.Id) ? "Click again to buy" : $"Buy · {tried.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 Allow(button, owns ? null : GoldShort(tried.GoldCost));
@@ -122,6 +122,7 @@ namespace Pachari.UI
             var wardrobe = currentSession.Wardrobe;
             if (wardrobe.IsWorn(item.Id)) { wardrobe.TakeOff(item.Id); triedLookId = null; shopStatus.text = $"You took off: {item.Name}."; }
             else if (wardrobe.Owns(item.Id)) { wardrobe.Wear(item.Id); shopStatus.text = $"You put on: {item.Name}."; }
+            else if (AsksBigBuy(item.Id, item.Name, item.GoldCost)) return;
             else shopStatus.text = currentSession.BuyLook(item.Id) ? $"Bought: {item.Name}. Your campmates see it too." : "Not enough gold for that yet.";
             RefreshCamp();
             RefreshShopView();

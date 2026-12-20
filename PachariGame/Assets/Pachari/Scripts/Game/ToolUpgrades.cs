@@ -30,6 +30,8 @@ namespace Pachari.Game
         public IReadOnlyList<(UpgradeKind kind, int amount)> Effects { get; }
         /// <summary>The id of the step before this one, or null for the first.</summary>
         public string PreviousId => Rank <= 1 ? null : Id.Substring(0, Id.LastIndexOf('.') + 1) + (Rank - 1);
+        /// <summary>One of the steps that cost millions: a price of its own, for players who have everything else.</summary>
+        public bool IsDear { get; internal set; }
         public bool IsForEverything => SkillId == SkillUpgradeCatalog.Everything;
         internal bool IsForGathering => Id.StartsWith("up.all.gather.", StringComparison.Ordinal);
 
@@ -43,7 +45,7 @@ namespace Pachari.Game
             }
         }
 
-        public static string Roman(int rank) => new[] { "", "I", "II", "III", "IV" }[Math.Clamp(rank, 0, 4)];
+        public static string Roman(int rank) => new[] { "", "I", "II", "III", "IV", "V", "VI" }[Math.Clamp(rank, 0, 6)];
         public static string NameOf(string skillName, int rank) => $"{skillName} Tools {Roman(rank)}";
 
         internal ToolUpgrade(string id, string skillId, string skillName, int rank, string name, int requiredLevel, long gold,
