@@ -164,6 +164,9 @@ namespace Pachari.UI
 
         private VisualElement contentToastStack;
 
+        // Beside the recipe panel and not over it: Make and Stop after are there.
+        private void PlaceContentToasts() => contentToastStack?.EnableInClassList("content-toast-stack--crafting", selected != null && IsCraftingSkill(selected));
+
         /// <summary>A card that slides in at the top right for a few seconds: a pet found, an achievement done.</summary>
         private void ShowContentToast(Texture2D picture, string title, string text, Action onClick)
         {
@@ -175,6 +178,7 @@ namespace Pachari.UI
                 contentToastStack.pickingMode = PickingMode.Ignore;
                 host.Add(contentToastStack);
             }
+            PlaceContentToasts();
             var toast = Div("content-toast");
             if (picture != null)
             {

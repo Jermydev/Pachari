@@ -437,7 +437,7 @@ namespace Pachari.UI
                 if (questCompletedButton != null) questCompletedButton.clicked += () => SetQuestView(QuestJournalView.Completed);
                 if (shopMerchantButton != null) shopMerchantButton.clicked += ShowMerchant;
                 if (merchantToastOpen != null) merchantToastOpen.clicked += ShowMerchant;
-                if (merchantToastClose != null) merchantToastClose.clicked += () => SetDisplay(merchantToast, false);
+                if (merchantToastClose != null) merchantToastClose.clicked += HideMerchantToast;
                 if (merchantClose != null) merchantClose.clicked += CloseMerchant;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
@@ -602,7 +602,7 @@ namespace Pachari.UI
             if (merchantToastTimer > 0)
             {
                 merchantToastTimer -= Time.unscaledDeltaTime;
-                if (merchantToastTimer <= 0) SetDisplay(merchantToast, false);
+                if (merchantToastTimer <= 0) HideMerchantToast();
             }
             if (farming != null && IsFarmingShown)
             {
@@ -769,7 +769,7 @@ namespace Pachari.UI
             BindTownRebuild(session);
             wasMerchantPresent = session.Merchant.IsPresent;
             merchantToastTimer = 0;
-            SetDisplay(merchantToast, false);
+            HideMerchantToast();
             SetDisplay(merchantModal, false);
             CloseSkillEquipmentPicker();
             combatPanel?.Bind(session.Combat, database);
@@ -837,7 +837,7 @@ namespace Pachari.UI
             }
             combatPanel?.Unbind();
             CloseSkillEquipmentPicker();
-            SetDisplay(merchantToast, false);
+            HideMerchantToast();
             SetDisplay(merchantModal, false);
             ClearItemToasts();
             SetNotificationsOpen(false);
@@ -1214,6 +1214,7 @@ namespace Pachari.UI
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");
             itemToastStack?.RemoveFromClassList("item-toast-stack--party");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
+            PlaceContentToasts();
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
             if (catalog != null) catalog.Visible = false;
@@ -1288,7 +1289,7 @@ namespace Pachari.UI
         private void ShowMerchant()
         {
             if (currentSession?.Merchant.IsPresent != true) return;
-            SetDisplay(merchantToast, false);
+            HideMerchantToast();
             SetDisplay(merchantModal, true);
             RefreshMerchantView();
         }
@@ -1340,6 +1341,7 @@ namespace Pachari.UI
             else combatPanel?.Hide();
             // Crafting pop-ups would cover the recipe panels on the right, so they sit in the header like in the shop.
             if (IsCraftingSkill(skill)) itemToastStack?.AddToClassList("item-toast-stack--header");
+            PlaceContentToasts();
             UpdateForecastVisibility();
             actionsSection.style.display = isFarming || isCombatSkill ? DisplayStyle.None : DisplayStyle.Flex;
             farmingPanel.style.display = isFarming ? DisplayStyle.Flex : DisplayStyle.None;

@@ -106,3 +106,9 @@
 .feel-in > .records-panel { translate: 0 10px; }
 .feel-in--go > .records-panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
 .event-card__text { padding-right: 34px; }
+/* The merchant calls from the free part of the header, over nothing. With large buttons there is no room: then above Pause Fight, and item pop-ups above him. */
+.merchant-toast { left: 700px; right: auto; top: 14px; bottom: auto; min-height: 84px; }
+.merchant-toast--low { left: auto; right: 22px; top: auto; bottom: 130px; }
+.item-toast-stack--lifted { bottom: 222px; }
+/* Beside the recipe panel and above the "Goal reached" card. */
+.content-toast-stack--crafting { right: 340px; bottom: 250px; }

@@ -105,7 +105,8 @@ namespace Pachari.UI
         private bool SomeoneCalls => tradeLink != null && tradeLink.Stage == TradeStage.Asked || partyCalls.Current != null && partyCalls.IsNew;
 
         // The same moments in which a help window would be in the way.
-        private bool MustSkillPartyWait => IsFightingNow || SomeoneCalls || GameSettings.InBackground || GameSettings.SmallWindow || !IsShown(mainScreen) || IsHelpOpen || IsHelpUnwelcome("");
+        private bool MustSkillPartyWait => IsFightingNow || SomeoneCalls || GameSettings.InBackground || GameSettings.SmallWindow || !IsShown(mainScreen) || IsHelpOpen || IsHelpUnwelcome("")
+            || IsTyping(shortcutKeys?.focusController?.focusedElement as VisualElement); // it takes the keys: Enter in the chat would close it unseen
 
         private void ShowNextSkillParty()
         {
