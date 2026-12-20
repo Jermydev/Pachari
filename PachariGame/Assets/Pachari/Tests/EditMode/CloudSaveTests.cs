@@ -156,7 +156,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AnotherProfileInTheSameSlotIsAskedAbout()
+        public void AnotherProfileInTheSameSlotIsAskedAbout([Values] bool keepOwn)
         {
             NewProfileOnBoth();
             Play(laptop, 1, 2);
@@ -165,6 +165,10 @@ namespace Pachari.Tests
             Cloud(desk, laptop);
             var clash = laptop.FindClash(0);
             Assert.AreEqual(("Next", "Pace"), (clash.InSlot.profileName, clash.Other.profileName));
+            laptop.Settle(0, keepOwn);
+            Assert.IsNull(laptop.FindClash(0), "asked once, not again and again");
+            Assert.AreEqual(keepOwn ? "Pace" : "Next", laptop.Load(0).profileName);
+            Assert.IsTrue(File.Exists(laptop.NotPickedPathFor(0)), "the other one is set aside");
         }
 
         [Test]
