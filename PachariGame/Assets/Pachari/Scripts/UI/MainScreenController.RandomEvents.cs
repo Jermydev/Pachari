@@ -151,7 +151,7 @@ namespace Pachari.UI
             eventCardOpen = open;
             SetDisplay(eventCardBody, open);
             eventCard.EnableInClassList("event-card--wide", open);
-            eventCardHint.text = open ? "Click here to decide later" : "Something is happening. Click to look";
+            eventCardHint.text = open ? "Click here to decide later" : "Click to see what it is";
         }
 
         private void AnswerEvent(int choice)

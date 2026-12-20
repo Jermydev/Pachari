@@ -1934,6 +1934,7 @@ namespace Pachari.UI
             {
                 SoundEffects.PlayAction("levelup");
                 ShowLevelUp(skillId, newLevel);
+                TellNewThings(skill, oldLevel, newLevel);
             }
             if (selected != null && selected.Id == skillId)
             {

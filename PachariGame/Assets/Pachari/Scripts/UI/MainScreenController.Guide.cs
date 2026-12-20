@@ -68,7 +68,7 @@ namespace Pachari.UI
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
             // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
-            bool quiet = tip == null || phoneLayout || IsHelpOpen || (welcomeModal != null && welcomeModal.style.display == DisplayStyle.Flex)
+            bool quiet = tip == null || phoneLayout || IsPageCovered()
                 || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
             if (quiet) { HideGuide(); return; }
             if (GuideDone(tip.Id))
@@ -83,6 +83,17 @@ namespace Pachari.UI
             if (tip.Target != GuideTarget.Nothing && (target == null || target.worldBound.width < 1f || float.IsNaN(target.worldBound.x))) { HideGuide(); return; }
             PlaceGuide(tip, guide.Step, target);
         }
+
+        // A window lies over the page, so a tip about the page would only cover it.
+        private bool IsPageCovered()
+        {
+            if (guideWindowsOf != uiRoot) { guideWindowsOf = uiRoot; guideWindows = uiRoot.Query(className: "modal").ToList(); }
+            foreach (var window in guideWindows) if (window.panel != null && IsShown(window)) return true;
+            foreach (var child in uiRoot.Children()) if (child.ClassListContains("records-shade")) return true;
+            return false;
+        }
+        private VisualElement guideWindowsOf;
+        private System.Collections.Generic.List<VisualElement> guideWindows;
 
         private void HideGuide()
         {

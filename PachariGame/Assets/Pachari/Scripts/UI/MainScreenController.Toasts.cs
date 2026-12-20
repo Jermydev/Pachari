@@ -27,8 +27,8 @@ namespace Pachari.UI
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;
             // While a skill is being worked on desktop, its outputs are listed in the bottom bar
-            // (with the bank total) instead of popping up over the page. Only the open scenes of mining and woodcutting show both.
-            if (!phoneLayout && forecastSkillId != "mining" && forecastSkillId != "woodcutting" && IsCurrentActionOutput(itemId)) return;
+            // (with the bank total) instead of popping up over the page. A pop-up is for something special.
+            if (!phoneLayout && IsCurrentActionOutput(itemId)) return;
 
             notifications.AddItem(itemId, item.DisplayName, amount, DateTime.Now);
             float now = Time.unscaledTime;
@@ -131,6 +131,8 @@ namespace Pachari.UI
             }
         }
 
+        private const int OrdinaryFindPercent = 4; // what turns up this often is no surprise any more
+
         private bool IsCurrentActionOutput(string itemId)
         {
             var action = runner?.Current;
@@ -139,6 +141,8 @@ namespace Pachari.UI
             if (action.CatchesFromTool)
                 foreach (var output in runner.OutputsOf(action))
                     if (output.Id == itemId) return true;
+            foreach (var drop in action.ChanceDrops)
+                if (drop.item != null && drop.item.Id == itemId && drop.chancePercent >= OrdinaryFindPercent) return true;
             if (action.Byproducts == null) return false;
             foreach (var drop in action.Byproducts)
                 if (drop.item != null && drop.item.Id == itemId) return true;

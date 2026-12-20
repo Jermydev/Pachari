@@ -105,3 +105,4 @@
 /* Help, music, search, records and the other newer windows open with the same short rise as the rest. */
 .feel-in > .records-panel { translate: 0 10px; }
 .feel-in--go > .records-panel { transition-property: translate; transition-duration: 0.16s; transition-timing-function: ease-out; }
+.event-card__text { padding-right: 34px; }

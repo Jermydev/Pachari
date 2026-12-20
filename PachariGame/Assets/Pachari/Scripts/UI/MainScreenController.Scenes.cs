@@ -59,7 +59,16 @@ namespace Pachari.UI
                 if (skill.Id is "fishing" or "farming" || IsCombatSkill(skill.Id)) return;
                 var goal = runner?.Current?.Skill == skill ? runner.Current : IsCraftingSkill(skill) ? selectedCraftingRecipe
                     : skill.Actions.Where(a => a != null && a.IsUnlocked(playerSkills) && cards.ContainsKey(a)).OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
-                if (goal != null && cards.TryGetValue(goal, out var card)) scroll.ScrollTo(card.Root);
+                if (goal == null || !cards.TryGetValue(goal, out var card)) return;
+                // A card that can be seen well enough stays where it is, with the top of the page.
+                void Show()
+                {
+                    var view = scroll.contentViewport.worldBound;
+                    var box = card.Root.worldBound;
+                    if (selected == skill && card.Root.panel != null && box.yMin + box.height * .7f > view.yMax) scroll.ScrollTo(card.Root);
+                }
+                Show();
+                scroll.schedule.Execute(Show).StartingIn(250); // while the game loads, the cards find their places a little later
             }).StartingIn(30);
         }
 
