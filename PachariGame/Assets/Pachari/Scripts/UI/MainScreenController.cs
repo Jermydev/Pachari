@@ -379,6 +379,7 @@ namespace Pachari.UI
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = (id, most) => currentSession?.Open(id, most), RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
             SetupBankTabs();
+            SetupSoldLately(root);
             bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);

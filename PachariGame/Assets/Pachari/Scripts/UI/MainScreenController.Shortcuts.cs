@@ -168,6 +168,7 @@ namespace Pachari.UI
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsStopAfterOpen) CloseStopAfter();
             else if (IsBankTabWindowOpen) CloseBankTabWindow();
+            else if (IsSoldLatelyOpen) CloseSoldLately();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();
             else if (IsRecordsOpen) CloseRecords();

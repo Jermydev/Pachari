@@ -60,6 +60,14 @@ namespace Pachari.Game
             Changed?.Invoke(id, Get(id));
         }
 
+        /// <summary>Something counted was undone (a sale bought back). Never below zero.</summary>
+        public void TakeBack(string id, long amount)
+        {
+            if (string.IsNullOrEmpty(id) || amount <= 0 || !counters.TryGetValue(id, out long own) || own <= 0) return;
+            counters[id] = Math.Max(0, own - amount);
+            Changed?.Invoke(id, Get(id));
+        }
+
         /// <summary>Raises a counter to at least this value (a best score, not a sum).</summary>
         public void RaiseTo(string id, long value)
         {

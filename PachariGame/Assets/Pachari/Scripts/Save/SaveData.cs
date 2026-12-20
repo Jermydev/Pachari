@@ -145,6 +145,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Skills.WorkGoal> workGoals = new();
         // The player's own bank tabs (see BankTabs). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Items.BankTab> bankTabs = new();
+        // The last sales, to buy back (see SoldLately). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.Sale> soldLately = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

@@ -369,6 +369,7 @@ namespace Pachari.Game
             long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            SoldLately.Record(itemId, quantity, value, DateTime.UtcNow);
             HasSold = true;
             Traded?.Invoke();
             return true;
@@ -432,6 +433,7 @@ namespace Pachari.Game
             long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
+            SoldLately.Record(itemId, quantity, gold, DateTime.UtcNow, auto: true);
             return true;
         }
 
