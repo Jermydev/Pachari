@@ -836,6 +836,8 @@ namespace Pachari.UI
             skillEquipmentPickerDirty = false;
             questsDirty = false;
             playerSkills = null;
+            skillScrolls.Clear(); // another profile starts with pages of its own
+            scrolledSkillId = null;
             currentSession = null;
             inventory = null;
             equipment = null;
