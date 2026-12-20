@@ -156,7 +156,8 @@ namespace Pachari.UI
                 seat.Bubble.style.display = DisplayStyle.None;
                 MainScreenController.MakeFriendLink(seat.Figure, () => MemberClicked?.Invoke(seat.Id));
                 MainScreenController.MakeFriendLink(seat.Tag, () => MemberClicked?.Invoke(seat.Id));
-                seat.Figure.focusable = false; // the sign is enough for the keyboard
+                seat.Figure.focusable = false; // the sign is enough for the keyboard and controller
+                seat.Figure.RemoveFromClassList("friend-link");
                 seats[data.index] = seat;
             }
 

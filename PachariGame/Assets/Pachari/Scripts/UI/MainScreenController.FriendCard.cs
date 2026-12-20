@@ -36,14 +36,13 @@ namespace Pachari.UI
             row.Insert(row.IndexOf(campInviteButton) + 1, button);
         }
 
-        /// <summary>A player here can be clicked, or chosen with the keyboard or controller, to look at them.</summary>
+        /// <summary>A player here can be clicked, or chosen with the keyboard or controller, to look at them. The class tells the controller and the sounds that it can be pressed (see UiFeel).</summary>
         internal static void MakeFriendLink(VisualElement element, Action look)
         {
             element.pickingMode = PickingMode.Position;
             element.focusable = true;
             element.AddToClassList("friend-link");
             element.RegisterCallback<ClickEvent>(e => { if (e.target is not Button) look(); });
-            element.RegisterCallback<NavigationSubmitEvent>(e => { if (e.target == element) look(); });
         }
 
         private void UnbindFriendCards()
@@ -66,7 +65,7 @@ namespace Pachari.UI
         private void ShowFriend(ulong id)
         {
             if (currentSession == null) return;
-            bool own = boundLobby == null || boundLobby.State != LobbyState.InLobby || boundLobby.Members.Any(m => m.Id == id && m.IsLocal);
+            bool own = id == 0 || boundLobby == null || boundLobby.State != LobbyState.InLobby || boundLobby.Members.Any(m => m.Id == id && m.IsLocal);
             string profile = own ? currentSession.ProfileId : cardLink?.Of(id)?.Profile ?? "";
             OpenFriendWindow(profile);
             if (profile.Length == 0) { friendAwaited = id; DrawFriendWindow(); }
