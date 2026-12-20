@@ -70,6 +70,9 @@ namespace Pachari.Items
         public bool NeedsNewSlot(string itemId) =>
             !string.IsNullOrEmpty(itemId) && !counts.ContainsKey(itemId) && SellsOnArrival?.Invoke(itemId) != true;
 
+        /// <summary>True if this many new kinds of items fit. None always do, even in a bank that holds more kinds than it has slots (an old save).</summary>
+        public bool HasSlotsFor(int newKinds) => newKinds <= 0 || UsedSlots + newKinds <= Capacity;
+
         /// <summary>Every item held, in slot order, for saving.</summary>
         public IEnumerable<KeyValuePair<string, long>> All
         {
