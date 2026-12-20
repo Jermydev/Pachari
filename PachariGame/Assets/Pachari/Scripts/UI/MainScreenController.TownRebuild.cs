@@ -91,7 +91,20 @@ namespace Pachari.UI
             rebuildSession.Inventory.Marks.Changed -= MarkRebuildDirty;
             if (town != null) town.SelectionChanged -= RefreshTownRebuild;
             rebuildSession = null;
+            HideRebuildPanel();
+        }
+
+        private void HideRebuildPanel()
+        {
             if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
+            SetRebuildSide(false);
+        }
+
+        // On the left a long list needs the whole height: the town's box and the hunter's step aside as long as it is open.
+        private void SetRebuildSide(bool onLeft)
+        {
+            rebuildPanel?.EnableInClassList("town-rebuild--left", onLeft);
+            uiRoot?.Q("town-view")?.EnableInClassList("town--window-left", onLeft);
         }
 
         private void MarkRebuildDirty() => rebuildDirty = true;
@@ -114,7 +127,7 @@ namespace Pachari.UI
             var building = TownCatalog.Find(town?.SelectedId);
             if (rebuildPanel == null || rebuildSession == null || building == null)
             {
-                if (rebuildPanel != null) rebuildPanel.style.display = DisplayStyle.None;
+                HideRebuildPanel();
                 town?.SetReserved(0f, false);
                 rebuildBuilding = null;
                 return;
@@ -170,7 +183,7 @@ namespace Pachari.UI
             float panelWidth = rebuildPanel.resolvedStyle.width;
             // It lies over the picture, on the side where the building is not.
             bool onLeft = town != null && town.IsOnRight(building.Id);
-            rebuildPanel.EnableInClassList("town-rebuild--left", onLeft);
+            SetRebuildSide(onLeft);
             town?.SetReserved((float.IsNaN(panelWidth) || panelWidth <= 0f ? 360f : panelWidth) + 16f, onLeft);
         }
 
