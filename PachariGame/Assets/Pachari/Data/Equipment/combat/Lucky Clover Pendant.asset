@@ -39,7 +39,7 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 8
   combatGuard: 8
-  autoPotionThresholdBonus: 0
+  autoPotionThresholdBonus: 2
   gearRarity: 1
   gearSetId: 
   gearPerks:

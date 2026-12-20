@@ -175,6 +175,13 @@ namespace Pachari.Editor
                 item.EditorSetRequiredSkillLevel(row.Level);
                 item.EditorSetCombatStats(row.Power, row.Guard);
                 item.EditorSetDescription(row.Description);
+                if (row.Slot == EquipmentSlot.Charm)
+                {
+                    // Like the gem necklaces of their level: potions are drunk a little earlier.
+                    var potion = new SerializedObject(item);
+                    potion.FindProperty("autoPotionThresholdBonus").intValue = row.Rarity switch { GearRarity.Uncommon => 2, GearRarity.Rare => 3, _ => 5 };
+                    potion.ApplyModifiedPropertiesWithoutUndo();
+                }
                 Keep(item);
             }
             foreach (var find in Finds)

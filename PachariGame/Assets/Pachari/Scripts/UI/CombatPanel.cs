@@ -751,6 +751,7 @@ namespace Pachari.UI
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
+                GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
@@ -856,7 +857,7 @@ namespace Pachari.UI
                 ? database.HealingItems.Where(item => item != null && combat.GetItemCount(item.Id) > 0)
                     .OrderBy(item => item.HealingAmount).ThenBy(item => item.DisplayName).ToList()
                 : database.WearableBy(owner).Where(item => item != null && item.Fits(owner, slot) && (!shield || item.EquipmentSkillId == "defence") && combat.GetItemCount(item.Id) > 0)
-                    .OrderBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
+                    .OrderByDescending(item => item.GearRarity).ThenBy(item => item.RequiredSkillLevel).ThenBy(item => item.DisplayName).ToList();
             if (candidates.Count == 0)
             {
                 var empty = new Label(EquipmentCompare.EmptyText(slotLabel, slot == EquipmentSlot.Potion, null));
@@ -886,6 +887,7 @@ namespace Pachari.UI
                     else equipmentPickerCaption.text = combat.LastMessage;
                 });
                 choice.AddToClassList("combat-equipment-choice");
+                GearLook.Mark(choice, item);
                 var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-choice__icon");
                 var details = new VisualElement();
@@ -897,9 +899,9 @@ namespace Pachari.UI
                 Label change = null;
                 if (slot != EquipmentSlot.Potion)
                 {
-                    change = new Label(item == wornItem ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(wornItem), GearStats.Of(item)));
+                    change = new Label(item == wornItem ? "Worn now" : GearLook.Difference(wornItem, item));
                     change.AddToClassList("combat-equipment-choice__change");
-                    if (item != wornItem && EquipmentCompare.IsUpgrade(GearStats.Of(wornItem), GearStats.Of(item))) change.AddToClassList("combat-equipment-choice__change--up");
+                    if (item != wornItem && GearLook.IsUpgrade(wornItem, item)) change.AddToClassList("combat-equipment-choice__change--up");
                 }
                 details.Add(name);
                 details.Add(info);
@@ -928,6 +930,7 @@ namespace Pachari.UI
         {
             var parts = new List<string> { item.IsShield ? $"Knight · Defence level {item.RequiredSkillLevel}" : item.ArmourStyle == null ? $"Requires level {item.RequiredSkillLevel}"
                 : $"{ItemDefinition.ClassName(item.ArmourStyle)} · Defence level {item.RequiredSkillLevel}" };
+            if (item.GearRarity != GearRarity.None) parts.Insert(0, item.Rarity);
             if (item.SkillXpBonusPercent > 0) parts.Add($"+{item.SkillXpBonusPercent}% XP");
             if (item.ActionSpeedBonusPercent > 0) parts.Add($"+{item.ActionSpeedBonusPercent}% speed");
             if (item.YieldBonusPercent > 0) parts.Add($"+{item.YieldBonusPercent}% yield");
@@ -937,6 +940,7 @@ namespace Pachari.UI
             if (item.CombatGuard > 0) parts.Add($"{item.CombatGuard} defence");
             if (ClassDefence.TextOf(item) is { Length: > 0 } own) parts.Add(own);
             if (item.HealingAmount > 0) parts.Add($"heals {item.HealingAmount} HP per potion");
+            foreach (var perk in item.GearPerks) parts.Add(GearPerks.Describe(perk.perk, perk.amount, item.EquipmentSkillId));
             return string.Join(" · ", parts);
         }
 

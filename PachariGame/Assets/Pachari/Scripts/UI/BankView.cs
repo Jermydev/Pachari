@@ -32,7 +32,10 @@ namespace Pachari.UI
         // Remembered while the game runs, so the bank opens the way the player left it.
         private static BankSortMode sortMode = BankSortMode.Newest;
         private static string searchText = "";
-        private static readonly System.Random ChestRandom = new();
+        private readonly Button openAllButton;
+        private const int MostOpenedAtOnce = 1000;
+        /// <summary>Opens up to this many of a chest, geode or hollow log (GameSession.Open).</summary>
+        public Func<string, int, ChestOpening> OpenChest { get; set; }
         // What the last item chest held, shown until another item is picked.
         private string lastChestFinds, lastChestId;
         private readonly Label foodBuffStatus;
@@ -78,28 +81,21 @@ namespace Pachari.UI
             openChestButton = root.Q<Button>("bank-open-chest");
             openChestButton.clicked += () =>
             {
-                var dungeon = database?.DungeonForChest(selectedItemId);
-                var chestItem = database?.FindItem(selectedItemId);
-                if (dungeon != null)
-                {
-                    if (!dungeon.TryOpen(inventory, out var found)) return;
-                    ShowFinds(dungeon.Chest, new[] { (found.item, found.quantity) });
-                }
-                else if (chestItem != null && chestItem.IsChest)
-                {
-                    var found = chestItem.OpenChest(inventory, ChestRandom);
-                    if (found.Count == 0) return;
-                    ShowFinds(chestItem, found);
-                }
-                else return;
+                OpenSelected(1);
+            };
+            root.Q<Button>("bank-open-all")?.RemoveFromHierarchy();
+            openAllButton = new Button(() => OpenSelected(MostOpenedAtOnce)) { text = "Open all", name = "bank-open-all" };
+            openAllButton.AddToClassList("button");
+            openAllButton.AddToClassList("bank__use-food");
+            openChestButton.parent.Insert(openChestButton.parent.IndexOf(openChestButton) + 1, openAllButton);
+            void OpenSelected(int most)
+            {
+                var opening = selectedItemId == null ? null : OpenChest?.Invoke(selectedItemId, most);
+                if (opening == null) return;
+                lastChestFinds = opening.Summary();
+                lastChestId = opening.Opened.Id;
                 itemHoverEnded?.Invoke();
                 Refresh();
-            };
-            void ShowFinds(ItemDefinition opened, IEnumerable<(ItemDefinition item, int count)> finds)
-            {
-                lastChestFinds = $"{opened.DisplayName} opened: " +
-                    string.Join(", ", finds.Select(f => f.count > 1 ? $"{f.count}× {f.item.DisplayName}" : f.item.DisplayName));
-                lastChestId = opened.Id;
             }
             // A new view on the same root must not leave the old buttons behind.
             foreach (var old in root.Query<VisualElement>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
@@ -272,6 +268,18 @@ namespace Pachari.UI
             });
         }
 
+        /// <summary>Picks an item as if its slot was clicked, with every item in view.</summary>
+        public void Select(string itemId)
+        {
+            if (inventory == null || inventory.Count(itemId) == 0) return;
+            searchField.value = "";
+            activeTab = null;
+            foreach (var tab in tabs.Children()) tab.EnableInClassList("bank__tab--active", tab.userData == null);
+            selectedItemId = itemId;
+            Refresh();
+            foreach (var view in slotViews) if (view.ItemId == itemId) { root.Q<ScrollView>("bank-scroll").ScrollTo(view.Root); break; }
+        }
+
         private void OnSlotClicked(int index)
         {
             var id = slotViews[index].ItemId;
@@ -315,6 +323,7 @@ namespace Pachari.UI
                 view.ItemId = id;
                 slot.RemoveFromClassList("bank-slot--empty");
                 SetGroupClass(slot, skill != null ? GroupClass(skill.Group) : null);
+                GearLook.Mark(slot, item);
                 slot.EnableInClassList("bank-slot--selected", id == selectedItemId);
                 view.Name.text = entry.Name;
                 view.Count.text = ShortCount(entry.Count);
@@ -327,6 +336,7 @@ namespace Pachari.UI
                 var view = slotViews[i];
                 view.ItemId = null;
                 SetGroupClass(view.Root, null);
+                GearLook.Mark(view.Root, null);
                 view.Root.AddToClassList("bank-slot--empty");
                 view.Root.RemoveFromClassList("bank-slot--selected");
                 view.Name.text = "";
@@ -462,12 +472,17 @@ namespace Pachari.UI
             {
                 bool ready = dungeon != null ? dungeon.CanOpen(inventory) : chest.CanOpenChest(inventory);
                 openChestButton.SetEnabled(ready);
-                openChestButton.text = ready ? "Open one chest" : inventory.Count(selectedItemId) < 1 ? "None left" : "Free a bank slot";
+                openChestButton.text = ready ? GearFinds.WorkFindOf(selectedItemId) != null ? "Open one" : "Open one chest" : inventory.Count(selectedItemId) < 1 ? "None left" : "Free a bank slot";
             }
+            long unopened = selectedItemId != null ? inventory.Count(selectedItemId) : 0;
+            openAllButton.style.display = openChestButton.style.display == DisplayStyle.Flex && unopened > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            openAllButton.SetEnabled(openChestButton.enabledSelf);
+            openAllButton.text = $"Open all {Math.Min(unopened, MostOpenedAtOnce):N0}";
             if (lastChestId != null && selectedItemId != null && lastChestId != selectedItemId) lastChestFinds = lastChestId = null;
             if (selectedItemId == null)
             {
                 SetIcon(itemIcon, null);
+                GearLook.Mark(itemPanel, null);
                 if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
                 sellPanel.style.display = DisplayStyle.None;
                 lockButton.style.display = autoSellButton.style.display = DisplayStyle.None;
@@ -483,6 +498,7 @@ namespace Pachari.UI
             var item = database != null ? database.FindItem(selectedItemId) : null;
             long n = inventory.Count(selectedItemId);
             itemName.text = item != null ? item.DisplayName : selectedItemId;
+            GearLook.Mark(itemPanel, item);
             SetIcon(itemIcon, item != null ? ImageFor(item) : null);
             string info = $"Owned: {n:N0}";
             if (item != null && dungeon == null)
@@ -491,6 +507,7 @@ namespace Pachari.UI
                 info += $"\n{(source.Skill.Group == SkillGroup.Crafting ? "Made with" : "Gathered with")} {source.Skill.DisplayName} ({source.DisplayName}, level {source.RequiredLevel})";
             else if (item != null && item.IsEquipment && database.Get(item.EquipmentSkillId) is { } owner)
                 info += $"\nGear for {owner.DisplayName}";
+            if (item != null && item.GearRarity != GearRarity.None) info += $"\n{item.Rarity}: {GearLook.Effects(item)}";
             if (item != null && item.HasSkillBuff)
             {
                 string skillName = database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId;
@@ -498,7 +515,7 @@ namespace Pachari.UI
             }
             if (raids != null) info += $"\n{RaidCatalog.ShardsForGear} make a piece of {raidBoss.Name}'s gear of your choice.";
             if (dungeon != null) info += $"\n{dungeon.DisplayName} · one reward per chest. Hover for odds.";
-            if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} per chest. Hover for odds.";
+            if (chest != null) info += $"\n{(chest.ChestRolls > 1 ? $"{chest.ChestRolls} finds" : "One find")} in each. Hover for odds.";
             if (lastChestFinds != null) info += $"\n{lastChestFinds}";
             if (inventory.IsLocked(selectedItemId)) info += "\nLocked: it is never used up. It cannot be sold, traded, given away, eaten or used for recipes and upgrades. Unlock it first.";
             else if (inventory.Marks.IsAutoSell(selectedItemId)) info += "\nSells automatically: new ones turn into gold when they arrive.";

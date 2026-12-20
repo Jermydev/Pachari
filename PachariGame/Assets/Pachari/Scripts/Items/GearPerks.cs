@@ -96,7 +96,7 @@ namespace Pachari.Items
             GearPerk.LessJunk => $"{amount}% less junk",
             GearPerk.BigFish => $"the best fish come up {amount}% more often",
             GearPerk.Better => $"{amount}% chance to get the next better kind",
-            GearPerk.Again => $"{amount}% chance that a round counts twice",
+            GearPerk.Again => $"{amount}% chance that one action counts as two",
             GearPerk.Insight => $"{amount}% chance of double XP",
             GearPerk.Companion => $"companions turn up {amount}% more often",
             GearPerk.EnemyGold => $"+{amount}% gold from enemies",
