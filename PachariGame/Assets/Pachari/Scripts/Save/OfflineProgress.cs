@@ -18,6 +18,8 @@ namespace Pachari.Save
         BankFull,
         /// <summary>The tool it needs (a fishing rod) wasn't equipped.</summary>
         ToolMissing,
+        /// <summary>It made what the player asked for (<see cref="OfflineReport.Goal"/>).</summary>
+        GoalReached,
     }
 
     /// <summary>Why the fight that carried on while the player was away stopped.</summary>
@@ -33,6 +35,8 @@ namespace Pachari.Save
         DungeonCleared,
         /// <summary>Something else ended it, such as the weapon no longer being equipped.</summary>
         Stopped,
+        /// <summary>The player's "stop after" goal was reached.</summary>
+        GoalReached,
     }
 
     /// <summary>What an area or dungeon fight did while the player was away.</summary>
@@ -41,10 +45,13 @@ namespace Pachari.Save
         public string Style, Location, EnemyName;
         public bool IsDungeon;
         public int Kills;
+        /// <summary>How many of them were golden.</summary>
+        public int Golden;
         public long StyleXp, DefenceXp, Gold;
         public int StyleLevelBefore, StyleLevelAfter;
         public double SecondsFought;
         public CombatAwayStop Stop;
+        public WorkGoal Goal;
         public (ItemDefinition item, long quantity) PotionsUsed, AmmoUsed;
         public readonly List<(ItemDefinition item, long quantity)> Loot = new();
 
@@ -70,6 +77,8 @@ namespace Pachari.Save
         public OfflineStopReason StopReason = OfflineStopReason.NothingRunning;
         /// <summary>The ingredient that ran out, when StopReason is OutOfMaterials.</summary>
         public ItemDefinition MissingItem;
+        /// <summary>The "stop after" goal that was reached, when StopReason is GoalReached.</summary>
+        public WorkGoal Goal;
         /// <summary>The action stopped because the bank had no slot for its item.</summary>
         public bool BankFull => StopReason == OfflineStopReason.BankFull;
         public SkillAction Action;
@@ -93,6 +102,8 @@ namespace Pachari.Save
 
         /// <summary>Companions found while away (their ids), and the daily bounties finished or paid at a new day.</summary>
         public readonly List<string> PetsFound = new();
+        /// <summary>What Garrick said about contracts that were finished.</summary>
+        public readonly List<string> ContractsFinished = new();
         public readonly List<string> BountiesFinished = new();
         public int BountiesPaid;
         public long BountyGoldPaid;
@@ -173,6 +184,8 @@ namespace Pachari.Save
             void OnMaterials(SkillAction _) => reason = OfflineStopReason.OutOfMaterials;
             void OnBank(SkillAction _) => reason = OfflineStopReason.BankFull;
             void OnTool(SkillAction _) => reason = OfflineStopReason.ToolMissing;
+            void OnGoal(WorkGoal goal) { reason = OfflineStopReason.GoalReached; report.Goal = goal; }
+            if (runner.Goals != null) runner.Goals.Reached += OnGoal;
             runner.MaterialsMissing += OnMaterials;
             runner.BankFull += OnBank;
             runner.ToolMissing += OnTool;
@@ -196,6 +209,7 @@ namespace Pachari.Save
                 runner.MaterialsMissing -= OnMaterials;
                 runner.BankFull -= OnBank;
                 runner.ToolMissing -= OnTool;
+                if (runner.Goals != null) runner.Goals.Reached -= OnGoal;
             }
             report.StopReason = reason;
 

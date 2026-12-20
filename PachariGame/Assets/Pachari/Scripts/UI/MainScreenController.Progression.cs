@@ -50,6 +50,7 @@ namespace Pachari.UI
             BindRaids(session);
             BindTower(session);
             BindGearSets(session);
+            BindFights(session);
             ResetGear();
             BindSkillParty(session);
             BindCampChat();
@@ -69,6 +70,7 @@ namespace Pachari.UI
                 UnbindRaids();
                 UnbindTower();
                 UnbindGearSets();
+                UnbindFights();
                 UnbindCampChat();
             }
             SetDisplay(skillMasteryModal, false);

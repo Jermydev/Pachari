@@ -225,7 +225,7 @@ namespace Pachari.Tests
             b.Sync.Reply(false);
             net.Deliver();
             Assert.AreEqual(TradeStage.None, a.Sync.Stage);
-            StringAssert.Contains("said no", a.LastNote);
+            StringAssert.Contains("cannot trade just now", a.LastNote);
 
             // Asking the same player again at once is turned down by the host; they see nothing of it.
             Assert.IsTrue(a.Sync.Ask(2));

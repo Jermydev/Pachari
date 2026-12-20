@@ -181,6 +181,7 @@ namespace Pachari.UI
             if (markedBoss == dungeon.Id + fight.phase) return;
             // A line between the enemies of one wave.
             markedBoss = dungeon.Id + fight.phase;
+            fightPicture.parent.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeon.Dungeon.Id));
             fightMarks.Clear();
             for (int i = 1; i < wave.Count; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / wave.Count);
         }

@@ -52,6 +52,84 @@ namespace Pachari.Tests
             return lowest;
         }
 
+        /// <summary>
+        /// The same for a boss with moves: every way the luck can fall is played out, blow by blow, landing or not, with the
+        /// game's own clock for the moves. They start with any health above the limit for drinking, or with a drink just taken.
+        /// </summary>
+        private static double LowestWithMoves(int maximum, int limit, int heal, double normal, CombatEnemyDefinition foe)
+        {
+            // The same bosses come back on many floors of the tower.
+            var key = (maximum, limit, heal, Math.Round(normal, 3), foe.Id);
+            return known.TryGetValue(key, out double lowest) ? lowest : known[key] = PlayOut(maximum, limit, heal, normal, foe);
+        }
+        private static readonly Dictionary<(int, int, int, double, string), double> known = new();
+
+        private static double PlayOut(int maximum, int limit, int heal, double normal, CombatEnemyDefinition foe)
+        {
+            const double wait = CombatManager.PotionCooldownSeconds;
+            double lowest = maximum, every = foe.AttackInterval;
+            int turns = BossMoves.Of(foe.Id).Count * 12;
+            var clock = new BossMoveClock();
+            clock.Start(foe);
+            var cloud = new List<double>(); // the seconds until each bite that is still to come
+            double cloudHurts = 0;
+            var states = new HashSet<(int health, int wait)>(); // the wait in hundredths
+            for (int h = limit + 1; h <= maximum; h++) states.Add((h, 0));
+            for (int h = Math.Min(maximum, heal + 1); h <= maximum; h++) states.Add((h, (int)(wait * 100)));
+            for (int turn = 0; turn < turns; turn++)
+            {
+                double warnFrom = clock.Coming(0).seconds - BossMoves.WarnSeconds, worst = BossMoves.WorstOf(foe.Id, clock.Coming(0).move);
+                int raised = (int)Math.Max(limit, Math.Ceiling(normal * worst) + 1);
+                var blow = clock.Next(0);
+                var after = new HashSet<(int, int)>();
+                foreach (var (health, waiting) in states)
+                {
+                    // Until this blow: the cloud, the end of the wait for a potion and the start of the warning, in their order.
+                    double h = health, ready = waiting / 100.0;
+                    double from = 0;
+                    foreach (double tick in cloud)
+                    {
+                        if (tick > every) break;
+                        DrinkBetween(from, tick);
+                        from = tick;
+                        h -= cloudHurts;
+                        lowest = Math.Min(lowest, h);
+                        if (h <= 0) return h;
+                    }
+                    DrinkBetween(from, every);
+                    for (int landed = 0; landed <= blow.Hits; landed++)
+                    {
+                        double left = h - landed * Math.Max(1, Math.Round(normal * blow.Strength));
+                        lowest = Math.Min(lowest, left);
+                        if (left <= 0) return left;
+                        after.Add(((int)left, (int)Math.Round(Math.Max(0, ready - every) * 100)));
+                    }
+
+                    // Drinks as soon as it can in this stretch. What hurts comes first when both fall together.
+                    void DrinkBetween(double from, double until)
+                    {
+                        while (true)
+                        {
+                            double at = Math.Max(from, ready);
+                            if (h > limit) at = h <= raised ? Math.Max(at, warnFrom) : double.PositiveInfinity;
+                            if (at >= until - 1e-6) return;
+                            h = Math.Min(maximum, h + heal);
+                            ready = at + wait;
+                        }
+                    }
+                }
+                cloud = cloud.Where(t => t > every).Select(t => t - every).ToList();
+                if (blow.Move?.Kind == MoveKind.Cloud)
+                {
+                    cloudHurts = Math.Max(1, Math.Round(normal * clock.Cloud()));
+                    while (clock.InCloud) clock.Cloud(); // its bites are counted here
+                    cloud = Enumerable.Range(1, BossMoves.CloudSeconds).Select(t => (double)t).ToList();
+                }
+                states = after;
+            }
+            return lowest;
+        }
+
         private static void Check(List<string> broken, string fight, IEnumerable<Fighter> fighters, CombatEnemyDefinition foe, double strength = 1)
         {
             foreach (var fighter in fighters)
@@ -59,6 +137,8 @@ namespace Pachari.Tests
                 {
                     int blow = Math.Max(1, (int)Math.Round(fighter.Combat.IncomingDamageFrom(foe, style) * strength));
                     double lowest = LowestHealth(fighter.Combat.PlayerMaximumHealth, fighter.Combat.AutoPotionHealth, fighter.Heal, blow, foe.AttackInterval);
+                    if (foe.IsBoss && BossMoves.Of(foe.Id).Count > 0)
+                        lowest = Math.Min(lowest, LowestWithMoves(fighter.Combat.PlayerMaximumHealth, fighter.Combat.AutoPotionHealth, fighter.Heal, fighter.Combat.IncomingDamageFrom(foe, style) * strength, foe));
                     if (lowest <= 0)
                         broken.Add($"{fight}, level {fighter.Level} {style}, {fighter.Armour}: blows of {blow} every {foe.AttackInterval:0.##} s, drinks at {fighter.Combat.AutoPotionHealth}, a potion heals {fighter.Heal}");
                 }

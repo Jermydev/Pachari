@@ -1,3 +1,4 @@
+using Pachari.Desk;
 using UnityEngine;
 
 namespace Pachari.Game
@@ -21,6 +22,7 @@ namespace Pachari.Game
         private const string ActionAnimationsKey = "pachari.settings.action-animations";
         private const string ItemNotificationsKey = "pachari.settings.item-notifications";
         private const string FriendStatusKey = "pachari.settings.friend-status";
+        private const string FriendMomentsKey = "pachari.settings.friend-moments";
         private const string ScreenEffectsKey = "pachari.settings.screen-effects";
         private const string FightEffectsKey = "pachari.settings.fight-effects";
         private const string RandomEventsKey = "pachari.settings.random-events";
@@ -156,6 +158,12 @@ namespace Pachari.Game
             get => PlayerPrefs.GetInt(ItemNotificationsKey, 1) == 1;
             set => PlayerPrefs.SetInt(ItemNotificationsKey, value ? 1 : 0);
         }
+        /// <summary>A golden message for a friend's big moment.</summary>
+        public static bool FriendMoments
+        {
+            get => PlayerPrefs.GetInt(FriendMomentsKey, 1) == 1;
+            set => PlayerPrefs.SetInt(FriendMomentsKey, value ? 1 : 0);
+        }
         /// <summary>Steam friends see what the player is doing.</summary>
         public static bool FriendStatus
         {
@@ -234,26 +242,32 @@ namespace Pachari.Game
             ApplyDisplayMode();
         }
 
-        /// <summary>Frames per second while another window is in front: plenty to watch progress by.</summary>
-        public const int BackgroundFrameRate = 30;
-        private static bool inBackground;
+        private static WindowPlace place;
 
-        /// <summary>Set while another window is in front. The game carries on, drawing fewer frames.</summary>
-        public static bool InBackground
+        /// <summary>Where the window is. The game carries on everywhere, drawing as much as can be seen there (QuietDrawing).</summary>
+        public static WindowPlace Place
         {
-            get => inBackground;
+            get => place;
             set
             {
-                inBackground = value;
+                if (place == value) return;
+                place = value;
                 ApplyFrameRate();
+                QuietDrawing.Apply(place);
             }
+        }
+
+        /// <summary>Set while another window is in front.</summary>
+        public static bool InBackground
+        {
+            get => place != WindowPlace.Front;
+            set => Place = !value ? WindowPlace.Front : SmallWindow ? WindowPlace.Strip : WindowPlace.Behind;
         }
 
         private static void ApplyFrameRate()
         {
-            int cap = FrameRateLimit;
-            if (inBackground) cap = cap <= 0 ? BackgroundFrameRate : Mathf.Min(cap, BackgroundFrameRate);
-            QualitySettings.vSyncCount = VSync && !inBackground
+            int cap = QuietDrawing.FramesFor(place, FrameRateLimit);
+            QualitySettings.vSyncCount = VSync && place == WindowPlace.Front
                 ? VSyncCountFor(cap, Screen.currentResolution.refreshRateRatio.value) : 0;
             Application.targetFrameRate = cap <= 0 ? -1 : cap;
         }

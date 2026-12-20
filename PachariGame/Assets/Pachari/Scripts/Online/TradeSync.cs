@@ -41,6 +41,9 @@ namespace Pachari.Online
             public string Tid;
             public ulong A, B;
             public bool Started;
+            /// <summary>The other player has another request to answer first. This one waits in line, and they do not know of it yet.</summary>
+            public bool Waiting;
+            public int Place;
             public int RevA, RevB;
             public bool AccA, AccB;
             /// <summary>The number of each side's last acceptance, so an older one or its answer is never taken for it.</summary>
@@ -186,8 +189,10 @@ namespace Pachari.Online
             pumping = true;
             try
             {
-                while (localMail.Count > 0)
+                while (true)
                 {
+                    if (localMail.Count == 0) MoveLine(); // what just happened may have made room for the next request
+                    if (localMail.Count == 0) break;
                     string mail = localMail.Dequeue();
                     if (mail[0] == 'c') ClientReceive(mail.Substring(2));
                     else
@@ -226,7 +231,7 @@ namespace Pachari.Online
             {
                 case "ask": HubAsk(from, f); break;
                 case "yes": if (HubFind(f, from, out var yes) && !yes.Started && from == yes.B) { yes.Started = true; SendMember(yes.A, $"started|{yes.Tid}|{yes.B}"); SendMember(yes.B, $"started|{yes.Tid}|{yes.A}"); } break;
-                case "no": if (HubFind(f, from, out var no) && !no.Started && from == no.B) HubEnd(no, NameOf(from) + " said no."); break;
+                case "no": if (HubFind(f, from, out var no) && !no.Started && from == no.B) HubEnd(no, NameOf(from) + " cannot trade just now. Try again a little later."); break;
                 case "busy": if (HubFind(f, from, out var busy) && !busy.Started && from == busy.B) HubEnd(busy, NameOf(from) + (f.Length > 2 && f[2] == "fight" ? " is in a fight. Ask again later." : " cannot trade right now.")); break;
                 case "offer": HubOffer(from, f); break;
                 case "accept": HubAccept(from, f); break;
@@ -248,14 +253,38 @@ namespace Pachari.Online
             if (f.Length < 2 || !ulong.TryParse(f[1], out ulong partner) || partner == from || !IsMember(partner))
             { SendMember(from, "refused|That player is not in the camp."); return; }
             if (ClosedReason.Length > 0) { SendMember(from, "refused|" + ClosedReason); return; }
-            if (Busy(from) || Busy(partner))
-            { SendMember(from, "refused|" + (Busy(partner) ? NameOf(partner) + " is busy with another trade." : "You are already in a trade.")); return; }
+            // Only asked, nothing begun: this one waits in line. Someone in a trade is busy.
+            if (Busy(from) || Trading(partner))
+            { SendMember(from, "refused|" + (Trading(partner) ? NameOf(partner) + " is busy with another trade." : "You are already in a trade.")); return; }
             if (quietUntil.TryGetValue((from, partner), out float until) && clock < until)
             { SendMember(from, $"refused|You have just asked {NameOf(partner)}. Wait a little before asking again."); return; }
-            var trade = new Hub { Tid = session.Trade.NewTradeId(), A = from, B = partner };
+            var trade = new Hub { Tid = session.Trade.NewTradeId(), A = from, B = partner, Waiting = Busy(partner), Place = ++lastPlace };
             hub[trade.Tid] = trade;
             SendMember(from, $"asking|{trade.Tid}|{partner}");
-            SendMember(partner, $"asked|{trade.Tid}|{from}");
+            if (!trade.Waiting) SendMember(partner, $"asked|{trade.Tid}|{from}");
+        }
+
+        private int lastPlace;
+        private bool Trading(ulong id) { foreach (var t in hub.Values) if (t.Started && t.Has(id)) return true; return false; }
+
+        // Requests that had to wait: the next one is asked when the one before came to nothing, and turned down when it became a trade.
+        private void MoveLine()
+        {
+            if (hub.Count == 0 || !InCamp || !lobby.IsHost) return;
+            List<Hub> line = null;
+            foreach (var trade in hub.Values) if (trade.Waiting) (line ??= new List<Hub>()).Add(trade);
+            if (line == null) return;
+            line.Sort((a, b) => a.Place.CompareTo(b.Place));
+            foreach (var next in line)
+            {
+                if (!hub.ContainsKey(next.Tid)) continue;
+                if (Trading(next.B)) { HubEnd(next, NameOf(next.B) + " is busy with another trade."); continue; }
+                bool first = true;
+                foreach (var other in hub.Values) if (other != next && !other.Waiting && other.Has(next.B)) first = false;
+                if (!first) continue;
+                next.Waiting = false;
+                SendMember(next.B, $"asked|{next.Tid}|{next.A}");
+            }
         }
 
         private void HubOffer(ulong from, string[] f)
@@ -319,7 +348,7 @@ namespace Pachari.Online
         {
             hub.Remove(trade.Tid);
             // A request that came to nothing, whoever ended it: the same player is left in peace for a while.
-            if (!trade.Started) quietUntil[(trade.A, trade.B)] = clock + AskAgainSeconds;
+            if (!trade.Started && !trade.Waiting) quietUntil[(trade.A, trade.B)] = clock + AskAgainSeconds;
             foreach (ulong id in new[] { trade.A, trade.B })
                 if (IsMember(id)) SendMember(id, $"ended|{trade.Tid}|{(id == canceller ? "You cancelled the trade. Your things are back in your bank." : why)}");
         }

@@ -54,7 +54,7 @@ namespace Pachari.UI
             scroll.scrollOffset = Vector2.zero;
             scroll.schedule.Execute(() =>
             {
-                if (selected != skill) return;
+                if (selected != skill || playerSkills == null) return; // the profile may be closed by now
                 if (skillScrolls.TryGetValue(skill.Id, out float y)) { scroll.scrollOffset = new Vector2(0, y); return; }
                 if (skill.Id is "fishing" or "farming" || IsCombatSkill(skill.Id)) return;
                 var goal = runner?.Current?.Skill == skill ? runner.Current : IsCraftingSkill(skill) ? selectedCraftingRecipe

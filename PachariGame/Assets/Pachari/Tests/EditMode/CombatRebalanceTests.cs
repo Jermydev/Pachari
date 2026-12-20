@@ -256,7 +256,10 @@ namespace Pachari.Tests
         {
             new object[] { "ashen_sanctum", "crystal_golem", 15, "cave_troll" },
             new object[] { "tidal_court", "ashen_sanctum", 1, "veil_jelly" },
+            new object[] { "clockwork_cellar", "bell_crab", 20, "reef_marauder" },
             new object[] { "spiritwood_hollow", "thorn_treant", 25, "frost_owl" },
+            new object[] { "frostbound_crypt", "obsidian_golem", 30, "basalt_gargoyle" },
+            new object[] { "buried_sun", "veil_magus", 45, "night_drake" },
             new object[] { "void_citadel", "blackguard", 35, "dusk_wraith" },
             new object[] { "starfall_raid", "night_drake", 50, "void_weaver" }
         };

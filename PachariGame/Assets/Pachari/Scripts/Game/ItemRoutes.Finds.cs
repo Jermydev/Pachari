@@ -40,6 +40,9 @@ namespace Pachari.Game
                         (route.Text, route.Note, route.Link) = ("Dungeon chests", Chance(GearFinds.DungeonChest), DungeonLink(database));
                         route.Icon = database.Dungeons.FirstOrDefault(d => d?.Chest != null)?.Chest.Icon ?? route.Icon;
                         break;
+                    case "Golden enemies":
+                        (route.Text, route.Note, route.Link) = ("A golden enemy, now and then in combat areas", Chance(GoldenEnemies.Gear), Page("fight"));
+                        break;
                     case "Raid bosses":
                         (route.Text, route.Note, route.Link) = ("Weekend raids", Chance(GearFinds.RaidBossWin), Page("party"));
                         route.Icon = null; // the screen knows the picture of the party page

@@ -87,6 +87,9 @@ namespace Pachari.Game
         /// <summary>A new fight.</summary>
         public void Fill() { share = 1; age = 0; }
 
+        /// <summary>A part of it comes back at once.</summary>
+        public void GetBack(double part) => share = Math.Min(1, share + part);
+
         /// <summary>Time in a fight.</summary>
         public void Recover(float seconds)
         {

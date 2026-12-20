@@ -22,8 +22,8 @@ namespace Pachari.UI
             session.RareFindsWereShown();
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
             welcomeBody.text = report.Fight != null ? FightSummary(report) : StopSummary(report);
-            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting :
-                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning);
+            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting && report.Fight.Stop != CombatAwayStop.GoalReached :
+                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning && report.StopReason != OfflineStopReason.GoalReached);
 
             // The summary lives in a box under the stop line, rebuilt each time.
             var details = welcomeBody.parent.Q("welcome-details");
@@ -119,6 +119,12 @@ namespace Pachari.UI
                     details.Add(WelcomeLine($"{report.BountiesPaid} finished bount{(report.BountiesPaid == 1 ? "y" : "ies")} from before today paid {report.BountyGoldPaid:N0} gold", "welcome__xp"));
                 if (report.BountyItemsWait) details.Add(WelcomeLine("Your bank is full, so a reward item waits until there is room", "welcome__note"));
             }
+            if (report.ContractsFinished.Count > 0)
+            {
+                details.Add(WelcomeLine("CONTRACT", "welcome__heading"));
+                foreach (string done in report.ContractsFinished) details.Add(WelcomeLine(done, "welcome__xp"));
+                details.Add(WelcomeLine("Garrick Thorn has new ones for you in the town.", "welcome__note"));
+            }
             if (report.WasCapped)
                 details.Add(WelcomeLine($"Only the first {OfflineProgress.MaxOfflineHours:0} hours away count.", "welcome__note"));
             FinishWelcome(report);
@@ -152,6 +158,8 @@ namespace Pachari.UI
                         : $"{verb} ran for {ran} before your bank filled up.";
                 case OfflineStopReason.ToolMissing:
                     return $"{verb} didn't start: it needs {ToolNeeded(report.Action)}.";
+                case OfflineStopReason.GoalReached:
+                    return $"Goal reached: {GoalDoneText(report.Goal)}. The work stopped there after {ran}.";
                 default:
                     return report.WasCapped
                         ? $"{verb} ran for the full {OfflineProgress.MaxOfflineHours:0} hours and is still going."
@@ -172,6 +180,8 @@ namespace Pachari.UI
                     return $"Your bank filled up after {ran}. Make room, then open Combat to carry on.";
                 case CombatAwayStop.DungeonCleared:
                     return $"{fight.Location} was cleared after {ran}. Dungeons are not repeated while you are away.";
+                case CombatAwayStop.GoalReached:
+                    return $"Goal reached: {GoalDoneText(fight.Goal)}. The fight stopped there after {ran}.";
                 case CombatAwayStop.Stopped:
                     return $"The fight stopped after {ran}. Check your weapon in Combat.";
                 default:
@@ -185,6 +195,7 @@ namespace Pachari.UI
         {
             string style = CombatManager.StyleName(fight.Style);
             details.Add(WelcomeLine($"{fight.Location}  ·  {fight.Kills:N0} defeated", "welcome__action"));
+            if (fight.Golden > 0) details.Add(WelcomeLine(fight.Golden == 1 ? "★ One of them was golden!" : $"★ {fight.Golden:N0} of them were golden!", "golden-count"));
             if (fight.StyleXp > 0 || fight.DefenceXp > 0 || fight.Gold > 0)
             {
                 details.Add(WelcomeLine("REWARDS", "welcome__heading"));

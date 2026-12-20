@@ -44,6 +44,8 @@ namespace Pachari.UI
                     gains.Add(WelcomeGain(up ? $"{name} level {gain.From} to {gain.To}" : $"{name} level {gain.To}", $"+{gain.Xp:N0} XP", up));
                 }
                 if (summary.Gold > 0) gains.Add(WelcomeGain("Gold", $"+{summary.Gold:N0}", true));
+                if (report.ContractsFinished.Count > 0) gains.Add(WelcomeGain("Contract finished", "Paid", true));
+                if (report.Fight?.Golden > 0) gains.Add(WelcomeGain("★ Golden enemies beaten", report.Fight.Golden.ToString("N0"), true));
             }
 
             welcomeMore = new Button(() => ShowWelcomeRest(welcomeRest.style.display == DisplayStyle.None)) { name = "welcome-more" };
@@ -126,6 +128,8 @@ namespace Pachari.UI
         {
             bool full = report.StopReason == OfflineStopReason.BankFull || report.Fight?.Stop == CombatAwayStop.BankFull;
             if (full) return ("Make room in the bank", ShowBank);
+            if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
+                return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
             if (report.Fight != null) return (report.Fight.Stop == CombatAwayStop.StillFighting ? "Watch the fight" : "Fight on", ShowFightingPage);
             if (report.Action != null)
             {

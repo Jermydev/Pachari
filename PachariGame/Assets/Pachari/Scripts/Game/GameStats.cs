@@ -17,6 +17,8 @@ namespace Pachari.Game
         public const string Kills = "kills";
         public const string BossKills = "bosses";
         public const string Deaths = "deaths";
+        public const string Golden = "golden";
+        public const string Contracts = "contracts";
         public const string Actions = "actions";
         public const string GoldEarned = "gold.earned";
         public const string Harvests = "farming.harvests";
@@ -57,6 +59,14 @@ namespace Pachari.Game
         {
             if (string.IsNullOrEmpty(id) || amount <= 0) return;
             counters[id] = Sum(counters.TryGetValue(id, out long own) ? own : 0, amount);
+            Changed?.Invoke(id, Get(id));
+        }
+
+        /// <summary>Something counted was undone (a sale bought back). Never below zero.</summary>
+        public void TakeBack(string id, long amount)
+        {
+            if (string.IsNullOrEmpty(id) || amount <= 0 || !counters.TryGetValue(id, out long own) || own <= 0) return;
+            counters[id] = Math.Max(0, own - amount);
             Changed?.Invoke(id, Get(id));
         }
 

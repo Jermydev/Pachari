@@ -586,6 +586,7 @@ namespace Pachari.Tests
                 .Concat(ShopCatalog.GetOffers(database).Select(o => o.Item))
                 .Concat(merchantItems)
                 .Concat(RaidCatalog.RewardItems(database))
+                .Concat(Contracts.Goods.Where(g => g.ItemId.Length > 0).Select(g => database.FindItem(g.ItemId)))
                 .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
                 .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
             found.UnionWith(database.AllItems.Where(GearFinds.IsFound)); // GearTests checks that each of them has a place

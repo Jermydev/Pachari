@@ -107,6 +107,7 @@ namespace Pachari.Game
             Combat.Upgrades = Tools;
             WireGear();
             WireMaxedSkills();
+            WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
@@ -264,6 +265,7 @@ namespace Pachari.Game
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
+            session.RestoreComfort(data);
             return session;
         }
 
@@ -324,7 +326,7 @@ namespace Pachari.Game
         {
             // At each midnight on the way the day's bounties change, so work counts for the day it was done.
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
-            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, Bounties.Tick);
+            var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
             Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
@@ -370,6 +372,7 @@ namespace Pachari.Game
             long value = SellPrice(quantity, item.BaseValue);
             if (!Inventory.TryRemove(itemId, quantity)) return false;
             AddGold(value);
+            SoldLately.Record(itemId, quantity, value, DateTime.UtcNow);
             HasSold = true;
             Traded?.Invoke();
             return true;
@@ -433,6 +436,7 @@ namespace Pachari.Game
             long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
+            SoldLately.Record(itemId, quantity, gold, DateTime.UtcNow, auto: true);
             return true;
         }
 
@@ -578,7 +582,7 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + Camp.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
             + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
             + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId);
 
@@ -625,6 +629,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp task", Goals.XpBonusFor(skillId));
+            Add("Working with friends", Camp.XpBonusFor(skillId));
             Add(TownBonuses.SharedHelps(Town, skillId) ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             Add("Raid trophies", Raids.XpBonusFor(skillId));
             return sources;
@@ -715,7 +720,7 @@ namespace Pachari.Game
         public bool BuyLook(string id)
         {
             var item = Wardrobe.Find(id);
-            if (item == null || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
+            if (item == null || Wardrobe.IsHunterLook(item) || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
             Wardrobe.Add(id);
             Wardrobe.Wear(id);
             Traded?.Invoke();
@@ -765,6 +770,14 @@ namespace Pachari.Game
             GiveGold(amount);
         }
 
+        /// <summary>A copy of everything, as if it had been saved at this time: opening it pays the time since then.</summary>
+        public SaveData SaveDataAsOf(long utcTicks)
+        {
+            var data = ToSaveData(DateTime.UtcNow);
+            data.lastSavedUtcTicks = data.clockMarkUtcTicks = utcTicks;
+            return UnityEngine.JsonUtility.FromJson<SaveData>(UnityEngine.JsonUtility.ToJson(data));
+        }
+
         public SaveData ToSaveData(DateTime nowUtc)
         {
             var data = new SaveData { profileName = ProfileName, profileId = ProfileId, createdUtcTicks = CreatedUtc.Ticks, gold = Gold,
@@ -801,6 +814,7 @@ namespace Pachari.Game
             Tower.Save(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
+            SaveComfort(data);
             return data;
         }
     }

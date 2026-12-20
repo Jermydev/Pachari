@@ -67,23 +67,30 @@ namespace Pachari.Game
         }
 
         /// <summary>One blow of the current enemy. Returns true when it was blocked or dodged and nothing got through.</summary>
-        private bool TakeBlow()
+        private bool TakeBlow(double strength, BossMove move)
         {
             string name = CurrentEnemy.DisplayName;
-            if (UnityEngine.Random.Range(0, 100) < BlockChancePercent + EvasionPercent) // a class has one of the two
+            if (Special.Guard())
+            {
+                LastMessage = $"{name} could not get through.";
+                if (ActiveSkillId == "melee") AttackBlocked?.Invoke(); else if (ActiveSkillId == "ranged") AttackDodged?.Invoke(); else BarrierHit?.Invoke(IncomingDamage());
+                return true;
+            }
+            if (UnityEngine.Random.Range(0, 100) < BlockChancePercent + EvasionPercent + WarnedFor(ActiveSkillId, move)) // a class has one of the two
             {
                 if (ActiveSkillId == "melee")
                 {
-                    LastMessage = $"Blocked {name}'s attack.";
+                    LastMessage = move == null ? $"Blocked {name}'s attack." : $"Blocked {move.Name}!";
                     AttackBlocked?.Invoke();
                     return true;
                 }
                 playerAttackTimer += PlayerAttackInterval * ClassDefence.QuickShot;
-                LastMessage = $"Dodged {name}'s attack. Your next shot comes sooner.";
+                LastMessage = $"Dodged {(move == null ? name + "'s attack" : move.Name)}. Your next shot comes sooner.";
                 AttackDodged?.Invoke();
                 return true;
             }
-            int blow = AtLowHealth(IncomingDamage(), ActiveSkillId, playerHealth), held = barrier.Take(blow, MaximumBarrier);
+            int raw = strength == 1 ? IncomingDamage() : Mathf.Max(1, Mathf.RoundToInt((float)(IncomingDamage() * strength)));
+            int blow = AtLowHealth(raw, ActiveSkillId, playerHealth), held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
             if (LastBlow >= playerHealth && LastStand()) LastBlow = playerHealth - 1;
             playerHealth -= LastBlow;
@@ -99,15 +106,7 @@ namespace Pachari.Game
         // Estimates ---------------------------------------------------------------------------------
 
         /// <summary>Seconds one enemy takes, the quicker shots after a dodge included.</summary>
-        private float EstimatedFightSeconds
-        {
-            get
-            {
-                float every = PlayerAttackInterval;
-                float seconds = Mathf.Max(1, Mathf.CeilToInt(CurrentEnemy.MaximumHealth / (PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId)))) * every;
-                return seconds / (1f + EvasionPercent / 100f * (float)ClassDefence.QuickShot * every / CurrentEnemy.AttackInterval);
-            }
-        }
+        private float EstimatedFightSeconds => (float)Forecast.Seconds;
 
         /// <summary>What one fight with the current enemy costs in health on average: the blows that land, less the barrier.</summary>
         public double EstimatedDamagePerFight
@@ -115,12 +114,11 @@ namespace Pachari.Game
             get
             {
                 if (CurrentEnemy == null) return 0;
-                double seconds = EstimatedFightSeconds;
-                // Both sides start at zero, and the player's last hit comes first when the two fall together.
-                double blows = Math.Max(0, Math.Ceiling(seconds / CurrentEnemy.AttackInterval - .001) - 1);
-                if (EvasionPercent > 0) blows = Math.Max(blows, seconds / CurrentEnemy.AttackInterval - .5); // dodges shift the last shot about
+                var fight = Forecast;
+                double blows = fight.Blows;
+                if (EvasionPercent > 0) blows = Math.Max(blows, fight.Seconds / CurrentEnemy.AttackInterval - .5); // the luck of the dodges shifts the last shot about
                 double landed = blows * (1 - (BlockChancePercent + EvasionPercent) / 100.0) * IncomingDamage();
-                return Math.Max(0, landed - MaximumBarrier * MagicBarrier.TimesIn(seconds));
+                return Math.Max(0, landed - MaximumBarrier * MagicBarrier.TimesIn(fight.Seconds));
             }
         }
     }

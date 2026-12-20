@@ -36,6 +36,8 @@ namespace Pachari.Skills
         public double Elapsed { get; private set; }
         /// <summary>What the shop's upgrades add to a skill's actions; set by the session.</summary>
         public Func<string, ActionLuck> Luck { get; set; }
+        /// <summary>"Stop after" goals; set by the session.</summary>
+        public WorkGoals Goals { get; set; }
         private ActionLuck LuckFor(SkillAction action) => action?.Skill != null && Luck != null ? Luck(action.Skill.Id) : default;
         public float CurrentDuration => DurationFor(Current);
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
@@ -294,7 +296,47 @@ namespace Pachari.Skills
             if (!HasRoomFor(Current)) { var blocked = Current; Stop(); BankFull?.Invoke(blocked); return 0; }
 
             var action = Current;
-            long completions = (long)System.Math.Floor(Elapsed / duration);
+            long due = (long)System.Math.Floor(Elapsed / duration);
+            if (Goals?.For(action.Id) == null) return RunRounds(action, due, duration);
+            // With a goal the rounds run in small batches, and one by one close to it.
+            int total = 0;
+            while (due > 0 && Current == action)
+            {
+                long batch = System.Math.Min(due, Goals.SafeRounds(action.Id, MostMadePerRound(action), MostXpPerRound(action)));
+                if (batch <= 0) { StopAtGoal(action); break; } // the level came from somewhere else
+                int did = RunRounds(action, batch, duration);
+                if (did <= 0) break;
+                total += did;
+                due -= did;
+            }
+            return total;
+        }
+
+        private void StopAtGoal(SkillAction action)
+        {
+            Stop();
+            Goals.Finish(action.Id);
+        }
+
+        // With all the luck there is: a round that counts twice, a double yield and a better kind.
+        private long MostMadePerRound(SkillAction action)
+        {
+            if (!action.CatchesFromTool && action.Item == null) return 1;
+            long each = action.CatchesFromTool ? 3 : 4L * System.Math.Max(1, action.Quantity);
+            int yield = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) + (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
+            return each * 2 + each * System.Math.Max(0, yield) / 100 + 1;
+        }
+
+        private long MostXpPerRound(SkillAction action)
+        {
+            if (!action.CatchesFromTool) return ExperienceForReward(action, 3) + 1;
+            double best = 0;
+            foreach (var entry in CatchTableFor(action)) best = System.Math.Max(best, entry.xp);
+            return (long)(3 * best * (100 + XpBonusPercent(action.Skill.Id, rewardXpBonus ?? extraXpBonus)) / 100) + 1;
+        }
+
+        private int RunRounds(SkillAction action, long completions, double duration)
+        {
             var luck = LuckFor(action);
             // Rounds that use materials up to now; with a chance to use none, the bank lasts for more rounds than it holds.
             long paid = completions, stock = long.MaxValue;
@@ -302,7 +344,7 @@ namespace Pachari.Skills
                 if (ingredient.item != null)
                     stock = System.Math.Min(stock, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
             if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, MadeOnce(action) ? 0 : luck.SavePercent);
-            if (completions <= 0) { var blocked = Current; Stop(); MaterialsMissing?.Invoke(blocked); return 0; }
+            if (completions <= 0) { Stop(); MaterialsMissing?.Invoke(action); return 0; }
             return action.CatchesFromTool ? TickCatches(action, completions, duration) : FinishRounds(action, completions, paid, duration, luck);
         }
 
@@ -334,6 +376,7 @@ namespace Pachari.Skills
 
             int yieldPercent = (equipment?.YieldBonusPercent(action.Skill.Id, database) ?? 0) +
                                (extraYieldBonus?.Invoke(action.Skill.Id) ?? 0);
+            long made = action.Item == null ? completions : 0; // for a "stop after" goal
             if (action.Item != null)
             {
                 // Now and then the next better kind comes instead. Of the best kind there is simply one more.
@@ -341,12 +384,13 @@ namespace Pachari.Skills
                 if (better > 0 && NextBetter(action) is { } next && inventory.CanAdd(next.Item.Id) && inventory.Add(next.Item.Id, better * next.Quantity))
                 {
                     AddGained(resourceDeltas, next.Item.Id, better * next.Quantity);
+                    made += better * next.Quantity;
                     normal -= better;
                 }
                 else normal += better;
                 long gained = once ? normal * action.Quantity : WithYield(action.Item.Id, normal * action.Quantity, yieldPercent);
                 if (!once) gained += Lucky(rounds, luck.DoublePercent) * action.Quantity;
-                if (gained > 0 && inventory.Add(action.Item.Id, gained)) AddGained(resourceDeltas, action.Item.Id, gained);
+                if (gained > 0 && inventory.Add(action.Item.Id, gained)) { AddGained(resourceDeltas, action.Item.Id, gained); made += gained; }
             }
             foreach (var drop in action.Byproducts)
                 if (drop.item != null)
@@ -381,7 +425,8 @@ namespace Pachari.Skills
             Completed?.Invoke(action, (int)completions);
             if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)completions, resourceDeltas);
 
-            if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
+            if (Goals?.Count(action.Id, made) == true) StopAtGoal(action);
+            else if (!HasMaterials(action)) { Stop(); MaterialsMissing?.Invoke(action); }
             return (int)completions;
         }
 
@@ -466,7 +511,7 @@ namespace Pachari.Skills
             var caught = new Dictionary<ItemDefinition, long>();
             int freeSlots = inventory.Capacity - inventory.UsedSlots;
             double xp = 0;
-            long done = 0;
+            long done = 0, made = 0;
             bool bankFull = false;
             for (; done < completions; done++)
             {
@@ -497,13 +542,22 @@ namespace Pachari.Skills
                 foreach (var (item, count) in caught)
                 {
                     long gained = WithYield(item.Id, count, yieldPercent) + Lucky(count, luck.DoublePercent);
-                    if (inventory.Add(item.Id, gained)) AddGained(resourceDeltas, item.Id, gained);
+                    if (!inventory.Add(item.Id, gained)) continue;
+                    AddGained(resourceDeltas, item.Id, gained);
+                    if (!IsJunk(table, item)) made += gained;
                 }
                 Completed?.Invoke(action, (int)done);
                 if (resourceDeltas.Count > 0) ResourcesChanged?.Invoke(action, (int)done, resourceDeltas);
             }
-            if (bankFull) { Stop(); BankFull?.Invoke(action); }
+            if (Goals?.Count(action.Id, made) == true) StopAtGoal(action);
+            else if (bankFull) { Stop(); BankFull?.Invoke(action); }
             return (int)done;
+        }
+
+        private static bool IsJunk(IReadOnlyList<CatchEntry> table, ItemDefinition item)
+        {
+            for (int i = 0; i < table.Count; i++) if (table[i].item == item) return table[i].junk;
+            return false;
         }
 
         private CatchEntry Roll(IReadOnlyList<CatchEntry> table, float[] weights, float total)

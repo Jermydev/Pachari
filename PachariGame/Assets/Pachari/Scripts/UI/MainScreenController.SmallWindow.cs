@@ -206,7 +206,7 @@ namespace Pachari.UI
             else if (runner?.Current != null)
             {
                 skillId = runner.Current.Skill != null ? runner.Current.Skill.Id : null;
-                stripTitle.text = $"{runner.Current.Skill?.DisplayName}: {runner.Current.DisplayName}";
+                stripTitle.text = $"{runner.Current.Skill?.DisplayName}: {runner.Current.DisplayName}" + (GoalText(session.WorkGoals.For(runner.Current.Id)) is { } goal ? $"  ·  {goal}" : "");
                 SetStripFill(stripActionFill, runner.Progress);
             }
             else

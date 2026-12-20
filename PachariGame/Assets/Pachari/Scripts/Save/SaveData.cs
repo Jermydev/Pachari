@@ -143,6 +143,30 @@ namespace Pachari.Save
         public int randomEventRoll;
         // Skills at level 99: when, after how many hours, and if the party was held (see MaxedSkills). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Game.MaxedSkill> maxedSkills = new();
+        // The camp request board: what this player asks for, gifts on their way to a friend who has not answered, and the gifts
+        // they took themselves (see CampRequests). All empty in older saves.
+        public System.Collections.Generic.List<Pachari.Game.CampRequest> campRequests = new();
+        public System.Collections.Generic.List<Pachari.Game.CampHeldGift> campHeldGifts = new();
+        public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
+        // Friends as they were when last seen at the fire (see FriendBook). Empty in older saves.
+        public System.Collections.Generic.List<Pachari.Game.FriendCardEntry> friendCards = new();
+        // "Stop after" goals for the work that runs (see WorkGoals). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Skills.WorkGoal> workGoals = new();
+        // The player's own bank tabs (see BankTabs). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.BankTab> bankTabs = new();
+        // The last sales, to buy back (see SoldLately). Missing in older saves: none.
+        public System.Collections.Generic.List<Pachari.Items.Sale> soldLately = new();
+        // XP, gold and time of each of the last 60 days (see ProgressLog). Missing in older saves: the charts begin empty.
+        public Pachari.Game.ProgressSave progress = new();
+        // The special attacks the player chose for each style (see SpecialLoadout). Missing in older saves: the game picks.
+        public System.Collections.Generic.List<string> specialPicks = new();
+        /// <summary>The enemy in front of the player (or the next one) is a golden one.</summary>
+        public bool fightGolden;
+        // Garrick's contracts (see Contracts): marks, what was bought for them, the job taken and the ones on offer.
+        public long contractMarks;
+        public string contractLast = "";
+        public System.Collections.Generic.List<string> contractGoods = new();
+        public System.Collections.Generic.List<ContractEntry> contractJobs = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -181,6 +205,7 @@ namespace Pachari.Save
         public long gold;
         public bool claimed;
     }
+    [Serializable] public struct ContractEntry { public string enemyId; public int goal, progress, marks; public long gold, xp; public bool taken; }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
