@@ -113,6 +113,46 @@ namespace Pachari.Audio
             if (Instance.hoverLimiter.TryPlay(Time.unscaledTime)) Instance.Play(Instance.ReadyCue(Cue.Hover), UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
+        /// <summary>The fanfares, longer than any other sound (Resources/Moments).</summary>
+        public const string MomentFolder = "Moments/", Level99 = "level99";
+        private AudioSource momentVoice;
+        private float momentGain;
+
+        /// <summary>Plays a fanfare with the effects volume while the music and the place's sound step back. Its own voice, so nothing cuts it off.</summary>
+        public static void PlayMoment(string name)
+        {
+            if (Instance == null || Muted || GameSettings.MasterMuted) return;
+            var clip = Resources.Load<AudioClip>(MomentFolder + name);
+            float gain = MusicPlayer.Gain(Volume);
+            if (clip == null || gain <= 0f) return;
+            var voice = Instance.momentVoice;
+            if (voice == null)
+            {
+                voice = Instance.momentVoice = Instance.gameObject.AddComponent<AudioSource>();
+                voice.playOnAwake = false;
+                voice.spatialBlend = 0f;
+                voice.priority = 16;
+            }
+            voice.clip = clip;
+            Instance.momentGain = gain;
+            voice.volume = gain * GameSettings.MasterVolume;
+            voice.Play();
+            MusicPlayer.Dip(clip.length - 1f);
+        }
+
+        /// <summary>The player closed the moment: the fanfare fades out in half a second.</summary>
+        public static void EndMoment() { if (Instance != null) Instance.momentEnding = true; }
+        private bool momentEnding;
+
+        private void UpdateMoment()
+        {
+            if (momentVoice == null || !momentVoice.isPlaying) { momentEnding = false; return; }
+            if (momentEnding) momentGain = Mathf.MoveTowards(momentGain, 0f, Time.unscaledDeltaTime * 2f * MusicPlayer.Gain(Volume));
+            momentVoice.mute = Muted || GameSettings.MasterMuted;
+            momentVoice.volume = momentGain * GameSettings.MasterVolume;
+            if (momentEnding && momentGain <= 0f) momentVoice.Stop();
+        }
+
         internal const string WoodClick = "cue_wood";
 
         /// <summary>An ordinary button: a soft knock on wood (cue_wood_1 to _3 in Resources/Sfx).</summary>
@@ -199,6 +239,7 @@ namespace Pachari.Audio
 
         private void Update()
         {
+            UpdateMoment();
             for (int i = 0; i < voices.Length; i++)
             {
                 var voice = voices[i];

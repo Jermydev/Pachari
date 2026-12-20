@@ -108,6 +108,8 @@ namespace Pachari.Game
         public int DungeonWaveCount => activeDungeon?.Waves.Count ?? 0;
         public int EnemiesLeftInWave => enemiesLeftInWave;
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
+        /// <summary>The id of the land the fight is in; null in a dungeon or with no fight.</summary>
+        public string ActiveAreaId => activeDungeon != null ? null : activeArea?.Id;
         public string LastMessage { get; private set; } = "Choose a fight to begin.";
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 

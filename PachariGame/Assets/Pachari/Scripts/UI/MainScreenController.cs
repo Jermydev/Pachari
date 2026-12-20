@@ -451,6 +451,7 @@ namespace Pachari.UI
                 SetupPages(root);
                 SetupItemInfo(root);
                 SetupHelp(root);
+                SetupPlaceSounds(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
             }
@@ -522,6 +523,7 @@ namespace Pachari.UI
             TickMusic();
             TickHelp();
             TickSmallWindow();
+            TickPlaceSounds();
             TickNowBar();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();
