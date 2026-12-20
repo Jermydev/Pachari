@@ -38,7 +38,7 @@ namespace Pachari.Editor
                 settings.name = "Pachari Localization Settings";
                 AssetDatabase.CreateAsset(settings, SettingsPath);
             }
-            LocalizationEditorSettings.ActiveLocalizationSettings = settings;
+            if (LocalizationEditorSettings.ActiveLocalizationSettings != settings) LocalizationEditorSettings.ActiveLocalizationSettings = settings;
 
             foreach (var language in PachariLocalizationContent.Languages)
             {
@@ -63,7 +63,7 @@ namespace Pachari.Editor
             }
 
             var english = LocalizationEditorSettings.GetLocale(new LocaleIdentifier("en"));
-            if (english != null) LocalizationSettings.ProjectLocale = english;
+            if (english != null && LocalizationSettings.ProjectLocale != english) LocalizationSettings.ProjectLocale = english;
 
             var collection = LocalizationEditorSettings.GetStringTableCollection(PachariLocalization.TableName);
             if (collection == null)
@@ -75,8 +75,11 @@ namespace Pachari.Editor
                 return;
             }
 
+            // This runs after every compile: only what is really new is written, or the files would change each time for nothing.
+            bool keysAdded = false;
             foreach (var table in collection.StringTables)
             {
+                bool changed = false;
                 int localeIndex = System.Array.FindIndex(PachariLocalizationContent.Languages,
                     language => language.Code == table.LocaleIdentifier.Code);
                 if (localeIndex < 0) continue;
@@ -84,13 +87,15 @@ namespace Pachari.Editor
                 {
                     string value = row.Values.Length > localeIndex && !string.IsNullOrWhiteSpace(row.Values[localeIndex])
                         ? row.Values[localeIndex] : row.Values[0];
-                    var entry = table.GetEntry(row.Key) ?? table.AddEntry(row.Key, value);
+                    var entry = table.GetEntry(row.Key);
+                    if (entry != null && entry.Value == value) continue;
+                    changed = true;
+                    if (entry == null) { entry = table.AddEntry(row.Key, value); keysAdded = true; }
                     entry.Value = value;
                 }
-                EditorUtility.SetDirty(table);
+                if (changed) EditorUtility.SetDirty(table);
             }
-            EditorUtility.SetDirty(collection.SharedData); // holds the keys of rows added above
-            EditorUtility.SetDirty(settings);
+            if (keysAdded) EditorUtility.SetDirty(collection.SharedData);
             AssetDatabase.SaveAssets();
         }
 
