@@ -35,6 +35,8 @@ namespace Pachari.Game
         public Titles Titles { get; private set; }
         /// <summary>What the player asks their camp for, and gifts on their way to friends.</summary>
         public CampRequests Requests { get; private set; }
+        /// <summary>The friends met at the fire, as they were last seen.</summary>
+        public FriendBook Friends { get; private set; }
         private float achievementClock, campClock;
         internal SkillDatabase Skill => skillDatabase;
         private bool achievementsChecked;
@@ -76,6 +78,7 @@ namespace Pachari.Game
             GearSets = new GearSets(this, database);
             Titles = new Titles(this, database);
             Requests = new CampRequests(this, database);
+            Friends = new FriendBook(database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Quests.Changed += OpenTheHollowThrone;
@@ -206,6 +209,7 @@ namespace Pachari.Game
             GearSets.Restore(data);
             Titles.Restore(data);
             Requests.Restore(data);
+            Friends.Restore(data);
             RestoreGear(data);
             OpenTheHollowThrone();
         }
@@ -222,6 +226,7 @@ namespace Pachari.Game
             GearSets.Save(data);
             Titles.Save(data);
             Requests.Save(data);
+            Friends.Save(data);
             SaveGear(data);
         }
     }

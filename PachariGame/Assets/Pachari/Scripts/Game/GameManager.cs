@@ -41,6 +41,9 @@ namespace Pachari.Game
         private RequestSync requests;
         /// <summary>The camp request board.</summary>
         public RequestSync Requests => requests;
+        private CardSync cards;
+        /// <summary>The cards of the friends in the camp.</summary>
+        public CardSync Cards => cards;
         private VersionSync versions;
         private GameSession campAppliedTo;
         private readonly FriendStatus friendStatus = new();
@@ -67,6 +70,7 @@ namespace Pachari.Game
             finds.Found += chat.AddNews;
             requests = new RequestSync(OnlineServices.Lobby) { IsMuted = chat.IsMuted };
             requests.Thanked += chat.AddNews;
+            cards = new CardSync(OnlineServices.Lobby);
             trade.Completed += SaveNow;
             trade.SaveRequested += SaveNow;
             trade.IsMuted = chat.IsMuted;
@@ -92,6 +96,7 @@ namespace Pachari.Game
             chat?.Dispose();
             finds?.Dispose();
             requests?.Dispose();
+            cards?.Dispose();
             versions?.Dispose();
         }
 
@@ -108,6 +113,7 @@ namespace Pachari.Game
             chat.Bind(OnlineServices.Lobby);
             finds.Bind(OnlineServices.Lobby);
             requests.Bind(OnlineServices.Lobby);
+            cards.Bind(OnlineServices.Lobby);
             versions.Bind(OnlineServices.Lobby);
         }
 
@@ -147,6 +153,8 @@ namespace Pachari.Game
             if (Current != null) Current.Requests.SaveNow ??= TrySave;
             requests.SetSession(Current, database);
             requests.Tick(Time.unscaledDeltaTime);
+            cards.SetSession(Current, database);
+            cards.Tick(Time.unscaledDeltaTime);
             if (Current == null || campAppliedTo == Current) return;
             campAppliedTo = Current;
             Current.Raids.Settled -= SaveNow; // this runs again whenever the camp changes
@@ -279,6 +287,7 @@ namespace Pachari.Game
             trade?.SetSession(null, null);
             raidLink?.SetRaids(null);
             requests?.SetSession(null, null);
+            cards?.SetSession(null, null);
         }
 
         private void Update()

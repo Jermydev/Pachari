@@ -146,6 +146,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Game.CampRequest> campRequests = new();
         public System.Collections.Generic.List<Pachari.Game.CampHeldGift> campHeldGifts = new();
         public System.Collections.Generic.List<Pachari.Game.CampTakenGift> campTakenGifts = new();
+        // Friends as they were when last seen at the fire (see FriendBook). Empty in older saves.
+        public System.Collections.Generic.List<Pachari.Game.FriendCardEntry> friendCards = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

@@ -40,6 +40,7 @@ namespace Pachari.UI
             ArrangeCamp(root);
             SetupWorkingTogether(root);
             SetupRequests(root);
+            SetupFriendCards(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
             if (campInviteButton != null) campInviteButton.clicked += () => OnlineServices.Lobby.OpenInviteDialog();
             OnlineServices.Registered += BindLobby;
@@ -60,6 +61,7 @@ namespace Pachari.UI
         private void UnbindLobby()
         {
             UnbindRequests();
+            UnbindFriendCards();
             OnlineServices.Registered -= BindLobby;
             if (campLink != null) campLink.Changed -= OnCampPlayersChanged;
             campLink = null;
@@ -126,7 +128,7 @@ namespace Pachari.UI
                 string activity = player.IsLocal ? "" : WorkText(player.SkillId, player.Level > 0 ? player.Level : player.SkillId == player.Style ? player.ClassLevel : 0);
                 list.Add(player.IsLocal
                     ? LocalCampMember(player.Name, player.Seat)
-                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title, TogetherAtTheFire(player.SkillId)));
+                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title, TogetherAtTheFire(player.SkillId), player.Id));
             }
             return list;
         }

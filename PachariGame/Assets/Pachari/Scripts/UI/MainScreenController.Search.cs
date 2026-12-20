@@ -249,6 +249,7 @@ namespace Pachari.UI
             CloseHelp();
             CloseItemInfo();
             CloseRequests();
+            CloseFriend();
             if (bonusModal != null) SetDisplay(bonusModal, false);
             CloseGearSets();
             CloseShortcuts();

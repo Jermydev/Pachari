@@ -126,6 +126,10 @@ namespace Pachari.UI
                 row.AddToClassList("camp-chat__line");
                 var name = new Label(line.Name + TitleAfterName(line.From) + ":") { enableRichText = false };
                 name.AddToClassList("camp-chat__name");
+                ulong from = line.From;
+                name.AddToClassList("friend-link");
+                name.tooltip = "Click to look at this player";
+                name.RegisterCallback<ClickEvent>(_ => ShowFriend(from));
                 int seat = ChatSeat(line.From);
                 if (seat >= 0) name.style.color = CampSeats.Color(seat);
                 var text = new Label(line.Text) { enableRichText = false }; // other players wrote it

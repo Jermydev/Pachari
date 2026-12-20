@@ -389,6 +389,7 @@ namespace Pachari.UI
             camp?.Dispose();
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Database = database, Visible = false };
+            camp.MemberClicked = ShowFriend;
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
             town.SelectionChanged += RefreshDebugTools;
@@ -792,6 +793,7 @@ namespace Pachari.UI
         {
             CloseRecords();
             CloseRequests();
+            CloseFriend();
             ClosePachari();
             SetMoreMenuOpen(false);
             shownRelicLevel = 0;

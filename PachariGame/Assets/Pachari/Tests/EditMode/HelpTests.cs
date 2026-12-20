@@ -20,7 +20,7 @@ namespace Pachari.Tests
         public void EveryHelpWindowIsShortAndHasItsPictures()
         {
             CollectionAssert.AllItemsAreUnique(HelpBook.Pages.Select(p => p.Id));
-            foreach (string id in new[] { "next", "gathering", "crafting", "farming", "combat", "gear", "dungeons", "raids", "party", "tower", "bank", "shop", "camp", "town", "trade", "quests", "requests" })
+            foreach (string id in new[] { "next", "gathering", "crafting", "farming", "combat", "gear", "dungeons", "raids", "party", "tower", "bank", "shop", "camp", "town", "trade", "quests", "requests", "friends" })
                 Assert.IsNotNull(HelpBook.Find(id), id);
             foreach (var page in HelpBook.Pages)
             {

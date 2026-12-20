@@ -38,6 +38,7 @@ namespace Pachari.UI
             public Label Empty;
             public Label Bubble;
             public IVisualElementScheduledItem BubbleHide;
+            public ulong Id;
             public bool Occupied;
             /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
             public bool Dressed;
@@ -153,6 +154,9 @@ namespace Pachari.UI
                 seat.Bubble.pickingMode = PickingMode.Ignore;
                 seat.Bubble.enableRichText = false;
                 seat.Bubble.style.display = DisplayStyle.None;
+                MainScreenController.MakeFriendLink(seat.Figure, () => MemberClicked?.Invoke(seat.Id));
+                MainScreenController.MakeFriendLink(seat.Tag, () => MemberClicked?.Invoke(seat.Id));
+                seat.Figure.focusable = false; // the sign is enough for the keyboard
                 seats[data.index] = seat;
             }
 
@@ -206,6 +210,9 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>A player at the fire was clicked.</summary>
+        public System.Action<ulong> MemberClicked { get; set; }
+
         /// <summary>The game data, for the names and pictures of titles.</summary>
         public Pachari.Skills.SkillDatabase Database { get; set; }
 
@@ -232,6 +239,7 @@ namespace Pachari.UI
                 Show(seat.Tag, seat.Occupied);
                 Show(seat.Empty, !seat.Occupied);
                 if (!seat.Occupied) continue;
+                seat.Id = member.Id;
                 int character = CharacterFor(member.Style, member.Level);
                 if (character != seat.Character)
                 {
