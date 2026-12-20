@@ -61,6 +61,7 @@ namespace Pachari.Game
         private void Awake()
         {
             GameSettings.InBackground = false;
+            GameSettings.ApplyDrawing();
             Saves = new SaveSystem(SaveSystem.DefaultDirectory);
             Camp = new CampSync(OnlineServices.Lobby, id => database?.Get(id) != null);
             Camp.Changed += OnCampChanged;

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pachari.Game;
+using UnityEngine;
 
 namespace Pachari.Tests
 {
@@ -18,5 +19,23 @@ namespace Pachari.Tests
         [TestCase(60, 0, 1)]
         public void VSyncKeepsToTheFrameCap(int cap, double refreshRate, int expected) =>
             Assert.AreEqual(expected, GameSettings.VSyncCountFor(cap, refreshRate));
+
+        [Test]
+        public void TheChosenFrameCapCountsFromTheStart()
+        {
+            int cap = GameSettings.FrameRateLimit, before = Application.targetFrameRate, waits = QualitySettings.vSyncCount;
+            try
+            {
+                GameSettings.FrameRateLimit = 30;
+                Application.targetFrameRate = -1; // as Unity starts
+                GameSettings.ApplyDrawing();
+                Assert.AreEqual(30, Application.targetFrameRate);
+            }
+            finally
+            {
+                GameSettings.FrameRateLimit = cap;
+                (Application.targetFrameRate, QualitySettings.vSyncCount) = (before, waits);
+            }
+        }
     }
 }

@@ -65,9 +65,10 @@ namespace Pachari.Game
         public static bool HasDisplayChoice => PlayerPrefs.HasKey(DisplayModeKey) || PlayerPrefs.HasKey(ResolutionWidthKey);
         public static int DisplayModeIndex
         {
-            get => Mathf.Clamp(PlayerPrefs.GetInt(DisplayModeKey, 0), 0, 2);
+            get => Mathf.Clamp(PlayerPrefs.GetInt(DisplayModeKey, IndexOf(Screen.fullScreenMode)), 0, 2); // not picked yet: what it is now
             set => PlayerPrefs.SetInt(DisplayModeKey, Mathf.Clamp(value, 0, 2));
         }
+        private static int IndexOf(FullScreenMode mode) => mode switch { FullScreenMode.ExclusiveFullScreen => 0, FullScreenMode.Windowed => 2, _ => 1 };
         public static int QualityIndex
         {
             get => Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
@@ -237,11 +238,18 @@ namespace Pachari.Game
             Screen.SetResolution(ResolutionWidth, ResolutionHeight, mode);
         }
 
-        public static void Apply()
+        /// <summary>At the start of the game: how well and how often to draw, as chosen last time. Unity remembers only the window by itself.</summary>
+        public static void ApplyDrawing()
         {
-            QualitySettings.SetQualityLevel(QualityIndex, true);
+            if (!Application.isEditor) QualitySettings.SetQualityLevel(QualityIndex, true); // in the editor it would change the project
             ApplyFrameRate();
-            ApplyDisplayMode();
+        }
+
+        private static double screenRate;
+        /// <summary>The window may have gone to another screen, or the screen has another refresh rate now: 60 frames are another share of it.</summary>
+        public static void WatchScreen()
+        {
+            if (Screen.currentResolution.refreshRateRatio.value != screenRate) ApplyFrameRate();
         }
 
         private static WindowPlace place;
@@ -269,8 +277,9 @@ namespace Pachari.Game
         private static void ApplyFrameRate()
         {
             int cap = QuietDrawing.FramesFor(place, FrameRateLimit);
+            screenRate = Screen.currentResolution.refreshRateRatio.value;
             QualitySettings.vSyncCount = VSync && place == WindowPlace.Front
-                ? VSyncCountFor(cap, Screen.currentResolution.refreshRateRatio.value) : 0;
+                ? VSyncCountFor(cap, screenRate) : 0;
             Application.targetFrameRate = cap <= 0 ? -1 : cap;
         }
 

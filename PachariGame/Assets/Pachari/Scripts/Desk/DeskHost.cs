@@ -96,9 +96,11 @@ namespace Pachari.Desk
                         break;
                 }
             ClockIcon.MusicMuted = MusicPlayer.Muted;
-            if (Application.isFocused && GameSettings.Place == WindowPlace.Front) { Messages.Take(0, true); return; }
+            bool front = Application.isFocused && GameSettings.Place == WindowPlace.Front;
+            if (front) Messages.Take(0, true);
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + LookEvery;
+            if (front) { GameSettings.WatchScreen(); return; }
             LookAtWindow();
             var (title, text) = Messages.Take(Time.realtimeSinceStartupAsDouble, Application.isFocused);
             if (text != null) ClockIcon.Say(title, text);
