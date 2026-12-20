@@ -426,6 +426,12 @@ namespace Pachari.Online
             if (verb == "refused") { if (Stage == TradeStage.Asking) { Reset(); Say(f.Length > 1 ? f[1] : "The trade could not start."); } return; }
             if (f.Length < 2) return;
             string tid = f[1];
+            if ((verb == "offered" || verb == "accepted") && tid != Tid)
+            {
+                // This game died and came back before anyone saw it go: the other one still sits in front of the window.
+                if (session.Trade.PendingId != tid) SendHost("cancel|" + tid);
+                return;
+            }
             switch (verb)
             {
                 case "asking":
@@ -457,13 +463,9 @@ namespace Pachari.Online
                     lastWordAge = 0f;
                     Changed?.Invoke();
                     break;
-                case "offered":
-                    if (tid == Tid) ClientOffered(f);
-                    // This game died and came back before anyone saw it go: the other one still sits in front of the window.
-                    else if (session.Trade.PendingId != tid) SendHost("cancel|" + tid);
-                    break;
+                case "offered": ClientOffered(f); break;
                 case "open": if (IsMyAcceptance(f)) OpenAgain(); break;
-                case "accepted": if (tid == Tid && Stage == TradeStage.Open && !TheirAccepted) { TheirAccepted = true; Changed?.Invoke(); } break;
+                case "accepted": if (Stage == TradeStage.Open && !TheirAccepted) { TheirAccepted = true; Changed?.Invoke(); } break;
                 case "unaccepted": if (tid == Tid && Stage == TradeStage.Open && TheirAccepted) { TheirAccepted = false; Changed?.Invoke(); } break;
                 case "stale": if (IsMyAcceptance(f)) { OpenAgain(); Say("The offer changed. Have another look."); } break;
                 case "commit": if (tid == Tid && Stage == TradeStage.Open && MyAccepted) Finish(); break;

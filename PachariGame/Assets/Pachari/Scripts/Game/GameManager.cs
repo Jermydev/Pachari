@@ -84,6 +84,7 @@ namespace Pachari.Game
             versions = new VersionSync(OnlineServices.Lobby);
             trade.WhyClosed = WhyCampClosed;
             OnlineServices.Registered += OnLobbyRegistered;
+            OnlineServices.SwitchingCamp += trade.BeforeLeaving;
             platformAchievements = new PlatformAchievements();
             PlatformServices.Registered += OnPlatformRegistered;
             OnPlatformRegistered();
@@ -92,6 +93,7 @@ namespace Pachari.Game
         private void OnDestroy()
         {
             OnlineServices.Registered -= OnLobbyRegistered;
+            if (trade != null) OnlineServices.SwitchingCamp -= trade.BeforeLeaving;
             PlatformServices.Registered -= OnPlatformRegistered;
             platformAchievements?.Dispose();
             Camp?.Dispose();

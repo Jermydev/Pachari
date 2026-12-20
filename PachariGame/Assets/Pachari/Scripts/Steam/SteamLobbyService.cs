@@ -27,9 +27,14 @@ namespace Pachari.Steam
         private const string GameKey = "game";
         private const string GameValue = "pachari";
         private const string NameKey = "name";
+        private const string HostKey = "host";
         private const int Channel = 0;
         private const string Hello = "hello";
         private const string Welcome = "welcome";
+        /// <summary>Steam has not answered for this long: the player can try again.</summary>
+        private const float LongestWait = 20f;
+        /// <summary>After leaving, the last words ("the trade is off") get this long to reach the others.</summary>
+        private const float GoodbyeSeconds = 3f;
 
         private static SteamLobbyService instance;
 
@@ -46,6 +51,12 @@ namespace Pachari.Steam
         private CSteamID hostId = CSteamID.Nil;
         private readonly List<LobbyMember> members = new();
         private readonly IntPtr[] incoming = new IntPtr[32];
+        private readonly List<(ulong from, string text)> arrived = new();
+        private readonly Dictionary<ulong, float> goodbyes = new();
+        private LobbyInbox inbox;
+        private float waited;
+        private CSteamID joining = CSteamID.Nil;
+        private readonly HashSet<ulong> unreachable = new(); // said once in the log for each, not for every message
 
         private Callback<LobbyCreated_t> onLobbyCreated;
         private Callback<LobbyEnter_t> onLobbyEnter;
@@ -54,6 +65,7 @@ namespace Pachari.Steam
         private Callback<GameLobbyJoinRequested_t> onJoinRequested;
         private Callback<PersonaStateChange_t> onPersonaChange;
         private Callback<SteamNetworkingMessagesSessionRequest_t> onSessionRequest;
+        private Callback<LobbyKicked_t> onLobbyKicked;
 
         public LobbyState State => state;
         public string PlatformName => platformName;
@@ -79,6 +91,7 @@ namespace Pachari.Steam
         private void Awake()
         {
             instance = this;
+            inbox = new LobbyInbox(IsMember, () => MessageReceived, Debug.LogException);
             try
             {
                 if (!Packsize.Test() || !DllCheck.Test())
@@ -111,9 +124,11 @@ namespace Pachari.Steam
                 onLobbyCreated = Callback<LobbyCreated_t>.Create(OnLobbyCreated);
                 onLobbyEnter = Callback<LobbyEnter_t>.Create(OnLobbyEnter);
                 onLobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
-                onLobbyDataUpdate = Callback<LobbyDataUpdate_t>.Create(_ => RefreshMembers());
+                onLobbyDataUpdate = Callback<LobbyDataUpdate_t>.Create(update => { if (update.m_ulSteamIDLobby == lobby.m_SteamID) RefreshMembers(); });
                 onJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(OnJoinRequested);
-                onPersonaChange = Callback<PersonaStateChange_t>.Create(_ => RefreshMembers());
+                // Steam tells every little thing about every friend: only those in the camp matter here.
+                onPersonaChange = Callback<PersonaStateChange_t>.Create(change => { if (members.Exists(m => m.Id == change.m_ulSteamID)) RefreshMembers(); });
+                onLobbyKicked = Callback<LobbyKicked_t>.Create(OnLobbyKicked);
                 onSessionRequest = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(OnSessionRequest);
                 JoinFromCommandLine();
             }
@@ -125,6 +140,13 @@ namespace Pachari.Steam
             if (!initialized) return;
             SteamAPI.RunCallbacks();
             ReceiveMessages();
+            inbox.Tick(Time.unscaledDeltaTime);
+            TickGoodbyes(Time.unscaledDeltaTime);
+            if (state != LobbyState.Creating && state != LobbyState.Joining) return;
+            // Without this the button would say "Opening..." for ever when Steam lost its connection just now.
+            if ((waited += Time.unscaledDeltaTime) < LongestWait) return;
+            joining = CSteamID.Nil;
+            SetState(LobbyState.Idle, "Steam did not answer. Check your connection and try again.");
         }
 
         private void OnDestroy()
@@ -140,6 +162,7 @@ namespace Pachari.Steam
             onJoinRequested?.Dispose();
             onPersonaChange?.Dispose();
             onSessionRequest?.Dispose();
+            onLobbyKicked?.Dispose();
             SteamAPI.Shutdown();
             initialized = false;
         }
@@ -148,7 +171,7 @@ namespace Pachari.Steam
 
         public void Host(string profile)
         {
-            if (!initialized || state == LobbyState.Creating || state == LobbyState.InLobby) return;
+            if (!initialized || state != LobbyState.Idle) return;
             profileName = profile ?? "";
             SetState(LobbyState.Creating, "Opening your camp...");
             SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, MaxMembers);
@@ -165,17 +188,14 @@ namespace Pachari.Steam
             if (!initialized) return;
             if (lobby != CSteamID.Nil)
             {
-                foreach (var member in members)
-                {
-                    if (member.IsLocal) continue;
-                    var identity = Identity(member.Id);
-                    SteamNetworkingMessages.CloseSessionWithUser(ref identity);
-                }
+                foreach (var member in members) if (!member.IsLocal) goodbyes[member.Id] = GoodbyeSeconds;
                 SteamMatchmaking.LeaveLobby(lobby);
             }
             lobby = CSteamID.Nil;
             hostId = CSteamID.Nil;
+            joining = CSteamID.Nil;
             members.Clear();
+            inbox.Clear();
             SetState(LobbyState.Idle, $"Signed in to Steam as {platformName}.");
         }
 
@@ -184,16 +204,50 @@ namespace Pachari.Steam
             if (initialized && state == LobbyState.InLobby) SteamFriends.ActivateGameOverlayInviteDialog(lobby);
         }
 
+        // Closes what is open between this game and players it is no longer in a camp with, a moment after the last words.
+        private void TickGoodbyes(float seconds)
+        {
+            if (goodbyes.Count == 0) return;
+            foreach (ulong id in new List<ulong>(goodbyes.Keys))
+            {
+                if ((goodbyes[id] -= seconds) > 0f) continue;
+                goodbyes.Remove(id);
+                if (IsMember(id)) continue; // back already
+                var identity = Identity(id);
+                SteamNetworkingMessages.CloseSessionWithUser(ref identity);
+            }
+        }
+
         private void Join(CSteamID target)
         {
-            if (!initialized || target == lobby) return;
-            if (state == LobbyState.InLobby) Leave();
+            if (!initialized || target == lobby || target == joining) return;
+            if (state == LobbyState.InLobby)
+            {
+                OnlineServices.BeforeSwitchingCamp();
+                Leave();
+            }
+            joining = target;
             SetState(LobbyState.Joining, "Joining a friend's camp...");
             SteamMatchmaking.JoinLobby(target);
         }
 
+        // The player lost their connection to Steam, so they are out of the camp.
+        private void OnLobbyKicked(LobbyKicked_t kicked)
+        {
+            if (kicked.m_ulSteamIDLobby != lobby.m_SteamID || lobby == CSteamID.Nil) return;
+            Leave();
+            status = "The connection to Steam was lost, so you left the camp.";
+            Changed?.Invoke();
+        }
+
         private void OnLobbyCreated(LobbyCreated_t result)
         {
+            if (state != LobbyState.Creating)
+            {
+                // Too late: the profile was closed meanwhile, or the player went to a friend's camp.
+                if (result.m_eResult == EResult.k_EResultOK && result.m_ulSteamIDLobby != lobby.m_SteamID) SteamMatchmaking.LeaveLobby(new CSteamID(result.m_ulSteamIDLobby));
+                return;
+            }
             if (result.m_eResult != EResult.k_EResultOK)
             {
                 SetState(LobbyState.Idle, "Couldn't open a camp lobby on Steam (" + result.m_eResult + ").");
@@ -202,18 +256,28 @@ namespace Pachari.Steam
             lobby = new CSteamID(result.m_ulSteamIDLobby);
             SteamMatchmaking.SetLobbyData(lobby, GameKey, GameValue);
             SteamMatchmaking.SetLobbyData(lobby, "version", Application.version);
+            SteamMatchmaking.SetLobbyData(lobby, HostKey, localId.m_SteamID.ToString());
             // LobbyEnter follows for the host too, and finishes the set-up there.
         }
 
         private void OnLobbyEnter(LobbyEnter_t entered)
         {
-            if (entered.m_EChatRoomEnterResponse != (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+            var place = new CSteamID(entered.m_ulSteamIDLobby);
+            bool isIn = entered.m_EChatRoomEnterResponse == (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess;
+            if (state != LobbyState.Creating && state != LobbyState.Joining || (state == LobbyState.Joining && place != joining))
+            {
+                // An answer nobody waits for any more: the player left or chose another camp meanwhile.
+                if (isIn && place != lobby) SteamMatchmaking.LeaveLobby(place);
+                return;
+            }
+            joining = CSteamID.Nil;
+            if (!isIn)
             {
                 lobby = CSteamID.Nil;
                 SetState(LobbyState.Idle, "Couldn't join that camp: it's full, closed or private.");
                 return;
             }
-            lobby = new CSteamID(entered.m_ulSteamIDLobby);
+            lobby = place;
             if (SteamMatchmaking.GetLobbyData(lobby, GameKey) != GameValue)
             {
                 Leave();
@@ -222,7 +286,16 @@ namespace Pachari.Steam
                 return;
             }
             hostId = SteamMatchmaking.GetLobbyOwner(lobby);
+            // When a host goes, Steam makes someone else the owner until everyone has left: that is not a camp any more.
+            if (SteamMatchmaking.GetLobbyData(lobby, HostKey) is { Length: > 0 } host && host != hostId.m_SteamID.ToString())
+            {
+                Leave();
+                status = "The host closed their camp.";
+                Changed?.Invoke();
+                return;
+            }
             SteamMatchmaking.SetLobbyMemberData(lobby, NameKey, profileName);
+            inbox.Clear();
             state = LobbyState.InLobby;
             RefreshMembers();
             // A joining player says hello to the host, who answers: proof the two can talk.
@@ -279,6 +352,7 @@ namespace Pachari.Steam
                 ? (count > 1 ? $"Hosting your camp · {count} / {MaxMembers} players" : "Hosting your camp · invite friends to join")
                 : $"In {HostName()}'s camp · {count} / {MaxMembers} players";
             Changed?.Invoke();
+            inbox.MembersChanged();
         }
 
         private string HostName()
@@ -290,6 +364,7 @@ namespace Pachari.Steam
         private void SetState(LobbyState next, string line)
         {
             state = next;
+            waited = 0f;
             status = line;
             Changed?.Invoke();
         }
@@ -310,8 +385,12 @@ namespace Pachari.Steam
             var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
             try
             {
-                SteamNetworkingMessages.SendMessageToUser(ref identity, handle.AddrOfPinnedObject(), (uint)bytes.Length,
-                    Constants.k_nSteamNetworkingSend_Reliable, Channel);
+                // "Restart": after a short break of the line, or when a friend left and came back, Steam would otherwise refuse
+                // every further message to them without a word, for as long as the camp is open.
+                var result = SteamNetworkingMessages.SendMessageToUser(ref identity, handle.AddrOfPinnedObject(), (uint)bytes.Length,
+                    Constants.k_nSteamNetworkingSend_Reliable | Constants.k_nSteamNetworkingSend_AutoRestartBrokenSession, Channel);
+                if (result == EResult.k_EResultOK) unreachable.Remove(memberId);
+                else if (unreachable.Add(memberId)) Debug.LogWarning($"Steam did not take a message for a friend in the camp: {result}");
             }
             finally
             {
@@ -322,22 +401,30 @@ namespace Pachari.Steam
         private void ReceiveMessages()
         {
             int count = SteamNetworkingMessages.ReceiveMessagesOnChannel(Channel, incoming, incoming.Length);
+            if (count <= 0) return;
+            // All of them are taken from Steam first: whatever one of them leads to, the others are not lost.
+            arrived.Clear();
             for (int i = 0; i < count; i++)
             {
                 var message = SteamNetworkingMessage_t.FromIntPtr(incoming[i]);
-                ulong from = message.m_identityPeer.GetSteamID().m_SteamID;
-                var bytes = new byte[message.m_cbSize];
-                Marshal.Copy(message.m_pData, bytes, 0, message.m_cbSize);
+                if (message.m_cbSize is > 0 and <= LobbyInbox.LongestMessage)
+                {
+                    var bytes = new byte[message.m_cbSize];
+                    Marshal.Copy(message.m_pData, bytes, 0, message.m_cbSize);
+                    arrived.Add((message.m_identityPeer.GetSteamID().m_SteamID, Encoding.UTF8.GetString(bytes)));
+                }
                 SteamNetworkingMessage_t.Release(incoming[i]);
-                if (!IsMember(from)) continue; // only people in our camp
-                string text = Encoding.UTF8.GetString(bytes);
-                if (text == Hello && IsHost) SendTo(from, Welcome);
-                else if (text == Welcome && !IsHost)
+            }
+            foreach (var (from, text) in arrived)
+            {
+                if (state != LobbyState.InLobby) return; // one of them closed the camp
+                if (text == Hello && IsHost && IsMember(from)) SendTo(from, Welcome);
+                else if (text == Welcome && from == hostId.m_SteamID)
                 {
                     status = $"Connected to {HostName()}'s camp · {members.Count} / {MaxMembers} players";
                     Changed?.Invoke();
                 }
-                MessageReceived?.Invoke(from, text);
+                inbox.Receive(from, text); // only from people in the camp
             }
         }
 

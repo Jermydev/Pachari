@@ -35,6 +35,11 @@ namespace Pachari.Tests
             {
                 Name = $"evening {seed} with {players}";
                 Steam = new Steam(seed);
+                if (Environment.GetEnvironmentVariable("NASTY_TRACE") is { Length: > 0 } file)
+                {
+                    System.IO.File.WriteAllText(file, "");
+                    Steam.Trace = line => System.IO.File.AppendAllText(file, line + "\n");
+                }
                 Local = start;
                 for (int i = 0; i < players; i++)
                 {

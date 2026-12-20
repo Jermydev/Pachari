@@ -40,6 +40,8 @@ namespace Pachari.Tests
             public int Lost, Doubled, Breaks;
             public readonly Dictionary<string, (int count, int longest, long letters)> Sent = new();
             public readonly List<string> Errors = new();
+            /// <summary>To look into one evening: every message as it goes and comes (NASTY_TRACE=file).</summary>
+            public Action<string> Trace;
 
             private readonly SortedDictionary<(double at, long number), Action> events = new();
             private readonly Dictionary<(ulong from, ulong to), Road> roads = new();
@@ -80,6 +82,7 @@ namespace Pachari.Tests
                 Sent.TryGetValue(kind, out var so);
                 Sent[kind] = (so.count + 1, Math.Max(so.longest, text.Length), so.letters + text.Length);
 
+                Trace?.Invoke($"{Now:0.00} {from.Id}>{to} {text}");
                 var road = RoadOf(from.Id, to);
                 if (!Calm && Random.Next(150) == 0) road.Last = Math.Max(road.Last, Now) + Between(1, 4); // it stalls, then all comes at once
                 road.Last = Math.Max(road.Last, Now + Delay());
@@ -88,7 +91,8 @@ namespace Pachari.Tests
                 At(road.Last, () =>
                 {
                     // Lost with a broken road, or with the game it was sent to.
-                    if (road.Break != unbroken || target == null || target.IsDead) { Lost++; return; }
+                    if (road.Break != unbroken || target == null || target.IsDead) { Lost++; Trace?.Invoke($"{Now:0.00} LOST {from.Id}>{to} {text}"); return; }
+                    Trace?.Invoke($"{Now:0.00} at {to} from {from.Id}: {text}");
                     road.Delivered.Enqueue(text);
                     if (road.Delivered.Count > 3) road.Delivered.Dequeue();
                     target.Arrive(from.Id, text);
@@ -186,6 +190,7 @@ namespace Pachari.Tests
 
                 private void Enter()
                 {
+                    steam.Trace?.Invoke($"{steam.Now:0.00} {Id} is in the camp of {room.Host}");
                     if (!room.In.Contains(Id)) room.In.Add(Id);
                     State = LobbyState.InLobby;
                     members.Clear();
@@ -216,6 +221,7 @@ namespace Pachari.Tests
                 public void Leave()
                 {
                     if (State != LobbyState.InLobby) return;
+                    steam.Trace?.Invoke($"{steam.Now:0.00} {Id} leaves");
                     var old = room;
                     room = null;
                     members.Clear();
@@ -229,6 +235,7 @@ namespace Pachari.Tests
                 public void Die()
                 {
                     IsDead = true;
+                    steam.Trace?.Invoke($"{steam.Now:0.00} {Id} DIES");
                     if (steam.alive.TryGetValue(Id, out var now) && now == this) steam.alive.Remove(Id);
                     var old = room;
                     if (old != null)
