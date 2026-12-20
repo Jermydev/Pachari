@@ -38,6 +38,7 @@ namespace Pachari.UI
             SetupShortcuts(root);
             SetupCampChat(root);
             ArrangeCamp(root);
+            SetupWorkingTogether(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
             if (campInviteButton != null) campInviteButton.clicked += () => OnlineServices.Lobby.OpenInviteDialog();
             OnlineServices.Registered += BindLobby;
@@ -123,7 +124,7 @@ namespace Pachari.UI
                 string activity = player.IsLocal ? "" : WorkText(player.SkillId, player.Level > 0 ? player.Level : player.SkillId == player.Style ? player.ClassLevel : 0);
                 list.Add(player.IsLocal
                     ? LocalCampMember(player.Name, player.Seat)
-                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title));
+                    : new CampMember(player.Name, false, player.Seat, activity, player.Style, player.ClassLevel, player.Look, player.Title, TogetherAtTheFire(player.SkillId)));
             }
             return list;
         }
@@ -148,7 +149,7 @@ namespace Pachari.UI
         private CampMember LocalCampMember(string name, int seat)
         {
             string style = LocalCampStyle;
-            return new CampMember(name, true, seat, LocalWorkText(), style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown);
+            return new CampMember(name, true, seat, LocalWorkText(), style, LocalCampLevel(style), currentSession?.Wardrobe.Look, currentSession?.Titles.Shown, TogetherAtTheFire(campLink == null || campLink.Players.Count < 2 ? "" : currentSession?.ActiveSkillId));
         }
 
         private string SkillName(string skillId) =>
@@ -159,6 +160,7 @@ namespace Pachari.UI
         {
             RefreshCamp();
             foreach (var row in rows.Values) RefreshCampTags(row);
+            RefreshWorkingTogether();
         }
 
         private void OnCampBonusesChanged() => speedBonusesDirty = true;
@@ -205,7 +207,7 @@ namespace Pachari.UI
             string who = string.Join(", ", names);
             if (!CampTraining.IsShared(skill.Id)) return $"Training now: {who}";
             string active = currentSession.ActiveSkillId;
-            if (active == skill.Id) return currentSession.Camp.SpeedBonusFor(skill.Id) > 0 ? $"Working with {who}: {CampTraining.TogetherSpeedPercent}% faster" : $"Training now: {who}";
+            if (active == skill.Id) return $"Working with {who}: +{currentSession.Camp.XpBonusFor(skill.Id)}% XP" + (currentSession.Camp.SpeedBonusFor(skill.Id) > 0 ? $" and {CampTraining.TogetherSpeedPercent}% faster" : "");
             if (active.Length == 0 || active == "farming") return $"Training now: {who}. Start a skill to learn from them.";
             var items = currentSession.Camp.SharedItems(skill.Id);
             return items.Count == 0 ? $"Training now: {who}"

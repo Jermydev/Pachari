@@ -32,6 +32,9 @@ namespace Pachari.UI
             public Label Name, Level, Title, Work;
             /// <summary>Holds the wooden sign with the name, what they are doing under it, and the badges.</summary>
             public readonly VisualElement Tag = new() { pickingMode = PickingMode.Ignore }, Badges = new() { pickingMode = PickingMode.Ignore };
+            /// <summary>"+5% XP" under the sign while they do the same skill as somebody else.</summary>
+            public VisualElement Together;
+            public Label TogetherText;
             public Label Empty;
             public Label Bubble;
             public IVisualElementScheduledItem BubbleHide;
@@ -142,6 +145,7 @@ namespace Pachari.UI
                 if (!data.front) seat.Tag.Add(seat.Badges);
                 seat.Tag.Add(sign);
                 seat.Tag.Add(seat.Work);
+                seat.Tag.Add(TogetherMark(seat));
                 if (data.front) seat.Tag.Add(seat.Badges);
                 seat.Empty.AddToClassList("camp-empty");
                 seat.Empty.pickingMode = PickingMode.Ignore;
@@ -251,12 +255,27 @@ namespace Pachari.UI
                 seat.Title.text = title != null ? title.Name : "";
                 Show(seat.Title, title != null);
                 seat.Work.text = member.Activity.Length > 0 ? member.Activity : "Resting";
+                Show(seat.Together, member.Together > 0);
+                seat.TogetherText.text = $"+{member.Together}% XP together";
                 seat.Name.style.color = CampSeats.Color(i);
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
                 bool dressed = seat.Figure.IsDressed;
                 if (dressed != seat.Dressed) { seat.Dressed = dressed; Arrange(); }
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
+        }
+
+        private static VisualElement TogetherMark(SeatView seat)
+        {
+            seat.Together = new VisualElement { pickingMode = PickingMode.Ignore };
+            seat.Together.AddToClassList("camp-sign__together");
+            var picture = new Image { image = MainScreenController.FriendPicture("together"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            picture.AddToClassList("camp-sign__together-picture");
+            seat.TogetherText = new Label { pickingMode = PickingMode.Ignore };
+            seat.TogetherText.AddToClassList("camp-sign__together-text");
+            seat.Together.Add(picture);
+            seat.Together.Add(seat.TogetherText);
+            return seat.Together;
         }
 
         /// <summary>The number of the character picture for a class and its level.</summary>
