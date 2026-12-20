@@ -35,7 +35,7 @@ namespace Pachari.Desk
             Application.wantsToQuit += MayQuit;
             Application.quitting += ClockIcon.Close;
             ClockIcon.Prepare(Application.productName, Path.Combine(Application.persistentDataPath, "clock_icon.txt"));
-            if (ClockIcon.Available && ClockIcon.WakeHiddenGame()) { QuitReally(); return; } // the hidden game opens instead of a second one
+            if (SecondStart.ShouldGo(Application.productName)) { QuitReally(); return; } // the first one opens instead
             RefreshIcon();
         }
 
