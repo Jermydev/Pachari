@@ -63,3 +63,8 @@
 .friend__pet { width: 56px; height: 56px; margin: 0 8px 6px 0; padding: 3px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
 .friend__pet--with { border-width: 2px; border-color: rgb(255, 208, 104); }
 .friend__achievement { margin: 0 6px 6px 0; padding: 4px 10px; font-size: 15px; color: rgb(238, 226, 202); background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
+
+/* ===== Friends' big moments: the pop-up card in gold ===== */
+.content-toast.friend-moment { border-width: 2px; border-color: rgb(255, 208, 96); border-radius: 6px; -unity-background-image-tint-color: rgb(255, 206, 120); }
+.friend-moment .content-toast__title { color: rgb(255, 222, 130); font-size: 16px; }
+.friend-moment .content-toast__text { color: rgb(255, 240, 206); font-size: 15px; }

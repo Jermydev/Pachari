@@ -106,6 +106,8 @@ namespace Pachari.UI
             if (chatLink.Say(chatField.value)) chatField.value = "";
         }
 
+        private bool chatGoesDown;
+
         private void RefreshCampChat()
         {
             chatDirty = false;
@@ -117,7 +119,7 @@ namespace Pachari.UI
             if (!show) return;
 
             chatLog.contentContainer.Clear();
-            bool atEnd = chatLog.verticalScroller.value >= chatLog.verticalScroller.highValue - 2;
+            bool atEnd = chatGoesDown || chatLog.verticalScroller.value >= chatLog.verticalScroller.highValue - 2;
             var history = sync.History;
             for (int i = 0; i < history.Count; i++)
             {
@@ -145,7 +147,8 @@ namespace Pachari.UI
                 chatLog.Add(hint);
             }
 
-            if (atEnd) chatLog.schedule.Execute(() => chatLog.verticalScroller.value = chatLog.verticalScroller.highValue).StartingIn(60);
+            chatGoesDown = atEnd; // several lines at once: the first has not scrolled yet when the next comes
+            if (atEnd) chatLog.schedule.Execute(() => { chatGoesDown = false; chatLog.verticalScroller.value = chatLog.verticalScroller.highValue; }).StartingIn(60);
 
             chatMutes.Clear();
             if (tradeLink != null)

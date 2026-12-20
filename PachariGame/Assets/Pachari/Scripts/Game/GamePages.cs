@@ -60,6 +60,7 @@ namespace Pachari.Game
             new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
             new Page(Setting + "settings-random-events", "Random events", "Setting", "events off"),
             new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
+            new Page(Setting + "settings-friend-moments", "Friends' big moments", "Setting", "golden messages camp level legendary off"),
             new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
         };

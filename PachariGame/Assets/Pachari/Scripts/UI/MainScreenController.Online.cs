@@ -41,6 +41,7 @@ namespace Pachari.UI
             SetupWorkingTogether(root);
             SetupRequests(root);
             SetupFriendCards(root);
+            SetupMoments(root);
             if (campHostButton != null) campHostButton.clicked += OnCampHostClicked;
             if (campInviteButton != null) campInviteButton.clicked += () => OnlineServices.Lobby.OpenInviteDialog();
             OnlineServices.Registered += BindLobby;
@@ -62,6 +63,7 @@ namespace Pachari.UI
         {
             UnbindRequests();
             UnbindFriendCards();
+            UnbindMoments();
             OnlineServices.Registered -= BindLobby;
             if (campLink != null) campLink.Changed -= OnCampPlayersChanged;
             campLink = null;
