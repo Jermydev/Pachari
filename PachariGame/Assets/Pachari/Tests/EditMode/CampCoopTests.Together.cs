@@ -117,6 +117,9 @@ namespace Pachari.Tests
             var savedAlone = session.ToSaveData(DateTime.UtcNow.AddHours(-10));
             long Away(Pachari.Save.SaveData data)
             {
+                // The mining companion is found by luck while away and gives a little XP from then on. Both have it
+                // from the start, so luck cannot tell the two apart.
+                data.companionsFound = new System.Collections.Generic.List<string> { "pet.mining" };
                 var opened = GameSession.FromSave(0, data, Database());
                 Assert.AreEqual(0, opened.Camp.XpBonusFor("mining"));
                 opened.ApplyOfflineProgress(data.LastSavedUtc, data.LastSavedUtc.AddHours(10));

@@ -19,7 +19,7 @@ the camp fire, the same three figures and the same clearing as in the game.
 | `app_icon_184x184.jpg` | App icon | Same |
 | `event_cover_800x450.png`, `event_header_1920x622.png` | First news post | |
 
-The 57 pairs of achievement pictures are in [achievements](achievements), named after the API names in
+The 60 pairs of achievement pictures are in [achievements](achievements), named after the API names in
 [steam_setup.md](../steam_setup.md). `_locked` is the grey one for "not earned yet".
 
 Not made: bundle header.

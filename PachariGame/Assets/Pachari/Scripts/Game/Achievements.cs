@@ -58,6 +58,14 @@ namespace Pachari.Game
             s.Quests.Definitions.Any(q => q.ActNumber == act && q.IsActFinal && s.Quests.GetProgress(q.Id)?.claimed == true) ? 1 : 0;
         private static long Clears(GameSession s) => s.Skill == null ? 0 : s.Skill.Dungeons.Count(d => s.Combat.DefeatedCount(d.Id) > 0);
         private static long Worked(GameSession s, string[] skills) => skills.Sum(id => s.Stats.Get(GameStats.ActionsIn(id)));
+        // Checked every second, so a plain loop.
+        private static long FullGrown(GameSession s)
+        {
+            long grown = 0;
+            for (int i = 0; i < CompanionCatalog.All.Count; i++)
+                if (s.Companions.StageOf(CompanionCatalog.All[i].Id) >= CompanionGrowth.Grown) grown++;
+            return grown;
+        }
 
         public static readonly IReadOnlyList<Achievement> All = new List<Achievement>
         {
@@ -102,14 +110,17 @@ namespace Pachari.Game
             new("bounty_30", "Story", "Reliable Hand", "Finish 30 daily bounties.", 30, 10000, s => s.Stats.Get(GameStats.BountiesDone)),
             new("bounty_sweep", "Story", "Clean Sweep", "Finish all three bounties of a day.", 1, 2000, s => s.Stats.Get(GameStats.BountyDays)),
             new("bounty_days_10", "Story", "Regular", "Finish all three bounties on 10 different days.", 10, 25000, s => s.Stats.Get(GameStats.BountyDays)),
+            new("stories", "Story", "Lost Pages", "Find every story page.", 25, 50000, s => s.Stories?.FoundCount ?? 0, _ => Stories.PageCount),
 
             new("gold_10k", "Wealth", "Pocket Money", "Earn 10,000 gold.", 10000, 500, s => s.Stats.Get(GameStats.GoldEarned)),
             new("gold_1m", "Wealth", "Fortune", "Earn 1,000,000 gold.", 1000000, 10000, s => s.Stats.Get(GameStats.GoldEarned)),
             new("gold_100m", "Wealth", "Dragon's Hoard", "Earn 100,000,000 gold.", 100000000, 100000, s => s.Stats.Get(GameStats.GoldEarned)),
+            new("map_1", "Wealth", "X Marks the Spot", "Dig up a treasure.", 1, 5000, s => s.Stats.Get(GameStats.Treasures)),
 
             new("pet_1", "Companions", "A Friend for the Road", "Find a companion.", 1, 2000, s => s.Companions.FoundCount),
             new("pet_5", "Companions", "Small Menagerie", "Find 5 companions.", 5, 10000, s => s.Companions.FoundCount),
             new("pet_all", "Companions", "The Whole Pack", "Find every companion.", 15, 100000, s => s.Companions.FoundCount),
+            new("pet_grown", "Companions", "All Grown Up", "Raise a companion until it is full grown.", 1, 25000, s => FullGrown(s)),
 
             new("town_1", "Together", "First Wall Up", "Raise your first building in town.", 1, 1000, s => TownRaised(s)),
             new("town_10", "Together", "Builders", "Raise your town by 10 levels.", 10, 10000, s => TownRaised(s)),

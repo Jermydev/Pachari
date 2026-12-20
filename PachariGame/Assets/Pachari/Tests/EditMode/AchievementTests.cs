@@ -145,5 +145,45 @@ namespace Pachari.Tests
             foreach (string id in new[] { "raid_1", "raid_joined", "trade_1", "camp_10h" })
                 Assert.IsTrue(session.Achievements.IsEarned(id), id);
         }
+
+        [Test]
+        public void TheLateGameHasItsOwnThree()
+        {
+            var session = New();
+            session.Achievements.Check();
+            var pages = Stories.All.SelectMany(s => s.Pages).ToList();
+            Assert.AreEqual(pages.Count, AchievementCatalog.Find("stories").GoalFor(session), "all pages, however many there are");
+            foreach (var page in pages.Skip(1)) session.Stories.Find(page);
+            session.Achievements.Check();
+            Assert.IsFalse(session.Achievements.IsEarned("stories"), "one page is still missing");
+            session.Stories.Find(pages[0]);
+            for (int i = 0; i < TreasureMaps.PiecesPerMap; i++) session.Maps.AddPiece();
+            Assert.IsFalse(session.Achievements.IsEarned("map_1"));
+            Assert.AreEqual(DigResult.Found, session.Maps.Dig(session.Maps.Place.Id));
+            session.Achievements.Check();
+            Assert.IsTrue(session.Achievements.IsEarned("stories"));
+            Assert.IsTrue(session.Achievements.IsEarned("map_1"));
+            Assert.IsFalse(session.Achievements.IsEarned("pet_grown"));
+        }
+
+        [Test]
+        public void ACompanionCountsOnceItIsFullGrown()
+        {
+            GameSession With(double hours)
+            {
+                var data = new SaveData { profileName = "Friend", companionsFound = new System.Collections.Generic.List<string> { "pet.mining" }, companionActive = "pet.mining" };
+                data.companionGrowth.Add(new ItemCountEntry { id = "pet.mining", count = (long)(hours * 3600) });
+                return GameSession.FromSave(0, data, database);
+            }
+            var young = With(CompanionGrowth.GrownHours - 1);
+            young.Achievements.Check();
+            Assert.IsFalse(young.Achievements.IsEarned("pet_grown"));
+            young.Companions.Grow(3600);
+            young.Achievements.Check();
+            Assert.IsTrue(young.Achievements.IsEarned("pet_grown"), "earned while playing");
+            var old = With(CompanionGrowth.GrownHours);
+            old.Achievements.Check();
+            Assert.IsTrue(old.Achievements.IsEarned("pet_grown"), "and given to a profile that already has one");
+        }
     }
 }

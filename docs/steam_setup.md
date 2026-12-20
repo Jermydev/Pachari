@@ -75,12 +75,15 @@ already has.
 | `ACH_BOUNTY_30` | Reliable Hand | Finish 30 daily bounties. | No |
 | `ACH_BOUNTY_SWEEP` | Clean Sweep | Finish all three bounties of a day. | No |
 | `ACH_BOUNTY_DAYS_10` | Regular | Finish all three bounties on 10 different days. | No |
+| `ACH_STORIES` | Lost Pages | Find every story page. | No |
 | `ACH_GOLD_10K` | Pocket Money | Earn 10,000 gold. | No |
 | `ACH_GOLD_1M` | Fortune | Earn 1,000,000 gold. | No |
 | `ACH_GOLD_100M` | Dragon's Hoard | Earn 100,000,000 gold. | No |
+| `ACH_MAP_1` | X Marks the Spot | Dig up a treasure. | No |
 | `ACH_PET_1` | A Friend for the Road | Find a companion. | No |
 | `ACH_PET_5` | Small Menagerie | Find 5 companions. | No |
 | `ACH_PET_ALL` | The Whole Pack | Find every companion. | No |
+| `ACH_PET_GROWN` | All Grown Up | Raise a companion until it is full grown. | No |
 | `ACH_TOWN_1` | First Wall Up | Raise your first building in town. | No |
 | `ACH_TOWN_10` | Builders | Raise your town by 10 levels. | No |
 | `ACH_TOWN_ALL` | Town Reborn | Raise every building to its top level. | No |

@@ -77,7 +77,7 @@ For the press kit and posts; the store page itself has ticks for most of it.
 - 18 special attacks, 6 for each fighting style; you bring 2
 - A town with 10 buildings of 5 levels
 - 26 quests in 4 acts, and small jobs every day
-- 15 pets, 57 achievements
+- 15 pets, 60 achievements
 - 30 hats, capes and dyes for gold earned in the game
 - 11 songs, with a player to pick the ones you like
 - Text and button size, screen effects and fight effects can be changed
@@ -180,6 +180,6 @@ Live-generated AI: **No.**
 | More than 300 special pieces | 323 items marked uncommon, rare or legendary in `Data` |
 | 15 pets | `Scripts/Game/Companions.cs` |
 | 26 quests, 4 acts | `Scripts/Game/QuestJournal.cs` (20) and `Act4Quests.cs` (6) |
-| 57 achievements | the list in [steam_setup.md](../steam_setup.md) |
+| 60 achievements | the list in [steam_setup.md](../steam_setup.md) |
 | 30 looks | `Scripts/Game/Wardrobe.cs`, without the two from contracts |
 | 11 songs | `Scripts/Audio/SongBook.cs` |

@@ -178,5 +178,5 @@ Art/Store/key_wide.png, key_tall.png and hero_wide.png, made from text descripti
 - Journal (5), Assets/Pachari/Resources/Pachari/Journal: journal, map_piece, story_page, secret_recipe, treasure
 - Assets/Pachari/Art/Icons (12): item_weavers_honey_cakes, item_night_watch_pie, item_stargazer_tea, item_everbloom_tonic, item_ashkeepers_tongs, item_drowned_bell, item_wayfarers_stick, item_hollow_hart_flute, item_old_road_boots, item_ash_drake_gloves, item_lantern_shawl, item_eclipse_coat
 
-## Steam achievement pictures (57), 20 December 2026
+## Steam achievement pictures (60), 20 December 2026
 docs/steam_store/achievements: one picture for each achievement, made from text descriptions with the game's own pictures as examples. The grey `_locked` versions are made from these by a script. Not used inside the game.
