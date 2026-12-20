@@ -2,14 +2,15 @@
 
 /* ===== The journal window ===== */
 .quest-tab--waiting { color: rgb(255, 214, 92); border-color: rgb(255, 208, 96); }
-.journal { flex-shrink: 1; }
+/* One height for all three tabs, so the tabs stay under the mouse. */
+.journal { height: 540px; flex-shrink: 1; }
 .journal__title { margin: 0 0 8px 0; padding: 0; font-size: 24px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
 .journal__text { margin: 6px 0; padding: 0; font-size: 17px; white-space: normal; color: rgb(232, 228, 216); }
 .journal__small { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(203, 187, 158); }
 
 /* ===== Treasure map ===== */
-.treasure { flex-direction: row; align-items: flex-start; min-height: 400px; padding: 4px; }
-.treasure__map { width: 576px; height: 384px; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; margin-right: 22px; padding: 0; border-width: 3px; border-radius: 4px; border-color: rgb(122, 92, 58); background-color: rgb(26, 16, 10); overflow: hidden; }
+.treasure { flex-direction: row; align-items: flex-start; padding: 4px; }
+.treasure__map { width: 640px; height: 427px; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; margin-right: 22px; padding: 0; border-width: 3px; border-radius: 4px; border-color: rgb(122, 92, 58); background-color: rgb(26, 16, 10); overflow: hidden; }
 .treasure__quarter { width: 50%; height: 50%; align-items: center; justify-content: center; }
 .treasure__quarter--missing { border-width: 1px; border-color: rgb(74, 50, 32); }
 .treasure__drawing { width: 100%; height: 100%; }
@@ -33,7 +34,7 @@
 .pet-growth__text { margin: 3px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(203, 187, 158); }
 
 /* ===== Story pages ===== */
-.stories { flex-direction: row; align-items: stretch; height: 560px; flex-shrink: 1; padding: 4px; }
+.stories { flex-direction: row; align-items: stretch; flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 4px; }
 .stories__list { width: 270px; flex-shrink: 0; margin-right: 14px; }
 .stories__story { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 62px; margin: 0 0 6px 0; padding: 8px 12px; }
 .stories__story--shown { border-color: rgb(255, 208, 96); background-color: rgb(88, 55, 39); }
@@ -54,7 +55,7 @@
 .stories__recipe { margin: 6px 0 0 0; padding: 0; -unity-text-align: upper-left; font-size: 15px; -unity-font-style: bold; white-space: normal; color: rgb(122, 60, 20); }
 
 /* ===== Secret recipes ===== */
-.secrets { height: 500px; flex-shrink: 1; }
+.secrets { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .secrets__grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 4px; }
 .secrets__card { width: 49.2%; min-height: 78px; margin: 0 0 8px 0; padding: 7px 12px; flex-direction: row; align-items: center; }
 .secrets__card--hidden { opacity: 0.8; }

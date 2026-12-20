@@ -34,6 +34,7 @@ namespace Pachari.UI
         private void BindJournal(GameSession session)
         {
             journalSession = session;
+            (journalTab, storyShown, storyScroll) = (JournalTab.Map, Stories.All[0].Id, Vector2.zero);
             journalFind = null;
             journalNote = "";
             session.Maps.PieceFound += OnMapPiece;

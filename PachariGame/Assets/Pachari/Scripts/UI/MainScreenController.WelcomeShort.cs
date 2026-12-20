@@ -10,7 +10,7 @@ namespace Pachari.UI
     /// <summary>The top of the welcome back window: best finds, levels and gold. The full lists sit behind one button, and a second button goes on with what you did.</summary>
     public partial class MainScreenController
     {
-        private ScrollView welcomeRest;
+        private VisualElement welcomeRest;
         private Button welcomeMore, welcomeGoOn;
 
         /// <summary>Adds the short part and gives back the box the long lists go in.</summary>
@@ -24,7 +24,7 @@ namespace Pachari.UI
                 finds.AddToClassList("welcome-finds");
                 details.Add(finds);
                 foreach (string id in report.PetsFound)
-                    if (CompanionCatalog.Find(id) is { } pet) finds.Add(WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true));
+                    if (CompanionCatalog.Find(id) is { } pet) finds.Add(WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true, CompanionArt.Icon(pet)));
                 foreach (var find in summary.Finds)
                 {
                     var card = WelcomeFind(find.Item, find.Item.DisplayName, find.Golden ? $"{find.Item.Rarity}  +{find.Count:N0}" : $"+{find.Count:N0}", find.Golden);
@@ -55,7 +55,7 @@ namespace Pachari.UI
             welcomeMore.AddToClassList("button");
             welcomeMore.AddToClassList("welcome-more");
             details.Add(welcomeMore);
-            welcomeRest = new ScrollView(ScrollViewMode.Vertical) { name = "welcome-rest" };
+            welcomeRest = new VisualElement { name = "welcome-rest" };
             welcomeRest.AddToClassList("welcome-rest");
             details.Add(welcomeRest);
             ShowWelcomeRest(false);
@@ -66,16 +66,21 @@ namespace Pachari.UI
         {
             welcomeRest.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             welcomeMore.text = shown ? "Show less" : "Show everything";
+            if (!shown) return;
+            // The lists open below the button, maybe out of view: bring the button up to the top.
+            var (list, button) = (welcomeMore.GetFirstAncestorOfType<ScrollView>(), welcomeMore);
+            list?.schedule.Execute(() => list.scrollOffset = new Vector2(0, button.layout.y - 6)).StartingIn(40);
         }
 
-        private VisualElement WelcomeFind(ItemDefinition item, string name, string count, bool golden)
+        private VisualElement WelcomeFind(ItemDefinition item, string name, string count, bool golden, Texture2D picture = null)
         {
             var card = new VisualElement();
             card.AddToClassList("welcome-find");
             card.EnableInClassList("welcome-find--gold", golden);
             var icon = new VisualElement { pickingMode = PickingMode.Ignore };
             icon.AddToClassList("welcome-find__icon");
-            if (item?.Icon != null) icon.style.backgroundImage = new StyleBackground(item.Icon);
+            picture ??= item?.Icon;
+            if (picture != null) icon.style.backgroundImage = new StyleBackground(picture);
             else icon.style.display = DisplayStyle.None;
             card.Add(icon);
             var words = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -101,7 +106,7 @@ namespace Pachari.UI
         // Called when the lists are filled: nothing to unfold means no button, and the second button gets its name.
         private void FinishWelcome(OfflineReport report)
         {
-            welcomeMore.style.display = welcomeRest.contentContainer.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            welcomeMore.style.display = welcomeRest.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             var close = welcomeModal.Q<Button>("welcome-close");
             if (welcomeGoOn == null)
             {

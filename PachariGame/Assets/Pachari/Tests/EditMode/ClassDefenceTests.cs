@@ -188,7 +188,8 @@ namespace Pachari.Tests
             double expected = combatLive.EstimatedDamagePerFight, expectedKills = combatLive.EstimatedKillsPerHour;
             var played = Live(combatLive, 4, seconds => { for (double t = 0; t < seconds; t += .25) { combatLive.Tick(.25f); if ((int)(t * 4) % 400 == 0) Keep(live); } });
             var gone = Start(out var combatAway);
-            var away = Live(combatAway, 4, seconds => { for (double t = 0; t < seconds; t += 600) { combatAway.SimulateAway(600); Keep(gone); } });
+            // As short as that: in ten minutes a level 30 fighter gains a level, and wins faster than the one whose level stands still.
+            var away = Live(combatAway, 4, seconds => { for (double t = 0; t < seconds; t += 60) { combatAway.SimulateAway(60); Keep(gone); } });
             string said = $"{style} {level}: estimate {expected:0.0} and {expectedKills:0}, live {played.perFight:0.0} and {played.perHour:0}, away {away.perFight:0.0} and {away.perHour:0}";
             double close = Math.Max(2.5, expected * .08); // a little luck stays in four hours of hits
             Assert.That(played.perFight, Is.EqualTo(expected).Within(close), said);

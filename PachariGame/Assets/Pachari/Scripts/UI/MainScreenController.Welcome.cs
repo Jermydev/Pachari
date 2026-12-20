@@ -29,7 +29,7 @@ namespace Pachari.UI
             var details = welcomeBody.parent.Q("welcome-details");
             if (details == null)
             {
-                details = new VisualElement { name = "welcome-details" };
+                details = new ScrollView(ScrollViewMode.Vertical) { name = "welcome-details" }; // news, finds and lists can be taller than the screen
                 details.AddToClassList("welcome__details");
                 welcomeBody.parent.Insert(welcomeBody.parent.IndexOf(welcomeBody) + 1, details);
                 // Away / active sit above the stop line.

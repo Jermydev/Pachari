@@ -14,7 +14,7 @@ namespace Pachari.Game
         public GearPerk Perk { get; }
         public int Amount { get; }
         internal MasteryOption(string name, GearPerk perk, int amount) { Name = name; Perk = perk; Amount = amount; }
-        public string Text(string skillId) => Perk == GearPerk.Gold ? $"What you get also pays {Amount}% of its worth in gold" : GearPerks.Sentence(Perk, Amount, skillId);
+        public string Text(string skillId) => Perk == GearPerk.Gold ? $"Also pays gold: {Amount}% of what your items are worth" : GearPerks.Sentence(Perk, Amount, skillId);
     }
 
     /// <summary>The choice that comes with one step of a skill's Mastery.</summary>

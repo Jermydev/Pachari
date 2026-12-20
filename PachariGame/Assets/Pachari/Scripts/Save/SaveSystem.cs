@@ -234,7 +234,7 @@ namespace Pachari.Save
             seen[slot] = LookOf(PathFor(slot));
             Save(slot, keep);
             // Three saves at once: this PC's own was neither of the two on show, so it is asked about next.
-            if (copy != null && !Includes(keep, copy)) WriteWhole(FoundPathFor(slot), JsonUtility.ToJson(copy, true), null, false);
+            if (copy != null && !Includes(keep, copy) && (drop == null || !Includes(drop, copy))) WriteWhole(FoundPathFor(slot), JsonUtility.ToJson(copy, true), null, false);
         }
 
         /// <summary>Whether a save was last written by this PC.</summary>
