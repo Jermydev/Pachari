@@ -43,3 +43,36 @@
 .enemy-card__matchup--good { color: rgb(158, 222, 136); }
 .enemy-card__matchup--bad { color: rgb(255, 160, 120); }
 .enemy-card__gate { color: rgb(255, 160, 120); }
+
+/* ===== Bank space: four steps on a skill's tab, and the page with all skills ===== */
+.shop-part--space { border-color: rgba(214, 170, 96, 0.8); }
+.space-cards { flex-direction: row; justify-content: space-between; margin-bottom: 4px; }
+.space-card { width: 24.4%; min-height: 104px; padding: 8px 10px; align-items: center; border-width: 1px; border-radius: 4px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.8); }
+.space-card--owned { border-color: rgb(104, 140, 84); }
+.space-card__name { font-size: 17px; color: rgb(250, 236, 206); -unity-font-style: bold; }
+.space-card__effect { font-size: 15px; color: rgb(178, 208, 168); margin-bottom: 4px; }
+.space-state { flex-direction: row; align-items: center; justify-content: center; min-height: 34px; }
+.space-state .upgrade-tick { margin-right: 10px; }
+.space-state__owned { font-size: 15px; color: rgb(150, 214, 140); }
+.space-state__why { font-size: 15px; color: rgb(226, 178, 140); white-space: normal; -unity-text-align: middle-center; }
+.space-state__buy { margin: 0; padding: 5px 14px; }
+.space-state .goal-pin { margin: 0 0 0 8px; }
+.space-top { flex-shrink: 0; padding: 5px 16px; margin-bottom: 6px; border-width: 1px; border-radius: 4px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.86); }
+.space-top__line { flex-direction: row; justify-content: space-between; align-items: center; }
+.space-top__now { font-size: 20px; color: rgb(250, 236, 206); -unity-font-style: bold; }
+.space-top__most { font-size: 16px; color: rgb(240, 214, 156); }
+.space-bar { flex-grow: 1; margin: 0 24px; height: 14px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgb(16, 8, 5); }
+.space-bar__fill { height: 100%; border-radius: 2px; background-color: rgb(222, 168, 74); }
+.space-bar__fill--full { background-color: rgb(224, 104, 72); }
+.space-table { flex-shrink: 0; border-width: 1px; border-radius: 4px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.86); }
+.space-row { flex-direction: row; align-items: center; min-height: 34px; border-bottom-width: 1px; border-bottom-color: rgba(116, 76, 36, 0.5); }
+.space-row .space-state { min-height: 30px; }
+.space-row .space-state__buy { min-height: 30px; padding: 2px 14px; }
+.space-row--head { min-height: 44px; background-color: rgba(70, 52, 34, 0.7); }
+.space-row__skill { width: 290px; flex-shrink: 0; flex-direction: row; align-items: center; padding-left: 14px; }
+.space-row__icon { width: 30px; height: 30px; margin-right: 10px; }
+.space-row__name { flex-grow: 1; font-size: 17px; color: rgb(250, 236, 206); -unity-font-style: bold; }
+.space-row__level { font-size: 15px; color: rgb(204, 190, 160); margin-right: 16px; }
+.space-row__cell { flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center; }
+.space-row__heading { font-size: 16px; color: rgb(246, 228, 184); -unity-font-style: bold; }
+.space-row__price { font-size: 14px; color: rgb(178, 208, 168); }

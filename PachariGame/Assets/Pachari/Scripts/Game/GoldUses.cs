@@ -125,15 +125,15 @@ namespace Pachari.Game
         {
             var uses = new List<GoldUse>();
             if (session == null || database == null) return uses;
-            var open = ToolUpgrades.All(database).Where(u => Waits(session, u)).ToList();
+            // Space comes first once the bank is nearly full, and is not mentioned before.
+            if (BankSpace.IsNearlyFull(session.Inventory) && BankSpace.CheapestFor(session, database) is { } space)
+                uses.Add(new GoldUse { Title = space.FullName, Detail = $"{space.EffectSummary}. {session.Inventory.UsedSlots:N0} of {session.Inventory.Capacity:N0} slots are in use.", Button = $"Buy · {space.GoldCost:N0} gold", Buy = space });
+            var open = ToolUpgrades.All(database).Where(u => !u.IsBankSpace && Waits(session, u)).ToList();
             // The dearest one that can be paid is the one the player has been saving for.
             if (open.Where(u => CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } ready)
                 uses.Add(new GoldUse { Title = ready.DisplayName, Detail = $"{ready.EffectSummary}.", Button = $"Buy · {ready.GoldCost:N0} gold", Buy = ready });
             if (Nearest(session, database, open) is { } material) uses.Add(material);
             if (Building(session, database) is { } building) uses.Add(building);
-            if (session.Inventory.UsedSlots >= session.Inventory.Capacity * .85 && session.ExtraBankSlots < BankSpace.MostExtra && session.Gold >= session.BankSlotPrice(1))
-                uses.Add(new GoldUse { Title = "More bank space", Detail = $"{session.Inventory.UsedSlots} of {session.Inventory.Capacity} slots are in use. The next one costs {session.BankSlotPrice(1):N0} gold.", Button = "Show me",
-                    Link = new SearchEntry { Group = SearchGroup.Shop, Extra = "bankspace", Name = "" } });
             if (Wardrobe.Items.Where(l => !session.Wardrobe.Owns(l.Id) && l.GoldCost * 4 <= session.Gold).OrderByDescending(l => l.GoldCost).FirstOrDefault() is { } look)
                 uses.Add(new GoldUse { Title = look.Name, Detail = $"A new look for {look.GoldCost:N0} gold. It changes nothing but how you look.", Button = "Show me",
                     Link = new SearchEntry { Group = SearchGroup.Shop, Extra = "outfit", Id = look.Id, Name = look.Name } });

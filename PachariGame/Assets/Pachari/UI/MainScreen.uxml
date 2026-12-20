@@ -227,7 +227,7 @@
                     <ui:VisualElement class="bank__header">
                         <ui:Label text="Bank" class="detail__name" />
                         <ui:VisualElement class="bank__stats">
-                            <ui:Label name="bank-slots" text="0 / 60 slots" class="bank__stat" />
+                            <ui:Label name="bank-slots" text="0 / 120 slots" class="bank__stat" />
                             <ui:Label name="bank-value" text="Value 0 gold" class="bank__stat" />
                         </ui:VisualElement>
                     </ui:VisualElement>

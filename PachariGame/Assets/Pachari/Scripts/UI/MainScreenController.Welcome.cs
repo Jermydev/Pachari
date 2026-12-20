@@ -47,10 +47,10 @@ namespace Pachari.UI
             active.AddToClassList("welcome__stat--last");
             if (worked) timesRow.Add(active); // "Active: nothing" is no news
 
-            // Gear an update changed must not go unnoticed, so it comes first.
+            // What an update changed must not go unnoticed, so it comes first.
             if (session.LoadNotes.Count > 0)
             {
-                details.Add(WelcomeLine("YOUR GEAR", "welcome__heading"));
+                details.Add(WelcomeLine("NEW SINCE LAST TIME", "welcome__heading"));
                 foreach (string note in session.LoadNotes) details.Add(WelcomeLine(note, "welcome__note"));
             }
             details = AddWelcomeSummary(details, report);

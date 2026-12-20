@@ -27,8 +27,8 @@ namespace Pachari.Game
         PotionLimit,
         /// <summary>Chance that drinking a potion does not use it up.</summary>
         PotionSave,
-        /// <summary>Bank slots cost less.</summary>
-        BankPrice,
+        /// <summary>More bank slots: a number, not percent (see BankSpace).</summary>
+        BankSlots,
         MealLength, PetLuck,
     }
 
@@ -167,7 +167,6 @@ namespace Pachari.Game
         {
             ("gather", "Camp Wagon", UpgradeKind.Speed, new[] { (100, 15_000L, 1), (500, 1_500_000L, 1), (1100, 20_000_000L, 1) }),
             ("craft", "Shared Workbench", UpgradeKind.Speed, new[] { (120, 20_000L, 1), (550, 2_000_000L, 1), (1150, 25_000_000L, 1) }),
-            ("bank", "Bank Clerk", UpgradeKind.BankPrice, new[] { (50, 2_000L, 10), (300, 200_000L, 10), (800, 5_000_000L, 10) }),
             ("meals", "Bigger Plates", UpgradeKind.MealLength, new[] { (200, 60_000L, 10), (700, 4_000_000L, 10) }),
             ("pets", "Friendly Whistle", UpgradeKind.PetLuck, new[] { (250, 120_000L, 15), (900, 10_000_000L, 15) }),
             ("gold", "Golden Road", UpgradeKind.EnemyGold, new[] { (1000, 15_000_000L, 2), (1400, 50_000_000L, 3) }),
@@ -187,6 +186,7 @@ namespace Pachari.Game
                         mine.Add(new ToolUpgrade($"up.{skill.Id}.{line.Key}.{i + 1}", skill.Id, skill.DisplayName, i + 1, NameOf(line.Name, i + 1),
                             step.Level, step.Gold > 0 ? DearPrice(skill, step.Gold) : PriceFor(skill.Id, step.Level), null, (line.Kind, step.Amount)) { IsDear = step.Gold > 0 });
                     }
+                mine.AddRange(BankSpace.StepsOf(skill));
                 all.AddRange(mine.OrderBy(u => u.RequiredLevel));
             }
             var shared = new List<ToolUpgrade>();
@@ -221,7 +221,7 @@ namespace Pachari.Game
             UpgradeKind.EnemyLoot => $"{amount}% chance of one more of each drop",
             UpgradeKind.PotionLimit => $"potions can be drunk at {amount}% more health",
             UpgradeKind.PotionSave => $"{amount}% chance that a potion is not used up",
-            UpgradeKind.BankPrice => $"bank slots cost {amount}% less",
+            UpgradeKind.BankSlots => $"+{amount} bank slots",
             UpgradeKind.MealLength => $"meals last {amount}% longer",
             UpgradeKind.PetLuck => $"companions turn up {amount}% more often",
             _ => "",

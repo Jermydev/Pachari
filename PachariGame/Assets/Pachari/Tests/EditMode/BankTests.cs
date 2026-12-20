@@ -51,7 +51,7 @@ namespace Pachari.Tests
             Assert.AreEqual(2, bank.UsedSlots);
             Assert.AreEqual(1_000_005, bank.Count("stone"));
 
-            Assert.AreEqual(60, new Inventory().Capacity);
+            Assert.AreEqual(120, new Inventory().Capacity);
         }
 
         [Test]

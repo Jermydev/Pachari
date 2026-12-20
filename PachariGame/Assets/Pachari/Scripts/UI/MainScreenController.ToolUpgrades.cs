@@ -17,7 +17,8 @@ namespace Pachari.UI
         /// <summary>The "UPGRADES" part of a tab: the skill's upgrades in order of level, the next one standing out.</summary>
         private void AddToolUpgradeRows(ShopTab tab)
         {
-            var upgrades = tab.Upgrades;
+            var upgrades = tab.Upgrades.Where(u => !u.IsBankSpace).ToList(); // those have a part of their own
+            if (upgrades.Count == 0) return;
             bool everything = tab.Kind == ShopTabKind.Everything;
             int level = currentSession.UpgradeLevel(upgrades[0]);
             var part = Div("shop-part", "shop-part--upgrades");
@@ -148,9 +149,11 @@ namespace Pachari.UI
         private void BuyToolUpgrade(ToolUpgrade upgrade)
         {
             if (upgrade == null || currentSession == null) return;
-            if (currentSession.MissingFor(upgrade).Count == 0 && AsksBigBuy(upgrade.Id, upgrade.DisplayName, upgrade.GoldCost)) return;
+            if (currentSession.MissingFor(upgrade).Count == 0 && AsksBigBuy(upgrade.Id, upgrade.FullName, upgrade.GoldCost)) return;
             bool bought = currentSession.BuyToolUpgrade(upgrade.Id);
-            shopStatus.text = bought ? $"Bought {upgrade.DisplayName}: {upgrade.EffectSummary}." : "Cannot buy that upgrade yet: see what it is missing.";
+            if (bought && upgrade.IsBankSpace) { RefreshBankRow(); RefreshBankMoreButton(); }
+            shopStatus.text = bought && upgrade.IsBankSpace ? $"Bought. Your bank has {inventory.Capacity:N0} slots now."
+                : bought ? $"Bought {upgrade.DisplayName}: {upgrade.EffectSummary}." : "Cannot buy that upgrade yet: see what it is missing.";
             RefreshShopView();
         }
     }

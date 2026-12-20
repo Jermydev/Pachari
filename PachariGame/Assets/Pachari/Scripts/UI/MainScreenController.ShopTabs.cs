@@ -57,8 +57,10 @@ namespace Pachari.UI
 
         private Button ShopTabButton(ShopTab tab)
         {
-            int bought = tab.Upgrades.Count(u => currentSession.Tools.Owns(u.Id));
-            bool canBuy = tab.Kind != ShopTabKind.Potions && (tab.Upgrades.Any(u => currentSession.MissingFor(u).Count == 0)
+            // The bank space page shows the steps that stand on the skills' tabs.
+            var upgrades = tab.Kind == ShopTabKind.BankSpace ? ToolUpgrades.All(database).Where(u => u.IsBankSpace).ToList() : tab.Upgrades;
+            int bought = upgrades.Count(u => currentSession.Tools.Owns(u.Id));
+            bool canBuy = tab.Kind != ShopTabKind.Potions && (upgrades.Any(u => currentSession.MissingFor(u).Count == 0)
                 || tab.Gear.Any(o => OfferState(o) == 'y' && !IsTooEarly(o)));
             var button = new Button(() => { shopSelectedCategory = tab.Key; (shopList as ScrollView).scrollOffset = Vector2.zero; RefreshShopView(); }) { name = "shop-tab-" + tab.Key, tooltip = canBuy ? $"{tab.Name}: you can buy something here" : tab.Name };
             button.AddToClassList("upgrade-group");
@@ -76,7 +78,7 @@ namespace Pachari.UI
             var name = new Label(tab.Name) { pickingMode = PickingMode.Ignore };
             name.AddToClassList("upgrade-group__name");
             text.Add(name);
-            string note = canBuy ? "You can buy" : tab.Upgrades.Count > 0 ? $"{bought} of {tab.Upgrades.Count} bought" : "";
+            string note = canBuy ? "You can buy" : upgrades.Count > 0 ? $"{bought} of {upgrades.Count} bought" : "";
             if (note.Length > 0)
             {
                 var count = new Label(note) { pickingMode = PickingMode.Ignore };
@@ -94,6 +96,7 @@ namespace Pachari.UI
             bool gearLater = tab.Gear.Count > 0 && tab.Gear.All(IsTooEarly);
             if (!gearLater) AddShopPart("GEAR", tab.Gear.Select(OfferCard), true);
             AddShopPart("SEEDS", tab.Seeds.Select(OfferCard), true);
+            AddBankSpacePart(tab);
             if (tab.Upgrades.Count > 0) AddToolUpgradeRows(tab);
             if (gearLater) AddShopPart("GEAR FOR LATER", tab.Gear.Select(OfferCard), true);
         }

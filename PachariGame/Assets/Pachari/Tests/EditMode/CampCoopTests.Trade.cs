@@ -483,7 +483,7 @@ namespace Pachari.Tests
             var net = new Net();
             Trader a = JoinTrader(net, 1), b = JoinTrader(net, 2);
             var db = Database();
-            foreach (var item in db.AllItems.Where(i => !i.IsEquipment && i.Id != Bar && i.Id != Coal && i.Id != Perch).Take(60 - b.Session.Inventory.UsedSlots))
+            foreach (var item in db.AllItems.Where(i => !i.IsEquipment && i.Id != Bar && i.Id != Coal && i.Id != Perch && b.Session.Inventory.Count(i.Id) == 0).Take(b.Session.Inventory.Capacity - b.Session.Inventory.UsedSlots))
                 b.Session.Inventory.AddSilently(item.Id, 1);
             Assert.IsTrue(b.Session.Inventory.IsFull);
             a.Session.Inventory.AddSilently(Perch, 20);

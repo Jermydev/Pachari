@@ -47,6 +47,9 @@ namespace Pachari.Game
                     Add("skillgear", $"Wear the {better.DisplayName}", $"It is in your bank and helps you in {skill.DisplayName}.", PageLink("equipment." + skill.Id, better.DisplayName));
                     break;
                 }
+            if (session.Inventory.UsedSlots < session.Inventory.Capacity && BankSpace.IsNearlyFull(session.Inventory) && BankSpace.CheapestFor(session, database) is { } space)
+                Add("bankspace", "Make your bank bigger", $"{session.Inventory.UsedSlots:N0} of {session.Inventory.Capacity:N0} slots are in use. {space.FullName} gives {BankSpace.SlotsPerStep} more for {space.GoldCost:N0} gold.",
+                    new SearchEntry { Group = SearchGroup.Shop, Extra = ShopTabs.BankSpaceKey, Name = "" });
             if (session.Quests.GetActiveOrAvailable().FirstOrDefault(q => session.Quests.GetProgress(q.Id) == null && session.Quests.IsUnlocked(q)) is { } open)
                 Add("accept", "Take a new quest", $"\"{open.Title}\" is waiting on the Quest Board.", QuestLink(open));
 
@@ -60,7 +63,7 @@ namespace Pachari.Game
                     Add("quest", $"Quest: {quest.Title}", $"{progress.progress:N0} of {quest.Goal:N0} done. {where.text}", where.link);
                     break;
                 }
-            if (ToolUpgrades.All(database).Where(u => GoldUses.CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } upgrade)
+            if (ToolUpgrades.All(database).Where(u => !u.IsBankSpace && GoldUses.CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } upgrade)
                 Add("upgrade", $"Buy {upgrade.DisplayName}", $"{upgrade.EffectSummary}. You can pay for it now.",
                     new SearchEntry { Group = SearchGroup.Shop, Id = upgrade.Id, Extra = "upgrade", Name = upgrade.DisplayName });
             if (fighting is { Step: GearStep.Make or GearStep.Materials })

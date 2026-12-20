@@ -175,7 +175,13 @@ namespace Pachari.Game
             session.Statistics.Restore(data.statistics);
             session.RestoreFoodBuff(data);
             session.Wardrobe.Restore(data.ownedLooks, data.wornOutfit, data.wornDye);
-            session.Inventory.AddSlots(Math.Clamp(data.extraBankSlots, 0, BankSpace.MostExtra));
+            session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess); // before the items: it says how big the bank is
+            session.FitBank();
+            if (BankSpace.OldGoldSpent(data.extraBankSlots, data.toolUpgradeIds) is > 0 and var paidBack)
+            {
+                session.GiveGold(paidBack);
+                session.LoadNotes.Add($"Bank space is new: your bank has {session.Inventory.Capacity} slots now, and gathering and crafting skills give you more in the Shop. Your old slots were paid back: {paidBack:N0} gold.");
+            }
             if (data.skills != null) foreach (var entry in data.skills) session.Skills.SetXp(entry.id, entry.xp);
             if (data.items != null)
             {
@@ -202,7 +208,6 @@ namespace Pachari.Game
                     else session.Trade.GiveBack(entry.id, entry.count); // not a loot item any more: paid out or banked like the rest
                 }
             session.RestoreEarnedSkillMastery(data.permanentSkillUpgradeIds);
-            session.Tools.Restore(data.toolUpgradeIds, database, data.potionLimitLess);
             double awaySeconds = data.lastSavedUtcTicks > 0
                 ? Math.Max(0, (session.TimeMark.Observe(DateTime.UtcNow) - data.LastSavedUtc).TotalSeconds) : 0;
             session.Goals.Restore(data, awaySeconds);
@@ -685,6 +690,7 @@ namespace Pachari.Game
             }
             Gold -= upgrade.GoldCost;
             Tools.Grant(upgrade, skillDatabase);
+            FitBank();
             GoldChanged?.Invoke(Gold);
             Traded?.Invoke();
             return true;
@@ -701,20 +707,8 @@ namespace Pachari.Game
             return true;
         }
 
-        /// <summary>Bank slots bought on top of the ones everyone starts with.</summary>
-        public int ExtraBankSlots => Math.Max(0, Inventory.Capacity - BankSpace.StartSlots);
-
-        /// <summary>What the next bank slots cost now, with the Bank Clerk's discount.</summary>
-        public long BankSlotPrice(int slots) => BankSpace.PriceFor(ExtraBankSlots, slots, Tools.SharedSum(UpgradeKind.BankPrice));
-
-        /// <summary>Buys bank slots. False (nothing changes) without the gold, or when the bank cannot grow by that many.</summary>
-        public bool BuyBankSlots(int slots)
-        {
-            if (slots <= 0 || ExtraBankSlots + slots > BankSpace.MostExtra || !TakeGold(BankSlotPrice(slots))) return false;
-            Inventory.AddSlots(slots);
-            Traded?.Invoke();
-            return true;
-        }
+        // The bank is as big as the bank space steps owned make it.
+        private void FitBank() => Inventory.AddSlots(BankSpace.StartSlots + Tools.BankSlots - Inventory.Capacity);
 
         public bool BuyMerchantOffer(string itemId, int quantity, int goldCost, SkillDatabase database)
         {
@@ -778,7 +772,6 @@ namespace Pachari.Game
             data.permanentSkillUpgradeIds.AddRange(earnedSkillMasteryIds);
             data.toolUpgradeIds.AddRange(Tools.OwnedIds);
             data.potionLimitLess = Tools.PotionLimitLess;
-            data.extraBankSlots = ExtraBankSlots;
             data.ownedLooks.AddRange(Wardrobe.OwnedIds);
             data.wornOutfit = Wardrobe.OutfitId;
             data.wornDye = Wardrobe.DyeId;

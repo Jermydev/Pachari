@@ -11,7 +11,7 @@ namespace Pachari.Items
     [Serializable]
     public class Inventory
     {
-        public const int DefaultCapacity = 60;
+        public const int DefaultCapacity = 120;
 
         private readonly Dictionary<string, long> counts = new();
         private readonly List<string> order = new();

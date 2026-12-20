@@ -9,7 +9,7 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The shop's gold upgrades beyond the tool ranks, and the bank slots sold for gold.</summary>
+    /// <summary>The shop's gold upgrades beyond the tool ranks, without the bank space (see BankSpaceTests).</summary>
     public class EconomyUpgradeTests
     {
         private SkillDatabase database;
@@ -41,7 +41,7 @@ namespace Pachari.Tests
             foreach (var skill in database.Skills)
             {
                 var list = ToolUpgrades.ForSkill(database, skill.Id);
-                Assert.That(list.Count, Is.InRange(12, 18), skill.Id);
+                Assert.That(list.Count(u => !u.IsBankSpace), Is.InRange(12, 18), skill.Id);
                 Assert.AreEqual(1, list[0].RequiredLevel, skill.Id);
                 Assert.That(list[0].GoldCost, Is.InRange(50, 500), $"{skill.Id}: the first gold has a use in the first minutes");
                 CollectionAssert.IsOrdered(list.Select(u => u.RequiredLevel));
@@ -167,8 +167,6 @@ namespace Pachari.Tests
             Assert.AreEqual(gather + 3, session.ExtraActionSpeedBonusPercent("mining"));
             Assert.AreEqual(craft + 3, session.ExtraActionSpeedBonusPercent("smithing"));
             Assert.AreEqual(0, session.ExtraActionSpeedBonusPercent("ranged"));
-            Assert.AreEqual(30, Reload(session).Tools.SharedSum(UpgradeKind.BankPrice));
-            Assert.AreEqual(BankSpace.PriceOfSlot(0) * 70 / 100, session.BankSlotPrice(1));
         }
 
         [Test]
@@ -181,61 +179,12 @@ namespace Pachari.Tests
                     double real = UpgradeBuyer.Gathering(database.Get(id), level).Max(w => w.Gold / w.OwnSeconds) * 3600;
                     Assert.That(SkillUpgradeCatalog.EarningsPerHour(id, level) / real, Is.InRange(.5, 2), $"{id} at level {level}: {real:0} gold an hour");
                 }
-            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear))
+            foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Id.StartsWith("up.") && !u.IsForEverything && !u.IsDear && !u.IsBankSpace))
             {
                 double hours = upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(upgrade.SkillId, upgrade.RequiredLevel);
                 if (upgrade.RequiredLevel >= 80) Assert.That(hours, Is.InRange(14, 21), upgrade.Id);
                 else Assert.That(hours, Is.LessThan(15), upgrade.Id);
             }
-        }
-
-        // ---- Bank space ----
-
-        [Test]
-        public void OnlyABigSumForBankSlotsTakesASecondClickOnTheSameButton()
-        {
-            Assert.IsFalse(BankSpace.AsksFirst(BankSpace.PriceOfSlot(0), "bank", null), "cheap slots take one click");
-            Assert.IsFalse(BankSpace.AsksFirst(99_999, "bank", null));
-            Assert.IsTrue(BankSpace.AsksFirst(100_000, "bank", null));
-            Assert.IsTrue(BankSpace.AsksFirst(4_000_000, "bank", "shop1"), "another button was asked about");
-            Assert.IsFalse(BankSpace.AsksFirst(4_000_000, "bank", "bank"), "the second click");
-        }
-
-        [Test]
-        public void EachBankSlotCostsMoreThanTheLastUpToTwoHundredSlots()
-        {
-            Assert.AreEqual(500, BankSpace.PriceOfSlot(0));
-            Assert.AreEqual(4_000_000, BankSpace.PriceOfSlot(BankSpace.MostExtra - 1));
-            for (int i = 1; i < BankSpace.MostExtra; i++) Assert.Greater(BankSpace.PriceOfSlot(i), BankSpace.PriceOfSlot(i - 1), $"slot {i + 1}");
-            var session = NewSession(499);
-            Assert.IsFalse(session.BuyBankSlots(1));
-            Assert.AreEqual((499L, 60), (session.Gold, session.Inventory.Capacity), "nothing changes without the gold");
-            session.AddTestGold(1_000_000_000);
-            long before = session.Gold, price = session.BankSlotPrice(10);
-            Assert.IsTrue(session.BuyBankSlots(10));
-            Assert.AreEqual((before - price, 70), (session.Gold, session.Inventory.Capacity));
-            Assert.IsTrue(session.BuyBankSlots(130));
-            Assert.AreEqual(200, session.Inventory.Capacity);
-            Assert.IsFalse(session.BuyBankSlots(1), "200 is the most");
-        }
-
-        [Test]
-        public void BoughtSlotsAreKeptAndHoldItemsAndOldSavesHaveSixty()
-        {
-            var session = NewSession(1_000_000);
-            for (int i = 0; !session.Inventory.IsFull; i++) session.Inventory.Set("filler" + i, 1);
-            Assert.IsFalse(session.Inventory.CanAdd("oak_logs"));
-            Assert.IsTrue(session.BuyBankSlots(2));
-            Assert.IsTrue(session.Inventory.Add("oak_logs", 5));
-            Assert.IsFalse(session.Inventory.IsFull);
-            var loaded = Reload(session);
-            Assert.AreEqual(62, loaded.Inventory.Capacity);
-            Assert.AreEqual(61, loaded.Inventory.UsedSlots);
-            var old = session.ToSaveData(DateTime.UtcNow);
-            old.extraBankSlots = 0;
-            Assert.AreEqual(60, GameSession.FromSave(0, old, database).Inventory.Capacity);
-            old.extraBankSlots = 9999; // a damaged save never gives more than the shop sells
-            Assert.AreEqual(200, GameSession.FromSave(0, old, database).Inventory.Capacity);
         }
     }
 }

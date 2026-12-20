@@ -222,7 +222,8 @@ namespace Pachari.Tests
             var session = New();
             string waits = FillAndWait(session);
             session.AddTestGold(100_000);
-            Assert.IsTrue(session.BuyBankSlots(5));
+            session.Skills.SetXp("mining", XpTable.XpForLevel(20));
+            Assert.IsTrue(session.BuyToolUpgrade("up.mining.bank.1"));
             session.TickContent(.02f);
             Assert.AreEqual(7, session.Inventory.Count(waits));
 
@@ -234,7 +235,8 @@ namespace Pachari.Tests
             session.AddTestGold(100_000);
             session.Combat.Tick(.02f);
             Assert.AreEqual(0, session.Inventory.Count(loot.Id));
-            Assert.IsTrue(session.BuyBankSlots(5));
+            session.Skills.SetXp("mining", XpTable.XpForLevel(20));
+            Assert.IsTrue(session.BuyToolUpgrade("up.mining.bank.1"));
             session.Combat.Tick(.02f);
             Assert.AreEqual(3, session.Inventory.Count(loot.Id));
         }

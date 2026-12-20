@@ -10,7 +10,7 @@ namespace Pachari.Tests
     /// <summary>
     /// A player who trains one skill without a break, sells everything it gives, and buys each of that skill's upgrades
     /// the moment the level and the gold are there. Mastery counts too, since it comes with the levels. Gear, meals, town,
-    /// companions and the upgrades that ask for a total level are left out, as are the few monster materials.
+    /// companions, bank space and the upgrades that ask for a total level are left out, as are the few monster materials.
     /// </summary>
     public sealed class UpgradeBuyer
     {
@@ -32,7 +32,7 @@ namespace Pachari.Tests
         {
             this.database = database; this.workAt = workAt; this.paidByOthers = paidByOthers; this.buys = buys;
             skill = database.Get(skillId);
-            left = ToolUpgrades.ForSkill(database, skillId).Where(u => only == null || only(u)).ToList();
+            left = ToolUpgrades.ForSkill(database, skillId).Where(u => !u.IsBankSpace && (only == null || only(u))).ToList();
         }
 
         private int Has(UpgradeKind kind) => have.TryGetValue(kind, out int n) ? n : 0;

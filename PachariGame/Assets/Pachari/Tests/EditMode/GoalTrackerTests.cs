@@ -118,23 +118,14 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MoreBankSpaceIsAGoalThatGetsCheaperWithEverySlotBought()
+        public void BankSpaceIsAGoalThatNamesItsSkillAndTheOldSlotGoalIsDropped()
         {
             var session = New();
-            Assert.IsTrue(session.Pins.Pin(GoalKind.BankSlots, "bank", 5));
-            GoalStatus Status() => session.Pins.StatusOf(session.Pins.Goals[0]);
-            Assert.AreEqual($"Bank space: {BankSpace.StartSlots + 5} slots", Status().Title);
-            Assert.IsFalse(Status().Done);
-            float before = Status().Fraction;
-            session.AddTestGold(session.BankSlotPrice(1));
-            Assert.Greater(Status().Fraction, before);
-            session.AddTestGold(session.BankSlotPrice(5));
-            Assert.IsTrue(session.BuyBankSlots(1));
-            Assert.IsFalse(Status().Done);
-            Assert.IsTrue(session.BuyBankSlots(4));
-            Assert.IsTrue(Status().Done);
-            session.Pins.Pin(GoalKind.BankSlots, "bank", BankSpace.MostExtra + 1);
-            Assert.IsTrue(Status().Gone, "the bank can not grow that far");
+            Assert.IsTrue(session.Pins.Pin(GoalKind.Upgrade, "up.mining.bank.1", 0));
+            Assert.AreEqual("Mining Bank Space I", session.Pins.StatusOf(session.Pins.Goals[0]).Title);
+            session.Pins.Pin(GoalKind.BankSlots, "bank", 5);
+            var loaded = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
+            CollectionAssert.AreEqual(new[] { GoalKind.Upgrade }, loaded.Pins.Goals.Select(g => g.Kind).ToArray());
         }
 
         [Test]

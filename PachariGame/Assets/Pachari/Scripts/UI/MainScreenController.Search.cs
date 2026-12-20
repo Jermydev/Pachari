@@ -219,7 +219,7 @@ namespace Pachari.UI
             shopSelectedCategory = entry.Extra == "upgrade" && ToolUpgrades.Find(database, entry.Id) is { } upgrade ? ShopTabs.KeyFor(upgrade) : entry.Extra;
             if (entry.Extra == "outfit") triedLookId = entry.Id;
             RefreshShopView();
-            PointOut(shopView, entry.Name);
+            PointOut(shopView, entry.Name, ToolUpgrades.Find(database, entry.Id)?.DisplayName);
         }
 
         /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment.</summary>

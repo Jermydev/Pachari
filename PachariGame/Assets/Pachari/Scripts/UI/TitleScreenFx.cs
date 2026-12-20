@@ -34,7 +34,7 @@ namespace Pachari.UI
             "FOUR SEATS. ONE FIRE.",
             "NO DRAGONS WERE HARMED... YET",
             "GRIND NOW, FLEX LATER",
-            "60 BANK SLOTS. USE THEM WISELY.",
+            "1,000 BANK SLOTS. STILL NOT ENOUGH.",
             "LEGENDARY DROPS SOLD SEPARATELY",
             "THE LOGS REMEMBER",
             "SKILL SURGE INCOMING!",

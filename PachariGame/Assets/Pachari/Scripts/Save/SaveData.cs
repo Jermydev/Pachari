@@ -69,7 +69,7 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
         // How far below the potion belt's highest setting the player put it. Missing in older saves: at the highest.
         public int potionLimitLess;
-        // Bank slots bought on top of the 60 everyone has (see BankSpace). Missing in older saves: none.
+        // Read only: bank slots an older version sold one by one. They are paid back on loading and saved as 0 (see BankSpace).
         public int extraBankSlots;
         // Outfits and dyes the player bought, and the ones they have on (see Wardrobe). Missing in older saves: none.
         public System.Collections.Generic.List<string> ownedLooks = new();

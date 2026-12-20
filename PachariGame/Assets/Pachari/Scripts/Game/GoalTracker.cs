@@ -7,7 +7,7 @@ using Pachari.UI;
 
 namespace Pachari.Game
 {
-    public enum GoalKind { Level, Item, Quest, Bounty, Town, Upgrade, Tower, BankSlots } // saved as numbers: new ones go at the end
+    public enum GoalKind { Level, Item, Quest, Bounty, Town, Upgrade, Tower, BankSlots } // saved as numbers: new ones go at the end. BankSlots is from older saves and is dropped
 
     /// <summary>One pinned goal. Target is a level, an amount of an item, or the number of a bounty slot (0 to 2).</summary>
     public sealed class PinnedGoal
@@ -153,7 +153,6 @@ namespace Pachari.Game
                 GoalKind.Town => TownStatus(goal),
                 GoalKind.Upgrade => UpgradeStatus(goal),
                 GoalKind.Tower => TowerStatus(goal),
-                GoalKind.BankSlots => BankSlotsStatus(goal),
                 _ => new GoalStatus { Gone = true },
             };
             if (!status.Done && status.SecondsLeft == null)
@@ -257,7 +256,7 @@ namespace Pachari.Game
             var upgrade = ToolUpgrades.Find(database, goal.Id);
             if (upgrade == null) return new GoalStatus { Gone = true };
             if (session.Tools.Owns(upgrade.Id))
-                return new GoalStatus { Title = upgrade.DisplayName, Detail = "Bought", Fraction = 1, Done = true };
+                return new GoalStatus { Title = upgrade.FullName, Detail = "Bought", Fraction = 1, Done = true };
             // How close the shortest of level, gold and each material is.
             int level = session.UpgradeLevel(upgrade);
             double near = upgrade.GoldCost <= 0 ? 1 : Math.Min(1.0, session.Gold / (double)upgrade.GoldCost);
@@ -267,7 +266,7 @@ namespace Pachari.Game
                 near = Math.Min(near, cost.Count <= 0 ? 1 : Math.Min(1.0, session.Inventory.Count(cost.ItemId) / (double)cost.Count));
             return new GoalStatus
             {
-                Title = upgrade.DisplayName,
+                Title = upgrade.FullName,
                 Detail = (level < upgrade.RequiredLevel ? $"{(upgrade.IsForEverything ? "Total level" : upgrade.SkillName + " level")} {level:N0} / {upgrade.RequiredLevel:N0}, " : "") +
                     (waits ? $"{ToolUpgrades.Find(database, upgrade.PreviousId)?.DisplayName} first, " : "") +
                     $"{Math.Min(session.Gold, upgrade.GoldCost):N0} / {upgrade.GoldCost:N0} gold" + (upgrade.Materials.Count > 0 ? " and materials" : ""),
@@ -292,22 +291,6 @@ namespace Pachari.Game
             return status;
         }
 
-        /// <summary>More bank space. The target is how many slots are bought altogether, so slots bought on the way make it cheaper.</summary>
-        private GoalStatus BankSlotsStatus(PinnedGoal goal)
-        {
-            int more = goal.Target - session.ExtraBankSlots;
-            string title = $"Bank space: {BankSpace.StartSlots + goal.Target} slots";
-            if (goal.Target < 1 || goal.Target > BankSpace.MostExtra) return new GoalStatus { Gone = true };
-            if (more <= 0) return new GoalStatus { Title = title, Detail = "Bought", Fraction = 1, Done = true };
-            long price = session.BankSlotPrice(more);
-            return new GoalStatus
-            {
-                Title = title,
-                Detail = $"{Math.Min(session.Gold, price):N0} / {price:N0} gold",
-                Fraction = price <= 0 ? 1 : (float)Math.Min(1.0, session.Gold / (double)price),
-            };
-        }
-
         /// <summary>The next round amount above what is held (10, 25, 50, 100, 250 ...), for an item goal.</summary>
         public static int NextAmount(long have)
         {
@@ -328,7 +311,7 @@ namespace Pachari.Game
             doneSince.Clear();
             if (data?.pinnedGoals == null) return;
             foreach (string text in data.pinnedGoals)
-                if (PinnedGoal.Load(text) is { } goal && goals.Count < MaxGoals && !goals.Any(g => g.Kind == goal.Kind && g.Id == goal.Id)) goals.Add(goal);
+                if (PinnedGoal.Load(text) is { } goal && goal.Kind != GoalKind.BankSlots && goals.Count < MaxGoals && !goals.Any(g => g.Kind == goal.Kind && g.Id == goal.Id)) goals.Add(goal);
         }
     }
 }

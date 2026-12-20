@@ -33,6 +33,10 @@ namespace Pachari.Game
         /// <summary>One of the steps that cost millions: a price of its own, for players who have everything else.</summary>
         public bool IsDear { get; internal set; }
         public bool IsForEverything => SkillId == SkillUpgradeCatalog.Everything;
+        /// <summary>One of a skill's four steps of bank space (see BankSpace).</summary>
+        public bool IsBankSpace => Effects.Count > 0 && Effects[0].kind == UpgradeKind.BankSlots;
+        /// <summary>The name for places that do not show the skill: every skill sells a "Bank Space I".</summary>
+        public string FullName => IsBankSpace ? $"{SkillName} {DisplayName}" : DisplayName;
         internal bool IsForGathering => Id.StartsWith("up.all.gather.", StringComparison.Ordinal);
 
         public string EffectSummary
@@ -160,6 +164,9 @@ namespace Pachari.Game
         public int Sum(string skillId, UpgradeKind kind) => sums.TryGetValue((skillId ?? "", kind), out int sum) ? sum : 0;
         /// <summary>The sum of an effect that helps everything.</summary>
         public int SharedSum(UpgradeKind kind) => Sum(SkillUpgradeCatalog.Everything, kind);
+
+        /// <summary>Bank slots from the bank space steps of every skill.</summary>
+        public int BankSlots => sums.Where(s => s.Key.kind == UpgradeKind.BankSlots).Sum(s => s.Value);
 
         public int XpBonusFor(string skillId) => Sum(skillId, UpgradeKind.Xp);
         public int YieldBonusFor(string skillId) => Sum(skillId, UpgradeKind.Yield);

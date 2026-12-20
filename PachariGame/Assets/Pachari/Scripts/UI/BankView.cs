@@ -190,10 +190,13 @@ namespace Pachari.UI
             Refresh();
         }
 
-        // One square per slot, more when the bank has grown (or an old save holds more kinds of items than it has slots).
+        private const int LeastSquares = 60, FreeSquares = 40;
+
+        // One square per item and some free ones after them: hundreds of empty squares would only be slow and say nothing, the
+        // number on top tells how many are free. (An old save may hold more kinds of items than it has slots.)
         private void GrowGrid()
         {
-            int slots = Math.Max(inventory.Capacity, inventory.UsedSlots);
+            int slots = Math.Max(inventory.UsedSlots, Math.Min(inventory.Capacity, Math.Max(LeastSquares, inventory.UsedSlots + FreeSquares)));
             for (int i = slotViews.Count; i < slots; i++)
             {
                 int index = i;
@@ -336,7 +339,7 @@ namespace Pachari.UI
                 foreach (var tab in tabs.Children())
                     tab.style.display = tab.userData is not string key || key == activeTab || filled.Contains(key) ? DisplayStyle.Flex : DisplayStyle.None;
 
-            slotsLabel.text = $"{inventory.UsedSlots} / {inventory.Capacity} slots";
+            slotsLabel.text = $"{inventory.UsedSlots:N0} / {inventory.Capacity:N0} slots";
             if (emptyTab != null)
             {
                 bool searching = !string.IsNullOrWhiteSpace(searchText);

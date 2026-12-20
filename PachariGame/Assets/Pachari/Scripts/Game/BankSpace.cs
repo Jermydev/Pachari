@@ -1,40 +1,71 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Pachari.Items;
+using Pachari.Skills;
 
 namespace Pachari.Game
 {
     /// <summary>
-    /// Extra bank slots bought for gold: from the 60 everyone has up to 200, each one a little dearer than the last
-    /// (500 gold for the first, about 4 million for the last).
+    /// Bank space: everybody starts with 120 slots, and each gathering and crafting skill (not farming) sells four steps of
+    /// 20 more in the shop, at level 20, 40, 60 and 80. All of them together make 1,000. The steps are ordinary shop upgrades.
     /// </summary>
     public static class BankSpace
     {
         public const int StartSlots = Inventory.DefaultCapacity;
-        public const int MostSlots = 200;
-        public const int MostExtra = MostSlots - StartSlots;
-        /// <summary>From this much gold on, buying slots takes a second click: the button sits beside ones that are clicked all day.</summary>
-        public const long AskAgainFrom = 100_000;
-        private const double FirstPrice = 500, LastPrice = 4_000_000;
+        public const int SlotsPerStep = 20;
+        /// <summary>From this share of used slots on, the game points at more space.</summary>
+        public const double NearlyFull = .85;
 
-        /// <summary>The price of the slot after this many extra ones, before the Bank Clerk's discount.</summary>
-        public static long PriceOfSlot(int extraOwned)
+        private static readonly string[] Skills =
         {
-            if (extraOwned < 0 || extraOwned >= MostExtra) return 0;
-            double price = FirstPrice * Math.Pow(LastPrice / FirstPrice, extraOwned / (double)(MostExtra - 1));
-            double step = Math.Pow(10, Math.Max(1, Math.Floor(Math.Log10(price) + 1e-9) - 2)); // three figures, easy to read
+            "woodcutting", "mining", "fishing", "herbalism", "hunting",
+            "smithing", "woodworking", "cooking", "alchemy", "leatherworking", "weaving",
+        };
+        private static readonly (int level, long gold)[] Steps = { (20, 5_000), (40, 25_000), (60, 100_000), (80, 500_000) };
+
+        public static int StepCount => Steps.Length;
+        public static int MostSlots => StartSlots + Skills.Length * Steps.Length * SlotsPerStep;
+        public static bool Sells(string skillId) => Array.IndexOf(Skills, skillId) >= 0;
+
+        /// <summary>The four steps of one skill, lowest first; empty for farming and the combat skills.</summary>
+        internal static IEnumerable<ToolUpgrade> StepsOf(SkillDefinition skill)
+        {
+            if (skill == null || !Sells(skill.Id)) yield break;
+            for (int i = 0; i < Steps.Length; i++)
+                yield return new ToolUpgrade($"up.{skill.Id}.bank.{i + 1}", skill.Id, skill.DisplayName, i + 1, $"Bank Space {ToolUpgrade.Roman(i + 1)}",
+                    Steps[i].level, Steps[i].gold, null, (UpgradeKind.BankSlots, SlotsPerStep));
+        }
+
+        public static bool IsNearlyFull(Inventory bank) => bank.UsedSlots >= bank.Capacity * NearlyFull;
+
+        /// <summary>The cheapest step that can be bought right now, or null.</summary>
+        public static ToolUpgrade CheapestFor(GameSession session, SkillDatabase database) =>
+            ToolUpgrades.All(database).Where(u => u.IsBankSpace && GoldUses.CanBuy(session, u)).OrderBy(u => u.GoldCost).FirstOrDefault();
+
+        // ---- Older saves ----
+
+        // Slots used to be sold one by one for gold (up to 140, from 500 to 4 million each), and a Bank Clerk made them cheaper.
+        private const int OldMostExtra = 140;
+        private static readonly (string id, long gold)[] OldClerk = { ("up.all.bank.1", 2_000), ("up.all.bank.2", 200_000), ("up.all.bank.3", 5_000_000) };
+
+        private static long OldPriceOfSlot(int extraOwned)
+        {
+            double price = 500 * Math.Pow(4_000_000 / 500.0, extraOwned / (double)(OldMostExtra - 1));
+            double step = Math.Pow(10, Math.Max(1, Math.Floor(Math.Log10(price) + 1e-9) - 2));
             return (long)(Math.Round(price / step) * step);
         }
 
-        /// <summary>Whether a click on these slots only asks: a big sum that was not asked for just now on the same button.</summary>
-        public static bool AsksFirst(long price, string button, string askedOn) => price >= AskAgainFrom && button != askedOn;
-
-        /// <summary>What the next slots cost together with the discount; fewer are counted when the bank cannot grow that much.</summary>
-        public static long PriceFor(int extraOwned, int slots, int discountPercent)
+        /// <summary>
+        /// What an older save paid for the old slots and the Bank Clerk, at the full price. The next save knows neither any
+        /// more, so this is above zero only the first time.
+        /// </summary>
+        public static long OldGoldSpent(int oldSlots, IReadOnlyCollection<string> upgradeIds)
         {
-            long total = 0;
-            for (int i = 0; i < slots && extraOwned + i < MostExtra; i++)
-                total += PriceOfSlot(extraOwned + i) * (100 - Math.Clamp(discountPercent, 0, 90)) / 100;
-            return total;
+            long gold = 0;
+            for (int i = 0; i < Math.Clamp(oldSlots, 0, OldMostExtra); i++) gold += OldPriceOfSlot(i);
+            foreach (var (id, paid) in OldClerk) if (upgradeIds != null && upgradeIds.Contains(id)) gold += paid;
+            return gold;
         }
     }
 }
