@@ -31,7 +31,7 @@ namespace Pachari.UI
 
         private static readonly Dictionary<string, Color> SkillColours = new()
         {
-            ["woodcutting"] = new(.56f, .82f, .36f), ["mining"] = new(.62f, .74f, .92f), ["fishing"] = new(.36f, .76f, .96f), ["herbalism"] = new(.66f, .92f, .48f),
+            ["woodcutting"] = new(.56f, .82f, .36f), ["mining"] = new(.46f, .60f, .86f), ["fishing"] = new(.36f, .76f, .96f), ["herbalism"] = new(.66f, .92f, .48f),
             ["farming"] = new(.98f, .82f, .36f), ["hunting"] = new(.90f, .62f, .36f), ["smithing"] = new(1f, .56f, .24f), ["woodworking"] = new(.88f, .68f, .42f),
             ["cooking"] = new(1f, .66f, .42f), ["alchemy"] = new(.74f, .52f, 1f), ["leatherworking"] = new(.84f, .56f, .38f), ["weaving"] = new(.96f, .60f, .78f),
             ["melee"] = new(1f, .44f, .38f), ["ranged"] = new(.48f, .88f, .56f), ["magic"] = new(.48f, .66f, 1f), ["defence"] = new(.72f, .80f, .88f),
@@ -65,6 +65,7 @@ namespace Pachari.UI
             skillPartyCard.Add(skillPartyName = Words("", "skill-party__name"));
             skillPartyName.enableRichText = false;
             skillPartyCard.Add(skillPartyWhen = Words("", "skill-party__when"));
+            skillPartyCard.Add(Words("PACHARI", "skill-party__game")); // a saved picture is shown to people who don't know the game
             column.Add(skillPartyCard);
             // Under the card and not on it, so they are not in the saved picture.
             var buttons = Div("skill-party__buttons");
@@ -141,6 +142,7 @@ namespace Pachari.UI
             DrawSkillPartyFigure();
             SetDisplay(skillParty, true);
             skillParty.BringToFront();
+            skillParty.Q<Button>("skill-party-close").Focus(); // Enter and the controller's button close it too
             bool lively = GameSettings.ScreenEffects;
             skillPartyCard.EnableInClassList("skill-party__card--in", !lively);
             if (lively) skillParty.schedule.Execute(() => skillPartyCard.AddToClassList("skill-party__card--in")).StartingIn(60);

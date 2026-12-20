@@ -168,7 +168,7 @@ namespace Pachari.UI
         /// <summary>Every square of everything that moves at this moment.</summary>
         internal static void Fill(IReadOnlyList<LifeSpot> spots, Rect whole, float t, List<(Rect box, Color colour)> into)
         {
-            float cell = Mathf.Max(2f, whole.height / 300f); // about one painted pixel
+            float cell = Mathf.Max(1.4f, whole.height / 300f); // about one painted pixel
             int made = 0;
             for (int s = 0; s < spots.Count; s++)
             {
@@ -229,7 +229,8 @@ namespace Pachari.UI
                     float fx = x + Mathf.Sin(t * .7f + seed) * cell * 9f + Mathf.Sin(t * 1.3f + c * 6f) * cell * 4f;
                     float fy = y + Mathf.Sin(t * .9f + c * 6f) * cell * 7f;
                     float pulse = soft * (.35f + .65f * Mathf.Pow(.5f + .5f * Mathf.Sin(t * 1.7f + c * 6f), 2f));
-                    Square(fx, fy, cell * 4f, cell * 4f, .14f * pulse);
+                    Square(fx, fy, cell * 4.2f, cell * 1.4f, .16f * pulse); // a small cross of light
+                    Square(fx, fy, cell * 1.4f, cell * 4.2f, .16f * pulse);
                     Square(fx, fy, cell * 1.4f, cell * 1.4f, .9f * pulse);
                     break;
                 }

@@ -11,7 +11,7 @@ namespace Pachari.UI
     public sealed class Fireworks : VisualElement
     {
         public const float Seconds = 6.2f;
-        private const int Rockets = 11, Stars = 30;
+        private const int Rockets = 13, Stars = 34, Inner = 14;
         private const float RiseSeconds = .55f, BurstSeconds = 1.5f;
         private const long StepMs = 33;
 
@@ -60,7 +60,7 @@ namespace Pachari.UI
 
         internal static void Fill(Rect box, float t, Color main, int seed, List<(Rect box, Color colour)> into)
         {
-            float cell = Mathf.Max(3f, box.height / 270f);
+            float cell = Mathf.Max(3f, box.height / 230f);
             for (int r = 0; r < Rockets; r++)
             {
                 float age = t - StartOf(r);
@@ -70,7 +70,7 @@ namespace Pachari.UI
                 float side = .05f + .23f * SceneLife.Chance(id, 1, 0);
                 float x = box.x + box.width * (r % 2 == 0 ? side : 1f - side);
                 float top = box.y + box.height * (.14f + .3f * SceneLife.Chance(id, 2, 0));
-                var hue = Color.Lerp(main, r % 3 == 1 ? new Color(1f, .86f, .5f) : Color.white, r % 3 == 0 ? .12f : .5f);
+                var hue = Color.Lerp(main, r % 3 == 1 ? new Color(1f, .86f, .5f) : Color.white, r % 3 == 0 ? 0f : r % 3 == 1 ? .55f : .25f);
                 if (age < RiseSeconds)
                 {
                     float up = 1f - Mathf.Pow(1f - age / RiseSeconds, 2f);
@@ -79,13 +79,18 @@ namespace Pachari.UI
                     continue;
                 }
                 float u = (age - RiseSeconds) / BurstSeconds, spread = 1f - Mathf.Pow(1f - u, 3f);
-                float size = box.height * (.13f + .07f * SceneLife.Chance(id, 3, 0));
-                for (int s = 0; s < Stars; s++)
+                float size = box.height * (.15f + .07f * SceneLife.Chance(id, 3, 0));
+                for (int s = 0; s < Stars + Inner; s++)
                 {
-                    float angle = (s + SceneLife.Chance(id, 4, s)) * 2f * Mathf.PI / Stars, far = size * (.45f + .55f * SceneLife.Chance(id, 5, s)) * spread;
-                    float sx = x + Mathf.Cos(angle) * far, sy = top + Mathf.Sin(angle) * far + size * .55f * u * u;
+                    // An outer ring that trails behind itself, and a small golden heart.
+                    bool inner = s >= Stars;
+                    int of = inner ? Inner : Stars;
+                    float angle = (s + SceneLife.Chance(id, 4, s)) * 2f * Mathf.PI / of, far = size * (inner ? .4f : .7f + .3f * SceneLife.Chance(id, 5, s)) * spread;
+                    float sx = x + Mathf.Cos(angle) * far, sy = top + Mathf.Sin(angle) * far + size * .5f * u * u;
                     float alpha = Mathf.Clamp01((1f - u) * 1.6f) * (u > .5f ? .6f + .4f * Mathf.Sin(age * 22f + s * 2.1f) : 1f);
-                    Add(into, sx, sy, cell * (1.5f - .7f * u), Color.Lerp(Color.white, hue, Mathf.Clamp01(u * 5f)), alpha);
+                    var tone = Color.Lerp(Color.white, inner ? new Color(1f, .84f, .46f) : hue, Mathf.Clamp01(u * 8f));
+                    Add(into, sx, sy, cell * (1.6f - .8f * u), tone, alpha);
+                    if (!inner) Add(into, x + Mathf.Cos(angle) * far * .88f, top + Mathf.Sin(angle) * far * .88f + size * .45f * u * u, cell * (1.1f - .6f * u), tone, alpha * .45f);
                 }
             }
         }

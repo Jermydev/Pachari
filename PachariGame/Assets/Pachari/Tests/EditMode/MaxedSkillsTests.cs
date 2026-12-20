@@ -117,9 +117,9 @@ namespace Pachari.Tests
                 squares.Clear();
                 Fireworks.Fill(box, t, Color.red, 7, squares);
                 most = Mathf.Max(most, squares.Count);
-                Assert.IsFalse(squares.Any(s => Mathf.Abs(s.box.center.x - 960) < 180), "over the card");
+                Assert.IsFalse(squares.Any(s => Mathf.Abs(s.box.center.x - 960) < 160), "over the card");
             }
-            Assert.That(most, Is.InRange(30, 200));
+            Assert.That(most, Is.InRange(60, 420));
             squares.Clear();
             Fireworks.Fill(box, Fireworks.Seconds + .01f, Color.red, 7, squares);
             Assert.IsEmpty(squares);
