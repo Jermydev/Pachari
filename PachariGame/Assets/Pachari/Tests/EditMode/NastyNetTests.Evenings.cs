@@ -247,6 +247,20 @@ namespace Pachari.Tests
                 foreach (var p in Players) { if (p.Session == null) continue; if (Dice.Next(3) == 0) p.Crash(); else p.Close(); }
                 Pass(30);
                 CheckSameOrLess("before the last meetings");
+                MeetUntilNothingIsHeld();
+                foreach (var p in Players)
+                    for (int slot = 0; slot < p.Disk.Count; slot++)
+                    {
+                        Assert.IsEmpty(p.Disk[slot].tradePendingId, $"{Name}: trade still held by {p.Id}");
+                        Assert.IsEmpty(p.Disk[slot].campHeldGifts, $"{Name}: gift still held by {p.Id}");
+                        Assert.IsEmpty(p.Disk[slot].raidHeldGifts, $"{Name}: supplies still held by {p.Id}");
+                    }
+                CheckCounts();
+            }
+
+            /// <summary>Only the profile that decided a trade can settle it, so every profile meets every other one.</summary>
+            public void MeetUntilNothingIsHeld()
+            {
                 Steam.Calm = true;
                 for (int round = 0; round < 2 && Disks.Any(IsHeld); round++)
                     foreach (var host in Players)
@@ -259,14 +273,6 @@ namespace Pachari.Tests
                                 Pass(25);
                                 foreach (var p in Players) p.Close();
                             }
-                foreach (var p in Players)
-                    for (int slot = 0; slot < p.Disk.Count; slot++)
-                    {
-                        Assert.IsEmpty(p.Disk[slot].tradePendingId, $"{Name}: trade still held by {p.Id}");
-                        Assert.IsEmpty(p.Disk[slot].campHeldGifts, $"{Name}: gift still held by {p.Id}");
-                        Assert.IsEmpty(p.Disk[slot].raidHeldGifts, $"{Name}: supplies still held by {p.Id}");
-                    }
-                CheckCounts();
             }
 
             // Held things may be in two books until both have met, so only what can be used now is counted here.
@@ -320,11 +326,12 @@ namespace Pachari.Tests
                 {
                     Player a = Players[i], b = Players[(i + 1) % Players.Count];
                     Pass(31); // a request that came to nothing is not repeated at once
-                    Assert.IsTrue(a.Trade.Ask(b.Id), $"{Name}: {a.Id} asks {b.Id}, {a.Trade.Stage}");
+                    Assert.IsTrue(a.Trade.Ask(b.Id), $"{Name}: {a.Id} asks {b.Id}, {a.Trade.Stage}, fights {a.Raids.IsFighting}, held '{a.Session.Trade.PendingId}' by {a.Session.Trade.PendingHost}, profiles {string.Join(" ", Players.Select(p => p.Id + "=" + p.Session.ProfileId))}");
                     Pass(1);
                     b.Trade.Reply(true);
                     Pass(1);
-                    Assert.AreEqual((TradeStage.Open, TradeStage.Open), (a.Trade.Stage, b.Trade.Stage), Name);
+                    Assert.AreEqual((TradeStage.Open, TradeStage.Open), (a.Trade.Stage, b.Trade.Stage),
+                        $"{Name}: {a.Id} and {b.Id}; {a.Told.LastOrDefault()}; {b.Told.LastOrDefault()}; held '{b.Session.Trade.PendingId}' by {b.Session.Trade.PendingHost}, fights {b.Raids.IsFighting}");
                     Assert.IsTrue(a.Trade.SetGold(7), Name);
                     Pass(1);
                     Assert.IsTrue(a.Trade.Accept() && b.Trade.Accept(), Name);

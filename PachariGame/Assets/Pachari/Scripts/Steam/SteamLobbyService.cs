@@ -145,8 +145,9 @@ namespace Pachari.Steam
             if (state != LobbyState.Creating && state != LobbyState.Joining) return;
             // Without this the button would say "Opening..." for ever when Steam lost its connection just now.
             if ((waited += Time.unscaledDeltaTime) < LongestWait) return;
-            joining = CSteamID.Nil;
-            SetState(LobbyState.Idle, "Steam did not answer. Check your connection and try again.");
+            Leave();
+            status = "Steam did not answer. Check your connection and try again.";
+            Changed?.Invoke();
         }
 
         private void OnDestroy()
@@ -299,7 +300,7 @@ namespace Pachari.Steam
             state = LobbyState.InLobby;
             RefreshMembers();
             // A joining player says hello to the host, who answers: proof the two can talk.
-            if (hostId != localId) SendTo(hostId.m_SteamID, Hello);
+            if (state == LobbyState.InLobby && hostId != localId) SendTo(hostId.m_SteamID, Hello);
         }
 
         private void OnLobbyChatUpdate(LobbyChatUpdate_t update)
