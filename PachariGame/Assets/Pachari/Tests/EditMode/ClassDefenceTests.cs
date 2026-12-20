@@ -197,6 +197,35 @@ namespace Pachari.Tests
             Assert.That(away.perHour, Is.EqualTo(played.perHour).Within(played.perHour * .03), said);
         }
 
+        /// <summary>The boss alone brings the XP of a whole run, so in a dungeon the estimate counts whole runs and stays the same from the first wave to the last.</summary>
+        [Test]
+        public void ADungeonsEstimateCountsTheWholeRun([Values("melee", "ranged", "magic")] string style, [Values(60, 95)] int level)
+        {
+            var db = Database();
+            UnityEngine.Random.InitState(level);
+            var session = Fight(db, style, level, level).Item1;
+            var combat = session.Combat;
+            var dungeon = db.Dungeons.Where(d => d.RecommendedLevel <= level && combat.WhyNotDungeon(d, style).Length == 0).OrderByDescending(d => d.RecommendedLevel).First();
+            double seconds = 0, said = 0, before = session.Skills.GetXp(style);
+            for (int run = 0; run < 12; run++)
+            {
+                Assert.IsTrue(combat.StartDungeon(dungeon, style), combat.LastMessage);
+                said = combat.EstimatedXpPerHour(style);
+                var enemy = combat.CurrentEnemy;
+                while (combat.IsActive)
+                {
+                    combat.Tick(.25f);
+                    seconds += .25;
+                    if (!combat.IsActive || combat.CurrentEnemy == enemy) continue;
+                    enemy = combat.CurrentEnemy;
+                    if (!double.IsInfinity(combat.EstimatedSecondsToFall)) continue; // it may say less while they can't stand for an hour
+                    Assert.That(combat.EstimatedXpPerHour(style), Is.EqualTo(said).Within(said * .03), $"{dungeon.DisplayName}, wave {combat.DungeonWave}");
+                }
+                Assert.IsFalse(combat.IsDead, dungeon.DisplayName);
+            }
+            Assert.That((session.Skills.GetXp(style) - before) / seconds * 3600, Is.EqualTo(said).Within(said * .12), dungeon.DisplayName);
+        }
+
         /// <summary>The raid engine (raids, dungeons together, the tower) takes as much off a player for each hit as the normal fight.</summary>
         [Test]
         public void ARaidFighterTakesAsMuchAsInANormalFight([Values("melee", "ranged", "magic")] string style)

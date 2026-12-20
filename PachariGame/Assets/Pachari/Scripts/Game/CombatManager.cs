@@ -334,7 +334,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return 0;
-                return 3600.0 / (EstimatedFightSeconds + RespawnDelaySeconds) * HourShareStanding;
+                return 3600.0 * Pace.wins / Pace.seconds * HourShareStanding;
             }
         }
 
@@ -342,18 +342,51 @@ namespace Pachari.Game
         public double EstimatedXpPerHour(string skillId)
         {
             if (!IsActive || CurrentEnemy == null) return 0;
-            if (skillId == "defence")
+            var pace = Pace;
+            return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins * EstimatedKillsPerHour;
+        }
+
+        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus) paceFor;
+        private (int wins, double seconds, double style, double defence) pace;
+
+        /// <summary>Wins, seconds and XP of what repeats here: one enemy in an area, a whole run in a dungeon, or its boss alone would promise far too much.</summary>
+        private (int wins, double seconds, double style, double defence) Pace
+        {
+            get
             {
-                int defenceBonus = CombatXpBonusFor("defence");
-                int attacksBeforeDefeat = Mathf.Max(0, Mathf.CeilToInt(EstimatedFightSeconds / CurrentEnemy.AttackInterval) - 1);
-                long perAttack = BoostXp(DefenceXpPerEnemyAttack, defenceBonus);
-                long perDefeat = BoostXp(DefenceXpPerDefeat, defenceBonus);
-                return (perAttack * attacksBeforeDefeat + perDefeat) * EstimatedKillsPerHour;
+                if (activeDungeon == null) return (1, EstimatedFightSeconds + RespawnDelaySeconds, StyleXpPerWin, DefenceXpPerWin);
+                var fought = CurrentEnemy;
+                try
+                {
+                    CurrentEnemy = activeDungeon.Waves[0].Enemy;
+                    var key = (activeDungeon, ActiveSkillId, PlayerDamage(), PlayerAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"));
+                    if (key.Equals(paceFor)) return pace;
+                    paceFor = key;
+                    pace = default;
+                    foreach (var wave in activeDungeon.Waves)
+                    {
+                        CurrentEnemy = wave.Enemy; // the estimates are about the current enemy
+                        pace.wins += wave.Count;
+                        pace.seconds += wave.Count * (EstimatedFightSeconds + RespawnDelaySeconds);
+                        pace.style += wave.Count * StyleXpPerWin;
+                        pace.defence += wave.Count * DefenceXpPerWin;
+                    }
+                    return pace;
+                }
+                finally { CurrentEnemy = fought; }
             }
-            if (skillId != ActiveSkillId) return 0;
-            int bonus = CombatXpBonusPercent;
-            double xpPerDefeat = System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
-            return xpPerDefeat * EstimatedKillsPerHour;
+        }
+
+        private double StyleXpPerWin => System.Math.Round(CurrentEnemy.ExperienceReward * (100.0 + CombatXpBonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);
+
+        private double DefenceXpPerWin
+        {
+            get
+            {
+                int bonus = CombatXpBonusFor("defence");
+                int attacksBeforeDefeat = Mathf.Max(0, Mathf.CeilToInt(EstimatedFightSeconds / CurrentEnemy.AttackInterval) - 1);
+                return BoostXp(DefenceXpPerEnemyAttack, bonus) * attacksBeforeDefeat + BoostXp(DefenceXpPerDefeat, bonus);
+            }
         }
 
         public bool StartAreaCombat(CombatAreaDefinition area, CombatEnemyDefinition enemy, string skillId)
