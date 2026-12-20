@@ -56,7 +56,7 @@ namespace Pachari.Tests
         public void TheWoodenClickHasThreeSoftTakes()
         {
             float Peak(AudioClip clip) { var data = new float[clip.samples]; clip.GetData(data, 0); float most = 0; foreach (float v in data) most = Mathf.Max(most, Mathf.Abs(v)); return most; }
-            float before = Peak(Resources.Load<AudioClip>(SoundEffects.ClipFolder + "/ui_1"));
+            const float before = .856f; // the loudest point of the sharp tick that was here first (a downloaded sound, taken out)
             for (int i = 1; i <= 3; i++)
             {
                 var clip = Resources.Load<AudioClip>($"{SoundEffects.ClipFolder}/{SoundEffects.WoodClick}_{i}");

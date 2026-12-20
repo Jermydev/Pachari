@@ -159,7 +159,7 @@ namespace Pachari.Audio
         /// <summary>An ordinary button: a soft knock on wood (cue_wood_1 to _3 in Resources/Sfx).</summary>
         public static void PlayUi()
         {
-            if (Instance != null) Instance.Play(Instance.takes.ContainsKey(WoodClick) ? WoodClick : "ui", UiVolume, UiMuted || GameSettings.MasterMuted);
+            if (Instance != null) Instance.Play(WoodClick, UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
         // Static state survives entering Play Mode when domain reload is turned off.
@@ -273,7 +273,7 @@ namespace Pachari.Audio
             voice.clip = clips[take];
             voice.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
             voiceGains[index] = gain * UnityEngine.Random.Range(0.88f, 1f);
-            voiceIsUi[index] = skillId == "ui" || skillId.StartsWith("cue_");
+            voiceIsUi[index] = skillId.StartsWith("cue_");
             voice.mute = GameSettings.MasterMuted || categoryMuted;
             voice.volume = voiceGains[index] * GameSettings.MasterVolume;
             voice.Play();
