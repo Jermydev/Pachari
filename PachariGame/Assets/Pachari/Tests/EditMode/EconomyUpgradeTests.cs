@@ -152,7 +152,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, start));
             session.Farming.Tick(start.AddDays(60));
             long rounds = session.Statistics.ForSkill("farming").ActionsCompleted;
-            Assert.That(got / (double)(rounds * crop.HarvestQuantity), Is.EqualTo(1.27 + .12).Within(.04));
+            Assert.That(got / (double)(rounds * crop.HarvestQuantity), Is.EqualTo(1.27 + .08 + .12).Within(.04), "upgrades and Mastery, the level goals, double harvests");
         }
 
         [Test]

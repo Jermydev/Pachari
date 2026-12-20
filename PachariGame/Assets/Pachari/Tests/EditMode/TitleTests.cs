@@ -28,7 +28,8 @@ namespace Pachari.Tests
             var all = TitleCatalog.For(database).All;
             var sets = ItemSetCatalog.Build(database).Where(s => s.Title != null).ToList();
             CollectionAssert.AreEquivalent(sets.Select(s => s.Title), all.Where(t => t.IsFromSet).Select(t => t.Name));
-            Assert.That(all.Count(t => !t.IsFromSet), Is.InRange(30, 50));
+            Assert.That(all.Count(t => !t.IsFromSet && !t.IsFromGoal), Is.InRange(30, 50));
+            Assert.AreEqual(database.Skills.Count, all.Count(t => t.IsFromGoal), "one for level 50 in each skill");
             Assert.AreEqual(all.Count, all.Select(t => t.Id).Distinct().Count(), "ids");
             Assert.AreEqual(all.Count, all.Select(t => t.Name).Distinct().Count(), "names");
             foreach (var title in all)

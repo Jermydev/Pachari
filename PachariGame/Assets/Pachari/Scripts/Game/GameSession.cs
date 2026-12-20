@@ -585,7 +585,7 @@ namespace Pachari.Game
         public int ExtraXpBonusPercent(string skillId) =>
             SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + Camp.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
             + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
-            + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId);
+            + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId) + GoalPerkOf(skillId, GearPerk.Xp);
 
         public int ExtraActionSpeedBonusPercent(string skillId) =>
             SkillEvents.SpeedBonusFor(skillId) + Camp.SpeedBonusFor(skillId) + MasterySpeedBonusPercent(skillId)
@@ -593,7 +593,7 @@ namespace Pachari.Game
 
         private int MasterySpeedBonusPercent(string skillId) =>
             (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.speed : 0) + Tools.SpeedBonusFor(skillId)
-            + Companions.SpeedBonusFor(skillId);
+            + Companions.SpeedBonusFor(skillId) + GoalPerkOf(skillId, GearPerk.Speed);
 
         /// <summary>Moves the surge on; in a farming surge the planted crops grow faster for exactly as long as it runs.</summary>
         public void TickSkillEvents(float deltaSeconds, string activeSkillId)
@@ -623,6 +623,8 @@ namespace Pachari.Game
             var sources = new List<(string, int)>();
             void Add(string name, int percent) { if (percent > 0) sources.Add((name, percent)); }
             Add("Mastery", skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery) ? mastery.xp : 0);
+            Add("Level goals", LevelGoals.Sum(skillId, GearPerk.Xp));
+            Add("Mastery choice", Choices.Sum(skillId, GearPerk.Xp));
             Add("Pachari", RelicBonus);
             Add("Tool upgrades", Tools.XpBonusFor(skillId));
             Add("Companion", Companions.XpBonusFor(skillId));
@@ -652,7 +654,7 @@ namespace Pachari.Game
 
         public int ExtraYieldBonusPercent(string skillId) =>
             (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.yield : 0) + Tools.YieldBonusFor(skillId)
-            + TownBonuses.YieldPercent(Town, skillId);
+            + TownBonuses.YieldPercent(Town, skillId) + GoalPerkOf(skillId, GearPerk.Yield);
 
         private void RestoreFoodBuff(SaveData data)
         {
@@ -721,7 +723,7 @@ namespace Pachari.Game
         public bool BuyLook(string id)
         {
             var item = Wardrobe.Find(id);
-            if (item == null || Wardrobe.IsHunterLook(item) || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
+            if (item == null || Wardrobe.IsHunterLook(item) || Wardrobe.IsGoalLook(item) || Wardrobe.Owns(id) || !TakeGold(item.GoldCost)) return false;
             Wardrobe.Add(id);
             Wardrobe.Wear(id);
             Traded?.Invoke();

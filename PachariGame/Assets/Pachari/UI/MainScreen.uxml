@@ -16,6 +16,7 @@
     <Style src="project://database/Assets/Pachari/UI/Progress.uss?fileID=7433441132597879392&amp;guid=397c99687f7a2254a8c405f378512dab&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/Fights.uss" />
     <Style src="project://database/Assets/Pachari/UI/Late.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Goals.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">
@@ -156,7 +157,7 @@
                             <ui:Label name="detail-description" text="" class="detail__description" />
                         </ui:VisualElement>
                         <ui:Button name="equipment-toggle" text="Equipment" class="button equipment-toggle" />
-                        <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Bonuses you keep for reaching levels 10, 20, 35, 55 and 75" class="button skill-mastery-button" />
+                        <ui:Button name="skill-mastery-button" text="Mastery" tooltip="Rewards you keep for reaching certain levels" class="button skill-mastery-button" />
                     </ui:VisualElement>
                     <ui:VisualElement name="actions-section">
                         <ui:Label text="ACTIONS" class="section-title" />

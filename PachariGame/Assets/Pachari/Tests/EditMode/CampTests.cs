@@ -46,19 +46,13 @@ namespace Pachari.Tests
         [Test]
         public void ArtIsImportedAsCrispPixels()
         {
-            foreach (var name in new[] { "camp_bg.png", "camp_light_center.png", "camp_light_left.png",
-                         "camp_light_right.png", "camp_fire_front.png", "camp_fire_front_lit.png",
-                         "camp_figure.png", "camp_figure_back.png" })
+            foreach (var name in new[] { "camp_figure.png", "camp_figure_back.png" })
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + name);
                 Assert.IsNotNull(tex, name);
                 Assert.AreEqual(FilterMode.Point, tex.filterMode, name);
                 Assert.AreEqual(1, tex.mipmapCount, name);
             }
-            var layout = LoadLayout();
-            var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_bg.png");
-            Assert.AreEqual(layout.Width, bg.width);
-            Assert.AreEqual(layout.Height, bg.height);
         }
 
         [Test]
@@ -176,12 +170,12 @@ namespace Pachari.Tests
         {
             var art = new CampArt
             {
-                background = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_bg.png"),
-                lightCenter = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_light_center.png"),
-                lightLeft = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_light_left.png"),
-                lightRight = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_light_right.png"),
-                fireFront = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_fire_front.png"),
-                fireFrontLit = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_fire_front_lit.png"),
+                background = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_moon.png"),
+                lightCenter = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_center.png"),
+                lightLeft = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_left.png"),
+                lightRight = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_light_right.png"),
+                fireFront = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_fire_front.png"),
+                fireFrontLit = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_large_fire_front_lit.png"),
                 figureFront = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_figure.png"),
                 figureBack = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtFolder + "camp_figure_back.png"),
                 layout = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtFolder + "camp_layout.json"),

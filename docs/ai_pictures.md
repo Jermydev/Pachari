@@ -158,6 +158,7 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 
 ## Added with the friends features
 - Friends (4), Assets/Pachari/Resources/Pachari/Friends: together, request_board, gift, big_moment
+- Reactions (6), Assets/Pachari/Resources/Pachari/Reactions: wave, cheer, laugh, thanks, sorry, brb
 
 ## Added with the fighting features and the three new dungeons
 - Assets/Pachari/Art/Icons (14): item_buried_sun_chest, item_clockwork_cellar_chest, item_coilspring_bow, item_dunewind_bow, item_frostbound_crypt_chest, item_hunters_compass, item_mainspring_sabre, item_pendulum_staff, item_rime_crosier, item_sun_scepter, item_sunfang_khopesh, item_trophy_necklace, item_whitewind_bow, item_winterbite

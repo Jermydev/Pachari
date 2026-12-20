@@ -177,6 +177,11 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> storyPages = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();
+        // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.
+        public System.Collections.Generic.List<string> levelGoals = new();
+        public System.Collections.Generic.List<ItemCountEntry> masteryChoices = new();
+        /// <summary>Skills whose low cards the player folded away (see LowCards).</summary>
+        public System.Collections.Generic.List<string> lowCardsHidden = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }

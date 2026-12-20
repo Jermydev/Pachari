@@ -50,6 +50,7 @@ namespace Pachari.UI
                 var button = new Button(() => chatLink?.React(reaction)) { text = label };
                 button.AddToClassList("button");
                 button.AddToClassList("camp-chat__reaction");
+                button.iconImage = Background.FromTexture2D(ReactionPicture(id));
                 reactions.Add(button);
             }
             chatMutes = new VisualElement();
@@ -91,8 +92,10 @@ namespace Pachari.UI
         private void OnChatReaction(ulong from, string reaction)
         {
             int seat = ChatSeat(from);
-            if (seat >= 0) camp?.ShowReaction(seat, CampChat.LabelOf(reaction));
+            if (seat >= 0) camp?.ShowReaction(seat, CampChat.LabelOf(reaction), ReactionPicture(reaction));
         }
+
+        private static Texture2D ReactionPicture(string id) => Resources.Load<Texture2D>("Pachari/Reactions/" + id);
 
         private int ChatSeat(ulong id)
         {

@@ -83,6 +83,8 @@ namespace Pachari.Game
             Friends = new FriendBook(database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
+            WireLevelGoals();
+            LowCards = new LowCards(this);
             Contracts = new Contracts(this, database, AddGold);
             WireLate(database);
             Quests.Changed += OpenTheHollowThrone;
@@ -225,6 +227,8 @@ namespace Pachari.Game
             Combat.Specials.Restore(data);
             Contracts.Restore(data);
             RestoreLate(data);
+            RestoreLevelGoals(data);
+            LowCards.Restore(data);
             OpenTheHollowThrone();
         }
 
@@ -246,6 +250,8 @@ namespace Pachari.Game
             Combat.Specials.Save(data);
             Contracts.Save(data);
             SaveLate(data);
+            SaveLevelGoals(data);
+            LowCards.Save(data);
         }
     }
 }
@@ -272,6 +278,8 @@ namespace Pachari.Game
             session.Maps.PieceFound += OnMapPiece;
             session.Companions.Grew += OnGrew;
             session.Stories.Found += OnStoryPage;
+            session.LevelGoals.Reached += OnGoal;
+            open = OpenChoices();
         }
 
         private readonly System.Collections.Generic.List<string> contracts = new();
@@ -285,6 +293,10 @@ namespace Pachari.Game
 
         private readonly System.Collections.Generic.List<string> storyPages = new();
         private void OnStoryPage(StoryPage page) => storyPages.Add(page.Id);
+        private readonly System.Collections.Generic.List<string> goals = new();
+        private readonly System.Collections.Generic.HashSet<MasteryChoice> open;
+        private System.Collections.Generic.HashSet<MasteryChoice> OpenChoices() => new(MasteryChoiceCatalog.All.Where(session.Choices.IsOpen));
+        private void OnGoal(LevelGoal goal) => goals.Add(goal.Id);
 
         private void OnPet(Companion pet) => pets.Add(pet.Id);
         private void OnJob(Bounty bounty) => jobs.Add(BountyCalendar.Describe(bounty));
@@ -298,11 +310,14 @@ namespace Pachari.Game
             session.Maps.PieceFound -= OnMapPiece;
             session.Companions.Grew -= OnGrew;
             session.Stories.Found -= OnStoryPage;
+            session.LevelGoals.Reached -= OnGoal;
             if (report == null) return;
             report.ContractsFinished.AddRange(contracts);
             report.MapPieces = mapPieces;
             report.PetsGrown.AddRange(grown);
             report.StoryPages.AddRange(storyPages);
+            report.GoalsReached.AddRange(goals);
+            report.ChoicesOpened.AddRange(OpenChoices().Where(c => !open.Contains(c)).Select(c => c.SkillId));
             foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));
             report.PetsFound.AddRange(pets);
             report.BountiesFinished.AddRange(jobs);

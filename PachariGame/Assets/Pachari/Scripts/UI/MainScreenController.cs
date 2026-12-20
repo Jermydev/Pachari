@@ -1305,6 +1305,7 @@ namespace Pachari.UI
             equipmentDrawer.style.display = DisplayStyle.None;
             equipmentToggle.text = "Equipment";
             selected = skill;
+            if (openedCard?.Skill != skill) openedCard = null;
             RefreshHeader();
             SetDisplay(skillMasteryButton, skill.Group != SkillGroup.Combat);
             RefreshSkillSurge();
@@ -1328,6 +1329,7 @@ namespace Pachari.UI
             detailDescription.text = skill.Description;
             StyleSkillScene(skill);
             BuildActionCards();
+            PlaceBestXp();
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
@@ -1407,13 +1409,15 @@ namespace Pachari.UI
                 }
             }
             if (actionTabs != null) actionTabs.style.display = tabbed ? DisplayStyle.Flex : DisplayStyle.None;
+            int low = FoldLowCards(reached.Where(a => !tabbed || a.Category == shownCategory));
             foreach (var action in reached)
             {
-                if (tabbed && action.Category != shownCategory) continue;
+                if (tabbed && action.Category != shownCategory || foldedCards.Contains(action)) continue;
                 actionList.Add(CreateCard(action));
                 hasActions = true;
             }
             hasActions |= AddNextUnlockCard(ahead.Where(a => !tabbed || a.Category == shownCategory));
+            AddLowCardsLine(low);
             if (!hasActions && (selected.Id == "melee" || selected.Id == "ranged" || selected.Id == "magic" || selected.Id == "defence"))
                 actionsEmpty.text = "Combat XP is earned by fighting enemies in the Combat and Dungeons tabs.";
             else actionsEmpty.text = "Coming soon.";
@@ -1946,7 +1950,7 @@ namespace Pachari.UI
 
         private void OnXpChanged(string skillId, int oldLevel, int newLevel)
         {
-            RefreshSkillMasteryIfOpen();
+            if (oldLevel != newLevel) RefreshSkillMasteryIfOpen(); // not on every bit of XP: a click on a choice would get lost
             var skill = database.Get(skillId);
             if (skill != null) RefreshRow(skill);
             if (newLevel > oldLevel)
@@ -1965,6 +1969,7 @@ namespace Pachari.UI
                     if (skill != null && skill.Actions.Any(a => a != null && a.RequiredLevel > oldLevel && a.RequiredLevel <= newLevel))
                         BuildActionCards();
                     else RefreshCards();
+                    PlaceBestXp();
                     BuildSkillForecast();
                 }
                 else QueueForecastRefresh(); // XP lands on every blow and action: redraw once, later
