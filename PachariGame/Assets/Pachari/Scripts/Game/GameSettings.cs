@@ -237,7 +237,22 @@ namespace Pachari.Game
                 2 => FullScreenMode.Windowed,
                 _ => FullScreenMode.ExclusiveFullScreen,
             };
-            Screen.SetResolution(ResolutionWidth, ResolutionHeight, mode);
+            int width = ResolutionWidth, height = ResolutionHeight;
+            if (mode == FullScreenMode.Windowed && !Application.isEditor)
+            {
+                var free = Screen.mainWindowDisplayInfo.workArea; // without the taskbar
+                int title = Mathf.CeilToInt(40f * Mathf.Max(96f, Screen.dpi) / 96f);
+                (width, height) = FitWindow(width, height, free.width - 16, free.height - title);
+            }
+            Screen.SetResolution(width, height, mode);
+        }
+
+        /// <summary>A window as large as the screen would hang over its lower edge, with the bar at the bottom out of sight. It keeps its shape and gets just small enough.</summary>
+        public static (int width, int height) FitWindow(int width, int height, int roomWidth, int roomHeight)
+        {
+            if (roomWidth < 640 || roomHeight < 360 || width <= roomWidth && height <= roomHeight) return (width, height);
+            float by = Mathf.Min((float)roomWidth / width, (float)roomHeight / height);
+            return (Mathf.RoundToInt(width * by), Mathf.RoundToInt(height * by));
         }
 
         /// <summary>At the start of the game: how well and how often to draw, as chosen last time. Unity remembers only the window by itself.</summary>

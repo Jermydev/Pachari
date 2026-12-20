@@ -20,6 +20,14 @@ namespace Pachari.Tests
         public void VSyncKeepsToTheFrameCap(int cap, double refreshRate, int expected) =>
             Assert.AreEqual(expected, GameSettings.VSyncCountFor(cap, refreshRate));
 
+        [TestCase(1280, 720, 1904, 992, 1280, 720)]
+        [TestCase(1920, 1080, 1904, 992, 1764, 992)]
+        [TestCase(1366, 768, 1350, 680, 1209, 680)]
+        [TestCase(2560, 1080, 1904, 992, 1904, 803)]
+        [TestCase(1920, 1080, 0, 0, 1920, 1080)]
+        public void AWindowNeverHangsOverTheScreen(int width, int height, int roomWidth, int roomHeight, int wide, int high) =>
+            Assert.AreEqual((wide, high), GameSettings.FitWindow(width, height, roomWidth, roomHeight));
+
         [Test]
         public void TheChosenFrameCapCountsFromTheStart()
         {
