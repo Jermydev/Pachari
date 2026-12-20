@@ -66,9 +66,15 @@ namespace Pachari.Camp
         public readonly string Look;
         /// <summary>Their title and badges as ids (see TitleCatalog.Read); "" for none.</summary>
         public readonly string Title;
+        /// <summary>The percent of XP they get now for doing the same skill as others in the camp; 0 for none.</summary>
+        public readonly int Together;
+        /// <summary>Their number in the camp, only to know who was clicked; 0 for the player.</summary>
+        public readonly ulong Id;
 
-        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "", string title = "")
+        public CampMember(string name, bool isLocal, int seat, string activity = "", string style = "melee", int level = 1, string look = "", string title = "", int together = 0, ulong id = 0)
         {
+            Id = id;
+            Together = together;
             Title = title ?? "";
             Look = look ?? "";
             Name = name;

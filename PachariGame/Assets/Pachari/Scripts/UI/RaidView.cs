@@ -104,6 +104,8 @@ namespace Pachari.UI
         private static ScrollView Scroll() => Styled(new ScrollView(ScrollViewMode.Vertical), "raid__scroll");
 
         /// <summary>Gives ", Master Miner" for a player's id (0 is this player), or nothing.</summary>
+        /// <summary>A seat with a player in it was clicked.</summary>
+        public Action<ulong> MemberClicked { get; set; }
         public Func<ulong, string> TitleAfterName { get; set; } = _ => "";
         private string Titled(string name, string playerId) => ulong.TryParse(playerId, out ulong id) ? name + TitleAfterName(id) : name;
 

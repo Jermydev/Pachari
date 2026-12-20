@@ -15,7 +15,7 @@ namespace Pachari.UI
     /// </summary>
     public sealed partial class RaidView
     {
-        private sealed class Seat { public VisualElement Root; public Image Icon; public Label Name, Class, State; public Button Invite; }
+        private sealed class Seat { public VisualElement Root; public Image Icon; public Label Name, Class, State; public Button Invite; public ulong Id; public bool Taken; }
 
         private readonly VisualElement tabs = Box("party-tabs"), partyBar = Box("party-bar"), trophyShelf = Box("party-trophies");
         private readonly Label trophyBonus = Text("party-trophies__bonus");
@@ -65,6 +65,8 @@ namespace Pachari.UI
                 var seat = new Seat { Root = Box("party-seat"), Icon = Picture("party-seat__icon"), Name = Text("party-seat__name"), Class = Text("party-seat__class"), State = Text("party-seat__state") };
                 foreach (var part in new VisualElement[] { seat.Icon, seat.Name, seat.Class, seat.State }) seat.Root.Add(part);
                 seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button"));
+                var mine = seat;
+                MainScreenController.MakeFriendLink(seat.Root, () => { if (mine.Taken) MemberClicked?.Invoke(mine.Id); });
                 seats.Add(seat);
                 partyBar.Add(seat.Root);
             }
@@ -119,6 +121,11 @@ namespace Pachari.UI
                 var seat = seats[i];
                 bool taken = i < members.Count || (alone && i == 0);
                 seat.Root.EnableInClassList("party-seat--free", !taken);
+                seat.Taken = taken;
+                seat.Id = i < members.Count ? members[i].Key : 0;
+                seat.Root.focusable = taken;
+                seat.Root.EnableInClassList("friend-link", taken);
+                seat.Root.tooltip = taken ? "Click to look at this player" : "";
                 foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.State }) Show(part, taken);
                 Show(seat.Invite, !taken && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
                 if (!taken)

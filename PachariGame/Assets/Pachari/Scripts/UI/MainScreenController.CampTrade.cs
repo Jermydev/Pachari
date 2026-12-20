@@ -18,7 +18,7 @@ namespace Pachari.UI
         private VisualElement tradeRow, tradeWindow, tradeBankList, tradeMineList, tradeTheirList;
         private Label tradeTitle, tradeStatus, tradeFeeLabel, tradeGoldNote, tradeProblem;
         private TextField tradeGoldField;
-        private Button tradeAccept, tradeYes, tradeNo, tradeCancel;
+        private Button tradeAccept, tradeCancel;
         private bool tradeDirty;
         private string tradeBankFilter = "", tradeRowShows;
 
@@ -75,17 +75,14 @@ namespace Pachari.UI
             tradeProblem.AddToClassList("camp-trade__problem");
             var buttons = new VisualElement();
             buttons.AddToClassList("camp-trade__buttons");
-            tradeYes = new Button(() => tradeLink?.Reply(true)) { text = "Trade" };
-            tradeNo = new Button(() => tradeLink?.Reply(false)) { text = "No thanks" };
             tradeAccept = new Button(OnTradeAcceptClicked) { text = "Accept" };
             tradeCancel = new Button(() => tradeLink?.Cancel()) { text = "Cancel trade" };
-            foreach (var b in new[] { tradeYes, tradeNo, tradeAccept, tradeCancel })
+            foreach (var b in new[] { tradeAccept, tradeCancel })
             {
                 b.AddToClassList("button");
                 buttons.Add(b);
             }
             tradeAccept.AddToClassList("button--primary");
-            tradeYes.AddToClassList("button--primary");
 
             foreach (var part in new VisualElement[] { tradeTitle, tradeStatus, columns, goldRow, tradeFeeLabel, tradeProblem, buttons })
                 card.Add(part);
@@ -143,7 +140,13 @@ namespace Pachari.UI
         private void MarkTradeDirty() => tradeDirty = true;
         private void OnTradeBankChanged(string id, long count) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
         private void OnTradeGoldChanged(long gold) { if (tradeLink != null && tradeLink.Stage == TradeStage.Open) tradeDirty = true; }
-        private void OnTradeNotice(string text) => ShowNotice(PlainNames(text));
+        private void OnTradeNotice(string text)
+        {
+            // The call for a new request says it already, unless a fight keeps it away.
+            if (tradeLink is { Stage: TradeStage.Asked } && !WatchesFight) notifications.AddMessage(PlainNames(text), System.DateTime.Now);
+            else ShowNotice(PlainNames(text));
+        }
+
 
         /// <summary>Other players choose their names: take out the marks that would be read as text tags.</summary>
         private static string PlainNames(string text) => text?.Replace("<", "").Replace(">", "");
@@ -195,23 +198,20 @@ namespace Pachari.UI
             }
             tradeRow.Query<Button>().ForEach(b => b.SetEnabled(show && sync.CanTrade));
 
-            bool open = sync != null && sync.Stage != TradeStage.None;
+            RefreshTradeCall();
+            bool open = sync != null && sync.Stage != TradeStage.None && sync.Stage != TradeStage.Asked; // a question is a small call on any page
             SetDisplay(tradeWindow, open);
             if (!open) return;
 
             var stage = sync.Stage;
             tradeTitle.text = stage == TradeStage.Open ? $"Trade with {sync.PartnerName}" : "Trade";
-            SetDisplay(tradeYes, stage == TradeStage.Asked);
-            SetDisplay(tradeNo, stage == TradeStage.Asked);
             SetDisplay(tradeAccept, stage == TradeStage.Open);
-            SetDisplay(tradeCancel, stage != TradeStage.Asked);
             SetDisplay(tradeFeeLabel, stage == TradeStage.Open);
             SetDisplay(tradeBankList.parent.parent, stage == TradeStage.Open); // the row of three columns
             SetDisplay(tradeProblem, stage == TradeStage.Open);
             tradeWindow.Q("camp-trade-card").EnableInClassList("camp-trade__card--small", stage != TradeStage.Open);
             SetDisplay(tradeGoldField.parent, stage == TradeStage.Open);
             if (stage == TradeStage.Asking) { tradeStatus.text = $"Waiting for {sync.PartnerName} to answer..."; return; }
-            if (stage == TradeStage.Asked) { tradeStatus.text = $"{sync.PartnerName} wants to trade with you."; return; }
 
             tradeStatus.text = sync.Locked
                 ? (sync.TheirAccepted ? "Both accepted. Finishing..." : $"You accepted. Waiting for {sync.PartnerName}.")

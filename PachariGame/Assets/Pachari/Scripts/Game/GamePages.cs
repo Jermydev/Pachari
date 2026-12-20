@@ -27,6 +27,8 @@ namespace Pachari.Game
             new Page("quests", "Quests", "Page", "story missions contracts"),
             new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
             new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
+            new Page("requests", "Camp requests", "At your camp", "ask friends need materials give gift help board missing"),
+            new Page("friends", "Friends", "At your camp", "look inspect player card levels gear profile"),
             new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear"),
             new Page("library", "Item library", "In the town", "items where from used for"),
             new Page("looks", "Outfits and dyes", "In the shop", "looks clothes skins colors cosmetics"),
@@ -58,6 +60,7 @@ namespace Pachari.Game
             new Page(Setting + "settings-fight-effects", "Fight effects", "Setting", "damage numbers animations"),
             new Page(Setting + "settings-random-events", "Random events", "Setting", "events off"),
             new Page(Setting + "settings-item-notifications", "Item notifications", "Setting", "popups messages boxes"),
+            new Page(Setting + "settings-friend-moments", "Friends' big moments", "Setting", "golden messages camp level legendary off"),
             new Page(Setting + "settings-help-opens", "Help that opens by itself", "Setting", "tips tutorial off"),
             new Page(Setting + "settings-language", "Language", "Setting", "english translate"),
         };

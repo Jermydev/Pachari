@@ -17,14 +17,14 @@ namespace Pachari.Game
     /// level 99. Gear, food and events never raise it.
     ///
     /// Working together: in a skill a campmate is training too, you work
-    /// <see cref="TogetherSpeedPercent"/>% faster instead, however many of you there are.
+    /// <see cref="TogetherSpeedPercent"/>% faster instead, however many of you there are. You also get more XP (CampTraining.Together).
     ///
     /// A campmate counts once they finish something (until then they send level 0), so starting a
     /// craft over and over without ever paying for it teaches nobody.
     ///
     /// Combat and farming get neither: crops grow on their own while a player does other things.
     /// </summary>
-    public sealed class CampTraining
+    public sealed partial class CampTraining
     {
         public const int TotalSharePercent = 50;
         public const int TogetherSpeedPercent = 5;

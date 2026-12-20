@@ -1,0 +1,70 @@
+/* Friends.uss: working together, the camp request board, looking at a friend, friends' big moments and the trade call.
+   Wood and gold come from WoodTheme.uss; this says where things stand. */
+
+/* ===== Working together: the line on a skill page and the mark at the camp fire ===== */
+.together { flex-direction: row; align-items: center; align-self: flex-start; margin: 6px 0 0 0; padding: 3px 12px 3px 6px; background-color: rgba(14, 6, 3, 0.82); border-width: 1px; border-color: rgba(150, 104, 48, 0.8); border-radius: 4px; }
+.together--on { border-color: rgb(120, 176, 96); }
+.together__picture { width: 26px; height: 26px; margin-right: 8px; flex-shrink: 0; }
+.together__text { margin: 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(240, 222, 182); }
+.together--on .together__text { color: rgb(176, 232, 150); }
+.camp-sign__together { flex-direction: row; align-items: center; margin: 3px 0 0 0; padding: 1px 8px 1px 4px; background-color: rgba(14, 6, 3, 0.86); border-width: 1px; border-color: rgb(120, 176, 96); border-radius: 3px; }
+.camp-sign__together-picture { width: 22px; height: 22px; margin-right: 5px; }
+.camp-sign__together-text { margin: 0; padding: 0; font-size: 14px; color: rgb(176, 232, 150); }
+
+/* ===== The camp request board ===== */
+.camp-requests { margin-top: 8px; }
+.camp-requests__picture { width: 44px; height: 44px; margin-right: 10px; }
+.camp-requests--open .camp-party__text { color: rgb(255, 214, 120); }
+.ask-friends { margin-top: 6px; white-space: normal; }
+.records-panel.requests-panel { width: 820px; max-width: 94%; height: 720px; max-height: 92%; padding: 18px 22px; }
+.requests__board { width: 44px; height: 44px; margin-right: 12px; flex-shrink: 0; }
+.requests__body { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.requests__about { margin: 6px 4px; padding: 0; font-size: 16px; white-space: normal; flex-shrink: 1; color: rgb(238, 226, 202); }
+.requests__about--no { color: rgb(255, 176, 120); }
+.requests__top { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.requests__row .records-name { font-size: 17px; }
+.requests__row .records-body { flex-shrink: 1; }
+.requests__row .records-note { font-size: 15px; white-space: normal; }
+.requests__button { flex-shrink: 0; margin: 0 0 0 8px; }
+.records-button.requests__ask { align-self: flex-start; margin: 6px 3px 2px 3px; padding: 8px 20px; font-size: 16px; }
+.requests__chosen { flex-shrink: 0; margin-top: 10px; }
+.requests__amount { flex-direction: row; align-items: center; flex-shrink: 0; margin: 12px 3px 6px 3px; }
+.records-search.requests__count { flex-grow: 0; width: 150px; margin: 0 4px 0 0; }
+.requests__count .unity-text-field__input { font-size: 22px; -unity-text-align: middle-center; }
+.records-button.requests__send { align-self: flex-start; margin: 10px 3px; padding: 10px 28px; font-size: 18px; flex-shrink: 0; }
+.requests__body > .records-search { flex-grow: 0; flex-shrink: 0; height: 36px; margin: 6px 4px; }
+
+/* ===== Looking at a friend ===== */
+.friend-link { cursor: link; }
+.friend-link:focus .camp-sign, .camp-tag.friend-link:hover .camp-sign { -unity-background-image-tint-color: rgb(255, 226, 160); }
+.camp-chat__name.friend-link:hover { -unity-font-style: bold; }
+.party-seat.friend-link:hover, .party-seat.friend-link:focus { border-color: rgb(255, 208, 104); }
+.records-panel.friend-panel { width: 1040px; max-width: 94%; height: 820px; max-height: 94%; padding: 18px 22px; }
+.friend-tab--away { opacity: 0.72; }
+.friend { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; margin-top: 8px; }
+.friend__side { width: 260px; flex-shrink: 0; align-items: center; margin-right: 18px; padding: 10px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
+.friend__figure { width: 210px; height: 210px; flex-shrink: 0; }
+.friend__name { flex-grow: 0; margin: 4px 0 0 0; -unity-text-align: middle-center; white-space: normal; }
+.friend__title { margin: 0; padding: 0; font-size: 16px; color: rgb(214, 186, 130); -unity-text-align: middle-center; white-space: normal; }
+.friend__badges { flex-direction: row; justify-content: center; margin: 6px 0; }
+.friend__line { margin: 4px 0 0 0; padding: 0; font-size: 16px; color: rgb(238, 226, 202); -unity-text-align: middle-center; white-space: normal; }
+.friend__line--away { color: rgb(250, 204, 112); }
+.friend__side > .records-button { margin-top: 12px; padding: 8px 26px; }
+.friend__list { flex-grow: 1; flex-shrink: 1; }
+.friend__grid { flex-direction: row; flex-wrap: wrap; margin: 0 3px; }
+.friend__skill { flex-direction: row; align-items: center; width: 32.4%; height: 38px; margin: 0 0.4% 4px 0.4%; padding: 2px 10px 2px 6px; background-color: rgba(18, 8, 4, 0.62); }
+.friend__skill-picture { width: 28px; height: 28px; margin-right: 8px; flex-shrink: 0; }
+.friend__skill-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; color: rgb(238, 226, 202); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend__skill-level { margin: 0; padding: 0; font-size: 17px; color: rgb(250, 214, 132); -unity-font-style: bold; }
+.friend__item { flex-direction: row; align-items: center; width: 48.6%; height: 48px; margin: 0 0.6% 4px 0.6%; padding: 2px 10px 2px 6px; background-color: rgba(18, 8, 4, 0.62); background-image: none; border-width: 1px; border-color: rgb(96, 60, 28); }
+.friend__item:hover, .friend__item:focus { background-color: rgb(74, 38, 17); border-color: rgb(255, 208, 104); }
+.friend__item-picture { width: 38px; height: 38px; margin-right: 10px; flex-shrink: 0; }
+.friend__item-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 16px; color: rgb(244, 230, 200); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend__pet { width: 56px; height: 56px; margin: 0 8px 6px 0; padding: 3px; background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
+.friend__pet--with { border-width: 2px; border-color: rgb(255, 208, 104); }
+.friend__achievement { margin: 0 6px 6px 0; padding: 4px 10px; font-size: 15px; color: rgb(238, 226, 202); background-color: rgba(18, 8, 4, 0.62); border-width: 1px; border-color: rgb(96, 60, 28); }
+
+/* ===== Friends' big moments: the pop-up card in gold ===== */
+.content-toast.friend-moment { border-width: 2px; border-color: rgb(255, 208, 96); border-radius: 6px; -unity-background-image-tint-color: rgb(255, 206, 120); }
+.friend-moment .content-toast__title { color: rgb(255, 222, 130); font-size: 16px; }
+.friend-moment .content-toast__text { color: rgb(255, 240, 206); font-size: 15px; }

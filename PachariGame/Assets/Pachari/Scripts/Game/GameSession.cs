@@ -575,7 +575,7 @@ namespace Pachari.Game
         }
 
         public int ExtraXpBonusPercent(string skillId) =>
-            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
+            SkillEvents.XpBonusFor(skillId) + Goals.XpBonusFor(skillId) + Camp.XpBonusFor(skillId) + TownBonuses.SkillXpPercent(Town, skillId) + Raids.XpBonusFor(skillId)
             + (skillMasteryBonuses.TryGetValue(skillId ?? "", out var bonus) ? bonus.xp : 0)
             + Tools.XpBonusFor(skillId) + RelicBonus + Companions.XpBonusFor(skillId);
 
@@ -622,6 +622,7 @@ namespace Pachari.Game
             Add("Meal", FoodXpBonusPercent(skillId));
             Add("Skill surge", SkillEvents.XpBonusFor(skillId));
             Add("Camp task", Goals.XpBonusFor(skillId));
+            Add("Working with friends", Camp.XpBonusFor(skillId));
             Add(TownBonuses.SharedHelps(Town, skillId) ? "Town (with the host's)" : "Town", TownBonuses.SkillXpPercent(Town, skillId));
             Add("Raid trophies", Raids.XpBonusFor(skillId));
             return sources;

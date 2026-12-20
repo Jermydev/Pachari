@@ -165,9 +165,12 @@ namespace Pachari.UI
             else if (IsMusicOpen) CloseMusic();
             else if (IsHelpOpen) CloseHelp();
             else if (IsItemInfoOpen) CloseItemInfo();
+            else if (IsRequestsOpen) CloseRequests();
+            else if (IsFriendOpen) CloseFriend();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();
+            else if (IsTradeCallOpen) RefuseTradeCall();
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();
             else if (IsMoreMenuOpen) SetMoreMenuOpen(false);
