@@ -166,3 +166,6 @@ Made from text descriptions; each set was drawn to match its own colours and clo
 - Assets/Pachari/Resources/Pachari/Frontier (15): clock_king, cuckoo_sentry, dune_viper, frozen_squire, glacier_golem, icebone_archer, jackal_lancer, linen_guardian, music_box_dancer, snow_shade, sun_queen, sun_scarab, tin_soldier, windup_mouse, winter_king
 - Assets/Pachari/Resources/Pachari/Outfits (1): monster_hunter_hat
 - Assets/Pachari/Resources/Pachari/Specials (18): aimed_shot, arrow_rain, banishing_light, deep_cut, dragon_piercer, falling_star, firebrand, flurry, giant_slayer, heavy_blow, mirror_ward, poison_arrow, second_wind, shield_wall, smoke_step, soul_sip, spark_storm, thin_the_herd
+
+## Store pictures (3 paintings, docs/steam_store/pictures.md), 20 December 2026
+Art/Store/key_wide.png, key_tall.png and hero_wide.png, made from text descriptions with the game's own camp and figures as examples. The capsules and library pictures are cut from these by a script; the logo on them is the game's own file.
