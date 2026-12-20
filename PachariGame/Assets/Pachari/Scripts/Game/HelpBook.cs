@@ -107,7 +107,7 @@ namespace Pachari.Game
                 new HelpCard("Build it up", "Click a building, then give gold and materials. Every level has a bonus that stays.", "nav:town"),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs")),
             new HelpPage("trade", "Trading",
-                new HelpCard("How it goes", "Put items or gold on your side. When both of you press Accept, you swap.", "nav:camp"),
+                new HelpCard("How it goes", "Ask a friend from the camp, they see it on whatever page they are. When both of you press Accept, you swap.", "nav:camp"),
                 new HelpCard("The fee", "Who gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),
             new HelpPage("quests", "Quests",
