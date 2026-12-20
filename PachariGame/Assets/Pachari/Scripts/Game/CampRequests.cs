@@ -23,8 +23,12 @@ namespace Pachari.Game
         /// <summary>The gift's own name, the asking profile (see GameSession.ProfileId) and which request it is for.</summary>
         public string id, asker, name, request, item;
         public int count;
+        /// <summary>The friend has said they take it. From here on it is theirs: it waits for them and never comes back by itself.</summary>
+        public bool sure;
         public HeldWait wait = new();
         [NonSerialized] public float sinceSent = float.MaxValue;
+        /// <summary>The part they did not need, which is back in the bank.</summary>
+        [NonSerialized] public int back;
     }
 
     /// <summary>In the asking profile: how many of a gift were taken, so the same gift sent again gets the same answer and counts once.</summary>
@@ -45,10 +49,12 @@ namespace Pachari.Game
     /// <summary>
     /// The camp request board of one profile: what they ask for, and the gifts on their way to others.
     ///
-    /// A gift works like the supplies for a raid. The goods leave the giver's bank at once and are held, saved, until the one
-    /// who asked says how many they took. The one who asked decides: they take what they still need, write it down, save, and
-    /// only then answer. The same gift sent again, also after a restart of either game, gets the same answer. So a game that
-    /// dies at any moment neither loses nor doubles anything, and two friends who give at once never give too much.
+    /// The goods leave the giver's bank at once and are held, saved. First the giver's game asks how many of them the friend
+    /// will take (<see cref="WouldTake"/>); until it has an answer the goods can still come back. Then they are the friend's
+    /// (<see cref="Promise"/>, saved) and are handed over: the friend takes what they still need, writes it down, saves, and
+    /// only then answers. The same gift sent again, also after a restart of either game, gets the same answer. So a game that
+    /// dies at any moment neither loses nor doubles anything, also if the two never meet again, and two friends who give at
+    /// once never give too much.
     /// The messages are carried by RequestSync.
     /// </summary>
     public sealed class CampRequests
@@ -142,9 +148,24 @@ namespace Pachari.Game
 
         public const string Gone = "gone", NoGold = "gold";
 
+        /// <summary>This gift was handed over before, and has its answer.</summary>
+        public bool HasTaken(string giftId) => taken.Exists(t => t.id == giftId);
+
+        /// <summary>How many of a gift this player would take now, with what others are just handing over already counted. Nothing changes hands yet.</summary>
+        public int WouldTake(string requestId, string itemId, int count, int onTheirWay, out string why)
+        {
+            why = "";
+            var request = own.Find(r => r.id == requestId && r.item == itemId);
+            var item = request == null ? null : database?.FindItem(itemId);
+            int take = item == null ? 0 : Math.Min(count, request.Missing - Math.Max(0, onTheirWay));
+            if (take <= 0) { why = Gone; return 0; }
+            if ((take = Affordable(item, take)) == 0) why = NoGold;
+            return take;
+        }
+
         /// <summary>
-        /// A friend gives this. Returns the answer for them, or null when there can be none yet (the save failed: they ask
-        /// again). The goods and the fee are dealt with here, once for each gift.
+        /// A friend hands this over. Returns the answer for them, or null when there can be none yet (the save failed: they
+        /// send it again). The goods and the fee are dealt with here, once for each gift.
         /// </summary>
         public CampTakenGift Receive(string giftId, string requestId, string itemId, int count)
         {
@@ -154,14 +175,11 @@ namespace Pachari.Game
             if (isNew)
             {
                 answer = new CampTakenGift { id = giftId };
-                var request = own.Find(r => r.id == requestId && r.item == itemId);
-                var item = request == null ? null : database?.FindItem(itemId);
-                int take = item == null ? 0 : Math.Min(count, request.Missing);
-                if (take == 0) answer.why = Gone;
-                else if ((take = Affordable(item, take)) == 0) answer.why = NoGold;
+                int take = WouldTake(requestId, itemId, count, 0, out answer.why);
                 if (take > 0)
                 {
-                    session.TakeGold(FeeFor(item, take, database));
+                    var request = own.Find(r => r.id == requestId);
+                    session.TakeGold(FeeFor(database.FindItem(itemId), take, database));
                     session.Trade.GiveBack(itemId, take); // to the bank, or to what waits for room in it
                     session.Statistics.RecordFound(itemId);
                     request.got += take;
@@ -219,7 +237,7 @@ namespace Pachari.Game
         public CampHeldGift Give(string askerProfile, string askerName, CampRequest request, int count)
         {
             var item = request == null ? null : database?.FindItem(request.item);
-            if (string.IsNullOrEmpty(askerProfile) || !CanAskFor(item) || held.Count >= MostHeld) return null;
+            if (string.IsNullOrEmpty(askerProfile) || !CanAskFor(item) || held.Count(g => !g.sure) >= MostHeld) return null;
             if (session.Inventory.IsLocked(item.Id)) { Told?.Invoke(TradeRules.LockedMessage(item.DisplayName)); return null; }
             count = Math.Min(count, CanGive(request));
             if (count <= 0 || !session.Inventory.TryRemove(item.Id, count)) return null;
@@ -236,6 +254,22 @@ namespace Pachari.Game
             return gift;
         }
 
+        /// <summary>
+        /// The friend will take this many: from now on these are theirs, the rest goes back to the bank. True when that is on
+        /// the disk, so the gift may be handed over. Only then: what was handed over must never come back here.
+        /// </summary>
+        public bool Promise(CampHeldGift gift, int count)
+        {
+            if (gift.sure) return true;
+            count = Math.Clamp(count, 1, gift.count);
+            session.Trade.GiveBack(gift.item, gift.count - count);
+            gift.back += gift.count - count;
+            gift.count = count;
+            gift.sure = true;
+            if (!SaveGame()) gift.sure = false; // asked again in a moment
+            return gift.sure;
+        }
+
         /// <summary>They took this many; the rest goes back to the bank. True when it is settled and saved, so they can forget the gift.</summary>
         public bool Settle(string giftId, string askerProfile, int count, string why)
         {
@@ -245,16 +279,21 @@ namespace Pachari.Game
             count = Math.Clamp(count, 0, gift.count);
             session.Trade.GiveBack(gift.item, gift.count - count);
             string name = NameOf(gift.item);
-            Told?.Invoke(count > 0 ? $"You gave {gift.name} {count:N0} {name}." + (count < gift.count ? $" {gift.count - count:N0} came back to you." : "")
+            int back = gift.count - count + gift.back;
+            Told?.Invoke(count > 0 ? $"You gave {gift.name} {count:N0} {name}." + (back > 0 ? $" {back:N0} came back to you." : "")
                 : why == NoGold ? $"{gift.name} has too little gold for the fee, so your {name} came back."
                 : $"{gift.name} does not need {name} any more. It is back in your bank.");
             Changed?.Invoke();
             return SaveGame();
         }
 
-        /// <summary>The friend is not here: their goods wait, and after some days of play they come back.</summary>
+        /// <summary>
+        /// The friend is not here: their goods wait, and after some days of play they come back. Not those that may already be
+        /// in the friend's bank: they stay the friend's, or there would be two of them.
+        /// </summary>
         public void Wait(CampHeldGift gift, float deltaSeconds)
         {
+            if (gift.sure) return;
             if (gift.wait.Tick(deltaSeconds, Now())) Changed?.Invoke();
             if (!gift.wait.IsOver || !held.Remove(gift)) return;
             session.Trade.GiveBack(gift.item, gift.count);
@@ -274,7 +313,7 @@ namespace Pachari.Game
 
         private static CampHeldGift Copy(CampHeldGift g) => new()
         {
-            id = g.id, asker = g.asker ?? "", name = g.name ?? "", request = g.request ?? "", item = g.item, count = g.count,
+            id = g.id, asker = g.asker ?? "", name = g.name ?? "", request = g.request ?? "", item = g.item, count = g.count, sure = g.sure,
             wait = g.wait == null ? new HeldWait() : new HeldWait { days = g.wait.days, day = g.wait.day, open = g.wait.open },
         };
 

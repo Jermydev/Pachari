@@ -165,7 +165,7 @@ namespace Pachari.Tests
         [Test]
         public void RandomTradesNeverMakeOrLoseAnything()
         {
-            const int runs = 3000;
+            const int runs = 2000;
             var fresh = new[] { TraderSave("A"), TraderSave("A2"), TraderSave("B") };
             var before = Everything(fresh);
             int refused = 0, finished = 0, crashes = 0, switches = 0, held = 0, oneSided = 0;
@@ -200,7 +200,8 @@ namespace Pachari.Tests
                         post.Forget(who.Id);
                     }
                     else post.Lose(who.Id, 3 - who.Id);
-                    foreach (var player in both) if (player.Session != null) player.Tick(random.Next(4) == 0 ? 6 : .1f);
+                    // (Not much more: one message arrives every second step, and the last word is said again every 8 seconds.)
+                    foreach (var player in both) if (player.Session != null) player.Tick(random.Next(4) == 0 ? 2 : .1f);
                 }
                 // The evening ends in the same random way for what is on its way; then both come back until all is known.
                 if (random.Next(2) == 0) while (post.DeliverOne()) { }

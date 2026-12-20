@@ -220,7 +220,7 @@ namespace Pachari.Tests
 
         /// <summary>Stops one of the games right before or after each message of a gift.</summary>
         [Test]
-        public void AGameThatStopsAtAnyMomentLosesAndDoublesNothing([Values(0, 1, 2, 3)] int messagesHeard, [Values("asker", "giver", "host")] string who, [Values] bool dies)
+        public void AGameThatStopsAtAnyMomentLosesAndDoublesNothing([Values(0, 1, 2, 3, 4, 5)] int messagesHeard, [Values("asker", "giver", "host")] string who, [Values] bool dies)
         {
             var net = new Net();
             var host = JoinGiver(net, 9, oak: 0);
@@ -232,7 +232,7 @@ namespace Pachari.Tests
             Assert.IsTrue(robin.Sync.Give(1, Wish(robin).id, 60));
             robin.Sync.Tick(.1f);
             for (int i = 0; i < messagesHeard; i++)
-                if (!Arrive(net, 1, t => t.StartsWith("req:give") || t.StartsWith("req:done"))) Arrive(net, 2, t => t.StartsWith("req:took"));
+                if (!Arrive(net, 1, t => t.StartsWith("req:give") || t.StartsWith("req:yours") || t.StartsWith("req:done"))) Arrive(net, 2, t => t.StartsWith("req:ok") || t.StartsWith("req:took"));
             net.Mail.Clear(); // what was still on the way is lost with the line
             net.Slow = true;
             if (who == "host") { net.Leave(host.Lobby); net.Leave(mira.Lobby); net.Leave(robin.Lobby); }
@@ -252,6 +252,50 @@ namespace Pachari.Tests
             Assert.AreEqual((60L, 40L), (mira.Session.Inventory.Count(Oak), robin.Session.Inventory.Count(Oak)));
             Assert.AreEqual(0, robin.Board.Held.Count);
             CollectionAssert.IsEmpty(mira.Board.Own);
+        }
+
+        /// <summary>The line breaks at any moment of a gift and the two never meet again: the goods may be with one of them or still wait, never with both.</summary>
+        [Test]
+        public void TwoWhoNeverMeetAgainHaveNoDoubleGift([Values(0, 1, 2, 3, 4, 5)] int messagesHeard)
+        {
+            var net = new Net();
+            Giver mira = JoinGiver(net, 1, oak: 0), robin = JoinGiver(net, 2);
+            mira.Board.Ask(Oak, 60);
+            Pass(net, 1, mira, robin);
+            net.Mail.Clear();
+            net.Slow = true;
+            Assert.IsTrue(robin.Sync.Give(1, Wish(robin).id, 80));
+            robin.Sync.Tick(.1f);
+            for (int i = 0; i < messagesHeard; i++)
+                if (!Arrive(net, 1, t => t.StartsWith("req:give") || t.StartsWith("req:yours") || t.StartsWith("req:done"))) Arrive(net, 2, t => t.StartsWith("req:ok") || t.StartsWith("req:took"));
+            net.Mail.Clear();
+            net.Leave(mira.Lobby);
+            robin.Session = GameSession.FromSave(0, robin.Saved, Database()); // also from the disk
+            Open(robin);
+            for (int day = 0; day <= HeldWait.Days + 1; day++)
+            {
+                robin.Today = robin.Today.AddDays(1);
+                for (int i = 0; i < 70; i++) robin.Sync.Tick(60);
+            }
+            long hers = mira.Session.Inventory.Count(Oak), his = robin.Session.Inventory.Count(Oak), waits = robin.Board.Held.Sum(g => g.count);
+            Assert.AreEqual(messagesHeard >= 3 ? 60 : 0, hers);
+            Assert.AreEqual(messagesHeard < 2 ? 100 : 40, his, "not agreed yet: it all comes back; agreed: it is hers");
+            Assert.AreEqual(messagesHeard is 2 or 3 ? 60 : 0, waits, "until she is back");
+        }
+
+        /// <summary>The question before a gift costs one more way there and back, which nobody can see.</summary>
+        [Test]
+        public void AGiftIsThereAfterThreeMessages()
+        {
+            var net = new Net();
+            Giver mira = JoinGiver(net, 1, oak: 0), robin = JoinGiver(net, 2);
+            mira.Board.Ask(Oak, 60);
+            Pass(net, 1, mira, robin);
+            net.Slow = true;
+            robin.Sync.Give(1, Wish(robin).id, 60);
+            robin.Sync.Tick(.01f);
+            Assert.IsTrue(Arrive(net, 1, t => t.StartsWith("req:give")) && Arrive(net, 2, t => t.StartsWith("req:ok")) && Arrive(net, 1, t => t.StartsWith("req:yours")));
+            Assert.AreEqual(60, mira.Session.Inventory.Count(Oak), "without waiting for a clock");
         }
 
         [Test]
@@ -349,9 +393,9 @@ namespace Pachari.Tests
             // A third player says "nothing was taken" in her name, and somebody from outside gives.
             robin.Lobby.Receive(3, $"req:took|{gift.id}|{gift.asker}|0|gone");
             Assert.AreEqual(1, robin.Board.Held.Count);
-            mira.Lobby.Receive(77, $"req:give|x1|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|{Oak}|50");
-            mira.Lobby.Receive(3, $"req:give|x2|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|{Oak}|-50");
-            mira.Lobby.Receive(3, $"req:give|x3|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|iron_sword|1");
+            mira.Lobby.Receive(77, $"req:yours|x1|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|{Oak}|50");
+            mira.Lobby.Receive(3, $"req:yours|x2|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|{Oak}|-50");
+            mira.Lobby.Receive(3, $"req:yours|x3|{mira.Session.ProfileId}|{mira.Board.Own[0].id}|iron_sword|1");
             foreach (string text in new[] { "req:", "req:list", "req:list|9|abc|", "req:took|a|b|c|d", "req:later|1", "req:thanks|1|x|9999999999" }) mira.Lobby.Receive(3, text);
             Assert.AreEqual(0, mira.Session.Inventory.Count(Oak) + mira.Session.Inventory.Count("iron_sword"));
             Pass(net, 2, mira, robin, bad);

@@ -6,23 +6,24 @@ namespace Pachari.Online
     /// <summary>
     /// Makes sure that everyone in the camp speaks the same language: each game tells the others the number of the
     /// messages it knows ("ver:2"). While someone has another number, trading, raids and dungeons together are closed, because goods could
-    /// get lost between two games that understand each other only in part. Everything else goes on.
+    /// get lost between two games that understand each other only in part. (The request board has its own number, see RequestSync.)
+    /// Everything else goes on.
     /// Games from before this number existed say nothing: after a while they count as older.
     /// </summary>
     public sealed class VersionSync : IDisposable
     {
         /// <summary>Raise this whenever a trade or raid message changes its meaning or its parts.</summary>
-        public const int Current = 4; // 4: special attacks, boss moves and three more dungeons (what happens in a raid and where a party can go)
+        public const int Current = 5; // 4: special attacks, boss moves and three more dungeons. 5: gifts ask before they are handed over
         public const float SilentSeconds = 12f;
         private const float RepeatSeconds = 4f;
         private const string Prefix = "ver:";
 
-        private sealed class Member { public string Name; public int Version; public float Age; }
+        private sealed class Member { public string Name; public int Version; public float Age, AnsweredAt = float.NegativeInfinity; }
 
         private readonly int version;
         private readonly Dictionary<ulong, Member> others = new();
         private ILobbyService lobby;
-        private float sinceSaid;
+        private float sinceSaid, clock;
         private string problem = "";
 
         /// <summary>Why trading, raids and dungeons together are closed, in plain words; empty while everyone has the same version.</summary>
@@ -84,14 +85,20 @@ namespace Pachari.Online
         {
             if (text == null || !text.StartsWith(Prefix, StringComparison.Ordinal) || !others.TryGetValue(from, out var member)) return;
             if (!int.TryParse(text.Substring(Prefix.Length), out int said) || said <= 0) return;
-            // The first word from someone: what was said to them before they had joined may be lost, so say it again.
-            if (member.Version == 0) lobby.SendTo(from, Prefix + version);
+            // Whoever says it may not know this game's number: they have just joined, or their game died and came back before
+            // anyone saw them go. The pause keeps two games from answering each other for ever.
+            if (member.Version == 0 || clock - member.AnsweredAt >= RepeatSeconds / 2)
+            {
+                member.AnsweredAt = clock;
+                lobby.SendTo(from, Prefix + version);
+            }
             member.Version = said;
             Judge();
         }
 
         public void Tick(float deltaSeconds)
         {
+            clock += deltaSeconds;
             if (lobby == null || others.Count == 0) return;
             bool waiting = false;
             foreach (var member in others.Values)
@@ -105,7 +112,7 @@ namespace Pachari.Online
         {
             string before = problem;
             problem = "";
-            const string closed = " Trading, raids and dungeons together are closed until everyone has the same one.";
+            const string closed = " Trading, gifts, raids and dungeons together are closed until everyone has the same one.";
             foreach (var member in others.Values)
             {
                 if (member.Version == version) continue;
