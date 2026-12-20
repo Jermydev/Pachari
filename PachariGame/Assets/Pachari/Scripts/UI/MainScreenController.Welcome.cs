@@ -53,6 +53,7 @@ namespace Pachari.UI
                 details.Add(WelcomeLine("NEW SINCE LAST TIME", "welcome__heading"));
                 foreach (string note in session.LoadNotes) details.Add(WelcomeLine(note, "welcome__note"));
             }
+            AddMaxedSkills(details, report);
             details = AddWelcomeSummary(details, report);
             if (report.Action != null)
             {

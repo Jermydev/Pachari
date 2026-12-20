@@ -1,3 +1,4 @@
+using Pachari.Audio;
 using Pachari.Online;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -16,6 +17,7 @@ namespace Pachari.UI
         private Image tradeCallPicture;
         private Label tradeCallTitle;
         private string tradeCallShown; // the request on the screen, null for none
+        private string tradeCallHeard; // the last one that knocked
         private bool IsTradeCallOpen => tradeCallShown != null;
 
         private void SetupTradeCall()
@@ -58,6 +60,11 @@ namespace Pachari.UI
         private void RefreshTradeCall()
         {
             if (tradeCall == null) return;
+            if (currentSession != null && tradeLink != null && tradeLink.Stage == TradeStage.Asked && tradeCallHeard != tradeLink.Tid)
+            {
+                tradeCallHeard = tradeLink.Tid; // also during a fight, where only the line says it
+                SoundEffects.PlayCue(Cue.TradeAsked);
+            }
             bool show = currentSession != null && tradeLink != null && tradeLink.Stage == TradeStage.Asked && !WatchesFight && !IsShortcutBlocked();
             if (!show)
             {

@@ -35,6 +35,7 @@ namespace Pachari.UI
             SetupGearSets(root);
             SetupFights(root);
             SetupGear(root);
+            SetupSkillParty(root);
             SetupSearch(root);
             SetupShortcuts(root);
             SetupCampChat(root);
