@@ -154,8 +154,9 @@ namespace Pachari.UI
             var scan = new VisualElement { pickingMode = PickingMode.Ignore };
             scan.AddToClassList("title-fx__layer");
             scan.style.backgroundImage = new StyleBackground(scanTex);
-            scan.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
-            scan.style.backgroundSize = new BackgroundSize(new Length(4), new Length(4));
+            scan.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.Repeat);
+            // One tile as wide as the screen: small ones are a square each, and there were 160,000 of them.
+            scan.style.backgroundSize = new BackgroundSize(Length.Percent(100), new Length(4));
             screen.Add(scan);
             roll = Layer("title-fx__roll", Dithered(2, 64, (u, v) => Mathf.Clamp01(1f - Mathf.Abs(v)),
                 new Color32(255, 220, 170, 255), 32));
