@@ -13,7 +13,7 @@ namespace Pachari.UI
         // What lives in the More menu, from often to seldom used. The last two are for developers.
         private static readonly string[] MoreMenuButtons =
         {
-            "header-statistics", "header-skill-stats", "notifications-button", "sound-button", "profiles-button",
+            "header-statistics", "header-skill-stats", "notifications-button", "header-music", "sound-button", "profiles-button",
             "debug-button", "debug-skills-button",
         };
 

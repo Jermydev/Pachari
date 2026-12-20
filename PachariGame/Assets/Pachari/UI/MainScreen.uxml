@@ -5,6 +5,7 @@
     <Style src="project://database/Assets/Pachari/UI/Lively.uss" />
     <Style src="project://database/Assets/Pachari/UI/Party.uss" />
     <Style src="project://database/Assets/Pachari/UI/WoodTheme.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Comfort.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">

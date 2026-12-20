@@ -242,6 +242,7 @@ namespace Pachari.UI
         private void CloseEverythingOpen()
         {
             CloseSearch();
+            CloseMusic();
             CloseGearSets();
             CloseShortcuts();
             CloseRecords();

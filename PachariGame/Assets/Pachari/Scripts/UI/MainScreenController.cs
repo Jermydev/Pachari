@@ -441,6 +441,7 @@ namespace Pachari.UI
                 SetUpCompletionPanel(root);
                 SetUpGoalBox(root);
                 SetUpNextSteps(root);
+                SetupMusic(root);
                 SetupHeader(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
@@ -449,6 +450,7 @@ namespace Pachari.UI
             welcomeModal.style.display = DisplayStyle.None;
             SetSoundPanelOpen(false);
             MusicPlayer.MutedChanged += OnMusicMutedChanged;
+            MusicPlayer.SongChanged += OnSongChanged;
             OnMusicMutedChanged(MusicPlayer.Muted);
             musicVolume?.SetValueWithoutNotify(MusicPlayer.Volume);
             SoundEffects.MutedChanged += OnSfxMutedChanged;
@@ -473,6 +475,7 @@ namespace Pachari.UI
             UnbindSteam();
             UnbindPad();
             StopShortcuts();
+            StopMusicWindow();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;
@@ -506,6 +509,7 @@ namespace Pachari.UI
         {
             UpdatePhoneLayout();
             TickGuide();
+            TickMusic();
             TickSmallWindow();
             TickPad(Time.unscaledDeltaTime);
             if (camp != null && camp.Visible && (LocalCampStyle != lastCampStyle || lastCampLevel != LocalCampLevel(LocalCampStyle) || IsLookNew() || IsWorkNew())) RefreshCamp();

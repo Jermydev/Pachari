@@ -5,14 +5,13 @@ using UnityEngine;
 namespace Pachari.Audio
 {
     /// <summary>
-    /// Crossfades between the title, camp and gameplay themes. The gameplay loop
-    /// continues across skill and menu changes within the same profile.
+    /// Crossfades between the title theme, the camp theme and the songs that play in turn (MusicPlayer.Songs.cs), which go
+    /// on across skill and menu changes within the same profile. The list of songs is in SongBook.
     /// </summary>
-    public class MusicPlayer : MonoBehaviour
+    public partial class MusicPlayer : MonoBehaviour
     {
         public const string ClipResource = "Music/cave_theme";
         public const string TitleClipResource = "Music/title_theme";
-        public const string GameplayClipResource = "Music/lantern_road";
         public const float DefaultVolume = 0.5f;
         private const string MutedKey = "pachari.music.muted";
         private const string VolumeKey = "pachari.music.volume";
@@ -93,6 +92,10 @@ namespace Pachari.Audio
             AtCamp = false;
             AtTitle = false;
             InSession = false;
+            InFight = false;
+            Paused = false;
+            NowPlaying = null;
+            SongChanged = null;
             MutedChanged = null;
             VolumeChanged = null;
         }
@@ -103,17 +106,14 @@ namespace Pachari.Audio
             if (Instance != null) return;
             var camp = Resources.Load<AudioClip>(ClipResource);
             var title = Resources.Load<AudioClip>(TitleClipResource);
-            var gameplay = Resources.Load<AudioClip>(GameplayClipResource);
             if (camp == null) Debug.LogWarning($"Music clip Resources/{ClipResource} not found: run Art/Music/build_music.py.");
             if (title == null) Debug.LogWarning($"Music clip Resources/{TitleClipResource} not found: run Art/Music/build_title_theme.py.");
-            if (gameplay == null) Debug.LogWarning($"Music clip Resources/{GameplayClipResource} missing.");
-            if (camp == null && title == null && gameplay == null) return;
+            if (SongBook.Present.Count == 0) return;
             var go = new GameObject("Music");
             DontDestroyOnLoad(go);
             var player = go.AddComponent<MusicPlayer>();
             player.Play(camp);
             player.title.SetClip(title);
-            player.gameplay.SetClip(gameplay);
         }
 
         /// <summary>One looping theme with its own fade.</summary>
@@ -132,7 +132,7 @@ namespace Pachari.Audio
             }
         }
 
-        private Track camp, title, gameplay;
+        private Track camp, title;
 
         private void Awake()
         {
@@ -144,7 +144,7 @@ namespace Pachari.Audio
             Instance = this;
             camp = new Track { Source = CreateSource() };
             title = new Track { Source = CreateSource(), Restart = true };
-            gameplay = new Track { Source = CreateSource() };
+            SetUpDecks();
             // The UI-only scene has no camera listener; without one nothing is heard.
             if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             VolumeChanged += OnVolumeChanged;
@@ -185,11 +185,12 @@ namespace Pachari.Audio
             if (camp == null && !RebuildTracks()) return;
             bool snap = snapToVolume;
             snapToVolume = false;
-            bool audible = !Muted && !GameSettings.MasterMuted;
+            bool audible = !Muted && !GameSettings.MasterMuted && !Paused;
             float level = Gain(Volume) * GameSettings.MasterVolume;
-            UpdateTrack(camp, audible && AtCamp ? level : 0f, level, snap, fadeSeconds);
-            UpdateTrack(title, audible && AtTitle && !AtCamp ? level : 0f, level, snap, titleFadeSeconds);
-            UpdateTrack(gameplay, audible && InSession && !AtTitle && !AtCamp ? level : 0f, level, snap, fadeSeconds);
+            var place = picked == null ? OwnPlace() : null;
+            UpdateTrack(camp, audible && place?.Place == SongPlace.Camp ? level : 0f, level, snap, fadeSeconds);
+            UpdateTrack(title, audible && place?.Place == SongPlace.Title ? level : 0f, level, snap, titleFadeSeconds);
+            UpdateSongs(audible, level, snap);
         }
 
         private bool RebuildTracks()
@@ -198,9 +199,9 @@ namespace Pachari.Audio
             if (sources.Length < 2) return false;
             camp = new Track { Source = sources[0], Started = sources[0].time > 0f };
             title = new Track { Source = sources[1], Restart = true };
-            gameplay = new Track { Source = sources.Length >= 3 ? sources[2] : CreateSource() };
-            if (gameplay.Source.clip == null) gameplay.SetClip(Resources.Load<AudioClip>(GameplayClipResource));
-            gameplay.Started = gameplay.Source.time > 0f;
+            for (int i = 2; i < sources.Length; i++) Destroy(sources[i]);
+            SetUpDecks();
+            onDeck = picked = beforeFight = null;
             return true;
         }
 

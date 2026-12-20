@@ -155,6 +155,7 @@ namespace Pachari.UI
         {
             if (leaveQuestion != null) CloseLeaveQuestion();
             else if (IsSearchOpen) CloseSearch();
+            else if (IsMusicOpen) CloseMusic();
             else if (shortcutWindow != null) CloseShortcuts();
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsPartyCallOpen) RefusePartyCall();
