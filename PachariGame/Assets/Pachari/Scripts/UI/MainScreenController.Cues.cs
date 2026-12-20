@@ -73,7 +73,9 @@ namespace Pachari.UI
         /// <summary>A find of a rare or trophy item rings a small bell.</summary>
         private void CueForItem(string itemId)
         {
-            var rarity = database?.FindItem(itemId)?.Rarity;
+            var item = database?.FindItem(itemId);
+            if (item == null || item.GearRarity != Items.GearRarity.None) return; // special gear has its own moment (MainScreenController.Gear)
+            var rarity = item.Rarity;
             if (rarity == "Rare" || rarity == "Trophy") SoundEffects.PlayCue(Cue.RareDrop);
         }
     }

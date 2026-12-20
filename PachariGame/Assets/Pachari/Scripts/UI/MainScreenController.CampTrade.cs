@@ -229,6 +229,8 @@ namespace Pachari.UI
             tradeFeeLabel.text = fee > 0
                 ? $"Fee for what you get: {fee:N0} gold, paid by you. You have {currentSession?.Gold ?? 0:N0}."
                 : "No fee when you only get gold.";
+            long theirFee = sync.TheirFeePreview;
+            if (theirFee > 0) tradeFeeLabel.text += $" {sync.PartnerName} pays {theirFee:N0} gold for what you give.";
             tradeAccept.text = sync.MyAccepted ? "Take back" : "Accept";
             tradeAccept.SetEnabled(sync.MyAccepted || sync.WhyNotAccept() == null);
             string why = sync.MyAccepted ? null : sync.WhyNotAccept();
@@ -323,6 +325,8 @@ namespace Pachari.UI
                 var icon = new Image { image = database?.FindItem(id)?.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("camp-trade__row-icon");
                 icon.EnableInClassList("camp-trade__row-icon--gold", id.Length == 0);
+                GearLook.Mark(line.Root, database?.FindItem(id));
+                RegisterItemTooltip(line.Root, database?.FindItem(id)); // what it does and is worth, before saying yes
                 line.Root.Add(icon);
                 line.Root.Add(line.Text);
                 addButtons(line);

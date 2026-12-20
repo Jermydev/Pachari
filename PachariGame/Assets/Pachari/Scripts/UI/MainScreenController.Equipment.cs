@@ -179,6 +179,7 @@ namespace Pachari.UI
             equipmentTooltipIcon.image = ItemImage(item);
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = item.Rarity;
+            GearLook.Mark(equipmentTooltip, item);
             SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));
             equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "—";
             equipmentTooltipValue.parent.tooltip = item.BaseValue > 0 ? $"Worth {item.BaseValue:N0} gold" : "No shop value";
@@ -186,7 +187,7 @@ namespace Pachari.UI
             SetDisplay(equipmentTooltipUse, !string.IsNullOrEmpty(equipmentTooltipUse.text));
             equipmentTooltipStats.Clear();
             if (item.ArmourStyle != null || item.IsShield) AddEquipmentTooltipStat("Class", ItemDefinition.ClassName(item.ArmourStyle ?? "melee"));
-            if (item.IsEquipment && item.RequiredSkillLevel > 0)
+            if (item.IsEquipment && item.RequiredSkillLevel > (item.GearRarity != GearRarity.None ? 1 : 0))
                 AddEquipmentTooltipStat(item.ArmourStyle != null || item.EquipmentSkillId == "defence" ? "Needs Defence level" : "Level", item.RequiredSkillLevel.ToString());
             if (item.SkillXpBonusPercent > 0) AddEquipmentTooltipStat("XP", $"+{item.SkillXpBonusPercent}%");
             if (tooltipNotes.TryGetValue(anchor, out var note)) { AddEquipmentTooltipStat("XP boost", note); MarkLastTooltipStatFullWidth(); }
@@ -214,6 +215,7 @@ namespace Pachari.UI
             if (ClassDefence.BlockOf(item) is > 0 and var block) AddEquipmentTooltipStat("Chance to block a hit", $"+{block}%");
             if (ClassDefence.EvasionOf(item) is > 0 and var evasion) AddEquipmentTooltipStat("Chance to dodge a hit", $"+{evasion}%");
             if (ClassDefence.BarrierOf(item) is > 0 and var barrier) AddEquipmentTooltipStat("Magic barrier", $"+{barrier}% of health");
+            AddGearTooltip(item);
             var armourSet = SmithingArmourSet.ForPiece(item.Id);
             if (armourSet != null)
             {
@@ -242,6 +244,7 @@ namespace Pachari.UI
                         ? $"×{drop.MinimumQuantity}" : $"×{drop.MinimumQuantity}–{drop.MaximumQuantity}";
                     AddEquipmentTooltipStat($"{drop.Item.DisplayName}  {amount}", $"{drop.ChancePercent}%", drop.Item.Icon);
                 }
+                AddGearChances(GearFinds.DungeonChest, null);
             }
             else if (item.IsChest)
             {
@@ -252,6 +255,7 @@ namespace Pachari.UI
                     string amount = drop.minimum == drop.maximum ? $"×{drop.minimum}" : $"×{drop.minimum}–{drop.maximum}";
                     AddEquipmentTooltipStat($"{drop.item.DisplayName}  {amount}", $"{drop.chancePercent:0.#}%", drop.item.Icon);
                 }
+                if (GearFinds.WorkFindOf(item.Id) is { } workFind) AddGearChances(GearFinds.Opening, workFind);
             }
 
             // A chest's list of finds is laid out wider, in two columns.
@@ -265,7 +269,7 @@ namespace Pachari.UI
                 foreach (var section in ItemCatalog.GetVisualProvenance(item, database))
                 {
                     // A chest's contents are already listed above, with their odds.
-                    if (item.IsChest && section.Title == "Used in") continue;
+                    if ((item.IsChest || item.GearRarity != GearRarity.None) && section.Title == "Used in") continue; // special gear says it above
                     var group = new VisualElement();
                     group.AddToClassList("equipment-tooltip__section");
                     var heading = new Label(section.Title);
@@ -316,7 +320,8 @@ namespace Pachari.UI
             else if (item.IsEquipment && item.ToolTier > 0)
                 lines.Add($"Tool: equip it in {skill} to gather tier {item.ToolTier} and lower.");
             else if (item.IsEquipment)
-                lines.Add($"Equipment: wear it in {skill}'s {SlotName(item.EquipmentSlot)} slot.");
+                lines.Add(item.EquipmentSkillId == "combat" ? $"Equipment: wear it in the {(ItemDefinition.IsRingSlot(item.EquipmentSlot) ? "Ring" : SlotName(item.EquipmentSlot))} slot on a combat page."
+                    : $"Equipment: wear it in {skill}'s {SlotName(item.EquipmentSlot)} slot.");
             if (item.HealingAmount > 0) lines.Add($"Food: eaten in combat, heals {item.HealingAmount} HP.");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for a {database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId} boost.");
@@ -583,6 +588,8 @@ namespace Pachari.UI
             }
             candidates.Sort((a, b) =>
             {
+                int rarityOrder = b.Item.GearRarity.CompareTo(a.Item.GearRarity); // the best finds on top
+                if (rarityOrder != 0) return rarityOrder;
                 int levelOrder = a.Item.RequiredSkillLevel.CompareTo(b.Item.RequiredSkillLevel);
                 return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
             });
@@ -614,14 +621,16 @@ namespace Pachari.UI
                 details.AddToClassList("skill-equipment-choice__details");
                 var name = new Label(item.DisplayName);
                 name.AddToClassList("skill-equipment-choice__name");
-                string requirement = item.RequiredSkillLevel > level
+                GearLook.Mark(choice, item);
+                string requirement = item.GearRarity != GearRarity.None && item.RequiredSkillLevel <= 1 ? item.Rarity
+                    : item.RequiredSkillLevel > level
                     ? $"Requires {selected.DisplayName} level {item.RequiredSkillLevel}"
                     : $"Requires level {item.RequiredSkillLevel}";
                 var info = new Label($"{requirement} · {BonusText(item)}");
                 info.AddToClassList("skill-equipment-choice__info");
-                var change = new Label(item == worn ? "Worn now" : EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(item)));
+                var change = new Label(item == worn ? "Worn now" : GearLook.Difference(worn, item));
                 change.AddToClassList("skill-equipment-choice__change");
-                if (item != worn && EquipmentCompare.IsUpgrade(GearStats.Of(worn), GearStats.Of(item))) change.AddToClassList("skill-equipment-choice__change--up");
+                if (item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
                 details.Add(name);
                 details.Add(info);
                 details.Add(change);
@@ -702,6 +711,7 @@ namespace Pachari.UI
                     if (item != null && item.EquipmentSlot == slot) { preview = item; break; }
                 card.Icon.image = current != null ? current.Icon : EquipmentSlotIcons.For(slot);
                 card.Button.EnableInClassList("equipment-doll__slot--filled", current != null);
+                GearLook.Mark(card.Button, current);
                 card.Info = current != null && current.IsBait
                     ? $"Bait: {current.DisplayName} · {inventory.Count(current.Id):N0} left (one per cast)\n{BonusText(current)}"
                     : current != null
@@ -723,6 +733,7 @@ namespace Pachari.UI
             int xp = equipment.SkillXpBonusPercent(selected.Id, database);
             int speed = equipment.ActionSpeedBonusPercent(selected.Id, database);
             int yield = equipment.YieldBonusPercent(selected.Id, database);
+            RefreshWornSets();
             equipmentBonuses.text = xp + speed + yield == 0 ? "No bonuses yet · gear is unique to each skill, rings fit any" : $"Equipped bonuses  ·  +{xp}% XP  ·  −{speed}% action time  ·  +{yield}% yield";
         }
 
@@ -748,6 +759,7 @@ namespace Pachari.UI
         private static string BonusText(ItemDefinition item)
         {
             if (item.IsBait) return item.BaitEffectText;
+            if (item.GearRarity != GearRarity.None) return GearLook.Effects(item);
             string bonuses = $"+{item.SkillXpBonusPercent}% XP · −{item.ActionSpeedBonusPercent}% time · +{item.YieldBonusPercent}% yield";
             if (item.CombatPower > 0) bonuses += $" · +{item.CombatPower} combat power";
             if (item.CombatGuard > 0) bonuses += $" · +{item.CombatGuard} defence";

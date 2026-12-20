@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Mossy Hollow Log
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: mossy_hollow_log
+  displayName: Mossy Hollow Log
+  rarity: 
+  description: Soft and green outside, and full of surprises inside.
+  baseValue: 30
+  icon: {fileID: 2800000, guid: d03e228d27270f245be2ecc35482560a, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot:
+  - item: {fileID: 11400000, guid: fc9054740a0e23443b3f6bfbe64f1cf2, type: 2}
+    chancePercent: 20
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: f39edda5bad4d5b4697c42b9cd7cd24c, type: 2}
+    chancePercent: 16
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: be4c2373226253b41beda83bf31e2831, type: 2}
+    chancePercent: 14
+    minimum: 2
+    maximum: 4
+  - item: {fileID: 11400000, guid: ccd3190c12ad0aa45898651901d05a82, type: 2}
+    chancePercent: 14
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: 82bf01f5afea3b446ae2372d65b85636, type: 2}
+    chancePercent: 14
+    minimum: 2
+    maximum: 5
+  - item: {fileID: 11400000, guid: a4cd88fc6431f534fa620300cb80129d, type: 2}
+    chancePercent: 12
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: fafd877671e24804aa6f6cc207ebb193, type: 2}
+    chancePercent: 10
+    minimum: 1
+    maximum: 1
+  chestRolls: 2

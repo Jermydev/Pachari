@@ -1,0 +1,68 @@
+using System;
+using Pachari.Items;
+using UnityEngine;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// What the special rings, charms and cloaks do in a fight. They are small helps: the enemies are balanced without them
+    /// (RaidBalanceTests, CombatRebalanceTests), and the effects count the same alone, with friends and in the tower.
+    /// </summary>
+    public sealed partial class CombatManager
+    {
+        /// <summary>Loot that drops this seldom, in percent, counts as rare for the gear that finds more of it.</summary>
+        public const int RareLootPercent = 10;
+        /// <summary>Below this part of the full health, some gear protects the player more.</summary>
+        public const float LowHealth = 1f / 3;
+
+        private bool lastStandUsed;
+
+        /// <summary>The sum of one special effect of the gear worn in a style, with the shared charm.</summary>
+        public int GearPerkFor(string style, GearPerk perk) => equipment == null ? 0
+            : equipment.Perk(ValidStyle(style), perk, database) + equipment.Perk(GearFinds.Fighters, perk, database);
+
+        private int GearSum(GearPerk perk) => GearPerkFor(ActiveSkillId, perk);
+
+        /// <summary>How many times one hit lands with luck: 2 for a critical hit, and the same again when it strikes twice.</summary>
+        internal int LuckyHits(string style, Func<int, int> roll)
+        {
+            int critical = GearPerkFor(style, GearPerk.Critical), twice = GearPerkFor(style, GearPerk.StrikeTwice);
+            int one = critical > 0 && roll(100) < critical ? 2 : 1;
+            return twice > 0 && roll(100) < twice ? one * 2 : one;
+        }
+
+        /// <summary>The same on average over many hits.</summary>
+        internal float LuckyHitsOnAverage(string style) =>
+            (1 + GearPerkFor(style, GearPerk.Critical) / 100f) * (1 + GearPerkFor(style, GearPerk.StrikeTwice) / 100f);
+
+        /// <summary>The part of a blow that some gear takes away when the player is nearly beaten.</summary>
+        internal int AtLowHealth(int blow, string style, int health)
+        {
+            int less = health < PlayerMaximumHealth * LowHealth ? GearPerkFor(style, GearPerk.LastGuard) : 0;
+            return less <= 0 ? blow : Math.Max(1, Mathf.RoundToInt(blow * (100 - less) / 100f));
+        }
+
+        /// <summary>Whether a deadly blow leaves the player standing with 1 health. Only once for each enemy.</summary>
+        private bool LastStand()
+        {
+            if (lastStandUsed || GearSum(GearPerk.LastStand) <= 0) return false;
+            lastStandUsed = true;
+            return true;
+        }
+
+        /// <summary>The chance that a potion is not used up: the upgrade and the gear.</summary>
+        internal int PotionSavePercent(string style) =>
+            Math.Min(GearPerks.MostChance, UpgradeSum("defence", UpgradeKind.PotionSave) + GearPerkFor(style, GearPerk.PotionSave));
+
+        /// <summary>Gold from an enemy, with the luck of a ring that sometimes doubles or triples it.</summary>
+        private int WithGoldLuck(int gold)
+        {
+            if (GearSum(GearPerk.TripleGold) is > 0 and var triple && UnityEngine.Random.Range(0, 100) < triple) return gold * 3;
+            return GearSum(GearPerk.DoubleGold) is > 0 and var twice && UnityEngine.Random.Range(0, 100) < twice ? gold * 2 : gold;
+        }
+
+        /// <summary>The chance of a drop, in percent, with gear that finds more of the rare ones.</summary>
+        private float DropChance(int percent) =>
+            percent <= RareLootPercent ? percent * (100 + GearSum(GearPerk.RareLoot)) / 100f : percent;
+    }
+}

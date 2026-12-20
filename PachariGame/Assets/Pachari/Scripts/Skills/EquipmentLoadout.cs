@@ -80,11 +80,14 @@ namespace Pachari.Skills
     public class EquipmentLoadout
     {
         private static readonly EquipmentSlot[] Slots = (EquipmentSlot[])Enum.GetValues(typeof(EquipmentSlot));
+        public static IReadOnlyList<EquipmentSlot> AllSlots => Slots;
         // By skill and slot number. Read every frame, so a key must not cost a new string.
         private readonly Dictionary<(string skillId, int slot), string> equipped = new();
         [NonSerialized] private HashSet<string> wornIds; // made when asked for, cleared when gear changes
         // Bonus totals per skill, read every frame by the action progress bar. Cleared when gear changes.
         private readonly Dictionary<string, (int xp, int speed, int yield)> bonusCache = new();
+        // What special gear and its sets do besides that, by skill and GearPerk. Read every frame as well.
+        private readonly Dictionary<string, int[]> perkCache = new();
         [NonSerialized] private readonly Dictionary<string, SmithingArmourSet> armourSets = new();
         public SmithingArmourSet ActiveArmourSet => ArmourSetFor("melee");
 
@@ -100,6 +103,7 @@ namespace Pachari.Skills
         private void InvalidateBonuses()
         {
             bonusCache.Clear();
+            perkCache.Clear();
             armourSets.Clear();
             wornIds = null;
         }
@@ -212,8 +216,41 @@ namespace Pachari.Skills
                 total.speed += item.ActionSpeedBonusPercent;
                 total.yield += item.YieldBonusPercent;
             }
+            foreach (var set in SkillSets.All)
+                if (set.SkillId == skillId && set.CountWorn(this, database) is var worn and >= SkillSet.FirstStep)
+                    foreach (var (pieces, bonus) in set.Steps)
+                        if (worn >= pieces)
+                            foreach (var part in bonus)
+                                if (part.perk == GearPerk.Xp) total.xp += part.amount;
+                                else if (part.perk == GearPerk.Speed) total.speed += part.amount;
+                                else if (part.perk == GearPerk.Yield) total.yield += part.amount;
             bonusCache[skillId] = total;
             return total;
+        }
+
+        /// <summary>The sum of one special effect over the gear worn in a skill, with its sets. XP, speed and yield have their own sums above.</summary>
+        public int Perk(string skillId, GearPerk perk, SkillDatabase database)
+        {
+            if (database == null || string.IsNullOrEmpty(skillId)) return 0;
+            if (!perkCache.TryGetValue(skillId, out var sums)) perkCache[skillId] = sums = PerkSums(skillId, database);
+            return sums[(int)perk];
+        }
+
+        private int[] PerkSums(string skillId, SkillDatabase database)
+        {
+            var sums = new int[GearPerks.Count];
+            foreach (var slot in Slots)
+            {
+                var item = database.FindItem(GetItemId(skillId, slot));
+                if (item == null || !item.Fits(skillId, slot)) continue;
+                foreach (var part in item.GearPerks) sums[(int)part.perk] += part.amount;
+            }
+            foreach (var set in SkillSets.All)
+                if (set.SkillId == skillId && set.CountWorn(this, database) is var worn and >= SkillSet.FirstStep)
+                    foreach (var (pieces, bonus) in set.Steps)
+                        if (worn >= pieces)
+                            foreach (var part in bonus) sums[(int)part.perk] += part.amount;
+            return sums;
         }
 
         /// <summary>Restores a save entry. Data is validated against the current catalog.</summary>

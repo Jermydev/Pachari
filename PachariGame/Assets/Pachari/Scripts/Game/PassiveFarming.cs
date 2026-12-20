@@ -21,8 +21,8 @@ namespace Pachari.Game
         private readonly Func<string, int> extraYieldBonus;
         private readonly List<FarmingPlotEntry> plots = new();
 
-        /// <summary>The chance, from the shop's upgrades, that a harvest comes in twice; set by the session.</summary>
-        public Func<int> DoublePercent { get; set; }
+        /// <summary>The luck of a harvest from the shop's upgrades and gear (two harvests, twice the XP); set by the session.</summary>
+        public Func<ActionLuck> Luck { get; set; }
         /// <summary>Dice for double harvests. Tests can swap in a seeded one.</summary>
         public System.Random Random { get; set; } = new();
 
@@ -217,10 +217,14 @@ namespace Pachari.Game
                 yieldLeftover.TryGetValue(crop.Id, out long leftover);
                 long hundredths = baseProduce * yieldPercent + leftover;
                 long produceAmount = baseProduce + hundredths / 100;
-                int lucky = DoublePercent?.Invoke() ?? 0;
-                if (lucky > 0)
-                    for (long n = 0; n < cycles; n++)
-                        if (Random.Next(100) < lucky) produceAmount += Math.Max(1, crop.HarvestQuantity);
+                var luck = Luck?.Invoke() ?? default;
+                long paidRounds = cycles; // how many rounds of XP these harvests give
+                for (long n = 0; n < cycles && luck.DoublePercent + luck.AgainPercent + luck.InsightPercent > 0; n++)
+                {
+                    if (luck.DoublePercent > 0 && Random.Next(100) < luck.DoublePercent) produceAmount += Math.Max(1, crop.HarvestQuantity);
+                    if (luck.AgainPercent > 0 && Random.Next(100) < luck.AgainPercent) { produceAmount += Math.Max(1, crop.HarvestQuantity); paidRounds++; }
+                    if (luck.InsightPercent > 0 && Random.Next(100) < luck.InsightPercent) paidRounds++;
+                }
                 long seedAmount = seedReturn * cycles;
                 if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
                     continue; // Leave it ready so it automatically resumes when bank space is available.
@@ -236,7 +240,7 @@ namespace Pachari.Game
                 HarvestCompleted?.Invoke(crop, cycles, seedAmount > 0);
                 int xpPercent = Math.Clamp((equipment?.SkillXpBonusPercent("farming", database) ?? 0) +
                     ((rewardXpBonus ?? extraXpBonus)?.Invoke("farming") ?? 0), 0, 100);
-                long boostedXp = (long)Math.Round(crop.Xp * (double)cycles * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);
+                long boostedXp = (long)Math.Round(crop.Xp * (double)paidRounds * (100 + xpPercent) / 100.0, MidpointRounding.AwayFromZero);
                 skills.AddXp("farming", boostedXp);
                 if (keepGrowing)
                 {

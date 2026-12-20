@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Fang of the First Wolf
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: fang_of_the_first_wolf
+  displayName: Fang of the First Wolf
+  rarity: Legendary
+  description: Every wolf alive is its great grandchild.
+  baseValue: 1000000
+  icon: {fileID: 2800000, guid: df87834b915654f4bbf34144a97a0666, type: 3}
+  equipmentSkillId: hunting
+  equipmentSlot: 5
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 3
+  gearSetId: hunting.legendary
+  gearPerks:
+  - perk: 9
+    amount: 15
+  - perk: 11
+    amount: 10
+  chestLoot: []
+  chestRolls: 1

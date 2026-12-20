@@ -59,7 +59,7 @@ namespace Pachari.UI
 
             if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
             RefreshMerchantCountdown();
-            if (merchantStatus != null) merchantStatus.text = "Stock changes each visit. Offers are within 5 levels of the relevant skill.";
+            if (merchantStatus != null) merchantStatus.text = "Stock changes each visit. Now and then there is a rare piece among it, and very seldom a legendary one.";
             if (merchantGoods == null) return;
             merchantGoods.Clear();
             foreach (var offer in merchant.Offers)
@@ -75,7 +75,8 @@ namespace Pachari.UI
                 name.AddToClassList("merchant-offer__name");
                 var rarity = new Label(offer.Rarity);
                 rarity.AddToClassList("merchant-offer__rarity");
-                var detail = new Label(offer.Detail);
+                GearLook.Mark(row, offer.Item);
+                var detail = new Label(offer.Item.GearRarity != GearRarity.None ? $"{offer.Detail} · {GearLook.Effects(offer.Item)}" : offer.Detail);
                 detail.AddToClassList("merchant-offer__detail");
                 var stock = new Label(offer.StockRemaining > 0 ? $"IN STOCK · {offer.StockRemaining} REMAINING" : "SOLD OUT");
                 stock.AddToClassList("merchant-offer__stock");
@@ -228,6 +229,7 @@ namespace Pachari.UI
                         }
                         var itemName = new Label($"{reward.quantity:N0} × {reward.item.DisplayName}");
                         itemName.AddToClassList("quest-reward-chip__name");
+                        GearLook.MarkName(itemName, reward.item);
                         rewardChip.Add(itemName);
                         RegisterItemTooltip(rewardChip, reward.item);
                         MakeItemLink(rewardChip, reward.item);

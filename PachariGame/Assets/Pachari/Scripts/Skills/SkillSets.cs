@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+
+namespace Pachari.Skills
+{
+    /// <summary>A set of work gear: wearing enough pieces of it in its skill gives a bonus on top of the pieces.</summary>
+    public sealed class SkillSet
+    {
+        public const int FirstStep = 3, LastStep = 5;
+
+        public string Id { get; }
+        public string SkillId { get; }
+        public string Name { get; }
+        public bool IsLegendary { get; }
+        /// <summary>The bonus of each step: 3 pieces, and for a legendary set 5 of its 6.</summary>
+        public IReadOnlyList<(int pieces, IReadOnlyList<GearPerkAmount> bonus)> Steps { get; }
+        /// <summary>How many pieces it takes to have all of its bonus.</summary>
+        public int PiecesNeeded => Steps[Steps.Count - 1].pieces;
+
+        internal SkillSet(string skillId, string name, bool legendary, params (int pieces, IReadOnlyList<GearPerkAmount> bonus)[] steps)
+        {
+            Id = IdOf(skillId, legendary); SkillId = skillId; Name = name; IsLegendary = legendary; Steps = steps;
+        }
+
+        public static string IdOf(string skillId, bool legendary) => $"{skillId}.{(legendary ? "legendary" : "crafted")}";
+
+        public int CountWorn(EquipmentLoadout equipment, SkillDatabase database)
+        {
+            int count = 0;
+            if (equipment == null || database == null) return 0;
+            foreach (var slot in EquipmentLoadout.AllSlots)
+                if (equipment.GetItemId(SkillId, slot) is { Length: > 0 } id && database.FindItem(id)?.GearSetId == Id) count++;
+            return count;
+        }
+
+        /// <summary>"2 of 3 worn", or "4 of 5 worn".</summary>
+        public string Progress(int worn) => $"{worn} of {(worn >= FirstStep || !IsLegendary ? PiecesNeeded : FirstStep)} worn";
+
+        public static string BonusText(IReadOnlyList<GearPerkAmount> bonus, string skillId) =>
+            string.Join(", ", bonus.Select(b => GearPerks.Describe(b.perk, b.amount, skillId)));
+    }
+
+    /// <summary>Every set of work gear. The crafted ones pay at 3 pieces; the legendary ones a little at 3 and a lot at 5 of 6.</summary>
+    public static class SkillSets
+    {
+        private static GearPerkAmount[] B(params (GearPerk perk, int amount)[] bonus) =>
+            bonus.Select(b => new GearPerkAmount(b.perk, b.amount)).ToArray();
+
+        private static SkillSet Crafted(string skill, string name, params (GearPerk, int)[] three) => new(skill, name, false, (SkillSet.FirstStep, B(three)));
+        private static SkillSet Legendary(string skill, string name, (GearPerk, int)[] three, params (GearPerk, int)[] five) =>
+            new(skill, name, true, (SkillSet.FirstStep, B(three)), (SkillSet.LastStep, B(five)));
+        private static (GearPerk, int)[] Three(params (GearPerk, int)[] bonus) => bonus;
+
+        public static readonly IReadOnlyList<SkillSet> All = new[]
+        {
+            Crafted("woodcutting", "Timber Walker", (GearPerk.Speed, 2), (GearPerk.Yield, 2)),
+            Crafted("mining", "Deep Shaft", (GearPerk.Xp, 3), (GearPerk.Gems, 3)),
+            Crafted("fishing", "Harbor Hand", (GearPerk.Speed, 2), (GearPerk.LessJunk, 10)),
+            Crafted("herbalism", "Meadow Keeper", (GearPerk.Xp, 3), (GearPerk.Yield, 2)),
+            Crafted("farming", "Golden Field", (GearPerk.Speed, 3), (GearPerk.Yield, 2)),
+            Crafted("hunting", "Trail Finder", (GearPerk.Speed, 2), (GearPerk.Spare, 5)),
+            Crafted("smithing", "Anvil Guild", (GearPerk.Speed, 2), (GearPerk.Save, 2)),
+            Crafted("woodworking", "Master Joiner", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
+            Crafted("cooking", "Kitchen Brigade", (GearPerk.Speed, 2), (GearPerk.Meals, 10)),
+            Crafted("alchemy", "Bubbling Flask", (GearPerk.Xp, 3), (GearPerk.Double, 2)),
+            Crafted("leatherworking", "Tannery Guild", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
+            Crafted("weaving", "Silver Thread", (GearPerk.Speed, 2), (GearPerk.Double, 2)),
+
+            Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
+            Legendary("mining", "Heart of the Mountain", Three((GearPerk.Gems, 10)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
+            Legendary("fishing", "Tide of Legends", Three((GearPerk.BaitSave, 20)), (GearPerk.Again, 5), (GearPerk.RareTwice, 25)),
+            Legendary("herbalism", "Breath of Spring", Three((GearPerk.Seeds, 20)), (GearPerk.Again, 4), (GearPerk.Better, 10)),
+            Legendary("farming", "Blessing of Harvest", Three((GearPerk.Seeds, 100)), (GearPerk.Double, 15), (GearPerk.Speed, 4)),
+            Legendary("hunting", "Spirit of the Wild", Three((GearPerk.Spare, 8)), (GearPerk.Again, 4), (GearPerk.Double, 8)),
+            Legendary("smithing", "Flame of the First Forge", Three((GearPerk.Save, 2)), (GearPerk.Again, 4), (GearPerk.Double, 8)),
+            Legendary("woodworking", "Soul of the Carver", Three((GearPerk.Save, 3)), (GearPerk.Again, 3), (GearPerk.Double, 6)),
+            Legendary("cooking", "Feast of Kings", Three((GearPerk.Meals, 25)), (GearPerk.Again, 4), (GearPerk.Double, 6)),
+            Legendary("alchemy", "Secret of the Ages", Three((GearPerk.Save, 2)), (GearPerk.Again, 3), (GearPerk.Double, 6)),
+            Legendary("leatherworking", "Hide of the Ancients", Three((GearPerk.Save, 2)), (GearPerk.Again, 3), (GearPerk.Save, 3)),
+            Legendary("weaving", "Dream of the Moon Spider", Three((GearPerk.Double, 4)), (GearPerk.Again, 3), (GearPerk.Save, 3)),
+        };
+
+        private static readonly Dictionary<string, SkillSet> ById = All.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        public static SkillSet Find(string id) => !string.IsNullOrEmpty(id) && ById.TryGetValue(id, out var set) ? set : null;
+        public static SkillSet Of(ItemDefinition item) => Find(item?.GearSetId);
+    }
+}

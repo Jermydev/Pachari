@@ -131,6 +131,7 @@ namespace Pachari.UI
                     {
                         bool found = seen.Contains(i.Id);
                         RecordRow(list, i.DisplayName, i.Rarity, found ? "Found" : "Unseen", i.Icon, !found);
+                        GearLook.MarkName(list[list.childCount - 1].Q<Label>(), i);
                     });
                     break;
                 }

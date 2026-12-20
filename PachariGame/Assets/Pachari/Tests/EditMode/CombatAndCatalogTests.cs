@@ -189,7 +189,7 @@ namespace Pachari.Tests
                     for (int roll = 0; roll < 25; roll++)
                     {
                         session.Merchant.ForceAppear();
-                        var offers = session.Merchant.Offers;
+                        var offers = session.Merchant.Offers.Where(o => o.Item.GearRarity == GearRarity.None).ToList(); // a special piece comes on top (GearFindTests)
                         Assert.AreEqual(3, offers.Select(o => o.Item.Id).Distinct().Count());
                         foreach (var offer in offers)
                         {
@@ -588,6 +588,7 @@ namespace Pachari.Tests
                 .Concat(RaidCatalog.RewardItems(database))
                 .Concat(session.Quests.Definitions.SelectMany(q => session.Quests.GetResolvedRewards(q)).Select(r => r.item))
                 .Concat(session.Inventory.All.Select(i => database.FindItem(i.Key))));
+            found.UnionWith(database.AllItems.Where(GearFinds.IsFound)); // GearTests checks that each of them has a place
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
             CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i)).Select(i => i.Id));
         }

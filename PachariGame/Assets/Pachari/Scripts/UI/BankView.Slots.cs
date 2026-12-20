@@ -47,6 +47,7 @@ namespace Pachari.UI
             if (index >= shown.Count)
             {
                 SetGroupClass(view.Root, null);
+                GearLook.Mark(view.Root, null);
                 view.Root.AddToClassList("bank-slot--empty");
                 view.Root.RemoveFromClassList("bank-slot--selected");
                 view.Name.text = "";
@@ -61,6 +62,7 @@ namespace Pachari.UI
             var skill = SkillFor(entry.Id, item);
             view.Root.RemoveFromClassList("bank-slot--empty");
             SetGroupClass(view.Root, skill != null ? GroupClass(skill.Group) : null);
+            GearLook.Mark(view.Root, item);
             view.Root.EnableInClassList("bank-slot--selected", entry.Id == selectedItemId);
             view.Name.text = entry.Name;
             view.Count.text = ShortCount(entry.Count);

@@ -79,6 +79,7 @@ namespace Pachari.UI
             var gain = new Label($"+{amount:N0} {item.DisplayName}");
             gain.pickingMode = PickingMode.Ignore;
             gain.AddToClassList("item-toast__gain");
+            GearLook.MarkName(gain, item);
             var bankCount = new Label($"{newCount:N0} in Bank");
             bankCount.pickingMode = PickingMode.Ignore;
             bankCount.AddToClassList("item-toast__bank-count");

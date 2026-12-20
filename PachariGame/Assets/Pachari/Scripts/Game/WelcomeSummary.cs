@@ -31,8 +31,9 @@ namespace Pachari.Game
 
         public bool HasGold => Finds.Any(f => f.Golden);
 
-        /// <summary>2 for legendary, 1 for rare, 0 for the rest.</summary>
-        public static int RankOf(ItemDefinition item) => item == null ? 0 : item.Rarity switch { "Legendary" => 2, "Rare" => 1, _ => 0 };
+        /// <summary>3 for legendary, 2 for rare, 1 for uncommon, 0 for the rest.</summary>
+        private const int Rare = 2;
+        public static int RankOf(ItemDefinition item) => item == null ? 0 : item.Rarity switch { "Legendary" => 3, "Rare" => Rare, "Uncommon" => 1, _ => 0 };
 
         public static WelcomeSummary For(OfflineReport report, PlayerSkills skills, Func<string, ItemDefinition> findItem)
         {
@@ -50,8 +51,8 @@ namespace Pachari.Game
             foreach (var (id, count) in report.Harvests) Add(findItem(id), count);
             // Rare first, then what is worth most all together.
             var best = found.OrderByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.BaseValue * (double)f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
-            for (int i = 0; i < best.Count && (i < FindsShown || RankOf(best[i].Key) > 0); i++)
-                summary.Finds.Add(new Find(best[i].Key, best[i].Value, RankOf(best[i].Key) > 0));
+            for (int i = 0; i < best.Count && (i < FindsShown || RankOf(best[i].Key) >= Rare); i++)
+                summary.Finds.Add(new Find(best[i].Key, best[i].Value, RankOf(best[i].Key) >= Rare));
 
             void Learn(string skillId, long xp)
             {

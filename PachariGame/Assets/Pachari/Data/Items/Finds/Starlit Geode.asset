@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Starlit Geode
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: starlit_geode
+  displayName: Starlit Geode
+  rarity: 
+  description: It fell from somewhere very high, and it is still a little warm.
+  baseValue: 80
+  icon: {fileID: 2800000, guid: 71ad915102c97634f9f06464c7e002eb, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot:
+  - item: {fileID: 11400000, guid: a2fafbc05908fa8439a14d1867432a74, type: 2}
+    chancePercent: 22
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+    chancePercent: 20
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: fd5fc0b30984cb640b0efcdbdb2c1f89, type: 2}
+    chancePercent: 14
+    minimum: 1
+    maximum: 1
+  - item: {fileID: 11400000, guid: f890121e0fa5ce549900a8e4371e559d, type: 2}
+    chancePercent: 14
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: eccc5e2bc0545b5408c4d8258c9e70e2, type: 2}
+    chancePercent: 12
+    minimum: 4
+    maximum: 8
+  - item: {fileID: 11400000, guid: 4097517ed9be34d4588814e2c4b96d2f, type: 2}
+    chancePercent: 10
+    minimum: 1
+    maximum: 3
+  - item: {fileID: 11400000, guid: ec3bb7e39c7d47341a6de54a22ca19c5, type: 2}
+    chancePercent: 8
+    minimum: 2
+    maximum: 5
+  chestRolls: 2

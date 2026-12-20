@@ -323,6 +323,7 @@ namespace Pachari.UI
             {
                 craftingSelectedIcon.image = null;
                 craftingSelectedName.text = "Select a recipe";
+                GearLook.MarkName(craftingSelectedName, null);
                 craftingSelectedSummary.text = "Choose a recipe to see its materials and rewards.";
                 craftingSelectedStatus.text = "Select a recipe to begin.";
                 craftingInputs.Clear();
@@ -339,6 +340,7 @@ namespace Pachari.UI
                 craftingSelectedIcon.image = null;
                 craftingSelectedItem = null;
                 craftingSelectedName.text = "???";
+                GearLook.MarkName(craftingSelectedName, null);
                 craftingSelectedSummary.text = $"Unlocks at {action.Skill.DisplayName} level {action.RequiredLevel}.";
                 craftingSelectedStatus.text = string.Empty;
                 craftingInputs.Clear();
@@ -353,6 +355,7 @@ namespace Pachari.UI
             craftingSelectedIcon.image = firstOutput != null ? firstOutput.Icon : null;
             craftingSelectedItem = firstOutput;
             craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
+            GearLook.MarkName(craftingSelectedName, primaryOutput);
 
             long outputQuantity = primaryOutput != null ? runner.OutputQuantityFor(action, action.Quantity) : 0;
             string summary = $"Takes {ActionTime(runner.DurationFor(action))} each · +{runner.ExperienceFor(action):N0} XP";
@@ -416,6 +419,7 @@ namespace Pachari.UI
             details.AddToClassList("crafting-item-row__details");
             var name = new Label(fishTier > 0 ? new RecipeIngredient(item, quantity, fishTier).DisplayName : item.DisplayName);
             name.AddToClassList("crafting-item-row__name");
+            GearLook.MarkName(name, item);
             var quantityText = input ? $"Required: {quantity:N0} · You have: {owned:N0}" : $"Per action: {quantity:N0} · You have: {owned:N0}";
             var amount = new Label(quantityText);
             amount.AddToClassList("crafting-item-row__amount");

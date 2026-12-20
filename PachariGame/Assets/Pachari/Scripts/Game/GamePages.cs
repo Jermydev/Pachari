@@ -31,6 +31,7 @@ namespace Pachari.Game
             new Page("library", "Library", "In the town", "items where from used for"),
             new Page("looks", "Outfits and dyes", "In the shop", "looks clothes skins colours cosmetics"),
             new Page("bankspace", "Bank space", "In the shop", "more slots bigger"),
+            new Page("bonuses", "Bonuses", "Window, for the skill you look at", "xp speed yield double gear sets why faster"),
             new Page("you", "You", "Levels, records, titles and achievements", "profile character me overview"),
             new Page("you.skills", "Skill levels", "On your own page", "total level completion xp progress"),
             new Page("you.items", "Items found", "On your own page", "collection sets records completion"),

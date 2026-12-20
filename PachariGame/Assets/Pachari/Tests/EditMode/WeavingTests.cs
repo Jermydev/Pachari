@@ -37,8 +37,8 @@ namespace Pachari.Tests
             Assert.IsNotNull(weaving, "Weaving missing: run Pachari/Generate Weaving");
             Assert.AreEqual(SkillGroup.Crafting, weaving.Group);
             Assert.IsNotNull(weaving.Icon);
-            Assert.AreEqual(6, weaving.EquipmentItems.Count(), "a starter kit like every skill");
-            Assert.AreEqual(84, weaving.Actions.Count, "10 threads, 9 strings, 11 cloths, 44 pieces of armour and 10 spell books");
+            Assert.AreEqual(6, weaving.EquipmentItems.Count(i => i.GearRarity == GearRarity.None), "a starter kit like every skill");
+            Assert.AreEqual(84, weaving.Actions.Count(a => !a.MakesSpecialGear), "10 threads, 9 strings, 11 cloths, 44 pieces of armour and 10 spell books");
             Assert.IsTrue(weaving.Actions.Any(a => a.RequiredLevel == 1), "something to make at level 1");
             SkillAction Maker(string id)
             {
@@ -76,7 +76,7 @@ namespace Pachari.Tests
         {
             var database = Database();
             var used = database.Skills.SelectMany(s => s.Actions).SelectMany(a => a.Ingredients).Select(i => i.item.Id).ToHashSet();
-            foreach (var action in database.Get("weaving").Actions.Where(a => a.Category is not ("Armor" or "Spell Books")))
+            foreach (var action in database.Get("weaving").Actions.Where(a => a.Category is not ("Armor" or "Spell Books") && !a.MakesSpecialGear))
                 Assert.IsTrue(used.Contains(action.Item.Id), $"{action.Item.DisplayName} goes into something");
         }
 

@@ -475,6 +475,10 @@ namespace Pachari.Game
             foreach (var (skillId, xp) in result.Xp) session.Skills.AddXp(skillId, xp);
             foreach (var (item, count) in result.Loot)
                 if (!session.Inventory.Add(item.Id, count)) session.Combat.RestoreLoot(item, count); // waits for a free slot
+            // Gear is the cherry on top: only for a win the player really fought in.
+            if (trophy || (result.Won && result.Boss.IsGiant))
+                if (!result.Boss.IsDungeon && session.FindGear(result.Boss.IsGiant ? GearFinds.GiantWin : GearFinds.RaidBossWin, GearFinds.AnyWork, fight: true) is { } gear)
+                    result.Loot.Add((gear, 1));
             result.NewTrophy = trophy && trophies.Add(result.Boss.Id);
             Result = result;
             if (result.Won && !result.Boss.IsDungeon && (result.Damage > 0 || result.Boss.IsGiant)) Won?.Invoke(result.Boss);

@@ -33,6 +33,7 @@ namespace Pachari.UI
             SetupRaids(root);
             SetupTower(root);
             SetupGearSets(root);
+            SetupGear(root);
             SetupSearch(root);
             SetupShortcuts(root);
             SetupCampChat(root);

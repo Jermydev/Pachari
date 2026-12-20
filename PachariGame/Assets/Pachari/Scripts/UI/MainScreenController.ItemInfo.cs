@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -70,7 +71,10 @@ namespace Pachari.UI
             picture.AddToClassList("item-window__picture");
             header.Add(picture);
             var names = Div("item-window__names");
-            names.Add(Words(item.DisplayName, "item-window__name"));
+            var title = Words(item.DisplayName, "item-window__name");
+            GearLook.MarkName(title, item);
+            GearLook.Mark(panel, item);
+            names.Add(title);
             long have = currentSession.Inventory.Count(item.Id);
             var facts = new[] { item.Rarity, $"{have:N0} in your bank", item.BaseValue > 0 ? $"worth {item.BaseValue:N0} gold" : "" };
             names.Add(Words(string.Join("   ·   ", facts.Where(f => !string.IsNullOrWhiteSpace(f))), "item-window__facts"));
@@ -80,15 +84,36 @@ namespace Pachari.UI
 
             var list = RecordElement(panel, new ScrollView(ScrollViewMode.Vertical), "list");
             list.AddToClassList("item-window__list");
-            if (ItemUseText(item) is { Length: > 0 } about && !about.StartsWith("Material:")) list.Add(Words(about, "item-window__text"));
-            if (ItemCatalog.Stats(item) is { Length: > 0 } stats && stats != "None") list.Add(Words(stats, "item-window__text"));
+            if (item.GearRarity != GearRarity.None) AddGearLines(list, item);
+            else
+            {
+                if (ItemUseText(item) is { Length: > 0 } about && !about.StartsWith("Material:")) list.Add(Words(about, "item-window__text"));
+                if (ItemCatalog.Stats(item) is { Length: > 0 } stats && stats != "None") list.Add(Words(stats, "item-window__text"));
+            }
             AddRoutes(list, "Where it comes from", ItemRoutes.Sources(currentSession, database, item), "Nothing gives this now. It may come from an event or an old version.");
             AddRoutes(list, "What it is for", ItemRoutes.Uses(currentSession, database, item), "Nothing needs it. Sell it for gold.");
             var inside = database.DungeonForChest(item.Id) is { } dungeon
                 ? dungeon.ChestDrops.Where(d => d?.Item != null).Select(d => (d.Item, chance: (double)d.ChancePercent))
                 : item.ChestLoot.Where(d => d.item != null).Select(d => (d.item, chance: (double)d.chancePercent));
             var finds = inside.OrderByDescending(f => f.chance).Select(f => new ItemRoute { Text = f.Item1.DisplayName, Note = $"{f.chance:0.##}% chance", Icon = f.Item1.Icon, Item = f.Item1 }).ToList();
+            finds.InsertRange(0, ItemRoutes.GearInside(database, item)); // the exciting part first
             if (finds.Count > 0) AddRoutes(list, "What is in it", finds, "");
+        }
+
+        // A special piece: who wears it, what it does, and how far its set is.
+        private void AddGearLines(VisualElement list, ItemDefinition item)
+        {
+            list.Add(Words($"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}" + (item.RequiredSkillLevel > 1 ? $", level {item.RequiredSkillLevel}" : ", any level"), "item-window__text"));
+            foreach (var part in GearPerks.Of(item)) list.Add(Words(GearPerks.Sentence(part.perk, part.amount, item.EquipmentSkillId), "item-window__perk"));
+            if (SkillSets.Of(item) is not { } set) return;
+            int worn = set.CountWorn(equipment, database);
+            list.Add(Words($"{set.Name} set: {set.Progress(worn)}", "item-window__set"));
+            foreach (var (pieces, bonus) in set.Steps)
+            {
+                var step = Words($"{pieces} pieces: {SkillSet.BonusText(bonus, set.SkillId)}", "item-window__step");
+                step.EnableInClassList("item-window__step--active", worn >= pieces);
+                list.Add(step);
+            }
         }
 
         private void AddRoutes(VisualElement list, string title, List<ItemRoute> routes, string none)
@@ -118,7 +143,10 @@ namespace Pachari.UI
             var picture = new Image { image = route.Icon != null ? route.Icon : PictureOfLink(route.Link), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("item-route__picture");
             row.Add(picture);
-            row.Add(Words(route.Text, "item-route__text"));
+            var text = Words(route.Text, "item-route__text");
+            if (route.Item != null) GearLook.MarkName(text, route.Item); else if (route.Rarity != GearRarity.None) text.AddToClassList(GearLook.ClassOf(route.Rarity));
+            if (route.Rarity != GearRarity.None) text.AddToClassList("gear-name");
+            row.Add(text);
             row.Add(Words(route.Open ? route.Note : $"{route.Note} (not yet)", "item-route__note"));
             if (route.Item != null || route.Link != null) row.Add(Words(route.Item != null ? "Look" : "Go", "item-route__go"));
             return row;
@@ -129,6 +157,7 @@ namespace Pachari.UI
             SearchGroup.Shop => shopIcon, SearchGroup.Town => townIcon, SearchGroup.Quests => questIcon,
             SearchGroup.Dungeons => Resources.Load<Texture2D>("Pachari/Party/nav_party"),
             SearchGroup.Pages when link.Id == "bank" => bankIcon,
+            SearchGroup.Pages when link.Id == "party" => Resources.Load<Texture2D>("Pachari/Party/nav_party"),
             SearchGroup.Pages => database.Get("melee")?.Icon,
             _ => null,
         };

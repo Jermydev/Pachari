@@ -118,6 +118,7 @@ namespace Pachari.UI
                 {
                     var chosen = entry;
                     AddSearchRow(entry.Name, entry.Note, entry.Icon, () => OpenFound(chosen));
+                    if (group == SearchGroup.Items) GearLook.MarkName(searchRows[searchRows.Count - 1].row.Q<Label>(className: "search-row__name"), database.FindItem(entry.Id));
                 }
                 if (more > 0)
                 {
@@ -247,6 +248,7 @@ namespace Pachari.UI
             CloseMusic();
             CloseHelp();
             CloseItemInfo();
+            if (bonusModal != null) SetDisplay(bonusModal, false);
             CloseGearSets();
             CloseShortcuts();
             CloseRecords();

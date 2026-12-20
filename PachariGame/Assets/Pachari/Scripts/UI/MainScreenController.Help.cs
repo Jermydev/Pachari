@@ -46,8 +46,8 @@ namespace Pachari.UI
             Mark(root.Q("camp-trade-card"), corner: true, page: "trade");
             Mark(root.Q("equipment-drawer")?.Q(className: "equipment-drawer__header"), before: "equipment-close", page: "gear");
             Mark(root.Q("skill-equipment-modal")?.Q(className: "encounter-modal__header"), before: "skill-equipment-close", page: "gear");
-            Mark(root.Q("combat-equipment-modal")?.Q(className: "encounter-modal__header"), before: "combat-equipment-close", page: "gear");
-            Mark(root.Q("combat-equipment-heading")?.parent, corner: true, page: "gear");
+            Mark(root.Q("combat-equipment-modal")?.Q(className: "encounter-modal__header"), before: "combat-equipment-close", page: "fightgear");
+            Mark(root.Q("combat-equipment-heading")?.parent, corner: true, page: "fightgear");
             Mark(goalPanel, corner: true, page: "next");
 
             settingsHelpToggle?.RemoveFromHierarchy();
@@ -74,7 +74,8 @@ namespace Pachari.UI
             if (currentSession == null) return null;
             if (IsShown(tradeWindow)) return "trade";
             if (IsShown(uiRoot.Q("encounter-modal"))) return "dungeons";
-            if (IsShown(skillEquipmentModal) || IsShown(uiRoot.Q("combat-equipment-modal")) || IsShown(equipmentDrawer)) return "gear";
+            if (IsShown(uiRoot.Q("combat-equipment-modal"))) return "fightgear";
+            if (IsShown(skillEquipmentModal) || IsShown(equipmentDrawer)) return "gear";
             if (towerView != null && towerView.Visible) return "tower";
             if (raidView != null && raidView.Visible) return raidView.ShowsDungeons ? "party" : "raids";
             if (bank != null && bank.Visible) return "bank";
@@ -103,7 +104,7 @@ namespace Pachari.UI
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
             || currentSession.Guide.Current != null && PagesWithTips.Contains(page)
             || page != "trade" && IsShortcutBlocked()
-            || IsSearchOpen || IsItemInfoOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
 
         private void CloseHelp()

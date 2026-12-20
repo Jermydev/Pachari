@@ -43,6 +43,7 @@ namespace Pachari.Game
         private readonly MagicBarrier barrier = new();
         private double hitTimer, blowTimer, potionWait;
         private int enemy;
+        private bool lastStandUsed;
 
         /// <summary>The player hit, was hit, blocked, dodged or drank, and how much it was. Only for showing it.</summary>
         public event Action<RaidStrike, int> Struck;
@@ -98,7 +99,7 @@ namespace Pachari.Game
         public void Tick(float deltaSeconds, RaidMoment now)
         {
             deltaSeconds = Math.Min(deltaSeconds, LongestTick);
-            if (enemy != now.Enemy) barrier.Fill();
+            if (enemy != now.Enemy) { barrier.Fill(); lastStandUsed = false; }
             enemy = now.Enemy;
             for (; deltaSeconds > 0; deltaSeconds -= Step) Advance(Math.Min(Step, deltaSeconds), now);
         }
@@ -137,7 +138,7 @@ namespace Pachari.Game
         private void Hit(RaidMoment now)
         {
             if (!combat.CanFightWith(Style)) return;
-            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken));
+            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
             Damage += LastHit;
             damageByStyle[Style] = DamageWith(Style) + LastHit;
@@ -156,8 +157,11 @@ namespace Pachari.Game
                 return;
             }
             int blow = Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength));
+            blow = combat.AtLowHealth(blow, Style, Health);
             int held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
+            // A ring that catches its wearer: once for each enemy.
+            if (LastBlow >= Health && !lastStandUsed && combat.GearPerkFor(Style, GearPerk.LastStand) > 0) { lastStandUsed = true; LastBlow = Health - 1; }
             Health = Math.Max(0, Health - LastBlow);
             if (held > 0) Struck?.Invoke(RaidStrike.Barrier, held);
             if (LastBlow > 0) Struck?.Invoke(RaidStrike.Blow, LastBlow);
@@ -183,9 +187,11 @@ namespace Pachari.Game
         private void Drink()
         {
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
-            if (potion == null || potion.HealingAmount <= 0 || !inventory.TryRemove(potion.Id, 1)) return;
+            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
+            int spare = combat.GearPerkFor(Style, GearPerk.PotionSave);
+            if ((spare <= 0 || random.Next(100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
             int before = Health;
-            Health = Math.Min(MaximumHealth, Health + potion.HealingAmount);
+            Health = Math.Min(MaximumHealth, Health + potion.HealingAmount + potion.HealingAmount * combat.GearPerkFor(Style, GearPerk.PotionHeal) / 100);
             potionWait = CombatManager.PotionCooldownSeconds;
             PotionsUsed++;
             Struck?.Invoke(RaidStrike.Healed, Health - before);

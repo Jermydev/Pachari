@@ -8001,3 +8001,50 @@
 .shop-card__name { font-size: 16px; color: rgb(244, 236, 218); white-space: normal; }
 .shop-card__detail { font-size: 14px; color: rgb(202, 188, 168); white-space: normal; }
 .shop-card__button { margin: 0; padding: 5px 4px; font-size: 14px; }
+
+/* ===== Uncommon, rare and legendary gear (GearLook, MainScreenController.Gear): names, frames, sets, the big moment, all bonuses ===== */
+.bank-slot.gear--uncommon, .equipment-doll__slot.gear--uncommon, .combat-equipment-slot.gear--uncommon, .skill-equipment-choice.gear--uncommon, .combat-equipment-choice.gear--uncommon, .merchant-offer.gear--uncommon { border-width: 2px; border-color: rgb(104, 178, 98); }
+.bank-slot.gear--rare, .equipment-doll__slot.gear--rare, .combat-equipment-slot.gear--rare, .skill-equipment-choice.gear--rare, .combat-equipment-choice.gear--rare, .merchant-offer.gear--rare { border-width: 2px; border-color: rgb(88, 156, 232); }
+.bank-slot.gear--legendary, .equipment-doll__slot.gear--legendary, .combat-equipment-slot.gear--legendary, .skill-equipment-choice.gear--legendary, .combat-equipment-choice.gear--legendary, .merchant-offer.gear--legendary { border-width: 2px; border-color: rgb(255, 190, 62); background-color: rgba(84, 52, 10, 0.86); }
+.bank-slot.bank-slot--selected.gear--uncommon, .bank-slot.bank-slot--selected.gear--rare, .bank-slot.bank-slot--selected.gear--legendary { border-width: 3px; background-color: rgba(96, 62, 34, 0.95); }
+.gear--uncommon .bank-slot__name, .gear--uncommon .equipment-tooltip__name, .gear--uncommon .equipment-tooltip__rarity, .gear--uncommon .skill-equipment-choice__name, .gear--uncommon .combat-equipment-choice__name, .gear--uncommon .merchant-offer__name, .gear--uncommon .merchant-offer__rarity, .gear--uncommon .bank__item-name, .equipment__set.gear--uncommon, .bonus-row__total.gear--uncommon { color: rgb(142, 216, 134); }
+.gear--rare .bank-slot__name, .gear--rare .equipment-tooltip__name, .gear--rare .equipment-tooltip__rarity, .gear--rare .skill-equipment-choice__name, .gear--rare .combat-equipment-choice__name, .gear--rare .merchant-offer__name, .gear--rare .merchant-offer__rarity, .gear--rare .bank__item-name { color: rgb(134, 194, 255); }
+.gear--legendary .bank-slot__name, .gear--legendary .equipment-tooltip__name, .gear--legendary .equipment-tooltip__rarity, .gear--legendary .skill-equipment-choice__name, .gear--legendary .combat-equipment-choice__name, .gear--legendary .merchant-offer__name, .gear--legendary .merchant-offer__rarity, .gear--legendary .bank__item-name, .gear--legendary .gear-moment__name, .equipment__set.gear--legendary, .bonus-row__total.gear--legendary { color: rgb(255, 204, 92); }
+.gear--uncommon .camp-trade__row-text { color: rgb(142, 216, 134); }
+.gear--rare .camp-trade__row-text { color: rgb(134, 194, 255); }
+.gear--legendary .camp-trade__row-text { color: rgb(255, 204, 92); }
+.equipment-tooltip__stat--full .equipment-tooltip__stat-name { white-space: normal; flex-shrink: 1; }
+.equipment-tooltip__stat--off { opacity: 0.6; }
+.equipment-tooltip__stat--perk .equipment-tooltip__stat-name { color: rgb(246, 238, 220); }
+.gear-bonus-button { align-self: flex-start; margin: 8px 0 0 3px; padding: 4px 12px; font-size: 14px; }
+.combat-equipment-choice__info, .combat-equipment-choice__change, .skill-equipment-choice__info, .skill-equipment-choice__change { -unity-text-align: middle-left; }
+.equipment__sets { margin: 4px 3px 0 3px; }
+.equipment__set { margin: 4px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-font-style: bold; }
+.equipment__set-step { margin: 0 0 0 10px; padding: 0; font-size: 14px; white-space: normal; color: rgb(172, 156, 134); }
+.equipment__set-step--active { color: rgb(244, 236, 218); }
+.gear-moment { background-color: rgba(10, 6, 2, 0.82); }
+.modal__panel.gear-moment__card { width: 620px; max-width: 92%; max-height: 94%; align-items: center; padding: 36px 44px; scale: 0.7 0.7; opacity: 0; transition-property: scale, opacity; transition-duration: 0.45s, 0.25s; transition-timing-function: ease-out-back, ease-out; }
+.modal__panel.gear-moment__card--in { scale: 1 1; opacity: 1; }
+.gear-moment__heading { margin: 0; font-size: 18px; letter-spacing: 4px; color: rgb(255, 224, 150); -unity-font-style: bold; }
+.gear-moment__icon { width: 180px; height: 180px; margin: 12px 0; flex-shrink: 0; }
+.gear-moment__name { margin: 0 0 4px 0; font-size: 30px; white-space: normal; -unity-text-align: middle-center; }
+.gear-moment__owner { margin: 0 0 10px 0; font-size: 16px; color: rgb(212, 196, 168); }
+.gear-moment__effects { font-size: 17px; white-space: normal; -unity-text-align: middle-center; color: rgb(246, 238, 220); }
+.gear-moment__text { margin: 10px 0 16px 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; -unity-font-style: italic; color: rgb(204, 188, 162); }
+.gear-moment__button { width: 200px; }
+.gear-moment__flash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(255, 214, 110); opacity: 0.95; transition-property: opacity; transition-duration: 0s; }
+.gear-moment__flash--out { opacity: 0; transition-duration: 1.1s; transition-timing-function: ease-out; }
+.content-toast--gold { border-color: rgb(255, 196, 72); }
+.content-toast--gold .content-toast__title { color: rgb(255, 212, 110); }
+.modal__panel.bonus-window { width: 860px; max-width: 94%; max-height: 84%; padding: 28px 30px; }
+.bonus-window__top { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
+.bonus-window__top .modal__title { margin: 0; font-size: 26px; }
+.bonus-window__close { width: 40px; height: 36px; margin: 0; padding: 0; font-size: 20px; }
+.bonus-window__list { flex-shrink: 1; }
+.bonus-window__heading { margin: 12px 0 4px 0; font-size: 18px; color: rgb(246, 228, 184); }
+.bonus-window__empty { font-size: 16px; white-space: normal; color: rgb(212, 196, 168); }
+.bonus-row { flex-direction: row; align-items: flex-start; flex-shrink: 0; margin: 0 8px 6px 0; padding: 8px 12px; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(31, 19, 13, 0.9); }
+.bonus-row__total { width: 320px; flex-shrink: 0; margin: 0 16px 0 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(244, 236, 218); }
+.bonus-row__parts { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.bonus-row__part { margin: 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(212, 201, 184); }
+.bonus-row__note { margin: 2px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(236, 190, 110); }

@@ -95,6 +95,7 @@ namespace Pachari.Audio
             InFight = false;
             Paused = false;
             NowPlaying = null;
+            dipUntil = 0f;
             SongChanged = null;
             MutedChanged = null;
             VolumeChanged = null;
@@ -179,6 +180,12 @@ namespace Pachari.Audio
 
         private void OnVolumeChanged(float _) => snapToVolume = true;
 
+        /// <summary>Holds the music down for a moment, so a great sound is heard. It comes back by itself.</summary>
+        public static void Dip(float seconds) => dipUntil = Mathf.Max(dipUntil, Time.unscaledTime + seconds);
+        private const float DipLevel = .3f, DipDownSeconds = .12f, DipUpSeconds = 1.5f;
+        private static float dipUntil;
+        private float dip = 1f;
+
         private void Update()
         {
             // A script reload during Play Mode (editor only) drops the tracks but keeps their sources.
@@ -186,11 +193,21 @@ namespace Pachari.Audio
             bool snap = snapToVolume;
             snapToVolume = false;
             bool audible = !Muted && !GameSettings.MasterMuted && !Paused;
-            float level = Gain(Volume) * GameSettings.MasterVolume;
+            bool low = Time.unscaledTime < dipUntil;
+            float was = dip;
+            dip = Mathf.MoveTowards(dip, low ? DipLevel : 1f, Time.unscaledDeltaTime * (1f - DipLevel) / (low ? DipDownSeconds : DipUpSeconds));
+            if (dip != was) ScaleAll(dip / was);
+            float level = Gain(Volume) * GameSettings.MasterVolume * dip;
             var place = picked == null ? OwnPlace() : null;
             UpdateTrack(camp, audible && place?.Place == SongPlace.Camp ? level : 0f, level, snap, fadeSeconds);
             UpdateTrack(title, audible && place?.Place == SongPlace.Title ? level : 0f, level, snap, titleFadeSeconds);
             UpdateSongs(audible, level, snap);
+        }
+
+        // The dip is on top of every fade that runs, so a fade is neither stopped nor started by it.
+        private void ScaleAll(float by)
+        {
+            foreach (var source in GetComponents<AudioSource>()) source.volume *= by;
         }
 
         private bool RebuildTracks()

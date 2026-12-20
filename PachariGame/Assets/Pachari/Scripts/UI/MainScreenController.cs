@@ -175,13 +175,13 @@ namespace Pachari.UI
             new EquipmentSlot?[] { EquipmentSlot.Accessory, EquipmentSlot.Legs, EquipmentSlot.Ring2 },
             new EquipmentSlot?[] { null, EquipmentSlot.Boots, null },
         };
-        // Fishing also has a Bait slot, under its Accessory.
+        // Fishing also has a Bait slot, under its Accessory, and a Tackle slot for floats and lures.
         private static readonly EquipmentSlot?[][] FishingEquipmentLayout =
         {
             new EquipmentSlot?[] { null, EquipmentSlot.Helmet, null },
             new EquipmentSlot?[] { EquipmentSlot.Tool, EquipmentSlot.Chest, EquipmentSlot.Ring1 },
             new EquipmentSlot?[] { EquipmentSlot.Accessory, EquipmentSlot.Legs, EquipmentSlot.Ring2 },
-            new EquipmentSlot?[] { EquipmentSlot.Bait, EquipmentSlot.Boots, null },
+            new EquipmentSlot?[] { EquipmentSlot.Bait, EquipmentSlot.Boots, EquipmentSlot.Tackle },
         };
         private Label equipmentInfo;
         private EquipmentSlot? hoveredSlot;
@@ -373,7 +373,7 @@ namespace Pachari.UI
             SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = (id, most) => currentSession?.Open(id, most), RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
             bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);

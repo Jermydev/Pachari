@@ -18,6 +18,8 @@ namespace Pachari.UI
     {
         private void ShowWelcome(GameSession session, OfflineReport report)
         {
+            CloseHelp(); // first things first: the help comes back when it is asked for
+            session.RareFindsWereShown();
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
             welcomeBody.text = report.Fight != null ? FightSummary(report) : StopSummary(report);
             welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting :
@@ -229,6 +231,7 @@ namespace Pachari.UI
             if (item.Icon != null) icon.style.backgroundImage = new StyleBackground(item.Icon);
             var name = new Label(item.DisplayName);
             name.AddToClassList("welcome__item-name");
+            GearLook.MarkName(name, item);
             var count = new Label(amount);
             count.AddToClassList(used ? "welcome__item-count--used" : "welcome__item-count");
             row.Add(icon);

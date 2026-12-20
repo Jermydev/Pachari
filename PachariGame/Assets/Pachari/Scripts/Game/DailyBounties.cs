@@ -87,7 +87,7 @@ namespace Pachari.Game
                         if (enemy != null && enemy.Level >= bounty.MinLevel && enemy.Level < bestLevel) { best = area; bestLevel = enemy.Level; }
                 return best == null ? "" : $"for example in {best.DisplayName}";
             }
-            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && a.RequiredLevel >= bounty.MinLevel)
+            var action = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= bounty.MinLevel)
                 .OrderBy(a => a.RequiredLevel).FirstOrDefault();
             return action == null ? "" : $"for example {action.DisplayName}";
         }
@@ -244,13 +244,13 @@ namespace Pachari.Game
 
         private double AverageSeconds(string skillId, int minLevel, int level)
         {
-            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
+            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
             return actions != null && actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
         }
 
         public double AverageCraftSeconds(string skillId, int minLevel, int level)
         {
-            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
+            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
             return actions != null && actions.Count > 0 ? actions.Average(a => effort.CraftSeconds(a)) : 6.0;
         }
 
@@ -266,7 +266,7 @@ namespace Pachari.Game
                     .OrderByDescending(a => a.RequiredLevel).FirstOrDefault();
                 return (potion?.Item.Id ?? "", Math.Max(3, bounty.Goal / 3));
             }
-            var actions = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && a.RequiredLevel <= level).OrderByDescending(a => a.RequiredLevel).ToList();
+            var actions = database.Get(bounty.SkillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel <= level).OrderByDescending(a => a.RequiredLevel).ToList();
             if (actions == null) return ("", 0);
             if (bounty.Kind == BountyKind.Gather)
             {

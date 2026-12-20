@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Weave Harbor Hand Trousers
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: weaving.harbor_hand_trousers
+  displayName: Weave Harbor Hand Trousers
+  skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
+  requiredLevel: 33
+  duration: 3
+  xp: 40
+  item: {fileID: 11400000, guid: c4b0cb0fe7ecc874bb8d81df79c30d1b, type: 2}
+  quantity: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 81fbbd03a2490444d953864a73d03b99, type: 2}
+    quantity: 105
+    fishTier: 0
+  - item: {fileID: 11400000, guid: e9747dfa8f1597746bff487cdd115d38, type: 2}
+    quantity: 70
+    fishTier: 0
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: Work Gear
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

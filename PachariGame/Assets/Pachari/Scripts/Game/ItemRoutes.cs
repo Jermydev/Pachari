@@ -18,6 +18,8 @@ namespace Pachari.Game
         public SearchEntry Link;
         /// <summary>Another item to read about, such as the chest it is in.</summary>
         public ItemDefinition Item;
+        /// <summary>For a line about gear in general: its colour.</summary>
+        public GearRarity Rarity;
         internal double Order;
     }
 
@@ -25,12 +27,13 @@ namespace Pachari.Game
     /// Where an item comes from and what it is for, read from the live game data, so new items, chests and recipes show up by
     /// themselves. What the player can do now comes first.
     /// </summary>
-    public static class ItemRoutes
+    public static partial class ItemRoutes
     {
         public static List<ItemRoute> Sources(GameSession session, SkillDatabase database, ItemDefinition item)
         {
             var routes = new List<ItemRoute>();
             if (session == null || database == null || item == null) return routes;
+            bool workFind = GearFinds.WorkFindOf(item.Id) != null; // any rock or tree: one line in AddFinds says it all
             foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
             {
                 foreach (var action in skill.Actions.Where(a => a != null))
@@ -38,7 +41,7 @@ namespace Pachari.Game
                     string how = null;
                     if (action.Item == item && !action.CatchesFromTool) how = "";
                     else if (action.Byproducts.Any(b => b.item == item)) how = "comes along with it";
-                    else if (action.ChanceDrops.Where(d => d.item == item).Select(d => d.chancePercent).DefaultIfEmpty(0).Max() is > 0 and var chance) how = $"{Percent(chance)} chance";
+                    else if (!workFind && action.ChanceDrops.Where(d => d.item == item).Select(d => d.chancePercent).DefaultIfEmpty(0).Max() is > 0 and var chance) how = $"{Percent(chance)} chance";
                     else if (action.RodTables.Any(t => t.catches != null && t.catches.Any(c => c.item == item))) how = "with the right rod";
                     if (how != null) routes.Add(Action(session, action, how, action.Item != null && how.Length == 0 ? action.Item.Icon : skill.Icon, how.Length == 0 ? 0 : 200));
                 }
@@ -74,6 +77,7 @@ namespace Pachari.Game
                     routes.Add(new ItemRoute { Text = $"Open a {chest.DisplayName}", Note = $"{Percent(chance)} chance", Icon = chest.Icon, Item = chest, Order = 150, Open = session.Inventory.Count(chest.Id) > 0 });
             if ((RaidCatalog.ForShard(item.Id) ?? RaidCatalog.ForGear(item.Id)) is { } boss)
                 routes.Add(new ItemRoute { Text = boss.Name, Note = $"weekend raid, level {boss.Level}", Order = 160, Open = session.Raids.InCamp, Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = boss.Id, Name = boss.Name, Extra = "raid" } });
+            AddFinds(routes, session, database, item);
             foreach (var quest in session.Quests.Definitions)
                 if (session.Quests.GetProgress(quest.Id)?.claimed != true && session.Quests.GetResolvedRewards(quest).Any(r => r.item == item))
                     routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = "reward", Order = 300 + quest.ActNumber, Open = session.Quests.GetProgress(quest.Id) != null || session.Quests.IsUnlocked(quest),

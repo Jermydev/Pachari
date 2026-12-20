@@ -44,7 +44,7 @@ namespace Pachari.Tests
                         SearchGroup.Skills => database.Get(link.Id) != null,
                         SearchGroup.Recipes => database.FindAction(link.Id) != null && database.Get(link.Extra) != null,
                         SearchGroup.Areas => database.CombatAreas.Any(a => a.Id == link.Id),
-                        SearchGroup.Dungeons => link.Extra == "raid" ? RaidCatalog.Find(link.Id) != null : database.Dungeons.Any(d => d.Id == link.Id),
+                        SearchGroup.Dungeons => link.Extra == "tower" || (link.Extra == "raid" ? RaidCatalog.Find(link.Id) != null : database.Dungeons.Any(d => d.Id == link.Id)),
                         SearchGroup.Pages => GamePages.Find(link.Id) != null || link.Id.StartsWith("equipment.") && database.Get(link.Id["equipment.".Length..]) != null,
                         _ => search.All.Any(e => e.Group == link.Group && e.Id == link.Id),
                     };

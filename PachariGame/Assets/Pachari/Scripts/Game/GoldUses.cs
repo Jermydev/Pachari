@@ -43,6 +43,7 @@ namespace Pachari.Game
                 }
 
             string style = BestStyle(session);
+            if (GearFinds.IsFound(item)) ConsiderFinds(session, database, item, style, Consider);
             foreach (var area in database.CombatAreas.Where(a => a != null))
                 foreach (var enemy in area.Enemies.Where(e => e != null))
                     if (enemy.Drops.FirstOrDefault(d => d?.Item == item) is { } drop)
@@ -59,6 +60,33 @@ namespace Pachari.Game
                     Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName } }, -dungeon.RecommendedLevel - .5);
             }
             return best;
+        }
+
+        // Gear that is found while working, in geodes and hollow logs, or in the chests of dungeons. Its own skill comes first.
+        private static void ConsiderFinds(GameSession session, SkillDatabase database, ItemDefinition item, string style, System.Action<ItemPlace, double> consider)
+        {
+            void Skill(string id, string text, double worth)
+            {
+                if (database.Get(id) is { } skill)
+                    consider(new ItemPlace { Open = true, Text = text, Link = new SearchEntry { Group = SearchGroup.Skills, Id = id, Extra = id, Name = skill.DisplayName } }, worth);
+            }
+            if (item.EquipmentSkillId == "fishing")
+            {
+                var waters = database.Get("fishing").Actions.Where(a => GearFinds.ForWater(a).Of(item.GearRarity) > 0).OrderBy(a => a.RequiredLevel).ToList();
+                if (waters.LastOrDefault(a => a.IsUnlocked(session.Skills)) is { } water)
+                    Skill("fishing", $"{water.DisplayName} in Fishing, now and then", 900);
+            }
+            else if (item.EquipmentSkillId == "farming") Skill("farming", "a Farming harvest, now and then", 900);
+            else if (GearFinds.FindsWhileWorking(item.EquipmentSkillId))
+                Skill(item.EquipmentSkillId, $"working in {database.Get(item.EquipmentSkillId)?.DisplayName}, now and then", 900);
+            if (item.EquipmentSkillId != GearFinds.Fighters)
+                Skill(item.EquipmentSkillId == "woodcutting" ? "woodcutting" : "mining", item.EquipmentSkillId == "woodcutting" ? "Hollow Logs from Woodcutting" : "Geodes from Mining", 800);
+            foreach (var dungeon in database.Dungeons.Where(d => d != null))
+            {
+                bool open = string.IsNullOrEmpty(session.Combat.WhyNotDungeon(dungeon, style));
+                consider(new ItemPlace { Open = open, Text = $"dungeon chests, such as {dungeon.DisplayName}" + (open ? "" : $" (level {dungeon.RecommendedLevel})"),
+                    Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName } }, open ? 100 + dungeon.RecommendedLevel : -dungeon.RecommendedLevel - .5);
+            }
         }
 
         private static string BestStyle(GameSession session) =>

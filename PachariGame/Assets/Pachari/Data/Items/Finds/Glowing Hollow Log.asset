@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd627950964bf1742a6f92056bea3669, type: 3}
+  m_Name: Glowing Hollow Log
+  m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
+  id: glowing_hollow_log
+  displayName: Glowing Hollow Log
+  rarity: 
+  description: Something inside glows. It is not a fire.
+  baseValue: 80
+  icon: {fileID: 2800000, guid: 159db50356120e24fb185f3f49ded30c, type: 3}
+  equipmentSkillId: 
+  equipmentSlot: 0
+  skillXpBonusPercent: 0
+  actionSpeedBonusPercent: 0
+  yieldBonusPercent: 0
+  requiredSkillLevel: 1
+  toolTier: 0
+  biteSeconds: 0
+  baitJunkPercent: 0
+  baitBigFishPercent: 0
+  baitRarePercent: 0
+  baitBitePercent: 0
+  ammoDamagePercent: 0
+  filletTier: 0
+  healingAmount: 0
+  skillBuffSkillId: 
+  skillBuffXpPercent: 0
+  skillBuffActionSpeedPercent: 0
+  skillBuffDurationSeconds: 0
+  combatPower: 0
+  combatGuard: 0
+  autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks: []
+  chestLoot:
+  - item: {fileID: 11400000, guid: 4f8e41f35e7e962439bf9e52fcca0b56, type: 2}
+    chancePercent: 20
+    minimum: 4
+    maximum: 8
+  - item: {fileID: 11400000, guid: bcfaf66f5b14e4442bcfabed17f867d9, type: 2}
+    chancePercent: 18
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: ae39a7121d09d3f459482850fbd5f523, type: 2}
+    chancePercent: 12
+    minimum: 1
+    maximum: 3
+  - item: {fileID: 11400000, guid: a0619f2b822c98d448c8ded504ec196d, type: 2}
+    chancePercent: 14
+    minimum: 3
+    maximum: 6
+  - item: {fileID: 11400000, guid: 37fea126350198140827549274aca2f2, type: 2}
+    chancePercent: 14
+    minimum: 2
+    maximum: 4
+  - item: {fileID: 11400000, guid: a2fafbc05908fa8439a14d1867432a74, type: 2}
+    chancePercent: 12
+    minimum: 1
+    maximum: 2
+  - item: {fileID: 11400000, guid: 0ec0d069eccf61742a89837b5291152f, type: 2}
+    chancePercent: 10
+    minimum: 1
+    maximum: 1
+  chestRolls: 2

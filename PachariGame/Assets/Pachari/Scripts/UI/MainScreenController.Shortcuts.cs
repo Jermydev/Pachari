@@ -68,7 +68,7 @@ namespace Pachari.UI
             if (e.keyCode == KeyCode.None) return;
             if (shortcutWaiting != null) { TakeShortcutKey(e); return; }
             // Help and the item window can lie on top of a window that waits for an answer: Escape closes them first.
-            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen);
+            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment));
             if (e.altKey || e.commandKey || IsShortcutBlocked() && !closesTop) return;
 
             var focused = shortcutKeys.focusController?.focusedElement as VisualElement;
@@ -106,9 +106,9 @@ namespace Pachari.UI
 
         private static bool IsShown(VisualElement element) => element != null && element.resolvedStyle.display != DisplayStyle.None;
 
-        /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade.</summary>
+        /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade. A legendary find is closed with Escape as well (see closesTop).</summary>
         private bool IsShortcutBlocked() =>
-            IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(uiRoot?.Q("language-first-run-modal")) || IsShown(tradeWindow);
+            IsShown(gearMoment) || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(uiRoot?.Q("language-first-run-modal")) || IsShown(tradeWindow);
 
         /// <summary>Does what a shortcut does. False when there was nothing to do. The ids are in <see cref="Shortcuts"/>.</summary>
         internal bool RunShortcut(string id)
@@ -156,7 +156,9 @@ namespace Pachari.UI
         private bool CloseTopWindow()
         {
             if (leaveQuestion != null) CloseLeaveQuestion();
+            else if (IsShown(gearMoment)) CloseGearMoment();
             else if (IsSearchOpen) CloseSearch();
+            else if (IsShown(bonusModal)) SetDisplay(bonusModal, false);
             else if (IsMusicOpen) CloseMusic();
             else if (IsHelpOpen) CloseHelp();
             else if (IsItemInfoOpen) CloseItemInfo();

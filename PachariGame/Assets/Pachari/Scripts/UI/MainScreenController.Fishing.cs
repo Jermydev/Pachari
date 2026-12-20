@@ -744,6 +744,7 @@ namespace Pachari.UI
             float rareShare = Share(c => c.rare);
             var summary = new Label($"{Chance(Share(c => !c.junk && !c.rare))} fish  ·  {Chance(Share(c => c.junk))} junk" +
                                     (rareShare > 0 ? $"  ·  {Chance(rareShare)} rare" : "  ·  no rare finds with this rod"));
+            if (Pachari.Game.GearFinds.ForWater(fishingCast) is { IsNone: false } gear) summary.text += $"  ·  {gear.Total:0.##}% Fishing gear";
             summary.AddToClassList("fishing-table__summary");
             fishingTable.Add(summary);
         }

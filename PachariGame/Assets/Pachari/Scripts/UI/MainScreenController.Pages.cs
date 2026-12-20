@@ -116,6 +116,7 @@ namespace Pachari.UI
             equipmentToggle.EnableInClassList("equipment-toggle--better", better.Count > 0);
             SetDisplay(betterGearBox, better.Count > 0);
             if (better.Count > 0) betterGearTitle.text = $"Better: {better[0].item.DisplayName}";
+            GearLook.MarkName(betterGearTitle, better.Count > 0 ? better[0].item : null);
         }
 
         private void WearBetterGear()
@@ -155,6 +156,7 @@ namespace Pachari.UI
                 case "goals": SetGoalsOpen(true); RefreshWhatNext(); break;
                 case "news": SetNotificationsOpen(true); break;
                 case "music": ShowMusic(); break;
+                case "bonuses": if (selected == null) Select(database.Get("woodcutting")); ShowBonuses(); break;
                 case "help": ShowHelpTopics(); break;
                 case "settings": ShowSetting(null); break;
                 case "keys": ShowShortcuts(); break;

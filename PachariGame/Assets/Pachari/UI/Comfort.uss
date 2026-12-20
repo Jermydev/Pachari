@@ -143,3 +143,16 @@
 .equipment-tooltip__stat > .equipment-tooltip__stat-value { flex-shrink: 1; white-space: normal; }
 .equipment-tooltip__stat > .equipment-tooltip__stat-name { flex-shrink: 0; }
 .equipment-tooltip__stat--drop > .equipment-tooltip__stat-name { flex-shrink: 1; }
+
+/* ===== Special gear: the colour of its name wherever it stands (GearLook.MarkName), and its lines in the item window ===== */
+Label.gear-name.gear--uncommon, .records-panel Label.gear-name.gear--uncommon, .game-fonts Label.gear-name.gear--uncommon { color: rgb(142, 216, 134); }
+Label.gear-name.gear--rare, .records-panel Label.gear-name.gear--rare, .game-fonts Label.gear-name.gear--rare { color: rgb(134, 194, 255); }
+Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary, .game-fonts Label.gear-name.gear--legendary { color: rgb(255, 204, 92); }
+.gear--legendary .item-window__picture, .gear--rare .item-window__picture, .gear--uncommon .item-window__picture { width: 84px; height: 84px; }
+.item-window__perk { font-size: 17px; color: rgb(246, 238, 220); margin: 0 4px 2px 4px; padding: 0; white-space: normal; -unity-font-style: bold; }
+.item-window__set { font-size: 16px; color: rgb(250, 204, 112); margin: 8px 4px 0 4px; padding: 0; }
+.item-window__step { font-size: 16px; color: rgb(176, 160, 134); margin: 0 4px 0 14px; padding: 0; white-space: normal; }
+.item-window__step--active { color: rgb(150, 214, 138); }
+.welcome-find.gear--uncommon .welcome-find__name { color: rgb(142, 216, 134); }
+.welcome-find.gear--rare .welcome-find__name { color: rgb(134, 194, 255); }
+.welcome-find.gear--rare { border-color: rgb(88, 156, 232); }

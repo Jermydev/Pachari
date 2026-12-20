@@ -79,6 +79,7 @@ namespace Pachari.UI
             words.Add(WelcomeLine(count, "welcome-find__count"));
             card.Add(words);
             if (item != null) RegisterItemTooltip(card, item);
+            GearLook.Mark(card, item);
             return card;
         }
 

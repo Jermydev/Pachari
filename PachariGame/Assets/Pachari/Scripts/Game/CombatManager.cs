@@ -64,6 +64,7 @@ namespace Pachari.Game
         /// <summary>The monster book's gold bonus for an enemy (by id), in percent. The part of a gold piece it adds is carried over to the next kill.</summary>
         public System.Func<string, int> GoldBonusPercent;
         private int goldCarry;
+        private static readonly System.Func<int, int> rollBelow = most => Random.Range(0, most); // kept, so a hit costs no garbage
         public CombatEnemyDefinition CurrentEnemy { get; private set; }
         public string ActiveSkillId { get; private set; } = "melee";
         public bool IsActive { get; private set; }
@@ -259,7 +260,7 @@ namespace Pachari.Game
         public static int CombatLevelFor(PlayerSkills skills) => Mathf.Max(skills.GetLevel("melee"), skills.GetLevel("ranged"), skills.GetLevel("magic"), skills.GetLevel("defence"));
 
         /// <summary>What a potion heals, with the Bakery's bonus: the one number for drinking and for the "you'd last" estimate.</summary>
-        private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * (HealBonusPercent?.Invoke() ?? 0) / 100;
+        private int PotionHealing(ItemDefinition potion) => potion.HealingAmount + potion.HealingAmount * ((HealBonusPercent?.Invoke() ?? 0) + GearSum(GearPerk.PotionHeal)) / 100;
 
         /// <summary>
         /// How long the player can keep fighting the current enemy before falling, on average: what gets past block,
@@ -272,7 +273,7 @@ namespace Pachari.Game
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
-                double recovery = System.Math.Max(1, PlayerMaximumHealth * RecoveryPercent / 100);
+                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100);
                 double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
 
@@ -438,7 +439,7 @@ namespace Pachari.Game
                 {
                     playerAttackTimer -= interval;
                     playerBlows++;
-                    enemyHealth -= PlayerDamage();
+                    enemyHealth -= PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
                     Hit?.Invoke(true);
                     ConsumeAmmo();
                     if (enemyHealth <= 0)
@@ -624,7 +625,7 @@ namespace Pachari.Game
             string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             var potion = database.FindItem(potionId);
             if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
-            int spare = UpgradeSum("defence", UpgradeKind.PotionSave);
+            int spare = PotionSavePercent(ActiveSkillId);
             if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return false;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
@@ -653,7 +654,7 @@ namespace Pachari.Game
         private void RecoverBetweenFights()
         {
             if (playerHealth <= 0) return;
-            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + Mathf.Max(1, PlayerMaximumHealth * RecoveryPercent / 100));
+            playerHealth = Mathf.Min(PlayerMaximumHealth, playerHealth + Mathf.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100));
         }
 
         public string LastDeathItemId { get; private set; }
@@ -745,7 +746,8 @@ namespace Pachari.Game
             float style = DistanceFactor(styleId, enemy.Level);
             bool guarding = IsGuarded(styleId);
             float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (UsesShield(styleId) ? 5f : 0f);
-            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level)));
+            float less = 1f - GearPerkFor(styleId, GearPerk.Guard) / 100f;
+            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level) * less));
         }
 
         /// <summary>
@@ -788,6 +790,7 @@ namespace Pachari.Game
             // Bows and staffs have lower power than swords at the same tier: this evens that out.
             damage *= ActiveSkillId == "ranged" ? 1.07f : ActiveSkillId == "magic" ? 1.05f : 1f;
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
+            damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
@@ -895,6 +898,7 @@ namespace Pachari.Game
             enemyRespawnRemaining = 0;
             enemyAttackTimer = playerAttackTimer = 0;
             barrier.Fill(); // it takes the first damage of every fight
+            lastStandUsed = false;
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);
         }
@@ -907,13 +911,14 @@ namespace Pachari.Game
             int bonus = CombatXpBonusFor(ActiveSkillId, true);
             long xp = (long)System.Math.Round(CurrentEnemy.ExperienceReward * (100 + bonus) / 100.0, System.MidpointRounding.AwayFromZero);
             int gold = GoldFor(CurrentEnemy);
-            int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0);
+            int goldBonus = (GoldBonusPercent?.Invoke(defeatedEnemyId) ?? 0) + (Upgrades?.EnemyGoldFor(ActiveSkillId) ?? 0) + GearSum(GearPerk.EnemyGold);
             if (goldBonus > 0)
             {
                 goldCarry += gold * goldBonus;
                 gold += goldCarry / 100;
                 goldCarry %= 100;
             }
+            gold = WithGoldLuck(gold);
             awardGold?.Invoke(gold);
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);

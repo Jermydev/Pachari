@@ -222,6 +222,7 @@ namespace Pachari.UI
             var tile = new VisualElement();
             tile.AddToClassList("bank-slot");
             tile.AddToClassList("catalog-slot");
+            GearLook.Mark(tile, item);
             var group = GroupFor(item);
             if (group != null) tile.AddToClassList(GroupClass(group.Value));
             var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -248,6 +249,7 @@ namespace Pachari.UI
             selectedItem = item;
             grantStatus.text = "";
             popupIcon.image = item.Icon;
+            GearLook.MarkName(popupName, item);
             popupName.text = item.DisplayName;
             string kind = item.IsForAnySkill ? "Ring · any skill"
                 : item.IsEquipment ? $"{item.EquipmentSlot} · {database?.Get(item.EquipmentSkillId)?.DisplayName}" : "Item";
