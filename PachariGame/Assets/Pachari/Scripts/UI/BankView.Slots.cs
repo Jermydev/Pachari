@@ -53,8 +53,8 @@ namespace Pachari.UI
                 view.Name.text = "";
                 view.Count.text = "";
                 SetIcon(view.Icon, null);
-                SetShown(view.LockMark, false);
-                SetShown(view.SellMark, false);
+                ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", false);
+                ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", false);
                 return;
             }
             var entry = shown[index];
@@ -67,8 +67,34 @@ namespace Pachari.UI
             view.Name.text = entry.Name;
             view.Count.text = ShortCount(entry.Count);
             SetIcon(view.Icon, item != null ? ImageFor(item) : null);
-            SetShown(view.LockMark, inventory.IsLocked(entry.Id));
-            SetShown(view.SellMark, inventory.Marks.IsAutoSell(entry.Id));
+            ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", inventory.IsLocked(entry.Id));
+            ShowMark(view, ref view.SellMark, "bank-slot__autosell", "GOLD", inventory.Marks.IsAutoSell(entry.Id));
+        }
+
+        // Few slots ever have a mark, so one is made when it is first needed: five parts less in each of a thousand slots.
+        private static void ShowMark(SlotView view, ref VisualElement mark, string className, string name, bool shown)
+        {
+            if (mark == null)
+            {
+                if (!shown) return;
+                view.Root.Add(mark = NewMark(className, name));
+            }
+            SetShown(mark, shown);
+        }
+
+        // While another page is open the slots are made a few per frame, so neither loading a profile nor opening the bank waits for all of them.
+        private const int MadePerFrame = 40;
+        private IVisualElementScheduledItem making;
+
+        private void MakeSlotsInAdvance()
+        {
+            if (making == null) making = root.schedule.Execute(MakeSome).Every(0); else making.Resume();
+        }
+
+        private void MakeSome()
+        {
+            if (inventory != null) GrowGrid(MadePerFrame);
+            if (inventory == null || slotViews.Count >= SlotsNeeded) making.Pause();
         }
     }
 }
