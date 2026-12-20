@@ -51,12 +51,13 @@ namespace Pachari.Save
             {
                 if (BringSaves(OldSaves, SaveSystem.DefaultDirectory)) Debug.Log($"Copied the saves from {OldSaves}");
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (Exception e) // of any kind: without the card the player would see empty slots
             {
                 Problem = e.Message;
-                Debug.LogError($"Could not copy the saves from {OldSaves}: {e}");
+                Debug.LogError($"Could not copy the saves from the old folder: {e}");
             }
-            BringSettings();
+            try { BringSettings(); }
+            catch (Exception e) { Debug.LogError($"Could not copy the old settings: {e}"); } // the game starts with its usual ones
         }
 
         /// <summary>The player would rather play without the old saves, which stay where they are.</summary>
