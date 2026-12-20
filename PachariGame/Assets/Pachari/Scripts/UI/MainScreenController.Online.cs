@@ -35,6 +35,8 @@ namespace Pachari.UI
             SetupGearSets(root);
             SetupFights(root);
             SetupGear(root);
+            SetupLevelGoals(root);
+            SetupCardMarks(root);
             SetupSkillParty(root);
             SetupSearch(root);
             SetupShortcuts(root);

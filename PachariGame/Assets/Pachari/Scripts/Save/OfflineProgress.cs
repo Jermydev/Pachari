@@ -110,6 +110,8 @@ namespace Pachari.Save
         public bool BountyItemsWait;
         /// <summary>Skills that reached level 99 while away (their ids).</summary>
         public readonly List<string> MaxedSkills = new();
+        /// <summary>Level goals reached while away ("mining.25"), and the skills with a new mastery choice.</summary>
+        public readonly List<string> GoalsReached = new(), ChoicesOpened = new();
 
         public void AddHarvest(string itemId, long quantity)
         {

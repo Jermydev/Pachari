@@ -77,7 +77,7 @@ namespace Pachari.Tests
             foreach (string skill in new[] { "melee", "smithing" }) save.skills.Add(new SkillXpEntry { id = skill, xp = XpTable.XpForLevel(99) });
             session = Load();
             Assert.AreEqual("worldheart_sword", session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
-            CollectionAssert.IsEmpty(session.LoadNotes, "still worn: nothing to tell");
+            CollectionAssert.IsEmpty(session.LoadNotes.Where(n => !n.StartsWith("Level goals are new")), "still worn: nothing to tell");
         }
     }
 }

@@ -54,6 +54,7 @@ namespace Pachari.UI
                 foreach (string note in session.LoadNotes) details.Add(WelcomeLine(note, "welcome__note"));
             }
             AddMaxedSkills(details, report);
+            AddGoalsReached(details, report);
             details = AddWelcomeSummary(details, report);
             if (report.Action != null)
             {

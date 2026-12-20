@@ -24,6 +24,8 @@ namespace Pachari.Game
             (GearPerk.Double, UpgradeKind.Double), (GearPerk.Save, UpgradeKind.Save), (GearPerk.LuckyFinds, UpgradeKind.RareFinds),
             (GearPerk.Gems, UpgradeKind.Gems), (GearPerk.Spare, UpgradeKind.Spare),
         };
+        // What a mastery choice can give besides XP, speed and more items, which are in the lists of those.
+        private static readonly GearPerk[] Chosen = { GearPerk.Save, GearPerk.Gold, GearPerk.Again, GearPerk.Insight, GearPerk.Double };
         private static readonly HashSet<GearPerk> Limited = new()
         {
             GearPerk.Double, GearPerk.Save, GearPerk.Spare, GearPerk.RareTwice, GearPerk.BaitSave, GearPerk.Better, GearPerk.Again, GearPerk.Insight,
@@ -77,6 +79,7 @@ namespace Pachari.Game
             if (!fight)
                 foreach (var (source, percent) in session.YieldBonusParts(skillId)) Add(GearPerk.Yield, source, percent);
             foreach (var (perk, kind) in Upgrades) Add(perk, "Tool upgrades", session.Tools.Sum(skillId, kind));
+            foreach (var perk in Chosen) Add(perk, "Mastery choice", session.Choices.Sum(skillId, perk));
             Add(GearPerk.Meals, "Shop upgrades", session.Tools.SharedSum(UpgradeKind.MealLength));
             Add(GearPerk.Meals, "Town", TownBonuses.MealLengthPercent(session.Town));
             if (skillId != "cooking") Add(GearPerk.Meals, "Cooking gear", session.Equipment.Perk("cooking", GearPerk.Meals, database));
@@ -84,6 +87,7 @@ namespace Pachari.Game
             if (style)
             {
                 Add(GearPerk.EnemyGold, "Upgrades", session.Tools.EnemyGoldFor(skillId));
+                Add(GearPerk.EnemyGold, "Level goals", session.LevelGoals.EnemyGoldFor(skillId));
                 Add(GearPerk.PotionHeal, "Town", TownBonuses.HealPercent(session.Town));
                 Add(GearPerk.PotionSave, "Upgrades", session.Tools.Sum("defence", UpgradeKind.PotionSave));
             }

@@ -35,6 +35,7 @@ namespace Pachari.UI
                 : wardrobe.IsWorn(tried.Id) ? "You have this on."
                 : wardrobe.Owns(tried.Id) ? "Yours. Changing is free."
                 : Wardrobe.IsHunterLook(tried) ? "Garrick Thorn in the town gives it for contract marks."
+                : LevelGoalCatalog.GoalOfLook(tried.Id) is { } goal ? $"You get it for level {goal.Level} in {database.Get(goal.SkillId)?.DisplayName}."
                 : "Looks only: it does not change any numbers.");
             note.AddToClassList("outfits__note");
             side.Add(note);
@@ -42,10 +43,10 @@ namespace Pachari.UI
             {
                 bool owns = wardrobe.Owns(tried.Id), worn = wardrobe.IsWorn(tried.Id);
                 var button = new Button(() => UseLook(tried))
-                    { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : Wardrobe.IsHunterLook(tried) ? "Go to Garrick" : IsBigBuyAsked(tried.Id) ? "Click again to buy" : $"Buy · {tried.GoldCost:N0} gold" };
+                    { text = worn ? "Take off" : owns ? (tried.IsDye ? "Use this dye" : "Put on") : Wardrobe.IsHunterLook(tried) ? "Go to Garrick" : Wardrobe.IsGoalLook(tried) ? "Show the goal" : IsBigBuyAsked(tried.Id) ? "Click again to buy" : $"Buy · {tried.GoldCost:N0} gold" };
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
-                Allow(button, owns || Wardrobe.IsHunterLook(tried) ? null : GoldShort(tried.GoldCost));
+                Allow(button, owns || Wardrobe.IsHunterLook(tried) || Wardrobe.IsGoalLook(tried) ? null : GoldShort(tried.GoldCost));
                 side.Add(button);
             }
 
@@ -60,7 +61,7 @@ namespace Pachari.UI
                 var grid = new VisualElement();
                 grid.AddToClassList("outfits__grid");
                 lists.Add(grid);
-                foreach (var item in Wardrobe.Items.Concat(Wardrobe.HunterItems).Where(i => i.IsDye == dyes)) grid.Add(LookTile(item));
+                foreach (var item in Wardrobe.Items.Concat(Wardrobe.HunterItems).Concat(LevelGoalCatalog.Dyes.Select(d => d.dye)).Where(i => i.IsDye == dyes)) grid.Add(LookTile(item));
             }
         }
 
@@ -113,7 +114,7 @@ namespace Pachari.UI
                 tile.Add(label);
             }
             Text(item.Name, "upgrade-group__name");
-            Text(worn ? "Worn" : owns ? "Owned" : Wardrobe.IsHunterLook(item) ? $"{Contracts.Find(item.Id).Price} marks" : $"{item.GoldCost:N0} gold", "upgrade-group__count");
+            Text(worn ? "Worn" : owns ? "Owned" : Wardrobe.IsHunterLook(item) ? $"{Contracts.Find(item.Id).Price} marks" : LevelGoalCatalog.GoalOfLook(item.Id) is { } goal ? $"{database.Get(goal.SkillId)?.DisplayName} {goal.Level}" : $"{item.GoldCost:N0} gold", "upgrade-group__count");
             return tile;
         }
 
@@ -124,6 +125,7 @@ namespace Pachari.UI
             if (wardrobe.IsWorn(item.Id)) { wardrobe.TakeOff(item.Id); triedLookId = null; shopStatus.text = $"You took off: {item.Name}."; }
             else if (wardrobe.Owns(item.Id)) { wardrobe.Wear(item.Id); shopStatus.text = $"You put on: {item.Name}."; }
             else if (Wardrobe.IsHunterLook(item)) { ShowContracts(true); return; }
+            else if (LevelGoalCatalog.GoalOfLook(item.Id) is { } goal) { OpenMasteryOf(database.Get(goal.SkillId)); return; }
             else if (AsksBigBuy(item.Id, item.Name, item.GoldCost)) return;
             else shopStatus.text = currentSession.BuyLook(item.Id) ? $"Bought: {item.Name}. Your campmates see it too." : "Not enough gold for that yet.";
             RefreshCamp();

@@ -43,6 +43,7 @@ namespace Pachari.UI
         {
             if (session == null) return;
             session.SkillMasteryChanged += OnSkillMasteryChanged;
+            BindLevelGoals(session);
             session.SkillEvents.Changed += OnSkillEventsChanged;
             BindCampGoals(session);
             BindContent(session);
@@ -63,6 +64,7 @@ namespace Pachari.UI
             if (currentSession != null)
             {
                 currentSession.SkillMasteryChanged -= OnSkillMasteryChanged;
+                UnbindLevelGoals();
                 currentSession.SkillEvents.Changed -= OnSkillEventsChanged;
                 UnbindContent();
                 UnbindCampGoals();
@@ -123,7 +125,8 @@ namespace Pachari.UI
 
         private void ShowSkillMastery()
         {
-            if (selected == null || currentSession == null || selected.Group == SkillGroup.Combat) return;
+            if (selected == null || currentSession == null) return;
+            askedChange = null;
             RefreshSkillMastery();
             SetDisplay(skillMasteryModal, true);
             skillMasteryModal?.BringToFront();
@@ -144,14 +147,11 @@ namespace Pachari.UI
             int earned = 0;
             foreach (var milestone in milestones)
                 if (currentSession.HasSkillMastery(milestone.Id)) earned++;
-            skillMasteryTitle.text = $"{selected.DisplayName} Mastery";
-            skillMasterySummary.text = $"{earned} of {milestones.Count} earned. They come by themselves as you level up, and you keep them.";
-
-            if (milestones.Count == 0)
-            {
-                skillMasteryList.Add(new Label("This skill has no mastery."));
-                return;
-            }
+            skillMasteryTitle.text = milestones.Count == 0 ? $"{selected.DisplayName} goals" : $"{selected.DisplayName} goals and Mastery";
+            skillMasterySummary.text = "Rewards for reaching a level. They come by themselves, and you keep them.";
+            AddLevelGoals(skillMasteryList);
+            if (milestones.Count == 0) return; // fighting has goals, but no Mastery
+            skillMasteryList.Add(Words($"MASTERY, {earned} OF {milestones.Count} EARNED", "mastery-heading"));
 
             foreach (var milestone in milestones)
             {
@@ -170,6 +170,7 @@ namespace Pachari.UI
                 effects.AddToClassList("skill-mastery-row__effects");
                 body.Add(name);
                 body.Add(effects);
+                if (ChoiceOf(milestone) is { } choice) body.Add(choice);
 
                 string stateText = isEarned ? "EARNED" : $"At level {milestone.RequiredLevel}";
                 var state = new Label(stateText);
@@ -188,6 +189,7 @@ namespace Pachari.UI
 
         private void OnSkillMasteryChanged()
         {
+            TellAboutOpenChoices();
             RefreshSkillMasteryIfOpen();
             if (selected != null) QueueForecastRefresh();
         }

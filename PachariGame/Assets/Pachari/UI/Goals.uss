@@ -1,0 +1,51 @@
+/* Goals.uss: level goals and mastery choices (MainScreenController.LevelGoals), the "best XP" mark and the folded low cards. */
+
+/* ===== "Next goal" in the heading of a skill page ===== */
+.next-goal { flex-direction: column; flex-grow: 0; flex-shrink: 1; min-width: 0; max-width: 460px; height: auto; margin: 0 auto 0 14px; padding: 5px 18px 6px 18px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.36px; -unity-slice-type: tiled; -unity-background-image-tint-color: rgb(206, 190, 176); cursor: link; }
+.next-goal:hover, .next-goal:focus { -unity-background-image-tint-color: white; }
+.next-goal:focus .next-goal__text { color: rgb(255, 250, 226); }
+.next-goal__caption { margin: 0; padding: 0; font-size: 13px; letter-spacing: 1px; color: rgb(250, 204, 112); -unity-text-align: middle-left; }
+.next-goal__text { margin: 0; padding: 0; font-size: 16px; color: rgb(240, 226, 198); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; }
+.next-goal--under { align-self: flex-start; max-width: 100%; margin: 6px 0 0 0; }
+.mastery-mark { background-color: rgb(250, 196, 72); }
+
+/* ===== The Mastery window ===== */
+.skill-mastery-modal__panel { width: 860px; }
+.mastery-heading { margin: 10px 2px 6px 2px; padding: 0; font-size: 16px; letter-spacing: 1px; color: rgb(250, 204, 112); -unity-font-style: bold; }
+.level-goals { flex-direction: row; justify-content: space-between; flex-shrink: 0; margin-bottom: 6px; }
+.level-goal { width: 24%; align-items: center; padding: 10px 8px 8px 8px; border-width: 2px; border-radius: 4px; border-color: rgb(96, 62, 30); background-color: rgba(18, 8, 4, 0.72); }
+.level-goal--next { border-color: rgb(226, 168, 72); }
+.level-goal--reached { border-color: rgb(96, 150, 84); }
+.level-goal__level { margin: 0 0 6px 0; padding: 0; font-size: 18px; color: rgb(250, 236, 206); -unity-font-style: bold; }
+.level-goal__icon { width: 44px; height: 44px; }
+.level-goal__swatch { width: 40px; height: 40px; margin: 2px; border-width: 2px; border-radius: 20px; border-color: rgb(206, 160, 84); }
+.level-goal > .title-badge { width: 44px; height: 44px; margin: 0; }
+.level-goal__special { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(250, 212, 124); -unity-text-align: middle-center; }
+.level-goal__bonus { margin: 2px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(160, 214, 146); -unity-text-align: middle-center; }
+.level-goal__state { margin: auto 0 0 0; padding: 4px 0 0 0; font-size: 14px; color: rgb(206, 188, 156); -unity-text-align: middle-center; }
+.level-goal--reached .level-goal__state { color: rgb(173, 222, 159); -unity-font-style: bold; }
+
+.mastery-choice { margin-top: 6px; }
+.mastery-choice__caption { margin: 0 0 4px 0; padding: 0; font-size: 14px; color: rgb(214, 198, 168); }
+.mastery-choice__pair { flex-direction: row; }
+.mastery-option { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: flex-start; height: auto; margin: 0 8px 0 0; padding: 7px 12px 8px 12px; border-width: 2px; border-radius: 4px; border-color: rgb(96, 62, 30); background-color: rgba(18, 8, 4, 0.72); background-image: none; }
+.mastery-option--open { border-color: rgb(226, 168, 72); }
+.mastery-option--picked, .mastery-option--picked:hover { border-color: rgb(120, 190, 104); background-color: rgba(44, 66, 30, 0.8); }
+.mastery-option:hover, .mastery-option:focus { border-color: rgb(255, 226, 150); background-color: rgba(70, 40, 16, 0.85); }
+.mastery-option--picked:focus { background-color: rgba(44, 66, 30, 0.8); }
+.mastery-option__name { margin: 0; padding: 0; font-size: 16px; color: rgb(250, 236, 206); -unity-font-style: bold; -unity-text-align: middle-left; }
+.mastery-option__text { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(160, 214, 146); -unity-text-align: middle-left; }
+.mastery-option__cost { margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(250, 204, 112); -unity-text-align: middle-left; }
+.skill-mastery-row { min-height: 0; padding-top: 8px; padding-bottom: 9px; }
+.skill-mastery-row__name, .skill-mastery-row__effects { margin: 0; padding: 0; font-size: 15px; }
+#skill-mastery-button { min-width: 92px; } /* its mark is inside it, so it no longer measures its own words */
+.gear-bonus-pair { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+
+/* ===== The "Best XP" mark (MainScreenController.Cards) ===== */
+.best-xp { position: absolute; right: 14px; top: 14px; margin: 0; padding: 3px 9px 4px 8px; font-size: 14px; -unity-font-style: bold; color: rgb(255, 226, 150); background-color: rgb(58, 28, 12); border-width: 2px; border-radius: 4px; border-color: rgb(226, 168, 72); }
+.fishing-area > .best-xp { right: 3px; top: 3px; padding: 1px 6px 2px 5px; font-size: 13px; border-width: 1px; }
+
+/* ===== The line that folds low cards away (MainScreenController.Cards) ===== */
+.low-cards { width: 100%; flex-direction: row; justify-content: center; margin-top: 4px; margin-bottom: 10px; }
+.low-cards__button { margin: 0; padding: 6px 18px 7px 18px; font-size: 15px; color: rgb(222, 198, 160); background-color: rgba(30, 17, 10, 0.86); border-width: 1px; border-radius: 5px; border-color: rgba(190, 138, 66, 0.55); }
+.low-cards__button:hover, .low-cards__button:focus { color: rgb(255, 226, 150); border-color: rgb(226, 168, 72); background-color: rgb(58, 28, 12); }

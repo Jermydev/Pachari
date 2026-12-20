@@ -72,7 +72,7 @@ namespace Pachari.Game
             if (piece.GearRarity == GearRarity.Legendary || piece.GearRarity == GearRarity.Rare && unseenFinds.Count < MostUnseen) unseenFinds.Add(piece.Id);
         }
 
-        private int GearPerkOf(string skillId, GearPerk perk) => Equipment.Perk(skillId, perk, skillDatabase);
+        private int GearPerkOf(string skillId, GearPerk perk) => Equipment.Perk(skillId, perk, skillDatabase) + GoalPerkOf(skillId, perk);
 
         /// <summary>The luck of one round of work: the shop's upgrades and the gear worn in the skill. Nothing is ever free: see GearPerks.MostChance.</summary>
         public ActionLuck LuckFor(string skillId)
@@ -175,7 +175,7 @@ namespace Pachari.Game
             skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery);
             var parts = new List<(string, int)>
             {
-                ("Mastery", mastery.speed), ("Tool upgrades", Tools.SpeedBonusFor(skillId)), ("Companion", Companions.SpeedBonusFor(skillId)),
+                ("Mastery", mastery.speed), ("Mastery choice", Choices.Sum(skillId, GearPerk.Speed)), ("Tool upgrades", Tools.SpeedBonusFor(skillId)), ("Companion", Companions.SpeedBonusFor(skillId)),
                 ("Meal", FoodActionSpeedBonusPercent(skillId)), ("Skill surge", SkillEvents.SpeedBonusFor(skillId)), ("Campmates", Camp.SpeedBonusFor(skillId)),
             };
             int extra = ExtraActionSpeedBonusPercent(skillId) - SkillEvents.SpeedBonusFor(skillId) - Camp.SpeedBonusFor(skillId) - MasterySpeedBonusPercent(skillId);
@@ -188,7 +188,7 @@ namespace Pachari.Game
         public List<(string source, int percent)> YieldBonusParts(string skillId)
         {
             skillMasteryBonuses.TryGetValue(skillId ?? "", out var mastery);
-            var parts = new List<(string, int)> { ("Mastery", mastery.yield), ("Tool upgrades", Tools.YieldBonusFor(skillId)), ("Town", TownBonuses.YieldPercent(Town, skillId)) };
+            var parts = new List<(string, int)> { ("Mastery", mastery.yield), ("Mastery choice", Choices.Sum(skillId, GearPerk.Yield)), ("Level goals", LevelGoals.Sum(skillId, GearPerk.Yield)), ("Tool upgrades", Tools.YieldBonusFor(skillId)), ("Town", TownBonuses.YieldPercent(Town, skillId)) };
             parts.RemoveAll(p => p.Item2 <= 0);
             return parts;
         }
