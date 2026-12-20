@@ -100,8 +100,12 @@ namespace Pachari.Skills
             return armourSets[style] = set?.Style == style && set.CountWorn(this) == 4 ? set : null;
         }
 
+        /// <summary>Goes up whenever any gear changes, for sums over the gear that are kept elsewhere.</summary>
+        internal int Version { get; private set; }
+
         private void InvalidateBonuses()
         {
+            Version++;
             bonusCache.Clear();
             perkCache.Clear();
             armourSets.Clear();

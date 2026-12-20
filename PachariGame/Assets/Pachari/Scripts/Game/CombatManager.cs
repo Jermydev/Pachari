@@ -849,11 +849,7 @@ namespace Pachari.Game
                 int power = 0;
                 var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
                 if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) power += charm.CombatPower;
-                foreach (var slot in ArmourSlots)
-                {
-                    var armour = database?.FindItem(equipment?.GetItemId(ActiveSkillId, slot));
-                    if (armour != null && armour.Fits(ActiveSkillId, slot)) power += armour.CombatPower;
-                }
+                power += Worn(ActiveSkillId, WornSum.Power, armour => armour.CombatPower);
                 power += BookFor(ActiveSkillId)?.CombatPower ?? 0;
                 return power;
             }
@@ -884,12 +880,7 @@ namespace Pachari.Game
         /// <summary>The defence of everything worn for this style. The more, the less a hit takes off.</summary>
         public int EquippedGuardFor(string style)
         {
-            int guard = 0;
-            foreach (var slot in ArmourSlots)
-            {
-                var armour = database?.FindItem(equipment?.GetItemId(style, slot));
-                if (armour != null && armour.Fits(style, slot)) guard += armour.CombatGuard;
-            }
+            int guard = Worn(style, WornSum.Guard, armour => armour.CombatGuard);
             var charm = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Charm));
             if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) guard += charm.CombatGuard;
             return guard + (UsesShield(style) ? EquippedShield.CombatGuard : 0) + (SetFor(style)?.Guard ?? 0);
