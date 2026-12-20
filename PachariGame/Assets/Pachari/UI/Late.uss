@@ -1,0 +1,33 @@
+/* Late.uss: the journal (treasure maps, stories, secret recipes), growing companions, level goals and mastery choices. */
+
+/* ===== The journal window ===== */
+.quest-tab--waiting { color: rgb(255, 214, 92); border-color: rgb(255, 208, 96); }
+.journal { flex-shrink: 1; }
+.journal__title { margin: 0 0 8px 0; padding: 0; font-size: 24px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
+.journal__text { margin: 6px 0; padding: 0; font-size: 17px; white-space: normal; color: rgb(232, 228, 216); }
+.journal__small { margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(203, 187, 158); }
+
+/* ===== Treasure map ===== */
+.treasure { flex-direction: row; align-items: flex-start; min-height: 400px; padding: 4px; }
+.treasure__map { width: 576px; height: 384px; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; margin-right: 22px; padding: 0; border-width: 3px; border-radius: 4px; border-color: rgb(122, 92, 58); background-color: rgb(26, 16, 10); overflow: hidden; }
+.treasure__quarter { width: 50%; height: 50%; align-items: center; justify-content: center; }
+.treasure__quarter--missing { border-width: 1px; border-color: rgb(74, 50, 32); }
+.treasure__drawing { width: 100%; height: 100%; }
+.treasure__gap { margin: 0; padding: 0; font-size: 60px; -unity-font-style: bold; color: rgb(92, 66, 44); }
+.treasure__side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: stretch; }
+.treasure__riddle { margin: 0 0 14px 0; padding: 0; font-size: 20px; -unity-font-style: italic; white-space: normal; color: rgb(255, 222, 150); }
+.treasure__answers { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.treasure__answer { width: 48.5%; height: 46px; margin: 0 0 8px 0; font-size: 17px; }
+.treasure__chest { width: 384px; height: 384px; margin: 0 40px 0 60px; flex-shrink: 0; }
+.treasure__gold { margin: 0 0 10px 0; padding: 0; font-size: 26px; -unity-font-style: bold; color: rgb(255, 208, 96); }
+.treasure__find { flex-direction: row; align-items: center; margin: 0 0 8px 0; padding: 8px 12px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
+.treasure__find-picture { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
+.treasure__find-name { flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
+.treasure__next { align-self: flex-start; min-width: 180px; height: 46px; margin: 14px 0 0 0; font-size: 18px; }
+
+/* ===== Companions that grow ===== */
+.pet-growth { margin: 8px 0 0 0; align-self: stretch; }
+.pet-growth__bar { height: 10px; border-width: 1px; border-radius: 4px; border-color: rgb(150, 114, 62); background-color: rgb(26, 14, 9); overflow: hidden; }
+.pet-growth__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(96, 142, 62); }
+.pet-growth__mark { position: absolute; top: 0; bottom: 0; width: 2px; background-color: rgb(220, 177, 104); }
+.pet-growth__text { margin: 3px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(203, 187, 158); }

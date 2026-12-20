@@ -56,6 +56,7 @@ namespace Pachari.Game
             bool foundMap = dungeon.Id == "void_citadel" && Record("summit_map") == 0 &&
                 (Record("void_citadel") >= 4 || Random.value < .25f);
             if (foundMap) Records["summit_map"] = 1;
+            DungeonCleared?.Invoke(dungeon.Id);
             return foundMap;
         }
 

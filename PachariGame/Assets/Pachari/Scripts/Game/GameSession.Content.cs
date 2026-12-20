@@ -84,6 +84,7 @@ namespace Pachari.Game
             Book = new MonsterBook(database, Combat.DefeatedCount);
             Combat.GoldBonusPercent = Book.GoldPercent;
             Contracts = new Contracts(this, database, AddGold);
+            WireLate(database);
             Quests.Changed += OpenTheHollowThrone;
         }
 
@@ -159,7 +160,10 @@ namespace Pachari.Game
         {
             var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
             if (crop == null || rounds <= 0) return;
-            Companions.Work("farming", crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount));
+            double seconds = crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount);
+            Companions.Work("farming", seconds);
+            // Other work goes on at the same time and is counted already, so crops only count when nothing else runs.
+            if (Runner.Current == null && !Combat.IsActive) Companions.Grow(seconds);
         }
 
 
@@ -217,6 +221,7 @@ namespace Pachari.Game
             RestoreGear(data);
             Combat.Specials.Restore(data);
             Contracts.Restore(data);
+            RestoreLate(data);
             OpenTheHollowThrone();
         }
 
@@ -236,6 +241,7 @@ namespace Pachari.Game
             SaveGear(data);
             Combat.Specials.Save(data);
             Contracts.Save(data);
+            SaveLate(data);
         }
     }
 }
@@ -259,10 +265,18 @@ namespace Pachari.Game
             session.Bounties.Finished += OnJob;
             session.GearFound += gear.Add;
             session.Contracts.Finished += OnContract;
+            session.Maps.PieceFound += OnMapPiece;
+            session.Companions.Grew += OnGrew;
         }
 
         private readonly System.Collections.Generic.List<string> contracts = new();
         private void OnContract(Contract job) => contracts.Add(session.Contracts.LastMessage);
+
+        private int mapPieces;
+        private void OnMapPiece() => mapPieces++;
+
+        private readonly System.Collections.Generic.List<string> grown = new();
+        private void OnGrew(Companion pet, CompanionGrowth.Step step) => grown.Add(MainText.Grew(pet, step));
 
         private void OnPet(Companion pet) => pets.Add(pet.Id);
         private void OnJob(Bounty bounty) => jobs.Add(BountyCalendar.Describe(bounty));
@@ -273,8 +287,12 @@ namespace Pachari.Game
             session.Bounties.Finished -= OnJob;
             session.GearFound -= gear.Add;
             session.Contracts.Finished -= OnContract;
+            session.Maps.PieceFound -= OnMapPiece;
+            session.Companions.Grew -= OnGrew;
             if (report == null) return;
             report.ContractsFinished.AddRange(contracts);
+            report.MapPieces = mapPieces;
+            report.PetsGrown.AddRange(grown);
             foreach (var pieces in gear.GroupBy(p => p)) report.Produced.Add((pieces.Key, pieces.Count()));
             report.PetsFound.AddRange(pets);
             report.BountiesFinished.AddRange(jobs);

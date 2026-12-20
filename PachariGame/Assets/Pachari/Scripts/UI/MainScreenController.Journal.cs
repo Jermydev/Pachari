@@ -1,0 +1,218 @@
+using System;
+using System.Linq;
+using Pachari.Audio;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>The traveler's journal: one window with a tab for the treasure map, the stories and the secret recipes.</summary>
+    public partial class MainScreenController
+    {
+        private enum JournalTab { Map, Stories, Recipes }
+
+        private JournalTab journalTab = JournalTab.Map;
+        private VisualElement journalBody;
+        private Button journalButton;
+        private GameSession journalSession;
+        private string journalNote = "";
+        private Treasure journalFind;
+
+        private bool IsJournalOpen => IsFightWindowOpen && journalBody?.panel != null;
+
+        internal static Texture2D JournalPicture(string name) => Resources.Load<Texture2D>("Pachari/Journal/" + name);
+
+        private void SetupJournal(VisualElement root)
+        {
+            journalButton = root.Q<Button>("quest-tab-journal");
+            if (journalButton != null) journalButton.clicked += () => ShowJournal();
+        }
+
+        private void BindJournal(GameSession session)
+        {
+            journalSession = session;
+            journalFind = null;
+            journalNote = "";
+            session.Maps.PieceFound += OnMapPiece;
+            session.Maps.Changed += OnJournalChanged;
+            RefreshJournalButton();
+        }
+
+        private void UnbindJournal()
+        {
+            if (journalSession == null) return;
+            journalSession.Maps.PieceFound -= OnMapPiece;
+            journalSession.Maps.Changed -= OnJournalChanged;
+            journalSession = null;
+        }
+
+        private void OnJournalChanged()
+        {
+            RefreshJournalButton();
+            if (IsJournalOpen) DrawJournal();
+        }
+
+        private void RefreshJournalButton()
+        {
+            if (journalButton == null || currentSession == null) return;
+            bool waiting = currentSession.Maps.HasMap;
+            journalButton.EnableInClassList("quest-tab--waiting", waiting);
+            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps, stories and secret recipes";
+        }
+
+        private void OnMapPiece()
+        {
+            var maps = currentSession.Maps;
+            int have = maps.Pieces % TreasureMaps.PiecesPerMap;
+            string text = have == 0 ? "The map is whole. Find out where to dig!" : $"You have {have} of {TreasureMaps.PiecesPerMap} pieces.";
+            notifications.AddEvent(have == 0 ? "A treasure map is whole" : $"Found a map piece, {have} of {TreasureMaps.PiecesPerMap}", DateTime.Now);
+            ShowContentToast(JournalPicture("map_piece"), "You found a map piece", text, () => ShowJournal(JournalTab.Map));
+            SoundEffects.PlayCue(Cue.RareDrop);
+            QueueWhatNext();
+        }
+
+        private void ShowJournal() => ShowJournal(journalTab);
+
+        private void ShowJournal(JournalTab tab)
+        {
+            if (uiRoot == null || currentSession == null) return;
+            journalTab = tab;
+            journalFind = null;
+            journalNote = "";
+            var panel = OpenFightWindow("journal-window", "Journal", "journal");
+            panel.Add(journalBody = Div("journal"));
+            DrawJournal();
+        }
+
+        private void DrawJournal()
+        {
+            string focused = (journalBody.panel?.focusController.focusedElement as VisualElement)?.name;
+            journalBody.Clear();
+            var tabs = Div("fights-tabs");
+            void Tab(JournalTab tab, string text)
+            {
+                var button = SmallButton(text, () => { journalTab = tab; journalFind = null; journalNote = ""; DrawJournal(); });
+                button.name = "journal-" + tab.ToString().ToLowerInvariant();
+                button.EnableInClassList("records-selected", journalTab == tab);
+                tabs.Add(button);
+            }
+            Tab(JournalTab.Map, "Treasure map");
+            journalBody.Add(tabs);
+            DrawTreasureTab();
+            // A redraw must not take the place of a keyboard or controller player away.
+            if (!string.IsNullOrEmpty(focused)) (journalBody.Q<Button>(focused) is { enabledSelf: true } same ? same : journalBody.Q<Button>("journal-" + journalTab.ToString().ToLowerInvariant()))?.Focus();
+        }
+
+        // ---- Treasure map ----
+
+        private void DrawTreasureTab()
+        {
+            var maps = currentSession.Maps;
+            var row = Div("treasure");
+            journalBody.Add(row);
+            if (journalFind != null) { DrawTreasureFind(row, journalFind); return; }
+            row.Add(TreasureMap(maps));
+            var side = Div("treasure__side");
+            row.Add(side);
+            if (!maps.HasMap)
+            {
+                side.Add(Words($"{maps.PiecesShown} of {TreasureMaps.PiecesPerMap} pieces", "journal__title"));
+                side.Add(Words("Map pieces turn up while you gather or fight, also while the game is closed. Four pieces make a map.", "journal__text"));
+                if (maps.Dug > 0) side.Add(Words($"Treasures dug up: {maps.Dug:N0}", "journal__small"));
+                return;
+            }
+            side.Add(Words("Where is this?", "journal__title"));
+            side.Add(Words(maps.Place.Riddle, "treasure__riddle"));
+            var answers = Div("treasure__answers");
+            foreach (var answer in maps.Answers())
+            {
+                var place = answer;
+                bool wrong = maps.WasWrong(place.Id);
+                var button = new Button(() => DigAt(place)) { name = "dig-" + place.Id, text = place.NameIn(database) };
+                button.AddToClassList("button");
+                button.AddToClassList("treasure__answer");
+                button.SetEnabled(!wrong);
+                button.tooltip = wrong ? "You dug here. Nothing." : "Dig here";
+                answers.Add(button);
+            }
+            side.Add(answers);
+            side.Add(Words(journalNote.Length > 0 ? journalNote : "Pick a place to dig. A wrong one costs nothing.", "journal__text"));
+            if (maps.WholeMaps > 1) side.Add(Words($"{maps.WholeMaps - 1:N0} more map{(maps.WholeMaps == 2 ? " waits" : "s wait")} after this one.", "journal__small"));
+        }
+
+        /// <summary>The map in its four quarters. A piece that is missing is a dark gap.</summary>
+        private static VisualElement TreasureMap(TreasureMaps maps)
+        {
+            var map = Div("treasure__map");
+            var drawing = maps.Place != null ? Resources.Load<Texture2D>("Pachari/Maps/" + maps.Place.Id) : null;
+            for (int i = 0; i < TreasureMaps.PiecesPerMap; i++)
+            {
+                var quarter = Div("treasure__quarter");
+                if (i < maps.PiecesShown && drawing != null)
+                {
+                    var picture = new Image { image = drawing, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+                    picture.uv = new Rect(i % 2 * .5f, i < 2 ? .5f : 0, .5f, .5f);
+                    picture.AddToClassList("treasure__drawing");
+                    quarter.Add(picture);
+                }
+                else
+                {
+                    quarter.AddToClassList("treasure__quarter--missing");
+                    quarter.Add(Words("?", "treasure__gap"));
+                }
+                map.Add(quarter);
+            }
+            return map;
+        }
+
+        private void DigAt(TreasurePlace place)
+        {
+            var maps = currentSession.Maps;
+            journalNote = $"You dig at {place.NameIn(database)}. Nothing here. Read the riddle again.";
+            switch (maps.Dig(place.Id))
+            {
+                case DigResult.Found:
+                    journalFind = maps.LastFound;
+                    journalNote = "";
+                    SoundEffects.PlayCue(Cue.QuestDone);
+                    notifications.AddEvent($"Treasure dug up at {journalFind.Place.NameIn(database)}", DateTime.Now);
+                    DrawJournal();
+                    journalBody.Q<Button>("treasure-next")?.Focus();
+                    break;
+                case DigResult.WrongPlace:
+                    SoundEffects.PlayCue(Cue.Block);
+                    break;
+            }
+        }
+
+        private void DrawTreasureFind(VisualElement row, Treasure find)
+        {
+            var picture = ContractImage(JournalPicture("treasure"), "treasure__chest");
+            row.Add(picture);
+            var side = Div("treasure__side");
+            row.Add(side);
+            side.Add(Words($"Treasure at {find.Place.NameIn(database)}!", "journal__title"));
+            side.Add(Words($"+{find.Gold:N0} gold", "treasure__gold"));
+            if (find.Item != null)
+            {
+                var chip = Div("treasure__find");
+                chip.Add(ContractImage(find.Item.Icon, "treasure__find-picture"));
+                var name = Words(find.Count > 1 ? $"{find.Count:N0} × {find.Item.DisplayName}" : find.Item.DisplayName, "treasure__find-name");
+                GearLook.MarkName(name, find.Item);
+                chip.Add(name);
+                RegisterItemTooltip(chip, find.Item);
+                side.Add(chip);
+                if (find.Waits) side.Add(Words("Your bank is full. It waits until there is room.", "journal__small"));
+            }
+            if (find.Extra.Length > 0) side.Add(Words(find.Extra, "journal__text"));
+            bool more = currentSession.Maps.HasMap;
+            var next = new Button(() => { if (currentSession.Maps.HasMap) { journalFind = null; DrawJournal(); } else CloseFightWindow(); }) { name = "treasure-next", text = more ? "Next map" : "Good" };
+            next.AddToClassList("button");
+            next.AddToClassList("button--primary");
+            next.AddToClassList("treasure__next");
+            side.Add(next);
+        }
+    }
+}

@@ -45,6 +45,8 @@ namespace Pachari.UI
                 }
                 if (summary.Gold > 0) gains.Add(WelcomeGain("Gold", $"+{summary.Gold:N0}", true));
                 if (report.ContractsFinished.Count > 0) gains.Add(WelcomeGain("Contract finished", "Paid", true));
+                foreach (string grew in report.PetsGrown) gains.Add(WelcomeGain(grew, "", true));
+                if (report.MapPieces > 0) gains.Add(WelcomeGain(currentSession.Maps.HasMap ? "Treasure map pieces, a map is whole" : "Treasure map pieces", $"+{report.MapPieces:N0}", true));
                 if (report.Fight?.Golden > 0) gains.Add(WelcomeGain("★ Golden enemies beaten", report.Fight.Golden.ToString("N0"), true));
             }
 

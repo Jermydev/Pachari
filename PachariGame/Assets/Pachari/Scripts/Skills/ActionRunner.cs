@@ -43,6 +43,8 @@ namespace Pachari.Skills
         public float Progress => Current == null ? 0f : Mathf.Clamp01((float)(Elapsed / CurrentDuration));
         public event System.Action<SkillAction> CurrentChanged;
         public event System.Action<SkillAction, int> Completed;
+        /// <summary>Real seconds the rounds just finished took, at the speed they were done with: their XP may have raised it since.</summary>
+        public double FinishedSeconds { get; private set; }
         public event System.Action<SkillAction, int, System.Collections.Generic.IReadOnlyDictionary<string, ActionResourceDelta>> ResourcesChanged;
         public event System.Action<SkillAction> BankFull;
         public event System.Action<SkillAction> MaterialsMissing;
@@ -345,6 +347,7 @@ namespace Pachari.Skills
                     stock = System.Math.Min(stock, Have(ingredient) / System.Math.Max(1, ingredient.quantity));
             if (stock < long.MaxValue) (completions, paid) = RoundsWith(stock, completions, MadeOnce(action) ? 0 : luck.SavePercent);
             if (completions <= 0) { Stop(); MaterialsMissing?.Invoke(action); return 0; }
+            FinishedSeconds = completions * duration;
             return action.CatchesFromTool ? TickCatches(action, completions, duration) : FinishRounds(action, completions, paid, duration, luck);
         }
 

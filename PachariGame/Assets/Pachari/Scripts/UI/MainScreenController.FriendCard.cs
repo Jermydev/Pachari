@@ -228,10 +228,10 @@ namespace Pachari.UI
             foreach (string id in card.Pets)
             {
                 var pet = CompanionCatalog.Find(id);
-                var picture = Picture(CompanionArt.Icon(pet), "friend__pet");
+                var picture = Picture(CompanionArt.Icon(pet, card.StageOf(id)), "friend__pet");
                 picture.pickingMode = PickingMode.Position;
                 picture.EnableInClassList("friend__pet--with", id == card.ActivePet);
-                picture.tooltip = $"{pet.Name} the {pet.Kind}" + (id == card.ActivePet ? ", with them now" : "");
+                picture.tooltip = $"{pet.Name} the {CompanionGrowth.KindAt(pet, card.StageOf(id))}" + (id == card.ActivePet ? ", with them now" : "");
                 pets.Add(picture);
             }
             list.Add(pets);

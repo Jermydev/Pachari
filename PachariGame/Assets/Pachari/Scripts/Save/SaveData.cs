@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -165,6 +165,12 @@ namespace Pachari.Save
         public string contractLast = "";
         public System.Collections.Generic.List<string> contractGoods = new();
         public System.Collections.Generic.List<ContractEntry> contractJobs = new();
+        // Treasure maps (see TreasureMaps): pieces held, where the map on top leads, work seconds until the next piece, maps dug up.
+        public int mapPieces, mapsDug;
+        public string mapPlace = "";
+        public double mapNextPiece;
+        // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
+        public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
