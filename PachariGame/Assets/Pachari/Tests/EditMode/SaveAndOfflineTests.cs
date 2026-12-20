@@ -98,6 +98,53 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnAutosaveHoldsWhatWasTrueWhenItWasAskedFor()
+        {
+            var data = new SaveData { profileName = "Robin", gold = 7 };
+            var writing = saves.SaveInBackground(0, data);
+            data.gold = 8; // the game goes on while the disk is busy
+            Assert.AreEqual(7, saves.Load(0).gold, "looking at the slot waits for the save to be there");
+            Assert.IsTrue(writing.IsCompletedSuccessfully);
+        }
+
+        [Test]
+        public void ASaveAfterAnAutosaveIsTheOneThatStays()
+        {
+            for (int i = 1; i <= 20; i++)
+            {
+                saves.SaveInBackground(0, new SaveData { profileName = "Robin", gold = i });
+                saves.Save(0, new SaveData { profileName = "Robin", gold = 100 + i });
+                Assert.AreEqual(100 + i, saves.Load(0).gold);
+            }
+        }
+
+        [Test]
+        public void AnAutosaveThatFailsSaysSoAndTheNextSaveWorks()
+        {
+            File.WriteAllText(directory, "in the way"); // the folder cannot be made
+            var writing = saves.SaveInBackground(0, new SaveData { profileName = "Robin" });
+            Assert.IsFalse(saves.HasSave(0));
+            Assert.IsTrue(writing.IsFaulted);
+            File.Delete(directory);
+            saves.Save(0, new SaveData { profileName = "Robin", gold = 3 });
+            Assert.AreEqual(3, saves.Load(0).gold);
+        }
+
+        [Test]
+        public void OneLookAtASlotSaysTheSameAsAskingOneByOne()
+        {
+            Assert.IsTrue(saves.Look(0) is (false, null, null));
+            saves.Save(0, new SaveData { profileName = "Robin", gold = 5 });
+            var (newer, clash, data) = saves.Look(0);
+            Assert.IsFalse(newer);
+            Assert.IsNull(clash);
+            Assert.AreEqual(5, data.gold);
+            File.WriteAllText(saves.PathFor(0), "{ \"version\": 9999, \"profileName\": \"Robin\" }");
+            Assert.IsTrue(saves.Look(0).needsNewerGame);
+            Assert.IsTrue(saves.NeedsNewerGame(0));
+        }
+
+        [Test]
         public void CorruptSaveFallsBackToBackup()
         {
             saves.Save(0, GameSession.CreateNew(0, "Old", T0).ToSaveData(T0));
