@@ -179,6 +179,7 @@ namespace Pachari.UI
             equipmentTooltipName.text = item.DisplayName;
             equipmentTooltipRarity.text = item.Rarity;
             GearLook.Mark(equipmentTooltip, item);
+            equipmentTooltip.EnableInClassList("equipment-tooltip--gear", item.GearRarity != GearRarity.None);
             SetDisplay(equipmentTooltipRarity, !string.IsNullOrWhiteSpace(item.Rarity));
             equipmentTooltipValue.text = item.BaseValue > 0 ? item.BaseValue.ToString("N0") : "—";
             equipmentTooltipValue.parent.tooltip = item.BaseValue > 0 ? $"Worth {item.BaseValue:N0} gold" : "No shop value";

@@ -47,12 +47,12 @@ namespace Pachari.Tests
                 while (xpLeft > 1e-3) // never to exactly 0: rounding could go on for ever
                 {
                     BuyWhatItCan(level);
-                    double xpBonus = 1 + (mastery.Sum(m => m.XpBonusPercent) + Has(UpgradeKind.Xp) + GearXp) / 100.0 * (1 + GearInsight / 100.0);
+                    double xpBonus = 1 + (mastery.Sum(m => m.XpBonusPercent) + Has(UpgradeKind.Xp) + GearXp) / 100.0;
                     double speed = 1 - (mastery.Sum(m => m.SpeedBonusPercent) + Has(UpgradeKind.Speed) + GearSpeed) / 100.0;
                     double more = 1 + (mastery.Sum(m => m.YieldBonusPercent) + Has(UpgradeKind.Yield) + Has(UpgradeKind.Double) + GearYield + GearDouble) / 100.0;
                     double Seconds(Work w) => (w.OwnSeconds * speed + w.MaterialSeconds * (100 - Math.Min(50, Has(UpgradeKind.Save) + GearSave)) / 100.0) / (1 + GearAgain / 100.0);
                     var best = workAt(level).OrderByDescending(w => w.Xp / Seconds(w)).First();
-                    double xpPerHour = best.Xp * xpBonus / Seconds(best) * 3600, goldPerHour = best.Gold * more / Seconds(best) * 3600;
+                    double xpPerHour = best.Xp * xpBonus * (1 + GearInsight / 100.0) / Seconds(best) * 3600, goldPerHour = best.Gold * more / Seconds(best) * 3600;
                     double step = xpLeft / xpPerHour;
                     // Stop earlier when the next upgrade can be paid.
                     var next = buys && !paidByOthers ? left.Where(u => u.RequiredLevel <= level).OrderBy(u => u.GoldCost).FirstOrDefault() : null;

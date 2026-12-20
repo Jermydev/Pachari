@@ -22,7 +22,7 @@ MonoBehaviour:
   equipmentSlot: 2
   skillXpBonusPercent: 2
   actionSpeedBonusPercent: 1
-  yieldBonusPercent: 0
+  yieldBonusPercent: 1
   requiredSkillLevel: 1
   toolTier: 0
   biteSeconds: 0

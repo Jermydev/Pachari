@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: c76be8dc7554db34a95f1e19103cfb63, type: 3}
   equipmentSkillId: woodcutting
   equipmentSlot: 3
-  skillXpBonusPercent: 0
+  skillXpBonusPercent: 2
   actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
   requiredSkillLevel: 1

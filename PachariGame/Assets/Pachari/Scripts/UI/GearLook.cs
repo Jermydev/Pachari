@@ -13,6 +13,10 @@ namespace Pachari.UI
     {
         private static readonly string[] Classes = { null, "gear--uncommon", "gear--rare", "gear--legendary" };
 
+        /// <summary>A name of three lines makes the picture of its slot a little smaller.</summary>
+        public static void FitName(VisualElement slot, Label name) =>
+            name.RegisterCallback<GeometryChangedEvent>(e => slot.EnableInClassList("bank-slot--long", e.newRect.height > 42));
+
         /// <summary>Gives an element the colour of this item, or takes it off again for plain items and empty slots.</summary>
         public static void Mark(VisualElement element, ItemDefinition item)
         {

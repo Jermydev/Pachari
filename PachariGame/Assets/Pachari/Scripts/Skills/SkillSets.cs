@@ -36,7 +36,11 @@ namespace Pachari.Skills
         }
 
         /// <summary>"2 of 3 worn", or "4 of 5 worn".</summary>
-        public string Progress(int worn) => $"{worn} of {(worn >= FirstStep || !IsLegendary ? PiecesNeeded : FirstStep)} worn";
+        public string Progress(int worn)
+        {
+            int needed = worn >= FirstStep || !IsLegendary ? PiecesNeeded : FirstStep;
+            return $"{Math.Min(worn, needed)} of {needed} worn"; // a piece more adds nothing to the set
+        }
 
         public static string BonusText(IReadOnlyList<GearPerkAmount> bonus, string skillId) =>
             string.Join(", ", bonus.Select(b => GearPerks.Describe(b.perk, b.amount, skillId)));
@@ -59,27 +63,27 @@ namespace Pachari.Skills
             Crafted("mining", "Deep Shaft", (GearPerk.Xp, 3), (GearPerk.Gems, 3)),
             Crafted("fishing", "Harbor Hand", (GearPerk.Speed, 2), (GearPerk.LessJunk, 10)),
             Crafted("herbalism", "Meadow Keeper", (GearPerk.Xp, 3), (GearPerk.Yield, 2)),
-            Crafted("farming", "Golden Field", (GearPerk.Speed, 3), (GearPerk.Yield, 2)),
+            Crafted("farming", "Golden Field", (GearPerk.Speed, 2), (GearPerk.Yield, 2)),
             Crafted("hunting", "Trail Finder", (GearPerk.Speed, 2), (GearPerk.Spare, 5)),
             Crafted("smithing", "Anvil Guild", (GearPerk.Speed, 2), (GearPerk.Save, 2)),
             Crafted("woodworking", "Master Joiner", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
-            Crafted("cooking", "Kitchen Brigade", (GearPerk.Speed, 2), (GearPerk.Meals, 10)),
+            Crafted("cooking", "Kitchen Brigade", (GearPerk.Xp, 4), (GearPerk.Meals, 10)),
             Crafted("alchemy", "Bubbling Flask", (GearPerk.Xp, 3), (GearPerk.Double, 2)),
             Crafted("leatherworking", "Tannery Guild", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
-            Crafted("weaving", "Silver Thread", (GearPerk.Speed, 2), (GearPerk.Double, 2)),
+            Crafted("weaving", "Silver Thread", (GearPerk.Xp, 4), (GearPerk.Double, 2)),
 
-            Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
+            Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
             Legendary("mining", "Heart of the Mountain", Three((GearPerk.Gems, 10)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
             Legendary("fishing", "Tide of Legends", Three((GearPerk.BaitSave, 20)), (GearPerk.Again, 5), (GearPerk.RareTwice, 25)),
-            Legendary("herbalism", "Breath of Spring", Three((GearPerk.Seeds, 20)), (GearPerk.Again, 4), (GearPerk.Better, 10)),
-            Legendary("farming", "Blessing of Harvest", Three((GearPerk.Seeds, 100)), (GearPerk.Double, 15), (GearPerk.Speed, 4)),
-            Legendary("hunting", "Spirit of the Wild", Three((GearPerk.Spare, 8)), (GearPerk.Again, 4), (GearPerk.Double, 8)),
-            Legendary("smithing", "Flame of the First Forge", Three((GearPerk.Save, 2)), (GearPerk.Again, 4), (GearPerk.Double, 8)),
-            Legendary("woodworking", "Soul of the Carver", Three((GearPerk.Save, 3)), (GearPerk.Again, 3), (GearPerk.Double, 6)),
-            Legendary("cooking", "Feast of Kings", Three((GearPerk.Meals, 25)), (GearPerk.Again, 4), (GearPerk.Double, 6)),
-            Legendary("alchemy", "Secret of the Ages", Three((GearPerk.Save, 2)), (GearPerk.Again, 3), (GearPerk.Double, 6)),
-            Legendary("leatherworking", "Hide of the Ancients", Three((GearPerk.Save, 2)), (GearPerk.Again, 3), (GearPerk.Save, 3)),
-            Legendary("weaving", "Dream of the Moon Spider", Three((GearPerk.Double, 4)), (GearPerk.Again, 3), (GearPerk.Save, 3)),
+            Legendary("herbalism", "Breath of Spring", Three((GearPerk.Seeds, 20)), (GearPerk.Again, 2), (GearPerk.Better, 10)),
+            Legendary("farming", "Blessing of Harvest", Three((GearPerk.Seeds, 100)), (GearPerk.Double, 15), (GearPerk.Speed, 2)),
+            Legendary("hunting", "Spirit of the Wild", Three((GearPerk.Spare, 8)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
+            Legendary("smithing", "Flame of the First Forge", Three((GearPerk.Save, 2)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
+            Legendary("woodworking", "Soul of the Carver", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
+            Legendary("cooking", "Feast of Kings", Three((GearPerk.Meals, 25)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
+            Legendary("alchemy", "Secret of the Ages", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
+            Legendary("leatherworking", "Hide of the Ancients", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Double, 10)),
+            Legendary("weaving", "Dream of the Moon Spider", Three((GearPerk.Double, 4)), (GearPerk.Again, 2), (GearPerk.Save, 2)),
         };
 
         private static readonly Dictionary<string, SkillSet> ById = All.ToDictionary(s => s.Id, StringComparer.Ordinal);

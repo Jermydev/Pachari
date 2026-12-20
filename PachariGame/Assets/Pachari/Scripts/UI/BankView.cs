@@ -202,6 +202,7 @@ namespace Pachari.UI
                 view.Icon.AddToClassList("bank-slot__icon");
                 view.Name.AddToClassList("bank-slot__name");
                 view.Count.AddToClassList("bank-slot__count");
+                GearLook.FitName(view.Root, view.Name);
                 view.Root.Add(view.Icon);
                 view.Root.Add(view.Name);
                 view.Root.Add(view.Count);

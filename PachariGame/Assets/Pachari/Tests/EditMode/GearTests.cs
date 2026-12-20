@@ -92,6 +92,16 @@ namespace Pachari.Tests
                 }
         }
 
+        [TestCase("Ring of the Dragon Hoard", "Dragon\nHoard", "Dragon")]
+        [TestCase("Eye of the Storm", "Eye of\nthe Storm", "Storm")]
+        [TestCase("Cloak of Falling Stars", "Falling\nStars", "Falling")]
+        [TestCase("Cobalt Helmet", "Cobalt\nHelmet", "Cobalt")]
+        public void AWornPieceIsNamedInTwoShortLinesOnTheFightPage(string name, string two, string one)
+        {
+            Assert.AreEqual(two, Pachari.UI.CombatPanel.SlotItemName(name, false));
+            Assert.AreEqual(one, Pachari.UI.CombatPanel.SlotItemName(name, true));
+        }
+
         // ---- Sets ----
 
         [Test]
@@ -196,16 +206,15 @@ namespace Pachari.Tests
         };
 
         [Test]
-        public void AFullLegendarySetShortensTheWayTo99ByAboutAQuarterAtMost([ValueSource(nameof(WorkSkills))] string skill)
+        public void EachKindOfSetIsFasterThanTheLastAndALegendaryOneShortensTheWayTo99ByAboutAQuarterAtMost([ValueSource(nameof(WorkSkills))] string skill)
         {
-            if (skill == "farming") Assert.Ignore("Farming has its own test: FarmingBalanceTests.");
             var db = Database();
             double Days(Func<ItemDefinition, bool> pick)
             {
                 var session = Player();
                 var pieces = db.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == skill && pick(i)).GroupBy(i => i.EquipmentSlot).Select(g => g.First()).ToList();
                 foreach (var piece in pieces) { session.Inventory.AddSilently(piece.Id, 1); session.Equipment.TryEquip(skill, piece.EquipmentSlot, piece, session.Inventory, 99); }
-                return BalanceTests.DaysTo99(db, skill, Dress(session, skill));
+                return skill == "farming" ? FarmingBalanceTests.DaysTo99(Dress(session, skill)) : BalanceTests.DaysTo99(db, skill, Dress(session, skill));
             }
             double none = Days(_ => false), starter = Days(i => i.Id.EndsWith("_kit")), crafted = Days(i => SkillSets.Of(i) is { IsLegendary: false }),
                 rare = Days(i => i.GearRarity == GearRarity.Rare), legendary = Days(i => i.GearRarity == GearRarity.Legendary);
@@ -213,8 +222,60 @@ namespace Pachari.Tests
             TestContext.WriteLine(numbers);
             UnityEngine.Debug.Log("[way99] " + numbers);
             Assert.GreaterOrEqual(legendary, none * .74, numbers);
-            Assert.Less(legendary, starter, "worth wearing: " + numbers);
+            Assert.That(crafted / starter, Is.InRange(.92, .962), "a crafted set is clearly better than the starter kit: " + numbers);
+            Assert.Less(rare, crafted, numbers);
             Assert.Less(legendary, rare, numbers);
+        }
+
+        [Test]
+        public void EvenTheBestMixOfPiecesStaysCloseToAQuarter([ValueSource(nameof(WorkSkills))] string skill)
+        {
+            var db = Database();
+            var choices = Pieces(skill).GroupBy(i => i.EquipmentSlot).Select(g => g.ToList()).ToList();
+            double Days(IEnumerable<ItemDefinition> worn)
+            {
+                var session = Player();
+                Wear(session, skill, worn);
+                return skill == "farming" ? FarmingBalanceTests.DaysTo99(Dress(session, skill)) : BalanceTests.DaysTo99(db, skill, Dress(session, skill));
+            }
+            double none = Days(Enumerable.Empty<ItemDefinition>()), best = none;
+            // Starts from each kind of set and swaps one piece at a time as long as that is faster.
+            foreach (var start in new Func<ItemDefinition, bool>[] { i => i.GearRarity == GearRarity.Legendary, i => i.GearRarity == GearRarity.Rare, i => SkillSets.Of(i) is { IsLegendary: false } })
+            {
+                var worn = choices.Select(c => c.First(start)).ToList();
+                double now = Days(worn);
+                for (bool better = true; better;)
+                {
+                    better = false;
+                    for (int slot = 0; slot < worn.Count; slot++)
+                        foreach (var other in choices[slot])
+                        {
+                            var old = worn[slot];
+                            worn[slot] = other;
+                            double days = Days(worn);
+                            if (days < now - .001) { now = days; better = true; } else worn[slot] = old;
+                        }
+                }
+                best = Math.Min(best, now);
+            }
+            string text = $"{skill}: the fastest mix takes {best:0.0} of {none:0.0} days ({100 - best / none * 100:0}% shorter)";
+            UnityEngine.Debug.Log("[mix99] " + text);
+            Assert.GreaterOrEqual(best, none * .70, text);
+        }
+
+        [Test]
+        public void NoPieceIsWorseThanTheStarterPieceOfItsSlot([ValueSource(nameof(WorkSkills))] string skill)
+        {
+            foreach (var piece in Pieces(skill))
+            {
+                // Fishing rods fill the tool slot, so the Tackle slot is held to the starter rod.
+                var slot = piece.EquipmentSlot == EquipmentSlot.Tackle ? EquipmentSlot.Tool : piece.EquipmentSlot;
+                var starter = Database().AllItems.Single(i => i.EquipmentSkillId == skill && i.EquipmentSlot == slot && i.Id.EndsWith("_kit"));
+                Assert.GreaterOrEqual(piece.SkillXpBonusPercent, starter.SkillXpBonusPercent, $"{piece.DisplayName} XP");
+                Assert.GreaterOrEqual(piece.ActionSpeedBonusPercent, starter.ActionSpeedBonusPercent, $"{piece.DisplayName} speed");
+                Assert.GreaterOrEqual(piece.YieldBonusPercent, starter.YieldBonusPercent, $"{piece.DisplayName} yield");
+                Assert.Greater(GearPerks.Of(piece).Sum(p => p.amount), GearPerks.Of(starter).Sum(p => p.amount), $"{piece.DisplayName} has something on top");
+            }
         }
 
         // ---- Saving ----

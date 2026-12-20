@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: fishing
   equipmentSlot: 2
   skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 0
+  actionSpeedBonusPercent: 2
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0

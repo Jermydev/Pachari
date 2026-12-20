@@ -789,6 +789,14 @@ namespace Pachari.UI
         /// <summary>A gear name that fits its slot: the first and last word on a line each, or only the first. The whole name shows on hover.</summary>
         public static string SlotItemName(string name, bool oneWord)
         {
+            // "Ring of the Dragon Hoard" is "Dragon Hoard" there, and "Eye of the Storm" keeps all of its words.
+            int of = name.IndexOf(" of ", System.StringComparison.Ordinal);
+            if (of > 0)
+            {
+                string rest = name.Substring(of + 4), bare = rest.StartsWith("the ", System.StringComparison.Ordinal) ? rest.Substring(4) : rest;
+                if (bare.Contains(' ')) name = bare;
+                else return oneWord ? bare : $"{name.Substring(0, of + 3)}\n{rest}";
+            }
             var words = name.Split(' ');
             return words.Length == 1 || oneWord ? words[0] : $"{words[0]}\n{words[^1]}";
         }

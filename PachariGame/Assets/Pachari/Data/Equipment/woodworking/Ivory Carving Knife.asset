@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 9bf21ef2292f2284c8f711ced08fc327, type: 3}
   equipmentSkillId: woodworking
   equipmentSlot: 4
-  skillXpBonusPercent: 2
-  actionSpeedBonusPercent: 0
+  skillXpBonusPercent: 4
+  actionSpeedBonusPercent: 3
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: 
   gearPerks:
   - perk: 17
-    amount: 4
+    amount: 2
   chestLoot: []
   chestRolls: 1

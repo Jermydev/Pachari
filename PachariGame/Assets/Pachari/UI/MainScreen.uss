@@ -8010,9 +8010,16 @@
 .gear--uncommon .bank-slot__name, .gear--uncommon .equipment-tooltip__name, .gear--uncommon .equipment-tooltip__rarity, .gear--uncommon .skill-equipment-choice__name, .gear--uncommon .combat-equipment-choice__name, .gear--uncommon .merchant-offer__name, .gear--uncommon .merchant-offer__rarity, .gear--uncommon .bank__item-name, .equipment__set.gear--uncommon, .bonus-row__total.gear--uncommon { color: rgb(142, 216, 134); }
 .gear--rare .bank-slot__name, .gear--rare .equipment-tooltip__name, .gear--rare .equipment-tooltip__rarity, .gear--rare .skill-equipment-choice__name, .gear--rare .combat-equipment-choice__name, .gear--rare .merchant-offer__name, .gear--rare .merchant-offer__rarity, .gear--rare .bank__item-name { color: rgb(134, 194, 255); }
 .gear--legendary .bank-slot__name, .gear--legendary .equipment-tooltip__name, .gear--legendary .equipment-tooltip__rarity, .gear--legendary .skill-equipment-choice__name, .gear--legendary .combat-equipment-choice__name, .gear--legendary .merchant-offer__name, .gear--legendary .merchant-offer__rarity, .gear--legendary .bank__item-name, .gear--legendary .gear-moment__name, .equipment__set.gear--legendary, .bonus-row__total.gear--legendary { color: rgb(255, 204, 92); }
+.camp-trade .camp-trade__row-text { white-space: normal; overflow: visible; }
 .gear--uncommon .camp-trade__row-text { color: rgb(142, 216, 134); }
 .gear--rare .camp-trade__row-text { color: rgb(134, 194, 255); }
 .gear--legendary .camp-trade__row-text { color: rgb(255, 204, 92); }
+.bank-slot .bank-slot__name { height: auto; min-height: 36px; max-height: 54px; }
+.bank-slot--long .bank-slot__icon { left: 28px; top: 57px; width: 54px; height: 54px; }
+.equipment-tooltip__value, .equipment-tooltip__coin { flex-shrink: 0; }
+.equipment-tooltip--gear { max-height: 760px; }
+.equipment-tooltip--gear .equipment-tooltip__header, .equipment-tooltip--gear .equipment-tooltip__stats, .equipment-tooltip--gear .equipment-tooltip__section { flex-shrink: 0; }
+.equipment-tooltip--gear .equipment-tooltip__details { max-height: none; flex-shrink: 0; }
 .equipment-tooltip__stat--full .equipment-tooltip__stat-name { white-space: normal; flex-shrink: 1; }
 .equipment-tooltip__stat--off { opacity: 0.6; }
 .equipment-tooltip__stat--perk .equipment-tooltip__stat-name { color: rgb(246, 238, 220); }

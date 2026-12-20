@@ -21,8 +21,8 @@ MonoBehaviour:
   equipmentSkillId: smithing
   equipmentSlot: 5
   skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 0
-  yieldBonusPercent: 2
+  actionSpeedBonusPercent: 1
+  yieldBonusPercent: 4
   requiredSkillLevel: 1
   toolTier: 0
   biteSeconds: 0

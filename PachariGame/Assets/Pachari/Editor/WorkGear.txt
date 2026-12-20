@@ -2,293 +2,293 @@
 # Change a number here, then run Pachari/Generate Work Gear. Safe to run as often as you like.
 # Work gear: id | name | skill | slot | rarity (crafted, found, rare, legendary) | effects | description
 timber_walker_cap | Timber Walker Cap | woodcutting | helmet | crafted | xp 3, speed 1 | Keeps the sawdust out of your eyes. Mostly.
-acorn_hood | Acorn Hood | woodcutting | helmet | found | seeds 15 | Squirrels follow you home, and they drop things.
-owlwatch_hat | Owlwatch Hat | woodcutting | helmet | rare | xp 2, insight 6 | The owls on it watch how you swing, and you learn from it.
-crown_of_the_elder_oak | Crown of the Elder Oak | woodcutting | helmet | legendary | xp 4, again 3 | Grown, not made. Old trees bow a little when you pass.
-timber_walker_vest | Timber Walker Vest | woodcutting | chest | crafted | xp 3, yield 1 | Thick wool and six pockets for wedges.
-checked_flannel_shirt | Checked Flannel Shirt | woodcutting | chest | found | meals 20 | Warm enough that lunch lasts until evening.
-barkskin_coat | Barkskin Coat | woodcutting | chest | rare | xp 2, double 6 | Branches slide off it, so you carry twice as much through the thicket.
-mantle_of_the_elder_oak | Mantle of the Elder Oak | woodcutting | chest | legendary | xp 2, double 10 | Leaves open on its shoulders every spring.
-timber_walker_trousers | Timber Walker Trousers | woodcutting | legs | crafted | xp 2, speed 1 | Patched at the knees by someone who knows trees.
-sap_stained_overalls | Sap Stained Overalls | woodcutting | legs | found | lucky 15 | Twigs stick to them. Useful twigs.
-mossy_climbing_breeches | Mossy Climbing Breeches | woodcutting | legs | rare | xp 2, better 5 | Made for going one branch higher than is wise.
-rootbound_greaves | Rootbound Greaves | woodcutting | legs | legendary | xp 2, better 9 | Stand still and you feel which tree is worth the walk.
-timber_walker_boots | Timber Walker Boots | woodcutting | boots | crafted | speed 2, xp 1 | They have walked this forest before you did.
-spiked_log_boots | Spiked Log Boots | woodcutting | boots | found | speed 2, finds 8 | No log rolls away from these.
-squirrelstep_shoes | Squirrelstep Shoes | woodcutting | boots | rare | speed 4, pet 25 | Light feet, and small animals trust you.
-boots_of_the_silent_grove | Boots of the Silent Grove | woodcutting | boots | legendary | speed 5, finds 25 | Not a leaf moves. You hear which logs are hollow.
-timber_walker_hatchet | Timber Walker Hatchet | woodcutting | tool | crafted | xp 4, speed 3 | A plain, good hatchet with a straight handle.
-two_man_saw | Two Man Saw | woodcutting | tool | found | double 4 | Made for two. It still cuts for two.
-woodpecker_axe | Woodpecker Axe | woodcutting | tool | rare | finds 30, speed 2 | Knocks three times before every cut, listening.
-heartwood_cleaver | Heartwood Cleaver | woodcutting | tool | legendary | xp 3, speed 4, double 5 | Splits a trunk along a line only it can see.
-timber_walker_gloves | Timber Walker Gloves | woodcutting | accessory | crafted | xp 3, yield 2 | No more splinters. Well, fewer.
-pine_resin_pouch | Pine Resin Pouch | woodcutting | accessory | found | gold 5 | Ship builders pay well for good resin.
-carved_owl_whistle | Carved Owl Whistle | woodcutting | accessory | rare | xp 2, finds 45 | One note, and something hollow answers.
-living_seed_locket | Living Seed Locket | woodcutting | accessory | legendary | finds 60, seeds 40 | The seed inside has been about to sprout for a thousand years.
+acorn_hood | Acorn Hood | woodcutting | helmet | found | xp 2, speed 1, seeds 15 | Squirrels follow you home, and they drop things.
+owlwatch_hat | Owlwatch Hat | woodcutting | helmet | rare | xp 2, speed 1, insight 4 | The owls on it watch how you swing, and you learn from it.
+crown_of_the_elder_oak | Crown of the Elder Oak | woodcutting | helmet | legendary | xp 2, speed 1, again 4 | Grown, not made. Old trees bow a little when you pass.
+timber_walker_vest | Timber Walker Vest | woodcutting | chest | crafted | xp 3, speed 1 | Thick wool and six pockets for wedges.
+checked_flannel_shirt | Checked Flannel Shirt | woodcutting | chest | found | xp 2, speed 1, meals 20 | Warm enough that lunch lasts until evening.
+barkskin_coat | Barkskin Coat | woodcutting | chest | rare | xp 2, speed 1, double 6 | Branches slide off it, so you carry twice as much through the thicket.
+mantle_of_the_elder_oak | Mantle of the Elder Oak | woodcutting | chest | legendary | xp 2, speed 1, double 10 | Leaves open on its shoulders every spring.
+timber_walker_trousers | Timber Walker Trousers | woodcutting | legs | crafted | xp 2, speed 1, yield 1 | Patched at the knees by someone who knows trees.
+sap_stained_overalls | Sap Stained Overalls | woodcutting | legs | found | xp 2, speed 1, lucky 15 | Twigs stick to them. Useful twigs.
+mossy_climbing_breeches | Mossy Climbing Breeches | woodcutting | legs | rare | xp 2, speed 1, better 5 | Made for going one branch higher than is wise.
+rootbound_greaves | Rootbound Greaves | woodcutting | legs | legendary | xp 2, speed 1, better 9 | Stand still and you feel which tree is worth the walk.
+timber_walker_boots | Timber Walker Boots | woodcutting | boots | crafted | xp 2, speed 2, yield 1 | They have walked this forest before you did.
+spiked_log_boots | Spiked Log Boots | woodcutting | boots | found | xp 2, speed 2, finds 8 | No log rolls away from these.
+squirrelstep_shoes | Squirrelstep Shoes | woodcutting | boots | rare | xp 2, speed 3, pet 25 | Light feet, and small animals trust you.
+boots_of_the_silent_grove | Boots of the Silent Grove | woodcutting | boots | legendary | xp 2, speed 3, finds 25 | Not a leaf moves. You hear which logs are hollow.
+timber_walker_hatchet | Timber Walker Hatchet | woodcutting | tool | crafted | xp 5, speed 3 | A plain, good hatchet with a straight handle.
+two_man_saw | Two Man Saw | woodcutting | tool | found | xp 4, speed 3, double 4 | Made for two. It still cuts for two.
+woodpecker_axe | Woodpecker Axe | woodcutting | tool | rare | xp 4, speed 3, finds 30 | Knocks three times before every cut, listening.
+heartwood_cleaver | Heartwood Cleaver | woodcutting | tool | legendary | xp 4, speed 3, double 5 | Splits a trunk along a line only it can see.
+timber_walker_gloves | Timber Walker Gloves | woodcutting | accessory | crafted | xp 3, speed 1, yield 4 | No more splinters. Well, fewer.
+pine_resin_pouch | Pine Resin Pouch | woodcutting | accessory | found | xp 3, speed 1, yield 3, gold 5 | Ship builders pay well for good resin.
+carved_owl_whistle | Carved Owl Whistle | woodcutting | accessory | rare | xp 3, speed 1, yield 3, finds 45 | One note, and something hollow answers.
+living_seed_locket | Living Seed Locket | woodcutting | accessory | legendary | xp 3, speed 1, yield 3, finds 60, seeds 40 | The seed inside has been about to sprout for a thousand years.
 deep_shaft_helmet | Deep Shaft Helmet | mining | helmet | crafted | xp 3, speed 1 | One dent for every lucky escape.
-candle_cap | Candle Cap | mining | helmet | found | meals 20 | The little flame warms your soup too.
-glowworm_headlamp | Glowworm Headlamp | mining | helmet | rare | xp 2, gems 8 | The worms crawl toward things that sparkle.
-crown_of_the_mountain_king | Crown of the Mountain King | mining | helmet | legendary | xp 4, gems 15 | He gave it up for a nap. He is still napping.
-deep_shaft_jacket | Deep Shaft Jacket | mining | chest | crafted | xp 3, yield 1 | Heavy canvas with a smell of cold stone.
-dusty_miner_shirt | Dusty Miner Shirt | mining | chest | found | gold 4 | Shake it out at the market. The dust is worth something.
-crystal_studded_vest | Crystal Studded Vest | mining | chest | rare | xp 2, double 6 | The crystals hum when a rich seam is near.
-gemheart_cuirass | Gemheart Cuirass | mining | chest | legendary | xp 2, double 10 | Beats slowly, like something asleep under a hill.
-deep_shaft_trousers | Deep Shaft Trousers | mining | legs | crafted | xp 2, speed 1 | Reinforced where it matters.
-padded_kneeling_breeches | Padded Kneeling Breeches | mining | legs | found | insight 4 | You see more when you take the time to kneel.
-orecart_leggings | Orecart Leggings | mining | legs | rare | xp 2, better 5 | They always roll a little further down the tunnel.
-bedrock_legplates | Bedrock Legplates | mining | legs | legendary | xp 2, better 9 | Nothing pushes you back, so you always get one layer deeper.
-deep_shaft_boots | Deep Shaft Boots | mining | boots | crafted | speed 2, xp 1 | Steel toes. You will be glad of them.
-gravel_boots | Gravel Boots | mining | boots | found | speed 2, finds 8 | The gravel is inside. It keeps you moving.
-tunnel_runner_boots | Tunnel Runner Boots | mining | boots | rare | speed 4, finds 15 | Worn by messengers who never saw the sun.
-earthshaker_boots | Earthshaker Boots | mining | boots | legendary | speed 5, again 2 | One stamp, and the wall gives up by itself.
-deep_shaft_pick | Deep Shaft Pick | mining | tool | crafted | xp 4, speed 3 | Honest iron on good ash wood.
-prospector_hammer | Prospector Hammer | mining | tool | found | finds 20 | Tap, listen, tap again. There.
-geode_splitter | Geode Splitter | mining | tool | rare | finds 45, speed 2 | A clean cut finds what a hard blow breaks.
-worldbreaker_pickaxe | Worldbreaker Pickaxe | mining | tool | legendary | xp 3, speed 4, double 5 | The mountain remembers the last time it was used.
-deep_shaft_gloves | Deep Shaft Gloves | mining | accessory | crafted | xp 3, yield 2 | Grip like a mole.
-canary_cage | Canary Cage | mining | accessory | found | pet 20 | The canary is fine. It likes the trips.
-dowsing_crystal | Dowsing Crystal | mining | accessory | rare | xp 2, gems 8, finds 20 | Hangs straight down, except when it does not.
-eye_of_the_mountain | Eye of the Mountain | mining | accessory | legendary | finds 60, gems 10 | It has seen every stone there is, and it blinks at the good ones.
+candle_cap | Candle Cap | mining | helmet | found | xp 2, speed 1, meals 20 | The little flame warms your soup too.
+glowworm_headlamp | Glowworm Headlamp | mining | helmet | rare | xp 3, speed 1, gems 8 | The worms crawl toward things that sparkle.
+crown_of_the_mountain_king | Crown of the Mountain King | mining | helmet | legendary | xp 2, speed 1, gems 15 | He gave it up for a nap. He is still napping.
+deep_shaft_jacket | Deep Shaft Jacket | mining | chest | crafted | xp 3, speed 1 | Heavy canvas with a smell of cold stone.
+dusty_miner_shirt | Dusty Miner Shirt | mining | chest | found | xp 2, speed 1, gold 4 | Shake it out at the market. The dust is worth something.
+crystal_studded_vest | Crystal Studded Vest | mining | chest | rare | xp 3, speed 1, double 6 | The crystals hum when a rich seam is near.
+gemheart_cuirass | Gemheart Cuirass | mining | chest | legendary | xp 2, speed 1, double 10 | Beats slowly, like something asleep under a hill.
+deep_shaft_trousers | Deep Shaft Trousers | mining | legs | crafted | xp 2, speed 1, yield 1 | Reinforced where it matters.
+padded_kneeling_breeches | Padded Kneeling Breeches | mining | legs | found | xp 2, speed 1, insight 2 | You see more when you take the time to kneel.
+orecart_leggings | Orecart Leggings | mining | legs | rare | xp 3, speed 1, better 5 | They always roll a little further down the tunnel.
+bedrock_legplates | Bedrock Legplates | mining | legs | legendary | xp 2, speed 1, better 9 | Nothing pushes you back, so you always get one layer deeper.
+deep_shaft_boots | Deep Shaft Boots | mining | boots | crafted | xp 2, speed 2, yield 1 | Steel toes. You will be glad of them.
+gravel_boots | Gravel Boots | mining | boots | found | xp 2, speed 2, finds 8 | The gravel is inside. It keeps you moving.
+tunnel_runner_boots | Tunnel Runner Boots | mining | boots | rare | xp 2, speed 3, finds 15 | Worn by messengers who never saw the sun.
+earthshaker_boots | Earthshaker Boots | mining | boots | legendary | xp 2, speed 3, again 2 | One stamp, and the wall gives up by itself.
+deep_shaft_pick | Deep Shaft Pick | mining | tool | crafted | xp 5, speed 3 | Honest iron on good ash wood.
+prospector_hammer | Prospector Hammer | mining | tool | found | xp 4, speed 3, finds 20 | Tap, listen, tap again. There.
+geode_splitter | Geode Splitter | mining | tool | rare | xp 4, speed 4, finds 45 | A clean cut finds what a hard blow breaks.
+worldbreaker_pickaxe | Worldbreaker Pickaxe | mining | tool | legendary | xp 4, speed 3, double 5 | The mountain remembers the last time it was used.
+deep_shaft_gloves | Deep Shaft Gloves | mining | accessory | crafted | xp 3, speed 1, yield 4 | Grip like a mole.
+canary_cage | Canary Cage | mining | accessory | found | xp 3, speed 1, yield 3, pet 20 | The canary is fine. It likes the trips.
+dowsing_crystal | Dowsing Crystal | mining | accessory | rare | xp 4, speed 1, yield 3, gems 8, finds 20 | Hangs straight down, except when it does not.
+eye_of_the_mountain | Eye of the Mountain | mining | accessory | legendary | xp 3, speed 1, yield 3, finds 60, gems 10 | It has seen every stone there is, and it blinks at the good ones.
 harbor_hand_cap | Harbor Hand Cap | fishing | helmet | crafted | xp 3, speed 1 | Smells of tar and early mornings.
-yellow_rain_hat | Yellow Rain Hat | fishing | helmet | found | junk 25 | Nothing unwanted lands on it.
-lure_covered_hat | Lure Covered Hat | fishing | helmet | rare | xp 2, lucky 30 | Forty lures, and each one has a story.
-crown_of_the_deep_king | Crown of the Deep King | fishing | helmet | legendary | xp 5, lucky 45 | The fish are not sure if they should bite or bow.
-harbor_hand_coat | Harbor Hand Coat | fishing | chest | crafted | xp 3, yield 1 | Big pockets, strong buttons, no nonsense.
-fisherman_oilskin_coat | Fisherman Oilskin Coat | fishing | chest | found | meals 20 | Rain outside, warm lunch inside.
-pearl_diver_vest | Pearl Diver Vest | fishing | chest | rare | xp 2, raretwice 25 | A diver never comes up with one hand empty.
-leviathan_scale_coat | Leviathan Scale Coat | fishing | chest | legendary | xp 3, double 8, raretwice 15 | One scale was enough for the whole coat.
-harbor_hand_trousers | Harbor Hand Trousers | fishing | legs | crafted | xp 2, speed 1 | Dry up to the knee.
-rubber_waders | Rubber Waders | fishing | legs | found | bait 15 | You stand close enough to take the bait back.
-otterskin_waders | Otterskin Waders | fishing | legs | rare | xp 2, double 6 | Otters never stop at one fish.
-tidewalker_waders | Tidewalker Waders | fishing | legs | legendary | xp 3, double 8 | The tide goes out when you step in, and leaves things behind.
-harbor_hand_boots | Harbor Hand Boots | fishing | boots | crafted | speed 2, xp 1 | They squeak, but only on the pier.
-muddy_pier_boots | Muddy Pier Boots | fishing | boots | found | bigfish 10 | The big ones hide where the mud is deepest.
-heronstep_boots | Heronstep Boots | fishing | boots | rare | speed 4, junk 20 | Slow, slow, slow, and then very fast.
-boots_of_the_calm_sea | Boots of the Calm Sea | fishing | boots | legendary | speed 5, bigfish 20 | Where you stand, the water lies flat as glass.
-harbor_hand_tackle_box | Harbor Hand Tackle Box | fishing | tackle | crafted | xp 3, speed 2 | A place for every hook, and most of them are in it.
-old_landing_net | Old Landing Net | fishing | tackle | found | bigfish 12 | It has held bigger fish than you. It says so.
-silver_hook_set | Silver Hook Set | fishing | tackle | rare | xp 2, lucky 25, bait 15 | Polished every evening by a very patient man.
-net_of_the_moon_tide | Net of the Moon Tide | fishing | tackle | legendary | speed 4, raretwice 30 | Woven from the shine on the water at midnight.
-harbor_hand_gloves | Harbor Hand Gloves | fishing | accessory | crafted | xp 3, yield 2 | Dry hands hold on better.
-cork_float_necklace | Cork Float Necklace | fishing | accessory | found | bait 12, junk 10 | You will never sink, and neither will your hopes.
-glass_fishing_float | Glass Fishing Float | fishing | accessory | rare | xp 2, lucky 25, finds 30 | It drifted here from a coast that is on no map.
-pearl_of_the_abyss | Pearl of the Abyss | fishing | accessory | legendary | lucky 35, finds 50, gold 8 | Look into it and something looks back, kindly.
+yellow_rain_hat | Yellow Rain Hat | fishing | helmet | found | xp 2, speed 1, junk 25 | Nothing unwanted lands on it.
+lure_covered_hat | Lure Covered Hat | fishing | helmet | rare | xp 3, speed 1, lucky 30 | Forty lures, and each one has a story.
+crown_of_the_deep_king | Crown of the Deep King | fishing | helmet | legendary | xp 2, speed 1, lucky 45 | The fish are not sure if they should bite or bow.
+harbor_hand_coat | Harbor Hand Coat | fishing | chest | crafted | xp 3, speed 1 | Big pockets, strong buttons, no nonsense.
+fisherman_oilskin_coat | Fisherman Oilskin Coat | fishing | chest | found | xp 2, speed 1, meals 20 | Rain outside, warm lunch inside.
+pearl_diver_vest | Pearl Diver Vest | fishing | chest | rare | xp 3, speed 1, raretwice 25 | A diver never comes up with one hand empty.
+leviathan_scale_coat | Leviathan Scale Coat | fishing | chest | legendary | xp 2, speed 1, double 8, raretwice 15 | One scale was enough for the whole coat.
+harbor_hand_trousers | Harbor Hand Trousers | fishing | legs | crafted | xp 2, speed 1, yield 1 | Dry up to the knee.
+rubber_waders | Rubber Waders | fishing | legs | found | xp 2, speed 1, bait 15 | You stand close enough to take the bait back.
+otterskin_waders | Otterskin Waders | fishing | legs | rare | xp 2, speed 2, double 6 | Otters never stop at one fish.
+tidewalker_waders | Tidewalker Waders | fishing | legs | legendary | xp 2, speed 1, double 8 | The tide goes out when you step in, and leaves things behind.
+harbor_hand_boots | Harbor Hand Boots | fishing | boots | crafted | xp 2, speed 2, yield 1 | They squeak, but only on the pier.
+muddy_pier_boots | Muddy Pier Boots | fishing | boots | found | xp 2, speed 2, bigfish 10 | The big ones hide where the mud is deepest.
+heronstep_boots | Heronstep Boots | fishing | boots | rare | xp 2, speed 3, junk 20 | Slow, slow, slow, and then very fast.
+boots_of_the_calm_sea | Boots of the Calm Sea | fishing | boots | legendary | xp 2, speed 3, bigfish 20 | Where you stand, the water lies flat as glass.
+harbor_hand_tackle_box | Harbor Hand Tackle Box | fishing | tackle | crafted | xp 5, speed 3 | A place for every hook, and most of them are in it.
+old_landing_net | Old Landing Net | fishing | tackle | found | xp 4, speed 3, bigfish 12 | It has held bigger fish than you. It says so.
+silver_hook_set | Silver Hook Set | fishing | tackle | rare | xp 5, speed 3, lucky 25, bait 15 | Polished every evening by a very patient man.
+net_of_the_moon_tide | Net of the Moon Tide | fishing | tackle | legendary | xp 4, speed 3, raretwice 30 | Woven from the shine on the water at midnight.
+harbor_hand_gloves | Harbor Hand Gloves | fishing | accessory | crafted | xp 3, speed 1, yield 4 | Dry hands hold on better.
+cork_float_necklace | Cork Float Necklace | fishing | accessory | found | xp 3, speed 1, yield 3, bait 12, junk 10 | You will never sink, and neither will your hopes.
+glass_fishing_float | Glass Fishing Float | fishing | accessory | rare | xp 3, speed 1, yield 3, lucky 25, finds 30 | It drifted here from a coast that is on no map.
+pearl_of_the_abyss | Pearl of the Abyss | fishing | accessory | legendary | xp 3, speed 1, yield 3, lucky 35, finds 50, gold 8 | Look into it and something looks back, kindly.
 meadow_keeper_bonnet | Meadow Keeper Bonnet | herbalism | helmet | crafted | xp 3, speed 1 | Keeps the sun off and the bees polite.
-clover_cap | Clover Cap | herbalism | helmet | found | lucky 12 | Three leaves mostly. Check again.
-beekeeper_veil | Beekeeper Veil | herbalism | helmet | rare | xp 2, insight 6 | The bees know every plant by name. Now they tell you.
-wreath_of_eternal_spring | Wreath of Eternal Spring | herbalism | helmet | legendary | xp 4, again 3 | It never wilts, and neither does the meadow behind you.
-meadow_keeper_smock | Meadow Keeper Smock | herbalism | chest | crafted | xp 3, yield 1 | Green stains hide very well on it.
-patchwork_herb_apron | Patchwork Herb Apron | herbalism | chest | found | seeds 15 | Every patch is a pocket. Every pocket has seeds.
-dewdrop_cloak | Dewdrop Cloak | herbalism | chest | rare | xp 2, double 6 | Plants lean toward it in the morning.
-robe_of_a_thousand_petals | Robe of a Thousand Petals | herbalism | chest | legendary | xp 2, double 10 | Count them if you like. They grow back.
-meadow_keeper_trousers | Meadow Keeper Trousers | herbalism | legs | crafted | xp 2, speed 1 | Soft, light and full of grass.
-grass_stained_trousers | Grass Stained Trousers | herbalism | legs | found | meals 20 | They have seen many fine picnics.
-thornproof_leggings | Thornproof Leggings | herbalism | legs | rare | xp 2, better 5 | The best plants grow behind the worst thorns.
-vinewoven_leggings | Vinewoven Leggings | herbalism | legs | legendary | xp 2, better 9 | The vines pull you gently toward rarer things.
-meadow_keeper_shoes | Meadow Keeper Shoes | herbalism | boots | crafted | speed 2, xp 1 | Flat soles that do not crush the flowers.
-marsh_clogs | Marsh Clogs | herbalism | boots | found | speed 2, seeds 8 | Loud on stone, silent in mud.
-mothwing_slippers | Mothwing Slippers | herbalism | boots | rare | speed 4, pet 20 | So light that the moths forget you are there.
-steps_of_the_first_bloom | Steps of the First Bloom | herbalism | boots | legendary | speed 5, seeds 25 | Something flowers in every footprint.
-meadow_keeper_sickle | Meadow Keeper Sickle | herbalism | tool | crafted | xp 4, speed 3 | Sharp enough, and it fits the hand.
-bone_trowel | Bone Trowel | herbalism | tool | found | double 4 | Gets the whole root, and the one beside it.
-moonsilver_sickle | Moonsilver Sickle | herbalism | tool | rare | speed 2, again 3 | Cut at night with it and the plant grows back by morning.
-sickle_of_the_green_dawn | Sickle of the Green Dawn | herbalism | tool | legendary | xp 3, speed 4, double 5 | The first one ever made. The grass still asks it for permission.
-meadow_keeper_basket | Meadow Keeper Basket | herbalism | accessory | crafted | xp 3, yield 2 | Holds more than it should.
-pressed_flower_book | Pressed Flower Book | herbalism | accessory | found | insight 4 | Somebody drew little notes beside each flower.
-humming_bee_jar | Humming Bee Jar | herbalism | accessory | rare | xp 2, finds 40, gold 6 | The bees bring back more than honey.
-heart_of_the_wildwood | Heart of the Wildwood | herbalism | accessory | legendary | finds 60, gold 10 | A green light that beats once for every tree in the forest.
+clover_cap | Clover Cap | herbalism | helmet | found | xp 2, speed 1, lucky 12 | Three leaves mostly. Check again.
+beekeeper_veil | Beekeeper Veil | herbalism | helmet | rare | xp 2, speed 1, insight 4 | The bees know every plant by name. Now they tell you.
+wreath_of_eternal_spring | Wreath of Eternal Spring | herbalism | helmet | legendary | xp 2, speed 1, again 4 | It never wilts, and neither does the meadow behind you.
+meadow_keeper_smock | Meadow Keeper Smock | herbalism | chest | crafted | xp 3, speed 1 | Green stains hide very well on it.
+patchwork_herb_apron | Patchwork Herb Apron | herbalism | chest | found | xp 2, speed 1, seeds 15 | Every patch is a pocket. Every pocket has seeds.
+dewdrop_cloak | Dewdrop Cloak | herbalism | chest | rare | xp 2, speed 1, double 6 | Plants lean toward it in the morning.
+robe_of_a_thousand_petals | Robe of a Thousand Petals | herbalism | chest | legendary | xp 2, speed 1, double 10 | Count them if you like. They grow back.
+meadow_keeper_trousers | Meadow Keeper Trousers | herbalism | legs | crafted | xp 2, speed 1, yield 1 | Soft, light and full of grass.
+grass_stained_trousers | Grass Stained Trousers | herbalism | legs | found | xp 2, speed 1, meals 20 | They have seen many fine picnics.
+thornproof_leggings | Thornproof Leggings | herbalism | legs | rare | xp 2, speed 1, better 5 | The best plants grow behind the worst thorns.
+vinewoven_leggings | Vinewoven Leggings | herbalism | legs | legendary | xp 2, speed 1, better 9 | The vines pull you gently toward rarer things.
+meadow_keeper_shoes | Meadow Keeper Shoes | herbalism | boots | crafted | xp 2, speed 2, yield 1 | Flat soles that do not crush the flowers.
+marsh_clogs | Marsh Clogs | herbalism | boots | found | xp 2, speed 2, seeds 8 | Loud on stone, silent in mud.
+mothwing_slippers | Mothwing Slippers | herbalism | boots | rare | xp 2, speed 2, pet 20 | So light that the moths forget you are there.
+steps_of_the_first_bloom | Steps of the First Bloom | herbalism | boots | legendary | xp 2, speed 3, seeds 25 | Something flowers in every footprint.
+meadow_keeper_sickle | Meadow Keeper Sickle | herbalism | tool | crafted | xp 5, speed 3 | Sharp enough, and it fits the hand.
+bone_trowel | Bone Trowel | herbalism | tool | found | xp 4, speed 3, double 4 | Gets the whole root, and the one beside it.
+moonsilver_sickle | Moonsilver Sickle | herbalism | tool | rare | xp 4, speed 3, again 2 | Cut at night with it and the plant grows back by morning.
+sickle_of_the_green_dawn | Sickle of the Green Dawn | herbalism | tool | legendary | xp 4, speed 3, double 8 | The first one ever made. The grass still asks it for permission.
+meadow_keeper_basket | Meadow Keeper Basket | herbalism | accessory | crafted | xp 3, speed 1, yield 4 | Holds more than it should.
+pressed_flower_book | Pressed Flower Book | herbalism | accessory | found | xp 3, speed 1, yield 3, insight 2 | Somebody drew little notes beside each flower.
+humming_bee_jar | Humming Bee Jar | herbalism | accessory | rare | xp 3, speed 1, yield 3, finds 40, gold 6 | The bees bring back more than honey.
+heart_of_the_wildwood | Heart of the Wildwood | herbalism | accessory | legendary | xp 3, speed 1, yield 3, finds 60, gold 10 | A green light that beats once for every tree in the forest.
 golden_field_hat | Golden Field Hat | farming | helmet | crafted | xp 3, speed 1 | Straw, sweat and a good wide brim.
-scarecrow_hat | Scarecrow Hat | farming | helmet | found | seeds 80 | The crows bring the seeds back now. They are sorry.
-sunflower_hat | Sunflower Hat | farming | helmet | rare | xp 2, insight 6 | It turns to the sun, and you learn when to water.
-crown_of_golden_wheat | Crown of Golden Wheat | farming | helmet | legendary | xp 4, again 3 | Every ear is ripe, all year round.
-golden_field_shirt | Golden Field Shirt | farming | chest | crafted | xp 3, yield 1 | Rolled up sleeves come with it.
-scarecrow_coat | Scarecrow Coat | farming | chest | found | double 4 | Somebody stuffed it with straw and good luck.
-pumpkin_vine_vest | Pumpkin Vine Vest | farming | chest | rare | xp 2, double 7 | Do not stand still too long in it. It grows.
-mantle_of_the_harvest_moon | Mantle of the Harvest Moon | farming | chest | legendary | xp 2, double 11 | On the night of the big moon, the fields fill twice.
-golden_field_overalls | Golden Field Overalls | farming | legs | crafted | xp 2, speed 1 | Two straps, nine pockets, no holes yet.
-patched_denim_overalls | Patched Denim Overalls | farming | legs | found | gold 5 | Every patch was paid with a good market day.
-ploughman_breeches | Ploughman Breeches | farming | legs | rare | xp 2, double 4, gold 3 | Straight rows make full baskets.
-leggings_of_fertile_earth | Leggings of Fertile Earth | farming | legs | legendary | xp 2, yield 4, double 5 | Kneel in them and the soil turns dark and rich.
-golden_field_boots | Golden Field Boots | farming | boots | crafted | speed 2, xp 1 | Mud slides off if you ask nicely.
-muddy_farm_boots | Muddy Farm Boots | farming | boots | found | speed 2, seeds 30 | They bring a little of every field to the next.
-rainpuddle_boots | Rainpuddle Boots | farming | boots | rare | speed 4, seeds 40 | It rains wherever you jump.
-boots_of_the_four_seasons | Boots of the Four Seasons | farming | boots | legendary | speed 7, seeds 100 | One step is spring, the next is harvest.
-golden_field_hoe | Golden Field Hoe | farming | tool | crafted | xp 4, speed 3 | The handle is worn smooth by happy hands.
-wooden_pitchfork | Wooden Pitchfork | farming | tool | found | double 4 | Three prongs, and not one of them is straight.
-copper_watering_can | Copper Watering Can | farming | tool | rare | speed 4, double 3 | Sings a little when it pours.
-scythe_of_plenty | Scythe of Plenty | farming | tool | legendary | xp 3, speed 5, double 5 | One sweep, and the whole field is in the barn.
-golden_field_gloves | Golden Field Gloves | farming | accessory | crafted | xp 3, yield 2 | Green thumbs on the inside.
-lucky_rooster_feather | Lucky Rooster Feather | farming | accessory | found | pet 20 | He lost it in a fight he still talks about.
-earthworm_jar | Earthworm Jar | farming | accessory | rare | seeds 100, speed 2 | They do half the work and ask for nothing.
-horn_of_plenty | Horn of Plenty | farming | accessory | legendary | gold 12, finds 60 | Shake it. Something always falls out.
+scarecrow_hat | Scarecrow Hat | farming | helmet | found | xp 2, speed 1, seeds 80 | The crows bring the seeds back now. They are sorry.
+sunflower_hat | Sunflower Hat | farming | helmet | rare | xp 2, speed 1, insight 4 | It turns to the sun, and you learn when to water.
+crown_of_golden_wheat | Crown of Golden Wheat | farming | helmet | legendary | xp 2, speed 1, again 4 | Every ear is ripe, all year round.
+golden_field_shirt | Golden Field Shirt | farming | chest | crafted | xp 3, speed 1 | Rolled up sleeves come with it.
+scarecrow_coat | Scarecrow Coat | farming | chest | found | xp 2, speed 1, double 4 | Somebody stuffed it with straw and good luck.
+pumpkin_vine_vest | Pumpkin Vine Vest | farming | chest | rare | xp 2, speed 1, double 7 | Do not stand still too long in it. It grows.
+mantle_of_the_harvest_moon | Mantle of the Harvest Moon | farming | chest | legendary | xp 2, speed 1, double 11 | On the night of the big moon, the fields fill twice.
+golden_field_overalls | Golden Field Overalls | farming | legs | crafted | xp 2, speed 1, yield 1 | Two straps, nine pockets, no holes yet.
+patched_denim_overalls | Patched Denim Overalls | farming | legs | found | xp 2, speed 1, gold 5 | Every patch was paid with a good market day.
+ploughman_breeches | Ploughman Breeches | farming | legs | rare | xp 2, speed 1, double 4, gold 3 | Straight rows make full baskets.
+leggings_of_fertile_earth | Leggings of Fertile Earth | farming | legs | legendary | xp 2, speed 1, yield 4, double 5 | Kneel in them and the soil turns dark and rich.
+golden_field_boots | Golden Field Boots | farming | boots | crafted | xp 2, speed 2, yield 1 | Mud slides off if you ask nicely.
+muddy_farm_boots | Muddy Farm Boots | farming | boots | found | xp 2, speed 2, seeds 30 | They bring a little of every field to the next.
+rainpuddle_boots | Rainpuddle Boots | farming | boots | rare | xp 2, speed 3, seeds 40 | It rains wherever you jump.
+boots_of_the_four_seasons | Boots of the Four Seasons | farming | boots | legendary | xp 2, speed 2, seeds 100 | One step is spring, the next is harvest.
+golden_field_hoe | Golden Field Hoe | farming | tool | crafted | xp 5, speed 3 | The handle is worn smooth by happy hands.
+wooden_pitchfork | Wooden Pitchfork | farming | tool | found | xp 4, speed 3, double 4 | Three prongs, and not one of them is straight.
+copper_watering_can | Copper Watering Can | farming | tool | rare | xp 4, speed 3, double 3 | Sings a little when it pours.
+scythe_of_plenty | Scythe of Plenty | farming | tool | legendary | xp 4, speed 3, double 5 | One sweep, and the whole field is in the barn.
+golden_field_gloves | Golden Field Gloves | farming | accessory | crafted | xp 3, speed 1, yield 4 | Green thumbs on the inside.
+lucky_rooster_feather | Lucky Rooster Feather | farming | accessory | found | xp 3, speed 1, yield 3, pet 20 | He lost it in a fight he still talks about.
+earthworm_jar | Earthworm Jar | farming | accessory | rare | xp 3, speed 1, yield 3, seeds 100 | They do half the work and ask for nothing.
+horn_of_plenty | Horn of Plenty | farming | accessory | legendary | xp 3, speed 1, yield 3, gold 12, finds 60 | Shake it. Something always falls out.
 trail_finder_hood | Trail Finder Hood | hunting | helmet | crafted | xp 3, speed 1 | Brown as the leaves, quiet as the leaves.
-foxfur_hat | Foxfur Hat | hunting | helmet | found | meals 20 | A fox never eats in a hurry.
-antlered_stalker_hood | Antlered Stalker Hood | hunting | helmet | rare | xp 2, insight 6 | The deer think you are one of them, and they talk.
-crown_of_the_white_stag | Crown of the White Stag | hunting | helmet | legendary | xp 4, again 3 | He gave it freely, once, to someone who let him go.
-trail_finder_jacket | Trail Finder Jacket | hunting | chest | crafted | xp 3, yield 1 | Made by hunters who come home every evening.
-camouflage_poncho | Camouflage Poncho | hunting | chest | found | double 4 | Nobody has seen the one who made it.
-lynxhide_vest | Lynxhide Vest | hunting | chest | rare | xp 2, double 6 | You wait like a cat, and the second one walks by.
-cloak_of_the_great_wolf | Cloak of the Great Wolf | hunting | chest | legendary | xp 2, double 10 | Wear it, and the pack hunts with you.
-trail_finder_trousers | Trail Finder Trousers | hunting | legs | crafted | xp 2, speed 1 | They make no sound in dry grass.
-bramble_breeches | Bramble Breeches | hunting | legs | found | spare 6 | The thorns hold on to everything you missed.
-silent_deerskin_leggings | Silent Deerskin Leggings | hunting | legs | rare | xp 2, better 5 | Sneak past the small game. The big one is ahead.
-leggings_of_the_wild_hunt | Leggings of the Wild Hunt | hunting | legs | legendary | xp 2, better 9 | They still run in the sky on winter nights, and now so do you.
-trail_finder_boots | Trail Finder Boots | hunting | boots | crafted | speed 2, xp 1 | They know the way back.
-rabbitfur_boots | Rabbitfur Boots | hunting | boots | found | speed 2, pet 10 | Warm, soft and nervous.
-panther_moccasins | Panther Moccasins | hunting | boots | rare | speed 4, spare 5 | You will not hear them. Nothing will.
-boots_of_the_wind_runner | Boots of the Wind Runner | hunting | boots | legendary | speed 5, again 2 | You arrive a moment before you left.
-trail_finder_knife | Trail Finder Knife | hunting | tool | crafted | xp 4, speed 3 | Small, sharp and never lost.
-snare_bundle | Snare Bundle | hunting | tool | found | double 4 | Set it, forget it, smile later.
-falconer_bow | Falconer Bow | hunting | tool | rare | spare 12, speed 2 | The falcon picks up what the arrow drops.
-horn_bow_of_the_wild_hunt | Horn Bow of the Wild Hunt | hunting | tool | legendary | xp 3, speed 4, spare 12 | One shot, and a horn answers from far away.
-trail_finder_gloves | Trail Finder Gloves | hunting | accessory | crafted | xp 3, yield 2 | Cut short so you feel the string.
-duck_call | Duck Call | hunting | accessory | found | gold 4 | The ducks come. So do the cooks, with money.
-falconry_glove | Falconry Glove | hunting | accessory | rare | xp 2, spare 10, pet 30 | Hold out your arm and wait for the wings.
-fang_of_the_first_wolf | Fang of the First Wolf | hunting | accessory | legendary | spare 15, gold 10 | Every wolf alive is its great grandchild.
+foxfur_hat | Foxfur Hat | hunting | helmet | found | xp 2, speed 1, meals 20 | A fox never eats in a hurry.
+antlered_stalker_hood | Antlered Stalker Hood | hunting | helmet | rare | xp 2, speed 1, insight 4 | The deer think you are one of them, and they talk.
+crown_of_the_white_stag | Crown of the White Stag | hunting | helmet | legendary | xp 2, speed 1, again 4 | He gave it freely, once, to someone who let him go.
+trail_finder_jacket | Trail Finder Jacket | hunting | chest | crafted | xp 3, speed 1 | Made by hunters who come home every evening.
+camouflage_poncho | Camouflage Poncho | hunting | chest | found | xp 2, speed 1, double 4 | Nobody has seen the one who made it.
+lynxhide_vest | Lynxhide Vest | hunting | chest | rare | xp 2, speed 1, double 6 | You wait like a cat, and the second one walks by.
+cloak_of_the_great_wolf | Cloak of the Great Wolf | hunting | chest | legendary | xp 2, speed 1, double 10 | Wear it, and the pack hunts with you.
+trail_finder_trousers | Trail Finder Trousers | hunting | legs | crafted | xp 2, speed 1, yield 1 | They make no sound in dry grass.
+bramble_breeches | Bramble Breeches | hunting | legs | found | xp 2, speed 1, spare 6 | The thorns hold on to everything you missed.
+silent_deerskin_leggings | Silent Deerskin Leggings | hunting | legs | rare | xp 2, speed 1, better 5 | Sneak past the small game. The big one is ahead.
+leggings_of_the_wild_hunt | Leggings of the Wild Hunt | hunting | legs | legendary | xp 2, speed 1, better 9 | They still run in the sky on winter nights, and now so do you.
+trail_finder_boots | Trail Finder Boots | hunting | boots | crafted | xp 2, speed 2, yield 1 | They know the way back.
+rabbitfur_boots | Rabbitfur Boots | hunting | boots | found | xp 2, speed 2, pet 10 | Warm, soft and nervous.
+panther_moccasins | Panther Moccasins | hunting | boots | rare | xp 2, speed 3, spare 5 | You will not hear them. Nothing will.
+boots_of_the_wind_runner | Boots of the Wind Runner | hunting | boots | legendary | xp 2, speed 3, spare 10 | You arrive a moment before you left.
+trail_finder_knife | Trail Finder Knife | hunting | tool | crafted | xp 5, speed 3 | Small, sharp and never lost.
+snare_bundle | Snare Bundle | hunting | tool | found | xp 4, speed 3, double 4 | Set it, forget it, smile later.
+falconer_bow | Falconer Bow | hunting | tool | rare | xp 4, speed 3, spare 12 | The falcon picks up what the arrow drops.
+horn_bow_of_the_wild_hunt | Horn Bow of the Wild Hunt | hunting | tool | legendary | xp 4, speed 3, spare 12 | One shot, and a horn answers from far away.
+trail_finder_gloves | Trail Finder Gloves | hunting | accessory | crafted | xp 3, speed 1, yield 4 | Cut short so you feel the string.
+duck_call | Duck Call | hunting | accessory | found | xp 3, speed 1, yield 3, gold 4 | The ducks come. So do the cooks, with money.
+falconry_glove | Falconry Glove | hunting | accessory | rare | xp 4, speed 1, yield 3, spare 10, pet 30 | Hold out your arm and wait for the wings.
+fang_of_the_first_wolf | Fang of the First Wolf | hunting | accessory | legendary | xp 3, speed 1, yield 3, spare 15, gold 10 | Every wolf alive is its great grandchild.
 anvil_guild_bandana | Anvil Guild Bandana | smithing | helmet | crafted | xp 3, speed 1 | Red, so nobody sees the burns.
-soot_covered_goggles | Soot Covered Goggles | smithing | helmet | found | insight 4 | You cannot see much, so you learn to feel the metal.
-emberglass_visor | Emberglass Visor | smithing | helmet | rare | xp 2, double 6 | Look through it and you see the second blade in every bar.
-crown_of_living_flame | Crown of Living Flame | smithing | helmet | legendary | xp 4, again 3 | It burns cold on your head and hot on the anvil.
-anvil_guild_apron | Anvil Guild Apron | smithing | chest | crafted | xp 3, yield 1 | Stamped with the hammer of the guild.
-scorched_leather_apron | Scorched Leather Apron | smithing | chest | found | meals 20 | It has been used to toast bread. Often.
-dragonhide_apron | Dragonhide Apron | smithing | chest | rare | xp 2, save 5 | No spark gets past it, so no metal is wasted.
-forgefather_cuirass | Forgefather Cuirass | smithing | chest | legendary | xp 2, save 3, gold 8 | He wore it to his own wedding and went back to work.
-anvil_guild_trousers | Anvil Guild Trousers | smithing | legs | crafted | xp 2, speed 1 | Thick, plain and hard to set on fire.
-riveted_work_trousers | Riveted Work Trousers | smithing | legs | found | gold 4 | Customers trust a smith with rivets.
-cinderproof_leggings | Cinderproof Leggings | smithing | legs | rare | xp 2, insight 6 | Stand closer to the fire than others dare, and see more.
-molten_core_legplates | Molten Core Legplates | smithing | legs | legendary | xp 2, double 8 | Something still glows inside. Do not poke it.
-anvil_guild_boots | Anvil Guild Boots | smithing | boots | crafted | speed 2, xp 1 | Made to stand in one place all day.
-iron_toed_boots | Iron Toed Boots | smithing | boots | found | save 2 | They kick the good scraps back under the hammer.
-coalwalker_boots | Hot Coal Boots | smithing | boots | rare | speed 5, finds 20 | He who walks on coals does not stand around.
-boots_of_the_burning_mountain | Boots of the Burning Mountain | smithing | boots | legendary | speed 6, double 4 | The floor melts a little. The bars come out faster.
-anvil_guild_hammer | Anvil Guild Hammer | smithing | tool | crafted | xp 4, speed 3 | The third best hammer in any forge, every day of the week.
-long_forge_tongs | Long Forge Tongs | smithing | tool | found | double 4 | Long enough to turn two pieces at once.
-thunder_hammer | Thunder Hammer | smithing | tool | rare | speed 4, again 2 | The second bang was not you.
-hammer_of_the_first_forge | Hammer of the First Forge | smithing | tool | legendary | xp 3, speed 5, double 5 | It made the hammer that made every other hammer.
-anvil_guild_gloves | Anvil Guild Gloves | smithing | accessory | crafted | xp 3, yield 2 | Nine fingers of the old owner are still proud of them.
-pocket_bellows | Pocket Bellows | smithing | accessory | found | speed 2, insight 2 | One squeeze and the fire stands up straight.
-salamander_gauntlets | Salamander Gauntlets | smithing | accessory | rare | xp 2, save 4, gold 4 | Reach into the fire and take back what it stole.
-everburning_ember | Everburning Ember | smithing | accessory | legendary | save 2, finds 80 | It has never gone out. Not once. Not even in the rain.
+soot_covered_goggles | Soot Covered Goggles | smithing | helmet | found | xp 2, speed 1, insight 2 | You cannot see much, so you learn to feel the metal.
+emberglass_visor | Emberglass Visor | smithing | helmet | rare | xp 2, speed 1, double 6 | Look through it and you see the second blade in every bar.
+crown_of_living_flame | Crown of Living Flame | smithing | helmet | legendary | xp 2, speed 1, again 4 | It burns cold on your head and hot on the anvil.
+anvil_guild_apron | Anvil Guild Apron | smithing | chest | crafted | xp 3, speed 1 | Stamped with the hammer of the guild.
+scorched_leather_apron | Scorched Leather Apron | smithing | chest | found | xp 2, speed 1, meals 20 | It has been used to toast bread. Often.
+dragonhide_apron | Dragonhide Apron | smithing | chest | rare | xp 2, speed 1, save 4 | No spark gets past it, so no metal is wasted.
+forgefather_cuirass | Forgefather Cuirass | smithing | chest | legendary | xp 2, speed 1, save 5, gold 8 | He wore it to his own wedding and went back to work.
+anvil_guild_trousers | Anvil Guild Trousers | smithing | legs | crafted | xp 2, speed 1, yield 1 | Thick, plain and hard to set on fire.
+riveted_work_trousers | Riveted Work Trousers | smithing | legs | found | xp 2, speed 1, gold 4 | Customers trust a smith with rivets.
+cinderproof_leggings | Cinderproof Leggings | smithing | legs | rare | xp 2, speed 1, insight 4 | Stand closer to the fire than others dare, and see more.
+molten_core_legplates | Molten Core Legplates | smithing | legs | legendary | xp 2, speed 1, double 8 | Something still glows inside. Do not poke it.
+anvil_guild_boots | Anvil Guild Boots | smithing | boots | crafted | xp 2, speed 2, yield 1 | Made to stand in one place all day.
+iron_toed_boots | Iron Toed Boots | smithing | boots | found | xp 2, speed 2, save 2 | They kick the good scraps back under the hammer.
+coalwalker_boots | Hot Coal Boots | smithing | boots | rare | xp 2, speed 2, finds 20 | He who walks on coals does not stand around.
+boots_of_the_burning_mountain | Boots of the Burning Mountain | smithing | boots | legendary | xp 2, speed 3, double 4 | The floor melts a little. The bars come out faster.
+anvil_guild_hammer | Anvil Guild Hammer | smithing | tool | crafted | xp 5, speed 3 | The third best hammer in any forge, every day of the week.
+long_forge_tongs | Long Forge Tongs | smithing | tool | found | xp 4, speed 3, double 4 | Long enough to turn two pieces at once.
+thunder_hammer | Thunder Hammer | smithing | tool | rare | xp 4, speed 3, again 2 | The second bang was not you.
+hammer_of_the_first_forge | Hammer of the First Forge | smithing | tool | legendary | xp 4, speed 3, double 5, again 3 | It made the hammer that made every other hammer.
+anvil_guild_gloves | Anvil Guild Gloves | smithing | accessory | crafted | xp 3, speed 1, yield 4 | Nine fingers of the old owner are still proud of them.
+pocket_bellows | Pocket Bellows | smithing | accessory | found | xp 3, speed 1, yield 3, insight 2 | One squeeze and the fire stands up straight.
+salamander_gauntlets | Salamander Gauntlets | smithing | accessory | rare | xp 3, speed 1, yield 3, save 2, gold 8 | Reach into the fire and take back what it stole.
+everburning_ember | Everburning Ember | smithing | accessory | legendary | xp 3, speed 1, yield 3, finds 80, double 6 | It has never gone out. Not once. Not even in the rain.
 master_joiner_cap | Master Joiner Cap | woodworking | helmet | crafted | xp 3, speed 1 | There is a pencil behind it, always.
-sawdust_cap | Sawdust Cap | woodworking | helmet | found | gold 4 | Sold as kindling on the side.
-magnifying_headband | Magnifying Headband | woodworking | helmet | rare | xp 2, insight 6 | The grain of the wood is a map, if you get close enough.
-crown_of_carved_branches | Crown of Carved Branches | woodworking | helmet | legendary | xp 4, again 3 | Every leaf was cut by hand, and every leaf moves.
-master_joiner_apron | Master Joiner Apron | woodworking | chest | crafted | xp 3, yield 1 | A loop for every chisel.
-canvas_tool_vest | Canvas Tool Vest | woodworking | chest | found | save 2 | Offcuts go in the left pocket and come out useful.
-varnished_walnut_vest | Varnished Walnut Vest | woodworking | chest | rare | xp 2, double 6 | So smooth that a second piece slides right out.
-robe_of_the_dream_carver | Robe of the Dream Carver | woodworking | chest | legendary | xp 2, double 8, gold 5 | He carves what he dreamed, and he dreams in pairs.
-master_joiner_trousers | Master Joiner Trousers | woodworking | legs | crafted | xp 2, speed 1 | Two rulers long, one ruler wide.
-wood_shaving_trousers | Wood Shaving Trousers | woodworking | legs | found | meals 20 | They crinkle. Very comfortable for a long lunch.
-many_pocket_breeches | Many Pocket Breeches | woodworking | legs | rare | xp 2, save 5 | Nobody has found the last pocket, but there is wood in it.
-leggings_of_living_wood | Leggings of Living Wood | woodworking | legs | legendary | xp 2, save 4 | They grow back what you cut away.
-master_joiner_shoes | Master Joiner Shoes | woodworking | boots | crafted | speed 2, xp 1 | Quiet shoes for careful work.
-wooden_clogs | Wooden Clogs | woodworking | boots | found | speed 2, finds 10 | Everybody hears you working. So you work.
-cork_soled_shoes | Cork Soled Shoes | woodworking | boots | rare | speed 4, pet 20 | They bounce. A small friend may want to bounce too.
-boots_of_the_dancing_puppet | Boots of the Dancing Puppet | woodworking | boots | legendary | speed 6, double 4 | Your feet know the steps before you do.
-master_joiner_plane | Master Joiner Plane | woodworking | tool | crafted | xp 4, speed 3 | Takes off one hair at a time, or a whole board.
-bent_chisel | Bent Chisel | woodworking | tool | found | insight 4 | It slips now and then, and you learn something each time.
-ivory_carving_knife | Ivory Carving Knife | woodworking | tool | rare | xp 2, again 4 | Put it down, and find the next piece already started.
-chisel_of_creation | Chisel of Creation | woodworking | tool | legendary | xp 3, speed 4, again 2 | The world had sharp corners once. This fixed them.
-master_joiner_gloves | Master Joiner Gloves | woodworking | accessory | crafted | xp 3, yield 2 | Thin enough to feel a splinter coming.
-folding_ruler | Folding Ruler | woodworking | accessory | found | save 2 | Measure twice, cut once, waste nothing.
-beeswax_polish_tin | Beeswax Polish Tin | woodworking | accessory | rare | xp 2, gold 10 | Shine sells. Any trader will tell you so.
-heart_of_the_wooden_boy | Heart of the Wooden Boy | woodworking | accessory | legendary | save 4, finds 60, gold 8 | It ticks when you tell the truth.
+sawdust_cap | Sawdust Cap | woodworking | helmet | found | xp 2, speed 1, gold 4 | Sold as kindling on the side.
+magnifying_headband | Magnifying Headband | woodworking | helmet | rare | xp 2, speed 1, insight 4 | The grain of the wood is a map, if you get close enough.
+crown_of_carved_branches | Crown of Carved Branches | woodworking | helmet | legendary | xp 2, speed 1, again 4 | Every leaf was cut by hand, and every leaf moves.
+master_joiner_apron | Master Joiner Apron | woodworking | chest | crafted | xp 3, speed 1 | A loop for every chisel.
+canvas_tool_vest | Canvas Tool Vest | woodworking | chest | found | xp 2, speed 1, save 2 | Offcuts go in the left pocket and come out useful.
+varnished_walnut_vest | Varnished Walnut Vest | woodworking | chest | rare | xp 2, speed 1, double 6 | So smooth that a second piece slides right out.
+robe_of_the_dream_carver | Robe of the Dream Carver | woodworking | chest | legendary | xp 2, speed 1, double 8, gold 5 | He carves what he dreamed, and he dreams in pairs.
+master_joiner_trousers | Master Joiner Trousers | woodworking | legs | crafted | xp 2, speed 1, yield 1 | Two rulers long, one ruler wide.
+wood_shaving_trousers | Wood Shaving Trousers | woodworking | legs | found | xp 2, speed 1, meals 20 | They crinkle. Very comfortable for a long lunch.
+many_pocket_breeches | Many Pocket Breeches | woodworking | legs | rare | xp 2, speed 1, save 4 | Nobody has found the last pocket, but there is wood in it.
+leggings_of_living_wood | Leggings of Living Wood | woodworking | legs | legendary | xp 2, speed 1, save 5 | They grow back what you cut away.
+master_joiner_shoes | Master Joiner Shoes | woodworking | boots | crafted | xp 2, speed 2, yield 1 | Quiet shoes for careful work.
+wooden_clogs | Wooden Clogs | woodworking | boots | found | xp 2, speed 2, finds 10 | Everybody hears you working. So you work.
+cork_soled_shoes | Cork Soled Shoes | woodworking | boots | rare | xp 2, speed 2, pet 20 | They bounce. A small friend may want to bounce too.
+boots_of_the_dancing_puppet | Boots of the Dancing Puppet | woodworking | boots | legendary | xp 2, speed 3, double 4 | Your feet know the steps before you do.
+master_joiner_plane | Master Joiner Plane | woodworking | tool | crafted | xp 5, speed 3 | Takes off one hair at a time, or a whole board.
+bent_chisel | Bent Chisel | woodworking | tool | found | xp 4, speed 3, insight 2 | It slips now and then, and you learn something each time.
+ivory_carving_knife | Ivory Carving Knife | woodworking | tool | rare | xp 4, speed 3, again 2 | Put it down, and find the next piece already started.
+chisel_of_creation | Chisel of Creation | woodworking | tool | legendary | xp 4, speed 3, again 3 | The world had sharp corners once. This fixed them.
+master_joiner_gloves | Master Joiner Gloves | woodworking | accessory | crafted | xp 3, speed 1, yield 4 | Thin enough to feel a splinter coming.
+folding_ruler | Folding Ruler | woodworking | accessory | found | xp 3, speed 1, yield 3, save 2 | Measure twice, cut once, waste nothing.
+beeswax_polish_tin | Beeswax Polish Tin | woodworking | accessory | rare | xp 3, speed 1, yield 3, gold 10 | Shine sells. Any trader will tell you so.
+heart_of_the_wooden_boy | Heart of the Wooden Boy | woodworking | accessory | legendary | xp 3, speed 1, yield 3, finds 60, gold 8, double 6 | It ticks when you tell the truth.
 kitchen_brigade_cap | Kitchen Brigade Cap | cooking | helmet | crafted | xp 3, speed 1 | White on Mondays.
-checkered_headscarf | Checkered Headscarf | cooking | helmet | found | meals 10 | Tie it tight and nobody leaves the table hungry.
-grand_chef_hat | Grand Chef Hat | cooking | helmet | rare | xp 2, insight 6 | The taller the hat, the more you know. This one is very tall.
-crown_of_the_royal_feast | Crown of the Royal Feast | cooking | helmet | legendary | xp 4, again 3 | The king asked for seconds and paid with his crown.
-kitchen_brigade_apron | Kitchen Brigade Apron | cooking | chest | crafted | xp 3, yield 1 | Strings long enough for any cook.
-flour_dusted_apron | Flour Dusted Apron | cooking | chest | found | save 2 | Shake it over the bowl. Nothing is lost.
-pepperspice_jacket | Pepperspice Jacket | cooking | chest | rare | xp 2, double 6 | One sneeze, and there are two pies.
-coat_of_the_royal_chef | Coat of the Royal Chef | cooking | chest | legendary | xp 2, double 8, gold 5 | Gold buttons, and gravy on none of them.
-kitchen_brigade_trousers | Kitchen Brigade Trousers | cooking | legs | crafted | xp 2, speed 1 | Loose, for obvious reasons.
-striped_kitchen_trousers | Striped Kitchen Trousers | cooking | legs | found | gold 4 | Guests tip a cook who looks the part.
-gravyproof_breeches | Gravyproof Breeches | cooking | legs | rare | xp 2, save 5 | What you spill runs right back into the pot.
-leggings_of_endless_appetite | Leggings of Endless Appetite | cooking | legs | legendary | xp 2, meals 30, save 3 | The pockets are full of sandwiches and never empty.
-kitchen_brigade_shoes | Kitchen Brigade Shoes | cooking | boots | crafted | speed 2, xp 1 | Good grip on wet tiles.
-slippery_waiter_boots | Slippery Waiter Boots | cooking | boots | found | speed 2, gold 2 | You stop when the wall says so.
-copper_buckle_shoes | Copper Buckle Shoes | cooking | boots | rare | speed 4, gold 4 | Their tapping makes the guests order more.
-boots_of_the_banquet_hall | Boots of the Banquet Hall | cooking | boots | legendary | speed 6, double 4 | A hundred plates, one trip.
-kitchen_brigade_ladle | Kitchen Brigade Ladle | cooking | tool | crafted | xp 4, speed 3 | For soup, and for pointing.
-worn_rolling_pin | Worn Rolling Pin | cooking | tool | found | double 4 | Rolled so thin that it makes one more.
-dragonfire_skillet | Dragonfire Skillet | cooking | tool | rare | speed 5, again 2 | Cooks both sides at once, and sometimes the next one too.
-cauldron_of_plenty | Cauldron of Plenty | cooking | tool | legendary | xp 3, save 5, double 5 | You can see the bottom. You can never reach it.
-kitchen_brigade_mitts | Kitchen Brigade Mitts | cooking | accessory | crafted | xp 3, yield 2 | One for each hand, if you find both.
-pepper_mill | Pepper Mill | cooking | accessory | found | finds 25 | Keep turning. Something else may fall out.
-rainbow_spice_rack | Rainbow Spice Rack | cooking | accessory | rare | xp 2, meals 25, gold 5 | Seven jars, and the purple one is a secret.
-golden_spoon_of_taste | Golden Spoon of Taste | cooking | accessory | legendary | meals 40, gold 10, finds 50 | One lick tells you what the dish was missing.
+checkered_headscarf | Checkered Headscarf | cooking | helmet | found | xp 2, speed 1, meals 10 | Tie it tight and nobody leaves the table hungry.
+grand_chef_hat | Grand Chef Hat | cooking | helmet | rare | xp 2, speed 1, insight 4 | The taller the hat, the more you know. This one is very tall.
+crown_of_the_royal_feast | Crown of the Royal Feast | cooking | helmet | legendary | xp 2, speed 1, again 4 | The king asked for seconds and paid with his crown.
+kitchen_brigade_apron | Kitchen Brigade Apron | cooking | chest | crafted | xp 3, speed 1 | Strings long enough for any cook.
+flour_dusted_apron | Flour Dusted Apron | cooking | chest | found | xp 2, speed 1, save 2 | Shake it over the bowl. Nothing is lost.
+pepperspice_jacket | Pepperspice Jacket | cooking | chest | rare | xp 2, speed 1, double 6 | One sneeze, and there are two pies.
+coat_of_the_royal_chef | Coat of the Royal Chef | cooking | chest | legendary | xp 2, speed 1, double 8, gold 5 | Gold buttons, and gravy on none of them.
+kitchen_brigade_trousers | Kitchen Brigade Trousers | cooking | legs | crafted | xp 2, speed 1, yield 1 | Loose, for obvious reasons.
+striped_kitchen_trousers | Striped Kitchen Trousers | cooking | legs | found | xp 2, speed 1, gold 4 | Guests tip a cook who looks the part.
+gravyproof_breeches | Gravyproof Breeches | cooking | legs | rare | xp 2, speed 1, save 4 | What you spill runs right back into the pot.
+leggings_of_endless_appetite | Leggings of Endless Appetite | cooking | legs | legendary | xp 2, speed 1, meals 30, save 5 | The pockets are full of sandwiches and never empty.
+kitchen_brigade_shoes | Kitchen Brigade Shoes | cooking | boots | crafted | xp 2, speed 2, yield 1 | Good grip on wet tiles.
+slippery_waiter_boots | Slippery Waiter Boots | cooking | boots | found | xp 2, speed 2, gold 2 | You stop when the wall says so.
+copper_buckle_shoes | Copper Buckle Shoes | cooking | boots | rare | xp 2, speed 2, gold 4 | Their tapping makes the guests order more.
+boots_of_the_banquet_hall | Boots of the Banquet Hall | cooking | boots | legendary | xp 2, speed 3, double 4 | A hundred plates, one trip.
+kitchen_brigade_ladle | Kitchen Brigade Ladle | cooking | tool | crafted | xp 5, speed 3 | For soup, and for pointing.
+worn_rolling_pin | Worn Rolling Pin | cooking | tool | found | xp 4, speed 3, double 4 | Rolled so thin that it makes one more.
+dragonfire_skillet | Dragonfire Skillet | cooking | tool | rare | xp 4, speed 3, again 2 | Cooks both sides at once, and sometimes the next one too.
+cauldron_of_plenty | Cauldron of Plenty | cooking | tool | legendary | xp 4, speed 3, double 5, again 3 | You can see the bottom. You can never reach it.
+kitchen_brigade_mitts | Kitchen Brigade Mitts | cooking | accessory | crafted | xp 3, speed 1, yield 4 | One for each hand, if you find both.
+pepper_mill | Pepper Mill | cooking | accessory | found | xp 3, speed 1, yield 3, finds 25 | Keep turning. Something else may fall out.
+rainbow_spice_rack | Rainbow Spice Rack | cooking | accessory | rare | xp 3, speed 1, yield 3, meals 25, gold 5 | Seven jars, and the purple one is a secret.
+golden_spoon_of_taste | Golden Spoon of Taste | cooking | accessory | legendary | xp 3, speed 1, yield 3, meals 40, gold 10, finds 50 | One lick tells you what the dish was missing.
 bubbling_flask_goggles | Bubbling Flask Goggles | alchemy | helmet | crafted | xp 3, speed 1 | They keep the bubbles on the outside.
-pointed_scholar_hat | Pointed Scholar Hat | alchemy | helmet | found | insight 4 | The point is where the ideas go in.
-plague_doctor_mask | Plague Doctor Mask | alchemy | helmet | rare | xp 2, insight 7 | Breathe through the herbs and think very clearly.
-crown_of_liquid_starlight | Crown of Liquid Starlight | alchemy | helmet | legendary | xp 4, again 3 | It pours down your hair and never lands.
-bubbling_flask_coat | Bubbling Flask Coat | alchemy | chest | crafted | xp 3, yield 1 | White once, and proud of every stain.
-acid_burned_coat | Acid Burned Coat | alchemy | chest | found | save 2 | Full of holes, but the flasks stay full.
-coat_of_many_vials | Coat of Many Vials | alchemy | chest | rare | xp 2, double 6 | You always carry one more than you counted.
-robe_of_the_philosopher | Robe of the Philosopher | alchemy | chest | legendary | xp 2, double 10, save 2 | He wrote the answer on the inside and forgot about it.
-bubbling_flask_trousers | Bubbling Flask Trousers | alchemy | legs | crafted | xp 2, speed 1 | They dry in every color.
-splashproof_trousers | Splashproof Trousers | alchemy | legs | found | meals 20 | You may even eat lunch in them.
-serpentskin_leggings | Serpentskin Leggings | alchemy | legs | rare | xp 2, save 5 | A snake wastes nothing, not even its skin.
-leggings_of_shifting_mist | Leggings of Shifting Mist | alchemy | legs | legendary | xp 2, save 4 | Spilled potion just floats back up.
-bubbling_flask_shoes | Bubbling Flask Shoes | alchemy | boots | crafted | speed 2, xp 1 | They fizz when you run.
-cracked_glass_shoes | Cracked Glass Shoes | alchemy | boots | found | gold 4 | Collectors pay well for strange colors.
-floating_slippers | Floating Slippers | alchemy | boots | rare | speed 4, double 2 | You do not walk to the shelf any more. You drift.
-boots_of_the_silver_river | Boots of the Silver River | alchemy | boots | legendary | speed 6, double 4 | The river never runs dry, and neither does your kettle.
-bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 4, speed 3 | Left three times, right once. Or the other way round.
-chipped_mortar | Chipped Mortar | alchemy | tool | found | double 3 | The chip gives it a little extra of everything.
-crystal_distiller | Crystal Distiller | alchemy | tool | rare | xp 2, again 4 | Drip, drip, and a drip that nobody can explain.
-philosopher_alembic | Philosopher Alembic | alchemy | tool | legendary | xp 3, speed 4, again 2 | It finishes the thought you had yesterday.
-bubbling_flask_gloves | Bubbling Flask Gloves | alchemy | accessory | crafted | xp 3, yield 2 | The left one glows. Do not ask.
-recipe_scroll_case | Recipe Scroll Case | alchemy | accessory | found | finds 25 | Old notes lead to old cupboards.
-bottled_lightning | Bottled Lightning | alchemy | accessory | rare | speed 4, gold 5 | Do not shake. No, really.
-philosopher_stone | Philosopher Stone | alchemy | accessory | legendary | gold 15, save 3, finds 50 | Lead, copper, old spoons. It does not mind what you give it.
+pointed_scholar_hat | Pointed Scholar Hat | alchemy | helmet | found | xp 2, speed 1, insight 2 | The point is where the ideas go in.
+plague_doctor_mask | Plague Doctor Mask | alchemy | helmet | rare | xp 2, speed 1, insight 4 | Breathe through the herbs and think very clearly.
+crown_of_liquid_starlight | Crown of Liquid Starlight | alchemy | helmet | legendary | xp 2, speed 1, again 4 | It pours down your hair and never lands.
+bubbling_flask_coat | Bubbling Flask Coat | alchemy | chest | crafted | xp 3, speed 1 | White once, and proud of every stain.
+acid_burned_coat | Acid Burned Coat | alchemy | chest | found | xp 2, speed 1, save 2 | Full of holes, but the flasks stay full.
+coat_of_many_vials | Coat of Many Vials | alchemy | chest | rare | xp 2, speed 1, double 6 | You always carry one more than you counted.
+robe_of_the_philosopher | Robe of the Philosopher | alchemy | chest | legendary | xp 2, speed 1, double 12 | He wrote the answer on the inside and forgot about it.
+bubbling_flask_trousers | Bubbling Flask Trousers | alchemy | legs | crafted | xp 2, speed 1, yield 1 | They dry in every color.
+splashproof_trousers | Splashproof Trousers | alchemy | legs | found | xp 2, speed 1, meals 20 | You may even eat lunch in them.
+serpentskin_leggings | Serpentskin Leggings | alchemy | legs | rare | xp 2, speed 1, save 4 | A snake wastes nothing, not even its skin.
+leggings_of_shifting_mist | Leggings of Shifting Mist | alchemy | legs | legendary | xp 2, speed 1, save 5 | Spilled potion just floats back up.
+bubbling_flask_shoes | Bubbling Flask Shoes | alchemy | boots | crafted | xp 2, speed 2, yield 1 | They fizz when you run.
+cracked_glass_shoes | Cracked Glass Shoes | alchemy | boots | found | xp 2, speed 2, gold 4 | Collectors pay well for strange colors.
+floating_slippers | Floating Slippers | alchemy | boots | rare | xp 2, speed 2, double 2 | You do not walk to the shelf any more. You drift.
+boots_of_the_silver_river | Boots of the Silver River | alchemy | boots | legendary | xp 2, speed 3, double 4 | The river never runs dry, and neither does your kettle.
+bubbling_flask_stirrer | Bubbling Flask Stirrer | alchemy | tool | crafted | xp 5, speed 3 | Left three times, right once. Or the other way round.
+chipped_mortar | Chipped Mortar | alchemy | tool | found | xp 4, speed 3, double 3 | The chip gives it a little extra of everything.
+crystal_distiller | Crystal Distiller | alchemy | tool | rare | xp 4, speed 3, again 2 | Drip, drip, and a drip that nobody can explain.
+philosopher_alembic | Philosopher Alembic | alchemy | tool | legendary | xp 4, speed 3, again 3 | It finishes the thought you had yesterday.
+bubbling_flask_gloves | Bubbling Flask Gloves | alchemy | accessory | crafted | xp 3, speed 1, yield 4 | The left one glows. Do not ask.
+recipe_scroll_case | Recipe Scroll Case | alchemy | accessory | found | xp 3, speed 1, yield 3, finds 25 | Old notes lead to old cupboards.
+bottled_lightning | Bottled Lightning | alchemy | accessory | rare | xp 3, speed 1, yield 3, gold 5 | Do not shake. No, really.
+philosopher_stone | Philosopher Stone | alchemy | accessory | legendary | xp 3, speed 1, yield 3, gold 15, finds 50, double 5 | Lead, copper, old spoons. It does not mind what you give it.
 tannery_guild_cap | Tannery Guild Cap | leatherworking | helmet | crafted | xp 3, speed 1 | It fits better every year.
-stitched_hide_cap | Stitched Hide Cap | leatherworking | helmet | found | save 2 | Made from what others threw away.
-bisonfur_hat | Bisonfur Hat | leatherworking | helmet | rare | xp 2, insight 6 | Under it, the world is quiet enough to think.
-crown_of_the_horned_beast | Crown of the Horned Beast | leatherworking | helmet | legendary | xp 4, again 3 | The horns point at whatever needs doing next.
-tannery_guild_apron | Tannery Guild Apron | leatherworking | chest | crafted | xp 3, yield 1 | Cut from the back, where the hide is best.
-saddle_maker_vest | Saddle Maker Vest | leatherworking | chest | found | gold 5 | Riders remember who made the saddle.
-bearhide_vest | Bearhide Vest | leatherworking | chest | rare | xp 2, double 6 | Big enough for a bear, so there is plenty left over.
-coat_of_the_ancient_dragon | Coat of the Ancient Dragon | leatherworking | chest | legendary | xp 2, double 8, gold 5 | It sheds a scale each year, and always the one you need.
-tannery_guild_trousers | Tannery Guild Trousers | leatherworking | legs | crafted | xp 2, speed 1 | They creak, but only on stairs.
-fringed_trousers | Fringed Trousers | leatherworking | legs | found | speed 2, pet 12 | The fringes always want to go somewhere.
-crocodile_chaps | Crocodile Chaps | leatherworking | legs | rare | xp 2, save 5 | What these bite, they do not let go.
-leggings_of_the_great_serpent | Leggings of the Great Serpent | leatherworking | legs | legendary | xp 2, save 3 | One hide, longer than the river it slept in.
-tannery_guild_boots | Tannery Guild Boots | leatherworking | boots | crafted | speed 2, xp 1 | Two hundred stitches each. Count them.
-laced_moccasins | Laced Moccasins | leatherworking | boots | found | meals 20 | Soft shoes for long breaks.
-ostrich_boots | Ostrich Boots | leatherworking | boots | rare | speed 5, pet 20 | The bird was fast. It left these behind.
-boots_of_the_endless_trail | Boots of the Endless Trail | leatherworking | boots | legendary | speed 7, pet 40 | They are worn out, and they will never wear out.
-tannery_guild_knife | Tannery Guild Knife | leatherworking | tool | crafted | xp 4, speed 3 | One long cut, no second tries.
-rusty_awl | Rusty Awl | leatherworking | tool | found | double 3 | The rust makes the hole just wide enough for two.
-boar_tusk_awl | Boar Tusk Awl | leatherworking | tool | rare | speed 4, again 2 | The boar never did anything only once.
-needle_of_the_ancients | Needle of the Ancients | leatherworking | tool | legendary | xp 3, speed 4, again 2 | It sewed the night to the day. The seam is hard to see.
-tannery_guild_gloves | Tannery Guild Gloves | leatherworking | accessory | crafted | xp 3, yield 2 | A glove maker's own gloves.
-waxed_thread_spool | Waxed Thread Spool | leatherworking | accessory | found | save 2 | Goes further than you would think.
-branding_iron | Branding Iron | leatherworking | accessory | rare | xp 2, gold 9 | Your mark on it doubles what they offer. Nearly.
-golden_fleece_band | Golden Fleece Band | leatherworking | accessory | legendary | save 2, gold 12, finds 50 | A sailor gave up a throne to get it.
+stitched_hide_cap | Stitched Hide Cap | leatherworking | helmet | found | xp 2, speed 1, save 2 | Made from what others threw away.
+bisonfur_hat | Bisonfur Hat | leatherworking | helmet | rare | xp 2, speed 1, insight 4 | Under it, the world is quiet enough to think.
+crown_of_the_horned_beast | Crown of the Horned Beast | leatherworking | helmet | legendary | xp 2, speed 1, again 4 | The horns point at whatever needs doing next.
+tannery_guild_apron | Tannery Guild Apron | leatherworking | chest | crafted | xp 3, speed 1 | Cut from the back, where the hide is best.
+saddle_maker_vest | Saddle Maker Vest | leatherworking | chest | found | xp 2, speed 1, gold 5 | Riders remember who made the saddle.
+bearhide_vest | Bearhide Vest | leatherworking | chest | rare | xp 2, speed 1, double 6 | Big enough for a bear, so there is plenty left over.
+coat_of_the_ancient_dragon | Coat of the Ancient Dragon | leatherworking | chest | legendary | xp 2, speed 1, double 8, gold 5 | It sheds a scale each year, and always the one you need.
+tannery_guild_trousers | Tannery Guild Trousers | leatherworking | legs | crafted | xp 2, speed 1, yield 1 | They creak, but only on stairs.
+fringed_trousers | Fringed Trousers | leatherworking | legs | found | xp 2, speed 1, pet 12 | The fringes always want to go somewhere.
+crocodile_chaps | Crocodile Chaps | leatherworking | legs | rare | xp 2, speed 1, save 4 | What these bite, they do not let go.
+leggings_of_the_great_serpent | Leggings of the Great Serpent | leatherworking | legs | legendary | xp 2, speed 1, save 5 | One hide, longer than the river it slept in.
+tannery_guild_boots | Tannery Guild Boots | leatherworking | boots | crafted | xp 2, speed 2, yield 1 | Two hundred stitches each. Count them.
+laced_moccasins | Laced Moccasins | leatherworking | boots | found | xp 2, speed 2, meals 20 | Soft shoes for long breaks.
+ostrich_boots | Ostrich Boots | leatherworking | boots | rare | xp 2, speed 2, pet 20 | The bird was fast. It left these behind.
+boots_of_the_endless_trail | Boots of the Endless Trail | leatherworking | boots | legendary | xp 2, speed 3, pet 40 | They are worn out, and they will never wear out.
+tannery_guild_knife | Tannery Guild Knife | leatherworking | tool | crafted | xp 5, speed 3 | One long cut, no second tries.
+rusty_awl | Rusty Awl | leatherworking | tool | found | xp 4, speed 3, double 3 | The rust makes the hole just wide enough for two.
+boar_tusk_awl | Boar Tusk Awl | leatherworking | tool | rare | xp 4, speed 3, again 2 | The boar never did anything only once.
+needle_of_the_ancients | Needle of the Ancients | leatherworking | tool | legendary | xp 4, speed 3, again 3 | It sewed the night to the day. The seam is hard to see.
+tannery_guild_gloves | Tannery Guild Gloves | leatherworking | accessory | crafted | xp 3, speed 1, yield 4 | A glove maker's own gloves.
+waxed_thread_spool | Waxed Thread Spool | leatherworking | accessory | found | xp 3, speed 1, yield 3, save 2 | Goes further than you would think.
+branding_iron | Branding Iron | leatherworking | accessory | rare | xp 3, speed 1, yield 3, gold 9 | Your mark on it doubles what they offer. Nearly.
+golden_fleece_band | Golden Fleece Band | leatherworking | accessory | legendary | xp 3, speed 1, yield 3, gold 12, finds 50, double 6 | A sailor gave up a throne to get it.
 silver_thread_kerchief | Silver Thread Kerchief | weaving | helmet | crafted | xp 3, speed 1 | One silver thread runs along the edge.
-knitted_wool_cap | Knitted Wool Cap | weaving | helmet | found | meals 20 | Your grandmother is happy now.
-feathered_beret | Feathered Beret | weaving | helmet | rare | xp 2, insight 6 | Tilt it, and every pattern makes sense.
-veil_of_the_moon_spider | Veil of the Moon Spider | weaving | helmet | legendary | xp 4, again 3 | Look through it and you see the next thread before you need it.
-silver_thread_blouse | Silver Thread Blouse | weaving | chest | crafted | xp 3, yield 1 | Straight seams and small buttons.
-colorful_patch_cardigan | Colorful Patch Cardigan | weaving | chest | found | save 2 | Every scrap found a home in it.
-peacock_silk_vest | Peacock Silk Vest | weaving | chest | rare | xp 2, gold 10 | Everybody looks. Somebody buys.
-gown_of_woven_dreams | Gown of Woven Dreams | weaving | chest | legendary | xp 2, double 9 | You wake up, and there is more cloth than you remember weaving.
-silver_thread_skirt | Silver Thread Skirt | weaving | legs | crafted | xp 2, speed 1 | It swings to the rhythm of the loom.
-woolen_leggings | Woolen Leggings | weaving | legs | found | gold 4 | Itchy, but the shepherds love them.
-ribboned_trousers | Ribboned Trousers | weaving | legs | rare | xp 2, double 5 | One ribbon too many on each side. Good.
-leggings_of_twilight_silk | Leggings of Twilight Silk | weaving | legs | legendary | xp 2, save 3 | Woven in the hour when nothing has a shadow.
-silver_thread_slippers | Silver Thread Slippers | weaving | boots | crafted | speed 2, xp 1 | They know the pedals by heart.
-felt_slippers | Felt Slippers | weaving | boots | found | speed 2, double 2 | You slide from spool to spool.
-dancing_silk_shoes | Dancing Silk Shoes | weaving | boots | rare | speed 5, pet 20 | Nobody can sit still in these, not even the cat.
-steps_of_the_moon_spider | Steps of the Moon Spider | weaving | boots | legendary | speed 6, double 4 | Eight soft steps, and only two of them are yours.
-silver_thread_shuttle | Silver Thread Shuttle | weaving | tool | crafted | xp 4, speed 3 | Back and forth, and never a knot.
-bone_knitting_needles | Bone Knitting Needles | weaving | tool | found | double 4 | Click, click, two socks.
-ivory_spindle | Ivory Spindle | weaving | tool | rare | save 4, speed 2 | It spins so evenly that no fibre is left behind.
-spindle_of_fate | Spindle of Fate | weaving | tool | legendary | xp 3, speed 4, again 2 | Do not prick your finger. You have things to do.
-silver_thread_thimble | Silver Thread Thimble | weaving | accessory | crafted | xp 3, yield 2 | Small, shiny, saved many fingers.
-pincushion_bracelet | Pincushion Bracelet | weaving | accessory | found | insight 4 | You learn where the pins are. Quickly.
-silkworm_box | Silkworm Box | weaving | accessory | rare | xp 2, save 4, finds 25 | They work at night, and they sing if you listen closely.
-thread_of_destiny | Thread of Destiny | weaving | accessory | legendary | save 3, gold 10, finds 50 | Pull it, and something far away moves closer.
+knitted_wool_cap | Knitted Wool Cap | weaving | helmet | found | xp 2, speed 1, meals 20 | Your grandmother is happy now.
+feathered_beret | Feathered Beret | weaving | helmet | rare | xp 2, speed 1, insight 4 | Tilt it, and every pattern makes sense.
+veil_of_the_moon_spider | Veil of the Moon Spider | weaving | helmet | legendary | xp 2, speed 1, again 4 | Look through it and you see the next thread before you need it.
+silver_thread_blouse | Silver Thread Blouse | weaving | chest | crafted | xp 3, speed 1 | Straight seams and small buttons.
+colorful_patch_cardigan | Colorful Patch Cardigan | weaving | chest | found | xp 2, speed 1, save 2 | Every scrap found a home in it.
+peacock_silk_vest | Peacock Silk Vest | weaving | chest | rare | xp 2, speed 1, gold 10 | Everybody looks. Somebody buys.
+gown_of_woven_dreams | Gown of Woven Dreams | weaving | chest | legendary | xp 2, speed 1, double 9 | You wake up, and there is more cloth than you remember weaving.
+silver_thread_skirt | Silver Thread Skirt | weaving | legs | crafted | xp 2, speed 1, yield 1 | It swings to the rhythm of the loom.
+woolen_leggings | Woolen Leggings | weaving | legs | found | xp 2, speed 1, gold 4 | Itchy, but the shepherds love them.
+ribboned_trousers | Ribboned Trousers | weaving | legs | rare | xp 2, speed 1, double 5 | One ribbon too many on each side. Good.
+leggings_of_twilight_silk | Leggings of Twilight Silk | weaving | legs | legendary | xp 2, speed 1, double 9 | Woven in the hour when nothing has a shadow.
+silver_thread_slippers | Silver Thread Slippers | weaving | boots | crafted | xp 2, speed 2, yield 1 | They know the pedals by heart.
+felt_slippers | Felt Slippers | weaving | boots | found | xp 2, speed 2, double 2 | You slide from spool to spool.
+dancing_silk_shoes | Dancing Silk Shoes | weaving | boots | rare | xp 2, speed 2, pet 20 | Nobody can sit still in these, not even the cat.
+steps_of_the_moon_spider | Steps of the Moon Spider | weaving | boots | legendary | xp 2, speed 3, double 4 | Eight soft steps, and only two of them are yours.
+silver_thread_shuttle | Silver Thread Shuttle | weaving | tool | crafted | xp 5, speed 3 | Back and forth, and never a knot.
+bone_knitting_needles | Bone Knitting Needles | weaving | tool | found | xp 4, speed 3, double 4 | Click, click, two socks.
+ivory_spindle | Ivory Spindle | weaving | tool | rare | xp 4, speed 3, save 3 | It spins so evenly that no fibre is left behind.
+spindle_of_fate | Spindle of Fate | weaving | tool | legendary | xp 4, speed 3, again 3 | Do not prick your finger. You have things to do.
+silver_thread_thimble | Silver Thread Thimble | weaving | accessory | crafted | xp 3, speed 1, yield 4 | Small, shiny, saved many fingers.
+pincushion_bracelet | Pincushion Bracelet | weaving | accessory | found | xp 3, speed 1, yield 3, insight 2 | You learn where the pins are. Quickly.
+silkworm_box | Silkworm Box | weaving | accessory | rare | xp 3, speed 1, yield 3, save 3, finds 25 | They work at night, and they sing if you listen closely.
+thread_of_destiny | Thread of Destiny | weaving | accessory | legendary | xp 3, speed 1, yield 3, save 4, gold 10, finds 50 | Pull it, and something far away moves closer.
 # For fighting: id | name | combat | slot | rarity | effects | description | level | power | defence
 copper_coin_ring | Copper Coin Ring | combat | ring | found | enemygold 6 | Rub it, and the next purse is a little heavier. | 20 | 0 | 0
 wolf_tooth_ring | Wolf Tooth Ring | combat | ring | found | damage 2 | It still bites. | 20 | 0 | 0

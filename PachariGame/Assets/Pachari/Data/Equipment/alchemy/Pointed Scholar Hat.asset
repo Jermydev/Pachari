@@ -20,8 +20,8 @@ MonoBehaviour:
   icon: {fileID: 2800000, guid: 9e287d5d5afd0e5458affe69370c8a3f, type: 3}
   equipmentSkillId: alchemy
   equipmentSlot: 0
-  skillXpBonusPercent: 0
-  actionSpeedBonusPercent: 0
+  skillXpBonusPercent: 2
+  actionSpeedBonusPercent: 1
   yieldBonusPercent: 0
   requiredSkillLevel: 1
   toolTier: 0
@@ -44,6 +44,6 @@ MonoBehaviour:
   gearSetId: 
   gearPerks:
   - perk: 18
-    amount: 4
+    amount: 2
   chestLoot: []
   chestRolls: 1
