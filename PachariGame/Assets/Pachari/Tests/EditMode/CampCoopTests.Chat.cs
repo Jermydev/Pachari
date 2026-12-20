@@ -119,7 +119,11 @@ namespace Pachari.Tests
             net.Deliver();
             Assert.AreEqual(new[] { (2ul, "cheer") }, host.Reactions.ToArray());
             Assert.AreEqual(new[] { (2ul, "cheer") }, a.Reactions.ToArray());
-            foreach (var r in CampChat.Reactions) Assert.IsNotEmpty(CampChat.LabelOf(r.id));
+            foreach (var r in CampChat.Reactions)
+            {
+                Assert.IsNotEmpty(CampChat.LabelOf(r.id));
+                Assert.IsNotNull(UnityEngine.Resources.Load<UnityEngine.Texture2D>("Pachari/Reactions/" + r.id), r.id);
+            }
         }
 
         [Test]

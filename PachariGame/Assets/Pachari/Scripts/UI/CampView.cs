@@ -37,6 +37,7 @@ namespace Pachari.UI
             public Label TogetherText;
             public Label Empty;
             public Label Bubble;
+            public Image BubblePicture;
             public IVisualElementScheduledItem BubbleHide;
             public ulong Id;
             public bool Occupied;
@@ -153,6 +154,9 @@ namespace Pachari.UI
                 seat.Bubble.AddToClassList("camp-bubble");
                 seat.Bubble.pickingMode = PickingMode.Ignore;
                 seat.Bubble.enableRichText = false;
+                seat.BubblePicture = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                seat.BubblePicture.AddToClassList("camp-bubble__picture");
+                seat.Bubble.Add(seat.BubblePicture);
                 seat.Bubble.style.display = DisplayStyle.None;
                 MainScreenController.MakeFriendLink(seat.Figure, () => MemberClicked?.Invoke(seat.Id));
                 MainScreenController.MakeFriendLink(seat.Tag, () => MemberClicked?.Invoke(seat.Id));
@@ -187,12 +191,15 @@ namespace Pachari.UI
             SetMembers(Array.Empty<CampMember>());
         }
 
-        /// <summary>Shows a short reaction above a seat for a few seconds (TEMP: words, until there is art for it).</summary>
-        public void ShowReaction(int seatIndex, string text)
+        /// <summary>Shows a short reaction above a seat for a few seconds: its picture, or the words if there is none.</summary>
+        public void ShowReaction(int seatIndex, string text, Texture2D picture = null)
         {
             if (seatIndex < 0 || seatIndex >= seats.Length || seats[seatIndex] == null || string.IsNullOrEmpty(text)) return;
             var seat = seats[seatIndex];
-            seat.Bubble.text = text;
+            seat.Bubble.text = picture != null ? "" : text;
+            seat.Bubble.EnableInClassList("camp-bubble--picture", picture != null);
+            seat.BubblePicture.image = picture;
+            seat.BubblePicture.style.display = picture != null ? DisplayStyle.Flex : DisplayStyle.None;
             seat.Bubble.style.display = DisplayStyle.Flex;
             seat.BubbleHide?.Pause();
             seat.BubbleHide = seat.Bubble.schedule.Execute(() => seat.Bubble.style.display = DisplayStyle.None);

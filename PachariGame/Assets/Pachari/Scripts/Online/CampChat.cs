@@ -15,7 +15,7 @@ namespace Pachari.Online
         public const float MinReactionSeconds = 0.6f;
         public const int HistoryLines = 40;
 
-        /// <summary>The reactions: id, the words shown above the player (TEMP: plain words, no art yet).</summary>
+        /// <summary>The reactions: id, the words on the button. Above the player stands the picture Resources/Pachari/Reactions/<id>.</summary>
         public static readonly (string id, string label)[] Reactions =
         {
             ("wave", "Hello!"), ("cheer", "Hooray!"), ("laugh", "Ha ha"), ("thanks", "Thanks"), ("sorry", "Sorry"), ("brb", "Back soon"),

@@ -68,3 +68,8 @@
 .content-toast.friend-moment { border-width: 2px; border-color: rgb(255, 208, 96); border-radius: 6px; -unity-background-image-tint-color: rgb(255, 206, 120); }
 .friend-moment .content-toast__title { color: rgb(255, 222, 130); font-size: 16px; }
 .friend-moment .content-toast__text { color: rgb(255, 240, 206); font-size: 15px; }
+
+/* ===== Reactions at the fire ===== */
+.camp-bubble.camp-bubble--picture { width: 96px; height: 96px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); translate: -50% -112%; }
+.camp-bubble__picture { width: 96px; height: 96px; }
+.camp-chat__reaction > .unity-button__image { width: 22px; height: 22px; margin: 0 5px 0 0; }
