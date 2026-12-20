@@ -241,6 +241,7 @@ namespace Pachari.UI
                     }
                     chip.Add(Words($"{bounty.RewardItemCount:N0} × {item.DisplayName}", "quest-reward-chip__name"));
                     RegisterItemTooltip(chip, item);
+                    MakeItemLink(chip, item);
                     strip.Add(chip);
                     body.Add(strip);
                 }

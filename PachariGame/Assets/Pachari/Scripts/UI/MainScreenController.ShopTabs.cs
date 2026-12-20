@@ -151,6 +151,7 @@ namespace Pachari.UI
             body.Add(Words(offer.Detail, "shop-card__detail"));
             top.Add(body);
             card.Add(top);
+            MakeItemLink(top, offer.Item);
 
             char state = OfferState(offer);
             var button = new Button(() => BuyShopOffer(offer));

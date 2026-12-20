@@ -174,6 +174,7 @@ namespace Pachari.UI
             }
             if (equipmentTooltipAnchor == anchor && equipmentTooltip.style.display == DisplayStyle.Flex) return;
             equipmentTooltipAnchor = anchor;
+            tooltipItem = item;
             equipmentTooltip.EnableInClassList("equipment-tooltip--large", anchor.ClassListContains(CursorTooltipAnchor));
             equipmentTooltipIcon.image = ItemImage(item);
             equipmentTooltipName.text = item.DisplayName;

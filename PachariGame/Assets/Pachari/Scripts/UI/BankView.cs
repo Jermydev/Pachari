@@ -21,7 +21,7 @@ namespace Pachari.UI
         private readonly Label slotsLabel, valueLabel, itemName, itemInfo;
         private readonly Image itemIcon;
         private readonly VisualElement itemPanel;
-        private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton, pinButton;
+        private readonly Button useFoodButton, openChestButton, sellTypedButton, lockButton, autoSellButton, pinButton, infoButton;
         private readonly Button raidGearButton;
         private readonly RaidGearList raidGear;
         private bool raidGearOpen;
@@ -110,6 +110,7 @@ namespace Pachari.UI
             raidGear = new RaidGearList(Refresh) { ItemHovered = (item, over) => itemHovered?.Invoke(item, over), ItemHoverEnded = () => itemHoverEnded?.Invoke() };
             raidGear.AddToClassList("bank__raid-gear");
             itemPanel.Insert(itemPanel.IndexOf(raidGearButton.parent) + 1, raidGear);
+            infoButton = MarkButton(root, "Where from, what for", "Where this item comes from and what it is used for, with the way there.", () => { if (selectedItemId != null) ShowInfo?.Invoke(selectedItemId); });
             lockButton = MarkButton(root, "Lock", "A locked item is never used up without asking: it cannot be sold, traded, given away, eaten, or used for recipes and upgrades.", ToggleLock);
             autoSellButton = MarkButton(root, "Sell automatically", "Whenever more of this arrives, it turns into gold at once.", ToggleAutoSell);
             pinButton = MarkButton(root, "Pin goal", "Show a goal for this item under Goals in the top bar.", () => { if (selectedItemId != null) TogglePin?.Invoke(selectedItemId, inventory?.Count(selectedItemId) ?? 0); Refresh(); });
@@ -148,6 +149,8 @@ namespace Pachari.UI
         public Func<long, long, long> SellValue;
         /// <summary>The player's raids, which turn shards into gear.</summary>
         public Func<Raids> RaidsOf;
+        /// <summary>Opens the window that says where an item comes from and what it is for.</summary>
+        public Action<string> ShowInfo;
         /// <summary>Pins an item goal (item id, amount held now) or takes it off, and says whether the item is pinned.</summary>
         public Action<string, long> TogglePin;
         public Func<string, bool> IsPinned;
@@ -470,7 +473,7 @@ namespace Pachari.UI
                 SetIcon(itemIcon, null);
                 if (useFoodButton != null) useFoodButton.style.display = DisplayStyle.None;
                 sellPanel.style.display = DisplayStyle.None;
-                lockButton.style.display = autoSellButton.style.display = DisplayStyle.None;
+                infoButton.style.display = lockButton.style.display = autoSellButton.style.display = DisplayStyle.None;
                 sellArmedFor = null;
                 itemName.text = inventory.UsedSlots == 0 ? "Your bank is empty" : "Select an item";
                 itemInfo.text = lastChestFinds ?? (inventory.UsedSlots == 0
@@ -650,6 +653,7 @@ namespace Pachari.UI
         private void RefreshMarkButtons(ItemDefinition item, bool locked)
         {
             bool markable = item != null;
+            infoButton.style.display = DisplayStyle.Flex;
             lockButton.style.display = autoSellButton.style.display = markable ? DisplayStyle.Flex : DisplayStyle.None;
             lockButton.text = locked ? "Unlock" : "Lock";
             pinButton.style.display = markable && TogglePin != null ? DisplayStyle.Flex : DisplayStyle.None;

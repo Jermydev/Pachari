@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
+using Pachari.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -158,6 +159,7 @@ namespace Pachari.UI
                 row.Amount.text = $"{given:N0} / {need.Count:N0}";
                 row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)given / need.Count));
                 row.Root.EnableInClassList("town-need--done", left == 0);
+                row.Name.userData = need.IsGold ? null : database.FindItem(need.ItemId);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
                 Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : "You have none to give yet.");
@@ -195,6 +197,8 @@ namespace Pachari.UI
             row.Root.AddToClassList("town-need");
             row.Name.AddToClassList("town-need__name");
             row.Amount.AddToClassList("town-need__amount");
+            row.Name.AddToClassList("item-link");
+            foreach (var about in new[] { row.Name, row.Source }) about.RegisterCallback<ClickEvent>(_ => { if (row.Name.userData is ItemDefinition item) ShowItemInfo(item); });
             row.Give.AddToClassList("button");
             row.Give.AddToClassList("town-need__give");
             row.Fill.AddToClassList("town-need__fill");

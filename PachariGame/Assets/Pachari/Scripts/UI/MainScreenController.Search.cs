@@ -160,8 +160,7 @@ namespace Pachari.UI
                     Select(database.Get(entry.Id));
                     break;
                 case SearchGroup.Items:
-                    ShowTown();
-                    readInLibrary?.Invoke(database.FindItem(entry.Id));
+                    ShowItemInfo(database.FindItem(entry.Id));
                     break;
                 case SearchGroup.Recipes:
                     OpenRecipe(entry);
@@ -209,7 +208,7 @@ namespace Pachari.UI
             if (action != null && IsCraftingSkill(skill)) selectedCraftingRecipeIds[skill.Id] = action.Id;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
             Select(skill);
-            PointOut(skillDetail, entry.Name);
+            PointOut(skillDetail, entry.Name, action?.Item?.DisplayName); // most cards carry the name of what they give
         }
 
         private void OpenShopAt(SearchEntry entry)
@@ -223,11 +222,11 @@ namespace Pachari.UI
         }
 
         /// <summary>Scrolls to the thing with this name on the page that just opened and lights it up for a moment.</summary>
-        private static void PointOut(VisualElement page, string name)
+        private static void PointOut(VisualElement page, string name, string orName = null)
         {
             page?.schedule.Execute(() =>
             {
-                var label = page.Query<Label>().Where(l => l.text == name && l.resolvedStyle.display != DisplayStyle.None && l.worldBound.width > 0).ToList()
+                var label = page.Query<Label>().Where(l => (l.text == name || orName != null && l.text == orName) && l.resolvedStyle.display != DisplayStyle.None && l.worldBound.width > 0).ToList()
                     .FirstOrDefault(l => l.GetFirstAncestorOfType<ScrollView>() != null);
                 if (label == null) return;
                 // Climb from the name to its card: the first thing that has others of its kind beside it.
@@ -247,6 +246,7 @@ namespace Pachari.UI
             CloseSearch();
             CloseMusic();
             CloseHelp();
+            CloseItemInfo();
             CloseGearSets();
             CloseShortcuts();
             CloseRecords();

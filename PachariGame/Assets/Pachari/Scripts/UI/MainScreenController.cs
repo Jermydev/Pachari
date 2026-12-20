@@ -374,6 +374,7 @@ namespace Pachari.UI
             SetUpNotifications(root);
             SetUpBankSpace(root);
             bank = new BankView(root.Q("bank-view")) { Visible = false, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
             catalog = new ItemCatalogView(root.Q("catalog-view")) { Visible = false };
@@ -396,6 +397,7 @@ namespace Pachari.UI
                 wiredRoot = root;
                 combatPanel = new CombatPanel(root);
                 combatPanel.ItemHovered += ShowEquipmentTooltip;
+                combatPanel.ItemClicked += item => ShowItemInfo(item);
                 combatPanel.ItemHoverEnded += HideEquipmentTooltip;
                 root.Q<Button>("profiles-button").clicked += LeaveProfile;
                 if (soundButton != null) soundButton.clicked += () => SetSoundPanelOpen(!IsSoundPanelOpen);
@@ -444,6 +446,7 @@ namespace Pachari.UI
                 SetupMusic(root);
                 SetupHeader(root);
                 SetupPages(root);
+                SetupItemInfo(root);
                 SetupHelp(root);
                 SetupSaveProblem(root);
                 SetUpPhoneLayout(root);
@@ -479,6 +482,7 @@ namespace Pachari.UI
             StopShortcuts();
             StopMusicWindow();
             CloseHelp();
+            CloseItemInfo();
             MusicPlayer.MutedChanged -= OnMusicMutedChanged;
             SoundEffects.MutedChanged -= OnSfxMutedChanged;
             if (game == null) return;

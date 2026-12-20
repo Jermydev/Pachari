@@ -103,7 +103,7 @@ namespace Pachari.UI
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
             || currentSession.Guide.Current != null && PagesWithTips.Contains(page)
             || page != "trade" && IsShortcutBlocked()
-            || IsSearchOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
+            || IsSearchOpen || IsItemInfoOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsPartyCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;
 
         private void CloseHelp()

@@ -104,6 +104,7 @@ namespace Pachari.UI
         // "Both hands" for a staff or a bow. An archer's ammo is at the bottom right.
         private const int OffHandCell = 8, AmmoCell = 14;
         public event System.Action<ItemDefinition, VisualElement> ItemHovered;
+        public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
 
         private sealed class EnemyCardEntry
@@ -605,6 +606,8 @@ namespace Pachari.UI
             chip.Add(text);
             chip.RegisterCallback<PointerEnterEvent>(_ => ItemHovered?.Invoke(drop.Item, chip), TrickleDown.TrickleDown);
             chip.RegisterCallback<PointerLeaveEvent>(_ => ItemHoverEnded?.Invoke());
+            chip.AddToClassList("item-link");
+            chip.RegisterCallback<ClickEvent>(_ => ItemClicked?.Invoke(drop.Item));
             return chip;
         }
 

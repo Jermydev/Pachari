@@ -85,7 +85,7 @@ namespace Pachari.Game
             new HelpPage("camp", "Your camp",
                 new HelpCard("Play with friends", "Press Host camp, then Invite friends. Up to 4 players sit at one fire.", "nav:camp"),
                 new HelpCard("Better together", "While you work you also learn a little of what your friends train. If you train the same skill, both of you are faster.", "skill:woodcutting", "skill:mining"),
-                new HelpCard("Today's tasks", "Three tasks a day for the whole camp. Finish one together and everybody gets a bonus. Farming and fighting do not count.", "nav:quests"),
+                new HelpCard("Today's tasks", "Three tasks a day for the whole camp: finish one together and everybody gets a bonus. Farming and fighting do not count.", "nav:quests"),
                 new HelpCard("Trade and raid", "Click a friend to trade. With 2 players or more, the Party button opens dungeons and raids.", "nav:party")),
             new HelpPage("town", "The town",
                 new HelpCard("Build it up", "Click a building, then give gold and materials. Every level has a bonus that stays.", "nav:town"),

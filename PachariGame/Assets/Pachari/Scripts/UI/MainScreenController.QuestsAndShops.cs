@@ -230,6 +230,7 @@ namespace Pachari.UI
                         itemName.AddToClassList("quest-reward-chip__name");
                         rewardChip.Add(itemName);
                         RegisterItemTooltip(rewardChip, reward.item);
+                        MakeItemLink(rewardChip, reward.item);
                         rewardStrip.Add(rewardChip);
                     }
                     body.Add(rewardStrip);

@@ -424,6 +424,7 @@ namespace Pachari.UI
             row.Add(icon);
             row.Add(details);
             RegisterItemTooltip(row, item);
+            MakeItemLink(row, item);
             container.Add(row);
         }
 
