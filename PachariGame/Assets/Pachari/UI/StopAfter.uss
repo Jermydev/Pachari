@@ -1,0 +1,35 @@
+/* StopAfter.uss: "Stop after" an amount or at a level (MainScreenController.StopAfter). The wood and gold come from WoodTheme.uss. */
+.button.stop-after { flex-shrink: 0; width: 148px; height: 50px; margin: 0 6px 0 10px; padding: 2px 8px; align-items: center; justify-content: center; }
+.stop-after__caption { margin: 0; padding: 0; font-size: 13px; color: rgb(212, 190, 150); -unity-text-align: middle-center; }
+.stop-after__state { margin: 0; padding: 0; font-size: 16px; color: rgb(236, 224, 200); -unity-text-align: middle-center; }
+.stop-after--on .stop-after__state { color: rgb(255, 222, 130); -unity-font-style: bold; }
+.button.crafting-stop-after { height: 34px; margin: 8px 0 0 0; font-size: 16px; }
+.resource-change-bar .now-bar__go { margin-left: 8px; }
+
+.records-panel.stop-panel { width: 620px; height: auto; max-height: 94%; padding: 22px 26px; }
+.stop-panel__about { margin: 8px 0 0 0; padding: 0; font-size: 18px; color: rgb(240, 228, 202); white-space: normal; }
+.stop-panel__now { margin: 4px 0 0 0; padding: 0; font-size: 17px; color: rgb(250, 212, 124); white-space: normal; }
+.stop-panel__section { margin: 16px 0 4px 0; padding: 0; font-size: 19px; color: rgb(250, 204, 112); white-space: normal; }
+.stop-panel__note { margin: 0 0 4px 0; padding: 0; font-size: 16px; color: rgb(220, 206, 178); white-space: normal; }
+.stop-panel__row { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.button.stop-panel__choice { width: 84px; height: 42px; margin: 4px 8px 4px 0; font-size: 18px; }
+.button.stop-panel__choice--on { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); -unity-font-style: bold; }
+.stop-panel__typed { flex-direction: row; align-items: center; margin: 4px 0; }
+.stop-panel__field { width: 150px; height: 42px; margin: 0 6px 0 4px; }
+.stop-panel__field > .unity-base-text-field__input { background-color: rgb(24, 12, 7); border-width: 1px; border-color: rgb(140, 98, 52); border-radius: 3px; color: rgb(250, 236, 206); font-size: 18px; padding: 4px 8px; }
+.stop-panel__field--wrong > .unity-base-text-field__input { border-color: rgb(232, 96, 70); border-width: 2px; }
+.button.stop-panel__set { width: 70px; height: 42px; margin: 0; font-size: 17px; }
+.button.stop-panel__off { height: 40px; margin: 18px 0 0 0; font-size: 17px; }
+
+/* The card that says the goal is reached: above the bottom bar, until it is closed or new work starts. */
+.goal-done {
+    position: absolute; left: 50%; margin-left: -60px; bottom: 96px; width: 420px; padding: 16px 18px;
+    background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled;
+}
+.goal-done--fight { bottom: 156px; }
+.goal-done__title { margin: 0 0 2px 0; padding: 0; font-size: 20px; color: rgb(250, 204, 112); }
+.game-fonts .goal-done__title { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); }
+.goal-done__text { margin: 0; padding: 0; font-size: 17px; color: rgb(244, 232, 206); white-space: normal; }
+.goal-done__next { margin: 4px 0 0 0; padding: 0; font-size: 16px; color: rgb(214, 226, 176); white-space: normal; }
+.goal-done__buttons { flex-direction: row; margin-top: 10px; }
+.button.goal-done__button { flex-grow: 1; height: 36px; margin: 0 6px 0 0; padding: 2px 6px; font-size: 16px; }

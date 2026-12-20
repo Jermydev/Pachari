@@ -248,6 +248,7 @@ namespace Pachari.UI
             CloseMusic();
             CloseHelp();
             CloseItemInfo();
+            CloseStopAfter();
             if (bonusModal != null) SetDisplay(bonusModal, false);
             CloseGearSets();
             CloseShortcuts();

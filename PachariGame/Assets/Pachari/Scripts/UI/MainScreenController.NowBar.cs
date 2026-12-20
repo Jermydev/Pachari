@@ -40,6 +40,7 @@ namespace Pachari.UI
             nowNextLook = Time.unscaledTime + NowLookSeconds;
             TellSwitch();
             RefreshNowBar();
+            RefreshStopAfter();
         }
 
         private void RefreshNowBar()
@@ -95,6 +96,7 @@ namespace Pachari.UI
             if (work == nowWork) return;
             string before = nowWork;
             nowWork = work;
+            if (work.Length > 0) CloseGoalDone();
             if (work.Length == 0 || before.Length == 0) { if (work.Length > 0) nowWhy = ""; return; }
             nowWhy = "";
             if (Enumerable.Range(1, OneThingNotices).FirstOrDefault(n => !HelpSeen.Has("one-thing-" + n)) is not (> 0 and var time)) return;

@@ -126,6 +126,8 @@ namespace Pachari.UI
         {
             bool full = report.StopReason == OfflineStopReason.BankFull || report.Fight?.Stop == CombatAwayStop.BankFull;
             if (full) return ("Make room in the bank", ShowBank);
+            if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
+                return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
             if (report.Fight != null) return (report.Fight.Stop == CombatAwayStop.StillFighting ? "Watch the fight" : "Fight on", ShowFightingPage);
             if (report.Action != null)
             {

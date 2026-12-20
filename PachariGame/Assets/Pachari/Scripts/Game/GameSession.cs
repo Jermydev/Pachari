@@ -106,6 +106,7 @@ namespace Pachari.Game
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
             WireGear();
+            WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
@@ -263,6 +264,7 @@ namespace Pachari.Game
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
+            session.RestoreComfort(data);
             return session;
         }
 
@@ -798,6 +800,7 @@ namespace Pachari.Game
             Tower.Save(data);
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
+            SaveComfort(data);
             return data;
         }
     }

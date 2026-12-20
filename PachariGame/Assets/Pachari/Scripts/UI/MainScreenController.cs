@@ -356,6 +356,7 @@ namespace Pachari.UI
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
             SetupNowBar();
+            SetupStopAfter();
             BuildEquipmentTooltip(root);
             SetupFeel(root);
             skillDetail = root.Q("skill-detail");
@@ -745,6 +746,7 @@ namespace Pachari.UI
             equipment.Changed += OnEquipmentChanged;
             farming.Changed += OnFarmingChanged;
             BindCues(session);
+            BindStopAfter(session);
             runner.CurrentChanged += OnCurrentActionChanged;
             runner.Completed += OnActionCompleted;
             runner.ResourcesChanged += OnActionResourcesChanged;
@@ -808,6 +810,7 @@ namespace Pachari.UI
             if (inventory != null) inventory.Changed -= OnInventoryChanged;
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
             UnbindCues();
+            UnbindStopAfter();
             if (equipment != null) equipment.Changed -= OnEquipmentChanged;
             if (farming != null) farming.Changed -= OnFarmingChanged;
             if (runner != null)
@@ -1846,6 +1849,7 @@ namespace Pachari.UI
         private void OnCurrentActionChanged(SkillAction action)
         {
             shownProgress = -1f;
+            if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)
                 row.Root.EnableInClassList("skill-row--active", action != null && action.Skill.Id == id);
             RefreshCards();

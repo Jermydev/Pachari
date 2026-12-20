@@ -7,6 +7,7 @@
     <Style src="project://database/Assets/Pachari/UI/WoodTheme.uss" />
     <Style src="project://database/Assets/Pachari/UI/Comfort.uss" />
     <Style src="project://database/Assets/Pachari/UI/Clear.uss" />
+    <Style src="project://database/Assets/Pachari/UI/StopAfter.uss?fileID=7433441132597879392&amp;guid=0e9ca93e069fdf648b9a87c6ac73b568&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.PhoneFonts.uss" />
     <Style src="project://database/Assets/Pachari/UI/MainScreen.Phone.uss" />
     <ui:VisualElement name="root" class="root">

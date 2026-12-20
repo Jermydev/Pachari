@@ -164,6 +164,7 @@ namespace Pachari.UI
                 case "bankspace": OpenShopAt(new SearchEntry { Extra = "bankspace" }); break;
                 case "bounties": OpenBoardTab(BoardTab.Bounties); break;
                 case "goals": SetGoalsOpen(true); RefreshWhatNext(); break;
+                case "stopafter": if (RunningWork() is { } work) ShowStopAfter(work); else ShowNotice("Start some work first. Then press Stop after in the bar at the bottom.", listed: false); break;
                 case "news": SetNotificationsOpen(true); break;
                 case "music": ShowMusic(); break;
                 case "bonuses": if (selected == null) Select(database.Get("woodcutting")); ShowBonuses(); break;
