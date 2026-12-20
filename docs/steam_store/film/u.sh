@@ -1,0 +1,17 @@
+#!/bin/bash
+# u.sh <n> start|stop|refresh|test [filter]|eval <file.cs>|pt <player> "cmds"|ui "cmds" [shot]|playmode start|stop|errors
+S=${PACHARI_WORK:-$HOME/pachari_work}; n=$1; op=$2; shift 2; [[ "$n" =~ ^[1-7]$ ]] || { echo "copy number 1-7"; exit 1; }
+G=$S/w$n/PachariGame; W="$(cygpath -w $G)"; C=$S/cmd$n; mkdir -p $C $S/shots$n
+U() { unity command --project-path "$W" "$@" 2>&1 | grep -v claude-code-hint; }
+ready() { for i in $(seq 1 150); do s=$(U editor status); [ "$(echo "$s" | grep -cE 'status: (ready|playing)|compiling: false')" = 2 ] && return 0; sleep 3; done; echo "Unity not ready"; return 1; }
+case $op in
+ start) powershell.exe -NoProfile -Command "\$p=Start-Process 'C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe' -ArgumentList '-batchmode','-projectPath','$W','-logFile','$(cygpath -w $S)\\w${n}_unity.log' -PassThru -WindowStyle Hidden; \$p.PriorityClass='BelowNormal'; \$p.Id" | tr -d '\r' > $C/pid; sleep 15; ready; U script eval "UnityEditor.EditorUserSettings.standbyImportWorkerCount=0; return 1;" >/dev/null; U editor set_auto_tick --enabled true | head -1; U script eval "UnityEditor.EditorUtility.audioMasterMute=true; UnityEngine.Application.runInBackground=true; return 1;" | head -1; echo "started $(cat $C/pid)";;
+ stop) powershell.exe -NoProfile -Command "\$p=Get-CimInstance Win32_Process -Filter 'ProcessId=$(cat $C/pid)'; if(\$p.CommandLine -like '*scratchpad\w$n\*'){Stop-Process -Id $(cat $C/pid) -Force; 'stopped'}";;
+ refresh) U editor status | grep -q 'playMode: playing' && { U editor.playmode stop >/dev/null; sleep 4; }; U script eval "UnityEditor.AssetDatabase.Refresh(); return 1;" >/dev/null; sleep 3; U script recompile >/dev/null; sleep 2; for i in $(seq 1 80); do r=$(U script recompile_status); echo "$r" | grep -qE 'status: (completed|up_to_date|failed)|failed: true' && break; sleep 3; done; ready; echo "$r" | head -25;;
+ test) f=$C/test.txt; if [ -n "$1" ]; then U test run --mode editor --filter "$1" > $f; else U test run --mode editor > $f; fi; echo "passed $(grep -c ' Passed ' $f) failed $(grep -c ' Failed ' $f)"; grep ' Failed ' $f | head -30; [ "$(grep -c ' Passed ' $f)" = 0 ] && head -30 $f;;
+ eval) U script eval --file "$(cygpath -w "$1")" --timeout 300;;
+ pt) f=$C/pt_$$; printf '%s' "$2" > $f.txt; echo "return PT.RunFile(\"$1\", @\"$(cygpath -m $f.txt)\");" > $f.cs; U script eval --file "$(cygpath -w $f.cs)" --timeout 300; rm -f $f.txt $f.cs;;
+ ui) f=$C/ui_$$; printf '%s' "$1" > $f.txt; echo "return await PTUI.Run(@\"$(cygpath -m $f.txt)\");" > $f.cs; [ -n "$1" ] && U script eval --file "$(cygpath -w $f.cs)" --timeout 300; [ -n "$2" ] && { sed "s#__P__#$(cygpath -m $S/shots$n/$2.png)#" $S/pt_tools/ptshot.cs.tpl > $f.cs; U script eval --file "$(cygpath -w $f.cs)" --timeout 60; }; rm -f $f.txt $f.cs;;
+ playmode) if [ "$1" = start ]; then U script eval "UnityEditor.SceneManagement.EditorSceneManager.OpenScene(\"Assets/Scenes/MainScreen.unity\"); UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920,1080,\"pt\"); return 1;" >/dev/null; U editor.playmode start >/dev/null; sleep 9; U script eval "UnityEngine.Application.runInBackground=true; UnityEditor.EditorUtility.audioMasterMute=true; return UnityEngine.Application.persistentDataPath;"; else U editor.playmode stop; sleep 3; git -C $S/w$n checkout -q -- PachariGame/ProjectSettings/QualitySettings.asset; fi;;
+ errors) U console status | tail -1; U console get --level error | head -40;;
+esac

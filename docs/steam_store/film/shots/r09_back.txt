@@ -1,0 +1,17 @@
+#stage
+hero 1 Soot melee 72 412350 mining=52 woodcutting=34 fishing=47 cooking=43 smithing=61 defence=74 town=3
+wait 5
+start mining.bloodstone
+start mining.sapphire_vein
+start mining.obsidian
+wait 1
+sleep 9
+wait 2
+rec r09_back 9
+0 cam 960 540 1
+0.6 click Play
+0.9 cam 960 540 1.75 6 smooth
+end
+pic w_back
+words
+tree welcome-modal 4

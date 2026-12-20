@@ -1,0 +1,21 @@
+#stage
+hide .combat-scene__message
+click Melee
+dungeon clockwork_cellar melee
+wave last
+wait 2
+cam 1318 600 3.3
+rec r02_loom 5
+0 cam 1296 600 3.05 4.5 out
+end
+cam 1106 560 1.2
+charge 0 0
+rec r02_fight 14
+0 cam 1112 609 1.87 3 smooth
+0 move 0
+1.2 charge 1 0
+4 charge 0 1
+6.5 move 2
+9 charge 1 1
+end
+unhide .combat-scene__message

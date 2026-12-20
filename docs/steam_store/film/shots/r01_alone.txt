@@ -1,0 +1,14 @@
+#stage
+click Camp
+wait 1
+hide camp-panels
+hide .camp-empty
+hide .camp-tag
+wait 1
+cam 1030 560 2.5
+rec r01_alone 8
+0 cam 1040 540 1.65 7 smooth
+end
+unhide camp-panels
+unhide .camp-empty
+unhide .camp-tag

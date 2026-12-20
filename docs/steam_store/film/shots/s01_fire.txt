@@ -1,0 +1,22 @@
+#stage
+mates join host Ember:ranged:58:fishing Bramble:magic:71:mining Thimble:melee:44:smithing:+sky
+start woodcutting.birch_logs
+click Camp
+wait 2
+click camp-goals-fold
+click camp-talk-fold
+click camp-host-fold
+hide camp-party
+hide camp-requests
+hide camp-panels
+wait 1
+cam 1106 540 1.28
+rec s01_fire 8
+0 cam 1106 560 1.75 7 smooth
+end
+rec s12_fire 9
+0 cam 1106 540 1.28 8.5 smooth
+end
+unhide camp-party
+unhide camp-requests
+unhide camp-panels

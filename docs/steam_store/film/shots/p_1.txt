@@ -1,0 +1,51 @@
+# the pictures of the store: camp, town, fishing, smithing, bank, equipment
+quiet
+size 3840 2160
+mates leave
+hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4
+wait 6
+unhide camp-panels
+give cloak_of_the_night_king 1
+wear melee accessory cloak_of_the_night_king
+start mining.obsidian
+mates join host Ember:ranged:64:woodcutting Bramble:magic:58:alchemy Thimble:melee:49:smithing:+sky
+mates tasks 140,60,8 90,35,5 110,20,6 45,50,3
+wait 1
+click Camp
+click camp-goals-fold
+wait 5
+cam 960 540 1
+pic p_camp
+click camp-goals-fold
+click Town
+wait 2
+click 1728,330
+wait 1
+pic p_town
+click Fishing
+click Glimmer Bait
+wait 1
+click No bait
+wait 1
+click Start fishing
+wait 15.5
+pic p_fishing
+start mining.obsidian
+wait 4
+click Smithing
+click Swords
+wait 1
+click Bloodstone Sword
+wait 1
+pic p_smith
+click Bank
+wait 1
+click Crystal Geode
+wait 1
+pic p_bank
+click Melee
+wait 1
+myhp 100
+click All bonuses
+wait 1
+pic p_gear
