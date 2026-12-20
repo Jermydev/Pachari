@@ -232,7 +232,8 @@ namespace Pachari.Audio
             {
                 // First visit starts at the top; the camp theme later carries on where it paused.
                 if (track.Started && !track.Restart) s.UnPause();
-                else { s.Play(); track.Started = true; }
+                // Other headphones, or none: Windows changed where the sound goes, and Unity stopped everything. A song goes on to the next one.
+                if (!track.Started || track.Restart || s.loop && !s.isPlaying) { s.Play(); track.Started = true; }
             }
 
             if (snap && target > 0f)
