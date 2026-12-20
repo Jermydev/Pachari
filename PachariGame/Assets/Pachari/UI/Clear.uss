@@ -88,6 +88,11 @@
 /* Gear slots in a fight: the second line is whole. */
 .combat-equipment-slots--compact .combat-equipment-slot, .combat-equipment-slots--compact .combat-equipment-spacer { height: 70px; }
 .combat-equipment-slots--compact .combat-equipment-slot__item { top: 46px; height: 18px; }
+/* Less room still (large text on a small screen): five rows always fit, as pictures only. */
+.combat-equipment-slots--small .combat-equipment-slot, .combat-equipment-slots--small .combat-equipment-spacer { height: 19%; }
+.combat-equipment-slots--small .combat-equipment-slot__icon { width: 44px; margin-left: -22px; top: 8%; height: 84%; }
+/* A narrow arena: the line starts beside the special attacks, not under them. */
+.combat-scene--narrow .combat-scene__pace { left: 134px; right: 8px; }
 .skill-mastery-modal__panel { height: auto; }
 
 /* The tower: few words, in a size that reads well, with air between the parts. */

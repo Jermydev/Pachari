@@ -781,6 +781,7 @@
 }
 .welcome__note {
     font-size: 15px;
+    white-space: normal;
     color: rgb(185, 168, 141);
     margin-top: 12px;
 }

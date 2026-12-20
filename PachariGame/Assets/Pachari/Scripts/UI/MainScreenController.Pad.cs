@@ -46,10 +46,14 @@ namespace Pachari.UI
             UnityEngine.Cursor.visible = true;
         }
 
-        /// <summary>On a Steam Deck the game starts with the controller in hand and larger text.</summary>
+        /// <summary>On a Steam Deck the game starts with the controller in hand and larger text. A small laptop screen gets the larger text too.</summary>
         private void OnPadPlatform()
         {
-            if (!PlatformServices.Current.IsHandheld) return;
+            if (!PlatformServices.Current.IsHandheld)
+            {
+                if (!Application.isMobilePlatform && GameSettings.IsSmallScreen(Display.main.systemHeight) && GameSettings.UseHandheldDefaults()) LoadSettingsValues();
+                return;
+            }
             if (GameSettings.UseHandheldDefaults()) LoadSettingsValues();
             pad.SetActive(true);
         }

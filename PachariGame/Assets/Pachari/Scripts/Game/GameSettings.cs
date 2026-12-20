@@ -209,6 +209,8 @@ namespace Pachari.Game
         }
 
         public const float HandheldUiScale = 1.2f;
+        /// <summary>A small laptop screen (1366x768, 1280x720): at 100% its letters would be 9 pixels high.</summary>
+        public static bool IsSmallScreen(int height) => height > 0 && height <= 800;
         /// <summary>The first start on a small handheld screen: larger text, unless the player has chosen a size. Only once, so going back to 100% stays. True if it changed something.</summary>
         public static bool UseHandheldDefaults()
         {
