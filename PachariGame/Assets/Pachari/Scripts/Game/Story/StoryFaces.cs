@@ -70,10 +70,10 @@ namespace Pachari.Game
         };
 
         /// <summary>How an act begins, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [5] = Wren, [9] = Bramble, [11] = Ashe };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [5] = Wren, [7] = Ashe, [9] = Bramble, [11] = Ashe };
 
         /// <summary>How an act ends, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [4] = Bramble, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [4] = Bramble, [6] = Wren, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
 
         public static StoryPerson? Of(string questId) => Find(Quests, questId);
         /// <summary>Ashe wears her helmet only to fight: the quest asks for wins, by its enemy or in one of its parts.</summary>

@@ -85,7 +85,7 @@ namespace Pachari.Game
             // Obsidian Citadel
             ["obsidian_golem"] = "Built to turn people round, not to hurt them. It has forgotten the difference.",
             ["basalt_gargoyle"] = "It looks inward, at the castle, and not at the road. Nobody asks it why.",
-            ["blackguard"] = "They took an oath to keep one man out. You are not that man.",
+            ["blackguard"] = "They swore to keep one man out. You are not that man. Listen for a moment: none of them breathes.",
             ["dusk_wraith"] = "Someone who stood guard so long that only the guarding is left.",
             ["brass_bull"] = "It was a present for the queen's gate. Nobody read the note that came with it.",
 
@@ -102,7 +102,7 @@ namespace Pachari.Game
             ["veil_magus"] = "He reads letters that were meant for somebody else, and he answers them.",
             ["night_drake"] = "It hatched after the star went out. It thinks that this is what a sky looks like.",
             ["void_weaver"] = "It mends the holes in the dark. You came in through one of them.",
-            ["eclipse_queen"] = "She was the youngest of five. First she built a wall, then a gate, then an army.",
+            ["eclipse_queen"] = "She was the youngest of five, and she held on longest. She will ask you if you are cold. She would really like to know.",
 
             // Temple of the Buried Sun
             ["sun_scarab"] = "It rolls a small gold ball toward the door each morning. In the evening it is back.",

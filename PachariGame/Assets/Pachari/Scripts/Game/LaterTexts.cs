@@ -19,6 +19,7 @@ namespace Pachari.Game
             ("old_coin", 8, "A worn coin of the old king, with a young head on it. You can still read three letters: ANS."),
             ("moonpetal_roast", 8, "The first supper after he had gone. Tobin made far too much."),
             ("blackguard", 8, "They took an oath to keep one man out. You are not that man. You brought him along."),
+            ("eclipse_queen", 8, "The sun is broken, and she is herself again. She remembers everything. That is the hard part."),
             ("miners_handpie", 8, "Wren holds the record: nine in one shift."),
             ("basilisk_supper", 11, "Pell offered it to something with many heads. It asked for seconds."),
             ("dawnfruit", 12, "The first new fruit since the sky came back."),
