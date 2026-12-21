@@ -44,6 +44,7 @@ namespace Pachari.UI
             ArrangeCamp(root);
             SetupWorkingTogether(root);
             SetupRequests(root);
+            SetupTrophies(root);
             SetupFriendCards(root);
             SetupMoments(root);
             SetupTradeCall();

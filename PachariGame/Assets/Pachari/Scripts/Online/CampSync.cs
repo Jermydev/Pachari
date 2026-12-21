@@ -44,6 +44,7 @@ namespace Pachari.Online
     /// Players announce their training with "train:woodcutting:42" and their avatar with "appearance:magic:35".
     /// What they wear goes out as "look:straw_hat:moss"; it changes nothing but the picture.
     /// The title and badges they show go out as "title:" with ids from the game's own list (TitleCatalog).
+    /// The host also tells which trophies stand at the camp: "trophies:" with ids from the game's own list (TrophyCatalog).
     /// The host assigns seats through "seats:id,id,id,id" so everyone sees the same numbers and colours.
     /// Announcements repeat periodically for new arrivals and players who missed a message.
     /// A player's teaching expires if their training messages go quiet.
@@ -57,6 +58,7 @@ namespace Pachari.Online
         private const string LookPrefix = "look:";
         private const int LongestLook = 60;
         private const string TitlePrefix = "title:";
+        private const string TrophiesPrefix = "trophies:";
         private const string SeatsPrefix = "seats:";
 
         private sealed class Heard
@@ -67,7 +69,7 @@ namespace Pachari.Online
             public string TrainingStyle = "melee";
             public string ClassStyle;
             public int ClassLevel = XpTable.MinLevel;
-            public string Look = "", Title = "";
+            public string Look = "", Title = "", Trophies = "";
         }
 
         private readonly Func<string, bool> isSkill;
@@ -82,12 +84,17 @@ namespace Pachari.Online
         private int localClassLevel = XpTable.MinLevel;
         private string localLook = "", localTitle = "";
         private bool titleUsed; // once a title was shown, "none" is repeated too, for whoever missed it
+        private string localTrophies = "";
+        private bool trophiesUsed;
         private float untilRepeat = RepeatSeconds;
 
         /// <summary>Everyone in the camp in seat order, the local player included. Empty when not in a lobby.</summary>
         public IReadOnlyList<CampPlayer> Players => players;
 
-        /// <summary>Raised when the players, their seats, names, skills or appearance change.</summary>
+        /// <summary>The trophies the host put up at this camp, as ids (see TrophyCatalog.Read); "" for none.</summary>
+        public string HostTrophies { get; private set; } = "";
+
+        /// <summary>Raised when the players, their seats, names, skills or appearance change, or the trophies of the camp.</summary>
         public event Action Changed;
 
         /// <param name="isSkill">Says whether an id from another player is a real skill; others are ignored.</param>
@@ -164,6 +171,18 @@ namespace Pachari.Online
             Rebuild();
         }
 
+        /// <summary>The trophies the local player has put up. The others see them while this is their camp.</summary>
+        public void SetLocalTrophies(string trophies)
+        {
+            trophies ??= "";
+            if (trophies == localTrophies) return;
+            localTrophies = trophies;
+            trophiesUsed = true;
+            if (!InLobby) return;
+            if (lobby.IsHost) lobby.SendToAll(TrophiesPrefix + localTrophies);
+            Rebuild();
+        }
+
         public void Tick(float deltaSeconds)
         {
             if (!InLobby || deltaSeconds <= 0f) return;
@@ -193,6 +212,7 @@ namespace Pachari.Online
             lobby.SendToAll(TrainMessage());
             lobby.SendToAll(AppearanceMessage());
             if (titleUsed) lobby.SendToAll(TitlePrefix + localTitle);
+            if (trophiesUsed && lobby.IsHost) lobby.SendToAll(TrophiesPrefix + localTrophies);
             lobby.SendToAll(LookPrefix + localLook);
         }
 
@@ -275,6 +295,12 @@ namespace Pachari.Online
                 HeardFrom(from).Title = text.Substring(TitlePrefix.Length);
                 Rebuild();
             }
+            else if (text.StartsWith(TrophiesPrefix, StringComparison.Ordinal))
+            {
+                if (text.Length > TrophiesPrefix.Length + Pachari.Game.TrophyCatalog.LongestText) return;
+                HeardFrom(from).Trophies = text.Substring(TrophiesPrefix.Length);
+                Rebuild();
+            }
             else if (text.StartsWith(SeatsPrefix, StringComparison.Ordinal) && !lobby.IsHost && IsHost(from))
                 TakeSeats(text.Substring(SeatsPrefix.Length));
         }
@@ -330,10 +356,20 @@ namespace Pachari.Online
                     && next[i].IsLocal == players[i].IsLocal && next[i].SkillId == players[i].SkillId
                     && next[i].Level == players[i].Level && next[i].Style == players[i].Style
                     && next[i].ClassLevel == players[i].ClassLevel && next[i].Look == players[i].Look && next[i].Title == players[i].Title;
-            if (same) return;
+            string trophies = TrophiesOfHost();
+            if (same && trophies == HostTrophies) return;
+            HostTrophies = trophies;
             players.Clear();
             players.AddRange(next);
             Changed?.Invoke();
+        }
+
+        private string TrophiesOfHost()
+        {
+            if (lobby.IsHost) return localTrophies;
+            foreach (var member in lobby.Members)
+                if (member.IsHost) return heard.TryGetValue(member.Id, out var said) ? said.Trophies : "";
+            return "";
         }
 
         private void Forget()
@@ -342,6 +378,7 @@ namespace Pachari.Online
             heard.Clear();
             known.Clear();
             untilRepeat = RepeatSeconds;
+            HostTrophies = "";
             if (players.Count == 0) return;
             players.Clear();
             Changed?.Invoke();

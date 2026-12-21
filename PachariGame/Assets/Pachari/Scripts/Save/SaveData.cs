@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -123,7 +123,9 @@ namespace Pachari.Save
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
+        // Sets whose reward was taken (see ItemSets), and whether that was the higher reward of today; false in older saves.
         public System.Collections.Generic.List<string> itemSetsDone = new();
+        public bool setRewardsRaised;
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;
@@ -132,6 +134,8 @@ namespace Pachari.Save
         // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
         public System.Collections.Generic.List<string> titlesEarned = new(), badgesShown = new();
         public string titleShown;
+        // The trophies put up at the camp (see Trophies). Missing in older saves: none.
+        public string campTrophies;
         // Saved gear sets (see GearSets). Missing in older saves: none.
         public System.Collections.Generic.List<GearSetEntry> gearSets = new();
         public long bountyDay;
@@ -172,6 +176,8 @@ namespace Pachari.Save
         // Treasure maps (see TreasureMaps): pieces held, where the map on top leads, work seconds until the next piece, maps dug up.
         public int mapPieces, mapsDug;
         public string mapPlace = "";
+        // Places dug up for nothing on the map on top. Missing in older saves: none yet.
+        public System.Collections.Generic.List<string> mapWrong = new();
         public double mapNextPiece;
         // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();

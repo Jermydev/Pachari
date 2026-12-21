@@ -147,6 +147,7 @@ namespace Pachari.Game
             Camp.SetLocalTraining(activeSkill, Current?.TeachingLevel ?? 0, style, Current?.Skills.GetLevel(style) ?? XpTable.MinLevel);
             Camp.SetLocalLook(Current?.Wardrobe.Look);
             Camp.SetLocalTitle(Current?.Titles.Shown);
+            Camp.SetLocalTrophies(Current?.Trophies.Shown);
             Camp.Tick(Time.unscaledDeltaTime);
             campGoals.SetGoals(Current?.Goals);
             campGoals.Tick(Time.unscaledDeltaTime);

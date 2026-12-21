@@ -136,8 +136,48 @@ namespace Pachari.Tests
             Assert.AreEqual(DigResult.Found, maps.Dig(place));
             Assert.AreEqual((0, 1), (maps.Pieces, maps.Dug));
             Assert.AreEqual(maps.LastFound.Gold, session.Gold - gold);
+            Assert.AreEqual(0, maps.LastFound.FirstTryGold, "it was not the first try");
             Assert.IsNotNull(maps.LastFound.Item);
             Assert.AreEqual(1, session.Stats.Get(GameStats.Treasures));
+        }
+
+        [Test]
+        public void TheRightPlaceOnTheFirstTryPaysAQuarterMore()
+        {
+            var session = Worker(60);
+            var maps = session.Maps;
+            for (int i = 0; i < 8; i++) maps.AddPiece();
+            Assert.IsTrue(maps.IsFirstTry);
+            long gold = session.Gold;
+            maps.Dig(maps.Place.Id);
+            var find = maps.LastFound;
+            Assert.AreEqual(find.Gold / 4, find.FirstTryGold);
+            Assert.AreEqual(find.Gold + find.FirstTryGold, session.Gold - gold);
+            // A wrong place on the next map costs the extra gold of that map, and only that.
+            maps.Dig(maps.Answers().First(a => a != maps.Place).Id);
+            Assert.IsFalse(maps.IsFirstTry);
+            maps.Dig(maps.Place.Id);
+            Assert.AreEqual(0, maps.LastFound.FirstTryGold);
+            for (int i = 0; i < 4; i++) maps.AddPiece();
+            Assert.IsTrue(maps.IsFirstTry, "a new map, a new first try");
+        }
+
+        [Test]
+        public void ClosingTheGameGivesNoSecondFirstTry()
+        {
+            var session = Worker(60);
+            for (int i = 0; i < 4; i++) session.Maps.AddPiece();
+            Assert.IsTrue(Loaded(session, database).Maps.IsFirstTry);
+            string wrong = session.Maps.Answers().First(a => a != session.Maps.Place).Id;
+            session.Maps.Dig(wrong);
+            var back = Loaded(session, database);
+            Assert.IsFalse(back.Maps.IsFirstTry);
+            Assert.IsTrue(back.Maps.WasWrong(wrong));
+            back.Maps.Dig(back.Maps.Place.Id);
+            Assert.AreEqual(0, back.Maps.LastFound.FirstTryGold);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            data.mapWrong = null; // from before this was kept
+            Assert.IsTrue(GameSession.FromSave(0, data, database).Maps.IsFirstTry);
         }
 
         [Test]
@@ -204,7 +244,7 @@ namespace Pachari.Tests
                 var find = session.Maps.LastFound;
                 Assert.AreNotEqual(GearRarity.Legendary, find.Item.GearRarity, "never a legendary piece");
                 Assert.IsFalse(RaidCatalog.RewardItems(database).Contains(find.Item));
-                worth += find.Gold + find.Count * (double)find.Item.BaseValue;
+                worth += find.Gold + find.FirstTryGold + find.Count * (double)find.Item.BaseValue;
             }
             worth /= Chests;
             // What a fighter of that level earns in the same time: gold, and the gear that turns up at work.

@@ -159,6 +159,7 @@ namespace Pachari.UI
                 case "shop": ShowShop(); break;
                 case "party": OpenParty(); break;
                 case "requests": ShowRequests(); break;
+                case "trophies": ShowTrophies(); break;
                 case "friends": ShowFriends(); break;
                 case "fight": ShowFightingPage(); break;
                 case "specials": ShowSpecials(); break;
@@ -166,6 +167,7 @@ namespace Pachari.UI
                 case "journal": case "journal.map": ShowJournal(JournalTab.Map); break;
                 case "journal.recipes": ShowJournal(JournalTab.Recipes); break;
                 case "journal.stories": ShowJournal(JournalTab.Stories); break;
+                case "journal.sets": ShowJournal(JournalTab.Sets); break;
                 case "library": RunShortcut(Shortcuts.Library); break;
                 case "looks": OpenShopAt(new SearchEntry { Extra = "outfit", Id = Wardrobe.Items[0].Id }); break;
                 case "bankspace": OpenShopAt(new SearchEntry { Extra = "bankspace" }); break;

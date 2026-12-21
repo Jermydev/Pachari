@@ -63,6 +63,9 @@ namespace Pachari.UI
         // Last opacity set on each light layer (centre, left, right, lit wood), to skip repeats.
         private float centerOpacity = -1f, leftOpacity = -1f, rightOpacity = -1f, woodOpacity = -1f;
 
+        /// <summary>The trophies and companions at the fire.</summary>
+        public CampProps Props { get; } = new();
+
         public int MemberCount { get; private set; }
 
         private readonly CampArt art;
@@ -111,6 +114,7 @@ namespace Pachari.UI
                 contactMap.SetPixel(x, y, new Color(.035f, .016f, .025f, .87f * shade * shade));
             }
             contactMap.Apply(false, true);
+            Props.Shadow = contactMap;
             foreach (var data in layout.seats)
             {
                 if (data.index < 0 || data.index >= SeatCount) continue;
@@ -167,6 +171,7 @@ namespace Pachari.UI
 
             // Draw order: back row behind the fire, front row in front of it, labels on top.
             foreach (var seat in seats) if (seat != null && !seat.Data.front) stage.Add(seat.Figure);
+            stage.Add(Props.Behind);
             stage.Add(fireImage);
             // What stands in front of the flame (front firewood, near embers) is drawn over it,
             // so the fire burns inside the wood instead of floating on top of the picture.
@@ -174,6 +179,7 @@ namespace Pachari.UI
             fireFrontLit = FullStageLayer(art.fireFrontLit);
             stage.Add(fireFront);
             stage.Add(fireFrontLit);
+            stage.Add(Props.Front);
             foreach (var seat in seats) if (seat != null && seat.Data.front) stage.Add(seat.Figure);
             foreach (var seat in seats)
             {
@@ -281,6 +287,9 @@ namespace Pachari.UI
             }
         }
 
+        /// <summary>True while a player sits there.</summary>
+        public bool IsTaken(int seat) => seat >= 0 && seat < seats.Length && seats[seat]?.Occupied == true;
+
         private static VisualElement TogetherMark(SeatView seat)
         {
             seat.Together = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -346,6 +355,7 @@ namespace Pachari.UI
                 foreach (var wood in new[] { fireFront, fireFrontLit })
                     Place(wood, front[0] * stageW, front[1] * stageH, front[2] * stageW, front[3] * stageH);
 
+            Props.Arrange(stageW, stageH, scale);
             float size = layout.figure.size * scale * .80f;
             foreach (var seat in seats)
             {
@@ -392,6 +402,7 @@ namespace Pachari.UI
             // picks up part of the fire's light and reads as a silhouette against the flames.
             FireLitFigure.SetOpacity(fireFrontLit, ref woodOpacity, Quantize(lit * 0.5f));
 
+            Props.Light(intensity);
             foreach (var seat in seats)
                 if (seat != null && seat.Occupied) seat.Figure.ApplyLight(intensity);
         }

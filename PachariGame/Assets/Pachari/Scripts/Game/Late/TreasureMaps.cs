@@ -35,6 +35,8 @@ namespace Pachari.Game
     {
         public TreasurePlace Place;
         public long Gold;
+        /// <summary>The gold on top for the right place on the first try; 0 after a wrong one.</summary>
+        public long FirstTryGold;
         public ItemDefinition Item;
         public long Count;
         /// <summary>The bank was full: the item waits for a free slot.</summary>
@@ -48,7 +50,7 @@ namespace Pachari.Game
     /// <summary>
     /// Treasure maps. Gathering and fighting turn up a torn piece of a map now and then, by the hours worked and never by the
     /// action, so a slow skill finds as many as a quick one. Four pieces are a map. It shows a place and a riddle; the player
-    /// says where that is and digs. A wrong answer costs nothing and nothing ever runs out. Pieces also come while the game
+    /// says where that is and digs. The right answer on the first try pays more; a wrong one costs nothing and nothing ever runs out. Pieces also come while the game
     /// is closed, and more than one map can wait.
     /// </summary>
     public sealed class TreasureMaps
@@ -102,6 +104,8 @@ namespace Pachari.Game
         /// <summary>Where the map on top leads, or null without a single piece. The screen never says its name.</summary>
         public TreasurePlace Place => Pieces > 0 ? FindPlace(placeId) : null;
         public Treasure LastFound { get; private set; }
+        /// <summary>No wrong place was dug up for this map yet: the right one still pays the extra gold.</summary>
+        public bool IsFirstTry => wrong.Count == 0;
         public bool WasWrong(string id) => wrong.Contains(id ?? "");
 
         public event Action Changed;
@@ -202,6 +206,11 @@ namespace Pachari.Game
 
         /// <summary>The gold in a chest: about 3% to 4% of what the seven hours for a map bring in (TreasureMapTests).</summary>
         public static long GoldAt(int level) => 14L * level * level + 220;
+        /// <summary>
+        /// What the first try pays on top, in percent of the chest's gold. The gold alone is then about 4.5% of the seven hours for a map
+        /// instead of 3.6%, and the whole chest about 5% instead of 4.4% (TreasureMapTests): a reason to read the riddle, no loss to be cross about.
+        /// </summary>
+        public const int FirstTryPercent = 25;
         /// <summary>The worth of a heap of materials in a chest.</summary>
         public static long GoodsAt(int level) => 9L * level * level + 130;
         /// <summary>Half of the chests hold a piece of gear, the others a heap of materials. Never a legendary one.</summary>
@@ -212,7 +221,8 @@ namespace Pachari.Game
         {
             int level = Level;
             var treasure = new Treasure { Place = place, Gold = GoldAt(level) * Dice.Next(80, 121) / 100 };
-            awardGold?.Invoke(treasure.Gold);
+            if (IsFirstTry) treasure.FirstTryGold = treasure.Gold * FirstTryPercent / 100;
+            awardGold?.Invoke(treasure.Gold + treasure.FirstTryGold);
             if (session.FindGear(Gear, GearFinds.AnyWork) is { } piece) { treasure.Item = piece; treasure.Count = 1; }
             else if (PickGoods() is { } goods)
             {
@@ -245,6 +255,7 @@ namespace Pachari.Game
             data.mapPlace = placeId;
             data.mapNextPiece = nextPieceIn;
             data.mapsDug = Dug;
+            data.mapWrong = wrong.ToList();
         }
 
         public void Restore(SaveData data)
@@ -255,6 +266,9 @@ namespace Pachari.Game
             placeId = data.mapPlace ?? "";
             // 0 is what an older save has: the first wait is picked with the first work.
             nextPieceIn = data.mapNextPiece > 0 ? data.mapNextPiece : -1;
+            wrong.Clear();
+            // A guess that was used up stays used up: closing the game is no second first try.
+            if (Pieces > 0 && data.mapWrong != null) wrong.UnionWith(data.mapWrong.Where(id => id != placeId && FindPlace(id) != null));
             if (Pieces > 0 && FindPlace(placeId) == null) PickPlace();
         }
     }

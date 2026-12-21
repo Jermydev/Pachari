@@ -1057,7 +1057,7 @@ namespace Pachari.UI
         private void RefreshQuestNavigation()
         {
             if (questRowCount == null || currentSession == null) return;
-            int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
+            int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount + currentSession.ItemSets.ReadyCount;
             // Only quests that can be turned in or taken are worth a number, in gold.
             int open = ready > 0 ? 0 : currentSession.Quests.GetActiveOrAvailable().Count(q => currentSession.Quests.GetProgress(q.Id) == null && currentSession.Quests.IsUnlocked(q));
             SetNavCount(questRowCount, ready > 0 ? $"{ready}" : open > 0 ? $"{open}" : "",
@@ -1180,6 +1180,8 @@ namespace Pachari.UI
             lastCampLook = (currentSession?.Wardrobe.OutfitId, currentSession?.Wardrobe.DyeId, currentSession?.Titles.Shown);
             var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };
             camp.SetMembers(members);
+            camp.Props.SetTrophies(TrophiesAtTheFire, database);
+            camp.Props.SetPets(currentSession?.Companions, camp.IsTaken);
             SetNavCount(campRowCount, camp.MemberCount > 1 ? $"{camp.MemberCount}/{CampView.SeatCount}" : "", $"Camp\n{camp.MemberCount} of {CampView.SeatCount} at the fire");
         }
 

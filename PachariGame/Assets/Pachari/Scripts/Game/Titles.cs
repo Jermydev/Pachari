@@ -116,7 +116,7 @@ namespace Pachari.Game
             {
                 string id = set.Id;
                 if (set.Title != null)
-                    all.Add(new Title("set." + id, set.Title, $"Find all {set.ItemIds.Count} items of the set {set.Name}.", "Collections", "item:" + set.ItemIds[^1], s => s.ItemSets.IsDone(id), fromSet: true));
+                    all.Add(new Title("set." + id, set.Title, $"Finish the set {set.Name}: {set.Pieces.Count} items. Claim it in your journal.", "Collections", "item:" + set.Pieces[^1], s => s.ItemSets.IsClaimed(id), fromSet: true));
             }
             foreach (var title in all) byId[title.Id] = title;
         }
