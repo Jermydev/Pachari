@@ -388,6 +388,7 @@ namespace Pachari.Tests
             Quests.TakeNext();
             Assert.AreEqual(Quests.Definitions.Count - OldStory.Length, Quests.ActiveCount);
             Assert.IsTrue(Quests.GetActiveOrAvailable().All(Quests.IsLeftBehind));
+            StringAssert.EndsWith("new quests from earlier wait below the others.", Quests.LastMessage, "a dozen names would fill the board");
         }
     }
 }

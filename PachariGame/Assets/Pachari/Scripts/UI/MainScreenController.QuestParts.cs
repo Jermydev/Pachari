@@ -30,7 +30,7 @@ namespace Pachari.UI
             int ready = left.Count(q => journal.HasGoodsFor(q) || journal.GetProgress(q.Id)?.progress >= q.Goal);
             var row = Div("quest-left");
             row.Add(Words((left.Count == 1 ? "1 quest from earlier. It holds nothing up and still pays." : $"{left.Count} quests from earlier. They hold nothing up and still pay.") +
-                (ready > 0 ? $" {ready} can be turned in." : ""), "quest-left__text"));
+                (ready > 0 ? $" Something waits at {ready} of them." : ""), "quest-left__text"));
             row.Add(SmallButton(showLeftBehind ? "Hide" : "Show", () => { showLeftBehind = !showLeftBehind; RefreshQuestView(); }));
             return row;
         }
@@ -63,8 +63,9 @@ namespace Pachari.UI
             if (maker is { } from)
             {
                 int level = currentSession.Skills.GetLevel(from.skill.Id);
-                var skill = Words($"{from.skill.DisplayName} level {from.level}" + (level < from.level ? $", you are {level}" : ""), "quest-part__skill");
-                if (level < from.level) skill.AddToClassList("quest-part__skill--missing");
+                bool missing = left > 0 && level < from.level;
+                var skill = Words($"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : ""), "quest-part__skill");
+                if (missing) skill.AddToClassList("quest-part__skill--missing");
                 words.Add(skill);
             }
             if (item != null)

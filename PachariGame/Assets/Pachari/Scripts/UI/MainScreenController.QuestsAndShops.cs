@@ -42,7 +42,7 @@ namespace Pachari.UI
                 _ => ActiveQuests(journal)
             };
             var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
-            if (questCountLabel != null) questCountLabel.text = $"{journal.ActiveCount} active";
+            if (questCountLabel != null) questCountLabel.text = $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
             if (questBoardStatus != null)
             {
                 // What just happened, or else what the tab shows: never both in one line.
@@ -102,7 +102,11 @@ namespace Pachari.UI
                 body.Insert(0, eyebrow);
                 body.Add(description);
                 body.Add(progressLabel);
-                if (definition.Parts.Count > 0 && state?.claimed != true) body.Add(QuestPartRows(definition, running));
+                if (definition.Parts.Count > 0 && state?.claimed != true)
+                {
+                    body.Add(QuestPartRows(definition, running));
+                    card.AddToClassList("quest-card--parts");
+                }
                 if (QuestWayLine(definition) is { } wayLine) body.Add(wayLine);
                 if (state?.accepted == true)
                 {

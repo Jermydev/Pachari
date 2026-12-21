@@ -28,6 +28,7 @@
 /* What a quest asks for, one line for each thing (MainScreenController.QuestParts). */
 .quest-parts { margin-top: 8px; margin-right: 20px; }
 .quest-part { flex-direction: row; align-items: center; padding: 4px 8px; margin-bottom: 4px; border-radius: 3px; background-color: rgba(14, 7, 4, 0.5); }
+.quest-card--parts .quest-card__action { align-self: flex-start; margin-top: 28px; } /* a tall card: its button stays in sight */
 .quest-part--done { opacity: 0.65; }
 .quest-part__icon { width: 34px; height: 34px; margin-right: 10px; flex-shrink: 0; }
 .quest-part__words { flex-grow: 1; flex-basis: 0; min-width: 0; }

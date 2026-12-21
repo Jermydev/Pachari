@@ -138,11 +138,21 @@ namespace Pachari.Game
             return first;
         }
 
+        // An older save can find a dozen quests at once: those from before its place are only counted.
+        private string NewsOf(IReadOnlyList<QuestDefinition> begun)
+        {
+            var here = begun.Where(q => !IsLeftBehind(q)).ToList();
+            int earlier = begun.Count - here.Count;
+            string news = here.Count > 0 ? $"New quest{(here.Count == 1 ? "" : "s")}: {Names(here)}." : "";
+            if (earlier > 0) news += earlier == 1 ? " 1 new quest from earlier waits below the others." : $" {earlier} new quests from earlier wait below the others.";
+            return news.Trim();
+        }
+
         private QuestDefinition Start(IReadOnlyList<QuestDefinition> next)
         {
             if (next.Count == 0) return null;
             foreach (var quest in next) Begin(quest);
-            LastMessage = $"New quest{(next.Count == 1 ? "" : "s")}: {Names(next)}.";
+            LastMessage = NewsOf(next);
             Began?.Invoke(next);
             CheckStanding();
             Changed?.Invoke();
