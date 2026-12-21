@@ -148,6 +148,33 @@ namespace Pachari.Tests
             }
         }
 
+        // The two mages of the play test. Their health ran down slowly: nine fights went well, and no night lasted longer than minutes.
+        [Test]
+        public void AFallThatComesSlowlyIsSeen()
+        {
+            foreach (var (level, gear, enemyId, potion) in new[] { (77, 30, "blackguard", Tiny), (85, 50, "rift_eye", Tiny) })
+            {
+                var mage = Fighter(level, gear, potion);
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == enemyId);
+                double falls = mage.Combat.FallsPerHour(Item(potion), enemy, "magic");
+                Assert.IsFalse(mage.Combat.IsStrongEnough(Item(potion), enemy, "magic"), enemyId);
+                UnityEngine.Random.InitState(level);
+                double hours = 0;
+                for (int i = 0; i < 5; i++) { Fight(mage, enemyId, "magic"); hours += HoursUntilTheFall(mage, 10, level) / 5; if (mage.Combat.IsDead) mage.Combat.Respawn(); }
+                Assert.That(hours * falls, Is.InRange(.4, 2.5), $"{enemyId}: {hours * 60:0.0} minutes, {60 / falls:0.0} expected");
+            }
+        }
+
+        // A weak hit now and then: the health falls by a little more than what comes back, for hundreds of fights.
+        [Test]
+        public void HealthThatRunsDownForHundredsOfFightsIsTheEndToo()
+        {
+            var kit = new FallRisk { Health = 300, DrinkAt = 100, Heal = 1, Blow = 5, BlowWhenLow = 5, Recovery = 4, Avoid = 0, Blows = 1, Interval = 2, Seconds = 5, Rest = 3 };
+            Assert.That(kit.PerHour(), Is.InRange(.5, 3));
+            kit.Recovery = 5;
+            Assert.AreEqual(0, kit.PerHour(), "all of it comes back");
+        }
+
         // The archer of the play test: the card said "Bring 61", and three of four runs were lost.
         [Test]
         public void ADungeonIsTriedOutWithAnotherLuckEachTime()
