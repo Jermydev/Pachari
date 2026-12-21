@@ -102,6 +102,24 @@ namespace Pachari.Tests
             Assert.Less(seconds, 180, $"level 2 takes {seconds:0}s");
         }
 
+        /// <summary>The first levels come a third sooner, and the way to 99 is as long as it was.</summary>
+        [Test]
+        public void TheFirstTwentyLevelsAreQuickAndTheClimbAsLongAsBefore([ValueSource(nameof(GatheringSkills))] string skillId)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
+            var before = XpTable.PlainCurve();
+            double old20 = 0, now20 = 0, old99 = 0, now99 = 0;
+            for (int level = 1; level < XpTable.MaxLevel; level++)
+            {
+                double rate = BestRate(database.Get(skillId), level) * 3600;
+                double then = (before[level + 1] - before[level]) / rate, now = (XpTable.XpForLevel(level + 1) - XpTable.XpForLevel(level)) / rate;
+                if (level < 20) { old20 += then; now20 += now; }
+                old99 += then; now99 += now;
+            }
+            Assert.That(now20 / old20, Is.InRange(.6, .72), $"{skillId}: level 20 after {now20:0.0} hours, it was {old20:0.0}");
+            Assert.That(now99 / old99, Is.EqualTo(1).Within(.002), $"{skillId}: {now99 / 24:0.00} days to 99, it was {old99 / 24:0.00}");
+        }
+
         [Test]
         public void EachTierGivesMoreXpPerSecond()
         {

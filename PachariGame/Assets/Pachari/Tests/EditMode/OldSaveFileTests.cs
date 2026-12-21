@@ -11,6 +11,55 @@ namespace Pachari.Tests
     /// <summary>Whole save files written by earlier versions of the game (folder OldSaves) still load with everything in them.</summary>
     public class OldSaveFileTests
     {
+        /// <summary>A copy of an old save, once at every level of the plain curve: the quick start takes no XP and no level from anybody.</summary>
+        [Test]
+        public void TheQuickStartKeepsEveryLevelAndAllXp([Values("version10", "version11")] string file)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            string json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text;
+            var before = XpTable.PlainCurve();
+            for (int level = 1; level <= XpTable.MaxLevel; level += level < 42 ? 1 : 19)
+            {
+                var old = JsonUtility.FromJson<SaveData>(json);
+                for (int i = 0; i < old.skills.Count; i++)
+                {
+                    // At the level, in the middle of it and just before the next one.
+                    long next = level < XpTable.MaxLevel ? before[level + 1] : before[level] + 1;
+                    old.skills[i] = new SkillXpEntry { id = old.skills[i].id, xp = i % 3 == 0 ? before[level] : i % 3 == 1 ? (before[level] + next) / 2 : next - 1 };
+                }
+                var session = GameSession.FromSave(0, old, database);
+                foreach (var entry in old.skills)
+                {
+                    Assert.AreEqual(System.Math.Min(entry.xp, XpTable.MaxXp), session.Skills.GetXp(entry.id), $"{entry.id} at {level}");
+                    Assert.GreaterOrEqual(session.Skills.GetLevel(entry.id), level, entry.id);
+                }
+                // A second trip through a file changes nothing any more, and the goals of a new level are there.
+                var again = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(old.LastSavedUtc))), database);
+                foreach (var entry in old.skills) Assert.AreEqual(session.Skills.GetXp(entry.id), again.Skills.GetXp(entry.id), entry.id);
+                foreach (var goal in LevelGoalCatalog.All)
+                    Assert.AreEqual(session.Skills.GetLevel(goal.SkillId) >= goal.Level, session.LevelGoals.IsReached(goal), $"{goal.Id} at {level}");
+                foreach (var milestone in SkillMasteryCatalog.ForSkill(database, "mining"))
+                    if (session.Skills.GetLevel("mining") >= milestone.RequiredLevel) Assert.IsTrue(session.HasSkillMastery(milestone.Id), milestone.Id);
+            }
+        }
+
+        [Test]
+        public void ASaveThatIsNowHighEnoughGetsItsLevelGoalWithAWord()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            var session = GameSession.CreateNew(0, "Old", System.DateTime.UtcNow, database);
+            session.Skills.SetXp("fishing", XpTable.XpForLevel(25));
+            var old = session.ToSaveData(System.DateTime.UtcNow);
+            // Level 24 when it was saved, 25 today.
+            old.skills.Add(new SkillXpEntry { id = "mining", xp = XpTable.PlainCurve()[25] - 1 });
+            old.skills.RemoveAll(e => e.id == "mining" && e.xp < XpTable.PlainCurve()[25] - 1);
+            var loaded = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(old)), database);
+            Assert.GreaterOrEqual(loaded.Skills.GetLevel("mining"), 25);
+            Assert.IsTrue(loaded.LevelGoals.IsReached("mining", 25));
+            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("Early levels need less XP now, so you reached a level goal")));
+            Assert.AreEqual(0, loaded.LoadNotes.Count(n => n.Contains("Level goals are new")));
+        }
+
         [TestCase("version10")] // before statistics, raids, trading, town donations, achievements and companions
         [TestCase("version11")] // with statistics, before the rest
         public void NothingIsLost(string file)

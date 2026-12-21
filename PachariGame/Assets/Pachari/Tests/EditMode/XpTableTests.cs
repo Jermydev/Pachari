@@ -31,9 +31,25 @@ namespace Pachari.Tests
             Assert.AreEqual(1, XpTable.LevelForXp(0));
             Assert.AreEqual(0, XpTable.XpForLevel(1));
 
-            Assert.AreEqual((long)XpTable.BaseXp, XpTable.XpForLevel(2));
-            Assert.AreEqual(1, XpTable.LevelForXp((long)XpTable.BaseXp - 1));
-            Assert.AreEqual(2, XpTable.LevelForXp((long)XpTable.BaseXp));
+            Assert.That(XpTable.XpForLevel(2), Is.EqualTo(XpTable.BaseXp * XpTable.QuickShare).Within(1));
+        }
+
+        /// <summary>Every save written before the quick start keeps its levels, whatever XP it holds, and from 40 on nothing is different.</summary>
+        [Test]
+        public void TheQuickStartNeverAsksForMoreXpThanBefore()
+        {
+            var before = XpTable.PlainCurve();
+            for (int level = 2; level <= XpTable.MaxLevel; level++)
+            {
+                Assert.LessOrEqual(XpTable.XpForLevel(level), before[level], $"level {level}");
+                Assert.GreaterOrEqual(XpTable.LevelForXp(before[level]), level, $"a save at level {level}");
+                Assert.LessOrEqual(XpTable.LevelForXp(before[level]), level + 2, $"a save at level {level} does not leap");
+                if (level >= XpTable.EvenAt) Assert.AreEqual(before[level], XpTable.XpForLevel(level), $"level {level}");
+            }
+            Assert.That(XpTable.XpForLevel(20) / (double)before[20], Is.EqualTo(XpTable.QuickShare).Within(.01));
+            // The levels that pay it back are not felt: none costs over 6% more than it did.
+            for (int level = 2; level <= XpTable.EvenAt; level++)
+                Assert.LessOrEqual(XpTable.XpForLevel(level) - XpTable.XpForLevel(level - 1), (before[level] - before[level - 1]) * 1.06 + 1, $"level {level}");
         }
 
         [Test]
