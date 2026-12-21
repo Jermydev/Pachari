@@ -83,6 +83,8 @@ namespace Pachari.Tests
             session.Skills.SetXp("melee", XpTable.XpForLevel(99));
             StringAssert.Contains("full", session.Combat.DrinkNow());
             session.Skills.SetXp("defence", XpTable.XpForLevel(99));
+            foreach (var (slot, piece) in new[] { (EquipmentSlot.Helmet, "helmet"), (EquipmentSlot.Chest, "chestplate"), (EquipmentSlot.Legs, "leggings"), (EquipmentSlot.Boots, "boots") })
+                session.Equipment.Restore("melee", slot, "worldheart_" + piece, database, 99); // else the first blow can be a crushing one
             Assert.IsTrue(session.Tower.Enter());
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long before = session.Inventory.Count(potion.Id);

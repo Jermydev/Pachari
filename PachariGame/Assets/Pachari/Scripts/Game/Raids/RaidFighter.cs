@@ -225,7 +225,7 @@ namespace Pachari.Game
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
                 return;
             }
-            int crushing = combat.CrushingChance(now.Foe, Style);
+            int crushing = combat.CrushingChance(now.Foe, Style, Boss.Dungeon);
             Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * turn.Strength)), RaidStrike.Blow, crushing > 0 && random.Next(100) < crushing);
         }
 

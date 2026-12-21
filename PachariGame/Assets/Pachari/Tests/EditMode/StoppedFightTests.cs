@@ -65,11 +65,11 @@ namespace Pachari.Tests
             Assert.IsNull(report.Fight);
             Assert.AreEqual((xp, gold, 5000L), (loaded.Skills.GetXp(style), loaded.Gold, loaded.Inventory.Count(Potion)));
             Assert.AreEqual(before.Equipment.All.Count(), loaded.Equipment.All.Count());
-            Assert.AreEqual((style, "your armor is too old for it now"), (report.StoppedFight.Style, report.StoppedFight.Why));
+            Assert.AreEqual((style, "your armor is far too weak for it now"), (report.StoppedFight.Style, report.StoppedFight.Why));
 
             var story = WelcomeStory.For(report, WelcomeSummary.For(report, loaded.Skills, database.FindItem), new WelcomeStory.Facts());
             Assert.AreEqual("Rift Watcher is too hard for you now", story.Headline);
-            CollectionAssert.AreEqual(new[] { "You were away for 9 hours. Your fight was stopped, because your armor is too old for it now.",
+            CollectionAssert.AreEqual(new[] { "You were away for 9 hours. Your fight was stopped, because your armor is far too weak for it now.",
                 "You lost nothing there, but you earned nothing either." }, story.Sentences);
         }
 
@@ -112,7 +112,7 @@ namespace Pachari.Tests
             var dungeon = database.Dungeons.First(d => d.Id == "void_citadel");
             Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
             var report = NineHours(Load(session, old: true));
-            Assert.AreEqual((dungeon.DisplayName, "your armor is too old for it now"), (report.StoppedFight.Name, report.StoppedFight.Why));
+            Assert.AreEqual((dungeon.DisplayName, "your armor is far too weak for it now"), (report.StoppedFight.Name, report.StoppedFight.Why));
             Assert.IsNull(report.Fight);
         }
 

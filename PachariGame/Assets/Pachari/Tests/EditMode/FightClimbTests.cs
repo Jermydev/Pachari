@@ -155,15 +155,16 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = FightClimb.Fighter(db, 90, 60);
-            session.Skills.SetXp(style, XpTable.XpForLevel(91) - 1);
+            session.Skills.SetXp(style, (XpTable.XpForLevel(90) + 9 * XpTable.XpForLevel(91)) / 10); // nearly there, but not with the next win
+
             if (chapel) session.Town.SetLevel("chapel", 5);
             string foe = Near(db, style, 90).First();
-            double plain = FightClimb.Fights(db, FightClimb.Fighter(db, 90, 60), style, true, 1, foe).First().Xp;
             var area = db.CombatAreas.First(a => a.Enemies.Any(e => e.Id == foe));
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == foe), style), session.Combat.LastMessage);
+            double plain = session.Combat.EstimatedXpPerHour(style) / System.Math.Min(1, session.Combat.EstimatedSecondsToFall / 3600); // of somebody who stands the whole hour
             for (int i = 0; i < 200000 && !session.Combat.IsDead; i++) session.Combat.Tick(.1f);
             Assert.IsTrue(session.Combat.IsDead, "without a potion it ends some time");
-            Assert.Greater(session.Combat.LastDeathXpLoss, 0);
+            Assert.Greater(session.Combat.LastDeathXpLoss, plain * .5 * (chapel ? .6 : 1), "it is felt");
             Assert.LessOrEqual(session.Combat.LastDeathXpLoss, plain * 2.05 * (chapel ? .6 : 1));
         }
 

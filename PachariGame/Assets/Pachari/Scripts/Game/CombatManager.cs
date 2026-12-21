@@ -345,7 +345,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
-                double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId);
+                double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId, activeDungeon);
                 return crushes > 0 ? System.Math.Min(SecondsByPotions, 3600 / crushes) : SecondsByPotions;
             }
         }

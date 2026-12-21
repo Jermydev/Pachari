@@ -262,6 +262,8 @@ namespace Pachari.Tests
             Put(session, "melee", EquipmentSlot.Tool, Gear("melee", EquipmentSlot.Tool));
             var melee = session.GearSets.SaveNew("melee");
             Put(session, "magic", EquipmentSlot.Tool, Gear("magic", EquipmentSlot.Tool));
+            foreach (var (slot, piece) in new[] { (EquipmentSlot.Helmet, "hood"), (EquipmentSlot.Chest, "robe"), (EquipmentSlot.Legs, "leggings"), (EquipmentSlot.Boots, "shoes") })
+                session.Equipment.Restore("magic", slot, "worldweave_cloth_" + piece, database, 99); // else the first blow can be a crushing one
             var magic = session.GearSets.SaveNew("magic");
             session.Tower.UseStyle("melee");
             Assert.IsTrue(session.Tower.Enter());

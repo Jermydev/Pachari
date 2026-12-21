@@ -227,6 +227,9 @@ namespace Pachari.Tests
             Assert.AreEqual(Damage(Ranger("elderwood_crossbow", null, 0)),
                 Damage(Ranger("elderwood_crossbow", "elderwood_arrows", 3)));
 
+            // Without armour a crushing blow would end it. Three pieces: no set bonus.
+            foreach (var (slot, piece) in new[] { (EquipmentSlot.Helmet, "hood"), (EquipmentSlot.Chest, "body"), (EquipmentSlot.Legs, "chaps") })
+                session.Equipment.Restore("ranged", slot, "thunderbird_leather_" + piece, database, 99);
             for (int i = 0; i < 100 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
             Assert.AreEqual(0, session.Inventory.Count("elderwood_arrows"), "all three arrows were shot");
             // The slot keeps the choice, and with the stack gone the bow works at normal strength.

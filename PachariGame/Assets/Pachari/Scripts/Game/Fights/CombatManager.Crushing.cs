@@ -23,10 +23,12 @@ namespace Pachari.Game
         public const string CrushedText = "Crushing blow: your armor is far too weak.";
 
         /// <summary>Of a hundred blows of this enemy that get through, so many take all health. 0 with armour that is not far too old.</summary>
-        public int CrushingChance(CombatEnemyDefinition enemy, string styleId)
+        /// <param name="dungeon">Where it stands. The armour that is right for the dungeon is right for its strongest enemies too, so its own level counts there.</param>
+        public int CrushingChance(CombatEnemyDefinition enemy, string styleId, DungeonDefinition dungeon = null)
         {
             if (enemy == null) return 0;
             int level = enemy.IsBoss ? enemy.Level - BossLevelsAbove : enemy.Level;
+            if (dungeon != null) level = Math.Min(level, dungeon.RecommendedLevel);
             string style = ValidStyle(styleId);
             float armour = (Worn(style, WornSum.Level, piece => piece.RequiredSkillLevel - 1) + Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel)) / (float)ArmourSlots.Length + EmptyPlaceLevel;
             float behind = level - armour - CrushingLevels;
@@ -34,9 +36,9 @@ namespace Pachari.Game
         }
 
         public bool CanBeCrushed(CombatEnemyDefinition enemy, string style) => CrushingChance(enemy, style) > 0;
-        public bool CanBeCrushed(DungeonDefinition dungeon, string style) => dungeon != null && dungeon.Waves.Any(w => CanBeCrushed(w.Enemy, style));
+        public bool CanBeCrushed(DungeonDefinition dungeon, string style) => dungeon != null && dungeon.Waves.Any(w => CrushingChance(w.Enemy, style, dungeon) > 0);
         /// <summary>In a raid or a dungeon done together.</summary>
-        public bool CanBeCrushed(RaidBoss boss, string style) => boss != null && Enumerable.Range(0, boss.Phases).Any(p => CanBeCrushed(boss.Foe(p, StyleLevel(style)), style));
+        public bool CanBeCrushed(RaidBoss boss, string style) => boss != null && (boss.IsDungeon ? CanBeCrushed(boss.Dungeon, style) : Enumerable.Range(0, boss.Phases).Any(p => CanBeCrushed(boss.Foe(p, StyleLevel(style)), style)));
         /// <summary>In the fight that runs, or anywhere in the dungeon of now.</summary>
         public bool CanBeCrushedHere => CurrentEnemy != null && (activeDungeon != null ? CanBeCrushed(activeDungeon, ActiveSkillId) : CanBeCrushed(CurrentEnemy, ActiveSkillId));
         /// <summary>In the last fight that was begun: going back into it needs better armour, not potions.</summary>
@@ -47,12 +49,12 @@ namespace Pachari.Game
 
         private bool RollsCrushing()
         {
-            int chance = CrushingChance(CurrentEnemy, ActiveSkillId);
+            int chance = CrushingChance(CurrentEnemy, ActiveSkillId, activeDungeon);
             return chance > 0 && (unlucky || UnityEngine.Random.Range(0, 100) < chance);
         }
 
         /// <summary>The crushing blows to expect in an hour against this enemy: the blows that get through, by their chance.</summary>
-        private double CrushesPerHour(CombatEnemyDefinition enemy, string style) => CrushingChance(enemy, style) is > 0 and var chance
+        private double CrushesPerHour(CombatEnemyDefinition enemy, string style, DungeonDefinition dungeon = null) => CrushingChance(enemy, style, dungeon) is > 0 and var chance
             ? As(enemy, style, () => Forecast.Blows * Math.Max(.05, 1 - (BlockChancePercent + EvasionPercent) / 100.0) * 3600 / (EstimatedFightSeconds + RespawnDelaySeconds)) * chance / 100 : 0;
     }
 }
