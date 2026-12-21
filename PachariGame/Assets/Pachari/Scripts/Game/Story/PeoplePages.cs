@@ -59,7 +59,7 @@ namespace Pachari.Game
             ("ansel", "Ansel Wick", "ansel", 0,
                 "The camp’s lamplighter. He must be close to ninety, and he knows a story for every stone. He remembers who takes honey in the tea and whose mother was ill. “One light stays on,” he says every evening, and leaves a lamp burning when the others sleep. He never seems to."),
             ("ansel", "Ansel Wick", "ansel", 3,
-                "When he was small he could not sleep in the dark, he tells the children. So his nurse put a lamp into the window and said: one light stays on. He sits with them until they are asleep. He does it standing up."),
+                "When he was small he could not sleep in the dark, he tells the children. So his nurse put a lamp into the window and said: one light stays on. He stays with them until they are asleep. They always offer him the stool, and he always thanks them for it."),
             ("ansel", "Ansel Wick", "ansel", 5,
                 "“I had a brother,” he says, and trims a lamp that does not need it. “We do not write. And I taught a girl to read once, long before Wren. She is angry with me.” He holds the light a little higher. “She was always the clever one.”"),
             ("ansel", "King Anselm", "ansel", 8,
