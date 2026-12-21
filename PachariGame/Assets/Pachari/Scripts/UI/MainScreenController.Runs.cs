@@ -41,8 +41,8 @@ namespace Pachari.UI
             panel.Add(Words("After this run, do it again", "stop-panel__section"));
             var choices = Div("stop-panel__row");
             foreach (int times in RunsAgainChoices)
-                choices.Add(StopChoice($"{times} times", now != null && !now.untilPotionsLow && now.amount == times + 1, () => { TakeStrongPotions(); return goals.SetRunsAgain(work.Id, work.SkillId, times); }));
-            var potions = StopChoice("Until the potions run low", now?.untilPotionsLow == true, () => { TakeStrongPotions(); return goals.SetRunsUntilPotionsLow(work.Id, work.SkillId); });
+                choices.Add(StopChoice($"{times} times", now != null && !now.untilPotionsLow && now.amount == times + 1, () => ChooseRuns(work, () => goals.SetRunsAgain(work.Id, work.SkillId, times))));
+            var potions = StopChoice("Until the potions run low", now?.untilPotionsLow == true, () => ChooseRuns(work, () => goals.SetRunsUntilPotionsLow(work.Id, work.SkillId)));
             potions.AddToClassList("stop-panel__choice--wide");
             choices.Add(potions);
             panel.Add(choices);
@@ -56,6 +56,14 @@ namespace Pachari.UI
             off.AddToClassList("button");
             off.AddToClassList("stop-panel__off");
             panel.Add(off);
+        }
+
+        // The run can end while the window is open. A choice kept then would start runs by surprise the next time.
+        private bool ChooseRuns(Work work, Func<bool> set)
+        {
+            if (combat.GoalId != work.Id) { ShowNotice("This run is over."); return true; }
+            TakeStrongPotions();
+            return set();
         }
 
         private string PotionNote(DungeonDefinition dungeon, RunNeed need)

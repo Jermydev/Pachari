@@ -316,6 +316,7 @@ namespace Pachari.Game
         /// </summary>
         private void Unlink()
         {
+            Current?.NoteGroupDungeon(); // leaving the camp ends that fight, and the save that follows would not know it any more
             trade?.SetSession(null, null);
             raidLink?.SetRaids(null);
             requests?.SetSession(null, null);

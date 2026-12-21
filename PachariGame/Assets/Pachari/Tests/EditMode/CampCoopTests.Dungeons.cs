@@ -391,5 +391,16 @@ namespace Pachari.Tests
             Assert.IsFalse(guest.Raids.IsReadyForDungeon);
             Assert.AreEqual(Camp8, guest.Raids.ChosenDungeon.Id);
         }
+
+        [Test]
+        public void ClosingTheGameInADungeonWithFriendsKeepsItsNameForTheNextStart()
+        {
+            var (_, _, guest) = StartedDungeon();
+            string name = guest.Raids.Fighter.Boss.Name;
+            // What GameManager does when the game closes: let go of the camp, then save.
+            guest.Session.NoteGroupDungeon();
+            guest.Sync.SetRaids(null);
+            Assert.AreEqual(name, guest.Session.ToSaveData(System.DateTime.UtcNow).closedInDungeon);
+        }
     }
 }

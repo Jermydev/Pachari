@@ -42,7 +42,7 @@ namespace Pachari.UI
 
         /// <summary>What all roles of the camp come to.</summary>
         internal static string RoleLine(GroupBoost group) =>
-            group.IsNone ? "It helps everyone. Three different roles help the most." : $"Everyone gets: {group.Text}";
+            group.IsNone ? "It helps everyone. Three different roles help the most." : $"If you all go, each gets: {group.Text}";
 
         private static string RoleName(string id) => GroupRoles.Find(id)?.Name ?? "";
     }

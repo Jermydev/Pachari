@@ -141,8 +141,8 @@ namespace Pachari.Tests
         [Test]
         public void ThePageSaysWhatARoleDoesAndWhatTheGroupHas()
         {
-            Assert.AreEqual("Everyone gets: 13% less damage · 10% on weakness", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Protector, GroupRoles.Hunter, GroupRoles.Protector)));
-            Assert.AreEqual("Everyone gets: 10% shield", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Warder)));
+            Assert.AreEqual("If you all go, each gets: 13% less damage · 10% on weakness", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Protector, GroupRoles.Hunter, GroupRoles.Protector)));
+            Assert.AreEqual("If you all go, each gets: 10% shield", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Warder)));
             StringAssert.Contains("Three different roles", Pachari.UI.RaidView.RoleLine(Of()));
             foreach (var role in GroupRoles.All) { StringAssert.Contains("10%", role.Short); StringAssert.Contains("10%", role.Text); }
         }
