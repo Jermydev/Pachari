@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Tests
+{
+    /// <summary>
+    /// A player who did all the main story asked for before one of its bosses, and nothing more: the armour that can be made with the levels
+    /// behind the goods of the quests before, and the strongest potion of these levels, or the one that was handed out right before the boss.
+    /// </summary>
+    public sealed class StoryFighter
+    {
+        /// <summary>So many potions of one kind given at the stop before the boss are meant for him.</summary>
+        private const int MeantForTheBoss = 100;
+        private static readonly EquipmentSlot[] Armour = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+
+        public readonly SkillDatabase Database;
+        public readonly QuestDefinition Quest;
+        public readonly DungeonDefinition Dungeon;
+        public readonly string Style;
+        /// <summary>The crafting and gathering levels the story asked for, and Defence. A test can try others.</summary>
+        public readonly Dictionary<string, int> Asked = new();
+        public ItemDefinition Potion;
+        public readonly List<string> Worn = new();
+        private readonly List<string> gifts;
+
+        public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, params (string skill, int level)[] other)
+        {
+            (Database, Quest, Style) = (database, boss, style);
+            Dungeon = DungeonOf(database, boss);
+            var before = story.Where(q => q.Stop < boss.Stop).ToList();
+            foreach (var quest in before)
+            {
+                if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) is { Group: not SkillGroup.Combat }) Want(quest.RequiredSkillId, quest.RequiredSkillLevel);
+                foreach (var part in quest.Parts)
+                    if (part.Kind == QuestPartKind.Bring) foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) Want(skill, level);
+                    else if (part.Kind == QuestPartKind.Level) Want(part.TargetId, part.Count);
+            }
+            foreach (var (skill, level) in other) Asked[skill] = level;
+            // Defence comes along with the wins: the players of the play tests were six levels behind their style, at first two.
+            Want("defence", StyleLevel - (StyleLevel < 20 ? 2 : 6));
+            gifts = before.SelectMany(q => q.ItemRewards.Concat(q.ActItemRewards)).SelectMany(r => r.ItemIds).Distinct().ToList();
+            string meant = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Quantity >= MeantForTheBoss && database.FindItem(r.ItemIds[0])?.HealingAmount > 0).Select(r => r.ItemIds[0]).FirstOrDefault();
+            Potion = meant != null ? database.FindItem(meant) : database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && CanMake(i)).OrderBy(i => i.HealingAmount).Last();
+        }
+
+        private int StyleLevel => Quest.RequiredSkillLevel;
+        private void Want(string skill, int level) => Asked[skill] = Math.Max(Asked.GetValueOrDefault(skill, 1), level);
+
+        /// <summary>The quests of the story that end with the boss of a dungeon.</summary>
+        public static IEnumerable<QuestDefinition> Bosses(SkillDatabase database, IEnumerable<QuestDefinition> story) => story.Where(q => q.IsActFinal && DungeonOf(database, q) != null);
+        private static DungeonDefinition DungeonOf(SkillDatabase database, QuestDefinition quest) =>
+            quest.TargetEnemyId == null ? null : database.Dungeons.FirstOrDefault(d => d != null && d.Waves.Last().Enemy.Id == quest.TargetEnemyId);
+
+        private bool CanMake(ItemDefinition item) => QuestGoods.MakerOf(Database, item.Id) != null
+            && QuestGoods.LevelsBehind(Database, item.Id).All(l => Database.Get(l.Key).Group == SkillGroup.Gathering || Asked.GetValueOrDefault(l.Key, 1) >= l.Value);
+
+        /// <summary>Rested, in this gear, with many of the potion and every dungeon open.</summary>
+        public GameSession Ready(long potions = 5000)
+        {
+            var session = GameSession.CreateNew(0, "Story", DateTime.UtcNow, Database).WithoutPetLuck();
+            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(id == "defence" ? Asked["defence"] : StyleLevel));
+            foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
+            foreach (var worn in session.Equipment.All.ToList()) { session.Equipment.Unequip(worn.skillId, worn.slot, session.Inventory); session.Inventory.Set(worn.itemId, 0); }
+            Worn.Clear();
+            Wear(session, Style, EquipmentSlot.Tool, i => Style != "magic" || i.IsStaff());
+            foreach (var slot in Armour) Wear(session, Style, slot);
+            if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
+            if (Style == "melee") Wear(session, "defence", EquipmentSlot.Tool);
+            if (gifts.Select(Database.FindItem).Where(i => i != null && i.Fits("combat", EquipmentSlot.Charm)).OrderByDescending(i => i.CombatPower).FirstOrDefault() is { } charm)
+                Put(session, "combat", EquipmentSlot.Charm, charm);
+            foreach (var enemy in Database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
+            foreach (var dungeon in Database.Dungeons) session.Combat.Note(dungeon.Id);
+            session.Combat.Note(LastAct.DungeonOpenRecord);
+            Put(session, "combat", EquipmentSlot.Potion, Potion);
+            session.Inventory.Set(Potion.Id, potions);
+            session.Combat.FillHealth();
+            return session;
+        }
+
+        private void Wear(GameSession session, string owner, EquipmentSlot slot, Func<ItemDefinition, bool> suits = null)
+        {
+            int level = owner == "defence" || Armour.Contains(slot) ? Asked["defence"] : StyleLevel;
+            var best = Database.AllItems.Where(i => i != null && i.Fits(owner, slot) && !i.IsBoltAmmo && !i.IsCrossbow && i.RequiredSkillLevel <= level && !i.Id.StartsWith("elite_")
+                    && (gifts.Contains(i.Id) || CanMake(i)) && suits?.Invoke(i) != false)
+                .OrderByDescending(i => i.RequiredSkillLevel).ThenByDescending(i => i.CombatPower + i.CombatGuard).FirstOrDefault();
+            if (best != null) Put(session, owner, slot, best);
+        }
+
+        private void Put(GameSession session, string owner, EquipmentSlot slot, ItemDefinition item)
+        {
+            session.Inventory.Set(item.Id, item.IsAmmo ? 100_000 : 1);
+            if (!session.Combat.TryEquipItem(owner, slot, item)) throw new InvalidOperationException($"{item.Id}: {session.Combat.LastMessage}");
+            Worn.Add(item.Id);
+        }
+
+        /// <summary>Really fights the dungeon from start to end, as the open game does, in steps of this many seconds.</summary>
+        public (bool won, long potions) Fight(int luck, float step = .25f)
+        {
+            const long plenty = 5000;
+            var session = Ready(plenty);
+            UnityEngine.Random.InitState(luck);
+            long cleared = session.Combat.DefeatedCount(Dungeon.Id);
+            if (!session.Combat.StartDungeon(Dungeon, Style)) throw new InvalidOperationException(session.Combat.LastMessage);
+            for (double t = 0; t < 7200 && session.Combat.IsActive; t += step) session.Combat.Tick(step);
+            return (session.Combat.DefeatedCount(Dungeon.Id) > cleared, plenty - session.Inventory.Count(Potion.Id));
+        }
+
+        /// <summary>One line for a table: how many of these fights were lost, the potions they took, what the card says and what was worn.</summary>
+        public string Line(int fights, float step = .25f)
+        {
+            int fell = 0;
+            long most = 0;
+            for (int i = 0; i < fights; i++) { var (won, potions) = Fight(1000 + i, step); if (!won) fell++; most = Math.Max(most, potions); }
+            var card = Ready().Combat.WhatToBring(Dungeon, Style);
+            return $"stop {Quest.Stop} {Dungeon.Id} {Style}: fell {fell} of {fights}, {Potion.Id} at most {most} | {(card.isReady ? "SAFE" : "WARNS")} {card.text} | defence {Asked["defence"]} {string.Join(" ", Worn)}";
+        }
+    }
+}

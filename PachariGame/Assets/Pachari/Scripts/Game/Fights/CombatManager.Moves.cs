@@ -22,8 +22,13 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>Below this a potion is drunk now: the usual limit, or enough to stand the move that is coming.</summary>
-        private int DrinkAt => PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage);
+        /// <summary>
+        /// Below this a potion is drunk now: the usual limit, or enough to stand the move that is coming. In a dungeon and against a boss one blow
+        /// can take more than the usual limit, so there it is at least enough for the next one: with good potions in the bag nobody waits for the
+        /// blow that ends it. The long fights in the open lands go by the usual limit alone, as their forecast does (FallRisk).
+        /// </summary>
+        private int DrinkAt => Math.Max(PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage),
+            activeDungeon != null || CurrentEnemy is { IsBoss: true } ? IncomingDamage() + 1 : 0);
 
         internal static int PotionLimit(int usual, (BossMove move, double seconds, double worst) warning, Func<int> blow) =>
             warning.move == null ? usual : Math.Max(usual, (int)Math.Ceiling(blow() * warning.worst) + 1);
