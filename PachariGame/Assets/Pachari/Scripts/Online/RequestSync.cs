@@ -109,7 +109,8 @@ namespace Pachari.Online
 
         private void OnBoardChanged() => unsent = true;
 
-        private bool InCamp => lobby != null && lobby.State == LobbyState.InLobby && lobby.Members.Count >= 2;
+        /// <summary>Somebody else is in the camp now.</summary>
+        public bool InCamp => lobby != null && lobby.State == LobbyState.InLobby && lobby.Members.Count >= 2;
         private string NameOf(ulong id) { foreach (var m in lobby.Members) if (m.Id == id) return m.Name; return "Someone"; }
         private bool IsMember(ulong id) { foreach (var m in lobby.Members) if (m.Id == id) return true; return false; }
 
