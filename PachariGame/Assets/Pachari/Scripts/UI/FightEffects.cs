@@ -122,13 +122,13 @@ namespace Pachari.UI
             number.Hide.ExecuteLater(GoneAfterMs);
         }
 
-        /// <summary>The enemy's blow got through: a number, a flash, and a shake when it is a boss.</summary>
+        /// <summary>The enemy's blow got through: a number, a flash, and a shake when it is a boss or a crushing blow.</summary>
         public void Blow(long amount, double maximumHealth, bool byBoss, bool crushing = false)
         {
             if (!Wanted) return;
             Say(FightNumber.Blow, amount, SizeOf(amount, maximumHealth), crushing ? $"Crushing blow {amount:N0}" : null);
             flashLeft = FlashSeconds;
-            if (!byBoss || shaken == null) return;
+            if (!byBoss && !crushing || shaken == null) return;
             shakeStep = 0;
             shakeTimer.Resume();
         }

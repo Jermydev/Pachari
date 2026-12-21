@@ -663,7 +663,8 @@ namespace Pachari.UI
                 ? combat.DungeonWaveCount > 0 ? $"{combat.ActiveLocationName} · Wave {combat.DungeonWave}/{combat.DungeonWaveCount} · {combat.EnemiesLeftInWave} left" : combat.ActiveLocationName + ContractText()
                 : string.Empty;
             stageMessage.text = combat.LastMessage;
-            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style) : string.Empty;
+            stagePace.text = hasEnemy && combat.IsActive ? PaceText(style)
+                : hasEnemy && !combat.IsDead && combat.CanBeCrushedHere ? CombatManager.CrushingText : string.Empty; // also before "Resume Fight" is pressed
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
             stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style)} HP" : $"Block {combat.BlockChanceFor(style)}%");
@@ -1175,7 +1176,16 @@ namespace Pachari.UI
                 deathDescription.text = $"{combat.CurrentEnemy?.DisplayName ?? "The enemy"} was too strong.\n" + (xpLost > 0 ? $"You lost {xpLost:N0} {CombatManager.StyleName(skillId)} XP" : "You lost no XP") +
                     (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.") +
                     (combat.WasCrushed ? "\n" + CombatManager.CrushedText : combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "");
-            deathModal.style.display = DisplayStyle.Flex;
+            if (combat.WasCrushed && IsStageShown) ShowCrushedLater(combat);
+            else deathModal.style.display = DisplayStyle.Flex;
         }
+
+        private const long CrushedShownMs = 1100;
+
+        /// <summary>A crushing blow is seen first: the window would cover its number.</summary>
+        private void ShowCrushedLater(CombatManager fallen) => deathModal.schedule.Execute(() =>
+        {
+            if (combat == fallen && fallen.IsDead) deathModal.style.display = DisplayStyle.Flex;
+        }).StartingIn(CrushedShownMs);
     }
 }
