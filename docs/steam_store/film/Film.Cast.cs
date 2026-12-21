@@ -57,7 +57,7 @@ public static partial class Film
         foreach (var area in Db.CombatAreas) foreach (var e in area.Enemies) if (e != null && e.Level <= level) RecordsOf(s)[e.Id] = 40 + dice.Next(400);
         foreach (var d in Db.Dungeons) if (d.RecommendedLevel <= level + 5) { RecordsOf(s)[d.Id] = 3 + dice.Next(12); foreach (var w in d.Waves) if (w.Enemy != null) RecordsOf(s)[w.Enemy.Id] = 5 + dice.Next(40); }
         foreach (var area in Db.CombatAreas) foreach (var e in area.Enemies) if (e != null && !RecordsOf(s).ContainsKey(e.Id) && area.RequiredLevel <= level) RecordsOf(s)[e.Id] = 12;
-        s.Combat.Note("summit_map"); s.Combat.Note(Act4Quests.DungeonOpenRecord);
+        s.Combat.Note("summit_map"); s.Combat.Note(LastAct.DungeonOpenRecord);
         var data = s.ToSaveData(DateTime.UtcNow);
         foreach (var u in ToolUpgrades.All(Db)) if (levels.TryGetValue(u.SkillId, out int ul) && u.RequiredLevel <= ul - 4) data.toolUpgradeIds.Add(u.Id);
         var items = data.items.ToDictionary(i => i.id, i => i.count);

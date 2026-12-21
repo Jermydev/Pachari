@@ -56,7 +56,7 @@ public static class Mates
         var s = GameSession.CreateNew(-1, name, DateTime.UtcNow, Db); int at = 0; int Level(string id) => id == style ? level : CombatSkills.Ids.Contains(id) ? System.Math.Max(1, level - 4) : System.Math.Max(5, level - 3 - (id.Length * 5 + level) % 14);
         foreach (var k in Db.Skills) if (k != null) s.Skills.SetXp(k.Id, XpTable.XpForLevel(Level(k.Id)) + 40 * at++);
         Dress(s, Level); foreach (var i in s.Inventory.Slots.ToList()) s.Inventory.Set(i, 100000);
-        foreach (var area in Db.CombatAreas) foreach (var e in area.Enemies) if (e != null) RecordsOf(s)[e.Id] = 50; foreach (var d in Db.Dungeons) RecordsOf(s)[d.Id] = 50; s.Combat.Note("summit_map"); s.Combat.Note(Act4Quests.DungeonOpenRecord);
+        foreach (var area in Db.CombatAreas) foreach (var e in area.Enemies) if (e != null) RecordsOf(s)[e.Id] = 50; foreach (var d in Db.Dungeons) RecordsOf(s)[d.Id] = 50; s.Combat.Note("summit_map"); s.Combat.Note(LastAct.DungeonOpenRecord);
         s.Raids.UseStyle(style); return s;
     }
     public static void Leave() { foreach (var l in Net.ToList()) l.In = false; var all = Net.ToList(); Net.Clear(); foreach (var l in all) l.Raise(); mates.Clear(); Mail.Clear(); EditorApplication.update -= Tick; }

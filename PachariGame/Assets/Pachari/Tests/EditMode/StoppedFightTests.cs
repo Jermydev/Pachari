@@ -151,7 +151,7 @@ namespace Pachari.Tests
                     session.Combat.Stop();
                     if (potion != null) session.Inventory.Set(potion, 5000);
                     if (potion != null) session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory);
-                    session.Combat.Note(Act4Quests.DungeonOpenRecord);
+                    session.Combat.Note(LastAct.DungeonOpenRecord);
                     Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
                     if (session.Combat.CanBeCrushedHere) continue;
                     int falls = Enumerable.Range(100, 40).Count(luck => session.Combat.PlayOut(dungeon, "melee", potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
