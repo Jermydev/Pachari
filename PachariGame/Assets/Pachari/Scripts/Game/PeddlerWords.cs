@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pachari.Items;
 using UnityEngine;
 
@@ -35,6 +36,14 @@ namespace Pachari.Game
             return stay + piece;
         }
 
+        /// <summary>The second line of the message in the top bar; how long he stays is on his button right beside it.</summary>
+        public static string Invitation(TravelingMerchant peddler) => peddler.BestPiece switch
+        {
+            GearRarity.Legendary => "See his legendary piece!",
+            GearRarity.Rare => "See his rare piece",
+            _ => "See his wares",
+        };
+
         /// <summary>About when he comes, in steps of ten minutes: enough to plan with, without a clock to stare at.</summary>
         public static string Coming(float seconds)
         {
@@ -42,5 +51,16 @@ namespace Pachari.Game
             int tens = Mathf.Max(1, Mathf.RoundToInt(seconds / 600f)) * 10;
             return tens == 60 ? "He should be here in about an hour." : $"He should be here in about {tens} minutes.";
         }
+    }
+
+    /// <summary>Which visits the player has heard of since the game was started, so opening the profile again does not tell one twice.</summary>
+    public static class PeddlerTold
+    {
+        private static readonly Dictionary<string, float> leftWhenTold = new();
+
+        public static void Tell(string profile, float secondsLeft) => leftWhenTold[profile ?? ""] = secondsLeft;
+
+        /// <summary>A visit only runs down: with more time left than when it was told, it is a new one.</summary>
+        public static bool Knows(string profile, float secondsLeft) => leftWhenTold.TryGetValue(profile ?? "", out float told) && secondsLeft <= told;
     }
 }

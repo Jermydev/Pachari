@@ -522,12 +522,10 @@
         <ui:VisualElement name="item-toast-stack" class="item-toast-stack" picking-mode="Ignore" />
 
         <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
-            <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
-            <ui:VisualElement class="merchant-toast__content">
-                <ui:Label name="merchant-toast-title" text="The Gloam Peddler is here" class="merchant-toast__title" />
-                <ui:Label name="merchant-toast-note" text="He stays for 15 minutes." class="merchant-toast__message" />
-                <ui:Button name="merchant-toast-open" text="See his wares" class="button button--primary merchant-toast__shop" />
-            </ui:VisualElement>
+            <ui:Button name="merchant-toast-open" class="merchant-toast__open">
+                <ui:Label name="merchant-toast-title" text="The Gloam Peddler is here" class="merchant-toast__title" picking-mode="Ignore" />
+                <ui:Label name="merchant-toast-note" text="See his wares" class="merchant-toast__message" picking-mode="Ignore" />
+            </ui:Button>
             <ui:Button name="merchant-toast-close" text="×" class="merchant-toast__close" />
         </ui:VisualElement>
 

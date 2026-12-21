@@ -10,19 +10,18 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The Gloam Peddler: his button in the top bar, the message that he is here, and his window. The button is lit and counts
-    /// down for as long as he stays, so the way back to him is on every page. The message lies over nothing the player needs:
-    /// during a fight only the button and one line tell of him, and the message comes when the fight is over.
+    /// down for as long as he stays, so the way back to him is on every page. The message is said once a visit, in the free part
+    /// of the top bar beside his button: there it covers nothing. Without room for it a short line tells of him.
     /// </summary>
     public partial class MainScreenController
     {
-        private const float PeddlerLookSeconds = .25f, PeddlerCallSeconds = 20f;
+        private const float PeddlerLookSeconds = .25f, PeddlerCallSeconds = 20f, PeddlerCallSeen = 3f, PeddlerCallMost = 330f, PeddlerCallLeast = 200f, PeddlerCallGap = 8f;
 
         private VisualElement peddlerRow;
         private Label peddlerRowCount, peddlerCallTitle, peddlerCallNote;
         private float peddlerTimer, peddlerCallLeft; // how long the message still stays, counted only while it can be seen
         private bool peddlerIsNew;       // he has not been looked at yet: his button goes up and down in light
         private bool peddlerSinceBefore; // the visit was going on when the profile was opened
-        private bool peddlerLineSaid, peddlerRang;
         private string peddlerReply;     // what he said to the last purchase, until his window opens again
 
         private bool IsPeddlerHere => currentSession?.Merchant.IsPresent == true;
@@ -45,14 +44,12 @@ namespace Pachari.UI
         {
             peddlerCallTitle = root.Q<Label>("merchant-toast-title");
             peddlerCallNote = root.Q<Label>("merchant-toast-note");
-            var toTheKnees = new Rect(.09f, .362f, .8f, .638f);
-            if (merchantToastPortrait != null) merchantToastPortrait.uv = toTheKnees;
-            if (merchantPortrait != null) merchantPortrait.uv = toTheKnees;
-            // It hangs under his button, which is part of the main screen.
+            if (merchantPortrait != null) merchantPortrait.uv = new Rect(.09f, .362f, .8f, .638f); // to the knees
+            // It stands in the top bar, which is part of the main screen.
             if (merchantToast != null) mainScreen?.Add(merchantToast);
         }
 
-        /// <summary>A profile was opened. A visit that is still going on is told like a new one.</summary>
+        /// <summary>A profile was opened. A visit that is still going on is told too, unless the player has heard of it.</summary>
         private void MeetPeddler()
         {
             wasMerchantPresent = false;
@@ -60,7 +57,7 @@ namespace Pachari.UI
             SetDisplay(merchantModal, false);
             if (!IsPeddlerHere) return;
             wasMerchantPresent = true;
-            CallPeddler(sinceBefore: true);
+            if (!PeddlerTold.Knows(currentSession.ProfileName, currentSession.Merchant.SecondsRemaining)) CallPeddler(sinceBefore: true);
         }
 
         private void ForgetPeddlerCall()
@@ -75,7 +72,6 @@ namespace Pachari.UI
             peddlerSinceBefore = sinceBefore;
             peddlerCallLeft = PeddlerCallSeconds;
             peddlerIsNew = true;
-            peddlerLineSaid = peddlerRang = false;
             notifications.AddEvent(PeddlerWords.Arrival(currentSession.Merchant, sinceBefore), DateTime.Now);
         }
 
@@ -111,36 +107,51 @@ namespace Pachari.UI
         private void TickPeddlerCall(float passed)
         {
             if (peddlerCallLeft <= 0 || merchantToast == null) return;
-            // Not under a window, and not on top of a call from a friend.
-            bool covered = IsWindowOpen() || IsPartyCallOpen || IsTradeCallOpen;
-            if (covered || WatchesFight)
+            bool wasOpen = IsPeddlerCallOpen;
+            // Not under a window. Once it was there long enough to read it does not come back after one.
+            if (IsWindowOpen())
             {
                 SetDisplay(merchantToast, false);
-                if (covered || peddlerLineSaid) return;
-                peddlerLineSaid = true;
-                RingForPeddler();
-                ShowNotice($"{PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore)}. {PeddlerWords.Stay(currentSession.Merchant)}", listed: false);
+                if (peddlerCallLeft <= PeddlerCallSeconds - PeddlerCallSeen) peddlerCallLeft = 0;
+                return;
+            }
+            if (PeddlerSpot() is not { } spot)
+            {
+                if (!wasOpen) ShowNotice($"{PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore)}. {PeddlerWords.Stay(currentSession.Merchant)}", listed: false);
+                if (!wasOpen) TellPeddler();
+                peddlerCallLeft = 0;
+                SetDisplay(merchantToast, false);
                 return;
             }
 
-            if (!IsPeddlerCallOpen)
+            merchantToast.style.left = spot.x;
+            merchantToast.style.top = spot.y;
+            merchantToast.style.width = spot.width;
+            merchantToast.style.height = spot.height;
+            if (peddlerCallTitle != null) peddlerCallTitle.text = PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore);
+            if (peddlerCallNote != null) peddlerCallNote.text = PeddlerWords.Invitation(currentSession.Merchant);
+            if (!wasOpen)
             {
-                RingForPeddler();
-                PlaceUnderButton(merchantToast, peddlerRow);
+                TellPeddler();
                 SetDisplay(merchantToast, true);
                 merchantToast.BringToFront();
             }
-            if (peddlerCallTitle != null) peddlerCallTitle.text = PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore);
-            if (peddlerCallNote != null) peddlerCallNote.text = PeddlerWords.Stay(currentSession.Merchant);
             peddlerCallLeft -= passed;
             if (peddlerCallLeft <= 0) SetDisplay(merchantToast, false); // his button stays lit
         }
 
-        // Once a visit, when the player is first told.
-        private void RingForPeddler()
+        // Beside his button, as far as the top bar is free. Null without room, or when a beginner tip stands there.
+        private Rect? PeddlerSpot()
         {
-            if (!peddlerRang) SoundEffects.PlayCue(Cue.TradeAsked);
-            peddlerRang = true;
+            if (phoneLayout || FreePartOfTopBar() is not { } free || free.width < PeddlerCallLeast + PeddlerCallGap * 2) return null;
+            var spot = new Rect(free.x + PeddlerCallGap, free.y + PeddlerCallGap, Mathf.Min(PeddlerCallMost, free.width - PeddlerCallGap * 2), free.height - PeddlerCallGap * 2);
+            return guideBox != null && IsShown(guideBox) && OnPanel(guideBox).Overlaps(spot) ? null : spot;
+        }
+
+        private void TellPeddler()
+        {
+            SoundEffects.PlayCue(Cue.TradeAsked);
+            PeddlerTold.Tell(currentSession.ProfileName, currentSession.Merchant.SecondsRemaining);
         }
 
         private void RefreshPeddlerRow()
