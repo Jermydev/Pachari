@@ -112,9 +112,11 @@ namespace Pachari.Game
         public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy)
         {
             var lines = new List<string>();
-            if (session == null || (session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
+            bool crushed = session?.Combat.WasCrushed == true;
+            if (session == null || (!crushed && session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
             if (GearPath.Next(GearPath.For(session, database, style)) is { } piece) lines.Add($"Better gear helps most. Next: {piece.Next.DisplayName}. {piece.Text}");
-            if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
+            if (crushed) lines.Add("Potions do not help against crushing blows. Better armor does.");
+            else if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
             else if (session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
             int defence = session.Skills.GetLevel("defence");
             if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
@@ -125,6 +127,6 @@ namespace Pachari.Game
         public static bool NoPotions(GameSession session) => session != null && session.Combat.NextPotion == null;
 
         /// <summary>None left, or only a kind that is too weak for the last fight: going back into it would be a sure fall.</summary>
-        public static bool NeedsPotions(GameSession session) => NoPotions(session) || session?.Combat.OnlyWeakPotion != null;
+        public static bool NeedsPotions(GameSession session) => session?.Combat.CanBeCrushedInLastFight != true && (NoPotions(session) || session?.Combat.OnlyWeakPotion != null);
     }
 }

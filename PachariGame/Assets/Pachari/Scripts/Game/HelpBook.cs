@@ -86,7 +86,7 @@ namespace Pachari.Game
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
                 new HelpCard("One hand or two", "Staffs, bows and crossbows need both hands. A sword leaves one free for a shield, a wand leaves one for a spell book.", "item:oak_staff", "item:oak_wand", "item:apprentice_spell_book"),
-                new HelpCard("Armor for your style", "Metal is for knights, leather for rangers and robes for mages. Enemies 20 or more levels above your armor hit much harder, so make a new set in time.", "slot:Chest", "slot:Legs"),
+                new HelpCard("Armor for your style", "Metal is for knights, leather for rangers and robes for mages. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three fighting styles.", "slot:Ring"),
                 new HelpCard("All bonuses", "Press All bonuses to see everything that helps you in a fight, and where it comes from.", "skill:melee")),
             new HelpPage("dungeons", "Choosing a fight",

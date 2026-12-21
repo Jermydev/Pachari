@@ -137,11 +137,11 @@ namespace Pachari.UI
         private System.Action welcomeGoesOn;
 
         /// <summary>The best fight the player can hold now, started with one click; the fight page alone when there is none.</summary>
-        private (string text, System.Action go) InsteadOf(StoppedFight stopped)
+        private (string text, System.Action go) InsteadOf(string style)
         {
-            var (area, enemy) = combat.BestHeldFight(stopped.Style);
-            if (enemy == null) return ("Choose a fight", () => ShowFightingPage(stopped.Style));
-            return ($"Fight {enemy.DisplayName}", () => { combat.StartAreaCombat(area, enemy, stopped.Style); ShowFightingPage(stopped.Style); });
+            var (area, enemy) = combat.BestHeldFight(style);
+            if (enemy == null) return ("Choose a fight", () => ShowFightingPage(style));
+            return ($"Fight {enemy.DisplayName}", () => { combat.StartAreaCombat(area, enemy, style); ShowFightingPage(style); });
         }
 
         /// <summary>What the second button does: back to the same work, or to what stopped it.</summary>
@@ -149,7 +149,8 @@ namespace Pachari.UI
         {
             bool full = report.StopReason == OfflineStopReason.BankFull || report.Fight?.Stop == CombatAwayStop.BankFull;
             if (full) return ("Make room in the bank", ShowBank);
-            if (report.StoppedFight is { } stopped) return InsteadOf(stopped);
+            if (report.StoppedFight is { } stopped) return InsteadOf(stopped.Style);
+            if (report.Fight?.Stop == CombatAwayStop.Defeated && combat.CanBeCrushedInLastFight) return InsteadOf(report.Fight.Style);
             if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
                 return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
             // Straight back into the same fight without a potion, or with one that is too weak, would end the same way.

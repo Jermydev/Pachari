@@ -40,8 +40,9 @@ namespace Pachari.Game
         {
             if (enemy == null) return 0;
             string style = ValidStyle(styleId);
-            if (potion != null && HoldsOut(potion, enemy, style)) return 0;
-            return As(enemy, style, () =>
+            double crushes = CrushesPerHour(enemy, style);
+            if (potion != null && HoldsOut(potion, enemy, style)) return crushes;
+            return crushes + As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
                 blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
@@ -66,15 +67,15 @@ namespace Pachari.Game
 
         /// <summary>This potion carries the player through a whole night against this enemy, also with the bad luck of a night.</summary>
         public bool IsStrongEnough(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
-            potion != null && enemy != null && (HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsPerHour(potion, enemy, style) <= RiskAnHour);
+            potion != null && enemy != null && !CanBeCrushed(enemy, style) && (HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsPerHour(potion, enemy, style) <= RiskAnHour);
 
         /// <summary>The same for a whole dungeon with its boss: safe with the worst luck there is, or no fall in many tried runs.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
-            potion != null && dungeon != null && Try(potion, dungeon, ValidStyle(styleId), double.PositiveInfinity).holds;
+            potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), double.PositiveInfinity).holds;
 
         /// <summary>The same for a screen: tries a few runs on, and answers null as long as it is not known.</summary>
         private bool? IsStrongEnoughSoon(ItemDefinition potion, DungeonDefinition dungeon, string style) =>
-            Try(potion, dungeon, style, PatienceMilliseconds) is { isOver: true } trial ? trial.holds : null;
+            CanBeCrushed(dungeon, style) ? false : Try(potion, dungeon, style, PatienceMilliseconds) is { isOver: true } trial ? trial.holds : null;
 
         private Trial Try(ItemDefinition potion, DungeonDefinition dungeon, string style, double milliseconds)
         {
@@ -153,6 +154,7 @@ namespace Pachari.Game
             if (dungeon == null) return ("", true);
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
+            if (CanBeCrushed(dungeon, style)) return (CrushingText, false);
             if (!need.CanFall && need.Potions == 0) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
             if (need.CanFall && !isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style)), false);
@@ -171,7 +173,7 @@ namespace Pachari.Game
         /// <summary>The same question for the normal blows of a raid boss, or of the enemies of a dungeon done together, as hard as they are at the end of the fight.</summary>
         public bool IsStrongEnoughInGroup(ItemDefinition potion, RaidBoss boss, string styleId, int players)
         {
-            if (potion == null || boss == null) return false;
+            if (potion == null || boss == null || CanBeCrushed(boss, styleId)) return false;
             string style = ValidStyle(styleId);
             double strength = RaidCatalog.BlowStrength(boss, RaidTemper.Steady, RaidSeconds, players);
             for (int phase = 0; phase < boss.Phases; phase++)

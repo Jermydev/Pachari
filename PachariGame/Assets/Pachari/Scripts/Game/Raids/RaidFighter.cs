@@ -73,7 +73,9 @@ namespace Pachari.Game
         public int LastBlow { get; private set; }
         private string lastBlowEnded = "none yet";
         /// <summary>The same in words for the screen: a number, or what kept it off.</summary>
-        public string LastBlowText => LastBlow > 0 ? LastBlow.ToString("N0") : lastBlowEnded;
+        public string LastBlowText => LastBlow <= 0 ? lastBlowEnded : WasCrushed ? $"crushing blow, {LastBlow:N0}" : LastBlow.ToString("N0");
+        /// <summary>The last blow took all health, because the armour is far too weak.</summary>
+        public bool WasCrushed { get; private set; }
         /// <summary>The special attacks of this fight, and the last one that went off.</summary>
         public SpecialFight Special => special;
         public SpecialAttack LastSpecial { get; private set; }
@@ -223,14 +225,22 @@ namespace Pachari.Game
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
                 return;
             }
-            Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * turn.Strength)), RaidStrike.Blow);
+            int crushing = combat.CrushingChance(now.Foe, Style);
+            Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * turn.Strength)), RaidStrike.Blow, crushing > 0 && random.Next(100) < crushing);
         }
 
         /// <summary>The group's shield and the barrier take what they can, the rest is lost.</summary>
-        private void Suffer(int blow, RaidStrike kind)
+        private void Suffer(int blow, RaidStrike kind, bool crushing = false)
         {
             blow = combat.AtLowHealth(blow, Style, Health);
-            int shielded = TakeShield(blow), held = shielded + barrier.Take(blow - shielded, MaximumBarrier);
+            int held = 0;
+            WasCrushed = crushing;
+            if (crushing) blow = MaximumHealth; // no shield and no barrier holds it
+            else
+            {
+                int shielded = TakeShield(blow);
+                held = shielded + barrier.Take(blow - shielded, MaximumBarrier);
+            }
             LastBlow = blow - held;
             // A ring that catches its wearer: once for each enemy.
             if (LastBlow >= Health && !lastStandUsed && combat.GearPerkFor(Style, GearPerk.LastStand) > 0) { lastStandUsed = true; LastBlow = Health - 1; }

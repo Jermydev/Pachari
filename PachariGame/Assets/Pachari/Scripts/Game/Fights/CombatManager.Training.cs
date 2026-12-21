@@ -36,7 +36,7 @@ namespace Pachari.Game
                         var pace = Pace;
                         if (pace.style <= 0) continue;
                         double seconds = xp / pace.style * pace.seconds, standing = EstimatedSecondsToFall;
-                        if (standing < seconds || PotionTooWeak)
+                        if (standing < seconds || PotionTooWeak || CanBeCrushedHere)
                         {
                             if (!double.IsInfinity(least) || standing <= longest) continue;
                             longest = standing;

@@ -62,6 +62,8 @@ namespace Pachari.Save
         public int StyleLevelBefore, StyleLevelAfter;
         public double SecondsFought;
         public CombatAwayStop Stop;
+        /// <summary>The fall came from a crushing blow: the armour was far too weak.</summary>
+        public bool Crushed;
         /// <summary>The "stop after" goal that ended it. For a dungeon its "why" says what stopped the runs early, if anything did.</summary>
         public WorkGoal Goal;
         public (ItemDefinition item, long quantity) AmmoUsed;

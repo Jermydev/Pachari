@@ -123,10 +123,10 @@ namespace Pachari.UI
         }
 
         /// <summary>The enemy's blow got through: a number, a flash, and a shake when it is a boss.</summary>
-        public void Blow(long amount, double maximumHealth, bool byBoss)
+        public void Blow(long amount, double maximumHealth, bool byBoss, bool crushing = false)
         {
             if (!Wanted) return;
-            Say(FightNumber.Blow, amount, SizeOf(amount, maximumHealth));
+            Say(FightNumber.Blow, amount, SizeOf(amount, maximumHealth), crushing ? $"Crushing blow {amount:N0}" : null);
             flashLeft = FlashSeconds;
             if (!byBoss || shaken == null) return;
             shakeStep = 0;
@@ -199,7 +199,7 @@ namespace Pachari.UI
                 SoundEffects.PlayCue(Cue.Hit);
                 Say(FightNumber.Hit, amount, FoeIsWeak?.Invoke() == true ? 2 : Math.Max(1, SizeOf(amount, FoeHealth?.Invoke() ?? 0)));
             }
-            else if (strike == RaidStrike.Blow) { SoundEffects.PlayCue(Cue.Hit); Blow(amount, watched.MaximumHealth, FoeIsBoss?.Invoke() == true); }
+            else if (strike == RaidStrike.Blow) { SoundEffects.PlayCue(Cue.Hit); Blow(amount, watched.MaximumHealth, FoeIsBoss?.Invoke() == true, watched.WasCrushed); }
             else if (strike == RaidStrike.Blocked) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Blocked, 0); }
             else if (strike == RaidStrike.Dodged) { SoundEffects.PlayCue(Cue.Block); Say(FightNumber.Dodged, 0); }
             else if (strike == RaidStrike.Barrier) Say(FightNumber.Barrier, amount);

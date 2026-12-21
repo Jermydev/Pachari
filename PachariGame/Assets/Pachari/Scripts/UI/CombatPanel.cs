@@ -610,7 +610,8 @@ namespace Pachari.UI
             combat == null ? DamageLabel(enemy.AttackType) : $"{DamageLabel(enemy.AttackType)} · Hits you for {combat.IncomingDamageFrom(enemy, ActiveStyleFor(enemy))}";
 
         private string AttackText(CombatEnemyDefinition enemy, string style) =>
-            combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}";
+            combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}" +
+                (combat.CanBeCrushed(enemy, style) ? "\n<color=#ff9186>One blow can take all your health: your armor is far too weak</color>" : "");
 
         // The style being fought with when a fight is on, otherwise the one chosen on the encounter screen.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
@@ -1146,6 +1147,7 @@ namespace Pachari.UI
         {
             string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
             // Two lines of about the same length: one long one would run into the special attacks.
+            if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + (combat.EstimatedSecondsToFall < 3600 ? $" About {kills} before you fall." : "");
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + (combat.EstimatedSecondsToFall < 3600 ? $" About {kills} before you fall." : "");
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
@@ -1172,7 +1174,7 @@ namespace Pachari.UI
             if (deathDescription != null)
                 deathDescription.text = $"{combat.CurrentEnemy?.DisplayName ?? "The enemy"} was too strong.\n" + (xpLost > 0 ? $"You lost {xpLost:N0} {CombatManager.StyleName(skillId)} XP" : "You lost no XP") +
                     (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.") +
-                    (combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "");
+                    (combat.WasCrushed ? "\n" + CombatManager.CrushedText : combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "");
             deathModal.style.display = DisplayStyle.Flex;
         }
     }

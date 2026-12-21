@@ -19,6 +19,7 @@ namespace Pachari.Game
             // The game's own estimate: the XP of the next hour, counting only the time the player still stands.
             double xp = combat.EstimatedXpPerHour(combat.ActiveSkillId), standing = combat.EstimatedSecondsToFall;
             if (xp <= 0) return "";
+            if (combat.CanBeCrushedHere) return "One blow can take all your health here: your armor is far too weak";
             if (combat.PotionTooWeak) return $"{combat.NextPotion.DisplayName}s are too weak here: you can fall at any time";
             string name = database?.Get(combat.ActiveSkillId)?.DisplayName ?? CombatManager.StyleName(combat.ActiveSkillId);
             double run = RunSeconds(combat, database);
@@ -31,7 +32,7 @@ namespace Pachari.Game
         {
             if (combat == null || !combat.IsActive || combat.CurrentEnemy == null) return false;
             double run = RunSeconds(combat, database);
-            return combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
+            return combat.CanBeCrushedHere || combat.PotionTooWeak || combat.EstimatedSecondsToFall < (run > 0 ? Math.Min(run, Hour) : Hour);
         }
 
         // How long a whole dungeon run takes at the pace of the estimate; 0 in a combat area, where a fight never ends by itself.

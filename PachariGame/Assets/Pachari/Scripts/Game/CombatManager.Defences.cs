@@ -47,7 +47,7 @@ namespace Pachari.Game
         public int BarrierNow(string style) => ValidStyle(style) == ActiveSkillId ? barrier.Left(MaximumBarrier) : MaximumBarrierFor(style);
         public int Barrier => BarrierNow(ActiveSkillId);
 
-        private enum WornSum { Block, Evasion, Barrier, Guard, Power, Level }
+        private enum WornSum { Block, Evasion, Barrier, Guard, Power, Level, Pieces }
         // Asked for with every blow, so kept until the gear changes.
         private readonly System.Collections.Generic.Dictionary<(string, WornSum), int> wornSums = new();
         private int wornSumsVersion = -1;
@@ -70,6 +70,7 @@ namespace Pachari.Game
         private bool TakeBlow(double strength, BossMove move)
         {
             string name = CurrentEnemy.DisplayName;
+            WasCrushed = false;
             if (Special.Guard())
             {
                 LastMessage = $"{name} could not get through.";
@@ -90,7 +91,10 @@ namespace Pachari.Game
                 return true;
             }
             int raw = strength == 1 ? IncomingDamage() : Mathf.Max(1, Mathf.RoundToInt((float)(IncomingDamage() * strength)));
-            int blow = AtLowHealth(raw, ActiveSkillId, playerHealth), held = barrier.Take(blow, MaximumBarrier);
+            WasCrushed = RollsCrushing();
+            int blow = AtLowHealth(raw, ActiveSkillId, playerHealth), held = 0;
+            if (WasCrushed) blow = PlayerMaximumHealth; // all of it, and no barrier holds it
+            else held = barrier.Take(blow, MaximumBarrier);
             LastBlow = blow - held;
             if (LastBlow >= playerHealth && LastStand()) LastBlow = playerHealth - 1;
             playerHealth -= LastBlow;

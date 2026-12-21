@@ -158,13 +158,13 @@ namespace Pachari.Tests
             session.Skills.SetXp(style, XpTable.XpForLevel(91) - 1);
             if (chapel) session.Town.SetLevel("chapel", 5);
             string foe = Near(db, style, 90).First();
+            double plain = FightClimb.Fights(db, FightClimb.Fighter(db, 90, 60), style, true, 1, foe).First().Xp;
             var area = db.CombatAreas.First(a => a.Enemies.Any(e => e.Id == foe));
             Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == foe), style), session.Combat.LastMessage);
-            double hour = session.Combat.EstimatedXpPerHour(style);
             for (int i = 0; i < 200000 && !session.Combat.IsDead; i++) session.Combat.Tick(.1f);
             Assert.IsTrue(session.Combat.IsDead, "without a potion it ends some time");
             Assert.Greater(session.Combat.LastDeathXpLoss, 0);
-            Assert.LessOrEqual(session.Combat.LastDeathXpLoss, hour * 2.05 * (chapel ? .6 : 1));
+            Assert.LessOrEqual(session.Combat.LastDeathXpLoss, plain * 2.05 * (chapel ? .6 : 1));
         }
 
         private static System.Collections.Generic.IEnumerable<string> Near(SkillDatabase db, string style, int level) =>

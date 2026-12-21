@@ -11,6 +11,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return null;
+                if (CanBeCrushedHere) return "your armor is far too weak for it now";
                 bool none = NextPotion == null;
                 if (none ? !FightOutlook.IsLosing(this, database) : !PotionTooWeak) return null;
                 bool old = activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId);

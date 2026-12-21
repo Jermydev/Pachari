@@ -218,6 +218,11 @@ namespace Pachari.UI
             var buy = currentSession.PotionsMissing(offer);
             var row = Div("potion-hours");
             string hours = $"{GameSession.PotionHours:0} hours", name = offer.Item.DisplayName;
+            if (combat.CanBeCrushedInLastFight)
+            {
+                row.Add(Words($"{fight}: one blow can take all your health there. Your armor is far too weak, and better potions do not help.", "potion-hours__text"));
+                return row;
+            }
             bool full = !inventory.CanAdd(offer.Item.Id);
             bool weak = buy.Needed > 0 && !combat.SuitsLastFight(offer.Item); // no pack of these is enough
             row.Add(Words(weak ? $"{fight}: {CombatManager.TooWeakText(offer.Item, "there")}"

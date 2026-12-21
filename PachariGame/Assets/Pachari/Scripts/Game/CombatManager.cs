@@ -345,6 +345,16 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
+                double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId);
+                return crushes > 0 ? System.Math.Min(SecondsByPotions, 3600 / crushes) : SecondsByPotions;
+            }
+        }
+
+        // The same without crushing blows.
+        private double SecondsByPotions
+        {
+            get
+            {
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
                 double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
@@ -368,6 +378,7 @@ namespace Pachari.Game
         {
             get
             {
+                if (CanBeCrushedHere) return CrushingText;
                 if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
@@ -835,7 +846,7 @@ namespace Pachari.Game
         /// than two hours of the same fight, and less with a Chapel.
         /// </summary>
         private long MostXpLostInAFall =>
-            (long)(EstimatedXpPerHour(ActiveSkillId) * MostHoursLostInAFall * DeathLoss / TownBonuses.DeathLossBasePercent);
+            (long)(Pace.style / Pace.seconds * 3600 * MostHoursLostInAFall * DeathLoss / TownBonuses.DeathLossBasePercent);
         public const double MostHoursLostInAFall = 2;
 
         private void Die(string enemyName)
@@ -851,7 +862,8 @@ namespace Pachari.Game
                 playerHealth = PlayerMaximumHealth;
                 enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
                 playerAttackTimer = enemyAttackTimer = 0;
-                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {RuleAdvice}".TrimEnd();
+                away.Crushed = WasCrushed;
+                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {(WasCrushed ? CrushedText : RuleAdvice)}".TrimEnd();
                 Changed?.Invoke();
                 return;
             }
@@ -881,7 +893,7 @@ namespace Pachari.Game
                 }
             }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
-            LastMessage = $"You were defeated by {enemyName}. {RuleAdvice}".TrimEnd();
+            LastMessage = $"You were defeated by {enemyName}. {(WasCrushed ? CrushedText : RuleAdvice)}".TrimEnd();
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
             Changed?.Invoke();
         }

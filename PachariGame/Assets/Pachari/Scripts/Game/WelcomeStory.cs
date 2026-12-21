@@ -217,6 +217,7 @@ namespace Pachari.Game
 
         private static string WhyBeaten(CombatAwayReport fight, Facts facts)
         {
+            if (fight.Crushed) return " with one crushing blow. Your armor is far too weak there.";
             string worn = fight.WornPotion?.DisplayName;
             if (facts.NoPotions) return facts.KeepsOtherPotions ? $": your {worn ?? "potion"}s were used up. You keep your other health potions out of fights." : ": you have no health potions left.";
             if (facts.WeakPotion is not { } weak) return ".";

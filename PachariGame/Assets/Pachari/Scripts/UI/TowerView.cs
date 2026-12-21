@@ -221,7 +221,8 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
             RefreshStyles(climbStyles, floor.WeakStyle);
-            string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
+            string note = session.Combat.CanBeCrushed(floor.Foe, me.Style) ? CombatManager.CrushingText
+                : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : me.Style != floor.WeakStyle && tower.CanUse(floor.WeakStyle) ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
             ownNote.text = note;
             Show(ownNote, note.Length > 0);

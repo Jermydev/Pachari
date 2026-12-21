@@ -124,7 +124,7 @@ namespace Pachari.UI
         private void OnDeskItem(string itemId, long count)
         {
             if (count > 0 || !deskSession.Combat.IsActive || deskSession.Equipment.GetItemId("combat", EquipmentSlot.Potion) != itemId) return;
-            string next = deskSession.Combat.NextPotion?.DisplayName, weak = deskSession.Combat.PotionTooWeak ? ", but they are too weak there" : "";
+            string next = deskSession.Combat.NextPotion?.DisplayName, weak = deskSession.Combat.PotionTooWeak && !deskSession.Combat.CanBeCrushedHere ? ", but they are too weak there" : "";
             DeskSay(DeskNews.WorkStopped, $"Your {database.FindItem(itemId)?.DisplayName}s ran out. The fight goes on {(next != null ? $"with your {next}s{weak}" : "without them")}.", title: next != null ? "Other potions now" : "No potions left");
         }
 

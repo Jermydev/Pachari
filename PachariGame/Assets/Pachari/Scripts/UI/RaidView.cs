@@ -246,6 +246,7 @@ namespace Pachari.UI
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
             var potion = id == null ? null : database.FindItem(id);
             string carried = potion == null ? "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
+            if (session.Combat.CanBeCrushed(boss, raids.Style)) return CombatManager.CrushingText;
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
                 return $"{potion.DisplayName}s may be too weak {(raid ? "for " + boss.Name : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.";
             return raid ? $"{carried} A raid takes {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh}." : carried;
