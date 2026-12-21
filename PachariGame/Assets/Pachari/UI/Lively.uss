@@ -15,6 +15,7 @@
 }
 .event-card--wide { width: 430px; }
 .event-card--top { left: 890px; top: 82px; bottom: auto; }
+.event-card--top.event-card--low { top: 146px; }
 /* On a fighting page the gear is in that corner, so it lies to the right of the defence line, clear of every button. */
 .event-card--fight { left: 536px; bottom: 90px; width: 318px; }
 .event-card--fight.event-card--wide { left: 604px; bottom: 146px; width: 430px; }

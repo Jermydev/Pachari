@@ -124,3 +124,8 @@
 /* ===== Raid gear from shards, in the bank ===== */
 .bank__raid-gear { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-top: 8px; }
 .bank__raid-gear > .raid-gear { width: 374px; margin: 4px 8px 0 0; }
+/* Seven raid bosses with little room beside each other. */
+.party .raid-cards--narrow .raid-card, .party .raid-cards--narrow .raid-card:hover { margin-right: 6px; padding: 8px 9px; }
+.party .raid-cards--narrow .raid-card__picture { width: 40px; margin-right: 5px; }
+.party .raid-cards--narrow .raid-card__name, .party .raid-cards--narrow .raid-card__level, .party .raid-cards--narrow .raid-card__mark { font-size: 13px; }
+.party .raid-cards--narrow .raid-card__level { white-space: normal; }
