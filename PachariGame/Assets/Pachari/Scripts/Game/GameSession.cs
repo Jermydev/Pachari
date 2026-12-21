@@ -683,9 +683,15 @@ namespace Pachari.Game
 
         public bool BuyShopOffer(string itemId, int purchaseCount, SkillDatabase database)
         {
-            if (purchaseCount <= 0 || purchaseCount > 99) return false;
-            var offer = ShopCatalog.FindOffer(itemId, database);
-            if (offer?.Item == null || offer.GoldCost <= 0) return false;
+            if (purchaseCount > 99) return false;
+            return BuyPacks(ShopCatalog.FindOffer(itemId, database), purchaseCount);
+        }
+
+        // Any number of packs of one offer.
+        private bool BuyPacks(ShopOffer offer, int purchaseCount)
+        {
+            if (purchaseCount <= 0 || offer?.Item == null || offer.GoldCost <= 0) return false;
+            string itemId = offer.Item.Id;
             if (offer.Item.IsEquipment)
             {
                 if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId)) return false;

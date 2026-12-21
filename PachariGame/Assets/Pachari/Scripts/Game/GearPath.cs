@@ -120,7 +120,7 @@ namespace Pachari.Game
             return lines;
         }
 
-        public static bool NoPotions(GameSession session) =>
-            session != null && session.Inventory.Count(session.Equipment.GetItemId("combat", EquipmentSlot.Potion) ?? "") == 0;
+        /// <summary>There is nothing to drink in a fight: the kind in the slot is used up, and no other may be drunk or is left.</summary>
+        public static bool NoPotions(GameSession session) => session != null && session.Combat.NextPotion == null;
     }
 }

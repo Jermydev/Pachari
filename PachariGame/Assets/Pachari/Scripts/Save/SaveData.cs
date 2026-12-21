@@ -128,6 +128,10 @@ namespace Pachari.Save
         public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
+        // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
+        public bool onlyWornPotion;
+        // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
+        public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();

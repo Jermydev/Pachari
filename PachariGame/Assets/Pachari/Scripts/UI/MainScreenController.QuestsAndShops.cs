@@ -189,7 +189,39 @@ namespace Pachari.UI
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
-            foreach (var offer in InOrder("potions", SelectedShopTab.Potions)) shopList.Add(OfferRow(offer));
+            var best = currentSession.PotionToBuy(SelectedShopTab.Potions);
+            var potions = shopShelf.Keep("potions", ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions).OrderByDescending(o => o == best), o => o.Item.Id);
+            for (int i = 0; i < potions.Count; i++)
+            {
+                shopList.Add(OfferRow(potions[i]));
+                if (i == 0 && PotionHoursRow(potions[i]) is { } hours) shopList.Add(hours);
+            }
+        }
+
+        /// <summary>Under the first potion: as many as the last fight takes in 10 hours, for no more than the gold there is.</summary>
+        private VisualElement PotionHoursRow(ShopOffer offer)
+        {
+            var combat = currentSession.Combat;
+            if (combat.LastFightName is not { } fight) return null;
+            var buy = currentSession.PotionsMissing(offer);
+            var row = Div("potion-hours");
+            string hours = $"{GameSession.PotionHours:0} hours", name = offer.Item.DisplayName;
+            bool full = !inventory.CanAdd(offer.Item.Id);
+            row.Add(Words(buy.Needed == 0 ? $"{fight}: you need no potions there, by the forecast."
+                : buy.IsAll && buy.Packs == 0 ? $"{fight}: your {buy.Held:N0} are enough for {hours}, by the forecast."
+                : $"{fight}: {hours} take about {buy.Needed:N0} of them, by the forecast. You have {buy.Held:N0}.", "potion-hours__text"));
+            if (buy.Needed == 0 || (buy.IsAll && buy.Packs == 0)) return row;
+            var button = new Button(() =>
+            {
+                shopStatus.text = currentSession.BuyPotionsForHours(offer) ? $"Bought {buy.Count:N0} × {name}." : "Cannot buy that: check your gold and bank space.";
+                RefreshShopView();
+            }) { name = "potion-hours", text = buy.Packs == 0 ? $"Enough for {hours}" : buy.IsAll ? $"Enough for {hours}: {buy.Count:N0} for {buy.Gold:N0} gold" : $"As many as you can pay: {buy.Count:N0} for {buy.Gold:N0} gold" };
+            button.AddToClassList("button");
+            button.AddToClassList("button--primary");
+            button.AddToClassList("potion-hours__button");
+            Allow(button, full ? "Your bank is full. Sell something first." : buy.Packs == 0 ? GoldShort(currentSession.ShopPrice(offer.GoldCost)) : null);
+            row.Add(button);
+            return row;
         }
 
         private static readonly int[] PackChoices = { 1, 5, 20 };

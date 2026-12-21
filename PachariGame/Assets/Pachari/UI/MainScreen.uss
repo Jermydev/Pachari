@@ -7355,6 +7355,10 @@
 
 /* ===== Comfort and screens (lock, will last, tips, small window, library buttons) ===== */
 .combat-equipment-choice__clear:disabled { opacity: 0.4; }
+.potion-hours { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 14px 0; padding: 6px 12px; }
+.potion-hours__text { flex-grow: 1; flex-shrink: 1; flex-basis: 300px; color: rgb(240, 222, 178); font-size: 15px; white-space: normal; margin-right: 12px; }
+.potion-hours__button { min-height: 36px; padding: 4px 16px; }
+.combat-other-potions { margin: 2px 4px 10px 4px; color: rgb(240, 222, 178); font-size: 15px; }
 /* When the skill list is taller than its space, every row gets a little tighter so nothing hides under the bottom bar. */
 .skill-list--tight .skill-row { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }
 .skill-list--tighter .skill-row { padding-top: 0; padding-bottom: 0; margin-bottom: 1px; }

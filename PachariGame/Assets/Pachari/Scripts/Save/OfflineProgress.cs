@@ -59,15 +59,25 @@ namespace Pachari.Save
         public CombatAwayStop Stop;
         /// <summary>The "stop after" goal that ended it. For a dungeon its "why" says what stopped the runs early, if anything did.</summary>
         public WorkGoal Goal;
-        public (ItemDefinition item, long quantity) PotionsUsed, AmmoUsed;
+        public (ItemDefinition item, long quantity) AmmoUsed;
+        /// <summary>The health potions that were drunk, by kind, in the order they were begun.</summary>
+        public readonly List<(ItemDefinition item, long quantity)> PotionsUsed = new();
+        /// <summary>The kind in the potion slot when the time away began; null without one.</summary>
+        public ItemDefinition WornPotion;
         public readonly List<(ItemDefinition item, long quantity)> Loot = new();
 
-        public void AddLoot(ItemDefinition item, long quantity)
+        /// <summary>The kind in the slot ran out, and the fight went on with others.</summary>
+        public bool DrankOthers => PotionsUsed.Exists(p => p.item != WornPotion);
+
+        public void AddPotions(ItemDefinition item, long quantity) => AddTo(PotionsUsed, item, quantity);
+        public void AddLoot(ItemDefinition item, long quantity) => AddTo(Loot, item, quantity);
+
+        private static void AddTo(List<(ItemDefinition item, long quantity)> list, ItemDefinition item, long quantity)
         {
             if (item == null || quantity <= 0) return;
-            for (int i = 0; i < Loot.Count; i++)
-                if (Loot[i].item == item) { Loot[i] = (item, Loot[i].quantity + quantity); return; }
-            Loot.Add((item, quantity));
+            for (int i = 0; i < list.Count; i++)
+                if (list[i].item == item) { list[i] = (item, list[i].quantity + quantity); return; }
+            list.Add((item, quantity));
         }
     }
 

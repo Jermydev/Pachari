@@ -689,7 +689,7 @@ namespace Pachari.UI
             foreach (var slot in CombatSlots)
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
-            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append(combat.NextPotion?.Id).Append(combat.OtherPotionsHeld);
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
             if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
@@ -721,13 +721,15 @@ namespace Pachari.UI
                 string slotLabel = shield ? "Shield" : SlotName(slot);
                 string owner = shield ? "defence" : CombatManager.EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
+                var worn = item;
+                if (slot == EquipmentSlot.Potion) item = combat.NextPotion ?? item; // the kind in the slot is used up: this one is drunk now
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change"
+                    ? slot == EquipmentSlot.Potion ? PotionTip(item, worn, count)
                     : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
@@ -840,6 +842,24 @@ namespace Pachari.UI
             return valueLabel;
         }
 
+        private string PotionTip(ItemDefinition now, ItemDefinition worn, long count)
+        {
+            string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
+            long others = combat.OtherPotionsHeld - (now != worn ? count : 0);
+            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · auto-heals at {combat.AutoPotionPercent}% HP · click to change";
+        }
+
+        // Under the potions to choose from: what happens when the chosen kind runs out.
+        private VisualElement OtherPotionsSwitch()
+        {
+            var others = new Toggle("Then use my other health potions") { value = combat.OtherPotions, name = "other-potions" };
+            others.tooltip = "When these run out the fight goes on with your other health potions: weaker ones first, then stronger ones. One that is too weak for the enemy comes last. "
+                + "Locked ones are kept. In areas and dungeons you fight alone, also while you are away.";
+            others.AddToClassList("combat-other-potions");
+            others.RegisterValueChangedCallback(e => combat.UseOtherPotions(e.newValue));
+            return others;
+        }
+
         private void OpenEquipmentPicker(EquipmentSlot slot, bool shield = false)
         {
             if (combat == null || database == null) return;
@@ -876,6 +896,7 @@ namespace Pachari.UI
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
+                if (slot == EquipmentSlot.Potion) equipmentPickerItems.Add(OtherPotionsSwitch());
                 equipmentPickerItems.Add(clear);
             }
             foreach (var item in candidates)
