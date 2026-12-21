@@ -218,3 +218,7 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Elite prize icons (10, 256 px), Assets/Pachari/Art/Icons, 20 December 2026
 
 - item_elite_briarstring, item_elite_boglight_wand, item_elite_cinderknife, item_elite_rootwall, item_elite_rimecaller, item_elite_nightthread, item_elite_wyrmshield, item_elite_veinheart, item_elite_tideglass, item_elite_riftspindle: the gilded, gem-set twins of the prize icons above. They replaced recoloured placeholder emblems. Made from a text description with the prize icons as examples.
+
+## Painted again for the story of the twelve acts (13, 256 px), Assets/Pachari/Art/Icons, 21 December 2026
+
+- item_sealkeepers_lantern, item_apprentice_spell_book, item_cloak_of_the_night_king, item_voidbound_grimoire, item_fishermans_chowder, item_silver_locket, item_old_coin, item_book_of_thorns, item_soldier_tag_necklace, item_traveler_wool_cloak, item_starfall_banquet, item_royal_fillet_banquet, item_eclipse_fang. Five of them (the chowder, the locket, the coin, the Starfall Banquet and the Eclipse Fang) replaced hand made icons, by the owner's wish.
