@@ -25,11 +25,19 @@ namespace Pachari.UI
             newPages.Add(page.Id);
             notifications.AddEvent($"Found a story page: {page.Story.Name}, page {number}", DateTime.Now);
             if (diggingTreasure && !whole) { OnJournalChanged(); return; } // the chest window says it
+            Action open = () => { storyShown = page.Story.Id; ShowJournal(JournalTab.Stories); };
+            if (!RareMomentWords.IsLarge(whole || stories.FoundCount == 1, IsFightPage || phoneLayout))
+            {
+                SoundEffects.PlayCue(Cue.Page);
+                ShowGoldNote(JournalPicture("story_page"), "You found a story page", $"{page.Story.Name}, page {number} of {page.Story.Pages.Count}", open);
+                OnJournalChanged();
+                return;
+            }
             TellRareMoment(new RareMoment
             {
                 Picture = JournalPicture("story_page"), Above = whole ? "A story is whole" : "Your journal", Title = whole ? page.Story.Name : "You found a story page",
                 Text = whole ? $"You may call yourself {page.Story.Title} now." : $"{page.Story.Name}, page {number} of {page.Story.Pages.Count}",
-                Sound = Cue.Page, Seconds = whole ? 5f : 3.5f, Open = () => { storyShown = page.Story.Id; ShowJournal(JournalTab.Stories); },
+                Sound = Cue.Page, Seconds = whole ? 5f : 3.5f, Open = open,
             });
             OnJournalChanged();
         }

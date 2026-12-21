@@ -156,6 +156,34 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void FairTradePaysOnceForACharacterHoweverOftenTwoFriendsTrade()
+        {
+            var net = new Net();
+            Trader a = JoinTrader(net, 1), b = JoinTrader(net, 2);
+            foreach (var trader in new[] { a, b }) trader.Session.Achievements.Check();
+            long before = a.Session.Gold + b.Session.Gold;
+            for (int trade = 0; trade < 3; trade++)
+            {
+                StartTrade(net, a, b);
+                Assert.IsTrue(a.Sync.SetGold(1));
+                net.Deliver();
+                Both(net, a, b);
+                net.Deliver();
+                foreach (var trader in new[] { a, b }) { trader.Session.Achievements.Check(); trader.Session.Achievements.Check(); }
+            }
+            Assert.AreEqual(3, a.Session.Stats.Get(GameStats.TradesDone));
+            long reward = AchievementCatalog.Find("trade_1").GoldReward;
+            Assert.AreEqual(before + 2 * reward, a.Session.Gold + b.Session.Gold, "one reward for each of the two");
+
+            // Closed and opened again: it is still earned.
+            var again = GameSession.FromSave(0, a.Session.ToSaveData(DateTime.UtcNow), Database());
+            long gold = again.Gold;
+            again.Achievements.Check();
+            Assert.IsTrue(again.Achievements.IsEarned("trade_1"));
+            Assert.AreEqual(gold, again.Gold);
+        }
+
+        [Test]
         public void SmallYieldBonusesAddUpAlsoWhenTheGoodsAreSoldOnArrival()
         {
             GameSession Brewer(bool sells)

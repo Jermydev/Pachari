@@ -26,6 +26,12 @@ namespace Pachari.UI
 
         private void OnGoldenCame(CombatEnemyDefinition enemy)
         {
+            if (!RareMomentWords.IsLarge(!currentSession.Combat.HasBeatenGolden, IsFightPage || phoneLayout))
+            {
+                SoundEffects.PlayCue(Cue.Golden);
+                ShowGoldNote(enemy.Icon, $"A golden {enemy.DisplayName}!", $"{GoldenEnemies.GoldTimes} times the gold", ShowFightingPage);
+                return;
+            }
             TellRareMoment(new RareMoment
             {
                 Picture = enemy.Icon, Tint = CombatPanel.GoldenTint, Above = "A lucky meeting", Title = $"A golden {enemy.DisplayName}!",
