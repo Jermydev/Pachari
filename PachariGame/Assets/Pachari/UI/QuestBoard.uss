@@ -77,3 +77,5 @@
 .tab-with-dot { flex-shrink: 0; }
 .tab-with-dot > .fresh-dot { position: absolute; top: 1px; right: 3px; margin: 0; }
 .header-nav .nav-tile .nav-tile__count--dot { min-width: 13px; width: 13px; height: 13px; padding: 0; border-radius: 7px; }
+/* A companion's "Helps in ..." line wraps inside its card instead of running out of it (narrow screens, large text). */
+.pet-card__body > .quest-card__rewards { white-space: normal; }
