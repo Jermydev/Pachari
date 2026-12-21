@@ -56,6 +56,8 @@ namespace Pachari.UI
         /// <summary>What changes when the candidate replaces the worn piece: the plain numbers and the special effects.</summary>
         public static string Difference(ItemDefinition worn, ItemDefinition candidate, bool withLost = true)
         {
+            if (candidate is { IsAmmo: true }) // its damage is no stat of the outfit
+                return (candidate.AmmoDamagePercent - (worn?.AmmoDamagePercent ?? 0)) is var more && more == 0 ? "No change" : $"{more:+0;-0}% damage";
             string numbers = EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(candidate)), effects = EffectChange(worn, candidate, withLost);
             if (effects.Length == 0) return numbers;
             return numbers == "No change" ? effects : $"{numbers}. {effects}";

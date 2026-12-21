@@ -135,19 +135,46 @@ namespace Pachari.Game
             new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 67000, 44, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
-                new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),
-                new RaidSupply("cobalt_bar", 65), new RaidSupply("bloodroot", 150)),
+                new RaidSupply("grand_health_potion", 75), new RaidSupply("wayfarers_stew", 15),
+                new RaidSupply("cobalt_bar", 65), new RaidSupply("cedar_arrows", 150)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
                 new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
-                new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),
-                new RaidSupply("aetherite_bar", 65), new RaidSupply("elderwood_logs", 150)),
+                new RaidSupply("divine_health_potion", 75), new RaidSupply("phoenix_supper", 40),
+                new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
             new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. Where it lies down, the morning comes late.", 99, 95000, 64, 14, 14, 4.5f,
                 new[] { Melee, Ranged, Magic, Melee }, 130000, 7200000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
-                new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 75),
-                new RaidSupply("worldheart_bar", 65), new RaidSupply("starwood_logs", 150)),
+                new RaidSupply("divine_health_potion", 75), new RaidSupply("thunderbird_supper", 45),
+                new RaidSupply("worldheart_bar", 65), new RaidSupply("worldheart_arrows", 150)),
         };
+
+        // What the late bosses asked for until 21 December 2026, for each player, and what they ask for now.
+        private static readonly (string boss, string before, int perPlayer, string now)[] Replaced =
+        {
+            ("cinderhorn", "cooked_tuna", 50, "wayfarers_stew"), ("cinderhorn", "bloodroot", 150, "cedar_arrows"),
+            ("nightmaw", "cooked_swordfish", 50, "phoenix_supper"), ("nightmaw", "elderwood_logs", 150, "starsilk_cloth"),
+            ("duskwyrm", "cooked_swordfish", 75, "thunderbird_supper"), ("duskwyrm", "starwood_logs", 150, "worldheart_arrows"),
+        };
+
+        /// <summary>
+        /// Supplies from a save: those a boss no longer asks for count for the same part of what it asks for now. False when they
+        /// are no supply of this boss at all.
+        /// </summary>
+        internal static bool BringUpToDate(string bossId, ref string itemId, ref int count)
+        {
+            string saved = itemId;
+            var boss = Find(bossId);
+            if (boss == null || count <= 0) return false;
+            var old = Replaced.FirstOrDefault(r => r.boss == bossId && r.before == saved);
+            if (old.now != null)
+            {
+                count = (int)Math.Ceiling(count * (double)boss.Supplies.First(s => s.ItemId == old.now).PerPlayer / old.perPlayer);
+                itemId = old.now;
+                return true;
+            }
+            return boss.Supplies.Any(s => s.ItemId == saved);
+        }
 
         /// <summary>
         /// The weekend giant: it meets each player at their own level, keeps its wounds until Sunday ends, and has

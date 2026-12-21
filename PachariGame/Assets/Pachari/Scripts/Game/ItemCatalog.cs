@@ -482,6 +482,7 @@ namespace Pachari.Game
                     foreach (var crop in skill.Crops.Where(crop => crop != null && crop.SeedItem == item))
                         AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}");
                 }
+                foreach (var (place, detail) in GoodsUses.Of(item.Id, database)) AddVisual(used, null, place, detail);
             }
 
             return new List<ItemProvenanceVisualGroup>

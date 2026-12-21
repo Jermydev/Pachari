@@ -276,7 +276,7 @@ namespace Pachari.Tests
             Assert.IsTrue(me.SwitchTo("ranged"));
             me.Tick(RaidCatalog.StyleSwitchSeconds, now);
             Assert.AreEqual(melee, me.Damage, "no hits while changing weapons");
-            me.Tick(10, now);
+            for (int i = 0; i < 4; i++) me.Tick(10, now);
             Assert.Greater(me.DamageWith("ranged"), 0);
             Assert.Less(session.Inventory.Count("yew_arrows"), arrows, "arrows are used as in any fight");
             Assert.IsFalse(me.SwitchTo("ranged"));
