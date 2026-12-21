@@ -24,6 +24,11 @@ namespace Pachari.UI
 
         private void OnCompanionFound(Companion pet)
         {
+            if (pet.Id == currentSession.Companions.FreeId)
+            {
+                notifications.AddEvent($"{pet.Name} the {pet.Kind} joined you for finishing Act 1", DateTime.Now);
+                return; // it has a window of its own (PetGift)
+            }
             string text = $"{pet.Name} the {pet.Kind} joined you. It helps whenever you train {SkillName(pet.SkillId)}.";
             notifications.AddEvent($"New companion: {pet.Name} the {pet.Kind}", DateTime.Now);
             ShowContentToast(CompanionArt.Icon(pet), "A companion joined you!", text, () => OpenBoardTab(BoardTab.Companions));
@@ -81,6 +86,7 @@ namespace Pachari.UI
                 body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.", "quest-card__description", "pet-card__text"));
                 body.Add(Words(HelpOf(pet), "quest-card__rewards"));
                 if (known) body.Add(GrowthBar(pets, pet));
+                if (pet.Id == pets.FreeId) body.Add(Words("Joined you for finishing Act 1. It is the only one that is ever given for free.", "pet-card__gift"));
                 card.Add(body);
                 grid.Add(card);
             }

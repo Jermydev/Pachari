@@ -96,6 +96,9 @@ namespace Pachari.Game
         public bool CurrentActComplete => QuestDefinitions.Where(q => q.ActNumber == CurrentActNumber && q.IsActFinal)
             .All(q => IsClaimed(q.Id));
 
+        /// <summary>Whether the reward of an act's last quest has been claimed.</summary>
+        public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsClaimed(q.Id));
+
         public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold)
         { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; }
 

@@ -173,6 +173,7 @@ namespace Pachari.Game
         {
             data.companionsFound = found.ToList();
             SaveGrowth(data);
+            SaveFree(data);
         }
 
         public void Restore(SaveData data)
@@ -181,10 +182,10 @@ namespace Pachari.Game
             growth.Clear();
             lastLevel.Clear();
             foreach (var pet in CompanionCatalog.All) lastLevel[pet.SkillId] = skills.GetLevel(pet.SkillId);
-            if (data?.companionsFound == null) return;
-            foreach (string id in data.companionsFound)
+            foreach (string id in data?.companionsFound ?? new List<string>())
                 if (CompanionCatalog.Find(id) != null) found.Add(id);
             RestoreGrowth(data);
+            RestoreFree(data);
         }
     }
 }

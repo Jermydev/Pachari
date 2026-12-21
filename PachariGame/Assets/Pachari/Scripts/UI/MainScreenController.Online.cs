@@ -38,6 +38,7 @@ namespace Pachari.UI
             SetupLevelGoals(root);
             SetupCardMarks(root);
             SetupSkillParty(root);
+            SetupPetGift(root);
             SetupSearch(root);
             SetupShortcuts(root);
             SetupCampChat(root);

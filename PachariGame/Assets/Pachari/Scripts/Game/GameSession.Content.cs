@@ -89,6 +89,7 @@ namespace Pachari.Game
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             Quests.Changed += OpenTheHollowThrone;
+            Quests.Changed += GiveTheActOnePet;
         }
 
         // The records page counts finished actions and defeated enemies per skill: the counters read them there.
@@ -137,9 +138,14 @@ namespace Pachari.Game
                 Secrets.Check();
                 Titles.Check();
                 OpenTheHollowThrone();
+                GiveTheActOnePet(); // for a profile that finished the act before there was one
             }
         }
 
+        private void GiveTheActOnePet()
+        {
+            if (!Companions.FreeGiven && Quests.IsActFinished(1)) Companions.GiveFree();
+        }
 
         /// <summary>The Hollow Throne opens once the Act 4 finale has been taken, and stays open after it is filed.</summary>
         private void OpenTheHollowThrone()

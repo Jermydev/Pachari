@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -175,6 +175,9 @@ namespace Pachari.Save
         public double mapNextPiece;
         // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
+        // The companion that came for finishing Act 1 ("none": all were there already), and whether the player still has to be told. Missing in older saves: not given yet.
+        public string companionFree;
+        public bool companionFreeNews;
         // Story pages found (see Stories).
         public System.Collections.Generic.List<string> storyPages = new();
         // Secret recipes found (see SecretRecipes).
