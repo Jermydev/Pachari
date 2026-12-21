@@ -64,6 +64,7 @@ namespace Pachari.UI
         {
             reserved = Mathf.Max(0f, width);
             reservedLeft = onLeft;
+            PlaceHunter();
             RefreshInfo();
         }
 
@@ -426,6 +427,36 @@ namespace Pachari.UI
                 foreach (var element in buildings.Values) PlaceTag(element);
             }
             PlaceCard();
+            host.schedule.Execute(PlaceHunter); // the buildings get their new places first
+        }
+
+        /// <summary>The monster hunter's card lies along the bottom, on the left, and moves aside for a building that stands there.</summary>
+        public void PlaceHunter()
+        {
+            var card = root.Q("town-garrick");
+            if (card == null || !(card.layout.width > 0) || !(root.layout.width > 0)) return;
+            var taken = new List<Rect>();
+            foreach (var element in buildings.Values)
+                if (element.Shown) taken.Add(root.WorldToLocal(element.worldBound));
+            float left = HunterLeft(card.layout, root.layout.width - (reservedLeft ? 0f : reserved), taken);
+            if (Mathf.Abs(card.layout.x - left) > 0.5f) card.style.left = left;
+        }
+
+        /// <summary>The first place from the left where the card covers nothing; the corner when there is none.</summary>
+        internal static float HunterLeft(Rect card, float width, IReadOnlyList<Rect> taken)
+        {
+            const float corner = 14f, gap = 10f;
+            var at = new Rect(corner, card.y, card.width, card.height);
+            for (int tries = 0; tries <= taken.Count; tries++)
+            {
+                float next = at.x;
+                foreach (var building in taken)
+                    if (building.Overlaps(at)) next = Mathf.Max(next, building.xMax + gap);
+                if (next <= at.x) return at.x;
+                at.x = next;
+                if (at.xMax > width - corner) break;
+            }
+            return corner;
         }
 
         /// <summary>Places an element over a rect of the backdrop, in percentages of the stage.</summary>

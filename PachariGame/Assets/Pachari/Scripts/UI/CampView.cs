@@ -29,7 +29,7 @@ namespace Pachari.UI
             public FireLitFigure Figure;
             public int Character = -1;
             public VisualElement Contact;
-            public Label Name, Level, Title, Work;
+            public Label Name, You, Level, Title, Work;
             /// <summary>Holds the wooden sign with the name, what they are doing under it, and the badges.</summary>
             public readonly VisualElement Tag = new() { pickingMode = PickingMode.Ignore }, Badges = new() { pickingMode = PickingMode.Ignore };
             /// <summary>"+5% XP" under the sign while they do the same skill as somebody else.</summary>
@@ -123,7 +123,7 @@ namespace Pachari.UI
                     Data = data,
                     Figure = new FireLitFigure(),
                     Contact = new VisualElement { pickingMode = PickingMode.Ignore },
-                    Name = new Label(), Level = new Label(), Title = new Label(), Work = new Label(),
+                    Name = new Label(), You = new Label("(you)"), Level = new Label(), Title = new Label(), Work = new Label(),
                     Empty = new Label("Empty seat"),
                     Bubble = new Label(),
                 };
@@ -134,13 +134,15 @@ namespace Pachari.UI
                 sign.AddToClassList("camp-sign");
                 var line = new VisualElement { pickingMode = PickingMode.Ignore };
                 line.AddToClassList("camp-sign__line");
-                foreach (var (label, style) in new[] { (seat.Name, "camp-sign__name"), (seat.Level, "camp-sign__level"), (seat.Title, "camp-sign__title"), (seat.Work, "camp-sign__work") })
+                foreach (var (label, style) in new[] { (seat.Name, "camp-sign__name"), (seat.You, "camp-sign__name"), (seat.Level, "camp-sign__level"), (seat.Title, "camp-sign__title"), (seat.Work, "camp-sign__work") })
                 {
                     label.AddToClassList(style);
                     label.pickingMode = PickingMode.Ignore;
                     label.enableRichText = false; // names come from other players
                 }
+                seat.You.AddToClassList("camp-sign__you");
                 line.Add(seat.Name);
+                line.Add(seat.You); // on its own, so a long name never cuts it off
                 line.Add(seat.Level);
                 sign.Add(line);
                 sign.Add(seat.Title);
@@ -268,18 +270,18 @@ namespace Pachari.UI
                     seat.Figure.SetSprite(sprite, direction, !data.front);
                     seat.Character = character;
                 }
-                string you = member.IsLocal ? " (you)" : "";
                 var (title, badges) = Pachari.Game.TitleCatalog.For(Database).Read(member.Title);
                 seat.Badges.Clear();
                 foreach (var badge in badges) seat.Badges.Add(MainScreenController.Badge(badge, Database));
-                seat.Name.text = member.Name + you;
+                seat.Name.text = member.Name;
+                Show(seat.You, member.IsLocal);
                 seat.Level.text = member.Level.ToString();
                 seat.Title.text = title != null ? title.Name : "";
                 Show(seat.Title, title != null);
                 seat.Work.text = member.Activity.Length > 0 ? member.Activity : "Resting";
                 Show(seat.Together, member.Together > 0);
                 seat.TogetherText.text = $"+{member.Together}% XP together";
-                seat.Name.style.color = CampSeats.Color(i);
+                seat.Name.style.color = seat.You.style.color = CampSeats.Color(i);
                 seat.Figure.SetLook(member.Look, seat.Data.front ? new Color(.93f, .88f, .83f) : new Color(.96f, .88f, .81f), character, seat.Data.front);
                 bool dressed = seat.Figure.IsDressed;
                 if (dressed != seat.Dressed) { seat.Dressed = dressed; Arrange(); }

@@ -43,6 +43,16 @@ namespace Pachari.Game
 
         public long GoldenCount(string enemyId) => Record(GoldenEnemies.RecordOf(enemyId));
 
+        /// <summary>One of any kind was beaten before.</summary>
+        public bool HasBeatenGolden
+        {
+            get
+            {
+                foreach (var record in Records) if (record.Value > 0 && record.Key.StartsWith(GoldenEnemies.RecordOf(""), StringComparison.Ordinal)) return true;
+                return false;
+            }
+        }
+
         // Only an enemy that comes back after a win can be golden, so starting a fight again and again finds none.
         private void RollGolden(CombatEnemyDefinition next) =>
             goldenNext = next != null && !next.IsBoss && Random.value * 100 < GoldenEnemies.ChancePercent(GoldenLuckPercent?.Invoke() ?? 0) ? next.Id : null;

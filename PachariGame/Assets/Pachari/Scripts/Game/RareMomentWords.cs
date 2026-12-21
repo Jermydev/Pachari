@@ -31,6 +31,9 @@ namespace Pachari.Game
         public static ClearTelling TellClear(bool first, bool last, bool here) =>
             !first && !last ? ClearTelling.Quiet : !here ? ClearTelling.Note : last ? ClearTelling.Card : ClearTelling.Moment;
 
+        /// <summary>A story page or a golden enemy lies large over the page only where the fights are, or for the very first one.</summary>
+        public static bool IsLarge(bool first, bool here) => first || here;
+
         public static string ChestLine(ItemDefinition chest, bool bankFull) =>
             chest == null ? null : bankFull ? $"{chest.DisplayName}: free a bank slot for it" : $"{chest.DisplayName}, in your bank";
     }

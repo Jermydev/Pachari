@@ -87,6 +87,8 @@
 
 /* ===== The party along the bottom ===== */
 .party-bar { flex-direction: row; flex-shrink: 0; min-height: 236px; margin-top: 12px; }
+.party-seats { flex-direction: row; flex-grow: 1; flex-basis: 0; }
+.party-seat__words { align-items: center; max-width: 100%; }
 .party-seat {
     flex-grow: 1;
     flex-basis: 0;

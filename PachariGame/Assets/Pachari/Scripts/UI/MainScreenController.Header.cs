@@ -49,6 +49,8 @@ namespace Pachari.UI
                 if (IsMoreMenuOpen) PlaceUnder(headerMoreMenu, headerMoreButton);
                 if (IsGoalsOpen) PlaceUnder(goalPanel, goalFold);
             });
+            mainScreen.UnregisterCallback<GeometryChangedEvent>(OnScreenSized);
+            mainScreen.RegisterCallback<GeometryChangedEvent>(OnScreenSized);
             headerMoreMenu.BringToFront();
             headerMoreButton.clicked += () => SetMoreMenuOpen(!IsMoreMenuOpen);
             root.RegisterCallback<PointerDownEvent>(e =>
@@ -69,6 +71,10 @@ namespace Pachari.UI
             }
             RefreshHeader();
         }
+
+        /// <summary>A screen with fewer lines than this gives lists their room by making heads and pickers smaller (Low.uss).</summary>
+        internal const float LowScreenLines = 1000f;
+        private void OnScreenSized(GeometryChangedEvent e) => mainScreen.EnableInClassList("screen--low", e.newRect.height < LowScreenLines && !WantsPhoneLayout());
 
         private bool IsMoreMenuOpen => IsShown(headerMoreMenu) && !IsFadingOut(headerMoreMenu);
 

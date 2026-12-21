@@ -90,6 +90,7 @@ namespace Pachari.UI
             var target = tip.Target == GuideTarget.Nothing ? null : ResolveGuideTarget(tip.Target);
             if (tip.Target != GuideTarget.Nothing && (target == null || !LivelyTouches.IsShown(target) || target.worldBound.width < 1f || float.IsNaN(target.worldBound.x))) { HideGuide(); return; }
             PlaceGuide(tip, guide.Step, target);
+            PlaceNotice(); // a line may stand where the tip came
         }
 
         // A window lies over the page, so a tip about the page would only cover it.

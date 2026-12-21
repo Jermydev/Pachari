@@ -80,7 +80,7 @@ namespace Pachari.UI
             if (currentSession == null || whatNextBox == null) return;
             whatNext = NextSteps.For(currentSession, database);
             var first = whatNext.FirstOrDefault();
-            SetDisplay(whatNextBox, first != null);
+            SetDisplay(whatNextBox, first != null && !phoneLayout && !skillList.ClassListContains("skill-list--collapsed")); // no room beside the small pictures
             if (first == null) return;
             whatNextTitle.text = first.Title;
             whatNextBox.tooltip = $"{first.Title}\n{first.Detail}\nClick to go there.";

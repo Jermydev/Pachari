@@ -23,6 +23,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ALineAtTheTopGoesUnderWhatStandsThere()
+        {
+            var line = new Rect(710, 84, 500, 34);
+            Assert.AreEqual(84, GuidePlacement.LineTop(line, Nothing));
+            Assert.AreEqual(84, GuidePlacement.LineTop(line, new[] { new Rect(100, 8, 300, 112) }), "that is beside it");
+            var tip = new Rect(850, 6, 270, 102);
+            Assert.AreEqual(tip.yMax + GuidePlacement.LineGap, GuidePlacement.LineTop(line, new[] { tip }));
+            // The first one pushes it onto the second, whichever comes first in the list.
+            var under = new Rect(700, 120, 300, 60);
+            foreach (var boxes in new[] { new[] { tip, under }, new[] { under, tip } })
+                Assert.AreEqual(under.yMax + GuidePlacement.LineGap, GuidePlacement.LineTop(line, boxes));
+        }
+
+        [Test]
         public void AtTheEdgeOfTheScreenItTakesTheOtherSide() =>
             Assert.AreEqual(GuideSide.Left, GuidePlacement.Place(new Rect(1800, 500, 100, 40), Size, Screen, Beside, Nothing).Side);
 

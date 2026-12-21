@@ -50,6 +50,12 @@ namespace Pachari.Tests
         public void OnlyTheFirstAndTheLastRunAreShownLargeAndNeverOverAnotherPage(bool first, bool last, bool here, ClearTelling told) =>
             Assert.AreEqual(told, RareMomentWords.TellClear(first, last, here));
 
+        [TestCase(true, false, true)]
+        [TestCase(false, true, true)]
+        [TestCase(false, false, false)]
+        public void AStoryPageOrAGoldenEnemyIsLargeOnlyAtTheFightsOrTheFirstTime(bool first, bool here, bool large) =>
+            Assert.AreEqual(large, RareMomentWords.IsLarge(first, here));
+
         [Test]
         public void EveryDungeonHasABossWithAPictureForItsBanner()
         {

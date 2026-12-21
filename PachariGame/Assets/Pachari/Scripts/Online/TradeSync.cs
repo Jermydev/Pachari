@@ -36,7 +36,7 @@ namespace Pachari.Online
     /// </summary>
     public sealed class TradeSync : IDisposable
     {
-        public const float AskSeconds = 60f, SayAgainSeconds = 8f;
+        public const float AskSeconds = 60f, SayAgainSeconds = 8f, AskedWaitsLonger = 5f;
         private const string Prefix = "trade:";
 
         private sealed class Hub
@@ -594,7 +594,11 @@ namespace Pachari.Online
             }
             if (Stage != TradeStage.Asking && Stage != TradeStage.Asked) return;
             askAge += deltaSeconds;
-            if (askAge >= AskSeconds) Cancel();
+            // Who was asked waits a little longer, so the one who asked ends it and knows why.
+            if (askAge < AskSeconds + (Stage == TradeStage.Asked ? AskedWaitsLonger : 0f)) return;
+            string silent = Stage == TradeStage.Asking ? PartnerName : "";
+            Cancel();
+            if (silent.Length > 0) Say($"{silent} did not answer.");
         }
 
         // ---- A trade accepted, then the game quit ----

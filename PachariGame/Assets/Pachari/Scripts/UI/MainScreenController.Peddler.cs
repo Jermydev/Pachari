@@ -144,6 +144,7 @@ namespace Pachari.UI
                 SetDisplay(merchantToast, true);
                 merchantToast.BringToFront();
             }
+            PlaceNotice();
             peddlerCallLeft -= passed;
             if (peddlerCallLeft <= 0) SetDisplay(merchantToast, false); // his button stays lit
         }
