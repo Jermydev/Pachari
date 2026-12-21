@@ -20,7 +20,7 @@ namespace Pachari.Game
     }
 
     /// <summary>Finds the best place for a material: one that is open to the player before one that is not yet.</summary>
-    public static class ItemPlaces
+    public static partial class ItemPlaces
     {
         public static ItemPlace Find(GameSession session, SkillDatabase database, string itemId)
         {
@@ -50,11 +50,8 @@ namespace Pachari.Game
             foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
             {
                 ItemPlace On(bool open, string text) => new() { Open = open, Text = text, Link = new SearchEntry { Group = SearchGroup.Skills, Id = skill.Id, Extra = skill.Id, Name = skill.DisplayName } };
-                foreach (var water in skill.Actions.Where(a => a != null && a.RodTables.Any(t => t.catches.Any(c => c.item == item))))
-                {
-                    bool open = water.IsUnlocked(session.Skills);
-                    Consider(On(open, open ? $"{water.DisplayName} in {skill.DisplayName}" : $"{skill.DisplayName}, level {water.RequiredLevel}"), 5000 - water.RequiredLevel);
-                }
+                foreach (var water in skill.Actions.Where(a => a != null && a.CatchesFromTool))
+                    ConsiderWater(session, database, water, i => i == item, Consider);
                 foreach (var crop in skill.Crops.Where(c => c != null && c.ProduceItem == item))
                 {
                     bool open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel;

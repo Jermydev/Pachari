@@ -148,6 +148,67 @@ namespace Pachari.Tests
             }
         }
 
+        // The two mages of the play test. Their health ran down slowly: nine fights went well, and no night lasted longer than minutes.
+        [Test]
+        public void AFallThatComesSlowlyIsSeen()
+        {
+            foreach (var (level, gear, enemyId, potion) in new[] { (77, 30, "blackguard", Tiny), (85, 50, "rift_eye", Tiny) })
+            {
+                var mage = Fighter(level, gear, potion);
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == enemyId);
+                double falls = mage.Combat.FallsPerHour(Item(potion), enemy, "magic");
+                Assert.IsFalse(mage.Combat.IsStrongEnough(Item(potion), enemy, "magic"), enemyId);
+                UnityEngine.Random.InitState(level);
+                double hours = 0;
+                for (int i = 0; i < 5; i++) { Fight(mage, enemyId, "magic"); hours += HoursUntilTheFall(mage, 10, level) / 5; if (mage.Combat.IsDead) mage.Combat.Respawn(); }
+                Assert.That(hours * falls, Is.InRange(.4, 2.5), $"{enemyId}: {hours * 60:0.0} minutes, {60 / falls:0.0} expected");
+            }
+        }
+
+        // A weak hit now and then: the health falls by a little more than what comes back, for hundreds of fights.
+        [Test]
+        public void HealthThatRunsDownForHundredsOfFightsIsTheEndToo()
+        {
+            var kit = new FallRisk { Health = 300, DrinkAt = 100, Heal = 1, Blow = 5, BlowWhenLow = 5, Recovery = 4, Avoid = 0, Blows = 1, Interval = 2, Seconds = 5, Rest = 3 };
+            Assert.That(kit.PerHour(), Is.InRange(.5, 3));
+            kit.Recovery = 5;
+            Assert.AreEqual(0, kit.PerHour(), "all of it comes back");
+        }
+
+        // The archer of the play test: the card said "Bring 61", and three of four runs were lost.
+        [Test]
+        public void ADungeonIsTriedOutWithAnotherLuckEachTime()
+        {
+            const string small = "small_health_potion";
+            var citadel = database.Dungeons.First(d => d.Id == "void_citadel");
+            for (int level = 78; level <= 85; level++)
+            {
+                var archer = Fighter(level, 40, small);
+                int lost = Enumerable.Range(5000, 40).Count(number => archer.Combat.PlayOut(citadel, "ranged", Item(small), number, out _).CanFall);
+                Assert.That(lost, Is.InRange(2, 39), $"level {level}: no two runs are alike, and here some of them are lost");
+                Assert.IsFalse(archer.Combat.IsStrongEnough(Item(small), citadel, "ranged"), $"level {level}: {lost} of 40 runs are lost");
+                StringAssert.StartsWith("Small Health Potions are too weak here", archer.Combat.WhatToBring(citadel, "ranged").text);
+            }
+        }
+
+        // The card on the screen does not wait for all the runs: it asks again with the next picture.
+        [Test]
+        public void TheCardTriesAFewRunsAtATimeAndEndsWithTheSameWords()
+        {
+            var cellar = database.Dungeons.First(d => d.Id == "clockwork_cellar");
+            var knight = Fighter(53, 41, Tiny);
+            var (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out bool known);
+            int looks = 1;
+            for (; !known && looks < 1000; looks++)
+            {
+                Assert.AreEqual(("Trying out how safe you are here…", true), (text, ready));
+                (text, ready) = knight.Combat.WhatToBringSoon(cellar, "melee", out known);
+            }
+            Assert.Greater(looks, 1);
+            Assert.AreEqual(Fighter(53, 41, Tiny).Combat.WhatToBring(cellar, "melee"), (text, ready));
+            StringAssert.EndsWith("With very bad luck you can still fall.", text);
+        }
+
         // ---- What is bought is also drunk ----
 
         private List<ShopOffer> Sold => ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory).ToList();

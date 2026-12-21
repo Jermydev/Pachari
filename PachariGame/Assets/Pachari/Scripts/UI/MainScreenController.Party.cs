@@ -52,7 +52,9 @@ namespace Pachari.UI
             ClearNavSelection();
             partyRow?.AddToClassList("skill-row--selected");
             raidView.Visible = true;
-            itemToastStack?.AddToClassList("item-toast-stack--party");
+            // In the free part of the bottom bar: over the page they would lie on the buttons for style and role.
+            itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--party" : "item-toast-stack--bar");
+            PlaceContentToasts();
         }
 
         private void InviteToCamp() => OnlineServices.Lobby.OpenInviteDialog();

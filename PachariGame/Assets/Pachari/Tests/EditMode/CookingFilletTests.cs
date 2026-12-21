@@ -30,10 +30,13 @@ namespace Pachari.Tests
         {
             var db = Database;
             var fish = FishCaught(db);
+            // Chum takes a few of these; a night at the Sunlit Coast brings thousands.
+            var ofTheCoast = new[] { "raw_sardine", "raw_herring", "raw_mackerel" };
             Assert.GreaterOrEqual(fish.Length, 60, "the waters' fish");
             foreach (var one in fish)
-                Assert.AreEqual(!HasOwnRecipe(db, one), one.FilletTier > 0, $"{one.Id}: a tier only for fish with no recipe of their own");
-            Assert.AreEqual(53, fish.Count(f => f.FilletTier > 0), "the 53 fish that had no use");
+                Assert.AreEqual(!HasOwnRecipe(db, one) || ofTheCoast.Contains(one.Id), one.FilletTier > 0, $"{one.Id}: a tier only for fish with no recipe of their own");
+            Assert.AreEqual(57, fish.Count(f => f.FilletTier > 0), "the 54 fish that have no other use, and three of the coast");
+            foreach (string id in ofTheCoast) Assert.AreEqual(2, db.FindItem(id).FilletTier, id);
             foreach (int tier in new[] { 1, 2, 3 }) Assert.GreaterOrEqual(db.FishOfTier(tier).Count, 10, $"tier {tier}");
             // Junk catches stay sell-only.
             foreach (var junk in db.Get("fishing").Actions.Where(a => a != null).SelectMany(a => a.RodTables).Where(t => t?.catches != null)

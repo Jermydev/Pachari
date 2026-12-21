@@ -76,7 +76,7 @@ namespace Pachari.Game
             // The same arrows, or more than the run shot: nothing changed.
             if (runNeeds.TryGetValue((dungeon, style), out var known) && known.kit == kit
                 && (arrowsNow == known.arrowsHad || known.arrowsUsed < known.arrowsHad && arrowsNow > known.arrowsUsed)) return known.need;
-            var need = PlayOut(dungeon, style, RunPotion, true, out long arrowsUsed);
+            var need = PlayOut(dungeon, style, RunPotion, null, out long arrowsUsed);
             runNeeds[(dungeon, style)] = (kit, arrowsNow, arrowsUsed, need);
             return need;
         }
@@ -86,10 +86,11 @@ namespace Pachari.Game
         private int SteadySpeed(string style) => (extraActionSpeedBonus?.Invoke(style) ?? 0) - (PassingSpeedBonus?.Invoke(style) ?? 0);
 
         // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
-        /// <param name="worstLuck">With the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall.</param>
-        private RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, bool worstLuck, out long arrowsUsed)
+        /// <param name="luckNumber">Null: with the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall: another number, another run.</param>
+        internal RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, int? luckNumber, out long arrowsUsed)
         {
             const long plenty = 1_000_000;
+            bool worstLuck = luckNumber == null;
             var levels = new PlayerSkills();
             foreach (string id in CombatSkills.Ids) levels.SetXp(id, XpTable.XpForLevel(skills.GetLevel(id)));
             var bag = new Inventory();
@@ -103,6 +104,7 @@ namespace Pachari.Game
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {
+                if (luckNumber is { } number) Random.InitState(number);
                 run.EnterDungeon(dungeon, style);
                 for (double t = 0; run.IsActive && (worstLuck || run.trialFalls == 0) && t < LongestRunSeconds; t += AwayStepSeconds) run.Tick(AwayStepSeconds);
             }

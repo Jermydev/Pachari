@@ -100,6 +100,17 @@ namespace Pachari.Game
             return work != null && work.Item == item && work.Skill.Group == SkillGroup.Gathering && !work.CatchesFromTool ? work : null;
         }
 
+        /// <summary>"Used in: Herbed Fillet Parcel": what is made with an item, the first of it by level; empty when nothing is.</summary>
+        public static string UsedInLine(SkillDatabase database, ItemDefinition item)
+        {
+            const int named = 2;
+            if (database == null || item == null) return "";
+            var made = database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).SelectMany(s => s.Actions)
+                .Where(a => a?.Item != null && a.Item != item && a.Category != "Relics" && a.Ingredients.Any(i => i.Accepts(item)))
+                .OrderBy(a => a.RequiredLevel).Select(a => a.Item.DisplayName).Distinct().ToList();
+            return made.Count == 0 ? "" : "Used in: " + string.Join(", ", made.Take(named)) + (made.Count > named ? $" and {made.Count - named} more" : "");
+        }
+
         public static List<ItemRoute> Uses(GameSession session, SkillDatabase database, ItemDefinition item)
         {
             var routes = new List<ItemRoute>();

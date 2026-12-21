@@ -67,6 +67,7 @@ namespace Pachari.UI
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
         private readonly List<Label> dungeonBrings = new();  // the same
+        private bool isTryingOut; // the card of the selected dungeon is asked again with every picture
         private readonly BossRuleCard enemyRule = new();
         private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
@@ -338,6 +339,7 @@ namespace Pachari.UI
                 refreshQueued = false;
                 RefreshState();
             }
+            if (isTryingOut && (IsWindowOpen || ChoiceOnStage) && selectedDungeon < dungeonBrings.Count) ShowWhatToBring(dungeonBrings[selectedDungeon], dungeonChoices[selectedDungeon], true);
             if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
@@ -1113,8 +1115,10 @@ namespace Pachari.UI
         private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
         {
             line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+            isTryingOut = false;
             if (!unlocked) return;
-            var (text, ready) = combat.WhatToBring(dungeon, selectedCombatSkill);
+            var (text, ready) = combat.WhatToBringSoon(dungeon, selectedCombatSkill, out bool known);
+            isTryingOut = !known;
             line.text = text;
             line.EnableInClassList("dungeon-bring--bad", !ready);
         }

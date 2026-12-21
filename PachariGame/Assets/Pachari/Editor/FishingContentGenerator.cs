@@ -43,7 +43,7 @@ namespace Pachari.Editor
         private static readonly Rod[] Rods =
         {
             new() { Id = "wooden_rod", Name = "Wooden Rod", Level = 1, Value = 6, CarveXp = 15, Junk = 20, Rare = 0, Recipe = new[] { ("pine_logs", 3) } },
-            new() { Id = "willow_rod", Name = "Willow Rod", Level = 8, Value = 28, CarveXp = 21, Junk = 16, Rare = .8f, Recipe = new[] { ("birch_logs", 4), ("linen_string", 2) } },
+            new() { Id = "willow_rod", Name = "Willow Rod", Level = 8, Value = 28, CarveXp = 21, Junk = 16, Rare = .8f, Recipe = new[] { ("pine_logs", 4), ("linen_string", 2) } },
             new() { Id = "hazel_rod", Name = "Hazel Rod", Level = 15, Value = 45, CarveXp = 30, Junk = 13, Rare = 1.2f, Recipe = new[] { ("hazel_sticks", 4), ("linen_string", 2) }, Base = "willow_rod", Hue = 22, Sat = .7f, Val = 1.5f, Bobber = 110 },
             new() { Id = "oak_rod", Name = "Oak Rod", Level = 24, Value = 70, CarveXp = 41, Junk = 11, Rare = 1.6f, Recipe = new[] { ("oak_logs", 4), ("hemp_string", 2) } },
             new() { Id = "yew_rod", Name = "Yew Rod", Level = 31, Value = 82, CarveXp = 52, Junk = 9, Rare = 2f, Recipe = new[] { ("yew_logs", 5), ("silk_string", 2) }, Base = "oak_rod", Hue = -12, Sat = 1.1f, Val = .8f, Bobber = 355 },
@@ -325,7 +325,7 @@ namespace Pachari.Editor
             }
         }
 
-        // Baits, one about every 15 Fishing levels. Each recipe makes 15. Effects: junk, best fish, rare
+        // Baits, one about every 15 Fishing levels, each a step of about 5 to 10% above the one before in XP and in gold. Each recipe makes 15. Effects: junk, best fish, rare
         // finds (all percent weight changes) and how much sooner fish bite.
         private sealed class Bait
         {
@@ -338,13 +338,13 @@ namespace Pachari.Editor
                 Colour = new(196, 112, 120, 255), Description = "Plain worms on a hook. Fish take it before the junk drifts in." },
             new() { Id = "chum_bait", Name = "Chum Bait", Level = 15, Value = 2, Xp = 10, Bite = 25, Recipe = new[] { ("earthworm", 1), ("raw_chicken", 1) },
                 Colour = new(178, 74, 60, 255), Description = "Chopped meat and worms. The smell brings fish in fast." },
-            new() { Id = "nightcrawler_bait", Name = "Nightcrawler Bait", Level = 30, Value = 4, Xp = 20, BigFish = 75, Recipe = new[] { ("nightcrawler", 1), ("raw_pork", 1) },
+            new() { Id = "nightcrawler_bait", Name = "Nightcrawler Bait", Level = 30, Value = 4, Xp = 20, Bite = 28, BigFish = 75, Recipe = new[] { ("nightcrawler", 1), ("raw_pork", 1) },
                 Colour = new(120, 86, 140, 255), Description = "A big wriggling mouthful. The best fish in the water go for it." },
-            new() { Id = "glimmer_bait", Name = "Glimmer Bait", Level = 45, Value = 6, Xp = 45, Rare = 150, Recipe = new[] { ("nightcrawler", 1), ("raw_venison", 1) },
+            new() { Id = "glimmer_bait", Name = "Glimmer Bait", Level = 45, Value = 6, Xp = 45, Bite = 31, BigFish = 75, Rare = 60, Recipe = new[] { ("nightcrawler", 1), ("raw_venison", 1) },
                 Colour = new(222, 190, 90, 255), Description = "Bait that catches the light. Things that shine below come up with it." },
-            new() { Id = "bloodworm_bait", Name = "Bloodworm Bait", Level = 60, Value = 9, Xp = 100, Junk = -75, BigFish = 50, Bite = 15, Recipe = new[] { ("nightcrawler", 2), ("raw_bear_meat", 1) },
+            new() { Id = "bloodworm_bait", Name = "Bloodworm Bait", Level = 60, Value = 9, Xp = 100, Bite = 34, BigFish = 75, Rare = 80, Junk = -50, Recipe = new[] { ("nightcrawler", 2), ("raw_bear_meat", 1) },
                 Colour = new(150, 30, 40, 255), Description = "Rich, bloody bait. Fish bite sooner, bigger fish come up, and junk rarely does." },
-            new() { Id = "glowworm_bait", Name = "Glowworm Bait", Level = 75, Value = 14, Xp = 220, Junk = -50, BigFish = 75, Rare = 100, Bite = 20, Recipe = new[] { ("glowworm", 1), ("raw_griffin_meat", 1) },
+            new() { Id = "glowworm_bait", Name = "Glowworm Bait", Level = 75, Value = 14, Xp = 220, Bite = 37, BigFish = 90, Rare = 100, Junk = -75, Recipe = new[] { ("glowworm", 1), ("raw_griffin_meat", 1) },
                 Colour = new(120, 220, 170, 255), Description = "The finest bait there is: it glows, it smells, and everything in the deep wants it." },
         };
 

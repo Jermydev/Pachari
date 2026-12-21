@@ -25,7 +25,7 @@ namespace Pachari.UI
         private float leaveUntil;
 
         private readonly Image resultPicture = Picture("raid-result__picture");
-        private readonly Label resultTitle = Text("raid-result__title"), resultReason = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultGroup = Text("raid__copy raid-result__line");
+        private readonly Label resultTitle = Text("raid-result__title"), resultReason = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultWaits = Text("raid__copy raid-result__line waiting-goods"), resultGroup = Text("raid__copy raid-result__line");
         private readonly VisualElement resultLoot = Box("raid-result__loot");
         private RaidResult shownResult;
         private FightEffects effects;
@@ -222,13 +222,17 @@ namespace Pachari.UI
         private void BuildResult()
         {
             var panel = Add(resultPage, Box("raid-result"));
-            foreach (var part in new VisualElement[] { resultPicture, resultTitle, resultReason, resultPay, resultLoot, resultGroup }) panel.Add(part);
+            foreach (var part in new VisualElement[] { resultPicture, resultTitle, resultReason, resultPay, resultLoot, resultWaits, resultGroup }) panel.Add(part);
             Add(panel, MakeButton("Close", () => { raids.CloseResult(); Refresh(); }, "raid-result-close", "button--primary"));
         }
 
         private void RefreshResult()
         {
             var result = raids.Result;
+            // Also for a result that is shown already: the things come as soon as a slot is free.
+            string waits = WaitingGoods.Text(session, database, item => result.Loot.Any(l => l.item == item));
+            if (resultWaits.text != waits) resultWaits.text = waits;
+            Show(resultWaits, waits.Length > 0);
             if (result == shownResult) return;
             shownResult = result;
             resultPicture.image = PictureOf(result.Boss);
