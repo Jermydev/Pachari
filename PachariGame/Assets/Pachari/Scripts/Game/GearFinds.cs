@@ -184,7 +184,7 @@ namespace Pachari.Game
             places.Add(("Golden enemies", $"Now and then an enemy of a combat area is golden. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
             places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
             places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));
-            if (rarity != GearRarity.Uncommon) places.Add(("Traveling merchant", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
+            if (rarity != GearRarity.Uncommon) places.Add(("Gloam Peddler", $"Now and then he sells one {name} piece for {MerchantPrice(rarity):N0} gold."));
             return places;
         }
 
@@ -192,12 +192,12 @@ namespace Pachari.Game
         public static UnityEngine.Texture2D IconOf(string place, SkillDatabase database) => place switch
         {
             "Geodes" => database.FindItem("crystal_geode")?.Icon, "Hollow Logs" => database.FindItem("mossy_hollow_log")?.Icon,
-            "Traveling merchant" => null, _ => database.Get("melee")?.Icon,
+            "Gloam Peddler" => null, _ => database.Get("melee")?.Icon,
         };
 
-        // ---- The traveling merchant ----
+        // ---- The Gloam Peddler ----
 
-        public const int MerchantRarePercent = 10, MerchantLegendaryPercent = 1;
+        public const int MerchantRarePercent = 30, MerchantLegendaryPercent = 3;
         public static int MerchantPrice(GearRarity rarity) => rarity == GearRarity.Legendary ? 30_000_000 : 3_000_000;
 
         /// <summary>The special piece he brings on this visit, or null. <paramref name="roll"/> gives a whole number below its argument.</summary>

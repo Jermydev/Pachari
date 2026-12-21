@@ -8,6 +8,7 @@
     <Style src="project://database/Assets/Pachari/UI/Comfort.uss" />
     <Style src="project://database/Assets/Pachari/UI/Clear.uss" />
     <Style src="project://database/Assets/Pachari/UI/Moments.uss" />
+    <Style src="project://database/Assets/Pachari/UI/Peddler.uss" />
     <Style src="project://database/Assets/Pachari/UI/Friends.uss" />
     <Style src="project://database/Assets/Pachari/UI/StopAfter.uss?fileID=7433441132597879392&amp;guid=0e9ca93e069fdf648b9a87c6ac73b568&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/BankTabs.uss?fileID=7433441132597879392&amp;guid=7901c06203b1a7648942d1a4d3a86a0d&amp;type=3" />
@@ -81,7 +82,7 @@
                             <ui:Button name="debug-town-reset" text="Reset level" tooltip="Put the selected building back to its starting level" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-max" text="Max Town" tooltip="Instantly upgrade every building to its maximum level for free" class="button debug__button" style="display: none;" />
                             <ui:Button name="debug-town-reset-all" text="Reset town" tooltip="Put every building back to its starting level" class="button debug__button" style="display: none;" />
-                            <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the traveling merchant" class="button debug__button" />
+                            <ui:Button name="debug-spawn-merchant" text="Summon merchant" tooltip="Developer test: summon the Gloam Peddler" class="button debug__button" />
                             <ui:Button name="debug-start-skill-event" text="Summon skill surge" tooltip="Developer test: start a temporary event for the selected skill" class="button debug__button" />
                             <ui:Button name="debug-add-gold" text="+1M Gold" tooltip="Developer test: add 1,000,000 gold" class="button debug__button debug__button--gold" />
                         <ui:Button name="debug-fishing-rods" text="All fishing rods" tooltip="Developer test: put one of every fishing rod in the bank" class="button debug__button" />
@@ -362,7 +363,7 @@
                             <ui:Label text="Pick a skill to see its gear and upgrades." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="shop-status" text="" class="side-view__status shop-status" />
-                        <ui:Button name="shop-merchant-button" text="Traveling Merchant · View Goods" class="button button--primary shop-merchant-button" style="display: none;" />
+                        <ui:Button name="shop-merchant-button" text="The Gloam Peddler is here · See his wares" class="button button--primary shop-merchant-button" style="display: none;" />
                     </ui:VisualElement>
                     <ui:Label text="WHAT ARE YOU LOOKING FOR?" class="shop-categories__heading" />
                     <ui:VisualElement name="shop-categories" class="shop-categories" />
@@ -522,8 +523,9 @@
         <ui:VisualElement name="merchant-toast" class="merchant-toast" style="display: none;">
             <ui:Image name="merchant-toast-portrait" class="merchant-toast__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
             <ui:VisualElement class="merchant-toast__content">
-                <ui:Label text="The traveling merchant has arrived." class="merchant-toast__message" />
-                <ui:Button name="merchant-toast-open" text="Browse goods" class="button merchant-toast__shop" />
+                <ui:Label name="merchant-toast-title" text="The Gloam Peddler is here" class="merchant-toast__title" />
+                <ui:Label name="merchant-toast-note" text="He stays for 15 minutes." class="merchant-toast__message" />
+                <ui:Button name="merchant-toast-open" text="See his wares" class="button button--primary merchant-toast__shop" />
             </ui:VisualElement>
             <ui:Button name="merchant-toast-close" text="×" class="merchant-toast__close" />
         </ui:VisualElement>
@@ -534,8 +536,8 @@
                     <ui:Image name="merchant-portrait" class="merchant-modal__portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
                     <ui:VisualElement class="merchant-modal__heading">
                         <ui:Label text="THE GLOAM PEDDLER" class="merchant-modal__title" />
-                        <ui:Label text="Rare wares for travelers with deep pockets. The visit is brief." class="merchant-modal__subtitle" />
-                        <ui:Label name="merchant-countdown" text="DEPARTS IN 02:30" class="merchant-modal__countdown" />
+                        <ui:Label text="Rare wares for travelers with deep pockets." class="merchant-modal__subtitle" />
+                        <ui:Label name="merchant-countdown" text="LEAVES IN 15:00" class="merchant-modal__countdown" />
                     </ui:VisualElement>
                     <ui:VisualElement class="merchant-modal__wallet">
                         <ui:Label text="YOUR GOLD" class="gold-wallet__caption" />

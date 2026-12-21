@@ -104,7 +104,7 @@ namespace Pachari.Tests
                 CollectionAssert.AllItemsAreUnique(routes.Select(r => r.Text), item.Id);
                 foreach (var route in routes)
                 {
-                    Assert.IsTrue(route.Link != null || route.Item != null || route.Text.Contains("merchant"), $"{item.Id}: {route.Text}");
+                    Assert.IsTrue(route.Link != null || route.Item != null || route.Text.Contains("Peddler"), $"{item.Id}: {route.Text}");
                     Assert.Less(route.Note.Length, 60, $"{item.Id}: {route.Text}: no long texts in the list");
                 }
             }

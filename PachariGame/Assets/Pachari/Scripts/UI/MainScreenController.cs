@@ -124,8 +124,6 @@ namespace Pachari.UI
         private GameSession currentSession;
         private float farmingRefreshTimer;
         private float forecastRefreshTimer;
-        private float merchantUiTimer;
-        private float merchantToastTimer;
         private float foodBuffUiTimer;
         private bool wasMerchantPresent;
         private bool forecastDirty;
@@ -352,6 +350,7 @@ namespace Pachari.UI
             merchantPortraitTexture = Resources.Load<Texture2D>("Pachari/TravelingMerchant");
             if (merchantPortrait != null) merchantPortrait.image = merchantPortraitTexture;
             if (merchantToastPortrait != null) merchantToastPortrait.image = merchantPortraitTexture;
+            SetupPeddler(root);
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
@@ -437,7 +436,7 @@ namespace Pachari.UI
                 if (questCompletedButton != null) questCompletedButton.clicked += () => SetQuestView(QuestJournalView.Completed);
                 if (shopMerchantButton != null) shopMerchantButton.clicked += ShowMerchant;
                 if (merchantToastOpen != null) merchantToastOpen.clicked += ShowMerchant;
-                if (merchantToastClose != null) merchantToastClose.clicked += HideMerchantToast;
+                if (merchantToastClose != null) merchantToastClose.clicked += ForgetPeddlerCall;
                 if (merchantClose != null) merchantClose.clicked += CloseMerchant;
                 equipmentToggle.clicked += ToggleEquipmentDrawer;
                 root.Q<Button>("equipment-close").clicked += ToggleEquipmentDrawer;
@@ -588,20 +587,7 @@ namespace Pachari.UI
             }
             UpdateForecastVisibility();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime, GameSettings.ActionAnimations);
-            if (currentSession?.Merchant != null)
-            {
-                merchantUiTimer += Time.unscaledDeltaTime;
-                if (merchantUiTimer >= 1f)
-                {
-                    merchantUiTimer = 0;
-                    RefreshMerchantCountdown();
-                }
-            }
-            if (merchantToastTimer > 0)
-            {
-                merchantToastTimer -= Time.unscaledDeltaTime;
-                if (merchantToastTimer <= 0) HideMerchantToast();
-            }
+            TickPeddler(Time.unscaledDeltaTime);
             if (farming != null && IsFarmingShown)
             {
                 farmingRefreshTimer += Time.unscaledDeltaTime;
@@ -765,10 +751,6 @@ namespace Pachari.UI
             session.Town.LevelChanged += OnTownLevelChanged;
             town?.Bind(session.Town);
             BindTownRebuild(session);
-            wasMerchantPresent = session.Merchant.IsPresent;
-            merchantToastTimer = 0;
-            HideMerchantToast();
-            SetDisplay(merchantModal, false);
             CloseSkillEquipmentPicker();
             combatPanel?.Bind(session.Combat, database);
 
@@ -786,8 +768,9 @@ namespace Pachari.UI
             catalog.Bind(database, shopIcon, inventory);
             goldCounter?.Reset();
             RefreshGold();
-            RefreshMerchantView();
             BuildSkillList();
+            MeetPeddler();
+            RefreshMerchantView();
             // Open on the skill that is running, otherwise the first one.
             var start = runner.Current != null ? runner.Current.Skill
                 : database != null && database.Skills.Count > 0 ? database.Skills[0] : null;
@@ -835,7 +818,7 @@ namespace Pachari.UI
             }
             combatPanel?.Unbind();
             CloseSkillEquipmentPicker();
-            HideMerchantToast();
+            ForgetPeddlerCall();
             SetDisplay(merchantModal, false);
             ClearItemToasts();
             SetNotificationsOpen(false);
@@ -843,7 +826,6 @@ namespace Pachari.UI
             ResetCraftingUi();
             HideEquipmentTooltip();
             wasMerchantPresent = false;
-            merchantToastTimer = 0;
             bank?.Unbind();
             bankDirty = false;
             skillEquipmentPickerDirty = false;
@@ -872,7 +854,7 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp, Town, Bank, Quests, Shop and Party sit in the header beside the title, leaving the left
+            // Camp, Town, Bank, Quests, Shop, Party and the peddler sit in the header beside the title, leaving the left
             // bar to the skills. (Without the header slot they go back to the top of the list.)
             if (headerNav != null)
             {
@@ -883,6 +865,7 @@ namespace Pachari.UI
                 headerNav.Add(CreateQuestRow());
                 headerNav.Add(CreateShopRow());
                 headerNav.Add(CreatePartyRow());
+                headerNav.Add(CreatePeddlerRow());
             }
             else
             {
@@ -897,6 +880,7 @@ namespace Pachari.UI
                 services.Add(CreateQuestRow());
                 services.Add(CreateShopRow());
                 services.Add(CreatePartyRow());
+                services.Add(CreatePeddlerRow());
                 skillList.Add(services);
             }
 
@@ -1285,16 +1269,6 @@ namespace Pachari.UI
             RefreshShopView();
             RefreshMerchantView();
         }
-
-        private void ShowMerchant()
-        {
-            if (currentSession?.Merchant.IsPresent != true) return;
-            HideMerchantToast();
-            SetDisplay(merchantModal, true);
-            RefreshMerchantView();
-        }
-
-        private void CloseMerchant() => SetDisplay(merchantModal, false);
 
         private void Select(SkillDefinition skill)
         {

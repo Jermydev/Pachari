@@ -177,6 +177,7 @@ namespace Pachari.UI
             else if (IsGearWindowOpen) CloseGearSets();
             else if (IsFightWindowOpen) CloseFightWindow();
             else if (IsPartyCallOpen) RefusePartyCall();
+            else if (IsPeddlerCallOpen) ForgetPeddlerCall();
             else if (IsTradeCallOpen) RefuseTradeCall();
             else if (IsRecordsOpen) CloseRecords();
             else if (relicOverlay != null) ClosePachari();

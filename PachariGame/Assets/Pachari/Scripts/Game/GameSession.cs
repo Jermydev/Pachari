@@ -267,6 +267,7 @@ namespace Pachari.Game
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
+            session.Merchant.Restore(data, awaySeconds);
             return session;
         }
 
@@ -818,6 +819,7 @@ namespace Pachari.Game
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             SaveComfort(data);
+            Merchant.Save(data);
             return data;
         }
     }
