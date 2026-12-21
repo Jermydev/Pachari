@@ -181,6 +181,10 @@ namespace Pachari.Tests
                     Assert.AreEqual(best == GearRarity.Legendary, PeddlerWords.Stay(session.Merchant).Contains("a legendary piece"));
                     Assert.AreEqual(best >= GearRarity.Rare, PeddlerWords.Invitation(session.Merchant).Contains(" piece"));
                     if (best != GearRarity.Rare) continue;
+                    long gold = session.Gold;
+                    typeof(GameSession).GetProperty("Gold").SetValue(session, 0L);
+                    Assert.AreEqual(GearRarity.None, session.Merchant.BestPiece, "nobody is told of a piece they can not pay");
+                    session.AddTestGold(gold);
                     Assert.IsTrue(session.Merchant.TryPurchase(session.Merchant.Offers[0].Item.Id, session));
                     Assert.AreEqual(GearRarity.None, session.Merchant.BestPiece);
                     return;

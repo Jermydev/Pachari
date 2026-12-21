@@ -15,11 +15,12 @@ namespace Pachari.UI
     /// </summary>
     public partial class MainScreenController
     {
-        private const float PeddlerLookSeconds = .25f, PeddlerCallSeconds = 20f, PeddlerCallSeen = 3f, PeddlerCallMost = 330f, PeddlerCallLeast = 200f, PeddlerCallGap = 8f;
+        private const float PeddlerLookSeconds = .25f, PeddlerCallSeconds = 20f, PeddlerCallSeen = 3f, PeddlerCallWait = 2f, PeddlerCallMost = 330f, PeddlerCallLeast = 200f, PeddlerCallGap = 8f;
 
         private VisualElement peddlerRow;
         private Label peddlerRowCount, peddlerCallTitle, peddlerCallNote;
         private float peddlerTimer, peddlerCallLeft; // how long the message still stays, counted only while it can be seen
+        private float peddlerClearFor;   // how long no window and no beginner tip has asked for the player's eyes
         private bool peddlerIsNew;       // he has not been looked at yet: his button goes up and down in light
         private bool peddlerSinceBefore; // the visit was going on when the profile was opened
         private string peddlerReply;     // what he said to the last purchase, until his window opens again
@@ -108,8 +109,11 @@ namespace Pachari.UI
         {
             if (peddlerCallLeft <= 0 || merchantToast == null) return;
             bool wasOpen = IsPeddlerCallOpen;
-            // Not under a window. Once it was there long enough to read it does not come back after one.
-            if (IsWindowOpen())
+            // Not beside a window or a beginner tip, nor for a moment between two of them. Once it was there long enough to read
+            // it does not come back.
+            bool busy = IsWindowOpen() || IsShown(guideBox);
+            peddlerClearFor = busy ? 0 : peddlerClearFor + passed;
+            if (busy || !wasOpen && peddlerClearFor < PeddlerCallWait)
             {
                 SetDisplay(merchantToast, false);
                 if (peddlerCallLeft <= PeddlerCallSeconds - PeddlerCallSeen) peddlerCallLeft = 0;
@@ -140,17 +144,16 @@ namespace Pachari.UI
             if (peddlerCallLeft <= 0) SetDisplay(merchantToast, false); // his button stays lit
         }
 
-        // Beside his button, as far as the top bar is free. Null without room, or when a beginner tip stands there.
+        // Beside his button, as far as the top bar is free. Null without room.
         private Rect? PeddlerSpot()
         {
             if (phoneLayout || FreePartOfTopBar() is not { } free || free.width < PeddlerCallLeast + PeddlerCallGap * 2) return null;
-            var spot = new Rect(free.x + PeddlerCallGap, free.y + PeddlerCallGap, Mathf.Min(PeddlerCallMost, free.width - PeddlerCallGap * 2), free.height - PeddlerCallGap * 2);
-            return guideBox != null && IsShown(guideBox) && OnPanel(guideBox).Overlaps(spot) ? null : spot;
+            return new Rect(free.x + PeddlerCallGap, free.y + PeddlerCallGap, Mathf.Min(PeddlerCallMost, free.width - PeddlerCallGap * 2), free.height - PeddlerCallGap * 2);
         }
 
         private void TellPeddler()
         {
-            SoundEffects.PlayCue(Cue.TradeAsked);
+            if (!PeddlerTold.Knows(currentSession.ProfileName, currentSession.Merchant.SecondsRemaining)) SoundEffects.PlayCue(Cue.TradeAsked); // once, also when a window came in between
             PeddlerTold.Tell(currentSession.ProfileName, currentSession.Merchant.SecondsRemaining);
         }
 
