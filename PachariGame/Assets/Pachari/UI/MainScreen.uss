@@ -730,9 +730,6 @@
     -unity-font-style: bold;
     color: rgb(240, 236, 226);
 }
-.welcome__stop--warn {
-    color: rgb(232, 170, 96);
-}
 .welcome__details {
     margin-bottom: 20px;
 }

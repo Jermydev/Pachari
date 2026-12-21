@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The welcome-back summary: time away, time the action ran, why it stopped, what it made.</summary>
+    /// <summary>The welcome back window: the story on top (MainScreenController.WelcomeStory), then the exact list.</summary>
     public partial class MainScreenController
     {
         private void ShowWelcome(GameSession session, OfflineReport report)
@@ -21,32 +21,17 @@ namespace Pachari.UI
             CloseHelp(); // first things first: the help comes back when it is asked for
             session.RareFindsWereShown();
             welcomeTitle.text = $"Welcome back, {session.ProfileName}";
-            welcomeBody.text = report.Fight != null ? FightSummary(report) : StopSummary(report);
-            welcomeBody.EnableInClassList("welcome__stop--warn", report.Fight != null ? report.Fight.Stop != CombatAwayStop.StillFighting && report.Fight.Stop != CombatAwayStop.GoalReached :
-                report.StopReason != OfflineStopReason.StillRunning && report.StopReason != OfflineStopReason.NothingRunning && report.StopReason != OfflineStopReason.GoalReached);
+            DrawWelcomeStory(report);
 
-            // The summary lives in a box under the stop line, rebuilt each time.
+            // The exact list lives in a box under the story, rebuilt each time.
             var details = welcomeBody.parent.Q("welcome-details");
             if (details == null)
             {
                 details = new ScrollView(ScrollViewMode.Vertical) { name = "welcome-details" }; // news, finds and lists can be taller than the screen
                 details.AddToClassList("welcome__details");
                 welcomeBody.parent.Insert(welcomeBody.parent.IndexOf(welcomeBody) + 1, details);
-                // Away / active sit above the stop line.
-                var times = new VisualElement { name = "welcome-times" };
-                times.AddToClassList("welcome__times");
-                welcomeBody.parent.Insert(welcomeBody.parent.IndexOf(welcomeBody), times);
             }
             details.Clear();
-            var timesRow = welcomeBody.parent.Q("welcome-times");
-            timesRow.Clear();
-            timesRow.Add(WelcomeStat("AWAY", FormatDuration(report.TimeAway)));
-            bool worked = report.Action != null || report.Fight != null;
-            var active = WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : report.Fight != null ? "FIGHTING" : "ACTIVE",
-                report.Action != null ? FormatDuration(report.TimeActive) : report.Fight != null ? FormatDuration(TimeSpan.FromSeconds(report.Fight.SecondsFought)) : "—");
-            active.AddToClassList("welcome__stat--last");
-            if (worked) timesRow.Add(active); // "Active: nothing" is no news
-
             // What an update changed must not go unnoticed, so it comes first.
             if (session.LoadNotes.Count > 0)
             {
@@ -56,6 +41,7 @@ namespace Pachari.UI
             AddMaxedSkills(details, report);
             AddGoalsReached(details, report);
             details = AddWelcomeSummary(details, report);
+            AddWelcomeTimes(details, report);
             if (report.Action != null)
             {
                 var action = WelcomeLine($"{report.Action.DisplayName}  ·  {report.Completions:N0} done", "welcome__action");
@@ -138,59 +124,16 @@ namespace Pachari.UI
             report.TimeAway >= TimeSpan.FromMinutes(1) && (report.Action != null || report.Fight != null || report.Harvests.Count > 0
                 || report.BountiesPaid > 0 || report.BountiesFinished.Count > 0 || report.TimeAway >= TimeSpan.FromMinutes(30));
 
-        /// <summary>One sentence on how long the action ran and why it stopped.</summary>
-        private string StopSummary(OfflineReport report)
+        private void AddWelcomeTimes(VisualElement details, OfflineReport report)
         {
-            if (report.Action == null)
-                return report.Harvests.Count > 0
-                    ? "No action was running, but your crops kept growing."
-                    : "No action was running, so nothing was gathered.";
-            string verb = report.Action.DisplayName;
-            string ran = FormatDuration(report.TimeActive);
-            switch (report.StopReason)
-            {
-                case OfflineStopReason.OutOfMaterials:
-                    string missing = report.MissingItem != null ? report.MissingItem.DisplayName : "materials";
-                    return report.Completions == 0
-                        ? $"{verb} didn't start: you're out of {missing}."
-                        : $"{verb} ran for {ran} before running out of {missing}.";
-                case OfflineStopReason.BankFull:
-                    return report.Completions == 0
-                        ? $"{verb} didn't start: your bank was full."
-                        : $"{verb} ran for {ran} before your bank filled up.";
-                case OfflineStopReason.ToolMissing:
-                    return $"{verb} didn't start: it needs {ToolNeeded(report.Action)}.";
-                case OfflineStopReason.GoalReached:
-                    return $"Goal reached: {GoalDoneText(report.Goal)}. The work stopped there after {ran}.";
-                default:
-                    return report.WasCapped
-                        ? $"{verb} ran for the full {OfflineProgress.MaxOfflineHours:0} hours and is still going."
-                        : $"{verb} ran the whole time and is still going.";
-            }
-        }
-
-        /// <summary>One sentence on the fight that carried on while away and why it ended.</summary>
-        private string FightSummary(OfflineReport report)
-        {
-            var fight = report.Fight;
-            string ran = FormatDuration(TimeSpan.FromSeconds(fight.SecondsFought));
-            switch (fight.Stop)
-            {
-                case CombatAwayStop.Defeated:
-                    return $"You were defeated by {fight.EnemyName} after {ran}. Nothing was lost. Open Combat to fight on.";
-                case CombatAwayStop.BankFull:
-                    return $"Your bank filled up after {ran}. Make room, then open Combat to carry on.";
-                case CombatAwayStop.DungeonCleared:
-                    return $"{fight.Location} was cleared after {ran}. Dungeons are not repeated while you are away.";
-                case CombatAwayStop.GoalReached:
-                    return $"Goal reached: {GoalDoneText(fight.Goal)}. The fight stopped there after {ran}.";
-                case CombatAwayStop.Stopped:
-                    return $"The fight stopped after {ran}. Check your weapon in Combat.";
-                default:
-                    return report.WasCapped
-                        ? $"You fought for the full {OfflineProgress.MaxOfflineHours:0} hours and are still at it."
-                        : "You fought the whole time and are still at it.";
-            }
+            if (report.Action == null && report.Fight == null) return; // the story says how long; there is nothing to compare it with
+            var times = Div("welcome__times");
+            times.Add(WelcomeStat("AWAY", FormatDuration(report.TimeAway)));
+            var active = WelcomeStat(report.Action != null ? report.Action.Skill.DisplayName.ToUpperInvariant() : "FIGHTING",
+                FormatDuration(report.Action != null ? report.TimeActive : TimeSpan.FromSeconds(report.Fight.SecondsFought)));
+            active.AddToClassList("welcome__stat--last");
+            times.Add(active);
+            details.Add(times);
         }
 
         private void AddFightDetails(VisualElement details, CombatAwayReport fight)

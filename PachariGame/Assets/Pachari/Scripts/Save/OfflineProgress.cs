@@ -47,6 +47,8 @@ namespace Pachari.Save
         public int Kills;
         /// <summary>How many of them were golden.</summary>
         public int Golden;
+        /// <summary>The least health the player had left when an enemy fell, and what is full health. 0 when no enemy fell.</summary>
+        public int ClosestHealth, MaximumHealth;
         public long StyleXp, DefenceXp, Gold;
         public int StyleLevelBefore, StyleLevelAfter;
         public double SecondsFought;
