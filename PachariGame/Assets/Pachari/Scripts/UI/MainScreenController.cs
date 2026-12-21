@@ -329,7 +329,6 @@ namespace Pachari.UI
             questList = root.Q("quest-list");
             questActBanner = root.Q<Label>("quest-act-banner");
             questBoardStatus = root.Q<Label>("quest-board-status");
-            questIntro = root.Q<Label>("quest-intro");
             questCountLabel = root.Q<Label>("quest-count");
             questActiveButton = root.Q<Button>("quest-tab-active");
             questAllButton = root.Q<Button>("quest-tab-all");

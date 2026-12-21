@@ -1,0 +1,115 @@
+using System;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>The words of the Quest Board beside the story: each number once, no long texts where the cards need the room, and the rod a fish needs.</summary>
+    public class QuestBoardRoomTests
+    {
+        private const string Bass = "raw_bass", BassQuest = "quest.act2.hot-meal";
+        private SkillDatabase database;
+        private GameSession session;
+        private QuestJournal Quests => session.Quests;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            session = GameSession.CreateNew(0, "Reader", new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc), database);
+        }
+
+        private QuestDefinition Quest(string id) => Quests.Definitions.Single(q => q.Id == id);
+
+        private void ComeTo(int stop) =>
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+
+        private void Level(string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+
+        [Test]
+        public void AQuestThatBringsGoodsLeavesTheNumbersToItsLines()
+        {
+            foreach (var quest in Quests.Definitions)
+            {
+                string line = QuestBoardWords.Progress(quest, 0, "There.");
+                if (quest.Parts.Count > 0) Assert.AreEqual("", line, quest.Id);
+                else Assert.AreEqual(1, Regex.Matches(line, $@"\b{quest.Goal:N0}\b").Count, line);
+            }
+        }
+
+        [Test]
+        public void TheOpeningOfAnActIsToldAtItsFirstStopOnly()
+        {
+            foreach (var act in Quests.Definitions.GroupBy(q => q.ActNumber))
+                foreach (int stop in act.Select(q => q.Stop).Distinct())
+                {
+                    ComeTo(stop);
+                    string line = QuestBoardWords.Status(Quests, QuestJournalView.Active);
+                    Assert.AreEqual(stop == act.First().Stop, line.StartsWith(act.First().ActOpening), $"act {act.Key}, stop {stop}: {line}");
+                    if (stop != act.First().Stop) Assert.Less(line.Length, 80);
+                }
+        }
+
+        [Test]
+        public void TheLineSaysThatAnActEndedAndNotItsWholeEnding()
+        {
+            foreach (var last in Quests.Definitions.Where(q => q.IsActFinal))
+            {
+                ComeTo(last.Stop);
+                Quests.Restore(Quests.AllProgress.Append(new QuestProgressEntry { id = last.Id, accepted = true, progress = last.Goal }), 0);
+                Assert.IsTrue(Quests.TryClaim(last.Id), last.Id);
+                string line = QuestBoardWords.Status(Quests, QuestJournalView.Active);
+                StringAssert.StartsWith($"{last.ActTitle} complete!", line);
+                StringAssert.DoesNotContain(last.ActEnding, line);
+                Assert.Less(line.Length, 230, line);
+                if (last.ActNumber < 12) StringAssert.Contains("New quest", line);
+            }
+        }
+
+        [Test]
+        public void TheCountsAreOfTheTabAndNeverOfWhatIsHidden()
+        {
+            ComeTo(11);
+            int open = Quests.Definitions.Count(q => q.Stop == 11), done = Quests.Definitions.Count(q => q.Stop < 11);
+            Assert.AreEqual($"{open} active", QuestBoardWords.Count(Quests, QuestJournalView.Active));
+            Assert.AreEqual($"{done} done, {open} open", QuestBoardWords.Count(Quests, QuestJournalView.All));
+            Assert.AreEqual($"{done} done", QuestBoardWords.Count(Quests, QuestJournalView.Completed));
+            Assert.AreEqual(done + open, Quests.Shown.Count(), "the numbers are the cards that are there");
+        }
+
+        [Test]
+        public void AFishSaysWhichRodItNeeds()
+        {
+            Assert.IsTrue(Quest(BassQuest).Parts.Any(p => p.TargetId == Bass));
+            Level("fishing", 29);
+            Level("woodworking", 12);
+            Assert.AreEqual("needs a rod from Woodworking 15, you are 12", QuestBoardWords.Rod(session, database, Bass));
+            Level("woodworking", 15);
+            Assert.AreEqual("needs a rod from Woodworking 15", QuestBoardWords.Rod(session, database, Bass), "it can be made now, but is not there yet");
+            session.Inventory.Add("hazel_rod", 1);
+            Assert.IsNull(QuestBoardWords.Rod(session, database, Bass), "in the bank is enough");
+            Assert.IsTrue(session.Equipment.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("hazel_rod"), session.Inventory, 99));
+            Assert.IsNull(QuestBoardWords.Rod(session, database, Bass), "and in the hand");
+        }
+
+        [Test]
+        public void EveryFishOfTheStoryHasARodAndNothingElseAsksForOne()
+        {
+            foreach (var part in Quests.Definitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring))
+            {
+                bool caught = QuestGoods.MakerOf(database, part.TargetId)?.skill.Id == "fishing";
+                bool rod = ItemPlaces.RodMissingFor(session, database, part.TargetId) is { };
+                if (!caught) Assert.IsFalse(rod, part.TargetId);
+                else if (part.TargetId != "raw_minnow") Assert.IsTrue(rod, $"{part.TargetId}: a new player has no rod for it");
+            }
+        }
+    }
+}
