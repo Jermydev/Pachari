@@ -262,14 +262,15 @@ namespace Pachari.Game
                 return false;
             }
 
+            bool endsAnAct = quest.IsActFinal && !IsLeftBehind(quest); // an older save can stand behind the act already: it pays, and no act ends twice
             entry.claimed = true;
             FindStop();
             awardGold?.Invoke((long)quest.GoldReward + (quest.IsActFinal ? quest.ActGoldReward : 0));
             skills?.AddXp(entry.rewardStyle ?? (quest.XpSkillId == QuestDefinition.AnyStyle ? BestStyle : quest.XpSkillId), quest.XpReward);
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
-            string claimed = quest.IsActFinal ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
-            if (quest.IsActFinal) ActNews = quest.ActNumber;
+            string claimed = endsAnAct ? EndingOf(quest) : $"Rewards claimed for {quest.Title}.";
+            if (endsAnAct) ActNews = quest.ActNumber;
             LastMessage = TakeNext() != null ? $"{claimed} {LastMessage}" : claimed;
             Changed?.Invoke();
             return true;
