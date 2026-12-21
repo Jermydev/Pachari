@@ -222,9 +222,10 @@ namespace Pachari.Tests
             TestContext.WriteLine(numbers);
             UnityEngine.Debug.Log("[way99] " + numbers);
             Assert.That(legendary / none, Is.InRange(.5, .75), "a legendary set is felt for real: " + numbers);
-            Assert.That(crafted / starter, Is.InRange(.92, .962), "a crafted set is clearly better than the starter kit: " + numbers);
-            Assert.Less(rare, crafted * .98, numbers);
-            Assert.Less(legendary, rare * .92, numbers);
+            // Hours of work and three or four crafts: a whole crafted set has to beat the one for 252 gold for real, and keep up with rare finds.
+            Assert.That(crafted / starter, Is.InRange(.8, .9), "a crafted set is clearly worth its work: " + numbers);
+            Assert.That(rare / crafted, Is.InRange(.92, 1.06), "about as good as a full set of rare finds: " + numbers);
+            Assert.Less(legendary, Math.Min(rare, crafted) * .92, numbers);
         }
 
         [Test]

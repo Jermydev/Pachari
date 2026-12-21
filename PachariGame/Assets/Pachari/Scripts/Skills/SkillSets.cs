@@ -8,13 +8,13 @@ namespace Pachari.Skills
     /// <summary>A set of work gear: wearing enough pieces of it in its skill gives a bonus on top of the pieces.</summary>
     public sealed class SkillSet
     {
-        public const int FirstStep = 3, LastStep = 5;
+        public const int FirstStep = 3, LastStep = 5, Whole = 6;
 
         public string Id { get; }
         public string SkillId { get; }
         public string Name { get; }
         public bool IsLegendary { get; }
-        /// <summary>The bonus of each step: 3 pieces, and for a legendary set 5 of its 6.</summary>
+        /// <summary>The bonus of each step: 3 pieces, then all 6 of a crafted set or 5 of the 6 of a legendary one. The steps add up.</summary>
         public IReadOnlyList<(int pieces, IReadOnlyList<GearPerkAmount> bonus)> Steps { get; }
         /// <summary>How many pieces it takes to have all of its bonus.</summary>
         public int PiecesNeeded => Steps[Steps.Count - 1].pieces;
@@ -35,10 +35,10 @@ namespace Pachari.Skills
             return count;
         }
 
-        /// <summary>"2 of 3 worn", or "4 of 5 worn".</summary>
+        /// <summary>"2 of 3 worn", or "4 of 6 worn".</summary>
         public string Progress(int worn)
         {
-            int needed = worn >= FirstStep || !IsLegendary ? PiecesNeeded : FirstStep;
+            int needed = worn >= FirstStep ? PiecesNeeded : FirstStep;
             return $"{Math.Min(worn, needed)} of {needed} worn"; // a piece more adds nothing to the set
         }
 
@@ -46,31 +46,35 @@ namespace Pachari.Skills
             string.Join(", ", bonus.Select(b => GearPerks.Describe(b.perk, b.amount, skillId)));
     }
 
-    /// <summary>Every set of work gear. The crafted ones pay at 3 pieces; the legendary ones a little at 3 and a lot at 5 of 6.</summary>
+    /// <summary>
+    /// Every set of work gear. Both kinds pay a little at 3 pieces and a lot later: the crafted ones with all 6, the legendary ones
+    /// with 5 of 6. A whole crafted set takes hours of work and three or four crafts, so it is as good as a full set of rare finds.
+    /// </summary>
     public static class SkillSets
     {
         private static GearPerkAmount[] B(params (GearPerk perk, int amount)[] bonus) =>
             bonus.Select(b => new GearPerkAmount(b.perk, b.amount)).ToArray();
 
-        private static SkillSet Crafted(string skill, string name, params (GearPerk, int)[] three) => new(skill, name, false, (SkillSet.FirstStep, B(three)));
+        private static SkillSet Crafted(string skill, string name, (GearPerk, int)[] three, params (GearPerk, int)[] six) =>
+            new(skill, name, false, (SkillSet.FirstStep, B(three)), (SkillSet.Whole, B(six)));
         private static SkillSet Legendary(string skill, string name, (GearPerk, int)[] three, params (GearPerk, int)[] five) =>
             new(skill, name, true, (SkillSet.FirstStep, B(three)), (SkillSet.LastStep, B(five)));
         private static (GearPerk, int)[] Three(params (GearPerk, int)[] bonus) => bonus;
 
         public static readonly IReadOnlyList<SkillSet> All = new[]
         {
-            Crafted("woodcutting", "Timber Walker", (GearPerk.Speed, 2), (GearPerk.Yield, 2)),
-            Crafted("mining", "Deep Shaft", (GearPerk.Xp, 3), (GearPerk.Gems, 3)),
-            Crafted("fishing", "Harbor Hand", (GearPerk.Speed, 2), (GearPerk.LessJunk, 10)),
-            Crafted("herbalism", "Meadow Keeper", (GearPerk.Xp, 3), (GearPerk.Yield, 2)),
-            Crafted("farming", "Golden Field", (GearPerk.Speed, 2), (GearPerk.Yield, 2)),
-            Crafted("hunting", "Trail Finder", (GearPerk.Speed, 2), (GearPerk.Spare, 5)),
-            Crafted("smithing", "Anvil Guild", (GearPerk.Speed, 2), (GearPerk.Save, 2)),
-            Crafted("woodworking", "Master Joiner", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
-            Crafted("cooking", "Kitchen Brigade", (GearPerk.Xp, 4), (GearPerk.Meals, 10)),
-            Crafted("alchemy", "Bubbling Flask", (GearPerk.Xp, 3), (GearPerk.Double, 2)),
-            Crafted("leatherworking", "Tannery Guild", (GearPerk.Xp, 3), (GearPerk.Save, 2)),
-            Crafted("weaving", "Silver Thread", (GearPerk.Xp, 4), (GearPerk.Double, 2)),
+            Crafted("woodcutting", "Timber Walker", Three((GearPerk.Speed, 2), (GearPerk.Yield, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 5)),
+            Crafted("mining", "Deep Shaft", Three((GearPerk.Xp, 3), (GearPerk.Gems, 3)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Gems, 6)),
+            Crafted("fishing", "Harbor Hand", Three((GearPerk.Speed, 2), (GearPerk.LessJunk, 10)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.BigFish, 15)),
+            Crafted("herbalism", "Meadow Keeper", Three((GearPerk.Xp, 3), (GearPerk.Yield, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 5)),
+            Crafted("farming", "Golden Field", Three((GearPerk.Speed, 2), (GearPerk.Yield, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 6)),
+            Crafted("hunting", "Trail Finder", Three((GearPerk.Speed, 2), (GearPerk.Spare, 5)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Spare, 12)),
+            Crafted("smithing", "Anvil Guild", Three((GearPerk.Speed, 2), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
+            Crafted("woodworking", "Master Joiner", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
+            Crafted("cooking", "Kitchen Brigade", Three((GearPerk.Xp, 4), (GearPerk.Meals, 10)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
+            Crafted("alchemy", "Bubbling Flask", Three((GearPerk.Xp, 3), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 4)),
+            Crafted("leatherworking", "Tannery Guild", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
+            Crafted("weaving", "Silver Thread", Three((GearPerk.Xp, 4), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 4)),
 
             Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
             Legendary("mining", "Heart of the Mountain", Three((GearPerk.Gems, 10)), (GearPerk.Again, 4), (GearPerk.Double, 10)),

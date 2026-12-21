@@ -21,10 +21,10 @@ namespace Pachari.Game
     /// <summary>
     /// What it takes to raise each building by one level. Every level asks for gold first, then two or
     /// three goods that fit the building (the smith wants bars, the apothecary herbs and potions).
-    /// The goods climb with the level: level 1 is raw stuff from the first days, level 5 asks for goods
-    /// around skill level 65 to 70, which is what a player has after a couple of months. Fish, gems
-    /// and monster loot are in here on purpose, since they have no other use than selling.
-    /// Counts were set from how long each good takes to make (see TownTests for the totals).
+    /// The goods climb with the level: level 1 is raw stuff from the first days, level 4 asks for goods of about level 70 to 80
+    /// and level 5 for goods of 80 to 95, so what is crafted that late has a use at that level. Finished gear is in here too:
+    /// the watch needs bows and coats, the library books. Fish, gems and monster loot are here on purpose, since they have few
+    /// other uses. Counts were set from how long each good takes to make (see GoodsUseTests).
     /// </summary>
     public static class TownNeeds
     {
@@ -44,63 +44,84 @@ namespace Pachari.Game
                 "cotton_cloth 10 wheat 50",
                 "cooked_bass 25 linen_cloth 35",
                 "goat_supper 60 silk_cloth 120",
-                "fletchers_pasty 80 silk_cloth 550",
-                "hunters_fillet_skewers 1000 moonweave_cloth 1500 void_essence 100"),
+                "griffin_supper 120 voidweave_cloth 550",
+                "phoenix_supper 200 starsilk_cloth 1000 void_essence 100"),
             ["town_hall"] = Levels(
                 "pine_logs 40 hazel_sticks 30",
                 "birch_logs 120 goblin_token 8",
                 "oak_logs 400 bandit_token 18",
-                "ash_logs 1500 hobgoblin_crest 60",
-                "cedar_logs 1500 hobgoblin_sigil 10"),
+                "ironwood_logs 1500 hobgoblin_crest 60",
+                "elderwood_logs 1500 hobgoblin_sigil 10 elderwood_spear 100"),
             ["library"] = Levels(
                 "flax 40 cotton_cloth 10",
                 "linen_cloth 35 quartz 110",
                 "silk_cloth 120 uncut_amethyst 400",
-                "moonweave_cloth 550 uncut_topaz 1500",
-                "moonweave_cloth 1500 uncut_emerald 1500 uncut_sapphire 1500"),
+                "voidweave_cloth 550 uncut_ruby 1200",
+                "starsilk_cloth 1000 voidbound_grimoire 100 uncut_diamond 1500"),
             ["blacksmith"] = Levels(
                 "copper_bar 10 stone 40",
                 "iron_bar 35 coal 120",
                 "steel_bar 60 silver_bar 120",
-                "obsidian_bar 750 bloodstone_bar 750 crystal_shard 60",
-                "cobalt_bar 1500 bloodstone_bar 1500 void_essence 100"),
+                "starmetal_bar 750 bloodstone_bar 750 crystal_shard 60",
+                "aetherite_bar 1500 worldheart_bar 1000 void_essence 100"),
             ["tavern"] = Levels(
                 "wheat 50 raw_minnow 10",
                 "cabbage 50 raw_trout 30",
                 "corn 90 raw_herring 80",
-                "pumpkin 230 raw_pike 400",
-                "silverbeet 300 emberroot 300 raw_marlin 550"),
+                "emberroot 230 wayfarers_stew 120",
+                "frostmelon 300 manticore_supper 150 raw_reef_shark 400"),
             ["apothecary"] = Levels(
                 "nettle 40 tiny_health_potion 20",
                 "thyme 120 minor_health_potion 40",
                 "wolfsbane 450 large_health_potion 220",
-                "greater_health_potion 1000 wolfsbane 1500",
-                "bloodroot 1500 greater_health_potion 1500"),
+                "royal_health_potion 800 ghostcap 1500",
+                "dreamblossom 1500 divine_health_potion 1000 embervine 1500"),
             ["bakery"] = Levels(
                 "wheat 50 potato 50",
                 "harvest_medley 10 cabbage 50",
                 "forgefire_pie 15 corn 90",
-                "fletchers_pasty 80 pumpkin 230",
-                "hunters_fillet_skewers 1000 silverbeet 300 wayfarers_stew 250"),
+                "basilisk_supper 120 emberroot 230",
+                "royal_fillet_banquet 200 duskberry 200 coral_fillet_stew 200"),
             ["market"] = Levels(
                 "rabbit_leather 40 raw_chicken 40",
                 "goat_leather 120 raw_herring 25",
                 "bear_leather 450 raw_pike 90",
-                "elk_leather 1500 raw_herring 400",
-                "direwolf_leather 1500 raw_sailfish 550"),
+                "griffin_leather 1500 raw_parrotfish 300",
+                "thunderbird_leather 1500 raw_frilled_shark 400 phoenix_leather_body 120"),
             ["chapel"] = Levels(
                 "stone 40 copper_ore 40",
                 "uncut_jade 110 quartz 110",
                 "silver_bar 120 uncut_amethyst 400",
-                "obsidian_bar 550 uncut_topaz 1500",
-                "uncut_emerald 1500 uncut_sapphire 1500 starfall_core 100"),
+                "starmetal_bar 550 uncut_ruby 1200",
+                "uncut_diamond 1500 diamond_ring 150 starfall_core 100"),
             ["watchtower"] = Levels(
                 "stone_arrowheads 100 pine_logs 40",
                 "iron_arrowheads 300 briar_sticks 100",
                 "bear_leather 450 cave_troll_hide 18",
-                "silverleaf_sticks 1000 direwolf_leather 1500 cave_troll_hide 60",
-                "silverleaf_sticks 1500 direwolf_leather 1500 hobgoblin_sigil 10"),
+                "ironwood_bow 120 moose_leather_body 150 cave_troll_hide 60",
+                "elderwood_bow 120 elderwood_arrows 3000 hobgoblin_sigil 10"),
         };
+
+        // How many of each good levels 4 and 5 asked for until 21 December 2026, when they were goods of level 45 to 68. Saves from
+        // then do not say it themselves, so this tells how much of the way a gift was.
+        private static readonly Dictionary<string, int[][]> CountsBefore = new()
+        {
+            ["inn"] = new[] { new[] { 80, 550 }, new[] { 1000, 1500, 100 } },
+            ["town_hall"] = new[] { new[] { 1500, 60 }, new[] { 1500, 10 } },
+            ["library"] = new[] { new[] { 550, 1500 }, new[] { 1500, 1500, 1500 } },
+            ["blacksmith"] = new[] { new[] { 750, 750, 60 }, new[] { 1500, 1500, 100 } },
+            ["tavern"] = new[] { new[] { 230, 400 }, new[] { 300, 300, 550 } },
+            ["apothecary"] = new[] { new[] { 1000, 1500 }, new[] { 1500, 1500 } },
+            ["bakery"] = new[] { new[] { 80, 230 }, new[] { 1000, 300, 250 } },
+            ["market"] = new[] { new[] { 1500, 400 }, new[] { 1500, 550 } },
+            ["chapel"] = new[] { new[] { 550, 1500 }, new[] { 1500, 1500, 100 } },
+            ["watchtower"] = new[] { new[] { 1000, 1500, 60 }, new[] { 1500, 1500, 10 } },
+        };
+        private const int FirstChanged = 4;
+
+        /// <summary>How many of each good this level asked for in saves that do not note it, or null when it asks for the same today.</summary>
+        internal static IReadOnlyList<int> GoodsBefore(string buildingId, int level) =>
+            level >= FirstChanged && level <= TownCatalog.MaxLevel && buildingId != null && CountsBefore.TryGetValue(buildingId, out var levels) ? levels[level - FirstChanged] : null;
 
         // Each level is written as "id count id count" (two or three goods).
         private static (string, int)[][] Levels(params string[] levels)
