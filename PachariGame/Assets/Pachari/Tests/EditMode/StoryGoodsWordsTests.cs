@@ -15,7 +15,7 @@ namespace Pachari.Tests
     /// </summary>
     public class StoryGoodsWordsTests
     {
-        private const string Asking = @"\b(?:[Bb]ring|Sew|Brew|Send|Fill|Plant|Cook|(?:watch|He|She|Oakes|Idda) needs)\b(.*)";
+        private const string Asking = @"\b(?:[Bb]ring|Sew|Brew|Send|Fill|Plant|Cook|(?:watch|He|She|Oakes|Bram|Idda) needs)\b(.*)";
 
         // What the texts call goods by, when it is no word of their name: the ids it can mean.
         private static readonly Dictionary<string, string> Means = new()

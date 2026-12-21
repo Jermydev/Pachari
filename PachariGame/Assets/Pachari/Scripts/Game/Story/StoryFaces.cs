@@ -8,8 +8,8 @@ namespace Pachari.Game
 
     /// <summary>
     /// Whose face stands beside a text of StoryTexts: the one of the four who speaks or asks in it. Whoever is only spoken of has no face
-    /// there, and most texts have none. Nobody may be seen where the story has them gone: Wren from the end of act 4 until she comes back
-    /// at the end of act 8, and Ansel after it, but for the few places where he speaks himself. Ashe has a second picture,
+    /// there, and most texts have none. Wren, Bramble and Ashe are together from the first act to the last, and Wren has a face in each
+    /// act. Ansel is not seen after the end of act 8, but for the few places where he speaks himself. Ashe has a second picture,
     /// with her helmet on, for the quests that are a fight.
     /// </summary>
     internal static class StoryFaces
@@ -44,10 +44,11 @@ namespace Pachari.Game
             ["quest.act6.goblin-guests"] = Ashe,
             ["quest.act6.black-line"] = Ashe,
             ["quest.act6.light-in-jars"] = Ansel,
+            ["quest.act6.moonlit-herd"] = Wren,
             // Act 7
             ["quest.act7.black-glass"] = Ashe,
             ["quest.act7.fever"] = Ansel,
-            ["quest.act7.last-camp"] = Bramble,
+            ["quest.act7.last-camp"] = Wren,
             // Act 8
             ["quest.act8.blackguards"] = Ashe,
             // Act 9
@@ -62,16 +63,17 @@ namespace Pachari.Game
             ["quest.act4.cold-stars"] = Bramble,
             ["quest.act4.ward-bars"] = Ashe,
             // Act 12
+            ["quest.act12.tyrants"] = Wren,
             ["quest.act12.ruby-road"] = Bramble,
             ["quest.act4.every-weapon"] = Ashe,
             ["quest.act4.hollow-throne"] = Ansel,
         };
 
         /// <summary>How an act begins, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [9] = Wren, [11] = Ashe };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [5] = Wren, [9] = Bramble, [11] = Ashe };
 
         /// <summary>How an act ends, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [4] = Bramble, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
 
         public static StoryPerson? Of(string questId) => Find(Quests, questId);
         /// <summary>Ashe wears her helmet only to fight: the quest asks for wins, by its enemy or in one of its parts.</summary>
