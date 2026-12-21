@@ -30,6 +30,21 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void NoLineSaysAInFrontOfAVowel()
+        {
+            // "Open a Abyssal Coffer" stood in the window of everything that chest gives.
+            var wrong = new System.Text.RegularExpressions.Regex("\\b[Aa] [AEIOU][a-z]");
+            foreach (var item in database.AllItems.Where(i => i != null))
+            {
+                var said = ItemRoutes.Sources(session, database, item).Concat(ItemRoutes.Uses(session, database, item)).SelectMany(r => new[] { r.Text, r.Note })
+                    .Concat(ItemCatalog.GetVisualProvenance(item, database).SelectMany(s => s.Entries).SelectMany(e => e.Details.Append(e.Name)));
+                foreach (string line in said) Assert.IsFalse(wrong.IsMatch(line ?? ""), $"{item.Id}: {line}");
+            }
+            Assert.AreEqual("an Alchemy", ItemCatalog.WithArticle("Alchemy"));
+            Assert.AreEqual("a Willow Rod", ItemCatalog.WithArticle("Willow Rod"));
+        }
+
+        [Test]
         public void EveryLineLeadsSomewhere()
         {
             var search = new EverythingSearch(session, database);

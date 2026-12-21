@@ -101,6 +101,10 @@ namespace Pachari.Game
         public const string CombatKey = "combat", ShopKey = "shop", OtherKey = "other", EquipmentKey = "equipment", ReviewKey = "review";
         public static string[] CombatSkillIds => CombatSkills.Ids;
 
+        /// <summary>"an Oak Rod", "a Willow Rod".</summary>
+        public static string WithArticle(string name) =>
+            string.IsNullOrEmpty(name) ? name : ("AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an " : "a ") + name;
+
         public static List<CatalogCategory> Build(SkillDatabase database, Texture2D shopIcon = null)
         {
             var categories = new List<CatalogCategory>();
@@ -455,7 +459,7 @@ namespace Pachari.Game
                 // Found inside a chest: named by the skills that chest comes from.
                 foreach (var chest in database.AllItems.Where(chest => chest != null && chest.IsChest && chest != item))
                     if (chest.ChestLoot.Any(drop => drop.item == item))
-                        AddSources(chest, $" (in a {chest.DisplayName})");
+                        AddSources(chest, $" (in {WithArticle(chest.DisplayName)})");
                 var offer = ShopCatalog.FindOffer(item.Id, database);
                 if (offer != null)
                     AddVisual(found, null, "Shop", $"{offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold.");

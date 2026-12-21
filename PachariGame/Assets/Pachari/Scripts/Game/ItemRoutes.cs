@@ -77,7 +77,7 @@ namespace Pachari.Game
             }
             foreach (var chest in database.AllItems.Where(i => i != null && i.IsChest && i != item))
                 if (chest.ChestLoot.Where(d => d.item == item).Select(d => (double)d.chancePercent).DefaultIfEmpty(0).Max() is > 0 and var chance)
-                    routes.Add(new ItemRoute { Text = $"Open a {chest.DisplayName}", Note = $"{Percent(chance)} chance", Icon = chest.Icon, Item = chest, Order = 150, Open = session.Inventory.Count(chest.Id) > 0 });
+                    routes.Add(new ItemRoute { Text = $"Open {ItemCatalog.WithArticle(chest.DisplayName)}", Note = $"{Percent(chance)} chance", Icon = chest.Icon, Item = chest, Order = 150, Open = session.Inventory.Count(chest.Id) > 0 });
             if ((RaidCatalog.ForShard(item.Id) ?? RaidCatalog.ForGear(item.Id)) is { } boss)
                 routes.Add(new ItemRoute { Text = boss.Name, Note = $"weekend raid, level {boss.Level}", Order = 160, Open = session.Raids.InCamp, Link = new SearchEntry { Group = SearchGroup.Dungeons, Id = boss.Id, Name = boss.Name, Extra = "raid" } });
             AddFinds(routes, session, database, item);

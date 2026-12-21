@@ -158,7 +158,7 @@ namespace Pachari.UI
             panel.Add(amounts);
 
             int level = playerSkills.GetLevel(work.SkillId);
-            panel.Add(Words($"Or at a {database.Get(work.SkillId)?.DisplayName} level (you are {level})", "stop-panel__section"));
+            panel.Add(Words($"Or at {WithArticle(database.Get(work.SkillId)?.DisplayName)} level (you are {level})", "stop-panel__section"));
             var levels = Div("stop-panel__row");
             foreach (int next in new[] { level + 1, (level / 10 + 1) * 10, (level / 10 + 2) * 10 }.Where(l => l > level && l <= XpTable.MaxLevel).Distinct())
                 levels.Add(Choice(next.ToString(), now != null && now.level == next, () => goals.SetLevel(work.Id, work.SkillId, next)));

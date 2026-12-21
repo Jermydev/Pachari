@@ -1739,9 +1739,7 @@ namespace Pachari.UI
             return tool != null ? $"{WithArticle(tool.DisplayName)} or better" : $"a tier {action.RequiredToolTier} tool";
         }
 
-        /// <summary>"an Oak Rod", "a Willow Rod".</summary>
-        private static string WithArticle(string name) =>
-            string.IsNullOrEmpty(name) ? name : ("AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an " : "a ") + name;
+        private static string WithArticle(string name) => ItemCatalog.WithArticle(name);
 
         private string FormatIngredients(SkillAction action, bool includeCounts)
         {

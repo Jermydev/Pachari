@@ -325,7 +325,7 @@ namespace Pachari.UI
                 lines.Add(item.EquipmentSkillId == "combat" ? $"{WornAs(item)} to wear in fights." : $"{WornAs(item)} for {skill}.");
             if (item.HealingAmount > 0) lines.Add($"Food: eaten in combat, heals {item.HealingAmount} HP.");
             if (item.HasSkillBuff)
-                lines.Add($"Use it for a {database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId} boost.");
+                lines.Add($"Use it for {WithArticle(database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId)} boost.");
             if (item.IsChest && item.Description.IndexOf("bank", StringComparison.OrdinalIgnoreCase) < 0) lines.Add("Open it in the bank.");
             bool isMaterial = database != null && database.Skills.Where(s => s != null).Any(s =>
                 s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||

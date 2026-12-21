@@ -128,7 +128,7 @@ namespace Pachari.UI
                 }
                 foreach(var chest in items)
                 foreach(var drop in chest.ChestLoot)
-                    if(drop.item == item) { Text($"In a {chest.DisplayName}: {drop.chancePercent}% per find"); links.Add(chest); }
+                    if(drop.item == item) { Text($"In {WithArticle(chest.DisplayName)}: {drop.chancePercent}% per find"); links.Add(chest); }
                 foreach(var drop in item.ChestLoot.OrderByDescending(x=>x.chancePercent))
                     if(drop.item != null) { Text($"{drop.item.DisplayName}   ×{drop.minimum}–{drop.maximum}   {drop.chancePercent}%"); links.Add(drop.item); }
                 if(database.DungeonForChest(item.Id) is { } dungeon)

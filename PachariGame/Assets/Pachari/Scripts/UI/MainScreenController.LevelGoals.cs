@@ -273,7 +273,7 @@ namespace Pachari.UI
                     Line(skill, $"Level goal, {skill.DisplayName} {goal.Level}: {goal.RewardText(currentSession.Titles.Catalog, database)}");
             foreach (string id in report.ChoicesOpened.Distinct())
                 if (database?.Get(id) is { } skill)
-                    Line(skill, $"A {skill.DisplayName} Mastery bonus waits for you to choose. Press Mastery on its page.");
+                    Line(skill, $"Choose {WithArticle(skill.DisplayName)} Mastery bonus: one waits for you. Press Mastery on its page.");
         }
     }
 }
