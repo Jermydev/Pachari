@@ -29,6 +29,32 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheForecastOfEveryEnemyFollowsLevelGearAndPotions()
+        {
+            var database = Database;
+            GameSession New() => GameSession.CreateNew(0, "Way", System.DateTime.UtcNow, database);
+            var asked = New();
+            var sword = database.FindItem("iron_sword");
+            var potion = database.AllItems.First(i => i != null && i.HealingAmount > 0);
+            var steps = new System.Action<GameSession>[]
+            {
+                s => { },
+                s => { s.Skills.SetXp("melee", XpTable.XpForLevel(20)); s.Skills.SetXp("defence", XpTable.XpForLevel(20)); },
+                s => { s.Inventory.Set(sword.Id, 1); Assert.IsTrue(s.Combat.TryEquipItem("melee", EquipmentSlot.Tool, sword)); },
+                s => { s.Inventory.Set(potion.Id, 500); s.Combat.TryEquipItem("melee", EquipmentSlot.Potion, potion); },
+                s => s.Skills.SetXp("defence", XpTable.XpForLevel(45)),
+                s => s.Skills.SetXp("melee", XpTable.XpForLevel(45)),
+            };
+            for (int done = 1; done <= steps.Length; done++)
+            {
+                steps[done - 1](asked);
+                var fresh = New();
+                foreach (var step in steps.Take(done)) step(fresh);
+                foreach (string style in RaidFighter.Styles) Assert.AreEqual(fresh.Combat.WayToLevel(style, 60), asked.Combat.WayToLevel(style, 60), $"step {done}, {style}");
+            }
+        }
+
+        [Test]
         public void TheRelicGrowsWithTheLevels()
         {
             var database = Database;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Pachari.Skills;
 
 namespace Pachari.Game
@@ -29,8 +30,8 @@ namespace Pachari.Game
         }
 
         // Asked for with every redraw of the fight, so kept until something in it changes.
-        private (CombatEnemyDefinition enemy, float hit, float every, int evasion, int specials, int level, int health) forecastFor;
-        private FightForecast forecast;
+        // One for every enemy: "how long to level 20" (WayToLevel) asks for all of them, again and again.
+        private readonly Dictionary<(CombatEnemyDefinition enemy, string style), ((float hit, float every, int evasion, int specials, int level, int health, int mostHealth) of, FightForecast fight)> forecasts = new();
 
         /// <summary>What one fight with the current enemy takes on average: an archer's quicker shots and the special attacks included.</summary>
         private FightForecast Forecast
@@ -40,11 +41,12 @@ namespace Pachari.Game
                 float every = PlayerAttackInterval;
                 int evasion = EvasionPercent;
                 float hit = PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId);
-                var key = (CurrentEnemy, hit, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), HealthToBeat(hit / every));
-                if (key.Equals(forecastFor)) return forecast;
-                forecastFor = key;
-                return forecast = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, forecastFor.level, forecastFor.hit, every, evasion / 100.0,
-                    new CombatEnemyFacts(forecastFor.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
+                var of = (hit, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), health: HealthToBeat(hit / every), PlayerMaximumHealth);
+                if (forecasts.TryGetValue((CurrentEnemy, ActiveSkillId), out var kept) && kept.of.Equals(of)) return kept.fight;
+                var fight = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, skills.GetLevel(ActiveSkillId), hit, every, evasion / 100.0,
+                    new CombatEnemyFacts(of.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
+                forecasts[(CurrentEnemy, ActiveSkillId)] = (of, fight);
+                return fight;
             }
         }
 
