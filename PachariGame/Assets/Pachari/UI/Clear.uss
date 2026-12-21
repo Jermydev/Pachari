@@ -4,6 +4,7 @@
 .resource-change-bar--steady { height: 68px; min-height: 68px; }
 .now-bar__text { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 4px; padding: 0; font-size: 17px; color: rgb(246, 226, 178); white-space: normal; }
 .now-bar__text--idle { color: rgb(255, 214, 122); }
+.now-bar__text--losing { color: rgb(255, 176, 128); } /* a fight that will not last the hour */
 .button.now-bar__go { margin: 0 4px 0 auto; padding: 4px 18px; height: 36px; flex-shrink: 0; }
 /* The line of what was gained uses the whole bar while the numbers of a skill are not in it. */
 .resource-change-bar__row.resource-change-bar__row--alone { flex-grow: 1; max-width: 100%; border-left-width: 0; margin-left: 0; padding-left: 4px; }
