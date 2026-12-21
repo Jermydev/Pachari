@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Audio;
 using Pachari.Game;
@@ -24,6 +25,7 @@ namespace Pachari.UI
         private bool peddlerSinceBefore; // the visit was going on when the profile was opened
         private bool peddlerLineSaid, peddlerRang;
         private string peddlerReply;     // what he said to the last purchase, until his window opens again
+        private readonly List<(TravelingMerchantOffer offer, Label stock, Button buy)> peddlerRows = new();
 
         private bool IsPeddlerHere => currentSession?.Merchant.IsPresent == true;
         private bool IsPeddlerCallOpen => merchantToast?.style.display == DisplayStyle.Flex;
@@ -43,6 +45,8 @@ namespace Pachari.UI
 
         private void SetupPeddler(VisualElement root)
         {
+            peddlerRows.Clear(); // a new screen has an empty window
+            merchantGoods?.Clear();
             peddlerCallTitle = root.Q<Label>("merchant-toast-title");
             peddlerCallNote = root.Q<Label>("merchant-toast-note");
             var toTheKnees = new Rect(.09f, .362f, .8f, .638f);
@@ -181,14 +185,20 @@ namespace Pachari.UI
             if (shopMerchantButton != null) SetDisplay(shopMerchantButton, present && shopOpen);
             if (!IsPeddlerOpen) return;
             SetDisplay(merchantGoods, present);
-            merchantGoods?.Clear();
             RefreshMerchantCountdown();
             if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
             if (merchantStatus != null) merchantStatus.text = !present ? PeddlerWords.OnTheRoad
                 : peddlerReply ?? "He brings other wares every time, now and then a rare piece, and very seldom a legendary one.";
             if (!present || merchantGoods == null) return;
-            foreach (var offer in merchant.Offers)
-                if (offer?.Item != null) merchantGoods.Add(MerchantOfferRow(offer));
+            // The same rows as long as he has the same wares: the bank changes all the time while one works, and a click or the
+            // place of the keyboard and controller would be lost with a new button.
+            if (!peddlerRows.Select(r => r.offer).SequenceEqual(merchant.Offers))
+            {
+                merchantGoods.Clear();
+                peddlerRows.Clear();
+                foreach (var offer in merchant.Offers) merchantGoods.Add(MerchantOfferRow(offer));
+            }
+            foreach (var row in peddlerRows) RefreshMerchantOffer(row.offer, row.stock, row.buy);
         }
 
         private VisualElement MerchantOfferRow(TravelingMerchantOffer offer)
@@ -206,28 +216,32 @@ namespace Pachari.UI
             GearLook.Mark(row, offer.Item);
             var detail = new Label(offer.Item.GearRarity != GearRarity.None ? $"{offer.Detail} · {GearLook.Effects(offer.Item)}" : offer.Detail);
             detail.AddToClassList("merchant-offer__detail");
-            var stock = new Label(offer.StockRemaining > 0 ? $"IN STOCK · {offer.StockRemaining} REMAINING" : "SOLD OUT");
+            var stock = new Label();
             stock.AddToClassList("merchant-offer__stock");
             body.Add(name);
             body.Add(rarity);
             body.Add(detail);
             body.Add(stock);
-            bool owned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(entry => entry.itemId == offer.Item.Id));
-            bool bankCanAdd = inventory.CanAdd(offer.Item.Id);
-            bool canBuy = offer.StockRemaining > 0 && !owned && currentSession.Gold >= offer.GoldCost && bankCanAdd;
-            var buy = new Button(() => BuyMerchantOffer(offer.Item.Id))
-            {
-                text = offer.StockRemaining <= 0 ? "Sold out" : owned ? "Owned" : !bankCanAdd ? "Bank full" : $"Buy · {offer.GoldCost:N0} gold"
-            };
+            var buy = new Button(() => BuyMerchantOffer(offer.Item.Id));
             buy.AddToClassList("button");
             buy.AddToClassList("button--primary");
             buy.AddToClassList("merchant-offer__buy");
-            Allow(buy, canBuy ? null : offer.StockRemaining <= 0 ? "The peddler has none left." : owned ? "You already have this." : !bankCanAdd ? "Your bank is full. Sell something first." : GoldShort(offer.GoldCost));
             row.Add(icon);
             row.Add(body);
             row.Add(buy);
             RegisterItemTooltip(row, offer.Item);
+            peddlerRows.Add((offer, stock, buy));
             return row;
+        }
+
+        private void RefreshMerchantOffer(TravelingMerchantOffer offer, Label stock, Button buy)
+        {
+            bool owned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(entry => entry.itemId == offer.Item.Id));
+            bool bankCanAdd = inventory.CanAdd(offer.Item.Id);
+            bool canBuy = offer.StockRemaining > 0 && !owned && currentSession.Gold >= offer.GoldCost && bankCanAdd;
+            stock.text = offer.StockRemaining > 0 ? $"IN STOCK · {offer.StockRemaining} REMAINING" : "SOLD OUT";
+            buy.text = offer.StockRemaining <= 0 ? "Sold out" : owned ? "Owned" : !bankCanAdd ? "Bank full" : $"Buy · {offer.GoldCost:N0} gold";
+            Allow(buy, canBuy ? null : offer.StockRemaining <= 0 ? "The peddler has none left." : owned ? "You already have this." : !bankCanAdd ? "Your bank is full. Sell something first." : GoldShort(offer.GoldCost));
         }
 
         private void RefreshMerchantCountdown()
