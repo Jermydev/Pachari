@@ -183,6 +183,10 @@ namespace Pachari.Game
 
         private const int DungeonMapRollSize = 1000;
         private const string DungeonMapOdds = "0.1%";
+        /// <summary>Whoever beat its enemy this often gets the map with the next win. Without this one player in ten was still without it
+        /// after 2,300 wins, and one in a hundred after 4,600.</summary>
+        public const int MapForSure = 1000;
+        private string MapWins(string enemyId) => $"for sure after {MapForSure:N0} wins, {System.Math.Min(Record(enemyId), MapForSure):N0} done";
         private static readonly (string DungeonId, string DungeonName, string EnemyId, string EnemyName)[] DungeonMaps =
         {
             ("ashen_sanctum", "Ashen Sanctum", "cave_troll", "Cave Troll"),
@@ -236,7 +240,7 @@ namespace Pachari.Game
                 // Existing profiles that completed this dungeon already earned access.
                 if (Record(id) > 0) return "";
                 if (Record(MapRecordId(id)) > 0) break;
-                string mapGate = $"Find its map: {map.EnemyName} drops it ({DungeonMapOdds})";
+                string mapGate = $"Find its map: {map.EnemyName} drops it ({DungeonMapOdds}, {MapWins(map.EnemyId)})";
                 return progressGate.Length == 0 ? mapGate : $"{progressGate} · {mapGate}";
             }
             return progressGate;
@@ -252,7 +256,7 @@ namespace Pachari.Game
             if (enemy == null) return "";
             foreach (var map in DungeonMaps)
                 if (map.EnemyId == enemy.Id && IsMapMissing(map.DungeonId))
-                    return $"{map.DungeonName} map · {DungeonMapOdds} drop chance";
+                    return $"{map.DungeonName} map · {DungeonMapOdds} each win, {MapWins(enemy.Id)}";
             return "";
         }
 
@@ -261,7 +265,7 @@ namespace Pachari.Game
             foreach (var map in DungeonMaps)
             {
                 if (map.EnemyId != enemy.Id || !IsMapMissing(map.DungeonId)) continue;
-                if (Random.Range(0, DungeonMapRollSize) != 0) break;
+                if (Record(enemy.Id) < MapForSure && Random.Range(0, DungeonMapRollSize) != 0) break;
                 Records[MapRecordId(map.DungeonId)] = 1;
                 return $" Discovered the {map.DungeonName} map!";
             }
@@ -297,7 +301,7 @@ namespace Pachari.Game
 
                 double health = System.Math.Max(1, playerHealth);
                 var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
-                double potions = potion != null && potion.HealingAmount > 0 ? inventory?.Count(potion.Id) ?? 0 : 0;
+                double potions = potion != null && potion.HealingAmount > 0 ? (inventory?.Count(potion.Id) ?? 0) / (double)PotionsADrink : 0;
                 if (potions <= 0) return health / lossPerSecond;
                 // One potion per drink, then a wait: a small potion can't keep up with a hard hitter.
                 double healPerSecond = PotionHealing(potion) / (double)PotionCooldownSeconds;
@@ -346,7 +350,7 @@ namespace Pachari.Game
             return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins * EstimatedKillsPerHour;
         }
 
-        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus) paceFor;
+        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule) paceFor;
         private (int wins, double seconds, double style, double defence) pace;
 
         /// <summary>Wins, seconds and XP of what repeats here: one enemy in an area, a whole run in a dungeon, or its boss alone would promise far too much.</summary>
@@ -359,7 +363,8 @@ namespace Pachari.Game
                 try
                 {
                     CurrentEnemy = activeDungeon.Waves[0].Enemy;
-                    var key = (activeDungeon, ActiveSkillId, PlayerDamage(), PlayerAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"));
+                    var key = (activeDungeon, ActiveSkillId, PlayerDamage(), PlayerAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
+                        Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null);
                     if (key.Equals(paceFor)) return pace;
                     paceFor = key;
                     pace = default;
@@ -468,7 +473,7 @@ namespace Pachari.Game
                 var returningEnemy = queuedRespawnEnemy;
                 queuedRespawnEnemy = null;
                 SpawnEnemy(returningEnemy);
-                LastMessage = $"{returningEnemy.DisplayName} returned. Fight on.";
+                LastMessage = RuleHere is { } rule ? $"{returningEnemy.DisplayName} is here. {rule.Name}: {rule.Text}" : $"{returningEnemy.DisplayName} returned. Fight on.";
                 Changed?.Invoke();
                 // The time left over after the wait goes to the fight, so a long step loses nothing.
                 deltaSeconds -= waited;
@@ -480,6 +485,7 @@ namespace Pachari.Game
             barrier.Recover(deltaSeconds);
             Special.Wait(deltaSeconds);
             Moves.Wait(deltaSeconds);
+            Regrow(deltaSeconds);
             // Each side gets its own cap on catch-up blows after a long frame, so a burst of
             // player hits can't use up the enemy's turn.
             int playerBlows = 0, enemyBlows = 0, bites = 0;
@@ -507,6 +513,7 @@ namespace Pachari.Game
                 {
                     bites++;
                     enemyHealth -= Special.Bite();
+                    GrowHeads();
                     if (enemyHealth > 0) continue;
                     FinishEnemy((float)woundDue);
                     break;
@@ -520,6 +527,7 @@ namespace Pachari.Game
                     Hit?.Invoke(true);
                     ConsumeAmmo();
                     StrikeSpecials(interval, playerDue);
+                    GrowHeads();
                     if (enemyHealth > 0) continue;
                     FinishEnemy((float)playerAttackTimer);
                     break;
@@ -711,12 +719,14 @@ namespace Pachari.Game
             var potion = database.FindItem(potionId);
             if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
             int spare = PotionSavePercent(ActiveSkillId);
-            if ((spare <= 0 || Random.Range(0, 100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return false;
+            int uses = (int)System.Math.Min(PotionsADrink, inventory.Count(potion.Id));
+            if (spare > 0 && Random.Range(0, 100) < spare) uses = 0;
+            else if (!inventory.TryRemove(potion.Id, uses)) return false;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
             Healed?.Invoke(heal);
             potionCooldown = PotionCooldownSeconds;
-            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP.";
+            LastMessage = $"Auto-used {potion.DisplayName} · restored {heal} HP." + (uses > 1 ? " A second one boiled away." : "");
             return true;
         }
 
@@ -768,7 +778,7 @@ namespace Pachari.Game
                 playerHealth = PlayerMaximumHealth;
                 enemyHealth = CurrentEnemy != null ? CurrentEnemy.MaximumHealth : 0;
                 playerAttackTimer = enemyAttackTimer = 0;
-                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost.";
+                LastMessage = $"You were defeated by {enemyName} while you were away. Nothing was lost. {RuleAdvice}".TrimEnd();
                 Changed?.Invoke();
                 return;
             }
@@ -797,7 +807,7 @@ namespace Pachari.Game
                 }
             }
             if (LastDeathXpLoss > 0) skills.SetXp(ActiveSkillId, currentXp - LastDeathXpLoss);
-            LastMessage = $"You were defeated by {enemyName}.";
+            LastMessage = $"You were defeated by {enemyName}. {RuleAdvice}".TrimEnd();
             Died?.Invoke(LastDeathXpLoss, LastDeathSkillId);
             Changed?.Invoke();
         }
@@ -812,6 +822,7 @@ namespace Pachari.Game
                     (extraActionSpeedBonus?.Invoke(ActiveSkillId) ?? 0), 0, 80);
                 if (UsingWand) baseTime *= MageWeapons.WandInterval;
                 if (UsingCrossbow) baseTime *= ItemDefinition.CrossbowIntervalMultiplier;
+                if (BitingRule?.Cost == RuleCost.SlowHits) baseTime *= (float)BossRules.SlowTimes;
                 return baseTime * (1f - speed / 100f) * (1f - (WornSet?.SpeedPercent ?? 0) / 100f);
             }
         }
@@ -881,6 +892,7 @@ namespace Pachari.Game
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
+            if (BitingRule?.Cost == RuleCost.WeakHits) damage *= (float)BossRules.HitShare;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
 
@@ -981,6 +993,7 @@ namespace Pachari.Game
             lastStandUsed = false;
             Special.NewEnemy();
             Moves.Start(enemy);
+            StartRule();
             ShowGolden(enemy);
             playerHealth = Mathf.Max(1, playerHealth == 0 ? PlayerMaximumHealth : playerHealth);
             if (trackEncounter && enemy != null) EnemyEncountered?.Invoke(enemy.Id);

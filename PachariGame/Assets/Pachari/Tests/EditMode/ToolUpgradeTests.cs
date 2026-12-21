@@ -30,7 +30,14 @@ namespace Pachari.Tests
             {
                 var ranks = ToolsOf(skill.Id);
                 Assert.AreEqual(new[] { 30, 50, 70, 90 }, ranks.Select(r => r.RequiredLevel).ToArray(), skill.Id);
-                Assert.AreEqual(new long[] { 40_000, 250_000, 1_200_000, 3_000_000 }, ranks.Select(r => r.GoldCost).ToArray(), skill.Id);
+                var most = new[] { (40_000L, 4.0), (250_000L, 10.0), (1_200_000L, 20.0), (3_000_000L, 25.0) };
+                for (int i = 0; i < ranks.Count; i++)
+                {
+                    Assert.LessOrEqual(ranks[i].GoldCost, most[i].Item1, ranks[i].Id);
+                    double hours = ranks[i].GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, ranks[i].RequiredLevel);
+                    Assert.LessOrEqual(hours, most[i].Item2 * 1.05, $"{ranks[i].Id}: hours of the skill's own work");
+                    if (i > 0) Assert.Greater(ranks[i].GoldCost, ranks[i - 1].GoldCost * 1.2, ranks[i].Id);
+                }
                 foreach (var rank in ranks)
                 {
                     Assert.AreEqual(new[] { (UpgradeKind.Xp, 4), (UpgradeKind.Speed, 2), (UpgradeKind.Yield, 1) }, rank.Effects);
@@ -38,7 +45,7 @@ namespace Pachari.Tests
                     foreach (var cost in rank.Materials)
                     {
                         Assert.IsNotNull(database.FindItem(cost.ItemId), $"{rank.Id} needs {cost.ItemId}");
-                        Assert.That(cost.Count, Is.InRange(3, 60), $"{rank.Id} {cost.ItemId}");
+                        Assert.That(cost.Count, cost.ItemId == "hobgoblin_sigil" ? Is.EqualTo(1) : Is.InRange(10, 60), $"{rank.Id} {cost.ItemId}");
                     }
                 }
             }
@@ -98,9 +105,9 @@ namespace Pachari.Tests
             Assert.IsFalse(tooLow.BuyToolUpgrade(ranks[0].Id));
             CollectionAssert.Contains(tooLow.Tools.WhatIsMissing(ranks[0], 29, tooLow.Gold, tooLow.Inventory, database), "Smithing level 30");
 
-            var poor = Rich("smithing", 99, 39_999);
+            var poor = Rich("smithing", 99, ranks[0].GoldCost - 1);
             Assert.IsFalse(poor.BuyToolUpgrade(ranks[0].Id));
-            Assert.AreEqual(39_999, poor.Gold, "a failed purchase changes nothing");
+            Assert.AreEqual(ranks[0].GoldCost - 1, poor.Gold, "a failed purchase changes nothing");
             CollectionAssert.Contains(poor.Tools.WhatIsMissing(ranks[0], 99, poor.Gold, poor.Inventory, database), "1 more gold");
 
             var noLoot = Rich("smithing", 99, 10_000_000);

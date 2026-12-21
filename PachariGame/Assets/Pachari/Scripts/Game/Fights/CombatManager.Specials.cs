@@ -29,7 +29,7 @@ namespace Pachari.Game
         }
 
         // Asked for with every redraw of the fight, so kept until something in it changes.
-        private (CombatEnemyDefinition enemy, float hit, float every, int evasion, int specials, int level) forecastFor;
+        private (CombatEnemyDefinition enemy, float hit, float every, int evasion, int specials, int level, int health) forecastFor;
         private FightForecast forecast;
 
         /// <summary>What one fight with the current enemy takes on average: an archer's quicker shots and the special attacks included.</summary>
@@ -39,11 +39,12 @@ namespace Pachari.Game
             {
                 float every = PlayerAttackInterval;
                 int evasion = EvasionPercent;
-                var key = (CurrentEnemy, PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId), every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId));
+                float hit = PlayerDamage() * LuckyHitsOnAverage(ActiveSkillId);
+                var key = (CurrentEnemy, hit, every, evasion, Specials.Version * 2 + (activeDungeon != null ? 1 : 0), skills.GetLevel(ActiveSkillId), HealthToBeat(hit / every));
                 if (key.Equals(forecastFor)) return forecast;
                 forecastFor = key;
                 return forecast = SpecialForecast.PerEnemy(Specials, activeDungeon != null, ActiveSkillId, forecastFor.level, forecastFor.hit, every, evasion / 100.0,
-                    new CombatEnemyFacts(CurrentEnemy.MaximumHealth, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
+                    new CombatEnemyFacts(forecastFor.health, CurrentEnemy.AttackInterval, CurrentEnemy.IsBoss), PlayerMaximumHealth);
             }
         }
 

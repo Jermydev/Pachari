@@ -73,26 +73,31 @@ namespace Pachari.Game
 
         private static readonly int[] Levels = { 30, 50, 70, 90 };
         private static readonly long[] Gold = { 40_000, 250_000, 1_200_000, 3_000_000 };
+        // But no more than this many hours of what the skill itself earns at that level: without it the last rank was 23 hours
+        // of mining and 67 of fishing.
+        private static readonly double[] MostHours = { 4, 10, 20, 25 };
+        private static long PriceOf(string skillId, int rank) =>
+            Math.Min(Gold[rank], SkillUpgradeCatalog.Round(MostHours[rank] * SkillUpgradeCatalog.EarningsPerHour(skillId, Levels[rank])));
 
         // What each rank takes besides gold: one or two kinds of loot, spread over the monster and gem
         // loot that has no other use. Early ranks use early monsters, later ranks the late ones.
-        // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small: a sigil is 7% of a chest.
+        // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small: a sigil is about ten chests.
         private static readonly Dictionary<string, (string, int)[][]> Costs = new()
         {
             ["mining"] = Rows(("quartz", 30, "crystal_shard", 10), ("crystal_shard", 30, "uncut_topaz", 15),
                               ("uncut_topaz", 30, "void_essence", 12), ("void_essence", 40, "uncut_topaz", 40)),
             ["woodcutting"] = Rows(("goblin_token", 25, "marsh_wolf_pelt", 10), ("hobgoblin_crest", 20, "dungeon_coins", 20),
-                              ("stormglass_shard", 25, "hobgoblin_sigil", 3), ("void_essence", 30, "stormglass_shard", 30)),
+                              ("stormglass_shard", 25, "hobgoblin_sigil", 1), ("void_essence", 30, "stormglass_shard", 30)),
             ["fishing"] = Rows(("uncut_jade", 25, "slime_core", 15), ("uncut_amethyst", 15, "stormglass_shard", 12),
                               ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "uncut_topaz", 30)),
             ["herbalism"] = Rows(("slime_core", 30, "goblin_token", 15), ("marsh_wolf_pelt", 30, "uncut_amethyst", 12),
                               ("stormglass_shard", 30, "void_essence", 10), ("void_essence", 45, "uncut_amethyst", 40)),
             ["hunting"] = Rows(("bandit_token", 25, "marsh_wolf_pelt", 15), ("cave_troll_hide", 25, "hobgoblin_crest", 15),
-                              ("hobgoblin_sigil", 3, "dungeon_coins", 40), ("void_essence", 35, "dungeon_coins", 60)),
+                              ("hobgoblin_sigil", 1, "dungeon_coins", 40), ("void_essence", 35, "dungeon_coins", 60)),
             ["farming"] = Rows(("goblin_token", 20, "slime_core", 20), ("dungeon_coins", 25, "marsh_wolf_pelt", 25),
                               ("dungeon_coins", 50, "stormglass_shard", 20), ("stormglass_shard", 45, "void_essence", 30)),
-            ["smithing"] = Rows(("hobgoblin_crest", 12, "cave_troll_hide", 10), ("hobgoblin_sigil", 3, "crystal_shard", 25),
-                              ("void_essence", 15, "hobgoblin_sigil", 4), ("void_essence", 50, "dungeon_coins", 50)),
+            ["smithing"] = Rows(("hobgoblin_crest", 12, "cave_troll_hide", 10), ("hobgoblin_sigil", 1, "crystal_shard", 25),
+                              ("void_essence", 15, "hobgoblin_sigil", 1), ("void_essence", 50, "dungeon_coins", 50)),
             ["woodworking"] = Rows(("bandit_token", 20, "cave_troll_hide", 12), ("hobgoblin_crest", 25, "stormglass_shard", 10),
                               ("crystal_shard", 40, "stormglass_shard", 25), ("void_essence", 45, "stormglass_shard", 35)),
             ["alchemy"] = Rows(("slime_core", 25, "crystal_shard", 10), ("stormglass_shard", 20, "uncut_amethyst", 15),
@@ -123,7 +128,7 @@ namespace Pachari.Game
             if (skill == null || skill.Group == SkillGroup.Combat || !Costs.TryGetValue(skill.Id, out var rows)) yield break;
             for (int i = 0; i < Ranks; i++)
                 yield return new ToolUpgrade($"tools.{skill.Id}.{i + 1}", skill.Id, skill.DisplayName, i + 1, ToolUpgrade.NameOf(skill.DisplayName, i + 1),
-                    Levels[i], Gold[i], rows[i].Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList(),
+                    Levels[i], PriceOf(skill.Id, i), rows[i].Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList(),
                     (UpgradeKind.Xp, XpPerRank), (UpgradeKind.Speed, SpeedPerRank), (UpgradeKind.Yield, YieldPerRank));
         }
 

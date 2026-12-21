@@ -290,6 +290,8 @@ namespace Pachari.Tests
                     StringAssert.Contains("0.1%", hint);
                     StringAssert.Contains(enemy.DisplayName, gate);
                     StringAssert.Contains("0.1%", gate);
+                    StringAssert.Contains($"for sure after 1,000 wins, {back.Combat.DefeatedCount(source):N0} done", gate);
+                    StringAssert.Contains($"{back.Combat.DefeatedCount(source):N0} done", hint);
                 }
                 Assert.AreEqual(allowed, string.IsNullOrEmpty(gate), $"{id} progress={count} map={map} cleared={cleared}: {gate}");
                 Assert.AreEqual(allowed, back.Combat.StartDungeon(dungeon, "melee"), back.Combat.LastMessage);

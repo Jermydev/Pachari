@@ -26,6 +26,7 @@ namespace Pachari.UI
         private readonly VisualElement waveList = Box("raid-waves"), chestLine = Box("raid-shards");
         private readonly Image chestIcon = Picture("raid-shards__icon");
         private readonly Label chestName = Text("raid-shards__count");
+        private readonly BossRuleCard dungeonRule = new();
         private Button dungeonReady, dungeonStart;
         private string viewedDungeon, hostDungeon;
 
@@ -39,7 +40,7 @@ namespace Pachari.UI
             left.Add(dungeonList);
 
             var middle = Add(Add(columns, Box("raid__column raid__column--supplies")), Scroll());
-            foreach (var part in new VisualElement[] { dungeonName, dungeonText, waveList }) middle.Add(part);
+            foreach (var part in new VisualElement[] { dungeonName, dungeonText, waveList, dungeonRule }) middle.Add(part);
             chestLine.Add(chestIcon);
             chestLine.Add(chestName);
             Hover(chestIcon, () => ViewedDungeon?.Dungeon.Chest?.Id);
@@ -93,6 +94,7 @@ namespace Pachari.UI
             dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
             dungeonText.text = "Every extra player makes the enemies tougher, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing. The others then do more damage to make up for you.";
             RefreshWaves(dungeon);
+            dungeonRule.Show(BossRules.Of(dungeon.Dungeon), raids.Style, session.Combat, database, together: true);
             var chest = dungeon.Dungeon.Chest;
             Show(chestLine, chest != null);
             chestIcon.image = chest?.Icon;

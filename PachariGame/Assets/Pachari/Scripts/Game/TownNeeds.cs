@@ -31,6 +31,13 @@ namespace Pachari.Game
         /// <summary>Gold for reaching level 1 to 5, the same for every building.</summary>
         public static readonly IReadOnlyList<long> Gold = new long[] { 400, 2_500, 30_000, 400_000, 3_000_000 };
 
+        /// <summary>
+        /// Hobgoblin sigils only lie in the chest of the Hobgoblin Camp, about one in ten runs. This many are about 95 runs; it
+        /// was 100, which took 950 runs of a dungeon for level 8.
+        /// </summary>
+        internal const string Sigil = "hobgoblin_sigil";
+        internal const int SigilsBefore = 100;
+
         private static readonly Dictionary<string, (string, int)[][]> Goods = new()
         {
             ["inn"] = Levels(
@@ -44,7 +51,7 @@ namespace Pachari.Game
                 "birch_logs 120 goblin_token 8",
                 "oak_logs 400 bandit_token 18",
                 "ash_logs 1500 hobgoblin_crest 60",
-                "cedar_logs 1500 hobgoblin_sigil 100"),
+                "cedar_logs 1500 hobgoblin_sigil 10"),
             ["library"] = Levels(
                 "flax 40 cotton_cloth 10",
                 "linen_cloth 35 quartz 110",
@@ -92,7 +99,7 @@ namespace Pachari.Game
                 "iron_arrowheads 300 briar_sticks 100",
                 "bear_leather 450 cave_troll_hide 18",
                 "silverleaf_sticks 1000 direwolf_leather 1500 cave_troll_hide 60",
-                "silverleaf_sticks 1500 direwolf_leather 1500 hobgoblin_sigil 100"),
+                "silverleaf_sticks 1500 direwolf_leather 1500 hobgoblin_sigil 10"),
         };
 
         // Each level is written as "id count id count" (two or three goods).

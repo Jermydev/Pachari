@@ -25,7 +25,7 @@ namespace Pachari.Editor
 
         // Boss numbers. It hits as hard and as often as the rule for every fight allows (FairFightTests): with divine potions
         // and armour of level 90 nobody falls, whatever the luck, and what it costs is potions. At level 99 in the best crafted
-        // gear a knight drinks about 31, an archer 71 and a mage 95; with a weapon of level 30 about half as many more.
+        // gear a knight drinks about 28, an archer 66 and a mage 87, and a third more without what helps against his rule; with a weapon of level 30 about half as many more.
         // It is weak to melee and resists ranged.
         public static int BossHealth = 8000, BossAttack = 90, BossArmour = 55, BossWard = 60;
         public static float BossInterval = 1.5f;
@@ -61,9 +61,9 @@ namespace Pachari.Editor
                 BossType, BossWeakness, BossResistance, BossInterval, 90000, portrait, null, true);
             var drops = new[]
             {
-                new CombatDropDefinition(items["starfall_core"], 46, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
+                new CombatDropDefinition(items["starfall_core"], 44, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
                 new CombatDropDefinition(items["worldheart_bar"], 16, 2, 4), new CombatDropDefinition(items["divine_health_potion"], 7, 1, 2),
-                new CombatDropDefinition(items["solstice"], 1)
+                new CombatDropDefinition(items["solstice"], 3)
             };
             var waves = new[] { new DungeonWaveDefinition(sentinel, 3), new DungeonWaveDefinition(boss, 1) };
             var dungeon = new DungeonDefinition(DungeonId, "The Hollow Throne", 95,

@@ -114,8 +114,8 @@ namespace Pachari.Editor
             {
                 var table = vault.ChestDrops.ToList();
                 var common = table[0];
-                table[0] = new CombatDropDefinition(common.Item, common.ChancePercent - 1, common.MinimumQuantity, common.MaximumQuantity);
-                table.Add(new CombatDropDefinition(blade, 1));
+                table[0] = new CombatDropDefinition(common.Item, common.ChancePercent - 3, common.MinimumQuantity, common.MaximumQuantity);
+                table.Add(new CombatDropDefinition(blade, 3));
                 vaults[index] = new DungeonDefinition(vault.Id, vault.DisplayName, vault.RecommendedLevel, vault.Description, vault.Waves, table, vault.Chest);
             }
             db.EditorSetCombatContent(catalog, db.CombatAreas, vaults, db.CombatBackdrop, db.DungeonBackdrop);
@@ -243,9 +243,9 @@ namespace Pachari.Editor
                     .Select(w => new DungeonWaveDefinition(Fitted(id, foes[w.Enemy.Id]), w.Count)).ToList();
                 waves.Add(new DungeonWaveDefinition(Fitted(id, boss), 1));
                 var chest = Make(id + "_chest", title, 0);
-                var drops = new[] { new CombatDropDefinition(items[common], 46, 4, 9),
+                var drops = new[] { new CombatDropDefinition(items[common], 44, 4, 9),
                     new CombatDropDefinition(items[supply], 30, 3, 6), new CombatDropDefinition(items[uncommon], 16, 2, 4),
-                    new CombatDropDefinition(items[rare], 7, 1, 2), new CombatDropDefinition(relic, 1) };
+                    new CombatDropDefinition(items[rare], 7, 1, 2), new CombatDropDefinition(relic, 3) };
                 dungeons.Add(new DungeonDefinition(id, original.DisplayName, original.RecommendedLevel,
                     $"Defeat {bossName} to win the {title}.", waves, drops, chest));
             }

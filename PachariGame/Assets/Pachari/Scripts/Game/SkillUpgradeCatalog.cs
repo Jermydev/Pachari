@@ -91,7 +91,7 @@ namespace Pachari.Game
         }
 
         /// <summary>Rounded to two figures, so prices are easy to read.</summary>
-        private static long Round(double gold)
+        internal static long Round(double gold)
         {
             double step = Math.Pow(10, Math.Max(1, Math.Floor(Math.Log10(Math.Max(1, gold))) - 1));
             return (long)(Math.Round(gold / step) * step);
@@ -123,11 +123,12 @@ namespace Pachari.Game
         }
 
         // The steps with a price of their own are for players with millions: a small effect, and something to save for. Their prices
-        // go a little up or down with what the skill earns.
+        // go a little up or down with what the skill earns: 20 to 100 hours of its own work, about what they cost a fighter. They
+        // were 30 to 250 hours each and 600 in all, more than the whole way from 90 to 99.
         // Speed adds up with the speed of gear, so these come late: with the best gear the way to 99 stays about a quarter shorter.
-        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (92, 1, 9_000_000), (98, 1, 15_000_000));
-        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (84, 1, 3_000_000), (88, 2, 8_000_000));
-        private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 25_000_000));
+        private static Line Faster(string name) => new("speed", name, UpgradeKind.Speed, (1, 2), (20, 2), (92, 1, 4_000_000), (98, 1, 6_000_000));
+        private static Line Twice(string name) => new("double", name, UpgradeKind.Double, (5, 3), (40, 3), (80, 4), (84, 1, 2_000_000), (88, 2, 3_500_000));
+        private static Line Third(string name, UpgradeKind kind, int a, int b, int c, int last) => new("third", name, kind, (10, a), (60, b), (95, c), (97, last, 10_000_000));
         private static Line Saver(string name) => Third(name, UpgradeKind.Save, 4, 4, 4, 2);
 
         private static readonly Dictionary<string, Line[]> SkillLines = new()
@@ -169,7 +170,7 @@ namespace Pachari.Game
             ("craft", "Shared Workbench", UpgradeKind.Speed, new[] { (120, 20_000L, 1), (550, 2_000_000L, 1), (1150, 25_000_000L, 1) }),
             ("meals", "Bigger Plates", UpgradeKind.MealLength, new[] { (200, 60_000L, 10), (700, 4_000_000L, 10) }),
             ("pets", "Friendly Whistle", UpgradeKind.PetLuck, new[] { (250, 120_000L, 15), (900, 10_000_000L, 15) }),
-            ("gold", "Golden Road", UpgradeKind.EnemyGold, new[] { (1000, 15_000_000L, 2), (1400, 50_000_000L, 3) }),
+            ("gold", "Golden Road", UpgradeKind.EnemyGold, new[] { (1000, 15_000_000L, 2), (1400, 25_000_000L, 3) }),
         };
 
         internal static List<ToolUpgrade> Build(SkillDatabase database)

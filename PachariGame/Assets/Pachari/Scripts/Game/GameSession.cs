@@ -247,7 +247,11 @@ namespace Pachari.Game
             session.Guide.Restore(data.guideOn, data.guideStep);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
-            session.Town.RestoreDonations(data.townDonations);
+            if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
+            {
+                session.Trade.GiveBack(TownNeeds.Sigil, sigils);
+                session.LoadNotes.Add($"The town needs fewer Hobgoblin Sigils now, so you got {sigils:N0} back.");
+            }
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);

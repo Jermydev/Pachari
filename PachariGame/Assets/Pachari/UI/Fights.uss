@@ -96,3 +96,17 @@
 .contract-good__name { margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; color: rgb(246, 226, 178); }
 .contract-good__text { margin: 2px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
 .contract-good__buy { width: 112px; margin-left: 8px; flex-shrink: 0; }
+
+/* ===== The one rule of a dungeon boss (BossRuleCard) ===== */
+.boss-rule { flex-direction: row; align-items: center; flex-shrink: 0; margin: 2px 0 10px 0; padding: 8px 10px; border-width: 1px; border-left-width: 4px; border-color: rgb(226, 160, 74); border-radius: 4px; background-color: rgb(48, 30, 18); }
+.boss-rule--ready { border-color: rgb(146, 208, 120); }
+.boss-rule__picture { width: 52px; height: 52px; margin-right: 12px; flex-shrink: 0; }
+.boss-rule__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.boss-rule__title { margin: 0; padding: 0; font-size: 15px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
+.boss-rule__text { margin: 2px 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(232, 228, 216); }
+.boss-rule__help { margin: 0; padding: 0; font-size: 15px; -unity-font-style: bold; white-space: normal; color: rgb(255, 196, 112); }
+.boss-rule--ready .boss-rule__help { color: rgb(158, 215, 136); }
+/* Beside the fight there is little room: the picture goes, the words stay. */
+.combat-enemy-sheet .boss-rule { margin: 0 0 8px 0; padding: 6px 8px; }
+.combat-enemy-sheet .boss-rule__picture { display: none; }
+.combat-enemy-sheet .boss-rule__title, .combat-enemy-sheet .boss-rule__text, .combat-enemy-sheet .boss-rule__help { font-size: 14px; }

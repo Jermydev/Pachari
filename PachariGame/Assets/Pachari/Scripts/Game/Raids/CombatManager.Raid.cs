@@ -33,10 +33,10 @@ namespace Pachari.Game
         // The formulas read the fight's enemy and style, so they are swapped in for one question and put back.
         private T As<T>(CombatEnemyDefinition enemy, string style, Func<T> read)
         {
-            var (enemyBefore, styleBefore) = (CurrentEnemy, ActiveSkillId);
-            (CurrentEnemy, ActiveSkillId) = (enemy, ValidStyle(style));
+            var before = (CurrentEnemy, ActiveSkillId, elsewhere);
+            (CurrentEnemy, ActiveSkillId, elsewhere) = (enemy, ValidStyle(style), true);
             try { return read(); }
-            finally { (CurrentEnemy, ActiveSkillId) = (enemyBefore, styleBefore); }
+            finally { (CurrentEnemy, ActiveSkillId, elsewhere) = before; }
         }
     }
 }
