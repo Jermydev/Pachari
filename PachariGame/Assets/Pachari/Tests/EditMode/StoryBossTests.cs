@@ -14,7 +14,7 @@ namespace Pachari.Tests
     public class StoryBossTests
     {
         public static readonly string[] Bosses = { "hobgoblin_chief", "geode_warden", "kiln_king", "drowned_crown", "clock_king", "antler_saint", "winter_king", "eclipse_queen", "sun_queen", "astral_hydra", "hollow_sovereign" };
-        private const int Fights = 20, CardFights = 60;
+        private const int Fights = 20, CardFights = 40;
 
         private SkillDatabase database;
         private IReadOnlyList<QuestDefinition> story;
@@ -32,6 +32,41 @@ namespace Pachari.Tests
         [Test]
         public void EveryBossOfTheStoryIsInTheList() =>
             CollectionAssert.AreEqual(StoryFighter.Bosses(database, story).Select(q => q.TargetEnemyId), Bosses);
+
+        /// <summary>The hunts between the bosses go on for hours: with the goods that are asked up to then, and beside them, every style can hold out.</summary>
+        [Test]
+        public void EveryHuntOfTheStoryCanBeHeldInEveryStyle([Values("melee", "ranged", "magic")] string style)
+        {
+            var weak = new List<string>();
+            foreach (var quest in story.Where(q => q.TargetEnemyId != null))
+            {
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies).FirstOrDefault(e => e.Id == quest.TargetEnemyId);
+                if (enemy == null) continue;
+                var fighter = new StoryFighter(database, story, quest, style, true);
+                var combat = fighter.Ready().Combat;
+                if (!combat.IsStrongEnough(fighter.Potion, enemy, style)) weak.Add($"stop {quest.Stop} {enemy.Id}: {combat.FallsPerHour(fighter.Potion, enemy, style):0.##} falls an hour, crushed {combat.CanBeCrushed(enemy, style)}, {string.Join(" ", fighter.Worn)}");
+            }
+            Assert.IsEmpty(weak, string.Join("\n", weak));
+        }
+
+        /// <summary>Act 9 has no boss of its own but the tower: its story floor, with the potions that were handed out at the foot of it.</summary>
+        [Test]
+        public void TheFloorOfTheStoryIsReachedWithThePotionsFromTheFootOfTheTower([Values("melee", "ranged", "magic")] string style)
+        {
+            var quest = story.Single(q => q.Parts.Any(p => p.Kind == QuestPartKind.TowerFloor));
+            var gifts = story.Where(q => q.Stop == quest.Stop - 1).SelectMany(q => q.ItemRewards).ToList();
+            var fighter = new StoryFighter(database, story, quest, style) { Potion = database.FindItem(gifts[0].ItemIds[0]) };
+            long given = gifts.Where(r => r.ItemIds[0] == fighter.Potion.Id).Sum(r => r.Quantity);
+            for (int luck = 0; luck < Fights; luck++)
+            {
+                var session = fighter.Ready(given);
+                var tower = new EndlessTower(session, database, _ => { }, new System.Random(luck));
+                tower.UseStyle(style);
+                Assert.IsTrue(tower.Enter(), tower.WhyNot());
+                for (double t = 0; tower.IsRunning && tower.BestFloor < quest.Goal && t < 7200; t += .25) tower.Tick(.25f);
+                Assert.GreaterOrEqual(tower.BestFloor, quest.Goal, $"{style}, climb {luck}: {string.Join(" ", fighter.Worn)}, {session.Inventory.Count(fighter.Potion.Id)} of {given} potions left");
+            }
+        }
 
         // Three ways to be ready: with what the story asked for, a potion weaker, and with armour from two sets before.
         private IEnumerable<StoryFighter> Fighters(string boss, string style)

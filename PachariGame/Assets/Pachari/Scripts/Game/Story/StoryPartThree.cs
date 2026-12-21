@@ -38,9 +38,9 @@ namespace Pachari.Game
                     GoldReward = QuestPay.FightGold(79, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(79, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 79, ItemRewards = new[] { R(18, "superior_health_potion") } });
             book.Stop(
-                Goods("quest.act3.summit-ropes", 60, 1.8, "woodcutting", new[] { R(20, "superior_health_potion") },
+                Goods("quest.act3.summit-ropes", 60, 1.8, "woodcutting", new[] { R(20, "grand_health_potion") },
                     Bring(2000, "redwood_logs"), Bring(12, "ash_rod"), Bring(25, "eagle_leather_boots"), Bring(150, "eagle_leather")),
-                Goods("quest.act4.ridge-packs", 60, 0.8, "herbalism", new[] { R(20, "superior_health_potion") },
+                Goods("quest.act4.ridge-packs", 60, 0.8, "herbalism", new[] { R(40, "grand_health_potion") },
                     Bring(1000, "nightshade"), Bring(30, "silverbeet"), Bring(150, "bloodstone"), Bring(80, "raw_sea_bream")));
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.above-the-clouds", Parts = new[] { Floor(20) },
@@ -78,7 +78,7 @@ namespace Pachari.Game
         {
             book.Act(11);
             book.Stop(
-                Goods("quest.act4.ridge-fires", 70, 0.7, "cooking", new[] { R(20, "grand_health_potion") },
+                Goods("quest.act4.ridge-fires", 70, 0.7, "cooking", new[] { R(20, "grand_health_potion"), ForStyle("cobalt_helmet", "moose_leather_boots", "spidersilk_cloth_shoes") },
                     Bring(25, "wayfarers_stew"), Bring(60, "raw_tuna"), Bring(8, "cobalt_sword"), Level("woodworking", 66)),
                 new QuestDefinition { Id = "quest.act11.weavers", TargetEnemyId = "void_weaver", Goal = 45,
                     GoldReward = QuestPay.FightGold(88, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(88, 1.2),

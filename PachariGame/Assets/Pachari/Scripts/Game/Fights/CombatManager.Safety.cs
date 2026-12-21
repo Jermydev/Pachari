@@ -47,14 +47,14 @@ namespace Pachari.Game
         // The same without crushing blows, which no potion changes.
         private double FallsByBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style)
         {
-            if (potion != null && NeverFalls(potion, enemy, style)) return 0;
+            if (potion != null && HoldsOut(potion, enemy, style)) return 0;
             return As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
                 blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
                 var kit = new FallRisk
                 {
-                    Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = potion != null ? PotionHealing(potion) : 0,
+                    Health = PlayerMaximumHealth, DrinkAt = Math.Max(AutoPotionHealth, SafeFromOneBlow), Heal = potion != null ? PotionHealing(potion) : 0,
                     Recovery = (int)EstimatedRecoveryPerFight, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1), Barrier = MaximumBarrier,
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
                     Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
@@ -77,11 +77,7 @@ namespace Pachari.Game
 
         /// <summary>Strong enough for all blows but the crushing ones.</summary>
         private bool MakesUpForBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
-            NeverFalls(potion, enemy, style) || !enemy.IsBoss && FallsByBlows(potion, enemy, style) <= RiskAnHour;
-
-        // Whatever the luck: the potion makes up for the blows, and none of them takes more than the health at which it is drunk.
-        private bool NeverFalls(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
-            HoldsOut(potion, enemy, style) && IncomingDamageFrom(enemy, style) <= AutoPotionHealth;
+            HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsByBlows(potion, enemy, style) <= RiskAnHour;
 
         /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>

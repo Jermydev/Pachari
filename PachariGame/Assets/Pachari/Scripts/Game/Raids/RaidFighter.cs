@@ -180,7 +180,7 @@ namespace Pachari.Game
                 for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
                 if (IsDown) return;
             }
-            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(combat.AutoPotionHealth, Moves.Warning(blowTimer), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
+            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(UsualPotionLimit(now), Moves.Warning(blowTimer), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
             if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
             hitTimer += seconds;
             float every = combat.RaidHitSeconds(Style);
@@ -188,6 +188,10 @@ namespace Pachari.Game
             hitTimer -= every;
             Hit(now);
         }
+
+        /// <summary>On the fair floors of the tower a potion is drunk before the next blow could be the last, as in every fight alone (CombatManager.DrinkAt). Raids are made for the usual limit.</summary>
+        public bool DrinksInTime;
+        private int UsualPotionLimit(RaidMoment now) => DrinksInTime ? Math.Max(combat.AutoPotionHealth, Math.Min(MaximumHealth - 1, (int)Math.Ceiling(BlowOf(now)) + 1)) : combat.AutoPotionHealth;
 
         // The boss's health belongs to the whole group, so here every rule but the boiling potions is a weaker hit: just as long a fight.
         private double RuleShare => rule == null || rule.Cost == RuleCost.PotionsBoil ? 1 : BossRules.HitShare;

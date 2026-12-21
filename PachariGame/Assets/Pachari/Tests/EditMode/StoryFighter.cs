@@ -27,24 +27,31 @@ namespace Pachari.Tests
         public readonly List<string> Worn = new();
         private readonly List<string> gifts;
 
-        public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, params (string skill, int level)[] other)
+        /// <param name="withItsStop">Also what is asked beside this fight: for a hunt that goes on for days.</param>
+        public StoryFighter(SkillDatabase database, IReadOnlyList<QuestDefinition> story, QuestDefinition boss, string style, bool withItsStop = false)
         {
             (Database, Quest, Style) = (database, boss, style);
             Dungeon = DungeonOf(database, boss);
             var before = story.Where(q => q.Stop < boss.Stop).ToList();
-            foreach (var quest in before)
+            foreach (var quest in withItsStop ? story.Where(q => q.Stop <= boss.Stop) : before)
             {
                 if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) is { Group: not SkillGroup.Combat }) Want(quest.RequiredSkillId, quest.RequiredSkillLevel);
                 foreach (var part in quest.Parts)
                     if (part.Kind == QuestPartKind.Bring) foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) Want(skill, level);
                     else if (part.Kind == QuestPartKind.Level) Want(part.TargetId, part.Count);
             }
-            foreach (var (skill, level) in other) Asked[skill] = level;
             // Defence comes along with the wins: the players of the play tests were six levels behind their style, at first two.
             Want("defence", StyleLevel - (StyleLevel < 20 ? 2 : 6));
             gifts = before.SelectMany(q => q.ItemRewards.Concat(q.ActItemRewards)).SelectMany(r => r.IdsFor(style)).Distinct().ToList();
             string meant = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Quantity >= MeantForTheBoss && database.FindItem(r.ItemIds[0])?.HealingAmount > 0).Select(r => r.ItemIds[0]).FirstOrDefault();
             Potion = meant != null ? database.FindItem(meant) : database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && CanMake(i)).OrderBy(i => i.HealingAmount).Last();
+        }
+
+        /// <summary>To try out other levels.</summary>
+        public StoryFighter With(params (string skill, int level)[] other)
+        {
+            foreach (var (skill, level) in other) Asked[skill] = level;
+            return this;
         }
 
         private int StyleLevel => Quest.RequiredSkillLevel;
