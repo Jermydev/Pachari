@@ -166,6 +166,60 @@ namespace Pachari.Game
             return best;
         }
 
+        /// <summary>The crop worth the most XP the player can grow now: the one of the highest level open to them.</summary>
+        public FarmingCropDefinition BestCropFor(int level)
+        {
+            FarmingCropDefinition best = null;
+            foreach (var crop in Crops)
+                if (crop?.SeedItem != null && crop.ProduceItem != null && crop.RequiredLevel <= level && (best == null || crop.RequiredLevel > best.RequiredLevel))
+                    best = crop;
+            return best;
+        }
+
+        /// <summary>How many open plots are empty.</summary>
+        public int FreePlotCount
+        {
+            get
+            {
+                int free = 0, open = UnlockedPlotCount;
+                for (int i = 0; i < open && i < plots.Count; i++)
+                    if (string.IsNullOrEmpty(plots[i].cropId)) free++;
+                return free;
+            }
+        }
+
+        /// <summary>
+        /// Plants every empty open plot with the crop <paramref name="cropFor"/> names for it. When the seeds run out the
+        /// rest stay empty; <see cref="PlantAllResult.ShortOf"/> says which seeds were missing.
+        /// </summary>
+        public PlantAllResult PlantAll(Func<int, string> cropFor, DateTime nowUtc)
+        {
+            var result = new PlantAllResult();
+            int open = UnlockedPlotCount;
+            for (int i = 0; i < open && i < plots.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(plots[i].cropId)) continue;
+                result.Free++;
+                string cropId = cropFor?.Invoke(i);
+                if (string.IsNullOrEmpty(cropId)) continue;
+                if (TryPlant(i, cropId, nowUtc)) result.Planted++;
+                else result.ShortOf ??= GetCrop(cropId)?.SeedItem?.DisplayName;
+            }
+            return result;
+        }
+
+        /// <summary>How many packs of seeds cover <paramref name="wanted"/> seeds when <paramref name="owned"/> are already in the bank. At least one pack.</summary>
+        public static int PacksToCover(long wanted, long owned, int perPack)
+        {
+            int size = Math.Max(1, perPack);
+            long missing = wanted - owned;
+            long packs = missing <= 0 ? 1 : (missing + size - 1) / size;
+            return (int)Math.Clamp(packs, 1, 99);
+        }
+
+        /// <summary>The look of a growing crop: 0 is a sprout, 1 half grown, 2 nearly ripe. Drawn from the one icon, only smaller.</summary>
+        public static int GrowthStage(float progress) => progress < 1f / 3f ? 0 : progress < 2f / 3f ? 1 : 2;
+
         public bool ClearPlot(int index)
         {
             if (index < 0 || index >= plots.Count || string.IsNullOrEmpty(plots[index].cropId)) return false;
@@ -276,5 +330,13 @@ namespace Pachari.Game
             foreach (var entry in saved ?? Array.Empty<ItemCountEntry>())
                 if (!string.IsNullOrEmpty(entry.id)) yieldLeftover[entry.id] = Math.Clamp(entry.count, 0, 99);
         }
+    }
+
+    /// <summary>What "plant all" did: how many open plots were empty, how many got a crop, and whose seeds ran out.</summary>
+    public struct PlantAllResult
+    {
+        public int Free;
+        public int Planted;
+        public string ShortOf;
     }
 }

@@ -24,6 +24,8 @@ namespace Pachari.UI
             farmingPlotList.Clear();
             farmPlotCards.Clear();
             if (farming == null || inventory == null) return;
+            BuildFarmingTools();
+            farmingAnimation ??= farmingPlotList.schedule.Execute(AnimateFarmingCrops).Every(50);
             farmingHeaderIcon ??= farmingPanel?.Q<Image>("farming-header-icon");
             farmingOverview ??= farmingPanel?.Q<Label>("farming-overview");
             if (farmingHeaderIcon != null) farmingHeaderIcon.image = database?.Get("farming")?.Icon;
@@ -107,6 +109,139 @@ namespace Pachari.UI
             RefreshFarmingPlots();
         }
 
+        // ---- The tools above the plots: plant everything at once, and buy seeds without leaving the page ----
+
+        private VisualElement farmingTools;
+        private IVisualElementScheduledItem farmingAnimation;
+        private Button plantAllButton, buySeedsButton;
+
+        // The shop's seed offers never change in a session; looked up once each.
+        private readonly Dictionary<string, ShopOffer> seedOffers = new();
+
+        private ShopOffer SeedOffer(string seedId)
+        {
+            if (!seedOffers.TryGetValue(seedId, out var offer)) seedOffers[seedId] = offer = ShopCatalog.FindOffer(seedId, database);
+            return offer;
+        }
+
+        private void BuildFarmingTools()
+        {
+            if (farmingTools?.parent != null || farmingPanel == null) return;
+            farmingTools = new VisualElement();
+            farmingTools.AddToClassList("farm-tools");
+            plantAllButton = new Button(PlantAllFreePlots) { name = "farm-plant-all" };
+            buySeedsButton = new Button(BuySeedsForBestCrop) { name = "farm-buy-seeds" };
+            foreach (var button in new[] { plantAllButton, buySeedsButton })
+            {
+                button.AddToClassList("button");
+                button.AddToClassList("farm-plot__button");
+                button.AddToClassList("farm-tools__button");
+                farmingTools.Add(button);
+            }
+            farmingPanel.Insert(farmingPanel.IndexOf(farmingPlotList), farmingTools);
+        }
+
+        /// <summary>Plants every empty plot with the crop it is set to. When the seeds run out the rest stay empty, and it says so.</summary>
+        private void PlantAllFreePlots()
+        {
+            if (farming == null) return;
+            var result = farming.PlantAll(index =>
+                farmPlotCards.TryGetValue(index, out var card) && card.Crop.index >= 0 && card.Crop.index < card.Crops.Count ? card.Crops[card.Crop.index].Id : null, DateTime.UtcNow);
+            if (result.Free == 0) ShowNotice("Every open plot is planted already");
+            else if (result.Planted == result.Free) ShowNotice(result.Free == 1 ? "Planted the free plot" : $"Planted all {result.Free} free plots");
+            else if (result.Planted == 0) ShowNotice($"No {result.ShortOf ?? "seeds"} in your bank: buy some with the button next to this one");
+            else ShowNotice($"Planted {result.Planted} of {result.Free} free plots: out of {result.ShortOf ?? "seeds"}");
+            RefreshFarmingPlots();
+        }
+
+        /// <summary>The seed packs that cover the empty plots with the best crop, as many as the gold allows (at least one).</summary>
+        private (ShopOffer offer, int packs, long gold) SeedPurchase(FarmingCropDefinition best)
+        {
+            var offer = best?.SeedItem == null ? null : SeedOffer(best.SeedItem.Id);
+            if (offer == null || currentSession == null) return default;
+            int price = currentSession.ShopPrice(offer.GoldCost);
+            int wanted = PassiveFarming.PacksToCover(Math.Max(1, farming.FreePlotCount), inventory.Count(best.SeedItem.Id), offer.UnitsPerPurchase);
+            int affordable = price <= 0 ? wanted : (int)Math.Min(wanted, Math.Max(1, currentSession.Gold / price));
+            return (offer, affordable, (long)price * affordable);
+        }
+
+        private void BuySeedsForBestCrop()
+        {
+            var best = farming?.BestCropFor(playerSkills.GetLevel("farming"));
+            var (offer, packs, gold) = SeedPurchase(best);
+            if (offer == null) return;
+            if (!currentSession.BuyShopOffer(offer.Item.Id, packs, database))
+            {
+                ShowNotice(currentSession.Gold < gold ? "You do not have the gold for these seeds" : "Your bank is full: make room for the seeds");
+                return;
+            }
+            ShowNotice($"Bought {offer.UnitsPerPurchase * packs} {offer.Item.DisplayName} for {gold:N0} gold");
+            // The empty plots now start on the crop that was just bought.
+            foreach (var (index, card) in farmPlotCards)
+            {
+                int at = card.Crops.FindIndex(c => c.Id == best.Id);
+                if (at >= 0 && string.IsNullOrEmpty(farming.GetPlot(index).cropId)) card.Crop.index = at;
+            }
+            RefreshFarmingPlots();
+        }
+
+        private void RefreshFarmingTools()
+        {
+            if (farmingTools == null) return;
+            int free = farming.FreePlotCount;
+            plantAllButton.text = free == 0 ? "All plots planted" : free == 1 ? "Plant the free plot" : $"Plant all {free} free plots";
+            plantAllButton.SetEnabled(free > 0);
+            plantAllButton.tooltip = "Plants each empty plot with the crop chosen for it. With too few seeds it plants as many as there are.";
+            var best = farming.BestCropFor(playerSkills.GetLevel("farming"));
+            var (offer, packs, gold) = SeedPurchase(best);
+            bool sold = offer != null;
+            buySeedsButton.style.display = sold ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!sold) return;
+            buySeedsButton.text = $"Buy {offer.UnitsPerPurchase * packs} {best.SeedItem.DisplayName}, {gold:N0} gold";
+            bool bankRoom = inventory.CanAdd(best.SeedItem.Id);
+            buySeedsButton.SetEnabled(currentSession.Gold >= gold && bankRoom);
+            buySeedsButton.tooltip = !bankRoom ? "Your bank is full. Sell something first."
+                : GoldShort(gold) ?? $"{best.DisplayName} is the best crop you can grow now. The shop's own price.";
+        }
+
+        // ---- Growth you can see ----
+
+        private static readonly float[] StageScale = { 0.5f, 0.72f, 0.92f };
+        private static readonly Color SproutTint = new(0.74f, 0.9f, 0.62f), GrownTint = new(0.9f, 0.96f, 0.8f);
+
+        /// <summary>Sets the size and tint of a planted crop from its progress: the finished icon, small and green first, whole when ripe.</summary>
+        private void ShowGrowth(FarmingPlotCard card, bool planted, bool ready, float progress)
+        {
+            float scale = !planted ? 1f : ready ? 1f : StageScale[PassiveFarming.GrowthStage(progress)];
+            card.BaseScale = scale;
+            card.ArtImage.tintColor = !planted || ready ? Color.white : PassiveFarming.GrowthStage(progress) == 2 ? GrownTint : Color.Lerp(SproutTint, GrownTint, progress * 3f);
+            card.ArtImage.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
+            // A crop that has just been harvested and sown again pops once; a ripe one (the bank is full) keeps bobbing.
+            if (planted && !ready && card.LastProgress > 0.8f && progress < 0.3f) card.BounceUntil = Time.unscaledTime + 0.7f;
+            card.LastProgress = planted ? progress : 0f;
+            card.Ripe = planted && ready;
+            if (!card.Animating) card.ArtImage.style.scale = new Scale(new Vector3(scale, scale, 1f));
+        }
+
+        private void AnimateFarmingCrops()
+        {
+            if (!IsFarmingShown) return;
+            float now = Time.unscaledTime;
+            foreach (var card in farmPlotCards.Values)
+            {
+                bool popping = now < card.BounceUntil;
+                if (!card.Ripe && !popping)
+                {
+                    if (card.Animating) { card.Animating = false; card.ArtImage.style.scale = new Scale(new Vector3(card.BaseScale, card.BaseScale, 1f)); }
+                    continue;
+                }
+                card.Animating = true;
+                float lift = popping ? Mathf.Sin(Mathf.PI * (1f - (card.BounceUntil - now) / 0.7f)) * 0.2f : Mathf.Abs(Mathf.Sin(now * 3.2f)) * 0.07f;
+                float s = card.BaseScale * (1f + lift);
+                card.ArtImage.style.scale = new Scale(new Vector3(s, s, 1f));
+            }
+        }
+
         private readonly Dictionary<int, FarmingPlotCard> farmPlotCards = new();
 
         private void OnFarmPlotButton(int index, FarmingPlotCard card)
@@ -143,6 +278,7 @@ namespace Pachari.UI
             var crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
             var cropOptions = crops.Select(c => $"{c.DisplayName} · {GrowthText(c)}").ToList();
             if (cropOptions.Count == 0) cropOptions.Add("No crops unlocked");
+            RefreshFarmingTools();
             foreach (var (index, card) in farmPlotCards)
             {
                 bool unlocked = index < unlockedPlots;
@@ -189,6 +325,7 @@ namespace Pachari.UI
                     ? ready ? 1f : 1f - Mathf.Clamp01((float)remainingTicks / Math.Max(1, plot.growthDurationTicks))
                     : 0f;
                 card.ProgressFill.style.width = Length.Percent(progress * 100f);
+                ShowGrowth(card, unlocked && planted, ready, progress);
                 card.ProgressFill.EnableInClassList("farm-plot__progress-fill--ripe", ready);
                 card.ProgressTrack.style.visibility = unlocked && planted ? Visibility.Visible : Visibility.Hidden; // only while something grows
                 card.Crop.style.display = unlocked && !planted ? DisplayStyle.Flex : DisplayStyle.None;
