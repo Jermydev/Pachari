@@ -312,7 +312,7 @@ namespace Pachari.UI
             else if (item.IsBait)
                 lines.Add("Bait: put it on the hook in Fishing. One is used each cast.");
             else if (item.IsAmmo)
-                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it, one per shot, for {item.AmmoDamagePercent}% more damage. Without it the weapon still works at normal strength.");
+                lines.Add($"Ammo: put it in the Ammo slot of a Ranger. {(item.IsBoltAmmo ? "Crossbows" : "Bows")} fire it for {item.AmmoDamagePercent}% more damage. You pick most of it up again, so one lasts {CombatManager.ShotsPerAmmo} shots. Without it the weapon still shoots at normal strength.");
             else if (MageWeapons.LongText(item) is { Length: > 0 } mage)
                 lines.Add(mage);
             else if (item.IsCrossbow)

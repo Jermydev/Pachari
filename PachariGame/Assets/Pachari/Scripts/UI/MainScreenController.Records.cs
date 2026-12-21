@@ -169,7 +169,7 @@ namespace Pachari.UI
                     var done = new HashSet<string>(quests.GetCompleted().Select(q => q.Id));
                     Progress("Quests completed", done.Count, quests.Definitions.Count);
                     RecordBrowser(controls, list, quests.Definitions, q => q.Title, q => done.Contains(q.Id), "Completed", q =>
-                        RecordRow(list, q.Title, $"Act {q.ActNumber}   /   {q.Questline}",
+                        RecordRow(list, q.Title, $"Act {q.ActNumber}   /   {q.ActTitle}",
                             done.Contains(q.Id) ? "Done" : "Not done yet", null, !done.Contains(q.Id)));
                     break;
                 }

@@ -95,11 +95,23 @@ namespace Pachari.Game
         private static ItemDefinition[] Worn(GameSession session, SkillDatabase database, SkillDefinition skill) =>
             Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))).ToArray();
 
-        /// <summary>The outfit after putting on one better piece after the other until none is left, by slot. Nothing is changed yet.</summary>
+        /// <summary>
+        /// The best outfit from the bank, by slot: one better piece after the other until none is left, or a whole set where that is
+        /// worth more. A set that pays with its last piece is never found one piece at a time. Nothing is changed yet.
+        /// </summary>
         public static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
             var worn = Worn(session, database, skill);
             if (skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine) return worn;
+            return WithSet(session, worn, mine, skill) ?? OneByOne(session, worn, mine, skill);
+        }
+
+        private static double Total(ItemDefinition[] outfit) => outfit.Sum(Worth) + SetWorth(outfit);
+
+        private static ItemDefinition[] OneByOne(GameSession session, ItemDefinition[] from, List<ItemDefinition> bank, SkillDefinition skill)
+        {
+            var worn = (ItemDefinition[])from.Clone();
+            var mine = new List<ItemDefinition>(bank);
             var used = new Dictionary<ItemDefinition, int>();
             for (int changes = 0; changes < Slots.Length * 3; changes++)
             {
@@ -113,11 +125,42 @@ namespace Pachari.Game
             return worn;
         }
 
+        // The best outfit around a set that lies in the bank or is partly worn; null when no set beats the best single pieces.
+        private static ItemDefinition[] WithSet(GameSession session, ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
+        {
+            ItemDefinition[] best = null, single = null;
+            double most = 0;
+            foreach (var pieces in mine.Where(i => SkillSets.Of(i) != null).GroupBy(i => i.GearSetId))
+            {
+                var outfit = (ItemDefinition[])worn.Clone();
+                foreach (var piece in pieces)
+                {
+                    int at = Array.FindIndex(Slots, s => piece.Fits(skill.Id, s));
+                    if (at >= 0 && MayReplace(worn[at], piece)) outfit[at] = piece;
+                }
+                if (outfit.Count(p => p?.GearSetId == pieces.Key) < SkillSet.FirstStep) continue;
+                outfit = OneByOne(session, outfit, mine, skill);
+                single ??= OneByOne(session, worn, mine, skill);
+                if (best == null) most = Total(single);
+                double worth = Total(outfit);
+                if (worth > most + Margin) { most = worth; best = outfit; }
+            }
+            return best;
+        }
+
+        // A tool that closes work the worn one can do is never better, and a special piece never makes way for a plainer one.
+        private static bool MayReplace(ItemDefinition worn, ItemDefinition piece) =>
+            worn == null || piece.ToolTier >= worn.ToolTier && piece.GearRarity >= worn.GearRarity;
+
+        /// <summary>What to put on now, by slot. The pieces of a whole set come together, also where one alone is no gain.</summary>
         public static List<(EquipmentSlot slot, ItemDefinition item)> Better(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
             if (session == null || database == null || skill == null || skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine)
                 return new List<(EquipmentSlot, ItemDefinition)>();
-            return BetterThan(Worn(session, database, skill), mine, skill);
+            var worn = Worn(session, database, skill);
+            if (WithSet(session, worn, mine, skill) is { } outfit)
+                return Slots.Select((s, i) => (s, outfit[i], worn[i])).Where(p => p.Item2 != null && p.Item2 != p.Item3).Select(p => (p.s, p.Item2)).ToList();
+            return BetterThan(worn, mine, skill);
         }
 
         private static List<(EquipmentSlot slot, ItemDefinition item)> BetterThan(ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
@@ -131,8 +174,7 @@ namespace Pachari.Game
                 foreach (var item in mine)
                 {
                     if (!item.Fits(skill.Id, Slots[i])) continue;
-                    // A tool that closes work the worn one can do is never better, and a special piece never makes way for a plainer one.
-                    if (worn[i] != null && (item.ToolTier < worn[i].ToolTier || item.GearRarity < worn[i].GearRarity)) continue;
+                    if (!MayReplace(worn[i], item)) continue;
                     double gain = Change(worn, sets, i, item);
                     if (gain > most) { most = gain; best = item; }
                 }

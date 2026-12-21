@@ -1060,10 +1060,19 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary>
+        /// Arrows and bolts are picked up again: one is used up for this many shots. So the ammo for an hour of fighting is about a
+        /// quarter of an hour of work; with one for every shot it was more than an hour, for a tenth more damage.
+        /// </summary>
+        public const int ShotsPerAmmo = 5;
+        private int shotsWithAmmo;
+
         private void ConsumeAmmo()
         {
             var ammo = AmmoInUse;
-            if (ammo != null) inventory.TryRemove(ammo.Id, 1);
+            if (ammo == null || ++shotsWithAmmo < ShotsPerAmmo) return;
+            shotsWithAmmo = 0;
+            inventory.TryRemove(ammo.Id, 1);
         }
 
         private static readonly EquipmentSlot[] ArmourSlots =

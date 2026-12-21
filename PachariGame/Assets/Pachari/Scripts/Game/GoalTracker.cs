@@ -263,7 +263,7 @@ namespace Pachari.Game
             if (upgrade.RequiredLevel > 0) near = Math.Min(near, Math.Min(1.0, level / (double)upgrade.RequiredLevel));
             bool waits = upgrade.PreviousId != null && !session.Tools.Owns(upgrade.PreviousId);
             foreach (var cost in upgrade.Materials)
-                near = Math.Min(near, cost.Count <= 0 ? 1 : Math.Min(1.0, session.Inventory.Count(cost.ItemId) / (double)cost.Count));
+                near = Math.Min(near, cost.Count <= 0 ? 1 : Math.Min(1.0, session.CountToGive(cost.ItemId) / (double)cost.Count));
             return new GoalStatus
             {
                 Title = upgrade.FullName,

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Pachari.Items;
 using Pachari.Skills;
-using Random = UnityEngine.Random;
+
 
 namespace Pachari.Game
 {
@@ -15,12 +15,22 @@ namespace Pachari.Game
     {
         /// <summary>More falls than this in an hour are too many: about one night of ten hours in a hundred.</summary>
         public const double RiskAnHour = .001;
-        /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there.</summary>
-        private const int TriedRuns = 100;
+        /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.</summary>
+        private const int TriedRuns = 300;
+        /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
+        private const double PatienceMilliseconds = 8;
         private const int KeptRisks = 400;
 
+        private sealed class Trial
+        {
+            public int gear, styleLevel, defenceLevel, runs;
+            public bool isOver, holds;
+            /// <summary>The answer before the last change of gear or level.</summary>
+            public bool? before;
+        }
+
         private readonly Dictionary<FallRisk, double> risks = new();
-        private readonly Dictionary<(DungeonDefinition dungeon, string style, string potion), (int kit, bool holds)> triedRuns = new();
+        private readonly Dictionary<(DungeonDefinition dungeon, string style, string potion), Trial> trials = new();
 
         /// <summary>
         /// The falls to expect in an hour against this enemy when only this potion is drunk, and there are always more of them.
@@ -59,40 +69,53 @@ namespace Pachari.Game
             potion != null && enemy != null && (HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsPerHour(potion, enemy, style) <= RiskAnHour);
 
         /// <summary>The same for a whole dungeon with its boss: safe with the worst luck there is, or no fall in many tried runs.</summary>
-        public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId)
+        public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
+            potion != null && dungeon != null && Try(potion, dungeon, ValidStyle(styleId), double.PositiveInfinity).holds;
+
+        /// <summary>The same for a screen: tries a few runs on, and answers null as long as it is not known.</summary>
+        private bool? IsStrongEnoughSoon(ItemDefinition potion, DungeonDefinition dungeon, string style) =>
+            Try(potion, dungeon, style, PatienceMilliseconds) is { isOver: true } trial ? trial.holds : null;
+
+        private Trial Try(ItemDefinition potion, DungeonDefinition dungeon, string style, double milliseconds)
         {
-            if (potion == null || dungeon == null) return false;
-            string style = ValidStyle(styleId);
-            int kit = KitOf(style, potion);
-            if (triedRuns.TryGetValue((dungeon, style, potion.Id), out var tried) && tried.kit == kit) return tried.holds;
-            bool holds = !PlayOut(dungeon, style, potion, true, out _).CanFall;
-            var luck = Random.state;
-            try
+            int gear = GearOf(style, potion), level = skills.GetLevel(style), defence = skills.GetLevel("defence");
+            trials.TryGetValue((dungeon, style, potion.Id), out var trial);
+            // Who was safe there is safe with a higher level too.
+            bool known = trial != null && trial.gear == gear && (trial.styleLevel == level && trial.defenceLevel == defence
+                || trial.isOver && trial.holds && trial.styleLevel <= level && trial.defenceLevel <= defence);
+            if (!known)
+                trials[(dungeon, style, potion.Id)] = trial = new Trial
+                    { gear = gear, styleLevel = level, defenceLevel = defence, before = trial is { isOver: true } ? trial.holds : trial?.before };
+            if (trial.isOver) return trial;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            do
             {
-                Random.InitState(TriedRuns); // the same question gets the same answer
-                for (int i = 0; i < TriedRuns && !holds; i++)
-                {
-                    if (PlayOut(dungeon, style, potion, false, out _).CanFall) break;
-                    holds = i == TriedRuns - 1;
-                }
-            }
-            finally { Random.state = luck; }
-            triedRuns[(dungeon, style, potion.Id)] = (kit, holds);
-            return holds;
+                // First the worst luck there is. Then every run has a luck of its own, and the same question gets the same answer.
+                bool falls = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _).CanFall;
+                trial.isOver = trial.runs == 0 ? !falls : falls || trial.runs == TriedRuns;
+                trial.holds = trial.isOver && !falls;
+                trial.runs++;
+            } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
+            return trial;
         }
 
         // What changes how a dungeon goes.
-        private int KitOf(string style, ItemDefinition potion) => HashCode.Combine(equipment?.Version ?? 0, skills.GetLevel(style), skills.GetLevel("defence"),
+        private int KitOf(string style, ItemDefinition potion) => HashCode.Combine(GearOf(style, potion), skills.GetLevel(style), skills.GetLevel("defence"));
+
+        // The same without the levels.
+        private int GearOf(string style, ItemDefinition potion) => HashCode.Combine(equipment?.Version ?? 0,
             Specials.Version, IsGuarded(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent);
 
         /// <summary>The potions that are drunk next are too weak for the fight that runs: the player can fall at any time.</summary>
-        public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !IsStrongEnoughHere(potion);
-
-        private bool IsStrongEnoughHere(ItemDefinition potion) =>
-            activeDungeon != null ? IsStrongEnough(potion, activeDungeon, ActiveSkillId) : IsStrongEnough(potion, CurrentEnemy, ActiveSkillId);
+        public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null
+            ? IsStrongEnough(potion, CurrentEnemy, ActiveSkillId)
+            // After a new level the runs are tried out again; until then the answer from before stands.
+            : IsStrongEnoughSoon(potion, activeDungeon, ActiveSkillId) ?? trials[(activeDungeon, ActiveSkillId, potion.Id)].before ?? true);
 
         /// <summary>For the fight that runs. A better kind that lies in the bank is named.</summary>
-        private string TooWeakNow() => TooWeakWith(NextPotion, IsStrongEnoughHere, activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId));
+        private string TooWeakNow() => TooWeakWith(NextPotion, p =>
+            activeDungeon != null ? IsStrongEnoughSoon(p, activeDungeon, ActiveSkillId) == true : IsStrongEnough(p, CurrentEnemy, ActiveSkillId),
+            activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId));
 
         private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour)
         {
@@ -112,15 +135,27 @@ namespace Pachari.Game
             NextPotion is { } next && !SuitsLastFight(next) && !PotionsInOrder().Any(p => SuitsLastFight(p.potion)) ? next : null;
 
         /// <summary>What a dungeon's card says before the player goes in alone: how many potions of the kind in the slot, and whether they can fall.</summary>
-        public (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string styleId)
+        public (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string styleId) =>
+            WhatToBring(dungeon, ValidStyle(styleId), p => IsStrongEnough(p, dungeon, styleId));
+
+        /// <summary>The same for the card on the screen, which must not stand still for it: ask again with the next picture until it is known.</summary>
+        public (string text, bool isReady) WhatToBringSoon(DungeonDefinition dungeon, string styleId, out bool isKnown)
+        {
+            string style = ValidStyle(styleId);
+            bool known = true;
+            var bring = WhatToBring(dungeon, style, p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false));
+            isKnown = known;
+            return known ? bring : ("Trying out how safe you are here…", true);
+        }
+
+        private (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string style, Func<ItemDefinition, bool> isStrong)
         {
             if (dungeon == null) return ("", true);
-            string style = ValidStyle(styleId);
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (!need.CanFall && need.Potions == 0) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
-            if (need.CanFall && !IsStrongEnough(potion, dungeon, style)) return (TooWeakWith(potion, p => IsStrongEnough(p, dungeon, style), IsArmourTooOld(dungeon, style)), false);
+            if (need.CanFall && !isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style)), false);
             bool enough = PotionsFor(dungeon) >= need.Potions;
             string bring = $"Bring {need.Potions:N0} × {potion.DisplayName}. You have {PotionsHeld:N0}";
             return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.", enough);

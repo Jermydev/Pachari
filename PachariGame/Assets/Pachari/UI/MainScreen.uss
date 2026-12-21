@@ -7828,6 +7828,9 @@
 .upgrade-potions__step { width: 74px; margin: 0 0 0 8px; }
 .bank__more { margin: 0; padding: 4px 12px; font-size: 14px; }
 .bank__more:disabled { opacity: 0.5; }
+/* Finds and rewards a full bank has no slot for. */
+.waiting-goods { color: rgb(255, 205, 120); }
+.bank__waiting { font-size: 16px; white-space: normal; margin-bottom: 8px; flex-shrink: 0; }
 .outfits { flex-direction: row; }
 .outfits__side { width: 300px; flex-shrink: 0; margin-right: 16px; padding: 10px; align-items: center; border-width: 1px; border-radius: 3px; border-color: rgba(150, 116, 70, 0.45); background-color: rgba(26, 16, 11, 0.94); }
 .outfits__stage { width: 260px; height: 290px; padding-top: 36px; align-items: center; }

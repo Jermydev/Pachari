@@ -181,6 +181,7 @@ namespace Pachari.UI
                 case SearchGroup.Quests:
                     ShowQuests();
                     var quests = currentSession.Quests;
+                    if (quests.IsLeftBehind(quests.Definitions.FirstOrDefault(q => q.Id == entry.Id))) showLeftBehind = true;
                     SetQuestView(quests.GetProgress(entry.Id)?.claimed == true ? QuestJournalView.Completed
                         : quests.GetActiveOrAvailable().Any(q => q.Id == entry.Id) || quests.GetNextLocked()?.Id == entry.Id ? QuestJournalView.Active
                         : QuestJournalView.All);
@@ -209,6 +210,7 @@ namespace Pachari.UI
             var action = database.FindAction(entry.Id);
             if (action != null && IsCraftingSkill(skill)) selectedCraftingRecipeIds[skill.Id] = action.Id;
             else if (action != null && action.Category.Length > 0) actionCategoryBySkill[skill.Id] = action.Category;
+            if (action?.CatchesFromTool == true) fishingAreaId = action.Id; // the very spot, shallow or deep
             openedCard = action; // shown even when the low cards are folded away
             Select(skill);
             PointOut(skillDetail, entry.Name, action?.Item?.DisplayName); // most cards carry the name of what they give

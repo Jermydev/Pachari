@@ -12,7 +12,7 @@ namespace Pachari.UI
         private Label moreMessages;
         private int moreMessagesCount;
 
-        /// <summary>On the page of a fight the messages lie in the free part of the bottom bar, not over the enemy's rule and drops.</summary>
+        /// <summary>On the page of a fight or the party the messages lie in the free part of the bottom bar, not over the buttons there.</summary>
         private bool MessagesInBar => itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--bar");
 
         private readonly System.Collections.Generic.List<UnityEngine.Rect> noticeAvoids = new();

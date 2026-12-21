@@ -29,6 +29,13 @@ namespace Pachari.UI
                 foreach (string id in report.PetsFound)
                     if (CompanionCatalog.Find(id) is { } pet) finds.Insert(friends++, WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true, CompanionArt.Icon(pet)));
             }
+            // Some of it is not in the bank yet.
+            if (WaitingGoods.Text(currentSession, database) is { Length: > 0 } waits)
+            {
+                var line = WelcomeLine(waits, "welcome__note");
+                line.AddToClassList("waiting-goods");
+                details.Add(line);
+            }
             if (summary.Gains.Count > 0 || summary.Gold > 0)
             {
                 var gains = new VisualElement();

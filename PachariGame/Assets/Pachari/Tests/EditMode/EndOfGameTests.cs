@@ -42,9 +42,6 @@ namespace Pachari.Tests
                 Assert.IsNotEmpty(places, quest.Id);
                 Assert.GreaterOrEqual(quest.RequiredSkillLevel, places.Min(), $"{quest.Title} asks for {quest.RequiredSkillLevel}");
             }
-            foreach (var quest in quests.Where(q => !string.IsNullOrEmpty(q.TargetItemId)))
-                if (database.FindSourceAction(quest.TargetItemId) is { Skill: not null } recipe && recipe.Skill.Id == quest.RequiredSkillId)
-                    Assert.GreaterOrEqual(quest.RequiredSkillLevel, recipe.RequiredLevel, quest.Title);
         }
 
         [Test]

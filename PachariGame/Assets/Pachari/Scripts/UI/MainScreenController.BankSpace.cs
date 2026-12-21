@@ -134,6 +134,18 @@ namespace Pachari.UI
             bankMoreButton.AddToClassList("button");
             bankMoreButton.AddToClassList("bank__more");
             stats.Insert(0, bankMoreButton);
+            // What waits outside a full bank changes without a change in the bank, so it is looked at now and then.
+            if (root.Q("bank-view")?.Q(className: "bank__tools") is not { } tools) return;
+            var waits = Words("", "bank__waiting", "waiting-goods");
+            waits.name = "bank-waiting";
+            SetDisplay(waits, false);
+            tools.parent.Insert(tools.parent.IndexOf(tools) + 1, waits);
+            waits.schedule.Execute(() =>
+            {
+                string text = WaitingGoods.Text(currentSession, database);
+                if (waits.text != text) waits.text = text;
+                SetDisplay(waits, text.Length > 0);
+            }).Every(500);
         }
 
         private void RefreshBankMoreButton()

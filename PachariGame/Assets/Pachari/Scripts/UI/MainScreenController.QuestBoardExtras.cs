@@ -77,6 +77,7 @@ namespace Pachari.UI
         /// <summary>Redraws the open board now and then, so the countdown and progress stay true.</summary>
         private void TickContentUi(float deltaSeconds)
         {
+            TickQuestGoods(deltaSeconds);
             boardTabsTimer += deltaSeconds;
             if (boardTabsTimer < 20f) return;
             boardTabsTimer = 0f;
@@ -124,7 +125,7 @@ namespace Pachari.UI
             return true;
         }
 
-        private const string QuestIntro = "Do what your quest asks, then come back for the reward. The next one begins by itself.";
+        private const string QuestIntro = "Do what your quests ask, then come back for the rewards. The next ones begin by themselves.";
         private Label questIntro;
 
         /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>
@@ -186,7 +187,9 @@ namespace Pachari.UI
                 contentToastStack.pickingMode = PickingMode.Ignore;
             }
             PlaceContentToasts();
+            DropNotesOf(title, text); // never the same thing twice at once: the newer one stays
             var toast = Div("content-toast");
+            toast.userData = (title, text);
             if (picture != null)
             {
                 var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -203,6 +206,13 @@ namespace Pachari.UI
             toast.schedule.Execute(() => toast.AddToClassList("content-toast--shown")).StartingIn(30);
             toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(9000);
             return toast;
+        }
+
+        private void DropNotesOf(string title, string text)
+        {
+            for (int i = (contentToastStack?.childCount ?? 0) - 1; i >= 0; i--)
+                if ((title, text).Equals(contentToastStack[i].userData)) contentToastStack.RemoveAt(i);
+            heldNews.RemoveAll(card => (title, text).Equals(card.userData));
         }
 
         private void OpenBoardTab(BoardTab tab)

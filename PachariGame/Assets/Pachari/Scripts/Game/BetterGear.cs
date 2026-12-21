@@ -16,6 +16,8 @@ namespace Pachari.Game
         public ItemDefinition New { get; internal set; }
         /// <summary>What the old piece gives and the new one has nothing of, in words.</summary>
         public IReadOnlyList<string> Lost { get; internal set; }
+        /// <summary>The set of work clothes that this piece adds to, once everything is on: "Anvil Guild set: 6 of 6 worn". Null when there is none.</summary>
+        public string Set { get; internal set; }
     }
 
     /// <summary>
@@ -46,7 +48,10 @@ namespace Pachari.Game
                 var lost = LostPerks(before[i], after[i], skill.Id);
                 if (SkillSets.Of(before[i]) is { } set && before.Count(p => p?.GearSetId == set.Id) is var had && had >= SkillSet.FirstStep && after.Count(p => p?.GearSetId == set.Id) < had)
                     lost.Add($"a piece of your {set.Name} set");
-                swaps.Add(new GearSwap { Skill = skill, Slot = SkillGear.Slots[i], Old = before[i], New = after[i], Lost = lost });
+                string grows = null;
+                if (SkillSets.Of(after[i]) is { } next && after.Count(p => p?.GearSetId == next.Id) is var have && have >= SkillSet.FirstStep && have > before.Count(p => p?.GearSetId == next.Id))
+                    grows = $"{next.Name} set: {next.Progress(have)}";
+                swaps.Add(new GearSwap { Skill = skill, Slot = SkillGear.Slots[i], Old = before[i], New = after[i], Lost = lost, Set = grows });
             }
             return swaps;
         }

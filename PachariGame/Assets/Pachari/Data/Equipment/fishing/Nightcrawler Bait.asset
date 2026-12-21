@@ -29,7 +29,7 @@ MonoBehaviour:
   baitJunkPercent: 0
   baitBigFishPercent: 75
   baitRarePercent: 0
-  baitBitePercent: 0
+  baitBitePercent: 28
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

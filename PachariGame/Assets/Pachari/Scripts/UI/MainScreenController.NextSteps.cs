@@ -83,7 +83,8 @@ namespace Pachari.UI
             currentSession.Combat.Died -= ShowFallAdvice;
         }
 
-        private void OnQuestBegan(QuestDefinition quest) => ShowNotice($"New quest: {quest.Title}. Look on the Quest Board.");
+        private void OnQuestBegan(IReadOnlyList<QuestDefinition> quests) =>
+            ShowNotice(quests.Count == 1 ? $"New quest: {quests[0].Title}. Look on the Quest Board." : $"{quests.Count} new quests. Look on the Quest Board.");
 
         // ---- Fighting gear ----
 

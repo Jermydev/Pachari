@@ -140,6 +140,8 @@ namespace Pachari.Save
         public int closedAfterFloors;
         // The act whose ending has not been shown yet; 0 for none, also in older saves.
         public int actNews;
+        /// <summary>Quests before this stop hold nothing up (see QuestJournal.StoryFrom); -1 in a save from before it was kept.</summary>
+        public int storyFrom = -1;
         // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
         public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
@@ -249,7 +251,7 @@ namespace Pachari.Save
     [Serializable] public struct EquipmentEntry { public string skillId; public Pachari.Items.EquipmentSlot slot; public string itemId; }
     [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
-    [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; }
+    [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; /* how much the need asked for then, so a gift counts in full when the town asks for other goods later; 0 in older saves */ public long of; }
     [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; /* when that was asked for; 0 in older saves */ public long nextAskedUtcTicks; }
     /// <summary>What the runs of one dungeon brought since the player went in.</summary>
     [Serializable] public class RunHaul
@@ -281,6 +283,15 @@ namespace Pachari.Save
         public bool claimed;
 
         public string rewardStyle;
-        public QuestProgressEntry Copy() => new() { rewardStyle = rewardStyle, id = id, progress = progress, accepted = accepted, claimed = claimed };
+        /// <summary>For a quest with parts: how far each of them is.</summary>
+        public System.Collections.Generic.List<QuestPartEntry> parts = new();
+        public QuestProgressEntry Copy() => new() { rewardStyle = rewardStyle, id = id, progress = progress, accepted = accepted, claimed = claimed, parts = parts.ConvertAll(p => p.Copy()) };
+    }
+
+    [Serializable] public class QuestPartEntry
+    {
+        public string key;
+        public int count;
+        public QuestPartEntry Copy() => new() { key = key, count = count };
     }
 }

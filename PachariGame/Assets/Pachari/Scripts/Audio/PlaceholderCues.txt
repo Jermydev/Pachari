@@ -12,6 +12,10 @@ closing, switch on and off, equip, unequip, eat, buy, donate, claim, lock an ite
 Planting uses the recorded herb rustle, an ordinary button a soft knock on wood (cue_wood_1 to _3, made by calculation), and level up its own clip,
 all already in Resources/Sfx.
 
+Two raid bosses have sounds of their own, cue_<boss>_arrive, _move and _fall, in two versions (a and b) that play by
+chance, made by Art/Sfx/build_boss_sounds.py. Every fall ends with the same jingle. The
+other bosses use the common boss move sound (cue_bossmove).
+
 They use the "UI sounds" volume and mute in Settings, never play faster than about 8 a second, and share
 the four sound voices, so only a few can be heard together.
 

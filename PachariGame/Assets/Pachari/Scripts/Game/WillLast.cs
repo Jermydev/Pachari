@@ -27,6 +27,7 @@ namespace Pachari.Game
             // The action running now has already done part of its first round.
             if (runner.Current == action) seconds = Math.Max(0, seconds - runner.Elapsed);
             ingredientName = name.ToLowerInvariant();
+            if (ingredientName.StartsWith("any ")) ingredientName = ingredientName.Substring(4); // "Enough fine fish"
             return TimeSpan.FromSeconds(seconds);
         }
 

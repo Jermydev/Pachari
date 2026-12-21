@@ -162,7 +162,7 @@ namespace Pachari.UI
                 if (i >= needs.Count) continue;
                 var need = needs[i];
                 long given = state.Given(building.Id, i), left = Math.Max(0, need.Count - given);
-                long have = need.IsGold ? rebuildSession.Gold : rebuildSession.Inventory.Count(need.ItemId);
+                long have = need.IsGold ? rebuildSession.Gold : rebuildSession.CountToGive(need.ItemId);
                 long canGive = Math.Min(left, have);
                 row.Name.text = need.IsGold ? "Gold" : database?.FindItem(need.ItemId)?.DisplayName ?? need.ItemId;
                 var (sourceLine, sourceTip) = need.IsGold ? ("", "") : NeedSource(need.ItemId);
@@ -175,7 +175,9 @@ namespace Pachari.UI
                 row.Name.userData = need.IsGold ? null : database.FindItem(need.ItemId);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
-                Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : "You have none to give yet.");
+                bool kept = left > 0 && have == 0 && !need.IsGold && rebuildSession.Inventory.Count(need.ItemId) > 0;
+                if (kept) row.Give.text = "In a gear set";
+                Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : kept ? "Your last one belongs to a saved gear set, so it stays." : "You have none to give yet.");
                 string buildingId = building.Id;
                 int need_ = i;
                 row.Give.userData = (buildingId, need_);

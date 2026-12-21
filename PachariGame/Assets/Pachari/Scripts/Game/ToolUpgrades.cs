@@ -79,8 +79,8 @@ namespace Pachari.Game
         private static long PriceOf(string skillId, int rank) =>
             Math.Min(Gold[rank], SkillUpgradeCatalog.Round(MostHours[rank] * SkillUpgradeCatalog.EarningsPerHour(skillId, Levels[rank])));
 
-        // What each rank takes besides gold: one or two kinds of loot, spread over the monster and gem
-        // loot that has no other use. Early ranks use early monsters, later ranks the late ones.
+        // What each rank takes besides gold and a crafted good (see Crafted): one or two kinds of loot, spread over the monster and gem
+        // loot that has no other use (the last rank of fishing takes the rare koi). Early ranks use early monsters, later ranks the late ones.
         // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small: a sigil is about ten chests.
         private static readonly Dictionary<string, (string, int)[][]> Costs = new()
         {
@@ -89,7 +89,7 @@ namespace Pachari.Game
             ["woodcutting"] = Rows(("goblin_token", 25, "marsh_wolf_pelt", 10), ("hobgoblin_crest", 20, "dungeon_coins", 20),
                               ("stormglass_shard", 25, "hobgoblin_sigil", 1), ("void_essence", 30, "stormglass_shard", 30)),
             ["fishing"] = Rows(("uncut_jade", 25, "slime_core", 15), ("uncut_amethyst", 15, "stormglass_shard", 12),
-                              ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "uncut_topaz", 30)),
+                              ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "comet_koi", 5)),
             ["herbalism"] = Rows(("slime_core", 30, "goblin_token", 15), ("marsh_wolf_pelt", 30, "uncut_amethyst", 12),
                               ("stormglass_shard", 30, "void_essence", 10), ("void_essence", 45, "uncut_amethyst", 40)),
             ["hunting"] = Rows(("bandit_token", 25, "marsh_wolf_pelt", 15), ("cave_troll_hide", 25, "hobgoblin_crest", 15),
@@ -110,6 +110,29 @@ namespace Pachari.Game
                               ("stormglass_shard", 30, "dungeon_coins", 50), ("void_essence", 30, "stormglass_shard", 40)),
         };
 
+        // The two late ranks also take something crafted, of the level of the rank: mostly what a crafter makes in the skill itself, and
+        // for a gathering skill what somebody working outside needs. So the late crafts are asked for by more than fights.
+        private static readonly Dictionary<string, (string, int)[]> Crafted = new()
+        {
+            ["mining"] = Late("wayfarers_stew", 30, "starmetal_bar", 150),
+            ["woodcutting"] = Late("moose_leather_boots", 60, "ironwood_staff", 50),
+            ["fishing"] = Late("spidersilk_string", 100, "starsilk_string", 120),
+            ["herbalism"] = Late("spidersilk_cloth_shoes", 40, "voidweave_cloth", 150),
+            ["hunting"] = Late("cedar_bow", 30, "elderwood_arrows", 1200),
+            ["farming"] = Late("cedar_staff", 40, "wyvern_supper", 60),
+            ["smithing"] = Late("emerald_necklace", 40, "aetherite_bar", 200),
+            ["woodworking"] = Late("cedar_spear", 50, "elderwood_staff", 60),
+            ["alchemy"] = Late("grand_health_potion", 300, "divine_health_potion", 250),
+            ["leatherworking"] = Late("moose_leather_boots", 60, "phoenix_leather_boots", 100),
+            ["weaving"] = Late("stormcaller_codex", 40, "starsilk_cloth_shoes", 60),
+            ["cooking"] = Late("wayfarers_stew", 60, "phoenix_supper", 80),
+        };
+        private const int FirstLateRank = 2;
+        private static (string, int)[] Late(string third, int count3, string fourth, int count4) => new[] { (third, count3), (fourth, count4) };
+
+        private static IEnumerable<(string, int)> CostOf(string skillId, (string, int)[][] rows, int rank) =>
+            rank < FirstLateRank ? rows[rank] : rows[rank].Append(Crafted[skillId][rank - FirstLateRank]);
+
         private static (string, int)[][] Rows(params (string a, int na, string b, int nb)[] ranks) =>
             ranks.Select(r => new[] { (r.a, r.na), (r.b, r.nb) }).ToArray();
 
@@ -128,7 +151,7 @@ namespace Pachari.Game
             if (skill == null || skill.Group == SkillGroup.Combat || !Costs.TryGetValue(skill.Id, out var rows)) yield break;
             for (int i = 0; i < Ranks; i++)
                 yield return new ToolUpgrade($"tools.{skill.Id}.{i + 1}", skill.Id, skill.DisplayName, i + 1, ToolUpgrade.NameOf(skill.DisplayName, i + 1),
-                    Levels[i], PriceOf(skill.Id, i), rows[i].Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList(),
+                    Levels[i], PriceOf(skill.Id, i), CostOf(skill.Id, rows, i).Select(c => new ToolUpgradeCost(c.Item1, c.Item2)).ToList(),
                     (UpgradeKind.Xp, XpPerRank), (UpgradeKind.Speed, SpeedPerRank), (UpgradeKind.Yield, YieldPerRank));
         }
 
@@ -234,7 +257,7 @@ namespace Pachari.Game
         /// Everything stopping a purchase, in plain words ("Needs Mining level 30", "12 more Quartz"): empty when it can be bought.
         /// The level is the skill's, or the total level for an upgrade that helps everything.
         /// </summary>
-        public List<string> WhatIsMissing(ToolUpgrade upgrade, int level, long gold, Inventory bank, SkillDatabase database)
+        public List<string> WhatIsMissing(ToolUpgrade upgrade, int level, long gold, Inventory bank, SkillDatabase database, Func<string, long> countToGive = null)
         {
             var missing = new List<string>();
             if (upgrade == null) { missing.Add("Unknown upgrade"); return missing; }
@@ -247,7 +270,7 @@ namespace Pachari.Game
                 string name = database?.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId;
                 // A locked stack is never used up, so it does not count (and the player is told why).
                 if (bank != null && bank.IsLocked(cost.ItemId) && bank.Count(cost.ItemId) > 0) { missing.Add($"{name} is locked"); continue; }
-                long short_ = cost.Count - (bank?.Count(cost.ItemId) ?? 0);
+                long short_ = cost.Count - (countToGive != null ? countToGive(cost.ItemId) : bank?.Count(cost.ItemId) ?? 0);
                 if (short_ > 0) missing.Add($"{short_:N0} more {name}");
             }
             return missing;

@@ -100,6 +100,17 @@ namespace Pachari.Game
             return work != null && work.Item == item && work.Skill.Group == SkillGroup.Gathering && !work.CatchesFromTool ? work : null;
         }
 
+        /// <summary>"Used in: Herbed Fillet Parcel": what is made with an item, the first of it by level; empty when nothing is.</summary>
+        public static string UsedInLine(SkillDatabase database, ItemDefinition item)
+        {
+            const int named = 2;
+            if (database == null || item == null) return "";
+            var made = database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).SelectMany(s => s.Actions)
+                .Where(a => a?.Item != null && a.Item != item && a.Category != "Relics" && a.Ingredients.Any(i => i.Accepts(item)))
+                .OrderBy(a => a.RequiredLevel).Select(a => a.Item.DisplayName).Distinct().ToList();
+            return made.Count == 0 ? "" : "Used in: " + string.Join(", ", made.Take(named)) + (made.Count > named ? $" and {made.Count - named} more" : "");
+        }
+
         public static List<ItemRoute> Uses(GameSession session, SkillDatabase database, ItemDefinition item)
         {
             var routes = new List<ItemRoute>();
@@ -122,11 +133,21 @@ namespace Pachari.Game
                 foreach (var crop in skill.Crops.Where(c => c != null && c.SeedItem == item))
                     routes.Add(new ItemRoute { Text = $"Plant it for {crop.DisplayName}", Note = $"{skill.DisplayName} level {crop.RequiredLevel}", Icon = skill.Icon, Open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel, Link = Skill(skill) });
             }
+            foreach (var quest in session.Quests.Definitions)
+                if (quest.Parts.FirstOrDefault(p => p.Kind == QuestPartKind.Bring && p.TargetId == item.Id) is { } part && session.Quests.LeftOf(quest, part) is > 0 and var left)
+                    routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = $"needs {left:N0}", Order = 100 + quest.Stop / 10.0, Open = session.Quests.IsUnlocked(quest),
+                        Link = new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });
             foreach (var building in TownCatalog.Buildings)
             {
-                var need = session.Town.NextNeeds(building.Id).FirstOrDefault(n => n.ItemId == item.Id);
-                if (need.ItemId != null)
-                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {session.Town.GetLevel(building.Id) + 1} needs {need.Count:N0}", Order = 110, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
+                // The first level still to come that asks for it: the next one is open, a later one is something to save for.
+                int next = session.Town.GetLevel(building.Id) + 1;
+                for (int level = next; level <= TownCatalog.MaxLevel; level++)
+                {
+                    var need = TownNeeds.For(building.Id, level).FirstOrDefault(n => n.ItemId == item.Id);
+                    if (need.ItemId == null) continue;
+                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {level} needs {need.Count:N0}", Order = 110 + level, Open = level == next, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
+                    break;
+                }
             }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => !session.Tools.Owns(u.Id) && u.Materials.Any(m => m.ItemId == item.Id)))
                 routes.Add(new ItemRoute { Text = $"Upgrade: {upgrade.DisplayName}", Note = $"needs {upgrade.Materials.First(m => m.ItemId == item.Id).Count:N0}", Order = 120 + upgrade.RequiredLevel, Open = session.UpgradeLevel(upgrade) >= upgrade.RequiredLevel,

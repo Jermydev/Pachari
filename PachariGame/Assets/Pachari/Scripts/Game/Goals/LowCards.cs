@@ -55,8 +55,7 @@ namespace Pachari.Game
             foreach (var request in session.Requests.Own) wanted.Add(request.item);
             foreach (var goal in session.Pins.Goals) if (goal.Kind == GoalKind.Item) wanted.Add(goal.Id);
             foreach (var quest in session.Quests.Definitions)
-                if (quest.Objective == QuestObjectiveKind.ItemProduced && session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal)
-                    wanted.Add(quest.TargetItemId);
+                foreach (var part in quest.Parts) if (session.Quests.Wants(part.TargetId)) wanted.Add(part.TargetId);
             return wanted;
         }
 

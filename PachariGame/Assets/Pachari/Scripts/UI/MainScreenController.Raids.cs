@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Pachari.Audio;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -81,6 +82,7 @@ namespace Pachari.UI
         private void OnRaidFightStarted()
         {
             ShowParty();
+            if (boundRaids?.Fighter is { } fighter) SoundEffects.PlayBoss(fighter.Boss.Id, BossSound.Arrive);
             if (!string.IsNullOrEmpty(currentSession?.ActiveSkillId)) ShowNotice("Your other work waits until the fight is over", listed: false);
         }
 
@@ -95,6 +97,7 @@ namespace Pachari.UI
 
         private void OnRaidFightEnded(RaidResult result)
         {
+            if (result.Won && !result.Left) SoundEffects.PlayBoss(result.Boss.Id, BossSound.Fall);
             string message = result.Boss.IsDungeon ? result.Won ? $"{result.Boss.Name} is cleared!" : $"Your group is out of {result.Boss.Name}"
                 : result.Won ? $"{result.Boss.Name} is beaten!" : $"The fight with {result.Boss.Name} is over";
             notifications.AddEvent(message, DateTime.Now);

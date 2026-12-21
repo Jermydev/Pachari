@@ -20,7 +20,7 @@ namespace Pachari.Game
     }
 
     /// <summary>Finds the best place for a material: one that is open to the player before one that is not yet.</summary>
-    public static class ItemPlaces
+    public static partial class ItemPlaces
     {
         public static ItemPlace Find(GameSession session, SkillDatabase database, string itemId)
         {
@@ -50,11 +50,8 @@ namespace Pachari.Game
             foreach (var skill in database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat))
             {
                 ItemPlace On(bool open, string text) => new() { Open = open, Text = text, Link = new SearchEntry { Group = SearchGroup.Skills, Id = skill.Id, Extra = skill.Id, Name = skill.DisplayName } };
-                foreach (var water in skill.Actions.Where(a => a != null && a.RodTables.Any(t => t.catches.Any(c => c.item == item))))
-                {
-                    bool open = water.IsUnlocked(session.Skills);
-                    Consider(On(open, open ? $"{water.DisplayName} in {skill.DisplayName}" : $"{skill.DisplayName}, level {water.RequiredLevel}"), 5000 - water.RequiredLevel);
-                }
+                foreach (var water in skill.Actions.Where(a => a != null && a.CatchesFromTool))
+                    ConsiderWater(session, database, water, i => i == item, Consider);
                 foreach (var crop in skill.Crops.Where(c => c != null && c.ProduceItem == item))
                 {
                     bool open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel;
@@ -131,7 +128,7 @@ namespace Pachari.Game
         public const int Most = 3;
 
         public static bool CanBuy(GameSession session, ToolUpgrade upgrade) => Waits(session, upgrade) &&
-            upgrade.Materials.All(c => !session.IsLocked(c.ItemId) && session.Inventory.Count(c.ItemId) >= c.Count);
+            upgrade.Materials.All(c => !session.IsLocked(c.ItemId) && session.CountToGive(c.ItemId) >= c.Count);
 
         // Everything but the materials is there.
         private static bool Waits(GameSession session, ToolUpgrade upgrade) =>
@@ -165,10 +162,10 @@ namespace Pachari.Game
         {
             foreach (var upgrade in open.Where(u => !CanBuy(session, u)).OrderBy(u => u.GoldCost).ThenByDescending(u => session.UpgradeLevel(u)))
             {
-                var missing = upgrade.Materials.Where(c => session.Inventory.Count(c.ItemId) < c.Count).ToList();
+                var missing = upgrade.Materials.Where(c => session.CountToGive(c.ItemId) < c.Count).ToList();
                 var places = missing.Select(c => ItemPlaces.Find(session, database, c.ItemId)).ToList();
                 if (missing.Count == 0 || places.Any(p => p == null || !p.Open)) continue;
-                string needs = string.Join(" and ", missing.Select((c, i) => $"{c.Count - session.Inventory.Count(c.ItemId):N0} more {database.FindItem(c.ItemId)?.DisplayName} ({places[i].Beside(database.FindItem(c.ItemId))})"));
+                string needs = string.Join(" and ", missing.Select((c, i) => $"{c.Count - session.CountToGive(c.ItemId):N0} more {database.FindItem(c.ItemId)?.DisplayName} ({places[i].Beside(database.FindItem(c.ItemId))})"));
                 return new GoldUse { Title = upgrade.DisplayName, Detail = $"{upgrade.EffectSummary}. {upgrade.GoldCost:N0} gold and {needs}.", Button = "Go there", Link = places[0].Link };
             }
             return null;
@@ -184,7 +181,7 @@ namespace Pachari.Game
                 if (needs.Count == 0 || session.Gold < session.Town.Remaining(building.Id, 0)) continue;
                 double share = 0;
                 for (int i = 1; i < needs.Count; i++)
-                    share += System.Math.Min(1.0, (session.Town.Given(building.Id, i) + session.Inventory.Count(needs[i].ItemId)) / (double)needs[i].Count);
+                    share += System.Math.Min(1.0, (session.Town.Given(building.Id, i) + session.CountToGive(needs[i].ItemId)) / (double)needs[i].Count);
                 share = share / System.Math.Max(1, needs.Count - 1) - session.Town.GetLevel(building.Id) * .01; // the lower level first
                 if (share > most) (best, most) = (building, share);
             }
