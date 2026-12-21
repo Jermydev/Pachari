@@ -102,6 +102,8 @@ namespace Pachari.Game
                 trials[(dungeon, style, potion.Id)] = trial = new Trial
                     { gear = gear, styleLevel = level, defenceLevel = defence, before = trial is { isOver: true } ? trial.holds : trial?.before };
             if (trial.isOver) return trial;
+            // With a potion that makes up for the hardest blows there no luck can be bad enough.
+            if (trial.runs == 0 && dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
