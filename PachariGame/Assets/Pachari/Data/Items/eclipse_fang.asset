@@ -15,7 +15,7 @@ MonoBehaviour:
   id: eclipse_fang
   displayName: Eclipse Fang
   rarity: 
-  description: 
+  description: Her first teacher gave her a book. She had to find a blade by herself.
   baseValue: 7800
   icon: {fileID: 2800000, guid: 8841224e60974010ae9de30f64773c44, type: 3}
   equipmentSkillId: melee

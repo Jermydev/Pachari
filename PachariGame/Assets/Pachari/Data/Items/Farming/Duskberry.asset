@@ -15,7 +15,7 @@ MonoBehaviour:
   id: duskberry
   displayName: Duskberry
   rarity: 
-  description: 
+  description: It ripened in Veyra's dark. It is sweeter than it has a right to be.
   baseValue: 30
   icon: {fileID: 2800000, guid: fc719103e04e47c19459add56875e8ac, type: 3}
   equipmentSkillId: 

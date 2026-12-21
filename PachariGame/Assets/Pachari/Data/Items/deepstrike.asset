@@ -15,7 +15,7 @@ MonoBehaviour:
   id: deepstrike
   displayName: Deepstrike
   rarity: 
-  description: 
+  description: He never drew it. He asked people to go home, and mostly they did.
   baseValue: 1200
   icon: {fileID: 2800000, guid: 7c822e523d46411c891041f14b24839b, type: 3}
   equipmentSkillId: melee

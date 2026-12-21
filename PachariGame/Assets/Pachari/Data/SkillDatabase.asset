@@ -1210,7 +1210,7 @@ MonoBehaviour:
   - id: blight_acres
     displayName: Blight Acres
     requiredLevel: 3
-    description: A flock twisted by violet spores. Hunt for meat, leather and fletching feathers.
+    description: 'Once the summer fields: sixty harvests and never a winter to rest. Now even the hens are angry. Hunt here for meat, leather and feathers.'
     enemies:
     - id: bristlecomb
       displayName: Bristlecomb the Giant
@@ -2366,7 +2366,7 @@ MonoBehaviour:
   - id: starfall_summit
     displayName: Starfall Summit
     requiredLevel: 90
-    description: Climb above the clouds to face the Starfall Tyrant and the level 99 Ancient Dragon.
+    description: Here the star stood. The Starfall Tyrant guards the place for nobody, and the level 99 Ancient Dragon came for the view.
     enemies:
     - id: dawn_griffin
       displayName: Dawn Griffin

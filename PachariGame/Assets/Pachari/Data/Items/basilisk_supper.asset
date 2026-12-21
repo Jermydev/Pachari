@@ -15,7 +15,7 @@ MonoBehaviour:
   id: basilisk_supper
   displayName: Basilisk Stew
   rarity: 
-  description: 
+  description: Pell offered it to something with many heads. It asked for seconds.
   baseValue: 162
   icon: {fileID: 2800000, guid: 4f81a8d19bb84ab181318353af376a2e, type: 3}
   equipmentSkillId: 

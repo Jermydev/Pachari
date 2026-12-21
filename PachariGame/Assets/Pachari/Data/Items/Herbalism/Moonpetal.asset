@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: moonpetal
   displayName: Moonpetal
+  description: It opens for anyone who is on the way home.
   baseValue: 20
   icon: {fileID: 2800000, guid: 0d88e309d1d4bc84c9b0ba969b20b48b, type: 3}

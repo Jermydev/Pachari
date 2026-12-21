@@ -20,7 +20,7 @@ namespace Pachari.Online
     {
         private const int Mates = 3;
         private const float ThinkSeconds = .5f;
-        private static readonly string[] Names = { "Robin", "Ash", "Juniper", "Wren", "Rowan", "Sage", "Fern", "Hazel", "Flint", "Briar", "Linden", "Marlow" };
+        internal static readonly string[] Names = { "Robin", "Clover", "Juniper", "Teasel", "Rowan", "Sage", "Fern", "Hazel", "Flint", "Briar", "Linden", "Marlow" };
 
         private static readonly List<Lobby> lobbies = new();
         private static readonly List<Mate> mates = new();

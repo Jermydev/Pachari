@@ -108,20 +108,21 @@ namespace Pachari.UI
                 page.Add(portrait);
                 Text(item.DisplayName, true);
                 Text((string.IsNullOrEmpty(item.Rarity) ? "" : item.Rarity + "  ·  ") + $"Sells for {item.BaseValue:N0} gold  ·  {currentSession.Inventory.Count(item.Id):N0} in bank");
-                Text(item.Description);
+                Text(StoryText(item));
                 var stats = ItemCatalog.Stats(item);
                 if (stats != "None") Text(stats);
                 if (item.IsEquipment) Text($"{database.Get(item.EquipmentSkillId)?.DisplayName ?? "Any skill"}  ·  {PickerSlotName(item.EquipmentSlot)}  ·  {(item.RequiredSkillLevel > 1 ? $"needs level {item.RequiredSkillLevel}" : "no level needed")}");
                 var offer = ShopCatalog.FindOffer(item.Id, database);
                 if (offer != null) Text($"In the Shop: {offer.UnitsPerPurchase} for {offer.GoldCost:N0} gold");
                 var links = new HashSet<ItemDefinition>();
-                if (string.IsNullOrWhiteSpace(item.Description))
+                var uses = database.Skills.SelectMany(sk => sk.Actions)
+                    .Where(a => a.Ingredients.Any(i => i.Accepts(item)))
+                    .Select(a => a.Skill.DisplayName).Distinct().ToArray();
+                // What a material is for is said beside its own words, too: those only tell a story.
+                if (uses.Length > 0) Text($"{item.DisplayName} is a material used in {string.Join(", ", uses)}.");
+                else if (string.IsNullOrWhiteSpace(item.Description))
                 {
-                    var uses = database.Skills.SelectMany(sk => sk.Actions)
-                        .Where(a => a.Ingredients.Any(i => i.Accepts(item)))
-                        .Select(a => a.Skill.DisplayName).Distinct().ToArray();
-                    if (uses.Length > 0) Text($"{item.DisplayName} is a material used in {string.Join(", ", uses)}.");
-                    else if (item.IsChest) Text($"Open it in your bank: there {(item.ChestRolls == 1 ? "is 1 find" : $"are {item.ChestRolls} finds")} inside.");
+                    if (item.IsChest) Text($"Open it in your bank: there {(item.ChestRolls == 1 ? "is 1 find" : $"are {item.ChestRolls} finds")} inside.");
                     else if (item.IsBait) Text(item.BaitEffectText);
                     else if (item.IsFishingRod) Text($"Tier {item.ToolTier} fishing rod. Base bite time {item.BiteSeconds:0.##} seconds.");
                     else if (!item.IsEquipment && stats == "None") Text("No recipe needs this item.");

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: drowned_bell
   displayName: Drowned Bell
   rarity: 
-  description: Ring it under water and something always comes to look.
+  description: Ring it under water and something always comes to look. The name inside is Maris.
   baseValue: 6000
   icon: {fileID: 2800000, guid: 036fb2ed0cf04d1e8d901c2150ca8a53, type: 3}
   equipmentSkillId: fishing

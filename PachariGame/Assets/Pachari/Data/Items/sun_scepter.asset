@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sun_scepter
   displayName: Scepter of the Buried Sun
   rarity: 
-  description: 
+  description: She never got to use it. She would have been careful.
   baseValue: 12000
   icon: {fileID: 2800000, guid: f3928ac64ad3413eccefa6e98e184ebd, type: 3}
   equipmentSkillId: magic

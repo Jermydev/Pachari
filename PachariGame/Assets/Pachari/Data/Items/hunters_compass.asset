@@ -15,7 +15,7 @@ MonoBehaviour:
   id: hunters_compass
   displayName: Hunter's Compass
   rarity: 
-  description: 
+  description: It points to whatever the light has spoiled. Garrick does not like looking at it.
   baseValue: 2000
   icon: {fileID: 2800000, guid: eaa37a6ef61aa65dadba56ab1673b191, type: 3}
   equipmentSkillId: combat

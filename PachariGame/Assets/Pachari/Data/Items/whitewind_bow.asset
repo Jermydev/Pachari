@@ -15,7 +15,7 @@ MonoBehaviour:
   id: whitewind_bow
   displayName: Whitewind Bow
   rarity: 
-  description: 
+  description: It belonged to the scout who was sent to ask his brother for help.
   baseValue: 6400
   icon: {fileID: 2800000, guid: c65f016f715490793a28e0c70bee73fe, type: 3}
   equipmentSkillId: ranged

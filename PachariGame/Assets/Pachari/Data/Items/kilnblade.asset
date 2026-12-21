@@ -15,7 +15,7 @@ MonoBehaviour:
   id: kilnblade
   displayName: Kilnheart Blade
   rarity: 
-  description: 
+  description: Karn made it for a friend and never gave it to him.
   baseValue: 180
   icon: {fileID: 2800000, guid: 83122651b1234b3681d49bb6ff22097a, type: 3}
   equipmentSkillId: melee

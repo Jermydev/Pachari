@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: quartz
   displayName: Quartz
+  description: Hold it in the dark. It remembers a brighter time.
   baseValue: 9
   icon: {fileID: 2800000, guid: c52f3915aabfe44449a31f7e89da39d9, type: 3}
   equipmentSkillId: 

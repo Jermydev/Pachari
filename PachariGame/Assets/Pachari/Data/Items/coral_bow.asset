@@ -15,7 +15,7 @@ MonoBehaviour:
   id: coral_bow
   displayName: Tidecall
   rarity: 
-  description: 
+  description: At high tide the string hums the first notes of an evening bell.
   baseValue: 3800
   icon: {fileID: 2800000, guid: 535e69b8b79b4f7c8c1bf009697899ae, type: 3}
   equipmentSkillId: ranged

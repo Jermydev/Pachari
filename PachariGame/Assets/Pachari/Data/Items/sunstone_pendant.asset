@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sunstone_pendant
   displayName: Sunstone Pendant
   rarity: 
-  description: 
+  description: It was made for a morning that did not come. This one will do.
   baseValue: 4400
   icon: {fileID: 2800000, guid: 9d1c63e0958a4b62a8d9d594668e67d3, type: 3}
   equipmentSkillId: combat

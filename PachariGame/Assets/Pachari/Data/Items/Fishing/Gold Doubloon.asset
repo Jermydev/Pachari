@@ -15,7 +15,7 @@ MonoBehaviour:
   id: gold_doubloon
   displayName: Gold Doubloon
   rarity: Valuable
-  description: A heavy gold coin from a sunken ship.
+  description: Paid by a ferryman who wanted to leave quickly.
   baseValue: 300
   icon: {fileID: 2800000, guid: 0f8a746aa7f184747984b970caaa0419, type: 3}
   equipmentSkillId: 

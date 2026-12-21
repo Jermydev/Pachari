@@ -15,7 +15,7 @@ MonoBehaviour:
   id: book_of_thorns
   displayName: Book of Thorns
   rarity: 
-  description: Hold it with care. It holds you back.
+  description: A hunter's notes about a stag. Toward the end he only wrote down the weather.
   baseValue: 244
   icon: {fileID: 2800000, guid: 6ebfee3ec9432024fb3a6fc1fdfdaaa6, type: 3}
   equipmentSkillId: magic

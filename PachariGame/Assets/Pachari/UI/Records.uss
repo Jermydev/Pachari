@@ -95,6 +95,7 @@
 .records-body { flex-grow: 1; min-width: 0; margin-right: 8px; }
 .records-name { color: rgb(238, 237, 229); font-size: 16px; white-space: normal; }
 .records-note, .records-empty { color: rgb(206, 194, 176); font-size: 14px; }
+.records-told { margin: 8px 12px 14px 12px; color: rgb(226, 208, 170); font-size: 16px; white-space: normal; -unity-font-style: italic; }
 .records-empty { margin: 12px; -unity-text-align: middle-center; }
 .records-muted { border-left-color: rgb(92, 70, 53); }
 .records-muted .records-icon { opacity: 0.45; }

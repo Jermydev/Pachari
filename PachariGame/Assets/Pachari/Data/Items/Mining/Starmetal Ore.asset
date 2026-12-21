@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starmetal_ore
   displayName: Starmetal Ore
+  description: It is still warm on one side. Nobody knows which side was up.
   baseValue: 60
   icon: {fileID: 2800000, guid: 68e5bdac1a6b2774daed08f15c96b6fb, type: 3}

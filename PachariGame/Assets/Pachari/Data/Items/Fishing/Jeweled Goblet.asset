@@ -15,7 +15,7 @@ MonoBehaviour:
   id: jeweled_goblet
   displayName: Jeweled Goblet
   rarity: Valuable
-  description: A golden goblet set with small gems, fit for a king's table.
+  description: Gold, with small gems. One of a set of six.
   baseValue: 1500
   icon: {fileID: 2800000, guid: 864835b1f0320a74bbc2c93fb2fd0ea9, type: 3}
   equipmentSkillId: 

@@ -203,7 +203,7 @@ namespace Pachari.UI
             RefreshMerchantCountdown();
             if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
             if (merchantStatus != null) merchantStatus.text = !present ? PeddlerWords.OnTheRoad
-                : peddlerReply ?? "He brings other wares every time, now and then a rare piece, and very seldom a legendary one.";
+                : peddlerReply ?? LaterTexts.Or(LaterTexts.Peddler, "He brings other wares every time, now and then a rare piece, and very seldom a legendary one.", currentSession.Quests);
             if (!present || merchantGoods == null) return;
             // The same rows as long as he has the same wares: the bank changes all the time while one works, and a click or the
             // place of the keyboard and controller would be lost with a new button.

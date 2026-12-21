@@ -13,12 +13,14 @@ namespace Pachari.Game
         public string Name { get; }
         /// <summary>How to earn it, for the list.</summary>
         public string How { get; }
+        /// <summary>What there is to tell about it once it is earned; mostly empty.</summary>
+        public string Told { get; }
         /// <summary>"enemy:", "trophy:", "skill:", "pet:", "journal:" or "item:" and an id.</summary>
         public string Picture { get; }
         internal readonly Func<GameSession, bool> IsEarned;
 
-        internal Trophy(string id, string name, string how, string picture, Func<GameSession, bool> isEarned)
-        { Id = id; Name = name; How = how; Picture = picture; IsEarned = isEarned; }
+        internal Trophy(string id, string name, string how, string picture, Func<GameSession, bool> isEarned, string told = "")
+        { Id = id; Name = name; How = how; Picture = picture; IsEarned = isEarned; Told = told; }
     }
 
     /// <summary>
@@ -80,7 +82,7 @@ namespace Pachari.Game
             var titles = TitleCatalog.For(database);
             void FromTitle(string titleId, string name, string picture)
             {
-                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId)));
+                if (titles.Find(titleId) is { } title) all.Add(new Trophy(titleId, name ?? title.Name, title.How, picture ?? title.Picture, s => s.Titles.IsEarned(titleId), titleId == "tower.20" ? "It is a piece of a small spoon, from a table for six." : ""));
             }
             foreach (var (title, name, picture) in Deeds) FromTitle(title, name, picture);
 

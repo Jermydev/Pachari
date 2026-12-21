@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fishermans_chowder
   displayName: Fisherman's Chowder
   rarity: 
-  description: 
+  description: Enough for six, and one bowl more. Tobin has it from his grandmother, who cooked for a king.
   baseValue: 32
   icon: {fileID: 2800000, guid: fda010998d0263548b69eec1f0f96c58, type: 3}
   equipmentSkillId: 

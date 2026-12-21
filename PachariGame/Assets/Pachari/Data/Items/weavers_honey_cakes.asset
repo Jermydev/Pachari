@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weavers_honey_cakes
   displayName: Weaver's Honey Cakes
   rarity: 
-  description: Sweet, sticky, and kept far away from the silk.
+  description: Sweet, sticky, and kept far away from the silk. Idda pretends that she can still see how many are left.
   baseValue: 54
   icon: {fileID: 2800000, guid: ef71e524a0914bc285be8ea47721effe, type: 3}
   equipmentSkillId: 

@@ -136,7 +136,7 @@ namespace Pachari.UI
             var trophies = currentSession.Trophies;
             int at = trophies.PlaceOf(trophy);
             var tile = new Button(() => { if (trophies.Put(trophyPlace, trophy)) SoundEffects.PlayCue(Cue.Equip); }) { name = "trophy-" + trophy.Id };
-            tile.tooltip = earned ? $"{trophy.How}\nClick to put it on the {Trophies.Places[trophyPlace].ToLowerInvariant()}" : trophy.How;
+            tile.tooltip = earned ? $"{trophy.How}{(trophy.Told.Length > 0 ? "\n" + trophy.Told : "")}\nClick to put it on the {Trophies.Places[trophyPlace].ToLowerInvariant()}" : trophy.How;
             tile.AddToClassList("records-row");
             tile.AddToClassList("sets__piece");
             tile.AddToClassList("trophies__tile");

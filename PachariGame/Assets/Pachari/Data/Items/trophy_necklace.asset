@@ -15,7 +15,7 @@ MonoBehaviour:
   id: trophy_necklace
   displayName: Trophy Necklace
   rarity: 
-  description: 
+  description: One tooth for each beast. The empty place is for a flute, he says, and changes the subject.
   baseValue: 6000
   icon: {fileID: 2800000, guid: 21a6b100d64b7831cce851f627b67e0f, type: 3}
   equipmentSkillId: combat

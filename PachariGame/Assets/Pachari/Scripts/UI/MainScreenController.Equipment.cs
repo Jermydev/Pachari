@@ -301,11 +301,14 @@ namespace Pachari.UI
             equipmentTooltip.schedule.Execute(PositionEquipmentTooltip).StartingIn(0);
         }
 
+        /// <summary>The item's own words, as they read at this point of the story.</summary>
+        private string StoryText(ItemDefinition item) => LaterTexts.Or(item.Id, item.Description, currentSession?.Quests);
+
         // What an item is for: its own description, then a plain line on how it's used.
         private string ItemUseText(ItemDefinition item)
         {
             var lines = new List<string>();
-            if (!string.IsNullOrWhiteSpace(item.Description)) lines.Add(item.Description.Trim());
+            if (!string.IsNullOrWhiteSpace(item.Description)) lines.Add(StoryText(item).Trim());
             string skill = database?.Get(item.EquipmentSkillId)?.DisplayName ?? item.EquipmentSkillId;
             if (item.IsFishingRod)
                 lines.Add("Fishing rod: equip it in Fishing to fish every spot that needs this rod or an older one.");

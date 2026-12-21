@@ -15,7 +15,7 @@ MonoBehaviour:
   id: apprentice_spell_book
   displayName: Apprentice Spell Book
   rarity: 
-  description: Half of the pages are doodles. The other half is magic.
+  description: Half of the pages are doodles. The first word in it is Wren, in big careful letters.
   baseValue: 11
   icon: {fileID: 2800000, guid: 64bbcc896e2f88d49a56a96caca60c83, type: 3}
   equipmentSkillId: magic

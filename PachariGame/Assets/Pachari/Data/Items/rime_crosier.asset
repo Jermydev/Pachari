@@ -15,7 +15,7 @@ MonoBehaviour:
   id: rime_crosier
   displayName: Rime Crosier
   rarity: 
-  description: 
+  description: He leaned on it while he waited for summer.
   baseValue: 6400
   icon: {fileID: 2800000, guid: 60da18f8b9034f594471a26e177a39ea, type: 3}
   equipmentSkillId: magic

@@ -108,7 +108,7 @@ namespace Pachari.UI
 
         private void AddTrophy(Stand stand, Trophy trophy, Texture2D picture)
         {
-            var element = new VisualElement { name = "camp-" + stand.Picture, tooltip = $"{trophy.Name}\n{trophy.How}", userData = stand.Foot.y };
+            var element = new VisualElement { name = "camp-" + stand.Picture, tooltip = $"{trophy.Name}\n{(trophy.Told.Length > 0 ? trophy.Told : trophy.How)}", userData = stand.Foot.y };
             element.style.position = Position.Absolute;
             element.RegisterCallback<ClickEvent>(_ => TrophyClicked?.Invoke());
             element.Add(Drawn(Resources.Load<Texture2D>(Folder + stand.Picture), 0, 0, 100, 100));

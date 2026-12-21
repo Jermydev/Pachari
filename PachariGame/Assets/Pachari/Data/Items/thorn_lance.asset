@@ -15,7 +15,7 @@ MonoBehaviour:
   id: thorn_lance
   displayName: Thornheart Lance
   rarity: 
-  description: 
+  description: It grew where the stag lay down.
   baseValue: 5800
   icon: {fileID: 2800000, guid: c69908a98dd14d608541c06b8db0bd80, type: 3}
   equipmentSkillId: melee

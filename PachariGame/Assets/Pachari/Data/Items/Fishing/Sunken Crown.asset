@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sunken_crown
   displayName: Sunken Crown
   rarity: Valuable
-  description: A crown lost with a royal ship. Worth a fortune to the right buyer.
+  description: The Sea Court had one for every chair. They are all empty now.
   baseValue: 4000
   icon: {fileID: 2800000, guid: 2eeee55d4b7c93648922062c9e48135b, type: 3}
   equipmentSkillId: 

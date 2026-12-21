@@ -152,7 +152,7 @@ namespace Pachari.UI
             : !contracts.IsOpen ? "Come back when you can handle a weapon."
             : contracts.LastMessage.Length > 0 ? contracts.LastMessage
             : contracts.Current != null ? "Every one you beat counts, also while the game is closed."
-            : "Pick one. There is no hurry, and I pay as soon as it is done.";
+            : LaterTexts.Or(LaterTexts.Garrick, "Pick one. There is no hurry, and I pay as soon as it is done.", currentSession.Quests);
 
         private void DrawContractOffers(Contracts contracts)
         {
