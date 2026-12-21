@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The window for the end of an act: the boss that fell, and how the story goes on. After Act 4 it is the end of the whole
+    /// The window for the end of an act: the boss that fell, and how the story goes on. After the last act it is the end of the whole
     /// story, with the Lantern. By the rules of the companion's window: never over another window, a raid or the tower, and it
     /// waits, also until the next start (see QuestJournal.ActNews). Act 1 has the companion's window for it.
     /// </summary>
@@ -45,6 +45,7 @@ namespace Pachari.UI
             card.Add(stage);
             card.Add(Words(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), "pet-gift__text"));
             if (last) card.Add(LanternLine());
+            else if (quests.Definitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber + 1) is { } next) card.Add(Words($"Act {next.ActNumber}, {next.ActTitle}. {next.ActOpening}", "act-ending__next"));
             var close = new Button(CloseActEnding) { text = last ? "Wonderful!" : "On to the next act", name = "act-ending-close" };
             foreach (string style in new[] { "button", "button--primary", "skill-party__button", "pet-gift__button" }) close.AddToClassList(style);
             card.Add(close);
@@ -53,21 +54,21 @@ namespace Pachari.UI
             uiRoot.Add(actEnding);
             actEnding.BringToFront();
             close.Focus(); // Enter and the controller's button close it too
-            if (last && GameSettings.ScreenEffects) fireworks.Begin(EndingColour, quest.ActNumber);
+            if (quest.IsBigEnding && GameSettings.ScreenEffects) fireworks.Begin(EndingColour, quest.ActNumber);
             SoundEffects.PlayCue(Cue.Legendary);
         }
 
-        // The boss of the last quest. Act 2 ends in the Sunken Mine without naming its boss as the goal.
+        // The boss of the last quest. Act 9 ends on a floor of the tower instead.
         private Texture2D PictureOfActEnd(QuestDefinition quest)
         {
-            string boss = quest.TargetEnemyId ?? (quest.ActNumber == 2 ? "geode_warden" : null);
+            string boss = quest.TargetEnemyId;
             return database.Dungeons.SelectMany(d => d.Waves).FirstOrDefault(w => w.Enemy != null && w.Enemy.Id == boss)?.Enemy.Icon ?? JournalPicture("journal");
         }
 
         private VisualElement LanternLine()
         {
             var line = Div("act-ending__gift");
-            var lantern = database.FindItem(Act4Quests.LanternId);
+            var lantern = database.FindItem(LastAct.LanternId);
             line.Add(ContractImage(ItemImage(lantern), "act-ending__lantern"));
             line.Add(Words($"The {lantern.DisplayName} is in your bank. You have finished every quest, and all of Pachari stays open to you.", "act-ending__gift-text"));
             return line;

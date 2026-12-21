@@ -59,16 +59,20 @@ namespace Pachari.Game
         public IReadOnlyList<QuestItemReward> ActItemRewards { get; internal set; } = Array.Empty<QuestItemReward>();
         /// <summary>What the board says when this act's finale is filed; empty uses the standard line.</summary>
         public string ActEnding { get; internal set; }
+        /// <summary>How the act begins, for the board and the window that ends the act before.</summary>
+        public string ActOpening { get; internal set; }
+        /// <summary>The last boss of a part of the story: its end is celebrated.</summary>
+        public bool IsBigEnding { get; internal set; }
     }
 
-    /// <summary>Puts the quests of the story in order: acts, stops and steps.</summary>
+    /// <summary>Puts the quests of the story in order (acts, stops and steps) and gives them their words from StoryTexts.</summary>
     internal sealed class StoryBook
     {
         public readonly List<QuestDefinition> Quests = new();
         private int act, stop, step;
-        private string title;
+        private string title, opening, ending;
 
-        public void Act(int number, string name) { act = number; title = name; step = 0; }
+        public void Act(int number) { act = number; (title, opening, ending) = StoryTexts.Acts[number]; step = 0; }
 
         /// <summary>Quests that are open side by side. The next stop waits for all of them.</summary>
         public void Stop(params QuestDefinition[] quests)
@@ -76,8 +80,11 @@ namespace Pachari.Game
             stop++;
             foreach (var quest in quests)
             {
+                (quest.Title, quest.Description) = StoryTexts.Quests[quest.Id];
                 quest.ActNumber = act;
                 quest.ActTitle = title;
+                quest.ActOpening = opening;
+                if (quest.IsActFinal) quest.ActEnding = $"{title} complete! {ending}";
                 quest.Stop = stop;
                 quest.Step = ++step;
                 Quests.Add(quest);
@@ -90,8 +97,11 @@ namespace Pachari.Game
         /// A quest that is paid by the hours its goods take (without bonuses, the materials too): gold for all of them, and XP for half
         /// of them. The other half was earned with the work.
         /// </summary>
-        public static QuestDefinition Goods(string id, string title, string text, int level, double hours, string xpSkill, QuestItemReward[] rewards, params QuestPart[] parts) =>
-            new() { Id = id, Title = title, Description = text, Parts = parts, ItemRewards = rewards,
+        public static QuestDefinition Goods(string id, int level, double hours, string xpSkill, QuestItemReward[] rewards, params QuestPart[] parts) =>
+            new() { Id = id, Parts = parts, ItemRewards = rewards,
                 GoldReward = QuestPay.Gold(level, hours), XpSkillId = xpSkill, XpReward = QuestPay.Xp(level, hours / 2) };
+
+        /// <summary>A quest that once only counted what was made, up to this number.</summary>
+        public static QuestDefinition WasSmaller(int oldGoal, QuestDefinition quest) { quest.OldGoal = oldGoal; return quest; }
     }
 }

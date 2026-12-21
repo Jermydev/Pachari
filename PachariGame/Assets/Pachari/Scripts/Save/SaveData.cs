@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 16;
+        public const int CurrentVersion = 17;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -142,6 +142,8 @@ namespace Pachari.Save
         public int actNews;
         /// <summary>Quests before this stop hold nothing up (see QuestJournal.StoryFrom); -1 in a save from before it was kept.</summary>
         public int storyFrom = -1;
+        /// <summary>The plan of the main story this was written with (QuestJournal.StoryPlan); 0 in older saves.</summary>
+        public int storyPlan;
         // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
         public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.

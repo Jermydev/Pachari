@@ -48,7 +48,7 @@ namespace Pachari.UI
                 questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
                     : questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked."
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
-                    : journal.IsAllDone ? "" : "What you can do now. The next quest opens when all of these are done.";
+                    : journal.IsAllDone ? "" : $"{actDefinition?.ActOpening} The next quest opens when all of these are done.";
             }
             var rows = new List<KeptRows.Row>();
             if (quests.Count == 0)

@@ -24,10 +24,9 @@ namespace Pachari.Game
         public string LastMessage { get; private set; } = "";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
-        public int CurrentActNumber => QuestDefinitions.Where(q => q.IsActFinal).OrderBy(q => q.ActNumber)
-            .FirstOrDefault(q => !IsClaimed(q.Id))?.ActNumber ?? QuestDefinitions.Max(q => q.ActNumber);
+        public int CurrentActNumber => QuestDefinitions.FirstOrDefault(q => q.IsActFinal && !IsPast(q))?.ActNumber ?? QuestDefinitions[^1].ActNumber;
         public bool CurrentActComplete => QuestDefinitions.Where(q => q.ActNumber == CurrentActNumber && q.IsActFinal)
-            .All(q => IsClaimed(q.Id));
+            .All(IsPast);
 
         /// <summary>The act whose ending has not been shown yet; 0 for none.</summary>
         public int ActNews { get; private set; }
@@ -42,8 +41,8 @@ namespace Pachari.Game
             : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
             : $"{quest.ActTitle} complete! Every seal is broken and every quest is done. The frontier is yours.";
 
-        /// <summary>Whether the reward of an act's last quest has been claimed.</summary>
-        public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsClaimed(q.Id));
+        /// <summary>Whether an act is over: its last reward has been claimed, or an older save stands behind it.</summary>
+        public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsPast(q));
 
         /// <param name="countToGive">How many of an item in the bank may be given away; without it all of them.</param>
         public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold, Func<string, long> countToGive = null)
@@ -209,8 +208,7 @@ namespace Pachari.Game
             foreach (var quest in QuestDefinitions)
                 if (quest.Objective == QuestObjectiveKind.EnemyDefeats &&
                     (string.IsNullOrEmpty(quest.TargetEnemyId) || quest.TargetEnemyId == enemyId))
-                    if (quest.Id == "quest.act2.stormglass-finale" && GetProgress(quest.Id)?.progress == 79 && enemyId != "geode_warden") continue;
-                    else if (Advance(quest, 1))
+                    if (Advance(quest, 1))
                     {
                         progress[quest.Id].rewardStyle = style == "magic" || style == "ranged" ? style : "melee";
                         changed = true;
@@ -297,7 +295,7 @@ namespace Pachari.Game
 
         private bool IsClaimed(string questId) => progress.TryGetValue(questId ?? "", out var state) && state.claimed;
 
-        private void RestoreProgress(IEnumerable<QuestProgressEntry> entries)
+        private void RestoreProgress(IEnumerable<QuestProgressEntry> entries, bool oldPlan)
         {
             if (entries == null) return;
             foreach (var saved in entries)
@@ -312,7 +310,9 @@ namespace Pachari.Game
                     rewardStyle = saved.rewardStyle == "magic" || saved.rewardStyle == "ranged" || saved.rewardStyle == "melee" ? saved.rewardStyle : null,
                     claimed = saved.claimed
                 };
-                if (quest.Parts.Count > 0) RestoreParts(quest, saved, entry);
+                if (quest.Parts.Count > 0) RestoreParts(quest, saved, entry, oldPlan);
+                // It once wanted more wins: the same share of what it wants now.
+                else if (oldPlan && quest.OldGoal > 0 && !saved.claimed) entry.progress = (int)Math.Min(quest.Goal, (long)quest.Goal * Math.Max(0, saved.progress) / quest.OldGoal);
                 progress[quest.Id] = entry;
             }
         }

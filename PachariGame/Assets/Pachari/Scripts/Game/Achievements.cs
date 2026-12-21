@@ -101,9 +101,9 @@ namespace Pachari.Game
             new("first_fall", "Fighting", "Back on Your Feet", "Fall in battle once. Everyone does.", 1, 100, s => s.Stats.Get(GameStats.Deaths)),
 
             new("act_1", "Story", "The Greenwood Promise", "Finish Act 1.", 1, 2000, s => ActsDone(s, 1)),
-            new("act_2", "Story", "The Ironbound Frontier", "Finish Act 2.", 1, 5000, s => ActsDone(s, 2)),
-            new("act_3", "Story", "The Five Seals", "Finish Act 3.", 1, 25000, s => ActsDone(s, 3)),
-            new("act_4", "Story", "The Last Light", "Finish Act 4.", 1, 100000, s => ActsDone(s, 4)),
+            new("act_2", "Story", "The Drowned Bells", "Finish Act 4.", 1, 5000, s => ActsDone(s, 4)),
+            new("act_3", "Story", "The Black Sun", "Finish Act 8.", 1, 25000, s => ActsDone(s, 8)),
+            new("act_4", "Story", "The Hollow Throne", "Finish Act 12.", 1, 100000, s => ActsDone(s, 12)),
             new("quests_10", "Story", "Contract Worker", "Finish 10 quests.", 10, 3000, s => s.Quests.GetCompleted().Count()),
             new("quests_all", "Story", "Guild Legend", "Finish every quest.", 1, 50000, s => s.Quests.GetCompleted().Count() >= s.Quests.Definitions.Count ? 1 : 0),
             new("bounty_1", "Story", "Odd Jobs", "Finish a daily bounty.", 1, 500, s => s.Stats.Get(GameStats.BountiesDone)),

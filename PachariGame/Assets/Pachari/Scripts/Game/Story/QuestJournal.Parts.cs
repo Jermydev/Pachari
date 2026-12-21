@@ -35,11 +35,13 @@ namespace Pachari.Game
 
         private void FindStop()
         {
-            int reached = Math.Max(1, StoryFrom);
-            foreach (var quest in QuestDefinitions)
-                if (quest.Stop > reached && progress.ContainsKey(quest.Id)) reached = quest.Stop;
-            CurrentStop = QuestDefinitions.All(q => q.Stop != reached || IsClaimed(q.Id)) ? reached + 1 : reached;
+            int stop = Math.Max(1, StoryFrom), last = QuestDefinitions[^1].Stop;
+            while (stop <= last && QuestDefinitions.All(q => q.Stop != stop || IsClaimed(q.Id))) stop++;
+            CurrentStop = stop;
         }
+
+        // Done, or told already: the player of an older save stands behind it.
+        private bool IsPast(QuestDefinition quest) => IsClaimed(quest.Id) || quest.Stop < CurrentStop;
 
         private static QuestDefinition Find(string questId) => QuestDefinitions.FirstOrDefault(q => q.Id == questId);
 
@@ -50,22 +52,26 @@ namespace Pachari.Game
             where part.Kind == QuestPartKind.Bring && part.TargetId == itemId
             select (quest, part.Count);
 
+        /// <summary>The plan of the story in this version of the game: twelve acts. 1 was four acts with goods to hand over, 0 before that.</summary>
+        public const int StoryPlan = 2;
+
         /// <param name="storyFrom">What the save says (see <see cref="StoryFrom"/>); -1 for one from before it was kept.</param>
-        public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1)
+        /// <param name="plan">The plan the save was written with. The stops of an older one had other numbers and other goods.</param>
+        public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1, int plan = StoryPlan)
         {
             progress.Clear();
-            RestoreProgress(entries);
-            StoryFrom = storyFrom >= 0 ? storyFrom : PlaceInOldSave();
+            RestoreProgress(entries, plan < StoryPlan);
+            StoryFrom = storyFrom >= 0 && plan == StoryPlan ? storyFrom : PlaceInOldSave();
             FindStop();
             LookForLevels();
         }
 
-        // The quest that runs, or right after the last one that was done.
+        // The act after the furthest boss that fell, and in it as far as the player has come. The acts before count as told.
         private int PlaceInOldSave()
         {
-            var running = QuestDefinitions.LastOrDefault(q => progress.ContainsKey(q.Id) && !IsClaimed(q.Id));
-            var done = QuestDefinitions.LastOrDefault(q => IsClaimed(q.Id));
-            return running?.Stop ?? (done?.Stop ?? 0) + 1;
+            int stop = 1 + QuestDefinitions.Where(q => q.IsActFinal && IsClaimed(q.Id)).Select(q => q.Stop).DefaultIfEmpty(0).Max();
+            int act = QuestDefinitions.FirstOrDefault(q => q.Stop == stop)?.ActNumber ?? 0;
+            return QuestDefinitions.Where(q => q.ActNumber == act && progress.ContainsKey(q.Id)).Select(q => q.Stop).Append(stop).Max();
         }
 
         // ---- Parts ----
@@ -192,7 +198,22 @@ namespace Pachari.Game
 
         // ---- Saves ----
 
-        private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry)
+        // The quest asked for other goods before. What was given of the same thing counts in full, and never less than its share; a new
+        // thing gets the share of the whole quest that was done.
+        private static void CarryOver(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, (string key, int count)[] before)
+        {
+            int Given(string key) => saved.parts.FirstOrDefault(p => p?.key == key)?.count ?? 0;
+            double Share(string key, int count) => Math.Min(1, Given(key) / (double)count);
+            double whole = before.Average(b => Share(b.key, b.count));
+            foreach (var part in quest.Parts)
+            {
+                var old = before.FirstOrDefault(b => b.key == part.Key);
+                int count = old.key == null ? (int)(part.Count * whole) : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
+                if (count > 0) entry.parts.Add(new QuestPartEntry { key = part.Key, count = count });
+            }
+        }
+
+        private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, bool oldPlan)
         {
             if (saved.claimed) return;
             if (saved.parts == null || saved.parts.Count == 0)
@@ -204,6 +225,7 @@ namespace Pachari.Game
                 foreach (var part in quest.Parts)
                     entry.parts.Add(new QuestPartEntry { key = part.Key, count = done ? part.Count : (int)((long)part.Count * saved.progress / goal) });
             }
+            else if (oldPlan && StoryBefore.Parts.TryGetValue(quest.Id, out var before)) CarryOver(quest, saved, entry, before);
             else entry.parts.AddRange(saved.parts.Where(p => p != null && p.count > 0 && quest.Parts.Any(q => q.Key == p.key)).Select(p => p.Copy()));
             int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
             entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);
