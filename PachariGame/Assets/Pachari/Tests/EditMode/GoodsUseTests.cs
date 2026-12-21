@@ -59,7 +59,7 @@ namespace Pachari.Tests
             foreach (var action in database.Skills.SelectMany(s => s.Actions.Concat(s.SecretActions)).Where(a => a != null && a.Ingredients.Any(i => i.Accepts(item))))
                 uses.Add($"Recipe: {action.DisplayName} ({action.Skill.DisplayName} {action.RequiredLevel})");
             foreach (var crop in database.Skills.SelectMany(s => s.Crops).Where(c => c != null && c.SeedItem == item)) uses.Add($"Planted: {crop.DisplayName}");
-            foreach (var quest in NewSession().Quests.Definitions.Where(q => q.TargetItemId == item.Id)) uses.Add($"Quest: {quest.Title}");
+            foreach (var (quest, _) in QuestJournal.QuestsThatWant(item.Id)) uses.Add($"Quest: {quest.Title}");
             return uses;
         }
 

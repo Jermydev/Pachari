@@ -65,10 +65,10 @@ namespace Pachari.Game
             if (FallAdvice.NoPotions(session) && session.Skills.GetLevel(style) >= 5)
                 Add("potions", "Get health potions", "You have none left, and fights are won with them. The Shop sells them.",
                     new SearchEntry { Group = SearchGroup.Shop, Extra = ShopCatalog.PotionsCategory, Name = "" });
-            foreach (var quest in session.Quests.GetActiveOrAvailable())
+            foreach (var quest in session.Quests.GetActiveOrAvailable().OrderByDescending(session.Quests.HasGoodsFor))
                 if (session.Quests.GetProgress(quest.Id) is { accepted: true, claimed: false } progress && progress.progress < quest.Goal && Goal(session, database, quest) is { } where)
                 {
-                    Add("quest", $"Quest: {quest.Title}", $"{progress.progress:N0} of {quest.Goal:N0} done. {where.text}", where.link);
+                    Add("quest", $"Quest: {quest.Title}", $"{ProgressText(quest, progress.progress)}. {where.text}", where.link);
                     break;
                 }
             if (ToolUpgrades.All(database).Where(u => !u.IsBankSpace && GoldUses.CanBuy(session, u)).OrderByDescending(u => u.GoldCost).FirstOrDefault() is { } upgrade)
@@ -86,7 +86,7 @@ namespace Pachari.Game
 
             // For a player who has done it all.
             if (session.Skills.GetLevel(style) >= TowerCatalog.MinimumLevel)
-                Add("tower", $"Beat floor {session.Tower.BestFloor + 1} of the Endless Tower", "Every new floor is your own record.", new SearchEntry { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower", Name = "" });
+                Add("tower", $"Beat floor {session.Tower.BestFloor + 1} of the Endless Tower", "Every new floor is your own record.", TowerLink());
             if (steps.Count == 0) Add("town", "Build up your town", "Every building gives a bonus that stays.", PageLink("town"));
             return steps.Take(Most).ToList();
         }
@@ -128,6 +128,9 @@ namespace Pachari.Game
             return minutes == 1 ? "1 minute" : minutes < 90 ? $"{minutes} minutes" : $"{hours} hours";
         }
 
+        /// <summary>"12 of 20 done", or "2 of 4 parts done".</summary>
+        public static string ProgressText(QuestDefinition quest, int done) => $"{done:N0} of {quest.Goal:N0} {(quest.Parts.Count > 1 ? "parts " : "")}done";
+
         /// <summary>Where a quest is done, in words and as a page.</summary>
         public static (string text, SearchEntry link)? Goal(GameSession session, SkillDatabase database, QuestDefinition quest)
         {
@@ -141,10 +144,41 @@ namespace Pachari.Game
                         if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave)
                             return StepFirst(session, database, dungeon.Id) ?? ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", FightLink(database, dungeon.Id));
                     return ("Any enemy counts.", SkillLink(database, session.CampStyle));
-                case QuestObjectiveKind.ItemProduced:
-                    return database.FindItem(quest.TargetItemId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
+                case QuestObjectiveKind.Parts:
+                    if (session.Quests.HasGoodsFor(quest)) return ("Hand over what you have.", QuestLink(quest));
+                    return quest.Parts.Where(p => session.Quests.LeftOf(quest, p) > session.Quests.CanGive(quest, p)).Select(p => PartGoal(session, database, p)).FirstOrDefault(g => g != null);
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
+            }
+        }
+
+        /// <summary>What a part of a quest asks for, in words: "Oak Bow", "Wins with Ranged, level 8 or higher".</summary>
+        public static string PartName(SkillDatabase database, QuestPart part)
+        {
+            string skill = database.Get(part.Kind == QuestPartKind.Level ? part.TargetId : part.Style)?.DisplayName;
+            return part.Kind switch
+            {
+                QuestPartKind.Bring => database.FindItem(part.TargetId)?.DisplayName ?? part.TargetId,
+                QuestPartKind.Defeat => $"Wins with {skill}" + (part.MinimumLevel > 1 ? $", enemies of level {part.MinimumLevel} or higher" : ""),
+                QuestPartKind.Level => $"{skill} level",
+                _ => "Floor of the Endless Tower",
+            };
+        }
+
+        /// <summary>Where one part of a quest is done. Null when there is no such place.</summary>
+        public static (string text, SearchEntry link)? PartGoal(GameSession session, SkillDatabase database, QuestPart part)
+        {
+            switch (part.Kind)
+            {
+                case QuestPartKind.Bring:
+                    return database.FindItem(part.TargetId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
+                case QuestPartKind.Defeat:
+                    if (session.Skills.GetLevel(part.Style) < part.MinimumLevel && WayToFight(session, database, part.Style, part.MinimumLevel) is { } way) return ($"{way.text}, up to level {part.MinimumLevel}.", way.link);
+                    return ($"Fight with {database.Get(part.Style)?.DisplayName}.", SkillLink(database, part.Style));
+                case QuestPartKind.Level:
+                    return part.TargetId == "defence" ? ("Every fight trains Defence.", SkillLink(database, session.CampStyle)) : ($"Train {database.Get(part.TargetId)?.DisplayName}.", SkillLink(database, part.TargetId));
+                default:
+                    return ($"Climb to floor {part.Count} of the Endless Tower.", TowerLink());
             }
         }
 
@@ -161,6 +195,7 @@ namespace Pachari.Game
         }
 
         private static SearchEntry PageLink(string id, string name = "") => new() { Group = SearchGroup.Pages, Id = id, Name = name };
+        private static SearchEntry TowerLink() => new() { Group = SearchGroup.Dungeons, Id = "tower", Extra = "tower", Name = "" };
         private static SearchEntry QuestLink(QuestDefinition quest) => new() { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title };
         private static SearchEntry SkillLink(SkillDatabase database, string skillId) => database.Get(skillId) is { } skill ? new() { Group = SearchGroup.Skills, Id = skill.Id, Name = skill.DisplayName } : null;
         public static SearchEntry RecipeLink(SkillAction recipe) => new() { Group = SearchGroup.Recipes, Id = recipe.Id, Extra = recipe.Skill.Id, Name = recipe.DisplayName };

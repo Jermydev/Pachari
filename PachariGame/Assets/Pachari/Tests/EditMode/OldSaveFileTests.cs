@@ -65,6 +65,7 @@ namespace Pachari.Tests
         [TestCase("version12")] // before contracts, bank tabs and level goals
         [TestCase("version13")] // before treasure maps, stories and secret recipes
         [TestCase("version14")] // before trophies at the camp and the companion of Act 1
+        [TestCase("version15")] // before the story asked for goods of every skill
         public void NothingIsLost(string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");

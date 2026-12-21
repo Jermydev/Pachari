@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 15;
+        public const int CurrentVersion = 16;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -138,6 +138,8 @@ namespace Pachari.Save
         public int closedAfterFloors;
         // The act whose ending has not been shown yet; 0 for none, also in older saves.
         public int actNews;
+        /// <summary>Quests before this stop hold nothing up (see QuestJournal.StoryFrom); -1 in a save from before it was kept.</summary>
+        public int storyFrom = -1;
         // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
         public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
@@ -279,6 +281,15 @@ namespace Pachari.Save
         public bool claimed;
 
         public string rewardStyle;
-        public QuestProgressEntry Copy() => new() { rewardStyle = rewardStyle, id = id, progress = progress, accepted = accepted, claimed = claimed };
+        /// <summary>For a quest with parts: how far each of them is.</summary>
+        public System.Collections.Generic.List<QuestPartEntry> parts = new();
+        public QuestProgressEntry Copy() => new() { rewardStyle = rewardStyle, id = id, progress = progress, accepted = accepted, claimed = claimed, parts = parts.ConvertAll(p => p.Copy()) };
+    }
+
+    [Serializable] public class QuestPartEntry
+    {
+        public string key;
+        public int count;
+        public QuestPartEntry Copy() => new() { key = key, count = count };
     }
 }

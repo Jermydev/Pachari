@@ -35,28 +35,26 @@ namespace Pachari.UI
             questAllButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.All);
             questCompletedButton?.EnableInClassList("quest-tab--selected", questViewMode == QuestJournalView.Completed);
 
-            IEnumerable<QuestDefinition> visible = questViewMode switch
+            var quests = questViewMode switch
             {
-                QuestJournalView.All => journal.Definitions,
-                QuestJournalView.Completed => journal.GetCompleted(),
-                _ => journal.GetActiveOrAvailable()
+                QuestJournalView.All => journal.Definitions.ToList(),
+                QuestJournalView.Completed => journal.GetCompleted().ToList(),
+                _ => ActiveQuests(journal)
             };
-            var quests = visible.ToList();
-            // The Active tab also shows the next sealed contract, so a player always sees what to work toward.
-            if (questViewMode == QuestJournalView.Active && journal.GetNextLocked() is { } nextLocked) quests.Add(nextLocked);
-            if (questCountLabel != null) questCountLabel.text = $"{journal.ActiveCount} active";
+            var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
+            if (questCountLabel != null) questCountLabel.text = $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
             if (questBoardStatus != null)
             {
                 // What just happened, or else what the tab shows: never both in one line.
                 questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
                     : questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked."
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
-                    : journal.IsAllDone ? "" : "Your quest now, and the one after it.";
+                    : journal.IsAllDone ? "" : "What you can do now. The next quest opens when all of these are done.";
             }
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
-                    ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready. Finish the one before it, or reach the level it needs."
+                    ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready."
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
                         : "The quest archive is empty.";
@@ -67,6 +65,12 @@ namespace Pachari.UI
 
             foreach (var definition in quests)
             {
+                if (leftBehind.Count > 0 && journal.IsLeftBehind(definition))
+                {
+                    questList.Add(LeftBehindHeader(journal, leftBehind));
+                    leftBehind.Clear();
+                    if (!showLeftBehind) break;
+                }
                 var state = journal.GetProgress(definition.Id);
                 bool objectiveComplete = state?.accepted == true && state.progress >= definition.Goal;
                 bool questComplete = objectiveComplete || state?.claimed == true;
@@ -78,17 +82,18 @@ namespace Pachari.UI
                 if (questComplete) card.AddToClassList("quest-card--complete");
                 var body = new VisualElement();
                 body.AddToClassList("quest-card__body");
-                var eyebrow = new Label($"ACT {definition.ActNumber}  ·  QUEST {definition.Step}"); // the act's name stands above the list
+                var eyebrow = new Label($"ACT {definition.ActNumber}  ·  QUEST {definition.Step}" + (!journal.IsLeftBehind(definition) ? "" : definition.ActNumber < journal.CurrentActNumber ? "  ·  FROM AN EARLIER ACT" : "  ·  FROM EARLIER")); // the act's name stands above the list
                 eyebrow.AddToClassList("quest-card__eyebrow");
                 var title = new Label(definition.Title);
                 title.AddToClassList("quest-card__title");
                 var description = new Label(definition.Description);
                 description.AddToClassList("quest-card__description");
                 // Where the work for a running quest is, in words here and as the button beside it.
-                var where = state?.accepted == true && !questComplete ? NextSteps.Goal(currentSession, database, definition) : null;
+                bool running = state?.accepted == true && !questComplete;
+                var where = running && definition.Parts.Count < 2 ? NextSteps.Goal(currentSession, database, definition) : null;
                 string progressText = state?.claimed == true ? "Done. You have the reward."
                     : objectiveComplete ? "Done! Claim your reward."
-                    : state?.accepted == true ? $"{state.progress:N0} of {definition.Goal:N0} done" + (where != null ? $"  ·  {where.Value.text}" : "")
+                    : state?.accepted == true ? NextSteps.ProgressText(definition, state.progress) + (where != null ? $"  ·  {where.Value.text}" : "")
                     : QuestLockText(definition);
                 var progressLabel = new Label(progressText);
                 progressLabel.AddToClassList("quest-card__progress");
@@ -97,6 +102,11 @@ namespace Pachari.UI
                 body.Insert(0, eyebrow);
                 body.Add(description);
                 body.Add(progressLabel);
+                if (definition.Parts.Count > 0 && state?.claimed != true)
+                {
+                    body.Add(QuestPartRows(definition, running));
+                    card.AddToClassList("quest-card--parts");
+                }
                 if (QuestWayLine(definition) is { } wayLine) body.Add(wayLine);
                 if (state?.accepted == true)
                 {
@@ -110,7 +120,7 @@ namespace Pachari.UI
                     body.Add(bar);
                 }
 
-                if (state?.accepted == true && !questComplete) body.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
+                if (running) body.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
                 var rewardSummary = new Label(RewardSummary(journal, definition));
                 rewardSummary.AddToClassList("quest-card__rewards");
                 body.Add(rewardSummary);
@@ -152,6 +162,7 @@ namespace Pachari.UI
                     action.AddToClassList("button--primary");
                     action.clicked += () => journal.TryClaim(definition.Id);
                 }
+                else if (running && HandOverButton(definition) is { } give) action = give;
                 else if (where is { } goal)
                 {
                     action.text = "Go there";

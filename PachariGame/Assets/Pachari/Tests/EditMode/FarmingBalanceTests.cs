@@ -120,16 +120,16 @@ namespace Pachari.Tests
             double WheatHours()
             {
                 var quest = quests.Single(q => q.Id == "quest.farming.first-harvest");
-                var crop = farming.Crops.Single(c => c.Id == quest.TargetItemId);
-                int plots = PlotsAt(quest.RequiredSkillLevel);
+                var crop = farming.Crops.Single(c => c.Id == quest.Parts[0].TargetId);
+                int plots = PlotsAt(crop.RequiredLevel);
                 // Harvests come in whole growth times: every plot gives the crop's quantity each time.
                 return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
             }
             double CarrotHours()
             {
                 var quest = quests.Single(q => q.Id == "quest.act2.fertile-ground");
-                var crop = farming.Crops.Single(c => c.Id == quest.TargetItemId);
-                int plots = PlotsAt(quest.RequiredSkillLevel);
+                var crop = farming.Crops.Single(c => c.Id == quest.Parts[0].TargetId);
+                int plots = PlotsAt(crop.RequiredLevel);
                 return Math.Ceiling(quest.Goal / (double)(plots * crop.HarvestQuantity)) * crop.GrowthHours;
             }
             Assert.LessOrEqual(WheatHours(), 2.0, "wheat quest");

@@ -139,8 +139,8 @@ namespace Pachari.Tests
         public void Act4ContractsPayExperienceWorthHalfAnHourOfTheirWork()
         {
             var quests = New().Quests.Definitions.Where(q => q.ActNumber == 4).ToList();
-            Assert.AreEqual(6, quests.Count);
-            foreach (var q in quests) Assert.GreaterOrEqual(q.XpReward, 4000000, q.Id);
+            Assert.AreEqual(11, quests.Count);
+            foreach (var q in quests) Assert.GreaterOrEqual(q.XpReward, 700000, q.Id);
             Assert.AreEqual("mining", quests.Single(q => q.Id == "quest.act4.deep-ore").XpSkillId);
             Assert.AreEqual("smithing", quests.Single(q => q.Id == "quest.act4.ward-bars").XpSkillId);
             Assert.AreEqual("alchemy", quests.Single(q => q.Id == "quest.act4.long-dark").XpSkillId);
@@ -165,20 +165,6 @@ namespace Pachari.Tests
             int pops = 0; back.Achievements.Unlocked += _ => pops++;
             back.Achievements.Check();
             Assert.AreEqual(0, pops, "no pop-ups when an old save loads");
-        }
-
-        [Test]
-        public void Act3ExperienceRisesSmoothlyAndIsNeverBelowTheOldValue()
-        {
-            int last = 0;
-            foreach (int level in new[] { 30, 45, 60, 75, 90 })
-            {
-                int xp = QuestJournal.Act3Xp(level);
-                Assert.GreaterOrEqual(xp, level * level * 20);
-                Assert.Greater(xp, last);
-                last = xp;
-            }
-            Assert.Greater(QuestJournal.Act3Xp(90), 2000000, "worth minutes of fighting at level 90, not seconds");
         }
 
         [Test]

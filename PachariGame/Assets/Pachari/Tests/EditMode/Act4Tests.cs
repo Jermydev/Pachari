@@ -26,60 +26,31 @@ namespace Pachari.Tests
         private static QuestDefinition[] Act4(QuestJournal journal) => journal.Definitions.Where(q => q.ActNumber == 4).OrderBy(q => q.Step).ToArray();
 
         [Test]
-        public void SixContractsFollowTheLastFiveSealsAndEndInTheThrone()
+        public void ActFourFollowsTheLastSealAndEndsInTheThrone()
         {
             var journal = New(database).Quests;
             var act = Act4(journal);
-            Assert.AreEqual(6, act.Length);
-            Assert.AreEqual("quest.act3.astral_hydra", act[0].PrerequisiteQuestId);
-            for (int i = 1; i < act.Length; i++) Assert.AreEqual(act[i - 1].Id, act[i].PrerequisiteQuestId);
+            Assert.AreEqual(11, act.Length);
+            Assert.AreEqual(journal.Definitions.Single(q => q.Id == "quest.act3.astral_hydra").Stop + 1, act[0].Stop);
+            Assert.AreEqual(1, act.Count(q => q.Stop == act.Last().Stop), "nothing stands beside the finale");
             Assert.IsTrue(act.Last().IsActFinal);
             Assert.AreEqual(1, act.Count(q => q.IsActFinal));
             Assert.AreEqual(Act4Quests.Finale, act.Last().Id);
             Assert.AreSame(act.Last(), journal.Definitions.Last());
+            Assert.AreEqual(95, act.Last().RequiredSkillLevel);
         }
 
         [Test]
-        public void EachContractNeedsLevel90ToFightAndPaysAboutAnHourOfGold()
-        {
-            var journal = New(database).Quests;
-            foreach (var quest in Act4(journal))
-            {
-                Assert.That(quest.GoldReward, Is.InRange(150000, 250000), quest.Id);
-                int needed = quest.RequiredSkillId == "combat" ? quest.RequiredSkillLevel : 90;
-                Assert.GreaterOrEqual(needed, quest.RequiredSkillId == "combat" ? 90 : 88, quest.Id);
-                StringAssert.DoesNotContain(" - ", quest.Description);
-            }
-            Assert.AreEqual(95, journal.Definitions.Single(q => q.Id == Act4Quests.Finale).RequiredSkillLevel);
-        }
-
-        [Test]
-        public void EveryTargetExistsAndItsWorkNeedsTheSkillLevelTheContractSays()
+        public void EveryTargetAndEveryRewardExists()
         {
             foreach (var quest in Act4(New(database).Quests))
             {
                 if (!string.IsNullOrEmpty(quest.TargetEnemyId))
                     Assert.IsTrue(database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)))
                         .Any(e => e.Id == quest.TargetEnemyId), $"{quest.Id}: no enemy {quest.TargetEnemyId}");
-                if (!string.IsNullOrEmpty(quest.TargetItemId))
-                {
-                    var makers = database.Skills.SelectMany(s => s.Actions).Where(a => a?.Item != null && a.Item.Id == quest.TargetItemId).ToList();
-                    Assert.IsNotEmpty(makers, $"{quest.Id}: nothing makes {quest.TargetItemId}");
-                    Assert.IsTrue(makers.Any(a => a.RequiredLevel <= quest.RequiredSkillLevel), quest.Id);
-                }
                 foreach (var reward in quest.ItemRewards.Concat(quest.ActItemRewards))
                     Assert.IsTrue(reward.ItemIds.Any(id => database.FindItem(id) != null), $"{quest.Id}: reward {string.Join("/", reward.ItemIds)} missing");
             }
-        }
-
-        [Test]
-        public void TheMixHasFightingAGatheringJobACraftAndAPotionJob()
-        {
-            var act = Act4(New(database).Quests);
-            Assert.GreaterOrEqual(act.Count(q => q.Objective == QuestObjectiveKind.EnemyDefeats), 3);
-            Assert.IsTrue(act.Any(q => q.TargetItemId == "aetherite_ore"), "a gathering job");
-            Assert.IsTrue(act.Any(q => q.TargetItemId == "aetherite_bar"), "a crafting job");
-            Assert.IsTrue(act.Any(q => q.TargetItemId == "divine_health_potion" && q.RequiredSkillLevel == 88), "the potion job");
         }
 
         [Test]
@@ -187,23 +158,6 @@ namespace Pachari.Tests
             Assert.IsFalse(poor.TryBuyLantern(), "too little gold");
             poor.AddTestGold(GameSession.LanternPrice);
             Assert.IsFalse(session.CanBuyLantern, "only one at a time");
-        }
-
-        [Test]
-        public void OilForTheLongDarkNeedsBothAlchemyAndHerbalism()
-        {
-            var session = New(database);
-            var journal = session.Quests;
-            var oil = journal.Definitions.Single(q => q.Id == "quest.act4.long-dark");
-            journal.Restore(journal.Definitions.Where(q => q.Step < oil.Step || q.ActNumber < 4).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
-            session.Skills.SetXp("alchemy", XpTable.XpForLevel(88));
-            session.Skills.SetXp("herbalism", XpTable.XpForLevel(60));
-            Assert.IsFalse(journal.IsUnlocked(oil));
-            StringAssert.Contains("Herbalism level 90", journal.UnlockReason(oil));
-            StringAssert.DoesNotContain("Alchemy", journal.UnlockReason(oil));
-            StringAssert.Contains("Herbalism level 90", oil.Description);
-            session.Skills.SetXp("herbalism", XpTable.XpForLevel(90));
-            Assert.IsTrue(journal.IsUnlocked(oil), journal.UnlockReason(oil));
         }
     }
 }

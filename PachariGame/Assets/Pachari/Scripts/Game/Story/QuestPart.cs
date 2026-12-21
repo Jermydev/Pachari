@@ -1,0 +1,34 @@
+using System;
+
+namespace Pachari.Game
+{
+    public enum QuestPartKind { Bring, Defeat, Level, TowerFloor }
+
+    /// <summary>One of up to four things a quest asks for: goods that are handed over, wins, a level, or a floor of the Endless Tower.</summary>
+    public sealed class QuestPart
+    {
+        public QuestPartKind Kind { get; private set; }
+        /// <summary>The item, the enemy (empty: any) or the skill.</summary>
+        public string TargetId { get; private set; } = "";
+        public int Count { get; private set; }
+        /// <summary>The fighting style the wins need; empty for any.</summary>
+        public string Style { get; private set; } = "";
+        /// <summary>Weaker enemies than this do not count.</summary>
+        public int MinimumLevel { get; private set; }
+
+        /// <summary>What the save calls it: the amount is not in it, so an amount can change later and nothing is lost.</summary>
+        public string Key => Kind switch
+        {
+            QuestPartKind.Bring => "bring:" + TargetId,
+            QuestPartKind.Defeat => $"defeat:{TargetId}:{Style}",
+            QuestPartKind.Level => "level:" + TargetId,
+            _ => "tower",
+        };
+
+        public static QuestPart Bring(int count, string itemId) => new() { Kind = QuestPartKind.Bring, TargetId = itemId, Count = Math.Max(1, count) };
+        public static QuestPart Wins(int count, string style, int minimumLevel) =>
+            new() { Kind = QuestPartKind.Defeat, Style = style, Count = Math.Max(1, count), MinimumLevel = minimumLevel };
+        public static QuestPart Level(string skillId, int level) => new() { Kind = QuestPartKind.Level, TargetId = skillId, Count = level };
+        public static QuestPart Floor(int floor) => new() { Kind = QuestPartKind.TowerFloor, Count = floor };
+    }
+}
