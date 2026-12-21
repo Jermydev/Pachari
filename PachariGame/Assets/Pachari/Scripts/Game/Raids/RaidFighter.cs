@@ -46,6 +46,7 @@ namespace Pachari.Game
         private int enemy;
         private string foeId;
         private bool lastStandUsed;
+        private BossRule rule;
 
         /// <summary>The player hit, was hit, blocked, dodged or drank, and how much it was. Only for showing it.</summary>
         public event Action<RaidStrike, int> Struck;
@@ -74,6 +75,8 @@ namespace Pachari.Game
         /// <summary>The boss's moves against this player, and the last one that landed.</summary>
         public BossMoveClock Moves { get; } = new();
         public BossMove LastMove { get; private set; }
+        /// <summary>The rule of a dungeon's boss while it costs this player something, else null.</summary>
+        public BossRule Rule => rule;
         /// <summary>The move that is on its way and the seconds left, or null when none is near.</summary>
         public (BossMove move, double seconds) Warning
         {
@@ -143,6 +146,7 @@ namespace Pachari.Game
                 return;
             }
             SecondsStanding += seconds;
+            rule = Boss.IsDungeon ? combat.RuleBiting(Boss.Dungeon, now.Foe, Style) : null;
             potionWait = Math.Max(0, potionWait - seconds);
             blowTimer += seconds;
             barrier.Recover(seconds);
@@ -175,15 +179,19 @@ namespace Pachari.Game
             Hit(now);
         }
 
+        // The boss's health belongs to the whole group, so here every rule but the boiling potions is a weaker hit: just as long a fight.
+        private double RuleShare => rule == null || rule.Cost == RuleCost.PotionsBoil ? 1 : BossRules.HitShare;
+
         private void Hit(RaidMoment now)
         {
             if (!combat.CanFightWith(Style)) return;
-            LastHit = Math.Max(1, (int)Math.Round(combat.RaidHit(now.Foe, Style) * now.DamageTaken * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
+            double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare;
+            LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
             Count(LastHit);
             Struck?.Invoke(RaidStrike.Hit, LastHit);
             float every = combat.RaidHitSeconds(Style);
-            double perSecond = combat.RaidHit(now.Foe, Style) * now.DamageTaken * combat.LuckyHitsOnAverage(Style) / every;
+            double perSecond = one * combat.LuckyHitsOnAverage(Style) / every;
             Count(special.Strike(Style, combat.StyleLevel(Style), every, perSecond, now.Foe.IsBoss, int.MaxValue, MaximumHealth, 0, out int healed));
             Health = Math.Min(MaximumHealth, Health + healed);
         }
@@ -244,11 +252,12 @@ namespace Pachari.Game
             var potion = database.FindItem(combat.GetEquippedItemId("combat", EquipmentSlot.Potion));
             if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return;
             int spare = combat.GearPerkFor(Style, GearPerk.PotionSave);
-            if ((spare <= 0 || random.Next(100) >= spare) && !inventory.TryRemove(potion.Id, 1)) return;
+            int uses = rule?.Cost == RuleCost.PotionsBoil ? (int)Math.Min(BossRules.BoiledPotions, inventory.Count(potion.Id)) : 1;
+            if ((spare <= 0 || random.Next(100) >= spare) && !inventory.TryRemove(potion.Id, uses)) return;
             int before = Health;
             Health = Math.Min(MaximumHealth, Health + potion.HealingAmount + potion.HealingAmount * combat.GearPerkFor(Style, GearPerk.PotionHeal) / 100);
             potionWait = CombatManager.PotionCooldownSeconds;
-            PotionsUsed++;
+            PotionsUsed += uses;
             Struck?.Invoke(RaidStrike.Healed, Health - before);
         }
     }

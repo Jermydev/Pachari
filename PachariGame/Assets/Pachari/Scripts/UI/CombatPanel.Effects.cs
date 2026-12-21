@@ -19,6 +19,7 @@ namespace Pachari.UI
                 effectsCombat.AttackDodged -= OnDodgeShown;
                 effectsCombat.BarrierHit -= OnBarrierShown;
                 effectsCombat.Healed -= OnHealShown;
+                effectsCombat.EnemyHealed -= OnEnemyHealShown;
                 UnbindMoves(effectsCombat);
             }
             effectsCombat = manager;
@@ -29,6 +30,7 @@ namespace Pachari.UI
             manager.AttackDodged += OnDodgeShown;
             manager.BarrierHit += OnBarrierShown;
             manager.Healed += OnHealShown;
+            manager.EnemyHealed += OnEnemyHealShown;
             BindMoves(manager);
         }
 
@@ -62,5 +64,6 @@ namespace Pachari.UI
             else playerPortrait.style.translate = new Translate(Length.Percent(-9f * step), Length.Percent(2f * step));
         }
         private void OnHealShown(int amount) => effects.Say(FightNumber.Heal, amount);
+        private void OnEnemyHealShown(int amount) => effects.Say(FightNumber.FoeHeal, amount, FightEffects.SizeOf(amount, effectsCombat.EnemyMaximumHealth));
     }
 }

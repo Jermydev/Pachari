@@ -170,11 +170,16 @@ namespace Pachari.UI
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
             fightStyles.Refresh(weak);
+            // The rule of the boss and a better style can both be true: then both stand here.
+            string advice = string.Join("\n\n", new[]
+            {
+                me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
+                weak != null && me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage." : ""
+            }.Where(line => line.Length > 0));
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."
                 : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : weak != null && me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage."
-                : "";
+                : advice;
             ownNote.text = note;
             Show(ownNote, note.Length > 0);
             leaveButton.text = boss.IsGiant ? "Stop fighting" : Time.realtimeSinceStartup < leaveUntil ? "Click again to give up" : "Give up";

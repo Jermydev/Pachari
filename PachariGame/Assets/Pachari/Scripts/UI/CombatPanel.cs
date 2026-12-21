@@ -65,6 +65,8 @@ namespace Pachari.UI
         private readonly List<Button> dungeonStartButtons = new();
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
+        private readonly List<BossRuleCard> dungeonRules = new();  // the same
+        private readonly BossRuleCard enemyRule = new();
         private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
         private VisualElement areaPicker;
@@ -447,6 +449,7 @@ namespace Pachari.UI
             dungeonView.Clear();
             dungeonChoices.Clear();
             dungeonLevelLabels.Clear();
+            dungeonRules.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             dungeonView.Add(DungeonExtras);
@@ -505,6 +508,9 @@ namespace Pachari.UI
                     waveList.Add(waveRow);
                 }
                 card.Add(waveList);
+                var rule = new BossRuleCard();
+                dungeonRules.Add(rule);
+                card.Add(rule);
                 var chestPreview = new VisualElement();
                 chestPreview.AddToClassList("dungeon-preview");
                 var chestHeading = new Label($"{dungeon.Chest?.DisplayName ?? "Sealed chest"}  ·  you get one of these");
@@ -818,6 +824,9 @@ namespace Pachari.UI
 
         private void RefreshEnemyDetails(CombatEnemyDefinition enemy)
         {
+            // In a dungeon the rule of its boss stands here from the first wave on: there is still time to get ready.
+            if (enemyRule.parent == null) enemyStatRows.parent.Insert(enemyStatRows.parent.IndexOf(enemyStatRows), enemyRule);
+            enemyRule.Show(enemy == null ? null : combat.DungeonRule, combat.ActiveSkillId, combat, database);
             // Only how hard it hits can change: the card is rebuilt when the enemy changes.
             if (enemy != null && enemy == shownDetailsEnemy && enemyAttackStat != null)
             {
@@ -1080,6 +1089,7 @@ namespace Pachari.UI
                 dungeonStartButtons[i].parent.style.display = selected ? DisplayStyle.Flex : DisplayStyle.None;
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
+                dungeonRules[i].Show(BossRules.Of(dungeon), selectedCombatSkill, combat, database);
                 if (i < dungeonLevelLabels.Count)
                     dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}\n{gate}";
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
@@ -1125,7 +1135,8 @@ namespace Pachari.UI
         {
             if (deathDescription != null)
                 deathDescription.text = $"{combat.CurrentEnemy?.DisplayName ?? "The enemy"} was too strong.\n" + (xpLost > 0 ? $"You lost {xpLost:N0} {CombatManager.StyleName(skillId)} XP" : "You lost no XP") +
-                    (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.");
+                    (combat.LastDeathItemId == null ? ". You kept all your gear." : $" and your {database.FindItem(combat.LastDeathItemId)?.DisplayName ?? combat.LastDeathItemId}.") +
+                    (combat.RuleAdvice.Length > 0 ? "\n" + combat.RuleAdvice : "");
             deathModal.style.display = DisplayStyle.Flex;
         }
     }

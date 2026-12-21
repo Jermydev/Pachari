@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>What a number over a fighter is about; each has its own colour in Lively.uss.</summary>
-    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend, Dodged, Barrier, Special }
+    public enum FightNumber { Hit, Blow, Blocked, Heal, Friend, Dodged, Barrier, Special, FoeHeal }
 
     /// <summary>
     /// The numbers that jump out of a fighter and fade, the small shake when a boss lands a blow and the short flash
@@ -84,7 +84,7 @@ namespace Pachari.UI
             targetHealth <= 0 || amount < targetHealth * MiddlingShare ? 0 : amount < targetHealth * BigShare ? 1 : 2;
 
         public static string TextOf(FightNumber kind, long amount) =>
-            kind == FightNumber.Blocked ? "Blocked" : kind == FightNumber.Dodged ? "Dodged!" : kind == FightNumber.Barrier ? $"-{amount:N0}" : kind == FightNumber.Heal ? $"+{amount:N0}" : kind == FightNumber.Blow ? $"-{amount:N0}" : amount.ToString("N0");
+            kind == FightNumber.Blocked ? "Blocked" : kind == FightNumber.Dodged ? "Dodged!" : kind == FightNumber.Barrier ? $"-{amount:N0}" : kind is FightNumber.Heal or FightNumber.FoeHeal ? $"+{amount:N0}" : kind == FightNumber.Blow ? $"-{amount:N0}" : amount.ToString("N0");
 
         /// <summary>The numbers on screen now.</summary>
         public int Shown
@@ -107,14 +107,14 @@ namespace Pachari.UI
             number.Kind = kind switch
             {
                 FightNumber.Hit => "fight-number--hit", FightNumber.Blow => "fight-number--blow", FightNumber.Blocked => "fight-number--blocked",
-                FightNumber.Heal => "fight-number--heal", FightNumber.Dodged => "fight-number--dodged", FightNumber.Barrier => "fight-number--barrier", FightNumber.Special => "fight-number--special", _ => "fight-number--friend"
+                FightNumber.Heal or FightNumber.FoeHeal => "fight-number--heal", FightNumber.Dodged => "fight-number--dodged", FightNumber.Barrier => "fight-number--barrier", FightNumber.Special => "fight-number--special", _ => "fight-number--friend"
             };
             number.Size = Sizes[Mathf.Clamp(size, 0, 2)];
             label.AddToClassList(number.Kind);
             if (number.Size.Length > 0) label.AddToClassList(number.Size);
             label.text = words ?? TextOf(kind, amount);
             // Each slot has its own place, so numbers that come quickly after each other don't cover one another.
-            bool onFoe = kind is FightNumber.Hit or FightNumber.Friend or FightNumber.Special;
+            bool onFoe = kind is FightNumber.Hit or FightNumber.Friend or FightNumber.Special or FightNumber.FoeHeal;
             label.style.left = Length.Percent((onFoe ? 62f : OwnSide) + slot * 7 % 5 * 4f);
             label.style.top = Length.Percent((onFoe ? 34f : 44f) + slot * 5 % 3 * 5f);
             label.style.display = DisplayStyle.Flex;

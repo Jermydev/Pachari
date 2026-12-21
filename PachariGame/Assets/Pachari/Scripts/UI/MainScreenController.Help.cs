@@ -200,14 +200,11 @@ namespace Pachari.UI
             string kind = picture[..at], id = picture[(at + 1)..];
             return kind switch
             {
-                "item" => database.FindItem(id)?.Icon,
-                "skill" => database.Get(id)?.Icon,
-                "slot" => Resources.Load<Texture2D>("Pachari/EquipmentSlots/" + id.ToLowerInvariant()),
+                "item" or "skill" or "slot" or "special" => BossRuleCard.PictureOf(database, picture),
                 "look" => LookArt.Outfit(id),
                 "friend" => FriendPicture(id),
                 "journal" => JournalPicture(id),
                 "pet" => Resources.Load<Texture2D>("Pachari/Pets/" + id),
-                "special" => Resources.Load<Texture2D>("Pachari/Specials/" + id),
                 "boss" => RaidCatalog.Bosses.FirstOrDefault(b => b.Id == id) is { } boss ? RaidView.PictureOf(boss) : null,
                 "nav" => id switch
                 {
