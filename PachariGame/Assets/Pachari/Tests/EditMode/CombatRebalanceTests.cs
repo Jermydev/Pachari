@@ -215,7 +215,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void MatchingAmmoAddsDamageAndIsUsedUpOnePerShot()
+        public void MatchingAmmoAddsDamageAndOneLastsFiveShots()
         {
             var plain = Damage(Ranger("elderwood_bow", null, 0));
             var session = Ranger("elderwood_bow", "elderwood_arrows", 3);
@@ -227,7 +227,7 @@ namespace Pachari.Tests
             Assert.AreEqual(Damage(Ranger("elderwood_crossbow", null, 0)),
                 Damage(Ranger("elderwood_crossbow", "elderwood_arrows", 3)));
 
-            for (int i = 0; i < 20 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
+            for (int i = 0; i < 100 && session.Inventory.Count("elderwood_arrows") > 0; i++) session.Combat.Tick(1f);
             Assert.AreEqual(0, session.Inventory.Count("elderwood_arrows"), "all three arrows were shot");
             // The slot keeps the choice, and with the stack gone the bow works at normal strength.
             Assert.AreEqual(plain, session.Combat.PlayerDamage());

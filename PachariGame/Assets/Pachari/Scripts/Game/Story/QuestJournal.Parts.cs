@@ -12,7 +12,7 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class QuestJournal
     {
-        private readonly Func<string, long> kept;
+        private readonly Func<string, long> countToGive;
         private Dictionary<string, int> enemyLevels;
         /// <summary>The best floor of the Endless Tower.</summary>
         internal Func<int> TowerFloor = () => 0;
@@ -40,6 +40,13 @@ namespace Pachari.Game
         }
 
         private static QuestDefinition Find(string questId) => QuestDefinitions.FirstOrDefault(q => q.Id == questId);
+
+        /// <summary>Every quest of the story that asks for this item, done or not, and how many it wants.</summary>
+        public static IEnumerable<(QuestDefinition quest, int count)> QuestsThatWant(string itemId) =>
+            from quest in QuestDefinitions
+            from part in quest.Parts
+            where part.Kind == QuestPartKind.Bring && part.TargetId == itemId
+            select (quest, part.Count);
 
         /// <param name="storyFrom">What the save says (see <see cref="StoryFrom"/>); -1 for one from before it was kept.</param>
         public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1)
@@ -126,7 +133,7 @@ namespace Pachari.Game
         public long Spare(string itemId)
         {
             if (inventory == null || inventory.IsLocked(itemId) || database?.FindItem(itemId) is not { } item || item.GearRarity == GearRarity.Legendary) return 0;
-            return Math.Max(0, inventory.Count(itemId) - (kept?.Invoke(itemId) ?? 0));
+            return countToGive?.Invoke(itemId) ?? inventory.Count(itemId);
         }
 
         /// <summary>How many of a part could be handed over now.</summary>

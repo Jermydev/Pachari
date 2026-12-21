@@ -113,7 +113,7 @@ namespace Pachari.Game
             WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
-                kept: id => !Equipment.Wears(id) && GearSets.All.Any(set => set.Pieces.Any(p => p.itemId == id)) ? 1 : 0) { TowerFloor = () => Tower.BestFloor };
+                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor };
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
@@ -254,6 +254,7 @@ namespace Pachari.Game
                 session.Trade.GiveBack(TownNeeds.Sigil, sigils);
                 session.LoadNotes.Add($"The town needs fewer Hobgoblin Sigils now, so you got {sigils:N0} back.");
             }
+            if (session.Town.GiftsConverted) session.LoadNotes.Add("The town asks for other goods now. What you gave counts in full.");
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);
@@ -482,9 +483,23 @@ namespace Pachari.Game
             for (int i = 0; i < needs.Count; i++)
             {
                 long left = Town.Remaining(buildingId, i);
-                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) ? 0 : Inventory.Count(needs[i].ItemId)) < left) return false;
+                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) ? 0 : CountToGive(needs[i].ItemId)) < left) return false;
             }
             return needs.Count > 0;
+        }
+
+        /// <summary>
+        /// How many of an item can go to the town, into an upgrade or to a quest: all in the bank, but for the last piece of gear that a saved
+        /// gear set needs. (What is worn is not in the bank.)
+        /// </summary>
+        public long CountToGive(string itemId)
+        {
+            long count = Inventory.Count(itemId);
+            if (count <= 0 || Equipment.Wears(itemId) || skillDatabase?.FindItem(itemId) is not { IsEquipment: true, IsAmmo: false, IsBait: false }) return count;
+            foreach (var set in GearSets.All)
+                foreach (var piece in set.Pieces)
+                    if (piece.itemId == itemId) return count - 1;
+            return count;
         }
 
         /// <summary>
@@ -497,7 +512,7 @@ namespace Pachari.Game
             if (need < 0 || need >= needs.Count || amount <= 0) return 0;
             if (!needs[need].IsGold && TradeRules.IsItemLocked(this, needs[need].ItemId)) return 0; // a locked item is never given away
             long give = Math.Min(amount, Town.Remaining(buildingId, need));
-            give = Math.Min(give, needs[need].IsGold ? Gold : Inventory.Count(needs[need].ItemId));
+            give = Math.Min(give, needs[need].IsGold ? Gold : CountToGive(needs[need].ItemId));
             if (give <= 0) return 0;
             if (needs[need].IsGold)
             {
@@ -731,7 +746,7 @@ namespace Pachari.Game
 
         /// <summary>Everything stopping an upgrade, in plain words; empty when it can be bought.</summary>
         public List<string> MissingFor(ToolUpgrade upgrade) =>
-            Tools.WhatIsMissing(upgrade, upgrade == null ? 0 : UpgradeLevel(upgrade), Gold, Inventory, skillDatabase);
+            Tools.WhatIsMissing(upgrade, upgrade == null ? 0 : UpgradeLevel(upgrade), Gold, Inventory, skillDatabase, CountToGive);
 
         /// <summary>Buys an upgrade from the shop: gold and any materials leave, the bonus is permanent. False (nothing changes) when anything is missing.</summary>
         public bool BuyToolUpgrade(string upgradeId)

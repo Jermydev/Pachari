@@ -368,19 +368,38 @@ namespace Pachari.Game
             data.raidInUse = inUse;
         }
 
+        // Supplies from a save, as the bosses ask for them now.
+        private static IEnumerable<RaidStockLine> Stock(List<RaidStockLine> lines)
+        {
+            foreach (var line in lines ?? new())
+            {
+                if (line == null) continue;
+                (string item, int count) = (line.item, line.count);
+                if (RaidCatalog.BringUpToDate(line.boss, ref item, ref count)) yield return new RaidStockLine { boss = line.boss, item = item, count = count };
+            }
+        }
+
+        private static IEnumerable<RaidGiftLine> Gifts(List<RaidGiftLine> lines)
+        {
+            foreach (var line in lines ?? new())
+            {
+                if (line == null) continue;
+                (string item, int count) = (line.item, line.count);
+                if (RaidCatalog.BringUpToDate(line.boss, ref item, ref count)) yield return new RaidGiftLine { boss = line.boss, name = line.name, item = item, count = count };
+            }
+        }
+
         private void RestoreHost(SaveData data)
         {
             if (RaidCatalog.Find(data.raidBoss) is { IsGiant: false }) chosenBoss = data.raidBoss;
-            static bool IsSupply(string boss, string item) => RaidCatalog.Find(boss)?.Supplies.Any(s => s.ItemId == item) == true;
-            foreach (var line in data.raidStock ?? new())
-                if (line != null && line.count > 0 && IsSupply(line.boss, line.item)) stock[(line.boss, line.item)] = line.count;
-            gifts.AddRange((data.raidGifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
+            foreach (var line in Stock(data.raidStock)) stock[(line.boss, line.item)] = (stock.TryGetValue((line.boss, line.item), out int had) ? had : 0) + line.count;
+            gifts.AddRange(Gifts(data.raidGifts));
             // The game closed or died in the middle of a raid.
             if (data.raidInUse is { fight: not 0 } cut)
             {
                 inUse = new RaidSuppliesInUse { fight = cut.fight };
-                inUse.stock.AddRange((cut.stock ?? new()).Where(l => l != null && l.count > 0 && IsSupply(l.boss, l.item)));
-                inUse.gifts.AddRange((cut.gifts ?? new()).Where(g => g != null && g.count > 0 && IsSupply(g.boss, g.item)));
+                inUse.stock.AddRange(Stock(cut.stock));
+                inUse.gifts.AddRange(Gifts(cut.gifts));
                 ReturnSupplies();
             }
             giantWeekend = data.raidGiantWeekend > RaidCalendar.WeekendOf(LocalNow) + 7 ? RaidCalendar.WeekendOf(LocalNow) : data.raidGiantWeekend;

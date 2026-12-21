@@ -252,6 +252,8 @@ namespace Pachari.Tests
             Assert.IsFalse(session.ShouldSellOnArrival("chicken_feather"));
             var use = ItemRoutes.Uses(session, database, database.FindItem("chicken_feather")).Single(r => r.Text == "Quest: Hoods for the Scouts");
             Assert.AreEqual(("needs 40", true), (use.Note, use.Open));
+            var usedIn = ItemCatalog.GetVisualProvenance(database.FindItem("chicken_feather"), database).Single(g => g.Title == "Used in");
+            Assert.IsTrue(usedIn.Entries.Any(i => i.Name == "Quest" && i.Details.Contains("Hoods for the Scouts needs 40")));
             session.Inventory.Add("chicken_feather", 40);
             Quests.HandOver(Hoods);
             Assert.IsTrue(session.ShouldSellOnArrival("chicken_feather"));

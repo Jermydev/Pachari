@@ -71,7 +71,7 @@ namespace Pachari.UI
                 needs.AddToClassList("upgrade-row__needs");
                 foreach (var cost in upgrade.Materials)
                 {
-                    long have = inventory.Count(cost.ItemId);
+                    long have = currentSession.CountToGive(cost.ItemId);
                     var line = new Label($"{database.FindItem(cost.ItemId)?.DisplayName ?? cost.ItemId}: {have:N0} of {cost.Count:N0}");
                     line.AddToClassList("shop-offer__need");
                     line.AddToClassList(have >= cost.Count ? "shop-offer__need--met" : "shop-offer__need--missing");

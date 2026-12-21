@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.Items;
 using Pachari.Skills;
 using UnityEditor;
 
@@ -41,7 +42,8 @@ namespace Pachari.Tests
                     {
                         var item = db.FindItem(needs[i].ItemId);
                         Assert.IsNotNull(item, $"{building.Id} {level}: {needs[i].ItemId}");
-                        Assert.IsFalse(item.IsEquipment, needs[i].ItemId);
+                        if (level < 4) Assert.IsFalse(item.IsEquipment, needs[i].ItemId);
+                        Assert.AreEqual(GearRarity.None, item.GearRarity, $"{needs[i].ItemId}: never found gear");
                         Assert.Greater(needs[i].Count, 0);
                         Assert.IsTrue(ids.Add(needs[i].ItemId), "no good twice in one level");
                     }

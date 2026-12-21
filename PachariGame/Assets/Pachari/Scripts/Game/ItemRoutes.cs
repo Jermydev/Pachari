@@ -128,9 +128,15 @@ namespace Pachari.Game
                         Link = new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });
             foreach (var building in TownCatalog.Buildings)
             {
-                var need = session.Town.NextNeeds(building.Id).FirstOrDefault(n => n.ItemId == item.Id);
-                if (need.ItemId != null)
-                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {session.Town.GetLevel(building.Id) + 1} needs {need.Count:N0}", Order = 110, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
+                // The first level still to come that asks for it: the next one is open, a later one is something to save for.
+                int next = session.Town.GetLevel(building.Id) + 1;
+                for (int level = next; level <= TownCatalog.MaxLevel; level++)
+                {
+                    var need = TownNeeds.For(building.Id, level).FirstOrDefault(n => n.ItemId == item.Id);
+                    if (need.ItemId == null) continue;
+                    routes.Add(new ItemRoute { Text = $"Build the {building.Name}", Note = $"level {level} needs {need.Count:N0}", Order = 110 + level, Open = level == next, Link = new SearchEntry { Group = SearchGroup.Town, Id = building.Id, Name = building.Name } });
+                    break;
+                }
             }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => !session.Tools.Owns(u.Id) && u.Materials.Any(m => m.ItemId == item.Id)))
                 routes.Add(new ItemRoute { Text = $"Upgrade: {upgrade.DisplayName}", Note = $"needs {upgrade.Materials.First(m => m.ItemId == item.Id).Count:N0}", Order = 120 + upgrade.RequiredLevel, Open = session.UpgradeLevel(upgrade) >= upgrade.RequiredLevel,

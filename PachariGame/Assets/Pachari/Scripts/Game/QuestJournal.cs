@@ -45,9 +45,9 @@ namespace Pachari.Game
         /// <summary>Whether the reward of an act's last quest has been claimed.</summary>
         public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsClaimed(q.Id));
 
-        /// <param name="kept">How many of an item in the bank have to stay there, for a saved gear set.</param>
-        public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold, Func<string, long> kept = null)
-        { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; this.kept = kept; }
+        /// <param name="countToGive">How many of an item in the bank may be given away; without it all of them.</param>
+        public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold, Func<string, long> countToGive = null)
+        { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; this.countToGive = countToGive; }
 
         public QuestProgressEntry GetProgress(string questId) =>
             progress.TryGetValue(questId ?? "", out var entry) ? entry.Copy() : null;

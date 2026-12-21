@@ -18,7 +18,7 @@ namespace Pachari.Tests
         private static readonly string[] LootToSpend =
         {
             "goblin_token", "bandit_token", "hobgoblin_crest", "hobgoblin_sigil", "cave_troll_hide", "marsh_wolf_pelt", "slime_core",
-            "crystal_shard", "dungeon_coins", "stormglass_shard", "void_essence", "quartz", "uncut_jade", "uncut_amethyst", "uncut_topaz",
+            "crystal_shard", "dungeon_coins", "stormglass_shard", "void_essence", "quartz", "uncut_jade", "uncut_amethyst", "uncut_topaz", "comet_koi",
         };
 
         [Test]
@@ -41,11 +41,13 @@ namespace Pachari.Tests
                 foreach (var rank in ranks)
                 {
                     Assert.AreEqual(new[] { (UpgradeKind.Xp, 4), (UpgradeKind.Speed, 2), (UpgradeKind.Yield, 1) }, rank.Effects);
-                    Assert.That(rank.Materials.Count, Is.InRange(1, 2), rank.Id);
+                    bool late = rank.RequiredLevel >= 70;
+                    Assert.AreEqual(late ? 3 : 2, rank.Materials.Count, $"{rank.Id}: two kinds of loot, and late something crafted");
                     foreach (var cost in rank.Materials)
                     {
                         Assert.IsNotNull(database.FindItem(cost.ItemId), $"{rank.Id} needs {cost.ItemId}");
-                        Assert.That(cost.Count, cost.ItemId == "hobgoblin_sigil" ? Is.EqualTo(1) : Is.InRange(10, 60), $"{rank.Id} {cost.ItemId}");
+                        if (!LootToSpend.Contains(cost.ItemId)) continue; // the crafted ones: GoodsUseTests
+                        Assert.That(cost.Count, cost.ItemId == "comet_koi" ? Is.EqualTo(5) : cost.ItemId == "hobgoblin_sigil" ? Is.EqualTo(1) : Is.InRange(10, 60), $"{rank.Id} {cost.ItemId}");
                     }
                 }
             }
@@ -58,9 +60,10 @@ namespace Pachari.Tests
         [Test]
         public void TheUpgradesGiveAPurposeToEveryListedMonsterMaterialAndGem()
         {
-            var used = ToolUpgrades.All(database).SelectMany(u => u.Materials).Select(c => c.ItemId).ToHashSet();
+            var crafted = database.Skills.Where(s => s.Group == SkillGroup.Crafting).SelectMany(s => s.Actions).Where(a => a?.Item != null).Select(a => a.Item.Id).ToHashSet();
+            var used = ToolUpgrades.All(database).SelectMany(u => u.Materials).Select(c => c.ItemId).Where(id => !crafted.Contains(id)).ToHashSet();
             foreach (string id in LootToSpend) CollectionAssert.Contains(used, id, $"{id} should be used by an upgrade");
-            // Nothing outside that list, and none of them is an ingredient anywhere (they would stop being sell-only).
+            // Beside crafted goods nothing outside that list, and none of them is an ingredient anywhere (they would stop being sell-only).
             CollectionAssert.IsSubsetOf(used, LootToSpend);
             var ingredients = database.Skills.SelectMany(s => s.Actions).Where(a => a != null).SelectMany(a => a.Ingredients).Select(i => i.item.Id).ToHashSet();
             foreach (string id in used.Where(id => id != "quartz" && !id.StartsWith("uncut_"))) Assert.IsFalse(ingredients.Contains(id), $"{id} is a recipe ingredient");
@@ -71,7 +74,7 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).WithoutPetLuck();
             session.Skills.SetXp(skillId, XpTable.XpForLevel(level));
             session.AddTestGold(gold);
-            foreach (var cost in ToolUpgrades.All(database).SelectMany(u => u.Materials)) session.Inventory.Set(cost.ItemId, 500);
+            foreach (var cost in ToolUpgrades.All(database).SelectMany(u => u.Materials)) session.Inventory.Set(cost.ItemId, 5000);
             return session;
         }
 
@@ -84,7 +87,7 @@ namespace Pachari.Tests
             int xp0 = session.ExtraXpBonusPercent("mining"), speed0 = session.ExtraActionSpeedBonusPercent("mining"), yield0 = session.ExtraYieldBonusPercent("mining");
             Assert.IsTrue(session.BuyToolUpgrade(first.Id));
             Assert.AreEqual(before - 40_000, session.Gold);
-            foreach (var cost in first.Materials) Assert.AreEqual(500 - cost.Count, session.Inventory.Count(cost.ItemId));
+            foreach (var cost in first.Materials) Assert.AreEqual(5000 - cost.Count, session.Inventory.Count(cost.ItemId));
             Assert.AreEqual(xp0 + 4, session.ExtraXpBonusPercent("mining"));
             Assert.AreEqual(speed0 + 2, session.ExtraActionSpeedBonusPercent("mining"));
             Assert.AreEqual(yield0 + 1, session.ExtraYieldBonusPercent("mining"));

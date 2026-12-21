@@ -741,8 +741,8 @@ namespace Pachari.UI
                 long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
                     ? slot == EquipmentSlot.Potion ? PotionTip(item, worn, count)
-                    : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · click to change" : $"{item.DisplayName} · click to change"
-                    : $"Choose a {slotLabel} from your bank";
+                    : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · without any the bow still shoots · click to change" : $"{item.DisplayName} · click to change"
+                    : slot == EquipmentSlot.Ammo ? NoAmmoText : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
@@ -752,7 +752,7 @@ namespace Pachari.UI
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
                     ? slot == EquipmentSlot.Potion ? $"{count:N0}\nin bank" : slot == EquipmentSlot.Ammo ? $"{count:N0}\nleft" : SlotItemName(item.DisplayName, false)
-                    : "Empty");
+                    : slot == EquipmentSlot.Ammo ? "Optional" : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
                 button.Add(slotName);
@@ -962,9 +962,12 @@ namespace Pachari.UI
             equipmentModal.BringToFront();
         }
 
-        /// <summary>What ammo does, in a few words: the damage it adds and which weapon it suits.</summary>
+        /// <summary>What ammo does, in a few words: the damage it adds, which weapon it suits and how long it lasts.</summary>
         public static string AmmoText(ItemDefinition ammo) =>
-            $"+{ammo.AmmoDamagePercent}% damage with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")}";
+            $"+{ammo.AmmoDamagePercent}% damage with {(ammo.IsBoltAmmo ? "a crossbow" : "a bow")} · one lasts {CombatManager.ShotsPerAmmo} shots";
+
+        /// <summary>On the empty ammo slot: nobody has to have arrows.</summary>
+        public const string NoAmmoText = "Your bow shoots without arrows too. Arrows or bolts from your bank add damage.";
 
         private static string EquipmentInfo(ItemDefinition item)
         {

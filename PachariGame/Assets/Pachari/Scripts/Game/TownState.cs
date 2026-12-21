@@ -141,29 +141,41 @@ namespace Pachari.Game
             {
                 foreach (var building in TownCatalog.Buildings)
                     if (given.TryGetValue(building.Id, out var row))
+                    {
+                        var needs = NextNeeds(building.Id);
                         foreach (var pair in row)
-                            if (pair.Value > 0) yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value };
+                            if (pair.Value > 0 && pair.Key < needs.Count)
+                                yield return new TownDonationEntry { building = building.Id, need = pair.Key, amount = pair.Value, of = needs[pair.Key].Count };
+                    }
             }
         }
 
         /// <summary>
         /// Loads saved gifts, ignoring anything that no longer matches a need. Call after <see cref="Restore"/>. Returns the
         /// Hobgoblin sigils that were given when a building still asked for more of them: they go back to the player.
+        /// When a need asks for something else than it did, the gift counts for the same part of it: half of the old is half of the new.
         /// </summary>
         public long RestoreDonations(IEnumerable<TownDonationEntry> entries)
         {
             long sigilsBack = 0;
+            GiftsConverted = false;
             if (entries == null) return 0;
+            var old = new HashSet<string>(); // buildings whose gifts are from before the late goods changed
             foreach (var entry in entries)
             {
                 if (entry.building == null || !levels.ContainsKey(entry.building)) continue;
                 var needs = NextNeeds(entry.building);
                 if (entry.need < 0 || entry.need >= needs.Count) continue;
                 if (!given.TryGetValue(entry.building, out var row)) given[entry.building] = row = new Dictionary<int, long>();
-                row[entry.need] = Math.Max(0, Math.Min(needs[entry.need].Count, entry.amount));
-                if (needs[entry.need].ItemId == TownNeeds.Sigil)
-                    sigilsBack += Math.Max(0, Math.Min(TownNeeds.SigilsBefore, entry.amount) - needs[entry.need].Count);
+                var need = needs[entry.need];
+                bool sigils = need.ItemId == TownNeeds.Sigil;
+                var before = entry.of > 0 ? null : TownNeeds.GoodsBefore(entry.building, GetLevel(entry.building) + 1);
+                if (before != null) old.Add(entry.building);
+                long asked = entry.of > 0 ? entry.of : before != null && entry.need > 0 && entry.need <= before.Count ? before[entry.need - 1] : need.Count;
+                row[entry.need] = sigils ? Math.Max(0, Math.Min(need.Count, entry.amount)) : SamePart(entry.amount, asked, need.Count);
+                if (sigils) sigilsBack += Math.Max(0, Math.Min(TownNeeds.SigilsBefore, entry.amount) - need.Count);
             }
+            foreach (string id in old) CreditNewGoods(id);
             // Only the sigils were missing, and there are enough of them now: nothing else would ever finish this level.
             foreach (var building in TownCatalog.Buildings)
                 if (given.ContainsKey(building.Id) && AllGiven(building.Id))
@@ -172,6 +184,32 @@ namespace Pachari.Game
                     given.Remove(building.Id);
                 }
             return sigilsBack;
+        }
+
+        /// <summary>The last loading found goods given for a need that asks for something else now.</summary>
+        public bool GiftsConverted { get; private set; }
+
+        // Rounded up, so nobody has less than they gave.
+        private static long SamePart(long amount, long asked, long asks)
+        {
+            if (amount <= 0) return 0;
+            return amount >= asked ? asks : asked == asks ? amount : (long)Math.Ceiling(amount * (double)asks / asked);
+        }
+
+        // A level that asks for one good more than it did: that one counts as given as far as the others were.
+        private void CreditNewGoods(string id)
+        {
+            var needs = NextNeeds(id);
+            var row = given[id];
+            int goodsBefore = TownNeeds.GoodsBefore(id, GetLevel(id) + 1).Count;
+            double part = 0;
+            for (int i = 1; i <= goodsBefore; i++)
+            {
+                part += Given(id, i) / (double)needs[i].Count / goodsBefore;
+                if (Given(id, i) > 0) GiftsConverted = true;
+            }
+            for (int i = goodsBefore + 1; i < needs.Count; i++)
+                if (part > 0) row[i] = Math.Min(needs[i].Count, (long)Math.Ceiling(needs[i].Count * part - 1e-6));
         }
 
         // ---- The host's town, while in their camp ----
