@@ -9,13 +9,14 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The beginner tips: a small box beside the thing a tip is about, with "Got it" and "Skip tips".
-    /// It waits for the player to do what the tip says, never covers the thing it points at, and
-    /// only its two buttons take clicks.
+    /// It waits for the player to do what the tip says, never covers the thing it points at or a page title (see
+    /// GuidePlacement), and only its two buttons take clicks.
     /// </summary>
     public partial class MainScreenController
     {
-        private const float GuideBoxWidth = 300f, GuideBoxHeight = 112f, GuideGap = 14f, GuideDelaySeconds = 1.2f;
-        private VisualElement guideBox, guideArrow;
+        private const float GuideBoxWidth = 300f, GuideBoxHeight = 112f, GuideDelaySeconds = 1.2f;
+        private const float GuideBarWidth = 420f, GuideFrameRoom = 4f, GuideBlinkSeconds = .8f;
+        private VisualElement guideBox, guideArrow, guideFrame;
         private Label guideText, guideCount;
         private Button guideGotIt;
         private float guideNextCheck, guideShowAfter;
@@ -25,6 +26,11 @@ namespace Pachari.UI
         private void SetupGuide(VisualElement root)
         {
             guideBox?.RemoveFromHierarchy();
+            guideFrame?.RemoveFromHierarchy();
+            guideFrame = new VisualElement { name = "guide-frame", pickingMode = PickingMode.Ignore };
+            guideFrame.AddToClassList("guide-frame");
+            guideFrame.style.display = DisplayStyle.None;
+            root.Add(guideFrame);
             guideBox = new VisualElement { name = "guide-tip", pickingMode = PickingMode.Ignore };
             guideBox.AddToClassList("guide-tip");
             guideText = new Label { pickingMode = PickingMode.Ignore };
@@ -64,9 +70,11 @@ namespace Pachari.UI
         private void TickGuide()
         {
             if (guideBox == null || Time.unscaledTime < guideNextCheck) return;
+            if (selected != null && RaidFighter.Styles.Contains(selected.Id)) guideFightPage = selected.Id;
             guideNextCheck = Time.unscaledTime + 0.2f;
             var guide = currentSession?.Guide;
             var tip = guide?.Current;
+            if (tip?.Id == "help" && IsHelpOpen) { guide.Advance(); return; } // its window lies over the page, so it is asked first
             // Quiet while a pop-up has the screen, on the phone layout, and before a profile is open.
             bool quiet = tip == null || phoneLayout || IsPageCovered()
                 || (soundPanel != null && soundPanel.resolvedStyle.display != DisplayStyle.None && soundPanel.worldBound.width > 0);
@@ -80,7 +88,7 @@ namespace Pachari.UI
             }
             if (Time.unscaledTime < guideShowAfter || !GuideReady(tip.Id)) { HideGuide(); return; }
             var target = tip.Target == GuideTarget.Nothing ? null : ResolveGuideTarget(tip.Target);
-            if (tip.Target != GuideTarget.Nothing && (target == null || target.worldBound.width < 1f || float.IsNaN(target.worldBound.x))) { HideGuide(); return; }
+            if (tip.Target != GuideTarget.Nothing && (target == null || !LivelyTouches.IsShown(target) || target.worldBound.width < 1f || float.IsNaN(target.worldBound.x))) { HideGuide(); return; }
             PlaceGuide(tip, guide.Step, target);
         }
 
@@ -98,6 +106,7 @@ namespace Pachari.UI
         private void HideGuide()
         {
             if (guideBox != null && guideBox.style.display != DisplayStyle.None) guideBox.style.display = DisplayStyle.None;
+            if (guideFrame != null) guideFrame.style.display = DisplayStyle.None;
             guideShownStep = -1;
         }
 
@@ -106,27 +115,33 @@ namespace Pachari.UI
         {
             switch (id)
             {
-                case "woodcutting": return (selected != null && selected.Id == "woodcutting") || runner?.Current != null || combat != null && combat.IsActive;
                 case "tree": return runner?.Current != null || combat != null && combat.IsActive;
                 case "bank": return bank != null && bank.Visible;
                 case "sell": return currentSession != null && (currentSession.HasSold || inventory.Marks.AutoSellIds.Any());
-                case "quest": return currentSession != null && currentSession.Quests.AllProgress.Any(entry => entry.accepted);
-                case "tool": return equipment != null && equipment.All.Any(entry => entry.slot == EquipmentSlot.Tool && !string.IsNullOrEmpty(entry.itemId));
+                case "quest": return IsShown(questView);
+                case "weapon": return ArmedStyle != null;
                 case "fight": return combat != null && combat.IsActive;
-                case "gear": return equipment != null && equipment.All.Any(entry => entry.slot == EquipmentSlot.Tool && RaidFighter.Styles.Contains(entry.skillId)) &&
-                    equipment.All.Any(entry => ItemDefinition.IsBodyArmour(entry.slot) && RaidFighter.Styles.Contains(entry.skillId));
+                case "gear": return equipment != null && equipment.All.Any(entry => ItemDefinition.IsBodyArmour(entry.slot) && RaidFighter.Styles.Contains(entry.skillId));
                 default: return false;
             }
         }
+
+        /// <summary>The fighting style the player has a weapon for, the one on the screen first; null with bare hands.</summary>
+        private string ArmedStyle => RaidFighter.Styles.OrderBy(style => selected != null && selected.Id == style ? 0 : 1)
+            .FirstOrDefault(style => !string.IsNullOrEmpty(equipment?.GetItemId(style, EquipmentSlot.Tool)));
+
+        /// <summary>The fighting page to go back to for a weapon: the one a weapon in the bank is for, else the one looked at last.</summary>
+        private string StyleToArm => RaidFighter.Styles.FirstOrDefault(style => inventory.Slots.Any(id =>
+            database.FindItem(id) is { CombatPower: > 0 } item && item.EquipmentSkillId == style && item.Fits(style, EquipmentSlot.Tool))) ?? guideFightPage;
+        private string guideFightPage = "melee";
 
         // When a tip makes sense to show: the thing it is about must be on screen.
         private bool GuideReady(string id)
         {
             switch (id)
             {
-                case "tree": return selected != null && selected.Id == "woodcutting" && !IsCombatSkill(selected.Id);
                 case "gear": case "potion": return selected != null && IsCombatSkill(selected.Id);
-                // These hang under the top bar, right over your health in a fight: they wait until you look at another page.
+                // These are about the bank and the quests, not about the fight you are watching: they wait until you look at another page.
                 case "bank": case "sell": case "quest": return !(IsFightingNow && selected != null && IsCombatSkill(selected.Id));
                 default: return true;
             }
@@ -136,76 +151,135 @@ namespace Pachari.UI
         {
             switch (target)
             {
-                case GuideTarget.WoodcuttingRow: return rows.TryGetValue("woodcutting", out var wood) ? wood.Root : null;
-                case GuideTarget.MeleeRow: return rows.TryGetValue("melee", out var melee) ? melee.Root : null;
-                case GuideTarget.FirstAction: return actionList != null && actionList.childCount > 0 ? actionList[0] : null;
+                case GuideTarget.FirstTree: return IsTreeShown ? actionList[0] : RowOf("woodcutting");
                 case GuideTarget.BankIcon: return bankRow;
                 // The end of the sell buttons once an item is picked, the "Select an item" line before that, the Bank icon from anywhere else.
                 case GuideTarget.SellButtons:
                     return bank == null || !bank.Visible ? bankRow : uiRoot.Q("bank-sell-panel").resolvedStyle.display == DisplayStyle.None ? uiRoot.Q("bank-item-name") : uiRoot.Q("bank-sell-typed");
-                case GuideTarget.NextGear: return nextGearBox;
                 case GuideTarget.QuestsIcon: return questRow;
-                case GuideTarget.EquipmentButton: return equipmentToggle;
+                case GuideTarget.NextGear: return IsFightPage ? nextGearBox : RowOf(StyleToArm);
+                // First to the page of the weapon, there to the button. With bare hands the box that helps to a weapon.
+                case GuideTarget.FirstFight: return ArmedStyle is not { } style ? ResolveGuideTarget(GuideTarget.NextGear)
+                    : IsFightPage && selected.Id == style ? uiRoot?.Q("combat-stage-open-encounters") : RowOf(style);
+                case GuideTarget.HelpButton: return helpMarks.Select(m => m.button).FirstOrDefault(LivelyTouches.IsShown);
                 case GuideTarget.PotionSlot: return uiRoot?.Q("combat-equipment-slots");
                 default: return null;
             }
         }
 
-        // The box goes to the right of what it points at (or left, or below, if there is no room) and an arrow shows which one.
+        private VisualElement RowOf(string skillId) => rows.TryGetValue(skillId, out var row) ? row.Root : null;
+        private bool IsTreeShown => selected?.Id == "woodcutting" && actionList != null && actionList.childCount > 0 && LivelyTouches.IsShown(actionList[0]);
+        private bool IsFightPage => selected != null && IsCombatSkill(selected.Id) && LivelyTouches.IsShown(uiRoot?.Q("combat-stage"));
+
+        private static readonly GuideSide[] BesideIt = { GuideSide.Right, GuideSide.Left, GuideSide.Below }, UnderIt = { GuideSide.Below, GuideSide.Right, GuideSide.Left },
+            OverIt = { GuideSide.Above, GuideSide.Right }, RightOfIt = { GuideSide.Right };
+
+        // Puts the box beside what it is about, with a frame round that thing and an arrow where there is room for one.
         private void PlaceGuide(GuideTip tip, int step, VisualElement target)
         {
             var panel = uiRoot.worldBound;
             if (guideShownStep != step)
             {
                 guideText.text = tip.Text;
-                // A new profile opens on Woodcutting, so the first tip is done before it shows: the one after it counts as number 1.
-                guideCount.text = $"Tip {Mathf.Max(1, step)} of {BeginnerGuide.Tips.Length - 1}";
-                guideGotIt.text = "Got it";
+                guideCount.text = currentSession.Guide.CountText;
                 guideBox.style.display = DisplayStyle.Flex;
+                guideFrame.BringToFront();
                 guideBox.BringToFront();
                 guideShownStep = step;
             }
-            float width = GuideBoxWidth, height = Mathf.Max(GuideBoxHeight, guideBox.resolvedStyle.height > 1 ? guideBox.resolvedStyle.height : 0);
-            float left, top;
-            string side = "left"; // the side of the box that carries the arrow
+            float height = Mathf.Max(GuideBoxHeight, guideBox.resolvedStyle.height > 1 ? guideBox.resolvedStyle.height : 0);
+            SetDisplay(guideFrame, target != null);
+            // The free part of the top bar is the one place where the box hides nothing: for the bar's own buttons, and for a tip
+            // about nothing on the screen.
+            if ((target == null || target == bankRow || target == questRow) && FreePartOfTopBar() is { } free && free.width >= GuideBoxWidth + GuidePlacement.Gap * 2)
+            {
+                float width = Mathf.Min(GuideBarWidth, free.width - GuidePlacement.Gap * 2), real = guideBox.resolvedStyle.height > 1 ? guideBox.resolvedStyle.height : GuideBoxHeight;
+                PutGuide(new Rect(free.x + GuidePlacement.Gap, Mathf.Max(4f, free.center.y - real / 2), width, real));
+                SetArrow(null, 0, real);
+                if (target != null) FrameGuideTarget(OnPanel(target));
+                return;
+            }
             if (target == null)
             {
-                left = (panel.width - width) * 0.5f;
-                top = 96f;
-                side = null;
+                PutGuide(new Rect((panel.width - GuideBoxWidth) * 0.5f, 96f, GuideBoxWidth, height));
+                SetArrow(null, 0, height);
+                return;
             }
-            else
-            {
-                var box = target.worldBound;
-                float cx = box.center.x - panel.x, cy = box.center.y - panel.y;
-                float right = box.xMax - panel.x + GuideGap, leftSide = box.x - panel.x - GuideGap - width;
-                // A wide card is pointed at from underneath so the box never hides its neighbour.
-                if (tip.Target == GuideTarget.FirstAction) { left = box.x - panel.x + 24f; top = box.yMax - panel.y + GuideGap; side = "top"; }
-                // A button of the top bar is pointed at from below: beside it the box would cover the next buttons.
-                else if (target == bankRow || target == questRow) { left = cx - width * 0.5f; top = box.yMax - panel.y + GuideGap; side = "top"; }
-                else if (right + width <= panel.width - 8f) { left = right; top = cy - height * 0.5f; side = "left"; }
-                else if (leftSide >= 8f) { left = leftSide; top = cy - height * 0.5f; side = "right"; }
-                else { left = cx - width * 0.5f; top = box.yMax - panel.y + GuideGap; side = "top"; }
-                if (top + height > panel.height - 8f && side != "top") top = panel.height - 8f - height;
-                if (top < 8f) top = 8f;
-                // The arrow keeps pointing at the middle of the target even when the box was nudged.
-                float arrowAlong = side == "top" ? cx - Mathf.Clamp(left, 8f, panel.width - width - 8f) : cy - top;
-                SetArrow(side, Mathf.Clamp(arrowAlong, 16f, (side == "top" ? width : height) - 16f));
-            }
-            if (target == null) SetArrow(null, 0);
-            guideBox.style.left = Mathf.Clamp(left, 8f, Mathf.Max(8f, panel.width - width - 8f));
-            guideBox.style.top = top;
+            var thing = OnPanel(target);
+            // The box stands beside all the slots, the frame goes round the one it is about.
+            FrameGuideTarget(tip.Target == GuideTarget.PotionSlot && target.Q(className: "combat-equipment-slot--potion") is { } slot ? OnPanel(slot) : thing);
+            var sides = target == bankRow || target == questRow || tip.Target == GuideTarget.FirstTree && IsTreeShown || tip.Target == GuideTarget.HelpButton ? UnderIt
+                : target.name == "combat-stage-open-encounters" ? OverIt : target == nextGearBox ? RightOfIt : BesideIt;
+            var spot = GuidePlacement.Place(thing, new Vector2(GuideBoxWidth, height), panel.size, sides, KeepClearOf(target));
+            PutGuide(spot.Box);
+            SetArrow(spot.Arrow == null ? null : spot.Side, spot.Arrow ?? 0, height);
         }
 
-        private void SetArrow(string side, float along)
+        private void FrameGuideTarget(Rect thing)
         {
-            guideArrow.style.display = side == null ? DisplayStyle.None : DisplayStyle.Flex;
+            guideFrame.style.left = thing.x - GuideFrameRoom;
+            guideFrame.style.top = thing.y - GuideFrameRoom;
+            guideFrame.style.width = thing.width + GuideFrameRoom * 2;
+            guideFrame.style.height = thing.height + GuideFrameRoom * 2;
+            guideFrame.EnableInClassList("guide-frame--bright", !GameSettings.ScreenEffects || Mathf.FloorToInt(Time.unscaledTime / GuideBlinkSeconds) % 2 == 0);
+        }
+
+        private void PutGuide(Rect box)
+        {
+            guideBox.style.left = box.x;
+            guideBox.style.top = box.y;
+            guideBox.style.width = box.width;
+        }
+
+        private Rect OnPanel(VisualElement element)
+        {
+            var box = element.worldBound;
+            box.position -= uiRoot.worldBound.position;
+            return box;
+        }
+
+        // Between the last button on the left of the top bar and the first one on the right.
+        private Rect? FreePartOfTopBar()
+        {
+            var left = uiRoot.Q("header-nav")?.Children().Where(LivelyTouches.IsShown).ToList();
+            var right = uiRoot.Q(className: "header__right")?.Children().Where(e => LivelyTouches.IsShown(e) && e.worldBound.width > 1f).ToList();
+            if (left == null || right == null || left.Count == 0 || right.Count == 0 || uiRoot.Q("header") is not { } header) return null;
+            var bar = OnPanel(header);
+            return Rect.MinMaxRect(left.Max(e => OnPanel(e).xMax), bar.y, right.Min(e => OnPanel(e).x), bar.yMax);
+        }
+
+        // What a tip never lies on: the skills, the title and the line under it, the buttons of the page, your health in a fight and what it says.
+        private static readonly string[] GuideClearNames = { "skill-list", "detail-description", "camp-note", "town-note", "equipment-toggle", "skill-mastery-button", "skill-bonus-button",
+            "bank-slots", "bank-value", "bank-more", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
+        private static readonly string[] GuideClearClasses = { "detail__name", "side-view__intro", "help-mark", "combat-health-card", "combat-scene__pace" };
+        private readonly System.Collections.Generic.List<Rect> guideClear = new();
+        private System.Collections.Generic.List<VisualElement> guideClearOf;
+        private int guideClearStep = -1;
+
+        private System.Collections.Generic.List<Rect> KeepClearOf(VisualElement target)
+        {
+            if (guideClearOf == null || guideClearStep != guideShownStep || guideClearOf.Any(e => e.panel == null))
+            {
+                guideClearStep = guideShownStep;
+                guideClearOf = GuideClearNames.Select(name => uiRoot.Q(name)).Where(e => e != null).Concat(GuideClearClasses.SelectMany(c => uiRoot.Query(className: c).ToList())).ToList();
+            }
+            guideClear.Clear();
+            foreach (var element in guideClearOf)
+                if (element != target && !element.Contains(target) && element.worldBound.width > 1f && LivelyTouches.IsShown(element)) guideClear.Add(OnPanel(element));
+            return guideClear;
+        }
+
+        private void SetArrow(GuideSide? side, float along, float height)
+        {
+            SetDisplay(guideArrow, side != null);
             if (side == null) return;
-            guideArrow.EnableInClassList("guide-tip__arrow--left", side == "left");
-            guideArrow.EnableInClassList("guide-tip__arrow--right", side == "right");
-            guideArrow.EnableInClassList("guide-tip__arrow--top", side == "top");
-            guideArrow.style.left = side == "left" ? -8f : side == "right" ? GuideBoxWidth - 8f : along - 8f;
-            guideArrow.style.top = side == "top" ? -8f : along - 8f;
+            // The arrow sits on the edge of the box that faces the thing.
+            guideArrow.EnableInClassList("guide-tip__arrow--left", side == GuideSide.Right);
+            guideArrow.EnableInClassList("guide-tip__arrow--right", side == GuideSide.Left);
+            guideArrow.EnableInClassList("guide-tip__arrow--top", side == GuideSide.Below);
+            guideArrow.EnableInClassList("guide-tip__arrow--bottom", side == GuideSide.Above);
+            guideArrow.style.left = side == GuideSide.Right ? -8f : side == GuideSide.Left ? GuideBoxWidth - 8f : along - 8f;
+            guideArrow.style.top = side == GuideSide.Below ? -8f : side == GuideSide.Above ? height - 10f : along - 8f;
         }
     }
 }

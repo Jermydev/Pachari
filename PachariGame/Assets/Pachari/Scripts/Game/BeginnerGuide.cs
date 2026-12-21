@@ -4,7 +4,7 @@ using Pachari.Localization;
 namespace Pachari.Game
 {
     /// <summary>What a beginner tip is about. The screen decides where each one points.</summary>
-    public enum GuideTarget { WoodcuttingRow, FirstAction, BankIcon, SellButtons, QuestsIcon, EquipmentButton, MeleeRow, NextGear, PotionSlot, Nothing }
+    public enum GuideTarget { FirstTree, BankIcon, SellButtons, QuestsIcon, NextGear, FirstFight, PotionSlot, HelpButton, Nothing }
 
     /// <summary>One short tip: its words and what it points at.</summary>
     public sealed class GuideTip
@@ -22,19 +22,27 @@ namespace Pachari.Game
     /// </summary>
     public sealed class BeginnerGuide
     {
+        /// <summary>The first fight, the only one open at level 1. Any first weapon wins it for hours and saves the starter
+        /// potions; bare hands drink them all and sometimes fall (see BeginnerFightTests). So the weapon has its tip before the fight.</summary>
+        public const string FirstAreaId = "goblin_forest", FirstEnemyId = "goblin_scout";
+
         public static readonly GuideTip[] Tips =
         {
-            new("woodcutting", "Welcome. Click Woodcutting in the skill list to start.", GuideTarget.WoodcuttingRow),
-            new("tree", "Click a tree to start chopping. It carries on by itself.", GuideTarget.FirstAction),
+            new("tree", "Welcome. Click a tree in Woodcutting: the chopping carries on by itself.", GuideTarget.FirstTree),
             new("bank", "What you gather waits in the Bank. Click it to look.", GuideTarget.BankIcon),
             new("sell", "Sell what you don't need: gold buys upgrades. \"Sell automatically\" does it for you.", GuideTarget.SellButtons),
-            new("quest", "Quests pay gold and XP. Open Quests and accept the first one.", GuideTarget.QuestsIcon),
-            new("tool", "Gear makes you faster. Buy or craft it, then wear it from Equipment (starter gear needs level 10).", GuideTarget.EquipmentButton),
-            new("fight", "Ready for a fight? Click Melee, then choose an area and an enemy.", GuideTarget.MeleeRow),
-            new("gear", "Falling costs XP. Get a weapon first, then a helmet, chest, legs and boots, one by one.", GuideTarget.NextGear),
+            new("quest", "Quests pay gold and XP. Open Quests to see what the first one asks for.", GuideTarget.QuestsIcon),
+            new("weapon", "Make a weapon before you fight. Open Melee, Ranged or Magic: the box there shows you how.", GuideTarget.NextGear),
+            new("fight", "With your weapon on, press Choose a fight and pick the Goblin Scout. Bare hands use up your potions.", GuideTarget.FirstFight),
+            new("gear", "Falling costs XP. Get a helmet, chest, legs and boots too: the Shop has cheap ones, or make them.", GuideTarget.NextGear),
             new("potion", "The potion slot drinks a potion for you when your health is low.", GuideTarget.PotionSlot),
+            new("help", "The ? button explains the page you are on. It glows until you have read it.", GuideTarget.HelpButton),
             new("away", "You can close the game. Your work carries on for up to 48 hours.", GuideTarget.Nothing),
         };
+
+        /// <summary>The order in saves from before 20 December 2026, which kept a number and no name. Two of those tips are gone: the
+        /// one after the arrow stands for them. A fight that was still to come waits for the weapon now.</summary>
+        private static readonly string[] OldOrder = { "tree", "tree", "bank", "sell", "quest", "weapon", "weapon", "gear", "potion", "away" };
 
         /// <summary>True while tips are being shown. New profiles start with it on; older ones never had it.</summary>
         public bool Active { get; private set; }
@@ -45,6 +53,10 @@ namespace Pachari.Game
 
         public bool Finished => Step >= Tips.Length;
         public GuideTip Current => Active && !Finished ? Tips[Step] : null;
+        /// <summary>"Tip 3 of 10": every tip counts, also one that was done before it could show.</summary>
+        public string CountText => $"Tip {Math.Min(Step + 1, Tips.Length)} of {Tips.Length}";
+        /// <summary>One thing at a time: while there are tips, no help window opens by itself.</summary>
+        public bool HoldsHelpBack => Current != null;
 
         /// <summary>Begins (or begins again) from the first tip.</summary>
         public void Start()
@@ -71,9 +83,12 @@ namespace Pachari.Game
             Changed?.Invoke();
         }
 
-        public void Restore(bool active, int step)
+        /// <param name="tipId">The tip by name; empty in older saves, which only have the number.</param>
+        public void Restore(bool active, int step, string tipId = null)
         {
-            Step = Math.Clamp(step, 0, Tips.Length);
+            if (string.IsNullOrEmpty(tipId) && step >= 0 && step < OldOrder.Length) tipId = OldOrder[step];
+            int named = Array.FindIndex(Tips, t => t.Id == tipId);
+            Step = named >= 0 ? named : Math.Clamp(step, 0, Tips.Length);
             Active = active && !Finished;
         }
     }

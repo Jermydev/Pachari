@@ -82,6 +82,7 @@ namespace Pachari.Save
         // Beginner tips: on for new profiles only, and which tip is next. Missing in older saves: off.
         public bool guideOn;
         public int guideStep;
+        public string guideTip; // its name, so the tips can change their order. Missing in older saves: the number counts.
         // A surge uses remaining time so it continues naturally across a save/load boundary.
         public string activeSkillEventId;
         public float activeSkillEventRemainingSeconds;

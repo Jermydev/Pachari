@@ -195,7 +195,7 @@ namespace Pachari.UI
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
-            foreach (var offer in SelectedShopTab.Potions) shopList.Add(OfferRow(offer));
+            foreach (var offer in InOrder(SelectedShopTab.Potions)) shopList.Add(OfferRow(offer));
         }
 
         private static readonly int[] PackChoices = { 1, 5, 20 };

@@ -53,9 +53,8 @@ namespace Pachari.UI
             else if (combat != null && (combat.IsActive || combat.IsDead))
             {
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
-                double rate = combat.IsDead ? 0 : combat.EstimatedXpPerHour(combat.ActiveSkillId);
-                text = combat.IsDead ? "You fell in the fight" : $"Fighting {combat.CurrentEnemy?.DisplayName}{place}"
-                    + (rate > 0 ? $"  ·  {FormatForecastRate(rate)} {database.Get(combat.ActiveSkillId)?.DisplayName} XP / hr" : "");
+                string outlook = combat.IsDead ? "" : FightOutlook.Line(combat, database, FormatForecastRate);
+                text = combat.IsDead ? "You fell in the fight" : $"Fighting {combat.CurrentEnemy?.DisplayName}{place}" + (outlook.Length > 0 ? $"  ·  {outlook}" : "");
                 go = combat.ActiveSkillId;
             }
             else if (action?.Skill != null)
@@ -72,6 +71,7 @@ namespace Pachari.UI
             if (nowText.text != text) nowText.text = text;
             SetDisplay(nowText, text.Length > 0);
             nowText.EnableInClassList("now-bar__text--idle", action == null && go.Length == 0 && combat?.IsActive != true);
+            nowText.EnableInClassList("now-bar__text--losing", !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning && FightOutlook.IsLosing(combat, database));
             bool waits = currentSession.Raids.IsFighting || currentSession.Tower.IsRunning;
             if (waits != nowWorkWaits) { nowWorkWaits = waits; RefreshBottomBarVisibility(); }
             nowGoTo = go;

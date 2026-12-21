@@ -48,6 +48,7 @@
 .equipment-drawer__header > .help-mark, .encounter-modal__header > .help-mark { margin-left: auto; margin-right: 8px; }
 .button.help-mark--corner { position: absolute; right: 12px; top: 12px; margin: 0; }
 .detail__heading > .help-mark { align-self: flex-start; }
+.button.help-mark--new { background-image: url("../Art/UI/button_primary.png"); color: rgb(30, 9, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: 22px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(30, 9, 2); } /* its help was not read yet */
 .records-panel.help-panel { width: 720px; height: auto; max-height: 92%; padding: 20px 24px; }
 .help-cards { margin: 10px 0 0 0; flex-shrink: 1; }
 .help-card { flex-direction: row; align-items: center; min-height: 92px; margin: 0 0 8px 0; padding: 10px 14px 10px 10px; background-color: rgba(18, 9, 5, 0.72); border-width: 1px; border-color: rgb(116, 76, 36); flex-shrink: 0; }

@@ -7421,6 +7421,10 @@
 .guide-tip__arrow--left { border-left-width: 2px; border-bottom-width: 2px; }
 .guide-tip__arrow--right { border-right-width: 2px; border-top-width: 2px; }
 .guide-tip__arrow--top { border-left-width: 2px; border-top-width: 2px; }
+.guide-tip__arrow--bottom { border-right-width: 2px; border-bottom-width: 2px; }
+/* A frame round the thing a tip is about. It gets brighter and darker, so the eye finds it when the box had to stand further away. */
+.guide-frame { position: absolute; border-width: 3px; border-radius: 6px; border-color: rgb(255, 214, 96); opacity: 0.45; transition-property: opacity; transition-duration: 0.6s; }
+.guide-frame--bright { opacity: 1; }
 .settings-panel__guide-button { margin: 8px 0 0 0; align-self: flex-start; }
 /* Small window mode: a thin strip with the running skill, last items, gold and the fight. */
 .strip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; flex-direction: row; align-items: stretch; padding: 8px 14px; background-color: rgb(26, 15, 11); border-width: 2px; border-color: rgb(120, 98, 52); }

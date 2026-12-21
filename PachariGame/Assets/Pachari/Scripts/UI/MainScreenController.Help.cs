@@ -10,8 +10,8 @@ namespace Pachari.UI
 {
     /// <summary>
     /// The question marks: one on every page, each opens a short window with a few cards. The words are in HelpBook. The first
-    /// time a page is seen its help opens by itself, never during a fight and never over another window, and a switch in the
-    /// settings stops that.
+    /// time a page is seen its help opens by itself, never while the beginner tips run, never during a fight and never over
+    /// another window, and a switch in the settings stops that. Until it is read, its question mark glows.
     /// </summary>
     public partial class MainScreenController
     {
@@ -23,14 +23,13 @@ namespace Pachari.UI
         private Toggle settingsHelpToggle;
         private string helpPageNow;
         private float helpNextLook, helpPageSince;
+        private readonly List<(Button button, string page)> helpMarks = new();
         private bool IsHelpOpen => helpWindow != null;
-
-        /// <summary>These pages have a beginner tip of their own; while the tips run, the help waits.</summary>
-        private static readonly HashSet<string> PagesWithTips = new() { "gathering", "crafting", "bank", "quests" };
 
         private void SetupHelp(VisualElement root)
         {
             foreach (var old in root.Query<Button>(className: "help-mark").ToList()) old.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            helpMarks.Clear();
 
             // Where every page has its other buttons; pages without a row of buttons get it in their corner.
             Mark(root.Q("skill-detail")?.Q(className: "detail__heading"));
@@ -63,6 +62,7 @@ namespace Pachari.UI
                 mark.AddToClassList("button");
                 mark.AddToClassList("help-mark");
                 if (corner) mark.AddToClassList("help-mark--corner");
+                helpMarks.Add((mark, page));
                 int at = before == null ? -1 : host.IndexOf(host.Q(before));
                 if (at >= 0) host.Insert(at, mark); else host.Add(mark);
             }
@@ -95,16 +95,24 @@ namespace Pachari.UI
         {
             if (Time.unscaledTime < helpNextLook) return;
             helpNextLook = Time.unscaledTime + HelpLookSeconds;
+            GlowHelpMarks();
             if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
             string page = HelpPageNow();
             if (page != helpPageNow) { helpPageNow = page; helpPageSince = Time.unscaledTime; return; }
-            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || IsHelpUnwelcome(page)) return;
+            if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
             ShowHelp(page, byItself: true);
+        }
+
+        // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself.
+        private void GlowHelpMarks()
+        {
+            string now = HelpPageNow();
+            foreach (var (button, page) in helpMarks)
+                button.EnableInClassList("help-mark--new", HelpSeen.OpensByItself && (page ?? now) is { } about && !HelpSeen.Has(about));
         }
 
         private bool IsHelpUnwelcome(string page) =>
             combat != null && combat.IsActive || currentSession.Raids.IsFighting || currentSession.Tower.IsRunning
-            || currentSession.Guide.Current != null && PagesWithTips.Contains(page)
             || page != "trade" && IsShortcutBlocked()
             || currentSession.UnseenFinds.Count > 0 || IsShown(gearMoment) || IsShown(bonusModal) || IsSearchOpen || IsItemInfoOpen || IsRequestsOpen || IsFriendOpen || IsStopAfterOpen || IsBankTabWindowOpen || IsSoldLatelyOpen || IsClockIconOpen || IsMusicOpen || IsRecordsOpen || IsGearWindowOpen || IsFightWindowOpen || IsPartyCallOpen || IsTradeCallOpen || IsPeddlerCallOpen || IsMoreMenuOpen || IsGoalsOpen || IsSoundPanelOpen || IsNotificationsOpen
             || IsCompletionOpen || relicOverlay != null || shortcutWindow != null || leaveQuestion != null || IsShown(merchantModal) || IsShown(skillMasteryModal) || eventCardOpen;

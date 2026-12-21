@@ -61,8 +61,7 @@ namespace Pachari.UI
             // The bank space page shows the steps that stand on the skills' tabs.
             var upgrades = tab.Kind == ShopTabKind.BankSpace ? ToolUpgrades.All(database).Where(u => u.IsBankSpace).ToList() : tab.Upgrades;
             int bought = upgrades.Count(u => currentSession.Tools.Owns(u.Id));
-            bool canBuy = tab.Kind != ShopTabKind.Potions && (upgrades.Any(u => currentSession.MissingFor(u).Count == 0)
-                || tab.Gear.Any(o => OfferState(o) == 'y' && !IsTooEarly(o)));
+            bool canBuy = tab.Kind == ShopTabKind.BankSpace ? upgrades.Any(u => ShopOrder.RankOf(currentSession, u) == ShopRank.Now) : ShopOrder.HasSomethingNow(currentSession, database, tab);
             var button = new Button(() => { shopSelectedCategory = tab.Key; (shopList as ScrollView).scrollOffset = Vector2.zero; RefreshShopView(); }) { name = "shop-tab-" + tab.Key, tooltip = canBuy ? $"{tab.Name}: you can buy something here" : tab.Name };
             button.AddToClassList("upgrade-group");
             button.EnableInClassList("upgrade-group--selected", tab.Key == shopSelectedCategory);
@@ -89,18 +88,22 @@ namespace Pachari.UI
             return button;
         }
 
-        /// <summary>A skill's page (or the Everything page): gear, seeds and upgrades, each part with its own heading.</summary>
+        /// <summary>A skill's page (or the Everything page): gear, seeds and upgrades, each part with its own heading. What can be
+        /// bought now comes first (see ShopOrder).</summary>
         private void AddSkillShopPage(ShopTab tab)
         {
             if (tab.Kind == ShopTabKind.Everything) AddGoldUses();
-            // What helps today comes first: gear that can't be worn yet goes under the upgrades.
-            bool gearLater = tab.Gear.Count > 0 && tab.Gear.All(IsTooEarly);
-            if (!gearLater) AddShopPart("GEAR", tab.Gear.Select(OfferCard), true);
-            AddShopPart("SEEDS", tab.Seeds.Select(OfferCard), true);
-            AddBankSpacePart(tab);
-            if (tab.Upgrades.Count > 0) AddToolUpgradeRows(tab);
-            if (gearLater) AddShopPart("GEAR FOR LATER", tab.Gear.Select(OfferCard), true);
+            foreach (var part in ShopOrder.Parts(currentSession, database, tab))
+                switch (part)
+                {
+                    case ShopPartKind.Gear: AddShopPart(tab.Gear.All(IsTooEarly) ? "GEAR FOR LATER" : "GEAR", InOrder(tab.Gear).Select(OfferCard), true); break;
+                    case ShopPartKind.Seeds: AddShopPart("SEEDS", InOrder(tab.Seeds).Select(OfferCard), true); break;
+                    case ShopPartKind.Upgrades: AddToolUpgradeRows(tab); break;
+                    case ShopPartKind.BankSpace: AddBankSpacePart(tab); break;
+                }
         }
+
+        private IEnumerable<ShopOffer> InOrder(IEnumerable<ShopOffer> offers) => ShopOrder.Offers(currentSession, database, offers);
 
         private VisualElement AddShopPart(string title, IEnumerable<VisualElement> rows, bool grid = false)
         {
@@ -120,18 +123,8 @@ namespace Pachari.UI
             return part;
         }
 
-        /// <summary>y can buy, n not enough gold, f bank full, o owned: everything a shop button looks like.</summary>
-        private char OfferState(ShopOffer offer)
-        {
-            bool owned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(e => e.itemId == offer.Item.Id));
-            if (owned) return 'o';
-            if (!inventory.CanAdd(offer.Item.Id)) return 'f';
-            return currentSession.Gold >= currentSession.ShopPrice(offer.GoldCost) ? 'y' : 'n';
-        }
-
-        /// <summary>Gear for a level the player has not reached: it can be bought, but not worn yet, so nothing points at it.</summary>
-        private bool IsTooEarly(ShopOffer offer) =>
-            offer.Item.IsEquipment && offer.SkillId != null && playerSkills.GetLevel(offer.SkillId) < offer.Item.RequiredSkillLevel;
+        private char OfferState(ShopOffer offer) => ShopOrder.StateOf(currentSession, offer);
+        private bool IsTooEarly(ShopOffer offer) => ShopOrder.IsTooEarly(currentSession, database, offer);
 
         // Fitting pictures the game already has; the tabs without one show none.
         private UnityEngine.Texture2D ShopTabPicture(ShopTab tab) => tab.Kind switch
@@ -163,9 +156,9 @@ namespace Pachari.UI
             {
                 // Which slot it goes in, then what it does; the level only while it still stands in the way.
                 body.Add(Words($"{PickerSlotName(offer.Item.EquipmentSlot)} · {BonusText(offer.Item)}", "shop-card__detail"));
-                if (early) body.Add(Words($"To wear at {database.Get(offer.SkillId)?.DisplayName} level {offer.Item.RequiredSkillLevel} (you are {playerSkills.GetLevel(offer.SkillId)})", "shop-card__detail", "shop-card__early"));
             }
             else body.Add(Words(offer.Detail, "shop-card__detail"));
+            if (early) body.Add(Words($"To {(offer.IsSeed ? "plant" : "wear")} at {database.Get(offer.SkillId)?.DisplayName} level {ShopOrder.LevelOf(database, offer)} (you are {playerSkills.GetLevel(offer.SkillId)})", "shop-card__detail", "shop-card__early"));
             top.Add(body);
             card.Add(top);
             MakeItemLink(top, offer.Item);

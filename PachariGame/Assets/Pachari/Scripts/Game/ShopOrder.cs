@@ -1,0 +1,93 @@
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>How near a player is to buying something: what can be bought now, what only gold, material or room is missing for,
+    /// what waits for a level or an earlier step, and what is theirs already.</summary>
+    public enum ShopRank { Now, Soon, Later, Owned }
+
+    /// <summary>The parts of a skill's shop tab.</summary>
+    public enum ShopPartKind { Gear, Seeds, Upgrades, BankSpace }
+
+    /// <summary>
+    /// The order on a shop tab: what the player can buy now comes first, whatever it is. The shop itself decides nothing, it
+    /// asks here (which part first, which row first) and draws.
+    /// </summary>
+    public static class ShopOrder
+    {
+        /// <summary>What a buy button says: y can buy, n not enough gold, f bank full, o owned.</summary>
+        public static char StateOf(GameSession session, ShopOffer offer)
+        {
+            bool owned = offer.Item.IsEquipment && (session.Inventory.Count(offer.Item.Id) > 0 || session.Equipment.All.Any(e => e.itemId == offer.Item.Id));
+            if (owned) return 'o';
+            if (!session.Inventory.CanAdd(offer.Item.Id)) return 'f';
+            return session.Gold >= session.ShopPrice(offer.GoldCost) ? 'y' : 'n';
+        }
+
+        /// <summary>The level at which it can be used: gear is worn and a seed is planted from it. 1 when there is none.</summary>
+        public static int LevelOf(SkillDatabase database, ShopOffer offer) =>
+            offer.IsSeed ? database.Get(offer.SkillId)?.Crops.FirstOrDefault(c => c != null && c.SeedItem == offer.Item)?.RequiredLevel ?? 1
+            : offer.Item.IsEquipment ? offer.Item.RequiredSkillLevel : 1;
+
+        /// <summary>It can be bought, but not used yet, so nothing points at it.</summary>
+        public static bool IsTooEarly(GameSession session, SkillDatabase database, ShopOffer offer) =>
+            offer.SkillId != null && session.Skills.GetLevel(offer.SkillId) < LevelOf(database, offer);
+
+        public static ShopRank RankOf(GameSession session, SkillDatabase database, ShopOffer offer)
+        {
+            char state = StateOf(session, offer);
+            return state == 'o' ? ShopRank.Owned : IsTooEarly(session, database, offer) ? ShopRank.Later : state == 'y' ? ShopRank.Now : ShopRank.Soon;
+        }
+
+        public static ShopRank RankOf(GameSession session, ToolUpgrade upgrade)
+        {
+            if (session.Tools.Owns(upgrade.Id)) return ShopRank.Owned;
+            if (session.MissingFor(upgrade).Count == 0) return ShopRank.Now;
+            bool waits = session.UpgradeLevel(upgrade) < upgrade.RequiredLevel || upgrade.PreviousId != null && !session.Tools.Owns(upgrade.PreviousId);
+            return waits ? ShopRank.Later : ShopRank.Soon;
+        }
+
+        /// <summary>Outfits and dyes. The ones for contract marks and level goals are not sold for gold.</summary>
+        public static ShopRank RankOf(GameSession session, LookItem look) => session.Wardrobe.Owns(look.Id) ? ShopRank.Owned
+            : Wardrobe.IsHunterLook(look) || Wardrobe.IsGoalLook(look) ? ShopRank.Later : session.Gold >= look.GoldCost ? ShopRank.Now : ShopRank.Soon;
+
+        /// <summary>Gear and potions keep their own order within a rank. Of the seeds you can plant the best crop comes first.</summary>
+        public static List<ShopOffer> Offers(GameSession session, SkillDatabase database, IEnumerable<ShopOffer> offers) =>
+            offers.Select(offer => (offer, rank: RankOf(session, database, offer))).OrderBy(o => o.rank)
+                .ThenByDescending(o => o.offer.IsSeed && o.rank != ShopRank.Later ? LevelOf(database, o.offer) : 0).Select(o => o.offer).ToList();
+
+        public static List<ToolUpgrade> Upgrades(GameSession session, IEnumerable<ToolUpgrade> upgrades) =>
+            upgrades.OrderBy(upgrade => RankOf(session, upgrade)).ToList();
+
+        /// <summary>The parts of a tab that hold anything: the ones with something to buy now first, then in their usual order.</summary>
+        public static List<ShopPartKind> Parts(GameSession session, SkillDatabase database, ShopTab tab)
+        {
+            var parts = new List<(ShopPartKind kind, ShopRank rank)>();
+            void Add(ShopPartKind kind, IEnumerable<ShopRank> ranks)
+            {
+                var all = ranks.ToList();
+                if (all.Count > 0) parts.Add((kind, all.Min()));
+            }
+            Add(ShopPartKind.Gear, tab.Gear.Select(o => RankOf(session, database, o)));
+            Add(ShopPartKind.Seeds, tab.Seeds.Select(o => RankOf(session, database, o)));
+            Add(ShopPartKind.Upgrades, tab.Upgrades.Where(u => !u.IsBankSpace).Select(u => RankOf(session, u)));
+            Add(ShopPartKind.BankSpace, tab.Upgrades.Where(u => u.IsBankSpace).Select(u => RankOf(session, u)));
+            return parts.OrderBy(p => p.rank).Select(p => p.kind).ToList();
+        }
+
+        /// <summary>True when there is something useful to buy on a skill's tab (or the Everything tab) right now.</summary>
+        public static bool HasSomethingNow(GameSession session, SkillDatabase database, ShopTab tab) =>
+            tab.Upgrades.Any(u => RankOf(session, u) == ShopRank.Now) || tab.Gear.Any(o => RankOf(session, database, o) == ShopRank.Now);
+
+        /// <summary>The tab the shop opens on: the skill the player comes from, and from any other page the first tab where
+        /// something can be bought now.</summary>
+        public static string FirstTab(GameSession session, SkillDatabase database, string skillId)
+        {
+            var tabs = ShopTabs.All(database);
+            return (tabs.FirstOrDefault(t => t.Key == skillId) ?? tabs.FirstOrDefault(t => HasSomethingNow(session, database, t)) ?? tabs.FirstOrDefault())?.Key;
+        }
+    }
+}

@@ -9,12 +9,12 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The upgrades part of a shop tab: the skill's upgrades in order of level. Bought ones
-    /// are ticked, the next one stands out, and the later ones show the level they ask for.
+    /// The upgrades part of a shop tab: the ones that can be bought now, the ones that only gold or a material is missing for,
+    /// then the later ones with the level they ask for. Bought ones are ticked and stand last.
     /// </summary>
     public partial class MainScreenController
     {
-        /// <summary>The "UPGRADES" part of a tab: the skill's upgrades in order of level, the next one standing out.</summary>
+        /// <summary>The "UPGRADES" part of a tab: what can be bought now, then the rest in order of level, the first one standing out.</summary>
         private void AddToolUpgradeRows(ShopTab tab)
         {
             var upgrades = tab.Upgrades.Where(u => !u.IsBankSpace).ToList(); // those have a part of their own
@@ -30,7 +30,7 @@ namespace Pachari.UI
             list.AddToClassList("upgrade-list");
             part.Add(list);
             bool nextShown = false;
-            foreach (var upgrade in upgrades)
+            foreach (var upgrade in ShopOrder.Upgrades(currentSession, upgrades))
             {
                 bool next = !nextShown && !currentSession.Tools.Owns(upgrade.Id);
                 nextShown |= next;

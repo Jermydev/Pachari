@@ -244,7 +244,7 @@ namespace Pachari.Game
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
                 .Where(id => database == null || database.FindItem(id) != null).ToList();
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
-            session.Guide.Restore(data.guideOn, data.guideStep);
+            session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
             session.Quests.Restore(data.quests);
             session.Town.Restore(data.town);
             if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
@@ -817,6 +817,7 @@ namespace Pachari.Game
             data.autoSellItemIds.AddRange(Inventory.Marks.AutoSellIds);
             data.guideOn = Guide.Active;
             data.guideStep = Guide.Step;
+            data.guideTip = Guide.Finished ? "" : BeginnerGuide.Tips[Guide.Step].Id;
             Trade.Save(data);
             Goals.Save(data);
             SaveContent(data);
