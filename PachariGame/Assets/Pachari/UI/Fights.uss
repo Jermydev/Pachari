@@ -45,6 +45,12 @@
 
 /* Raids, dungeons together and the tower have more room at the top of the picture. */
 .raid-fight__scene .special-bar { top: 4px; left: 4px; }
+/* The party beside the boss: two on the left, two on the right looking back at it. */
+.raid-fight__friend { position: absolute; bottom: 6px; width: 21%; height: 34%; }
+.raid-fight__friend--1 { left: 9%; bottom: 0; }
+.raid-fight__friend--2 { right: 9%; bottom: 0; scale: -1 1; }
+.raid-fight__friend--3 { left: -3%; bottom: 13%; }
+.raid-fight__friend--4 { right: -3%; bottom: 13%; scale: -1 1; }
 .raid-fight__scene .move-warning { top: 4px; left: 150px; right: 20px; }
 
 /* ===== Golden enemies ===== */

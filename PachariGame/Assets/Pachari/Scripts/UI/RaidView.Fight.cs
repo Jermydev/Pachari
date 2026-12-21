@@ -14,6 +14,8 @@ namespace Pachari.UI
             fightWeak = Text("raid-fight__weak"), fightTemper = Text("raid-fight__temper"), fightWarning = Text("raid-fight__warning");
         private readonly VisualElement fightFill = Box("raid-bar__fill"), fightMarks = Box("raid-fight__marks");
         private readonly Image fightPicture = Picture("raid-fight__picture");
+        // The party beside the boss: the same figures that sit at the camp fire, two on each side.
+        private readonly Image[] partyFigures = new Image[RaidCatalog.MaximumPlayers];
         private readonly Label ownName = Text("raid-fight__name"), ownHealth = Text("raid-bar__value"), ownHits = Text("raid__copy"), ownPotions = Text("raid__copy"), ownNote = Text("raid__why");
         private readonly VisualElement ownBar = Box("raid-bar raid-bar--own"), ownFill = Box("raid-bar__fill raid-bar__fill--own"), ownStyles = Box("raid__group");
         private readonly List<PlayerRow> group = new();
@@ -59,6 +61,11 @@ namespace Pachari.UI
 
             var scene = Add(columns, Box("raid-fight__scene"));
             scene.Add(fightPicture);
+            for (int i = 0; i < partyFigures.Length; i++)
+            {
+                partyFigures[i] = Add(scene, Picture("raid-fight__friend raid-fight__friend--" + (i + 1)));
+                Show(partyFigures[i], false);
+            }
             scene.Add(fightWarning);
             effects = new FightEffects(scene, fightPicture)
             {
@@ -130,6 +137,7 @@ namespace Pachari.UI
             var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
             for (int i = 0; i < group.Count; i++)
             {
+                ShowFigure(partyFigures[i], i < fighters.Count ? fighters[i] : null);
                 Show(group[i].Root, i < fighters.Count);
                 if (i >= fighters.Count) continue;
                 var fighter = fighters[i];
@@ -139,6 +147,19 @@ namespace Pachari.UI
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);
             }
+        }
+
+        // Class and level give the figure, as at the fire. Who has fallen turns dark and stays where they are.
+        private void ShowFigure(Image figure, RaidFighterLine fighter)
+        {
+            Show(figure, fighter != null);
+            if (fighter == null) return;
+            int level = fighter.player == raids.LocalKey ? session.Skills.GetLevel(fighter.style)
+                : ulong.TryParse(fighter.player, out ulong key) && raids.Members.ContainsKey(key) ? ClassOf(key).level : 1;
+            var picture = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(fighter.style, level)}");
+            if (figure.image != picture) figure.image = picture;
+            bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
+            figure.tintColor = down ? new Color(.5f, .44f, .5f) : new Color(.96f, .91f, .88f);
         }
 
         // The header says when the weekend ends, so here it is how far the player is on the way to the reward.
