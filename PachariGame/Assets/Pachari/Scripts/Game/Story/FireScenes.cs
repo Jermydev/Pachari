@@ -140,7 +140,7 @@ namespace Pachari.Game
             (8, "quest.act8.wraiths", "The Maids’ Room", "wren,ashe",
                 "Twelve beds stand in the maids’ room, and they are shorter than Wren remembers. The queen is two stairs above you. Down here it is warm. The old housekeeper has given you the key and a loaf, and has asked no questions.\n\n"
                 + "“That one was mine,” says Wren. “If you lie like this, you can see the stove, and it cannot see you.” She lies down to show it. Her feet hang out over the end.\n\n"
-                + "Ashe stands in the door and does not come in. She has never been in here. A commander has no business in the maids’ room.\n\n"
+                + "Ashe has stopped in the door. She has never been in here. A commander has no business in the maids’ room.\n\n"
                 + "Wren gets up again. She takes a folded paper from her pocket, lays it on top of the stove, and smooths it with her hand, for quite a long time.\n\n"
                 + "One stove, it says. To be paid from the commander’s wages.\n\n"
                 + "“It smoked,” says Ashe. “We sent it back twice.”\n\n"
