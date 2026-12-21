@@ -163,6 +163,34 @@ namespace Pachari.Tests
             Assert.AreEqual(9, broken.Contracts.Current.Progress);
         }
 
+        /// <summary>From before the new numbers of fighting: what is only offered pays by them now, what was agreed is paid as agreed.</summary>
+        [Test]
+        public void OldOffersPayByTheNewNumbersAndTheJobThatWasTakenAsAgreed()
+        {
+            var session = Hunter(45);
+            session.Contracts.Look();
+            session.Contracts.Take(session.Contracts.Offered[0]);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            var right = data.contractJobs.Where(j => !j.taken).Select(j => (j.gold, j.xp)).ToList();
+            data.contractJobs = data.contractJobs.Select(j => { j.gold *= 4; j.xp *= 3; return j; }).ToList();
+            long agreed = data.contractJobs.Single(j => j.taken).gold;
+            data.fightNumbersTold = false;
+            var old = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data)), Database()).Contracts;
+            CollectionAssert.AreEqual(right, old.Offered.Select(o => (o.Gold, o.Xp)));
+            Assert.AreEqual(agreed, old.Current.Gold);
+        }
+
+        [Test]
+        public void AJobWarnsWhenTheEnemyCanCrushThePlayer()
+        {
+            var session = Hunter(70);
+            var strong = Database().CombatAreas.SelectMany(a => a.Enemies).Where(e => !e.IsBoss && e.Level <= 70).OrderByDescending(e => e.Level).First();
+            var job = session.Contracts.Make(strong, 80);
+            Assert.AreEqual(session.Combat.CanBeCrushed(strong, session.Contracts.BestStyle), session.Contracts.IsRisky(job));
+            foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots }) session.Equipment.Unequip(session.Contracts.BestStyle, slot, session.Inventory);
+            Assert.IsTrue(session.Contracts.IsRisky(job));
+        }
+
         [Test]
         public void OffersThatAreFarTooEasyMakeRoomForNewOnes()
         {

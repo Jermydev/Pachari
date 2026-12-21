@@ -44,7 +44,7 @@ namespace Pachari.Game
             if ((fights ? session.Combat.EquipLevel(skill.Id, item) : session.Skills.GetLevel(skill.Id)) < item.RequiredSkillLevel) return false;
             var worn = database.FindItem(session.Equipment.GetItemId(skill.Id, item.EquipmentSlot));
             if (worn == null) return true;
-            return fights ? GearPath.Worth(item) > GearPath.Worth(worn) : SkillGear.IsBetter(session, database, skill.Id, item, worn);
+            return fights ? GearPath.Helps(session, database, skill.Id, item) : SkillGear.IsBetter(session, database, skill.Id, item, worn);
         }
 
         /// <summary>Buys the payable pieces and puts each on, with what lies in the bank. Returns how many were put on; it buys no more when the bank has no room.</summary>

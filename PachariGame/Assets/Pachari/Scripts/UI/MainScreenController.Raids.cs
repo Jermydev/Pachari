@@ -22,7 +22,7 @@ namespace Pachari.UI
             if (campView == null) return;
             root.Q("raid-view")?.RemoveFromHierarchy();
 
-            raidView = new RaidView(database) { TitleAfterName = TitleAfterName, ClassOf = PartyClassOf, InviteFriends = InviteToCamp, BringFriend = ShowCamp };
+            raidView = new RaidView(database) { TitleAfterName = TitleAfterName, ClassOf = PartyClassOf, InviteFriends = InviteToCamp, AskToGiveInUse = AskToGiveInUse, BringFriend = ShowCamp };
             raidView.ItemHovered += ShowEquipmentTooltip;
             raidView.ItemHoverEnded += HideEquipmentTooltip;
             campView.parent.Insert(campView.parent.IndexOf(campView) + 1, raidView.Element);

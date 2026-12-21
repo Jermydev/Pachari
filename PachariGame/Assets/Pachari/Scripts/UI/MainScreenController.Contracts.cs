@@ -167,6 +167,7 @@ namespace Pachari.UI
                 card.Add(Words($"Defeat {job.Goal:N0} × {enemy.DisplayName}", "contract-card__name"));
                 card.Add(Words($"Level {enemy.Level}, {contracts.AreaOf(job).DisplayName}", "contract-card__text"));
                 card.Add(Words($"About {AboutTime(contracts.HoursLeft(job))} of fighting", "contract-card__text"));
+                if (contracts.IsRisky(job)) card.Add(Words(ContractRisk, "contract-card__text", "contract-card__risk"));
                 AddContractPay(card, job);
                 var take = new Button(() => { contracts.Take(job); contractsBody.Q<Button>("contract-go")?.Focus(); }) { text = "Take it", name = $"contract-take-{++number}" };
                 take.AddToClassList("button");
@@ -198,6 +199,7 @@ namespace Pachari.UI
             ShowContractCount(job);
             words.Add(bar);
             words.Add(Words($"About {AboutTime(contracts.HoursLeft(job))} of fighting left", "contract-card__text"));
+            if (contracts.IsRisky(job)) words.Add(Words(ContractRisk, "contract-card__text", "contract-card__risk"));
             AddContractPay(words, job);
             card.Add(words);
             contractsBody.Add(card);
@@ -217,6 +219,8 @@ namespace Pachari.UI
             foot.Add(go);
             contractsBody.Add(foot);
         }
+
+        private const string ContractRisk = "One blow can take all your health there: your armor is far too weak";
 
         private static void AddContractPay(VisualElement parent, Contract job)
         {

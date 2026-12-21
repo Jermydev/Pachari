@@ -128,7 +128,7 @@ namespace Pachari.Game
         public const int Most = 3;
 
         public static bool CanBuy(GameSession session, ToolUpgrade upgrade) => Waits(session, upgrade) &&
-            upgrade.Materials.All(c => !session.IsLocked(c.ItemId) && session.CountToGive(c.ItemId) >= c.Count);
+            upgrade.Materials.All(c => !session.IsLocked(c.ItemId) && !session.IsInUse(c.ItemId) && session.CountToGive(c.ItemId) >= c.Count);
 
         // Everything but the materials is there.
         private static bool Waits(GameSession session, ToolUpgrade upgrade) =>

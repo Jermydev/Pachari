@@ -144,7 +144,7 @@ namespace Pachari.UI
                 // The player's own reason stands beside their buttons.
                 return (string.IsNullOrEmpty(cannot) || id == raids.LocalKey ? "Not ready" : AboutFriend(cannot), false);
             });
-            lobbyStyles.Refresh(dungeon.WeakStyle(0));
+            lobbyStyles.Refresh(dungeon, dungeon.WeakStyle(0));
             potionNote.text = PotionLine(dungeon);
 
             string reason = raids.WhyNotDungeon(dungeon);

@@ -246,7 +246,8 @@ namespace Pachari.Game
         // Other gear in a fight takes as long as another style does, whether it is a raid, a dungeon together or the tower.
         private void FollowInFights(string style, bool gearChanged, bool useStyle)
         {
-            if (useStyle) { session.Raids.UseStyle(style); session.Tower.UseStyle(style); }
+            // In armour that is far too weak the page asks before it changes the style.
+            if (useStyle && !session.Raids.IsRiskyChange(style) && !session.Tower.IsRiskyChange(style)) { session.Raids.UseStyle(style); session.Tower.UseStyle(style); }
             if (!gearChanged) return;
             foreach (var fighter in new[] { session.Raids.Fighter, session.Tower.Fighter })
                 if (fighter != null && fighter.Style == style) fighter.ChangeGear();

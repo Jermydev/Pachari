@@ -28,7 +28,11 @@ namespace Pachari.Game
         {
             if (enemy == null) return 0;
             int level = enemy.IsBoss ? enemy.Level - BossLevelsAbove : enemy.Level;
-            if (dungeon != null) level = Math.Min(level, dungeon.RecommendedLevel);
+            return CrushingChance(dungeon != null ? Math.Min(level, dungeon.RecommendedLevel) : level, styleId);
+        }
+
+        private int CrushingChance(int level, string styleId)
+        {
             string style = ValidStyle(styleId);
             float armour = (Worn(style, WornSum.Level, piece => piece.RequiredSkillLevel - 1) + Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel)) / (float)ArmourSlots.Length + EmptyPlaceLevel;
             float behind = level - armour - CrushingLevels;
@@ -38,7 +42,43 @@ namespace Pachari.Game
         public bool CanBeCrushed(CombatEnemyDefinition enemy, string style) => CrushingChance(enemy, style) > 0;
         public bool CanBeCrushed(DungeonDefinition dungeon, string style) => dungeon != null && dungeon.Waves.Any(w => CrushingChance(w.Enemy, style, dungeon) > 0);
         /// <summary>In a raid or a dungeon done together.</summary>
-        public bool CanBeCrushed(RaidBoss boss, string style) => boss != null && (boss.IsDungeon ? CanBeCrushed(boss.Dungeon, style) : Enumerable.Range(0, boss.Phases).Any(p => CanBeCrushed(boss.Foe(p, StyleLevel(style)), style)));
+        public bool CanBeCrushed(RaidBoss boss, string style) => boss != null && (boss.IsDungeon ? CanBeCrushed(boss.Dungeon, style) : Enumerable.Range(0, boss.Phases).Any(p => CanBeCrushed(boss.Foe(p, BestStyleLevel), style)));
+        /// <summary>The highest of the three fighting styles. The weekend giant is as strong as this, also for a weaker style.</summary>
+        public int BestStyleLevel => Math.Max(skills.GetLevel("melee"), Math.Max(skills.GetLevel("ranged"), skills.GetLevel("magic")));
+
+        /// <summary>
+        /// What the pages of raids, the giant and group dungeons say about crushing blows: for the style of now, and for the others the
+        /// player could change to, because every style has armour of its own. Empty when there is nothing to fear.
+        /// </summary>
+        public string CrushingWarning(RaidBoss boss, string style) => CrushingWarning(s => CanBeCrushed(boss, s), style);
+        /// <summary>The same for one enemy, as on a floor of the tower.</summary>
+        public string CrushingWarning(CombatEnemyDefinition enemy, string style) => CrushingWarning(s => CanBeCrushed(enemy, s), style);
+
+        private string CrushingWarning(Func<string, bool> isCrushed, string style)
+        {
+            var others = RaidFighter.Styles.Where(s => s != style && CanFightWith(s) && isCrushed(s)).Select(StyleName).ToList();
+            if (!isCrushed(style)) return others.Count == 0 ? "" : $"Do not change to {string.Join(" or ", others)}: your armor for it is far too weak, and one blow can take all your health.";
+            return others.Count == 0 ? CrushingText : $"{CrushingText} The same in {string.Join(" and ", others)}.";
+        }
+
+        /// <summary>The first floor of the Endless Tower with crushing blows for this style; 0 when there is none.</summary>
+        public int FirstCrushingFloor(string style)
+        {
+            for (int floor = 1; ; floor++)
+            {
+                bool boss = TowerCatalog.IsBossFloor(floor);
+                int level = TowerCatalog.LevelOf(floor);
+                if (CrushingChance(boss ? level - BossLevelsAbove : level, style) > 0) return floor;
+                if (level >= XpTable.MaxLevel && !boss) return 0; // the levels rise no further
+            }
+        }
+
+        /// <summary>What the gate of the tower says before the climb.</summary>
+        public string TowerWarning(string style) => FirstCrushingFloor(style) switch
+        {
+            0 => "", 1 => CrushingText,
+            var floor => $"From floor {floor} on one blow can take all your health: your {StyleName(style)} armor is far too weak there. Better potions do not help."
+        };
         /// <summary>In the fight that runs, or anywhere in the dungeon of now.</summary>
         public bool CanBeCrushedHere => CurrentEnemy != null && (activeDungeon != null ? CanBeCrushed(activeDungeon, ActiveSkillId) : CanBeCrushed(CurrentEnemy, ActiveSkillId));
         /// <summary>In the last fight that was begun: going back into it needs better armour, not potions.</summary>

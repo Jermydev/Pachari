@@ -196,17 +196,20 @@ namespace Pachari.UI
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", left == 0);
-            fightStyles.Refresh(weak);
+            fightStyles.Refresh(boss, weak);
             // The rule of the boss and a better style can both be true: then both stand here.
             string advice = string.Join("\n\n", new[]
             {
                 me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
-                weak != null && me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage." : ""
+                raids.AdvisedStyle(boss, weak) != null ? $"It is weak to {StyleName(weak)} now. Change style to do more damage." : ""
             }.Where(line => line.Length > 0));
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."
                 : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : advice;
+            // First of all, and all the time: nobody is hit by a crushing blow without having read of it.
+            string crushing = me.IsDown ? "" : risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(boss, me.Style);
+            if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
             Show(ownNote, note.Length > 0);
             leaveButton.text = boss.IsGiant ? "Stop fighting" : Time.realtimeSinceStartup < leaveUntil ? "Click again to give up" : "Give up";

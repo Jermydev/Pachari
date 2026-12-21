@@ -26,6 +26,22 @@ namespace Pachari.Game
             return dungeon == null || Knows(RunPotion) && Knows(potion);
         }
 
+        /// <summary><see cref="OnlyWeakPotion"/> is known for the last fight.</summary>
+        public bool KnowsOnlyWeakPotion
+        {
+            get
+            {
+                var (style, _, dungeon) = LastFight;
+                if (dungeon == null) return true;
+                foreach (var (potion, _) in PotionsInOrder())
+                {
+                    var strong = IsStrongEnoughSoon(potion, dungeon, style);
+                    if (strong != false) return strong == true;
+                }
+                return true;
+            }
+        }
+
         /// <summary>Whether another run of this dungeon can start, and why not, is known, also which kind of the bank would do better.</summary>
         public bool KnowsRun(DungeonDefinition dungeon)
         {

@@ -147,13 +147,17 @@ namespace Pachari.Game
             int goal = Math.Max(10, (int)Math.Round(session.Combat.KillsPerHour(enemy, BestStyle) * minutes / 60 / 5) * 5);
             return new Contract
             {
-                EnemyId = enemy.Id, Goal = goal,
-                Gold = Math.Max(1, (long)(goal * CombatManager.GoldFor(enemy) * GoldShare)),
-                Xp = Math.Max(1, (long)(goal * (long)enemy.ExperienceReward * XpShare)),
+                EnemyId = enemy.Id, Goal = goal, Gold = GoldOf(enemy, goal), Xp = XpOf(enemy, goal),
                 // By the kills an hour usually gives at that level, so weak gear never makes marks cheaper.
                 Marks = Math.Max(1, (int)Math.Round(goal / (double)BountyCalendar.KillsPerHour(enemy.Level) * MarksPerHour))
             };
         }
+
+        private static long GoldOf(CombatEnemyDefinition enemy, int goal) => Math.Max(1, (long)(goal * CombatManager.GoldFor(enemy) * GoldShare));
+        private static long XpOf(CombatEnemyDefinition enemy, int goal) => Math.Max(1, (long)(goal * (long)enemy.ExperienceReward * XpShare));
+
+        /// <summary>The armour of the style the jobs are made for is so weak that one blow of this enemy can take all health.</summary>
+        public bool IsRisky(Contract job) => session.Combat.CanBeCrushed(EnemyOf(job), BestStyle);
 
         /// <summary>Makes sure there are offers to look at. Called when the window opens.</summary>
         public void Look()
@@ -307,7 +311,10 @@ namespace Pachari.Game
                 // An enemy that is gone or a broken line: new offers come by themselves.
                 if (!Enemies.ContainsKey(entry.enemyId ?? "") || entry.goal <= 0) continue;
                 var job = new Contract { EnemyId = entry.enemyId, Goal = entry.goal, Progress = Math.Clamp(entry.progress, 0, entry.goal - 1), Marks = Math.Max(0, entry.marks), Gold = Math.Max(0, entry.gold), Xp = Math.Max(0, entry.xp) };
-                if (entry.taken && Current == null) Current = job; else offers.Add(job);
+                if (entry.taken && Current == null) { Current = job; continue; } // it keeps the pay that was agreed
+                offers.Add(job);
+                // An offer from before the new numbers of fighting pays by them now, as a new one would.
+                if (!data.fightNumbersTold && EnemyOf(job) is { } enemy) (job.Gold, job.Xp) = (Math.Min(job.Gold, GoldOf(enemy, job.Goal)), Math.Min(job.Xp, XpOf(enemy, job.Goal)));
             }
             ApplyGoods();
         }

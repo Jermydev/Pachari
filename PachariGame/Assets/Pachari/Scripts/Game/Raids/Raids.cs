@@ -196,18 +196,18 @@ namespace Pachari.Game
 
         public RaidBoss Chosen => RaidCatalog.Find(Board.boss) ?? RaidCatalog.Bosses[0];
         /// <summary>The player's highest fighting style: raids go by this level.</summary>
-        public int BestLevel
-        {
-            get
-            {
-                int best = 0;
-                foreach (string style in RaidFighter.Styles) best = Math.Max(best, session.Skills.GetLevel(style));
-                return best;
-            }
-        }
+        public int BestLevel => session.Combat.BestStyleLevel;
 
         /// <summary>Whether the player has a weapon for this style.</summary>
         public bool CanUse(string styleId) => session.Combat.CanFightWith(styleId);
+
+        /// <summary>Changing to this style in the fight that runs would let one blow take all health: the page asks first.</summary>
+        public bool IsRiskyChange(string styleId) =>
+            Fighter is { IsDown: false } && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Fighter.Boss, styleId);
+
+        /// <summary>The style to change to for more damage: the one the boss is weak to, but never one in which a blow can take all health. Null when there is none.</summary>
+        public string AdvisedStyle(RaidBoss boss, string weak) =>
+            weak != null && weak != Style && CanUse(weak) && !session.Combat.CanBeCrushed(boss, weak) ? weak : null;
 
         /// <summary>Picks the style to start with, or changes style in the fight.</summary>
         public bool UseStyle(string styleId)
@@ -260,9 +260,11 @@ namespace Pachari.Game
         /// Gives to the camp from the player's own bank. The items leave it at once and are held, saved, until the host says
         /// how many it took; the rest comes back. That way a game that dies in between can neither double nor lose them.
         /// </summary>
-        public bool Give(RaidBoss boss, string itemId, int count)
+        /// <param name="alsoInUse">The player said yes to giving the potions or arrows in their slot.</param>
+        public bool Give(RaidBoss boss, string itemId, int count, bool alsoInUse = false)
         {
             if (session.Inventory.IsLocked(itemId)) { Told?.Invoke(TradeRules.LockedMessage(database.FindItem(itemId)?.DisplayName ?? "That item")); return false; }
+            if (!alsoInUse && session.IsInUse(itemId)) return false;
             count = (int)Math.Min(Math.Min(count, RoomFor(boss, itemId)), session.Inventory.Count(itemId));
             if (count <= 0) return false;
             if (DecidesHere)

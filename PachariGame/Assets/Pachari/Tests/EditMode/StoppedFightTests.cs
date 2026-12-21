@@ -97,6 +97,29 @@ namespace Pachari.Tests
             Assert.IsFalse(IsTold(Load(loaded, old: false)), "told once");
         }
 
+        /// <summary>A fall away from the game costs nothing, so a fight that only now and then ends in one goes on.</summary>
+        [Test]
+        public void AFightThatLastsAnHourOrMoreIsNotStopped([ValueSource(nameof(Styles))] string style)
+        {
+            int risky = 0;
+            foreach (int older in new[] { 0, 1, 2 })
+                foreach (string potion in new[] { "tiny_health_potion", "small_health_potion", "medium_health_potion", Potion })
+                {
+                    var before = Fighting(style, older, 0);
+                    before.Inventory.Set(potion, 20000);
+                    before.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), before.Inventory);
+                    bool weak = before.Combat.PotionTooWeak, soon = before.Combat.EstimatedSecondsToFall < 3600;
+                    if (weak && !soon) risky++;
+                    string where = $"{style}, {older} sets older, {potion}, falls after {before.Combat.EstimatedSecondsToFall:0} s";
+                    long xp = before.Skills.GetXp(style);
+                    var loaded = Load(before, old: true);
+                    var report = NineHours(loaded);
+                    Assert.AreEqual(weak && soon, report.StoppedFight != null, where);
+                    if (report.StoppedFight == null) Assert.Greater(loaded.Skills.GetXp(style), xp, where);
+                }
+            if (style == "melee") Assert.Greater(risky, 0, "the test met a fight with a small risk");
+        }
+
         [Test]
         public void WithoutAPotionASureFallIsStoppedToo()
         {
@@ -114,6 +137,31 @@ namespace Pachari.Tests
             var report = NineHours(Load(session, old: true));
             Assert.AreEqual((dungeon.DisplayName, "your armor is far too weak for it now"), (report.StoppedFight.Name, report.StoppedFight.Why));
             Assert.IsNull(report.Fight);
+        }
+
+        /// <summary>How a dungeon goes takes a while to try out. Loading waits for it, so a run that is lost is never paid by accident.</summary>
+        [Test]
+        public void ADungeonIsStoppedWhenMostRunsAreLostAndOnlyThen()
+        {
+            int stopped = 0, going = 0;
+            foreach (var dungeon in database.Dungeons.Where(d => d.RecommendedLevel is >= 40 and <= 75))
+                foreach (var (older, potion) in new[] { (3, "tiny_health_potion"), (3, "medium_health_potion"), (2, "tiny_health_potion"), (2, null), (1, Potion) })
+                {
+                    var session = Fighting("melee", older, 0);
+                    session.Combat.Stop();
+                    if (potion != null) session.Inventory.Set(potion, 5000);
+                    if (potion != null) session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory);
+                    session.Combat.Note(Act4Quests.DungeonOpenRecord);
+                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), session.Combat.LastMessage);
+                    if (session.Combat.CanBeCrushedHere) continue;
+                    int falls = Enumerable.Range(100, 40).Count(luck => session.Combat.PlayOut(dungeon, "melee", potion == null ? null : database.FindItem(potion), luck, out _).CanFall);
+                    if (falls is > 8 and < 32) continue; // could go either way
+                    bool isStopped = Load(session, old: true).StoppedFight != null;
+                    Assert.AreEqual(falls >= 32, isStopped, $"{dungeon.Id} with {potion}: {falls} of 40 runs lost in armour {older} sets older");
+                    if (isStopped) stopped++; else going++;
+                }
+            Assert.Greater(stopped, 0);
+            Assert.Greater(going, 0);
         }
 
         [Test]

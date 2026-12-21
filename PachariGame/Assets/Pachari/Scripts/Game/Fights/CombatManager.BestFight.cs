@@ -5,7 +5,10 @@ namespace Pachari.Game
     /// <summary>For a fight that got too hard while the game was closed: why, and which one to take instead.</summary>
     public sealed partial class CombatManager
     {
-        /// <summary>Why the running fight would end in a fall ("your armor is too old for it now"); null when it can be held or none runs.</summary>
+        /// <summary>
+        /// Why the running fight would soon end in a fall ("your armor is too old for it now"); null when none runs, or when it goes on for
+        /// about an hour or more: a fall away from the game costs nothing, so everything won until then is a gain.
+        /// </summary>
         public string WhyFightIsLost
         {
             get
@@ -13,10 +16,24 @@ namespace Pachari.Game
                 if (!IsActive || CurrentEnemy == null) return null;
                 if (CanBeCrushedHere) return "your armor is far too weak for it now";
                 bool none = NextPotion == null;
-                if (none ? !FightOutlook.IsLosing(this, database) : !PotionTooWeak) return null;
+                // Strong potions that run out pay until then.
+                if (activeDungeon != null ? !FallsMostRuns() : EstimatedSecondsToFall >= SoonSeconds || !none && !PotionTooWeak) return null;
                 bool old = activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId);
                 return old ? "your armor is too old for it now" : none ? "you have no health potion ready and would fall there" : $"{NextPotion.DisplayName}s are too weak for it now";
             }
+        }
+
+        private const double SoonSeconds = 3600;
+        private const int RunsToJudge = 20;
+
+        // A dungeon is one run: the next only starts by itself when it is safe. So the question is whether this one is lost more often than not.
+        private bool FallsMostRuns()
+        {
+            var potion = NextPotion;
+            if (!PlayOut(activeDungeon, ActiveSkillId, potion, null, out _).CanFall) return false;
+            int falls = 0;
+            for (int run = 0; run < RunsToJudge; run++) if (PlayOut(activeDungeon, ActiveSkillId, potion, run, out _).CanFall) falls++;
+            return falls * 2 > RunsToJudge;
         }
 
         /// <summary>The enemy in the open areas that gives the most XP an hour among those the player can hold for a night with the potion that is next. Nothing when there is none.</summary>

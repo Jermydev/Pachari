@@ -65,7 +65,7 @@ namespace Pachari.Tests
             foreach (var supply in boss.Supplies)
             {
                 host.Session.Inventory.Add(supply.ItemId, supply.PerPlayer * players);
-                Assert.IsTrue(host.Raids.Give(boss, supply.ItemId, supply.PerPlayer * players), supply.ItemId);
+                Assert.IsTrue(host.Raids.Give(boss, supply.ItemId, supply.PerPlayer * players, alsoInUse: true), supply.ItemId);
             }
         }
 

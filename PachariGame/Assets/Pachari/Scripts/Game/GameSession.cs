@@ -485,14 +485,14 @@ namespace Pachari.Game
             return percent <= 0 ? baseCost : Math.Max(1, (int)(((long)baseCost * (100 - percent) + 50) / 100));
         }
 
-        /// <summary>Everything the next level of a building still asks for lies in the bank and in the purse.</summary>
+        /// <summary>Everything the next level of a building still asks for lies in the bank and in the purse. What the player uses in a slot does not count: it is only given after a question.</summary>
         public bool CanPayBuilding(string buildingId)
         {
             var needs = Town.NextNeeds(buildingId);
             for (int i = 0; i < needs.Count; i++)
             {
                 long left = Town.Remaining(buildingId, i);
-                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) ? 0 : CountToGive(needs[i].ItemId)) < left) return false;
+                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) || IsInUse(needs[i].ItemId) ? 0 : CountToGive(needs[i].ItemId)) < left) return false;
             }
             return needs.Count > 0;
         }
@@ -760,10 +760,12 @@ namespace Pachari.Game
             Tools.WhatIsMissing(upgrade, upgrade == null ? 0 : UpgradeLevel(upgrade), Gold, Inventory, skillDatabase, CountToGive);
 
         /// <summary>Buys an upgrade from the shop: gold and any materials leave, the bonus is permanent. False (nothing changes) when anything is missing.</summary>
-        public bool BuyToolUpgrade(string upgradeId)
+        /// <param name="alsoInUse">The player said yes to giving the potions or arrows in their slot.</param>
+        public bool BuyToolUpgrade(string upgradeId, bool alsoInUse = false)
         {
             var upgrade = ToolUpgrades.Find(skillDatabase, upgradeId);
             if (upgrade == null || MissingFor(upgrade).Count > 0) return false;
+            if (!alsoInUse && upgrade.Materials.Any(c => IsInUse(c.ItemId))) return false;
             // Gold is only taken once every material was really removed; otherwise give back what was taken.
             var taken = new List<ToolUpgradeCost>();
             foreach (var cost in upgrade.Materials)

@@ -150,7 +150,20 @@ namespace Pachari.UI
         {
             if (upgrade == null || currentSession == null) return;
             if (currentSession.MissingFor(upgrade).Count == 0 && AsksBigBuy(upgrade.Id, upgrade.FullName, upgrade.GoldCost)) return;
-            bool bought = currentSession.BuyToolUpgrade(upgrade.Id);
+            if (currentSession.MissingFor(upgrade).Count == 0 && upgrade.Materials.Where(c => currentSession.IsInUse(c.ItemId)).ToList() is { Count: > 0 } used) AskForInUse(upgrade, used, 0);
+            else FinishToolUpgrade(upgrade, false);
+        }
+
+        // One question for each kind: the potions in their slot, then the arrows.
+        private void AskForInUse(ToolUpgrade upgrade, List<ToolUpgradeCost> used, int asked) =>
+            AskToGiveInUse(used[asked].ItemId, used[asked].Count, () =>
+            {
+                if (asked + 1 < used.Count) AskForInUse(upgrade, used, asked + 1); else FinishToolUpgrade(upgrade, true);
+            });
+
+        private void FinishToolUpgrade(ToolUpgrade upgrade, bool alsoInUse)
+        {
+            bool bought = currentSession.BuyToolUpgrade(upgrade.Id, alsoInUse);
             if (bought && upgrade.IsBankSpace) { RefreshBankRow(); RefreshBankMoreButton(); }
             shopStatus.text = bought && upgrade.IsBankSpace ? $"Bought. Your bank has {inventory.Capacity:N0} slots now."
                 : bought ? $"Bought {upgrade.DisplayName}: {upgrade.EffectSummary}." : "Cannot buy that upgrade yet: see what it is missing.";

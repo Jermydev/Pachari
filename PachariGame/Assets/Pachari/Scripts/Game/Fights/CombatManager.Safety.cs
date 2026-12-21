@@ -40,9 +40,14 @@ namespace Pachari.Game
         {
             if (enemy == null) return 0;
             string style = ValidStyle(styleId);
-            double crushes = CrushesPerHour(enemy, style);
-            if (potion != null && HoldsOut(potion, enemy, style)) return crushes;
-            return crushes + As(enemy, style, () =>
+            return CrushesPerHour(enemy, style) + FallsByBlows(potion, enemy, style);
+        }
+
+        // The same without crushing blows, which no potion changes.
+        private double FallsByBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style)
+        {
+            if (potion != null && HoldsOut(potion, enemy, style)) return 0;
+            return As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
                 blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
@@ -67,7 +72,11 @@ namespace Pachari.Game
 
         /// <summary>This potion carries the player through a whole night against this enemy, also with the bad luck of a night.</summary>
         public bool IsStrongEnough(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
-            potion != null && enemy != null && !CanBeCrushed(enemy, style) && (HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsPerHour(potion, enemy, style) <= RiskAnHour);
+            potion != null && enemy != null && !CanBeCrushed(enemy, style) && MakesUpForBlows(potion, enemy, ValidStyle(style));
+
+        /// <summary>Strong enough for all blows but the crushing ones.</summary>
+        private bool MakesUpForBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
+            HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsByBlows(potion, enemy, style) <= RiskAnHour;
 
         /// <summary>The same for a whole dungeon with its boss: safe with the worst luck there is, or no fall in many tried runs.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
@@ -178,7 +187,7 @@ namespace Pachari.Game
             double strength = RaidCatalog.BlowStrength(boss, RaidTemper.Steady, RaidSeconds, players);
             for (int phase = 0; phase < boss.Phases; phase++)
             {
-                var foe = boss.Foe(phase, StyleLevel(style));
+                var foe = boss.Foe(phase, BestStyleLevel);
                 int blow = Math.Max(1, (int)Math.Round(IncomingDamageFrom(foe, style) * strength));
                 var fight = new FallRisk
                 {

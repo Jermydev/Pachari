@@ -68,6 +68,9 @@ namespace Pachari.Skills
             foreach (string id in set.itemIds) ByPiece.Add(id, set);
         }
 
+        /// <summary>Helmet, chest, legs and boots.</summary>
+        public IReadOnlyList<string> Pieces => itemIds;
+
         public static SmithingArmourSet ForPiece(string id) =>
             id != null && ByPiece.TryGetValue(id, out var set) ? set : null;
 

@@ -99,6 +99,58 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnUpgradeTakesThePotionsOrArrowsOfTheSlotOnlyAfterAYes()
+        {
+            int tried = 0;
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(99));
+            session.AddTestGold(1000000000);
+            foreach (var upgrade in ToolUpgrades.All(database))
+            {
+                var cost = upgrade.Materials.FirstOrDefault(c => database.FindItem(c.ItemId) is { } item && (item.IsAmmo || item.HealingAmount > 0));
+                if (cost.ItemId == null) continue;
+                for (var before = ToolUpgrades.Find(database, upgrade.PreviousId); before != null; before = ToolUpgrades.Find(database, before.PreviousId)) session.Tools.Grant(before, database);
+                foreach (var material in upgrade.Materials) session.Inventory.Set(material.ItemId, material.Count + 5);
+                Assert.IsTrue(GoldUses.CanBuy(session, upgrade), upgrade.Id);
+                Assert.AreEqual(ShopRank.Now, ShopOrder.RankOf(session, upgrade));
+                bool ammo = database.FindItem(cost.ItemId).IsAmmo;
+                PutInSlot(ammo ? "ranged" : "combat", ammo ? EquipmentSlot.Ammo : EquipmentSlot.Potion, cost.ItemId);
+                Assert.IsFalse(GoldUses.CanBuy(session, upgrade), upgrade.Id + ": no green dot for what is in use");
+                Assert.AreNotEqual(ShopRank.Now, ShopOrder.RankOf(session, upgrade));
+                Assert.IsEmpty(session.MissingFor(upgrade), "but the button is there");
+                Assert.IsFalse(session.BuyToolUpgrade(upgrade.Id));
+                Assert.AreEqual(cost.Count + 5, session.Inventory.Count(cost.ItemId));
+                Assert.IsTrue(session.BuyToolUpgrade(upgrade.Id, alsoInUse: true));
+                Assert.AreEqual(5, session.Inventory.Count(cost.ItemId));
+                tried++;
+            }
+            Assert.Greater(tried, 1);
+        }
+
+        [Test]
+        public void RaidSuppliesTakeThePotionsOfTheSlotOnlyAfterAYes()
+        {
+            var boss = RaidCatalog.Bosses[0];
+            string id = boss.Supplies.First(s => database.FindItem(s.ItemId).HealingAmount > 0 && s.ItemId.EndsWith("_potion")).ItemId;
+            session.Inventory.Set(id, 40);
+            PutInSlot("combat", EquipmentSlot.Potion, id);
+            Assert.IsFalse(session.Raids.Give(boss, id, 30));
+            Assert.AreEqual(40, session.Inventory.Count(id));
+            Assert.IsTrue(session.Raids.Give(boss, id, 30, alsoInUse: true));
+            Assert.AreEqual(10, session.Inventory.Count(id));
+        }
+
+        [Test]
+        public void ABuildingIsNotMarkedAsPayableWithThePotionsOfTheSlot()
+        {
+            var (building, _) = TownWants("tiny_health_potion");
+            foreach (var need in session.Town.NextNeeds(building)) if (need.IsGold) session.AddTestGold(need.Count); else session.Inventory.Set(need.ItemId, need.Count);
+            session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory); // the starter potions are in it
+            Assert.IsTrue(session.CanPayBuilding(building));
+            PutInSlot("combat", EquipmentSlot.Potion, "tiny_health_potion");
+            Assert.IsFalse(session.CanPayBuilding(building));
+        }
+
+        [Test]
         public void ATownGiftLeavesThePotionsOfTheSlot()
         {
             var (building, need) = TownWants("tiny_health_potion");

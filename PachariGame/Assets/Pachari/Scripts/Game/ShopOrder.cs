@@ -67,7 +67,8 @@ namespace Pachari.Game
         public static ShopRank RankOf(GameSession session, ToolUpgrade upgrade)
         {
             if (session.Tools.Owns(upgrade.Id)) return ShopRank.Owned;
-            if (session.MissingFor(upgrade).Count == 0) return ShopRank.Now;
+            // What only the potions or arrows in a slot could pay is no news: it can be bought, but after a question.
+            if (session.MissingFor(upgrade).Count == 0) return upgrade.Materials.Any(c => session.IsInUse(c.ItemId)) ? ShopRank.Soon : ShopRank.Now;
             bool waits = session.UpgradeLevel(upgrade) < upgrade.RequiredLevel || upgrade.PreviousId != null && !session.Tools.Owns(upgrade.PreviousId);
             return waits ? ShopRank.Later : ShopRank.Soon;
         }

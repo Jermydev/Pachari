@@ -45,6 +45,27 @@ namespace Pachari.Tests
                         if (Fighter(level, gear, potion) is var session && session.Combat.StartDungeon(dungeon, "melee") && !session.Combat.KnowsRun(dungeon)) yield return (level, gear, potion, dungeon);
         }
 
+        /// <summary>After a fall and in the welcome window: worked out a little with every picture, and then the same answer.</summary>
+        [Test]
+        public void WhichPotionIsTooWeakIsWorkedOutInTheMeantimeToo()
+        {
+            var slow = Slow().Take(2).ToList();
+            Assert.IsNotEmpty(slow);
+            foreach (var (level, gear, potion, dungeon) in slow)
+            {
+                string where = $"{dungeon.Id} at {level} with {potion}";
+                var patient = Fighter(level, gear, potion);
+                Assert.IsTrue(patient.Combat.StartDungeon(dungeon, "melee"), where);
+                int pictures = 0;
+                while (!patient.Combat.KnowsOnlyWeakPotion) Assert.Less(++pictures, 5000, where);
+                Assert.Greater(pictures, 0, "not in one long picture");
+                var straight = Fighter(level, gear, potion);
+                Assert.IsTrue(straight.Combat.StartDungeon(dungeon, "melee"));
+                Assert.AreEqual(straight.Combat.OnlyWeakPotion, patient.Combat.OnlyWeakPotion, where);
+                Assert.AreEqual(FallAdvice.NeedsPotions(straight), FallAdvice.NeedsPotions(patient), where);
+            }
+        }
+
         [Test]
         public void TheAnswerWorkedOutInTheMeantimeIsTheSame()
         {

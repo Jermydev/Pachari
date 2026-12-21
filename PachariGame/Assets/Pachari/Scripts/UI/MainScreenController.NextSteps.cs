@@ -16,8 +16,9 @@ namespace Pachari.UI
     {
         private VisualElement nextGearBox;
         private Label nextGearTitle, nextGearText, deathAdvice;
-        private Button nextGearButton, nextGearAll, nextGearPotions, deathShow;
+        private Button nextGearButton, nextGearPotions, deathShow;
         private GearPiece nextGear, fallGear;
+        private int nextGearCount, fallGearCount; // so many better pieces lie in the bank
         private Label shopRowCount;
 
         private void SetUpNextSteps(VisualElement root)
@@ -30,10 +31,9 @@ namespace Pachari.UI
                 nextGearTitle = Words("", "next-gear__title");
                 nextGearText = Words("", "next-gear__text");
                 var buttons = Div("next-gear__buttons");
-                nextGearButton = SmallButton("", () => FollowGear(nextGear));
+                nextGearButton = SmallButton("", () => FollowGear(nextGear, nextGearCount));
                 nextGearPotions = SmallButton("Buy potions", OpenPotionShop);
                 buttons.Add(nextGearButton);
-                buttons.Add(nextGearAll = SmallButton("Put on all better gear", () => ShowBetterGear(selected)));
                 buttons.Add(nextGearPotions);
                 nextGearBox.Add(nextGearTitle);
                 nextGearBox.Add(nextGearText);
@@ -93,32 +93,40 @@ namespace Pachari.UI
         private void RefreshNextGear()
         {
             if (nextGearBox == null || currentSession == null || selected == null || !IsCombatSkill(selected.Id)) return;
-            nextGear = GearPath.Next(GearPath.For(currentSession, database, ShownStyle));
+            nextGear = NextGearFor(ShownStyle, out nextGearCount);
             bool potions = FallAdvice.NoPotions(currentSession);
             bool shown = nextGear != null || potions;
             SetDisplay(nextGearBox, shown);
             if (nextGearBox.parent.Q(className: "combat-panel-caption") is { } caption) SetDisplay(caption, !shown);
             if (!shown) return;
-            nextGearTitle.text = nextGear != null ? $"Better: {nextGear.Next.DisplayName}" : "No health potions left";
-            nextGearText.text = nextGear != null ? nextGear.Text : "A potion in its slot is drunk when your health is low.";
+            // One button: the slots under the box need the room, and pieces of one set belong on together.
+            nextGearTitle.text = nextGear == null ? "No health potions left" : nextGearCount > 1 ? $"Better: {nextGearCount} pieces in your bank" : $"Better: {nextGear.Next.DisplayName}";
+            nextGearText.text = nextGear == null ? "A potion in its slot is drunk when your health is low." : nextGearCount > 1 ? "They are better than what you wear." : nextGear.Text;
             SetDisplay(nextGearButton, nextGear != null);
-            if (nextGear != null) nextGearButton.text = ButtonFor(nextGear);
-            SetDisplay(nextGearAll, nextGear?.Step == GearStep.Wear);
+            if (nextGear != null) nextGearButton.text = ButtonFor(nextGear, nextGearCount);
             SetDisplay(nextGearPotions, potions);
         }
 
-        private string ButtonFor(GearPiece piece) => piece.Step == GearStep.Wear ? "Put it on"
+        private GearPiece NextGearFor(string style, out int inBank)
+        {
+            var path = GearPath.For(currentSession, database, style);
+            inBank = path.Count(p => p.Step == GearStep.Wear);
+            return GearPath.Next(path);
+        }
+
+        private string ButtonFor(GearPiece piece, int inBank) => piece.Step == GearStep.Wear ? inBank > 1 ? "Put on all better gear" : "Put it on"
             : PlaceOfMissing(piece) != null ? $"Get {piece.Missing.DisplayName}" : $"Go to {piece.Recipe.Skill.DisplayName}";
 
         // Where the material that is missing comes from, when the player can go there now.
         private ItemPlace PlaceOfMissing(GearPiece piece) =>
             piece.Missing != null && ItemPlaces.Find(currentSession, database, piece.Missing.Id) is { Open: true } place ? place : null;
 
-        private void FollowGear(GearPiece piece)
+        private void FollowGear(GearPiece piece, int inBank)
         {
             if (piece == null || currentSession == null) return;
             HideEquipmentTooltip();
-            if (piece.Step == GearStep.Wear)
+            if (piece.Step == GearStep.Wear && inBank > 1) ShowBetterGear(database.Get(ShownStyle));
+            else if (piece.Step == GearStep.Wear)
             {
                 currentSession.Combat.TryEquipItem(ShownStyle, piece.Slot, piece.Next);
                 RefreshNextGear();
@@ -135,13 +143,17 @@ namespace Pachari.UI
         private void ShowFallAdvice(long lost, string style)
         {
             if (deathAdvice == null || currentSession == null) return;
-            var lines = FallAdvice.For(currentSession, database, style, currentSession.Combat.CurrentEnemy);
+            // After a dungeon the potions may have to be tried out first: that line comes a moment later.
+            var fallen = currentSession.Combat;
+            bool judged = IsKnownOr("fall", () => !fallen.IsDead || fallen.KnowsOnlyWeakPotion, () => { if (currentSession?.Combat == fallen && fallen.IsDead) ShowFallAdvice(lost, style); });
+            var lines = FallAdvice.For(currentSession, database, style, fallen.CurrentEnemy, judged);
             deathAdvice.text = string.Join("\n", lines);
             SetDisplay(deathAdvice, lines.Count > 0);
-            fallGear = lines.Count == 0 ? null : GearPath.Next(GearPath.For(currentSession, database, style));
-            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession);
+            fallGear = NextGearFor(style, out fallGearCount);
+            if (lines.Count == 0) fallGear = null;
+            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession, judged);
             SetDisplay(deathShow, fallGear != null || potions);
-            deathShow.text = fallGear != null ? ButtonFor(fallGear) : "Buy potions";
+            deathShow.text = fallGear != null ? ButtonFor(fallGear, fallGearCount) : "Buy potions";
         }
 
         private void FollowFallAdvice()
@@ -150,7 +162,7 @@ namespace Pachari.UI
             var piece = fallGear;
             currentSession.Combat.Respawn();
             SetDisplay(uiRoot.Q("death-modal"), false);
-            if (piece != null) FollowGear(piece); else OpenPotionShop();
+            if (piece != null) FollowGear(piece, fallGearCount); else OpenPotionShop();
         }
 
         // ---- The next quest ----

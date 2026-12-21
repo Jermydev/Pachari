@@ -199,11 +199,13 @@ namespace Pachari.UI
             bossText.text = boss.Description;
             var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))).ToList();
             string order = $"It is weak to {weak[0]} first" + string.Concat(weak.Skip(1).Select(style => ", then " + style));
+            string use = RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style))
+                ? "Use the style it is weak to, but only with good armor for it." : "Use the style it is weak to. It makes a big difference.";
             bossRules.text = boss.IsGiant
-                ? $"{order}, and then it starts again. Use the style it is weak to. It makes a big difference.\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
-                : $"{order}. {WhenItChanges(boss.Phases)} Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
+                ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
+                : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
-                ? $"When it falls, you get {(long)boss.Gold * raids.BestLevel:N0} gold ({boss.Gold:N0} for each of your {raids.BestLevel} levels), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
+                ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel)}\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
@@ -246,10 +248,12 @@ namespace Pachari.UI
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
             var potion = id == null ? null : database.FindItem(id);
             string carried = potion == null ? "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
-            if (session.Combat.CanBeCrushed(boss, raids.Style)) return CombatManager.CrushingText;
+            string warning = session.Combat.CrushingWarning(boss, raids.Style);
+            if (session.Combat.CanBeCrushed(boss, raids.Style)) return warning;
+            if (warning.Length > 0) warning = "\n" + warning;
             if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
-                return $"{potion.DisplayName}s may be too weak {(raid ? "for " + boss.Name : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.";
-            return raid ? $"{carried} A raid takes {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh}." : carried;
+                return $"{potion.DisplayName}s may be too weak {(raid ? "for " + boss.Name : "here")}: you can fall. You carry {session.Inventory.Count(potion.Id):N0}.{warning}";
+            return (raid ? $"{carried} A raid takes {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh}." : carried) + warning;
         }
 
         private void RefreshSupplies(RaidBoss boss)
@@ -280,7 +284,7 @@ namespace Pachari.UI
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
                 // Pressing it still says why a locked item stays where it is.
-                row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
+                row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : session.IsInUse(supply.ItemId) ? "Give these too" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
                 Show(row.Give, !OnlyLooks);
             }
@@ -313,7 +317,7 @@ namespace Pachari.UI
             }
             else RefreshSeats(id => raids.Board.ready.Contains(id) ? ("Ready", true) : ("Not ready", false));
             // The style it is weak to first stands out, as it does in the fight.
-            lobbyStyles.Refresh(boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
+            lobbyStyles.Refresh(boss, boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
             potionNote.text = PotionLine(boss);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
@@ -360,7 +364,7 @@ namespace Pachari.UI
                 Root = Box("raid-supply"), Fill = Box("raid-supply__fill"), Icon = Picture("raid-supply__icon"),
                 Name = Text("raid-supply__name"), Count = Text("raid-supply__count"), Own = Text("raid-supply__own")
             };
-            row.Give = MakeButton("Give", () => { raids.Give(Viewed, row.ItemId, row.Amount); Refresh(); }, null, "raid__small-button");
+            row.Give = MakeButton("Give", () => Give(Viewed, row.ItemId, row.Amount), null, "raid__small-button");
             row.Root.Add(row.Icon);
             var body = Add(row.Root, Box("raid-supply__body"));
             var line = Add(body, Box("raid-supply__line"));
@@ -372,6 +376,16 @@ namespace Pachari.UI
             Hover(row.Icon, () => row.ItemId);
             supplies.Add(row);
             return row.Root;
+        }
+
+        /// <summary>Asks the player for the potions or arrows in their slot, and goes on after a yes.</summary>
+        public Action<string, long, Action> AskToGiveInUse { get; set; }
+
+        private void Give(RaidBoss boss, string itemId, int amount)
+        {
+            if (session.IsInUse(itemId) && !session.IsLocked(itemId)) AskToGiveInUse?.Invoke(itemId, amount, () => { raids?.Give(boss, itemId, amount, alsoInUse: true); Refresh(); });
+            else raids.Give(boss, itemId, amount);
+            Refresh();
         }
 
         private static VisualElement MakePlayerRow(List<PlayerRow> list)
@@ -395,25 +409,35 @@ namespace Pachari.UI
                 this.view = view;
                 foreach (string style in RaidFighter.Styles)
                 {
-                    var button = MakeButton(view.StyleName(style), () => { view.raids.UseStyle(style); view.Refresh(); }, "raid-style-" + style, "raid-styles__button");
+                    var button = MakeButton(view.StyleName(style), () => view.ChooseStyle(style), "raid-style-" + style, "raid-styles__button");
                     buttons.Add(button);
                     Root.Add(button);
                 }
             }
 
-            /// <summary><paramref name="weakness"/>: the style the boss is weak to now, or null.</summary>
-            public void Refresh(string weakness)
+            /// <summary><paramref name="weakness"/>: the style the boss is weak to now, or null. It is only advised with armour that can stand the boss.</summary>
+            public void Refresh(RaidBoss boss, string weakness)
             {
                 for (int i = 0; i < buttons.Count; i++)
                 {
                     string style = RaidFighter.Styles[i];
-                    bool able = view.raids.CanUse(style);
+                    bool able = view.raids.CanUse(style), risky = able && view.session.Combat.CanBeCrushed(boss, style);
                     buttons[i].EnableInClassList("raid-styles__button--on", view.raids.Style == style);
-                    buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness);
+                    buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness && !risky);
+                    buttons[i].EnableInClassList("raid-styles__button--risky", risky);
                     buttons[i].SetEnabled(able && !(view.raids.Fighter?.IsDown ?? false));
-                    buttons[i].text = view.StyleName(style) + (able ? "" : "\nno weapon");
+                    buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : view.risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
                 }
             }
+        }
+
+        private readonly RiskyStyle risk = new();
+
+        /// <summary>Fights in this style from now on. In the middle of a fight it asks first when one blow could take all health in it.</summary>
+        public void ChooseStyle(string style)
+        {
+            if (!risk.Asks(style, raids.IsRiskyChange(style))) raids.UseStyle(style);
+            Refresh();
         }
 
         // Helpers ---------------------------------------------------------------------------------

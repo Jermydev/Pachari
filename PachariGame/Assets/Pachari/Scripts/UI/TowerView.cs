@@ -188,10 +188,10 @@ namespace Pachari.UI
                 var pool = TowerCatalog.Pool(database);
                 for (int i = 0; i < firstFloors.Count; i++) Fill(firstFloors[i], TowerCatalog.Floor(pool, week, i + 1));
             }
-            RefreshStyles(gateStyles, null);
+            RefreshStyles(gateStyles, null, style => session.Combat.FirstCrushingFloor(style) is > 0 and <= FloorsShown);
             string reason = tower.WhyNot();
-            why.text = reason;
-            Show(why, reason.Length > 0);
+            why.text = reason.Length > 0 ? reason : session.Combat.TowerWarning(tower.Style);
+            Show(why, why.text.Length > 0);
             enterButton.SetEnabled(reason.Length == 0);
         }
 
@@ -220,15 +220,16 @@ namespace Pachari.UI
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";
             ownPotions.EnableInClassList("raid__copy--bad", potions == 0);
-            RefreshStyles(climbStyles, floor.WeakStyle);
-            string note = session.Combat.CanBeCrushed(floor.Foe, me.Style) ? CombatManager.CrushingText
-                : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
-                : me.Style != floor.WeakStyle && tower.CanUse(floor.WeakStyle) ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
+            RefreshStyles(climbStyles, floor.WeakStyle, style => session.Combat.CanBeCrushed(floor.Foe, style));
+            string note = me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
+                : tower.AdvisedStyle(floor) != null ? $"It is weak to {StyleName(floor.WeakStyle)}. Change style to do more damage." : "";
+            string crushing = risk.Asked != null ? RiskyStyle.Question(risk.Asked) : session.Combat.CrushingWarning(floor.Foe, me.Style);
+            if (crushing.Length > 0) note = note.Length > 0 ? $"{crushing}\n\n{note}" : crushing;
             ownNote.text = note;
             Show(ownNote, note.Length > 0);
 
             Fill(nextFloor, tower.Next);
-            nextNote.text = tower.Next.WeakStyle == me.Style ? "Your style is right for it." : $"Change to {StyleName(tower.Next.WeakStyle)} in the rest before it.";
+            nextNote.text = tower.NextAdvice;
             soFar.text = $"Floors beaten: {floor.Number - 1}\nNext first time reward: floor {TowerCatalog.NextRewardAfter(tower.PaidFloor)}\nPotions used: {me.PotionsUsed:N0}";
         }
 
@@ -279,20 +280,30 @@ namespace Pachari.UI
         {
             var row = Box("raid-styles");
             foreach (string style in RaidFighter.Styles)
-                buttons.Add(Add(row, MakeButton(StyleName(style), () => { tower.UseStyle(style); Refresh(); }, name + style, "raid-styles__button")));
+                buttons.Add(Add(row, MakeButton(StyleName(style), () => ChooseStyle(style), name + style, "raid-styles__button")));
             return row;
         }
 
-        private void RefreshStyles(List<Button> buttons, string weakness)
+        private readonly RiskyStyle risk = new();
+
+        /// <summary>Climbs on in this style. On a floor it asks first when one blow could take all health in it.</summary>
+        public void ChooseStyle(string style)
+        {
+            if (!risk.Asks(style, tower.IsRiskyChange(style))) tower.UseStyle(style);
+            Refresh();
+        }
+
+        private void RefreshStyles(List<Button> buttons, string weakness, Func<string, bool> isCrushed)
         {
             for (int i = 0; i < buttons.Count; i++)
             {
                 string style = RaidFighter.Styles[i];
-                bool able = tower.CanUse(style);
+                bool able = tower.CanUse(style), risky = able && isCrushed(style);
                 buttons[i].EnableInClassList("raid-styles__button--on", tower.Style == style);
-                buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness);
+                buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness && !risky);
+                buttons[i].EnableInClassList("raid-styles__button--risky", risky);
                 buttons[i].SetEnabled(able);
-                buttons[i].text = StyleName(style) + (able ? "" : "\nno weapon");
+                buttons[i].text = StyleName(style) + (!able ? "\nno weapon" : risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
             }
         }
     }

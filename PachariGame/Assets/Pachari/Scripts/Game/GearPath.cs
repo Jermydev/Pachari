@@ -37,9 +37,54 @@ namespace Pachari.Game
             (EquipmentSlot.Legs, "Legs"), (EquipmentSlot.Boots, "Boots"),
         };
 
-        public static List<GearPiece> For(GameSession session, SkillDatabase database, string style) =>
-            session == null || database == null ? new List<GearPiece>() : Slots.Concat(HasFreeHand(session, database, style) ? BookSlot : Array.Empty<(EquipmentSlot slot, string name)>())
-                .Select(s => Piece(session, database, style, s.slot, s.name)).ToList();
+        public static List<GearPiece> For(GameSession session, SkillDatabase database, string style)
+        {
+            if (session == null || database == null) return new List<GearPiece>();
+            var outfit = BestOutfit(session, database, style);
+            return Slots.Concat(HasFreeHand(session, database, style) ? BookSlot : Array.Empty<(EquipmentSlot slot, string name)>())
+                .Select(s => Piece(session, database, style, s.slot, s.name, outfit)).ToList();
+        }
+
+        private static readonly EquipmentSlot[] ArmourSlots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
+
+        private static ItemDefinition[] WornArmour(GameSession session, SkillDatabase database, string style) =>
+            ArmourSlots.Select(s => database.FindItem(session.Equipment.GetItemId(style, s))).ToArray();
+
+        /// <summary>
+        /// The four pieces of armour to wear from what is worn and what lies in the bank. They are judged together, because a set
+        /// gives its bonus only when all four are on: the best piece for every place, every whole set there is, or no change at all.
+        /// </summary>
+        private static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, string style)
+        {
+            var worn = WornArmour(session, database, style);
+            bool CanWear(ItemDefinition item, EquipmentSlot slot) => item != null && item.Fits(style, slot) && session.Combat.EquipLevel(style, item) >= item.RequiredSkillLevel;
+            var owned = ArmourSlots.Select((slot, i) => database.AllItems.Where(item => item != null && item.IsEquipment && item.EquipmentSlot == slot && item != worn[i]
+                && session.Inventory.Count(item.Id) > 0 && CanWear(item, slot)).ToList()).ToArray();
+            if (owned.All(o => o.Count == 0)) return worn;
+
+            var choices = new List<ItemDefinition[]> { owned.Select((o, i) => o.Append(worn[i]).OrderByDescending(Worth).First()).ToArray() };
+            foreach (var set in owned[0].Append(worn[0]).Select(h => SmithingArmourSet.ForPiece(h?.Id)).Where(s => s != null))
+            {
+                var pieces = set.Pieces.Select(database.FindItem).ToArray();
+                if (pieces.Select((p, i) => p != null && (p == worn[i] || owned[i].Contains(p))).All(there => there)) choices.Add(pieces);
+            }
+            var best = worn;
+            double most = session.Combat.OutfitWorth(style, worn);
+            foreach (var outfit in choices.Where(c => !c.SequenceEqual(worn)))
+                if (session.Combat.OutfitWorth(style, outfit) is var worth && worth > most) (best, most) = (outfit, worth);
+            return best;
+        }
+
+        /// <summary>This piece alone, put on now, makes the fighter better: a new helmet can cost more than it gives when it breaks a set.</summary>
+        internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item)
+        {
+            int place = Array.IndexOf(ArmourSlots, item.EquipmentSlot);
+            var worn = place < 0 ? null : WornArmour(session, database, style);
+            if (worn == null || worn[place] == null || session.Combat.SetFor(style) == null) return Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)));
+            var with = worn.ToArray();
+            with[place] = item;
+            return session.Combat.OutfitWorth(style, with) > session.Combat.OutfitWorth(style, worn);
+        }
 
         // A mage with a wand has a hand free for a spell book.
         private static readonly (EquipmentSlot slot, string name)[] BookSlot = { (EquipmentSlot.Book, "Spell book") };
@@ -55,19 +100,24 @@ namespace Pachari.Game
             return now ?? pieces.Where(p => p.Step == GearStep.Level).OrderBy(p => p.Recipe.RequiredLevel).FirstOrDefault();
         }
 
-        private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name)
+        private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name, ItemDefinition[] outfit)
         {
+            int place = Array.IndexOf(ArmourSlots, slot);
             var piece = new GearPiece { Slot = slot, Name = name, Worn = database.FindItem(session.Equipment.GetItemId(style, slot)) };
             double worn = Worth(piece.Worn);
             var better = database.AllItems.Where(i => i != null && i.IsEquipment && i.Fits(style, slot) && Worth(i) > worn &&
                 (style != "magic" || slot != EquipmentSlot.Tool || i.EquipmentSkillId == "magic" && (piece.Worn == null || i.IsWand() == piece.Worn.IsWand())) &&
                 session.Combat.EquipLevel(style, i) >= i.RequiredSkillLevel).ToList();
 
-            if (better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault() is { } owned)
+            var owned = better.Where(i => session.Inventory.Count(i.Id) > 0).OrderByDescending(Worth).FirstOrDefault();
+            var wear = place < 0 ? owned : outfit[place] != piece.Worn ? outfit[place] : null;
+            if (wear != null)
             {
-                (piece.Next, piece.Step, piece.Text) = (owned, GearStep.Wear, "It is in your bank. Put it on.");
+                (piece.Next, piece.Step, piece.Text) = (wear, GearStep.Wear, "It is in your bank. Put it on.");
                 return piece;
             }
+            // Better on its own, but the set that is worn is worth more: it waits in the bank until the others are there.
+            if (owned != null) better.RemoveAll(i => Worth(i) <= Worth(owned));
             int Level(SkillAction recipe) => session.Skills.GetLevel(recipe.Skill.Id);
             // Relics take a hundred copies of a rare drop: those are for collectors, not the next step.
             var recipes = better.Select(i => (item: i, recipe: database.FindSourceAction(i.Id)))
@@ -82,6 +132,7 @@ namespace Pachari.Game
                 piece.Step = missing.Count == 0 ? GearStep.Make : GearStep.Materials;
                 piece.Text = missing.Count == 0 ? $"You can make it now in {made.recipe.Skill.DisplayName}."
                     : $"Made in {made.recipe.Skill.DisplayName} from {string.Join(" and ", missing)}.";
+                if (place >= 0 && session.Combat.SetFor(style) is { } set && !Helps(session, database, style, made.item)) piece.Text += $" Keep your {set.Name} set on until you have more pieces.";
                 return piece;
             }
             // The skill that is nearest to its recipe: a smith is not sent to the carpenter's bench for a spear.
@@ -109,7 +160,8 @@ namespace Pachari.Game
         /// <summary>One fall is bad luck. From the second on, or when a piece of gear was lost, the advice is shown.</summary>
         public const int FromFall = 2;
 
-        public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy)
+        /// <param name="isJudged">False while it is not known yet how the potions do in a dungeon: the lines come without that then.</param>
+        public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy, bool isJudged = true)
         {
             var lines = new List<string>();
             bool crushed = session?.Combat.WasCrushed == true;
@@ -117,7 +169,7 @@ namespace Pachari.Game
             if (GearPath.Next(GearPath.For(session, database, style)) is { } piece) lines.Add($"Better gear helps most. Next: {piece.Next.DisplayName}. {piece.Text}");
             if (crushed) lines.Add("Potions do not help against crushing blows. Better armor does.");
             else if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
-            else if (session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
+            else if (isJudged && session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
             int defence = session.Skills.GetLevel("defence");
             if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
             return lines;
@@ -127,6 +179,7 @@ namespace Pachari.Game
         public static bool NoPotions(GameSession session) => session != null && session.Combat.NextPotion == null;
 
         /// <summary>None left, or only a kind that is too weak for the last fight: going back into it would be a sure fall.</summary>
-        public static bool NeedsPotions(GameSession session) => session?.Combat.CanBeCrushedInLastFight != true && (NoPotions(session) || session?.Combat.OnlyWeakPotion != null);
+        public static bool NeedsPotions(GameSession session, bool isJudged = true) =>
+            session?.Combat.CanBeCrushedInLastFight != true && (NoPotions(session) || isJudged && session?.Combat.OnlyWeakPotion != null);
     }
 }

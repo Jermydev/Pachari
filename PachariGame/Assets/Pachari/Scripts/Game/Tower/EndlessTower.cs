@@ -80,7 +80,7 @@ namespace Pachari.Game
             Floors = number => TowerCatalog.Floor(pool ??= TowerCatalog.Pool(database), week, number);
         }
 
-        private int BestLevel => RaidFighter.Styles.Max(session.Skills.GetLevel);
+        private int BestLevel => session.Combat.BestStyleLevel;
 
         // Coming and going ------------------------------------------------------------------------
 
@@ -120,6 +120,25 @@ namespace Pachari.Game
         public void Leave()
         {
             if (IsRunning) End(false);
+        }
+
+        /// <summary>On this floor one blow could take all health in that style: the page asks before it changes to it.</summary>
+        public bool IsRiskyChange(string styleId) => IsRunning && Fighter.Style != styleId && CanUse(styleId) && session.Combat.CanBeCrushed(Floor.Foe, styleId);
+
+        /// <summary>The style to change to for more damage on this floor, but never one in which a blow can take all health. Null when there is none.</summary>
+        public string AdvisedStyle(TowerFloor floor) =>
+            floor.WeakStyle != Style && CanUse(floor.WeakStyle) && !session.Combat.CanBeCrushed(floor.Foe, floor.WeakStyle) ? floor.WeakStyle : null;
+
+        /// <summary>One or two sentences about the floor above, so the player can get ready for it.</summary>
+        public string NextAdvice
+        {
+            get
+            {
+                string crushed = session.Combat.CanBeCrushed(Next.Foe, Style) ? $"One blow can take all your health there: your {CombatManager.StyleName(Style)} armor is far too weak." : "";
+                string change = AdvisedStyle(Next) is { } better ? $"Change to {CombatManager.StyleName(better)} in the rest before it."
+                    : crushed.Length > 0 ? "" : Next.WeakStyle == Style ? "Your style is right for it." : $"Stay with {CombatManager.StyleName(Style)}.";
+                return $"{crushed} {change}".Trim();
+            }
         }
 
         /// <summary>Picks the style to go in with, or changes style in the tower.</summary>

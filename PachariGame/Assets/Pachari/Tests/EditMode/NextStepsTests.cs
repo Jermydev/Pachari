@@ -76,10 +76,12 @@ namespace Pachari.Tests
                 foreach (string skill in new[] { style, "defence", "smithing", "woodworking", "leatherworking", "weaving" }) Level(skill, level);
                 for (int guard = 0; Next(style) is { } piece && piece.Step != GearStep.Level; guard++)
                 {
-                    Assert.Less(guard, 12, $"{style} {level}: always getting better, never round and round");
+                    Assert.Less(guard, 16, $"{style} {level}: always getting better, never round and round");
                     Assert.IsFalse(piece.Next.Id.StartsWith("elite_"), piece.Next.Id);
-                    Assert.AreEqual(SkillGroup.Crafting, piece.Recipe?.Skill.Group ?? SkillGroup.Crafting);
-                    Wear(piece.Next.Id, piece.Slot, style);
+                    // A new piece is made and lies in the bank. It goes on when the game says so: not while it only breaks a set.
+                    if (piece.Step == GearStep.Wear) { Assert.Greater(BetterGear.Wear(session, BetterGear.For(session, database, database.Get(style))), 0); continue; }
+                    Assert.AreEqual(SkillGroup.Crafting, piece.Recipe.Skill.Group);
+                    session.Inventory.Add(piece.Next.Id, 1);
                     crafts++;
                 }
             }

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Pachari.Items;
+using Pachari.Skills;
 using UnityEngine;
 
 namespace Pachari.Game
@@ -16,6 +18,31 @@ namespace Pachari.Game
         public const float LowHealth = 1f / 3;
 
         private bool lastStandUsed;
+
+        // An enemy of the player's level to judge armour by. Its numbers are so big that no point of defence is lost by rounding.
+        private CombatEnemyDefinition judge;
+        private CombatEnemyDefinition JudgeFor(int level) => judge?.Level == level ? judge
+            : judge = new CombatEnemyDefinition("armour_judge", "", level, 1000000, 20000, 10, 10, CombatDamageType.Neutral, CombatDamageType.Neutral, CombatDamageType.Neutral, 3, 0, null, null, false);
+
+        /// <summary>
+        /// How good these four pieces (helmet, chest, legs, boots) are together, with the bonus of a set: the XP a fighter makes, by the
+        /// damage they do, times the root of how little gets through to them. Only for comparing.
+        /// </summary>
+        internal double OutfitWorth(string styleId, IReadOnlyList<ItemDefinition> armour)
+        {
+            string style = ValidStyle(styleId);
+            var worn = new EquipmentLoadout();
+            foreach (var entry in equipment.All)
+                if (entry.skillId == style && !ItemDefinition.IsBodyArmour(entry.slot) || entry.skillId is "combat" or "defence")
+                    worn.Restore(entry.skillId, entry.slot, entry.itemId, database, XpTable.MaxLevel);
+            for (int i = 0; i < ArmourSlots.Length; i++)
+                if (armour[i] != null) worn.Restore(style, ArmourSlots[i], armour[i].Id, database, XpTable.MaxLevel);
+            var enemy = JudgeFor(StyleLevel(style));
+            var fighter = new CombatManager(skills, inventory, worn, database) { ActiveSkillId = style, CurrentEnemy = enemy };
+            double xp = fighter.PlayerDamage() / fighter.PlayerAttackInterval * fighter.LuckyHitsOnAverage(style) * (100 + fighter.CombatXpBonusPercent);
+            double hurt = fighter.IncomingDamage() * (1 - (fighter.BlockChancePercent + fighter.EvasionPercent) / 100.0) / (1 + fighter.MaximumBarrier / (double)fighter.PlayerMaximumHealth);
+            return xp / Math.Sqrt(hurt) / (1 + fighter.CrushingChance(enemy, style));
+        }
 
         /// <summary>The sum of one special effect of the gear worn in a style, with the shared charm.</summary>
         public int GearPerkFor(string style, GearPerk perk) => equipment == null ? 0

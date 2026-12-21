@@ -219,7 +219,7 @@ namespace Pachari.Online
                 int part = Math.Min(missing, supply.PerPlayer);
                 // On top of what they have: a supply can be the very potion they drink.
                 session.Inventory.Add(supply.ItemId, part);
-                mine.Give(boss, supply.ItemId, part);
+                mine.Give(boss, supply.ItemId, part, alsoInUse: true);
             }
         }
 

@@ -10,6 +10,8 @@ namespace Pachari.UI
     {
         private const float GoldCountSeconds = 1.4f;
 
+        private bool welcomeJudged = true;
+
         private void DrawWelcomeStory(OfflineReport report)
         {
             var parent = welcomeBody.parent;
@@ -23,11 +25,20 @@ namespace Pachari.UI
             }
             box.Clear();
 
+            // How the potions do in a dungeon may have to be tried out first: the window is there at once, that part a moment later.
+            var back = currentSession.Combat;
+            bool fell = report.Fight?.Stop == CombatAwayStop.Defeated;
+            welcomeJudged = !fell || IsKnownOr("welcome", () => back.KnowsOnlyWeakPotion, () =>
+            {
+                if (currentSession?.Combat != back || welcomeModal.style.display == DisplayStyle.None) return;
+                DrawWelcomeStory(report);
+                FinishWelcome(report);
+            });
             var summary = WelcomeSummary.For(report, currentSession.Skills, id => database.FindItem(id));
             var story = WelcomeStory.For(report, summary, new WelcomeStory.Facts
             {
                 SkillName = SkillName, GoalText = GoalDoneText, ToolNeeded = report.Action != null ? ToolNeeded(report.Action) : "",
-                NoPotions = FallAdvice.NoPotions(currentSession), WeakPotion = currentSession.Combat.OnlyWeakPotion, KeepsOtherPotions = currentSession.Combat.KeepsOtherPotions, MapWhole = currentSession.Maps.HasMap,
+                NoPotions = FallAdvice.NoPotions(currentSession), WeakPotion = fell && welcomeJudged ? back.OnlyWeakPotion : null, KeepsOtherPotions = currentSession.Combat.KeepsOtherPotions, MapWhole = currentSession.Maps.HasMap,
             });
             var top = Div("welcome-headline");
             var picture = new Image { image = PictureOf(story), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

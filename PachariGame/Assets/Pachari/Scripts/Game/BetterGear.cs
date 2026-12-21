@@ -59,12 +59,16 @@ namespace Pachari.Game
         private static List<GearSwap> ForFights(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
             var set = session.Combat.SetFor(skill.Id);
-            return GearPath.For(session, database, skill.Id).Where(p => p.Step == GearStep.Wear).Select(p =>
+            var path = GearPath.For(session, database, skill.Id);
+            // The set that is whole once all of these are on.
+            var next = path.Where(p => ItemDefinition.IsBodyArmour(p.Slot)).Select(p => SmithingArmourSet.ForPiece((p.Step == GearStep.Wear ? p.Next : p.Worn)?.Id)).ToList();
+            string whole = next.Count == 4 && next[0] != null && next.All(s => s == next[0]) ? $"{next[0].Name} set: {next[0].Effect}" : null;
+            return path.Where(p => p.Step == GearStep.Wear).Select(p =>
             {
                 var lost = LostPerks(p.Worn, p.Next, skill.Id);
                 if (set != null && ItemDefinition.IsBodyArmour(p.Slot)) lost.Add($"your {set.Name} set: {set.Effect}");
                 if (CombatManager.IsLongWeapon(p.Worn, skill.Id) && !CombatManager.IsLongWeapon(p.Next, skill.Id)) lost.Add("the reach of a long weapon, which some bosses ask for");
-                return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost };
+                return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost, Set = ItemDefinition.IsBodyArmour(p.Slot) ? whole : null };
             }).ToList();
         }
 

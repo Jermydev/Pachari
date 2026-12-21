@@ -64,6 +64,19 @@ namespace Pachari.Tests
             CollectionAssert.AreEqual(new[] { Royal, Tiny }, Order(session));
         }
 
+        /// <summary>No potion helps against crushing blows, so they must not make the player drink the dearest kind first.</summary>
+        [Test]
+        public void WhereACrushingBlowCanLandTheOrderStaysTheSame()
+        {
+            var session = Fighter(75, Grand, (Large, 50), (Royal, 50), ("divine_health_potion", 50));
+            Fight(session, 75);
+            var before = Order(session);
+            Assert.AreNotEqual("divine_health_potion", before[0]);
+            foreach (var slot in new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs }) session.Equipment.Unequip("melee", slot, session.Inventory);
+            Assert.IsTrue(session.Combat.CanBeCrushedHere);
+            Assert.AreNotEqual("divine_health_potion", session.Combat.NextPotion.Id);
+        }
+
         [Test]
         public void LockedOnesFishAndTheSwitchAreRespected()
         {

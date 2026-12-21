@@ -78,10 +78,19 @@ namespace Pachari.UI
             if (currentSession == null || set == null) return;
             HideEquipmentTooltip();
             var report = currentSession.GearSets.Wear(set, fight);
-            string text = fight && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
+            bool asks = fight && (currentSession.Raids.IsRiskyChange(set.Style) || currentSession.Tower.IsRiskyChange(set.Style));
+            string text = fight && !asks && report.Complete && report.Changed == 0 ? $"You fight with {set.Name} now." : report.Text;
             if (gearWindowNote != null) gearWindowNote.text = text;
             else ShowNotice(text, listed: !report.Complete);
-            if (fight) { raidView?.Refresh(); towerView?.Refresh(); return; }
+            if (fight)
+            {
+                // The set is on, but the fight goes on in the old style until the page has asked.
+                if (currentSession.Raids.IsRiskyChange(set.Style)) raidView?.ChooseStyle(set.Style);
+                if (currentSession.Tower.IsRiskyChange(set.Style)) towerView?.ChooseStyle(set.Style);
+                raidView?.Refresh();
+                towerView?.Refresh();
+                return;
+            }
             // The combat page shows one style's gear: go to the one just put on.
             if (IsGearWindowOpen || selected == null || !IsCombatSkill(selected.Id) || selected.Id == set.Style || (selected.Id == "defence" && set.Style == "melee")) return;
             bool choosingDungeon = combatPanel != null && combatPanel.IsChoosingDungeon;

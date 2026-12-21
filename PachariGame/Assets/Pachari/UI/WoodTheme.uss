@@ -852,6 +852,7 @@
 /* Choosing a style: the one in hand is lit, the best against this enemy is green. */
 .raid-styles__button.raid-styles__button--on { background-image: url("../Art/UI/button_hover.png"); color: rgb(255, 240, 200); }
 .raid-styles__button.raid-styles__button--weak { color: rgb(176, 240, 150); -unity-background-image-tint-color: rgb(160, 236, 130); }
+.raid-styles__button.raid-styles__button--risky { color: rgb(255, 176, 156); -unity-background-image-tint-color: rgb(236, 128, 108); }
 .raid__why { color: rgb(250, 214, 150); border-radius: 4px; background-color: rgba(18, 8, 4, 0.7); }
 .raid-supply__track { height: 12px; padding: 3px; overflow: hidden; background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/bar_track.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.3px; }
 .raid-supply__fill { background-color: rgba(0, 0, 0, 0); background-image: url("../Art/UI/bar_fill.png"); -unity-background-image-tint-color: rgb(248, 180, 70); }
