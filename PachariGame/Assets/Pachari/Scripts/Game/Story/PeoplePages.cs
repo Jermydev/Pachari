@@ -77,7 +77,7 @@ namespace Pachari.Game
 
             // Tobin Reed
             ("tobin", "Tobin Reed", "tobin", 0,
-                "The cook, twenty-nine years old, and there is always flour in his hair. He forgets nobody’s birthday, and if you have none, he gives you one. Wren does not know hers, so it is the day of the first fire now. He talks while he cooks, and he thinks that most troubles are only hunger."),
+                "The cook, twenty-nine years old, and there is always flour on him somewhere. He forgets nobody’s birthday, and if you have none, he gives you one. Wren does not know hers, so it is the day of the first fire now. He talks while he cooks, and he thinks that most troubles are only hunger."),
             ("tobin", "Tobin Reed", "tobin", 1,
                 "His grandmother cooked at the old court and left with the nine carts and a goose. She taught him the soup: six bowls, and one bowl more. “Who are the six?” he asked her. She stirred for a while. “Eat,” she said."),
             ("tobin", "Tobin Reed", "tobin", 5,
@@ -165,7 +165,7 @@ namespace Pachari.Game
             ("veyra", "Veyra", NoPortrait, 9,
                 "Every winter she wrote her father a letter, and never sent one. Pell held the candle. The first ones all begin in the same way: “The first word you taught me was my own name.” In the later ones the writing is more beautiful, and the word father does not come up any more. Wren has read them all. She did not say anything for the rest of the day."),
             ("veyra", "Veyra", NoPortrait, 12,
-                "She is not queen of anything now. She takes down her wall with her own hands, and on each stone she writes a name from the list before Bram may build a bridge with it. The light had kept her young. This spring she found a gray hair and showed it to everybody. Wren has not forgiven her. But she lets her carry the water. “Every day,” says Wren. “I count.”"),
+                "She is not queen of anything now. She takes down her wall with her own hands, and on each stone she writes a name from the list before Bram may build a bridge with it. The light had kept her young. This spring she found the first small line beside her eye and showed it to everybody. Wren has not forgiven her. But she lets her carry the water. “Every day,” says Wren. “I count.”"),
 
             // Queen Veyra, long ago
             ("veyra_before", "Queen Veyra, long ago", "veyra_before", 8,
