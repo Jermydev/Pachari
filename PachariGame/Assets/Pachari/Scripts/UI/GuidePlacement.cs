@@ -13,6 +13,7 @@ namespace Pachari.UI
     public static class GuidePlacement
     {
         public const float Gap = 14f, Edge = 8f, ArrowEdge = 16f;
+        public const float LineGap = 4f;
         private const float SlideStep = 8f, WideStep = 24f;
 
         public struct Spot
@@ -65,6 +66,15 @@ namespace Pachari.UI
                 if (IsFree(box, target, keepClear)) return At(box, side, target);
             }
             return null;
+        }
+
+        /// <summary>How low a line at the top starts, so that it lies under every box that is in its way.</summary>
+        public static float LineTop(Rect line, IReadOnlyList<Rect> boxes)
+        {
+            for (int again = 0; again < boxes.Count; again++)
+                foreach (var box in boxes)
+                    if (box.Overlaps(line)) line.y = box.yMax + LineGap;
+            return line.y;
         }
 
         private static Rect Beside(Rect target, Vector2 size, GuideSide side) => side switch

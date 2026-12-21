@@ -15,6 +15,21 @@ namespace Pachari.UI
         /// <summary>On the page of a fight the messages lie in the free part of the bottom bar, not over the enemy's rule and drops.</summary>
         private bool MessagesInBar => itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--bar");
 
+        private readonly System.Collections.Generic.List<UnityEngine.Rect> noticeAvoids = new();
+
+        /// <summary>The short line under the top bar lies below a beginner tip or the peddler's message that stands there, never behind it.</summary>
+        private void PlaceNotice()
+        {
+            if (statusText == null || phoneLayout || uiRoot?.Q("header") is not { } header || !(statusText.layout.width > 0)) return;
+            noticeAvoids.Clear();
+            foreach (var box in new[] { guideBox, merchantToast })
+                if (box?.panel != null && IsShown(box) && box.worldBound.width > 1f) noticeAvoids.Add(OnPanel(box));
+            var line = OnPanel(statusText);
+            line.y = OnPanel(header).yMax - 20f; // it hangs from the edge of the bar
+            float top = GuidePlacement.LineTop(line, noticeAvoids);
+            if (UnityEngine.Mathf.Abs(statusText.layout.y - top) > .5f) statusText.style.top = top;
+        }
+
         // Called from Update, after the old ones went. The latest are shown.
         private void FoldSmallMessages()
         {

@@ -267,6 +267,7 @@ namespace Pachari.UI
             totalLevelBadge = root.Q("total-level-badge");
             totalLevelPercent = root.Q<Label>("total-level-percent");
             statusText?.BringToFront();
+            statusText?.RegisterCallback<GeometryChangedEvent>(_ => PlaceNotice());
             skillList = root.Q<ScrollView>("skill-list");
             skillHoverTooltip = root.Q("skill-hover-tooltip");
             skillHoverIcon = root.Q<Image>("skill-hover-icon");
@@ -944,6 +945,7 @@ namespace Pachari.UI
             if (skillList == null) return;
             bool collapsed = GameSettings.SkillListCollapsed && !phoneLayout;
             skillList.EnableInClassList("skill-list--collapsed", collapsed);
+            RefreshWhatNext();
             if (skillListToggle != null)
                 skillListToggle.tooltip = collapsed ? "Show skill names" : "Collapse to icons and levels";
         }
@@ -2095,6 +2097,7 @@ namespace Pachari.UI
             if (HoldNotice(message)) return;
             statusText.text = message;
             statusText.AddToClassList("status-notice--shown");
+            PlaceNotice();
             noticeHide?.Pause();
             noticeHide = statusText.schedule.Execute(() => statusText.RemoveFromClassList("status-notice--shown")).StartingIn(3500);
         }

@@ -71,7 +71,6 @@
 .what-next:hover { background-color: rgb(70, 40, 18); }
 .what-next__caption { font-size: 14px; color: rgb(250, 204, 112); margin: 0; padding: 0; letter-spacing: 1px; }
 .what-next__title { font-size: 15px; color: rgb(244, 230, 200); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.skill-list--collapsed .what-next, .phone .what-next { display: none; }
 .goal-ideas { margin-top: 14px; flex-shrink: 0; }
 .goal-idea { margin: 0 0 6px 0; padding: 7px 10px; border-width: 1px; border-radius: 2px; border-color: rgb(116, 76, 36); background-color: rgb(24, 12, 7); -unity-text-align: upper-left; }
 .goal-idea:hover { background-color: rgb(62, 35, 16); border-color: rgb(209, 164, 83); }
