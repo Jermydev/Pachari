@@ -2,13 +2,74 @@
 quiet
 size 3840 2160
 mates leave
-hero 1 Soot melee 95 1612350 mining=86 woodcutting=91 fishing=77 cooking=73 smithing=93 defence=96 ranged=93 magic=94 town=4
+unhide pet-gift
+unhide skill-party
+hero 1 Soot melee 98 1812350 mining=91 woodcutting=93 fishing=80 cooking=75 smithing=95 defence=98 ranged=96 magic=97 town=4
+wait 3
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+hide pet-gift
+hide skill-party
+hide .content-toast-stack
+hide .content-toast
+hide .item-toast
+hide .raid__countdown
 wait 6
-mates join host Ember:ranged:93:mining Bramble:magic:96:alchemy Thimble:melee:91:smithing:+sky
+mates join host Ember:ranged:97:mining Bramble:magic:98:alchemy Thimble:melee:95:smithing:+sky
+mates test
+mates noauto
+wait 2
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
 wait 1
 click Party
+wait 2
 wait 1
-click Nightmaw
+click Duskwyrm
 mates stock
 mates mategive 1
 mates mategive 2
@@ -17,24 +78,27 @@ wait 2
 mates mategive 1
 wait 2
 mates mategive 2
-wait 12
+wait 14
 mates ready
+wait 1
+pic d_party
 click raid-ready
 wait 1
 click raid-start
 wait 1
 style ranged
-mates until 66
-style melee
-mates until 62
+mates until 70
+style ranged
+mates until 64
 hide .status-notice
+hide .raid__countdown
 charge 0.6 1
 move 2
 cam 960 540 1
 wait 5
-pic p_raid1
+pic d_raid1
 wait 0.4
-pic p_raid2
+pic d_raid2
 wait 0.4
-pic p_raid3
+pic d_raid3
 unhide .status-notice

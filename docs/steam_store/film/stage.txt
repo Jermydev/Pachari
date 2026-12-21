@@ -2,5 +2,26 @@ quiet
 size 3840 2160
 mates leave
 hide raid-debug
+unhide pet-gift
+unhide skill-party
 hero 1 Soot melee 72 412350 mining=52 woodcutting=34 fishing=47 cooking=43 smithing=61 defence=74 town=3
+wait 3
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+hide pet-gift
+hide skill-party
+hide .content-toast-stack
+hide .content-toast
+hide .item-toast
+hide .raid__countdown
 wait 6

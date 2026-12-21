@@ -1,0 +1,50 @@
+# camp with pets and trophies
+quiet
+size 3840 2160
+mates leave
+unhide pet-gift
+unhide skill-party
+hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4
+wait 3
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+hide pet-gift
+hide skill-party
+hide .content-toast-stack
+hide .content-toast
+hide .item-toast
+hide .raid__countdown
+wait 3
+unhide camp-panels
+give cloak_of_the_night_king 1
+wear melee accessory cloak_of_the_night_king
+start mining.obsidian
+pets 70 pet.woodcutting pet.mining pet.melee pet.magic
+raidtrophy nightmaw
+raidtrophy galeshriek
+raidtrophy duskwyrm
+trophies raid.nightmaw raid.galeshriek raid.duskwyrm
+wait 3
+hide pet-gift
+hide skill-party
+hide .content-toast-stack
+mates join host Ember:ranged:64:woodcutting Bramble:magic:58:alchemy Thimble:melee:49:smithing:+sky
+mates tasks 140,60,8 90,35,5 110,20,6 45,50,3
+wait 1
+click Camp
+wait 5
+cam 960 540 1
+hide .rare-moment
+hide .rare-moment
+wait 1
+pic c_1
