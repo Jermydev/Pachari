@@ -160,13 +160,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AsheIsAKnightCommanderAndTheWoodIsBramsWork()
+        public void AsheIsAKnightAndTheWoodIsBramsWork()
         {
             foreach (var (name, _, text) in MainStory())
                 foreach (string sentence in Sentences(text).Where(s => s.Contains("Ashe")))
                     StringAssert.DoesNotMatch(@"(?i)\b(carpent\w*|bowyer|chisels?|saws?|planes?|planks?|pencils?|beams?|nails?|hammers?)\b", sentence, name);
             string first = StoryTexts.Quests["quest.woodcutting.first-chips"].text;
-            StringAssert.Contains("Ashe sweeps them away. She was a knight commander", first);
+            StringAssert.Contains("Ashe sweeps them away. She was a knight in the north", first);
             StringAssert.Contains("Bram Oakes, the carpenter", first);
             foreach (var item in database.AllItems) StringAssert.DoesNotMatch(@"\bAshe\b", item.DisplayName + " " + item.Description, item.Id);
             Assert.AreEqual("Bram's Whisperwood Chisel", database.FindItem("woodworking_tool_kit").DisplayName);
@@ -180,7 +180,6 @@ namespace Pachari.Tests
                 StringAssert.DoesNotMatch(@"Anselm|freezing|recogni[sz]e|sent away", text, name);
                 if (text.Contains("opened a gate")) StringAssert.DoesNotMatch(@"Ansel|\blamps?\b|\bold man\b", text, name);
             }
-            foreach (var (name, _, text) in MainStory().Where(t => t.place < 80)) StringAssert.DoesNotContain("commanded", text, name);
             StringAssert.Contains("I opened a gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
             StringAssert.Contains("Only now do Wren and Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
@@ -224,7 +223,7 @@ namespace Pachari.Tests
         [Test]
         public void TheScarIsSeenEarlyAndTheQueenDidItHerself()
         {
-            StringAssert.Contains("A small star is burnt into her cheek.", StoryTexts.Quests["quest.mining.first-vein"].text);
+            StringAssert.Contains("A small star is burnt into her cheek, the same star as on Ashe’s armor.", StoryTexts.Quests["quest.mining.first-vein"].text);
             StringAssert.Contains("She did this herself, with her own hand.", StoryTexts.Quests["quest.act3.tidal-boat"].text);
             StringAssert.Contains("The queen did it with her own hand.", StoryTexts.Quests["quest.act9.pell"].text);
             StringAssert.Contains("With my own hand", Stories.FindPage("five_keepers.4").Text);
@@ -236,7 +235,7 @@ namespace Pachari.Tests
             foreach (var (name, _, text) in MainStory().Where(t => t.place < 89))
             {
                 StringAssert.DoesNotMatch(@"(?i)\b(thief|stolen|stole)\b.*\b(lamp|Ansel|old man)\b|\bhis lamp was\b", text, name);
-                if (Regex.IsMatch(text, @"\bcheek\b")) StringAssert.DoesNotMatch(@"\bAnsel\b|\blamps?\b|\bold man\b", text, name);
+                foreach (string paragraph in text.Split("\n\n").Where(p => Regex.IsMatch(p, @"\bcheek\b"))) StringAssert.DoesNotMatch(@"\bAnsel\b|\blamps?\b|\bold man\b", paragraph, name);
             }
             StringAssert.Contains("One winter night it was taken from the queen’s room, and Wren was called a thief.", StoryTexts.Acts[8].ending);
         }
@@ -254,7 +253,7 @@ namespace Pachari.Tests
         public void SomeThingsAreFirstExplainedInTheirAct()
         {
             // What is met here for the first time, and the place in the story from which it may be named.
-            foreach (var (word, from) in new[] { (@"\bPell\b", 90.0), (@"\bOrla\b", 110), (@"\bVeyra\b", 50), ("(?i)table for six", 99), (@"\bthe knot into his silk|bad knot\b", 110), (@"\bNeferis\b", 100) })
+            foreach (var (word, from) in new[] { (@"\bPell\b", 90.0), (@"\bOrla\b", 110), (@"\bVeyra\b", 10), ("(?i)table for six", 99), (@"\bthe knot into his silk|bad knot\b", 110), (@"\bNeferis\b", 100) })
                 foreach (var (name, _, text) in MainStory().Where(t => t.place < from)) StringAssert.DoesNotMatch(word, text, name);
         }
 

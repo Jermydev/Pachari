@@ -45,7 +45,7 @@ namespace Pachari.Game
                 + "Bramble puts one hand between them, and the other one on the wall. Far below, something has begun to pour. The Warden was not keeping people out. He was keeping the sea in.\n\n"
                 + "“That is not a river,” says Bramble. “Run.”"),
             [3] = ("Ash and Water",
-                "They have run all night with the whole outpost, and the water has come up the road behind them. Now it stands in the lower field and will not go down again. The wells taste of salt. It is the middle of winter, and it rains where it should snow. Ysolde Fenn, the healer, goes from house to house and counts. She has done this before, in a village in the marsh, in a winter of fever. There were twelve beds and eleven bottles.\n\n"
+                "They have run all night with the whole outpost, and the water has come up the road behind them. Now it stands in the lower field and will not go down again. The wells taste of salt. It is winter, and it rains where it should snow. Ysolde Fenn, the healer, goes from house to house and counts. She has done this before, in a village in the marsh, in a winter of fever. There were twelve beds and eleven bottles.\n\n"
                 + "“How many today?” asks Marla.\n\n"
                 + "“Nineteen,” says Ysolde. “They must boil the water, and the sea puts out every stove.”\n\n"
                 + "Hale takes the Warden’s book out from under her helmet, where it has stayed dry. “First line,” she says. “Karn, to his forge in the crater.”\n\n"
@@ -76,8 +76,8 @@ namespace Pachari.Game
                 + "Ansel comes over the sand with dry blankets. “All three,” he says, and his knees shake, but he does not sit down. “Good. Good.” His lamp is very bright this morning.\n\n"
                 + "Up on the cliff sits the black rider. He has seen who jumped last night, and for whom. He turns his horse and rides north, and he is in a hurry."),
             [5] = ("The Clock That Ran Backwards",
-                "The rider was quick. For three days there has been smoke in the north, and now there is no bridge left on the road to Spiritwood and the third name in the book. The sea has gone home, and the wells are sweet again. But it is April, and Ansel lights the lamps at four. Nobody knows how much day is left. So you go to the burnt ford, where people wait with everything they own on their backs, and where Tock’s house stands, with forty clocks in the window.\n\n"
-                + "“I never asked you to jump,” says Wren to Ashe on the way.\n\n"
+                "The rider was quick. For three days there has been smoke in the north, and now there is no bridge left on the road to Spiritwood and the third name in the book. The sea has gone home, and the wells are sweet again. But it is April, and Ansel lights the lamps at four. Nobody knows how much day is left. So that is your next road: to the burnt ford, where people wait with everything they own on their backs, and where Tock’s house stands, with forty clocks in the window.\n\n"
+                + "“I never asked you to jump,” says Wren to Ashe while they pack.\n\n"
                 + "“No,” says Ashe.\n\n"
                 + "“I would have got out by myself.”\n\n"
                 + "“Of course,” says Ashe, and holds out the bread.\n\n"
@@ -281,7 +281,7 @@ namespace Pachari.Game
             ["quest.act2.forge-armor"] = ("A Suit of Iron",
                 "Marla hits the first iron bar of the year and nods. Copper is for hinges. Iron is for people you want back. Bring iron, and boots of it for the ones who stand in the water."),
             ["quest.act2.before-the-mine"] = ("Salt in the Wells",
-                "You cannot cook with salt water. Tobin tries anyway and makes a face for the children. Bring pies and cabbage, and hemp for the long ropes to the last clean well."),
+                "Midwinter is over, and the days should grow longer. Ansel lights the lamps at six, earlier than last week. You cannot cook with salt water. Tobin tries anyway and makes a face for the children. Bring pies and cabbage, and hemp for the long ropes to the last clean well."),
             ["quest.act2.reed-lurkers"] = ("Lurkers in the Reeds",
                 "Wren draws a map of the wet way to the crater and marks every place where something moved. “That one is wrong,” says Ashe. “Then go and lie down in it,” says Wren, and holds the pencil like a knife. Bramble takes it away from her. The Bog Lurkers used to live down by the sea. They look as if they were running from something. Beat 25 of them all the same."),
             ["quest.act3.ash-cloaks"] = ("Cloaks Against the Ash",
@@ -311,9 +311,9 @@ namespace Pachari.Game
                 "She swore to guard a light, and the sea came to look at it and never left. “Is it evening?” she asks. “I am always late. Have you come to ring the bells?” Defeat The Drowned Crown in the Tidal Court."),
             // Act 5
             ["quest.act3.water-through-fire"] = ("Six Empty Chairs",
-                "Six families of the bay lost somebody to the sea. Marla makes a steel plate with each name on it and will not take money. She makes new armor for Ashe, too. But a fisherman has the old shoulder piece in his net, scratched crest and all, and he hands it to Wren by mistake. She weighs it in her hand for a while. Then she gives it to Ashe. Bring what the living need: warm hoods, a hot supper, and steel for the names."),
+                "One thing has to be done before you leave the bay. Six families lost somebody to the sea. Marla makes a steel plate with each name on it and will not take money. She makes new armor for Ashe, too. But a fisherman has the old shoulder piece in his net, scratched crest and all, and he hands it to Wren by mistake. She weighs it in her hand. Then she gives it to Ashe. Bring what the living need: warm hoods, a hot supper, and steel for the names."),
             ["quest.act3.reef-watch"] = ("Low Tide",
-                "Bramble goes out to the reef every morning and looks at the water. Today Wren sits down beside him. “I let go of the line,” he says at last. “One moment.” “I know,” says Wren. “And then you did not.” Go with them and beat 30 Bell Tower Crabs."),
+                "On the last morning at the bay Bramble goes out to the reef and looks at the water. Wren sits down beside him. “I let go of the line,” he says at last. “One moment.” “I know,” says Wren. “And then you did not.” Go with them and beat 30 Bell Tower Crabs."),
             ["quest.act5.long-weave"] = ("A Hundred Ells of Silk",
                 "The people at the ford have lost their houses, and the nights are long. The camp’s book asks for silk, a great deal of it, far more than they need. Idda weaves until her fingers shake. In one corner she ties a strange little knot. “Old eyes,” she says, when you ask. She is not looking at the cloth."),
             ["quest.act5.cold-ford"] = ("Cold and Wet at the Ford",
@@ -330,7 +330,7 @@ namespace Pachari.Game
             ["quest.act3.hollow-lanterns"] = ("Lanterns in the Hollow",
                 "No flame burns for long in Spiritwood. Idda weaves frostlace so thin that light can live in it. The frames are silver. “Hang them low,” she says. “Somebody may be walking home.”"),
             ["quest.act6.thorns"] = ("Thorns That Walk",
-                "The trees at the edge of the wood have pulled up their roots. Bram Oakes asks you to be quick about it. “They were good trees,” he says. Beat 40 Thorn Treants."),
+                "The trees at the edge of the wood have pulled up their roots. “They were good trees,” says Bram Oakes, and asks you to be quick about it. The wind from the north smells of snow. “That is the pass,” says Hale. “A king lies up there. He has had no summer for seventy years.” Beat 40 Thorn Treants."),
             ["quest.act6.goblin-guests"] = ("Guests with Green Ears",
                 "Ghelbak stands at the gate with forty goblins, his hat in his hands. The riders have put out the last fire in their forest. “I opened a gate once,” says Ashe. “Let them in,” she and Wren say at the same moment, and Wren almost laughs. “We pay,” says Ghelbak, and puts a very old spoon into the bowl that waits for strangers. The goblins are afraid of Bramble. By evening the small ones sit on his boots and learn to fish. Bring pies, pike, boots and rods."),
             ["quest.act6.black-line"] = ("The Ring Around the Wood",
@@ -372,7 +372,7 @@ namespace Pachari.Game
             ["quest.act8.wraiths"] = ("What the Dark Lets In",
                 "The dead of the old war walk around the citadel. They look behind you, to where the wagon with the lamps stands. In the kitchen one stove still burns, because nobody ever took back the first order. The old housekeeper keeps it for strangers, and in the evening she counts her maids. “One too few,” she says, as she has every night. “Here,” says Wren at the door. Beat 45 Dusk Wraiths."),
             ["quest.act3.eclipse_queen"] = ("Veyra, Eclipse Queen",
-                "The hall is warm, and the table is laid. “My commander and my little thief, at one table,” says Veyra. “You must be frozen. Do sit down.” On the wall hangs a picture of a young queen who throws her keys into a moat and laughs. Over the throne turns a black sun. Then she sees who stands behind you, and for one moment she forgets to smile. “He tells it well, does he not?” she says. Defeat Veyra in the Citadel of the Black Sun."),
+                "The hall is warm, and the table is laid. “My commander and my little thief, at one table,” says Veyra. “You must be frozen. Do sit down.” On the wall hangs a picture of a young queen who throws her keys into a moat and laughs. Over the throne turns a black sun, and in its light her shadow has wings. Then she sees who stands behind you, and for one moment she forgets to smile. “He tells it well, does he not?” she says. Defeat Veyra in the Citadel of the Black Sun."),
             // Act 9
             ["quest.act9.cold-stove"] = ("Somebody Has to Light Them",
                 "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast and fresh snapper for everybody, trousers for the road, and sapphires, because they shine a little by themselves."),
@@ -417,7 +417,7 @@ namespace Pachari.Game
             ["quest.act11.many-heads"] = ("How to Feed Many Heads",
                 "Pell has an idea. If it eats, perhaps it does not bite. Ghelbak thinks it is the best plan he has ever heard. Tobin asks if it has allergies. Bring basilisk, emberroot and hides, enough for a guest with many mouths."),
             ["quest.act3.astral_hydra"] = ("The Astral Hydra",
-                "Orla was the king’s nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Nest."),
+                "The fifth name in the book was Orla. She was the king’s nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Nest."),
             // Act 12
             ["quest.act4.long-dark"] = ("Oil for the Long Dark",
                 "Whatever sits up there drinks the strength of those who come near. Ysolde wants every one of you to carry the best she can brew. She counts the bottles only once. “It has to be enough,” she says."),

@@ -29,7 +29,7 @@ namespace Pachari.Tests
         private static readonly HashSet<string> NoGoods = new()
         {
             "the", "for", "two", "watch", "scouts", "line", "long", "last", "living", "tea", "wind", "pot", "lamps", "road", "black", "sun", "many", "pendulum",
-            "bramble", "idda", "tobin",
+            "bramble", "idda", "tobin", "ysolde",
         };
 
         private SkillDatabase database;

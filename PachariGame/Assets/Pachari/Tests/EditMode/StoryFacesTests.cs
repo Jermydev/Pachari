@@ -93,8 +93,9 @@ namespace Pachari.Tests
                 "quest.act10.wells", "quest.act10.night-drakes", "quest.act4.cold-stars", "quest.act12.ruby-road",
             }, Of(StoryPerson.Bramble));
             foreach (int act in new[] { 2, 5 }) Assert.AreEqual(StoryPerson.Wren, StoryFaces.OfOpening(act));
-            foreach (int act in new[] { 8, 10 }) Assert.AreEqual(StoryPerson.Wren, StoryFaces.OfEnding(act));
+            foreach (int act in new[] { 6, 8, 10 }) Assert.AreEqual(StoryPerson.Wren, StoryFaces.OfEnding(act));
             Assert.AreEqual(StoryPerson.Bramble, StoryFaces.OfEnding(4));
+            Assert.AreEqual(StoryPerson.Ashe, StoryFaces.OfOpening(7), "the night is told by her");
             Assert.AreEqual(StoryPerson.Bramble, StoryFaces.OfOpening(9));
             Assert.AreNotSame(MainScreenController.StoryPortrait(StoryPerson.Wren), MainScreenController.StoryPortrait(StoryPerson.Bramble));
         }
