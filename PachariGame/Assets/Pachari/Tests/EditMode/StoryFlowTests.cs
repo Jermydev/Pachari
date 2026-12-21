@@ -186,11 +186,11 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void WrenIsSurprisedByTheOneUnderTheArmor()
+        public void AsheHasToAskForHelpWithADress()
         {
-            string opening = StoryTexts.Acts[5].opening;
-            StringAssert.Contains("a blue dress that Idda has lent her", opening);
-            StringAssert.Contains("“We are twenty-six,” says Ashe", opening);
+            string laces = FireScenes.All.First(s => s.act == 5).text;
+            StringAssert.Contains("“Somebody like me.”", laces);
+            StringAssert.Contains("“Twenty-six.”", laces);
             foreach (var (name, _, text) in MainStory().Where(t => t.place < 50)) StringAssert.DoesNotMatch(@"\bAshe\b[^.]*\btwenty-six\b", text, name);
         }
 

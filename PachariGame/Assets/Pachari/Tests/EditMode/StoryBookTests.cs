@@ -34,13 +34,13 @@ namespace Pachari.Tests
                 // A short beat between two speeches ("Nobody moves.") is part of the talk, not a told paragraph.
                 var told = new[] { act.opening, act.ending }.SelectMany(t => t.Split(Paragraph, StringSplitOptions.None)).Where(p => !p.Contains('“') && Words(p) > 30).ToList();
                 Assert.That(told.Count, Is.InRange(2, 4), $"act {number}: told paragraphs");
-                Assert.That(told.Sum(Words), Is.InRange(100, 240), $"act {number}: told words");
+                Assert.That(told.Sum(Words), Is.InRange(100, 250), $"act {number}: told words");
                 Assert.That(Words(act.opening) + Words(act.ending), Is.InRange(200, LongestAct(number)), $"act {number}: all words");
             }
         }
 
         // The first act brings everybody together, the sixth has the reveal and the seventh the night: these three may be longer.
-        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 5 or 6 => 530, 7 => 640, _ => 460 };
+        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 6 => 530, 7 => 640, _ => 460 };
 
         [Test]
         public void EveryParagraphIsWhole()

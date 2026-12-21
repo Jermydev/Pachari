@@ -80,12 +80,7 @@ namespace Pachari.Game
                 + "Up on the cliff sits the black rider. He has seen who jumped last night, and for whom. He turns his horse and rides north, and he is in a hurry."),
             [5] = ("The Clock That Ran Backwards",
                 "The rider was quick. For three days there has been smoke in the north, and now there is no bridge left on the road to Spiritwood and the third name in the book. The sea has gone home, and the wells are sweet again. But it is April, and Ansel lights the lamps at four. Nobody knows how much day is left. So that is your next road: to the burnt ford, where people wait with everything they own on their backs, and where Tock’s house stands, with forty clocks in the window.\n\n"
-                + "Ashe’s armor lies on the bottom of the bay. So on the morning when you pack, she comes out of the tent in a blue dress that Idda has lent her. Wren has had a good hard sentence ready for days. She opens her mouth and forgets it.\n\n"
-                + "“What?” asks Ashe. Without a sword belt she does not know where to put her hands.\n\n"
-                + "“Nothing,” says Wren. “I thought that the tin went all the way through.”\n\n"
-                + "Marla measures Ashe for a new breastplate. She looks at her string, and measures once more. “I will need more steel,” she says. Bramble looks into his soup.\n\n"
-                + "“We are twenty-six,” says Ashe stiffly, though nobody has asked. Her ears are red.\n\n"
-                + "“That is hardly older than me!” says Wren. She sounds as if somebody had cheated her. It is not easy to hate a person in a blue dress, but she does what she can. “I never asked you to jump,” she says.\n\n"
+                + "“I never asked you to jump,” says Wren to Ashe while they pack.\n\n"
                 + "“No,” says Ashe.\n\n"
                 + "“I would have got out by myself.”\n\n"
                 + "“Of course,” says Ashe, and holds out the bread.\n\n"

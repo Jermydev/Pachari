@@ -7,17 +7,21 @@ using UnityEngine;
 
 namespace Pachari.Tests
 {
-    /// <summary>The nights at the fire: one in the middle of each act, short enough, mostly talk, and the player is somebody in them who says little.</summary>
+    /// <summary>The nights at the fire: one in the middle of each act (and a short one before it in act 5), short enough, mostly talk, and the player is somebody in them who says little.</summary>
     public class FireScenesTests
     {
         private const string Name = "{name}";
         private static int Words(string text) => Regex.Matches(text, @"\S+").Count;
-        private static string Scene(int act) => FireScenes.All.Single(s => s.act == act).text;
+        private const string Laces = "The Laces";
+        // The one in the middle; act 5 has a short one before it.
+        private static string Scene(int act) => FireScenes.All.Last(s => s.act == act).text;
 
         [Test]
         public void EveryActHasOneSceneAndTheSeventhHasItsNight()
         {
-            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 }, FireScenes.All.Select(s => s.act));
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 }, FireScenes.All.Where(s => s.title != Laces).Select(s => s.act));
+            Assert.AreEqual(5, FireScenes.All.Single(s => s.title == Laces).act);
+            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.afterQuestId));
             StringAssert.StartsWith("Late that night Wren kneels in the snow beside Ashe, with a knife at her throat.", StoryTexts.Acts[7].opening);
             CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.title));
         }
@@ -32,7 +36,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(scene.act, after.ActNumber, scene.title);
                 var stops = quests.Where(q => q.ActNumber == scene.act).Select(q => q.Stop).Distinct().OrderBy(s => s).ToList();
                 Assert.AreNotEqual(stops.Last(), after.Stop, scene.title + ": the act ends there");
-                Assert.AreNotEqual(stops.First(), after.Stop, scene.title + ": the act has only begun");
+                if (scene.title != Laces) Assert.AreNotEqual(stops.First(), after.Stop, scene.title + ": the act has only begun");
             }
         }
 
@@ -62,7 +66,7 @@ namespace Pachari.Tests
                 foreach (string id in ids)
                 {
                     Assert.IsNotNull(Resources.Load<Texture2D>("Pachari/Faces/portrait_" + id), id);
-                    StringAssert.IsMatch($@"(?i)\b{id}\b", scene.text, scene.title);
+                    StringAssert.IsMatch($@"(?i)\b{id.Split('_')[0]}\b", scene.text, scene.title); // ashe_plain is Ashe
                 }
             }
         }
