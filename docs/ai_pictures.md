@@ -184,3 +184,9 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Trophy stands at the camp (3), Assets/Pachari/Resources/Pachari/Camp, 20 December 2026
 
 - trophy_banner.png, trophy_post.png (512 x 1024), trophy_stump.png (512 x 384). The game draws the trophy on top, so each keeps a calm, empty spot.
+
+## Still placeholders, drawn in code (4), not AI made
+
+The plain fighter for a player without body armour or a weapon: Assets/Pachari/Resources/Pachari/Frontier/plain_0.png to
+plain_3.png (standing, arm back, punch, arm half down). It carries the word TEMP. A painted one must keep the head, chest, legs,
+feet and front hand in the same places, because the worn gear is drawn on top of it (places in Scripts/UI/CombatPanel.Figure.cs).

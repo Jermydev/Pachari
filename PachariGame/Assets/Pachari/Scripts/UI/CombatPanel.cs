@@ -75,7 +75,6 @@ namespace Pachari.UI
         private EquipmentSlot pickerSlot;
         private int previousEnemyHealth = -1;
         private CombatEnemyDefinition previousEnemy;
-        private string playerPortraitStyle;
         private Texture2D[] playerPoses;
         private float hitPulse;
         private const float BlockDuration = .52f;
@@ -363,6 +362,7 @@ namespace Pachari.UI
                 refreshQueued = false;
                 RefreshState();
             }
+                PlaceWorn(pose);
             if (blockRemaining > 0) blockRemaining = Mathf.Max(0, blockRemaining - deltaTime);
             if (hitPulse > 0) hitPulse = Mathf.Max(0, hitPulse - deltaTime);
             // Called every frame: only move the portraits while one is on screen, so the panel
@@ -387,7 +387,7 @@ namespace Pachari.UI
             if (playerPoses != null && playerPortrait != null)
             {
                 bool moving = animate && combat.IsActive && !combat.IsEnemyDefeated;
-                bool guarding = moving && blockRemaining > 0;
+                bool guarding = moving && blockRemaining > 0 && HasGuardPose;
                 var sequence = guarding ? (guardPoses ??= SkillPoses.Load("defence")) : playerPoses;
                 float progress = guarding ? 1f - blockRemaining / BlockDuration : combat.AttackProgress;
                 int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
@@ -697,11 +697,7 @@ namespace Pachari.UI
                 stageRespawn.style.display = DisplayStyle.None;
                 shownRespawn = -2;
             }
-            if (playerPortraitStyle != style)
-            {
-                playerPortraitStyle = style;
-                playerPoses = SkillPoses.Load(style);
-            }
+            DressFigure(style);
             playerPortrait.image = hasEnemy ? playerPoses[0] : null;
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.image = enemy?.Icon;
