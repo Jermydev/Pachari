@@ -120,7 +120,7 @@ namespace Pachari.Game
                 + "“How long have you been awake?”\n\n"
                 + "“Since you stood up.” Her sword lies beside her hand. She does not reach for it.\n\n"
                 + "“Then say something,” whispers Wren. “Say that you only did what you were told.”\n\n"
-                + "“I gave the orders,” says Ashe. She speaks up into the snow, and the blade moves a little with every word. “I was eighteen when I swore to her. She had thrown the keys of the old dungeons into the moat. In two hungry years she fed the north from her own kitchen. That was my kingdom, and it was real.”\n\n"
+                + "“I gave the orders,” says Ashe. She speaks up into the snow, and the blade moves a little with every word. “I was sixteen when I swore to her. She had thrown the keys of the old dungeons into the moat. In two hungry years she fed the north from her own kitchen. That was my kingdom, and it was real.”\n\n"
                 + "“I scrubbed its floors.”\n\n"
                 + "“I know. It did not change in one day. First came a wall, against robbers. Then a gate, then a list. Every order was only a little worse than the one before, and I put my name under each of them. One winter a family knocked. Nobody passes, that was the order. In the morning there were footprints, going away.”\n\n"
                 + "“Where to?”\n\n"

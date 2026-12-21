@@ -99,7 +99,7 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "veyra_before", "pell", "keepers" }, people.Select(p => p.Key));
             foreach (var person in people)
             {
-                Assert.AreEqual(1, person.Select(p => p.portrait).Distinct().Count(), person.Key);
+                if (person.Key != "veyra") Assert.AreEqual(1, person.Select(p => p.portrait).Distinct().Count(), person.Key);
                 if (person.Key != "ansel") Assert.AreEqual(1, person.Select(p => p.name).Distinct().Count(), person.Key);
                 Assert.That(person.Select(p => p.afterAct), Is.Ordered.And.Unique, person.Key);
                 Assert.GreaterOrEqual(person.Count(), person.Key == "veyra_before" ? 2 : 3, person.Key);
@@ -115,10 +115,11 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheFourHaveTheirOwnPortraits()
+        public void EverybodyHasTheirOwnPortraitAndTheFreedQueenNotTheOldOne()
         {
             var faces = Enum.GetNames(typeof(StoryPerson)).Select(n => n.ToLowerInvariant()).ToList();
-            foreach (var page in PeoplePages.All.Where(p => faces.Contains(p.id))) Assert.AreEqual(page.id, page.portrait, page.id);
+            foreach (var page in PeoplePages.All.Where(p => p.id != "veyra" || p.afterAct < 8)) Assert.AreEqual(page.id == "keepers" ? PeoplePages.NoPortrait : page.id, page.portrait, page.id);
+            foreach (var page in PeoplePages.All.Where(p => p.id == "veyra" && p.afterAct >= 8)) Assert.AreNotEqual("veyra", page.portrait, "she is no longer that queen");
             CollectionAssert.IsSubsetOf(faces, PeoplePages.All.Select(p => p.id));
         }
 
