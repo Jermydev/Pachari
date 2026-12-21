@@ -63,7 +63,7 @@
 .help-topics { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .records-row.help-topic { width: 49%; height: 56px; margin: 0 0 8px 0; padding: 4px 12px; }
 .help-topic__picture { width: 38px; height: 38px; margin-right: 12px; flex-shrink: 0; }
-.help-topic__name { font-size: 18px; color: rgb(244, 230, 200); margin: 0; padding: 0; }
+.help-topic__name { flex-shrink: 1; white-space: normal; font-size: 18px; color: rgb(244, 230, 200); margin: 0; padding: 0; }
 
 /* ===== What next: under the skill list and in the goals window ===== */
 .what-next { height: 48px; margin: 6px 0 0 0; padding: 5px 10px; flex-shrink: 0; border-width: 1px; border-radius: 3px; border-color: rgb(209, 164, 83); background-color: rgb(38, 21, 10); -unity-text-align: upper-left; overflow: hidden; }

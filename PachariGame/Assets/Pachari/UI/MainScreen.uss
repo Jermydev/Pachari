@@ -4949,7 +4949,7 @@
 .equipment-tooltip {
     width: 360px;
     max-width: 390px;
-    max-height: 440px;
+    max-height: 680px; /* late gear has a dozen facts; a lower limit pressed them into each other */
     padding: 7px 9px;
     background-color: rgb(25, 15, 10);
     border-width: 2px;
@@ -4958,6 +4958,7 @@
     border-bottom-color: rgb(62, 49, 34);
 }
 .equipment-tooltip__header {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     padding-bottom: 5px;
@@ -6479,6 +6480,9 @@
     background-color: rgba(18, 11, 7, 0.88);
 }
 .fishing-header__caption {
+    max-width: 100%;
+    white-space: normal;
+    -unity-text-align: middle-center;
     padding: 2px 10px;
     border-radius: 4px;
     background-color: rgba(18, 11, 7, 0.85);

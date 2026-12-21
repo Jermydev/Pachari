@@ -137,7 +137,8 @@ namespace Pachari.UI
             var header = RecordElement(panel, new VisualElement(), "header");
             helpTitle = RecordLabel(header, "", "title");
             RecordButton(header, "Close", CloseHelp).name = "help-close";
-            helpCards = Div("help-cards");
+            helpCards = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden }; // the list of all help is longer than a small screen
+            helpCards.AddToClassList("help-cards");
             panel.Add(helpCards);
             var foot = Div("help-foot");
             helpNote = Words("", "help-foot__note");
