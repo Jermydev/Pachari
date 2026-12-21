@@ -59,10 +59,7 @@ namespace Pachari.UI
                     link ??= skill.Id == "fishing" ? null : NextSteps.RecipeLink(action);
                 }
             if (skill.Id == "farming")
-            {
-                for (int i = 0; i < farming.PlotCount; i++) if (Opened(farming.UnlockLevelFor(i))) names.Add($"plot {i + 1}");
-                names.AddRange(skill.Crops.Where(c => c != null && Opened(c.RequiredLevel)).OrderByDescending(c => c.RequiredLevel).Select(c => c.DisplayName));
-            }
+                names.AddRange(skill.Crops.Where(c => c != null && Opened(c.RequiredLevel)).OrderByDescending(c => c.RequiredLevel).Select(c => c.DisplayName)); // a new plot has its own message
             if (names.Count == 0) return;
             string text = names.Count <= 2 ? string.Join(" and ", names) : $"{names[0]}, {names[1]} and {names.Count - 2} more";
             ShowContentToast(skill.Icon, $"{skill.DisplayName} level {newLevel}", "New: " + text, () => { if (link != null) OpenFound(link); else Select(skill); });

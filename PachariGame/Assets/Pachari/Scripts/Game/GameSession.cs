@@ -262,6 +262,7 @@ namespace Pachari.Game
             session.CatchUpLate();
             session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
+            session.Farming.PlotsTold = data.farmPlotsTold;
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -808,6 +809,7 @@ namespace Pachari.Game
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
+            data.farmPlotsTold = Farming.PlotsTold;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);

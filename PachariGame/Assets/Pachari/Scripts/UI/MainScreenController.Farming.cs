@@ -86,6 +86,11 @@ namespace Pachari.UI
                 card.Supplies.AddToClassList("farm-plot__supplies");
                 card.Crop = new DropdownField();
                 card.Crop.AddToClassList("farm-plot__crop");
+                card.Crop.RegisterValueChangedCallback(_ => card.Chosen = true); // the page itself sets it without this
+                card.Next = new Button(() => OnNextCropButton(plotIndex));
+                card.Next.AddToClassList("button");
+                card.Next.AddToClassList("farm-plot__button");
+                card.Next.AddToClassList("farm-plot__next");
                 card.Plant = new Button(() => OnFarmPlotButton(plotIndex, card));
                 card.Plant.AddToClassList("button");
                 card.Plant.AddToClassList("button--primary");
@@ -101,6 +106,7 @@ namespace Pachari.UI
                 card.Replant.RegisterValueChangedCallback(e => farming?.SetReplant(plotIndex, e.newValue));
                 card.Root.Add(card.Crop);
                 card.Root.Add(card.Replant);
+                card.Root.Add(card.Next);
                 card.Root.Add(card.Plant);
                 card.Root.Add(card.ProgressTrack); // at the bottom of the card, like the bar of every action
                 farmingPlotList.Add(card.Root);
@@ -113,16 +119,7 @@ namespace Pachari.UI
 
         private VisualElement farmingTools;
         private IVisualElementScheduledItem farmingAnimation;
-        private Button plantAllButton, buySeedsButton;
-
-        // The shop's seed offers never change in a session; looked up once each.
-        private readonly Dictionary<string, ShopOffer> seedOffers = new();
-
-        private ShopOffer SeedOffer(string seedId)
-        {
-            if (!seedOffers.TryGetValue(seedId, out var offer)) seedOffers[seedId] = offer = ShopCatalog.FindOffer(seedId, database);
-            return offer;
-        }
+        private Button plantAllButton, changeAllButton, buySeedsButton;
 
         private void BuildFarmingTools()
         {
@@ -130,8 +127,9 @@ namespace Pachari.UI
             farmingTools = new VisualElement();
             farmingTools.AddToClassList("farm-tools");
             plantAllButton = new Button(PlantAllFreePlots) { name = "farm-plant-all" };
+            changeAllButton = new Button(() => ChangeAfterHarvest(farming.PlotsBehind())) { name = "farm-change-all" };
             buySeedsButton = new Button(BuySeedsForBestCrop) { name = "farm-buy-seeds" };
-            foreach (var button in new[] { plantAllButton, buySeedsButton })
+            foreach (var button in new[] { plantAllButton, changeAllButton, buySeedsButton })
             {
                 button.AddToClassList("button");
                 button.AddToClassList("farm-plot__button");
@@ -143,24 +141,73 @@ namespace Pachari.UI
 
         private DateTime CropTimeUtc => currentSession?.CropTimeUtc ?? DateTime.UtcNow;
 
-        /// <summary>Plants every empty plot with the crop it is set to. When the seeds run out the rest stay empty, and it says so.</summary>
+        // The crop the player picked for a plot by hand; null leaves it to the page.
+        private string ChosenCrop(int index) =>
+            farmPlotCards.TryGetValue(index, out var card) && card.Chosen && card.Crop.index >= 0 && card.Crop.index < card.Crops.Count ? card.Crops[card.Crop.index].Id : null;
+
+        private static void SetCropChoice(FarmingPlotCard card, int choice)
+        {
+            card.Crop.SetValueWithoutNotify(choice >= 0 && choice < card.Crop.choices.Count ? card.Crop.choices[choice] : null);
+            card.Chosen = false;
+        }
+
+        /// <summary>Plants every empty plot with the best crop, or the one the player picked for it. When the seeds run out the rest stay empty, and it says so.</summary>
         private void PlantAllFreePlots()
         {
-            if (farming == null) return;
-            var result = farming.PlantAll(index =>
-                farmPlotCards.TryGetValue(index, out var card) && card.Crop.index >= 0 && card.Crop.index < card.Crops.Count ? card.Crops[card.Crop.index].Id : null, CropTimeUtc);
+            if (farming == null || currentSession == null) return;
+            var result = currentSession.PlantAllPlots(ChosenCrop, CropTimeUtc);
+            string bought = result.SeedsBought > 0 ? $". {result.SeedsBought:N0} seeds bought for {result.GoldSpent:N0} gold" : "";
             if (result.Free == 0) ShowNotice("Every open plot is planted already");
-            else if (result.Planted == result.Free) ShowNotice(result.Free == 1 ? "Planted the free plot" : $"Planted all {result.Free} free plots");
+            else if (result.Planted == result.Free) ShowNotice((result.Free == 1 ? "Planted the free plot" : $"Planted all {result.Free} free plots") + bought);
             else if (result.Planted == 0) ShowNotice($"No {result.ShortOf ?? "seeds"} in your bank: buy some with the button next to this one");
-            else ShowNotice($"Planted {result.Planted} of {result.Free} free plots: out of {result.ShortOf ?? "seeds"}");
+            else ShowNotice($"Planted {result.Planted} of {result.Free} free plots: out of {result.ShortOf ?? "seeds"}{bought}");
             RefreshFarmingPlots();
+        }
+
+        // ---- A better crop on plots that are growing already ----
+
+        private void OnNextCropButton(int index)
+        {
+            if (farming == null) return;
+            if (farming.NextCrop(index) == null) { ChangeAfterHarvest(new[] { index }); return; }
+            farming.SetNextCrop(index, null);
+            RefreshFarmingPlots();
+        }
+
+        private void ChangeAfterHarvest(IReadOnlyList<int> plots)
+        {
+            if (farming == null || currentSession == null || plots.Count == 0) return;
+            string crop = farming.BestCropFor(playerSkills.GetLevel("farming"))?.DisplayName;
+            var result = currentSession.ChangeAfterHarvest(plots);
+            string bought = result.SeedsBought > 0 ? $". {result.SeedsBought:N0} seeds bought for {result.GoldSpent:N0} gold" : "";
+            ShowNotice(result.Planted == 0 ? $"You need {result.ShortOf ?? "seeds"} for that, and the gold for them is missing"
+                : result.Planted == 1 ? $"{crop} comes after this harvest{bought}"
+                : $"{crop} comes on {result.Planted} plots after their harvest{bought}");
+            RefreshFarmingPlots();
+        }
+
+        // " · 40 gold" when the seeds for this have to be bought first.
+        private string SeedCostText(FarmingCropDefinition crop, int plots) =>
+            currentSession?.SeedsMissing(crop, plots + currentSession.PlotsChangingTo(crop)) is { packs: > 0 } missing ? $" · {missing.gold:N0} gold" : "";
+
+        private static string TimesText(double times) => times >= 10 ? $"{times:0} times" : $"{times:0.#} times";
+
+        // Asked now and then: a plot that opened while farming in the background is told once, with the way to it.
+        private void TellNewPlots()
+        {
+            if (farming == null || farming.PlotsTold >= farming.UnlockedPlotCount) return;
+            var plots = farming.TakeNewPlots();
+            if (plots.Count == 0) return;
+            string text = plots.Count == 1 ? $"Plot {plots[0] + 1} is open and still empty." : $"{plots.Count} plots are open and still empty.";
+            ShowContentToast(database?.Get("farming")?.Icon, plots.Count == 1 ? "A new farm plot" : "New farm plots", text + " Click to plant.", () => Select(database.Get("farming")));
+            notifications.AddEvent(text, DateTime.Now);
         }
 
         /// <summary>The seed packs that cover the empty plots with the best crop, as many as the gold allows (at least one).</summary>
         private (ShopOffer offer, int packs, long gold) SeedPurchase(FarmingCropDefinition best)
         {
-            var offer = best?.SeedItem == null ? null : SeedOffer(best.SeedItem.Id);
-            if (offer == null || currentSession == null) return default;
+            var offer = currentSession?.SeedOffer(best);
+            if (offer == null) return default;
             int price = currentSession.ShopPrice(offer.GoldCost);
             int wanted = PassiveFarming.PacksToCover(Math.Max(1, farming.FreePlotCount), inventory.Count(best.SeedItem.Id), offer.UnitsPerPurchase);
             int affordable = price <= 0 ? wanted : (int)Math.Min(wanted, Math.Max(1, currentSession.Gold / price));
@@ -182,7 +229,7 @@ namespace Pachari.UI
             foreach (var (index, card) in farmPlotCards)
             {
                 int at = card.Crops.FindIndex(c => c.Id == best.Id);
-                if (at >= 0 && string.IsNullOrEmpty(farming.GetPlot(index).cropId)) card.Crop.index = at;
+                if (at >= 0 && string.IsNullOrEmpty(farming.GetPlot(index).cropId)) SetCropChoice(card, at);
             }
             RefreshFarmingPlots();
         }
@@ -191,10 +238,20 @@ namespace Pachari.UI
         {
             if (farmingTools == null) return;
             int free = farming.FreePlotCount;
-            plantAllButton.text = free == 0 ? "All plots planted" : free == 1 ? "Plant the free plot" : $"Plant all {free} free plots";
-            plantAllButton.SetEnabled(free > 0);
-            plantAllButton.tooltip = "Plants each empty plot with the crop chosen for it. With too few seeds it plants as many as there are.";
             var best = farming.BestCropFor(playerSkills.GetLevel("farming"));
+            int forBest = 0;
+            for (int i = 0; i < farming.UnlockedPlotCount; i++) if (string.IsNullOrEmpty(farming.GetPlot(i).cropId) && ChosenCrop(i) == null) forBest++;
+            string plots = free == 1 ? "Plant the free plot" : $"Plant all {free} free plots";
+            plantAllButton.text = free == 0 ? "All plots planted" : forBest > 0 && best != null ? $"{plots}: {best.DisplayName}{SeedCostText(best, forBest)}" : plots;
+            plantAllButton.SetEnabled(free > 0);
+            plantAllButton.tooltip = "Plants the best crop you can grow, or the one you picked for a plot. Missing seeds are bought in the shop. With too little gold it plants the best crop you have seeds for.";
+            var behind = farming.PlotsBehind();
+            SetDisplay(changeAllButton, behind.Count > 1);
+            if (behind.Count > 1)
+            {
+                changeAllButton.text = $"{best.DisplayName} on {behind.Count} plots after their harvest{SeedCostText(best, behind.Count)}";
+                changeAllButton.tooltip = $"What grows now is harvested first. Then {best.DisplayName} is planted there. Missing seeds are bought in the shop.";
+            }
             var (offer, packs, gold) = SeedPurchase(best);
             bool sold = offer != null;
             buySeedsButton.style.display = sold ? DisplayStyle.Flex : DisplayStyle.None;
@@ -306,7 +363,7 @@ namespace Pachari.UI
                 {
                     card.Crop.choices = new List<string>(cropOptions);
                     // Starts on the best crop there are seeds for.
-                    card.Crop.index = PassiveFarming.BestCropIndex(crops, c => inventory.Count(c.SeedItem.Id));
+                    SetCropChoice(card, PassiveFarming.BestCropIndex(crops, c => inventory.Count(c.SeedItem.Id)));
                 }
 
                 var crop = planted ? farming.GetCrop(plot.cropId) : card.Crops.Count > 0 ? card.Crops[Mathf.Clamp(card.Crop.index, 0, card.Crops.Count - 1)] : null;
@@ -325,6 +382,11 @@ namespace Pachari.UI
                 card.GrowthCaption.text = ready ? "Ready" : growthRate > 1 ? $"Surge: {growthRate:0.0#} times as fast. Ready in" : "Ready in";
                 card.GrowthTime.text = ready ? "" : FormatDuration(timeLeft);
                 card.NeedsSeeds = false;
+                if (planted) card.Chosen = false; // a pick by hand is for one planting
+                var comes = unlocked && planted ? farming.NextCrop(index) : null;
+                var better = comes == null && unlocked && planted ? farming.BetterCropFor(index) : null;
+                SetDisplay(card.Next, comes != null || better != null);
+                card.Next.text = comes != null ? $"Keep {crop?.DisplayName}" : better != null ? $"{better.DisplayName} after this harvest{SeedCostText(better, 1)}" : "";
                 card.Plant.EnableInClassList("button--primary", !planted);
                 if (!planted) card.ClearAskedUntil = 0;
                 float progress = planted
@@ -348,7 +410,9 @@ namespace Pachari.UI
                     if (remainingTicks > 0)
                     {
                         card.Status.text = GivesText(crop);
-                        card.Supplies.text = "";
+                        card.Supplies.text = comes != null
+                            ? inventory.Count(comes.SeedItem.Id) > 0 ? $"{comes.DisplayName} comes after this harvest." : $"{comes.DisplayName} comes next, but you have no {comes.SeedItem.DisplayName}."
+                            : better != null ? $"{better.DisplayName} can grow here now: {TimesText(PassiveFarming.XpTimes(better, crop))} the XP." : "";
                     }
                     else
                     {

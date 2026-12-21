@@ -33,6 +33,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> pendingCombatLoot = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
+        // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
+        public int farmPlotsTold;
         // Hundredths of a crop from the yield bonus that have not made a whole one yet, by crop.
         public System.Collections.Generic.List<ItemCountEntry> farmingYieldLeftover = new();
         public System.Collections.Generic.List<QuestProgressEntry> quests = new();
@@ -234,7 +236,7 @@ namespace Pachari.Save
     [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; }
-    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; }
+    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; }
     [Serializable] public struct BountyEntry
     {
         public string kind, targetId, rewardItemId;

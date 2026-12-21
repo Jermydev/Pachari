@@ -204,7 +204,8 @@ namespace Pachari.UI
             public Label Status;
             public Label Supplies;
             public DropdownField Crop;
-            public Button Plant;
+            public Button Plant, Next;
+            public bool Chosen; // the player picked the crop of this empty plot by hand
             public List<FarmingCropDefinition> Crops = new();
             public float LastProgress, BaseScale = 1f, BounceUntil; // the look of the growing crop (Farming.cs)
             public bool Ripe, Animating;

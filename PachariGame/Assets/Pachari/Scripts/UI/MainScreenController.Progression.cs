@@ -96,6 +96,7 @@ namespace Pachari.UI
             if (skillEventUiTimer > 0f) return;
             skillEventUiTimer = 0.25f;
             RefreshSkillSurge();
+            TellNewPlots();
         }
 
         private void RefreshSkillSurge()
