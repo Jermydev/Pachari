@@ -228,3 +228,4 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 
 - portrait_wren, portrait_bramble, portrait_ashe, portrait_ansel: the three first campmates and the old lamplighter, beside the texts in which they speak (who and where: Scripts/Game/Story/StoryFaces.cs). Made from text descriptions; Wren was the example for the other three. portrait_ashe was painted again when Ashe became an exiled knight commander.
 - portrait_ashe_helmet: Ashe with her helmet on, only on quests that are a fight. Made from portrait_ashe.
+- portrait_veyra, portrait_veyra_before, portrait_veyra_monster: Queen Veyra corrupted, as the great queen she once was, and transformed in the last fight. The corrupted one was made after the eclipse_queen fight picture, the other two after it.
