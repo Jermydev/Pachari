@@ -1,24 +1,27 @@
 # Screenshots
 
-Nine pictures, 1920 x 1080, taken from the real game on the morning of December 21, 2026, in [screenshots/](screenshots/), in the order for the store. **Five of them are out of date since that afternoon (the new story, names and numbers); see "Take these again" below.** Steam shows the
-first five in other places too, so the strongest and darkest come first and each shows a different side of the game. Rules: [steam_facts.md](steam_facts.md).
+Ten pictures, 1920 x 1080, taken from the real game, in [screenshots/](screenshots/). Six were taken on December 21, 2026 about noon, with the names,
+pictures and numbers of that day (01, 02, 03, 07, 08, 10). The other four are from that morning. Their scenes were played again at noon and
+compared side by side, and nothing on them had become wrong, so they stay. Rules: [steam_facts.md](steam_facts.md).
 
-| # | File | What is on it | Why |
+**The order for the store (a proposal, the owner decides).** The first four count most. The numbers in the file names are only names.
+
+| Place | File | What is on it | Why there |
 |---|---|---|---|
-| 1 | 01_duskwyrm_raid | Four players against Duskwyrm (level 99) at about 63 percent, weak to Ranged, "Scales of Night" coming | The strongest monster picture, the newest boss, and together |
-| 2 | 02_camp | Four at the fire with pets that help, a banner and a post of raid trophies, camp tasks partly done | The heart of the game, with pets and trophies |
-| 3 | 03_starfall_tyrant | The mage casting, the Starfall Tyrant at half health, his hammer coming, both special attacks | A boss fight alone |
-| 4 | 04_fishing | Glowmoss Grotto at level 47, the bar at the bottom running | The idle loop in a dark, beautiful place |
-| 5 | 05_town | The town partly raised, the Library open with its bonus | A long goal that can be seen |
-| 6 | 06_smithing | Swords at level 61, the Bloodstone Sword chosen, materials there | Gathering leads to gear |
-| 7 | 07_party_roles | The Party page: six raid bosses, supplies, rewards, and the three roles | What group play looks like |
-| 8 | 08_bank | Tabs, many icons, one item open with where it comes from | More than 1,000 items, easy to find again |
-| 9 | 09_welcome_back | After 9 hours away: finds and a level | The idle promise, shown instead of told |
+| 1 | 03_starfall_tyrant | The mage casts his spell at the Starfall Tyrant, who is at half health with his hammer coming | A fight says "game" at once. Two big figures on a dark ground: the clearest of all when small. One player alone, as the game is meant first |
+| 2 | 02_camp | Four at the fire, pets, a banner and raid trophies, camp tasks, two lines of talk | The heart of the game and its warmest picture |
+| 3 | 05_town | The town partly raised, the Library open with its bonus | Bright and easy to read when small; a long goal that can be seen |
+| 4 | 01_duskwyrm_raid | Four players against Duskwyrm (level 99), Arrow Rain landing, "Scales of Night" coming | The strongest monster, and the game together. Not first: when small, the panels take more room than the dragon |
+| 5 | 04_fishing | Glowmoss Grotto at level 47, the bar at the bottom running | The idle loop in a dark, beautiful place |
+| 6 | 10_quest_board | Act 1, the first stop with three quests: farming, cooking, leather hoods | There is a story, and it asks for every skill |
+| 7 | 08_bank | Tabs, many icons, the Cloak of the Sleepless King open | How much there is to collect |
+| 8 | 06_smithing | Swords at level 61, the Bloodstone Sword chosen, materials there | Gathering leads to gear |
+| 9 | 07_party_roles | The Party page: raid bosses, supplies, rewards, each player with a role | What group play looks like |
+| 10 | 09_welcome_back | After 9 hours away: finds and a level | The idle promise. Last, because it is a window over a dim page |
 
-The Duskwyrm raid took the place of Nightmaw, the party page the place of the bonuses window (the old one was a window over a dim page).
-All nine are fine for all ages; mark them so, and mark all nine as gameplay.
+If only nine are wanted, leave out 07_party_roles: the raid shows the group already. All ten are fine for all ages; mark them so, and mark all ten as gameplay.
 
-To take them again: `film/store.sh`, see [trailer.md](trailer.md). The shot files must close the "level 99 party" and "new pet" pop-ups first (they come back when a hero is set).
+No picture tells a turn of the story: Ansel is only named in act 1, as the lamplighter, and nobody else from later acts is on any of them.
 
 ## Rules for every picture
 
@@ -28,16 +31,20 @@ To take them again: `film/store.sh`, see [trailer.md](trailer.md). The shot file
 - Numbers that fit together: a level 45 miner does not own the best sword in the game.
 - The picture stays as the game drew it: no added words, no frame, no drawn-in effects. Only the testing buttons are hidden.
 
-## Take these again (checked against the game of 21 December, afternoon; nothing was taken again yet)
+## What was set up for the pictures
 
-| # | File | What is old on it | Why |
-|---|---|---|---|
-| 1 | 01_duskwyrm_raid | The pretend player "Bramble" in the party list. The boss health (380,000 for four players; the catalogue now has 102,000 for each player, so 408,000) was very probably made before the raid numbers were changed. | A story name on a pretend player; old numbers |
-| 2 | 02_camp | "Bramble" at the fire, in "Trade with", in "Mute Bramble" and on the name sign | Same |
-| 3 | 03_starfall_tyrant | "About 135 wins and 14,864,606 Magic XP an hour" and the same figure in the bottom bar: fights pay about a third of that now. | Old fight numbers |
-| 7 | 07_party_roles | "Bramble" again; the reward text (130,000 gold, 6.7 million combat XP, 3.35 million Defence XP) and the supplies numbers (300 / 225) of Duskwyrm were made before raid pay was changed on 21 December; they are probably different now | Story name; old raid numbers |
-| 8 | 08_bank | The open item is "Cloak of the Night King". It is "Cloak of the Sleepless King" now, with a new picture. | Renamed and repainted item |
+All of it is drawn by the game itself; this is what was put in place before.
 
-Not old, as far as can be seen: 04_fishing, 05_town, 06_smithing (its line "Thimble does this now" names a pretend player, which is fine) and 09_welcome_back. None of the nine shows the Quest Board, so the new quest names and the hidden quests do not appear on any of them. A tenth picture of the Quest Board with the first stop of the story (a few quests, the later ones hidden) would be new and good; nobody has taken it yet. The bottom line "What next: Collect your set reward" is on all nine; it is true to the game, but it is the same line everywhere.
+- **Every picture:** a made profile called Soot with chosen levels, gold, bank and gear; the story set to a fitting stop; finished set rewards already taken. Hidden: the buttons for testing, the clock, the name of the song, small messages and "new" cards.
+- **01, 07:** the three friends are pretend players run by the test tool. The raid was opened on a weekday for testing, and the label that says so was hidden. The supplies were given to the group for free. The fight itself ran by the game's own rules, quickly, down to 64 percent; then the first special attack was set to ready and the boss move was brought forward.
+- **02:** pretend friends; their two chat lines, the camp tasks, four of the pets (a fifth comes by itself in the game) and the three raid trophies (Tidemother, Galeshriek, Cinderhorn, which a level 72 player can have beaten) were set.
+- **03:** the Tyrant was set to 60 percent health, both special attacks nearly full, his hammer brought forward.
+- **08:** the Cloak was put into the bank.
+- **10:** stops 1 to 4 done, the three quests of stop 5 partly done, 1 wheat and about 200 pine logs in the bank.
 
-For the next round, the shot scripts in [film/shots](film/shots) use "Clover" instead of "Bramble" now (`p_1`, `p_2`, `p_5`, `r16_raid`, `r19_four`, `s01_fire`). The trailer clips `r16_raid`, `r19_four` and `r10_legend` (the Cloak) show the same old things.
+## Taking them again
+
+`film/store.sh` takes all ten, see [trailer.md](trailer.md) for how to set up the test copy. One alone: `film.sh p_5` (camp and bank), `p_2` (raid and party), `p_3` (mage), `p_6` (Quest Board), `p_1` (town, fishing, smithing), `p_4` (welcome back).
+Fights are never the same twice: look at `d_raid1` to `d_raid3` and `p_mage1` to `p_mage6` and choose; `store.sh <folder> copy` then only copies.
+
+**The Quest Board with the painted faces:** the scene needs no change. When the faces are in the game, run `film.sh p_6` and copy `pics/p_quests.png` over `10_quest_board.png`. This was tried once with the faces put in for the test (Ansel and Wren show up beside their quests) and took under a minute.

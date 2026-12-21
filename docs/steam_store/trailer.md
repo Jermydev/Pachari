@@ -68,7 +68,7 @@ Everything lies in [film/](film/). It only works in a test copy of the project, 
    Do not commit them there. `Film.Cast.cs` writes into the saves of that copy, so the copy needs its own product name.
 2. Put the folder with the scripts next to the copy and set the folder at the top of `film.sh` and `look.sh`. `u.sh` starts and stops Unity.
 3. Start Unity, start Play Mode, then:
-   - `film.sh r05_work` records one shot again, `film.sh all` all of them, `store.sh` the nine store pictures.
+   - `film.sh r05_work` records one shot again, `film.sh all` all of them, `store.sh` the ten store pictures.
    - `cut.sh title` or `cut.sh oathbreaker` cuts the trailer. The plan is in `cut/title.txt`, in beats: which clip, from which second, how long, which words.
    - `cut.sh title sound` makes only the sound, to measure it. `cut.sh starts r05_axe` lists the seconds at which the sounds of a clip start.
    - `check.sh <video>` makes sheets with a picture every half second, `look.sh <clip>` the same for one clip. Look at them every time.
