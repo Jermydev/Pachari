@@ -23,6 +23,7 @@ namespace Pachari.Tests
             database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             database.ClearIndex();
             session = GameSession.CreateNew(0, "Tester", DateTime.UtcNow, database);
+            Events.KeepsakeRoll = () => 1; // the plain ones; those with something to keep have their own tests (KeepsakeTests)
         }
 
         private void Train(string actionId = "mining.stone") => Assert.IsTrue(session.Runner.TryStart(database.FindAction(actionId)), actionId);

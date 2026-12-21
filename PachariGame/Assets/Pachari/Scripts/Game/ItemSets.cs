@@ -269,7 +269,7 @@ namespace Pachari.Game
             long more = claimed.Select(Find).Sum(s => s.GoldReward - s.Pieces.Count * ItemSet.EarlierGoldEach(s.Level));
             if (more <= 0) return;
             awardGold?.Invoke(more);
-            session.LoadNotes.Add($"Finished sets pay more now, so you got {more:N0} gold for the ones you had. You claim new ones in your journal, under Quests.");
+            session.LoadNotes.Add($"Finished sets pay more now, so you got {more:N0} gold for the ones you had. You claim new ones in your Journal.");
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Pachari.Tests
     {
         private static GameSession Worker(string actionId)
         {
-            var session = GameSession.CreateNew(0, "Worker", DateTime.UtcNow, Database());
+            var session = GameSession.CreateNew(0, "Worker", DateTime.UtcNow, Database()).WithoutPetLuck();
             foreach (var skill in Database().Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(40));
             if (actionId != null) Assert.IsTrue(session.Runner.TryStart(Database().FindAction(actionId)), actionId);
             return session;

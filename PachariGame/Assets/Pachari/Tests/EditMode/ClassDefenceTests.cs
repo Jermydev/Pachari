@@ -23,7 +23,7 @@ namespace Pachari.Tests
 
         private static GameSession Wearing(SkillDatabase db, string style, int level, int pieces = 4)
         {
-            var session = GameSession.CreateNew(0, "Class", DateTime.UtcNow, db);
+            var session = GameSession.CreateNew(0, "Class", DateTime.UtcNow, db).WithoutPetLuck();
             foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
             foreach (var piece in Set(db, style, level).Take(pieces))
                 Assert.IsTrue(session.Equipment.Restore(style, piece.EquipmentSlot, piece.Id, db, level), piece.Id);

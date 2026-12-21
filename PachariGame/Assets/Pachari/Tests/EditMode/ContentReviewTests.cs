@@ -154,13 +154,11 @@ namespace Pachari.Tests
             session.Bounties.Tick(DateTime.Now);
             session.Stats.Add("raids.won", 7);
             session.Companions.Work("mining", 3600.0 * 100000);
-            session.Companions.TryChoose("pet.mining");
             session.Achievements.Check();
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             var back = GameSession.FromSave(0, data, database);
             Assert.AreEqual(7, back.Stats.Get("raids.won"));
             Assert.IsTrue(back.Companions.Has("pet.mining"));
-            Assert.AreEqual("pet.mining", back.Companions.ActiveId);
             Assert.AreEqual(session.Bounties.Day, back.Bounties.Day);
             Assert.AreEqual(session.Bounties.Today[1].Goal, back.Bounties.Today[1].Goal);
             Assert.AreEqual(session.Achievements.EarnedCount, back.Achievements.EarnedCount);

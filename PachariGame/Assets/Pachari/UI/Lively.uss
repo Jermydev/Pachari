@@ -22,6 +22,8 @@
 .event-card__head:hover { background-color: rgb(50, 31, 22); }
 .event-card__picture { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
 .event-card--wide .event-card__picture { width: 64px; height: 64px; }
+.event-card--special .event-card__title, .event-card--special .event-card__hint { color: rgb(255, 214, 110); }
+.event-card__picture { border-radius: 5px; }
 .event-card__text { flex-shrink: 1; }
 .event-card__title { margin: 0; padding: 0; font-size: 16px; color: rgb(246, 226, 178); white-space: normal; }
 .event-card__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(180, 178, 170); }

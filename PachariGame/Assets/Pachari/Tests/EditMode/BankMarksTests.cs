@@ -21,7 +21,7 @@ namespace Pachari.Tests
         public void SetUp()
         {
             database = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
-            session = GameSession.CreateNew(0, "Marks", T0, database);
+            session = GameSession.CreateNew(0, "Marks", T0, database).WithoutPetLuck();
         }
 
         private long Value(string id) => database.FindItem(id).BaseValue;

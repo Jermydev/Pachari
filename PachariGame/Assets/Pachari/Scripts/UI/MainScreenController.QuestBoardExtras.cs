@@ -124,7 +124,7 @@ namespace Pachari.UI
             return true;
         }
 
-        private const string QuestIntro = "Accept a quest, do what it asks, then come back for the reward.";
+        private const string QuestIntro = "Do what your quest asks, then come back for the reward. The next one begins by itself.";
         private Label questIntro;
 
         /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>

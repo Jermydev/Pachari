@@ -329,7 +329,7 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                                 <ui:Label text="Quest Board" class="detail__name" />
-                                <ui:Label name="quest-intro" text="Accept a quest, do what it asks, then come back for the reward." class="side-view__intro" />
+                                <ui:Label name="quest-intro" text="Do what your quest asks, then come back for the reward. The next one begins by itself." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>
@@ -347,7 +347,6 @@
                                 <ui:Button name="quest-tab-bounties" text="Bounties" class="quest-tab quest-tab--extra" />
                                 <ui:Button name="quest-tab-companions" text="Companions" class="quest-tab quest-tab--extra" />
                                 <ui:Button name="quest-tab-achievements" text="Achievements" class="quest-tab quest-tab--extra" />
-                                <ui:Button name="quest-tab-journal" text="Journal" class="quest-tab quest-tab--extra" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:Label name="quest-board-status" text="Your quests now, and the next one to come." class="quest-board-status" />

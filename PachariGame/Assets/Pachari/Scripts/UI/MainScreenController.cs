@@ -859,7 +859,7 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp, Town, Bank, Quests, Shop, Party and the peddler sit in the header beside the title, leaving the left
+            // Camp, Town, Bank, Quests, Journal, Shop, Party and the peddler sit in the header beside the title, leaving the left
             // bar to the skills. (Without the header slot they go back to the top of the list.)
             if (headerNav != null)
             {
@@ -868,6 +868,7 @@ namespace Pachari.UI
                 headerNav.Add(CreateTownRow());
                 headerNav.Add(CreateBankRow());
                 headerNav.Add(CreateQuestRow());
+                headerNav.Add(CreateJournalRow());
                 headerNav.Add(CreateShopRow());
                 headerNav.Add(CreatePartyRow());
                 headerNav.Add(CreatePeddlerRow());
@@ -883,6 +884,7 @@ namespace Pachari.UI
                 services.AddToClassList("nav-pair");
                 services.Add(CreateBankRow());
                 services.Add(CreateQuestRow());
+                services.Add(CreateJournalRow());
                 services.Add(CreateShopRow());
                 services.Add(CreatePartyRow());
                 services.Add(CreatePeddlerRow());
@@ -1046,11 +1048,10 @@ namespace Pachari.UI
         private void RefreshQuestNavigation()
         {
             if (questRowCount == null || currentSession == null) return;
-            int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount + currentSession.ItemSets.ReadyCount;
-            // Only quests that can be turned in or taken are worth a number, in gold.
-            int open = ready > 0 ? 0 : currentSession.Quests.GetActiveOrAvailable().Count(q => currentSession.Quests.GetProgress(q.Id) == null && currentSession.Quests.IsUnlocked(q));
-            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : open > 0 ? $"{open}" : "",
-                ready > 0 ? $"Quests\n{ready} ready to turn in" : open > 0 ? $"Quests\n{open} new" : "Quests", true);
+            int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
+            // Only what can be turned in is worth a number, in gold.
+            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", ready > 0 ? $"Quests\n{ready} ready to turn in" : "Quests", true);
+            RefreshJournalButton(); // a finished set is claimed there
         }
 
         private void RefreshBankRow()

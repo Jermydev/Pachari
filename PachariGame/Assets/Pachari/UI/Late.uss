@@ -1,7 +1,6 @@
 /* Late.uss: the journal (treasure maps, stories, secret recipes), growing companions, level goals and mastery choices. */
 
 /* ===== The journal window ===== */
-.quest-tab--waiting { color: rgb(255, 214, 92); border-color: rgb(255, 208, 96); }
 /* One height for all three tabs, so the tabs stay under the mouse. */
 .journal { height: 540px; flex-shrink: 1; }
 .journal__title { margin: 0 0 8px 0; padding: 0; font-size: 24px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
@@ -33,6 +32,15 @@
 .pet-growth__fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(96, 142, 62); }
 .pet-growth__mark { position: absolute; top: 0; bottom: 0; width: 2px; background-color: rgb(220, 177, 104); }
 .pet-growth__text { margin: 3px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(203, 187, 158); }
+.pet-card__gift { margin: 6px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(255, 214, 110); }
+.modal__panel.pet-gift__card { width: 620px; border-color: rgb(255, 214, 110); }
+.pet-gift__eyebrow { margin: 0; font-size: 20px; letter-spacing: 4px; -unity-font-style: bold; color: rgb(255, 214, 110); }
+.pet-gift__picture { width: 250px; height: 250px; margin: 6px 0; flex-shrink: 1; }
+.pet-gift__title { margin: 0; font-size: 30px; white-space: normal; -unity-text-align: middle-center; }
+.pet-gift__help { margin: 4px 0 6px 0; font-size: 18px; color: rgb(150, 214, 140); -unity-text-align: middle-center; }
+.pet-gift__text { margin: 8px 0 0 0; font-size: 19px; white-space: normal; color: rgb(246, 238, 220); -unity-text-align: middle-center; }
+.pet-gift__button { margin: 20px 0 0 0; flex-shrink: 0; }
+.now-bar__pet { width: 48px; height: 48px; margin: 0 10px 0 0; flex-shrink: 0; }
 
 /* ===== Story pages ===== */
 .stories { flex-direction: row; align-items: stretch; flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 4px; }

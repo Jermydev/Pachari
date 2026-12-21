@@ -24,7 +24,7 @@ namespace Pachari.Tests
 
         private GameSession Player(int level, DateTime day)
         {
-            var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database).WithoutPetLuck();
             foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
             session.Bounties.Tick(day.AddDays(-30)); // anything older than the day under test
             session.Bounties.Tick(day);
@@ -159,7 +159,7 @@ namespace Pachari.Tests
 
         private GameSession ChoppingAt(DateTime local, int toGo, out Bounty job)
         {
-            var session = GameSession.CreateNew(0, "Night", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "Night", DateTime.UtcNow, database).WithoutPetLuck();
             session.Bounties.Tick(local.AddDays(-30));
             session.Bounties.Tick(local);
             job = session.Bounties.Today[1];
@@ -177,7 +177,7 @@ namespace Pachari.Tests
             var session = ChoppingAt(evening, 5, out var job);
             long gold = job.Gold;
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(evening.ToUniversalTime())));
-            var back = GameSession.FromSave(0, data, database);
+            var back = GameSession.FromSave(0, data, database).WithoutPetLuck();
             Assert.AreEqual(job.Goal - 5, back.Bounties.Today[1].Progress, "still last evening until the time away is played out");
             var notes = new AwayNotes(back);
             var report = back.ApplyOfflineProgress(evening.ToUniversalTime(), evening.AddHours(2).ToUniversalTime());
@@ -313,7 +313,7 @@ namespace Pachari.Tests
         {
             for (int day = 0; day < 30; day++)
             {
-                var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database);
+                var session = GameSession.CreateNew(0, "Bounty", DateTime.UtcNow, database).WithoutPetLuck();
                 foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(1));
                 session.Skills.SetXp("mining", XpTable.XpForLevel(60));
                 session.Skills.SetXp("fishing", XpTable.XpForLevel(31));

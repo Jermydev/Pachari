@@ -73,7 +73,9 @@ namespace Pachari.Game
     /// <summary>
     /// The camp's goals for today and one player's part in them.
     ///
-    /// Only actions finished while at least <see cref="MinimumPlayers"/> players are in the camp count.
+    /// Alone, each goal is as big as one player's own part and pays a quarter of the bonus time, just as that part is a
+    /// quarter of a player's share. With at least <see cref="MinimumPlayers"/> players in the camp it is the camp's goal,
+    /// and only what is done from then on counts for it: whoever had the small reward gets the rest of the big one.
     /// A goal grows with the number of players. Once the camp reaches it, everyone who did their own
     /// part gets <see cref="BonusXpPercent"/>% more XP in gathering and crafting for an hour; those who
     /// haven't can still do it later that day. Each goal pays a player once a day, in any camp.
@@ -87,6 +89,7 @@ namespace Pachari.Game
         public const int MinimumPlayers = 2;
         public const int BonusXpPercent = 10;
         public const float BonusSecondsPerGoal = 3600f;
+        public const float BonusSecondsAlone = BonusSecondsPerGoal / 4;
         public const float MaximumBonusSeconds = BonusSecondsPerGoal * Count;
         // More than anyone can finish in a day: bigger numbers from another player are ignored.
         private const int MostInADay = 100000;
@@ -95,6 +98,8 @@ namespace Pachari.Game
 
         private readonly int[] own = new int[Count];
         private readonly bool[] rewarded = new bool[Count];
+        private readonly int[] alone = new int[Count]; // done with nobody else in the camp: never part of the camp's total
+        private readonly bool[] rewardedAlone = new bool[Count];
         private readonly bool[] reached = new bool[Count]; // in the camp this player hosts
         private readonly Dictionary<ulong, int[]> others = new(); // what players in it did today, also those who left
         private readonly HashSet<ulong> present = new(); // the other players in the camp now
@@ -111,6 +116,8 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>Raised when the player gets a goal's reward.</summary>
         public event Action<CampGoal> Rewarded;
+        /// <summary>For <see cref="Rewarded"/>: the bonus time it brought, and whether the goal had paid its small reward before.</summary>
+        public (float seconds, bool again) LastReward { get; private set; }
 
         /// <summary>The latest time seen on the clock, so a day that has come is not started again by a clock put back.</summary>
         public ClockMark Mark { get; set; } = new();
@@ -120,6 +127,11 @@ namespace Pachari.Game
         /// <summary>What the player did for this goal today.</summary>
         public int Own(int goal) => own[goal];
         public bool IsRewarded(int goal) => rewarded[goal];
+
+        /// <summary>How much counts for a player alone: also what they did for the camp's goal before the others left.</summary>
+        public int DoneAlone(int goal) => (int)Math.Min(MostInADay, (long)alone[goal] + own[goal]);
+        public int TargetAlone(int goal) => goals[goal].OwnPart;
+        public bool IsRewardedAlone(int goal) => rewardedAlone[goal] || rewarded[goal];
         private bool IsGuest => InCamp && !IsHost;
 
         /// <summary>What the whole camp did for this goal today.</summary>
@@ -151,7 +163,7 @@ namespace Pachari.Game
         public int XpBonusFor(string skillId) =>
             BonusSecondsLeft > 0f && CampTraining.IsShared(skillId) ? BonusXpPercent : 0;
 
-        /// <summary>Who else is in the camp. Alone, or outside a camp, nothing counts.</summary>
+        /// <summary>Who else is in the camp. Alone, or outside a camp, the goals are the small ones.</summary>
         public void SetCamp(bool isHost, IReadOnlyCollection<ulong> campmates)
         {
             bool inCamp = campmates != null && campmates.Count + 1 >= MinimumPlayers;
@@ -166,11 +178,12 @@ namespace Pachari.Game
 
         public void RecordAction(SkillAction action, int completions)
         {
-            if (!InCamp || completions <= 0 || action?.Skill == null) return;
+            if (completions <= 0 || action?.Skill == null) return;
             for (int i = 0; i < Count; i++)
             {
                 if (goals[i].SkillId != action.Skill.Id) continue;
-                own[i] = (int)Math.Min(MostInADay, (long)own[i] + completions);
+                var mine = InCamp ? own : alone;
+                mine[i] = (int)Math.Min(MostInADay, (long)mine[i] + completions);
                 Check();
                 Changed?.Invoke();
                 return;
@@ -185,6 +198,7 @@ namespace Pachari.Game
                 StartDay(today);
                 Changed?.Invoke();
             }
+            PayAlone();
             if (BonusSecondsLeft <= 0f || deltaSeconds <= 0f) return;
             BonusSecondsLeft = Math.Max(0f, BonusSecondsLeft - deltaSeconds);
             if (BonusSecondsLeft <= 0f) Changed?.Invoke();
@@ -196,6 +210,8 @@ namespace Pachari.Game
             goals = CampGoalCalendar.For(day);
             Array.Clear(own, 0, Count);
             Array.Clear(rewarded, 0, Count);
+            Array.Clear(alone, 0, Count);
+            Array.Clear(rewardedAlone, 0, Count);
             Array.Clear(reached, 0, Count);
             others.Clear();
             fromHost = null;
@@ -209,9 +225,29 @@ namespace Pachari.Game
                 if (IsHost && !reached[i] && Total(i) >= Target(i)) reached[i] = true;
                 if (rewarded[i] || own[i] < goals[i].OwnPart || !IsReached(i)) continue;
                 rewarded[i] = true;
-                BonusSecondsLeft = Math.Min(MaximumBonusSeconds, BonusSecondsLeft + BonusSecondsPerGoal);
-                Rewarded?.Invoke(goals[i]);
+                Pay(i, rewardedAlone[i] ? BonusSecondsPerGoal - BonusSecondsAlone : BonusSecondsPerGoal, rewardedAlone[i]);
             }
+        }
+
+        // With the clock of the open game and not with the work: work done while the game was closed counts too, but its
+        // bonus must begin when the player is back and not lie over all the hours away.
+        private void PayAlone()
+        {
+            if (InCamp) return;
+            for (int i = 0; i < Count; i++)
+            {
+                if (IsRewardedAlone(i) || DoneAlone(i) < TargetAlone(i)) continue;
+                rewardedAlone[i] = true;
+                Pay(i, BonusSecondsAlone, false);
+                Changed?.Invoke();
+            }
+        }
+
+        private void Pay(int goal, float seconds, bool again)
+        {
+            BonusSecondsLeft = Math.Min(MaximumBonusSeconds, BonusSecondsLeft + seconds);
+            LastReward = (seconds, again);
+            Rewarded?.Invoke(goals[goal]);
         }
 
         // Messages ----------------------------------------------------------------------------
@@ -285,7 +321,7 @@ namespace Pachari.Game
             data.campGoalBonusSeconds = BonusSecondsLeft;
             data.campGoals = new List<CampGoalEntry>();
             for (int i = 0; i < Count; i++)
-                data.campGoals.Add(new CampGoalEntry { done = own[i], reached = reached[i], rewarded = rewarded[i] });
+                data.campGoals.Add(new CampGoalEntry { done = own[i], reached = reached[i], rewarded = rewarded[i], alone = alone[i], rewardedAlone = rewardedAlone[i] });
             data.campGoalHelpers = new List<CampGoalHelperEntry>();
             foreach (var (id, amounts) in others)
                 data.campGoalHelpers.Add(new CampGoalHelperEntry { playerId = id.ToString(), done = new List<int>(amounts) });
@@ -303,6 +339,8 @@ namespace Pachari.Game
                 own[i] = Math.Max(0, Math.Min(MostInADay, data.campGoals[i].done));
                 reached[i] = data.campGoals[i].reached;
                 rewarded[i] = data.campGoals[i].rewarded;
+                alone[i] = Math.Clamp(data.campGoals[i].alone, 0, MostInADay);
+                rewardedAlone[i] = data.campGoals[i].rewardedAlone;
             }
             if (data.campGoalHelpers == null) return;
             foreach (var helper in data.campGoalHelpers)

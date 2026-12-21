@@ -17,7 +17,7 @@ namespace Pachari.Tests
 
         private GameSession NewSession(long gold = 0, string skill = null, int level = 1)
         {
-            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).WithoutPetLuck();
             if (skill != null) session.Skills.SetXp(skill, XpTable.XpForLevel(level));
             if (gold > 0) session.AddTestGold(gold);
             return session;

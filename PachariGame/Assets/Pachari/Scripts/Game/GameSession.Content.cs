@@ -17,7 +17,7 @@ namespace Pachari.Game
         public GameStats Stats { get; } = new();
         /// <summary>Today's three small jobs.</summary>
         public DailyBounties Bounties { get; private set; }
-        /// <summary>Rare pets found while training, and the one chosen.</summary>
+        /// <summary>Rare pets found while training; each helps in its own skill.</summary>
         public Companions Companions { get; set; } // settable so tests can give it known dice
         /// <summary>About 50 goals with small gold rewards; a Steam version can listen through AchievementListeners.</summary>
         public Achievements Achievements { get; private set; }
@@ -56,7 +56,7 @@ namespace Pachari.Game
             };
             Combat.Died += (_, _) => Stats.Add(GameStats.Deaths, 1);
             Combat.GoldenBeaten += (_, _) => { Stats.Add(GameStats.Golden, 1); FindGear(GoldenEnemies.Gear, GearFinds.AnyWork, fight: true); };
-            Goals.Rewarded += _ => Stats.Add(GameStats.CampGoalsDone, 1);
+            Goals.Rewarded += _ => { if (!Goals.LastReward.again) Stats.Add(GameStats.CampGoalsDone, 1); };
             Raids.Joined += _ => Stats.Add(GameStats.RaidsJoined, 1);
             Raids.Won += _ => Stats.Add(GameStats.RaidsWon, 1);
             // The levels a town has gained, also those from before this counter. Putting a building back takes nothing away.
@@ -70,8 +70,6 @@ namespace Pachari.Game
             Bounties.Tick(DateTime.Now);
 
             Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), GearLuckPercent = id => GearPerkOf(id, GearPerk.Companion), WorkedHours = id => WorkedSeconds(id) / 3600 };
-            Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
-            Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
@@ -90,7 +88,11 @@ namespace Pachari.Game
             LowCards = new LowCards(this);
             Contracts = new Contracts(this, database, AddGold);
             WireLate(database);
+            // After the growing (see WireLate), so a pet that joins in a long stretch away does not grow by the hours before it came.
+            Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
+            Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             Quests.Changed += OpenTheHollowThrone;
+            Quests.Changed += GiveTheActOnePet;
         }
 
         // The records page counts finished actions and defeated enemies per skill: the counters read them there.
@@ -139,10 +141,16 @@ namespace Pachari.Game
                 Secrets.Check();
                 Titles.Check();
                 Trophies.Check();
+                Quests.TakeNext(); // a new profile, or one from when quests had to be accepted
                 OpenTheHollowThrone();
+                GiveTheActOnePet(); // for a profile that finished the act before there was one
             }
         }
 
+        private void GiveTheActOnePet()
+        {
+            if (!Companions.FreeGiven && Quests.IsActFinished(1)) Companions.GiveFree();
+        }
 
         /// <summary>The Hollow Throne opens once the Act 4 finale has been taken, and stays open after it is filed.</summary>
         private void OpenTheHollowThrone()
@@ -169,9 +177,8 @@ namespace Pachari.Game
             var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
             if (crop == null || rounds <= 0) return;
             double seconds = crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount);
+            Companions.Grow("farming", seconds);
             Companions.Work("farming", seconds);
-            // Other work goes on at the same time and is counted already, so crops only count when nothing else runs.
-            if (Runner.Current == null && !Combat.IsActive) Companions.Grow(seconds);
         }
 
 

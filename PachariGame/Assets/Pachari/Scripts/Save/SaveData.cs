@@ -129,7 +129,7 @@ namespace Pachari.Save
         public bool setRewardsRaised;
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
-        public string companionActive;
+        public string companionActive; // one companion was chosen by hand once; old saves still hold it and nothing uses it
         // Rare and legendary gear that was found but not shown yet (see GameSession.Gear). Missing in older saves: none.
         public System.Collections.Generic.List<string> gearUnseen = new();
         // Titles and badges (see Titles). Missing in older saves: worked out again from what the profile has done.
@@ -147,7 +147,7 @@ namespace Pachari.Save
         // (see RandomEvents). Missing in older saves: a new waiting time is picked.
         public float randomEventNextIn, randomEventSecondsLeft;
         public string randomEventLast, randomEventId, randomEventAction;
-        public int randomEventRoll;
+        public int randomEventRoll, randomEventKeepsake;
         // Skills at level 99: when, after how many hours, and if the party was held (see MaxedSkills). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Game.MaxedSkill> maxedSkills = new();
         // The camp request board: what this player asks for, gifts on their way to a friend who has not answered, and the gifts
@@ -182,6 +182,9 @@ namespace Pachari.Save
         public double mapNextPiece;
         // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();
+        // The companion that came for finishing Act 1 ("none": all were there already), and whether the player still has to be told. Missing in older saves: not given yet.
+        public string companionFree;
+        public bool companionFreeNews;
         // Story pages found (see Stories).
         public System.Collections.Generic.List<string> storyPages = new();
         // Secret recipes found (see SecretRecipes).
@@ -236,7 +239,7 @@ namespace Pachari.Save
     }
     [Serializable] public struct MerchantOfferEntry { public string id, rarity, detail; public int cost, units, stock; }
     [Serializable] public struct ContractEntry { public string enemyId; public int goal, progress, marks; public long gold, xp; public bool taken; }
-    [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
+    [Serializable] public struct CampGoalEntry { public int done, alone; public bool reached, rewarded, rewardedAlone; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
     {

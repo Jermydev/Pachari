@@ -177,12 +177,12 @@ namespace Pachari.UI
                     heading.text = "Companions";
                     count.text = $"{currentSession.Companions.FoundCount} of {Pachari.Game.CompanionCatalog.All.Count} found";
                     bar.style.display = DisplayStyle.None;
-                    // The same words and pictures as on the Quest Board, where a companion is taken along.
+                    // The same words and pictures as on the Quest Board.
                     foreach (var pet in Pachari.Game.CompanionCatalog.All)
                     {
                         bool known = currentSession.Companions.Has(pet.Id);
                         RecordRow(list, known ? $"{pet.Name} the {currentSession.Companions.KindOf(pet)}" : "Not found yet", known ? $"{CompanionGrowth.StageName(currentSession.Companions.StageOf(pet.Id))}. {pet.Blurb}" : $"May join you while you train {SkillName(pet.SkillId)}.",
-                            currentSession.Companions.ActiveId == pet.Id ? "With you now" : known ? "Found" : "", CompanionArt.Icon(pet, currentSession.Companions.StageOf(pet.Id)), !known);
+                            known ? "Found" : "", CompanionArt.Icon(pet, currentSession.Companions.StageOf(pet.Id)), !known);
                         if (!known && list.contentContainer.Children().Last().Q<Image>() is { } picture) picture.tintColor = CompanionArt.SilhouetteTint;
                     }
                     break;

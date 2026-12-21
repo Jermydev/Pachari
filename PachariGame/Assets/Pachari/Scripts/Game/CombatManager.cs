@@ -230,7 +230,7 @@ namespace Pachari.Game
                 "void_citadel" => Need("blackguard", 35, "Blackguards"),
                 "buried_sun" => Need("veil_magus", 45, "Veil Magi"),
                 "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
-                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Accept the last quest of Act 4, The Hollow Throne",
+                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of Act 4, The Hollow Throne",
                 _ => ""
             };
 

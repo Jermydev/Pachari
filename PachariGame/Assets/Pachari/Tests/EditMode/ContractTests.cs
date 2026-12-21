@@ -113,7 +113,7 @@ namespace Pachari.Tests
             Start(session);
             var then = DateTime.UtcNow;
             var data = session.ToSaveData(then);
-            var back = GameSession.FromSave(0, data, Database());
+            var back = GameSession.FromSave(0, data, Database()).WithoutPetLuck();
             var notes = new AwayNotes(back);
             var report = back.ApplyOfflineProgress(then, then.AddHours(6));
             notes.Finish(report);

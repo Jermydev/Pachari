@@ -167,7 +167,7 @@ namespace Pachari.Tests
 
         private GameSession MiningStone()
         {
-            var session = GameSession.CreateNew(0, "P", T0);
+            var session = GameSession.CreateNew(0, "P", T0).WithoutPetLuck();
             session.Runner.TryStart(mineStone);
             return session;
         }
@@ -209,7 +209,7 @@ namespace Pachari.Tests
         [Test]
         public void NothingRunningGivesNothingAndNoActiveTime()
         {
-            var s = GameSession.CreateNew(0, "P", T0);
+            var s = GameSession.CreateNew(0, "P", T0).WithoutPetLuck();
             var report = ApplyAway(s, TimeSpan.FromHours(5));
             Assert.IsNull(report.Action);
             Assert.AreEqual(0, report.Completions);
@@ -250,7 +250,7 @@ namespace Pachari.Tests
             {
                 crush.EditorInit("mining.crush", "Crush Stone", mining, 1, 3f, 2, coal);
                 crush.EditorSetRecipe(new[] { new RecipeIngredient(stone, 2) });
-                var s = GameSession.CreateNew(0, "P", T0);
+                var s = GameSession.CreateNew(0, "P", T0).WithoutPetLuck();
                 s.Inventory.Add("stone", 280);
                 Assert.IsTrue(s.Runner.TryStart(crush));
 

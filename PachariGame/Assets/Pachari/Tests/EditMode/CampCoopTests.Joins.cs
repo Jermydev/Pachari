@@ -11,7 +11,7 @@ namespace Pachari.Tests
     /// <summary>Where the feature groups meet: counters kept in one place, raids, trades and the town feeding them, and the lock.</summary>
     public partial class CampCoopTests
     {
-        private static GameSession Fresh() => GameSession.CreateNew(0, "Joins", DateTime.UtcNow, Database());
+        private static GameSession Fresh() => GameSession.CreateNew(0, "Joins", DateTime.UtcNow, Database()).WithoutPetLuck();
         private static GameSession Reopen(GameSession session) => GameSession.FromSave(0, Copy(session), Database());
         private static SaveData Copy(GameSession session) => JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
 

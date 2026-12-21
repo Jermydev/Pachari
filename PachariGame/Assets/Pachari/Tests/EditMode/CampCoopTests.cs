@@ -318,7 +318,7 @@ namespace Pachari.Tests
 
         private static GameSession Player(SkillDatabase db, int level)
         {
-            var session = GameSession.CreateNew(0, "Level " + level, DateTime.UtcNow, db);
+            var session = GameSession.CreateNew(0, "Level " + level, DateTime.UtcNow, db).WithoutPetLuck();
             foreach (var skill in db.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
             return session;
         }

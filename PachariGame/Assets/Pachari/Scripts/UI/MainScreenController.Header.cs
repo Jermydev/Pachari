@@ -44,7 +44,7 @@ namespace Pachari.UI
             bar.RegisterCallback<GeometryChangedEvent>(e =>
             {
                 bar.EnableInClassList("header--compact", e.newRect.width < 1700);
-                bar.EnableInClassList("header--stack", e.newRect.width < 1230);
+                bar.EnableInClassList("header--stack", e.newRect.width < 1500); // eight buttons and all the badges need this much side by side
                 if (IsMoreMenuOpen) PlaceUnder(headerMoreMenu, headerMoreButton);
                 if (IsGoalsOpen) PlaceUnder(goalPanel, goalFold);
             });

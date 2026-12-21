@@ -6,8 +6,8 @@ using Pachari.Save;
 namespace Pachari.Game
 {
     /// <summary>
-    /// Companions grow with the hours they spend at the player's side while work goes on, whatever the work. A small one gives
-    /// what every companion always gave; in 50 hours it becomes young and then full grown, and gives twice as much.
+    /// Companions grow with the hours worked in their own skill since they joined. A small one gives what every companion always
+    /// gave; in 50 hours it becomes young and then full grown, and gives twice as much.
     /// </summary>
     public static class CompanionGrowth
     {
@@ -56,7 +56,7 @@ namespace Pachari.Game
         /// <summary>A companion reached the next step: it gives more now, and may look different.</summary>
         public event Action<Companion, CompanionGrowth.Step> Grew;
 
-        /// <summary>Seconds of work it was with the player, up to full grown.</summary>
+        /// <summary>Seconds of work it was there for, up to full grown.</summary>
         public double GrowthSeconds(string id) => id != null && growth.TryGetValue(id, out double seconds) ? seconds : 0;
         public CompanionGrowth.Step StepOf(string id) => CompanionGrowth.Steps[CompanionGrowth.StepAt(GrowthSeconds(id))];
         public int StageOf(string id) => StepOf(id).Stage;
@@ -69,17 +69,17 @@ namespace Pachari.Game
             return next < CompanionGrowth.Steps.Count ? CompanionGrowth.Steps[next] : null;
         }
 
-        /// <summary>Time worked with the chosen companion along.</summary>
-        public void Grow(double seconds)
+        /// <summary>Time worked in a skill: its own companion grows by it, no other.</summary>
+        public void Grow(string skillId, double seconds)
         {
-            if (seconds <= 0 || ActiveId == "") return;
-            double before = GrowthSeconds(ActiveId), most = CompanionGrowth.GrownHours * 3600.0;
+            if (seconds <= 0 || HelperIn(skillId) is not { } pet) return;
+            double before = GrowthSeconds(pet.Id), most = CompanionGrowth.GrownHours * 3600.0;
             if (before >= most) return;
             double now = Math.Min(most, before + seconds);
-            growth[ActiveId] = now;
+            growth[pet.Id] = now;
             int step = CompanionGrowth.StepAt(now);
             if (step == CompanionGrowth.StepAt(before)) return;
-            Grew?.Invoke(Active, CompanionGrowth.Steps[step]);
+            Grew?.Invoke(pet, CompanionGrowth.Steps[step]);
             Changed?.Invoke();
         }
 

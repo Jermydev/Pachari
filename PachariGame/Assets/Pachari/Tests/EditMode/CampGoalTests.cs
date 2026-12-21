@@ -120,7 +120,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void NothingCountsAlone()
+        public void WorkDoneAloneIsNoneOfTheCamps()
         {
             var net = new Net();
             var alone = JoinCamp(net, 1);
@@ -129,11 +129,117 @@ namespace Pachari.Tests
             var guest = JoinCamp(net, 2);
             alone.Work(0, 10);
             Assert.AreEqual(10, alone.Goals.Own(0));
+            Assert.AreEqual(10, alone.Goals.Total(0), "the camp starts from nothing");
             net.Leave(guest.Lobby);
             alone.Work(0, 10);
             guest.Work(0, 10);
             Assert.AreEqual(10, alone.Goals.Own(0));
             Assert.AreEqual(0, guest.Goals.Own(0));
+        }
+
+        private static void Look(Camper camper) => camper.Goals.Tick(.1f, DateTime.UtcNow);
+
+        [Test]
+        public void AloneEachGoalIsOnePlayersPartForAQuarterOfTheReward()
+        {
+            for (long day = 0; day < 30; day++)
+                foreach (var goal in CampGoalCalendar.For(day))
+                    Assert.AreEqual(goal.OwnPart / (double)goal.PerPlayer, CampGoals.BonusSecondsAlone / CampGoals.BonusSecondsPerGoal, .001, "smaller by the same measure");
+            var alone = JoinCamp(new Net(), 1);
+            for (int i = 0; i < CampGoals.Count; i++)
+            {
+                int part = alone.Goals.TargetAlone(i);
+                Assert.AreEqual(alone.Goals.Goals[i].OwnPart, part);
+                alone.Work(i, part - 1);
+                Look(alone);
+                Assert.AreEqual(i, alone.Rewards);
+                alone.Work(i, 1);
+                Look(alone);
+                Look(alone);
+                Assert.AreEqual(i + 1, alone.Rewards);
+                Assert.IsTrue(alone.Goals.IsRewardedAlone(i));
+            }
+            Assert.AreEqual(3 * CampGoals.BonusSecondsAlone, alone.Goals.BonusSecondsLeft, 1);
+            Assert.AreEqual(CampGoals.BonusXpPercent, alone.Session.ExtraXpBonusPercent("mining"));
+            Assert.AreEqual(3, alone.Session.Stats.Get(GameStats.CampGoalsDone));
+            alone.Work(0, 5000);
+            Look(alone);
+            Assert.AreEqual(3, alone.Rewards, "once a day each");
+        }
+
+        [Test]
+        public void WhoStartsAloneAndIsJoinedDoesTheCampsGoalInFullAndGetsTheRestOfTheReward()
+        {
+            var net = new Net();
+            var host = JoinCamp(net, 1);
+            host.Work(0, 5000);
+            host.Work(1, 5);
+            Look(host);
+            Assert.AreEqual(1, host.Rewards);
+            var guest = JoinCamp(net, 2);
+            Talk(net, host, guest);
+            int target = host.Goals.Goals[0].PerPlayer * 2;
+            Assert.AreEqual((0, target), (host.Goals.Total(0), host.Goals.Target(0)), "as for any two players");
+            Assert.AreEqual((0, target), (guest.Goals.Total(0), guest.Goals.Target(0)));
+            host.Work(0, target - 1);
+            Talk(net, host, guest);
+            Look(host);
+            Assert.AreEqual(1, host.Rewards);
+            host.Work(0, 1);
+            Assert.AreEqual(2, host.Rewards);
+            Assert.AreEqual(CampGoals.BonusSecondsPerGoal, host.Goals.BonusSecondsLeft, 1, "never more than an hour for one goal");
+            Assert.AreEqual(1, host.Session.Stats.Get(GameStats.CampGoalsDone), "one goal, counted once");
+            // Alone again: what was done alone before is still there, and what is paid is paid.
+            net.Leave(guest.Lobby);
+            Assert.AreEqual(5, host.Goals.DoneAlone(1));
+            host.Work(0, 5000);
+            Look(host);
+            Assert.AreEqual(2, host.Rewards);
+        }
+
+        [Test]
+        public void TheOwnPartDoneWithOthersPaysTheSmallRewardWhenTheyLeaveTooEarly()
+        {
+            var net = new Net();
+            Camper host = JoinCamp(net, 1), guest = JoinCamp(net, 2);
+            host.Work(0, host.Goals.Goals[0].OwnPart);
+            Look(host);
+            Assert.AreEqual(0, host.Rewards, "together it is the camp's goal");
+            net.Leave(guest.Lobby);
+            Look(host);
+            Assert.AreEqual(1, host.Rewards);
+            Assert.AreEqual(CampGoals.BonusSecondsAlone, host.Goals.BonusSecondsLeft, 1);
+        }
+
+        [Test]
+        public void WorkAloneWhileTheGameIsClosedCountsButItsBonusBeginsOnReturn()
+        {
+            var db = Database();
+            var now = DateTime.UtcNow;
+            var session = GameSession.CreateNew(0, "Alone", now, db);
+            var action = session.Goals.Goals.Select(g => db.Get(g.SkillId).Actions.First(a => a.RequiredLevel <= 1)).First(a => a.Ingredients.Count == 0 && !a.CatchesFromTool);
+            Assert.IsTrue(session.Runner.TryStart(action));
+            session.ApplyOfflineProgress(now.AddHours(-20), now);
+            Assert.AreEqual(0, session.Goals.BonusSecondsLeft, "nothing over the hours away");
+            session.Goals.Tick(.1f, now);
+            Assert.AreEqual(CampGoals.BonusSecondsAlone, session.Goals.BonusSecondsLeft, 1);
+        }
+
+        [Test]
+        public void WorkAloneIsSavedAndAnOlderSaveHasNone()
+        {
+            var alone = JoinCamp(new Net(), 1);
+            alone.Work(0, 5000);
+            alone.Work(1, 7);
+            Look(alone);
+            var saved = alone.Session.ToSaveData(DateTime.UtcNow);
+            string json = UnityEngine.JsonUtility.ToJson(saved);
+            var loaded = GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<Pachari.Save.SaveData>(json), Database());
+            Assert.AreEqual((true, 7), (loaded.Goals.IsRewardedAlone(0), loaded.Goals.DoneAlone(1)));
+            Assert.IsFalse(loaded.Goals.IsRewarded(0), "the camp's own reward is still open");
+            json = System.Text.RegularExpressions.Regex.Replace(json, "\"alone\":\\d+,|,\"rewardedAlone\":(true|false)", "");
+            var old = GameSession.FromSave(0, UnityEngine.JsonUtility.FromJson<Pachari.Save.SaveData>(json), Database());
+            Assert.AreEqual((false, 0), (old.Goals.IsRewardedAlone(0), old.Goals.DoneAlone(1)));
         }
 
         [Test]

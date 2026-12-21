@@ -26,7 +26,7 @@ namespace Pachari.Tests
                 Assert.IsTrue(session.Equipment.TryEquip(item.EquipmentSkillId, item.EquipmentSlot, item, session.Inventory, 99), id);
             }
             session.Companions.Add(CompanionCatalog.All[0]);
-            session.Companions.TryChoose(CompanionCatalog.All[0].Id);
+            session.Companions.Add(CompanionCatalog.ForSkill("mining"));
             return session;
         }
 
@@ -55,7 +55,7 @@ namespace Pachari.Tests
             Assert.IsTrue(card.FightGear.Any(i => i.Id == "oak_staff"));
             Assert.AreEqual("mining", card.WorkSkill);
             Assert.IsTrue(card.WorkGear.Any(i => i.Id == "iron_pickaxe"));
-            Assert.AreEqual(CompanionCatalog.All[0].Id, card.ActivePet);
+            Assert.AreEqual("pet.mining", card.ActivePet, "the one that helps in what she does now");
             StringAssert.StartsWith("Mine ", card.DoingText(db, null));
             Assert.AreEqual(card.Write(), FriendCard.Read(card.Write(), db).Write(), "reading and writing again changes nothing");
             mira.Runner.Stop();

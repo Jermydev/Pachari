@@ -20,7 +20,7 @@ namespace Pachari.Tests
         // A worker of this level in the uncommon gear anybody can make or find, with the skill's companion.
         private static (double xp, double items) PerHour(SkillDatabase database, string skillId, int level, double petHours, bool secretGear, int? choices = null)
         {
-            var data = new SaveData { profileName = "Worker", companionsFound = new List<string> { "pet." + skillId }, companionActive = "pet." + skillId };
+            var data = new SaveData { profileName = "Worker", companionsFound = new List<string> { "pet." + skillId } };
             data.companionGrowth.Add(new ItemCountEntry { id = "pet." + skillId, count = (long)(petHours * 3600) });
             var session = GameSession.FromSave(0, data, database);
             foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));

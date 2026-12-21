@@ -68,7 +68,7 @@ namespace Pachari.Tests
 
         private GameSession Rich(string skillId, int level, long gold)
         {
-            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).WithoutPetLuck();
             session.Skills.SetXp(skillId, XpTable.XpForLevel(level));
             session.AddTestGold(gold);
             foreach (var cost in ToolUpgrades.All(database).SelectMany(u => u.Materials)) session.Inventory.Set(cost.ItemId, 500);
@@ -142,7 +142,7 @@ namespace Pachari.Tests
                 offers.Select(o => o.Item.Id).ToArray());
             foreach (var offer in offers)
                 Assert.That(offer.GoldCost / (double)offer.UnitsPerPurchase, Is.EqualTo(offer.Item.BaseValue * 2.5).Within(0.6), offer.Item.Id);
-            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).WithoutPetLuck();
             session.AddTestGold(1000);
             Assert.IsTrue(session.BuyShopOffer("small_health_potion", 1, database));
             Assert.AreEqual(ShopCatalog.PotionPackSize, session.Inventory.Count("small_health_potion"));

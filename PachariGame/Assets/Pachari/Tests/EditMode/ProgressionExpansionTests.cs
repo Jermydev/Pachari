@@ -284,13 +284,13 @@ namespace Pachari.Tests
         [Test]
         public void SurgeRollsAreRareAndExpiredSavesWaitForActivePlay()
         {
-            float roll = 1f / 540f;
+            float roll = 1f / 180f;
             var events = new SkillEventManager(database, () => roll);
             events.Restore("mining", 60, 600, 3600);
             Assert.IsFalse(events.IsActive);
             events.Tick(60, "mining");
             Assert.IsFalse(events.IsActive);
-            roll = .0018f;
+            roll = .0055f;
             events.Tick(60, "mining");
             Assert.IsTrue(events.IsActive);
             events.Tick(2000, "mining");

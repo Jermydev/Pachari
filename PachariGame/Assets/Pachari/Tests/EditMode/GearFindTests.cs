@@ -19,7 +19,7 @@ namespace Pachari.Tests
 
         private static GameSession Player(int level = 99)
         {
-            var session = GameSession.CreateNew(0, "Finder", DateTime.UtcNow, Database());
+            var session = GameSession.CreateNew(0, "Finder", DateTime.UtcNow, Database()).WithoutPetLuck();
             foreach (var skill in Database().Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
             session.GearDice = new Random(11);
             session.Runner.Random = new Random(11);

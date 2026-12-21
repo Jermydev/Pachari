@@ -27,7 +27,7 @@ namespace Pachari.Tests
         public void LiveAndOfflineActionsShareDiscoveriesButKeepTimeSeparateAcrossSaves()
         {
             var now = DateTime.UtcNow;
-            var session = GameSession.CreateNew(0, "Records", now, database);
+            var session = GameSession.CreateNew(0, "Records", now, database).WithoutPetLuck();
             var action = StarterWoodcutting();
             Assert.IsTrue(session.Runner.TryStart(action));
             double duration = session.Runner.CurrentDuration;
@@ -36,7 +36,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Inventory.TryRemove(action.Item.Id, session.Inventory.Count(action.Item.Id)));
 
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(now)));
-            var restored = GameSession.FromSave(0, data, database);
+            var restored = GameSession.FromSave(0, data, database).WithoutPetLuck();
             Assert.Zero(restored.Inventory.Count(action.Item.Id));
             CollectionAssert.Contains(restored.Statistics.ForSkill("woodcutting").FoundItemIds, action.Item.Id);
             var after = now.AddSeconds(duration * 3.1);
@@ -92,7 +92,7 @@ namespace Pachari.Tests
         public void PassiveFarmingCountsHarvestCyclesAndTimeAlongsideAnotherSkill()
         {
             var now = DateTime.UtcNow;
-            var session = GameSession.CreateNew(0, "Harvest records", now, database);
+            var session = GameSession.CreateNew(0, "Harvest records", now, database).WithoutPetLuck();
             var crop = session.Farming.GetCrop("wheat");
             Assert.IsTrue(session.Farming.TryPlant(0, crop.Id, now));
             Assert.IsTrue(session.Runner.TryStart(StarterWoodcutting()));

@@ -18,7 +18,7 @@ namespace Pachari.Tests
 
         private GameSession With(string skill, double hours = 0)
         {
-            var data = new SaveData { profileName = "Friend", companionsFound = new List<string> { "pet." + skill }, companionActive = "pet." + skill };
+            var data = new SaveData { profileName = "Friend", companionsFound = new List<string> { "pet." + skill } };
             if (hours > 0) data.companionGrowth.Add(new ItemCountEntry { id = "pet." + skill, count = (long)(hours * 3600) });
             return GameSession.FromSave(0, data, database);
         }
@@ -50,42 +50,58 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ItGrowsWithWorkOfAnySkillAndOnlyWhileAlong()
+        public void ItGrowsWithTheWorkOfItsOwnSkillOnly()
         {
-            var session = With("mining");
+            var session = With("woodcutting");
             var told = new List<int>();
             session.Companions.Grew += (_, step) => told.Add(step.Hours);
             Assert.IsTrue(session.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
             for (double s = 0; s < 51 * 3600; s += 5) session.Runner.Tick(5);
             CollectionAssert.AreEqual(new[] { 15, 30, 50 }, told);
-            Assert.AreEqual(50 * 3600.0, session.Companions.GrowthSeconds("pet.mining"), "it stops when full grown");
-            var alone = With("mining");
-            alone.Companions.Dismiss();
-            alone.Companions.Grow(99 * 3600);
-            Assert.AreEqual(0, alone.Companions.GrowthSeconds("pet.mining"));
+            Assert.AreEqual(50 * 3600.0, session.Companions.GrowthSeconds("pet.woodcutting"), "it stops when full grown");
+            var other = With("mining");
+            Assert.IsTrue(other.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
+            other.Runner.Tick(9 * 3600);
+            Assert.AreEqual(0, other.Companions.GrowthSeconds("pet.mining"), "the work of another skill");
+        }
+
+        [Test]
+        public void APetThatJoinsWhileAwayDoesNotGrowByTheHoursBeforeItCame()
+        {
+            var now = new DateTime(2030, 1, 7, 12, 0, 0, DateTimeKind.Utc);
+            var session = GameSession.CreateNew(0, "Lucky", now, database);
+            session.Companions = new Companions(session.Skills, () => 0.0);
+            Assert.IsTrue(session.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
+            session.ApplyOfflineProgress(now, now.AddHours(40));
+            Assert.IsTrue(session.Companions.Has("pet.woodcutting"));
+            Assert.Less(session.Companions.GrowthSeconds("pet.woodcutting"), 40 * 3600);
         }
 
         [Test]
         public void TimeAwayCountsTheSameAndTheWelcomeTellsIt()
         {
             var now = new DateTime(2030, 1, 7, 12, 0, 0, DateTimeKind.Utc);
-            var session = With("mining", 10);
+            var session = With("woodcutting", 10);
             Assert.IsTrue(session.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
             var notes = new AwayNotes(session);
             var report = session.ApplyOfflineProgress(now, now.AddHours(8));
             notes.Finish(report);
-            Assert.AreEqual(18, session.Companions.GrowthSeconds("pet.mining") / 3600, .1);
+            Assert.AreEqual(18, session.Companions.GrowthSeconds("pet.woodcutting") / 3600, .1);
             Assert.AreEqual(1, report.PetsGrown.Count);
         }
 
         [Test]
-        public void CropsAloneCountButNeverTwiceWithOtherWork()
+        public void TheFarmingOneGrowsWithTheCropsWhateverElseGoesOnAndNoFasterThanTheClock()
         {
             var now = new DateTime(2030, 1, 7, 12, 0, 0, DateTimeKind.Utc);
             var session = With("farming");
+            var crop = session.Farming.Crops.First();
+            session.Inventory.Add(crop.SeedItem.Id, 500);
+            for (int plot = 0; plot < session.Farming.UnlockedPlotCount; plot++) Assert.IsTrue(session.Farming.TryPlant(plot, crop.Id, now));
             Assert.IsTrue(session.Runner.TryStart(database.Get("woodcutting").Actions.First(a => a.RequiredLevel == 1)));
-            session.ApplyOfflineProgress(now, now.AddHours(20));
-            Assert.LessOrEqual(session.Companions.GrowthSeconds("pet.farming"), 20 * 3600 + 1);
+            double hours = crop.GrowthHours;
+            session.Farming.Tick(now.AddHours(hours));
+            Assert.AreEqual(hours, session.Companions.GrowthSeconds("pet.farming") / 3600, hours * .05);
         }
 
         [Test]
@@ -118,6 +134,8 @@ namespace Pachari.Tests
         public void AFriendSeesHowFarItHasGrownAndOldCardsStillWork()
         {
             var session = With("mining", 50);
+            Assert.AreEqual("", FriendCard.Of(session, database).ActivePet, "resting: no pet helps");
+            Assert.IsTrue(session.Runner.TryStart(database.Get("mining").Actions.First(a => a.RequiredLevel == 1)));
             string text = FriendCard.Of(session, database).Write();
             var card = FriendCard.Read(text, database);
             Assert.AreEqual(CompanionGrowth.Grown, card.StageOf("pet.mining"));

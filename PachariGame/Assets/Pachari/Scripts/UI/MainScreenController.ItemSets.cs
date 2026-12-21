@@ -49,7 +49,7 @@ namespace Pachari.UI
 
         private void OnItemSetsWaiting(int count)
         {
-            string line = count == 1 ? "A finished set waits in your journal, under Quests." : $"{count} finished sets wait in your journal, under Quests.";
+            string line = count == 1 ? "A finished set waits in your Journal." : $"{count} finished sets wait in your Journal.";
             notifications.AddEvent(line, DateTime.Now);
             ShowNotice(line, false);
         }

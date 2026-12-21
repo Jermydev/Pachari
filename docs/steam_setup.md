@@ -87,7 +87,7 @@ already has.
 | `ACH_TOWN_1` | First Wall Up | Raise your first building in town. | No |
 | `ACH_TOWN_10` | Builders | Raise your town by 10 levels. | No |
 | `ACH_TOWN_ALL` | Town Reborn | Raise every building to its top level. | No |
-| `ACH_CAMP_GOAL` | Pulling Together | Finish a camp task with your campmates. | No |
+| `ACH_CAMP_GOAL` | Pulling Together | Finish one of the day's camp tasks. | No |
 | `ACH_CAMP_GOALS_25` | Camp Hero | Finish 25 camp tasks. | No |
 | `ACH_CAMP_10H` | Good Company | Spend 10 hours in camp with other players. | No |
 | `ACH_CAMP_100H` | Campfire Veteran | Spend 100 hours in camp with other players. | No |

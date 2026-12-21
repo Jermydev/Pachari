@@ -54,8 +54,6 @@ namespace Pachari.Game
             if (session.Inventory.UsedSlots < session.Inventory.Capacity && BankSpace.IsNearlyFull(session.Inventory) && BankSpace.CheapestFor(session, database) is { } space)
                 Add("bankspace", "Make your bank bigger", $"{session.Inventory.UsedSlots:N0} of {session.Inventory.Capacity:N0} slots are in use. {space.FullName} gives {BankSpace.SlotsPerStep} more for {space.GoldCost:N0} gold.",
                     new SearchEntry { Group = SearchGroup.Shop, Extra = ShopTabs.BankSpaceKey, Name = "" });
-            if (session.Quests.GetActiveOrAvailable().FirstOrDefault(q => session.Quests.GetProgress(q.Id) == null && session.Quests.IsUnlocked(q)) is { } open)
-                Add("accept", "Take a new quest", $"\"{open.Title}\" is waiting on the Quest Board.", QuestLink(open));
 
             if (session.Maps.HasMap)
                 Add("treasure", "Dig up a treasure", "Your map is whole. Read the riddle and find the place.", PageLink("journal.map"));
@@ -79,7 +77,7 @@ namespace Pachari.Game
             if (fighting is { Step: GearStep.Make or GearStep.Materials })
                 Add("makegear", $"Make the {fighting.Next.DisplayName}", fighting.Text, RecipeLink(fighting.Recipe));
             if (session.Quests.WaitingForLevel is { } waiting && session.Quests.WaitingFor(waiting) is { } need && database.Get(need.skillId) is { } trained)
-                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then you can take the quest \"{waiting.Title}\". You are level {session.Skills.GetLevel(trained.Id)}.", SkillLink(database, trained.Id));
+                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then the quest \"{waiting.Title}\" begins. You are level {session.Skills.GetLevel(trained.Id)}.", SkillLink(database, trained.Id));
             if (NextUnlock(session, database) is { } unlock) Add(unlock.Id, unlock.Title, unlock.Detail, unlock.Link);
 
             // For a player who has done it all.

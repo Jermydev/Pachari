@@ -19,7 +19,6 @@ namespace Pachari.UI
         private Button nextGearButton, nextGearPotions, deathShow;
         private GearPiece nextGear, fallGear;
         private Label shopRowCount;
-        private string questWaited; // the quest that was waiting for a level when last looked
 
         private void SetUpNextSteps(VisualElement root)
         {
@@ -70,7 +69,7 @@ namespace Pachari.UI
 
         private void BindNextSteps(GameSession session)
         {
-            questWaited = session.Quests.WaitingForLevel?.Id;
+            session.Quests.Began += OnQuestBegan;
             session.Combat.Died += ShowFallAdvice;
             RefreshNextGear();
             RefreshNextStepNotes();
@@ -78,8 +77,12 @@ namespace Pachari.UI
 
         private void UnbindNextSteps()
         {
-            if (currentSession != null) currentSession.Combat.Died -= ShowFallAdvice;
+            if (currentSession == null) return;
+            currentSession.Quests.Began -= OnQuestBegan;
+            currentSession.Combat.Died -= ShowFallAdvice;
         }
+
+        private void OnQuestBegan(QuestDefinition quest) => ShowNotice($"New quest: {quest.Title}. Look on the Quest Board.");
 
         // ---- Fighting gear ----
 
@@ -194,13 +197,6 @@ namespace Pachari.UI
                 SetNavCount(shopRowCount, count, ready > 0 ? $"Shop\n{count} you can buy now" : "Shop", true);
             }
             RefreshQuestNavigation();
-            var quests = currentSession.Quests;
-            string waiting = quests.WaitingForLevel?.Id;
-            if (waiting == questWaited) return;
-            var opened = quests.Definitions.FirstOrDefault(q => q.Id == questWaited);
-            questWaited = waiting;
-            if (opened != null && quests.GetProgress(opened.Id) == null && quests.IsUnlocked(opened))
-                ShowNotice($"You can take the quest \"{opened.Title}\" now. It is on the Quest Board.");
         }
 
         private static string GoldUsesKey(IEnumerable<GoldUse> uses) => string.Join("|", uses.Select(u => u.Title));

@@ -23,6 +23,7 @@ namespace Pachari.Game
         public readonly List<ItemDefinition> FightGear = new(), WorkGear = new();
         public string WorkSkill = "";
         public readonly List<string> Pets = new(), Achievements = new();
+        /// <summary>The pet of the skill they work on now, or empty.</summary>
         public string ActivePet = "";
         /// <summary>How far the companions have grown; a small one is not in it.</summary>
         public readonly Dictionary<string, int> PetStages = new();
@@ -44,7 +45,7 @@ namespace Pachari.Game
             if (!string.IsNullOrEmpty(work) && !IsFighting(work)) Gear(card.WorkSkill = work, card.WorkGear);
             card.Pets.AddRange(session.Companions.FoundIds);
             foreach (string id in card.Pets) if (session.Companions.StageOf(id) is > CompanionGrowth.Small and var stage) card.PetStages[id] = stage;
-            card.ActivePet = session.Companions.ActiveId ?? "";
+            card.ActivePet = session.Companions.HelperIn(session.ActiveSkillId)?.Id ?? "";
             card.Achievements.AddRange(session.Achievements.Earned);
             (card.Doing, card.DoingId) = DoingOf(session, database);
             return card;
