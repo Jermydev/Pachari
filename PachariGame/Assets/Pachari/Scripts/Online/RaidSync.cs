@@ -147,6 +147,7 @@ namespace Pachari.Online
                     case "hit": raids.HearReport(from, JsonUtility.FromJson<RaidReport>(json)); break;
                     case "give": raids.HearGift(from, JsonUtility.FromJson<RaidGiftMessage>(json)); break;
                     case "dungeon": raids.HearDungeon(from, JsonUtility.FromJson<DungeonReadyMessage>(json)); break;
+                    case "role": raids.HearRole(from, JsonUtility.FromJson<RaidRoleMessage>(json)); break;
                     case "paid": raids.HearPaid(from, JsonUtility.FromJson<RaidPaidMessage>(json)); break;
                 }
             }

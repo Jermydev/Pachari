@@ -205,6 +205,7 @@ namespace Pachari.Game
             var dungeon = DungeonBook[ChosenDungeonId];
             battle = new RaidBattle(NextFightId(), dungeon, dungeonReady.Select(r =>
                 (r.Key, NameOf(r.Key), r.Value.kit.BestLevel, r.Value.style, r.Value.kit.MostDamagePerSecond(database, dungeon))), random);
+            battle.UseRoles(RoleHere);
             foreach (ulong id in dungeonReady.Keys) ready.Remove(id);
             dungeonReady.Clear();
             RefreshBoard();

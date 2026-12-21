@@ -286,6 +286,7 @@ namespace Pachari.UI
         private void RefreshPlayers(RaidBoss boss)
         {
             var giant = raids.Board.giant;
+            RefreshRoles(!boss.IsGiant);
             rewardHeading.text = boss.IsGiant ? "THE GIANT'S HEALTH" : "REWARDS";
             Show(giantBar, boss.IsGiant);
             Show(giantParts, boss.IsGiant);

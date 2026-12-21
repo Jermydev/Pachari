@@ -66,6 +66,8 @@ namespace Pachari.Game
         /// <summary>At the giant: seconds until a fallen player stands up again.</summary>
         public float PauseLeft { get; private set; }
         public double Damage { get; private set; }
+        /// <summary>What the roles of the group do for this player; nothing without any.</summary>
+        public GroupBoost Group { get; set; }
         public int PotionsUsed { get; private set; }
         public int LastHit { get; private set; }
         public int LastBlow { get; private set; }
@@ -152,10 +154,11 @@ namespace Pachari.Game
             barrier.Recover(seconds);
             special.Wait(seconds);
             while (special.WoundDue >= 0) Count(special.Bite());
+            RaiseShield(seconds, now);
             Moves.Wait(seconds);
             while (Moves.CloudDue >= 0)
             {
-                Suffer(Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength * Moves.Cloud())), RaidStrike.Cloud);
+                Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * Moves.Cloud())), RaidStrike.Cloud);
                 if (IsDown) return;
             }
             if (blowTimer >= now.Foe.AttackInterval)
@@ -170,7 +173,7 @@ namespace Pachari.Game
                 for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
                 if (IsDown) return;
             }
-            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(combat.AutoPotionHealth, Moves.Warning(blowTimer), () => (int)Math.Ceiling(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength))) Drink();
+            if (potionWait <= 0 && Health <= CombatManager.PotionLimit(combat.AutoPotionHealth, Moves.Warning(blowTimer), () => (int)Math.Ceiling(BlowOf(now)))) Drink();
             if (SwitchSecondsLeft > 0) { SwitchSecondsLeft = Math.Max(0, SwitchSecondsLeft - seconds); return; }
             hitTimer += seconds;
             float every = combat.RaidHitSeconds(Style);
@@ -185,7 +188,7 @@ namespace Pachari.Game
         private void Hit(RaidMoment now)
         {
             if (!combat.CanFightWith(Style)) return;
-            double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare;
+            double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now);
             LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
             Count(LastHit);
@@ -214,14 +217,14 @@ namespace Pachari.Game
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
                 return;
             }
-            Suffer(Math.Max(1, (int)Math.Round(combat.IncomingDamageFrom(now.Foe, Style) * now.BlowStrength * turn.Strength)), RaidStrike.Blow);
+            Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * turn.Strength)), RaidStrike.Blow);
         }
 
-        /// <summary>The barrier takes what it can, the rest is lost.</summary>
+        /// <summary>The group's shield and the barrier take what they can, the rest is lost.</summary>
         private void Suffer(int blow, RaidStrike kind)
         {
             blow = combat.AtLowHealth(blow, Style, Health);
-            int held = barrier.Take(blow, MaximumBarrier);
+            int shielded = TakeShield(blow), held = shielded + barrier.Take(blow - shielded, MaximumBarrier);
             LastBlow = blow - held;
             // A ring that catches its wearer: once for each enemy.
             if (LastBlow >= Health && !lastStandUsed && combat.GearPerkFor(Style, GearPerk.LastStand) > 0) { lastStandUsed = true; LastBlow = Health - 1; }

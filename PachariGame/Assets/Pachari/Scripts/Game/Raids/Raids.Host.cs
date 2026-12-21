@@ -44,6 +44,7 @@ namespace Pachari.Game
         private void UpdateHostedCamp(bool own)
         {
             foreach (ulong id in ready.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) ready.Remove(id);
+            foreach (ulong id in roles.Keys.Where(id => !IsHost || !members.ContainsKey(id)).ToList()) roles.Remove(id);
             ForgetAbsentDungeoneers();
             if (battle == null) return;
             // The host closed the camp or went to someone else's: a raid is cut short, nobody is paid and the supplies come back.
@@ -177,6 +178,7 @@ namespace Pachari.Game
             gifts.RemoveAll(g => g.boss == boss.Id);
             battle = new RaidBattle(inUse.fight, boss, ready.Select(r =>
                 (r.Key, NameOf(r.Key), r.Value.kit.BestLevel, r.Value.style, r.Value.kit.MostDamagePerSecond(database, boss))), random);
+            battle.UseRoles(RoleHere);
             ready.Clear();
             RefreshBoard();
             TickFight(0);
@@ -329,7 +331,7 @@ namespace Pachari.Game
             {
                 camp = session.ProfileId, open = IsOpenHere, untilChange = RaidCalendar.UntilChange(LocalNow).TotalSeconds, boss = chosenBoss,
                 ready = ready.Keys.Select(id => id.ToString()).ToList(), gifts = gifts.ToList(), owed = owed.ToList(),
-                stock = StockLines().ToList(), dungeon = DungeonLine(),
+                stock = StockLines().ToList(), dungeon = DungeonLine(), roles = RoleLines(),
                 giant = new RaidGiantLine
                 {
                     id = giantId, health = GiantHealth, maximum = GiantMaximum, supplied = giantSupplied, down = giantDown, parts = giantParts.ToList()
@@ -341,7 +343,7 @@ namespace Pachari.Game
                     recovering = battle.IsRecovering, counting = battle.HitsCount,
                     fighters = battle.Fighters.Select(f => new RaidFighterLine
                     {
-                        player = f.Id.ToString(), name = f.Name, style = f.Style, health = f.Health, maximum = f.MaximumHealth,
+                        player = f.Id.ToString(), name = f.Name, style = f.Style, role = f.Role, health = f.Health, maximum = f.MaximumHealth,
                         damage = f.Damage, pause = f.Pause, gone = f.IsOut
                     }).ToList()
                 }

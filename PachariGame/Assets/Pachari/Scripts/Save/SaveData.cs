@@ -106,6 +106,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<Pachari.Game.RaidFoughtGiant> raidFoughtGiants = new();
         public int raidNoticedWeekend, raidGiantWeekend, raidGiantId;
         public string raidBoss;
+        /// <summary>The role this player takes in raids and dungeons with friends (GroupRoles); empty for none.</summary>
+        public string raidRole;
         public System.Collections.Generic.List<Pachari.Game.RaidStockLine> raidStock = new();
         public System.Collections.Generic.List<Pachari.Game.RaidGiftLine> raidGifts = new();
         public bool raidGiantSupplied, raidGiantDown;
