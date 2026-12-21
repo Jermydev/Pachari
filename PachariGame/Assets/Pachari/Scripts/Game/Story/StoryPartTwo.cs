@@ -84,7 +84,7 @@ namespace Pachari.Game
                 Goods("quest.act7.ash-road", 45, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
                     Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian")),
                 Goods("quest.act7.fever", 47, 0.5, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(100, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_sturgeon")));
+                    Bring(100, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { R(20, "greater_health_potion") },
                     Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),

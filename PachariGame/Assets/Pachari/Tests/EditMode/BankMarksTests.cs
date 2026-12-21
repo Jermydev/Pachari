@@ -144,14 +144,14 @@ namespace Pachari.Tests
             session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.farming.first-harvest", accepted = true, progress = 3 } });
             Assert.IsFalse(session.ShouldSellOnArrival("wheat"));
             long gold = session.Gold;
-            session.Inventory.Add("wheat", 4);
-            Assert.AreEqual(4, session.Inventory.Count("wheat"), "kept for the quest");
+            session.Inventory.Add("wheat", 3);
+            Assert.AreEqual(3, session.Inventory.Count("wheat"), "kept for the quest");
             Assert.AreEqual(gold, session.Gold);
 
             session.Quests.Restore(new[] { new QuestProgressEntry { id = "quest.farming.first-harvest", accepted = true, claimed = true, progress = 18 } });
             Assert.IsTrue(session.ShouldSellOnArrival("wheat"));
             session.Inventory.Add("wheat", 4);
-            Assert.AreEqual(4, session.Inventory.Count("wheat"), "the first four stay, new ones are sold");
+            Assert.AreEqual(3, session.Inventory.Count("wheat"), "the first three stay, new ones are sold");
             Assert.AreEqual(gold + 4 * Value("wheat"), session.Gold);
         }
 

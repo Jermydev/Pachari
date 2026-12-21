@@ -204,7 +204,7 @@ namespace Pachari.Game
                 "She built walls around her light, then a gate, then an army. Now she stands alone in front of it. \"I know the story you were told,\" she says. \"He tells it well. I cannot let you pass.\" Defeat Veyra in the Citadel of the Black Sun."),
             // Act 9
             ["quest.act9.cold-stove"] = ("Somebody Has to Light Them",
-                "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast and fresh cod for everybody, trousers for the road, and sapphires, because they shine a little by themselves."),
+                "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast and fresh snapper for everybody, trousers for the road, and sapphires, because they shine a little by themselves."),
             ["quest.act9.rift-watchers"] = ("The Blanket Is Gone",
                 "Veyra's darkness was a blanket, says Wren. Under it he could not see the last light. Now it is off, and other things can see the valley. Beat 45 Rift Watchers in the Voidreach."),
             ["quest.act9.pell"] = ("Empty Hands",

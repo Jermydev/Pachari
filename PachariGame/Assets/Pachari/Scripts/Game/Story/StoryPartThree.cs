@@ -27,7 +27,7 @@ namespace Pachari.Game
             book.Act(9);
             book.Stop(
                 Goods("quest.act9.cold-stove", 55, 0.5, "cooking", new[] { R(20, "superior_health_potion") },
-                    Bring(25, "moonpetal_roast"), Bring(12, "bear_leather_chaps"), Bring(8, "sapphire_necklace"), Bring(80, "raw_cod")),
+                    Bring(25, "moonpetal_roast"), Bring(12, "bear_leather_chaps"), Bring(8, "sapphire_necklace"), Bring(80, "raw_snapper")),
                 new QuestDefinition { Id = "quest.act9.rift-watchers", TargetEnemyId = "rift_eye", Goal = 45,
                     GoldReward = QuestPay.FightGold(76, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(76, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 76, ItemRewards = new[] { R(18, "superior_health_potion") } });
@@ -41,7 +41,7 @@ namespace Pachari.Game
                 Goods("quest.act3.summit-ropes", 60, 1.8, "woodcutting", new[] { R(20, "superior_health_potion") },
                     Bring(2000, "redwood_logs"), Bring(12, "ash_rod"), Bring(25, "eagle_leather_boots"), Bring(150, "eagle_leather")),
                 Goods("quest.act4.ridge-packs", 60, 0.8, "herbalism", new[] { R(20, "superior_health_potion") },
-                    Bring(1000, "nightshade"), Bring(30, "silverbeet"), Bring(150, "bloodstone"), Bring(80, "raw_kelp_bass")));
+                    Bring(1000, "nightshade"), Bring(30, "silverbeet"), Bring(150, "bloodstone"), Bring(80, "raw_sea_bream")));
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.above-the-clouds", Parts = new[] { Floor(20) },
                     GoldReward = QuestPay.FightGold(82, 1), XpSkillId = QuestDefinition.AnyStyle, XpReward = QuestPay.FightXp(82, 1),
