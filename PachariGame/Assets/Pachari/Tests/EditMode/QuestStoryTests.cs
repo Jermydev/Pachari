@@ -60,11 +60,11 @@ namespace Pachari.Tests
             var told = new List<string>();
             session.Quests.Began += quests => told.AddRange(quests.Select(q => q.Id));
             Assert.IsTrue(session.Quests.TryClaim(First));
-            CollectionAssert.AreEqual(new[] { Second }, told);
+            CollectionAssert.AreEqual(new[] { Second, "quest.act1.first-fight" }, told);
             var next = session.Quests.GetProgress(Second);
             Assert.AreEqual((true, false, 0), (next.accepted, next.claimed, next.progress), "the mining from before does not count");
             StringAssert.Contains("Rewards claimed", session.Quests.LastMessage);
-            StringAssert.Contains("New quest: The First Vein", session.Quests.LastMessage);
+            StringAssert.Contains("New quests: The First Vein and Something in the Grass", session.Quests.LastMessage);
         }
 
         [Test]
@@ -97,11 +97,11 @@ namespace Pachari.Tests
         {
             var session = OldSave(Second, data => data.quests.Add(new QuestProgressEntry { id = Second, accepted = true, progress = 7 }));
             session.TickContent(2);
-            Assert.AreEqual(1, session.Quests.ActiveCount);
+            Assert.AreEqual(2, session.Quests.ActiveCount, "the first fight stands beside it");
             Assert.AreEqual(7, session.Quests.GetProgress(Second).progress);
             var ready = OldSave(Second, data => data.quests.Add(new QuestProgressEntry { id = Second, accepted = true, progress = 25 }));
             ready.TickContent(2);
-            Assert.AreEqual(1, ready.Quests.ActiveCount, "the next one waits for the claim");
+            Assert.AreEqual(2, ready.Quests.ActiveCount, "the next stop waits for the claim");
             Assert.AreEqual(1, ready.Quests.GetReadyToClaim().Count());
         }
 
