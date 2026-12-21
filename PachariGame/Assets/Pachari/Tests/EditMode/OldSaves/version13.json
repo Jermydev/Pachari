@@ -1,0 +1,329 @@
+{
+    "version": 13,
+    "profileName": "Beginner",
+    "profileId": "e892ab8d2a4e466e",
+    "createdUtcTicks": 639298053776143621,
+    "lastSavedUtcTicks": 639333570111869564,
+    "clockMarkUtcTicks": 639333570111869564,
+    "writtenBy": [],
+    "lastPc": "",
+    "gold": 34440,
+    "statistics": {
+        "playtimeSeconds": 554.6700737128267,
+        "skills": [ { "skillId": "combat", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "tiny_health_potion" ], "monstersFought": [] }, { "skillId": "woodcutting", "onlineSeconds": 554.6700737128267, "offlineSeconds": 97479.9264005, "actionsCompleted": 33076, "foundItemIds": [ "pine_logs", "hazel_sticks", "small_hollow_log", "ash_logs" ], "monstersFought": [] }, { "skillId": "farming", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "wheat_seed", "potato_seed" ], "monstersFought": [] }, { "skillId": "alchemy", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "tiny_health_potion" ], "monstersFought": [] }
+        ],
+        "foundItemIds": [ "wheat_seed", "potato_seed", "tiny_health_potion", "pine_logs", "hazel_sticks", "small_hollow_log", "wooden_rod", "willow_rod", "hazel_rod", "ash_logs"
+        ],
+        "monstersFought": []
+    },
+    "skills": [
+        { "id": "woodcutting", "xp": 65130853
+        },
+        { "id": "farming", "xp": 8352156
+        },
+        { "id": "mining", "xp": 157051762
+        },
+        { "id": "fishing", "xp": 1925115
+        },
+        { "id": "woodworking", "xp": 8352156
+        },
+        { "id": "hunting", "xp": 513059
+        },
+        { "id": "smithing", "xp": 327030119
+        },
+        { "id": "cooking", "xp": 327030119
+        }
+    ],
+    "items": [
+        { "id": "wheat_seed", "count": 10
+        },
+        { "id": "potato_seed", "count": 5
+        },
+        { "id": "tiny_health_potion", "count": 25
+        },
+        { "id": "pine_logs", "count": 33860
+        },
+        { "id": "hazel_sticks", "count": 24751
+        },
+        { "id": "small_hollow_log", "count": 311
+        },
+        { "id": "willow_rod", "count": 1
+        },
+        { "id": "wooden_rod", "count": 1
+        },
+        { "id": "ash_logs", "count": 2
+        }
+    ],
+    "combatRecords": [],
+    "pendingCombatLoot": [],
+    "equipment": [
+        { "skillId": "combat", "slot": 7, "itemId": "tiny_health_potion"
+        },
+        { "skillId": "fishing", "slot": 4, "itemId": "hazel_rod"
+        }
+    ],
+    "farmingPlots": [
+        { "index": 0, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 1, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 2, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 3, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 4, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 5, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        }
+    ],
+    "farmingYieldLeftover": [],
+    "quests": [],
+    "town": [
+        { "id": "inn", "level": 1
+        },
+        { "id": "town_hall", "level": 0
+        },
+        { "id": "library", "level": 0
+        },
+        { "id": "blacksmith", "level": 0
+        },
+        { "id": "tavern", "level": 0
+        },
+        { "id": "apothecary", "level": 0
+        },
+        { "id": "bakery", "level": 0
+        },
+        { "id": "market", "level": 0
+        },
+        { "id": "chapel", "level": 0
+        },
+        { "id": "watchtower", "level": 0
+        }
+    ],
+    "townDonations": [],
+    "tradeHeldItems": [],
+    "tradeHeldGold": 0,
+    "tradePendingId": "",
+    "tradePendingHost": "",
+    "tradePendingGet": "",
+    "tradePendingGold": 0,
+    "tradePendingFee": 0,
+    "tradePendingUtcTicks": 0,
+    "tradePendingItems": [],
+    "tradePendingHostName": "",
+    "tradePendingPartner": "",
+    "tradePendingWait": {
+        "days": 0,
+        "day": 0,
+        "open": 0.0
+    },
+    "tradeFinishedIds": [],
+    "tradeNumber": 0,
+    "tradeForgotten": 0,
+    "currentActionId": "woodcutting.ash",
+    "actionElapsed": 0.643443961860612,
+    "foodBuffSkillId": "",
+    "foodBuffXpPercent": 0,
+    "foodBuffActionSpeedPercent": 0,
+    "foodBuffRemainingSeconds": 0.0,
+    "permanentSkillUpgradeIds": [
+        "upgrade.woodcutting.1",
+        "upgrade.woodcutting.2",
+        "upgrade.woodcutting.3",
+        "upgrade.woodcutting.4",
+        "upgrade.farming.1",
+        "upgrade.farming.2",
+        "upgrade.farming.3",
+        "upgrade.farming.4",
+        "upgrade.mining.1",
+        "upgrade.mining.2",
+        "upgrade.mining.3",
+        "upgrade.mining.4",
+        "upgrade.mining.5",
+        "upgrade.fishing.1",
+        "upgrade.fishing.2",
+        "upgrade.fishing.3",
+        "upgrade.woodworking.1",
+        "upgrade.woodworking.2",
+        "upgrade.woodworking.3",
+        "upgrade.woodworking.4",
+        "upgrade.hunting.1",
+        "upgrade.hunting.2",
+        "upgrade.hunting.3",
+        "upgrade.smithing.1",
+        "upgrade.smithing.2",
+        "upgrade.smithing.3",
+        "upgrade.smithing.4",
+        "upgrade.smithing.5",
+        "upgrade.cooking.1",
+        "upgrade.cooking.2",
+        "upgrade.cooking.3",
+        "upgrade.cooking.4",
+        "upgrade.cooking.5"
+    ],
+    "toolUpgradeIds": [],
+    "potionLimitLess": 0,
+    "extraBankSlots": 0,
+    "ownedLooks": [
+        "cobalt",
+        "forge_iron",
+        "hot_paprika"
+    ],
+    "wornOutfit": "",
+    "wornDye": "",
+    "lockedItemIds": [],
+    "autoSellItemIds": [],
+    "guideOn": false,
+    "guideStep": 0,
+    "activeSkillEventId": "",
+    "activeSkillEventRemainingSeconds": 0.0,
+    "activeSkillEventDurationSeconds": 0.0,
+    "activeSkillEventSpeedBonusPercent": 0,
+    "activeSkillEventXpBonusPercent": 0,
+    "activeSkillEventDamageBonusPercent": 0,
+    "campGoalDay": 739969,
+    "campGoalBonusSeconds": 0.0,
+    "campGoals": [
+        { "done": 0, "reached": false, "rewarded": false
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        }
+    ],
+    "campGoalHelpers": [],
+    "fightStyle": "",
+    "fightAreaId": "",
+    "fightDungeonId": "",
+    "fightEnemyId": "",
+    "fightWave": 0,
+    "fightEnemiesLeft": 0,
+    "fightHealth": 0,
+    "fightAwaitingRespawn": false,
+    "raidTrophies": [],
+    "raidFoughtGiants": [],
+    "raidNoticedWeekend": 739968,
+    "raidGiantWeekend": 739968,
+    "raidGiantId": 101943204,
+    "raidBoss": "mirejaw",
+    "raidStock": [],
+    "raidGifts": [],
+    "raidGiantSupplied": false,
+    "raidGiantDown": false,
+    "raidGiantParts": [],
+    "raidOwed": [],
+    "raidHeldGifts": [],
+    "raidAnsweredGifts": [],
+    "towerBest": 0,
+    "towerPaidFloor": 0,
+    "towerWeek": 739963,
+    "towerWeekBest": 0,
+    "raidInUse": {
+        "fight": 0,
+        "stock": [],
+        "gifts": []
+    },
+    "guardedStyles": [],
+    "gameStats": [
+        { "id": "gold.earned", "count": 34100
+        },
+        { "id": "actions.woodcutting", "count": 33076
+        },
+        { "id": "actions", "count": 33076
+        }
+    ],
+    "achievementsEarned": [
+        "level_10",
+        "level_30",
+        "first_gather",
+        "actions_1000",
+        "actions_25000",
+        "gold_10k",
+        "level_60",
+        "total_500"
+    ],
+    "itemSetsDone": [],
+    "pinnedGoals": [],
+    "companionsFound": [],
+    "companionActive": "",
+    "gearUnseen": [],
+    "titlesEarned": [
+        "goal.woodcutting",
+        "goal.farming",
+        "goal.mining",
+        "goal.fishing",
+        "goal.woodworking",
+        "goal.smithing",
+        "goal.cooking"
+    ],
+    "badgesShown": [],
+    "titleShown": "",
+    "gearSets": [],
+    "bountyDay": 739969,
+    "bountyClaimLog": "",
+    "bounties": [
+        { "kind": "Fight", "targetId": "", "rewardItemId": "tiny_health_potion", "goal": 200, "progress": 0, "minLevel": 1, "rewardItemCount": 66, "gold": 49, "claimed": false
+        },
+        { "kind": "Gather", "targetId": "woodcutting", "rewardItemId": "birch_logs", "goal": 500, "progress": 2, "minLevel": 7, "rewardItemCount": 50, "gold": 333, "claimed": false
+        },
+        { "kind": "Craft", "targetId": "cooking", "rewardItemId": "raw_minnow", "goal": 70, "progress": 0, "minLevel": 1, "rewardItemCount": 14, "gold": 56, "claimed": false
+        }
+    ],
+    "randomEventNextIn": 1628.673095703125,
+    "randomEventSecondsLeft": 0.0,
+    "randomEventLast": "",
+    "randomEventId": "",
+    "randomEventAction": "",
+    "randomEventRoll": 0,
+    "maxedSkills": [],
+    "campRequests": [],
+    "campHeldGifts": [],
+    "campTakenGifts": [],
+    "friendCards": [],
+    "workGoals": [],
+    "bankTabs": [],
+    "soldLately": [],
+    "progress": {
+        "skills": [ "woodcutting", "farming", "mining", "fishing", "woodworking", "hunting", "smithing", "cooking"
+        ],
+        "days": [ { "day": 20806, "gold": 0, "seconds": 0, "xp": [ 115701 ] }, { "day": 20807, "gold": 34100, "seconds": 551, "xp": [ 65009239, 8352156, 157051762, 1925115, 8352156, 513059, 327030119, 327030119 ] }
+        ]
+    },
+    "specialPicks": [],
+    "fightGolden": false,
+    "contractMarks": 0,
+    "contractLast": "",
+    "contractGoods": [],
+    "contractJobs": [],
+    "levelGoals": [
+        "woodcutting.25",
+        "woodcutting.50",
+        "farming.25",
+        "farming.50",
+        "mining.25",
+        "mining.50",
+        "fishing.25",
+        "woodworking.25",
+        "hunting.25",
+        "fishing.50",
+        "woodworking.50",
+        "mining.75",
+        "smithing.25",
+        "smithing.50",
+        "smithing.75",
+        "cooking.25",
+        "cooking.50",
+        "cooking.75"
+    ],
+    "masteryChoices": [
+        { "id": "woodcutting.2", "count": 1
+        },
+        { "id": "cooking.4", "count": 1
+        },
+        { "id": "cooking.5", "count": 1
+        }
+    ],
+    "lowCardsHidden": [
+        "mining",
+        "cooking"
+    ] }

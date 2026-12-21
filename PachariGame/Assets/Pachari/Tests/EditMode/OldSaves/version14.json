@@ -1,0 +1,1317 @@
+{
+    "version": 14,
+    "profileName": "Soot",
+    "profileId": "8f062ccd07934f35",
+    "createdUtcTicks": 639270080301279352,
+    "lastSavedUtcTicks": 639334023984054781,
+    "clockMarkUtcTicks": 639334023984054781,
+    "writtenBy": [],
+    "lastPc": "",
+    "gold": 475645,
+    "statistics": {
+        "playtimeSeconds": 1089407.9971915362,
+        "skills": [ { "skillId": "woodcutting", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "pine_logs", "hazel_sticks", "small_hollow_log", "birch_logs", "juniper_sticks", "oak_logs", "holly_sticks", "yew_logs", "hawthorn_sticks" ], "monstersFought": [] }, { "skillId": "mining", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "stone", "dusty_geode", "copper_ore", "uncut_jade", "coal", "iron_ore", "quartz", "uncut_amethyst", "crystal_geode", "silver_ore", "obsidian", "uncut_topaz" ], "monstersFought": [] }, { "skillId": "herbalism", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "mint", "earthworm", "cotton", "nettle", "flax", "sage", "chamomile", "hemp", "thyme", "silk_cocoon", "rosemary", "lavender", "nightcrawler", "frostlace", "wolfsbane", "moonreed", "moonpetal", "stormvine", "nightshade", "foxglove" ], "monstersFought": [] }, { "skillId": "hunting", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "chicken_leather", "rabbit_leather", "duck_leather", "pig_leather", "turkey_leather", "cow_leather", "goat_leather", "deer_leather", "goose_leather", "boar_leather", "fox_leather", "hawk_leather", "owl_leather", "bear_leather", "elk_leather", "eagle_leather" ], "monstersFought": [] }, { "skillId": "smithing", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "stone_arrowheads", "stone_bolt_heads", "copper_bar", "copper_arrowheads", "copper_bolt_heads", "iron_arrowheads", "iron_bolt_heads", "iron_bar", "steel_bar", "steel_arrowheads", "steel_bolt_heads", "silver_bar", "silver_arrowheads", "silver_bolt_heads", "obsidian_bar", "obsidian_arrowheads", "obsidian_bolt_heads", "bloodstone_bar", "bloodstone_arrowheads", "bloodstone_bolt_heads", "stone_boots", "stone_chestplate", "stone_helmet", "stone_leggings", "copper_boots", "copper_chestplate", "copper_helmet", "copper_leggings", "iron_boots", "iron_chestplate", "iron_helmet", "iron_leggings", "steel_boots", "steel_chestplate", "steel_helmet", "steel_leggings", "silver_boots", "silver_chestplate", "silver_helmet", "silver_leggings", "obsidian_boots", "obsidian_chestplate", "obsidian_helmet", "obsidian_leggings", "bloodstone_boots", "bloodstone_chestplate", "bloodstone_helmet", "bloodstone_leggings", "stone_sword", "copper_sword", "iron_sword", "steel_sword", "silver_sword", "obsidian_sword", "bloodstone_sword", "defence_tool_kit", "sapphire_necklace", "sapphire_ring", "iron_frying_pan", "iron_hatchet", "iron_pickaxe", "copper_shield", "steel_shield", "silver_shield", "obsidian_shield", "bloodstone_shield", "hunting_tool_kit", "leatherworking_tool_kit", "alchemy_tool_kit", "woodworking_tool_kit", "herbalism_tool_kit", "fishing_tool_kit", "woodcutting_tool_kit", "mining_tool_kit", "cooking_tool_kit", "smithing_tool_kit", "weaving_tool_kit", "farming_tool_kit", "deep_shaft_helmet", "meadow_keeper_sickle", "timber_walker_hatchet", "bubbling_flask_goggles", "deep_shaft_pick", "silver_thread_thimble", "trail_finder_knife", "anvil_guild_hammer", "tannery_guild_knife" ], "monstersFought": [] }, { "skillId": "woodworking", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "rough_bow", "wood_arrow", "pine_spear", "pine_staff", "wooden_rod", "pine_crossbow", "pine_bolts", "willow_rod", "birch_bow", "birch_crossbow", "birch_arrows", "birch_bolts", "birch_spear", "birch_staff", "hazel_rod", "oak_bow", "oak_crossbow", "oak_arrows", "oak_bolts", "oak_spear", "oak_staff", "oak_rod", "yew_bow", "yew_crossbow", "yew_arrows", "yew_bolts", "yew_spear", "yew_staff", "yew_rod", "maple_rod", "maple_bow", "maple_crossbow", "maple_arrows", "maple_bolts", "maple_spear", "maple_staff", "briar_rod", "ash_bow", "ash_crossbow", "ash_arrows", "ash_bolts", "ash_spear", "ash_staff", "ash_rod", "redwood_bow", "redwood_crossbow", "redwood_arrows", "redwood_bolts", "redwood_spear", "redwood_staff", "redwood_rod", "cedar_rod", "pine_wand", "birch_wand", "oak_wand", "yew_wand", "maple_wand", "ash_wand", "redwood_wand", "meadow_keeper_basket", "harbor_hand_tackle_box", "kitchen_brigade_ladle", "golden_field_hoe", "master_joiner_plane", "bubbling_flask_stirrer", "silver_thread_shuttle" ], "monstersFought": [] }, { "skillId": "cooking", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "cooked_minnow", "cooked_trout", "cooked_bass", "cooked_salmon", "fishermans_chowder", "harvest_medley", "miners_handpie", "forgefire_pie", "fletchers_pasty", "chicken_supper", "rabbit_supper", "duck_supper", "pig_supper", "turkey_supper", "cow_supper", "goat_supper", "deer_supper", "goose_supper", "boar_supper", "fox_supper", "hawk_supper", "worm_bait", "chum_bait", "nightcrawler_bait", "common_fillet", "fine_fillet", "herbed_fillet_parcel" ], "monstersFought": [] }, { "skillId": "alchemy", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "minor_tonic", "tiny_health_potion", "minor_health_potion", "small_health_potion", "medium_health_potion", "moonpetal_elixir", "large_health_potion", "greater_health_potion", "superior_health_potion" ], "monstersFought": [] }, { "skillId": "leatherworking", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "chicken_leather_body", "chicken_leather_boots", "chicken_leather_chaps", "chicken_leather_hood", "pig_leather_body", "pig_leather_boots", "pig_leather_chaps", "pig_leather_hood", "cow_leather_body", "cow_leather_boots", "cow_leather_chaps", "cow_leather_hood", "deer_leather_body", "deer_leather_boots", "deer_leather_chaps", "deer_leather_hood", "fox_leather_body", "fox_leather_boots", "fox_leather_chaps", "fox_leather_hood", "bear_leather_body", "bear_leather_boots", "bear_leather_chaps", "bear_leather_hood", "timber_walker_gloves", "deep_shaft_gloves", "harbor_hand_gloves", "kitchen_brigade_mitts", "golden_field_gloves", "meadow_keeper_shoes", "timber_walker_boots", "trail_finder_gloves", "deep_shaft_boots", "master_joiner_gloves", "anvil_guild_gloves", "bubbling_flask_gloves", "harbor_hand_boots", "kitchen_brigade_shoes", "golden_field_boots", "tannery_guild_gloves", "trail_finder_boots", "master_joiner_shoes", "meadow_keeper_smock", "timber_walker_vest", "anvil_guild_boots", "bubbling_flask_shoes", "deep_shaft_jacket", "tannery_guild_boots", "harbor_hand_coat", "kitchen_brigade_apron", "golden_field_shirt", "silver_thread_slippers", "trail_finder_jacket", "master_joiner_apron", "anvil_guild_apron", "bubbling_flask_coat", "tannery_guild_apron", "silver_thread_blouse" ], "monstersFought": [] }, { "skillId": "weaving", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "cotton_thread", "linen_thread", "hemp_thread", "silk_thread", "frostlace_thread", "moonweave_thread", "stormweave_thread", "spidersilk_thread", "linen_string", "hemp_string", "silk_string", "frostlace_string", "moonweave_string", "stormweave_string", "spidersilk_string", "cotton_cloth", "linen_cloth", "hemp_cloth", "silk_cloth", "frostlace_cloth", "moonweave_cloth", "stormweave_cloth", "spidersilk_cloth", "cotton_cloth_shoes", "cotton_cloth_hood", "cotton_cloth_leggings", "cotton_cloth_robe", "linen_cloth_shoes", "linen_cloth_hood", "linen_cloth_leggings", "linen_cloth_robe", "hemp_cloth_shoes", "hemp_cloth_hood", "hemp_cloth_leggings", "hemp_cloth_robe", "silk_cloth_shoes", "silk_cloth_hood", "silk_cloth_leggings", "silk_cloth_robe", "frostlace_cloth_shoes", "frostlace_cloth_hood", "frostlace_cloth_leggings", "frostlace_cloth_robe", "moonweave_cloth_shoes", "moonweave_cloth_hood", "moonweave_cloth_leggings", "moonweave_cloth_robe", "stormweave_cloth_shoes", "stormweave_cloth_hood", "stormweave_cloth_leggings", "stormweave_cloth_robe", "apprentice_spell_book", "book_of_sparks", "frostbound_tome", "book_of_whispering_winds", "emberscript_tome", "tome_of_the_deep_tide", "book_of_thorns", "meadow_keeper_bonnet", "timber_walker_cap", "harbor_hand_cap", "kitchen_brigade_cap", "golden_field_hat", "meadow_keeper_trousers", "timber_walker_trousers", "trail_finder_hood", "deep_shaft_trousers", "master_joiner_cap", "anvil_guild_bandana", "harbor_hand_trousers", "kitchen_brigade_trousers", "golden_field_overalls", "tannery_guild_cap", "trail_finder_trousers", "master_joiner_trousers", "silver_thread_kerchief", "anvil_guild_trousers", "bubbling_flask_trousers", "tannery_guild_trousers", "silver_thread_skirt" ], "monstersFought": [] }, { "skillId": "melee", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "slime_core", "bandit_token", "crystal_shard" ], "monstersFought": [] }, { "skillId": "ranged", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "slime_core", "bandit_token", "crystal_shard" ], "monstersFought": [] }, { "skillId": "magic", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "slime_core", "bandit_token", "crystal_shard" ], "monstersFought": [] }, { "skillId": "defence", "onlineSeconds": 0.0, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [ "slime_core", "crystal_shard" ], "monstersFought": [] }
+        ],
+        "foundItemIds": [ "wheat_seed", "potato_seed", "tiny_health_potion", "pine_logs", "hazel_sticks", "small_hollow_log", "birch_logs", "juniper_sticks", "oak_logs", "holly_sticks", "yew_logs", "hawthorn_sticks", "stone", "dusty_geode", "copper_ore", "uncut_jade", "coal", "iron_ore", "quartz", "uncut_amethyst", "crystal_geode", "silver_ore", "obsidian", "uncut_topaz", "mint", "earthworm", "cotton", "nettle", "flax", "sage", "chamomile", "hemp", "thyme", "silk_cocoon", "rosemary", "lavender", "nightcrawler", "frostlace", "wolfsbane", "moonreed", "moonpetal", "stormvine", "nightshade", "foxglove", "chicken_leather", "rabbit_leather", "duck_leather", "pig_leather", "turkey_leather", "cow_leather", "goat_leather", "deer_leather", "goose_leather", "boar_leather", "fox_leather", "hawk_leather", "owl_leather", "bear_leather", "elk_leather", "eagle_leather", "stone_arrowheads", "stone_bolt_heads", "copper_bar", "copper_arrowheads", "copper_bolt_heads", "iron_arrowheads", "iron_bolt_heads", "iron_bar", "steel_bar", "steel_arrowheads", "steel_bolt_heads", "silver_bar", "silver_arrowheads", "silver_bolt_heads", "obsidian_bar", "obsidian_arrowheads", "obsidian_bolt_heads", "bloodstone_bar", "bloodstone_arrowheads", "bloodstone_bolt_heads", "stone_boots", "stone_chestplate", "stone_helmet", "stone_leggings", "copper_boots", "copper_chestplate", "copper_helmet", "copper_leggings", "iron_boots", "iron_chestplate", "iron_helmet", "iron_leggings", "steel_boots", "steel_chestplate", "steel_helmet", "steel_leggings", "silver_boots", "silver_chestplate", "silver_helmet", "silver_leggings", "obsidian_boots", "obsidian_chestplate", "obsidian_helmet", "obsidian_leggings", "bloodstone_boots", "bloodstone_chestplate", "bloodstone_helmet", "bloodstone_leggings", "stone_sword", "copper_sword", "iron_sword", "steel_sword", "silver_sword", "obsidian_sword", "bloodstone_sword", "defence_tool_kit", "sapphire_necklace", "sapphire_ring", "iron_frying_pan", "iron_hatchet", "iron_pickaxe", "copper_shield", "steel_shield", "silver_shield", "obsidian_shield", "bloodstone_shield", "hunting_tool_kit", "leatherworking_tool_kit", "alchemy_tool_kit", "woodworking_tool_kit", "herbalism_tool_kit", "fishing_tool_kit", "woodcutting_tool_kit", "mining_tool_kit", "cooking_tool_kit", "smithing_tool_kit", "weaving_tool_kit", "farming_tool_kit", "deep_shaft_helmet", "meadow_keeper_sickle", "timber_walker_hatchet", "bubbling_flask_goggles", "deep_shaft_pick", "silver_thread_thimble", "trail_finder_knife", "anvil_guild_hammer", "tannery_guild_knife", "rough_bow", "wood_arrow", "pine_spear", "pine_staff", "wooden_rod", "pine_crossbow", "pine_bolts", "willow_rod", "birch_bow", "birch_crossbow", "birch_arrows", "birch_bolts", "birch_spear", "birch_staff", "hazel_rod", "oak_bow", "oak_crossbow", "oak_arrows", "oak_bolts", "oak_spear", "oak_staff", "oak_rod", "yew_bow", "yew_crossbow", "yew_arrows", "yew_bolts", "yew_spear", "yew_staff", "yew_rod", "maple_rod", "maple_bow", "maple_crossbow", "maple_arrows", "maple_bolts", "maple_spear", "maple_staff", "briar_rod", "ash_bow", "ash_crossbow", "ash_arrows", "ash_bolts", "ash_spear", "ash_staff", "ash_rod", "redwood_bow", "redwood_crossbow", "redwood_arrows", "redwood_bolts", "redwood_spear", "redwood_staff", "redwood_rod", "cedar_rod", "pine_wand", "birch_wand", "oak_wand", "yew_wand", "maple_wand", "ash_wand", "redwood_wand", "meadow_keeper_basket", "harbor_hand_tackle_box", "kitchen_brigade_ladle", "golden_field_hoe", "master_joiner_plane", "bubbling_flask_stirrer", "silver_thread_shuttle", "cooked_minnow", "cooked_trout", "cooked_bass", "cooked_salmon", "fishermans_chowder", "harvest_medley", "miners_handpie", "forgefire_pie", "fletchers_pasty", "chicken_supper", "rabbit_supper", "duck_supper", "pig_supper", "turkey_supper", "cow_supper", "goat_supper", "deer_supper", "goose_supper", "boar_supper", "fox_supper", "hawk_supper", "worm_bait", "chum_bait", "nightcrawler_bait", "common_fillet", "fine_fillet", "herbed_fillet_parcel", "minor_tonic", "minor_health_potion", "small_health_potion", "medium_health_potion", "moonpetal_elixir", "large_health_potion", "greater_health_potion", "superior_health_potion", "chicken_leather_body", "chicken_leather_boots", "chicken_leather_chaps", "chicken_leather_hood", "pig_leather_body", "pig_leather_boots", "pig_leather_chaps", "pig_leather_hood", "cow_leather_body", "cow_leather_boots", "cow_leather_chaps", "cow_leather_hood", "deer_leather_body", "deer_leather_boots", "deer_leather_chaps", "deer_leather_hood", "fox_leather_body", "fox_leather_boots", "fox_leather_chaps", "fox_leather_hood", "bear_leather_body", "bear_leather_boots", "bear_leather_chaps", "bear_leather_hood", "timber_walker_gloves", "deep_shaft_gloves", "harbor_hand_gloves", "kitchen_brigade_mitts", "golden_field_gloves", "meadow_keeper_shoes", "timber_walker_boots", "trail_finder_gloves", "deep_shaft_boots", "master_joiner_gloves", "anvil_guild_gloves", "bubbling_flask_gloves", "harbor_hand_boots", "kitchen_brigade_shoes", "golden_field_boots", "tannery_guild_gloves", "trail_finder_boots", "master_joiner_shoes", "meadow_keeper_smock", "timber_walker_vest", "anvil_guild_boots", "bubbling_flask_shoes", "deep_shaft_jacket", "tannery_guild_boots", "harbor_hand_coat", "kitchen_brigade_apron", "golden_field_shirt", "silver_thread_slippers", "trail_finder_jacket", "master_joiner_apron", "anvil_guild_apron", "bubbling_flask_coat", "tannery_guild_apron", "silver_thread_blouse", "cotton_thread", "linen_thread", "hemp_thread", "silk_thread", "frostlace_thread", "moonweave_thread", "stormweave_thread", "spidersilk_thread", "linen_string", "hemp_string", "silk_string", "frostlace_string", "moonweave_string", "stormweave_string", "spidersilk_string", "cotton_cloth", "linen_cloth", "hemp_cloth", "silk_cloth", "frostlace_cloth", "moonweave_cloth", "stormweave_cloth", "spidersilk_cloth", "cotton_cloth_shoes", "cotton_cloth_hood", "cotton_cloth_leggings", "cotton_cloth_robe", "linen_cloth_shoes", "linen_cloth_hood", "linen_cloth_leggings", "linen_cloth_robe", "hemp_cloth_shoes", "hemp_cloth_hood", "hemp_cloth_leggings", "hemp_cloth_robe", "silk_cloth_shoes", "silk_cloth_hood", "silk_cloth_leggings", "silk_cloth_robe", "frostlace_cloth_shoes", "frostlace_cloth_hood", "frostlace_cloth_leggings", "frostlace_cloth_robe", "moonweave_cloth_shoes", "moonweave_cloth_hood", "moonweave_cloth_leggings", "moonweave_cloth_robe", "stormweave_cloth_shoes", "stormweave_cloth_hood", "stormweave_cloth_leggings", "stormweave_cloth_robe", "apprentice_spell_book", "book_of_sparks", "frostbound_tome", "book_of_whispering_winds", "emberscript_tome", "tome_of_the_deep_tide", "book_of_thorns", "meadow_keeper_bonnet", "timber_walker_cap", "harbor_hand_cap", "kitchen_brigade_cap", "golden_field_hat", "meadow_keeper_trousers", "timber_walker_trousers", "trail_finder_hood", "deep_shaft_trousers", "master_joiner_cap", "anvil_guild_bandana", "harbor_hand_trousers", "kitchen_brigade_trousers", "golden_field_overalls", "tannery_guild_cap", "trail_finder_trousers", "master_joiner_trousers", "silver_thread_kerchief", "anvil_guild_trousers", "bubbling_flask_trousers", "tannery_guild_trousers", "silver_thread_skirt", "slime_core", "bandit_token", "crystal_shard"
+        ],
+        "monstersFought": []
+    },
+    "skills": [
+        { "id": "woodcutting", "xp": 203556
+        },
+        { "id": "mining", "xp": 2773622
+        },
+        { "id": "fishing", "xp": 1388078
+        },
+        { "id": "herbalism", "xp": 13927265
+        },
+        { "id": "farming", "xp": 4839932
+        },
+        { "id": "hunting", "xp": 8043470
+        },
+        { "id": "smithing", "xp": 10346379
+        },
+        { "id": "woodworking", "xp": 29924325
+        },
+        { "id": "cooking", "xp": 732232
+        },
+        { "id": "alchemy", "xp": 14446035
+        },
+        { "id": "leatherworking", "xp": 7457440
+        },
+        { "id": "weaving", "xp": 29776108
+        },
+        { "id": "melee", "xp": 52707968
+        },
+        { "id": "ranged", "xp": 4867958
+        },
+        { "id": "magic", "xp": 5791910
+        },
+        { "id": "defence", "xp": 69572119
+        }
+    ],
+    "items": [
+        { "id": "ash_arrows", "count": 2431
+        },
+        { "id": "glimmer_bait", "count": 618
+        },
+        { "id": "superior_health_potion", "count": 362
+        },
+        { "id": "hazel_sticks", "count": 32
+        },
+        { "id": "small_hollow_log", "count": 27
+        },
+        { "id": "birch_logs", "count": 910
+        },
+        { "id": "juniper_sticks", "count": 25
+        },
+        { "id": "oak_logs", "count": 623
+        },
+        { "id": "holly_sticks", "count": 3
+        },
+        { "id": "yew_logs", "count": 1849
+        },
+        { "id": "hawthorn_sticks", "count": 7
+        },
+        { "id": "stone", "count": 166
+        },
+        { "id": "dusty_geode", "count": 19
+        },
+        { "id": "coal", "count": 173
+        },
+        { "id": "iron_ore", "count": 253
+        },
+        { "id": "quartz", "count": 387
+        },
+        { "id": "uncut_amethyst", "count": 724
+        },
+        { "id": "crystal_geode", "count": 34
+        },
+        { "id": "silver_ore", "count": 1890
+        },
+        { "id": "obsidian", "count": 1717
+        },
+        { "id": "uncut_topaz", "count": 1836
+        },
+        { "id": "earthworm", "count": 26
+        },
+        { "id": "flax", "count": 246
+        },
+        { "id": "sage", "count": 116
+        },
+        { "id": "rosemary", "count": 145
+        },
+        { "id": "lavender", "count": 2081
+        },
+        { "id": "nightcrawler", "count": 25
+        },
+        { "id": "frostlace", "count": 1943
+        },
+        { "id": "wolfsbane", "count": 447
+        },
+        { "id": "moonreed", "count": 1472
+        },
+        { "id": "moonpetal", "count": 1598
+        },
+        { "id": "stormvine", "count": 1683
+        },
+        { "id": "nightshade", "count": 1497
+        },
+        { "id": "foxglove", "count": 1511
+        },
+        { "id": "wheat_seed", "count": 59
+        },
+        { "id": "wheat", "count": 319
+        },
+        { "id": "potato_seed", "count": 55
+        },
+        { "id": "potato", "count": 202
+        },
+        { "id": "carrot_seed", "count": 55
+        },
+        { "id": "carrot", "count": 81
+        },
+        { "id": "cabbage_seed", "count": 23
+        },
+        { "id": "cabbage", "count": 415
+        },
+        { "id": "corn_seed", "count": 50
+        },
+        { "id": "corn", "count": 133
+        },
+        { "id": "pumpkin_seed", "count": 7
+        },
+        { "id": "pumpkin", "count": 456
+        },
+        { "id": "chicken_leather", "count": 156
+        },
+        { "id": "rabbit_leather", "count": 220
+        },
+        { "id": "cow_leather", "count": 143
+        },
+        { "id": "goat_leather", "count": 25
+        },
+        { "id": "goose_leather", "count": 947
+        },
+        { "id": "boar_leather", "count": 1522
+        },
+        { "id": "fox_leather", "count": 1516
+        },
+        { "id": "hawk_leather", "count": 1018
+        },
+        { "id": "owl_leather", "count": 413
+        },
+        { "id": "bear_leather", "count": 801
+        },
+        { "id": "elk_leather", "count": 264
+        },
+        { "id": "eagle_leather", "count": 2062
+        },
+        { "id": "stone_bolt_heads", "count": 144
+        },
+        { "id": "copper_bar", "count": 69
+        },
+        { "id": "copper_arrowheads", "count": 217
+        },
+        { "id": "iron_arrowheads", "count": 102
+        },
+        { "id": "iron_bolt_heads", "count": 22
+        },
+        { "id": "steel_bar", "count": 88
+        },
+        { "id": "steel_arrowheads", "count": 30
+        },
+        { "id": "silver_bar", "count": 636
+        },
+        { "id": "silver_arrowheads", "count": 560
+        },
+        { "id": "silver_bolt_heads", "count": 2017
+        },
+        { "id": "obsidian_bar", "count": 832
+        },
+        { "id": "obsidian_arrowheads", "count": 348
+        },
+        { "id": "obsidian_bolt_heads", "count": 1440
+        },
+        { "id": "bloodstone_bar", "count": 946
+        },
+        { "id": "bloodstone_arrowheads", "count": 1131
+        },
+        { "id": "bloodstone_bolt_heads", "count": 1910
+        },
+        { "id": "silver_helmet", "count": 1
+        },
+        { "id": "obsidian_boots", "count": 1
+        },
+        { "id": "silver_sword", "count": 1
+        },
+        { "id": "steel_shield", "count": 1
+        },
+        { "id": "maple_bow", "count": 2
+        },
+        { "id": "maple_crossbow", "count": 2
+        },
+        { "id": "cooked_minnow", "count": 55
+        },
+        { "id": "cooked_bass", "count": 942
+        },
+        { "id": "cooked_salmon", "count": 1246
+        },
+        { "id": "harvest_medley", "count": 1812
+        },
+        { "id": "miners_handpie", "count": 423
+        },
+        { "id": "forgefire_pie", "count": 2118
+        },
+        { "id": "fletchers_pasty", "count": 1202
+        },
+        { "id": "turkey_supper", "count": 2059
+        },
+        { "id": "cow_supper", "count": 1205
+        },
+        { "id": "goat_supper", "count": 631
+        },
+        { "id": "deer_supper", "count": 893
+        },
+        { "id": "goose_supper", "count": 581
+        },
+        { "id": "boar_supper", "count": 350
+        },
+        { "id": "fox_supper", "count": 403
+        },
+        { "id": "hawk_supper", "count": 327
+        },
+        { "id": "common_fillet", "count": 187
+        },
+        { "id": "fine_fillet", "count": 2156
+        },
+        { "id": "herbed_fillet_parcel", "count": 644
+        },
+        { "id": "tiny_health_potion", "count": 182
+        },
+        { "id": "minor_health_potion", "count": 69
+        },
+        { "id": "large_health_potion", "count": 1258
+        },
+        { "id": "greater_health_potion", "count": 825
+        },
+        { "id": "medium_health_potion", "count": 130
+        },
+        { "id": "cow_leather_body", "count": 1
+        },
+        { "id": "linen_thread", "count": 71
+        },
+        { "id": "hemp_thread", "count": 265
+        },
+        { "id": "silk_thread", "count": 154
+        },
+        { "id": "frostlace_thread", "count": 126
+        },
+        { "id": "moonweave_thread", "count": 459
+        },
+        { "id": "stormweave_thread", "count": 486
+        },
+        { "id": "spidersilk_thread", "count": 1593
+        },
+        { "id": "linen_string", "count": 98
+        },
+        { "id": "moonweave_string", "count": 1328
+        },
+        { "id": "stormweave_string", "count": 2058
+        },
+        { "id": "spidersilk_string", "count": 1103
+        },
+        { "id": "frostlace_cloth", "count": 243
+        },
+        { "id": "moonweave_cloth", "count": 673
+        },
+        { "id": "stormweave_cloth", "count": 1614
+        },
+        { "id": "spidersilk_cloth", "count": 1031
+        },
+        { "id": "frostlace_cloth_shoes", "count": 1
+        },
+        { "id": "frostlace_cloth_leggings", "count": 1
+        },
+        { "id": "moonweave_cloth_hood", "count": 1
+        },
+        { "id": "bandit_token", "count": 84
+        },
+        { "id": "crystal_shard", "count": 71
+        },
+        { "id": "slime_core", "count": 82
+        }
+    ],
+    "combatRecords": [
+        { "id": "goblin_scout", "count": 27
+        },
+        { "id": "duskcap", "count": 420
+        },
+        { "id": "mind_goblin", "count": 31
+        },
+        { "id": "thorn_boar", "count": 232
+        },
+        { "id": "moss_beetle", "count": 327
+        },
+        { "id": "bristlecomb", "count": 348
+        },
+        { "id": "gloam_ox", "count": 158
+        },
+        { "id": "veil_crow", "count": 84
+        },
+        { "id": "pale_goose", "count": 105
+        },
+        { "id": "night_ram", "count": 74
+        },
+        { "id": "bandit_scout", "count": 8
+        },
+        { "id": "trail_archer", "count": 371
+        },
+        { "id": "iron_hound", "count": 100
+        },
+        { "id": "hobgoblin_brute", "count": 36
+        },
+        { "id": "scarlet_duelist", "count": 412
+        },
+        { "id": "marsh_wolf", "count": 391
+        },
+        { "id": "ember_wisp", "count": 304
+        },
+        { "id": "bloodwing", "count": 89
+        },
+        { "id": "boglurker", "count": 66
+        },
+        { "id": "mire_toad", "count": 279
+        },
+        { "id": "echo_bat", "count": 423
+        },
+        { "id": "cave_troll", "count": 22
+        },
+        { "id": "garnet_sting", "count": 266
+        },
+        { "id": "crystal_golem", "count": 372
+        },
+        { "id": "blind_maw", "count": 98
+        },
+        { "id": "cinder_ram", "count": 129
+        },
+        { "id": "ash_drake", "count": 17
+        },
+        { "id": "kilnback", "count": 322
+        },
+        { "id": "ash_elemental", "count": 22
+        },
+        { "id": "ash_harpy", "count": 278
+        },
+        { "id": "bell_crab", "count": 367
+        },
+        { "id": "reef_marauder", "count": 18
+        },
+        { "id": "veil_jelly", "count": 113
+        },
+        { "id": "tide_serpent", "count": 24
+        },
+        { "id": "tide_guard", "count": 175
+        },
+        { "id": "dusk_bloom", "count": 329
+        },
+        { "id": "thorn_treant", "count": 13
+        },
+        { "id": "briar_ranger", "count": 229
+        },
+        { "id": "moon_stag", "count": 13
+        },
+        { "id": "frost_owl", "count": 73
+        },
+        { "id": "obsidian_golem", "count": 100
+        },
+        { "id": "basalt_gargoyle", "count": 368
+        },
+        { "id": "blackguard", "count": 5
+        },
+        { "id": "dusk_wraith", "count": 27
+        },
+        { "id": "hobgoblin_camp", "count": 12
+        },
+        { "id": "hobgoblin_chief", "count": 42
+        },
+        { "id": "sunken_mine", "count": 4
+        },
+        { "id": "geode_warden", "count": 9
+        },
+        { "id": "ashen_sanctum", "count": 13
+        },
+        { "id": "kiln_king", "count": 20
+        },
+        { "id": "tidal_court", "count": 5
+        },
+        { "id": "drowned_crown", "count": 40
+        },
+        { "id": "clockwork_cellar", "count": 10
+        },
+        { "id": "windup_mouse", "count": 12
+        },
+        { "id": "tin_soldier", "count": 27
+        },
+        { "id": "cuckoo_sentry", "count": 15
+        },
+        { "id": "music_box_dancer", "count": 19
+        },
+        { "id": "clock_king", "count": 30
+        },
+        { "id": "spiritwood_hollow", "count": 8
+        },
+        { "id": "antler_saint", "count": 39
+        },
+        { "id": "frostbound_crypt", "count": 5
+        },
+        { "id": "snow_shade", "count": 44
+        },
+        { "id": "frozen_squire", "count": 44
+        },
+        { "id": "icebone_archer", "count": 22
+        },
+        { "id": "glacier_golem", "count": 10
+        },
+        { "id": "winter_king", "count": 22
+        },
+        { "id": "void_citadel", "count": 9
+        },
+        { "id": "void_stalker", "count": 27
+        },
+        { "id": "eclipse_queen", "count": 8
+        },
+        { "id": "brass_bull", "count": 12
+        },
+        { "id": "summit_map", "count": 1
+        },
+        { "id": "hollow_throne_open", "count": 1
+        }
+    ],
+    "pendingCombatLoot": [],
+    "equipment": [
+        { "skillId": "melee", "slot": 4, "itemId": "cobalt_sword"
+        },
+        { "skillId": "melee", "slot": 0, "itemId": "cobalt_helmet"
+        },
+        { "skillId": "melee", "slot": 1, "itemId": "cobalt_chestplate"
+        },
+        { "skillId": "melee", "slot": 2, "itemId": "cobalt_leggings"
+        },
+        { "skillId": "melee", "slot": 3, "itemId": "cobalt_boots"
+        },
+        { "skillId": "ranged", "slot": 4, "itemId": "ash_bow"
+        },
+        { "skillId": "ranged", "slot": 0, "itemId": "bear_leather_hood"
+        },
+        { "skillId": "ranged", "slot": 1, "itemId": "bear_leather_body"
+        },
+        { "skillId": "ranged", "slot": 2, "itemId": "bear_leather_chaps"
+        },
+        { "skillId": "ranged", "slot": 3, "itemId": "bear_leather_boots"
+        },
+        { "skillId": "magic", "slot": 4, "itemId": "ash_staff"
+        },
+        { "skillId": "magic", "slot": 0, "itemId": "moonweave_cloth_hood"
+        },
+        { "skillId": "magic", "slot": 1, "itemId": "moonweave_cloth_robe"
+        },
+        { "skillId": "magic", "slot": 2, "itemId": "moonweave_cloth_leggings"
+        },
+        { "skillId": "magic", "slot": 3, "itemId": "moonweave_cloth_shoes"
+        },
+        { "skillId": "ranged", "slot": 11, "itemId": "ash_arrows"
+        },
+        { "skillId": "defence", "slot": 4, "itemId": "cobalt_shield"
+        },
+        { "skillId": "combat", "slot": 6, "itemId": "emerald_necklace"
+        },
+        { "skillId": "woodcutting", "slot": 0, "itemId": "timber_walker_cap"
+        },
+        { "skillId": "woodcutting", "slot": 1, "itemId": "timber_walker_vest"
+        },
+        { "skillId": "woodcutting", "slot": 2, "itemId": "timber_walker_trousers"
+        },
+        { "skillId": "woodcutting", "slot": 3, "itemId": "timber_walker_boots"
+        },
+        { "skillId": "woodcutting", "slot": 4, "itemId": "woodcutting_tool_kit"
+        },
+        { "skillId": "woodcutting", "slot": 5, "itemId": "timber_walker_gloves"
+        },
+        { "skillId": "mining", "slot": 0, "itemId": "deep_shaft_helmet"
+        },
+        { "skillId": "mining", "slot": 1, "itemId": "deep_shaft_jacket"
+        },
+        { "skillId": "mining", "slot": 2, "itemId": "deep_shaft_trousers"
+        },
+        { "skillId": "mining", "slot": 3, "itemId": "deep_shaft_boots"
+        },
+        { "skillId": "mining", "slot": 4, "itemId": "mining_tool_kit"
+        },
+        { "skillId": "mining", "slot": 5, "itemId": "deep_shaft_gloves"
+        },
+        { "skillId": "fishing", "slot": 0, "itemId": "harbor_hand_cap"
+        },
+        { "skillId": "fishing", "slot": 1, "itemId": "harbor_hand_coat"
+        },
+        { "skillId": "fishing", "slot": 2, "itemId": "harbor_hand_trousers"
+        },
+        { "skillId": "fishing", "slot": 3, "itemId": "harbor_hand_boots"
+        },
+        { "skillId": "fishing", "slot": 4, "itemId": "briar_rod"
+        },
+        { "skillId": "fishing", "slot": 5, "itemId": "harbor_hand_gloves"
+        },
+        { "skillId": "fishing", "slot": 10, "itemId": "glimmer_bait"
+        },
+        { "skillId": "fishing", "slot": 12, "itemId": "harbor_hand_tackle_box"
+        },
+        { "skillId": "herbalism", "slot": 0, "itemId": "meadow_keeper_bonnet"
+        },
+        { "skillId": "herbalism", "slot": 1, "itemId": "meadow_keeper_smock"
+        },
+        { "skillId": "herbalism", "slot": 2, "itemId": "meadow_keeper_trousers"
+        },
+        { "skillId": "herbalism", "slot": 3, "itemId": "meadow_keeper_shoes"
+        },
+        { "skillId": "herbalism", "slot": 4, "itemId": "herbalism_tool_kit"
+        },
+        { "skillId": "herbalism", "slot": 5, "itemId": "meadow_keeper_basket"
+        },
+        { "skillId": "herbalism", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "herbalism", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "farming", "slot": 0, "itemId": "golden_field_hat"
+        },
+        { "skillId": "farming", "slot": 1, "itemId": "golden_field_shirt"
+        },
+        { "skillId": "farming", "slot": 2, "itemId": "golden_field_overalls"
+        },
+        { "skillId": "farming", "slot": 3, "itemId": "golden_field_boots"
+        },
+        { "skillId": "farming", "slot": 4, "itemId": "farming_tool_kit"
+        },
+        { "skillId": "farming", "slot": 5, "itemId": "golden_field_gloves"
+        },
+        { "skillId": "farming", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "farming", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "hunting", "slot": 0, "itemId": "trail_finder_hood"
+        },
+        { "skillId": "hunting", "slot": 1, "itemId": "trail_finder_jacket"
+        },
+        { "skillId": "hunting", "slot": 2, "itemId": "trail_finder_trousers"
+        },
+        { "skillId": "hunting", "slot": 3, "itemId": "trail_finder_boots"
+        },
+        { "skillId": "hunting", "slot": 4, "itemId": "hunting_tool_kit"
+        },
+        { "skillId": "hunting", "slot": 5, "itemId": "trail_finder_gloves"
+        },
+        { "skillId": "hunting", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "hunting", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "smithing", "slot": 0, "itemId": "anvil_guild_bandana"
+        },
+        { "skillId": "smithing", "slot": 1, "itemId": "anvil_guild_apron"
+        },
+        { "skillId": "smithing", "slot": 2, "itemId": "anvil_guild_trousers"
+        },
+        { "skillId": "smithing", "slot": 3, "itemId": "anvil_guild_boots"
+        },
+        { "skillId": "smithing", "slot": 4, "itemId": "smithing_tool_kit"
+        },
+        { "skillId": "smithing", "slot": 5, "itemId": "anvil_guild_gloves"
+        },
+        { "skillId": "smithing", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "smithing", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "woodworking", "slot": 0, "itemId": "master_joiner_cap"
+        },
+        { "skillId": "woodworking", "slot": 1, "itemId": "master_joiner_apron"
+        },
+        { "skillId": "woodworking", "slot": 2, "itemId": "master_joiner_trousers"
+        },
+        { "skillId": "woodworking", "slot": 3, "itemId": "master_joiner_shoes"
+        },
+        { "skillId": "woodworking", "slot": 4, "itemId": "woodworking_tool_kit"
+        },
+        { "skillId": "woodworking", "slot": 5, "itemId": "master_joiner_gloves"
+        },
+        { "skillId": "woodworking", "slot": 8, "itemId": "emerald_ring"
+        },
+        { "skillId": "woodworking", "slot": 9, "itemId": "emerald_ring"
+        },
+        { "skillId": "cooking", "slot": 0, "itemId": "kitchen_brigade_cap"
+        },
+        { "skillId": "cooking", "slot": 1, "itemId": "kitchen_brigade_apron"
+        },
+        { "skillId": "cooking", "slot": 2, "itemId": "kitchen_brigade_trousers"
+        },
+        { "skillId": "cooking", "slot": 3, "itemId": "kitchen_brigade_shoes"
+        },
+        { "skillId": "cooking", "slot": 4, "itemId": "cooking_tool_kit"
+        },
+        { "skillId": "cooking", "slot": 5, "itemId": "kitchen_brigade_mitts"
+        },
+        { "skillId": "alchemy", "slot": 0, "itemId": "bubbling_flask_goggles"
+        },
+        { "skillId": "alchemy", "slot": 1, "itemId": "bubbling_flask_coat"
+        },
+        { "skillId": "alchemy", "slot": 2, "itemId": "bubbling_flask_trousers"
+        },
+        { "skillId": "alchemy", "slot": 3, "itemId": "bubbling_flask_shoes"
+        },
+        { "skillId": "alchemy", "slot": 4, "itemId": "alchemy_tool_kit"
+        },
+        { "skillId": "alchemy", "slot": 5, "itemId": "bubbling_flask_gloves"
+        },
+        { "skillId": "alchemy", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "alchemy", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "leatherworking", "slot": 0, "itemId": "tannery_guild_cap"
+        },
+        { "skillId": "leatherworking", "slot": 1, "itemId": "tannery_guild_apron"
+        },
+        { "skillId": "leatherworking", "slot": 2, "itemId": "tannery_guild_trousers"
+        },
+        { "skillId": "leatherworking", "slot": 3, "itemId": "tannery_guild_boots"
+        },
+        { "skillId": "leatherworking", "slot": 4, "itemId": "leatherworking_tool_kit"
+        },
+        { "skillId": "leatherworking", "slot": 5, "itemId": "tannery_guild_gloves"
+        },
+        { "skillId": "leatherworking", "slot": 8, "itemId": "sapphire_ring"
+        },
+        { "skillId": "leatherworking", "slot": 9, "itemId": "sapphire_ring"
+        },
+        { "skillId": "weaving", "slot": 0, "itemId": "silver_thread_kerchief"
+        },
+        { "skillId": "weaving", "slot": 1, "itemId": "silver_thread_blouse"
+        },
+        { "skillId": "weaving", "slot": 2, "itemId": "silver_thread_skirt"
+        },
+        { "skillId": "weaving", "slot": 3, "itemId": "silver_thread_slippers"
+        },
+        { "skillId": "weaving", "slot": 4, "itemId": "weaving_tool_kit"
+        },
+        { "skillId": "weaving", "slot": 5, "itemId": "silver_thread_thimble"
+        },
+        { "skillId": "weaving", "slot": 8, "itemId": "emerald_ring"
+        },
+        { "skillId": "weaving", "slot": 9, "itemId": "emerald_ring"
+        },
+        { "skillId": "combat", "slot": 7, "itemId": "superior_health_potion"
+        }
+    ],
+    "farmingPlots": [
+        { "index": 0, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 1, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 2, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 3, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 4, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 5, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        }
+    ],
+    "farmingYieldLeftover": [],
+    "quests": [
+        { "id": "quest.woodcutting.first-chips", "progress": 20, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.mining.first-vein", "progress": 25, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.fishing.cast-and-catch", "progress": 25, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.herbalism.first-bundle", "progress": 20, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.farming.first-harvest", "progress": 18, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.cooking.first-supper", "progress": 18, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.smithing.first-shift", "progress": 8, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.combat.goblins-at-the-gate", "progress": 20, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act1.last-stand", "progress": 45, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.deep-veins", "progress": 40, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.fertile-ground", "progress": 30, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.forge-armor", "progress": 1, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.potions-for-the-watch", "progress": 12, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.clear-the-highway", "progress": 35, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act2.stormglass-finale", "progress": 80, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act3.kiln_king", "progress": 1, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act3.drowned_crown", "progress": 1, "accepted": true, "claimed": true, "rewardStyle": ""
+        },
+        { "id": "quest.act3.antler_saint", "progress": 0, "accepted": true, "claimed": false, "rewardStyle": ""
+        }
+    ],
+    "town": [
+        { "id": "inn", "level": 2
+        },
+        { "id": "town_hall", "level": 3
+        },
+        { "id": "library", "level": 4
+        },
+        { "id": "blacksmith", "level": 2
+        },
+        { "id": "tavern", "level": 3
+        },
+        { "id": "apothecary", "level": 4
+        },
+        { "id": "bakery", "level": 2
+        },
+        { "id": "market", "level": 3
+        },
+        { "id": "chapel", "level": 4
+        },
+        { "id": "watchtower", "level": 2
+        }
+    ],
+    "townDonations": [],
+    "tradeHeldItems": [],
+    "tradeHeldGold": 0,
+    "tradePendingId": "",
+    "tradePendingHost": "",
+    "tradePendingGet": "",
+    "tradePendingGold": 0,
+    "tradePendingFee": 0,
+    "tradePendingUtcTicks": 0,
+    "tradePendingItems": [],
+    "tradePendingHostName": "",
+    "tradePendingPartner": "",
+    "tradePendingWait": {
+        "days": 0,
+        "day": 0,
+        "open": 0.0
+    },
+    "tradesAside": [],
+    "tradeFinishedIds": [],
+    "tradeNumber": 0,
+    "tradeForgotten": 0,
+    "currentActionId": "",
+    "actionElapsed": 0.0,
+    "foodBuffSkillId": "",
+    "foodBuffXpPercent": 0,
+    "foodBuffActionSpeedPercent": 0,
+    "foodBuffRemainingSeconds": 0.0,
+    "permanentSkillUpgradeIds": [
+        "upgrade.woodcutting.1",
+        "upgrade.woodcutting.2",
+        "upgrade.mining.1",
+        "upgrade.mining.2",
+        "upgrade.mining.3",
+        "upgrade.fishing.1",
+        "upgrade.fishing.2",
+        "upgrade.fishing.3",
+        "upgrade.herbalism.1",
+        "upgrade.herbalism.2",
+        "upgrade.herbalism.3",
+        "upgrade.herbalism.4",
+        "upgrade.farming.1",
+        "upgrade.farming.2",
+        "upgrade.farming.3",
+        "upgrade.farming.4",
+        "upgrade.hunting.1",
+        "upgrade.hunting.2",
+        "upgrade.hunting.3",
+        "upgrade.hunting.4",
+        "upgrade.smithing.1",
+        "upgrade.smithing.2",
+        "upgrade.smithing.3",
+        "upgrade.smithing.4",
+        "upgrade.woodworking.1",
+        "upgrade.woodworking.2",
+        "upgrade.woodworking.3",
+        "upgrade.woodworking.4",
+        "upgrade.cooking.1",
+        "upgrade.cooking.2",
+        "upgrade.cooking.3",
+        "upgrade.alchemy.1",
+        "upgrade.alchemy.2",
+        "upgrade.alchemy.3",
+        "upgrade.alchemy.4",
+        "upgrade.leatherworking.1",
+        "upgrade.leatherworking.2",
+        "upgrade.leatherworking.3",
+        "upgrade.leatherworking.4",
+        "upgrade.weaving.1",
+        "upgrade.weaving.2",
+        "upgrade.weaving.3",
+        "upgrade.weaving.4"
+    ],
+    "toolUpgradeIds": [
+        "up.woodcutting.speed.1",
+        "up.woodcutting.double.1",
+        "up.woodcutting.third.1",
+        "up.woodcutting.speed.2",
+        "up.woodcutting.bank.1",
+        "tools.woodcutting.1",
+        "up.mining.speed.1",
+        "up.mining.double.1",
+        "up.mining.third.1",
+        "up.mining.speed.2",
+        "up.mining.bank.1",
+        "tools.mining.1",
+        "up.mining.double.2",
+        "up.mining.bank.2",
+        "up.fishing.speed.1",
+        "up.fishing.double.1",
+        "up.fishing.third.1",
+        "up.fishing.speed.2",
+        "up.fishing.bank.1",
+        "tools.fishing.1",
+        "up.fishing.double.2",
+        "up.fishing.bank.2",
+        "up.herbalism.speed.1",
+        "up.herbalism.double.1",
+        "up.herbalism.third.1",
+        "up.herbalism.speed.2",
+        "up.herbalism.bank.1",
+        "tools.herbalism.1",
+        "up.herbalism.double.2",
+        "up.herbalism.bank.2",
+        "tools.herbalism.2",
+        "up.farming.speed.1",
+        "up.farming.double.1",
+        "up.farming.third.1",
+        "up.farming.speed.2",
+        "tools.farming.1",
+        "up.farming.double.2",
+        "tools.farming.2",
+        "up.hunting.speed.1",
+        "up.hunting.double.1",
+        "up.hunting.third.1",
+        "up.hunting.speed.2",
+        "up.hunting.bank.1",
+        "tools.hunting.1",
+        "up.hunting.double.2",
+        "up.hunting.bank.2",
+        "tools.hunting.2",
+        "up.smithing.speed.1",
+        "up.smithing.double.1",
+        "up.smithing.third.1",
+        "up.smithing.speed.2",
+        "up.smithing.bank.1",
+        "tools.smithing.1",
+        "up.smithing.double.2",
+        "up.smithing.bank.2",
+        "tools.smithing.2",
+        "up.woodworking.speed.1",
+        "up.woodworking.double.1",
+        "up.woodworking.third.1",
+        "up.woodworking.speed.2",
+        "up.woodworking.bank.1",
+        "tools.woodworking.1",
+        "up.woodworking.double.2",
+        "up.woodworking.bank.2",
+        "tools.woodworking.2",
+        "up.woodworking.third.2",
+        "up.woodworking.bank.3",
+        "up.cooking.speed.1",
+        "up.cooking.double.1",
+        "up.cooking.third.1",
+        "up.cooking.speed.2",
+        "up.cooking.bank.1",
+        "tools.cooking.1",
+        "up.alchemy.speed.1",
+        "up.alchemy.double.1",
+        "up.alchemy.third.1",
+        "up.alchemy.speed.2",
+        "up.alchemy.bank.1",
+        "tools.alchemy.1",
+        "up.alchemy.double.2",
+        "up.alchemy.bank.2",
+        "tools.alchemy.2",
+        "up.leatherworking.speed.1",
+        "up.leatherworking.double.1",
+        "up.leatherworking.third.1",
+        "up.leatherworking.speed.2",
+        "up.leatherworking.bank.1",
+        "tools.leatherworking.1",
+        "up.leatherworking.double.2",
+        "up.leatherworking.bank.2",
+        "tools.leatherworking.2",
+        "up.weaving.speed.1",
+        "up.weaving.double.1",
+        "up.weaving.third.1",
+        "up.weaving.speed.2",
+        "up.weaving.bank.1",
+        "tools.weaving.1",
+        "up.weaving.double.2",
+        "up.weaving.bank.2",
+        "tools.weaving.2",
+        "up.weaving.third.2",
+        "up.weaving.bank.3",
+        "up.melee.respawn.1",
+        "up.melee.gold.1",
+        "up.melee.loot.1",
+        "up.melee.respawn.2",
+        "up.melee.gold.2",
+        "up.melee.respawn.3",
+        "up.ranged.respawn.1",
+        "up.ranged.gold.1",
+        "up.ranged.loot.1",
+        "up.ranged.respawn.2",
+        "up.ranged.gold.2",
+        "up.magic.respawn.1",
+        "up.magic.gold.1",
+        "up.magic.loot.1",
+        "up.magic.respawn.2",
+        "up.magic.gold.2",
+        "up.defence.gold.1",
+        "up.defence.limit.1",
+        "up.defence.sips.1",
+        "up.defence.limit.2",
+        "up.defence.sips.2",
+        "up.defence.limit.3",
+        "up.defence.gold.2"
+    ],
+    "potionLimitLess": 0,
+    "extraBankSlots": 0,
+    "ownedLooks": [],
+    "wornOutfit": "",
+    "wornDye": "",
+    "lockedItemIds": [],
+    "autoSellItemIds": [],
+    "guideOn": false,
+    "guideStep": 0,
+    "activeSkillEventId": "",
+    "activeSkillEventRemainingSeconds": 0.0,
+    "activeSkillEventDurationSeconds": 0.0,
+    "activeSkillEventSpeedBonusPercent": 0,
+    "activeSkillEventXpBonusPercent": 0,
+    "activeSkillEventDamageBonusPercent": 0,
+    "campGoalDay": 739969,
+    "campGoalBonusSeconds": 0.0,
+    "campGoals": [
+        { "done": 0, "reached": false, "rewarded": false
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        }
+    ],
+    "campGoalHelpers": [
+        { "playerId": "2", "done": [ 0, 0, 0 ]
+        },
+        { "playerId": "3", "done": [ 0, 0, 0 ]
+        },
+        { "playerId": "4", "done": [ 0, 0, 0 ]
+        }
+    ],
+    "fightStyle": "",
+    "fightAreaId": "",
+    "fightDungeonId": "",
+    "fightEnemyId": "",
+    "fightWave": 0,
+    "fightEnemiesLeft": 0,
+    "fightHealth": 0,
+    "fightAwaitingRespawn": false,
+    "raidTrophies": [],
+    "raidFoughtGiants": [],
+    "raidNoticedWeekend": 739968,
+    "raidGiantWeekend": 739968,
+    "raidGiantId": 567533915,
+    "raidBoss": "mirejaw",
+    "raidStock": [],
+    "raidGifts": [],
+    "raidGiantSupplied": false,
+    "raidGiantDown": false,
+    "raidGiantParts": [],
+    "raidOwed": [],
+    "raidHeldGifts": [],
+    "raidAnsweredGifts": [],
+    "towerBest": 0,
+    "towerPaidFloor": 0,
+    "towerWeek": 739963,
+    "towerWeekBest": 0,
+    "raidInUse": {
+        "fight": 0,
+        "stock": [],
+        "gifts": []
+    },
+    "guardedStyles": [],
+    "gameStats": [
+        { "id": "gold.earned", "count": 475645
+        },
+        { "id": "town.upgrades", "count": 28
+        },
+        { "id": "camp.minutes", "count": 12
+        }
+    ],
+    "achievementsEarned": [
+        "level_10",
+        "level_30",
+        "level_60",
+        "level_99",
+        "all_20",
+        "total_500",
+        "total_1000",
+        "first_gather",
+        "first_craft",
+        "first_harvest",
+        "harvest_500",
+        "actions_1000",
+        "actions_25000",
+        "actions_250000",
+        "first_kill",
+        "kills_100",
+        "kills_1000",
+        "kills_10000",
+        "first_boss",
+        "bosses_25",
+        "golden_1",
+        "golden_25",
+        "contract_1",
+        "contract_50",
+        "first_dungeon",
+        "all_dungeons",
+        "combat_50",
+        "combat_99",
+        "first_fall",
+        "act_1",
+        "act_2",
+        "act_3",
+        "act_4",
+        "quests_10",
+        "quests_all",
+        "bounty_1",
+        "bounty_30",
+        "bounty_sweep",
+        "bounty_days_10",
+        "stories",
+        "gold_10k",
+        "gold_1m",
+        "gold_100m",
+        "map_1",
+        "pet_1",
+        "pet_5",
+        "pet_all",
+        "pet_grown",
+        "town_1",
+        "town_10",
+        "town_all",
+        "camp_goal",
+        "camp_goals_25",
+        "camp_10h",
+        "camp_100h",
+        "raid_joined",
+        "raid_1",
+        "raid_10",
+        "trade_1",
+        "trade_25"
+    ],
+    "itemSetsDone": [
+        "smithing.Tools",
+        "cooking.Hearth Meals",
+        "alchemy.Potions",
+        "armour.1",
+        "armour.10",
+        "armour.20",
+        "armour.30",
+        "armour.40",
+        "armour.50",
+        "gear.woodcutting.crafted",
+        "gear.mining.crafted",
+        "gear.fishing.crafted",
+        "gear.herbalism.crafted",
+        "gear.farming.crafted",
+        "gear.hunting.crafted",
+        "gear.smithing.crafted",
+        "gear.woodworking.crafted",
+        "gear.cooking.crafted",
+        "gear.alchemy.crafted",
+        "gear.leatherworking.crafted",
+        "gear.weaving.crafted"
+    ],
+    "pinnedGoals": [],
+    "companionsFound": [],
+    "companionActive": "",
+    "gearUnseen": [],
+    "titlesEarned": [
+        "skill.woodcutting",
+        "skill.mining",
+        "skill.fishing",
+        "skill.herbalism",
+        "skill.farming",
+        "skill.hunting",
+        "skill.smithing",
+        "skill.woodworking",
+        "skill.cooking",
+        "skill.alchemy",
+        "skill.leatherworking",
+        "skill.weaving",
+        "skill.melee",
+        "skill.ranged",
+        "skill.magic",
+        "skill.defence",
+        "goal.woodcutting",
+        "goal.mining",
+        "goal.fishing",
+        "goal.herbalism",
+        "goal.farming",
+        "goal.hunting",
+        "goal.smithing",
+        "goal.woodworking",
+        "goal.cooking",
+        "goal.alchemy",
+        "goal.leatherworking",
+        "goal.weaving",
+        "goal.melee",
+        "goal.ranged",
+        "goal.magic",
+        "goal.defence",
+        "skills.all",
+        "feat.all_20",
+        "feat.total_1000",
+        "feat.actions_250000",
+        "feat.kills_10000",
+        "feat.bosses_25",
+        "feat.all_dungeons",
+        "raid.mirejaw",
+        "raid.tidemother",
+        "raid.cinderhorn",
+        "raid.nightmaw",
+        "feat.raid_10",
+        "tower.20",
+        "tower.40",
+        "book.5",
+        "book.all",
+        "feat.act_4",
+        "feat.quests_all",
+        "feat.gold_100m",
+        "feat.town_all",
+        "feat.camp_goals_25",
+        "feat.trade_25",
+        "feat.pet_5",
+        "feat.pet_all",
+        "story.fall_of_pachari",
+        "story.five_keepers",
+        "story.old_road",
+        "story.great_beasts",
+        "story.forgotten_crowns",
+        "set.woodcutting.main",
+        "set.woodcutting.bonus",
+        "set.mining.ores",
+        "set.fishing.fishing.creek",
+        "set.fishing.fishing.millpond",
+        "set.fishing.fishing.pond",
+        "set.fishing.fishing.river",
+        "set.fishing.fishing.falls",
+        "set.fishing.fishing.coast",
+        "set.fishing.fishing.grotto",
+        "set.fishing.fishing.kelp",
+        "set.fishing.fishing.sea",
+        "set.fishing.fishing.reef",
+        "set.fishing.fishing.lagoon",
+        "set.fishing.fishing.trench",
+        "set.fishing.all",
+        "set.herbalism.main",
+        "set.farming.crops",
+        "set.farming.seeds",
+        "set.hunting.main",
+        "set.hunting.bonus",
+        "set.smithing.Arrowheads",
+        "set.smithing.Bolt Heads",
+        "set.smithing.Smelting",
+        "set.smithing.Swords",
+        "set.smithing.Shields",
+        "set.smithing.Tools",
+        "set.smithing.Relics",
+        "set.woodworking.Bows",
+        "set.woodworking.Arrows",
+        "set.woodworking.Spears",
+        "set.woodworking.Staves",
+        "set.woodworking.Fishing",
+        "set.woodworking.Crossbows",
+        "set.woodworking.Bolts",
+        "set.woodworking.Wands",
+        "set.cooking.Simple Meals",
+        "set.cooking.Hearty Recipes",
+        "set.cooking.Hearth Meals",
+        "set.cooking.Wild Game",
+        "set.alchemy.Health Potions",
+        "set.weaving.Thread",
+        "set.weaving.Cloth",
+        "set.weaving.Spell Books",
+        "set.armour.1",
+        "set.armour.10",
+        "set.armour.20",
+        "set.armour.30",
+        "set.armour.40",
+        "set.armour.50",
+        "set.armour.60",
+        "set.armour.70",
+        "set.armour.80",
+        "set.armour.90",
+        "set.armour.95",
+        "set.drops.goblin_forest",
+        "set.drops.bandit_trail",
+        "set.drops.ember_crater",
+        "set.drops.spiritwood",
+        "set.drops.voidreach",
+        "set.drops.starfall_summit",
+        "set.rarity.Rare",
+        "set.heals"
+    ],
+    "badgesShown": [],
+    "titleShown": "",
+    "gearSets": [],
+    "bountyDay": 739969,
+    "bountyClaimLog": "",
+    "bounties": [
+        { "kind": "Fight", "targetId": "", "rewardItemId": "tiny_health_potion", "goal": 200, "progress": 0, "minLevel": 1, "rewardItemCount": 66, "gold": 49, "claimed": false
+        },
+        { "kind": "Gather", "targetId": "herbalism", "rewardItemId": "mint", "goal": 500, "progress": 0, "minLevel": 1, "rewardItemCount": 50, "gold": 35, "claimed": false
+        },
+        { "kind": "Craft", "targetId": "cooking", "rewardItemId": "raw_minnow", "goal": 70, "progress": 0, "minLevel": 1, "rewardItemCount": 14, "gold": 56, "claimed": false
+        }
+    ],
+    "randomEventNextIn": 2021.3082275390625,
+    "randomEventSecondsLeft": 0.0,
+    "randomEventLast": "",
+    "randomEventId": "",
+    "randomEventAction": "",
+    "randomEventRoll": 0,
+    "maxedSkills": [],
+    "campRequests": [],
+    "campHeldGifts": [],
+    "campTakenGifts": [],
+    "friendCards": [],
+    "workGoals": [],
+    "bankTabs": [],
+    "soldLately": [],
+    "progress": {
+        "skills": [],
+        "days": [ { "day": 20807, "gold": 63295, "seconds": 767, "xp": [] }
+        ]
+    },
+    "specialPicks": [],
+    "fightGolden": false,
+    "contractMarks": 0,
+    "contractLast": "",
+    "contractGoods": [],
+    "contractJobs": [],
+    "mapPieces": 0,
+    "mapsDug": 0,
+    "mapPlace": "",
+    "mapNextPiece": -1.0,
+    "companionGrowth": [],
+    "storyPages": [
+        "fall_of_pachari.4"
+    ],
+    "secretRecipes": [
+        "secret.weavers_honey_cakes",
+        "secret.wayfarers_stick",
+        "secret.ash_drake_gloves"
+    ],
+    "levelGoals": [
+        "woodcutting.25",
+        "mining.25",
+        "mining.50",
+        "fishing.25",
+        "herbalism.25",
+        "herbalism.50",
+        "farming.25",
+        "farming.50",
+        "hunting.25",
+        "hunting.50",
+        "smithing.25",
+        "smithing.50",
+        "woodworking.25",
+        "woodworking.50",
+        "cooking.25",
+        "alchemy.25",
+        "alchemy.50",
+        "leatherworking.25",
+        "leatherworking.50",
+        "weaving.25",
+        "weaving.50",
+        "melee.25",
+        "melee.50",
+        "ranged.25",
+        "ranged.50",
+        "magic.25",
+        "magic.50",
+        "defence.25",
+        "defence.50"
+    ],
+    "masteryChoices": [],
+    "lowCardsHidden": [] }

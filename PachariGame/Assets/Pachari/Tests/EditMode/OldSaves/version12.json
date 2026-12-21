@@ -1,0 +1,2827 @@
+{
+    "version": 12,
+    "profileName": "Rich",
+    "profileId": "393a29046d424471",
+    "createdUtcTicks": 639332822827778613,
+    "lastSavedUtcTicks": 639333447179194883,
+    "clockMarkUtcTicks": 639333447179194883,
+    "writtenBy": [],
+    "lastPc": "",
+    "gold": 826062582,
+    "statistics": {
+        "playtimeSeconds": 3756.7926173873707,
+        "skills": [ { "skillId": "mining", "onlineSeconds": 73.0084687396884, "offlineSeconds": 0.0, "actionsCompleted": 26, "foundItemIds": [ "stone" ], "monstersFought": [] }, { "skillId": "fishing", "onlineSeconds": 6.559621689841151, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [], "monstersFought": [] }, { "skillId": "smithing", "onlineSeconds": 6.536894593387842, "offlineSeconds": 0.0, "actionsCompleted": 2, "foundItemIds": [ "stone_arrowheads" ], "monstersFought": [] }, { "skillId": "cooking", "onlineSeconds": 6.533480104058981, "offlineSeconds": 0.0, "actionsCompleted": 2, "foundItemIds": [ "cooked_minnow" ], "monstersFought": [] }, { "skillId": "melee", "onlineSeconds": 34.31619249051437, "offlineSeconds": 0.0, "actionsCompleted": 13, "foundItemIds": [ "goblin_token", "iron_ore", "hobgoblin_camp_chest" ], "monstersFought": [ { "id": "goblin_scout", "count": 11 }, { "id": "mind_goblin", "count": 1 }, { "id": "hobgoblin_brute", "count": 1 }, { "id": "hobgoblin_chief", "count": 1 } ] }, { "skillId": "defence", "onlineSeconds": 34.31619249051437, "offlineSeconds": 0.0, "actionsCompleted": 0, "foundItemIds": [], "monstersFought": [] }, { "skillId": "woodcutting", "onlineSeconds": 798.3096306568477, "offlineSeconds": 324871.4021734999, "actionsCompleted": 124624, "foundItemIds": [ "elderwood_logs", "starthorn_sticks", "glowing_hollow_log" ], "monstersFought": [] }, { "skillId": "herbalism", "onlineSeconds": 1623.8455776437183, "offlineSeconds": 767189.3247461999, "actionsCompleted": 278552, "foundItemIds": [ "nightshade", "nightcrawler" ], "monstersFought": [] }
+        ],
+        "foundItemIds": [ "wheat_seed", "potato_seed", "tiny_health_potion", "goblin_token", "iron_ore", "mint", "minor_tonic", "ember_shard", "boar_leather", "raw_boar_meat", "raw_chicken", "chicken_feather", "raw_beef", "cow_leather", "goose_feather", "goose_leather", "goat_leather", "briarstring", "marsh_wolf_pelt", "hobgoblin_crest", "dungeon_coins", "iron_bar", "raw_trout", "flax", "boglight_wand", "crystal_shard", "cave_troll_hide", "coal", "silver_ore", "veinheart", "steel_bar", "hawk_feather", "cinderknife", "stormglass_shard", "tideglass", "moonpetal_elixir", "silver_bar", "redwood_logs", "maple_arrows", "owl_leather", "rimecaller", "owl_feather", "void_essence", "obsidian_bar", "cobalt_bar", "rift_silk", "starsilk", "griffin_leather", "sunpin", "griffin_feather", "starmetal_ore", "aetherite_ore", "hobgoblin_camp_chest", "hobgoblin_sigil", "moonfang_blade", "sunken_mine_chest", "deepstrike", "ashen_sanctum_chest", "pyre_staff", "coral_bow", "spiritwood_hollow_chest", "elk_leather", "thorn_lance", "void_citadel_chest", "starmetal_bar", "eclipse_fang", "hollow_throne_chest", "basilisk_supper", "bear_supper", "boar_supper", "chicken_supper", "cow_supper", "aetherite_bar", "birch_arrows", "bloodstone_bar", "cedar_bolts", "cedar_arrows", "cooked_bass", "cooked_minnow", "cooked_pike", "cooked_tuna", "copper_bar", "elderwood_bolts", "elderwood_arrows", "fishermans_chowder", "fletchers_pasty", "slime_core", "harvest_medley", "ironwood_bolts", "ironwood_arrows", "maple_bolts", "medium_health_potion", "miners_handpie", "minor_health_potion", "pine_bolts", "redwood_bolts", "redwood_arrows", "royal_health_potion", "starfall_banquet", "worldheart_arrows", "worldheart_bolts", "yew_bolts", "yew_arrows", "deer_supper", "direwolf_supper", "duck_supper", "eagle_supper", "elk_supper", "carrot", "corn_seed", "corn", "potato", "pumpkin_seed", "pumpkin", "raw_bass", "raw_carp", "raw_catfish", "raw_cod", "raw_eel", "raw_gloomfin", "raw_grouper", "raw_marlin", "raw_minnow", "raw_moonray", "raw_perch", "raw_pike", "raw_salmon", "raw_sardine", "raw_sturgeon", "raw_swordfish", "raw_tuna", "fox_supper", "goat_supper", "goose_supper", "griffin_supper", "embervine", "foxglove", "ghostcap", "hemp", "lavender", "moonreed", "nettle", "spidervine", "starbloom", "thyme", "wolfsbane", "basilisk_leather", "bear_leather", "deer_leather", "eagle_feather", "eagle_leather", "fox_leather", "hawk_leather", "lynx_leather", "manticore_leather", "moose_leather", "rabbit_leather", "raw_basilisk_meat", "raw_bear_meat", "raw_duck", "raw_eagle_meat", "raw_elk_meat", "raw_fox_meat", "raw_hawk_meat", "raw_lynx_meat", "raw_manticore_meat", "raw_moose_meat", "raw_owl_meat", "raw_phoenix_meat", "raw_pork", "raw_venison", "raw_wolf_meat", "raw_wyvern_meat", "thunderbird_feather", "thunderbird_leather", "turkey_feather", "turkey_leather", "bloodstone", "quartz", "uncut_amethyst", "uncut_diamond", "uncut_emerald", "uncut_jade", "uncut_ruby", "owl_supper", "phoenix_supper", "pig_supper", "rabbit_supper", "sunflare_arrows", "sunstone_pendant", "thunderbird_supper", "briar_sticks", "cedar_logs", "duskthorn_sticks", "elderwood_logs", "emberbriar_sticks", "hawthorn_sticks", "hazel_sticks", "maple_logs", "oak_logs", "silverleaf_sticks", "starthorn_sticks", "sumac_sticks", "yew_logs", "wyvern_supper", "alchemy_boots_kit", "alchemy_legs_kit", "alchemy_chest_kit", "diamond_ring", "emerald_ring", "ruby_ring", "sapphire_ring", "ruby_necklace", "sapphire_necklace", "cooking_tool_kit", "cooking_legs_kit", "cooking_accessory_kit", "cooking_helmet_kit", "cooking_boots_kit", "aetherite_chestplate", "aetherite_helmet", "aetherite_leggings", "bear_leather_body", "bear_leather_boots", "bear_leather_chaps", "bear_leather_hood", "bloodstone_leggings", "defence_tool_kit", "chicken_leather_body", "chicken_leather_boots", "chicken_leather_chaps", "chicken_leather_hood", "cobalt_boots", "copper_boots", "copper_chestplate", "copper_helmet", "copper_leggings", "cow_leather_body", "cow_leather_boots", "cow_leather_chaps", "deer_leather_chaps", "deer_leather_hood", "eagle_leather_body", "eagle_leather_boots", "eagle_leather_chaps", "eagle_leather_hood", "fox_leather_body", "iron_boots", "iron_chestplate", "iron_helmet", "iron_leggings", "moose_leather_body", "moose_leather_boots", "moose_leather_chaps", "obsidian_helmet", "obsidian_leggings", "phoenix_leather_body", "phoenix_leather_boots", "phoenix_leather_chaps", "phoenix_leather_hood", "pig_leather_body", "silver_boots", "silver_chestplate", "silver_helmet", "silver_leggings", "starmetal_boots", "starmetal_chestplate", "starmetal_helmet", "steel_helmet", "steel_leggings", "stone_boots", "stone_chestplate", "stone_helmet", "stone_leggings", "wyvern_leather_body", "farming_boots_kit", "farming_accessory_kit", "farming_helmet_kit", "farming_legs_kit", "farming_chest_kit", "farming_tool_kit", "ash_rod", "maple_rod", "fishing_tool_kit", "oak_rod", "fishing_accessory_kit", "fishing_boots_kit", "fishing_chest_kit", "fishing_helmet_kit", "herbalism_legs_kit", "herbalism_helmet_kit", "herbalism_accessory_kit", "herbalism_tool_kit", "herbalism_boots_kit", "hunting_legs_kit", "hunting_accessory_kit", "hunting_chest_kit", "leatherworking_tool_kit", "leatherworking_boots_kit", "leatherworking_chest_kit", "leatherworking_legs_kit", "leatherworking_helmet_kit", "leatherworking_accessory_kit", "magic_boots_kit", "magic_legs_kit", "elderwood_staff", "ironwood_staff", "maple_staff", "oak_staff", "pine_staff", "yew_staff", "aetherite_sword", "ash_spear", "birch_spear", "bloodstone_sword", "cedar_spear", "cobalt_sword", "iron_sword", "melee_chest_kit", "ironwood_spear", "maple_spear", "oak_spear", "obsidian_sword", "pine_spear", "worldheart_sword", "starmetal_sword", "starwood_spear", "steel_sword", "stone_sword", "melee_boots_kit", "yew_spear", "iron_pickaxe", "mining_accessory_kit", "mining_chest_kit", "mining_boots_kit", "ash_bow", "ash_crossbow", "birch_bow", "elderwood_bow", "elderwood_crossbow", "ranged_legs_kit", "ranged_helmet_kit", "ironwood_bow", "ironwood_crossbow", "ranged_chest_kit", "oak_bow", "pine_crossbow", "redwood_bow", "redwood_crossbow", "rough_bow", "starwood_crossbow", "starwood_bow", "smithing_boots_kit", "smithing_chest_kit", "smithing_helmet_kit", "smithing_accessory_kit", "smithing_tool_kit", "smithing_legs_kit", "woodcutting_helmet_kit", "woodcutting_boots_kit", "woodcutting_accessory_kit", "woodcutting_tool_kit", "woodworking_helmet_kit", "woodworking_chest_kit", "woodworking_legs_kit", "woodworking_tool_kit", "oak_wand", "maple_wand", "redwood_wand", "ironwood_wand", "starwood_wand", "stone_arrowheads", "copper_arrowheads", "obsidian_arrowheads", "bloodstone_arrowheads", "cobalt_arrowheads", "starmetal_arrowheads", "aetherite_arrowheads", "worldheart_arrowheads", "starwood_logs", "iron_bolt_heads", "steel_bolt_heads", "silver_bolt_heads", "obsidian_bolt_heads", "bloodstone_bolt_heads", "cobalt_bolt_heads", "starmetal_bolt_heads", "cotton_cloth", "cotton_cloth_hood", "cotton_cloth_shoes", "cotton_cloth_leggings", "cotton_cloth_robe", "linen_thread", "linen_string", "linen_cloth_leggings", "linen_cloth_robe", "hemp_thread", "hemp_string", "hemp_cloth", "hemp_cloth_hood", "hemp_cloth_shoes", "silk_string", "silk_cloth", "silk_cloth_hood", "silk_cloth_shoes", "silk_cloth_leggings", "silk_cloth_robe", "frostlace_thread", "frostlace_cloth_shoes", "frostlace_cloth_leggings", "frostlace_cloth_robe", "moonweave_thread", "moonweave_string", "moonweave_cloth", "moonweave_cloth_hood", "stormweave_thread", "stormweave_string", "stormweave_cloth", "stormweave_cloth_hood", "stormweave_cloth_shoes", "stormweave_cloth_leggings", "stormweave_cloth_robe", "spidersilk_cloth_hood", "spidersilk_cloth_shoes", "spidersilk_cloth_leggings", "spidersilk_cloth_robe", "voidweave_thread", "voidweave_string", "voidweave_cloth", "voidweave_cloth_robe", "starsilk_thread", "starsilk_string", "starsilk_cloth", "starsilk_cloth_hood", "starsilk_cloth_shoes", "starsilk_cloth_leggings", "weaving_legs_kit", "weaving_boots_kit", "weaving_tool_kit", "weaving_accessory_kit", "cotton", "silk_cocoon", "frostlace", "worldheart_chestplate", "worldheart_leggings", "worldheart_boots", "thunderbird_leather_hood", "thunderbird_leather_boots", "thunderbird_leather_chaps", "thunderbird_leather_body", "elite_rootwall", "elite_rimecaller", "elite_nightthread", "elite_wyrmshield", "elite_veinheart", "elite_tideglass", "elite_riftspindle", "emberroot", "frostmelon_seed", "frostmelon", "duskberry_seed", "duskberry", "dawnfruit_seed", "dawnfruit", "herbed_fillet_parcel", "smoked_fillet_platter", "hunters_fillet_skewers", "coral_fillet_stew", "royal_fillet_banquet", "worldweave_cloth", "worldweave_cloth_hood", "sealkeepers_lantern", "mirejaw_shard", "tidemother_shard", "cinderhorn_shard", "nightmaw_shard", "mirejaw_cleaver", "mirejaw_bow", "tidemother_bow", "tidemother_staff", "tidemother_charm", "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield", "nightmaw_charm", "hazel_rod", "yew_rod", "briar_rod", "redwood_rod", "silverleaf_rod", "elderwood_rod", "glimmer_bait", "bloodworm_bait", "glowworm_bait", "raw_stickleback", "old_boot", "driftwood", "tangled_line", "silver_locket", "pearl", "anglers_lucky_charm", "gold_doubloon", "raw_crayfish", "raw_brook_char", "rainbow_trout", "raw_rudd", "rusty_tin", "raw_bluegill", "raw_bream", "raw_pumpkinseed", "raw_tench", "raw_koi", "raw_dace", "raw_steelhead", "sunken_chest", "captains_compass", "nightcrawler", "eelskin_boots", "jeweled_goblet", "raw_cutthroat", "raw_stone_loach", "raw_taimen", "raw_mistfin", "seaweed", "pearlfish", "barnacled_chest", "coral_chefs_apron", "kelpwoven_satchel", "mossback_cloak", "sunken_crown", "leviathan_pearl", "raw_cavefish", "raw_lanternfish", "abyssal_coffer", "glowworm", "starfall_idol", "raw_kelp_bass", "raw_sea_bream", "raw_wrasse", "raw_lobster", "raw_sailfish", "kraken_tentacle", "raw_parrotfish", "raw_angelfish", "raw_triggerfish", "raw_barracuda", "raw_moray_eel", "raw_aurora_fish", "comet_koi", "raw_gulper_eel", "raw_giant_squid", "raw_viperfish", "raw_coelacanth", "raw_frilled_shark", "silver_shield", "obsidian_shield", "bloodstone_shield", "cobalt_shield", "starmetal_shield", "aetherite_shield", "worldheart_shield", "stone", "redwood_staff", "frostbound_tome", "book_of_thorns", "apprentice_spell_book", "glowworm_headlamp", "crown_of_the_elder_oak", "crown_of_the_deep_king", "leviathan_scale_coat", "tidewalker_waders", "boots_of_the_calm_sea", "silver_hook_set", "glowing_hollow_log", "nightshade", "pressed_flower_book", "marsh_clogs", "dewdrop_cloak", "patchwork_herb_apron", "bone_trowel", "clover_cap", "grass_stained_trousers", "thornproof_leggings", "wreath_of_eternal_spring", "mothwing_slippers", "steps_of_the_first_bloom", "humming_bee_jar", "beekeeper_veil", "moonsilver_sickle", "starlit_geode", "pine_logs"
+        ],
+        "monstersFought": [ { "id": "goblin_scout", "count": 11 }, { "id": "mind_goblin", "count": 1 }, { "id": "hobgoblin_brute", "count": 1 }, { "id": "hobgoblin_chief", "count": 1 }
+        ]
+    },
+    "skills": [
+        { "id": "woodcutting", "xp": 1493099202
+        },
+        { "id": "mining", "xp": 913187865
+        },
+        { "id": "fishing", "xp": 913164335
+        },
+        { "id": "herbalism", "xp": 954692817
+        },
+        { "id": "farming", "xp": 913164335
+        },
+        { "id": "hunting", "xp": 913182991
+        },
+        { "id": "smithing", "xp": 913191731
+        },
+        { "id": "woodworking", "xp": 913164335
+        },
+        { "id": "cooking", "xp": 913164361
+        },
+        { "id": "alchemy", "xp": 913164335
+        },
+        { "id": "leatherworking", "xp": 913260827
+        },
+        { "id": "weaving", "xp": 8354070
+        },
+        { "id": "melee", "xp": 913164775
+        },
+        { "id": "ranged", "xp": 913164335
+        },
+        { "id": "magic", "xp": 8352156
+        },
+        { "id": "defence", "xp": 8352465
+        }
+    ],
+    "items": [
+        { "id": "wheat_seed", "count": 10
+        },
+        { "id": "potato_seed", "count": 5
+        },
+        { "id": "tiny_health_potion", "count": 25
+        },
+        { "id": "elderwood_arrows", "count": 1000000
+        },
+        { "id": "goblin_token", "count": 1009
+        },
+        { "id": "cow_leather", "count": 1037
+        },
+        { "id": "flax", "count": 1074
+        },
+        { "id": "coalbrand", "count": 1111
+        },
+        { "id": "rimecaller", "count": 1148
+        },
+        { "id": "starmetal_ore", "count": 1185
+        },
+        { "id": "tidal_court_chest", "count": 1222
+        },
+        { "id": "basilisk_supper", "count": 1259
+        },
+        { "id": "cooked_bass", "count": 1296
+        },
+        { "id": "forgefire_pie", "count": 1333
+        },
+        { "id": "pine_bolts", "count": 1370
+        },
+        { "id": "direwolf_supper", "count": 1407
+        },
+        { "id": "pumpkin", "count": 1444
+        },
+        { "id": "raw_mackerel", "count": 1481
+        },
+        { "id": "raw_tuna", "count": 1518
+        },
+        { "id": "moonreed", "count": 1555
+        },
+        { "id": "duck_feather", "count": 1592
+        },
+        { "id": "raw_basilisk_meat", "count": 1629
+        },
+        { "id": "raw_owl_meat", "count": 1666
+        },
+        { "id": "wyvern_leather", "count": 1703
+        },
+        { "id": "owl_supper", "count": 1740
+        },
+        { "id": "elderwood_logs", "count": 132625
+        },
+        { "id": "wyvern_supper", "count": 1814
+        },
+        { "id": "gloamward_charm", "count": 1851
+        },
+        { "id": "aetherite_leggings", "count": 1889
+        },
+        { "id": "chicken_leather_hood", "count": 1925
+        },
+        { "id": "deer_leather_body", "count": 1962
+        },
+        { "id": "iron_chestplate", "count": 1999
+        },
+        { "id": "phoenix_leather_chaps", "count": 2037
+        },
+        { "id": "starmetal_leggings", "count": 2073
+        },
+        { "id": "farming_boots_kit", "count": 2110
+        },
+        { "id": "fishing_accessory_kit", "count": 2147
+        },
+        { "id": "hunting_accessory_kit", "count": 2184
+        },
+        { "id": "cedar_staff", "count": 2221
+        },
+        { "id": "ash_spear", "count": 2258
+        },
+        { "id": "obsidian_sword", "count": 2295
+        },
+        { "id": "mining_helmet_kit", "count": 2332
+        },
+        { "id": "elderwood_crossbow", "count": 2369
+        },
+        { "id": "rough_bow", "count": 2406
+        },
+        { "id": "woodcutting_legs_kit", "count": 2442
+        },
+        { "id": "oak_wand", "count": 2484
+        },
+        { "id": "starmetal_arrowheads", "count": 2517
+        },
+        { "id": "stone", "count": 1000015
+        },
+        { "id": "stone_arrowheads", "count": 31
+        },
+        { "id": "raw_minnow", "count": 999998
+        },
+        { "id": "cooked_minnow", "count": 2
+        },
+        { "id": "book_of_thorns", "count": 1
+        },
+        { "id": "apprentice_spell_book", "count": 1
+        },
+        { "id": "nightmaw_staff", "count": 1
+        },
+        { "id": "frostbound_tome", "count": 4
+        },
+        { "id": "redwood_wand", "count": 1
+        },
+        { "id": "aetherite_helmet", "count": 1
+        },
+        { "id": "aetherite_chestplate", "count": 1
+        },
+        { "id": "aetherite_boots", "count": 1
+        },
+        { "id": "phoenix_leather_hood", "count": 1
+        },
+        { "id": "phoenix_leather_body", "count": 1
+        },
+        { "id": "phoenix_leather_boots", "count": 1
+        },
+        { "id": "starsilk_cloth_hood", "count": 1
+        },
+        { "id": "starsilk_cloth_robe", "count": 1
+        },
+        { "id": "starsilk_cloth_leggings", "count": 1
+        },
+        { "id": "starsilk_cloth_shoes", "count": 1
+        },
+        { "id": "cinderhorn_shield", "count": 1
+        },
+        { "id": "starthorn_sticks", "count": 91759
+        },
+        { "id": "iron_ore", "count": 30
+        },
+        { "id": "mint", "count": 25
+        },
+        { "id": "minor_tonic", "count": 25
+        },
+        { "id": "ember_shard", "count": 25
+        },
+        { "id": "boar_leather", "count": 25
+        },
+        { "id": "raw_boar_meat", "count": 25
+        },
+        { "id": "chicken_leather", "count": 25
+        },
+        { "id": "copper_ore", "count": 25
+        },
+        { "id": "slime_core", "count": 25
+        },
+        { "id": "raw_chicken", "count": 25
+        },
+        { "id": "chicken_feather", "count": 25
+        },
+        { "id": "raw_beef", "count": 25
+        },
+        { "id": "goose_feather", "count": 25
+        },
+        { "id": "goose_leather", "count": 25
+        },
+        { "id": "goat_leather", "count": 25
+        },
+        { "id": "bandit_token", "count": 25
+        },
+        { "id": "pine_logs", "count": 105
+        },
+        { "id": "wood_arrow", "count": 25
+        },
+        { "id": "briarstring", "count": 25
+        },
+        { "id": "marsh_wolf_pelt", "count": 25
+        },
+        { "id": "hobgoblin_crest", "count": 25
+        },
+        { "id": "dungeon_coins", "count": 25
+        },
+        { "id": "iron_bar", "count": 28
+        },
+        { "id": "raw_trout", "count": 25
+        },
+        { "id": "small_health_potion", "count": 25
+        },
+        { "id": "moonpetal", "count": 25
+        },
+        { "id": "chamomile", "count": 25
+        },
+        { "id": "boglight_wand", "count": 25
+        },
+        { "id": "crystal_shard", "count": 25
+        },
+        { "id": "cave_troll_hide", "count": 25
+        },
+        { "id": "coal", "count": 25
+        },
+        { "id": "silver_ore", "count": 25
+        },
+        { "id": "veinheart", "count": 25
+        },
+        { "id": "steel_bar", "count": 25
+        },
+        { "id": "ancient_dragon_scale", "count": 25
+        },
+        { "id": "obsidian", "count": 25
+        },
+        { "id": "hawk_feather", "count": 25
+        },
+        { "id": "cinderknife", "count": 25
+        },
+        { "id": "stormglass_shard", "count": 25
+        },
+        { "id": "tideglass", "count": 25
+        },
+        { "id": "moonpetal_elixir", "count": 25
+        },
+        { "id": "silver_bar", "count": 25
+        },
+        { "id": "redwood_logs", "count": 25
+        },
+        { "id": "starfall_core", "count": 25
+        },
+        { "id": "rootwall", "count": 25
+        },
+        { "id": "ash_logs", "count": 25
+        },
+        { "id": "maple_arrows", "count": 25
+        },
+        { "id": "owl_leather", "count": 25
+        },
+        { "id": "owl_feather", "count": 25
+        },
+        { "id": "void_essence", "count": 25
+        },
+        { "id": "obsidian_bar", "count": 25
+        },
+        { "id": "cobalt_bar", "count": 25
+        },
+        { "id": "cobalt_ore", "count": 25
+        },
+        { "id": "riftspindle", "count": 25
+        },
+        { "id": "nightthread", "count": 25
+        },
+        { "id": "rift_silk", "count": 25
+        },
+        { "id": "starsilk", "count": 25
+        },
+        { "id": "griffin_leather", "count": 25
+        },
+        { "id": "sunpin", "count": 25
+        },
+        { "id": "griffin_feather", "count": 25
+        },
+        { "id": "aetherite_ore", "count": 25
+        },
+        { "id": "worldheart_bar", "count": 25
+        },
+        { "id": "worldheart_ore", "count": 25
+        },
+        { "id": "wyrmshield", "count": 25
+        },
+        { "id": "hobgoblin_camp_chest", "count": 26
+        },
+        { "id": "hobgoblin_sigil", "count": 25
+        },
+        { "id": "moonfang_blade", "count": 25
+        },
+        { "id": "sunken_mine_chest", "count": 25
+        },
+        { "id": "deepstrike", "count": 25
+        },
+        { "id": "ashen_sanctum_chest", "count": 25
+        },
+        { "id": "pyre_staff", "count": 25
+        },
+        { "id": "kilnblade", "count": 25
+        },
+        { "id": "large_health_potion", "count": 25
+        },
+        { "id": "coral_bow", "count": 25
+        },
+        { "id": "spiritwood_hollow_chest", "count": 25
+        },
+        { "id": "elk_leather", "count": 25
+        },
+        { "id": "thorn_lance", "count": 25
+        },
+        { "id": "void_citadel_chest", "count": 25
+        },
+        { "id": "starmetal_bar", "count": 25
+        },
+        { "id": "eclipse_fang", "count": 25
+        },
+        { "id": "starfall_raid_chest", "count": 25
+        },
+        { "id": "divine_health_potion", "count": 25
+        },
+        { "id": "solstice", "count": 25
+        },
+        { "id": "hollow_throne_chest", "count": 25
+        },
+        { "id": "bear_supper", "count": 25
+        },
+        { "id": "boar_supper", "count": 25
+        },
+        { "id": "chicken_supper", "count": 25
+        },
+        { "id": "cow_supper", "count": 25
+        },
+        { "id": "aetherite_bar", "count": 25
+        },
+        { "id": "ash_bolts", "count": 25
+        },
+        { "id": "ash_arrows", "count": 25
+        },
+        { "id": "birch_bolts", "count": 25
+        },
+        { "id": "birch_arrows", "count": 25
+        },
+        { "id": "bloodstone_bar", "count": 25
+        },
+        { "id": "cedar_bolts", "count": 25
+        },
+        { "id": "cedar_arrows", "count": 25
+        },
+        { "id": "cooked_pike", "count": 25
+        },
+        { "id": "cooked_salmon", "count": 25
+        },
+        { "id": "cooked_swordfish", "count": 25
+        },
+        { "id": "cooked_trout", "count": 25
+        },
+        { "id": "cooked_tuna", "count": 25
+        },
+        { "id": "copper_bar", "count": 25
+        },
+        { "id": "elderwood_bolts", "count": 25
+        },
+        { "id": "fishermans_chowder", "count": 25
+        },
+        { "id": "fletchers_pasty", "count": 25
+        },
+        { "id": "grand_health_potion", "count": 25
+        },
+        { "id": "greater_health_potion", "count": 25
+        },
+        { "id": "harvest_medley", "count": 25
+        },
+        { "id": "ironwood_bolts", "count": 25
+        },
+        { "id": "ironwood_arrows", "count": 25
+        },
+        { "id": "maple_bolts", "count": 25
+        },
+        { "id": "medium_health_potion", "count": 25
+        },
+        { "id": "miners_handpie", "count": 25
+        },
+        { "id": "minor_health_potion", "count": 25
+        },
+        { "id": "moonpetal_roast", "count": 25
+        },
+        { "id": "oak_bolts", "count": 25
+        },
+        { "id": "oak_arrows", "count": 25
+        },
+        { "id": "redwood_bolts", "count": 25
+        },
+        { "id": "redwood_arrows", "count": 25
+        },
+        { "id": "royal_health_potion", "count": 25
+        },
+        { "id": "starfall_banquet", "count": 25
+        },
+        { "id": "worldheart_arrows", "count": 25
+        },
+        { "id": "worldheart_bolts", "count": 25
+        },
+        { "id": "superior_health_potion", "count": 25
+        },
+        { "id": "wayfarers_stew", "count": 25
+        },
+        { "id": "yew_bolts", "count": 25
+        },
+        { "id": "yew_arrows", "count": 25
+        },
+        { "id": "deer_supper", "count": 25
+        },
+        { "id": "duck_supper", "count": 25
+        },
+        { "id": "eagle_supper", "count": 25
+        },
+        { "id": "elk_supper", "count": 25
+        },
+        { "id": "cabbage_seed", "count": 25
+        },
+        { "id": "cabbage", "count": 25
+        },
+        { "id": "carrot_seed", "count": 25
+        },
+        { "id": "carrot", "count": 25
+        },
+        { "id": "corn_seed", "count": 25
+        },
+        { "id": "corn", "count": 25
+        },
+        { "id": "potato", "count": 25
+        },
+        { "id": "pumpkin_seed", "count": 25
+        },
+        { "id": "wheat", "count": 25
+        },
+        { "id": "raw_anglerfish", "count": 25
+        },
+        { "id": "raw_bass", "count": 25
+        },
+        { "id": "raw_carp", "count": 25
+        },
+        { "id": "raw_catfish", "count": 25
+        },
+        { "id": "raw_cod", "count": 25
+        },
+        { "id": "raw_eel", "count": 25
+        },
+        { "id": "raw_gloomfin", "count": 25
+        },
+        { "id": "raw_grouper", "count": 25
+        },
+        { "id": "raw_halibut", "count": 25
+        },
+        { "id": "raw_herring", "count": 25
+        },
+        { "id": "raw_marlin", "count": 25
+        },
+        { "id": "raw_moonray", "count": 25
+        },
+        { "id": "raw_perch", "count": 25
+        },
+        { "id": "raw_pike", "count": 25
+        },
+        { "id": "raw_salmon", "count": 25
+        },
+        { "id": "raw_sardine", "count": 25
+        },
+        { "id": "raw_snapper", "count": 25
+        },
+        { "id": "raw_starscale", "count": 25
+        },
+        { "id": "raw_stormfin", "count": 25
+        },
+        { "id": "raw_sturgeon", "count": 25
+        },
+        { "id": "raw_swordfish", "count": 25
+        },
+        { "id": "fox_supper", "count": 25
+        },
+        { "id": "goat_supper", "count": 25
+        },
+        { "id": "goose_supper", "count": 25
+        },
+        { "id": "griffin_supper", "count": 25
+        },
+        { "id": "hawk_supper", "count": 25
+        },
+        { "id": "bloodroot", "count": 25
+        },
+        { "id": "dreamblossom", "count": 25
+        },
+        { "id": "embervine", "count": 25
+        },
+        { "id": "foxglove", "count": 25
+        },
+        { "id": "ghostcap", "count": 25
+        },
+        { "id": "hemp", "count": 25
+        },
+        { "id": "lavender", "count": 25
+        },
+        { "id": "nettle", "count": 25
+        },
+        { "id": "nightshade", "count": 292494
+        },
+        { "id": "rosemary", "count": 25
+        },
+        { "id": "sage", "count": 25
+        },
+        { "id": "spidervine", "count": 25
+        },
+        { "id": "starbloom", "count": 25
+        },
+        { "id": "thyme", "count": 25
+        },
+        { "id": "wolfsbane", "count": 25
+        },
+        { "id": "basilisk_leather", "count": 25
+        },
+        { "id": "bear_leather", "count": 25
+        },
+        { "id": "deer_leather", "count": 25
+        },
+        { "id": "direwolf_leather", "count": 25
+        },
+        { "id": "duck_leather", "count": 25
+        },
+        { "id": "eagle_feather", "count": 25
+        },
+        { "id": "eagle_leather", "count": 25
+        },
+        { "id": "fox_leather", "count": 25
+        },
+        { "id": "hawk_leather", "count": 25
+        },
+        { "id": "lynx_leather", "count": 25
+        },
+        { "id": "manticore_leather", "count": 25
+        },
+        { "id": "moose_leather", "count": 25
+        },
+        { "id": "phoenix_feather", "count": 25
+        },
+        { "id": "phoenix_leather", "count": 25
+        },
+        { "id": "pig_leather", "count": 25
+        },
+        { "id": "rabbit_leather", "count": 25
+        },
+        { "id": "raw_bear_meat", "count": 25
+        },
+        { "id": "raw_duck", "count": 25
+        },
+        { "id": "raw_eagle_meat", "count": 25
+        },
+        { "id": "raw_elk_meat", "count": 25
+        },
+        { "id": "raw_fox_meat", "count": 25
+        },
+        { "id": "raw_goat_meat", "count": 25
+        },
+        { "id": "raw_goose", "count": 25
+        },
+        { "id": "raw_griffin_meat", "count": 25
+        },
+        { "id": "raw_hawk_meat", "count": 25
+        },
+        { "id": "raw_lynx_meat", "count": 25
+        },
+        { "id": "raw_manticore_meat", "count": 25
+        },
+        { "id": "raw_moose_meat", "count": 25
+        },
+        { "id": "raw_phoenix_meat", "count": 25
+        },
+        { "id": "raw_pork", "count": 25
+        },
+        { "id": "raw_rabbit", "count": 25
+        },
+        { "id": "raw_thunderbird_meat", "count": 25
+        },
+        { "id": "raw_turkey", "count": 25
+        },
+        { "id": "raw_venison", "count": 25
+        },
+        { "id": "raw_wolf_meat", "count": 25
+        },
+        { "id": "raw_wyvern_meat", "count": 25
+        },
+        { "id": "thunderbird_feather", "count": 25
+        },
+        { "id": "thunderbird_leather", "count": 25
+        },
+        { "id": "turkey_feather", "count": 25
+        },
+        { "id": "turkey_leather", "count": 25
+        },
+        { "id": "lynx_supper", "count": 25
+        },
+        { "id": "manticore_supper", "count": 25
+        },
+        { "id": "bloodstone", "count": 25
+        },
+        { "id": "quartz", "count": 25
+        },
+        { "id": "uncut_amethyst", "count": 25
+        },
+        { "id": "uncut_diamond", "count": 25
+        },
+        { "id": "uncut_emerald", "count": 25
+        },
+        { "id": "uncut_jade", "count": 25
+        },
+        { "id": "uncut_ruby", "count": 25
+        },
+        { "id": "uncut_sapphire", "count": 25
+        },
+        { "id": "uncut_topaz", "count": 25
+        },
+        { "id": "moose_supper", "count": 25
+        },
+        { "id": "phoenix_supper", "count": 25
+        },
+        { "id": "pig_supper", "count": 25
+        },
+        { "id": "rabbit_supper", "count": 25
+        },
+        { "id": "sunflare_arrows", "count": 25
+        },
+        { "id": "sunstone_pendant", "count": 25
+        },
+        { "id": "thunderbird_supper", "count": 25
+        },
+        { "id": "turkey_supper", "count": 25
+        },
+        { "id": "birch_logs", "count": 25
+        },
+        { "id": "boxwood_sticks", "count": 25
+        },
+        { "id": "briar_sticks", "count": 25
+        },
+        { "id": "cedar_logs", "count": 25
+        },
+        { "id": "duskthorn_sticks", "count": 25
+        },
+        { "id": "emberbriar_sticks", "count": 25
+        },
+        { "id": "hawthorn_sticks", "count": 25
+        },
+        { "id": "hazel_sticks", "count": 25
+        },
+        { "id": "holly_sticks", "count": 25
+        },
+        { "id": "ironwood_logs", "count": 25
+        },
+        { "id": "juniper_sticks", "count": 25
+        },
+        { "id": "maple_logs", "count": 25
+        },
+        { "id": "oak_logs", "count": 25
+        },
+        { "id": "silverleaf_sticks", "count": 25
+        },
+        { "id": "sumac_sticks", "count": 25
+        },
+        { "id": "yew_logs", "count": 25
+        },
+        { "id": "alchemy_helmet_kit", "count": 25
+        },
+        { "id": "alchemy_accessory_kit", "count": 25
+        },
+        { "id": "alchemy_tool_kit", "count": 25
+        },
+        { "id": "alchemy_boots_kit", "count": 25
+        },
+        { "id": "alchemy_legs_kit", "count": 25
+        },
+        { "id": "alchemy_chest_kit", "count": 25
+        },
+        { "id": "diamond_ring", "count": 25
+        },
+        { "id": "emerald_ring", "count": 25
+        },
+        { "id": "ruby_ring", "count": 25
+        },
+        { "id": "sapphire_ring", "count": 25
+        },
+        { "id": "diamond_necklace", "count": 25
+        },
+        { "id": "emerald_necklace", "count": 25
+        },
+        { "id": "ruby_necklace", "count": 25
+        },
+        { "id": "sapphire_necklace", "count": 25
+        },
+        { "id": "cooking_tool_kit", "count": 25
+        },
+        { "id": "cooking_legs_kit", "count": 25
+        },
+        { "id": "cooking_accessory_kit", "count": 25
+        },
+        { "id": "cooking_helmet_kit", "count": 25
+        },
+        { "id": "cooking_boots_kit", "count": 25
+        },
+        { "id": "iron_frying_pan", "count": 25
+        },
+        { "id": "cooking_chest_kit", "count": 25
+        },
+        { "id": "bear_leather_body", "count": 25
+        },
+        { "id": "bear_leather_boots", "count": 25
+        },
+        { "id": "bear_leather_chaps", "count": 25
+        },
+        { "id": "bear_leather_hood", "count": 25
+        },
+        { "id": "bloodstone_boots", "count": 25
+        },
+        { "id": "bloodstone_chestplate", "count": 25
+        },
+        { "id": "bloodstone_helmet", "count": 25
+        },
+        { "id": "bloodstone_leggings", "count": 25
+        },
+        { "id": "defence_tool_kit", "count": 25
+        },
+        { "id": "chicken_leather_body", "count": 25
+        },
+        { "id": "chicken_leather_boots", "count": 25
+        },
+        { "id": "chicken_leather_chaps", "count": 25
+        },
+        { "id": "cobalt_boots", "count": 25
+        },
+        { "id": "cobalt_chestplate", "count": 25
+        },
+        { "id": "cobalt_helmet", "count": 25
+        },
+        { "id": "cobalt_leggings", "count": 25
+        },
+        { "id": "copper_boots", "count": 25
+        },
+        { "id": "copper_chestplate", "count": 25
+        },
+        { "id": "copper_helmet", "count": 25
+        },
+        { "id": "copper_leggings", "count": 25
+        },
+        { "id": "cow_leather_body", "count": 25
+        },
+        { "id": "cow_leather_boots", "count": 25
+        },
+        { "id": "cow_leather_chaps", "count": 25
+        },
+        { "id": "cow_leather_hood", "count": 25
+        },
+        { "id": "deer_leather_boots", "count": 25
+        },
+        { "id": "deer_leather_chaps", "count": 25
+        },
+        { "id": "deer_leather_hood", "count": 25
+        },
+        { "id": "eagle_leather_body", "count": 25
+        },
+        { "id": "eagle_leather_boots", "count": 25
+        },
+        { "id": "eagle_leather_chaps", "count": 25
+        },
+        { "id": "eagle_leather_hood", "count": 25
+        },
+        { "id": "fox_leather_body", "count": 25
+        },
+        { "id": "fox_leather_boots", "count": 25
+        },
+        { "id": "fox_leather_chaps", "count": 25
+        },
+        { "id": "fox_leather_hood", "count": 25
+        },
+        { "id": "iron_boots", "count": 25
+        },
+        { "id": "iron_helmet", "count": 25
+        },
+        { "id": "iron_leggings", "count": 25
+        },
+        { "id": "moose_leather_body", "count": 25
+        },
+        { "id": "moose_leather_boots", "count": 25
+        },
+        { "id": "moose_leather_chaps", "count": 25
+        },
+        { "id": "moose_leather_hood", "count": 25
+        },
+        { "id": "obsidian_boots", "count": 25
+        },
+        { "id": "obsidian_chestplate", "count": 25
+        },
+        { "id": "obsidian_helmet", "count": 25
+        },
+        { "id": "obsidian_leggings", "count": 25
+        },
+        { "id": "pig_leather_body", "count": 25
+        },
+        { "id": "pig_leather_boots", "count": 25
+        },
+        { "id": "pig_leather_chaps", "count": 25
+        },
+        { "id": "pig_leather_hood", "count": 25
+        },
+        { "id": "silver_boots", "count": 25
+        },
+        { "id": "silver_chestplate", "count": 25
+        },
+        { "id": "silver_helmet", "count": 25
+        },
+        { "id": "silver_leggings", "count": 25
+        },
+        { "id": "starmetal_boots", "count": 25
+        },
+        { "id": "starmetal_chestplate", "count": 25
+        },
+        { "id": "starmetal_helmet", "count": 25
+        },
+        { "id": "steel_boots", "count": 25
+        },
+        { "id": "steel_chestplate", "count": 25
+        },
+        { "id": "steel_helmet", "count": 25
+        },
+        { "id": "steel_leggings", "count": 25
+        },
+        { "id": "stone_boots", "count": 25
+        },
+        { "id": "stone_chestplate", "count": 25
+        },
+        { "id": "stone_helmet", "count": 25
+        },
+        { "id": "stone_leggings", "count": 25
+        },
+        { "id": "wyvern_leather_body", "count": 25
+        },
+        { "id": "wyvern_leather_boots", "count": 25
+        },
+        { "id": "wyvern_leather_chaps", "count": 25
+        },
+        { "id": "wyvern_leather_hood", "count": 25
+        },
+        { "id": "farming_accessory_kit", "count": 25
+        },
+        { "id": "farming_helmet_kit", "count": 25
+        },
+        { "id": "farming_legs_kit", "count": 25
+        },
+        { "id": "farming_chest_kit", "count": 25
+        },
+        { "id": "farming_tool_kit", "count": 25
+        },
+        { "id": "ash_rod", "count": 25
+        },
+        { "id": "cedar_rod", "count": 25
+        },
+        { "id": "fishing_legs_kit", "count": 25
+        },
+        { "id": "ironwood_rod", "count": 25
+        },
+        { "id": "maple_rod", "count": 25
+        },
+        { "id": "fishing_tool_kit", "count": 25
+        },
+        { "id": "oak_rod", "count": 25
+        },
+        { "id": "fishing_boots_kit", "count": 25
+        },
+        { "id": "fishing_chest_kit", "count": 25
+        },
+        { "id": "fishing_helmet_kit", "count": 25
+        },
+        { "id": "willow_rod", "count": 25
+        },
+        { "id": "wooden_rod", "count": 25
+        },
+        { "id": "herbalism_chest_kit", "count": 25
+        },
+        { "id": "herbalism_legs_kit", "count": 25
+        },
+        { "id": "herbalism_helmet_kit", "count": 25
+        },
+        { "id": "herbalism_accessory_kit", "count": 25
+        },
+        { "id": "herbalism_tool_kit", "count": 25
+        },
+        { "id": "herbalism_boots_kit", "count": 25
+        },
+        { "id": "hunting_legs_kit", "count": 25
+        },
+        { "id": "hunting_boots_kit", "count": 25
+        },
+        { "id": "hunting_helmet_kit", "count": 25
+        },
+        { "id": "hunting_tool_kit", "count": 25
+        },
+        { "id": "hunting_chest_kit", "count": 25
+        },
+        { "id": "leatherworking_tool_kit", "count": 25
+        },
+        { "id": "leatherworking_boots_kit", "count": 25
+        },
+        { "id": "leatherworking_chest_kit", "count": 25
+        },
+        { "id": "leatherworking_legs_kit", "count": 25
+        },
+        { "id": "leatherworking_helmet_kit", "count": 25
+        },
+        { "id": "leatherworking_accessory_kit", "count": 25
+        },
+        { "id": "ash_staff", "count": 25
+        },
+        { "id": "magic_chest_kit", "count": 25
+        },
+        { "id": "magic_boots_kit", "count": 25
+        },
+        { "id": "magic_legs_kit", "count": 25
+        },
+        { "id": "elderwood_staff", "count": 25
+        },
+        { "id": "ironwood_staff", "count": 25
+        },
+        { "id": "maple_staff", "count": 25
+        },
+        { "id": "oak_staff", "count": 25
+        },
+        { "id": "pine_staff", "count": 25
+        },
+        { "id": "redwood_staff", "count": 26
+        },
+        { "id": "magic_helmet_kit", "count": 25
+        },
+        { "id": "starwood_staff", "count": 25
+        },
+        { "id": "yew_staff", "count": 25
+        },
+        { "id": "aetherite_sword", "count": 25
+        },
+        { "id": "birch_spear", "count": 25
+        },
+        { "id": "bloodstone_sword", "count": 25
+        },
+        { "id": "cedar_spear", "count": 25
+        },
+        { "id": "cobalt_sword", "count": 25
+        },
+        { "id": "copper_sword", "count": 25
+        },
+        { "id": "melee_helmet_kit", "count": 25
+        },
+        { "id": "elderwood_spear", "count": 25
+        },
+        { "id": "iron_sword", "count": 25
+        },
+        { "id": "melee_chest_kit", "count": 25
+        },
+        { "id": "ironwood_spear", "count": 25
+        },
+        { "id": "maple_spear", "count": 25
+        },
+        { "id": "oak_spear", "count": 25
+        },
+        { "id": "pine_spear", "count": 25
+        },
+        { "id": "redwood_spear", "count": 25
+        },
+        { "id": "silver_sword", "count": 25
+        },
+        { "id": "melee_legs_kit", "count": 25
+        },
+        { "id": "worldheart_sword", "count": 25
+        },
+        { "id": "starmetal_sword", "count": 25
+        },
+        { "id": "starwood_spear", "count": 25
+        },
+        { "id": "steel_sword", "count": 25
+        },
+        { "id": "stone_sword", "count": 25
+        },
+        { "id": "melee_boots_kit", "count": 25
+        },
+        { "id": "yew_spear", "count": 25
+        },
+        { "id": "mining_legs_kit", "count": 25
+        },
+        { "id": "mining_tool_kit", "count": 25
+        },
+        { "id": "iron_pickaxe", "count": 25
+        },
+        { "id": "mining_accessory_kit", "count": 25
+        },
+        { "id": "mining_chest_kit", "count": 25
+        },
+        { "id": "mining_boots_kit", "count": 25
+        },
+        { "id": "ash_bow", "count": 25
+        },
+        { "id": "ash_crossbow", "count": 25
+        },
+        { "id": "birch_bow", "count": 25
+        },
+        { "id": "birch_crossbow", "count": 25
+        },
+        { "id": "cedar_bow", "count": 25
+        },
+        { "id": "cedar_crossbow", "count": 25
+        },
+        { "id": "elderwood_bow", "count": 25
+        },
+        { "id": "ranged_legs_kit", "count": 25
+        },
+        { "id": "ranged_helmet_kit", "count": 25
+        },
+        { "id": "ironwood_bow", "count": 25
+        },
+        { "id": "ironwood_crossbow", "count": 25
+        },
+        { "id": "ranged_chest_kit", "count": 25
+        },
+        { "id": "maple_bow", "count": 25
+        },
+        { "id": "maple_crossbow", "count": 25
+        },
+        { "id": "oak_crossbow", "count": 25
+        },
+        { "id": "oak_bow", "count": 25
+        },
+        { "id": "pine_crossbow", "count": 25
+        },
+        { "id": "redwood_bow", "count": 25
+        },
+        { "id": "redwood_crossbow", "count": 25
+        },
+        { "id": "starwood_crossbow", "count": 25
+        },
+        { "id": "starwood_bow", "count": 25
+        },
+        { "id": "ranged_boots_kit", "count": 25
+        },
+        { "id": "yew_bow", "count": 25
+        },
+        { "id": "yew_crossbow", "count": 25
+        },
+        { "id": "smithing_boots_kit", "count": 25
+        },
+        { "id": "smithing_chest_kit", "count": 25
+        },
+        { "id": "smithing_helmet_kit", "count": 25
+        },
+        { "id": "smithing_accessory_kit", "count": 25
+        },
+        { "id": "smithing_tool_kit", "count": 25
+        },
+        { "id": "smithing_legs_kit", "count": 25
+        },
+        { "id": "woodcutting_helmet_kit", "count": 25
+        },
+        { "id": "woodcutting_chest_kit", "count": 25
+        },
+        { "id": "iron_hatchet", "count": 25
+        },
+        { "id": "woodcutting_boots_kit", "count": 25
+        },
+        { "id": "woodcutting_accessory_kit", "count": 25
+        },
+        { "id": "woodcutting_tool_kit", "count": 25
+        },
+        { "id": "woodworking_helmet_kit", "count": 25
+        },
+        { "id": "woodworking_chest_kit", "count": 25
+        },
+        { "id": "woodworking_legs_kit", "count": 25
+        },
+        { "id": "woodworking_tool_kit", "count": 25
+        },
+        { "id": "woodworking_accessory_kit", "count": 25
+        },
+        { "id": "woodworking_boots_kit", "count": 25
+        },
+        { "id": "pine_wand", "count": 25
+        },
+        { "id": "maple_wand", "count": 25
+        },
+        { "id": "ironwood_wand", "count": 25
+        },
+        { "id": "starwood_wand", "count": 25
+        },
+        { "id": "copper_arrowheads", "count": 25
+        },
+        { "id": "iron_arrowheads", "count": 25
+        },
+        { "id": "steel_arrowheads", "count": 25
+        },
+        { "id": "silver_arrowheads", "count": 25
+        },
+        { "id": "obsidian_arrowheads", "count": 25
+        },
+        { "id": "bloodstone_arrowheads", "count": 25
+        },
+        { "id": "cobalt_arrowheads", "count": 25
+        },
+        { "id": "aetherite_arrowheads", "count": 25
+        },
+        { "id": "worldheart_arrowheads", "count": 25
+        },
+        { "id": "starwood_logs", "count": 25
+        },
+        { "id": "starwood_sticks", "count": 25
+        },
+        { "id": "stone_bolt_heads", "count": 25
+        },
+        { "id": "copper_bolt_heads", "count": 25
+        },
+        { "id": "iron_bolt_heads", "count": 25
+        },
+        { "id": "steel_bolt_heads", "count": 25
+        },
+        { "id": "silver_bolt_heads", "count": 25
+        },
+        { "id": "obsidian_bolt_heads", "count": 25
+        },
+        { "id": "bloodstone_bolt_heads", "count": 25
+        },
+        { "id": "cobalt_bolt_heads", "count": 25
+        },
+        { "id": "starmetal_bolt_heads", "count": 25
+        },
+        { "id": "aetherite_bolt_heads", "count": 25
+        },
+        { "id": "worldheart_bolt_heads", "count": 25
+        },
+        { "id": "cotton_thread", "count": 25
+        },
+        { "id": "cotton_cloth", "count": 25
+        },
+        { "id": "cotton_cloth_hood", "count": 25
+        },
+        { "id": "cotton_cloth_shoes", "count": 25
+        },
+        { "id": "cotton_cloth_leggings", "count": 25
+        },
+        { "id": "cotton_cloth_robe", "count": 25
+        },
+        { "id": "linen_thread", "count": 25
+        },
+        { "id": "linen_string", "count": 25
+        },
+        { "id": "linen_cloth", "count": 25
+        },
+        { "id": "linen_cloth_hood", "count": 25
+        },
+        { "id": "linen_cloth_shoes", "count": 25
+        },
+        { "id": "linen_cloth_leggings", "count": 25
+        },
+        { "id": "linen_cloth_robe", "count": 25
+        },
+        { "id": "hemp_thread", "count": 25
+        },
+        { "id": "hemp_string", "count": 25
+        },
+        { "id": "hemp_cloth", "count": 25
+        },
+        { "id": "hemp_cloth_hood", "count": 25
+        },
+        { "id": "hemp_cloth_shoes", "count": 25
+        },
+        { "id": "hemp_cloth_leggings", "count": 25
+        },
+        { "id": "hemp_cloth_robe", "count": 25
+        },
+        { "id": "silk_thread", "count": 25
+        },
+        { "id": "silk_string", "count": 25
+        },
+        { "id": "silk_cloth", "count": 25
+        },
+        { "id": "silk_cloth_hood", "count": 25
+        },
+        { "id": "silk_cloth_shoes", "count": 25
+        },
+        { "id": "silk_cloth_leggings", "count": 25
+        },
+        { "id": "silk_cloth_robe", "count": 25
+        },
+        { "id": "frostlace_thread", "count": 25
+        },
+        { "id": "frostlace_string", "count": 25
+        },
+        { "id": "frostlace_cloth", "count": 25
+        },
+        { "id": "frostlace_cloth_hood", "count": 25
+        },
+        { "id": "frostlace_cloth_shoes", "count": 25
+        },
+        { "id": "frostlace_cloth_leggings", "count": 25
+        },
+        { "id": "frostlace_cloth_robe", "count": 25
+        },
+        { "id": "moonweave_thread", "count": 25
+        },
+        { "id": "moonweave_string", "count": 25
+        },
+        { "id": "moonweave_cloth", "count": 25
+        },
+        { "id": "moonweave_cloth_hood", "count": 25
+        },
+        { "id": "moonweave_cloth_shoes", "count": 25
+        },
+        { "id": "moonweave_cloth_leggings", "count": 25
+        },
+        { "id": "moonweave_cloth_robe", "count": 25
+        },
+        { "id": "stormweave_thread", "count": 25
+        },
+        { "id": "stormweave_string", "count": 25
+        },
+        { "id": "stormweave_cloth", "count": 25
+        },
+        { "id": "stormweave_cloth_hood", "count": 25
+        },
+        { "id": "stormweave_cloth_shoes", "count": 25
+        },
+        { "id": "stormweave_cloth_leggings", "count": 25
+        },
+        { "id": "stormweave_cloth_robe", "count": 25
+        },
+        { "id": "spidersilk_thread", "count": 25
+        },
+        { "id": "spidersilk_string", "count": 25
+        },
+        { "id": "spidersilk_cloth", "count": 25
+        },
+        { "id": "spidersilk_cloth_hood", "count": 25
+        },
+        { "id": "spidersilk_cloth_shoes", "count": 25
+        },
+        { "id": "spidersilk_cloth_leggings", "count": 25
+        },
+        { "id": "spidersilk_cloth_robe", "count": 25
+        },
+        { "id": "voidweave_thread", "count": 25
+        },
+        { "id": "voidweave_string", "count": 25
+        },
+        { "id": "voidweave_cloth", "count": 25
+        },
+        { "id": "voidweave_cloth_hood", "count": 25
+        },
+        { "id": "voidweave_cloth_shoes", "count": 25
+        },
+        { "id": "voidweave_cloth_leggings", "count": 25
+        },
+        { "id": "voidweave_cloth_robe", "count": 25
+        },
+        { "id": "starsilk_thread", "count": 25
+        },
+        { "id": "starsilk_string", "count": 25
+        },
+        { "id": "starsilk_cloth", "count": 25
+        },
+        { "id": "weaving_helmet_kit", "count": 25
+        },
+        { "id": "weaving_chest_kit", "count": 25
+        },
+        { "id": "weaving_legs_kit", "count": 25
+        },
+        { "id": "weaving_boots_kit", "count": 25
+        },
+        { "id": "weaving_tool_kit", "count": 25
+        },
+        { "id": "weaving_accessory_kit", "count": 25
+        },
+        { "id": "cotton", "count": 25
+        },
+        { "id": "silk_cocoon", "count": 25
+        },
+        { "id": "frostlace", "count": 25
+        },
+        { "id": "stormvine", "count": 25
+        },
+        { "id": "voidlotus", "count": 25
+        },
+        { "id": "worldheart_helmet", "count": 25
+        },
+        { "id": "worldheart_chestplate", "count": 25
+        },
+        { "id": "worldheart_leggings", "count": 25
+        },
+        { "id": "worldheart_boots", "count": 25
+        },
+        { "id": "thunderbird_leather_hood", "count": 25
+        },
+        { "id": "thunderbird_leather_boots", "count": 25
+        },
+        { "id": "thunderbird_leather_chaps", "count": 25
+        },
+        { "id": "thunderbird_leather_body", "count": 25
+        },
+        { "id": "elite_briarstring", "count": 25
+        },
+        { "id": "elite_boglight_wand", "count": 25
+        },
+        { "id": "elite_cinderknife", "count": 25
+        },
+        { "id": "elite_rootwall", "count": 25
+        },
+        { "id": "elite_rimecaller", "count": 25
+        },
+        { "id": "elite_nightthread", "count": 25
+        },
+        { "id": "elite_wyrmshield", "count": 25
+        },
+        { "id": "elite_veinheart", "count": 25
+        },
+        { "id": "elite_tideglass", "count": 25
+        },
+        { "id": "elite_riftspindle", "count": 25
+        },
+        { "id": "silverbeet_seed", "count": 25
+        },
+        { "id": "silverbeet", "count": 25
+        },
+        { "id": "emberroot_seed", "count": 25
+        },
+        { "id": "emberroot", "count": 25
+        },
+        { "id": "frostmelon_seed", "count": 25
+        },
+        { "id": "frostmelon", "count": 25
+        },
+        { "id": "duskberry_seed", "count": 25
+        },
+        { "id": "duskberry", "count": 25
+        },
+        { "id": "dawnfruit_seed", "count": 25
+        },
+        { "id": "dawnfruit", "count": 25
+        },
+        { "id": "common_fillet", "count": 25
+        },
+        { "id": "fine_fillet", "count": 25
+        },
+        { "id": "prized_fillet", "count": 25
+        },
+        { "id": "herbed_fillet_parcel", "count": 25
+        },
+        { "id": "smoked_fillet_platter", "count": 25
+        },
+        { "id": "hunters_fillet_skewers", "count": 25
+        },
+        { "id": "coral_fillet_stew", "count": 25
+        },
+        { "id": "royal_fillet_banquet", "count": 25
+        },
+        { "id": "worldweave_cloth", "count": 25
+        },
+        { "id": "worldweave_cloth_hood", "count": 25
+        },
+        { "id": "worldweave_cloth_shoes", "count": 25
+        },
+        { "id": "worldweave_cloth_leggings", "count": 25
+        },
+        { "id": "worldweave_cloth_robe", "count": 25
+        },
+        { "id": "sealkeepers_lantern", "count": 25
+        },
+        { "id": "mirejaw_shard", "count": 25
+        },
+        { "id": "tidemother_shard", "count": 25
+        },
+        { "id": "cinderhorn_shard", "count": 25
+        },
+        { "id": "nightmaw_shard", "count": 25
+        },
+        { "id": "mirejaw_cleaver", "count": 25
+        },
+        { "id": "mirejaw_bow", "count": 25
+        },
+        { "id": "mirejaw_staff", "count": 25
+        },
+        { "id": "mirejaw_shield", "count": 25
+        },
+        { "id": "tidemother_sabre", "count": 25
+        },
+        { "id": "tidemother_bow", "count": 25
+        },
+        { "id": "tidemother_staff", "count": 25
+        },
+        { "id": "tidemother_charm", "count": 25
+        },
+        { "id": "cinderhorn_greatsword", "count": 25
+        },
+        { "id": "cinderhorn_bow", "count": 25
+        },
+        { "id": "cinderhorn_staff", "count": 25
+        },
+        { "id": "nightmaw_blade", "count": 25
+        },
+        { "id": "nightmaw_bow", "count": 25
+        },
+        { "id": "nightmaw_charm", "count": 25
+        },
+        { "id": "birch_wand", "count": 25
+        },
+        { "id": "yew_wand", "count": 25
+        },
+        { "id": "ash_wand", "count": 25
+        },
+        { "id": "cedar_wand", "count": 25
+        },
+        { "id": "elderwood_wand", "count": 25
+        },
+        { "id": "book_of_sparks", "count": 25
+        },
+        { "id": "book_of_whispering_winds", "count": 25
+        },
+        { "id": "emberscript_tome", "count": 25
+        },
+        { "id": "tome_of_the_deep_tide", "count": 25
+        },
+        { "id": "stormcaller_codex", "count": 25
+        },
+        { "id": "voidbound_grimoire", "count": 25
+        },
+        { "id": "worldheart_codex", "count": 25
+        },
+        { "id": "hazel_rod", "count": 25
+        },
+        { "id": "yew_rod", "count": 25
+        },
+        { "id": "briar_rod", "count": 25
+        },
+        { "id": "redwood_rod", "count": 25
+        },
+        { "id": "silverleaf_rod", "count": 25
+        },
+        { "id": "elderwood_rod", "count": 25
+        },
+        { "id": "worm_bait", "count": 25
+        },
+        { "id": "chum_bait", "count": 25
+        },
+        { "id": "nightcrawler_bait", "count": 25
+        },
+        { "id": "glimmer_bait", "count": 25
+        },
+        { "id": "bloodworm_bait", "count": 25
+        },
+        { "id": "glowworm_bait", "count": 25
+        },
+        { "id": "raw_stickleback", "count": 25
+        },
+        { "id": "old_boot", "count": 25
+        },
+        { "id": "driftwood", "count": 25
+        },
+        { "id": "tangled_line", "count": 25
+        },
+        { "id": "waterlogged_crate", "count": 25
+        },
+        { "id": "old_coin", "count": 25
+        },
+        { "id": "earthworm", "count": 25
+        },
+        { "id": "silver_locket", "count": 25
+        },
+        { "id": "pearl", "count": 25
+        },
+        { "id": "anglers_lucky_charm", "count": 25
+        },
+        { "id": "gold_doubloon", "count": 25
+        },
+        { "id": "raw_crayfish", "count": 25
+        },
+        { "id": "raw_brook_char", "count": 25
+        },
+        { "id": "rainbow_trout", "count": 25
+        },
+        { "id": "message_in_a_bottle", "count": 25
+        },
+        { "id": "raw_roach", "count": 25
+        },
+        { "id": "raw_chub", "count": 25
+        },
+        { "id": "raw_rudd", "count": 25
+        },
+        { "id": "rusty_tin", "count": 25
+        },
+        { "id": "raw_bluegill", "count": 25
+        },
+        { "id": "raw_bream", "count": 25
+        },
+        { "id": "raw_pumpkinseed", "count": 25
+        },
+        { "id": "raw_tench", "count": 25
+        },
+        { "id": "raw_koi", "count": 25
+        },
+        { "id": "raw_gar", "count": 25
+        },
+        { "id": "golden_koi", "count": 25
+        },
+        { "id": "raw_grayling", "count": 25
+        },
+        { "id": "raw_dace", "count": 25
+        },
+        { "id": "raw_steelhead", "count": 25
+        },
+        { "id": "sunken_chest", "count": 25
+        },
+        { "id": "captains_compass", "count": 25
+        },
+        { "id": "nightcrawler", "count": 11275
+        },
+        { "id": "eelskin_boots", "count": 25
+        },
+        { "id": "jeweled_goblet", "count": 25
+        },
+        { "id": "drowned_miners_lamp", "count": 25
+        },
+        { "id": "ghost_pike", "count": 25
+        },
+        { "id": "raw_whitefish", "count": 25
+        },
+        { "id": "raw_cutthroat", "count": 25
+        },
+        { "id": "raw_stone_loach", "count": 25
+        },
+        { "id": "raw_taimen", "count": 25
+        },
+        { "id": "raw_mistfin", "count": 25
+        },
+        { "id": "seaweed", "count": 25
+        },
+        { "id": "pearlfish", "count": 25
+        },
+        { "id": "barnacled_chest", "count": 25
+        },
+        { "id": "black_pearl", "count": 25
+        },
+        { "id": "tidecaller_ring", "count": 25
+        },
+        { "id": "sunken_captains_hat", "count": 25
+        },
+        { "id": "coral_chefs_apron", "count": 25
+        },
+        { "id": "kelpwoven_satchel", "count": 25
+        },
+        { "id": "mossback_cloak", "count": 25
+        },
+        { "id": "sunken_crown", "count": 25
+        },
+        { "id": "leviathan_pearl", "count": 25
+        },
+        { "id": "raw_cavefish", "count": 25
+        },
+        { "id": "raw_lanternfish", "count": 25
+        },
+        { "id": "raw_crystal_shrimp", "count": 25
+        },
+        { "id": "raw_glow_crab", "count": 25
+        },
+        { "id": "albino_cavefish", "count": 25
+        },
+        { "id": "abyssal_coffer", "count": 25
+        },
+        { "id": "glowworm", "count": 25
+        },
+        { "id": "starfall_idol", "count": 25
+        },
+        { "id": "raw_kelp_bass", "count": 25
+        },
+        { "id": "raw_sea_bream", "count": 25
+        },
+        { "id": "raw_wrasse", "count": 25
+        },
+        { "id": "raw_lobster", "count": 25
+        },
+        { "id": "raw_sheepshead", "count": 25
+        },
+        { "id": "raw_lingcod", "count": 25
+        },
+        { "id": "raw_mahi_mahi", "count": 25
+        },
+        { "id": "raw_sailfish", "count": 25
+        },
+        { "id": "kraken_tentacle", "count": 25
+        },
+        { "id": "raw_parrotfish", "count": 25
+        },
+        { "id": "raw_angelfish", "count": 25
+        },
+        { "id": "raw_triggerfish", "count": 25
+        },
+        { "id": "raw_barracuda", "count": 25
+        },
+        { "id": "raw_moray_eel", "count": 25
+        },
+        { "id": "raw_reef_shark", "count": 25
+        },
+        { "id": "raw_comet_carp", "count": 25
+        },
+        { "id": "raw_nebula_eel", "count": 25
+        },
+        { "id": "raw_aurora_fish", "count": 25
+        },
+        { "id": "comet_koi", "count": 25
+        },
+        { "id": "raw_gulper_eel", "count": 25
+        },
+        { "id": "raw_giant_squid", "count": 25
+        },
+        { "id": "raw_viperfish", "count": 25
+        },
+        { "id": "raw_coelacanth", "count": 25
+        },
+        { "id": "raw_frilled_shark", "count": 25
+        },
+        { "id": "raw_abyssal_kraken", "count": 25
+        },
+        { "id": "copper_shield", "count": 25
+        },
+        { "id": "steel_shield", "count": 25
+        },
+        { "id": "silver_shield", "count": 25
+        },
+        { "id": "obsidian_shield", "count": 25
+        },
+        { "id": "bloodstone_shield", "count": 25
+        },
+        { "id": "cobalt_shield", "count": 25
+        },
+        { "id": "starmetal_shield", "count": 25
+        },
+        { "id": "aetherite_shield", "count": 25
+        },
+        { "id": "worldheart_shield", "count": 25
+        },
+        { "id": "birch_staff", "count": 25
+        },
+        { "id": "timber_walker_cap", "count": 2
+        },
+        { "id": "acorn_hood", "count": 2
+        },
+        { "id": "timber_walker_vest", "count": 2
+        },
+        { "id": "checked_flannel_shirt", "count": 2
+        },
+        { "id": "timber_walker_trousers", "count": 2
+        },
+        { "id": "sap_stained_overalls", "count": 2
+        },
+        { "id": "timber_walker_boots", "count": 2
+        },
+        { "id": "spiked_log_boots", "count": 2
+        },
+        { "id": "timber_walker_hatchet", "count": 2
+        },
+        { "id": "two_man_saw", "count": 2
+        },
+        { "id": "timber_walker_gloves", "count": 2
+        },
+        { "id": "pine_resin_pouch", "count": 2
+        },
+        { "id": "deep_shaft_helmet", "count": 2
+        },
+        { "id": "candle_cap", "count": 2
+        },
+        { "id": "deep_shaft_jacket", "count": 2
+        },
+        { "id": "dusty_miner_shirt", "count": 2
+        },
+        { "id": "deep_shaft_trousers", "count": 2
+        },
+        { "id": "padded_kneeling_breeches", "count": 2
+        },
+        { "id": "deep_shaft_boots", "count": 2
+        },
+        { "id": "gravel_boots", "count": 2
+        },
+        { "id": "deep_shaft_pick", "count": 2
+        },
+        { "id": "prospector_hammer", "count": 2
+        },
+        { "id": "deep_shaft_gloves", "count": 2
+        },
+        { "id": "canary_cage", "count": 2
+        },
+        { "id": "harbor_hand_cap", "count": 2
+        },
+        { "id": "yellow_rain_hat", "count": 2
+        },
+        { "id": "harbor_hand_coat", "count": 2
+        },
+        { "id": "fisherman_oilskin_coat", "count": 2
+        },
+        { "id": "harbor_hand_trousers", "count": 2
+        },
+        { "id": "rubber_waders", "count": 2
+        },
+        { "id": "harbor_hand_boots", "count": 2
+        },
+        { "id": "muddy_pier_boots", "count": 2
+        },
+        { "id": "harbor_hand_tackle_box", "count": 2
+        },
+        { "id": "old_landing_net", "count": 2
+        },
+        { "id": "harbor_hand_gloves", "count": 2
+        },
+        { "id": "cork_float_necklace", "count": 2
+        },
+        { "id": "meadow_keeper_bonnet", "count": 2
+        },
+        { "id": "clover_cap", "count": 12
+        },
+        { "id": "meadow_keeper_smock", "count": 2
+        },
+        { "id": "patchwork_herb_apron", "count": 10
+        },
+        { "id": "meadow_keeper_trousers", "count": 2
+        },
+        { "id": "grass_stained_trousers", "count": 9
+        },
+        { "id": "meadow_keeper_shoes", "count": 2
+        },
+        { "id": "marsh_clogs", "count": 14
+        },
+        { "id": "meadow_keeper_sickle", "count": 2
+        },
+        { "id": "bone_trowel", "count": 13
+        },
+        { "id": "meadow_keeper_basket", "count": 2
+        },
+        { "id": "pressed_flower_book", "count": 12
+        },
+        { "id": "golden_field_hat", "count": 2
+        },
+        { "id": "scarecrow_hat", "count": 2
+        },
+        { "id": "golden_field_shirt", "count": 2
+        },
+        { "id": "scarecrow_coat", "count": 2
+        },
+        { "id": "golden_field_overalls", "count": 2
+        },
+        { "id": "patched_denim_overalls", "count": 2
+        },
+        { "id": "golden_field_boots", "count": 2
+        },
+        { "id": "muddy_farm_boots", "count": 2
+        },
+        { "id": "golden_field_hoe", "count": 2
+        },
+        { "id": "wooden_pitchfork", "count": 2
+        },
+        { "id": "golden_field_gloves", "count": 2
+        },
+        { "id": "lucky_rooster_feather", "count": 2
+        },
+        { "id": "trail_finder_hood", "count": 2
+        },
+        { "id": "foxfur_hat", "count": 2
+        },
+        { "id": "trail_finder_jacket", "count": 2
+        },
+        { "id": "camouflage_poncho", "count": 2
+        },
+        { "id": "trail_finder_trousers", "count": 2
+        },
+        { "id": "bramble_breeches", "count": 2
+        },
+        { "id": "trail_finder_boots", "count": 2
+        },
+        { "id": "rabbitfur_boots", "count": 2
+        },
+        { "id": "trail_finder_knife", "count": 2
+        },
+        { "id": "snare_bundle", "count": 2
+        },
+        { "id": "trail_finder_gloves", "count": 2
+        },
+        { "id": "duck_call", "count": 2
+        },
+        { "id": "anvil_guild_bandana", "count": 2
+        },
+        { "id": "soot_covered_goggles", "count": 2
+        },
+        { "id": "anvil_guild_apron", "count": 2
+        },
+        { "id": "scorched_leather_apron", "count": 2
+        },
+        { "id": "anvil_guild_trousers", "count": 2
+        },
+        { "id": "riveted_work_trousers", "count": 2
+        },
+        { "id": "anvil_guild_boots", "count": 2
+        },
+        { "id": "iron_toed_boots", "count": 2
+        },
+        { "id": "anvil_guild_hammer", "count": 2
+        },
+        { "id": "long_forge_tongs", "count": 2
+        },
+        { "id": "anvil_guild_gloves", "count": 2
+        },
+        { "id": "pocket_bellows", "count": 2
+        },
+        { "id": "master_joiner_cap", "count": 2
+        },
+        { "id": "sawdust_cap", "count": 2
+        },
+        { "id": "master_joiner_apron", "count": 2
+        },
+        { "id": "canvas_tool_vest", "count": 2
+        },
+        { "id": "master_joiner_trousers", "count": 2
+        },
+        { "id": "wood_shaving_trousers", "count": 2
+        },
+        { "id": "master_joiner_shoes", "count": 2
+        },
+        { "id": "wooden_clogs", "count": 2
+        },
+        { "id": "master_joiner_plane", "count": 2
+        },
+        { "id": "bent_chisel", "count": 2
+        },
+        { "id": "master_joiner_gloves", "count": 2
+        },
+        { "id": "folding_ruler", "count": 2
+        },
+        { "id": "kitchen_brigade_cap", "count": 2
+        },
+        { "id": "checkered_headscarf", "count": 2
+        },
+        { "id": "kitchen_brigade_apron", "count": 2
+        },
+        { "id": "flour_dusted_apron", "count": 2
+        },
+        { "id": "kitchen_brigade_trousers", "count": 2
+        },
+        { "id": "striped_kitchen_trousers", "count": 2
+        },
+        { "id": "kitchen_brigade_shoes", "count": 2
+        },
+        { "id": "slippery_waiter_boots", "count": 2
+        },
+        { "id": "kitchen_brigade_ladle", "count": 2
+        },
+        { "id": "worn_rolling_pin", "count": 2
+        },
+        { "id": "kitchen_brigade_mitts", "count": 2
+        },
+        { "id": "pepper_mill", "count": 2
+        },
+        { "id": "bubbling_flask_goggles", "count": 2
+        },
+        { "id": "pointed_scholar_hat", "count": 2
+        },
+        { "id": "bubbling_flask_coat", "count": 2
+        },
+        { "id": "acid_burned_coat", "count": 2
+        },
+        { "id": "bubbling_flask_trousers", "count": 2
+        },
+        { "id": "splashproof_trousers", "count": 2
+        },
+        { "id": "bubbling_flask_shoes", "count": 2
+        },
+        { "id": "cracked_glass_shoes", "count": 2
+        },
+        { "id": "bubbling_flask_stirrer", "count": 2
+        },
+        { "id": "chipped_mortar", "count": 2
+        },
+        { "id": "bubbling_flask_gloves", "count": 2
+        },
+        { "id": "recipe_scroll_case", "count": 2
+        },
+        { "id": "tannery_guild_cap", "count": 2
+        },
+        { "id": "stitched_hide_cap", "count": 2
+        },
+        { "id": "tannery_guild_apron", "count": 2
+        },
+        { "id": "saddle_maker_vest", "count": 2
+        },
+        { "id": "tannery_guild_trousers", "count": 2
+        },
+        { "id": "fringed_trousers", "count": 2
+        },
+        { "id": "tannery_guild_boots", "count": 2
+        },
+        { "id": "laced_moccasins", "count": 2
+        },
+        { "id": "tannery_guild_knife", "count": 2
+        },
+        { "id": "rusty_awl", "count": 2
+        },
+        { "id": "tannery_guild_gloves", "count": 2
+        },
+        { "id": "waxed_thread_spool", "count": 2
+        },
+        { "id": "silver_thread_kerchief", "count": 2
+        },
+        { "id": "knitted_wool_cap", "count": 2
+        },
+        { "id": "silver_thread_blouse", "count": 2
+        },
+        { "id": "colorful_patch_cardigan", "count": 2
+        },
+        { "id": "silver_thread_skirt", "count": 2
+        },
+        { "id": "woolen_leggings", "count": 2
+        },
+        { "id": "silver_thread_slippers", "count": 2
+        },
+        { "id": "felt_slippers", "count": 2
+        },
+        { "id": "silver_thread_shuttle", "count": 2
+        },
+        { "id": "bone_knitting_needles", "count": 2
+        },
+        { "id": "silver_thread_thimble", "count": 2
+        },
+        { "id": "pincushion_bracelet", "count": 2
+        },
+        { "id": "copper_coin_ring", "count": 2
+        },
+        { "id": "wolf_tooth_ring", "count": 2
+        },
+        { "id": "turtle_shell_ring", "count": 2
+        },
+        { "id": "herbal_band", "count": 2
+        },
+        { "id": "brass_compass_necklace", "count": 2
+        },
+        { "id": "lucky_clover_pendant", "count": 2
+        },
+        { "id": "soldier_tag_necklace", "count": 2
+        },
+        { "id": "traveler_wool_cloak", "count": 2
+        },
+        { "id": "roadwarden_cloak", "count": 2
+        },
+        { "id": "scout_leaf_cloak", "count": 2
+        },
+        { "id": "dusty_geode", "count": 25
+        },
+        { "id": "crystal_geode", "count": 25
+        },
+        { "id": "starlit_geode", "count": 3025
+        },
+        { "id": "small_hollow_log", "count": 25
+        },
+        { "id": "mossy_hollow_log", "count": 25
+        },
+        { "id": "glowing_hollow_log", "count": 25
+        },
+        { "id": "owlwatch_hat", "count": 2
+        },
+        { "id": "crown_of_the_elder_oak", "count": 1
+        },
+        { "id": "barkskin_coat", "count": 2
+        },
+        { "id": "mantle_of_the_elder_oak", "count": 1
+        },
+        { "id": "mossy_climbing_breeches", "count": 2
+        },
+        { "id": "rootbound_greaves", "count": 1
+        },
+        { "id": "squirrelstep_shoes", "count": 2
+        },
+        { "id": "boots_of_the_silent_grove", "count": 1
+        },
+        { "id": "woodpecker_axe", "count": 2
+        },
+        { "id": "heartwood_cleaver", "count": 1
+        },
+        { "id": "carved_owl_whistle", "count": 2
+        },
+        { "id": "living_seed_locket", "count": 1
+        },
+        { "id": "glowworm_headlamp", "count": 2
+        },
+        { "id": "crown_of_the_mountain_king", "count": 1
+        },
+        { "id": "crystal_studded_vest", "count": 2
+        },
+        { "id": "gemheart_cuirass", "count": 1
+        },
+        { "id": "orecart_leggings", "count": 2
+        },
+        { "id": "bedrock_legplates", "count": 1
+        },
+        { "id": "tunnel_runner_boots", "count": 2
+        },
+        { "id": "earthshaker_boots", "count": 1
+        },
+        { "id": "geode_splitter", "count": 2
+        },
+        { "id": "worldbreaker_pickaxe", "count": 1
+        },
+        { "id": "dowsing_crystal", "count": 2
+        },
+        { "id": "eye_of_the_mountain", "count": 1
+        },
+        { "id": "lure_covered_hat", "count": 2
+        },
+        { "id": "crown_of_the_deep_king", "count": 2
+        },
+        { "id": "pearl_diver_vest", "count": 2
+        },
+        { "id": "leviathan_scale_coat", "count": 2
+        },
+        { "id": "otterskin_waders", "count": 2
+        },
+        { "id": "tidewalker_waders", "count": 2
+        },
+        { "id": "heronstep_boots", "count": 2
+        },
+        { "id": "boots_of_the_calm_sea", "count": 2
+        },
+        { "id": "silver_hook_set", "count": 3
+        },
+        { "id": "net_of_the_moon_tide", "count": 1
+        },
+        { "id": "glass_fishing_float", "count": 2
+        },
+        { "id": "pearl_of_the_abyss", "count": 1
+        },
+        { "id": "beekeeper_veil", "count": 7
+        },
+        { "id": "wreath_of_eternal_spring", "count": 4
+        },
+        { "id": "dewdrop_cloak", "count": 3
+        },
+        { "id": "robe_of_a_thousand_petals", "count": 1
+        },
+        { "id": "thornproof_leggings", "count": 3
+        },
+        { "id": "vinewoven_leggings", "count": 1
+        },
+        { "id": "mothwing_slippers", "count": 2
+        },
+        { "id": "steps_of_the_first_bloom", "count": 1
+        },
+        { "id": "moonsilver_sickle", "count": 3
+        },
+        { "id": "sickle_of_the_green_dawn", "count": 1
+        },
+        { "id": "humming_bee_jar", "count": 2
+        },
+        { "id": "heart_of_the_wildwood", "count": 1
+        },
+        { "id": "sunflower_hat", "count": 2
+        },
+        { "id": "crown_of_golden_wheat", "count": 1
+        },
+        { "id": "pumpkin_vine_vest", "count": 2
+        },
+        { "id": "mantle_of_the_harvest_moon", "count": 1
+        },
+        { "id": "ploughman_breeches", "count": 2
+        },
+        { "id": "leggings_of_fertile_earth", "count": 1
+        },
+        { "id": "rainpuddle_boots", "count": 2
+        },
+        { "id": "boots_of_the_four_seasons", "count": 1
+        },
+        { "id": "copper_watering_can", "count": 2
+        },
+        { "id": "scythe_of_plenty", "count": 1
+        },
+        { "id": "earthworm_jar", "count": 2
+        },
+        { "id": "horn_of_plenty", "count": 1
+        },
+        { "id": "antlered_stalker_hood", "count": 2
+        },
+        { "id": "crown_of_the_white_stag", "count": 1
+        },
+        { "id": "lynxhide_vest", "count": 2
+        },
+        { "id": "cloak_of_the_great_wolf", "count": 1
+        },
+        { "id": "silent_deerskin_leggings", "count": 2
+        },
+        { "id": "leggings_of_the_wild_hunt", "count": 1
+        },
+        { "id": "panther_moccasins", "count": 2
+        },
+        { "id": "boots_of_the_wind_runner", "count": 1
+        },
+        { "id": "falconer_bow", "count": 2
+        },
+        { "id": "horn_bow_of_the_wild_hunt", "count": 1
+        },
+        { "id": "falconry_glove", "count": 2
+        },
+        { "id": "fang_of_the_first_wolf", "count": 1
+        },
+        { "id": "emberglass_visor", "count": 2
+        },
+        { "id": "crown_of_living_flame", "count": 1
+        },
+        { "id": "dragonhide_apron", "count": 2
+        },
+        { "id": "forgefather_cuirass", "count": 1
+        },
+        { "id": "cinderproof_leggings", "count": 2
+        },
+        { "id": "molten_core_legplates", "count": 1
+        },
+        { "id": "boots_of_the_burning_mountain", "count": 1
+        },
+        { "id": "thunder_hammer", "count": 2
+        },
+        { "id": "hammer_of_the_first_forge", "count": 1
+        },
+        { "id": "salamander_gauntlets", "count": 2
+        },
+        { "id": "everburning_ember", "count": 1
+        },
+        { "id": "magnifying_headband", "count": 2
+        },
+        { "id": "crown_of_carved_branches", "count": 1
+        },
+        { "id": "varnished_walnut_vest", "count": 2
+        },
+        { "id": "robe_of_the_dream_carver", "count": 1
+        },
+        { "id": "many_pocket_breeches", "count": 2
+        },
+        { "id": "leggings_of_living_wood", "count": 1
+        },
+        { "id": "cork_soled_shoes", "count": 2
+        },
+        { "id": "boots_of_the_dancing_puppet", "count": 1
+        },
+        { "id": "ivory_carving_knife", "count": 2
+        },
+        { "id": "chisel_of_creation", "count": 1
+        },
+        { "id": "beeswax_polish_tin", "count": 2
+        },
+        { "id": "heart_of_the_wooden_boy", "count": 1
+        },
+        { "id": "grand_chef_hat", "count": 2
+        },
+        { "id": "crown_of_the_royal_feast", "count": 1
+        },
+        { "id": "pepperspice_jacket", "count": 2
+        },
+        { "id": "coat_of_the_royal_chef", "count": 1
+        },
+        { "id": "gravyproof_breeches", "count": 2
+        },
+        { "id": "leggings_of_endless_appetite", "count": 1
+        },
+        { "id": "copper_buckle_shoes", "count": 2
+        },
+        { "id": "boots_of_the_banquet_hall", "count": 1
+        },
+        { "id": "dragonfire_skillet", "count": 2
+        },
+        { "id": "cauldron_of_plenty", "count": 1
+        },
+        { "id": "rainbow_spice_rack", "count": 2
+        },
+        { "id": "golden_spoon_of_taste", "count": 1
+        },
+        { "id": "plague_doctor_mask", "count": 2
+        },
+        { "id": "crown_of_liquid_starlight", "count": 1
+        },
+        { "id": "coat_of_many_vials", "count": 2
+        },
+        { "id": "robe_of_the_philosopher", "count": 1
+        },
+        { "id": "serpentskin_leggings", "count": 2
+        },
+        { "id": "leggings_of_shifting_mist", "count": 1
+        },
+        { "id": "floating_slippers", "count": 2
+        },
+        { "id": "boots_of_the_silver_river", "count": 1
+        },
+        { "id": "crystal_distiller", "count": 2
+        },
+        { "id": "philosopher_alembic", "count": 1
+        },
+        { "id": "bottled_lightning", "count": 2
+        },
+        { "id": "philosopher_stone", "count": 1
+        },
+        { "id": "bisonfur_hat", "count": 2
+        },
+        { "id": "crown_of_the_horned_beast", "count": 1
+        },
+        { "id": "bearhide_vest", "count": 2
+        },
+        { "id": "coat_of_the_ancient_dragon", "count": 1
+        },
+        { "id": "crocodile_chaps", "count": 2
+        },
+        { "id": "leggings_of_the_great_serpent", "count": 1
+        },
+        { "id": "ostrich_boots", "count": 2
+        },
+        { "id": "boots_of_the_endless_trail", "count": 1
+        },
+        { "id": "boar_tusk_awl", "count": 2
+        },
+        { "id": "needle_of_the_ancients", "count": 1
+        },
+        { "id": "branding_iron", "count": 2
+        },
+        { "id": "golden_fleece_band", "count": 1
+        },
+        { "id": "feathered_beret", "count": 2
+        },
+        { "id": "veil_of_the_moon_spider", "count": 1
+        },
+        { "id": "peacock_silk_vest", "count": 2
+        },
+        { "id": "gown_of_woven_dreams", "count": 1
+        },
+        { "id": "ribboned_trousers", "count": 2
+        },
+        { "id": "leggings_of_twilight_silk", "count": 1
+        },
+        { "id": "dancing_silk_shoes", "count": 2
+        },
+        { "id": "steps_of_the_moon_spider", "count": 1
+        },
+        { "id": "ivory_spindle", "count": 2
+        },
+        { "id": "spindle_of_fate", "count": 1
+        },
+        { "id": "silkworm_box", "count": 2
+        },
+        { "id": "thread_of_destiny", "count": 1
+        },
+        { "id": "magpie_ring", "count": 2
+        },
+        { "id": "alchemist_band", "count": 2
+        },
+        { "id": "duelist_signet", "count": 2
+        },
+        { "id": "heart_of_amber", "count": 2
+        },
+        { "id": "hunter_moon_pendant", "count": 2
+        },
+        { "id": "stone_golem_core", "count": 2
+        },
+        { "id": "ravenfeather_cloak", "count": 2
+        },
+        { "id": "emberwoven_cloak", "count": 2
+        },
+        { "id": "ring_of_the_dragon_hoard", "count": 1
+        },
+        { "id": "ring_of_the_last_breath", "count": 1
+        },
+        { "id": "pendant_of_the_phoenix", "count": 1
+        },
+        { "id": "eye_of_the_storm", "count": 1
+        },
+        { "id": "cloak_of_the_night_king", "count": 1
+        },
+        { "id": "cloak_of_falling_stars", "count": 1
+        },
+        { "id": "coalwalker_boots", "count": 2
+        }
+    ],
+    "combatRecords": [
+        { "id": "goblin_scout", "count": 10
+        },
+        { "id": "mind_goblin", "count": 1
+        },
+        { "id": "hobgoblin_brute", "count": 1
+        },
+        { "id": "hobgoblin_chief", "count": 1
+        },
+        { "id": "hobgoblin_camp", "count": 1
+        }
+    ],
+    "pendingCombatLoot": [],
+    "equipment": [
+        { "skillId": "combat", "slot": 7, "itemId": "tiny_health_potion"
+        },
+        { "skillId": "woodcutting", "slot": 4, "itemId": "woodcutting_tool_kit"
+        },
+        { "skillId": "mining", "slot": 4, "itemId": "mining_tool_kit"
+        },
+        { "skillId": "fishing", "slot": 4, "itemId": "elderwood_rod"
+        },
+        { "skillId": "herbalism", "slot": 4, "itemId": "herbalism_tool_kit"
+        },
+        { "skillId": "farming", "slot": 4, "itemId": "farming_tool_kit"
+        },
+        { "skillId": "hunting", "slot": 4, "itemId": "hunting_tool_kit"
+        },
+        { "skillId": "smithing", "slot": 4, "itemId": "smithing_tool_kit"
+        },
+        { "skillId": "woodworking", "slot": 4, "itemId": "woodworking_tool_kit"
+        },
+        { "skillId": "cooking", "slot": 4, "itemId": "cooking_tool_kit"
+        },
+        { "skillId": "alchemy", "slot": 4, "itemId": "alchemy_tool_kit"
+        },
+        { "skillId": "leatherworking", "slot": 4, "itemId": "leatherworking_tool_kit"
+        },
+        { "skillId": "weaving", "slot": 4, "itemId": "weaving_tool_kit"
+        },
+        { "skillId": "fishing", "slot": 10, "itemId": "glowworm_bait"
+        },
+        { "skillId": "melee", "slot": 4, "itemId": "solstice"
+        },
+        { "skillId": "ranged", "slot": 4, "itemId": "elite_nightthread"
+        },
+        { "skillId": "magic", "slot": 4, "itemId": "oak_wand"
+        },
+        { "skillId": "ranged", "slot": 11, "itemId": "elderwood_arrows"
+        },
+        { "skillId": "combat", "slot": 6, "itemId": "nightmaw_charm"
+        },
+        { "skillId": "woodcutting", "slot": 2, "itemId": "woodcutting_legs_kit"
+        },
+        { "skillId": "fishing", "slot": 0, "itemId": "crown_of_the_deep_king"
+        },
+        { "skillId": "fishing", "slot": 1, "itemId": "leviathan_scale_coat"
+        },
+        { "skillId": "fishing", "slot": 2, "itemId": "tidewalker_waders"
+        },
+        { "skillId": "fishing", "slot": 3, "itemId": "boots_of_the_calm_sea"
+        },
+        { "skillId": "fishing", "slot": 12, "itemId": "silver_hook_set"
+        },
+        { "skillId": "magic", "slot": 20, "itemId": "frostbound_tome"
+        }
+    ],
+    "farmingPlots": [
+        { "index": 0, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 1, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 2, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 3, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 4, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        },
+        { "index": 5, "cropId": "", "nextHarvestUtcTicks": 0, "growthDurationTicks": 0, "noReplant": false
+        }
+    ],
+    "farmingYieldLeftover": [],
+    "quests": [],
+    "town": [
+        { "id": "inn", "level": 1
+        },
+        { "id": "town_hall", "level": 0
+        },
+        { "id": "library", "level": 0
+        },
+        { "id": "blacksmith", "level": 0
+        },
+        { "id": "tavern", "level": 0
+        },
+        { "id": "apothecary", "level": 0
+        },
+        { "id": "bakery", "level": 0
+        },
+        { "id": "market", "level": 0
+        },
+        { "id": "chapel", "level": 0
+        },
+        { "id": "watchtower", "level": 0
+        }
+    ],
+    "townDonations": [],
+    "tradeHeldItems": [],
+    "tradeHeldGold": 0,
+    "tradePendingId": "",
+    "tradePendingHost": "",
+    "tradePendingGet": "",
+    "tradePendingGold": 0,
+    "tradePendingFee": 0,
+    "tradePendingUtcTicks": 0,
+    "tradePendingItems": [],
+    "tradePendingHostName": "",
+    "tradePendingPartner": "",
+    "tradePendingWait": {
+        "days": 0,
+        "day": 0,
+        "open": 0.0
+    },
+    "tradeFinishedIds": [],
+    "tradeNumber": 6,
+    "tradeForgotten": 0,
+    "currentActionId": "herbalism.nightshade",
+    "actionElapsed": 2.453798012337387,
+    "foodBuffSkillId": "",
+    "foodBuffXpPercent": 0,
+    "foodBuffActionSpeedPercent": 0,
+    "foodBuffRemainingSeconds": 0.0,
+    "permanentSkillUpgradeIds": [
+        "upgrade.woodcutting.1",
+        "upgrade.woodcutting.2",
+        "upgrade.woodcutting.3",
+        "upgrade.woodcutting.4",
+        "upgrade.woodcutting.5",
+        "upgrade.mining.1",
+        "upgrade.mining.2",
+        "upgrade.mining.3",
+        "upgrade.mining.4",
+        "upgrade.mining.5",
+        "upgrade.fishing.1",
+        "upgrade.fishing.2",
+        "upgrade.fishing.3",
+        "upgrade.fishing.4",
+        "upgrade.fishing.5",
+        "upgrade.herbalism.1",
+        "upgrade.herbalism.2",
+        "upgrade.herbalism.3",
+        "upgrade.herbalism.4",
+        "upgrade.herbalism.5",
+        "upgrade.farming.1",
+        "upgrade.farming.2",
+        "upgrade.farming.3",
+        "upgrade.farming.4",
+        "upgrade.farming.5",
+        "upgrade.hunting.1",
+        "upgrade.hunting.2",
+        "upgrade.hunting.3",
+        "upgrade.hunting.4",
+        "upgrade.hunting.5",
+        "upgrade.smithing.1",
+        "upgrade.smithing.2",
+        "upgrade.smithing.3",
+        "upgrade.smithing.4",
+        "upgrade.smithing.5",
+        "upgrade.woodworking.1",
+        "upgrade.woodworking.2",
+        "upgrade.woodworking.3",
+        "upgrade.woodworking.4",
+        "upgrade.woodworking.5",
+        "upgrade.cooking.1",
+        "upgrade.cooking.2",
+        "upgrade.cooking.3",
+        "upgrade.cooking.4",
+        "upgrade.cooking.5",
+        "upgrade.alchemy.1",
+        "upgrade.alchemy.2",
+        "upgrade.alchemy.3",
+        "upgrade.alchemy.4",
+        "upgrade.alchemy.5",
+        "upgrade.leatherworking.1",
+        "upgrade.leatherworking.2",
+        "upgrade.leatherworking.3",
+        "upgrade.leatherworking.4",
+        "upgrade.leatherworking.5",
+        "upgrade.weaving.1",
+        "upgrade.weaving.2",
+        "upgrade.weaving.3",
+        "upgrade.weaving.4",
+        "upgrade.weaving.5"
+    ],
+    "toolUpgradeIds": [
+        "up.woodcutting.bank.1",
+        "up.woodcutting.bank.2"
+    ],
+    "potionLimitLess": 0,
+    "extraBankSlots": 0,
+    "ownedLooks": [
+        "dragonlord_wings",
+        "royal_phoenix_cape"
+    ],
+    "wornOutfit": "royal_phoenix_cape",
+    "wornDye": "",
+    "lockedItemIds": [],
+    "autoSellItemIds": [],
+    "guideOn": false,
+    "guideStep": 3,
+    "activeSkillEventId": "",
+    "activeSkillEventRemainingSeconds": 0.0,
+    "activeSkillEventDurationSeconds": 0.0,
+    "activeSkillEventSpeedBonusPercent": 0,
+    "activeSkillEventXpBonusPercent": 0,
+    "activeSkillEventDamageBonusPercent": 0,
+    "campGoalDay": 739969,
+    "campGoalBonusSeconds": 0.0,
+    "campGoals": [
+        { "done": 100000, "reached": true, "rewarded": true
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        },
+        { "done": 0, "reached": false, "rewarded": false
+        }
+    ],
+    "campGoalHelpers": [],
+    "fightStyle": "",
+    "fightAreaId": "",
+    "fightDungeonId": "",
+    "fightEnemyId": "",
+    "fightWave": 0,
+    "fightEnemiesLeft": 0,
+    "fightHealth": 0,
+    "fightAwaitingRespawn": false,
+    "raidTrophies": [],
+    "raidFoughtGiants": [],
+    "raidNoticedWeekend": 739968,
+    "raidGiantWeekend": 739968,
+    "raidGiantId": 78083150,
+    "raidBoss": "mirejaw",
+    "raidStock": [],
+    "raidGifts": [],
+    "raidGiantSupplied": false,
+    "raidGiantDown": false,
+    "raidGiantParts": [],
+    "raidOwed": [],
+    "raidHeldGifts": [],
+    "raidAnsweredGifts": [],
+    "towerBest": 0,
+    "towerPaidFloor": 0,
+    "towerWeek": 739963,
+    "towerWeekBest": 0,
+    "raidInUse": {
+        "fight": 0,
+        "stock": [],
+        "gifts": []
+    },
+    "guardedStyles": [],
+    "gameStats": [
+        { "id": "gold.earned", "count": 951092582
+        },
+        { "id": "camp.minutes", "count": 5
+        },
+        { "id": "camp.goals", "count": 1
+        },
+        { "id": "bosses", "count": 1
+        },
+        { "id": "deaths", "count": 2
+        },
+        { "id": "bounties.done", "count": 1
+        },
+        { "id": "kills", "count": 13
+        },
+        { "id": "actions.woodcutting", "count": 124624
+        },
+        { "id": "actions.mining", "count": 26
+        },
+        { "id": "actions.herbalism", "count": 278552
+        },
+        { "id": "actions.smithing", "count": 2
+        },
+        { "id": "actions.cooking", "count": 2
+        },
+        { "id": "actions", "count": 403206
+        }
+    ],
+    "achievementsEarned": [
+        "level_10",
+        "level_30",
+        "level_60",
+        "all_20",
+        "total_500",
+        "total_1000",
+        "combat_50",
+        "gold_10k",
+        "gold_1m",
+        "first_gather",
+        "first_craft",
+        "first_kill",
+        "gold_100m",
+        "actions_1000",
+        "actions_25000",
+        "pet_1",
+        "camp_goal",
+        "actions_250000",
+        "first_boss",
+        "first_dungeon",
+        "first_fall",
+        "bounty_1"
+    ],
+    "itemSetsDone": [
+        "fishing.junk",
+        "smithing.Rings",
+        "alchemy.Potions",
+        "armour.1",
+        "armour.90",
+        "drops.blight_acres",
+        "drops.ancient_caves",
+        "dungeon.hobgoblin_camp",
+        "raid.cinderhorn",
+        "woodcutting.main",
+        "woodcutting.bonus",
+        "mining.ores",
+        "mining.gems",
+        "fishing.fishing.creek",
+        "fishing.fishing.millpond",
+        "fishing.fishing.pond",
+        "fishing.fishing.river",
+        "fishing.fishing.falls",
+        "fishing.fishing.coast",
+        "fishing.fishing.grotto",
+        "fishing.fishing.kelp",
+        "fishing.fishing.sea",
+        "fishing.fishing.reef",
+        "fishing.fishing.lagoon",
+        "fishing.fishing.trench",
+        "fishing.all",
+        "herbalism.main",
+        "herbalism.bonus",
+        "farming.crops",
+        "farming.seeds",
+        "hunting.main",
+        "hunting.bonus",
+        "smithing.Arrowheads",
+        "smithing.Bolt Heads",
+        "smithing.Smelting",
+        "smithing.Swords",
+        "smithing.Shields",
+        "smithing.Necklaces",
+        "smithing.Tools",
+        "smithing.Relics",
+        "woodworking.Bows",
+        "woodworking.Arrows",
+        "woodworking.Spears",
+        "woodworking.Staves",
+        "woodworking.Fishing",
+        "woodworking.Crossbows",
+        "woodworking.Bolts",
+        "woodworking.Wands",
+        "cooking.Simple Meals",
+        "cooking.Hearty Recipes",
+        "cooking.Hearth Meals",
+        "cooking.Wild Game",
+        "cooking.Mythic Feasts",
+        "cooking.Bait",
+        "alchemy.Health Potions",
+        "weaving.Thread",
+        "weaving.Strings",
+        "weaving.Cloth",
+        "weaving.Spell Books",
+        "armour.10",
+        "armour.20",
+        "armour.30",
+        "armour.40",
+        "armour.50",
+        "armour.60",
+        "armour.70",
+        "armour.80",
+        "armour.95",
+        "drops.goblin_forest",
+        "drops.bandit_trail",
+        "drops.misty_marsh",
+        "drops.ember_crater",
+        "drops.sunken_ruins",
+        "drops.spiritwood",
+        "drops.obsidian_citadel",
+        "drops.voidreach",
+        "drops.starfall_summit",
+        "dungeon.sunken_mine",
+        "dungeon.ashen_sanctum",
+        "dungeon.tidal_court",
+        "dungeon.spiritwood_hollow",
+        "dungeon.void_citadel",
+        "dungeon.starfall_raid",
+        "dungeon.hollow_throne",
+        "raid.mirejaw",
+        "raid.tidemother",
+        "raid.nightmaw",
+        "rarity.Valuable",
+        "rarity.Rare",
+        "heals",
+        "mining.bonus",
+        "gear.woodcutting.crafted",
+        "gear.mining.crafted",
+        "gear.fishing.crafted",
+        "gear.herbalism.crafted",
+        "gear.farming.crafted",
+        "gear.hunting.crafted",
+        "gear.smithing.crafted",
+        "gear.woodworking.crafted",
+        "gear.cooking.crafted",
+        "gear.alchemy.crafted",
+        "gear.leatherworking.crafted",
+        "gear.weaving.crafted"
+    ],
+    "pinnedGoals": [],
+    "companionsFound": [
+        "pet.woodcutting",
+        "pet.herbalism"
+    ],
+    "companionActive": "pet.woodcutting",
+    "gearUnseen": [],
+    "titlesEarned": [
+        "feat.all_20",
+        "feat.total_1000",
+        "set.armour.1",
+        "set.armour.90",
+        "feat.gold_100m",
+        "set.woodcutting.main",
+        "set.woodcutting.bonus",
+        "set.mining.ores",
+        "set.fishing.fishing.creek",
+        "set.fishing.fishing.millpond",
+        "set.fishing.fishing.pond",
+        "set.fishing.fishing.river",
+        "set.fishing.fishing.falls",
+        "set.fishing.fishing.coast",
+        "set.fishing.fishing.grotto",
+        "set.fishing.fishing.kelp",
+        "set.fishing.fishing.sea",
+        "set.fishing.fishing.reef",
+        "set.fishing.fishing.lagoon",
+        "set.fishing.fishing.trench",
+        "set.fishing.all",
+        "set.herbalism.main",
+        "set.farming.crops",
+        "set.farming.seeds",
+        "set.hunting.main",
+        "set.hunting.bonus",
+        "set.smithing.Arrowheads",
+        "set.smithing.Bolt Heads",
+        "set.smithing.Smelting",
+        "set.smithing.Swords",
+        "set.smithing.Shields",
+        "set.smithing.Tools",
+        "set.smithing.Relics",
+        "set.woodworking.Bows",
+        "set.woodworking.Arrows",
+        "set.woodworking.Spears",
+        "set.woodworking.Staves",
+        "set.woodworking.Fishing",
+        "set.woodworking.Crossbows",
+        "set.woodworking.Bolts",
+        "set.woodworking.Wands",
+        "set.cooking.Simple Meals",
+        "set.cooking.Hearty Recipes",
+        "set.cooking.Hearth Meals",
+        "set.cooking.Wild Game",
+        "set.alchemy.Health Potions",
+        "set.weaving.Thread",
+        "set.weaving.Cloth",
+        "set.weaving.Spell Books",
+        "set.armour.10",
+        "set.armour.20",
+        "set.armour.30",
+        "set.armour.40",
+        "set.armour.50",
+        "set.armour.60",
+        "set.armour.70",
+        "set.armour.80",
+        "set.armour.95",
+        "set.drops.goblin_forest",
+        "set.drops.bandit_trail",
+        "set.drops.ember_crater",
+        "set.drops.spiritwood",
+        "set.drops.voidreach",
+        "set.drops.starfall_summit",
+        "set.rarity.Rare",
+        "set.heals",
+        "feat.actions_250000"
+    ],
+    "badgesShown": [],
+    "titleShown": "",
+    "gearSets": [],
+    "bountyDay": 739969,
+    "bountyClaimLog": "739968:2",
+    "bounties": [
+        { "kind": "Fight", "targetId": "", "rewardItemId": "divine_health_potion", "goal": 100, "progress": 0, "minLevel": 55, "rewardItemCount": 33, "gold": 24733, "claimed": false
+        },
+        { "kind": "Gather", "targetId": "herbalism", "rewardItemId": "embervine", "goal": 500, "progress": 500, "minLevel": 55, "rewardItemCount": 50, "gold": 17666, "claimed": false
+        },
+        { "kind": "Craft", "targetId": "cooking", "rewardItemId": "raw_phoenix_meat", "goal": 75, "progress": 0, "minLevel": 55, "rewardItemCount": 15, "gold": 28266, "claimed": false
+        }
+    ],
+    "randomEventNextIn": 2904.342529296875,
+    "randomEventSecondsLeft": 399.70489501953125,
+    "randomEventLast": "",
+    "randomEventId": "old_master",
+    "randomEventAction": "herbalism.nightshade",
+    "randomEventRoll": 59 }

@@ -13,7 +13,7 @@ namespace Pachari.Tests
     {
         /// <summary>A copy of an old save, once at every level of the plain curve: the quick start takes no XP and no level from anybody.</summary>
         [Test]
-        public void TheQuickStartKeepsEveryLevelAndAllXp([Values("version10", "version11")] string file)
+        public void TheQuickStartKeepsEveryLevelAndAllXp([Values("version10", "version11", "version12")] string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             string json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Pachari/Tests/EditMode/OldSaves/{file}.json").text;
@@ -62,6 +62,9 @@ namespace Pachari.Tests
 
         [TestCase("version10")] // before statistics, raids, trading, town donations, achievements and companions
         [TestCase("version11")] // with statistics, before the rest
+        [TestCase("version12")] // before contracts, bank tabs and level goals
+        [TestCase("version13")] // before treasure maps, stories and secret recipes
+        [TestCase("version14")] // before trophies at the camp and the companion of Act 1
         public void NothingIsLost(string file)
         {
             var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
@@ -70,16 +73,16 @@ namespace Pachari.Tests
             var session = GameSession.FromSave(0, old, database);
             var now = session.ToSaveData(old.LastSavedUtc);
 
-            Assert.AreEqual(old.gold, now.gold);
+            Assert.GreaterOrEqual(now.gold, old.gold); // more, of items too: sets that pay more today, and bounties of the day before
             CollectionAssert.AreEquivalent(old.skills.Select(e => (e.id, e.xp)), now.skills.Select(e => (e.id, e.xp)));
-            CollectionAssert.AreEquivalent(old.items.Select(e => (e.id, e.count)), now.items.Select(e => (e.id, e.count)));
+            foreach (var item in old.items) Assert.GreaterOrEqual(now.items.Where(e => e.id == item.id).Sum(e => e.count), item.count, item.id);
             CollectionAssert.AreEquivalent(old.equipment.Select(e => (e.skillId, e.slot, e.itemId)), now.equipment.Select(e => (e.skillId, e.slot, e.itemId)));
             CollectionAssert.AreEquivalent(old.town.Select(e => (e.id, e.level)), now.town.Select(e => (e.id, e.level)));
             CollectionAssert.AreEquivalent(old.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)), now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
             CollectionAssert.AreEquivalent(old.combatRecords.Select(e => (e.id, e.count)), now.combatRecords.Select(e => (e.id, e.count)));
             CollectionAssert.AreEquivalent(old.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)), now.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)));
-            CollectionAssert.AreEquivalent(old.permanentSkillUpgradeIds, now.permanentSkillUpgradeIds);
-            Assert.AreEqual((old.fightStyle, old.fightAreaId, old.fightEnemyId), (now.fightStyle, now.fightAreaId, now.fightEnemyId), "The fight goes on");
+            CollectionAssert.IsSubsetOf(old.permanentSkillUpgradeIds, now.permanentSkillUpgradeIds);
+            Assert.AreEqual((old.fightStyle, old.fightAreaId, old.fightEnemyId), (now.fightStyle ?? "", now.fightAreaId ?? "", now.fightEnemyId ?? ""), "The fight goes on");
         }
     }
 }
