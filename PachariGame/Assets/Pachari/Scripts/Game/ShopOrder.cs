@@ -13,6 +13,28 @@ namespace Pachari.Game
     public enum ShopPartKind { Gear, Seeds, Upgrades, BankSpace }
 
     /// <summary>
+    /// Keeps every list of the shop as it stood when the player first saw it on this visit, so nothing slips away under the mouse
+    /// after a purchase. The next visit sorts anew.
+    /// </summary>
+    public sealed class ShopShelf
+    {
+        private readonly Dictionary<string, List<string>> places = new();
+
+        public void Clear() => places.Clear();
+
+        /// <param name="list">A name for the list, one for each tab and part.</param>
+        /// <param name="sorted">The order it would have now. Something new goes to the end.</param>
+        public List<T> Keep<T>(string list, IEnumerable<T> sorted, System.Func<T, string> idOf)
+        {
+            var now = sorted.ToList();
+            if (!places.TryGetValue(list, out var order)) places[list] = order = new List<string>();
+            foreach (var one in now)
+                if (!order.Contains(idOf(one))) order.Add(idOf(one));
+            return now.OrderBy(one => order.IndexOf(idOf(one))).ToList();
+        }
+    }
+
+    /// <summary>
     /// The order on a shop tab: what the player can buy now comes first, whatever it is. The shop itself decides nothing, it
     /// asks here (which part first, which row first) and draws.
     /// </summary>

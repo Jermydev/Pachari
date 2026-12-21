@@ -192,9 +192,10 @@ namespace Pachari.UI
             if (currentSession == null) return;
             if (shopRowCount != null)
             {
-                int ready = GoldUses.ReadyCount(currentSession, database);
-                string count = ready > 9 ? "9+" : ready > 0 ? $"{ready}" : "";
-                SetNavCount(shopRowCount, count, ready > 0 ? $"Shop\n{count} you can buy now" : "Shop", true);
+                if (IsShown(shopView)) currentSession.LookAtShop();
+                int news = currentSession.ShopNews;
+                string count = news > 9 ? "9+" : news > 0 ? $"{news}" : "";
+                SetNavCount(shopRowCount, count, news > 0 ? $"Shop\n{count} new {(news == 1 ? "upgrade" : "upgrades")} you can buy for skills you train" : "Shop", true);
             }
             RefreshQuestNavigation();
         }

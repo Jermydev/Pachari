@@ -13,6 +13,10 @@ namespace Pachari.Game
         /// <summary>The player can go there now.</summary>
         public bool Open;
         public SearchEntry Link;
+
+        /// <summary>The words for a line that names the item already: "Farming" and not "Wheat in Farming" after "Wheat".</summary>
+        public string Beside(ItemDefinition item) =>
+            item != null && Text.StartsWith(item.DisplayName + " in ", System.StringComparison.Ordinal) ? Text.Substring(item.DisplayName.Length + 4) : Text;
     }
 
     /// <summary>Finds the best place for a material: one that is open to the player before one that is not yet.</summary>
@@ -134,8 +138,8 @@ namespace Pachari.Game
             !session.Tools.Owns(upgrade.Id) && session.Gold >= upgrade.GoldCost && session.UpgradeLevel(upgrade) >= upgrade.RequiredLevel &&
             (upgrade.PreviousId == null || session.Tools.Owns(upgrade.PreviousId));
 
-        public static int ReadyCount(GameSession session, SkillDatabase database) =>
-            session == null ? 0 : ToolUpgrades.All(database).Count(u => CanBuy(session, u));
+        public static IEnumerable<ToolUpgrade> Ready(GameSession session, SkillDatabase database) =>
+            session == null ? Enumerable.Empty<ToolUpgrade>() : ToolUpgrades.All(database).Where(u => CanBuy(session, u));
 
         public static List<GoldUse> For(GameSession session, SkillDatabase database)
         {
@@ -164,7 +168,7 @@ namespace Pachari.Game
                 var missing = upgrade.Materials.Where(c => session.Inventory.Count(c.ItemId) < c.Count).ToList();
                 var places = missing.Select(c => ItemPlaces.Find(session, database, c.ItemId)).ToList();
                 if (missing.Count == 0 || places.Any(p => p == null || !p.Open)) continue;
-                string needs = string.Join(" and ", missing.Select((c, i) => $"{c.Count - session.Inventory.Count(c.ItemId):N0} more {database.FindItem(c.ItemId)?.DisplayName} ({places[i].Text})"));
+                string needs = string.Join(" and ", missing.Select((c, i) => $"{c.Count - session.Inventory.Count(c.ItemId):N0} more {database.FindItem(c.ItemId)?.DisplayName} ({places[i].Beside(database.FindItem(c.ItemId))})"));
                 return new GoldUse { Title = upgrade.DisplayName, Detail = $"{upgrade.EffectSummary}. {upgrade.GoldCost:N0} gold and {needs}.", Button = "Go there", Link = places[0].Link };
             }
             return null;

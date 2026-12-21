@@ -22,6 +22,7 @@ namespace Pachari.UI
         private void TellAboutSecretRecipe(SkillAction action)
         {
             notifications.AddEvent($"Secret recipe found: {action.Item.DisplayName}", DateTime.Now);
+            if (diggingTreasure) return; // the chest window says it
             ShowContentToast(action.Item.Icon, "You found a secret recipe", $"{action.Item.DisplayName}, {action.Skill.DisplayName} level {action.RequiredLevel}", () => ShowJournal(JournalTab.Recipes));
             SoundEffects.PlayCue(Cue.Page);
         }

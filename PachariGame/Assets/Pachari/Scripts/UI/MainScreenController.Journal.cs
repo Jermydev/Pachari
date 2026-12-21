@@ -18,6 +18,7 @@ namespace Pachari.UI
         private GameSession journalSession;
         private string journalNote = "";
         private Treasure journalFind;
+        private bool diggingTreasure; // what lies in the chest is told by its own window alone
 
         private static string TabButton(JournalTab tab) => "journal-" + tab.ToString().ToLowerInvariant();
         private bool IsJournalOpen => IsFightWindowOpen && journalBody?.panel != null;
@@ -175,7 +176,10 @@ namespace Pachari.UI
             var maps = currentSession.Maps;
             bool first = maps.IsFirstTry;
             journalNote = $"You dig at {place.NameIn(database)}. Nothing here. Read the riddle again.";
-            switch (maps.Dig(place.Id))
+            diggingTreasure = true;
+            var result = maps.Dig(place.Id);
+            diggingTreasure = false;
+            switch (result)
             {
                 case DigResult.Found:
                     journalFind = maps.LastFound;

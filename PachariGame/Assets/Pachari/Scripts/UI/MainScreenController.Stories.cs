@@ -24,6 +24,7 @@ namespace Pachari.UI
             bool whole = stories.IsWhole(page.Story);
             newPages.Add(page.Id);
             notifications.AddEvent($"Found a story page: {page.Story.Name}, page {number}", DateTime.Now);
+            if (diggingTreasure && !whole) { OnJournalChanged(); return; } // the chest window says it
             TellRareMoment(new RareMoment
             {
                 Picture = JournalPicture("story_page"), Above = whole ? "A story is whole" : "Your journal", Title = whole ? page.Story.Name : "You found a story page",

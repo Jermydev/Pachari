@@ -35,6 +35,17 @@ namespace Pachari.Game
             return true;
         }
 
+        // The upgrades that could be bought when the player last looked at the shop: those are no news any more.
+        private readonly System.Collections.Generic.HashSet<string> shopSeen = new();
+
+        /// <summary>The player looks at the shop now.</summary>
+        public void LookAtShop() => shopSeen.UnionWith(GoldUses.Ready(this, skillDatabase).Select(u => u.Id));
+
+        /// <summary>Upgrades that can be bought since the last look at the shop, for skills the player trains.</summary>
+        public int ShopNews => GoldUses.Ready(this, skillDatabase).Count(u => !shopSeen.Contains(u.Id) && (u.IsForEverything || Trains(u.SkillId)));
+
+        private bool Trains(string skillId) => skillId == ActiveSkillId || Skills.GetLevel(skillId) > 1;
+
         /// <summary>What was earned on each of the last days, for the charts.</summary>
         public ProgressLog Progress { get; private set; }
         private const float ProgressEvery = 5f;
@@ -71,6 +82,9 @@ namespace Pachari.Game
             WorkGoals.Restore(data.workGoals);
             BankTabs.Restore(data.bankTabs, KnownNow);
             SoldLately.Restore(data.soldLately, KnownNow);
+            shopSeen.Clear();
+            if (data.shopSeenKept) shopSeen.UnionWith(data.shopSeenIds ?? new());
+            else LookAtShop(); // an older save: only what comes from now on is new
             Progress.Restore(data.progress, data.lastSavedUtcTicks > 0 ? data.LastSavedUtc.ToLocalTime() : DateTime.Now);
         }
 
@@ -86,6 +100,8 @@ namespace Pachari.Game
             data.workGoals = WorkGoals.Save();
             data.bankTabs = BankTabs.Save();
             data.soldLately = SoldLately.Save();
+            data.shopSeenKept = true;
+            data.shopSeenIds = shopSeen.Where(id => !Tools.Owns(id)).ToList();
             Progress.Look(DateTime.Now);
             data.progress = Progress.Save();
         }

@@ -30,7 +30,7 @@ namespace Pachari.UI
             list.AddToClassList("upgrade-list");
             part.Add(list);
             bool nextShown = false;
-            foreach (var upgrade in ShopOrder.Upgrades(currentSession, upgrades))
+            foreach (var upgrade in shopShelf.Keep(tab.Key + ".upgrades", ShopOrder.Upgrades(currentSession, upgrades), u => u.Id))
             {
                 bool next = !nextShown && !currentSession.Tools.Owns(upgrade.Id);
                 nextShown |= next;

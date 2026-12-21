@@ -538,6 +538,7 @@ namespace Pachari.UI
             RefreshClock();
             UpdateItemToasts();
             UpdateNotifications();
+            TickHeldNews();
             UpdateActionTimes();
             TickResourceChangeTracker(Time.unscaledDeltaTime);
             foodBuffUiTimer += Time.unscaledDeltaTime;
@@ -772,6 +773,7 @@ namespace Pachari.UI
             catalog.Bind(database, shopIcon, inventory);
             goldCounter?.Reset();
             RefreshGold();
+            ForgetLastProfile();
             BuildSkillList();
             MeetPeddler();
             RefreshMerchantView();
@@ -1269,6 +1271,10 @@ namespace Pachari.UI
         private void ShowShop()
         {
             shopSelectedCategory = ShopOrder.FirstTab(currentSession, database, selected?.Id);
+            shopShelf.Clear();
+            shopStatus.text = ""; // what was bought on the last visit is no news
+            currentSession.LookAtShop();
+            RefreshNextStepNotes();
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
@@ -2089,6 +2095,7 @@ namespace Pachari.UI
         {
             if (statusText == null || string.IsNullOrEmpty(message)) return;
             if (listed) notifications.AddMessage(message, DateTime.Now);
+            if (HoldNotice(message)) return;
             statusText.text = message;
             statusText.AddToClassList("status-notice--shown");
             noticeHide?.Pause();

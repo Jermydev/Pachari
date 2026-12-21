@@ -287,7 +287,7 @@ namespace Pachari.UI
         {
             var first = action.Ingredients.FirstOrDefault(i => i.item != null && database.Count(inventory, i) < i.quantity);
             if (first.item == null) return "You need more materials first.";
-            return $"You need more {first.DisplayName} first" + (ItemPlaces.Find(currentSession, database, first.item.Id) is { } place ? $": {place.Text}." : ".");
+            return $"You need more {first.DisplayName} first" + (ItemPlaces.Find(currentSession, database, first.item.Id) is { } place ? $": {place.Beside(first.item)}." : ".");
         }
 
         // The first material the selected recipe still needs and the page where it is found.
