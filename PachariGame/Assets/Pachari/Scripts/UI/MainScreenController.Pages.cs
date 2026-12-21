@@ -261,10 +261,10 @@ namespace Pachari.UI
         {
             var board = currentSession.Achievements;
             progress("Achievements earned", board.EarnedCount, AchievementCatalog.All.Count);
-            RecordBrowser(controls, list, AchievementCatalog.All.OrderBy(a => board.IsEarned(a.Id) ? 1 : 0).ToList(), a => a.Name, a => board.IsEarned(a.Id), "Earned", a =>
+            RecordBrowser(controls, list, AchievementCatalog.All.OrderBy(a => board.IsEarned(a.Id) ? 1 : 0).ToList(), a => a.NameFor(currentSession), a => board.IsEarned(a.Id), "Earned", a =>
             {
                 bool earned = board.IsEarned(a.Id);
-                RecordRow(list, a.Name, $"{a.Text}   /   {a.GoldReward:N0} gold",
+                RecordRow(list, a.NameFor(currentSession), $"{a.Text}   /   {a.GoldReward:N0} gold",
                     earned ? "Earned" : $"{Achievements.ProgressOf(a, currentSession):N0} / {a.GoalFor(currentSession):N0}", null, !earned);
             });
         }

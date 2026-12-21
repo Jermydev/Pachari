@@ -243,7 +243,7 @@ namespace Pachari.Game
             : id switch
             {
                 "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in the Citadel of the Black Sun: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
-                "hollow_throne" => Record(LastAct.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of the story, The Hollow Throne",
+                "hollow_throne" => Record(LastAct.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of the story",
                 _ => ""
             };
 

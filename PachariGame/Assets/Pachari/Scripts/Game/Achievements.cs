@@ -13,6 +13,15 @@ namespace Pachari.Game
         /// <summary>The name a Steam version registers it under (ACH_...).</summary>
         public string SteamId { get; }
         public string Name { get; }
+        /// <summary>The act of the story it is for; 0 for none.</summary>
+        public int Act { get; private set; }
+        /// <summary>Its name for this player: that of an act stays hidden until the story is there, as in the journal.</summary>
+        public string NameFor(GameSession session) => Act > session.Quests.CurrentActNumber && !session.Achievements.IsEarned(Id) ? $"Act {Act}" : Name;
+        internal static Achievement ForAct(int act, string id, string name, long gold) =>
+            new(id, "Story", name, $"Finish Act {act}.", 1, gold, s => IsClaimed(s, act) ? 1 : 0) { Act = act };
+        // Its last reward was claimed. An older save that only stands behind the act has not finished it.
+        private static bool IsClaimed(GameSession s, int act) =>
+            s.Quests.Definitions.Any(q => q.ActNumber == act && q.IsActFinal && s.Quests.GetProgress(q.Id)?.claimed == true);
         public string Text { get; }
         public string Category { get; }
         public long Goal { get; }
@@ -54,8 +63,6 @@ namespace Pachari.Game
 
         private static long Best(GameSession s) => s.Skills.All.Select(pair => (long)s.Skills.GetLevel(pair.Key)).DefaultIfEmpty(1).Max();
         private static long Total(GameSession s) => s.Skills.All.Sum(pair => (long)s.Skills.GetLevel(pair.Key));
-        private static long ActsDone(GameSession s, int act) =>
-            s.Quests.Definitions.Any(q => q.ActNumber == act && q.IsActFinal && s.Quests.GetProgress(q.Id)?.claimed == true) ? 1 : 0;
         private static long Clears(GameSession s) => s.Skill == null ? 0 : s.Skill.Dungeons.Count(d => s.Combat.DefeatedCount(d.Id) > 0);
         private static long Worked(GameSession s, string[] skills) => skills.Sum(id => s.Stats.Get(GameStats.ActionsIn(id)));
         // Checked every second, so a plain loop.
@@ -100,10 +107,10 @@ namespace Pachari.Game
             new("combat_99", "Fighting", "Warlord", "Reach combat level 99.", 99, 100000, s => CombatManager.CombatLevelFor(s.Skills)),
             new("first_fall", "Fighting", "Back on Your Feet", "Fall in battle once. Everyone does.", 1, 100, s => s.Stats.Get(GameStats.Deaths)),
 
-            new("act_1", "Story", "The Greenwood Promise", "Finish Act 1.", 1, 2000, s => ActsDone(s, 1)),
-            new("act_2", "Story", "The Drowned Bells", "Finish Act 4.", 1, 5000, s => ActsDone(s, 4)),
-            new("act_3", "Story", "The Black Sun", "Finish Act 8.", 1, 25000, s => ActsDone(s, 8)),
-            new("act_4", "Story", "The Hollow Throne", "Finish Act 12.", 1, 100000, s => ActsDone(s, 12)),
+            Achievement.ForAct(1, "act_1", "The Greenwood Promise", 2000),
+            Achievement.ForAct(4, "act_2", "The Drowned Bells", 5000),
+            Achievement.ForAct(8, "act_3", "The Black Sun", 25000),
+            Achievement.ForAct(12, "act_4", "The Hollow Throne", 100000),
             new("quests_10", "Story", "Contract Worker", "Finish 10 quests.", 10, 3000, s => s.Quests.GetCompleted().Count()),
             new("quests_all", "Story", "Guild Legend", "Finish every quest.", 1, 50000, s => s.Quests.GetCompleted().Count() >= s.Quests.Definitions.Count ? 1 : 0),
             new("bounty_1", "Story", "Odd Jobs", "Finish a daily bounty.", 1, 500, s => s.Stats.Get(GameStats.BountiesDone)),

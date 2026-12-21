@@ -69,7 +69,7 @@ namespace Pachari.UI
                 if (earned) card.AddToClassList("quest-card--complete");
                 var body = Div("quest-card__body");
                 body.Add(Words(achievement.Category.ToUpperInvariant(), "quest-card__eyebrow"));
-                body.Add(Words(achievement.Name, "quest-card__title", "achievement-card__name"));
+                body.Add(Words(achievement.NameFor(currentSession), "quest-card__title", "achievement-card__name"));
                 body.Add(Words(achievement.Text, "quest-card__description", "achievement-card__text"));
                 long progress = Achievements.ProgressOf(achievement, currentSession);
                 if (earned) body.Add(Words("Earned", "quest-card__progress", "quest-card__progress--complete"));
