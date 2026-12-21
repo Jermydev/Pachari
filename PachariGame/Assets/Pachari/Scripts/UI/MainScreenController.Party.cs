@@ -168,11 +168,11 @@ namespace Pachari.UI
         private void PlaceCall(VisualElement box)
         {
             if (partyRow?.panel == null || box?.parent == null) return;
-            var tabs = raidView != null && raidView.Visible ? raidView.TabsArea : default;
-            var page = raidView?.Element.worldBound ?? default;
-            var at = box.parent.WorldToLocal(CallPlacement.Place(partyRow.worldBound, tabs, page));
+            var place = CallPlacement.Place(partyRow.worldBound, raidView != null && raidView.Visible ? raidView.RewardsArea : default);
+            var at = box.parent.WorldToLocal(place.position);
             box.style.left = at.x;
             box.style.top = at.y;
+            box.style.width = place.width;
         }
     }
 }

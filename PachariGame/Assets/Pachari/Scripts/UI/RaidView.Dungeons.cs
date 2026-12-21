@@ -45,7 +45,7 @@ namespace Pachari.UI
             chestLine.Add(chestName);
             Hover(chestIcon, () => ViewedDungeon?.Dungeon.Chest?.Id);
 
-            var right = Add(Add(columns, Box("raid__column raid__column--last raid__column--chest")), Scroll());
+            var right = Add(dungeonRewards = Add(columns, Box("raid__column raid__column--last raid__column--chest")), Scroll());
             Add(right, Text("raid__caption")).text = "REWARDS";
             right.Add(chestLine);
             right.Add(dungeonPay);

@@ -10,12 +10,16 @@ namespace Pachari.UI
         public const float Width = 430f;
 
         /// <summary>
-        /// Under the Party button, so it is clear what it is about. On the Party page the tabs Raids and Dungeons are there: then below
-        /// the tabs at the right end of the page, over the rewards, where nothing is to be pressed.
+        /// Under the Party button, so it is clear what it is about. On the Party page the tabs Raids and Dungeons and the bosses
+        /// are there: then over the column of rewards, where nothing is to be pressed, and never wider than that column.
         /// </summary>
-        /// <param name="tabs">The two tabs, or an empty box while they are not shown.</param>
-        /// <param name="page">The Party page.</param>
-        public static Vector2 Place(Rect button, Rect tabs, Rect page) =>
-            tabs.width > 1f ? new Vector2(page.xMax - Gap - Width, tabs.yMax + Gap) : new Vector2(button.xMin, button.yMax + Gap);
+        /// <param name="rewards">The column of rewards of the Party page, or an empty box while it is not shown.</param>
+        /// <returns>The call's top left corner and width; its height comes from its words.</returns>
+        public static Rect Place(Rect button, Rect rewards)
+        {
+            if (rewards.width < 1f) return new Rect(button.xMin, button.yMax + Gap, Width, 0f);
+            float width = Mathf.Min(Width, rewards.width);
+            return new Rect(rewards.xMax - width, rewards.yMin, width, 0f);
+        }
     }
 }

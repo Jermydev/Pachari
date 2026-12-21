@@ -27,9 +27,9 @@ namespace Pachari.UI
 
         /// <summary>The style and level a party member shows in the camp, by their id.</summary>
         public Func<ulong, (string style, int level)> ClassOf { get; set; } = _ => ("melee", 0);
-        /// <summary>Where the two tabs are on the screen; empty while they are not shown.</summary>
-        public Rect TabsArea => tabs.resolvedStyle.display != DisplayStyle.None
-            ? Rect.MinMaxRect(raidsTab.worldBound.xMin, raidsTab.worldBound.yMin, dungeonsTab.worldBound.xMax, dungeonsTab.worldBound.yMax) : default;
+        /// <summary>Where the column of rewards of the page that is shown is on the screen; empty while there is none.</summary>
+        public Rect RewardsArea => tabs.resolvedStyle.display == DisplayStyle.None ? default
+            : (showDungeons ? dungeonRewards : lobbyRewards)?.worldBound ?? default;
 
         /// <summary>Opens the window to invite friends.</summary>
         public Action InviteFriends { get; set; }

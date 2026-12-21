@@ -29,6 +29,7 @@ namespace Pachari.UI
         public event Action ItemHoverEnded;
 
         private readonly SkillDatabase database;
+        private VisualElement lobbyRewards, dungeonRewards; // where a call from friends lies, over nothing to be pressed
         private readonly VisualElement lobbyPage = Box("raid__page"), fightPage = Box("raid__page"), resultPage = Box("raid__page raid__page--center");
         private readonly Label countdown = Text("raid__countdown");
         private readonly List<BossCard> cards = new();
@@ -84,7 +85,7 @@ namespace Pachari.UI
             middle.Add(giftList);
 
             // What it gives; for the giant also how far it is.
-            var right = Add(Add(columns, Box("raid__column raid__column--last")), Scroll());
+            var right = Add(lobbyRewards = Add(columns, Box("raid__column raid__column--last")), Scroll());
             giantBar.Add(giantFill);
             giantBar.Add(giantHealth);
             shardLine.Add(shardIcon);
