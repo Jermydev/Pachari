@@ -1,4 +1,14 @@
 /* SoldLately.uss: the last sales and buying them back (MainScreenController.SoldLately). The wood and gold come from WoodTheme.uss. */
+/* One button for the whole set of a skill (MainScreenController.ShopSet). */
+.button.shop-set { align-self: flex-start; min-height: 40px; margin: 0 0 10px 4px; padding: 4px 20px; font-size: 17px; white-space: normal; }
+/* On a quest that waits for a fighting level: where to get it and how long it takes. */
+.quest-card .quest-card__way { color: rgb(255, 214, 120); -unity-font-style: bold; }
+/* The spare work gear in the bank (MainScreenController.SpareGear). */
+.spare-list { flex-grow: 1; flex-shrink: 1; margin-top: 4px; }
+.spare-row { min-height: 54px; padding: 4px 12px; }
+.spare-row .sold-row__picture { width: 38px; height: 38px; margin-left: 8px; }
+.spare-row__gold { margin: 0 0 0 12px; padding: 0; font-size: 17px; color: rgb(250, 204, 112); flex-shrink: 0; }
+.button.spare-sell { align-self: center; min-width: 340px; min-height: 44px; margin: 10px 0 0 0; font-size: 18px; flex-shrink: 0; }
 .button.sold-lately-button { height: 34px; margin: 0 0 0 12px; padding: 2px 16px; font-size: 16px; flex-shrink: 0; }
 .shop-tabgroup__tabs > .button.sold-lately-button { align-self: center; height: 42px; }
 .records-panel.sold-panel { width: 860px; height: 780px; max-height: 94%; padding: 22px 26px; }

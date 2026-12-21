@@ -67,6 +67,10 @@ namespace Pachari.Game
             return Change(worn, SetWorth(worn), Array.IndexOf(Slots, slot), piece);
         }
 
+        /// <summary>This piece instead of the worn one makes the outfit better, and closes no work the worn one can do.</summary>
+        public static bool IsBetter(GameSession session, SkillDatabase database, string skillId, ItemDefinition piece, ItemDefinition worn) =>
+            piece.ToolTier >= worn.ToolTier && piece.GearRarity >= worn.GearRarity && Change(session, database, skillId, piece.EquipmentSlot, piece) > Margin;
+
         private static double Change(ItemDefinition[] worn, double setsNow, int at, ItemDefinition piece)
         {
             if (at < 0) return 0;
