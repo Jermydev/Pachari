@@ -33,6 +33,7 @@ namespace Pachari.UI
             words.Add(Words($"{Contracts.HunterName}, monster hunter", "garrick-card__name"));
             words.Add(garrickNote = Words("", "garrick-card__note"));
             garrickButton.Add(words);
+            garrickButton.RegisterCallback<GeometryChangedEvent>(_ => this.town?.PlaceHunter()); // it is wider when he says more
             town.Add(garrickButton);
         }
 

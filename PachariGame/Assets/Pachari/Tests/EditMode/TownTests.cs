@@ -205,6 +205,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheHuntersCardMovesAsideForABuilding()
+        {
+            var card = new Rect(200, 600, 370, 74);
+            var tower = new Rect(60, 470, 120, 125);
+            var shop = new Rect(270, 540, 125, 100);
+            float Left(float width, params Rect[] buildings) => Pachari.UI.TownView.HunterLeft(card, width, buildings);
+            Assert.AreEqual(14f, Left(1400, tower), "the tower stands above it");
+            Assert.AreEqual(shop.xMax + 10f, Left(1400, tower, shop), "right of the building, wherever the card was before");
+            Assert.AreEqual(14f, Left(700, tower, shop), "no room: the corner");
+            var next = new Rect(500, 560, 100, 100);
+            Assert.AreEqual(next.xMax + 10f, Left(1400, next, shop));
+        }
+
+        [Test]
         public void LayoutHasEveryBuildingAtEveryLevel()
         {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(LayoutPath);
