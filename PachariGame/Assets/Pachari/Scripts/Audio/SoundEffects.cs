@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Pachari.Audio
 {
+    /// <summary>The moments a raid boss can have a sound of its own for.</summary>
+    public enum BossSound { Arrive, Move, Fall }
+
     /// <summary>
     /// Action sounds (Art/Sfx/build_sounds.py): a pickaxe on stone when a mining action completes,
     /// an axe in a trunk for woodcutting, and so on. Each skill has a few takes, played in a
@@ -104,6 +107,22 @@ namespace Pachari.Audio
             if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime, PlaceholderCues.IsImportant(cue))) return false;
             Instance.Play(Instance.ReadyCue(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
             return true;
+        }
+
+        /// <summary>The clip name of a boss's own sound, without its take: "cue_galeshriek_move".</summary>
+        public static string BossKey(string bossId, BossSound sound) => "cue_" + bossId + "_" + sound.ToString().ToLowerInvariant();
+
+        /// <summary>
+        /// A boss with a voice of its own (Art/Sfx/build_boss_sounds.py) is heard; it uses the UI sounds volume like the
+        /// other sounds of a fight. For a boss without one a move is the common blow on the ground, and the rest is silent.
+        /// </summary>
+        public static void PlayBoss(string bossId, BossSound sound)
+        {
+            if (Instance == null) return;
+            string key = BossKey(bossId, sound);
+            if (!Instance.takes.ContainsKey(key)) { if (sound == BossSound.Move) PlayCue(Cue.BossMove); return; }
+            // Arriving and falling are rare, so they are always heard; a move keeps to the limit of all fight sounds.
+            if (Instance.cueLimiter.TryPlay(Time.unscaledTime, sound != BossSound.Move)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted);
         }
 
         /// <summary>The very soft tick of the mouse moving onto a button. Gives way to every other sound.</summary>

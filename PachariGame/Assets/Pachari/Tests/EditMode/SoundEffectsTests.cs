@@ -121,6 +121,36 @@ namespace Pachari.Tests
             Assert.That(names.Count(n => n.StartsWith("levelup_")), Is.InRange(3, 5));
         }
 
+        /// <summary>The storm bird and the dragon of night have a voice of their own; every other boss uses the common blow.</summary>
+        [Test]
+        public void TheNewRaidBossesHaveTheirOwnSounds([Values("galeshriek", "duskwyrm")] string boss, [Values] BossSound sound)
+        {
+            Assert.IsNotNull(Pachari.Game.RaidCatalog.Find(boss), "the name is the one the raids use");
+            string key = SoundEffects.BossKey(boss, sound);
+            var takes = Resources.LoadAll<AudioClip>(SoundEffects.ClipFolder).Where(c => SoundEffects.SkillOf(c.name) == key).ToList();
+            Assert.That(takes.Count, Is.InRange(2, 5), $"{key}: run Art/Sfx/build_boss_sounds.py");
+            foreach (var clip in takes)
+            {
+                Assert.That(clip.length, Is.InRange(.5f, 2f), clip.name);
+                var data = new float[clip.samples];
+                clip.GetData(data, 0);
+                Assert.Greater(data.Max(Mathf.Abs), .4f, clip.name + " is heard next to a song");
+                Assert.Less(Mathf.Abs(data[0]), .03f, clip.name + " starts without a click");
+                Assert.Less(Mathf.Abs(data[data.Length - 1]), .03f, clip.name + " ends without a click");
+            }
+        }
+
+        [Test]
+        public void ABossWithoutAVoiceDoesNoHarm()
+        {
+            Assert.AreEqual("cue_galeshriek_move", SoundEffects.BossKey("galeshriek", BossSound.Move));
+            foreach (var sound in (BossSound[])Enum.GetValues(typeof(BossSound)))
+            {
+                Assert.DoesNotThrow(() => SoundEffects.PlayBoss("mirejaw", sound));
+                Assert.DoesNotThrow(() => SoundEffects.PlayBoss(null, sound));
+            }
+        }
+
         [Test]
         public void TheFanfareIsThere()
         {
