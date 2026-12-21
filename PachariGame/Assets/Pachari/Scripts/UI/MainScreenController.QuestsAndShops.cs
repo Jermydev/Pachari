@@ -97,6 +97,7 @@ namespace Pachari.UI
                 body.Insert(0, eyebrow);
                 body.Add(description);
                 body.Add(progressLabel);
+                if (QuestWayLine(definition) is { } wayLine) body.Add(wayLine);
                 if (state?.accepted == true)
                 {
                     var bar = new VisualElement();

@@ -90,6 +90,16 @@ namespace Pachari.Game
             return Sorted(routes);
         }
 
+        /// <summary>The gathering work for this item, when that is the only open place that gives it; null when there are more, or another kind.</summary>
+        public static SkillAction OnlyWork(GameSession session, SkillDatabase database, ItemDefinition item)
+        {
+            // Opening a chest is no place, and a quest pays once.
+            var open = Sources(session, database, item).Where(r => r.Open && r.Link != null && r.Link.Group != SearchGroup.Quests).ToList();
+            if (open.Count != 1 || open[0].Link.Group != SearchGroup.Recipes) return null;
+            var work = database.FindAction(open[0].Link.Id);
+            return work != null && work.Item == item && work.Skill.Group == SkillGroup.Gathering && !work.CatchesFromTool ? work : null;
+        }
+
         public static List<ItemRoute> Uses(GameSession session, SkillDatabase database, ItemDefinition item)
         {
             var routes = new List<ItemRoute>();

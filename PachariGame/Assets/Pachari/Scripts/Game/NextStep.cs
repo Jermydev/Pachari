@@ -77,7 +77,11 @@ namespace Pachari.Game
             if (fighting is { Step: GearStep.Make or GearStep.Materials })
                 Add("makegear", $"Make the {fighting.Next.DisplayName}", fighting.Text, RecipeLink(fighting.Recipe));
             if (session.Quests.WaitingForLevel is { } waiting && session.Quests.WaitingFor(waiting) is { } need && database.Get(need.skillId) is { } trained)
-                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then the quest \"{waiting.Title}\" begins. You are level {session.Skills.GetLevel(trained.Id)}.", SkillLink(database, trained.Id));
+            {
+                var way = WayToFight(session, database, trained.Id, need.level);
+                Add("level", $"Train {trained.DisplayName} to level {need.level}", $"Then the quest \"{waiting.Title}\" begins. You are level {session.Skills.GetLevel(trained.Id)}." + (way != null ? $" {way.Value.text}." : ""),
+                    way != null ? way.Value.link : SkillLink(database, trained.Id));
+            }
             if (NextUnlock(session, database) is { } unlock) Add(unlock.Id, unlock.Title, unlock.Detail, unlock.Link);
 
             // For a player who has done it all.
@@ -108,6 +112,20 @@ namespace Pachari.Game
                     Detail = $"It opens {(count == 1 ? "something new" : $"{count} new things")} to {(skill.Group == SkillGroup.Gathering ? "gather" : "make")}. You are level {level}." };
             }
             return best;
+        }
+
+        /// <summary>"About 10 minutes in Goblin Forest", and the way there, for a fighting level a quest waits for. Null for another skill.</summary>
+        public static (string text, SearchEntry link)? WayToFight(GameSession session, SkillDatabase database, string skillId, int level)
+        {
+            if (Array.IndexOf(RaidFighter.Styles, skillId) < 0 || session.Combat.WayToLevel(skillId, level) is not { } way) return null;
+            string text = double.IsInfinity(way.seconds) ? $"Put on a weapon and armor, then fight in {way.area.DisplayName}" : $"About {InWords(way.seconds)} in {way.area.DisplayName}";
+            return (text, new SearchEntry { Group = SearchGroup.Areas, Id = way.area.Id, Extra = way.enemy.Id, Name = way.area.DisplayName });
+        }
+
+        internal static string InWords(double seconds)
+        {
+            int minutes = Math.Max(1, (int)Math.Ceiling(seconds / 60)), hours = (int)Math.Round(seconds / 3600);
+            return minutes == 1 ? "1 minute" : minutes < 90 ? $"{minutes} minutes" : $"{hours} hours";
         }
 
         /// <summary>Where a quest is done, in words and as a page.</summary>

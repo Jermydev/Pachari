@@ -136,7 +136,7 @@ namespace Pachari.Game
             }
             var best = summary.Finds[0];
             string what = best.Count == 1 ? best.Item.DisplayName : $"{best.Count:N0} × {best.Item.DisplayName}";
-            news.Add(new News("While you were away", what, $"The best of what you got: {what}.", best.Item));
+            news.Add(new News("While you were away", what, best.Item == summary.Product ? $"You {(report.Action.Skill.Group == SkillGroup.Crafting ? "made" : "got")} {what}." : $"The best of what you got: {what}.", best.Item));
         }
 
         private static News NoNews(OfflineReport report, Facts facts)

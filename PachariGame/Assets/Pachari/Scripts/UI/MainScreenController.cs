@@ -383,6 +383,7 @@ namespace Pachari.UI
             bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
             SetupBankTabs();
             SetupSoldLately(root);
+            SetupSpareGear(root);
             bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
             bank.TogglePin = (id, have) => TogglePin(GoalKind.Item, id, GoalTracker.NextAmount(have));
             bank.IsPinned = id => currentSession != null && currentSession.Pins.IsPinned(GoalKind.Item, id);
@@ -1346,6 +1347,7 @@ namespace Pachari.UI
             StyleSkillScene(skill);
             BuildActionCards();
             PlaceBestXp();
+            RefreshBackToRecipe();
             RefreshNextGoal(); // at once, not with its next look a second later
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
@@ -1880,6 +1882,7 @@ namespace Pachari.UI
 
         private void OnCurrentActionChanged(SkillAction action)
         {
+            RefreshBackToRecipe();
             shownProgress = -1f;
             if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)

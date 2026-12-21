@@ -135,7 +135,7 @@ namespace Pachari.UI
         private (ItemDefinition item, int need) MissingToAsk()
         {
             var action = selectedCraftingRecipe;
-            if (action == null || requestLink == null || playerSkills == null || !action.IsUnlocked(playerSkills) || runner == null || runner.Current == action) return default;
+            if (action == null || requestLink == null || currentSession == null || !requestLink.InCamp && !currentSession.Requests.KnowsSomebody || playerSkills == null || !action.IsUnlocked(playerSkills) || runner == null || runner.Current == action) return default;
             foreach (var input in action.Ingredients)
                 if (input.item != null && CampRequests.CanAskFor(input.item) && database.Count(inventory, input) < input.quantity) return (input.item, input.quantity);
             return default;

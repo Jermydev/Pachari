@@ -21,9 +21,9 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
   quantity: 1
   ingredients:
-  - item: {fileID: 11400000, guid: 93b25b563559e85449ff3feba1d57e5a, type: 2}
+  - item: {fileID: 11400000, guid: a8f32efe21db89a4aae682a040d56a71, type: 2}
     quantity: 2
-  - item: {fileID: 11400000, guid: 6b26857c8ad73b34b8c905710fd781fd, type: 2}
+  - item: {fileID: 11400000, guid: 3737488ae71add24498a790d357c65c9, type: 2}
     quantity: 1
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0

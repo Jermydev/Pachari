@@ -104,6 +104,9 @@ namespace Pachari.Game
             return materials.Contains(item.Id) || item.FilletTier > 0;
         }
 
+        /// <summary>The player has sat at a fire with somebody before, so there is a friend who may see what is asked for.</summary>
+        public bool KnowsSomebody => session.Friends.Cards.Any(c => c.card.Profile != session.ProfileId);
+
         /// <summary>Anything but things to wear and chests: those are for a trade, where both see what they get.</summary>
         public static bool CanAskFor(ItemDefinition item) =>
             item != null && !item.IsEquipment && item.GearRarity == GearRarity.None && !item.IsChest;

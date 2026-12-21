@@ -93,7 +93,7 @@ namespace Pachari.Game
         }
 
         /// <summary>Damage over time for a weapon (a crossbow is slower and hits harder, a wand is quicker), guard and spell power for armour.</summary>
-        private static double Worth(ItemDefinition item)
+        internal static double Worth(ItemDefinition item)
         {
             if (item == null) return 0;
             double power = item.CombatPower;

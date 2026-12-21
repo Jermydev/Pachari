@@ -96,7 +96,10 @@ namespace Pachari.UI
             foreach (var part in shopShelf.Keep(tab.Key + ".parts", ShopOrder.Parts(currentSession, database, tab), p => p.ToString()))
                 switch (part)
                 {
-                    case ShopPartKind.Gear: AddShopPart(tab.Gear.All(IsTooEarly) ? "GEAR FOR LATER" : "GEAR", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard), true); break;
+                    case ShopPartKind.Gear:
+                        var gear = AddShopPart(tab.Gear.All(IsTooEarly) ? "GEAR FOR LATER" : "GEAR", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard), true);
+                        if (gear != null && ShopSetButton(tab) is { } all) gear.Insert(1, all); // under the heading
+                        break;
                     case ShopPartKind.Seeds: AddShopPart("SEEDS", InOrder(tab.Key + ".seeds", tab.Seeds).Select(OfferCard), true); break;
                     case ShopPartKind.Upgrades: AddToolUpgradeRows(tab); break;
                     case ShopPartKind.BankSpace: AddBankSpacePart(tab); break;
