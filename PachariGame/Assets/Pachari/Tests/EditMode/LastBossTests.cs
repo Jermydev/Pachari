@@ -77,6 +77,15 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePotionsForTheLastBossComeWithTheHuntAndNotBesideIt()
+        {
+            // A mage once drank them on the hunt that stood beside the supper, and stood before the last boss without.
+            var quests = GameSession.CreateNew(0, "Last", DateTime.UtcNow, database).Quests;
+            var giver = quests.Definitions.Single(q => quests.GetResolvedRewards(q).Any(r => r.item.Id == Divine && r.quantity == StoryPartThree.LastBossPotions));
+            Assert.IsNotEmpty(giver.TargetEnemyId);
+        }
+
+        [Test]
         public void YsoldesPotionsComeRightBeforeTheLastBoss()
         {
             var quests = GameSession.CreateNew(0, "Last", DateTime.UtcNow, database).Quests;

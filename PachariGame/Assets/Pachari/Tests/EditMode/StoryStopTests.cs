@@ -436,11 +436,11 @@ namespace Pachari.Tests
             });
             CollectionAssert.AreEquivalent(done, Quests.GetCompleted().Select(q => q.Id));
             Assert.Greater(Quests.CurrentStop, Boss(done));
+            int stop = Quests.CurrentStop;
+            Quests.TakeNext();
             foreach (string id in FourActs[index])
                 foreach (var part in Quest(id).Parts)
                     Assert.GreaterOrEqual(Quests.DoneOf(Quest(id), part), part.Count * .45 - 1, $"{id}: half was given ({part.Key})");
-            int stop = Quests.CurrentStop;
-            Quests.TakeNext();
             Reload();
             Assert.AreEqual(stop, Quests.CurrentStop, "also after the next start");
             Assert.IsFalse(Quests.GetNextLocked() is { } next && Quests.GetProgress(next.Id)?.claimed == true, "what comes next is not done yet");

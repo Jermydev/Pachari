@@ -651,11 +651,11 @@ namespace Pachari.UI
             playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
             // The small slots have no room for words, so the kind that is drunk now is named here too.
-            potionCaption.text = $"Drinks a potion by itself at {combat.AutoPotionHealth} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
+            potionCaption.text = $"Drinks a potion by itself at {combat.DrinksBelow} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
-            healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.AutoPotionHealth);
-            playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.AutoPotionHealth} HP or below with an equipped potion in stock." +
+            healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.DrinksBelow);
+            playerHealthFill.parent.tooltip = BarrierBar.Text(combat.BarrierNow(style), combat.MaximumBarrierFor(style)) + $"Auto-heal at {combat.DrinksBelow} HP or below with an equipped potion in stock." +
                 (combat.NextPotionMilestone > 0 ? $" Next: +{CombatManager.PotionMilestoneBonus} percentage points at Defence {combat.NextPotionMilestone}." : " All Defence potion milestones reached.");
             enemyName.text = !hasEnemy ? "No enemy yet" : combat.IsGolden ? $"Golden {enemy.DisplayName} · Lv {enemy.Level} · 10 times the gold" : $"{enemy.DisplayName} · Lv {enemy.Level}";
             enemyName.EnableInClassList("enemy-name--golden", combat.IsGolden);

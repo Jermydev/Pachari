@@ -16,6 +16,8 @@ namespace Pachari.Game
         public readonly int Potions;
         /// <summary>With bad luck the player can fall even with potions left: the armour or the potion is too weak.</summary>
         public readonly bool CanFall;
+        /// <summary>All blows together take less than the whole health: no luck can end this run.</summary>
+        public bool IsHarmless => !CanFall && Potions == 0;
         public RunNeed(bool canFinish, int potions, bool canFall) { CanFinish = canFinish; Potions = potions; CanFall = canFall; }
     }
 
@@ -27,6 +29,8 @@ namespace Pachari.Game
     public sealed partial class CombatManager
     {
         private const double LongestRunSeconds = 3600;
+        /// <summary>Runs are tried in steps as short as this. In the long steps of the time away an archer drank a little earlier than live, and lost a third as many runs.</summary>
+        private const float TrialStepSeconds = .5f;
         // Live play and the long steps of the time away drink at slightly different moments.
         private const int SparePotionPercent = 10, SparePotions = 2;
 
@@ -106,7 +110,7 @@ namespace Pachari.Game
             {
                 if (luckNumber is { } number) Random.InitState(number);
                 run.EnterDungeon(dungeon, style);
-                for (double t = 0; run.IsActive && (worstLuck || run.trialFalls == 0) && t < LongestRunSeconds; t += AwayStepSeconds) run.Tick(AwayStepSeconds);
+                for (double t = 0; run.IsActive && (worstLuck || run.trialFalls == 0) && t < LongestRunSeconds; t += TrialStepSeconds) run.Tick(TrialStepSeconds);
             }
             finally { Random.state = luck; }
 

@@ -18,7 +18,7 @@ namespace Pachari.Tests
     {
         private static readonly string[] Styles = RaidFighter.Styles;
         private static readonly EquipmentSlot[] Armour = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
-        private const string Large = "large_health_potion", Greater = "greater_health_potion", Divine = "divine_health_potion", TooOld = "Your armor is too old for this fight.";
+        private const string Large = "large_health_potion", Medium = "medium_health_potion", Greater = "greater_health_potion", Divine = "divine_health_potion", TooOld = "Your armor is too old for this fight.";
         private SkillDatabase database;
         private CombatPanel panel;
 
@@ -100,7 +100,7 @@ namespace Pachari.Tests
         {
             var session = Fallen(() =>
             {
-                var fighter = Fighter(49, 2, Large, (Large, 2000));
+                var fighter = Fighter(49, 2, Medium, (Medium, 2000));
                 foreach (string skill in new[] { "smithing", "weaving", "leatherworking", "woodworking" }) fighter.Skills.SetXp(skill, XpTable.XpForLevel(24));
                 return fighter;
             }, style, Hardest(49));

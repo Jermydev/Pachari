@@ -247,7 +247,7 @@ namespace Pachari.Game
             if (quest == null || IsAhead(quest) || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
                 return false;
 
-            var rewards = ResolveItems(quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
+            var rewards = ResolveItems(quest, quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
             if (rewards.Count != quest.ItemRewards.Count + (quest.IsActFinal ? quest.ActItemRewards.Count : 0))
             {
                 LastMessage = "A reward item is missing from the item catalog. The claim was kept safe; please check the quest content.";
@@ -276,16 +276,18 @@ namespace Pachari.Game
         }
 
         public IReadOnlyList<(ItemDefinition item, long quantity)> GetResolvedRewards(QuestDefinition quest, bool includeActReward = true) =>
-            ResolveItems((quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
+            ResolveItems(quest, (quest?.ItemRewards ?? Array.Empty<QuestItemReward>())
                 .Concat(includeActReward && quest?.IsActFinal == true ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));
 
-        private List<(ItemDefinition item, long quantity)> ResolveItems(IEnumerable<QuestItemReward> itemRewards)
+        private List<(ItemDefinition item, long quantity)> ResolveItems(QuestDefinition quest, IEnumerable<QuestItemReward> itemRewards)
         {
+            // The style the boss was beaten with, or the best one of the player.
+            string style = GetProgress(quest?.Id)?.rewardStyle ?? (skills != null ? BestStyle : "melee");
             var resolved = new List<(ItemDefinition item, long quantity)>();
             foreach (var reward in itemRewards ?? Array.Empty<QuestItemReward>())
             {
                 ItemDefinition item = null;
-                foreach (var itemId in reward.ItemIds)
+                foreach (var itemId in reward.IdsFor(style))
                 {
                     item = database?.FindItem(itemId);
                     if (item != null) break;

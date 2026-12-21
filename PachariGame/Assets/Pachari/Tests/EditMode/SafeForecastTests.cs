@@ -84,6 +84,25 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A mage with little Defence: one blow of the Void Stalker takes more than the usual limit, and he once died waiting for it.</summary>
+        [Test]
+        public void APotionIsDrunkBeforeTheNextBlowCanEndIt()
+        {
+            var session = Fighter(80, 50, "divine_health_potion");
+            session.Skills.SetXp("defence", XpTable.XpForLevel(60));
+            int usual = session.Combat.AutoPotionHealth;
+            Assert.AreEqual(usual, session.Combat.DrinksBelow, "no fight, no blow");
+            var enemy = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "void_stalker");
+            Fight(session, enemy.Id, "magic");
+            int blow = session.Combat.IncomingDamageFrom(enemy, "magic");
+            Assert.Greater(blow, usual, "else it shows nothing");
+            Assert.AreEqual(blow + 1, session.Combat.DrinksBelow);
+            int lowest = int.MaxValue;
+            for (int i = 0; i < 20_000 && session.Combat.IsActive; i++) { session.Combat.Tick(.25f); lowest = Math.Min(lowest, session.Combat.PlayerHealth); }
+            Assert.IsTrue(session.Combat.IsActive, $"fell: {session.Combat.LastMessage}");
+            Assert.Greater(lowest, 0);
+        }
+
         [Test]
         public void WhatIsCalledTooWeakIsTrulyARisk()
         {

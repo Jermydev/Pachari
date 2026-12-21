@@ -11,12 +11,20 @@ namespace Pachari.Game
     {
         public IReadOnlyList<string> ItemIds { get; }
         public long Quantity { get; }
+        /// <summary>The items are one for each fighting style, in the order melee, ranged, magic: the player gets the one of theirs. Else they get the first that exists.</summary>
+        public bool IsForTheStyle { get; private set; }
 
         public QuestItemReward(long quantity, params string[] itemIds)
         {
             ItemIds = itemIds ?? Array.Empty<string>();
             Quantity = Math.Max(1, quantity);
         }
+
+        /// <summary>One piece of gear for the style the player fights with.</summary>
+        public static QuestItemReward ForTheStyle(string melee, string ranged, string magic) => new(1, melee, ranged, magic) { IsForTheStyle = true };
+
+        /// <summary>The ids that may be given to somebody with this style, the best first.</summary>
+        public IReadOnlyList<string> IdsFor(string style) => IsForTheStyle ? new[] { ItemIds[style == "ranged" ? 1 : style == "magic" ? 2 : 0] } : ItemIds;
     }
 
     public sealed class QuestDefinition
@@ -92,6 +100,8 @@ namespace Pachari.Game
         }
 
         public static QuestItemReward R(long count, params string[] ids) => new(count, ids);
+        /// <summary>One piece for a knight, an archer or a mage, whichever the player is.</summary>
+        public static QuestItemReward ForStyle(string melee, string ranged, string magic) => QuestItemReward.ForTheStyle(melee, ranged, magic);
 
         /// <summary>
         /// A quest that is paid by the hours its goods take (without bonuses, the materials too): gold for all of them, and XP for half

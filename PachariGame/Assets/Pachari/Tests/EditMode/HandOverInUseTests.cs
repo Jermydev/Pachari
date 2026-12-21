@@ -54,24 +54,24 @@ namespace Pachari.Tests
             Assert.IsFalse(Quests.HandOver(Healers), "only the potions of the slot are left");
             session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
             Assert.IsTrue(Quests.HandOver(Healers), "out of the slot they are goods like any other");
-            Assert.AreEqual(10, session.Inventory.Count(Potion));
+            Assert.AreEqual(40, session.Inventory.Count(Potion), "the quest needs 30");
         }
 
         [Test]
         public void AYesGivesThePotionsOfTheSlotAndNoMoreThanWasAsked()
         {
             ComeTo(Healers);
-            session.Inventory.Add(Potion, 50);
+            session.Inventory.Add(Potion, 20);
             session.Inventory.Add(Curry, 20);
             PutInSlot("combat", EquipmentSlot.Potion, Potion);
             var (quest, part) = (Quest(Healers), Part(Healers, Potion));
-            Assert.AreEqual((0, 50), (Quests.CanGive(quest, part), Quests.CanGiveInUse(quest, part)));
+            Assert.AreEqual((0, 20), (Quests.CanGive(quest, part), Quests.CanGiveInUse(quest, part)));
             session.Inventory.Add(Potion, 100); // brewed while the question stood there
-            Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
+            Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 20));
             Assert.AreEqual((100L, 20L), (session.Inventory.Count(Potion), session.Inventory.Count(Curry)), "only what the question named");
-            Assert.AreEqual(50, Quests.DoneOf(quest, part));
+            Assert.AreEqual(20, Quests.DoneOf(quest, part));
             Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
-            Assert.AreEqual((90L, true), (session.Inventory.Count(Potion), session.Equipment.Wears(Potion)), "the quest needs 60");
+            Assert.AreEqual((90L, true), (session.Inventory.Count(Potion), session.Equipment.Wears(Potion)), "the quest needs 30");
             Assert.IsFalse(Quests.HandOverInUse(Healers, part.Key, 50));
         }
 
