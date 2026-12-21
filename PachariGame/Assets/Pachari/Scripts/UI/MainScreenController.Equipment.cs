@@ -268,7 +268,7 @@ namespace Pachari.UI
             SetDisplay(equipmentTooltipValue.parent, dungeon == null || item.BaseValue > 0);
             if (dungeon == null)
             {
-                foreach (var section in ItemCatalog.GetVisualProvenance(item, database))
+                foreach (var section in ItemCatalog.GetVisualProvenance(item, database, currentSession?.Quests))
                 {
                     // A chest's contents are already listed above, with their odds.
                     if ((item.IsChest || item.GearRarity != GearRarity.None) && section.Title == "Used in") continue; // special gear says it above

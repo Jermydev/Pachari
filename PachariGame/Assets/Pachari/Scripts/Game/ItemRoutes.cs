@@ -85,8 +85,8 @@ namespace Pachari.Game
                 routes.Add(new ItemRoute { Text = $"{Contracts.HunterName}'s rewards", Note = $"{reward.Price:N0} contract marks", Order = 60, Open = session.Contracts.IsOpen, Link = Page("contracts") });
             foreach (var quest in session.Quests.Definitions)
                 if (session.Quests.GetProgress(quest.Id)?.claimed != true && session.Quests.GetResolvedRewards(quest).Any(r => r.item == item))
-                    routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = "reward", Order = 300 + quest.ActNumber, Open = session.Quests.GetProgress(quest.Id) != null || session.Quests.IsUnlocked(quest),
-                        Link = new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });
+                    routes.Add(new ItemRoute { Text = session.Quests.IsAhead(quest) ? $"A later quest of act {quest.ActNumber}" : $"Quest: {quest.Title}", Note = "reward", Order = 300 + quest.ActNumber, Open = session.Quests.GetProgress(quest.Id) != null || session.Quests.IsUnlocked(quest),
+                        Link = session.Quests.IsAhead(quest) ? null : new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });
             return Sorted(routes);
         }
 
@@ -136,7 +136,7 @@ namespace Pachari.Game
                 foreach (var crop in skill.Crops.Where(c => c != null && c.SeedItem == item))
                     routes.Add(new ItemRoute { Text = $"Plant it for {crop.DisplayName}", Note = $"{skill.DisplayName} level {crop.RequiredLevel}", Icon = skill.Icon, Open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel, Link = Skill(skill) });
             }
-            foreach (var quest in session.Quests.Definitions)
+            foreach (var quest in session.Quests.Shown)
                 if (quest.Parts.FirstOrDefault(p => p.Kind == QuestPartKind.Bring && p.TargetId == item.Id) is { } part && session.Quests.LeftOf(quest, part) is > 0 and var left)
                     routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = $"needs {left:N0}", Order = 100 + quest.Stop / 10.0, Open = session.Quests.IsUnlocked(quest),
                         Link = new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });

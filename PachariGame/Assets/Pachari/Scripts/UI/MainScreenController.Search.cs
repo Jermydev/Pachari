@@ -183,7 +183,7 @@ namespace Pachari.UI
                     var quests = currentSession.Quests;
                     if (quests.IsLeftBehind(quests.Definitions.FirstOrDefault(q => q.Id == entry.Id))) showLeftBehind = true;
                     SetQuestView(quests.GetProgress(entry.Id)?.claimed == true ? QuestJournalView.Completed
-                        : quests.GetActiveOrAvailable().Any(q => q.Id == entry.Id) || quests.GetNextLocked()?.Id == entry.Id ? QuestJournalView.Active
+                        : quests.GetActiveOrAvailable().Any(q => q.Id == entry.Id) ? QuestJournalView.Active
                         : QuestJournalView.All);
                     PointOut(questView, entry.Name);
                     break;

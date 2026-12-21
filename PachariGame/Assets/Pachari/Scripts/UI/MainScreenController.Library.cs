@@ -161,7 +161,7 @@ namespace Pachari.UI
                     if(e.Drops.Any(d=>d.Item==item)) Text($"{area.DisplayName}   /   {e.DisplayName}   Lv {e.Level}");
                 foreach(var q in currentSession.Quests.Definitions)
                 foreach(var reward in currentSession.Quests.GetResolvedRewards(q))
-                    if(reward.item==item) Text($"Act {q.ActNumber}   /   {q.Title}   ×{reward.quantity}");
+                    if(reward.item==item) Text($"Act {q.ActNumber}   /   {(currentSession.Quests.IsAhead(q) ? "A later quest" : q.Title)}   ×{reward.quantity}");
                 foreach(var section in ItemCatalog.GetProvenance(item,database))
                 {
                     // These two are shown as buttons below, like the recipes.
