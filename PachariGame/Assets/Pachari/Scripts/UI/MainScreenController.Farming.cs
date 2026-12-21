@@ -141,12 +141,14 @@ namespace Pachari.UI
             farmingPanel.Insert(farmingPanel.IndexOf(farmingPlotList), farmingTools);
         }
 
+        private DateTime CropTimeUtc => currentSession?.CropTimeUtc ?? DateTime.UtcNow;
+
         /// <summary>Plants every empty plot with the crop it is set to. When the seeds run out the rest stay empty, and it says so.</summary>
         private void PlantAllFreePlots()
         {
             if (farming == null) return;
             var result = farming.PlantAll(index =>
-                farmPlotCards.TryGetValue(index, out var card) && card.Crop.index >= 0 && card.Crop.index < card.Crops.Count ? card.Crops[card.Crop.index].Id : null, DateTime.UtcNow);
+                farmPlotCards.TryGetValue(index, out var card) && card.Crop.index >= 0 && card.Crop.index < card.Crops.Count ? card.Crops[card.Crop.index].Id : null, CropTimeUtc);
             if (result.Free == 0) ShowNotice("Every open plot is planted already");
             else if (result.Planted == result.Free) ShowNotice(result.Free == 1 ? "Planted the free plot" : $"Planted all {result.Free} free plots");
             else if (result.Planted == 0) ShowNotice($"No {result.ShortOf ?? "seeds"} in your bank: buy some with the button next to this one");
@@ -266,7 +268,7 @@ namespace Pachari.UI
             }
             if (card.NeedsSeeds) { OpenShopAt(new SearchEntry { Extra = "farming", Name = card.Crops[card.Crop.index].SeedItem.DisplayName }); return; }
             if (card.Crops.Count == 0 || card.Crop.index < 0 || card.Crop.index >= card.Crops.Count) return;
-            if (!farming.TryPlant(index, card.Crops[card.Crop.index].Id, DateTime.UtcNow))
+            if (!farming.TryPlant(index, card.Crops[card.Crop.index].Id, CropTimeUtc))
                 ShowNotice("You need the selected seeds in your bank to plant this plot");
             RefreshFarmingPlots();
         }
@@ -289,9 +291,9 @@ namespace Pachari.UI
                 var plot = farming.GetPlot(index);
                 card.Root.EnableInClassList("farm-plot--locked", !unlocked);
                 bool planted = !string.IsNullOrEmpty(plot.cropId);
-                long remainingTicks = planted ? plot.nextHarvestUtcTicks - DateTime.UtcNow.Ticks : 0;
+                long remainingTicks = planted ? plot.nextHarvestUtcTicks - CropTimeUtc.Ticks : 0;
                 bool ready = planted && remainingTicks <= 0;
-                var timeLeft = planted ? currentSession?.TimeUntilRipe(index, DateTime.UtcNow) ?? TimeSpan.FromTicks(remainingTicks) : TimeSpan.Zero;
+                var timeLeft = planted ? currentSession?.TimeUntilRipe(index, CropTimeUtc) ?? TimeSpan.FromTicks(remainingTicks) : TimeSpan.Zero;
                 double growthRate = currentSession?.CropGrowthRate ?? 1;
                 card.Root.EnableInClassList("farm-plot--planted", unlocked && planted);
                 card.Root.EnableInClassList("farm-plot--ripe", unlocked && ready);

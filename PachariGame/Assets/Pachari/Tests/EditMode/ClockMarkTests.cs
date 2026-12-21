@@ -110,6 +110,25 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void CropsPlantedAfterTheClockWasPutBackDoNotRipenByOpeningTheGameAgain()
+        {
+            // The clock was two days ahead once, the profile was played and saved, and then the clock was put right.
+            var ahead = Player();
+            ahead.Inventory.Add("wheat_seed", 50);
+            var data = ahead.ToSaveData(DateTime.UtcNow.AddDays(2));
+            for (int opened = 0; opened < 3; opened++)
+            {
+                var session = GameSession.FromSave(0, data, database);
+                session.ApplyOfflineProgress(data.LastSavedUtc, session.TimeMark.Observe(DateTime.UtcNow));
+                Assert.AreEqual(ahead.Skills.GetXp("farming"), session.Skills.GetXp("farming"), "no time went by, so nothing grew");
+                session.Farming.ClearPlot(0);
+                Assert.IsTrue(session.Farming.TryPlant(0, "wheat", session.CropTimeUtc));
+                Assert.Greater(session.TimeUntilRipe(0, session.CropTimeUtc).TotalMinutes, 1);
+                data = session.ToSaveData(DateTime.UtcNow);
+            }
+        }
+
+        [Test]
         public void AWeekSavedFarAheadByAWrongClockIsTakenAsCorrectedWithoutPaying()
         {
             var session = RaidSimulation.Crafted(database, 95);
