@@ -1110,11 +1110,13 @@ namespace Pachari.UI
         /// <summary>The pace estimate: per hour when the fight can be held, otherwise what you get before you fall.</summary>
         private string PaceText(string style)
         {
-            string kills = $"{combat.EstimatedKillsPerHour:N0} wins", xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
                 ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
-                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
+                : combat.PotionTooWeak ? $"{combat.SurvivalText} On average you get {kills} and {xp} before you fall." : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
+
+        internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";
 
         /// <summary>Weak and strong sides of an enemy, told for the way the player fights: above 0 they hit harder, below 0 weaker.</summary>
         private static (string text, int good) MatchupText(CombatEnemyDefinition enemy, string style)

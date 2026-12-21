@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>"Safe" and "too weak" are one judgement, and it is compared here with nights and runs that are really fought.</summary>
+    public class SafeForecastTests
+    {
+        private static readonly DateTime T0 = new(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
+        private const string Large = "large_health_potion", Tiny = "tiny_health_potion", Superior = "superior_health_potion";
+        private SkillDatabase database;
+
+        [SetUp]
+        public void SetUp() => database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+
+        private ItemDefinition Item(string id) => database.FindItem(id);
+        private ItemDefinition[] Kinds => database.HealingItems.Where(i => i.Id.EndsWith("_health_potion")).OrderBy(i => i.HealingAmount).ToArray();
+
+        /// <summary>A fighter of this level in gear crafted for a lower one, with every land open and only this potion.</summary>
+        private GameSession Fighter(int level, int gear, string potion, long count = 1_000_000)
+        {
+            var session = RaidSimulation.Crafted(database, gear, 0);
+            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
+            foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
+            foreach (var dungeon in database.Dungeons) session.Combat.Note(dungeon.Id);
+            session.Combat.Note("summit_map");
+            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            Wear(session, potion, count);
+            return session;
+        }
+
+        private void Wear(GameSession session, string potion, long count)
+        {
+            session.Inventory.Set(potion, Math.Max(1, count));
+            Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, Item(potion), session.Inventory));
+            session.Inventory.Set(potion, count);
+        }
+
+        private void Fight(GameSession session, string enemyId, string style = "melee")
+        {
+            var area = database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == enemyId));
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == enemyId), style), session.Combat.LastMessage);
+        }
+
+        // Without the levels a long night brings, so that it stays the fight that was judged.
+        private static double HoursUntilTheFall(GameSession session, double most, int level)
+        {
+            int step = 0;
+            double seconds = 0;
+            for (; seconds < most * 3600 && session.Combat.IsActive; seconds += 2)
+            {
+                session.Combat.Tick(2);
+                if (++step % 500 == 0) foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
+            }
+            return session.Combat.IsDead ? seconds / 3600 : double.PositiveInfinity;
+        }
+
+        /// <summary>For the weakest kind that is called strong enough, nobody falls in many nights. That is where a mistake would show first.</summary>
+        [Test]
+        public void WhatIsCalledSafeNeverFalls([Values("melee", "ranged", "magic")] string style)
+        {
+            foreach (var (level, gear) in new[] { (40, 25), (60, 40), (75, 55), (90, 50), (98, 60) })
+            {
+                var session = Fighter(level, gear, Large);
+                var enemy = database.CombatAreas.SelectMany(a => a.Enemies.Where(e => Math.Max(a.RequiredLevel, e.Level) <= level)).OrderByDescending(e => e.Level).First();
+                var kind = Kinds.First(k => session.Combat.IsStrongEnough(k, enemy, style));
+                foreach (var stronger in Kinds.Where(k => k.HealingAmount > kind.HealingAmount)) Assert.IsTrue(session.Combat.IsStrongEnough(stronger, enemy, style), stronger.Id);
+                Wear(session, kind.Id, 1_000_000);
+                UnityEngine.Random.InitState(level);
+                for (int night = 0; night < 3; night++)
+                {
+                    Fight(session, enemy.Id, style);
+                    Assert.IsFalse(session.Combat.PotionTooWeak);
+                    Assert.IsTrue(double.IsInfinity(HoursUntilTheFall(session, 10, level)), $"level {level}, {kind.Id} at {enemy.Id}, night {night}");
+                }
+            }
+        }
+
+        [Test]
+        public void WhatIsCalledTooWeakIsTrulyARisk()
+        {
+            int judged = 0, fell = 0;
+            foreach (var (level, gear) in new[] { (40, 25), (60, 40), (75, 55), (90, 50), (98, 60) })
+                foreach (var kind in Kinds)
+                {
+                    var session = Fighter(level, gear, kind.Id);
+                    var enemy = database.CombatAreas.SelectMany(a => a.Enemies.Where(e => Math.Max(a.RequiredLevel, e.Level) <= level)).OrderByDescending(e => e.Level).First();
+                    double falls = session.Combat.FallsPerHour(kind, enemy, "melee");
+                    if (falls < .2) continue; // it would take too many nights to see one
+                    judged++;
+                    Fight(session, enemy.Id);
+                    Assert.IsTrue(session.Combat.PotionTooWeak);
+                    UnityEngine.Random.InitState(level);
+                    if (HoursUntilTheFall(session, 8 / falls, level) < double.PositiveInfinity) fell++;
+                }
+            Assert.Greater(judged, 5);
+            Assert.Greater(fell, judged * .8, $"{fell} of {judged} fell");
+        }
+
+        // The veteran of the play test: old armor at the Abyss Weaver, with twenty thousand Large potions "for 27 hours".
+        [Test]
+        public void TheFightPageTheBarAndTheShopWarnTogether()
+        {
+            var session = Fighter(90, 15, Large, 20_000);
+            Fight(session, "void_weaver");
+            var combat = session.Combat;
+            Assert.IsTrue(combat.PotionTooWeak);
+            StringAssert.StartsWith("Large Health Potions are too weak here: you can fall at any time.", combat.SurvivalText);
+            StringAssert.Contains("too weak", FightOutlook.Line(combat, database, n => $"{n:N0}"));
+            Assert.IsTrue(FightOutlook.IsLosing(combat, database));
+            Assert.IsFalse(combat.SuitsLastFight(Item(Large)));
+            Assert.Less(combat.EstimatedSecondsToFall, 10 * 3600);
+            Assert.AreNotEqual("void_weaver", combat.WayToLevel("melee", 91)?.enemy.Id, "the way to a level leads to no such fight");
+            session.Inventory.Set(Superior, 5);
+            StringAssert.Contains("Put your Superior Health Potions in the potion slot", combat.SurvivalText);
+            Wear(session, Superior, 20_000);
+            Assert.IsFalse(combat.PotionTooWeak);
+            StringAssert.DoesNotContain("weak", combat.SurvivalText);
+        }
+
+        [Test]
+        public void OneWinIsNotWritten1Wins()
+        {
+            Assert.AreEqual("1 win", CombatPanel.Wins(1.2));
+            Assert.AreEqual("0 wins", CombatPanel.Wins(.2));
+            Assert.AreEqual("1,200 wins", CombatPanel.Wins(1200));
+        }
+
+        [Test]
+        public void ADungeonIsJudgedByItsWorstRunAndByManyRealOnes()
+        {
+            var ready = Fighter(97, 97, "divine_health_potion");
+            var throne = database.Dungeons.First(d => d.Id == "hollow_throne");
+            Assert.IsTrue(ready.Combat.IsStrongEnough(Item("divine_health_potion"), throne, "melee"));
+            Assert.IsFalse(ready.Combat.IsStrongEnough(Item(Large), throne, "melee"));
+            foreach (var dungeon in database.Dungeons)
+            {
+                var session = RaidSimulation.Crafted(database, Math.Min(99, dungeon.RecommendedLevel + 2), 1000);
+                Assert.IsTrue(session.Combat.IsStrongEnough(Item(session.Equipment.GetItemId("combat", EquipmentSlot.Potion)), dungeon, "melee"), $"{dungeon.Id}: gear and potion of its level");
+            }
+        }
+
+        // ---- What is bought is also drunk ----
+
+        private List<ShopOffer> Sold => ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory).ToList();
+
+        [Test]
+        public void BoughtPotionsReplaceAKindThatIsTooWeakAndCarryTheNight([Values(true, false)] bool slotFilled)
+        {
+            var session = Fighter(75, 60, Tiny, 5000);
+            Fight(session, "rift_eye");
+            if (!slotFilled) session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            session.GiveGold(100_000_000);
+            var offer = session.PotionToBuy(Sold);
+            Assert.AreEqual(Large, offer.Item.Id);
+            Assert.IsTrue(session.BuyPotionsForHours(offer, session.PotionsMissing(offer).Packs, out var inSlot));
+            Assert.AreEqual(Large, inSlot.Id);
+            Assert.AreEqual(Large, session.Combat.NextPotion.Id, "the strong ones are drunk first");
+            Assert.AreEqual(5000, session.Inventory.Count(Tiny));
+            UnityEngine.Random.InitState(5);
+            var fight = session.ApplyOfflineProgress(T0, T0.AddHours(10)).Fight;
+            Assert.AreEqual(CombatAwayStop.StillFighting, fight.Stop);
+            Assert.AreEqual(5000, session.Inventory.Count(Tiny));
+        }
+
+        [Test]
+        public void AKindThatIsStrongEnoughStaysInTheSlot()
+        {
+            var session = Fighter(75, 75, Superior, 10);
+            Fight(session, "rift_eye");
+            session.GiveGold(1_000_000);
+            Assert.IsTrue(session.BuyPotionsForHours(Sold.Single(o => o.Item.Id == Large), 1, out var inSlot));
+            Assert.IsNull(inSlot);
+            Assert.AreEqual(Superior, session.Combat.NextPotion.Id);
+        }
+
+        [Test]
+        public void NeverMorePacksThanTheButtonSaid()
+        {
+            var session = Fighter(75, 60, Large, 0);
+            Fight(session, "rift_eye");
+            var offer = Sold.Single(o => o.Item.Id == Large);
+            session.TakeGold(session.Gold);
+            session.GiveGold(session.ShopPrice(offer.GoldCost) * 3);
+            int shown = session.PotionsMissing(offer).Packs;
+            Assert.AreEqual(3, shown);
+            session.GiveGold(1_000_000); // a good hit while the shop was open
+            Assert.IsTrue(session.BuyPotionsForHours(offer, shown, out _));
+            Assert.AreEqual(3 * offer.UnitsPerPurchase, session.Inventory.Count(Large));
+        }
+
+        [Test]
+        public void RunAgainTakesTheStrongKindOutOfTheBank()
+        {
+            var session = Fighter(97, 97, Large, 500);
+            session.Inventory.Set("divine_health_potion", 5000);
+            var throne = database.Dungeons.First(d => d.Id == "hollow_throne");
+            Assert.IsTrue(session.Combat.StartDungeon(throne, "melee"), session.Combat.LastMessage);
+            Assert.AreEqual("divine_health_potion", session.Combat.PutStrongPotionIn().Id);
+            Assert.IsNull(session.Combat.PutStrongPotionIn(), "nothing left to change");
+            var kept = Fighter(97, 97, Large, 500);
+            kept.Inventory.Set("divine_health_potion", 5000);
+            kept.Inventory.Marks.SetLocked("divine_health_potion", true);
+            Assert.IsTrue(kept.Combat.StartDungeon(throne, "melee"));
+            Assert.IsNull(kept.Combat.PutStrongPotionIn(), "locked ones are kept");
+        }
+    }
+}

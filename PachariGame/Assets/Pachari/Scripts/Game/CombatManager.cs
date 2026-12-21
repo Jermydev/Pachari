@@ -338,7 +338,12 @@ namespace Pachari.Game
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
                 double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
-                if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
+                if (lossPerSecond <= 0.0001)
+                {
+                    // It holds on average. Without a potion, or with a weak one, a row of blows that get through can still be the end.
+                    double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
+                    return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
+                }
 
                 return SecondsWithPotions(System.Math.Max(1, playerHealth), lossPerSecond);
             }
@@ -353,6 +358,7 @@ namespace Pachari.Game
         {
             get
             {
+                if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
@@ -815,7 +821,7 @@ namespace Pachari.Game
         private void Die(string enemyName)
         {
             if (IsDead) return;
-            if (unlucky) { unluckyFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
+            if (trial) { trialFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
             if (activeDungeon != null) Goals?.Clear(WorkGoals.DungeonId(activeDungeon.Id)); // a fall ends the runs
             if (away != null)
             {

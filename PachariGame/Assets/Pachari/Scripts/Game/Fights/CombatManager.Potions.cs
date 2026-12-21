@@ -83,12 +83,16 @@ namespace Pachari.Game
             {
                 if (!IsSpare(potion, worn) || without?.Contains(potion.Id) == true) continue;
                 strongest = potion;
-                if (CurrentEnemy != null && !HoldsOut(potion, CurrentEnemy, ActiveSkillId)) continue;
+                if (CurrentEnemy != null && !SuitsTheFight(potion)) continue;
                 if (potion.HealingAmount <= worn.HealingAmount) weaker = potion;
                 else stronger ??= potion;
             }
             return weaker ?? stronger ?? strongest;
         }
+
+        // In a dungeon runs start by themselves only when the worst luck can not end them, so the strict rule counts there.
+        private bool SuitsTheFight(ItemDefinition potion) =>
+            activeDungeon != null ? HoldsOut(potion, CurrentEnemy, ActiveSkillId) : IsStrongEnough(potion, CurrentEnemy, ActiveSkillId);
 
         /// <summary>One of these makes up for every blow until the next one can be drunk, even when none is blocked or dodged.</summary>
         private bool HoldsOut(ItemDefinition potion, CombatEnemyDefinition enemy, string style)
@@ -132,6 +136,8 @@ namespace Pachari.Game
         /// <summary>The name of that fight; null before the first.</summary>
         public string LastFightName => LastFight.dungeon?.DisplayName ?? LastFight.enemy?.DisplayName;
 
+        /// <summary>For a fight that needs none on average, but where a row of blows that get through can be the end.</summary>
+        private const int ForBadLuck = 20;
         /// <summary>Luck is not even: a part more than the average is worth having.</summary>
         private const double SpareForLuck = 1.15;
 
@@ -154,7 +160,8 @@ namespace Pachari.Game
                 bool boils = rule?.Cost == RuleCost.PotionsBoil && potion.HealingAmount < rule.Needs;
                 foreach (var wave in dungeon.Waves) Count(wave.Enemy, wave.Count, boils && wave.Enemy == BossOf(dungeon) ? BossRules.BoiledPotions : 1);
             }
-            if (time <= 0 || lost <= 0) return 0;
+            if (time <= 0) return 0;
+            if (lost <= 0) return enemy != null && FallsPerHour(null, enemy, style) > RiskAnHour ? ForBadLuck : 0;
             double drinks = lost / time * seconds / PotionHealing(potion) * (100 - PotionSavePercent(style)) / 100.0;
             return (long)Math.Ceiling(drinks * SpareForLuck);
         }
@@ -163,7 +170,21 @@ namespace Pachari.Game
         public bool SuitsLastFight(ItemDefinition potion)
         {
             var (style, enemy, dungeon) = LastFight;
-            return enemy != null ? HoldsOut(potion, enemy, style) : dungeon == null || dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style));
+            return enemy != null ? IsStrongEnough(potion, enemy, style) : dungeon == null || IsStrongEnough(potion, dungeon, style);
+        }
+
+        /// <summary>
+        /// A kind that is strong enough goes into the slot when there is none, or one that is too weak for the last fight: the kind
+        /// in the slot is always drunk first. Returns what is in the slot now, or null when nothing had to change.
+        /// </summary>
+        /// <param name="wanted">The kind to take; the weakest of the bank that is strong enough when left out.</param>
+        public ItemDefinition PutStrongPotionIn(ItemDefinition wanted = null)
+        {
+            if (LastFight.enemy == null && LastFight.dungeon == null) return null;
+            var worn = RunPotion;
+            if (worn != null && SuitsLastFight(worn)) return null;
+            if (wanted == null && worn != null) wanted = PotionKinds.FirstOrDefault(p => IsSpare(p, worn) && SuitsLastFight(p));
+            return wanted != null && wanted != worn && SuitsLastFight(wanted) && TryEquipItem("combat", EquipmentSlot.Potion, wanted) ? wanted : null;
         }
 
         /// <summary>
@@ -175,8 +196,16 @@ namespace Pachari.Game
             double seconds = 0;
             foreach (var (potion, count) in PotionsInOrder())
             {
+                double falls = activeDungeon != null ? 0 : FallsPerHour(potion, CurrentEnemy, ActiveSkillId);
                 double drinks = count / (double)PotionsADrink, heals = PotionHealing(potion), net = lossPerSecond - heals / PotionCooldownSeconds;
-                if (net <= 0) { seconds += drinks * heals / lossPerSecond; continue; }
+                if (net <= 0)
+                {
+                    double lasts = drinks * heals / lossPerSecond;
+                    // Too weak for bad luck: the fall comes long before the last one is drunk.
+                    if (falls > RiskAnHour && falls * lasts > 3600) return seconds + 3600 / falls;
+                    seconds += lasts;
+                    continue;
+                }
                 double drinking = drinks * PotionCooldownSeconds;
                 if (health <= net * drinking) return seconds + health / net;
                 health -= net * drinking;
