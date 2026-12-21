@@ -66,7 +66,7 @@ namespace Pachari.UI
 
             var row = Add(lobbyPage, Box("raid-cards"));
             // Seven bosses beside each other: with little room the pictures shrink, so no name is cut in the middle of a word.
-            row.RegisterCallback<GeometryChangedEvent>(e => row.EnableInClassList("raid-cards--narrow", e.newRect.width < 1350f));
+            row.RegisterCallback<GeometryChangedEvent>(e => row.EnableInClassList("raid-cards--narrow", e.newRect.width < 1500f));
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant)) row.Add(MakeCard(boss));
             cards[cards.Count - 1].Root.AddToClassList("raid-card--last");
             var columns = Add(lobbyPage, Box("raid__columns"));

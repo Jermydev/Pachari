@@ -8,7 +8,7 @@ namespace Pachari.UI
     /// <summary>Picking a role before a raid or a dungeon together, and showing the roles of the others.</summary>
     public sealed partial class RaidView
     {
-        private readonly VisualElement roleBox = Box("raid__group");
+        private readonly VisualElement roleBox = Box("raid__group party-own__roles");
         private readonly Label roleText = Text("raid__copy party-own__role");
         private readonly List<Button> roleButtons = new();
         private readonly Label fightRoles = Text("raid__copy");

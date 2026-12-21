@@ -1,0 +1,53 @@
+/* Low.uss: a low screen, less than 1,000 lines at the chosen letter size (768 lines, or larger letters). The main screen
+   then carries the class "screen--low" (MainScreenController.Header.cs), and heads and pickers take less, so lists show at
+   least three rows. Loaded after the other sheets. */
+
+/* Party: it lies flat along the bottom, in one row, with the own choices beside each other under it. */
+.screen--low .party { padding: 10px 24px 12px 24px; }
+.screen--low .party .party-header { height: 56px; margin-bottom: 8px; }
+.screen--low .party .party-tab { height: 54px; }
+.screen--low .party .raid-cards { margin-bottom: 8px; }
+.screen--low .party .raid-cards .raid-card, .screen--low .party .raid-cards .raid-card:hover { padding-top: 6px; padding-bottom: 6px; }
+.screen--low .party .raid-cards .raid-card__picture { height: 56px; }
+.screen--low .party .raid__column { padding: 10px 16px; }
+.screen--low .party .raid-supply { margin-top: 5px; padding: 3px 8px; }
+.screen--low .party .raid-supply__track { margin: 2px 0; }
+.screen--low .party .party-bar { flex-direction: column; min-height: 0; margin-top: 8px; }
+.screen--low .party .party-seats { flex-grow: 0; flex-basis: auto; flex-shrink: 0; margin-bottom: 8px; }
+.screen--low .party .party-seat { flex-direction: row; justify-content: flex-start; height: 72px; padding: 4px 12px; }
+.screen--low .party .party-seat:last-child { margin-right: 0; }
+.screen--low .party .party-seat .party-seat__icon { width: 56px; height: 62px; margin: 0 8px 0 0; flex-shrink: 0; }
+.screen--low .party .party-trophies { margin-top: 2px; }
+.screen--low .party .party-trophies__icon { width: 22px; height: 22px; }
+.screen--low .party .party-seat__words { flex-grow: 1; flex-basis: 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.screen--low .party .party-seat__name { width: 100%; -unity-text-align: middle-left; }
+.screen--low .party .party-seat__class, .screen--low .party .party-seat__role, .screen--low .party .party-seat__state { margin: 1px 10px 0 0; font-size: 14px; }
+.screen--low .party .party-own { flex-direction: row; width: 100%; padding: 8px 16px; }
+.screen--low .party .party-own > * { flex-shrink: 1; }
+.screen--low .party .party-own__choices { flex-direction: row; flex-grow: 2; flex-basis: 0; margin-right: 16px; }
+.screen--low .party .party-own__style { flex-direction: row; flex-wrap: wrap; align-items: center; flex-grow: 1; flex-basis: 0; margin-right: 16px; }
+.screen--low .party .party-own__style > .raid-supply__line, .screen--low .party .party-own__style > .raid-styles { width: 100%; }
+.screen--low .party .party-own__roles { flex-grow: 1; flex-basis: 0; }
+.screen--low .party .party-own__next { margin-top: 0; }
+.screen--low .party .raid__potions { flex-grow: 1; flex-basis: 0; min-width: 150px; margin: 2px 0 0 10px; }
+.screen--low .party .party-own > .raid__space { display: none; }
+.screen--low .party .party-own__go { flex-grow: 1; flex-basis: 0; justify-content: center; }
+.screen--low .party .party-own .raid-styles__button--role { font-size: 13px; }
+
+/* Shop and bank: the head and the tabs in as little height as they can be read in. */
+.screen--low .detail.shop-view, .screen--low .detail.bank { padding-top: 10px; padding-bottom: 12px; }
+.screen--low .shop-view .side-view__header, .screen--low .bank__header { padding: 4px 20px; margin-bottom: 6px; }
+.screen--low .shop-view .detail__name, .screen--low .bank__header .detail__name { font-size: 26px; }
+.screen--low .shop-view .side-view__intro { display: none; }
+.screen--low .shop-view .side-view__status { min-height: 0; margin-bottom: 0; }
+.screen--low .shop-view .shop-categories { margin-top: 0; margin-bottom: 6px; padding-top: 5px; }
+.screen--low .shop-tabgroup { margin-bottom: 0; }
+.screen--low .shop-tabgroup .upgrade-group { height: 40px; margin-bottom: 3px; }
+.screen--low .shop-tabgroup .upgrade-group__icon { width: 26px; height: 26px; }
+.screen--low .shop-tabgroup__tabs > .button.sold-lately-button { height: 38px; }
+.screen--low .shop-view .upgrade-heading { margin: 0 0 4px 0; }
+.screen--low .shop-card { margin-bottom: 5px; padding-top: 5px; padding-bottom: 6px; }
+.screen--low .shop-card__top { margin-bottom: 3px; }
+.screen--low .bank__tabs-scroll { margin-bottom: 5px; }
+.screen--low .bank__tools { margin-bottom: 5px; }
+.screen--low .bank__item { padding: 4px 16px; }

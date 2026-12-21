@@ -64,27 +64,32 @@ namespace Pachari.UI
 
         private void BuildPartyBar()
         {
+            var seatRow = Add(partyBar, Box("party-seats"));
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
                 var seat = new Seat { Root = Box("party-seat"), Icon = Picture("party-seat__icon"), Name = Text("party-seat__name"), Class = Text("party-seat__class"), Role = Text("party-seat__role"), State = Text("party-seat__state") };
-                foreach (var part in new VisualElement[] { seat.Icon, seat.Name, seat.Class, seat.Role, seat.State }) seat.Root.Add(part);
+                seat.Root.Add(seat.Icon);
+                var words = Add(seat.Root, Box("party-seat__words"));
+                foreach (var part in new[] { seat.Name, seat.Class, seat.Role, seat.State }) words.Add(part);
                 seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button"));
                 var mine = seat;
                 MainScreenController.MakeFriendLink(seat.Root, () => { if (mine.Taken) MemberClicked?.Invoke(mine.Id); });
                 seats.Add(seat);
-                partyBar.Add(seat.Root);
+                seatRow.Add(seat.Root);
             }
             var own = Add(partyBar, Box("party-own"));
             own.Add(ownChoices);
-            var line = Add(ownChoices, Box("raid-supply__line"));
+            var style = Add(ownChoices, Box("party-own__style"));
+            var line = Add(style, Box("raid-supply__line"));
             Add(line, Text("raid__caption")).text = "YOUR STYLE";
             Add(line, Text("party-own__hint")).text = "Green: best against this enemy";
-            ownChoices.Add(lobbyStyles.Root);
-            ownChoices.Add(potionNote);
+            style.Add(lobbyStyles.Root);
+            style.Add(potionNote);
             BuildRoles(ownChoices);
             Add(own, Box("raid__space"));
-            own.Add(why);
-            var buttons = Add(own, Box("raid__buttons"));
+            var go = Add(own, Box("party-own__go"));
+            go.Add(why);
+            var buttons = Add(go, Box("raid__buttons"));
             foreach (var button in new[] { readyButton, startButton, joinButton, dungeonReady, dungeonStart }) buttons.Add(button);
         }
 
