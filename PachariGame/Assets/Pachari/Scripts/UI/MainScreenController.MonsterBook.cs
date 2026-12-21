@@ -12,19 +12,19 @@ namespace Pachari.UI
     {
         private static string KillsText(long n) => $"Beaten {n:N0} time{(n == 1 ? "" : "s")}";
 
-        private static string StepsText(CombatEnemyDefinition enemy, long kills) =>
-            $"{KillsText(kills)}  ·  step {MonsterBook.StepsDone(enemy, kills)} of 4";
+        private string StepsText(CombatEnemyDefinition enemy, long kills) =>
+            $"{KillsText(kills)}  ·  step {currentSession.Book.StepsDone(enemy, kills)} of 4";
 
         private void DrawMonsterPage(CombatEnemyDefinition enemy, ScrollView list, VisualElement controls, Label heading, Label count,
             VisualElement fill)
         {
             var book = currentSession.Book;
             long kills = book.Kills(enemy.Id);
-            int done = MonsterBook.StepsDone(enemy, kills);
-            int next = MonsterBook.NextStep(enemy, kills);
+            int done = book.StepsDone(enemy, kills);
+            int next = book.NextStep(enemy, kills);
             heading.text = $"{enemy.DisplayName}  ·  Level {enemy.Level}" + (enemy.IsBoss ? "  ·  Boss" : "");
             count.text = next > 0 ? $"{KillsText(kills)}  ·  next step at {next:N0}" : $"{KillsText(kills)}  ·  all steps done";
-            int previous = done > 0 ? MonsterBook.StepsFor(enemy)[done - 1] : 0;
+            int previous = done > 0 ? book.StepsFor(enemy)[done - 1] : 0;
             fill.style.width = Length.Percent(next > 0 ? 100f * (kills - previous) / Mathf.Max(1, next - previous) : 100f);
             RecordButton(controls, "Back to monsters", () => ShowRecords("monsters"));
 
@@ -43,7 +43,7 @@ namespace Pachari.UI
             }
 
             BookSection(list, "Steps");
-            var steps = MonsterBook.StepsFor(enemy);
+            var steps = book.StepsFor(enemy);
             for (int i = 0; i < steps.Length; i++)
                 RecordRow(list, $"Step {i + 1}", $"Defeat it {steps[i]:N0} time{(steps[i] == 1 ? "" : "s")}",
                     i < done ? "Done" : $"{kills:N0} of {steps[i]:N0}", null, i >= done);

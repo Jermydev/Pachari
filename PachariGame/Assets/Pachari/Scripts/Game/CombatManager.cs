@@ -183,6 +183,10 @@ namespace Pachari.Game
 
         private const int DungeonMapRollSize = 1000;
         private const string DungeonMapOdds = "0.1%";
+        /// <summary>Whoever beat its enemy this often gets the map with the next win. Without this one player in ten was still without it
+        /// after 2,300 wins, and one in a hundred after 4,600.</summary>
+        public const int MapForSure = 1000;
+        private string MapWins(string enemyId) => $"for sure after {MapForSure:N0} wins, {System.Math.Min(Record(enemyId), MapForSure):N0} done";
         private static readonly (string DungeonId, string DungeonName, string EnemyId, string EnemyName)[] DungeonMaps =
         {
             ("ashen_sanctum", "Ashen Sanctum", "cave_troll", "Cave Troll"),
@@ -236,7 +240,7 @@ namespace Pachari.Game
                 // Existing profiles that completed this dungeon already earned access.
                 if (Record(id) > 0) return "";
                 if (Record(MapRecordId(id)) > 0) break;
-                string mapGate = $"Find its map: {map.EnemyName} drops it ({DungeonMapOdds})";
+                string mapGate = $"Find its map: {map.EnemyName} drops it ({DungeonMapOdds}, {MapWins(map.EnemyId)})";
                 return progressGate.Length == 0 ? mapGate : $"{progressGate} · {mapGate}";
             }
             return progressGate;
@@ -252,7 +256,7 @@ namespace Pachari.Game
             if (enemy == null) return "";
             foreach (var map in DungeonMaps)
                 if (map.EnemyId == enemy.Id && IsMapMissing(map.DungeonId))
-                    return $"{map.DungeonName} map · {DungeonMapOdds} drop chance";
+                    return $"{map.DungeonName} map · {DungeonMapOdds} each win, {MapWins(enemy.Id)}";
             return "";
         }
 
@@ -261,7 +265,7 @@ namespace Pachari.Game
             foreach (var map in DungeonMaps)
             {
                 if (map.EnemyId != enemy.Id || !IsMapMissing(map.DungeonId)) continue;
-                if (Random.Range(0, DungeonMapRollSize) != 0) break;
+                if (Record(enemy.Id) < MapForSure && Random.Range(0, DungeonMapRollSize) != 0) break;
                 Records[MapRecordId(map.DungeonId)] = 1;
                 return $" Discovered the {map.DungeonName} map!";
             }

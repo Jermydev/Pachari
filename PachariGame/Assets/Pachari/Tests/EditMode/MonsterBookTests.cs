@@ -23,17 +23,33 @@ namespace Pachari.Tests
         [Test]
         public void EnemiesHaveFourStepsAndBossesHaveFewerKills()
         {
+            var book = new MonsterBook(database, _ => 0);
             var normal = database.CombatAreas.SelectMany(a => a.Enemies).First(e => !e.IsBoss);
             var boss = database.Dungeons.SelectMany(d => d.Waves).Select(w => w.Enemy).First(e => e.IsBoss);
-            CollectionAssert.AreEqual(new[] { 10, 100, 500, 2000 }, MonsterBook.StepsFor(normal));
-            CollectionAssert.AreEqual(new[] { 1, 5, 20, 50 }, MonsterBook.StepsFor(boss));
-            Assert.AreEqual(0, MonsterBook.StepsDone(normal, 9));
-            Assert.AreEqual(1, MonsterBook.StepsDone(normal, 10));
-            Assert.AreEqual(3, MonsterBook.StepsDone(normal, 1999));
-            Assert.AreEqual(4, MonsterBook.StepsDone(normal, 2000));
-            Assert.AreEqual(100, MonsterBook.NextStep(normal, 10));
-            Assert.AreEqual(0, MonsterBook.NextStep(normal, 5000));
-            Assert.AreEqual(4, MonsterBook.StepsDone(boss, 50));
+            CollectionAssert.AreEqual(new[] { 10, 100, 500, 2000 }, book.StepsFor(normal));
+            CollectionAssert.AreEqual(new[] { 1, 5, 20, 50 }, book.StepsFor(boss));
+            Assert.AreEqual(0, book.StepsDone(normal, 9));
+            Assert.AreEqual(1, book.StepsDone(normal, 10));
+            Assert.AreEqual(3, book.StepsDone(normal, 1999));
+            Assert.AreEqual(4, book.StepsDone(normal, 2000));
+            Assert.AreEqual(100, book.NextStep(normal, 10));
+            Assert.AreEqual(0, book.NextStep(normal, 5000));
+            Assert.AreEqual(4, book.StepsDone(boss, 50));
+        }
+
+        /// <summary>A dungeon with only enemies of its own is finished in the book after 50 runs, not after 2,000.</summary>
+        [Test]
+        public void FiftyRunsFinishADungeonWithEnemiesOfItsOwn()
+        {
+            var kills = new Dictionary<string, long>();
+            var book = new MonsterBook(database, id => kills.TryGetValue(id, out long n) ? n : 0);
+            foreach (string id in new[] { "clockwork_cellar", "frostbound_crypt", "buried_sun" })
+            {
+                foreach (var wave in database.Dungeons.Single(d => d.Id == id).Waves) kills[wave.Enemy.Id] = 49 * wave.Count;
+                Assert.IsFalse(book.IsFinished(book.Places.Single(p => p.Id == id)), id);
+                foreach (var wave in database.Dungeons.Single(d => d.Id == id).Waves) kills[wave.Enemy.Id] = 50 * wave.Count;
+                Assert.IsTrue(book.IsFinished(book.Places.Single(p => p.Id == id)), id);
+            }
         }
 
         [Test]

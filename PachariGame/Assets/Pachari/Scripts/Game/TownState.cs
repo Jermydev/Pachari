@@ -146,10 +146,14 @@ namespace Pachari.Game
             }
         }
 
-        /// <summary>Loads saved gifts, ignoring anything that no longer matches a need. Call after <see cref="Restore"/>.</summary>
-        public void RestoreDonations(IEnumerable<TownDonationEntry> entries)
+        /// <summary>
+        /// Loads saved gifts, ignoring anything that no longer matches a need. Call after <see cref="Restore"/>. Returns the
+        /// Hobgoblin sigils that were given when a building still asked for more of them: they go back to the player.
+        /// </summary>
+        public long RestoreDonations(IEnumerable<TownDonationEntry> entries)
         {
-            if (entries == null) return;
+            long sigilsBack = 0;
+            if (entries == null) return 0;
             foreach (var entry in entries)
             {
                 if (entry.building == null || !levels.ContainsKey(entry.building)) continue;
@@ -157,7 +161,17 @@ namespace Pachari.Game
                 if (entry.need < 0 || entry.need >= needs.Count) continue;
                 if (!given.TryGetValue(entry.building, out var row)) given[entry.building] = row = new Dictionary<int, long>();
                 row[entry.need] = Math.Max(0, Math.Min(needs[entry.need].Count, entry.amount));
+                if (needs[entry.need].ItemId == TownNeeds.Sigil)
+                    sigilsBack += Math.Max(0, Math.Min(TownNeeds.SigilsBefore, entry.amount) - needs[entry.need].Count);
             }
+            // Only the sigils were missing, and there are enough of them now: nothing else would ever finish this level.
+            foreach (var building in TownCatalog.Buildings)
+                if (given.ContainsKey(building.Id) && AllGiven(building.Id))
+                {
+                    levels[building.Id]++;
+                    given.Remove(building.Id);
+                }
+            return sigilsBack;
         }
 
         // ---- The host's town, while in their camp ----

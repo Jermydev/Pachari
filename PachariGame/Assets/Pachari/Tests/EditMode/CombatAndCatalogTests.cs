@@ -168,7 +168,7 @@ namespace Pachari.Tests
             Assert.IsNull(database.FindSourceAction(blade.Id));
             Assert.IsFalse(database.CombatAreas.SelectMany(a => a.Enemies).SelectMany(e => e.Drops).Any(d => d.Item == blade));
             var dungeon = database.Dungeons.Single(d => d.ChestDrops.Any(t => t.Item == blade));
-            Assert.AreEqual(1, Enumerable.Range(0, 100).Count(ticket => dungeon.RewardAt(ticket).Item == blade));
+            Assert.AreEqual(3, Enumerable.Range(0, 100).Count(ticket => dungeon.RewardAt(ticket).Item == blade));
         }
 
         [Test]

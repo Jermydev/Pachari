@@ -97,7 +97,7 @@ namespace Pachari.UI
                 card.Add(icon);
                 var body = Div("pet-card__body");
                 body.Add(Words(known ? $"{pet.Name} the {pets.KindOf(pet)}" : "Not found yet", "quest-card__title", "pet-card__name"));
-                body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.", "quest-card__description", "pet-card__text"));
+                body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}, for sure after {Companions.SureHours} hours ({pets.HoursToward(pet.SkillId)} done).", "quest-card__description", "pet-card__text"));
                 if (known) body.Add(Words($"+{pets.StepOf(pet.Id).Xp}% {SkillName(pet.SkillId)} XP · {pets.StepOf(pet.Id).Speed}% faster", "quest-card__rewards"));
                 if (known) body.Add(GrowthBar(pets, pet));
                 if (active) body.Add(Words("With you now", "pet-card__with"));

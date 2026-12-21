@@ -57,7 +57,7 @@ namespace Pachari.Game
     /// <summary>
     /// Companions: while a skill is trained a small chance comes up now and then (offline too) that a rare pet joins.
     /// The chance is worked out per second of work and rises with the skill's level, so a skill trained from the
-    /// start finds its pet after roughly 40 to 80 hours. One companion at a time is chosen: it gives its own skill
+    /// start finds its pet after roughly 40 to 80 hours, and for sure after <see cref="SureHours"/>. One companion at a time is chosen: it gives its own skill
     /// <see cref="XpPercent"/>% more XP and <see cref="SpeedPercent"/>% more speed, and twice that when it is full grown (see
     /// <see cref="CompanionGrowth"/>). Collecting all of them is the long goal.
     /// </summary>
@@ -68,6 +68,9 @@ namespace Pachari.Game
         /// <summary>The chance of a find in an hour of work at level 1; it grows by this much again every 40 levels.</summary>
         public const double PerHourAtLevelOne = 1.0 / 150;
         public const double LevelsPerDoubling = 40;
+        /// <summary>After this many hours of work in a skill its companion comes for sure. About one in twenty had none by then, and
+        /// with fifteen to find that was most collectors.</summary>
+        public const int SureHours = 200;
         /// <summary>Seconds of work one defeat counts for. Fights vary a lot, so a defeat stands for a steady amount.</summary>
         public const double SecondsPerDefeat = 18;
         /// <summary>Crops level slowly in the background, so a farming hour counts for more than another skill's.</summary>
@@ -91,6 +94,10 @@ namespace Pachari.Game
         public Func<int> LuckPercent { get; set; }
         /// <summary>The same from the gear worn in one skill; set by the session.</summary>
         public Func<string, int> GearLuckPercent { get; set; }
+        /// <summary>The hours a skill was worked in all, from the records; set by the session.</summary>
+        public Func<string, double> WorkedHours { get; set; }
+        /// <summary>The same up to <see cref="SureHours"/>, for the card of one still missing.</summary>
+        public int HoursToward(string skillId) => (int)Math.Min(SureHours, WorkedHours?.Invoke(skillId) ?? 0);
 
         public Companions(PlayerSkills skills, Func<double> roll = null)
         {
@@ -137,7 +144,7 @@ namespace Pachari.Game
             int end = skills.GetLevel(skillId);
             int start = lastLevel.TryGetValue(skillId, out int before) ? Math.Min(before, end) : end;
             lastLevel[skillId] = end;
-            if (roll() < ChanceForRun(start, end, seconds)) Add(pet);
+            if (HoursToward(skillId) >= SureHours || roll() < ChanceForRun(start, end, seconds)) Add(pet);
         }
 
         /// <summary>One defeat while fighting in a style (melee, ranged or magic).</summary>

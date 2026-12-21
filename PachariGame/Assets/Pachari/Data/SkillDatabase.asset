@@ -2586,7 +2586,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 585dff55ebc631f4c85f05cf1f66c0ba, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
@@ -2602,7 +2602,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e368f16c65b953b4dbac13f9a8af958d, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: sunken_mine
@@ -2680,7 +2680,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: e2329463975699d4abba2648e4120211, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: da631795a50c40ac9efe6ec36b38b7ab, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 444efa801ea8cc6478df670738f7e576, type: 2}
@@ -2696,7 +2696,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 77091e16f3c1c95468ff5d15dff04381, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: ashen_sanctum
@@ -2774,7 +2774,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 7fee7200b3f9b014f95dbdb9ef711000, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 34abe29c4274e3e41a9ffca0530c948b, type: 2}
-      chancePercent: 45
+      chancePercent: 41
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 3ad0aaaba535815488e466904e1634b6, type: 2}
@@ -2790,11 +2790,11 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 743067b5950894347b50820ddf4d75da, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: 6e357fe9da2831f4cb1cd943b78f8d02, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: tidal_court
@@ -2872,7 +2872,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: fac933ddd191780449a7bec83ebb0d0c, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: ca993e58966595442bad6f3cb985638d, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
@@ -2888,7 +2888,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 86791813289c18d4280a9ca601327de8, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: clockwork_cellar
@@ -2984,7 +2984,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: a4362d6173b62dd4f9e9faa30f558416, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
-      chancePercent: 45
+      chancePercent: 39
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: a1b927cebe3c69041a282c86306ef228, type: 2}
@@ -3000,15 +3000,15 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 263b380d0560b8d4ba8f3b041ef27a66, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: fe268f6b7789dad4a930e2d6ad2784a4, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: d7685a2cabbae3046b2eeb2292ab4e62, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: spiritwood_hollow
@@ -3086,7 +3086,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 9c59685a36f8e5543857d8fffc56fd36, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 46041f344bd235a4ba1e8c2baa132d6b, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 96aa8e625c2f9764e8ab84e92bcebc41, type: 2}
@@ -3102,7 +3102,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: cafdc1252f5084d47b5d8a54c901936f, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: frostbound_crypt
@@ -3198,7 +3198,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 3fc912e6e206984419e1c9bfbc5a5bfe, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 2f4f29db564b97a4b97ed477f4a83ba2, type: 2}
-      chancePercent: 45
+      chancePercent: 39
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: f02d5c5e53834e9d94fca204d77ca7ce, type: 2}
@@ -3214,15 +3214,15 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 6f0fad4b7fadc654caf720cbada47159, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: 2be9a4a7b145f004eb5171af1d63bc61, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: 94af65770d964ee4192ca939c8b31ed9, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: void_citadel
@@ -3325,7 +3325,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 528e2dac03db7c545af4046e6a6903cb, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: f4c50c7abbc0d9e41913972ac41bccd6, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 71027347833183b449251eacd7ac58b9, type: 2}
@@ -3341,7 +3341,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 9bb8b162f3c834648aca5531491cd15a, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: buried_sun
@@ -3437,7 +3437,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: f53324f6c0ef24d489549ad1580f0951, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 789609b4a62b1f04a943fb880e2d3d76, type: 2}
-      chancePercent: 45
+      chancePercent: 39
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 71027347833183b449251eacd7ac58b9, type: 2}
@@ -3453,15 +3453,15 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: 2c2d7e58c801f9a4f8dfc1ddf3898df8, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: d4128f2448b335e4d88fe31f6e5a464b, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
     - item: {fileID: 11400000, guid: b97226dca83850344be669b5cb46ae15, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: starfall_raid
@@ -3539,7 +3539,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: 3f2b7ed4875f74c42b3548b767808160, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
@@ -3555,7 +3555,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e0bb5a1de9b9e6f4f94187bc0cb1daef, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   - id: hollow_throne
@@ -3608,7 +3608,7 @@ MonoBehaviour:
     chest: {fileID: 11400000, guid: fac97cf4832180842894c240a6ec3913, type: 2}
     chestDrops:
     - item: {fileID: 11400000, guid: 29d0b5bcf84cd44438fc0eff69054890, type: 2}
-      chancePercent: 46
+      chancePercent: 44
       minimumQuantity: 4
       maximumQuantity: 9
     - item: {fileID: 11400000, guid: 937a5ffa75bebf0479e211816afd97c0, type: 2}
@@ -3624,7 +3624,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 2
     - item: {fileID: 11400000, guid: e0bb5a1de9b9e6f4f94187bc0cb1daef, type: 2}
-      chancePercent: 1
+      chancePercent: 3
       minimumQuantity: 1
       maximumQuantity: 1
   combatBackdrop: {fileID: 2800000, guid: 3f85b7c02ace7dc4eb5ae61998ed10f9, type: 3}

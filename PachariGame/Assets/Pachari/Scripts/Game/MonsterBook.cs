@@ -17,7 +17,8 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// The monster book. Every enemy has four steps by kills (10, 100, 500 and 2,000; a boss 1, 5, 20 and 50).
+    /// The monster book. Every enemy has four steps by kills (10, 100, 500 and 2,000; a boss 1, 5, 20 and 50). An enemy that
+    /// only lives in dungeons goes by the steps of a boss: some stand there once a run, and nobody runs a dungeon 2,000 times.
     /// When every enemy of an area (or dungeon) has all four, that place is finished and pays +1% gold from its
     /// enemies for good. Gold only: never damage, defence or health. Nothing is saved: the kills come from the
     /// combat records, so a profile from before this feature has its steps at once.
@@ -32,6 +33,7 @@ namespace Pachari.Game
         private readonly Func<string, long> kills;
         private readonly List<MonsterPlace> places = new();
         private readonly Dictionary<string, List<MonsterPlace>> placesOf = new(StringComparer.Ordinal);
+        private readonly HashSet<string> inAreas = new(StringComparer.Ordinal);
 
         public IReadOnlyList<MonsterPlace> Places => places;
 
@@ -40,7 +42,11 @@ namespace Pachari.Game
             this.kills = kills ?? (_ => 0);
             if (database == null) return;
             foreach (var area in database.CombatAreas)
-                if (area != null) Add(new MonsterPlace(area.Id, area.DisplayName, false, area.Enemies));
+                if (area != null)
+                {
+                    Add(new MonsterPlace(area.Id, area.DisplayName, false, area.Enemies));
+                    foreach (var enemy in area.Enemies) if (enemy != null) inAreas.Add(enemy.Id);
+                }
             foreach (var dungeon in database.Dungeons)
                 if (dungeon != null) Add(new MonsterPlace(dungeon.Id, dungeon.DisplayName, true, dungeon.Waves.Select(w => w?.Enemy)));
         }
@@ -55,9 +61,9 @@ namespace Pachari.Game
             }
         }
 
-        public static int[] StepsFor(CombatEnemyDefinition enemy) => enemy != null && enemy.IsBoss ? BossSteps : Steps;
+        public int[] StepsFor(CombatEnemyDefinition enemy) => enemy != null && (enemy.IsBoss || !inAreas.Contains(enemy.Id)) ? BossSteps : Steps;
 
-        public static int StepsDone(CombatEnemyDefinition enemy, long killed)
+        public int StepsDone(CombatEnemyDefinition enemy, long killed)
         {
             int done = 0;
             foreach (int step in StepsFor(enemy)) if (killed >= step) done++;
@@ -65,7 +71,7 @@ namespace Pachari.Game
         }
 
         /// <summary>The kills for the next step, or 0 when all four are done.</summary>
-        public static int NextStep(CombatEnemyDefinition enemy, long killed)
+        public int NextStep(CombatEnemyDefinition enemy, long killed)
         {
             foreach (int step in StepsFor(enemy)) if (killed < step) return step;
             return 0;

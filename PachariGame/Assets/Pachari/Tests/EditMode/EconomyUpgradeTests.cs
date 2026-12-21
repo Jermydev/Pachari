@@ -62,7 +62,9 @@ namespace Pachari.Tests
                 var dear = ToolUpgrades.ForSkill(database, skill.Id).Where(u => u.IsDear).ToList();
                 Assert.GreaterOrEqual(dear.Count, 3, skill.Id);
                 Assert.That(dear.Min(u => u.GoldCost), Is.InRange(200_000, 10_000_000), skill.Id);
-                Assert.That(dear.Max(u => u.GoldCost), Is.InRange(12_000_000, 40_000_000), skill.Id);
+                Assert.That(dear.Max(u => u.GoldCost), Is.InRange(5_000_000, 25_000_000), skill.Id);
+                foreach (var upgrade in dear) // something to save for, not a second climb to 99
+                    Assert.That(upgrade.GoldCost / SkillUpgradeCatalog.EarningsPerHour(skill.Id, 90), Is.InRange(10, 115), upgrade.Id);
             }
             Assert.IsTrue(ToolUpgrades.ForSkill(database, SkillUpgradeCatalog.Everything).Any(u => u.GoldCost >= 20_000_000), "something for the richest");
         }

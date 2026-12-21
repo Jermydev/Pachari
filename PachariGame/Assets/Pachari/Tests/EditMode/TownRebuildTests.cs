@@ -146,6 +146,29 @@ namespace Pachari.Tests
             Assert.AreEqual(0, odd.Town.Given("market", 1));
         }
 
+        /// <summary>A save from when the last level asked for 100 sigils: what is too much comes back, and a level that only waited for sigils is done.</summary>
+        [Test]
+        public void SigilsGivenWhenTheTownAskedForMoreComeBack()
+        {
+            var session = NewSession();
+            session.Town.SetLevel("town_hall", 4);
+            session.Town.SetLevel("watchtower", 4);
+            var data = session.ToSaveData(DateTime.UtcNow);
+            var hall = session.Town.NextNeeds("town_hall");
+            data.townDonations = new List<Pachari.Save.TownDonationEntry>
+            {
+                new() { building = "town_hall", need = 0, amount = hall[0].Count }, new() { building = "town_hall", need = 1, amount = hall[1].Count },
+                new() { building = "town_hall", need = 2, amount = 64 }, new() { building = "watchtower", need = 3, amount = 7 },
+            };
+            var loaded = GameSession.FromSave(0, data, Db());
+            Assert.AreEqual(5, loaded.Town.GetLevel("town_hall"), "everything but sigils was there");
+            Assert.AreEqual(54, loaded.Inventory.Count("hobgoblin_sigil"));
+            Assert.AreEqual(1, loaded.LoadNotes.Count(n => n.Contains("54 back")));
+            Assert.AreEqual((4, 7L), (loaded.Town.GetLevel("watchtower"), loaded.Town.Given("watchtower", 3)));
+            var again = GameSession.FromSave(0, loaded.ToSaveData(DateTime.UtcNow), Db());
+            Assert.AreEqual((5, 54L, 0), (again.Town.GetLevel("town_hall"), again.Inventory.Count("hobgoblin_sigil"), again.LoadNotes.Count(n => n.Contains("Sigils"))), "only once");
+        }
+
         [Test]
         public void ChangingALevelByHandClearsWhatWasGiven()
         {

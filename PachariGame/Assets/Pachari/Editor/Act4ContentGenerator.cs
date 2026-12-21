@@ -61,9 +61,9 @@ namespace Pachari.Editor
                 BossType, BossWeakness, BossResistance, BossInterval, 90000, portrait, null, true);
             var drops = new[]
             {
-                new CombatDropDefinition(items["starfall_core"], 46, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
+                new CombatDropDefinition(items["starfall_core"], 44, 4, 9), new CombatDropDefinition(items["ancient_dragon_scale"], 30, 3, 6),
                 new CombatDropDefinition(items["worldheart_bar"], 16, 2, 4), new CombatDropDefinition(items["divine_health_potion"], 7, 1, 2),
-                new CombatDropDefinition(items["solstice"], 1)
+                new CombatDropDefinition(items["solstice"], 3)
             };
             var waves = new[] { new DungeonWaveDefinition(sentinel, 3), new DungeonWaveDefinition(boss, 1) };
             var dungeon = new DungeonDefinition(DungeonId, "The Hollow Throne", 95,

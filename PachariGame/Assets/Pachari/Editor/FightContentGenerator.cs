@@ -48,7 +48,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("music_box_dancer", "Music Box Dancer", 48, 300, 19, 6, 11, Magic, Ranged, 3.1f, 640), 1),
                         new DungeonWaveDefinition(Foe("clock_king", "Old Tock, the Clock King", 52, 700, 20, 11, 8, Melee, Magic, 3.7f, 1620, true), 1)
                     },
-                    Loot(("dungeon_coins", 45, 4, 9), ("silver_bar", 30, 3, 6), ("stormglass_shard", 15, 2, 4), ("large_health_potion", 7, 1, 2),
+                    Loot(("dungeon_coins", 39, 4, 9), ("silver_bar", 30, 3, 6), ("stormglass_shard", 15, 2, 4), ("large_health_potion", 7, 1, 2),
                         Weapon("mainspring_sabre", "Mainspring Sabre", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
                         Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 21)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
 
@@ -60,7 +60,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("glacier_golem", "Glacier Golem", 70, 470, 27, 20, 8, Melee, Ranged, 3.9f, 1080), 1),
                         new DungeonWaveDefinition(Foe("winter_king", "Hroth, the Winter King", 74, 1020, 31, 14, 15, Earth, Melee, 3.8f, 2700, true), 1)
                     },
-                    Loot(("cobalt_bar", 45, 4, 9), ("moonpetal_elixir", 30, 3, 6), ("starfall_core", 15, 2, 4), ("ancient_dragon_scale", 7, 1, 2),
+                    Loot(("cobalt_bar", 39, 4, 9), ("moonpetal_elixir", 30, 3, 6), ("starfall_core", 15, 2, 4), ("ancient_dragon_scale", 7, 1, 2),
                         Weapon("winterbite", "Winterbite", 6400, "melee", 65, 32), Weapon("whitewind_bow", "Whitewind Bow", 6400, "ranged", 65, 28),
                         Weapon("rime_crosier", "Rime Crosier", 6400, "magic", 65, 29)), Chest("frostbound_crypt_chest", "Frozen Coffer")),
 
@@ -72,7 +72,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("jackal_lancer", "Jackal Lancer", 92, 620, 36, 19, 18, Melee, Ranged, 3.2f, 1780), 1),
                         new DungeonWaveDefinition(Foe("sun_queen", "Neferis, the Buried Sun", 97, 1270, 41, 16, 19, Fire, Magic, 4.0f, 4300, true), 1)
                     },
-                    Loot(("starmetal_bar", 45, 4, 9), ("rift_silk", 30, 3, 6), ("phoenix_feather", 15, 2, 4), ("divine_health_potion", 7, 1, 2),
+                    Loot(("starmetal_bar", 39, 4, 9), ("rift_silk", 30, 3, 6), ("phoenix_feather", 15, 2, 4), ("divine_health_potion", 7, 1, 2),
                         Weapon("sunfang_khopesh", "Sunfang Khopesh", 12000, "melee", 88, 43), Weapon("dunewind_bow", "Dunewind Bow", 12000, "ranged", 88, 33),
                         Weapon("sun_scepter", "Scepter of the Buried Sun", 12000, "magic", 88, 35)), Chest("buried_sun_chest", "Sun Queen's Casket"))
             };
@@ -104,7 +104,7 @@ namespace Pachari.Editor
             i.EditorInitEquipment(id, name, value, style, EquipmentSlot.Tool, 4 + level / 15, 3 + level / 20, 0);
             i.EditorSetCombatStats(power, 0);
             i.EditorSetRequiredSkillLevel(level);
-        }), 1, 1, 1);
+        }), 3, 1, 1);
 
         private static void Charm(string id, string name, int value, int level, int power, int goldPercent) => Item(id, i =>
         {
