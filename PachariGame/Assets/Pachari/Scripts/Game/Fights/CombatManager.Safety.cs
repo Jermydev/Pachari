@@ -125,14 +125,21 @@ namespace Pachari.Game
         /// <summary>For the fight that runs. A better kind that lies in the bank is named.</summary>
         private string TooWeakNow() => TooWeakWith(NextPotion, p =>
             activeDungeon != null ? IsStrongEnoughSoon(p, activeDungeon, ActiveSkillId) == true : IsStrongEnough(p, CurrentEnemy, ActiveSkillId),
-            activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId));
+            activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId), activeDungeon != null);
 
-        private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour)
+        private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour, bool inDungeon)
         {
             var better = PotionKinds.FirstOrDefault(p => p != potion && inventory.Count(p.Id) > 0 && isStrong(p));
+            // Where a kind that the player does not have would do, new armour is not the shortest way.
+            if (better == null && inDungeon && PotionKinds.FirstOrDefault(p => p.HealingAmount > potion.HealingAmount && isStrong(p)) is { } other)
+                return $"{potion.DisplayName}s are too weak here: you can fall at any time. {other.DisplayName}s are strong enough{WaysTo(other)}.";
             return better == null ? oldArmour ? $"{potion.DisplayName}s are too weak here: you can fall at any time. {OldArmourText} {NewSetText}" : TooWeakText(potion)
                 : $"{potion.DisplayName}s are too weak here: you can fall at any time. Put your {better.DisplayName}s in the potion slot.";
         }
+
+        /// <summary>Where a potion comes from, in words: "brew them at Alchemy 88, or trade marks with Garrick".</summary>
+        internal Func<ItemDefinition, string> PotionWays;
+        private string WaysTo(ItemDefinition potion) => PotionWays?.Invoke(potion) is { Length: > 0 } ways ? $": {ways}" : "";
 
         public const string OldArmourText = "Your armor is too old for this fight.", NewSetText = "A set for your own level helps most.";
 
@@ -198,14 +205,16 @@ namespace Pachari.Game
             if (dungeon == null) return ("", true);
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
-            if (CanBeCrushed(dungeon, style)) return (CrushingText, false);
+            if (CanBeCrushed(dungeon, style)) return (CrushingTextFor(style), false);
             if (!need.CanFall && need.Potions == 0) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
-            if (need.CanFall && !isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style)), false);
+            if (need.CanFall && !isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
             bool enough = PotionsFor(dungeon) >= need.Potions;
             string bring = $"Bring {need.Potions:N0} × {potion.DisplayName}. You have {PotionsHeld:N0}";
-            return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.", enough);
+            return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.{MoreOf(potion)}", enough);
         }
+
+        private string MoreOf(ItemDefinition potion) => PotionWays?.Invoke(potion) is { Length: > 0 } ways ? $" For more, {ways}." : "";
 
         /// <summary>The kind in the slot is too weak for this dungeon: no other run starts by itself then.</summary>
         private bool IsTooWeakFor(DungeonDefinition dungeon, RunNeed need) =>

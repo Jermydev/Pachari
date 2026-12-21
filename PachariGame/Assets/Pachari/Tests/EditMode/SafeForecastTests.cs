@@ -286,7 +286,7 @@ namespace Pachari.Tests
             Assert.AreEqual(($"Bring {need:N0} × Divine Health Potion. You have 5,000: you are safe.", true), (text, ready));
             session.Inventory.Set(divine, 3);
             (text, ready) = session.Combat.WhatToBring(throne, "melee");
-            StringAssert.EndsWith("You have 3: with too few you can fall.", text);
+            StringAssert.Contains("You have 3: with too few you can fall.", text);
             Assert.IsFalse(ready);
             Wear(session, Large, 5000);
             StringAssert.StartsWith("Large Health Potions are too weak here", session.Combat.WhatToBring(throne, "melee").text);

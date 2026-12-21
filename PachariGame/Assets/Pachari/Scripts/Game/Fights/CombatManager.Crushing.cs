@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Pachari.Items;
 using Pachari.Skills;
 
 namespace Pachari.Game
@@ -20,6 +21,22 @@ namespace Pachari.Game
         private const int LeastCrushing = 4, MoreCrushing = 3, MostCrushing = 60;
 
         public const string CrushingText = "One blow can take all your health here: your armor is far too weak. Better potions do not help.";
+        /// <summary>
+        /// The same for a style. A fall can take a worn piece, and then good armour is suddenly far too weak: the empty places are named, so
+        /// that nobody looks for a better set.
+        /// </summary>
+        private string CrushingTextFor(string style)
+        {
+            var empty = ArmourSlots.Where(slot => equipment?.GetItemId(style, slot) is not { Length: > 0 }).Select(PlaceName).ToList();
+            return empty.Count == 0 || empty.Count == ArmourSlots.Length ? CrushingText
+                : $"One blow can take all your health here: you wear no {string.Join(" and no ", empty)}. Better potions do not help.";
+        }
+
+        private static string PlaceName(EquipmentSlot slot) => slot switch
+        {
+            EquipmentSlot.Helmet => "helmet", EquipmentSlot.Chest => "chest armor", EquipmentSlot.Legs => "leg armor", _ => "boots"
+        };
+
         public const string CrushedText = "Crushing blow: your armor is far too weak.";
 
         /// <summary>Of a hundred blows of this enemy that get through, so many take all health. 0 with armour that is not far too old.</summary>
