@@ -78,7 +78,9 @@ namespace Pachari.UI
 
         private void OnCampGoalRewarded(CampGoal goal)
         {
-            string message = $"Camp task finished: {SkillName(goal.SkillId)}. +{CampGoals.BonusXpPercent}% XP for an hour";
+            float seconds = boundGoals.LastReward.seconds;
+            string time = seconds >= 3600 ? "an hour" : $"{seconds / 60:0} minutes";
+            string message = $"Camp task finished: {SkillName(goal.SkillId)}. +{CampGoals.BonusXpPercent}% XP for {time}";
             ShowNotice(message, listed: false);
             notifications.AddEvent(message, DateTime.Now);
             QueueForecastRefresh();
@@ -97,20 +99,23 @@ namespace Pachari.UI
             campGoalsDirty = false;
             campGoalsTimer = 1f;
             if (boundGoals == null || campGoalCards[0] == null) return;
+            bool alone = !boundGoals.InCamp;
             for (int i = 0; i < campGoalCards.Length; i++)
             {
                 var card = campGoalCards[i];
                 var goal = boundGoals.Goals[i];
-                int total = boundGoals.Total(i), target = boundGoals.Target(i), own = boundGoals.Own(i);
-                bool reached = boundGoals.IsReached(i), rewarded = boundGoals.IsRewarded(i), ownDone = own >= goal.OwnPart;
+                int total = alone ? boundGoals.DoneAlone(i) : boundGoals.Total(i), target = alone ? boundGoals.TargetAlone(i) : boundGoals.Target(i), own = boundGoals.Own(i);
+                bool rewarded = alone ? boundGoals.IsRewardedAlone(i) : boundGoals.IsRewarded(i), reached = alone ? rewarded : boundGoals.IsReached(i), ownDone = own >= goal.OwnPart;
                 card.Icon.image = database?.Get(goal.SkillId)?.Icon;
                 card.Name.text = goal.Describe(target);
                 if (reached && card.Total.text.Length > 0 && card.Total.text != "Done") lively?.Glow(card.Fill.parent); // only at the moment it is reached
                 card.Total.text = reached ? "Done" : $"{Math.Min(total, target):N0} / {target:N0}";
                 card.Fill.style.width = Length.Percent(reached ? 100f : 100f * Mathf.Clamp01((float)total / target));
                 card.Own.text = rewarded ? "Reward earned"
+                    : alone ? ""
                     : ownDone ? $"Your part is done ({own:N0})"
                     : $"Your part: {own:N0} / {goal.OwnPart:N0}" + (reached ? " to get the reward" : "");
+                SetDisplay(card.Own, card.Own.text.Length > 0);
                 card.Own.EnableInClassList("camp-goal__own--done", rewarded || ownDone);
                 card.Root.EnableInClassList("camp-goal--done", rewarded);
             }
@@ -118,8 +123,8 @@ namespace Pachari.UI
             bool bonus = boundGoals.BonusSecondsLeft > 0f;
             campGoalsBonus.text = bonus
                 ? $"+{CampGoals.BonusXpPercent}% gathering and crafting XP for {FormatDuration(TimeSpan.FromSeconds(boundGoals.BonusSecondsLeft))}"
-                : boundGoals.InCamp ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour"
-                : $"Needs {CampGoals.MinimumPlayers} or more players in the camp. Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour";
+                : !alone ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for an hour"
+                : $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP for {CampGoals.BonusSecondsAlone / 60:0} minutes. With friends here they are bigger and give an hour.";
             campGoalsBonus.EnableInClassList("camp-goals__bonus--on", bonus);
             campGoalsReset.text = $"New tasks in {FormatDuration(CampGoalCalendar.UntilNext(DateTime.UtcNow))}";
         }

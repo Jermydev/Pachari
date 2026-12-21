@@ -226,7 +226,7 @@ namespace Pachari.Save
         public bool claimed;
     }
     [Serializable] public struct ContractEntry { public string enemyId; public int goal, progress, marks; public long gold, xp; public bool taken; }
-    [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
+    [Serializable] public struct CampGoalEntry { public int done, alone; public bool reached, rewarded, rewardedAlone; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }
     [Serializable] public class QuestProgressEntry
     {
