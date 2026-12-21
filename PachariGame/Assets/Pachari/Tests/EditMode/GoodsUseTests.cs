@@ -257,7 +257,7 @@ namespace Pachari.Tests
         {
             foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
             {
-                var skill = database.FindSkill(set.SkillId);
+                var skill = database.Get(set.SkillId);
                 var pieces = database.AllItems.Where(i => i.GearSetId == set.Id).ToList();
                 var session = NewSession();
                 session.Skills.SetXp(skill.Id, XpTable.XpForLevel(50));
@@ -279,7 +279,7 @@ namespace Pachari.Tests
         [Test]
         public void ASetNeverTakesARarerPieceOff()
         {
-            var skill = database.FindSkill("smithing");
+            var skill = database.Get("smithing");
             var session = NewSession();
             session.Inventory.Add("salamander_gauntlets", 1);
             Assert.IsTrue(session.Equipment.TryEquip(skill.Id, EquipmentSlot.Accessory, database.FindItem("salamander_gauntlets"), session.Inventory, 1));
