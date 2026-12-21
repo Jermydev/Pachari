@@ -28,7 +28,7 @@ namespace Pachari.Game
         /// </summary>
         private int DrinkAt => Math.Max(PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage), SafeFromOneBlow);
         /// <summary>With this much health one normal blow of this enemy leaves the player standing.</summary>
-        private int SafeFromOneBlow => Math.Min(PlayerMaximumHealth - 1, IncomingDamage() + 1);
+        private int SafeFromOneBlow => CurrentEnemy == null ? 0 : Math.Min(PlayerMaximumHealth - 1, IncomingDamage() + 1);
 
         internal static int PotionLimit(int usual, (BossMove move, double seconds, double worst) warning, Func<int> blow) =>
             warning.move == null ? usual : Math.Max(usual, (int)Math.Ceiling(blow() * warning.worst) + 1);
