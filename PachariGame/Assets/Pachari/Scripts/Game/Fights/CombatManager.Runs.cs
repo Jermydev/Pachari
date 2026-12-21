@@ -134,8 +134,8 @@ namespace Pachari.Game
             var need = NeedOf(dungeon);
             if (need.CanFinish && PotionsHeld >= need.Potions) return "";
             if (!need.CanFinish) return "Your hits are too weak for another run.";
-            if (RunPotion is not { } potion) return "You have no potion ready, and a run can go wrong without one.";
-            return $"Your potions run low: {PotionsHeld:N0} {potion.DisplayName} left, and a run can take {need.Potions:N0}.";
+            if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";
+            return $"Your potions run low: {PotionsHeld:N0} left, and a run can take {need.Potions:N0}.";
         }
 
         private void EnterDungeon(DungeonDefinition dungeon, string styleId)

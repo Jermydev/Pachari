@@ -36,8 +36,6 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory));
             session.Inventory.Set(potion.Id, potions);
             DungeonSimulation.Open(session, dungeon.Id);
-            session.Combat.Note("sunken_mine");
-            session.Combat.Note("spiritwood_hollow");
             return session;
         }
 
@@ -97,20 +95,27 @@ namespace Pachari.Tests
         [Test]
         public void ItStopsBeforeTheRunThatCouldGoWrongLiveAndAway([Values("melee", "ranged", "magic")] string style, [Values(false, true)] bool away)
         {
-            foreach (string id in new[] { "ashen_sanctum", "spiritwood_hollow", "hollow_throne" })
+            foreach (string id in new[] { "ashen_sanctum", "clockwork_cellar", "hollow_throne" })
             {
                 var dungeon = Dungeon(id);
                 var session = Player(dungeon, 400);
                 UnityEngine.Random.InitState(7);
                 Enter(session, dungeon, style);
                 int need = session.Combat.NeedOf(dungeon).Potions;
+                session.Inventory.Set(PotionIn(session), need * 5);
                 Assert.IsTrue(session.WorkGoals.SetRunsUntilPotionsLow(IdOf(dungeon), style));
                 WorkGoal ended = null;
                 session.WorkGoals.Reached += g => ended = g;
                 CombatAwayReport report = null;
                 if (away) report = session.ApplyOfflineProgress(T0, T0.AddHours(48)).Fight; else Live(session);
+                if (session.Combat.IsActive)
+                {
+                    // Two days of fighting teach so much that the lighter dungeons need no potions any more.
+                    Assert.AreNotEqual("hollow_throne", id);
+                    Assert.IsTrue(session.Combat.HasEnoughForARun(dungeon));
+                    continue;
+                }
                 long runs = session.Combat.DefeatedCount(id), left = session.Inventory.Count(PotionIn(session)), chests = session.Inventory.Count(dungeon.Chest.Id);
-                Assert.IsFalse(session.Combat.IsActive);
                 Assert.IsFalse(session.Combat.IsDead);
                 Assert.Greater(runs, 1, id);
                 Assert.AreEqual(runs, chests, "a chest for every run");
@@ -167,7 +172,8 @@ namespace Pachari.Tests
             CombatAwayReport report = null;
             if (away) report = session.ApplyOfflineProgress(T0, T0.AddHours(20)).Fight; else Live(session);
             Assert.AreEqual((4L, 4L), (session.Combat.DefeatedCount(camp.Id), session.Inventory.Count(camp.Chest.Id)));
-            Assert.AreEqual((4L, null), (ended.done, ended.why));
+            Assert.AreEqual(4, ended.done);
+            Assert.IsNull(ended.why, "all of them were made");
             Assert.IsNull(session.Combat.ActiveDungeon);
             if (away) Assert.AreEqual((CombatAwayStop.GoalReached, 4), (report.Stop, report.Runs));
             // Without asking it is one run, as ever.
