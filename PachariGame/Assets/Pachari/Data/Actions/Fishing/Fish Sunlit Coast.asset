@@ -266,8 +266,13 @@ MonoBehaviour:
       rare: 1
   - rodTier: 11
     catches:
+    - item: {fileID: 11400000, guid: 3ec48eabab0783a43b823eab70092734, type: 2}
+      weight: 11.2
+      xp: 41
+      junk: 0
+      rare: 0
     - item: {fileID: 11400000, guid: 4b91ff769714a8248b98897f6d8c5f50, type: 2}
-      weight: 41.59
+      weight: 30.38
       xp: 58
       junk: 0
       rare: 0
@@ -308,8 +313,13 @@ MonoBehaviour:
       rare: 1
   - rodTier: 12
     catches:
+    - item: {fileID: 11400000, guid: 3ec48eabab0783a43b823eab70092734, type: 2}
+      weight: 11.23
+      xp: 41
+      junk: 0
+      rare: 0
     - item: {fileID: 11400000, guid: 4b91ff769714a8248b98897f6d8c5f50, type: 2}
-      weight: 41.7
+      weight: 30.47
       xp: 58
       junk: 0
       rare: 0
@@ -350,8 +360,13 @@ MonoBehaviour:
       rare: 1
   - rodTier: 13
     catches:
+    - item: {fileID: 11400000, guid: 3ec48eabab0783a43b823eab70092734, type: 2}
+      weight: 11.27
+      xp: 41
+      junk: 0
+      rare: 0
     - item: {fileID: 11400000, guid: 4b91ff769714a8248b98897f6d8c5f50, type: 2}
-      weight: 41.82
+      weight: 30.55
       xp: 58
       junk: 0
       rare: 0

@@ -146,7 +146,7 @@ namespace Pachari.Game
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),
             new HelpPage("quests", "Quests",
                 new HelpCard("A few at a time", "Two or three quests can be open side by side: pick the one you like. When all of them are done, the next ones begin by themselves.", "nav:quests"),
-                new HelpCard("Handing things over", "Hand over gives what your bank has of the goods a quest wants, and what you gave stays given. What you wear or locked is never taken.", "nav:bank"),
+                new HelpCard("Handing things over", "Hand over gives what your bank has of the goods a quest wants, and what you gave stays given. What you wear or locked stays, and the potions and arrows in your slots only go if you say yes.", "nav:bank"),
                 new HelpCard("Bounties", "Small jobs that are new every day. They are on their own tab.", "nav:shop"),
                 new HelpCard("Waiting for a level", "Some quests need a skill level first. The card has a button that takes you to that skill.", "skill:mining")),
             new HelpPage("sights", "Sounds and pictures",

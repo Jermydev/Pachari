@@ -59,8 +59,8 @@ namespace Pachari.Items
         /// <summary>Set by the session: true when new arrivals of this item would be turned into gold.</summary>
         public Func<string, bool> SellsOnArrival { get; set; }
 
-        /// <summary>Set by the session: sells an arrival at once and returns true, or false to bank it.</summary>
-        public Func<string, long, bool> ArrivalHandler { get; set; }
+        /// <summary>Set by the session: sells as much of an arrival as nobody needs, at once, and says how many that were. The rest is banked.</summary>
+        public Func<string, long, long> ArrivalHandler { get; set; }
 
         /// <summary>True if the item already has a slot or there is a free slot for it (or it will be sold on arrival).</summary>
         public bool CanAdd(string itemId) =>
@@ -99,7 +99,7 @@ namespace Pachari.Items
         {
             if (amount <= 0 || string.IsNullOrEmpty(itemId)) return false;
             // Items marked "sell automatically" turn into gold on arrival. Transfers (AddSilently) are not new arrivals.
-            if (notifyAsNew && ArrivalHandler != null && ArrivalHandler(itemId, amount)) return true;
+            if (notifyAsNew && ArrivalHandler != null && (amount -= ArrivalHandler(itemId, amount)) <= 0) return true;
             if (!CanAdd(itemId)) return false;
             if (!counts.ContainsKey(itemId)) order.Add(itemId);
             long n = Count(itemId) + amount;

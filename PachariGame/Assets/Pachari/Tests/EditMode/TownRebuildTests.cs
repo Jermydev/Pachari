@@ -109,7 +109,7 @@ namespace Pachari.Tests
                 {
                     Stock(session, building.Id);
                     var needs = session.Town.NextNeeds(building.Id);
-                    for (int i = 0; i < needs.Count; i++) session.DonateToTown(building.Id, i, needs[i].Count);
+                    for (int i = 0; i < needs.Count; i++) session.DonateToTown(building.Id, i, needs[i].Count, alsoInUse: true);
                     Assert.AreEqual(step + 1, session.Town.GetLevel(building.Id), $"{building.Id} {step}");
                 }
             Assert.AreEqual(session.Town.MaxTotalLevels, session.Town.TotalLevels);

@@ -39,6 +39,23 @@ namespace Pachari.Tests
             Assert.IsFalse(GameSession.FromSave(0, data, database).LowCards.AreHidden("woodcutting"), "an older save");
         }
 
+        /// <summary>Goods for a quest unfold their card only as long as the bank has too few of them.</summary>
+        [Test]
+        public void ACardForAQuestStaysOpenOnlyWhileTheBankHasTooFew()
+        {
+            var session = New("cooking", 90);
+            const string healers = "quest.act2.before-the-mine", venison = "deer_supper";
+            var quest = session.Quests.Definitions.Single(q => q.Id == healers);
+            foreach (var skill in database.Skills) if (skill.Id != "cooking") session.Skills.SetXp(skill.Id, XpTable.XpForLevel(45));
+            session.Quests.Restore(session.Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            session.Quests.TakeNext();
+            bool IsLow() => session.LowCards.Among(Cards("cooking")).Any(a => a.Item != null && a.Item.Id == venison);
+            session.Inventory.Add(venison, 19);
+            Assert.IsFalse(IsLow(), "one is missing");
+            session.Inventory.Add(venison, 1);
+            Assert.IsTrue(IsLow(), "the quest can have all it wants");
+        }
+
         [Test]
         public void OnlyCardsFarBelowAreLowAndTheBestAlwaysStays()
         {

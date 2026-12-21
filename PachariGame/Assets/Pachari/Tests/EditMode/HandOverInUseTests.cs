@@ -1,0 +1,168 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>One click never gives away the potions, arrows or bait that the player is using, and automatic selling keeps no more than the quests need.</summary>
+    public class HandOverInUseTests
+    {
+        private const string Healers = "quest.act2.before-the-mine", Potion = "medium_health_potion", Venison = "deer_supper";
+        private const string Bows = "quest.act2.watch-bows", Arrows = "oak_arrows";
+
+        private SkillDatabase database;
+        private GameSession session;
+        private QuestJournal Quests => session.Quests;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            session = GameSession.CreateNew(0, "Healer", new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc), database);
+            foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(45));
+        }
+
+        private QuestDefinition Quest(string id) => Quests.Definitions.Single(q => q.Id == id);
+        private QuestPart Part(string id, string target) => Quest(id).Parts.Single(p => p.TargetId == target);
+
+        private void ComeTo(string id)
+        {
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < Quest(id).Stop).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+            Quests.TakeNext();
+        }
+
+        private void PutInSlot(string owner, EquipmentSlot slot, string itemId) =>
+            Assert.IsTrue(session.Equipment.TryEquip(owner, slot, database.FindItem(itemId), session.Inventory, 99), itemId);
+
+        // ---- One click ----
+
+        [Test]
+        public void HandOverLeavesThePotionsOfTheSlotAndGivesTheRest()
+        {
+            ComeTo(Healers);
+            session.Inventory.Add(Potion, 70);
+            session.Inventory.Add(Venison, 20);
+            PutInSlot("combat", EquipmentSlot.Potion, Potion);
+            Assert.IsTrue(Quests.HandOver(Healers));
+            Assert.AreEqual((70L, 0L), (session.Inventory.Count(Potion), session.Inventory.Count(Venison)));
+            Assert.IsFalse(Quests.HandOver(Healers), "only the potions of the slot are left");
+            session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
+            Assert.IsTrue(Quests.HandOver(Healers), "out of the slot they are goods like any other");
+            Assert.AreEqual(10, session.Inventory.Count(Potion));
+        }
+
+        [Test]
+        public void AYesGivesThePotionsOfTheSlotAndNoMoreThanWasAsked()
+        {
+            ComeTo(Healers);
+            session.Inventory.Add(Potion, 50);
+            session.Inventory.Add(Venison, 20);
+            PutInSlot("combat", EquipmentSlot.Potion, Potion);
+            var (quest, part) = (Quest(Healers), Part(Healers, Potion));
+            Assert.AreEqual((0, 50), (Quests.CanGive(quest, part), Quests.CanGiveInUse(quest, part)));
+            session.Inventory.Add(Potion, 100); // brewed while the question stood there
+            Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
+            Assert.AreEqual((100L, 20L), (session.Inventory.Count(Potion), session.Inventory.Count(Venison)), "only what the question named");
+            Assert.AreEqual(50, Quests.DoneOf(quest, part));
+            Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
+            Assert.AreEqual((90L, true), (session.Inventory.Count(Potion), session.Equipment.Wears(Potion)), "the quest needs 60");
+            Assert.IsFalse(Quests.HandOverInUse(Healers, part.Key, 50));
+        }
+
+        [Test]
+        public void TheNextStepLeadsToTheBoardWhenOnlyTheSlotHasWhatIsMissing()
+        {
+            ComeTo(Bows);
+            session.Inventory.Add(Arrows, 320);
+            session.Inventory.Add("oak_bow", 10);
+            PutInSlot("ranged", EquipmentSlot.Ammo, Arrows);
+            Assert.IsTrue(Quests.HandOver(Bows));
+            Assert.IsFalse(Quests.HasGoodsFor(Quest(Bows)), "no number on the Quests button for what is in use");
+            StringAssert.Contains("in your slot", NextSteps.Goal(session, database, Quest(Bows))?.text);
+            StringAssert.StartsWith("These are the arrows", session.InUseQuestion(Arrows, 300));
+        }
+
+        [Test]
+        public void HandOverLeavesTheArrowsOfTheSlot()
+        {
+            ComeTo(Bows);
+            session.Inventory.Add(Arrows, 320);
+            PutInSlot("ranged", EquipmentSlot.Ammo, Arrows);
+            Assert.IsFalse(Quests.HandOver(Bows));
+            Assert.AreEqual(320, session.Inventory.Count(Arrows));
+        }
+
+        [Test]
+        public void ATownGiftLeavesThePotionsOfTheSlot()
+        {
+            var (building, need) = TownWants("tiny_health_potion");
+            session.Inventory.Set("tiny_health_potion", 25);
+            PutInSlot("combat", EquipmentSlot.Potion, "tiny_health_potion");
+            Assert.AreEqual(0, session.DonateToTown(building, need, long.MaxValue));
+            Assert.AreEqual(25, session.Inventory.Count("tiny_health_potion"));
+
+            Assert.AreEqual("These are the potions you fight with. Give 20 of 25?", session.InUseQuestion("tiny_health_potion", 20));
+            Assert.AreEqual("5 stay in your slot.", session.InUseRest("tiny_health_potion", 20));
+            Assert.AreEqual(20, session.DonateToTown(building, need, 20, alsoInUse: true), "after a yes");
+            session.Inventory.Marks.SetLocked("tiny_health_potion", true);
+            Assert.AreEqual(0, session.DonateToTown(building, need, 20, alsoInUse: true), "locked is locked");
+        }
+
+        private (string building, int need) TownWants(string itemId)
+        {
+            foreach (var building in TownCatalog.Buildings)
+            {
+                var needs = session.Town.NextNeeds(building.Id);
+                for (int i = 0; i < needs.Count; i++) if (needs[i].ItemId == itemId) return (building.Id, i);
+            }
+            throw new AssertionException("no building asks for " + itemId);
+        }
+
+        // ---- Automatic selling ----
+
+        [Test]
+        public void AutomaticSellingKeepsOnlyWhatTheOpenQuestsStillNeed()
+        {
+            ComeTo(Healers);
+            session.Inventory.Marks.SetAutoSell(Venison, true);
+            session.Inventory.Add(Venison, 12);
+            Assert.AreEqual(12, session.Inventory.Count(Venison), "20 are needed");
+            Assert.IsFalse(session.ShouldSellOnArrival(Venison));
+            session.Inventory.Add(Venison, 8);
+            Assert.IsTrue(session.ShouldSellOnArrival(Venison), "enough lies there");
+            session.Inventory.Add(Venison, 5);
+            Assert.AreEqual(20, session.Inventory.Count(Venison));
+        }
+
+        [Test]
+        public void OfABigArrivalOnlyTheMissingOnesAreKept()
+        {
+            ComeTo(Healers);
+            session.Inventory.Marks.SetAutoSell(Venison, true);
+            session.Inventory.Add(Venison, 5);
+            long gold = session.Gold;
+            Assert.IsTrue(session.Inventory.Add(Venison, 100));
+            Assert.AreEqual(20, session.Inventory.Count(Venison), "a night's work comes in one piece");
+            Assert.AreEqual(gold + session.SellPrice(85, database.FindItem(Venison).BaseValue), session.Gold);
+        }
+
+        [Test]
+        public void AQuestFromAnEarlierActKeepsNothingBack()
+        {
+            // An older save: everything up to act 3 is done but the healers' quest, which came later and holds nothing up.
+            var act3 = Quests.Definitions.First(q => q.ActNumber == 3);
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < act3.Stop && q.Id != Healers)
+                .Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), act3.Stop);
+            Quests.TryAccept(Healers);
+            Assert.IsTrue(Quests.IsLeftBehind(Quest(Healers)) && Quests.Wants(Venison), "it still runs");
+            session.Inventory.Marks.SetAutoSell(Venison, true);
+            Assert.IsTrue(session.ShouldSellOnArrival(Venison));
+        }
+    }
+}

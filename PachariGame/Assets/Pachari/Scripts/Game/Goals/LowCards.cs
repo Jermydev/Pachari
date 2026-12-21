@@ -48,14 +48,14 @@ namespace Pachari.Game
             return low;
         }
 
-        // What quests, pinned goals and requests in the camp ask for.
+        // What the bank lacks for the quests of now, and what pinned goals and requests in the camp ask for.
         private HashSet<string> Wanted(IEnumerable<string> asked)
         {
             var wanted = new HashSet<string>(asked ?? Array.Empty<string>(), StringComparer.Ordinal);
             foreach (var request in session.Requests.Own) wanted.Add(request.item);
             foreach (var goal in session.Pins.Goals) if (goal.Kind == GoalKind.Item) wanted.Add(goal.Id);
             foreach (var quest in session.Quests.Definitions)
-                foreach (var part in quest.Parts) if (session.Quests.Wants(part.TargetId)) wanted.Add(part.TargetId);
+                foreach (var part in quest.Parts) if (session.Quests.MissingOf(part.TargetId) > 0) wanted.Add(part.TargetId);
             return wanted;
         }
 
