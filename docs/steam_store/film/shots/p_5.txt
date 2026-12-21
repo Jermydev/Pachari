@@ -4,7 +4,7 @@ size 3840 2160
 mates leave
 unhide pet-gift
 unhide skill-party
-hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4
+hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4 stop=30
 wait 3
 click skill-party-close
 wait 1
@@ -28,12 +28,15 @@ wait 3
 unhide camp-panels
 give cloak_of_the_night_king 1
 wear melee accessory cloak_of_the_night_king
+sets
+gold 412350
+next
 start mining.obsidian
 pets 70 pet.woodcutting pet.mining pet.melee pet.magic
-raidtrophy nightmaw
+raidtrophy tidemother
 raidtrophy galeshriek
-raidtrophy duskwyrm
-trophies raid.nightmaw raid.galeshriek raid.duskwyrm
+raidtrophy cinderhorn
+trophies raid.tidemother raid.galeshriek raid.cinderhorn
 wait 3
 hide pet-gift
 hide skill-party
@@ -42,9 +45,17 @@ mates join host Ember:ranged:64:woodcutting Clover:magic:58:alchemy Thimble:mele
 mates tasks 140,60,8 90,35,5 110,20,6 45,50,3
 wait 1
 click Camp
+mates say 1 I have oak logs to spare. Who needs some?
+mates say 3 Me! Swords are almost done.
 wait 5
 cam 960 540 1
 hide .rare-moment
 hide .rare-moment
 wait 1
 pic c_1
+hide .rare-moment
+click Bank
+wait 1
+click Cloak of the Sleepless King
+wait 1.5
+pic p_bank

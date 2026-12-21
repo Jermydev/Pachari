@@ -116,7 +116,8 @@ public static class Mates
             }
             case "react": return "reacted: " + M().Chat.React(a[2]);
             case "stock": { var b = s.Raids.Chosen; if (a.Length > 1 && a[1] == "giant") b = RaidCatalog.Giant; foreach (var x in b.Supplies) s.Inventory.Add(x.ItemId, x.PerPlayer * 4); return "gave the player supplies"; }
-            case "mategive": { var r = M().S; var b = r.Raids.Chosen; foreach (var x in b.Supplies) { r.Inventory.Add(x.ItemId, x.PerPlayer); r.Raids.Give(b, x.ItemId, x.PerPlayer); Pass(1); } return "given"; }
+            case "mategive": { var r = M().S; var b = r.Raids.Chosen; foreach (var x in b.Supplies) { r.Inventory.Add(x.ItemId, x.PerPlayer); r.Raids.Give(b, x.ItemId, x.PerPlayer, true); Pass(1); } return "given"; }
+            case "role": M().S.Raids.UseRole(a[2]); return M().S.Raids.Role;
             case "choose": M().S.Raids.Choose(a[2]); return M().S.Raids.Chosen.Id;
             case "ready" when a.Length > 1: return mates[int.Parse(a[1]) - 1].S.Raids.SetReady(true) ? "ready" : "not ready";
             case "ready": return string.Join(", ", mates.Select(m => m.S.Raids.SetReady(true) ? "ready" : m.S.Raids.WhyNotReady(m.S.Raids.Chosen)));

@@ -2,7 +2,7 @@
 # the picture of the store: the mage against the Starfall Tyrant
 unhide pet-gift
 unhide skill-party
-hero 3 Soot magic 92 1512350 defence=93 town=4 mining=81 smithing=88 woodcutting=78
+hero 3 Soot magic 92 1512350 defence=93 town=4 stop=37 mining=81 smithing=88 woodcutting=78
 wait 3
 click skill-party-close
 wait 1
@@ -23,6 +23,9 @@ hide .content-toast
 hide .item-toast
 hide .raid__countdown
 wait 5
+sets
+gold 1512350
+next
 cam 960 540 1
 click skill-party-close
 wait 1

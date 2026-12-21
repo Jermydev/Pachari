@@ -4,7 +4,7 @@ size 3840 2160
 mates leave
 unhide pet-gift
 unhide skill-party
-hero 1 Soot melee 98 1812350 mining=91 woodcutting=93 fishing=80 cooking=75 smithing=95 defence=98 ranged=96 magic=97 town=4
+hero 1 Soot melee 98 1812350 mining=91 woodcutting=93 fishing=80 cooking=75 smithing=95 defence=98 ranged=96 magic=97 town=4 stop=53
 wait 3
 click skill-party-close
 wait 1
@@ -45,6 +45,9 @@ hide .content-toast
 hide .item-toast
 hide .raid__countdown
 wait 6
+sets
+gold 1812350
+next
 mates join host Ember:ranged:97:mining Clover:magic:98:alchemy Thimble:melee:95:smithing:+sky
 mates test
 mates noauto
@@ -79,6 +82,11 @@ mates mategive 1
 wait 2
 mates mategive 2
 wait 14
+mates role 1 hunter
+mates role 2 warder
+mates role 3 hunter
+call s.Raids.UseRole protector
+wait 2
 mates ready
 wait 1
 pic d_party

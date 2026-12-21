@@ -4,7 +4,7 @@ size 3840 2160
 mates leave
 unhide pet-gift
 unhide skill-party
-hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4
+hero 1 Soot melee 72 412350 mining=52 woodcutting=44 fishing=47 cooking=43 smithing=61 defence=74 town=4 stop=30
 wait 3
 click skill-party-close
 wait 1
@@ -25,6 +25,8 @@ hide .content-toast
 hide .item-toast
 hide .raid__countdown
 wait 6
+sets
+gold 412350
 unhide camp-panels
 give cloak_of_the_night_king 1
 wear melee accessory cloak_of_the_night_king

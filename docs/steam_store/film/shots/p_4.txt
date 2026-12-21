@@ -4,7 +4,8 @@ start mining.obsidian
 wait 1
 sleep 9
 wait 2
-click Play
+wait 3
+press Play
 wait 2
 cam 960 540 1
 pic p_back

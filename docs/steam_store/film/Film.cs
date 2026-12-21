@@ -145,7 +145,7 @@ public static partial class Film
     static void HideBackstage()
     {
         foreach (var r in Roots()) foreach (var q in hidden)
-            foreach (var e in q.StartsWith(".") ? r.Query<VisualElement>(className: q.Substring(1)).ToList() : r.Query<VisualElement>(q).ToList()) if (e.style.display != DisplayStyle.None) e.style.display = DisplayStyle.None;
+            foreach (var e in q.StartsWith(".") ? r.Query<VisualElement>(className: q.Substring(1)).ToList() : r.Query<VisualElement>(q).ToList()) { e.style.display = DisplayStyle.None; e.style.visibility = Visibility.Hidden; } // a page that refreshes itself only brings the first one back
     }
     /// Words that must never be seen, in what is on the screen now.
     static string Forbidden()
@@ -212,7 +212,7 @@ public static partial class Film
             case "tree": { var e = Find(a[0]); if (e == null) return "NOT FOUND " + arg; int deep = a.Length > 1 ? int.Parse(a[1]) : 3; var o = new StringBuilder(); void Walk(VisualElement x, int d) { if (!Shown(x)) return; o.AppendLine(new string(' ', d) + Label(x)); if (d < deep) foreach (var c in x.Children()) Walk(c, d + 1); } Walk(e, 0); return o.ToString(); }
             case "words": return string.Join(" | ", Roots().SelectMany(r => r.Query<TextElement>().ToList()).Where(Visible).Select(TextOf).Where(x => x != ""));
             case "hide": hidden.Add(arg); HideBackstage(); return "ok";
-            case "unhide": { hidden.Remove(arg); foreach (var r in Roots()) foreach (var e in arg.StartsWith(".") ? r.Query<VisualElement>(className: arg.Substring(1)).ToList() : r.Query<VisualElement>(arg).ToList()) e.style.display = StyleKeyword.Null; return "ok"; }
+            case "unhide": { hidden.Remove(arg); foreach (var r in Roots()) foreach (var e in arg.StartsWith(".") ? r.Query<VisualElement>(className: arg.Substring(1)).ToList() : r.Query<VisualElement>(arg).ToList()) { e.style.display = StyleKeyword.Null; e.style.visibility = StyleKeyword.Null; } return "ok"; }
             case "cam": // cam <x> <y> <zoom> [seconds [smooth|even|out]]: middle of the picture in a 1920x1080 screen
             {
                 camFrom = Cam(now); camTo = new View { X = F(a[0]), Y = F(a[1]), Zoom = F(a[2]) }; camStart = now; camLength = a.Length > 3 ? F(a[3]) : 0; camEase = a.Length > 4 ? a[4] : "smooth"; if (camLength <= 0) camFrom = camTo; return "ok";
@@ -231,6 +231,13 @@ public static partial class Film
             case "give": S.Inventory.Set(a[0], long.Parse(a[1])); return "ok";
             case "level": S.Skills.SetXp(a[0], XpTable.XpForLevel(int.Parse(a[1])) + (a.Length > 2 ? (long)(F(a[2]) * (XpTable.XpForLevel(int.Parse(a[1]) + 1) - XpTable.XpForLevel(int.Parse(a[1])))) : 0)); return "ok";
             case "wear": { bool ok = S.Equipment.Restore(a[0], (EquipmentSlot)Enum.Parse(typeof(EquipmentSlot), a[1], true), a[2], Db, 99); return "wear " + a[2] + " " + ok; }
+            case "pets": // pets <hours each was at work> <id or all> ...
+            {
+                var ids = a.Length > 1 && a[1] != "all" ? a.Skip(1).ToList() : CompanionCatalog.All.Select(p => p.Id).ToList(); var grown = (Dictionary<string, double>)Member(S.Companions, "growth"); var have = (ICollection<string>)Member(S.Companions, "found");
+                foreach (var id in ids) { grown[id] = F(a[0]) * 3600; if (!have.Contains(id)) S.Companions.Add(CompanionCatalog.Find(id)); } return string.Join(", ", have);
+            }
+            case "trophies": { int n = 0; return string.Join(", ", a.Select(id => id + " " + S.Trophies.Put(n++, S.Trophies.Catalog.Find(id)))); }
+            case "raidtrophy": ((ICollection<string>)Member(S.Raids, "trophies")).Add(a[0]); return "ok";
             case "town": if (a[0] == "all") { foreach (var b in TownCatalog.Buildings) S.Town.SetLevel(b.Id, int.Parse(a[1])); } else S.Town.SetLevel(a[0], int.Parse(a[1])); return "ok";
             case "start": return "started " + S.Runner.TryStart(Db.FindAction(a[0]));
             case "elapsed": { var f = typeof(ActionRunner).GetProperty("Elapsed", All); f.SetValue(S.Runner, S.Runner.CurrentDuration * double.Parse(a[0], CultureInfo.InvariantCulture)); return "ok"; }
@@ -254,6 +261,9 @@ public static partial class Film
                 Pachari.Audio.MusicPlayer.Volume = 0; GameSettings.RandomEvents = false; GameSettings.ScreenEffects = GameSettings.FightEffects = GameSettings.BackgroundMotion = GameSettings.ActionAnimations = GameSettings.ItemNotifications = true; GameSettings.FriendMoments = false; GameSettings.SkillListCollapsed = false; HelpSeen.OpensByItself = false; return "ok";
             case "away": Leave(); return "ok";
             case "size": PlayModeWindow.SetCustomRenderingResolution(uint.Parse(a[0]), uint.Parse(a[1]), "film" + a[0]); return "ok";
+            case "sets": return TakeSets();
+            case "gold": Set("s.Gold", (long.Parse(a[0]) - 1).ToString()); S.AddTestGold(1); return S.Gold + " gold"; // the last coin tells the screen
+            case "next": return string.Join(" | ", NextSteps.For(S, Db).Select(x => x.Title));
             case "hero": return Hero(a);
             case "mates": return Mates.Do(arg);
             case "sleep": return Sleep(F(a[0]));

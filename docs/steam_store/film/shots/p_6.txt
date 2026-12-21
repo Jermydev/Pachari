@@ -1,0 +1,32 @@
+# the picture of the store: the Quest Board at the first stop with three quests (act 1)
+quiet
+size 3840 2160
+mates leave
+unhide pet-gift
+unhide skill-party
+hero 2 Soot melee 9 1840 woodcutting=12 mining=11 fishing=9 herbalism=8 farming=3 hunting=7 smithing=6 woodworking=5 cooking=7 alchemy=4 leatherworking=4 weaving=3 ranged=5 magic=4 defence=8 town=1 stop=5
+wait 3
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+click skill-party-close
+wait 1
+click pet-gift-close
+wait 0.6
+hide pet-gift
+hide skill-party
+hide .content-toast-stack
+hide .content-toast
+hide .item-toast
+wait 4
+sets
+gold 1840
+give pine_logs 214
+next
+give wheat 1
+start woodcutting.pine
+click Quests
+wait 3
+cam 960 540 1
+pic p_quests

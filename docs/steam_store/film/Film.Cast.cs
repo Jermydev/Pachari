@@ -43,7 +43,7 @@ public static partial class Film
         if (potion != null) { s.Inventory.Set(potion.Id, 362); s.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, s.Inventory); }
     }
 
-    /// hero <slot> <name> <style> <level> <gold> [skill=level ...] [town=n] [look=outfit] [dye=dye] [title=id]: makes the profile, saves it in this copy's own folder and opens it.
+    /// hero <slot> <name> <style> <level> <gold> [skill=level ...] [town=n] [stop=n] [look=outfit] [dye=dye] [title=id]: makes the profile, saves it in this copy's own folder and opens it.
     static string Hero(string[] a)
     {
         int slot = int.Parse(a[0]) - 1, level = int.Parse(a[3]); string style = a[2]; var dice = new System.Random(7);
@@ -78,14 +78,29 @@ public static partial class Film
         if (said.TryGetValue("look", out var look)) { data.ownedLooks.Add(look); data.wornOutfit = look; } if (said.TryGetValue("dye", out var dye)) { data.ownedLooks.Add(dye); data.wornDye = dye; }
         if (said.TryGetValue("title", out var title)) { data.titlesEarned.Add(title); data.titleShown = title; }
         data.guideOn = false; foreach (var ach in AchievementCatalog.All) data.achievementsEarned.Add(ach.Id); foreach (var t in TitleCatalog.For(Db).All) if (!data.titlesEarned.Contains(t.Id)) data.titlesEarned.Add(t.Id); // or they all pop up at the first hit
-        int going = 0; data.quests = new List<QuestProgressEntry>();
-        foreach (var q in s.Quests.Definitions)
-            if (q.ActNumber <= (level >= 60 ? 2 : 1) || q.RequiredSkillLevel < level - 12) data.quests.Add(new QuestProgressEntry { id = q.Id, progress = q.Goal, accepted = true, claimed = true });
-            else if (q.RequiredSkillLevel <= level && going++ < 3) data.quests.Add(new QuestProgressEntry { id = q.Id, progress = (int)(q.Goal * (.2 + .2 * going)), accepted = true });
+        // The story stands at stop=n: everything before it is done, and of its own quests each is a different part of the way.
+        // Without a word: the first stop this fighter has no level for yet; one after the last one: all told.
+        int stop = said.TryGetValue("stop", out var st) ? int.Parse(st) : s.Quests.Definitions.Where(q => q.RequiredSkillLevel > level).Select(q => q.Stop).DefaultIfEmpty(s.Quests.Definitions.Max(q => q.Stop) + 1).Min(), going = 0;
+        data.quests = new List<QuestProgressEntry>(); data.storyFrom = 0; data.storyPlan = QuestJournal.StoryPlan;
+        foreach (var q in s.Quests.Definitions.Where(q => q.Stop <= stop))
+        {
+            var entry = new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Stop < stop, progress = q.Goal }; data.quests.Add(entry); if (entry.claimed) continue;
+            double share = new[] { .6, .72, .5 }[going++ % 3]; int part = 0;
+            foreach (var x in q.Parts) entry.parts.Add(new QuestPartEntry { key = x.Key, count = Math.Min(x.Count - 1, (int)Math.Ceiling(x.Count * Math.Min(1, share + .2 * part++))) });
+            entry.progress = q.Parts.Count == 0 ? (int)(q.Goal * share) : q.Parts.Count == 1 ? entry.parts[0].count : 0;
+        }
         if (GM.Current != null) GM.ExitToProfiles();
         if (System.IO.Directory.Exists(SaveSystem.DefaultDirectory)) foreach (var f in System.IO.Directory.GetFiles(SaveSystem.DefaultDirectory, $"slot{slot + 1}*", System.IO.SearchOption.AllDirectories)) System.IO.File.Delete(f);
         data.lastSavedUtcTicks = DateTime.UtcNow.Ticks; GM.Saves.Save(slot, data); GM.Play(slot); GM.ExitToProfiles(); bool ok = GM.Play(slot); // twice: the first time what is already done is only counted
+        TakeSets(); Set("s.Gold", a[4]);
         return $"{a[1]} open: {ok}, bank {S?.Inventory.UsedSlots}/{S?.Inventory.Capacity}, style {S?.CampStyle}, " + string.Join(", ", levels.Select(l => l.Key + " " + l.Value));
+    }
+
+    /// Rewards of sets that wait for a click are taken, so "What next" says what comes now; the purse stays as it was.
+    static string TakeSets()
+    {
+        long gold = S.Gold; S.ItemSets.Check(); int n = 0; foreach (var set in S.ItemSets.All.Where(x => S.ItemSets.CanClaim(x.Id)).ToList()) { S.ItemSets.Claim(set.Id); n++; }
+        Set("s.Gold", gold.ToString()); return n + " set rewards taken, left " + S.ItemSets.ReadyCount;
     }
 
     /// The game was closed for this many hours: back to the title, with the save as old as that.
