@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 15;
+        public const int CurrentVersion = 16;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -35,6 +35,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
         // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
         public int farmPlotsTold;
+        // The player was told that fighting has new numbers (GameSession.NewNumbers). False in saves from before them.
+        public bool fightNumbersTold;
         // Hundredths of a crop from the yield bonus that have not made a whole one yet, by crop.
         public System.Collections.Generic.List<ItemCountEntry> farmingYieldLeftover = new();
         public System.Collections.Generic.List<QuestProgressEntry> quests = new();

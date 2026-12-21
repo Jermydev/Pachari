@@ -129,11 +129,20 @@ namespace Pachari.UI
 
         private System.Action welcomeGoesOn;
 
+        /// <summary>The best fight the player can hold now, started with one click; the fight page alone when there is none.</summary>
+        private (string text, System.Action go) InsteadOf(StoppedFight stopped)
+        {
+            var (area, enemy) = combat.BestHeldFight(stopped.Style);
+            if (enemy == null) return ("Choose a fight", () => ShowFightingPage(stopped.Style));
+            return ($"Fight {enemy.DisplayName}", () => { combat.StartAreaCombat(area, enemy, stopped.Style); ShowFightingPage(stopped.Style); });
+        }
+
         /// <summary>What the second button does: back to the same work, or to what stopped it.</summary>
         private (string text, System.Action go) WayOn(OfflineReport report)
         {
             bool full = report.StopReason == OfflineStopReason.BankFull || report.Fight?.Stop == CombatAwayStop.BankFull;
             if (full) return ("Make room in the bank", ShowBank);
+            if (report.StoppedFight is { } stopped) return InsteadOf(stopped);
             if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
                 return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
             // Straight back into the same fight without a potion, or with one that is too weak, would end the same way.

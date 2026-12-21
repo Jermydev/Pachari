@@ -280,6 +280,7 @@ namespace Pachari.Game
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);
+            session.TellNewFightNumbers(data);
             return session;
         }
 
@@ -358,6 +359,8 @@ namespace Pachari.Game
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
             var closest = WatchClosestFight();
             var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
+            report.StoppedFight = StoppedFight;
+            StoppedFight = null; // told once
             Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
             Statistics.RecordTime(actionSkill, report.TimeActive.TotalSeconds, offline: true);
@@ -846,6 +849,7 @@ namespace Pachari.Game
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
             data.farmPlotsTold = Farming.PlotsTold;
+            data.fightNumbersTold = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;

@@ -86,6 +86,12 @@ namespace Pachari.Save
         }
     }
 
+    /// <summary>A fight that did not go on after an update: which one, and why ("your armor is too old for it now").</summary>
+    public class StoppedFight
+    {
+        public string Style, Name, Why;
+    }
+
     /// <summary>What happened while the player was away, for the welcome-back summary.</summary>
     public class OfflineReport
     {
@@ -104,6 +110,8 @@ namespace Pachari.Save
         /// <summary>The action stopped because the bank had no slot for its item.</summary>
         public bool BankFull => StopReason == OfflineStopReason.BankFull;
         public SkillAction Action;
+        /// <summary>The fight that was running, when an update made it too hard and it was stopped before any time was paid.</summary>
+        public StoppedFight StoppedFight;
         /// <summary>The area or dungeon fight that carried on while away, if one was running.</summary>
         public CombatAwayReport Fight;
         public int Completions;

@@ -145,6 +145,7 @@ namespace Pachari.Game
 
         private static News NoNews(OfflineReport report, Facts facts)
         {
+            if (report.StoppedFight is { } stopped) return new News("Your fight was stopped", $"{stopped.Name} is too hard for you now", null, skillId: stopped.Style);
             if (report.Fight is { Stop: CombatAwayStop.Defeated } fall) return new News("The fight is over", $"{fall.EnemyName} beat you", null, skillId: fall.Style);
             if (NeverStarted(report)) return new News("No work was done", $"{facts.SkillName(report.Action.Skill.Id)} never started", null, skillId: report.Action.Skill.Id);
             return new News("", "All was quiet", null);
@@ -166,6 +167,7 @@ namespace Pachari.Game
         {
             string away = $"You were away for {Duration(report.TimeAway)}";
             string counted = $"the {OfflineProgress.MaxOfflineHours:0} hours that count";
+            if (report.StoppedFight is { } stopped) return $"{away}. Your fight was stopped, because {stopped.Why}.";
             if (report.Fight is { } fight)
             {
                 string fell = fight.Kills == 0 ? "" : fight.Kills == 1 ? "1 enemy fell" : $"{fight.Kills:N0} enemies fell";
@@ -186,6 +188,7 @@ namespace Pachari.Game
         /// <summary>Why the work or the fight stopped. Null when it still goes on, or when there was none.</summary>
         private static string Ending(OfflineReport report, Facts facts)
         {
+            if (report.StoppedFight != null) return "You lost nothing there, but you earned nothing either." + (report.Harvests.Count > 0 ? " Your crops kept growing." : "");
             if (report.Fight is { } fight)
                 return fight.Stop switch
                 {
