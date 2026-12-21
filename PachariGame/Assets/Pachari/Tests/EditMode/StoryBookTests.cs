@@ -40,7 +40,7 @@ namespace Pachari.Tests
         }
 
         // The first act brings everybody together, the sixth has the reveal and the seventh the night: these three may be longer.
-        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 6 => 530, 7 => 640, _ => 460 };
+        private static int LongestAct(int number) => number switch { 1 or 8 => 560, 5 or 6 => 530, 7 => 640, _ => 460 };
 
         [Test]
         public void EveryParagraphIsWhole()

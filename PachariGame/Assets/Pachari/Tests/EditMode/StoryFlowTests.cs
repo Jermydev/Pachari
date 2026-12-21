@@ -185,6 +185,15 @@ namespace Pachari.Tests
             StringAssert.Contains("One stove for the maids’ room, to be paid from the commander’s wages.", StoryTexts.Quests["quest.act8.light-for-the-lost"].text);
         }
 
+        [Test]
+        public void WrenIsSurprisedByTheOneUnderTheArmor()
+        {
+            string opening = StoryTexts.Acts[5].opening;
+            StringAssert.Contains("a blue dress that Idda has lent her", opening);
+            StringAssert.Contains("“We are twenty-six,” says Ashe", opening);
+            foreach (var (name, _, text) in MainStory().Where(t => t.place < 50)) StringAssert.DoesNotMatch(@"\bAshe\b[^.]*\btwenty-six\b", text, name);
+        }
+
         // ---- The queen ----
 
         [Test]

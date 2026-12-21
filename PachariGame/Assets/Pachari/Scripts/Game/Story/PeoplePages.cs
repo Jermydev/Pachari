@@ -55,7 +55,7 @@ namespace Pachari.Game
 
             // Ashe
             ("ashe", "Ashe", "ashe", 0,
-                "She is twenty-six, and she sits straight even when she sleeps. Her hair is long and fair, her boots are always clean, and her cloak always hangs over the same shoulder. When she says “we”, she means herself. “We are not hungry,” she says, and Tobin gives her twice as much."),
+                "She sits straight even when she sleeps. Her hair is long and fair, her boots are always clean, and her cloak always hangs over the same shoulder. When she says “we”, she means herself. “We are not hungry,” she says, and Tobin gives her twice as much."),
             ("ashe", "Ashe", "ashe", 1,
                 "Her family kept the North Gate for five generations, and in all that time it was never shut. At the age of ten each of them had to hold the key for one night, to learn how heavy it is. “Who ruined this crest?” asked Marla. “We did,” said Ashe. More she would not say, and Marla does not ask twice."),
             ("ashe", "Ashe", "ashe", 4,
