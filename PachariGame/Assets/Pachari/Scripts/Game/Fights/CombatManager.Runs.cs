@@ -128,6 +128,10 @@ namespace Pachari.Game
             return false;
         }
 
+        /// <summary>The run that ends now is not the last one the player asked for, and the next can start.</summary>
+        public bool AnotherRunFollows(DungeonDefinition dungeon) =>
+            dungeon != null && Goals?.For(WorkGoals.DungeonId(dungeon.Id)) is { } goal && goal.done + 1 < goal.amount && HasEnoughForARun(dungeon);
+
         /// <summary>Why no other run starts by itself, in one sentence; empty when one can.</summary>
         public string WhyNoOtherRun(DungeonDefinition dungeon)
         {

@@ -1203,6 +1203,7 @@ namespace Pachari.UI
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");
             itemToastStack?.RemoveFromClassList("item-toast-stack--party");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--bar");
             PlaceContentToasts();
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
@@ -1315,7 +1316,7 @@ namespace Pachari.UI
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
             {
-                itemToastStack?.AddToClassList("item-toast-stack--combat");
+                itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--combat" : "item-toast-stack--bar");
                 combatPanel?.ShowForSkill(skill.Id);
                 if (equipmentDrawer != null) equipmentDrawer.style.display = DisplayStyle.None;
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";

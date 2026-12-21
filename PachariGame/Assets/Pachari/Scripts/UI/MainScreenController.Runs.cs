@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>"Stop after" in a dungeon: run it again some times, or until the potions run low. The rules are in CombatManager.Runs.</summary>
+    /// <summary>In a dungeon "Stop after" is "Run again": some times, or until the potions run low. The rules are in CombatManager.Runs.</summary>
     public partial class MainScreenController
     {
         private static readonly int[] RunsAgainChoices = { 3, 10 };
@@ -18,12 +18,13 @@ namespace Pachari.UI
         private static string Runs(long count) => count == 1 ? "1 run" : $"{count:N0} runs";
 
         /// <summary>For the button in the bottom bar.</summary>
-        private static string RunsText(WorkGoal goal) => goal.untilPotionsLow ? "Potions low" : $"Run {goal.done + 1:N0} of {goal.amount:N0}";
+        private static string RunsText(WorkGoal goal) => goal.untilPotionsLow ? "Till potions low" : $"Run {goal.done + 1:N0} of {goal.amount:N0}";
 
         private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {DungeonOf(goal)?.DisplayName ?? "the dungeon"} done";
 
         private void FillRunsWindow(VisualElement panel, Work work, WorkGoal now)
         {
+            panel.Q<Label>(className: "records-title").text = "Run again";
             var goals = currentSession.WorkGoals;
             var need = combat.NeedOf(work.Dungeon);
             panel.Add(Words($"{work.Name}: run it again by itself, also while you are away. Every run has its own chest.", "stop-panel__about"));

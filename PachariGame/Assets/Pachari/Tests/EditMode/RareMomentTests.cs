@@ -40,6 +40,16 @@ namespace Pachari.Tests
             Assert.IsFalse(RareMomentWords.IsFromWork(session.Runner, "dusty_geode"), "A geode in the bank came from somewhere else");
         }
 
+        [TestCase(true, false, true, ClearTelling.Moment)]
+        [TestCase(true, true, true, ClearTelling.Card)]
+        [TestCase(false, true, true, ClearTelling.Card)]
+        [TestCase(false, false, true, ClearTelling.Quiet)]
+        [TestCase(false, false, false, ClearTelling.Quiet)]
+        [TestCase(true, false, false, ClearTelling.Note)]
+        [TestCase(false, true, false, ClearTelling.Note)]
+        public void OnlyTheFirstAndTheLastRunAreShownLargeAndNeverOverAnotherPage(bool first, bool last, bool here, ClearTelling told) =>
+            Assert.AreEqual(told, RareMomentWords.TellClear(first, last, here));
+
         [Test]
         public void EveryDungeonHasABossWithAPictureForItsBanner()
         {
