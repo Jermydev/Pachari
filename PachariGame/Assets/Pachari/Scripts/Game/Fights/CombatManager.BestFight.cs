@@ -37,7 +37,11 @@ namespace Pachari.Game
             return best;
         }
 
+        // The potion that is next is strong enough, and there are enough of them.
         private bool CanHold(CombatEnemyDefinition enemy, string style) =>
-            As(enemy, style, () => NextPotion) is { } potion ? IsStrongEnough(potion, enemy, style) : FallsPerHour(null, enemy, style) <= RiskAnHour;
+            As(enemy, style, () => NextPotion) is { } potion
+                ? IsStrongEnough(potion, enemy, style) && inventory.Count(potion.Id) >= PotionsForTime(potion, NightSeconds, (style, enemy, null))
+                : FallsPerHour(null, enemy, style) <= RiskAnHour;
+        private const double NightSeconds = 10 * 3600;
     }
 }
