@@ -156,7 +156,7 @@ namespace Pachari.Game
             if (!IsOpen) return OnlyWeekends;
             if (IsFightOn) return FightOnReason;
             if (Board.ready.Count < RaidCatalog.MinimumPlayers) return $"At least {RaidCatalog.MinimumPlayers} players have to be ready.";
-            if (!HasSupplies(Chosen)) return "The supplies are not complete yet.";
+            if (!HasSupplies(Chosen)) return $"The supplies are not enough yet for {SuppliesFor(Chosen)} players.";
             return "";
         }
 
@@ -216,9 +216,11 @@ namespace Pachari.Game
 
         // Supplies ------------------------------------------------------------------------------
 
-        /// <summary>How many of a supply are needed: for everyone who is ready, at least two. The giant takes some for everyone in the camp.</summary>
-        public int Needed(RaidBoss boss, RaidSupply supply) => supply.PerPlayer *
+        /// <summary>For how many players the supplies have to be: for everyone who is ready, at least two. The giant takes some for everyone in the camp.</summary>
+        public int SuppliesFor(RaidBoss boss) =>
             Math.Clamp(boss.IsGiant ? PlayersInCamp : Board.ready.Count, RaidCatalog.MinimumPlayers, RaidCatalog.MaximumPlayers);
+
+        public int Needed(RaidBoss boss, RaidSupply supply) => supply.PerPlayer * SuppliesFor(boss);
 
         public int Stocked(RaidBoss boss, string itemId) => Board.stock.Find(l => l.boss == boss.Id && l.item == itemId)?.count ?? 0;
 

@@ -10,7 +10,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
-    /// <summary>The Party page of a player with nobody at the fire: all of it can be read, and nothing can be started or changed.</summary>
+    /// <summary>
+    /// The Party page of a player with nobody at the fire: all of it can be read, and nothing can be started or changed.
+    /// And what the page says about the supplies with more of them there.
+    /// </summary>
     public class PartyAloneTests
     {
         private static readonly DateTime Saturday = new(2026, 12, 19, 12, 0, 0);
@@ -61,6 +64,35 @@ namespace Pachari.Tests
             view.ShowPage(true);
             CollectionAssert.AreEqual(new[] { "Bring a friend" }, Buttons(view));
             StringAssert.Contains(session.Raids.ChosenDungeon.Dungeon.Chest.DisplayName, Texts(view));
+        }
+
+        [Test]
+        public void TheSuppliesAreCountedForWhoIsReadyAndThePageSaysSo()
+        {
+            var (session, view) = Page();
+            var raids = session.Raids;
+            raids.SetCamp(true, 1, 1, new[] { (1UL, "Me"), (2UL, "Rowan"), (3UL, "Hazel"), (4UL, "Marlow") });
+            var boss = raids.Chosen;
+            var supply = boss.Supplies[0];
+            view.LookAt(boss.Id);
+            StringAssert.Contains("for 2 players. When all 4 of you are ready, it takes more.", Texts(view));
+            StringAssert.Contains($"0 / {supply.PerPlayer * 2:N0}", Texts(view));
+            StringAssert.Contains($"{supply.PerPlayer * 4:N0} for all 4 of you", Texts(view));
+            foreach (var each in boss.Supplies)
+            {
+                session.Inventory.Set(each.ItemId, 10000);
+                Assert.IsTrue(raids.Give(boss, each.ItemId, each.PerPlayer * 2));
+            }
+            for (ulong id = 1; id <= 4; id++)
+                raids.HearReady(id, new RaidReadyMessage { boss = boss.Id, ready = true, style = "melee", kit = RaidKit.Of(session.Skills, session.Equipment) });
+            view.Refresh();
+            StringAssert.Contains("for 4 players", Texts(view));
+            StringAssert.Contains($"{supply.PerPlayer * 2:N0} / {supply.PerPlayer * 4:N0}", Texts(view));
+            Assert.IsFalse(raids.StartRaid(), "what is there is enough for two");
+            StringAssert.Contains("for 4 players", raids.WhyNotStart());
+            foreach (var each in boss.Supplies) raids.Give(boss, each.ItemId, each.PerPlayer * 2);
+            Assert.IsTrue(raids.StartRaid(), raids.WhyNotStart());
+            foreach (var each in boss.Supplies) Assert.AreEqual(0, raids.Stocked(boss, each.ItemId), "all of it was for the four");
         }
 
         [Test]

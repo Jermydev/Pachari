@@ -241,10 +241,13 @@ namespace Pachari.UI
         private void RefreshSupplies(RaidBoss boss)
         {
             bool done = boss.IsGiant && raids.Board.giant.supplied;
-            int group = raids.Needed(boss, boss.Supplies[0]) / boss.Supplies[0].PerPlayer;
+            int group = raids.SuppliesFor(boss), camp = Math.Min(raids.PlayersInCamp, RaidCatalog.MaximumPlayers);
+            // The numbers follow who is ready, not who sits at the fire: so it says that, and what comes on top.
+            bool more = !done && !boss.IsGiant && camp > group;
             supplyNote.text = done ? "The camp has brought everything for this weekend."
                 : boss.IsGiant ? $"Needed once for the whole weekend, for {group} players."
-                : $"This is enough for {group} players. Each extra player needs more. The supplies are used up when the raid starts.";
+                : (more ? $"The numbers are for {group} players. When all {camp} of you are ready, it takes more." : $"The numbers are for {group} players: everyone who is ready, and at least {RaidCatalog.MinimumPlayers}.")
+                  + " The supplies are used up when the raid starts.";
             for (int i = 0; i < supplies.Count; i++)
             {
                 var row = supplies[i];
@@ -258,7 +261,7 @@ namespace Pachari.UI
                 row.Count.text = done ? "Done" : $"{stocked:N0} / {needed:N0}";
                 row.Count.EnableInClassList("raid-supply__count--done", done || stocked >= needed);
                 SetBar(row.Fill, done ? 1 : (double)stocked / needed);
-                row.Own.text = $"You have {own:N0}";
+                row.Own.text = $"You have {own:N0}" + (more ? $" · {supply.PerPlayer * camp:N0} for all {camp} of you" : "");
                 int room = raids.RoomFor(boss, supply.ItemId);
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
