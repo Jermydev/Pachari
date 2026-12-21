@@ -90,6 +90,7 @@ namespace Pachari.Online
         private void OnRaidWon(RaidBoss boss)
         {
             raidsSeen[boss.Id] = clock; // the others won the same one: that is no news for this player
+            waiting.RemoveAll(w => w.moment.Kind == "raid" && w.moment.Id == boss.Id); // also when their word was quicker
             Tell("raid", boss.Id);
         }
 
@@ -106,7 +107,7 @@ namespace Pachari.Online
                 if (skill == null) continue;
                 int level = session.Skills.GetLevel(skill.Id);
                 int before = levels.TryGetValue(skill.Id, out int known) ? known : level;
-                levels[skill.Id] = level;
+                levels[skill.Id] = Math.Max(before, level); // a level lost by falling and won back is no second moment
                 if (before < 99 && level >= 99) yield return ("level", skill.Id + ".99");
                 else if (before < 50 && level >= 50) yield return ("level", skill.Id + ".50");
             }
