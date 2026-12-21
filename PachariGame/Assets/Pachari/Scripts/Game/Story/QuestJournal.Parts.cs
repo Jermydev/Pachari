@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Save;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// The stops of the story, and the quests that ask for several things at once: goods that are handed over (what was given stays
+    /// given), wins with one fighting style, a level, a floor of the tower.
+    /// </summary>
+    public sealed partial class QuestJournal
+    {
+        private readonly Func<string, long> kept;
+        private Dictionary<string, int> enemyLevels;
+        /// <summary>The best floor of the Endless Tower.</summary>
+        internal Func<int> TowerFloor = () => 0;
+
+        // ---- Where the player is ----
+
+        /// <summary>
+        /// Quests of stops before this one never hold the story up. Set once, for a save from before a stop could have more than one
+        /// quest: its player goes on right after the last quest that was done.
+        /// </summary>
+        public int StoryFrom { get; private set; }
+
+        /// <summary>The stop whose quests all have to be done before the story goes on.</summary>
+        public int CurrentStop { get; private set; } = 1;
+
+        /// <summary>A quest from before the place where the player is: new since then, or never done. It holds nothing up and still pays.</summary>
+        public bool IsLeftBehind(QuestDefinition quest) => quest != null && quest.Stop < CurrentStop && !IsClaimed(quest.Id);
+
+        private void FindStop()
+        {
+            int reached = Math.Max(1, StoryFrom);
+            foreach (var quest in QuestDefinitions)
+                if (quest.Stop > reached && progress.ContainsKey(quest.Id)) reached = quest.Stop;
+            CurrentStop = QuestDefinitions.All(q => q.Stop != reached || IsClaimed(q.Id)) ? reached + 1 : reached;
+        }
+
+        private static QuestDefinition Find(string questId) => QuestDefinitions.FirstOrDefault(q => q.Id == questId);
+
+        /// <param name="storyFrom">What the save says (see <see cref="StoryFrom"/>); -1 for one from before it was kept.</param>
+        public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1)
+        {
+            progress.Clear();
+            RestoreProgress(entries);
+            StoryFrom = storyFrom >= 0 ? storyFrom : PlaceInOldSave();
+            FindStop();
+            LookForLevels();
+        }
+
+        // The quest that runs, or right after the last one that was done.
+        private int PlaceInOldSave()
+        {
+            var running = QuestDefinitions.LastOrDefault(q => progress.ContainsKey(q.Id) && !IsClaimed(q.Id));
+            var done = QuestDefinitions.LastOrDefault(q => IsClaimed(q.Id));
+            return running?.Stop ?? (done?.Stop ?? 0) + 1;
+        }
+
+        // ---- Parts ----
+
+        /// <summary>How much of a part is done: goods given, wins, the level or the floor reached.</summary>
+        public int DoneOf(QuestDefinition quest, QuestPart part)
+        {
+            if (quest == null || !progress.TryGetValue(quest.Id, out var entry)) return 0;
+            return entry.claimed ? part.Count : Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
+        }
+
+        public int LeftOf(QuestDefinition quest, QuestPart part) => part.Count - DoneOf(quest, part);
+
+        private bool Runs(QuestDefinition quest) => quest.Parts.Count > 0 && progress.TryGetValue(quest.Id, out var entry) && !entry.claimed && entry.progress < quest.Goal;
+
+        // Notes how far a part is, never less than before, and whether that ends the quest. False when nothing changed.
+        private bool Note(QuestDefinition quest, QuestPart part, int done)
+        {
+            var entry = progress[quest.Id];
+            var saved = entry.parts.FirstOrDefault(p => p.key == part.Key);
+            done = Math.Min(part.Count, done);
+            if (done <= (saved?.count ?? 0)) return false;
+            if (saved == null) entry.parts.Add(saved = new QuestPartEntry { key = part.Key });
+            saved.count = done;
+            entry.progress = quest.Parts.Count == 1 ? done : quest.Parts.Count(p => LeftOf(quest, p) == 0);
+            if (entry.progress >= quest.Goal) Complete(quest);
+            return true;
+        }
+
+        private bool RecordWin(string enemyId, string style)
+        {
+            bool changed = false;
+            foreach (var quest in QuestDefinitions.Where(Runs))
+                foreach (var part in quest.Parts)
+                    if (part.Kind == QuestPartKind.Defeat && (part.TargetId.Length == 0 || part.TargetId == enemyId) &&
+                        (part.Style.Length == 0 || part.Style == style) && LevelOf(enemyId) >= part.MinimumLevel)
+                        changed |= Note(quest, part, DoneOf(quest, part) + 1);
+            return changed;
+        }
+
+        private int LevelOf(string enemyId)
+        {
+            if (enemyLevels == null)
+            {
+                enemyLevels = new Dictionary<string, int>();
+                if (database != null)
+                    foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy))))
+                        if (enemy != null) enemyLevels[enemy.Id] = enemy.Level;
+            }
+            return enemyLevels.TryGetValue(enemyId ?? "", out int level) ? level : 0;
+        }
+
+        /// <summary>Levels and floors are not events of the journal: it looks at them now and then.</summary>
+        private void CheckStanding()
+        {
+            bool changed = false;
+            foreach (var quest in QuestDefinitions.Where(Runs))
+                foreach (var part in quest.Parts)
+                    if (part.Kind == QuestPartKind.Level) changed |= Note(quest, part, skills.GetLevel(part.TargetId));
+                    else if (part.Kind == QuestPartKind.TowerFloor) changed |= Note(quest, part, TowerFloor());
+            if (changed) Changed?.Invoke();
+        }
+
+        // ---- Handing over ----
+
+        /// <summary>How many of an item in the bank a quest may take: none that is locked, no legendary, and not the last piece of a saved gear set.</summary>
+        public long Spare(string itemId)
+        {
+            if (inventory == null || inventory.IsLocked(itemId) || database?.FindItem(itemId) is not { } item || item.GearRarity == GearRarity.Legendary) return 0;
+            return Math.Max(0, inventory.Count(itemId) - (kept?.Invoke(itemId) ?? 0));
+        }
+
+        /// <summary>How many of a part could be handed over now.</summary>
+        public int CanGive(QuestDefinition quest, QuestPart part) =>
+            part.Kind == QuestPartKind.Bring && Runs(quest) ? (int)Math.Min(LeftOf(quest, part), Spare(part.TargetId)) : 0;
+
+        /// <summary>Whether everything that is still missing of one kind of goods lies in the bank.</summary>
+        public bool HasGoodsFor(QuestDefinition quest) => quest.Parts.Any(p => CanGive(quest, p) is > 0 and var give && give == LeftOf(quest, p));
+
+        /// <summary>A running quest still asks for this item.</summary>
+        public bool Wants(string itemId) => QuestDefinitions.Any(q => Runs(q) && q.Parts.Any(p => p.Kind == QuestPartKind.Bring && p.TargetId == itemId && LeftOf(q, p) > 0));
+
+        /// <summary>Hands over all the bank has of what the quest still needs. What was given stays given.</summary>
+        public bool HandOver(string questId)
+        {
+            var quest = Find(questId);
+            if (quest == null) return false;
+            var given = new List<string>();
+            foreach (var part in quest.Parts)
+            {
+                int count = CanGive(quest, part);
+                if (count <= 0 || !inventory.TryRemove(part.TargetId, count)) continue;
+                given.Add($"{count:N0} × {database.FindItem(part.TargetId).DisplayName}");
+                Note(quest, part, DoneOf(quest, part) + count);
+            }
+            if (given.Count == 0) return false;
+            LastMessage = $"Handed over: {string.Join(", ", given)}." + (IsDone(quest) ? $" {quest.Title} is done. Claim its reward." : "");
+            Changed?.Invoke();
+            return true;
+        }
+
+        // ---- Saves ----
+
+        private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry)
+        {
+            if (saved.claimed) return;
+            if (saved.parts == null || saved.parts.Count == 0)
+            {
+                // From when it counted what was made: the same share of what it asks for now, and done is done.
+                int goal = quest.OldGoal > 0 ? quest.OldGoal : quest.Goal;
+                bool done = saved.progress >= goal;
+                if (!done && (quest.OldGoal == 0 || saved.progress <= 0)) { entry.progress = 0; return; }
+                foreach (var part in quest.Parts)
+                    entry.parts.Add(new QuestPartEntry { key = part.Key, count = done ? part.Count : (int)((long)part.Count * saved.progress / goal) });
+            }
+            else entry.parts.AddRange(saved.parts.Where(p => p != null && p.count > 0 && quest.Parts.Any(q => q.Key == p.key)).Select(p => p.Copy()));
+            int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
+            entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);
+        }
+    }
+}

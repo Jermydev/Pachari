@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+
+namespace Pachari.Game
+{
+    /// <summary>Parts: goods to hand over, and wins, levels or floors beside them (see <see cref="QuestPart"/>).</summary>
+    public enum QuestObjectiveKind { SkillActions, EnemyDefeats, Parts }
+    public enum QuestJournalView { Active, All, Completed }
+
+    public sealed class QuestItemReward
+    {
+        public IReadOnlyList<string> ItemIds { get; }
+        public long Quantity { get; }
+
+        public QuestItemReward(long quantity, params string[] itemIds)
+        {
+            ItemIds = itemIds ?? Array.Empty<string>();
+            Quantity = Math.Max(1, quantity);
+        }
+    }
+
+    public sealed class QuestDefinition
+    {
+        /// <summary>The reward goes to the best fighting style of the player.</summary>
+        public const string AnyStyle = "offence";
+
+        public string Id { get; internal set; }
+        public string Title { get; internal set; }
+        public string Description { get; internal set; }
+        public QuestObjectiveKind Objective => Parts.Count > 0 ? QuestObjectiveKind.Parts
+            : string.IsNullOrEmpty(SkillId) ? QuestObjectiveKind.EnemyDefeats : QuestObjectiveKind.SkillActions;
+        /// <summary>The skill whose jobs count, for a quest that counts jobs.</summary>
+        public string SkillId { get; internal set; }
+        public string TargetEnemyId { get; internal set; }
+        public IReadOnlyList<QuestPart> Parts { get; internal set; } = Array.Empty<QuestPart>();
+        private int goal = 1;
+        /// <summary>The number that ends it: jobs, wins, the pieces of its only part, or how many parts it has.</summary>
+        public int Goal { get => Parts.Count == 0 ? goal : Parts.Count == 1 ? Parts[0].Count : Parts.Count; internal set => goal = Math.Max(1, value); }
+        /// <summary>What it asked for when it only counted what was made (0: it is new). What was done then counts as the same share now.</summary>
+        public int OldGoal { get; internal set; }
+
+        public int ActNumber { get; internal set; } = 1;
+        public string ActTitle { get; internal set; }
+        /// <summary>Its number in the act, from 1.</summary>
+        public int Step { get; internal set; }
+        /// <summary>Quests of one stop are open side by side; the next stop opens when all of them are done. Counted through the whole story.</summary>
+        public int Stop { get; internal set; }
+        public string RequiredSkillId { get; internal set; }
+        public int RequiredSkillLevel { get; internal set; } = 1;
+        public bool IsActFinal { get; internal set; }
+
+        public int GoldReward { get; internal set; }
+        public string XpSkillId { get; internal set; }
+        public int XpReward { get; internal set; }
+        public IReadOnlyList<QuestItemReward> ItemRewards { get; internal set; } = Array.Empty<QuestItemReward>();
+        public int ActGoldReward { get; internal set; }
+        public string ActXpSkillId { get; internal set; }
+        public int ActXpReward { get; internal set; }
+        public IReadOnlyList<QuestItemReward> ActItemRewards { get; internal set; } = Array.Empty<QuestItemReward>();
+        /// <summary>What the board says when this act's finale is filed; empty uses the standard line.</summary>
+        public string ActEnding { get; internal set; }
+    }
+
+    /// <summary>Puts the quests of the story in order: acts, stops and steps.</summary>
+    internal sealed class StoryBook
+    {
+        public readonly List<QuestDefinition> Quests = new();
+        private int act, stop, step;
+        private string title;
+
+        public void Act(int number, string name) { act = number; title = name; step = 0; }
+
+        /// <summary>Quests that are open side by side. The next stop waits for all of them.</summary>
+        public void Stop(params QuestDefinition[] quests)
+        {
+            stop++;
+            foreach (var quest in quests)
+            {
+                quest.ActNumber = act;
+                quest.ActTitle = title;
+                quest.Stop = stop;
+                quest.Step = ++step;
+                Quests.Add(quest);
+            }
+        }
+
+        public static QuestItemReward R(long count, params string[] ids) => new(count, ids);
+
+        /// <summary>
+        /// A quest that is paid by the hours its goods take (without bonuses, the materials too): gold for all of them, and XP for half
+        /// of them. The other half was earned with the work.
+        /// </summary>
+        public static QuestDefinition Goods(string id, string title, string text, int level, double hours, string xpSkill, QuestItemReward[] rewards, params QuestPart[] parts) =>
+            new() { Id = id, Title = title, Description = text, Parts = parts, ItemRewards = rewards,
+                GoldReward = QuestPay.Gold(level, hours), XpSkillId = xpSkill, XpReward = QuestPay.Xp(level, hours / 2) };
+    }
+}

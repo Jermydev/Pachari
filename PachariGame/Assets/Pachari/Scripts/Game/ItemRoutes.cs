@@ -122,6 +122,10 @@ namespace Pachari.Game
                 foreach (var crop in skill.Crops.Where(c => c != null && c.SeedItem == item))
                     routes.Add(new ItemRoute { Text = $"Plant it for {crop.DisplayName}", Note = $"{skill.DisplayName} level {crop.RequiredLevel}", Icon = skill.Icon, Open = session.Skills.GetLevel(skill.Id) >= crop.RequiredLevel, Link = Skill(skill) });
             }
+            foreach (var quest in session.Quests.Definitions)
+                if (quest.Parts.FirstOrDefault(p => p.Kind == QuestPartKind.Bring && p.TargetId == item.Id) is { } part && session.Quests.LeftOf(quest, part) is > 0 and var left)
+                    routes.Add(new ItemRoute { Text = $"Quest: {quest.Title}", Note = $"needs {left:N0}", Order = 100 + quest.Stop / 10.0, Open = session.Quests.IsUnlocked(quest),
+                        Link = new SearchEntry { Group = SearchGroup.Quests, Id = quest.Id, Name = quest.Title } });
             foreach (var building in TownCatalog.Buildings)
             {
                 var need = session.Town.NextNeeds(building.Id).FirstOrDefault(n => n.ItemId == item.Id);

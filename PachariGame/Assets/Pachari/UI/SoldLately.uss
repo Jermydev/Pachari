@@ -24,3 +24,16 @@
 .sold-row__name { margin: 0; padding: 0; font-size: 18px; color: rgb(250, 236, 206); white-space: normal; }
 .sold-row__detail { margin: 2px 0 0 0; padding: 0; font-size: 16px; color: rgb(214, 198, 168); white-space: normal; }
 .button.sold-row__button { min-width: 230px; height: 42px; margin: 0 0 0 12px; font-size: 17px; flex-shrink: 0; }
+
+/* What a quest asks for, one line for each thing (MainScreenController.QuestParts). */
+.quest-parts { margin-top: 8px; margin-right: 20px; }
+.quest-part { flex-direction: row; align-items: center; padding: 4px 8px; margin-bottom: 4px; border-radius: 3px; background-color: rgba(14, 7, 4, 0.5); }
+.quest-part--done { opacity: 0.65; }
+.quest-part__icon { width: 34px; height: 34px; margin-right: 10px; flex-shrink: 0; }
+.quest-part__words { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.quest-part__name { color: rgb(238, 228, 199); font-size: 16px; -unity-font-style: bold; white-space: normal; }
+.quest-part__skill { color: rgb(196, 178, 146); font-size: 14px; }
+.quest-part__skill--missing { color: rgb(240, 160, 110); }
+.quest-part__count { width: 230px; margin-right: 10px; color: rgb(250, 214, 132); font-size: 15px; -unity-text-align: middle-right; white-space: normal; flex-shrink: 0; }
+.quest-left { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 14px; margin: 6px 0 9px 0; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
+.quest-left__text { flex-grow: 1; flex-basis: 0; color: rgb(226, 212, 184); font-size: 15px; white-space: normal; }

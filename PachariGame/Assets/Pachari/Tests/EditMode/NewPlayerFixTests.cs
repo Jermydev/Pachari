@@ -47,44 +47,31 @@ namespace Pachari.Tests
         // ---- Quests ----
 
         [Test]
-        public void AQuestToMakeSomethingCountsWhatIsInTheBank()
+        public void AQuestForGoodsTakesWhatIsInTheBank()
         {
             session.Inventory.Add("iron_bar", 5);
             ComeTo("quest.smithing.first-shift");
+            Assert.AreEqual(0, session.Quests.GetProgress("quest.smithing.first-shift").progress);
+            Assert.IsTrue(session.Quests.HandOver("quest.smithing.first-shift"));
             Assert.AreEqual(5, session.Quests.GetProgress("quest.smithing.first-shift").progress);
-            session.Quests.RecordItemProduced("iron_bar", 3);
+            Assert.AreEqual(0, session.Inventory.Count("iron_bar"));
+            session.Inventory.Add("iron_bar", 10);
+            session.Quests.HandOver("quest.smithing.first-shift");
+            Assert.AreEqual(7, session.Inventory.Count("iron_bar"), "no more than it asks for");
             Assert.IsTrue(session.Quests.TryClaim("quest.smithing.first-shift"));
         }
 
         [Test]
-        public void AQuestToMakeSomethingCountsWhatIsWorn()
+        public void TheHelmetOnYourHeadIsNotTaken()
         {
             Level("defence", 40);
             session.Inventory.Add("iron_helmet", 1);
             Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("iron_helmet")), session.Combat.LastMessage);
-            Assert.AreEqual(0, session.Inventory.Count("iron_helmet"));
             ComeTo("quest.act2.forge-armor");
-            Assert.AreEqual(1, session.Quests.GetProgress("quest.act2.forge-armor").progress);
-        }
-
-        [Test]
-        public void ThePotionInItsSlotCountsOnce()
-        {
-            Level("defence", 40);
-            session.Inventory.TryRemove("small_health_potion", session.Inventory.Count("small_health_potion"));
-            session.Inventory.Add("small_health_potion", 4);
-            session.Combat.TryEquipItem("melee", EquipmentSlot.Potion, database.FindItem("small_health_potion"));
-            ComeTo("quest.act2.potions-for-the-watch");
-            Assert.AreEqual(4, session.Quests.GetProgress("quest.act2.potions-for-the-watch").progress);
-        }
-
-        [Test]
-        public void AQuestToGatherCountsFromNowOn()
-        {
-            session.Inventory.Add("wheat", 50);
-            ComeTo("quest.farming.first-harvest");
-            Assert.AreEqual(0, session.Quests.GetProgress("quest.farming.first-harvest").progress);
-            foreach (var quest in session.Quests.Definitions.Where(q => q.CountsOwned)) Assert.AreEqual(QuestObjectiveKind.ItemProduced, quest.Objective, quest.Id);
+            Assert.IsFalse(session.Quests.HandOver("quest.act2.forge-armor"));
+            Assert.IsTrue(session.Equipment.Wears("iron_helmet"));
+            session.Inventory.Add("iron_helmet", 1);
+            Assert.IsTrue(session.Quests.HandOver("quest.act2.forge-armor"));
         }
 
         [Test]
@@ -215,7 +202,7 @@ namespace Pachari.Tests
             var place = ItemPlaces.Find(session, database, "wheat");
             Assert.AreEqual("Wheat in Farming", place.Text);
             Assert.AreEqual("Farming", place.Beside(wheat));
-            Assert.AreEqual("Wheat: Farming.", NextSteps.Goal(session, database, session.Quests.Definitions.Single(q => q.TargetItemId == "wheat")).Value.text);
+            Assert.AreEqual("Wheat: Farming.", NextSteps.Goal(session, database, session.Quests.Definitions.Single(q => q.Parts.Any(p => p.TargetId == "wheat"))).Value.text);
         }
 
         [Test]

@@ -113,10 +113,9 @@ namespace Pachari.Game
             WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
-                worn: id => Equipment.All.Count(e => e.itemId == id && e.slot is not (EquipmentSlot.Potion or EquipmentSlot.Bait or EquipmentSlot.Ammo))); // those stacks stay in the bank
+                kept: id => !Equipment.Wears(id) && GearSets.All.Any(set => set.Pieces.Any(p => p.itemId == id)) ? 1 : 0) { TowerFloor = () => Tower.BestFloor };
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
-            Farming.Harvested += Quests.RecordItemProduced;
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
             {
                 Statistics.RecordActions("farming", cycles);
@@ -128,7 +127,6 @@ namespace Pachari.Game
             Runner.Completed += Goals.RecordAction;
             Runner.CurrentChanged += _ => actionPaidOff = false;
             Runner.Completed += (_, _) => actionPaidOff = true;
-            // A cast's catch isn't its action's item, so "catch N trout" quests count what came up.
             Runner.ResourcesChanged += (action, _, deltas) =>
             {
                 if (action == null) return;
@@ -136,7 +134,6 @@ namespace Pachari.Game
                 {
                     if (change.Value.Gained <= 0) continue;
                     Statistics.RecordFound(change.Key, action.Skill.Id);
-                    if (action.CatchesFromTool) Quests.RecordItemProduced(change.Key, change.Value.Gained);
                 }
             };
             Combat.EnemyDefeated += enemy =>
@@ -249,7 +246,7 @@ namespace Pachari.Game
                 .Where(id => database == null || database.FindItem(id) != null).ToList();
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
-            session.Quests.Restore(data.quests);
+            session.Quests.Restore(data.quests, data.storyFrom);
             session.Quests.RestoreActNews(data.actNews);
             session.Town.Restore(data.town);
             if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
@@ -451,16 +448,7 @@ namespace Pachari.Game
             return false;
         }
 
-        internal bool IsQuestTarget(string itemId)
-        {
-            foreach (var quest in Quests.Definitions)
-            {
-                if (quest.Objective != QuestObjectiveKind.ItemProduced || quest.TargetItemId != itemId) continue;
-                var progress = Quests.GetProgress(quest.Id);
-                if (progress != null && progress.accepted && !progress.claimed && progress.progress < quest.Goal) return true;
-            }
-            return false;
-        }
+        internal bool IsQuestTarget(string itemId) => Quests.Wants(itemId);
 
         private bool SellOnArrival(string itemId, long quantity)
         {
@@ -849,6 +837,7 @@ namespace Pachari.Game
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;
+            data.storyFrom = Quests.StoryFrom;
             foreach (var building in Town.All) data.town.Add(building);
             foreach (var gift in Town.Donations) data.townDonations.Add(gift);
             // Keep the original JSON key so existing profiles retain previously earned milestones.

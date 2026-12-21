@@ -77,6 +77,7 @@ namespace Pachari.UI
         /// <summary>Redraws the open board now and then, so the countdown and progress stay true.</summary>
         private void TickContentUi(float deltaSeconds)
         {
+            TickQuestGoods(deltaSeconds);
             boardTabsTimer += deltaSeconds;
             if (boardTabsTimer < 20f) return;
             boardTabsTimer = 0f;
@@ -124,7 +125,7 @@ namespace Pachari.UI
             return true;
         }
 
-        private const string QuestIntro = "Do what your quest asks, then come back for the reward. The next one begins by itself.";
+        private const string QuestIntro = "Do what your quests ask, then come back for the rewards. The next ones begin by themselves.";
         private Label questIntro;
 
         /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>

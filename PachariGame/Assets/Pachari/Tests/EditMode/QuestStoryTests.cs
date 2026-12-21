@@ -40,7 +40,7 @@ namespace Pachari.Tests
         {
             var session = New();
             var told = new List<string>();
-            session.Quests.Began += quest => told.Add(quest.Id);
+            session.Quests.Began += quests => told.AddRange(quests.Select(q => q.Id));
             session.TickContent(.02f);
             session.TickContent(2);
             CollectionAssert.AreEqual(new[] { First }, told);
@@ -58,7 +58,7 @@ namespace Pachari.Tests
             session.Quests.RecordAction(database.Get("mining").Actions.First(a => a.RequiredLevel == 1), 25);
             session.Quests.RecordAction(Chop, 20);
             var told = new List<string>();
-            session.Quests.Began += quest => told.Add(quest.Id);
+            session.Quests.Began += quests => told.AddRange(quests.Select(q => q.Id));
             Assert.IsTrue(session.Quests.TryClaim(First));
             CollectionAssert.AreEqual(new[] { Second }, told);
             var next = session.Quests.GetProgress(Second);
@@ -114,13 +114,13 @@ namespace Pachari.Tests
             int claimed = 0;
             foreach (var quest in session.Quests.Definitions)
             {
-                Assert.AreEqual(1, session.Quests.ActiveCount, quest.Id);
+                Assert.AreEqual(session.Quests.Definitions.Count(q => q.Stop == quest.Stop && q.Step >= quest.Step), session.Quests.ActiveCount, quest.Id);
                 Assert.IsTrue(session.Quests.GetProgress(quest.Id)?.accepted, quest.Id);
-                session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) p.progress = quest.Goal; return p; }).ToList());
+                session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) { p.progress = quest.Goal; p.parts.Clear(); } return p; }).ToList(), 0);
                 Assert.IsTrue(session.Quests.TryClaim(quest.Id), quest.Id + ": " + session.Quests.LastMessage);
                 claimed++;
             }
-            Assert.AreEqual(26, claimed);
+            Assert.AreEqual(56, claimed);
             Assert.AreEqual(0, session.Quests.ActiveCount);
             Assert.IsNull(session.Quests.TakeNext(), "nothing is left");
         }

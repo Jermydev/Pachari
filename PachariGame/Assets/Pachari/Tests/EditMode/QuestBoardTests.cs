@@ -44,31 +44,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ProducingQuestsAreGatedBySkillAndLevelOfTheWorkItself()
-        {
-            foreach (var quest in journal.Definitions.Where(q => q.Objective == QuestObjectiveKind.ItemProduced && !string.IsNullOrEmpty(q.TargetItemId)))
-            {
-                var makers = database.Skills.SelectMany(s => s.Actions).Where(a => a != null && a.Item != null && a.Item.Id == quest.TargetItemId)
-                    .Select(a => (skill: a.Skill.Id, level: a.RequiredLevel)).ToList();
-                makers.AddRange(database.Get("farming").Crops.Where(c => c.ProduceItem != null && c.ProduceItem.Id == quest.TargetItemId)
-                    .Select(c => ("farming", c.RequiredLevel)));
-                Assert.IsNotEmpty(makers, $"{quest.Id}: nothing makes {quest.TargetItemId}");
-                Assert.IsTrue(makers.Any(m => m.skill == quest.RequiredSkillId && m.level <= quest.RequiredSkillLevel),
-                    $"{quest.Id} opens at {quest.RequiredSkillId} {quest.RequiredSkillLevel} but {quest.TargetItemId} needs {string.Join(" or ", makers.Select(m => m.skill + " " + m.level))}");
-            }
-        }
-
-        [Test]
-        public void BottlesBeforeBattleOpensAtTheLevelTheSmallPotionNeeds()
-        {
-            var quest = Quest("quest.act2.potions-for-the-watch");
-            var brew = database.Get("alchemy").Actions.Single(a => a != null && a.Item != null && a.Item.Id == "small_health_potion" && a.Category == "Health Potions");
-            Assert.AreEqual(brew.RequiredLevel, quest.RequiredSkillLevel);
-            StringAssert.Contains($"Alchemy level {brew.RequiredLevel}", quest.Description);
-            StringAssert.Contains("small health potions", quest.Description, "the text calls them what the item is called");
-        }
-
-        [Test]
         public void TheStormglassWardenNamesTheDungeonHeIsIn()
         {
             var dungeon = database.Dungeons.Single(d => d.Waves.Any(w => w.Enemy.Id == "geode_warden"));
@@ -116,16 +91,16 @@ namespace Pachari.Tests
             Assert.IsFalse(journal.IsUnlocked(next));
             StringAssert.StartsWith("Finish first:", journal.UnlockReason(next));
 
-            // A contract that waits on a quest and on a skill level says both.
-            var smithing = Quest("quest.smithing.first-shift");
-            string reason = journal.UnlockReason(smithing);
-            StringAssert.Contains("Finish first: " + Quest(smithing.PrerequisiteQuestId).Title, reason);
-            StringAssert.Contains("Smithing level 20", reason);
+            // A quest that waits for others and for a skill level says both.
+            var goblins = Quest("quest.combat.goblins-at-the-gate");
+            string reason = journal.UnlockReason(goblins);
+            StringAssert.Contains("Finish first: " + string.Join(", ", journal.Definitions.Where(q => q.Stop == goblins.Stop - 1).Take(2).Select(q => q.Title)), reason);
+            StringAssert.Contains("Melee, Ranged or Magic level 8", reason);
 
             // Once its quest is filed only the level is missing.
-            FinishAllBefore(smithing.Id);
-            journal.Restore(journal.AllProgress.Where(e => e.id != smithing.Id));
-            Assert.AreEqual("Requires Smithing level 20", journal.UnlockReason(smithing));
+            FinishAllBefore(goblins.Id);
+            journal.Restore(journal.AllProgress.Where(e => e.id != goblins.Id));
+            Assert.AreEqual("Requires Melee, Ranged or Magic level 8", journal.UnlockReason(goblins));
         }
 
         [Test]
@@ -137,21 +112,16 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ActThreeBossesPayAboutAnHourOfFightingInGoldAndNothingToDraw()
+        public void ActThreeBossesPayAnHourOfTheirLevelAndNothingToDraw()
         {
-            double previous = 0;
-            foreach (var quest in journal.Definitions.Where(q => q.ActNumber == 3))
+            int previous = 0;
+            foreach (var quest in journal.Definitions.Where(q => q.ActNumber == 3 && q.Objective == QuestObjectiveKind.EnemyDefeats))
             {
                 Assert.IsEmpty(quest.ItemRewards, quest.Id);
                 Assert.IsEmpty(quest.ActItemRewards, quest.Id);
                 Assert.Greater(quest.GoldReward, previous, "each boss pays more than the last");
                 previous = quest.GoldReward;
-
-                // Gold per kill in the hardest combat area the player has opened, about 110 kills an hour.
-                var area = database.CombatAreas.Where(a => a.RequiredLevel <= quest.RequiredSkillLevel).OrderByDescending(a => a.RequiredLevel).First();
-                double perKill = area.Enemies.Average(e => e.Level * 3 + e.BaseReward / 5);
-                double hours = quest.GoldReward / (perKill * 110);
-                Assert.That(hours, Is.InRange(0.7, 1.5), $"{quest.Id}: {quest.GoldReward} gold is {hours:0.0} hours of fighting in {area.Id}");
+                Assert.AreEqual(QuestPay.Gold(quest.RequiredSkillLevel, 1), quest.GoldReward);
             }
         }
     }

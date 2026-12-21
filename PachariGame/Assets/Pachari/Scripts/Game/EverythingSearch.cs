@@ -90,7 +90,7 @@ namespace Pachari.Game
                 Add(SearchGroup.Dungeons, boss.Id, boss.Name, boss.IsGiant ? "Weekend giant" : $"Weekend raid, level {boss.Level}", null, "raid");
 
             foreach (var quest in session.Quests.Definitions)
-                Add(SearchGroup.Quests, quest.Id, quest.Title, $"Act {quest.ActNumber}, {quest.Questline}", null);
+                Add(SearchGroup.Quests, quest.Id, quest.Title, $"Act {quest.ActNumber}, {quest.ActTitle}", null);
             foreach (var building in TownCatalog.Buildings)
                 Add(SearchGroup.Town, building.Id, building.Name, $"Level {session.Town.GetLevel(building.Id)}", null);
 

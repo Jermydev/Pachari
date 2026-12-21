@@ -86,9 +86,10 @@ namespace Pachari.Tests
         public void ACardAQuestAsksForStays()
         {
             int seen = 0;
-            foreach (var quest in GameSession.CreateNew(0, "Q", DateTime.UtcNow, database).Quests.Definitions.Where(q => q.Objective == QuestObjectiveKind.ItemProduced))
+            foreach (var quest in GameSession.CreateNew(0, "Q", DateTime.UtcNow, database).Quests.Definitions.Where(q => q.Parts.Any(p => p.Kind == QuestPartKind.Bring)))
+                foreach (var part in quest.Parts)
             {
-                var action = database.Skills.SelectMany(s => s.Actions).FirstOrDefault(a => a?.Item != null && a.Item.Id == quest.TargetItemId && a.Skill.Group != SkillGroup.Combat);
+                var action = database.Skills.SelectMany(s => s.Actions).FirstOrDefault(a => a?.Item != null && a.Item.Id == part.TargetId && a.Skill.Group != SkillGroup.Combat);
                 if (action == null) continue;
                 var session = New(action.Skill.Id, 99);
                 foreach (var done in session.Bounties.Today) done.Progress = done.Goal;
