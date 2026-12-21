@@ -514,7 +514,10 @@ def level(x, db):
 def render(name, take):
     make, _, db, wet = SOUNDS[name]
     r = np.random.default_rng(sum(map(ord, name)) * 10 + take)
-    dry = band(make(r, take), 50, 13000)
+    raw = make(r, take)
+    # The filter works on the whole spectrum, so the hard start of a sound would come round again as a faint tick
+    # at its end. A stretch of silence takes that tick, and is cut off again.
+    dry = band(np.r_[raw, np.zeros(n_of(0.25))], 50, 13000)[:len(raw)]
     x = level(room(dry, r, wet, 0.35 if len(dry) > n_of(0.2) else 0.05), db)      # a click is over before the next one
     live = np.where(np.abs(x) > np.abs(x).max() * 0.003)[0]
     x = x[:min(len(x), live[-1] + n_of(0.03), n_of(LONGEST))]
