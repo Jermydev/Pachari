@@ -21,7 +21,7 @@ namespace Pachari.Editor
         private static readonly (string id, string name, int level, string logsId, string logsName, int logs)[] Rods =
         {
             ("wooden_rod", "Wooden Rod", 1, "pine_logs", "Pine Logs", 3),
-            ("willow_rod", "Willow Rod", 8, "birch_logs", "Birch Logs", 4),
+            ("willow_rod", "Willow Rod", 8, "pine_logs", "Pine Logs", 4),
             ("oak_rod", "Oak Rod", 24, "oak_logs", "Oak Logs", 4),
             ("maple_rod", "Maple Rod", 38, "maple_logs", "Maple Logs", 5),
             ("ash_rod", "Ash Rod", 53, "ash_logs", "Ash Logs", 5),

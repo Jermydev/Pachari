@@ -27,9 +27,9 @@ MonoBehaviour:
   toolTier: 0
   biteSeconds: 0
   baitJunkPercent: 0
-  baitBigFishPercent: 0
-  baitRarePercent: 150
-  baitBitePercent: 0
+  baitBigFishPercent: 75
+  baitRarePercent: 60
+  baitBitePercent: 31
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0

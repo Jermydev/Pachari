@@ -65,6 +65,9 @@ namespace Pachari.Editor
 
         public static int FoodHealAt(int level) => (int)(PotionHealAt(level) * FoodHealShare);
 
+        // The fish of the Sunlit Coast's shallows. Chum was their one use, and it takes few of them.
+        private static readonly HashSet<string> AlsoFilleted = new() { "raw_sardine", "raw_herring", "raw_mackerel" };
+
         public static int TierOf(int fishingLevel) => fishingLevel <= CommonMax ? 1 : fishingLevel <= FineMax ? 2 : 3;
 
         public static void Apply(SkillDatabase db)
@@ -106,7 +109,7 @@ namespace Pachari.Editor
             foreach (var item in db.AllItems.Where(i => i != null && i.Id.StartsWith("raw_", StringComparison.Ordinal)).ToList())
             {
                 int level = FishingContentGenerator.FishLevelOf(item.Id);
-                int tier = level > 0 && !ownRecipe.Contains(item.Id) ? TierOf(level) : 0;
+                int tier = level > 0 && (!ownRecipe.Contains(item.Id) || AlsoFilleted.Contains(item.Id)) ? TierOf(level) : 0;
                 item.EditorSetFilletTier(tier);
                 EditorUtility.SetDirty(item);
                 if (tier > 0)

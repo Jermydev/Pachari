@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mix Cod Chum
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.chum.cod
-  displayName: Mix Cod Chum
+  displayName: Mix Herring Chum
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 41
   duration: 2
@@ -21,7 +21,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 958a4e9ddc5134d4681a4106d37b2765, type: 2}
   quantity: 24
   ingredients:
-  - item: {fileID: 11400000, guid: e5b81130b3b303e42a4d292737045b7f, type: 2}
+  - item: {fileID: 11400000, guid: 3ec48eabab0783a43b823eab70092734, type: 2}
     quantity: 1
     fishTier: 0
   - item: {fileID: 11400000, guid: 4b91ff769714a8248b98897f6d8c5f50, type: 2}

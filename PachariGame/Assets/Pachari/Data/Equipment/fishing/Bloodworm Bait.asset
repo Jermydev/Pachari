@@ -26,10 +26,10 @@ MonoBehaviour:
   requiredSkillLevel: 60
   toolTier: 0
   biteSeconds: 0
-  baitJunkPercent: -75
-  baitBigFishPercent: 50
-  baitRarePercent: 0
-  baitBitePercent: 15
+  baitJunkPercent: -50
+  baitBigFishPercent: 75
+  baitRarePercent: 80
+  baitBitePercent: 34
   healingAmount: 0
   skillBuffSkillId: 
   skillBuffXpPercent: 0
