@@ -147,7 +147,7 @@ namespace Pachari.Game
             var need = NeedOf(dungeon);
             long held = PotionsFor(dungeon);
             if (!need.CanFinish) return "Your hits are too weak for another run.";
-            if (CanBeCrushed(dungeon, ActiveSkillId)) return CrushingTextFor(ActiveSkillId);
+            if (CanBeCrushed(dungeon, ActiveSkillId)) return CrushingTextFor(dungeon, ActiveSkillId);
             if (IsTooWeakFor(dungeon, need)) return TooWeakWith(RunPotion, p => IsStrongEnough(p, dungeon, ActiveSkillId), IsArmourTooOld(dungeon, ActiveSkillId), true);
             if (held >= need.Potions) return "";
             if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";

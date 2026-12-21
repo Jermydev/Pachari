@@ -101,6 +101,28 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnEmptyPlaceIsNotToBlameWhenAllOfTheArmourIsFarTooWeak()
+        {
+            var session = Fighter("melee", new[] { "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots", "cobalt_sword" }, Divine, 1000);
+            Assert.AreEqual(CombatManager.CrushingText, session.Combat.WhatToBring(throne, "melee").text);
+            session.Equipment.Unequip("melee", EquipmentSlot.Boots, session.Inventory);
+            Assert.AreEqual(CombatManager.CrushingText, session.Combat.WhatToBring(throne, "melee").text, "with the boots they are crushed as well");
+        }
+
+        [Test]
+        public void GarrickIsNamedOnlyWhenHeTrades()
+        {
+            // Ghelbak's Camp is for level 8, and Garrick has no work before level 10.
+            foreach (int level in new[] { 8, Contracts.MinimumLevel })
+            {
+                var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+                session.Skills.SetXp("melee", XpTable.XpForLevel(level));
+                Assert.AreEqual(level == Contracts.MinimumLevel, session.Contracts.IsOpen);
+                Assert.AreEqual(session.Contracts.IsOpen, PotionPlaces.Ways(session, database, session.Contracts.Potion).Contains("Garrick"), $"level {level}");
+            }
+        }
+
+        [Test]
         public void APlaceThatAFallHasEmptiedIsNamed()
         {
             var session = Fighter("melee", Cobalt, Divine, 1000);
