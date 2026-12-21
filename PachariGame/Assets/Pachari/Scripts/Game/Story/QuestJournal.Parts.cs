@@ -55,6 +55,9 @@ namespace Pachari.Game
         /// <summary>The plan of the story in this version of the game: twelve acts. 1 was four acts with goods to hand over, 0 before that.</summary>
         public const int StoryPlan = 2;
 
+        /// <summary>The act that ends today as this one of the four acts did.</summary>
+        public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
+
         /// <param name="storyFrom">What the save says (see <see cref="StoryFrom"/>); -1 for one from before it was kept.</param>
         /// <param name="plan">The plan the save was written with. The stops of an older one had other numbers and other goods.</param>
         public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1, int plan = StoryPlan)

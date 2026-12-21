@@ -441,6 +441,7 @@ namespace Pachari.Tests
             Quests.TakeNext();
             Reload();
             Assert.AreEqual(stop, Quests.CurrentStop, "also after the next start");
+            Assert.IsFalse(Quests.GetNextLocked() is { } next && Quests.GetProgress(next.Id)?.claimed == true, "what comes next is not done yet");
             NothingHoldsTheStoryUp();
         }
 
@@ -461,6 +462,20 @@ namespace Pachari.Tests
                 Quests.Restore(Quests.AllProgress.Where(p => Quest(p.id).Stop != stop).Concat(Quests.Definitions.Where(q => q.Stop == stop).Select(Claimed)).ToList(), Math.Max(1, Quests.StoryFrom));
                 Assert.Greater(Quests.CurrentStop, stop);
             }
+        }
+
+        [Test]
+        public void AnOlderPlayerHearsOnceThatTheStoryIsLonger()
+        {
+            int Told() => session.LoadNotes.Count(n => n.StartsWith("The main story is longer now"));
+            Reload(null, 0);
+            Assert.AreEqual(0, Told(), "nothing to tell a new player");
+            Quests.Restore(Quests.Definitions.Where(q => q.ActNumber == 1).Select(Claimed));
+            Reload(data => data.actNews = 4, 0);
+            Assert.AreEqual((1, 0), (Told(), Quests.ActNews));
+            Reload();
+            Assert.AreEqual(0, Told());
+            Assert.AreEqual((2, 11, 12), (QuestJournal.ActNow(2), QuestJournal.ActNow(3), QuestJournal.ActNow(4)));
         }
 
         [Test]

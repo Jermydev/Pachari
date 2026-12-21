@@ -16,6 +16,8 @@ namespace Pachari.UI
         private static readonly Color EndingColour = new(1f, .84f, .43f);
         private VisualElement actEnding;
 
+        private const int LongEnding = 420; // letters that need a wide window
+
         private bool IsActEndingOpen => actEnding != null;
 
         private void SetupActEnding(VisualElement root) => root.schedule.Execute(ShowActEnding).Every(500);
@@ -24,7 +26,6 @@ namespace Pachari.UI
         {
             if (IsActEndingOpen || currentSession?.Quests is not { ActNews: > 0 } quests || IsPetGiftOpen || MustPetGiftWait) return;
             if (quests.ActNews == 1 && !currentSession.Companions.FreeGiven) return; // it comes in a moment
-            if (quests.ActNews == 1 && currentSession.Companions.FreeId != "") { quests.ActSeen(); return; }
             var quest = quests.Definitions.First(q => q.ActNumber == quests.ActNews && q.IsActFinal);
             bool last = quests.Definitions.All(q => q.ActNumber <= quest.ActNumber);
             HideEquipmentTooltip();
@@ -43,7 +44,9 @@ namespace Pachari.UI
             stage.Add(glow);
             stage.Add(ContractImage(PictureOfActEnd(quest), "act-ending__picture"));
             card.Add(stage);
-            card.Add(Words(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), "pet-gift__text"));
+            string words = quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", "");
+            card.EnableInClassList("act-ending__card--long", words.Length > LongEnding);
+            card.Add(Words(words, "pet-gift__text"));
             if (last) card.Add(LanternLine());
             else if (quests.Definitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber + 1) is { } next) card.Add(Words($"Act {next.ActNumber}, {next.ActTitle}. {next.ActOpening}", "act-ending__next"));
             var close = new Button(CloseActEnding) { text = last ? "Wonderful!" : "On to the next act", name = "act-ending-close" };

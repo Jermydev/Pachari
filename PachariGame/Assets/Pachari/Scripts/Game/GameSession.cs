@@ -247,7 +247,10 @@ namespace Pachari.Game
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
             session.Quests.Restore(data.quests, data.storyFrom, data.storyPlan);
-            session.Quests.RestoreActNews(data.actNews);
+            bool isOldStory = data.storyPlan < QuestJournal.StoryPlan;
+            session.Quests.RestoreActNews(isOldStory ? QuestJournal.ActNow(data.actNews) : data.actNews);
+            if (isOldStory && session.Quests.IsActFinished(1))
+                session.LoadNotes.Add("The main story is longer now: twelve acts. You go on after the last boss you beat, and all you finished stays finished. Your journal tells it from the beginning.");
             session.Town.Restore(data.town);
             if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
             {

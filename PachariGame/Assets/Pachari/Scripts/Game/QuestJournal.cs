@@ -58,7 +58,7 @@ namespace Pachari.Game
         public int ActiveCount => progress.Values.Count(entry => entry.accepted && !entry.claimed);
 
         /// <summary>The first quest of the next stop, so the board can say what it is waiting for.</summary>
-        public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => q.Stop > CurrentStop);
+        public QuestDefinition GetNextLocked() => QuestDefinitions.FirstOrDefault(q => !IsClaimed(q.Id) && q.Stop > CurrentStop);
 
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
