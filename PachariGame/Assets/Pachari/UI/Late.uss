@@ -63,3 +63,30 @@
 .secrets__words { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; }
 .secrets__name { margin: 0; padding: 0; font-size: 17px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-left; color: rgb(246, 226, 178); }
 .secrets__text { margin: 3px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-left; color: rgb(214, 200, 172); }
+
+/* ===== Sets ===== */
+.sets__left { width: 330px; flex-shrink: 0; margin-right: 14px; }
+.sets__groups { flex-direction: row; flex-wrap: wrap; margin: 0 0 6px 0; }
+.sets__groups .sets__group { margin: 0 4px 4px 0; }
+.sets__groups .sets__group.records-selected, .sets__groups .sets__group.records-selected:hover { background-image: url("../Art/UI/tab_selected.png"); color: rgb(255, 240, 200); }
+.sets__all { height: 40px; margin: 0 0 8px 0; font-size: 16px; }
+.sets__list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.sets__set { min-height: 54px; margin: 0 4px 5px 0; padding: 6px 12px; }
+.sets__set--claimed { opacity: 0.65; }
+.sets__sheet { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.sets__head { flex-direction: row; align-items: center; min-height: 88px; }
+.sets__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 12px; }
+.sets__title { margin-bottom: 2px; }
+.sets__progress { margin: 0; padding: 0; font-size: 17px; color: rgb(232, 228, 216); }
+.sets__reward { margin: 2px 0 0 0; padding: 0; font-size: 17px; white-space: normal; color: rgb(255, 208, 96); }
+.sets__claim { height: 46px; min-width: 160px; margin: 0; flex-shrink: 0; font-size: 18px; }
+.sets__claimed { margin: 0 12px 0 0; padding: 0; flex-shrink: 0; font-size: 17px; -unity-font-style: bold; color: rgb(150, 214, 140); }
+.sets__bar { flex-shrink: 0; margin: 6px 0 10px 0; }
+.sets__pieces { flex-grow: 1; flex-shrink: 1; flex-basis: 0; border-width: 2px; border-radius: 4px; border-color: rgb(96, 66, 42); background-color: rgb(30, 18, 12); }
+.sets__grid { flex-direction: row; flex-wrap: wrap; padding: 6px; }
+.sets__piece { width: 32.4%; min-height: 62px; margin: 0 0.4% 6px 0.4%; padding: 5px 8px; flex-direction: row; align-items: center; }
+.sets__picture { width: 48px; height: 48px; margin-right: 10px; flex-shrink: 0; }
+.sets__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-left; color: rgb(246, 226, 178); }
+/* Lighter than a found one, so the dark shape on it can be seen. */
+.sets__grid .sets__piece--missing { background-color: rgb(82, 58, 42); }
+.sets__piece--missing .sets__name { color: rgb(206, 188, 158); }

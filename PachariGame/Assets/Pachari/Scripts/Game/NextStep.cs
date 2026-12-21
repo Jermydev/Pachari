@@ -37,6 +37,8 @@ namespace Pachari.Game
                 Add("claim", "Collect your quest reward", $"\"{done.Title}\" is finished.", QuestLink(done));
             if (session.Bounties.ReadyCount > 0)
                 Add("bounty", "Collect your bounty", "A daily bounty is finished.", PageLink("bounties"));
+            if (session.ItemSets.ReadyCount > 0)
+                Add("set", "Collect your set reward", "A set in your journal is finished.", PageLink("journal.sets"));
             if (session.Choices.NextOpenSkill(session.ActiveSkillId) is { } toChoose)
                 Add("mastery", $"Choose a {database.Get(toChoose)?.DisplayName} bonus", "A step of Mastery lets you pick one of two. It is free.", new SearchEntry { Group = SearchGroup.Pages, Id = "mastery", Extra = toChoose, Name = "" });
             string style = session.CampStyle;

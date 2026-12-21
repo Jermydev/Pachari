@@ -8,10 +8,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The traveler's journal: one window with a tab for the treasure map, the stories and the secret recipes.</summary>
+    /// <summary>The traveler's journal: one window with a tab for the treasure map, the sets, the stories and the secret recipes.</summary>
     public partial class MainScreenController
     {
-        private enum JournalTab { Map, Stories, Recipes }
+        private enum JournalTab { Map, Sets, Stories, Recipes }
 
         private JournalTab journalTab = JournalTab.Map;
         private VisualElement journalBody;
@@ -28,7 +28,7 @@ namespace Pachari.UI
         private void SetupJournal(VisualElement root)
         {
             journalButton = root.Q<Button>("quest-tab-journal");
-            if (journalButton != null) journalButton.clicked += () => ShowJournal();
+            if (journalButton != null) journalButton.clicked += () => ShowJournal(currentSession?.ItemSets.ReadyCount > 0 && !currentSession.Maps.HasMap ? JournalTab.Sets : journalTab); // to what waits
         }
 
         private void BindJournal(GameSession session)
@@ -64,9 +64,9 @@ namespace Pachari.UI
         private void RefreshJournalButton()
         {
             if (journalButton == null || currentSession == null) return;
-            bool waiting = currentSession.Maps.HasMap;
+            bool map = currentSession.Maps.HasMap, waiting = map || currentSession.ItemSets.ReadyCount > 0;
             journalButton.EnableInClassList("quest-tab--waiting", waiting);
-            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps, stories and secret recipes";
+            journalButton.tooltip = map ? "A treasure map is whole. Find out where to dig!" : waiting ? "A finished set has a reward for you" : "Treasure maps, sets, stories and secret recipes";
         }
 
         private void OnMapPiece()
@@ -80,15 +80,13 @@ namespace Pachari.UI
             QueueWhatNext();
         }
 
-        private void ShowJournal() => ShowJournal(journalTab);
-
         private void ShowJournal(JournalTab tab)
         {
             if (uiRoot == null || currentSession == null) return;
             journalTab = tab;
             journalFind = null;
             journalNote = "";
-            var panel = OpenFightWindow("journal-window", "Journal", "journal");
+            var panel = OpenFightWindow("journal-window", "Journal", tab == JournalTab.Sets ? "sets" : "journal");
             panel.Add(journalBody = Div("journal"));
             DrawJournal();
         }
@@ -106,11 +104,13 @@ namespace Pachari.UI
                 tabs.Add(button);
             }
             Tab(JournalTab.Map, "Treasure map");
+            Tab(JournalTab.Sets, currentSession.ItemSets.ReadyCount is > 0 and var ready ? $"Sets ({ready})" : "Sets");
             Tab(JournalTab.Stories, "Stories");
             Tab(JournalTab.Recipes, "Secret recipes");
             journalBody.Add(tabs);
             switch (journalTab)
             {
+                case JournalTab.Sets: DrawSetsTab(); break;
                 case JournalTab.Stories: DrawStoriesTab(); break;
                 case JournalTab.Recipes: DrawRecipesTab(); break;
                 default: DrawTreasureTab(); break;

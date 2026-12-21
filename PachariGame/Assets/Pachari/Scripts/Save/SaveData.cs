@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -123,7 +123,9 @@ namespace Pachari.Save
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
+        // Sets whose reward was taken (see ItemSets), and whether that was the higher reward of today; false in older saves.
         public System.Collections.Generic.List<string> itemSetsDone = new();
+        public bool setRewardsRaised;
         public System.Collections.Generic.List<string> pinnedGoals = new();
         public System.Collections.Generic.List<string> companionsFound = new();
         public string companionActive;

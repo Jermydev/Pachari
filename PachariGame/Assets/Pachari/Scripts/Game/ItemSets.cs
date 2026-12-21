@@ -7,75 +7,105 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>A theme of items to find (all logs, a tier of armour, a raid's gear). Finishing it pays gold once.</summary>
+    /// <summary>What the pieces of a set are: items, companions, story pages, secret recipes or monsters.</summary>
+    public enum SetKind { Items, Companions, Pages, Recipes, Monsters }
+
+    /// <summary>A theme of things to find (all logs, a tier of armour, the pages of a story). Finishing it gives a reward to claim once.</summary>
     public sealed class ItemSet
     {
-        /// <summary>Sets of at least this many items also give a small title.</summary>
+        /// <summary>Item sets of at least this many pieces also give a small title.</summary>
         public const int TitleSize = 10;
 
         public string Id { get; }
         public string Name { get; }
+        public SetKind Kind { get; }
+        /// <summary>The button it is under in the journal (see ItemSetCatalog.Groups).</summary>
+        public string Group { get; }
         public int Level { get; }
-        public IReadOnlyList<string> ItemIds { get; }
-        public long GoldReward => ItemIds.Count * (25 + 10L * Level);
-        public string Title => ItemIds.Count >= TitleSize ? Name + " collector" : null;
+        /// <summary>The ids of what belongs to it.</summary>
+        public IReadOnlyList<string> Pieces { get; }
+        public long GoldReward => Pieces.Count * GoldEach(Level);
+        public string Title => Kind == SetKind.Items && Pieces.Count >= TitleSize ? Name + " collector" : null;
 
-        public ItemSet(string id, string name, int level, IEnumerable<string> itemIds)
-        { Id = id; Name = name; Level = Math.Max(1, level); ItemIds = itemIds.Distinct().ToList(); }
+        /// <summary>
+        /// The gold for one piece. A set of twelve pays about what ten to fifteen minutes of fighting bring in at its level,
+        /// from level 30 to 95 (ItemSetTests); all sets together about eleven hours of it at level 95.
+        /// </summary>
+        public static long GoldEach(int level) => EarlierGoldEach(level) + 6L * level * level / 10;
+        /// <summary>What a piece paid when finished sets still paid by themselves.</summary>
+        internal static long EarlierGoldEach(int level) => 25 + 10L * level;
+
+        public ItemSet(string id, string name, string group, int level, IEnumerable<string> pieces, SetKind kind = SetKind.Items)
+        { Id = id; Name = name; Group = group; Level = Math.Max(1, level); Pieces = pieces.Distinct().ToList(); Kind = kind; }
     }
 
     /// <summary>
-    /// Makes the item sets from the game data, so a new log, ore or armour piece joins its set without a list to
+    /// Makes the sets from the game data, so a new log, ore or armour piece joins its set without a list to
     /// keep. Everything a set holds is something a player can get: the tests check each one against the item library.
     /// </summary>
     public static class ItemSetCatalog
     {
+        public const string Gathering = "Gathering", Crafting = "Crafting", Gear = "Gear", Fights = "Fights", Adventure = "Adventure";
+        public static readonly string[] Groups = { Gathering, Crafting, Gear, Fights, Adventure };
+
         public static List<ItemSet> Build(SkillDatabase database)
         {
             var sets = new List<ItemSet>();
             if (database == null) return sets;
             var levels = SourceLevels(database);
-            void Add(string id, string name, IEnumerable<ItemDefinition> items, int level = 0)
+            void Add(string group, string id, string name, IEnumerable<ItemDefinition> items, int level = 0)
             {
                 var ids = items.Where(i => i != null).Select(i => i.Id).Distinct().ToList();
                 if (ids.Count < 2) return;
                 // A set that only repeats a bigger one adds nothing.
-                if (sets.Any(s => ids.All(s.ItemIds.Contains) && s.ItemIds.Count >= ids.Count)) return;
+                if (sets.Any(s => ids.All(s.Pieces.Contains) && s.Pieces.Count >= ids.Count)) return;
                 if (level <= 0) level = ids.Max(i => levels.TryGetValue(i, out int l) ? l : 1);
-                sets.Add(new ItemSet(id, name, level, ids));
+                sets.Add(new ItemSet(id, name, group, level, ids));
             }
 
             foreach (var skill in database.Skills.Where(s => s != null))
             {
                 if (skill.Group == SkillGroup.Combat) continue;
                 var actions = skill.Actions.Where(a => a != null).ToList();
-                if (skill.Group == SkillGroup.Gathering) AddGathering(skill, actions, Add);
+                if (skill.Group == SkillGroup.Gathering) AddGathering(skill, actions, (id, name, items, level) => Add(Gathering, id, name, items, level));
                 else
                     foreach (var group in actions.Where(a => !a.CatchesFromTool && a.Item != null && a.Category != "Armor" && !a.MakesSpecialGear).GroupBy(a => a.Category))
-                        Add($"{skill.Id}.{group.Key}", string.IsNullOrEmpty(group.Key) ? skill.DisplayName : $"{skill.DisplayName}: {group.Key}", group.Select(a => a.Item));
+                        Add(Crafting, $"{skill.Id}.{group.Key}", string.IsNullOrEmpty(group.Key) ? skill.DisplayName : $"{skill.DisplayName}: {group.Key}", group.Select(a => a.Item));
             }
 
             // A tier of armour: every body slot the defence skill wears, at one level (metal, leather and cloth together).
             var worn = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             foreach (var tier in database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == "defence" && worn.Contains(i.EquipmentSlot))
                          .GroupBy(i => i.RequiredSkillLevel).OrderBy(g => g.Key))
-                Add($"armour.{tier.Key}", $"Level {tier.Key} armor", tier.OrderBy(i => i.Id), tier.Key);
+                Add(Gear, $"armour.{tier.Key}", $"Level {tier.Key} armor", tier.OrderBy(i => i.Id), tier.Key);
 
             foreach (var area in database.CombatAreas.Where(a => a != null))
-                Add($"drops.{area.Id}", $"Drops of {area.DisplayName}", area.Enemies.Where(e => e != null).SelectMany(e => e.Drops).Select(d => d?.Item), area.RequiredLevel);
+                Add(Fights, $"drops.{area.Id}", $"Drops of {area.DisplayName}", area.Enemies.Where(e => e != null).SelectMany(e => e.Drops).Select(d => d?.Item), area.RequiredLevel);
             foreach (var dungeon in database.Dungeons.Where(d => d != null))
-                Add($"dungeon.{dungeon.Id}", $"Treasure of {dungeon.DisplayName}",
+                Add(Fights, $"dungeon.{dungeon.Id}", $"Treasure of {dungeon.DisplayName}",
                     dungeon.ChestDrops.Select(d => d?.Item).Prepend(dungeon.Chest).Concat(dungeon.Waves.Where(w => w?.Enemy != null).SelectMany(w => w.Enemy.Drops).Select(d => d?.Item)),
                     dungeon.RecommendedLevel);
             foreach (var boss in RaidCatalog.Bosses)
-                Add($"raid.{boss.Id}", $"Raid gear of {boss.Name}", boss.GearIds.Prepend(boss.ShardId).Select(database.FindItem), boss.Level);
+                Add(Fights, $"raid.{boss.Id}", $"Raid gear of {boss.Name}", boss.GearIds.Prepend(boss.ShardId).Select(database.FindItem), boss.Level);
             foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
-                Add($"gear.{set.Id}", $"{set.Name} gear", database.AllItems.Where(i => i.GearSetId == set.Id).OrderBy(i => i.Id));
+                Add(Gear, $"gear.{set.Id}", $"{set.Name} gear", database.AllItems.Where(i => i.GearSetId == set.Id).OrderBy(i => i.Id));
             foreach (string rarity in new[] { "Valuable", "Rare", "Trophy" })
-                Add($"rarity.{rarity}", rarity switch { "Valuable" => "Valuables", "Rare" => "Rare finds", _ => "Trophies" },
+                Add(Adventure, $"rarity.{rarity}", rarity switch { "Valuable" => "Valuables", "Rare" => "Rare finds", _ => "Trophies" },
                     database.AllItems.Where(i => i.Rarity == rarity && i.GearRarity == GearRarity.None).OrderBy(i => i.Id));
-            Add("heals", "Everything that heals", database.HealingItems.OrderBy(i => i.HealingAmount));
+            Add(Crafting, "heals", "Everything that heals", database.HealingItems.OrderBy(i => i.HealingAmount));
+            AddOthers(database, sets);
             return sets;
+        }
+
+        // The collections that are no items. Their levels only set the reward: about where most players finish them.
+        private static void AddOthers(SkillDatabase database, List<ItemSet> sets)
+        {
+            foreach (var story in Stories.All)
+                sets.Add(new ItemSet("story." + story.Id, "Story: " + story.Name, Adventure, 60, story.Pages.Select(p => p.Id), SetKind.Pages));
+            sets.Add(new ItemSet("recipes.secret", "Every secret recipe", Adventure, 75, SecretRecipes.All.Where(r => database.FindAction(r.Id)?.Item != null).Select(r => r.Id), SetKind.Recipes));
+            sets.Add(new ItemSet("companions", "Every companion", Adventure, 99, CompanionCatalog.All.Select(c => c.Id), SetKind.Companions));
+            var enemies = new MonsterBook(database, null).Places.SelectMany(p => p.Enemies).GroupBy(e => e.Id).Select(g => g.First()).OrderBy(e => e.Level).ToList();
+            if (enemies.Count > 0) sets.Add(new ItemSet("monsters", "Every monster beaten", Fights, (int)enemies.Average(e => e.Level), enemies.Select(e => e.Id), SetKind.Monsters));
         }
 
         private static void AddGathering(SkillDefinition skill, List<SkillAction> actions, Action<string, string, IEnumerable<ItemDefinition>, int> add)
@@ -134,25 +164,29 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// A profile's item sets. Checked about once a second. The first check after a profile opens is quiet: every set
-    /// it already finished is paid at once with one summary line. Later, sets finished together share one message.
+    /// A profile's sets. Checked about once a second; a finished one waits in the journal until its reward is claimed. The
+    /// first check after a profile opens is quiet: whatever is finished by then is told in one line.
     /// </summary>
     public sealed class ItemSets
     {
         private readonly GameSession session;
         private readonly Action<long> awardGold;
-        private readonly HashSet<string> done = new(StringComparer.Ordinal);
+        // What is claimed is saved; what is finished is seen again from what the player has found.
+        private readonly HashSet<string> finished = new(StringComparer.Ordinal), claimed = new(StringComparer.Ordinal);
         private bool caughtUp;
 
         public IReadOnlyList<ItemSet> All { get; }
-        public int DoneCount => done.Count;
-        public bool IsDone(string id) => done.Contains(id ?? "");
-        public IEnumerable<string> Titles => All.Where(s => done.Contains(s.Id) && s.Title != null).Select(s => s.Title);
+        public int FinishedCount => finished.Count;
+        /// <summary>Finished sets whose reward is still waiting.</summary>
+        public int ReadyCount => finished.Count - claimed.Count;
+        public bool IsFinished(string id) => finished.Contains(id ?? "");
+        public bool IsClaimed(string id) => claimed.Contains(id ?? "");
+        public bool CanClaim(string id) => IsFinished(id) && !IsClaimed(id);
 
-        /// <summary>Sets finished by one check, with the gold they paid.</summary>
-        public event Action<IReadOnlyList<ItemSet>, long> Finished;
-        /// <summary>Sets a profile already had when it opened: how many and the gold.</summary>
-        public event Action<int, long> CaughtUp;
+        /// <summary>Sets finished by one check while playing.</summary>
+        public event Action<IReadOnlyList<ItemSet>> Finished;
+        /// <summary>How many rewards were waiting when the profile opened; not raised for none.</summary>
+        public event Action<int> Waiting;
         public event Action Changed;
 
         public ItemSets(GameSession session, SkillDatabase database, Action<long> awardGold)
@@ -161,46 +195,81 @@ namespace Pachari.Game
         public ItemSet Find(string id) => All.FirstOrDefault(s => s.Id == id);
 
         /// <summary>True for an item found at any time, or held or worn now (an old profile may not have it noted).</summary>
-        public bool Has(string itemId) =>
+        public bool HasItem(string itemId) =>
             session.Statistics.HasFound(itemId) || session.Inventory.Count(itemId) > 0 || session.Equipment.Wears(itemId);
+
+        public bool Has(ItemSet set, string piece) => set.Kind switch
+        {
+            SetKind.Companions => session.Companions.Has(piece),
+            SetKind.Pages => session.Stories.Has(Stories.FindPage(piece)),
+            SetKind.Recipes => session.Secrets.Knows(piece),
+            SetKind.Monsters => session.Book.Kills(piece) > 0,
+            _ => HasItem(piece),
+        };
 
         // Asked every second for every unfinished set, so plain loops: nothing here may make garbage.
         private bool IsComplete(ItemSet set)
         {
-            for (int i = 0; i < set.ItemIds.Count; i++) if (!Has(set.ItemIds[i])) return false;
+            for (int i = 0; i < set.Pieces.Count; i++) if (!Has(set, set.Pieces[i])) return false;
             return true;
         }
 
-        public int FoundIn(ItemSet set) => set.ItemIds.Count(Has);
+        public int FoundIn(ItemSet set) => set.Pieces.Count(p => Has(set, p));
 
         public void Check()
         {
             List<ItemSet> fresh = null;
             for (int i = 0; i < All.Count; i++)
-                if (!done.Contains(All[i].Id) && IsComplete(All[i])) (fresh ??= new List<ItemSet>()).Add(All[i]);
+                if (!finished.Contains(All[i].Id) && IsComplete(All[i])) (fresh ??= new List<ItemSet>()).Add(All[i]);
             bool quiet = !caughtUp;
             caughtUp = true;
             if (fresh == null) return;
-            long gold = 0;
             foreach (var set in fresh)
             {
-                done.Add(set.Id);
-                gold += set.GoldReward;
-                awardGold?.Invoke(set.GoldReward);
+                finished.Add(set.Id);
+                // Noted for good, so selling a piece does not take the finished set away again.
+                if (set.Kind == SetKind.Items) foreach (string piece in set.Pieces) session.Statistics.RecordFound(piece);
             }
-            if (quiet) CaughtUp?.Invoke(fresh.Count, gold);
-            else Finished?.Invoke(fresh, gold);
+            if (quiet) Waiting?.Invoke(ReadyCount);
+            else Finished?.Invoke(fresh);
             Changed?.Invoke();
         }
 
-        public void Save(SaveData data) => data.itemSetsDone = done.ToList();
+        /// <summary>Takes the reward of a finished set, once. Returns the gold, 0 if there was nothing to take.</summary>
+        public long Claim(string id)
+        {
+            if (!CanClaim(id)) return 0;
+            claimed.Add(id);
+            long gold = Find(id).GoldReward;
+            awardGold?.Invoke(gold);
+            Changed?.Invoke();
+            return gold;
+        }
+
+        public void Save(SaveData data)
+        {
+            data.itemSetsDone = claimed.ToList();
+            data.setRewardsRaised = true;
+        }
 
         public void Restore(SaveData data)
         {
-            done.Clear();
+            finished.Clear();
+            claimed.Clear();
             caughtUp = false;
             if (data?.itemSetsDone == null) return;
-            foreach (string id in data.itemSetsDone) if (Find(id) != null) done.Add(id);
+            foreach (string id in data.itemSetsDone) if (Find(id) != null) claimed.Add(id);
+            finished.UnionWith(claimed);
+            if (!data.setRewardsRaised) PayTheDifference();
+        }
+
+        // Finished sets used to pay by themselves, and less. Who had some then gets the rest now.
+        private void PayTheDifference()
+        {
+            long more = claimed.Select(Find).Sum(s => s.GoldReward - s.Pieces.Count * ItemSet.EarlierGoldEach(s.Level));
+            if (more <= 0) return;
+            awardGold?.Invoke(more);
+            session.LoadNotes.Add($"Finished sets pay more now, so you got {more:N0} gold for the ones you had. You claim new ones in your journal, under Quests.");
         }
     }
 }

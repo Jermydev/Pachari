@@ -23,7 +23,7 @@ namespace Pachari.Game
         public Achievements Achievements { get; private set; }
         /// <summary>Four steps by kills for every enemy; a finished area pays a little gold from its enemies.</summary>
         public MonsterBook Book { get; private set; }
-        /// <summary>Themes of items to find (all logs, a tier of armour): each finished set pays gold once.</summary>
+        /// <summary>Themes of things to find (all logs, a tier of armour, a story): each finished set has a reward to claim in the journal.</summary>
         public ItemSets ItemSets { get; private set; }
         /// <summary>Small things that happen now and then while training.</summary>
         public RandomEvents Events { get; private set; }

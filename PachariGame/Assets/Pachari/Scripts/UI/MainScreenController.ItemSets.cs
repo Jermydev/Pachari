@@ -1,77 +1,240 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Pachari.Audio;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>Item sets in the Items tab of the records, and the one line when sets are finished.</summary>
+    /// <summary>
+    /// The sets tab of the journal: every set on the left, the pieces of the chosen one and its reward on the right. Also the
+    /// one line when sets are finished.
+    /// </summary>
     public partial class MainScreenController
     {
+        private string setShown = "", setGroup = "";
+        private Vector2 setListScroll, setPiecesScroll;
+
         private void BindItemSets(GameSession session)
         {
+            (setShown, setGroup, setListScroll, setPiecesScroll) = ("", "", Vector2.zero, Vector2.zero);
             session.ItemSets.Finished += OnItemSetsFinished;
-            session.ItemSets.CaughtUp += OnItemSetsCaughtUp;
+            session.ItemSets.Waiting += OnItemSetsWaiting;
+            session.ItemSets.Changed += OnItemSetsChanged;
         }
 
         private void UnbindItemSets()
         {
             currentSession.ItemSets.Finished -= OnItemSetsFinished;
-            currentSession.ItemSets.CaughtUp -= OnItemSetsCaughtUp;
+            currentSession.ItemSets.Waiting -= OnItemSetsWaiting;
+            currentSession.ItemSets.Changed -= OnItemSetsChanged;
+        }
+
+        private void OnItemSetsChanged()
+        {
+            RefreshQuestNavigation();
+            OnJournalChanged();
         }
 
         // Sets finished together share one message, so a big find never floods the screen.
-        private void OnItemSetsFinished(System.Collections.Generic.IReadOnlyList<ItemSet> sets, long gold)
+        private void OnItemSetsFinished(IReadOnlyList<ItemSet> sets)
         {
-            string name = sets.Count == 1 ? $"Set finished: {sets[0].Name}" : $"{sets.Count} item sets finished";
-            string title = sets.Count == 1 && sets[0].Title != null ? $" Title: {sets[0].Title}." : "";
-            notifications.AddEvent($"{name} (+{gold:N0} gold)", DateTime.Now);
-            ShowContentToast(null, name, $"+{gold:N0} gold.{title}", () => ShowRecords("sets"));
+            string name = sets.Count == 1 ? $"Set finished: {sets[0].Name}" : $"{sets.Count} sets finished";
+            notifications.AddEvent(name, DateTime.Now);
+            ShowContentToast(JournalPicture("journal"), name, sets.Count == 1 ? "Claim your reward in the journal." : "Claim your rewards in the journal.", () => ShowSet(sets[0]));
+            QueueWhatNext();
         }
 
-        // One line for what an older save had already, instead of a message for each.
-        private void OnItemSetsCaughtUp(int count, long gold)
+        private void OnItemSetsWaiting(int count)
         {
-            string line = $"{count} item set{(count == 1 ? "" : "s")} you had already finished {(count == 1 ? "was" : "were")} added (+{gold:N0} gold).";
+            string line = count == 1 ? "A finished set waits in your journal, under Quests." : $"{count} finished sets wait in your journal, under Quests.";
             notifications.AddEvent(line, DateTime.Now);
             ShowNotice(line, false);
         }
 
-        private static string SetNote(ItemSets sets, ItemSet set) =>
-            $"Level {set.Level}   /   Reward {set.GoldReward:N0} gold" + (set.Title != null ? $"   /   Title: {set.Title}" : "");
-
-        private void DrawSetsPage(ScrollView list, VisualElement controls, Action<string, int, int> progress)
+        private void ShowSet(ItemSet set)
         {
-            var sets = currentSession.ItemSets;
-            progress("Item sets finished", sets.DoneCount, sets.All.Count);
-            RecordButton(controls, "All items", () => ShowRecords("items"));
-            var ordered = sets.All.OrderByDescending(s => sets.IsDone(s.Id)).ThenBy(s => s.Level).ToList();
-            RecordBrowser(controls, list, ordered, s => s.Name, s => sets.IsDone(s.Id), "Finished", s =>
-            {
-                int found = sets.FoundIn(s);
-                var icon = database.FindItem(s.ItemIds[0])?.Icon;
-                RecordRow(list, s.Name, SetNote(sets, s), sets.IsDone(s.Id) ? "Finished" : $"{found} / {s.ItemIds.Count}   >",
-                    icon, !sets.IsDone(s.Id) && found == 0, () => ShowRecords("set", s.Id));
-            });
+            (setShown, setGroup, setListScroll, setPiecesScroll) = (set.Id, "", Vector2.zero, Vector2.zero);
+            ShowJournal(JournalTab.Sets);
         }
 
-        private void DrawSetPage(ItemSet set, ScrollView list, VisualElement controls, Label heading, Label count, VisualElement fill)
+        private void DrawSetsTab()
         {
             var sets = currentSession.ItemSets;
-            int found = sets.FoundIn(set);
-            heading.text = set.Name;
-            count.text = $"{found} / {set.ItemIds.Count} found" + (sets.IsDone(set.Id) ? "   /   Finished" : "");
-            fill.style.width = Length.Percent(100f * found / Mathf.Max(1, set.ItemIds.Count));
-            RecordButton(controls, "Back to sets", () => ShowRecords("sets"));
-            RecordRow(list, "Reward", set.Title != null ? $"Title: {set.Title}" : "Paid once when the set is finished.",
-                $"{set.GoldReward:N0} gold", null, !sets.IsDone(set.Id));
-            foreach (var item in set.ItemIds.Select(id => database.FindItem(id)).Where(i => i != null)
-                         .OrderByDescending(i => sets.Has(i.Id)).ThenBy(i => i.DisplayName))
+            // What can be claimed comes first, then what is closest to done, and what is over goes to the end.
+            var ordered = sets.All.Where(s => setGroup == "" || s.Group == setGroup)
+                .Select(s => (set: s, found: sets.FoundIn(s)))
+                .OrderBy(e => sets.CanClaim(e.set.Id) ? 0 : sets.IsClaimed(e.set.Id) ? 3 : e.found > 0 ? 1 : 2)
+                .ThenBy(e => e.found > 0 ? e.set.Pieces.Count - e.found : 0).ThenBy(e => e.set.Level).ToList();
+            var chosen = ordered.Any(e => e.set.Id == setShown) ? ordered.First(e => e.set.Id == setShown) : ordered[0];
+            setShown = chosen.set.Id;
+
+            var row = Div("stories");
+            journalBody.Add(row);
+            var left = Div("sets__left");
+            row.Add(left);
+            left.Add(SetGroups());
+            if (sets.ReadyCount > 1)
             {
-                bool has = sets.Has(item.Id);
-                RecordRow(list, item.DisplayName, item.Rarity, has ? "Found" : "Not found", item.Icon, !has);
+                var all = new Button(ClaimAllSets) { name = "sets-claim-all", text = $"Claim all {sets.ReadyCount} rewards" };
+                all.AddToClassList("button");
+                all.AddToClassList("button--primary");
+                all.AddToClassList("sets__all");
+                left.Add(all);
             }
+            var list = new ScrollView(ScrollViewMode.Vertical) { name = "sets-list" };
+            list.AddToClassList("sets__list");
+            foreach (var (set, found) in ordered) list.Add(SetButton(set, found, set == chosen.set));
+            left.Add(list);
+            KeepScroll(list, setListScroll, at => setListScroll = at);
+            row.Add(SetSheet(chosen.set, chosen.found));
+        }
+
+        private VisualElement SetGroups()
+        {
+            var groups = Div("sets__groups");
+            foreach (string group in ItemSetCatalog.Groups.Prepend(""))
+            {
+                string name = group;
+                var button = SmallButton(name == "" ? "All" : name, () => { (setGroup, setListScroll) = (name, Vector2.zero); DrawJournal(); });
+                button.name = "sets-group-" + (name == "" ? "all" : name.ToLowerInvariant());
+                button.AddToClassList("sets__group");
+                button.EnableInClassList("records-selected", setGroup == name);
+                groups.Add(button);
+            }
+            return groups;
+        }
+
+        private Button SetButton(ItemSet set, int found, bool shown)
+        {
+            var sets = currentSession.ItemSets;
+            var button = new Button(() => { if (setShown != set.Id) { (setShown, setPiecesScroll) = (set.Id, Vector2.zero); DrawJournal(); } }) { name = "set-" + set.Id };
+            button.AddToClassList("records-row");
+            button.AddToClassList("stories__story");
+            button.AddToClassList("sets__set");
+            button.EnableInClassList("stories__story--shown", shown);
+            button.EnableInClassList("sets__set--claimed", sets.IsClaimed(set.Id));
+            button.Add(Words(set.Name, "stories__name"));
+            bool ready = sets.CanClaim(set.Id);
+            var state = Words(ready ? "Finished! Claim your reward" : sets.IsClaimed(set.Id) ? "Finished" : $"{found} of {set.Pieces.Count}", "stories__count");
+            state.EnableInClassList("stories__count--new", ready);
+            button.Add(state);
+            return button;
+        }
+
+        /// <summary>The chosen set: how far it is, its reward, and every piece.</summary>
+        private VisualElement SetSheet(ItemSet set, int found)
+        {
+            var sets = currentSession.ItemSets;
+            var sheet = Div("sets__sheet");
+            var head = Div("sets__head");
+            var words = Div("sets__words");
+            words.Add(Words(set.Name, "journal__title", "sets__title"));
+            words.Add(Words((found == set.Pieces.Count ? $"All {found} " : $"{found} of {set.Pieces.Count} ") + (set.Kind == SetKind.Monsters ? "beaten" : "found"), "sets__progress"));
+            words.Add(Words(RewardText(set), "sets__reward"));
+            head.Add(words);
+            if (sets.CanClaim(set.Id))
+            {
+                var claim = new Button(() => ClaimSet(set)) { name = "set-claim", text = "Claim reward" };
+                claim.AddToClassList("button");
+                claim.AddToClassList("button--primary");
+                claim.AddToClassList("sets__claim");
+                head.Add(claim);
+            }
+            else if (sets.IsClaimed(set.Id)) head.Add(Words("Claimed", "sets__claimed"));
+            sheet.Add(head);
+            var bar = Div("pet-growth__bar", "sets__bar");
+            var fill = Div("pet-growth__fill");
+            fill.style.width = Length.Percent(100f * found / set.Pieces.Count);
+            bar.Add(fill);
+            sheet.Add(bar);
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "set-pieces" };
+            scroll.AddToClassList("sets__pieces");
+            var grid = Div("sets__grid");
+            foreach (string piece in set.Pieces) grid.Add(PieceTile(set, piece));
+            scroll.Add(grid);
+            sheet.Add(scroll);
+            KeepScroll(scroll, setPiecesScroll, at => setPiecesScroll = at);
+            return sheet;
+        }
+
+        private static string RewardText(ItemSet set) =>
+            $"Reward: {set.GoldReward:N0} gold" + (set.Title != null ? $" and the title {set.Title}" : "");
+
+        /// <summary>One piece: its picture and name, or a dark shape while it is missing. A click says where it comes from.</summary>
+        private VisualElement PieceTile(ItemSet set, string piece)
+        {
+            bool has = currentSession.ItemSets.Has(set, piece);
+            var (picture, name, hint, open) = AboutPiece(set, piece, has);
+            var tile = new Button(() => open?.Invoke()) { name = "piece-" + piece, tooltip = hint };
+            tile.AddToClassList("records-row");
+            tile.AddToClassList("sets__piece");
+            tile.EnableInClassList("sets__piece--missing", !has);
+            var image = ContractImage(picture, "sets__picture");
+            if (!has) image.tintColor = CompanionArt.SilhouetteTint;
+            tile.Add(image);
+            tile.Add(Words(name, "sets__name"));
+            if (set.Kind == SetKind.Items && open != null) RegisterItemTooltip(tile, database.FindItem(piece));
+            return tile;
+        }
+
+        private (Texture2D picture, string name, string hint, Action open) AboutPiece(ItemSet set, string piece, bool has)
+        {
+            switch (set.Kind)
+            {
+                case SetKind.Companions:
+                    var pet = CompanionCatalog.Find(piece);
+                    var pets = currentSession.Companions;
+                    return (CompanionArt.Icon(pet, pets.StageOf(piece)), has ? $"{pet.Name} the {pets.KindOf(pet)}" : "???",
+                        has ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.", () => { CloseFightWindow(); OpenBoardTab(BoardTab.Companions); });
+                case SetKind.Pages:
+                    var page = Stories.FindPage(piece);
+                    string number = $"Page {page.Story.Pages.ToList().IndexOf(page) + 1}";
+                    return (JournalPicture("story_page"), number, has ? "Read it under Stories" : page.Hint, () => { (storyShown, storyScroll) = (page.Story.Id, Vector2.zero); ShowJournal(JournalTab.Stories); });
+                case SetKind.Recipes:
+                    var made = database.FindAction(piece).Item;
+                    return (made.Icon, has ? made.DisplayName : "???", has ? "See it under Secret recipes" : SecretRecipes.Find(piece)?.Hint, () => ShowJournal(JournalTab.Recipes));
+                case SetKind.Monsters:
+                    var enemy = RecordEnemies().First(e => e.Id == piece);
+                    return (enemy.Icon, enemy.DisplayName, has ? "Open it in your monster book" : "Not beaten yet. Click to see where it lives.", () => ShowRecords("monster", piece));
+                default:
+                    var item = database.FindItem(piece);
+                    bool secret = !has && currentSession.Secrets.IsHidden(item);
+                    return (item.Icon, secret ? "???" : item.DisplayName, secret ? "Made with a secret recipe" : null, secret ? null : () => ShowItemInfo(item));
+            }
+        }
+
+        private void ClaimSet(ItemSet set)
+        {
+            long gold = currentSession.ItemSets.Claim(set.Id);
+            if (gold > 0) TellAboutClaim($"Reward for {set.Name}: {gold:N0} gold" + (set.Title != null ? $" and the title {set.Title}" : "") + ".");
+        }
+
+        private void ClaimAllSets()
+        {
+            var ready = currentSession.ItemSets.All.Where(s => currentSession.ItemSets.CanClaim(s.Id)).ToList();
+            long gold = ready.Sum(s => currentSession.ItemSets.Claim(s.Id));
+            if (gold > 0) TellAboutClaim($"Rewards for {ready.Count} sets: {gold:N0} gold.");
+        }
+
+        private void TellAboutClaim(string text)
+        {
+            notifications.AddEvent(text, DateTime.Now);
+            ShowNotice(text, false);
+            SoundEffects.PlayCue(Cue.Claim);
+        }
+
+        /// <summary>A list that is drawn again stays where the player had it.</summary>
+        private static void KeepScroll(ScrollView scroll, Vector2 at, Action<Vector2> moved)
+        {
+            scroll.schedule.Execute(() =>
+            {
+                scroll.scrollOffset = at;
+                scroll.verticalScroller.valueChanged += _ => moved(scroll.scrollOffset);
+            });
         }
     }
 }

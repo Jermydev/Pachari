@@ -33,6 +33,7 @@ namespace Pachari.Game
             new Page("specials", "Special attacks", "Window, for fighting", "skills abilities specials powers slots charge heavy blow"),
             new Page("contracts", "Contracts", "Garrick Thorn, in the town", "slayer jobs monster hunter marks hunt shop"),
             new Page("journal.stories", "Stories", "In your journal", "story pages book lore keepers king star beasts road crowns journal"),
+            new Page("journal.sets", "Sets", "In your journal", "collection complete finish reward claim gold items missing journal"),
             new Page("journal.recipes", "Secret recipes", "In your journal", "hidden recipe craft find hint journal"),
             new Page("journal.map", "Treasure map", "In your journal", "dig riddle pieces chest treasure journal"),
             new Page("library", "Item library", "In the town", "items where from used for"),
