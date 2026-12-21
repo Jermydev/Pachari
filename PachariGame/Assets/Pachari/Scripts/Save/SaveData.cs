@@ -142,7 +142,7 @@ namespace Pachari.Save
         // (see RandomEvents). Missing in older saves: a new waiting time is picked.
         public float randomEventNextIn, randomEventSecondsLeft;
         public string randomEventLast, randomEventId, randomEventAction;
-        public int randomEventRoll;
+        public int randomEventRoll, randomEventKeepsake;
         // Skills at level 99: when, after how many hours, and if the party was held (see MaxedSkills). Missing in older saves: none.
         public System.Collections.Generic.List<Pachari.Game.MaxedSkill> maxedSkills = new();
         // The camp request board: what this player asks for, gifts on their way to a friend who has not answered, and the gifts

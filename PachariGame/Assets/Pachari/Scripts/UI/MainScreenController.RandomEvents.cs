@@ -13,7 +13,7 @@ namespace Pachari.UI
     public partial class MainScreenController
     {
         private const string EventPictures = "Pachari/Events/";
-        private const long EventResultMs = 9000;
+        private const long EventResultMs = 9000, KeepsakeMs = 20000;
 
         private VisualElement eventCard, eventCardBody, eventCardChoices, eventCardHead;
         private Image eventCardPicture;
@@ -99,10 +99,13 @@ namespace Pachari.UI
             }
             eventResultHide?.Pause();
             eventResultHide = null;
+            bool special = boundEvents.HasKeepsake;
             eventCardPicture.image = Resources.Load<Texture2D>(EventPictures + what.Id);
+            eventCardPicture.style.backgroundColor = StyleKeyword.Null;
             eventCardTitle.text = what.Title;
-            eventCardStory.text = what.Story;
-            eventCardClose.tooltip = "Leave it. You lose nothing.";
+            eventCardStory.text = special ? $"{what.Story}\nSomething to keep lies here too. You get it with any answer." : what.Story;
+            eventCardClose.tooltip = special ? "Leave it, with what lies here" : "Leave it. You lose nothing.";
+            eventCard.EnableInClassList("event-card--special", special);
             SetDisplay(eventCardChoices, true);
             eventCardChoices.Clear();
             for (int i = 0; i < what.Choices.Length; i++)
@@ -151,7 +154,7 @@ namespace Pachari.UI
             eventCardOpen = open;
             SetDisplay(eventCardBody, open);
             eventCard.EnableInClassList("event-card--wide", open);
-            eventCardHint.text = open ? "Click here to decide later" : "Click to see what it is";
+            eventCardHint.text = open ? "Click here to decide later" : boundEvents?.HasKeepsake == true ? "There is something special here" : "Click to see what it is";
         }
 
         private void AnswerEvent(int choice)
@@ -164,12 +167,27 @@ namespace Pachari.UI
             eventResultHide.ExecuteLater(EventResultMs);
             string result = events.Choose(choice);
             if (result == null) { eventResultHide.Pause(); eventResultHide = null; OnRandomEventChanged(); return; }
+            if (events.LastKeepsake is { } keepsake)
+            {
+                result = $"{result}\n{keepsake.Text}";
+                ShowKeepsake(keepsake);
+                eventResultHide.ExecuteLater(KeepsakeMs);
+            }
+            else WantCue(Cue.Claim);
             eventCardStory.text = result;
             eventCardHint.text = "";
             eventCardClose.tooltip = "Close";
             SetDisplay(eventCardChoices, false);
-            notifications.AddEvent($"{title}: {result}", DateTime.Now);
-            WantCue(Cue.Claim);
+            notifications.AddEvent($"{title}: {result.Replace('\n', ' ')}", DateTime.Now);
+        }
+
+        // The find itself takes the place of the event's picture.
+        private void ShowKeepsake(Keepsake keepsake)
+        {
+            eventCardTitle.text = keepsake.Kind switch { KeepsakeKind.StoryPage => "An old story page!", KeepsakeKind.Dye => $"A dye: {keepsake.Dye.Name}!", _ => "A piece of a map!" };
+            eventCardPicture.image = keepsake.Kind switch { KeepsakeKind.StoryPage => JournalPicture("story_page"), KeepsakeKind.Dye => null, _ => JournalPicture("map_piece") };
+            if (keepsake.Kind == KeepsakeKind.Dye) eventCardPicture.style.backgroundColor = LookArt.Tint(keepsake.Dye); // dyes are shown as their color, as in the Shop
+            WantCue(Cue.RareDrop);
         }
 
         private void CloseEventCard()

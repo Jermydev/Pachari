@@ -64,7 +64,7 @@ namespace Pachari.Game
                 new HelpCard("Contracts", "Garrick Thorn in the town gives one job at a time: beat this many of one monster. It counts while the game is closed too, and pays by itself.", "item:hunters_compass"),
                 new HelpCard("Contract marks", "Every contract also pays marks. They buy things gold can't: more golden enemies, a second pair of special attacks, charms and looks.", "item:trophy_necklace")),
             new HelpPage("journal", "Your journal",
-                new HelpCard("Treasure maps", "While you gather or fight, map pieces turn up now and then, also while the game is closed. Four pieces make a map.", "journal:map_piece"),
+                new HelpCard("Treasure maps", "While you gather or fight, map pieces turn up now and then, also while the game is closed. Four pieces make a map, and the Journal button at the top opens it.", "journal:map_piece"),
                 new HelpCard("Where to dig", "Look at the drawing and read the riddle, then pick the place. A wrong place costs nothing, so just try again.", "journal:treasure"),
                 new HelpCard("Stories", "Old pages turn up at work, in dungeons, in the town and with the great beasts. The book says where to look, and five pages of one story give you a title.", "journal:story_page"),
                 new HelpCard("Secret recipes", "Twelve recipes are hidden: on story pages, in treasure chests and behind levels. The journal has a hint for each, and a found one is in its skill, under Secret.", "journal:secret_recipe")),

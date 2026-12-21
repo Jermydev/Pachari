@@ -33,12 +33,13 @@ namespace Pachari.Game
     ///
     /// Every answer is worth one minute of the work being done (its plain XP, its materials or what they sell for); a
     /// risky one is worth more, but only comes off one time in four. Nothing the player owns is ever taken. One event
-    /// in 30 to 60 minutes makes that less than 3% on top of an hour's work.
+    /// in 30 to 60 minutes makes that less than 3% on top of an hour's work. One event in ten also has something to keep
+    /// (RandomEvents.Keepsakes).
     ///
     /// Time only counts while a skill is trained, so nothing happens and nothing is missed while away. The dice of an
     /// event are thrown when it appears and saved with it: loading the game again does not change how it ends.
     /// </summary>
-    public sealed class RandomEvents
+    public sealed partial class RandomEvents
     {
         public const float ShortestGap = 30 * 60f, LongestGap = 60 * 60f;
         public const float WaitSeconds = 10 * 60f;
@@ -88,6 +89,7 @@ namespace Pachari.Game
             if (held || deltaSeconds <= 0f) return;
             if (Waiting != null)
             {
+                if (HasKeepsake) return; // it does not go away unseen
                 SecondsLeft -= deltaSeconds;
                 if (SecondsLeft <= 0f) Leave();
                 return;
@@ -108,14 +110,14 @@ namespace Pachari.Game
             var choices = RandomEventCatalog.For(during.Skill.Id, last);
             if (id != null) choices.RemoveAll(e => e.Id != id);
             if (choices.Count == 0) { PlanNext(); return false; }
-            Begin(choices[Random.Next(choices.Count)], during, Random.Next(100), WaitSeconds);
+            Begin(choices[Random.Next(choices.Count)], during, Random.Next(100), WaitSeconds, DrawKeepsake());
             Changed?.Invoke();
             return true;
         }
 
-        private void Begin(RandomEvent what, SkillAction during, int dice, float seconds)
+        private void Begin(RandomEvent what, SkillAction during, int dice, float seconds, int keepsake)
         {
-            Waiting = what; action = during; roll = dice; SecondsLeft = seconds;
+            Waiting = what; action = during; roll = dice; SecondsLeft = seconds; keepsakeLot = keepsake;
             prizes = new EventPrize[what.Choices.Length];
             for (int i = 0; i < prizes.Length; i++)
                 prizes[i] = PrizeFor(during, what.Choices[i].Gift, what.Choices[i].IsRisky ? RiskySeconds : SafeSeconds);
@@ -131,6 +133,7 @@ namespace Pachari.Game
             var picked = Waiting.Choices[choice];
             var prize = prizes[choice];
             string text = picked.IsRisky && roll >= RiskyPercent ? picked.Failed : string.Format(picked.Done, Give(prize));
+            GiveKeepsake();
             End();
             return text;
         }
@@ -144,7 +147,7 @@ namespace Pachari.Game
         private void End()
         {
             last = Waiting.Id;
-            Waiting = null; action = null; prizes = null; SecondsLeft = 0f;
+            Waiting = null; action = null; prizes = null; SecondsLeft = 0f; keepsakeLot = 0;
             PlanNext();
             Changed?.Invoke();
         }
@@ -232,6 +235,7 @@ namespace Pachari.Game
             data.randomEventAction = action?.Id ?? "";
             data.randomEventRoll = roll;
             data.randomEventSecondsLeft = SecondsLeft;
+            data.randomEventKeepsake = keepsakeLot;
         }
 
         public void Restore(SaveData data)
@@ -241,7 +245,7 @@ namespace Pachari.Game
             var what = RandomEventCatalog.Find(data.randomEventId);
             var during = string.IsNullOrEmpty(data.randomEventAction) ? null : database?.FindAction(data.randomEventAction);
             if (what == null || !CanHappenIn(during) || data.randomEventSecondsLeft <= 0) return;
-            Begin(what, during, Math.Clamp(data.randomEventRoll, 0, 99), Math.Min(WaitSeconds, data.randomEventSecondsLeft));
+            Begin(what, during, Math.Clamp(data.randomEventRoll, 0, 99), Math.Min(WaitSeconds, data.randomEventSecondsLeft), Math.Clamp(data.randomEventKeepsake, 0, Lots));
         }
     }
 }
