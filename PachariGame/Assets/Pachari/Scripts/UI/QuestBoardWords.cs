@@ -7,7 +7,7 @@ namespace Pachari.UI
     /// <summary>What the Quest Board says beside the story's own texts. Each thing once: the numbers of goods stand in their own lines.</summary>
     internal static class QuestBoardWords
     {
-        private const string NextOpens = "What comes next opens when all of these are done.";
+        private const string NextOpens = "What comes next opens when all of these are done.", LastOne = "This is the last quest of the story.";
 
         /// <summary>The line above the cards: what just happened, or else what the tab shows. Never both.</summary>
         public static string Status(QuestJournal journal, QuestJournalView view)
@@ -18,7 +18,15 @@ namespace Pachari.UI
             if (journal.IsAllDone) return "";
             // The opening is told where the act begins; after that the cards need the room (the journal keeps it).
             var first = journal.Definitions.First(q => q.ActNumber == journal.CurrentActNumber);
-            return first.Stop == journal.CurrentStop ? $"{first.ActOpening} {NextOpens}" : NextOpens;
+            string next = NextLine(journal);
+            return first.Stop == journal.CurrentStop ? $"{first.ActOpening} {next}" : next;
+        }
+
+        // Nothing opens after the last quest, nor while only quests left behind wait.
+        private static string NextLine(QuestJournal journal)
+        {
+            int last = journal.Definitions[^1].Stop;
+            return journal.CurrentStop < last ? NextOpens : journal.CurrentStop == last ? LastOne : "";
         }
 
         // How an act ends fills a window of its own, so the line only says that it did.

@@ -156,10 +156,25 @@ namespace Pachari.Tests
             {
                 var quest = Quest(id);
                 ReloadFromTheFirstTwelveActs(new[] { new QuestProgressEntry { id = id, accepted = true, parts = Given(id, .5) } });
-                foreach (var part in quest.Parts) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                foreach (var part in quest.Parts.Where(p => p.Kind != QuestPartKind.Level)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
                 ReloadFromTheFirstTwelveActs(new[] { new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = Given(id, 1) } });
                 Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
             }
+        }
+
+        [Test]
+        public void ALevelInAnOldSaveIsShownAsItIs()
+        {
+            // The quest once wanted Defence 75 and wants 90 now. A fighter with 60 stood at 72 of 90.
+            const string id = "quest.act4.every-weapon";
+            var quest = Quest(id);
+            var defence = quest.Parts.Single(p => p.Kind == QuestPartKind.Level);
+            QuestProgressEntry With(int level) => new() { id = id, accepted = true, parts = new List<QuestPartEntry> { new() { key = defence.Key, count = level }, new() { key = "defeat::melee", count = 50 } } };
+            ReloadFromTheFirstTwelveActs(new[] { With(60) });
+            Assert.AreEqual(60, Quests.DoneOf(quest, defence));
+            Assert.AreEqual(50, Quests.DoneOf(quest, quest.Parts.Single(p => p.Key == "defeat::melee")), "wins are kept as they were");
+            ReloadFromTheFirstTwelveActs(new[] { With(75) });
+            Assert.AreEqual(0, Quests.LeftOf(quest, defence), "who had done it has done it");
         }
 
         [Test]

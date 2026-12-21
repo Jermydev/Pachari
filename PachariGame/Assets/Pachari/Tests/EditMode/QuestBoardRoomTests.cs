@@ -59,6 +59,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheLastQuestDoesNotPromiseANextOne()
+        {
+            int last = Quests.Definitions[^1].Stop;
+            ComeTo(last - 1);
+            StringAssert.Contains("What comes next", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+            ComeTo(last);
+            Assert.AreEqual("This is the last quest of the story.", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+            // The story is over, and a quest from an old save is still open.
+            Quests.Restore(Quests.Definitions.Skip(1).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), last);
+            Assert.IsFalse(Quests.IsAllDone);
+            Assert.AreEqual("", QuestBoardWords.Status(Quests, QuestJournalView.Active));
+        }
+
+        [Test]
         public void TheLineSaysThatAnActEndedAndNotItsWholeEnding()
         {
             foreach (var last in Quests.Definitions.Where(q => q.IsActFinal))
