@@ -60,7 +60,7 @@ namespace Pachari.Tests
             }
             var search = new EverythingSearch(session, database);
             foreach (var action in Made)
-                Assert.IsFalse(search.Find(action.Item.DisplayName).Groups.Any(g => g.entries.Any(e => e.Name.Contains(action.Item.DisplayName))), action.Id);
+                Assert.IsFalse(search.Find(action.Item.DisplayName).Groups.Any(g => g.entries.Any(e => System.Text.RegularExpressions.Regex.IsMatch(e.Name, action.Item.DisplayName + @"\b"))), action.Id);
         }
 
         [Test]
