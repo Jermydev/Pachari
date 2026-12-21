@@ -497,8 +497,56 @@ namespace Pachari.Tests
         public void AQuestThatWasDoneInAnOldSaveIsStillDone([NUnit.Framework.Range(0, 25)] int index)
         {
             OldSaveAt(index, OldGoal(OldStory[index]), true);
-            Assert.AreEqual(OldStory[index], Quests.GetReadyToClaim().Single().Id);
-            Assert.IsTrue(Quests.TryClaim(OldStory[index]), Quests.LastMessage);
+            var quest = Quest(OldStory[index]);
+            if (Quests.IsAhead(quest)) WaitsForItsTurn(quest);
+            Assert.AreEqual(quest.Id, Quests.GetReadyToClaim().Single().Id);
+            Assert.IsTrue(Quests.TryClaim(quest.Id), Quests.LastMessage);
+        }
+
+        // A quest that is done but lies ahead ends no act before its turn; when the story gets there, its reward is ready.
+        private void WaitsForItsTurn(QuestDefinition quest)
+        {
+            long gold = session.Gold;
+            Assert.IsEmpty(Quests.GetReadyToClaim());
+            Assert.IsFalse(Quests.TryClaim(quest.Id));
+            Assert.AreEqual((gold, false), (session.Gold, Quests.IsActFinished(quest.ActNumber)));
+            var kept = Quests.GetProgress(quest.Id);
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < quest.Stop).Select(Claimed).Append(kept).ToList(), 0);
+            Assert.AreEqual(quest.Stop, Quests.CurrentStop);
+        }
+
+        [Test]
+        public void ABossOfALaterActBeatenEarlyWaitsForItsAct()
+        {
+            // The four acts: the Hollow Hart is beaten and Veyra's quest runs. In the twelve acts she stands one act further on.
+            const string veyra = "quest.act3.eclipse_queen";
+            foreach (var skill in database.Skills) Level(skill.Id, 95);
+            int hart = Enumerable.Range(0, FourActs.Length).Single(i => FourActs[i].Contains("quest.act3.antler_saint"));
+            Reload(data =>
+            {
+                (data.version, data.storyFrom, data.storyPlan) = (16, 0, 0);
+                data.quests = FourActs.Take(hart + 1).SelectMany(s => s).Select(id => new QuestProgressEntry { id = id, accepted = true, claimed = true, progress = 1 })
+                    .Append(new QuestProgressEntry { id = veyra, accepted = true }).ToList();
+            });
+            Assert.IsTrue(Quests.IsAhead(Quest(veyra)));
+            Quests.Restore(Quests.AllProgress.Select(p => p.id == veyra ? Finished(veyra) : p).ToList(), Quests.StoryFrom);
+            WaitsForItsTurn(Quest(veyra));
+            Assert.IsTrue(Quests.TryClaim(veyra), Quests.LastMessage);
+            Assert.IsTrue(Quests.IsActFinished(8));
+        }
+
+        private QuestProgressEntry Finished(string id) => new() { id = id, accepted = true, progress = Quest(id).Goal };
+
+        [Test]
+        public void NoCardTellsItsStoryBeforeItsTurn()
+        {
+            for (int stop = 1; stop <= Quests.Definitions[^1].Stop; stop++)
+            {
+                Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(Claimed).ToList(), 0);
+                foreach (var quest in Quests.Definitions)
+                    if (quest.Stop > stop) Assert.AreNotEqual(quest.Description, Quests.StoryOf(quest), $"{quest.Id} at stop {stop}");
+                    else Assert.AreEqual(quest.Description, Quests.StoryOf(quest));
+            }
         }
 
         [Test]

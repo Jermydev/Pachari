@@ -9,7 +9,8 @@ namespace Pachari.UI
     /// <summary>
     /// The window for the end of an act: the boss that fell, and how the story goes on. After the last act it is the end of the whole
     /// story, with the Lantern. By the rules of the companion's window: never over another window, a raid or the tower, and it
-    /// waits, also until the next start (see QuestJournal.ActNews). Act 1 has the companion's window for it.
+    /// waits, also until the next start (see QuestJournal.ActNews).
+    /// After act 1 the companion's window comes too, one after the other.
     /// </summary>
     public partial class MainScreenController
     {

@@ -63,7 +63,16 @@ namespace Pachari.Game
         public IEnumerable<QuestDefinition> GetCompleted() => QuestDefinitions.Where(q =>
             progress.TryGetValue(q.Id, out var state) && state.accepted && state.claimed);
 
-        public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q =>
+        /// <summary>
+        /// The story has not come to this quest yet. In a save from before the twelve acts such a quest can already run or be done: it keeps
+        /// what it has and waits, so that no act ends before its turn.
+        /// </summary>
+        public bool IsAhead(QuestDefinition quest) => quest != null && quest.Stop > CurrentStop;
+
+        /// <summary>What the board tells about a quest. Not before the story gets there: later quests would give its turns away.</summary>
+        public string StoryOf(QuestDefinition quest) => IsAhead(quest) && !IsClaimed(quest.Id) ? "Its story is told when the quest opens." : quest.Description;
+
+        public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q => !IsAhead(q) &&
             progress.TryGetValue(q.Id, out var state) && state.accepted && !state.claimed && state.progress >= q.Goal);
 
         private int RequirementLevel(string id) =>
@@ -227,6 +236,7 @@ namespace Pachari.Game
 
         private void Complete(QuestDefinition quest)
         {
+            if (IsAhead(quest)) return;
             LastMessage = $"Quest complete: {quest.Title}. Claim its reward.";
             QuestCompleted?.Invoke();
         }
@@ -234,7 +244,7 @@ namespace Pachari.Game
         public bool TryClaim(string questId)
         {
             var quest = Find(questId);
-            if (quest == null || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
+            if (quest == null || IsAhead(quest) || !progress.TryGetValue(questId, out var entry) || !entry.accepted || entry.claimed || entry.progress < quest.Goal)
                 return false;
 
             var rewards = ResolveItems(quest.ItemRewards.Concat(quest.IsActFinal ? quest.ActItemRewards : Array.Empty<QuestItemReward>()));

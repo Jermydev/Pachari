@@ -142,7 +142,7 @@ namespace Pachari.Game
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("phoenix_supper", 40),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("starsilk_cloth", 45)),
-            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where Veyra's darkness fell, and there the morning comes late.", 99, 102000, 64, 14, 14, 4.5f,
+            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. It sleeps where the dark is deepest, and there the morning comes late.", 99, 102000, 64, 14, 14, 4.5f,
                 new[] { Melee, Ranged, Magic, Melee }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("thunderbird_supper", 45),

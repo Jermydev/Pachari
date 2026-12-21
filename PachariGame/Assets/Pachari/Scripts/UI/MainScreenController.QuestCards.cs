@@ -34,7 +34,7 @@ namespace Pachari.UI
         {
             var journal = currentSession.Quests;
             var state = journal.GetProgress(quest.Id);
-            string shape = string.Join(" ", state?.accepted == true, state?.claimed == true, state?.progress >= quest.Goal, journal.IsUnlocked(quest),
+            string shape = string.Join(" ", state?.accepted == true, state?.claimed == true, state?.progress >= quest.Goal, journal.IsUnlocked(quest), journal.IsAhead(quest),
                 journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0));
             return new KeptRows.Row(quest.Id, shape, () => QuestCard(quest));
         }
@@ -47,6 +47,7 @@ namespace Pachari.UI
             bool objectiveComplete = accepted && state.progress >= definition.Goal;
             bool questComplete = objectiveComplete || claimed;
             bool running = accepted && !questComplete;
+            bool ahead = !claimed && journal.IsAhead(definition);
             var card = Div("quest-card");
             if (definition.IsActFinal) card.AddToClassList("quest-card--finale");
             if (!journal.IsUnlocked(definition) && !questComplete && !accepted) card.AddToClassList("quest-card--locked");
@@ -54,7 +55,7 @@ namespace Pachari.UI
             var body = Div("quest-card__body");
             body.Add(Words($"ACT {definition.ActNumber}  ·  QUEST {definition.Step}" + (!journal.IsLeftBehind(definition) ? "" : definition.ActNumber < journal.CurrentActNumber ? "  ·  FROM AN EARLIER ACT" : "  ·  FROM EARLIER"), "quest-card__eyebrow")); // the act's name stands above the list
             body.Add(Words(definition.Title, "quest-card__title"));
-            body.Add(Words(definition.Description, "quest-card__description"));
+            body.Add(Words(journal.StoryOf(definition), "quest-card__description"));
             var progressLabel = Words("", "quest-card__progress");
             if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
             body.Add(progressLabel);
@@ -98,14 +99,14 @@ namespace Pachari.UI
                 var where = running && definition.Parts.Count < 2 ? NextSteps.Goal(currentSession, database, definition) : null;
                 int progress = journal.GetProgress(definition.Id)?.progress ?? 0;
                 progressLabel.text = claimed ? "Done. You have the reward."
-                    : objectiveComplete ? "Done! Claim your reward."
+                    : objectiveComplete ? ahead ? "Done. The reward waits until the story gets here." : "Done! Claim your reward."
                     : accepted ? NextSteps.ProgressText(definition, progress) + (where != null ? $"  ·  {where.Value.text}" : "")
                     : QuestLockText(definition);
                 fillParts?.Invoke();
                 way.text = QuestWayLine(definition) ?? "";
                 SetDisplay(way, way.text.Length > 0);
                 if (barFill != null) barFill.style.width = Length.Percent(questComplete ? 100f : Mathf.Clamp(100f * progress / definition.Goal, 0f, 100f));
-                var step = QuestSide(definition, running, objectiveComplete && !claimed, where);
+                var step = QuestSide(definition, running, objectiveComplete && !claimed && !ahead, where);
                 // A locked card says why in its own line, and with a claimed one there is nothing left to do. Where goods are brought the
                 // place of the button stays free, so the lines do not move when it comes and goes.
                 SetDisplay(side, step != null || running && definition.Parts.Count > 0);
