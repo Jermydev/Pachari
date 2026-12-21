@@ -177,7 +177,7 @@ namespace Pachari.Tests
             }
             foreach (var (name, _, text) in MainStory().Where(t => t.place < 80)) StringAssert.DoesNotContain("commanded", text, name);
             StringAssert.Contains("I opened a gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
-            StringAssert.Contains("Only now does Ashe recognise his lamp.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("Only now does Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
         }
 

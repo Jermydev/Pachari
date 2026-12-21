@@ -178,7 +178,7 @@ namespace Pachari.Editor
                 ShallowRares = new[] { ("barnacled_chest", 3f), ("pearl", 4f), ("message_in_a_bottle", 3f) },
                 DeepRares = new[] { ("barnacled_chest", 4f), ("black_pearl", 3f), ("uncut_ruby", 2f), ("kraken_tentacle", 2f), ("abyssal_coffer", 1f) } },
             new() { Id = "reef", Name = "Coral Reef", Scene = "water_reef",
-                Description = "A bright reef in clear warm water, crowded with colourful fish and the things that hunt them.",
+                Description = "A bright reef in clear warm water, crowded with colorful fish and the things that hunt them.",
                 Shallows = new[] { "raw_parrotfish", "raw_angelfish", "raw_triggerfish" }, Deep = new[] { "raw_barracuda", "raw_moray_eel", "raw_reef_shark" },
                 Junk = new[] { "seaweed", "rusty_tin", "old_boot" },
                 ShallowRares = new[] { ("pearl", 4f), ("black_pearl", 2f), ("uncut_ruby", 2f) },
