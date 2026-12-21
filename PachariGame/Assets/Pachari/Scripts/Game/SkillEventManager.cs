@@ -44,15 +44,17 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// Rolls one world event about once a minute. A surge lasts 10–25 minutes and boosts one
-    /// randomly chosen skill, so it changes the active skill without interrupting other systems.
+    /// Rolls one world event about once a minute. A surge comes about every three hours of training, lasts 3 to 8 minutes
+    /// and boosts the skill that is trained. It was once every nine hours for 10 to 25 minutes: three times as many, each a
+    /// third as long and as strong as ever. So the same share of all training lies in a surge, and XP, speed, damage and
+    /// growing crops bring what they brought before (see SurgeRateTests).
     /// </summary>
     public sealed class SkillEventManager
     {
         public const float RollIntervalSeconds = 60f;
-        public const float ChancePerRoll = 1f / 540f;
-        public const float MinimumDurationSeconds = 10f * 60f;
-        public const float MaximumDurationSeconds = 25f * 60f;
+        public const float ChancePerRoll = 1f / 180f;
+        public const float MinimumDurationSeconds = 200f;
+        public const float MaximumDurationSeconds = 500f;
         /// <summary>Extra length in percent for surges that start by themselves (the Tavern), set by the session.</summary>
         public System.Func<int> DurationBonusPercent;
         public const int MinimumSurgeXpBonusPercent = 10;
@@ -110,7 +112,7 @@ namespace Pachari.Game
             Start(activeSkillId, 0f);
         }
 
-        /// <summary>Starts a surge for a validated skill. A zero duration rolls a 10–25 minute length.</summary>
+        /// <summary>Starts a surge for a validated skill. A zero duration rolls the length.</summary>
         public bool Start(string skillId, float durationSeconds = 0f)
         {
             if (database?.Get(skillId) == null) return false;
