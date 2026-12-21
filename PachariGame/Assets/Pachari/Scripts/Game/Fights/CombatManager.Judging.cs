@@ -42,6 +42,23 @@ namespace Pachari.Game
             }
         }
 
+        /// <summary><see cref="IsLastFightLostByOldArmour"/> is known.</summary>
+        public bool KnowsLastFightsArmour
+        {
+            get
+            {
+                var (style, _, dungeon) = LastFight;
+                if (dungeon == null || !IsArmourTooOld(dungeon, style) || NextPotion is not { } next) return true;
+                foreach (var potion in PotionKinds)
+                {
+                    if (potion != next && inventory.Count(potion.Id) <= 0) continue;
+                    var strong = IsStrongEnoughSoon(potion, dungeon, style);
+                    if (strong != false) return strong == true;
+                }
+                return true;
+            }
+        }
+
         /// <summary>Whether another run of this dungeon can start, and why not, is known, also which kind of the bank would do better.</summary>
         public bool KnowsRun(DungeonDefinition dungeon)
         {

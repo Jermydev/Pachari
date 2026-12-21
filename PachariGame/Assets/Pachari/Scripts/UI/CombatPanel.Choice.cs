@@ -14,7 +14,7 @@ namespace Pachari.UI
         private static readonly Color ProblemColor = new(1f, 0.53f, 0.47f);
 
         private VisualElement choice, choiceTop, choiceSpecials;
-        private Label choiceNote;
+        private Label choiceNote, choiceNoArmour;
         private bool choosingDungeons;   // which of the two lists was open last
         private bool areaPicked;         // the player chose an area; until then the page opens on the one that fits
         private bool startProblem;
@@ -38,6 +38,9 @@ namespace Pachari.UI
             top.Add(choiceNote);
             top.Add(choiceSpecials);
             choice.Add(top);
+            choiceNoArmour = new Label { name = "combat-no-armour" };
+            choiceNoArmour.AddToClassList("combat-choice__no-armour");
+            choice.Add(choiceNoArmour);
             var scene = playerPortrait.parent;
             scene.parent.Insert(scene.parent.IndexOf(scene), choice);
         }
@@ -71,6 +74,8 @@ namespace Pachari.UI
                 }
             }
             if (!onStage) return;
+            choiceNoArmour.text = combat.NoArmourNote(selectedCombatSkill);
+            choiceNoArmour.style.display = choiceNoArmour.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (!areaPicked)
             {
                 int fits = AreaThatFits();

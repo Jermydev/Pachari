@@ -458,6 +458,19 @@ namespace Pachari.UI
                 top.Add(title);
                 top.Add(level);
                 card.Add(top);
+                var start = new Button(() =>
+                {
+                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
+                }) { text = "Enter Dungeon" };
+                start.AddToClassList("button");
+                start.AddToClassList("button--primary");
+                start.AddToClassList("dungeon-start");
+                card.Add(start);
+                // Before everything that has to be scrolled to: how safe it is belongs to the click.
+                var bring = new Label { name = "dungeon-bring" };
+                bring.AddToClassList("dungeon-bring");
+                dungeonBrings.Add(bring);
+                card.Add(bring);
                 var description = new Label(dungeon.Description);
                 description.AddToClassList("combat-region__description");
                 card.Add(description);
@@ -498,20 +511,8 @@ namespace Pachari.UI
                 foreach (var drop in dungeon.ChestDrops)
                     if (drop?.Item != null) chestPreview.Add(CreateDropChip(drop));
                 card.Add(chestPreview);
-                var bring = new Label { name = "dungeon-bring" };
-                bring.AddToClassList("dungeon-bring");
-                dungeonBrings.Add(bring);
-                card.Add(bring);
-                var start = new Button(() =>
-                {
-                    if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
-                }) { text = "Enter Dungeon" };
-                start.AddToClassList("button");
-                start.AddToClassList("button--primary");
-                start.AddToClassList("dungeon-start");
                 dungeonChoices.Add(dungeon);
                 dungeonStartButtons.Add(start);
-                card.Add(start);
                 int index = dungeonTabs.Count;
                 var tab = new Button(() => SelectDungeon(index));
                 tab.AddToClassList("combat-area-choice");
@@ -611,7 +612,12 @@ namespace Pachari.UI
 
         private string AttackText(CombatEnemyDefinition enemy, string style) =>
             combat == null ? $"ATTACK {DamageLabel(enemy.AttackType)}" : $"ATTACK {DamageLabel(enemy.AttackType)}  ·  Hits you for {combat.IncomingDamageFrom(enemy, style)}" +
-                (combat.CanBeCrushed(enemy, style) ? "\n<color=#ff9186>One blow can take all your health: your armor is far too weak</color>" : "");
+                (combat.CanBeCrushed(enemy, style) ? "\n<color=#ff9186>One blow can take all your health: your armor is far too weak</color>"
+                : combat.IsLostByOldArmour(enemy, style) ? $"\n<color=#ff9186>{CombatManager.OldArmourText}{BeforeFall(combat.WinsBeforeFall(enemy, style))}</color>" : "");
+
+        // " About 2 wins before you fall."; nothing when that is an hour away or more.
+        private static string BeforeFall(double? wins) => wins is not { } count ? "" : count < 1 ? " Less than 1 win before you fall." : $" About {Wins(count)} before you fall.";
+        private string BeforeFallNow => BeforeFall(combat.EstimatedSecondsToFall < 3600 ? combat.EstimatedKillsPerHour : null);
 
         // The style being fought with when a fight is on, otherwise the one chosen on the encounter screen.
         private string ActiveStyleFor(CombatEnemyDefinition enemy) => combat != null && combat.CurrentEnemy == enemy ? combat.ActiveSkillId : selectedCombatSkill;
@@ -665,6 +671,8 @@ namespace Pachari.UI
             stageMessage.text = combat.LastMessage;
             stagePace.text = hasEnemy && combat.IsActive ? PaceText(style)
                 : hasEnemy && !combat.IsDead && combat.CanBeCrushedHere ? CombatManager.CrushingText : string.Empty; // also before "Resume Fight" is pressed
+            if (hasEnemy && !combat.IsDead && !combat.CanBeCrushedHere && combat.NoArmourNote(style) is { Length: > 0 } bare)
+                stagePace.text += (stagePace.text.Length > 0 ? "\n" : "") + bare;
             stagePace.style.display = string.IsNullOrEmpty(stagePace.text) ? DisplayStyle.None : DisplayStyle.Flex;
             stageBlock.text = $"Defence {combat.EquippedGuardFor(style)} · " + (style == "ranged" ? $"Evasion {combat.EvasionFor(style)}%"
                 : style == "magic" ? $"Barrier {combat.MaximumBarrierFor(style)} HP" : $"Block {combat.BlockChanceFor(style)}%");
@@ -1115,7 +1123,7 @@ namespace Pachari.UI
             }
         }
 
-        /// <summary>Above "Enter the dungeon": how many potions to bring, and whether the player can fall.</summary>
+        /// <summary>Under "Enter the dungeon": how many potions to bring, and whether the player can fall.</summary>
         private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
         {
             line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1150,9 +1158,9 @@ namespace Pachari.UI
         {
             string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
             // Two lines of about the same length: one long one would run into the special attacks.
-            if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + (combat.EstimatedSecondsToFall < 3600 ? $" About {kills} before you fall." : "");
+            if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + BeforeFallNow;
             if (combat.PotionTooWeak)
-                return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + (combat.EstimatedSecondsToFall < 3600 ? $" About {kills} before you fall." : "");
+                return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
                 ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
                 : $"{combat.SurvivalText} That is about {kills} and {xp}.";

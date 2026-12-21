@@ -61,6 +61,19 @@ namespace Pachari.Game
             return others.Count == 0 ? CrushingText : $"{CrushingText} The same in {string.Join(" and ", others)}.";
         }
 
+        /// <summary>From this level of a style on a fighter without armour is told what waits for them: their own enemies are strong enough for it soon.</summary>
+        public const int NoArmourFromLevel = 8;
+
+        /// <summary>For somebody who wears no armour at all for this style: from which enemies on that is deadly. Empty for beginners and with a piece on.</summary>
+        public string NoArmourNote(string styleId)
+        {
+            string style = ValidStyle(styleId);
+            if (StyleLevel(style) < NoArmourFromLevel || Worn(style, WornSum.Pieces, _ => 1 - EmptyPlaceLevel) > 0) return "";
+            int first = CrushingFromLevel;
+            while (first < XpTable.MaxLevel && CrushingChance(first, style) == 0) first++;
+            return $"You wear no armor. From enemies of level {first} on, one blow can take all your health.";
+        }
+
         /// <summary>The first floor of the Endless Tower with crushing blows for this style; 0 when there is none.</summary>
         public int FirstCrushingFloor(string style)
         {

@@ -130,8 +130,43 @@ namespace Pachari.Game
         private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour)
         {
             var better = PotionKinds.FirstOrDefault(p => p != potion && inventory.Count(p.Id) > 0 && isStrong(p));
-            return better == null ? oldArmour ? $"{potion.DisplayName}s are too weak here: you can fall at any time. Your armor is too old for this fight. A set for your own level helps most." : TooWeakText(potion)
+            return better == null ? oldArmour ? $"{potion.DisplayName}s are too weak here: you can fall at any time. {OldArmourText} {NewSetText}" : TooWeakText(potion)
                 : $"{potion.DisplayName}s are too weak here: you can fall at any time. Put your {better.DisplayName}s in the potion slot.";
+        }
+
+        public const string OldArmourText = "Your armor is too old for this fight.", NewSetText = "A set for your own level helps most.";
+
+        /// <summary>
+        /// The one judgement whether old armour is why this fight is lost: the enemy cuts through it, and neither the potion that is next
+        /// nor one that lies in the bank makes up for that. The cards ask it before the fight, the fight page during it and the window after a fall.
+        /// </summary>
+        public bool IsLostByOldArmour(CombatEnemyDefinition enemy, string styleId)
+        {
+            string style = ValidStyle(styleId);
+            if (enemy == null || !IsArmourTooOld(enemy, style) || CanBeCrushed(enemy, style)) return false;
+            return InArea(enemy, style, () => NextPotion is { } next
+                ? !IsStrongEnough(next, enemy, style) && !PotionKinds.Any(p => p != next && inventory.Count(p.Id) > 0 && IsStrongEnough(p, enemy, style))
+                : SecondsByPotions(PlayerMaximumHealth) < HeldSeconds);
+        }
+
+        private bool IsLostByOldArmour(DungeonDefinition dungeon, string style) => IsArmourTooOld(dungeon, style) && !CanBeCrushed(dungeon, style)
+            && (NextPotion is not { } next || !IsStrongEnough(next, dungeon, style) && !PotionKinds.Any(p => p != next && inventory.Count(p.Id) > 0 && IsStrongEnough(p, dungeon, style)));
+
+        /// <summary>The same for the last fight that was begun.</summary>
+        public bool IsLastFightLostByOldArmour =>
+            LastFight.dungeon != null ? IsLostByOldArmour(LastFight.dungeon, LastFight.style) : IsLostByOldArmour(LastFight.enemy, LastFight.style);
+
+        /// <summary>How many of this enemy the player beats before the fall, from full health; null when that takes an hour or longer.</summary>
+        public double? WinsBeforeFall(CombatEnemyDefinition enemy, string styleId) => InArea(enemy, ValidStyle(styleId), () =>
+            SecondsByPotions(PlayerMaximumHealth) is var seconds && seconds < SoonSeconds ? seconds / (EstimatedFightSeconds + RespawnDelaySeconds) : (double?)null);
+
+        // Reads a number of a fight in an area, whatever goes on now.
+        private T InArea<T>(CombatEnemyDefinition enemy, string style, Func<T> read)
+        {
+            var dungeon = activeDungeon;
+            activeDungeon = null;
+            try { return As(enemy, style, read); }
+            finally { activeDungeon = dungeon; }
         }
 
         private bool IsArmourTooOld(CombatEnemyDefinition enemy, string style) => OldArmourOf(enemy, style) > 1;

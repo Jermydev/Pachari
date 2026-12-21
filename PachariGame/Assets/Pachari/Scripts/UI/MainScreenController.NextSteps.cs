@@ -145,12 +145,13 @@ namespace Pachari.UI
             if (deathAdvice == null || currentSession == null) return;
             // After a dungeon the potions may have to be tried out first: that line comes a moment later.
             var fallen = currentSession.Combat;
-            bool judged = IsKnownOr("fall", () => !fallen.IsDead || fallen.KnowsOnlyWeakPotion, () => { if (currentSession?.Combat == fallen && fallen.IsDead) ShowFallAdvice(lost, style); });
+            bool judged = IsKnownOr("fall", () => !fallen.IsDead || fallen.KnowsOnlyWeakPotion && fallen.KnowsLastFightsArmour, () => { if (currentSession?.Combat == fallen && fallen.IsDead) ShowFallAdvice(lost, style); });
             var lines = FallAdvice.For(currentSession, database, style, fallen.CurrentEnemy, judged);
             deathAdvice.text = string.Join("\n", lines);
             SetDisplay(deathAdvice, lines.Count > 0);
-            fallGear = NextGearFor(style, out fallGearCount);
-            if (lines.Count == 0) fallGear = null;
+            var path = GearPath.For(currentSession, database, style);
+            fallGearCount = path.Count(p => p.Step == GearStep.Wear);
+            fallGear = lines.Count == 0 ? null : FallAdvice.Gear(path, currentSession, judged);
             bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession, judged);
             SetDisplay(deathShow, fallGear != null || potions);
             deathShow.text = fallGear != null ? ButtonFor(fallGear, fallGearCount) : "Buy potions";

@@ -346,28 +346,29 @@ namespace Pachari.Game
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId, activeDungeon);
-                return crushes > 0 ? System.Math.Min(SecondsByPotions, 3600 / crushes) : SecondsByPotions;
+                double byPotions = SecondsByPotions(playerHealth);
+                return crushes > 0 ? System.Math.Min(byPotions, 3600 / crushes) : byPotions;
             }
         }
 
         // The same without crushing blows.
-        private double SecondsByPotions
+        private double SecondsByPotions(int health)
         {
-            get
+            double fightSeconds = EstimatedFightSeconds;
+            double damagePerFight = EstimatedDamagePerFight;
+            double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
+            if (lossPerSecond <= 0.0001)
             {
-                double fightSeconds = EstimatedFightSeconds;
-                double damagePerFight = EstimatedDamagePerFight;
-                double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
-                if (lossPerSecond <= 0.0001)
-                {
-                    // It holds on average. Without a potion, or with a weak one, a row of blows that get through can still be the end.
-                    double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
-                    return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
-                }
-
-                return SecondsWithPotions(System.Math.Max(1, playerHealth), lossPerSecond);
+                // It holds on average. Without a potion, or with a weak one, a row of blows that get through can still be the end.
+                double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
+                return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
             }
+
+            return SecondsWithPotions(System.Math.Max(1, health), lossPerSecond);
         }
+
+        /// <summary>A fight that lasts this long is called held.</summary>
+        private const double HeldSeconds = 24 * 3600;
 
         /// <summary>The health one fight gives back: the rest after a win and what special attacks heal.</summary>
         private double EstimatedRecoveryPerFight =>
@@ -381,12 +382,13 @@ namespace Pachari.Game
                 if (CanBeCrushedHere) return CrushingText;
                 if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
-                if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
+                if (double.IsInfinity(seconds) || seconds >= HeldSeconds) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
+                bool old = !withPotions && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 string span = seconds < 90 ? $"{System.Math.Max(1, (int)seconds)} s"
                     : seconds < 5400 ? $"{(int)System.Math.Round(seconds / 60)} min"
                     : $"{seconds / 3600:0.#} h";
-                return $"You'd last about {span}{(withPotions ? " with your potions" : "")}.";
+                return $"{(old ? OldArmourText + " " : "")}You'd last about {span}{(withPotions ? " with your potions" : "")}.";
             }
         }
 

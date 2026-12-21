@@ -125,6 +125,7 @@
 .combat-stage--choosing .combat-health-card { width: 100%; }
 .combat-choice__top { flex-direction: row; align-items: center; min-height: 60px; margin: 0 0 8px 0; padding: 0 0 0 10px; background-color: rgba(24, 13, 9, 0.9); border-width: 1px; border-color: rgb(123, 94, 71); }
 .combat-choice__note { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; padding: 0; font-size: 16px; color: rgb(240, 226, 196); white-space: normal; }
+.combat-choice__no-armour { flex-shrink: 0; margin: 0 0 8px 0; padding: 6px 10px; font-size: 16px; white-space: normal; color: rgb(240, 226, 196); background-color: rgba(24, 13, 9, 0.9); border-width: 1px; border-color: rgb(123, 94, 71); }
 .combat-choice__specials { flex-shrink: 0; padding: 3px 0; }
 .combat-choice__specials .special-bar { position: relative; left: 0; top: 0; }
 .combat-choice__specials .special-slot { width: 52px; height: 52px; }

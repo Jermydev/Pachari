@@ -98,6 +98,24 @@ namespace Pachari.Game
             return now ?? pieces.Where(p => p.Step == GearStep.Level).OrderBy(p => p.Recipe.RequiredLevel).FirstOrDefault();
         }
 
+        /// <summary>
+        /// The same for somebody whose armour is what fails: only armour. The empty places come first, and among those the piece that is
+        /// quickest to get.
+        /// </summary>
+        public static GearPiece NextArmour(IReadOnlyList<GearPiece> pieces)
+        {
+            var armour = pieces.Where(p => ItemDefinition.IsBodyArmour(p.Slot)).ToList();
+            return armour.FirstOrDefault(p => p.Step == GearStep.Wear) ?? EmptyPlaces(armour).FirstOrDefault()
+                ?? Quickest(armour.Where(p => p.Step is GearStep.Make or GearStep.Materials)).FirstOrDefault() ?? Next(armour);
+        }
+
+        /// <summary>The places without any armour for which the player can get a piece now, the quickest first.</summary>
+        public static List<GearPiece> EmptyPlaces(IEnumerable<GearPiece> pieces) =>
+            Quickest(pieces.Where(p => ItemDefinition.IsBodyArmour(p.Slot) && p.Worn == null && p.Step is GearStep.Wear or GearStep.Make or GearStep.Materials)).ToList();
+
+        private static IEnumerable<GearPiece> Quickest(IEnumerable<GearPiece> pieces) =>
+            pieces.OrderBy(p => p.Step).ThenBy(p => p.Recipe?.Ingredients.Sum(i => i.quantity) ?? 0);
+
         private static GearPiece Piece(GameSession session, SkillDatabase database, string style, EquipmentSlot slot, string name, ItemDefinition[] outfit)
         {
             int place = Array.IndexOf(ArmourSlots, slot);
@@ -155,22 +173,41 @@ namespace Pachari.Game
     /// <summary>What a player who keeps falling can do about it, in plain lines.</summary>
     public static class FallAdvice
     {
-        /// <summary>One fall is bad luck. From the second on, or when a piece of gear was lost, the advice is shown.</summary>
+        /// <summary>One fall is bad luck. From the second on, or when a piece of gear was lost, the advice is shown. The armour is named at once when it was the reason.</summary>
         public const int FromFall = 2;
 
         /// <param name="isJudged">False while it is not known yet how the potions do in a dungeon: the lines come without that then.</param>
         public static List<string> For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy, bool isJudged = true)
         {
             var lines = new List<string>();
-            bool crushed = session?.Combat.WasCrushed == true;
-            if (session == null || (!crushed && session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
-            if (GearPath.Next(GearPath.For(session, database, style)) is { } piece) lines.Add($"Better gear helps most. Next: {piece.Next.DisplayName}. {piece.Text}");
+            bool crushed = session?.Combat.WasCrushed == true, old = IsArmourTooOld(session, isJudged);
+            if (session == null || (!crushed && !old && session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
+            var path = GearPath.For(session, database, style);
+            string first = crushed || old ? ArmourLine(path, old) : "Better gear helps most.";
+            if (Gear(path, session, isJudged) is { } piece) lines.Add($"{first} Next: {piece.Next.DisplayName}. {piece.Text}");
+            else if (old) lines.Add(first);
             if (crushed) lines.Add("Potions do not help against crushing blows. Better armor does.");
             else if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
             else if (isJudged && session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
             int defence = session.Skills.GetLevel("defence");
             if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
             return lines;
+        }
+
+
+        /// <summary>The piece the advice names and its button leads to: armour when that was the reason for the fall, else what helps most.</summary>
+        public static GearPiece Gear(IReadOnlyList<GearPiece> path, GameSession session, bool isJudged = true) =>
+            session.Combat.WasCrushed || IsArmourTooOld(session, isJudged) ? GearPath.NextArmour(path) ?? GearPath.Next(path) : GearPath.Next(path);
+
+        private static bool IsArmourTooOld(GameSession session, bool isJudged) => isJudged && session?.Combat.IsLastFightLostByOldArmour == true;
+
+        private static string ArmourLine(IReadOnlyList<GearPiece> path, bool old)
+        {
+            var empty = GearPath.EmptyPlaces(path);
+            string reason = old ? CombatManager.OldArmourText + " " : "";
+            if (empty.Count == 0) return reason + (old ? CombatManager.NewSetText : "Better armor helps most.");
+            bool only = path.Count(p => ItemDefinition.IsBodyArmour(p.Slot) && p.Worn == null) == 1;
+            return $"{reason}Fill your empty armor {(only ? "place" : "places")}: {string.Join(", ", empty.Select(p => p.Name.ToLowerInvariant()))}.";
         }
 
         /// <summary>There is nothing to drink in a fight: the kind in the slot is used up, and no other may be drunk or is left.</summary>
