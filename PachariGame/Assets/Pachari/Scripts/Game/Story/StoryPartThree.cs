@@ -90,7 +90,7 @@ namespace Pachari.Game
                     GoldReward = QuestPay.FightGold(90, 1.5), XpSkillId = "melee", XpReward = QuestPay.FightXp(90, 1.5),
                     RequiredSkillId = "combat", RequiredSkillLevel = 90, ItemRewards = new[] { R(10, "divine_health_potion") } });
             book.Stop(
-                WasSmaller(30, Goods("quest.act4.ward-bars", 70, 0.6, "smithing", new[] { R(20, "royal_health_potion"), R(1, "emerald_necklace"), R(1, "cobalt_shield") },
+                WasSmaller(30, Goods("quest.act4.ward-bars", 70, 0.6, "smithing", new[] { R(20, "royal_health_potion"), R(1, "emerald_necklace"), ForStyle("cobalt_shield", "moose_leather_body", "spidersilk_cloth_robe") },
                     Bring(10, "emerald_necklace"), Bring(30, "uncut_emerald"), Bring(15, "cedar_bow"), Bring(500, "cedar_logs"))),
                 Goods("quest.act11.many-heads", 76, 0.9, "farming", new[] { R(20, "royal_health_potion") },
                     Bring(30, "basilisk_supper"), Bring(30, "emberroot"), Bring(1000, "griffin_leather")));

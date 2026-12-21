@@ -101,7 +101,7 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.act2.stormglass-finale", TargetEnemyId = "geode_warden", Goal = 1,
                     GoldReward = 1200, XpSkillId = "melee", XpReward = 6000,
-                    RequiredSkillId = "combat", RequiredSkillLevel = 15, OldGoal = 80, IsActFinal = true, ActGoldReward = 1800, ActXpSkillId = "defence", ActXpReward = 5000, ActItemRewards = new[] { R(3, "crystal_shard"), R(1, "moonfang_blade") }, ItemRewards = new[] { R(20, "iron_bar"), R(12, "medium_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 15, OldGoal = 80, IsActFinal = true, ActGoldReward = 1800, ActXpSkillId = "defence", ActXpReward = 5000, ActItemRewards = new[] { R(3, "crystal_shard"), ForStyle("moonfang_blade", "briarstring", "boglight_wand") }, ItemRewards = new[] { R(20, "iron_bar"), R(12, "medium_health_potion") } });
         }
 
         private static void Act3(StoryBook book)
