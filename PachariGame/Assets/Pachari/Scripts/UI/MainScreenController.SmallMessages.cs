@@ -115,14 +115,14 @@ namespace Pachari.UI
             var bar = OnPanel(resourceChangeBar);
             if (!MessagesInBar || left == null || !(bar.width > 0f) || !(OnPanel(left).width > 0f))
             {
-                LimitText(StyleKeyword.Null);
+                KeepFree(StyleKeyword.Null);
                 return;
             }
             float start = OnPanel(left).x, end = bar.xMax - BarEdge;
             foreach (var button in new VisualElement[] { nowGo, stopAfterButton })
                 if (IsShown(button) && OnPanel(button).width > 0f) end = UnityEngine.Mathf.Min(end, OnPanel(button).x - BarMessages.Gap);
             float width = end - start;
-            LimitText(BarMessages.TextRoom(width));
+            KeepFree(width - BarMessages.TextRoom(width));
             float text = left != nowText ? RowWidth(start)
                 : nowText.MeasureTextSize(nowText.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
             barRoom = BarMessages.MessageRoom(width, text);
@@ -133,10 +133,11 @@ namespace Pachari.UI
         private float RowWidth(float start) => resourceChangeItems == null || resourceChangeItems.childCount == 0 ? 0f
             : OnPanel(resourceChangeItems[resourceChangeItems.childCount - 1]).xMax - start;
 
-        private void LimitText(StyleLength most)
+        // Free inside the text, not beside it: the buttons after it stay where they are.
+        private void KeepFree(StyleLength room)
         {
-            nowText.style.maxWidth = most;
-            if (resourceChangeRow != null) resourceChangeRow.style.maxWidth = most;
+            nowText.style.paddingRight = room;
+            if (resourceChangeRow != null) resourceChangeRow.style.paddingRight = room;
         }
 
         private void TellMore(int hidden, VisualElement stack)

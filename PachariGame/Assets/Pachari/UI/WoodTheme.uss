@@ -597,7 +597,7 @@
 
 /* ===== Shop ===== */
 .shop-categories { flex-shrink: 0; height: auto; max-height: none; }
-.shop-tabgroup .upgrade-group { width: 148px; padding: 2px 8px 2px 9px; }
+.shop-tabgroup .upgrade-group { width: 168px; padding: 2px 8px 2px 9px; } /* Leatherworking and its picture, clear of the frame */
 .shop-tabgroup, .shop-tabgroup__tabs { flex-shrink: 0; flex-wrap: nowrap; }
 .shop-tabgroup--line { width: 100%; margin-right: 0; }
 .shop-wallet { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0 4px; }

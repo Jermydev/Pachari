@@ -42,7 +42,7 @@
 .screen--low .shop-view .side-view__status { min-height: 0; margin-bottom: 0; }
 .screen--low .shop-view .shop-categories { margin-top: 0; margin-bottom: 6px; padding-top: 5px; }
 .screen--low .shop-tabgroup { margin-bottom: 0; }
-.screen--low .shop-tabgroup .upgrade-group { height: 40px; margin-bottom: 3px; }
+.screen--low .shop-tabgroup .upgrade-group { width: 162px; height: 40px; margin-bottom: 3px; }
 .screen--low .shop-tabgroup .upgrade-group__icon { width: 26px; height: 26px; }
 .screen--low .shop-tabgroup__tabs > .button.sold-lately-button { height: 38px; }
 .screen--low .shop-view .upgrade-heading { margin: 0 0 4px 0; }

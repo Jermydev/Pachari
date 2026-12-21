@@ -51,7 +51,7 @@ namespace Pachari.UI
         }
 
         /// <summary>Below this width the combat tabs and the ones for all do not fit beside each other, so every group gets a row of its own.</summary>
-        internal const float ShopTabsRoomy = 1480f;
+        internal const float ShopTabsRoomy = 1800f;
 
         private static void OnShopTabsSized(GeometryChangedEvent e) =>
             ((VisualElement)e.currentTarget).EnableInClassList("shop-categories--narrow", e.newRect.width < ShopTabsRoomy);
