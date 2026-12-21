@@ -24,7 +24,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: ee103ef99211a6846bf2be0e36be4b42, type: 2}
     quantity: 1
     fishTier: 0
-  - item: {fileID: 11400000, guid: f92e4bd51e81a624280cfecf455d8987, type: 2}
+  - item: {fileID: 11400000, guid: cef03e8dee803de4bb584f6e38595b23, type: 2}
     quantity: 1
     fishTier: 0
   secondaryXpSkill: {fileID: 0}
