@@ -381,7 +381,7 @@ namespace Pachari.UI
                     shownRespawn = respawn;
                     stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
                     if (defeated)
-                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next one comes in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
+                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next {(combat.IsBetweenRuns ? "run begins" : "one comes")} in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
                 }
             }
             if (playerPoses != null && playerPortrait != null)

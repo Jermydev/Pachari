@@ -55,7 +55,7 @@ namespace Pachari.Game
             new Page("goals", "Goals", "Window", "pinned next what to do"),
             new Page("soldlately", "Sold lately", "Buy back what you sold", "buy back undo sale mistake return shop bank"),
             new Page("banktabs", "Your own bank tabs", "In the bank", "tab folder sort order group category move drag"),
-            new Page("stopafter", "Stop after an amount", "Window, for the work that runs", "goal limit level count end automatically stop at target"),
+            new Page("stopafter", "Stop after an amount", "Window, for the work that runs", "goal limit level count end automatically stop at target run again repeat dungeon"),
             new Page("news", "Notifications", "Window", "messages history log"),
             new Page("music", "Music player", "Window", "songs sound shuffle"),
             new Page("help", "Help", "Window", "how explain tips question tutorial"),

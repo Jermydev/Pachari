@@ -174,14 +174,14 @@ namespace Pachari.UI
         {
             var fight = report.Fight;
             string ran = FormatDuration(TimeSpan.FromSeconds(fight.SecondsFought));
+            if (fight.IsDungeon) return RunsSummary(report, ran);
             switch (fight.Stop)
             {
                 case CombatAwayStop.Defeated:
                     return $"You were defeated by {fight.EnemyName} after {ran}. Nothing was lost. Open Combat to fight on.";
                 case CombatAwayStop.BankFull:
                     return $"Your bank filled up after {ran}. Make room, then open Combat to carry on.";
-                case CombatAwayStop.DungeonCleared:
-                    return $"{fight.Location} was cleared after {ran}. Dungeons are not repeated while you are away.";
+
                 case CombatAwayStop.GoalReached:
                     return $"Goal reached: {GoalDoneText(fight.Goal)}. The fight stopped there after {ran}.";
                 case CombatAwayStop.Stopped:

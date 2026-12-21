@@ -31,12 +31,14 @@ namespace Pachari.Save
         Defeated,
         /// <summary>Loot was waiting and the bank had no free slot.</summary>
         BankFull,
-        /// <summary>The last wave fell and the chest was handed over. Dungeons are not repeated while away.</summary>
+        /// <summary>The last wave fell and the chest was handed over, and the player had not asked for another run.</summary>
         DungeonCleared,
         /// <summary>Something else ended it, such as the weapon no longer being equipped.</summary>
         Stopped,
-        /// <summary>The player's "stop after" goal was reached.</summary>
+        /// <summary>The player's "stop after" goal was reached. For a dungeon: all the runs were made.</summary>
         GoalReached,
+        /// <summary>No other run of the dungeon began, because it could have been lost (<see cref="WorkGoal.why"/>).</summary>
+        PotionsLow,
     }
 
     /// <summary>What an area or dungeon fight did while the player was away.</summary>
@@ -44,6 +46,8 @@ namespace Pachari.Save
     {
         public string Style, Location, EnemyName;
         public bool IsDungeon;
+        /// <summary>How many times the dungeon was cleared.</summary>
+        public int Runs;
         public int Kills;
         /// <summary>How many of them were golden.</summary>
         public int Golden;
@@ -51,6 +55,7 @@ namespace Pachari.Save
         public int StyleLevelBefore, StyleLevelAfter;
         public double SecondsFought;
         public CombatAwayStop Stop;
+        /// <summary>The "stop after" goal that ended it. For a dungeon its "why" says what stopped the runs early, if anything did.</summary>
         public WorkGoal Goal;
         public (ItemDefinition item, long quantity) PotionsUsed, AmmoUsed;
         public readonly List<(ItemDefinition item, long quantity)> Loot = new();

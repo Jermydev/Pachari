@@ -76,7 +76,7 @@ namespace Pachari.Game
                 if (ActiveSkillId == "melee") AttackBlocked?.Invoke(); else if (ActiveSkillId == "ranged") AttackDodged?.Invoke(); else BarrierHit?.Invoke(IncomingDamage());
                 return true;
             }
-            if (UnityEngine.Random.Range(0, 100) < BlockChancePercent + EvasionPercent + WarnedFor(ActiveSkillId, move)) // a class has one of the two
+            if (!unlucky && UnityEngine.Random.Range(0, 100) < BlockChancePercent + EvasionPercent + WarnedFor(ActiveSkillId, move)) // a class has one of the two
             {
                 if (ActiveSkillId == "melee")
                 {

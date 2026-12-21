@@ -8,18 +8,23 @@ namespace Pachari.Skills
     [Serializable]
     public sealed class WorkGoal
     {
-        /// <summary>The action's id, or "fight:" and the enemy's id.</summary>
+        /// <summary>The action's id, "fight:" and the enemy's id, or "dungeon:" and the dungeon's id.</summary>
         public string id;
-        /// <summary>How many to make or beat; 0 when it is a level.</summary>
+        /// <summary>How many to make or beat, or the runs of a dungeon in all; 0 when it is a level.</summary>
         public long amount;
         /// <summary>The level to stop at; 0 when it is an amount.</summary>
         public int level;
         public long done;
         /// <summary>The skill that is trained: whose level it is.</summary>
         public string skill;
+        /// <summary>Runs of a dungeon without a number: until the potions run low.</summary>
+        public bool untilPotionsLow;
+        /// <summary>Why the runs of a dungeon ended before their number was reached, as a sentence. Only told, never saved.</summary>
+        [NonSerialized] public string why;
 
         public bool IsLevel => level > 0;
-        public WorkGoal Copy() => new() { id = id, amount = amount, level = level, done = done, skill = skill };
+        public bool IsRuns => id != null && id.StartsWith(WorkGoals.DungeonPrefix, StringComparison.Ordinal);
+        public WorkGoal Copy() => new() { id = id, amount = amount, level = level, done = done, skill = skill, untilPotionsLow = untilPotionsLow };
     }
 
     /// <summary>
@@ -40,7 +45,9 @@ namespace Pachari.Skills
 
         public WorkGoals(PlayerSkills skills) => this.skills = skills;
 
+        public const string DungeonPrefix = "dungeon:";
         public static string FightId(string enemyId) => "fight:" + enemyId;
+        public static string DungeonId(string dungeonId) => DungeonPrefix + dungeonId;
 
         public WorkGoal For(string id)
         {
@@ -52,6 +59,13 @@ namespace Pachari.Skills
         /// <summary>Counts from now on. False when the amount makes no sense.</summary>
         public bool SetAmount(string id, string skill, long amount) =>
             amount > 0 && Set(new WorkGoal { id = id, skill = skill, amount = Math.Min(MostAmount, amount) });
+
+        /// <summary>The dungeon that is running goes on after this run: this many times more.</summary>
+        public bool SetRunsAgain(string id, string skill, int times) => times > 0 && SetAmount(id, skill, times + 1L);
+
+        /// <summary>The same dungeon again and again, until the potions run low.</summary>
+        public bool SetRunsUntilPotionsLow(string id, string skill) =>
+            Set(new WorkGoal { id = id, skill = skill, amount = MostAmount, untilPotionsLow = true });
 
         /// <summary>False when the skill is at that level already.</summary>
         public bool SetLevel(string id, string skill, int level) =>
