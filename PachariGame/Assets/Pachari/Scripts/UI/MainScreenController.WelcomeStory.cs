@@ -27,7 +27,7 @@ namespace Pachari.UI
             var story = WelcomeStory.For(report, summary, new WelcomeStory.Facts
             {
                 SkillName = SkillName, GoalText = GoalDoneText, ToolNeeded = report.Action != null ? ToolNeeded(report.Action) : "",
-                NoPotions = FallAdvice.NoPotions(currentSession), KeepsOtherPotions = currentSession.Combat.KeepsOtherPotions, MapWhole = currentSession.Maps.HasMap,
+                NoPotions = FallAdvice.NoPotions(currentSession), WeakPotion = currentSession.Combat.OnlyWeakPotion, KeepsOtherPotions = currentSession.Combat.KeepsOtherPotions, MapWhole = currentSession.Maps.HasMap,
             });
             var top = Div("welcome-headline");
             var picture = new Image { image = PictureOf(story), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };

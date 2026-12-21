@@ -132,6 +132,7 @@ namespace Pachari.UI
                 var button = new Button(() =>
                 {
                     if (!combat.StartDungeon(dungeon, style)) { ShowNotice(combat.LastMessage); return; }
+                    TakeStrongPotions();
                     goal();
                     ForgetDungeonDone();
                 }) { text = text };

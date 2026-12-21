@@ -240,11 +240,14 @@ namespace Pachari.UI
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
-        private string PotionLine(bool raid)
+        private string PotionLine(RaidBoss boss)
         {
+            bool raid = !boss.IsDungeon;
             string id = session.Equipment.GetItemId("combat", EquipmentSlot.Potion);
             var potion = id == null ? null : database.FindItem(id);
             string carried = potion == null ? "Your potion slot is empty." : $"You carry {session.Inventory.Count(potion.Id):N0} × {potion.DisplayName}.";
+            if (potion != null && !session.Combat.IsStrongEnoughInGroup(potion, boss, raids.Style, Math.Max(raids.PlayersInCamp, RaidCatalog.MinimumPlayers)))
+                return $"{carried} They may be too weak for {(raid ? boss.Name : "this dungeon")}: you can fall. Better armor or a stronger potion helps.";
             return raid ? $"{carried} A raid takes {RaidCatalog.PotionsLow} to {RaidCatalog.PotionsHigh}." : carried;
         }
 
@@ -310,7 +313,7 @@ namespace Pachari.UI
             else RefreshSeats(id => raids.Board.ready.Contains(id) ? ("Ready", true) : ("Not ready", false));
             // The style it is weak to first stands out, as it does in the fight.
             lobbyStyles.Refresh(boss.WeakStyle(boss.IsGiant && giant.maximum > 0 ? boss.PhaseAt(giant.health / giant.maximum) : 0));
-            potionNote.text = PotionLine(true);
+            potionNote.text = PotionLine(boss);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
             if (ShowOnlyLooks(readyButton, reason)) return;

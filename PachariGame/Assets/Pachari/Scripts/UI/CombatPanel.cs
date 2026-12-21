@@ -66,6 +66,7 @@ namespace Pachari.UI
         private readonly List<DungeonDefinition> dungeonChoices = new();
         private readonly List<Label> dungeonLevelLabels = new();   // one per dungeon card, in dungeonChoices order
         private readonly List<BossRuleCard> dungeonRules = new();  // the same
+        private readonly List<Label> dungeonBrings = new();  // the same
         private readonly BossRuleCard enemyRule = new();
         private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
@@ -425,6 +426,7 @@ namespace Pachari.UI
             dungeonChoices.Clear();
             dungeonLevelLabels.Clear();
             dungeonRules.Clear();
+            dungeonBrings.Clear();
             dungeonStartButtons.Clear();
             if (database.DungeonBackdrop != null) dungeonView.style.backgroundImage = new StyleBackground(database.DungeonBackdrop);
             dungeonView.Add(DungeonExtras);
@@ -494,6 +496,10 @@ namespace Pachari.UI
                 foreach (var drop in dungeon.ChestDrops)
                     if (drop?.Item != null) chestPreview.Add(CreateDropChip(drop));
                 card.Add(chestPreview);
+                var bring = new Label { name = "dungeon-bring" };
+                bring.AddToClassList("dungeon-bring");
+                dungeonBrings.Add(bring);
+                card.Add(bring);
                 var start = new Button(() =>
                 {
                     if (combat != null && combat.StartDungeon(dungeon, selectedCombatSkill)) HideEncounters(); else ShowStartProblem();
@@ -740,7 +746,8 @@ namespace Pachari.UI
                 var icon = new Image { image = item?.Icon ?? marker, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("combat-equipment-slot__icon");
                 if (item == null) icon.AddToClassList("combat-equipment-slot__icon--empty");
-                var slotName = new Label(slotLabel);
+                // Which kind is drunk now: when the kind in the slot is used up it is another one.
+                var slotName = new Label(slot == EquipmentSlot.Potion && item != null ? (item != worn ? "Now: " : "") + PotionKind(item) : slotLabel);
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
                     ? slot == EquipmentSlot.Potion ? $"{count:N0}\nin bank" : slot == EquipmentSlot.Ammo ? $"{count:N0}\nleft" : SlotItemName(item.DisplayName, false)
@@ -846,6 +853,9 @@ namespace Pachari.UI
             return valueLabel;
         }
 
+        /// <summary>"Large" for a Large Health Potion; the whole name for healing food.</summary>
+        internal static string PotionKind(ItemDefinition potion) => potion.DisplayName.Replace(" Health Potion", "");
+
         private string PotionTip(ItemDefinition now, ItemDefinition worn, long count)
         {
             string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
@@ -856,12 +866,17 @@ namespace Pachari.UI
         // Under the potions to choose from: what happens when the chosen kind runs out.
         private VisualElement OtherPotionsSwitch()
         {
+            var box = new VisualElement();
             var others = new Toggle("Then use my other health potions") { value = combat.OtherPotions, name = "other-potions" };
             others.tooltip = "When these run out the fight goes on with your other health potions: weaker ones first, then stronger ones. One that is too weak for the enemy comes last. "
                 + "Locked ones are kept. In areas and dungeons you fight alone, also while you are away.";
             others.AddToClassList("combat-other-potions");
             others.RegisterValueChangedCallback(e => combat.UseOtherPotions(e.newValue));
-            return others;
+            box.Add(others);
+            var where = new Label("Only in fights and dungeons you do alone. Raids, group dungeons and the tower use only the kind in the slot.");
+            where.AddToClassList("combat-other-potions__where");
+            box.Add(where);
+            return box;
         }
 
         private void OpenEquipmentPicker(EquipmentSlot slot, bool shield = false)
@@ -1083,10 +1098,21 @@ namespace Pachari.UI
                 dungeonStartButtons[i].parent.EnableInClassList("dungeon-card--locked", !unlocked);
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 dungeonRules[i].Show(BossRules.Of(dungeon), selectedCombatSkill, combat, database);
+                if (selected) ShowWhatToBring(dungeonBrings[i], dungeon, unlocked);
                 if (i < dungeonLevelLabels.Count)
                     dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
+        }
+
+        /// <summary>Above "Enter the dungeon": how many potions to bring, and whether the player can fall.</summary>
+        private void ShowWhatToBring(Label line, DungeonDefinition dungeon, bool unlocked)
+        {
+            line.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!unlocked) return;
+            var (text, ready) = combat.WhatToBring(dungeon, selectedCombatSkill);
+            line.text = text;
+            line.EnableInClassList("dungeon-bring--bad", !ready);
         }
 
         /// <summary>What a locked place asks for: green what the player has already, red only what is missing.</summary>

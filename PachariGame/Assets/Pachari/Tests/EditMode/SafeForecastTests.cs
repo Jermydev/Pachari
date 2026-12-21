@@ -212,5 +212,58 @@ namespace Pachari.Tests
             Assert.IsTrue(kept.Combat.StartDungeon(throne, "melee"));
             Assert.IsNull(kept.Combat.PutStrongPotionIn(), "locked ones are kept");
         }
+
+        // ---- What the screens say before and after ----
+
+        [Test]
+        public void TheDungeonCardSaysWhatToBring()
+        {
+            var throne = database.Dungeons.First(d => d.Id == "hollow_throne");
+            const string divine = "divine_health_potion";
+            var session = Fighter(97, 97, divine, 5000);
+            var (text, ready) = session.Combat.WhatToBring(throne, "melee");
+            int need = session.Combat.NeedOf(throne, "melee").Potions;
+            Assert.AreEqual(($"Bring {need:N0} × Divine Health Potion. You have 5,000: you are safe.", true), (text, ready));
+            session.Inventory.Set(divine, 3);
+            (text, ready) = session.Combat.WhatToBring(throne, "melee");
+            StringAssert.EndsWith("You have 3: with too few you can fall.", text);
+            Assert.IsFalse(ready);
+            Wear(session, Large, 5000);
+            StringAssert.StartsWith("Large Health Potions are too weak here", session.Combat.WhatToBring(throne, "melee").text);
+            StringAssert.EndsWith("Put your Divine Health Potions in the potion slot.", session.Combat.WhatToBring(throne, "melee").text);
+            Assert.IsFalse(session.Combat.HasEnoughForARun(throne), "no run starts by itself with a kind that is too weak");
+            StringAssert.Contains("too weak", session.Combat.WhyNoOtherRun(throne));
+            Assert.AreEqual(("Safe: you need no potions here.", true), session.Combat.WhatToBring(database.Dungeons[0], "melee"));
+        }
+
+        [Test]
+        public void AfterAFallTheWeakOnesThatAreLeftAreNamed()
+        {
+            const string minor = "minor_health_potion";
+            var session = Fighter(90, 15, Superior, 200);
+            session.Inventory.Set(minor, 432);
+            Fight(session, "void_weaver");
+            UnityEngine.Random.InitState(2);
+            var report = session.ApplyOfflineProgress(T0, T0.AddHours(10));
+            Assert.AreEqual(CombatAwayStop.Defeated, report.Fight.Stop);
+            session.Inventory.Set(minor, 40);
+            Assert.AreEqual(minor, session.Combat.OnlyWeakPotion.Id);
+            Assert.IsTrue(FallAdvice.NeedsPotions(session));
+            Assert.IsFalse(FallAdvice.NoPotions(session));
+            string story = string.Join(" ", WelcomeStory.For(report, WelcomeSummary.For(report, session.Skills, database.FindItem),
+                new WelcomeStory.Facts { WeakPotion = session.Combat.OnlyWeakPotion }).Sentences);
+            StringAssert.Contains("your Superior Health Potions were used up, and the Minor Health Potions you have left are too weak there. You lost nothing.", story);
+            session.Inventory.Set(Superior, 5);
+            Assert.IsNull(session.Combat.OnlyWeakPotion);
+        }
+
+        [Test]
+        public void AKindTooWeakForARaidBossIsNamed()
+        {
+            var duskwyrm = RaidCatalog.Bosses.First(b => b.Name == "Duskwyrm");
+            var session = Fighter(99, 99, Large);
+            foreach (string style in RaidFighter.Styles) Assert.IsTrue(session.Combat.IsStrongEnoughInGroup(Item("divine_health_potion"), duskwyrm, style, 2), style);
+            Assert.IsFalse(Fighter(99, 40, Large).Combat.IsStrongEnoughInGroup(Item(Large), duskwyrm, "melee", 2));
+        }
     }
 }
