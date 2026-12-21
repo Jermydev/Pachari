@@ -207,6 +207,14 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 
 - plain_0.png to plain_3.png (standing, arm back, punch, arm half down): the unarmoured fighter every new player sees, in a linen shirt and brown trousers. Made from a text description with the finished class fighters as style examples. Head, chest, legs, feet and front hand sit where the old placeholder had them, because the worn gear is drawn on top (places in Scripts/UI/CombatPanel.Figure.cs).
 
-## The empty ammo slot (1, 256 px), Assets/Pachari/Resources/Pachari/EquipmentSlots, 20 December 2026
+## Empty equipment slot markers (15, 256 px), Assets/Pachari/Resources/Pachari/EquipmentSlots, 20 December 2026
 
-- ammo.png: shown dimmed while no arrows are worn. It replaced a drawn shape with the word TEMP.
+- accessory, ammo, bait, book, boots, charm, chest, helmet, legs, potion, ring, shield, tackle, tool, weapon: shown dimmed in empty slots. They replaced plain grey drawn shapes (one with the word TEMP). Made from text descriptions with the finished item icons as style examples.
+
+## Monster prize icons (12, 256 px), Assets/Pachari/Art/Icons, 20 December 2026
+
+- item_briarstring, item_boglight_wand, item_cinderknife, item_rootwall, item_rimecaller, item_nightthread, item_wyrmshield, item_veinheart, item_tideglass, item_riftspindle, item_coalbrand, item_sunpin: they replaced tiny recoloured placeholder emblems. Made from text descriptions with the finished item icons as style examples.
+
+## Elite prize icons (10, 256 px), Assets/Pachari/Art/Icons, 20 December 2026
+
+- item_elite_briarstring, item_elite_boglight_wand, item_elite_cinderknife, item_elite_rootwall, item_elite_rimecaller, item_elite_nightthread, item_elite_wyrmshield, item_elite_veinheart, item_elite_tideglass, item_elite_riftspindle: the gilded, gem-set twins of the prize icons above. They replaced recoloured placeholder emblems. Made from a text description with the prize icons as examples.
