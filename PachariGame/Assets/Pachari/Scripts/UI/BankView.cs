@@ -50,6 +50,7 @@ namespace Pachari.UI
             public Label Name, Count;
             public VisualElement LockMark, SellMark;
             public bool HasContent = true;
+            public (string Id, string Name, long Count, bool Selected, bool Locked, bool AutoSell)? Drawn; // null: nothing yet
         }
 
         private Inventory inventory;
@@ -304,6 +305,11 @@ namespace Pachari.UI
             Refresh();
         }
 
+        // Kept from one refresh to the next: with a thousand items they are large, and the bank refreshes with every action.
+        private readonly List<BankEntry> entries = new();
+        private readonly Dictionary<string, int> skillOrder = new();
+        private readonly HashSet<string> filled = new();
+
         public void Refresh()
         {
             if (inventory == null) return;
@@ -311,9 +317,9 @@ namespace Pachari.UI
             if (selectedItemId != null && inventory.Count(selectedItemId) == 0) selectedItemId = null;
 
             long totalValue = 0;
-            var entries = new List<BankEntry>();
-            var skillOrder = new Dictionary<string, int>();
-            var filled = new HashSet<string>();
+            entries.Clear();
+            skillOrder.Clear();
+            filled.Clear();
             bool everywhere = !string.IsNullOrWhiteSpace(searchText); // a search looks in all tabs
             if (database != null)
                 for (int s = 0; s < database.Skills.Count; s++)
@@ -323,7 +329,7 @@ namespace Pachari.UI
                 var n = inventory.Count(id);
                 var item = database?.FindItem(id);
                 if (item != null) totalValue += item.BaseValue * n;
-                var skill = SkillFor(id, item);
+                var skill = SkillOf(id, item);
                 string key = tabsNow?.TabOf(id) is { } own ? KeyOf(own) : skill?.Id ?? "other";
                 filled.Add(key);
                 if (!everywhere && activeTab != null && activeTab != key) continue;
@@ -622,6 +628,16 @@ namespace Pachari.UI
                 Refresh();
             }
             else RefreshSelectedItem();
+        }
+
+        // For loot every drop of every enemy is looked through, so the answer is kept: it never changes.
+        private readonly Dictionary<string, SkillDefinition> skillOfItem = new();
+        private SkillDatabase skillsKnownFrom;
+        private SkillDefinition SkillOf(string itemId, ItemDefinition item)
+        {
+            if (skillsKnownFrom != database) { skillOfItem.Clear(); skillsKnownFrom = database; }
+            if (!skillOfItem.TryGetValue(itemId, out var skill)) skillOfItem[itemId] = skill = SkillFor(itemId, item);
+            return skill;
         }
 
         /// <summary>
