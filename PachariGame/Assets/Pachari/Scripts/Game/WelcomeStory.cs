@@ -79,6 +79,8 @@ namespace Pachari.Game
                 news.Add(new News("The highest level", $"{facts.SkillName(id)} is level 99", $"{facts.SkillName(id)} reached level 99!", skillId: id));
             foreach (var pet in report.PetsFound.Select(CompanionCatalog.Find).Where(p => p != null))
                 news.Add(new News("A new companion", $"{pet.Name} the {pet.Kind}", $"{pet.Name} the {pet.Kind} joined you.", petId: pet.Id));
+            foreach (string map in report.Fight?.Maps ?? new List<string>())
+                news.Add(new News("A map", $"The map of {map}", $"You found the map of {map}.", journal: "treasure"));
             AddFinds(news, summary, 2, "Rare find", "rare");
             AddLevels(news, report, summary, facts);
             if (report.Fight is { Golden: > 0 } lucky)

@@ -68,7 +68,7 @@ namespace Pachari.UI
             if (e.keyCode == KeyCode.None) return;
             if (shortcutWaiting != null) { TakeShortcutKey(e); return; }
             // Help and the item window can lie on top of a window that waits for an answer: Escape closes them first.
-            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsShown(welcomeModal));
+            bool closesTop = e.keyCode == KeyCode.Escape && (IsHelpOpen || IsItemInfoOpen || IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsActEndingOpen || IsShown(welcomeModal));
             if (e.altKey || e.commandKey || IsShortcutBlocked() && !closesTop) return;
 
             var focused = shortcutKeys.focusController?.focusedElement as VisualElement;
@@ -108,7 +108,7 @@ namespace Pachari.UI
 
         /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade. A legendary find and welcome back are closed with Escape as well (see closesTop).</summary>
         private bool IsShortcutBlocked() =>
-            IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(firstLanguageModal) || IsShown(tradeWindow);
+            IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsActEndingOpen || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(firstLanguageModal) || IsShown(tradeWindow);
 
         /// <summary>Does what a shortcut does. False when there was nothing to do. The ids are in <see cref="Shortcuts"/>.</summary>
         internal bool RunShortcut(string id)
@@ -161,6 +161,7 @@ namespace Pachari.UI
             if (leaveQuestion != null) CloseLeaveQuestion();
             else if (IsSkillPartyOpen) CloseSkillParty();
             else if (IsPetGiftOpen) ClosePetGift();
+            else if (IsActEndingOpen) CloseActEnding();
             else if (IsShown(gearMoment)) CloseGearMoment();
             else if (IsShown(welcomeModal) && !IsHelpOpen && !IsItemInfoOpen) CloseWelcome();
             else if (IsSearchOpen) CloseSearch();

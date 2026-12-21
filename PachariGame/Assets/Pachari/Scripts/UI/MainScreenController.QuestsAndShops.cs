@@ -51,12 +51,12 @@ namespace Pachari.UI
                 questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
                     : questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked."
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
-                    : "Your quest now, and the one after it.";
+                    : journal.IsAllDone ? "" : "Your quest now, and the one after it.";
             }
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
-                    ? "No quest is ready. Finish the one before it, or reach the level it needs."
+                    ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready. Finish the one before it, or reach the level it needs."
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
                         : "The quest archive is empty.";

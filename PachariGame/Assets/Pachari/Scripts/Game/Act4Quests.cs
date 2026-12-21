@@ -52,7 +52,7 @@ namespace Pachari.Game
             quests[^1].WithOwned();
             Q("quest.act4.sentinel-ledger", "The Sentinels' Ledger",
                 "Astral Sentinels have begun to walk the ridge at night, guarding something that is not theirs. The wardens need them gone before the gate is opened. Defeat 80 Astral Sentinels at Starfall Summit.",
-                QuestObjectiveKind.EnemyDefeats, null, 80, 165000, 4, "quest.act4.ward-bars", 92, enemy: "star_sentinel",
+                QuestObjectiveKind.EnemyDefeats, null, 80, 165000, 4, "quest.act4.ward-bars", 95, enemy: "star_sentinel",
                 rewards: new[] { R(6, "starfall_core") }, xp: 10400000);
             Q("quest.act4.long-dark", "Oil for the Long Dark",
                 "Whatever waits behind the gate drinks the strength of those who go in. The wardens want every fighter carrying the best healing there is. Brew 20 divine health potions. You need Alchemy level 88 and Herbalism level 90, for the embervine.",

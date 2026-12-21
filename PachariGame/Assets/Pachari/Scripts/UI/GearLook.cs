@@ -40,7 +40,8 @@ namespace Pachari.UI
             string.Join(" · ", GearPerks.Of(item).Select(p => GearPerks.Describe(p.perk, p.amount, item.EquipmentSkillId)));
 
         /// <summary>The special effects won and lost by putting on the candidate. Empty when neither piece has any.</summary>
-        public static string EffectChange(ItemDefinition worn, ItemDefinition candidate)
+        /// <param name="withLost">Off where what is lost has a line of its own.</param>
+        public static string EffectChange(ItemDefinition worn, ItemDefinition candidate, bool withLost = true)
         {
             string List(ItemDefinition of, ItemDefinition against) => of == null ? "" : string.Join(", ", of.GearPerks
                 .Where(p => against == null || !against.GearPerks.Any(o => o.perk == p.perk && o.amount == p.amount))
@@ -48,14 +49,14 @@ namespace Pachari.UI
             string won = List(candidate, worn), lost = List(worn, candidate);
             var parts = new List<string>();
             if (won.Length > 0) parts.Add($"You gain: {won}.");
-            if (lost.Length > 0) parts.Add($"You lose: {lost}.");
+            if (lost.Length > 0 && withLost) parts.Add($"You lose: {lost}.");
             return string.Join(" ", parts);
         }
 
         /// <summary>What changes when the candidate replaces the worn piece: the plain numbers and the special effects.</summary>
-        public static string Difference(ItemDefinition worn, ItemDefinition candidate)
+        public static string Difference(ItemDefinition worn, ItemDefinition candidate, bool withLost = true)
         {
-            string numbers = EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(candidate)), effects = EffectChange(worn, candidate);
+            string numbers = EquipmentCompare.Difference(GearStats.Of(worn), GearStats.Of(candidate)), effects = EffectChange(worn, candidate, withLost);
             if (effects.Length == 0) return numbers;
             return numbers == "No change" ? effects : $"{numbers}. {effects}";
         }

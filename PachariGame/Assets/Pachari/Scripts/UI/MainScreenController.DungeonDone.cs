@@ -100,6 +100,7 @@ namespace Pachari.UI
             if (combat.Haul is { } haul && haul.dungeonId == dungeon.Id)
             {
                 words.Add(Words($"{(haul.runs == 1 ? "This run" : $"These {haul.runs:N0} runs")} brought {RareMomentWords.HaulText(haul.gold, style, haul.styleXp, haul.defenceXp, dungeon.Chest, haul.chests)}.", "dungeon-done__text"));
+                if (!string.IsNullOrEmpty(haul.map)) words.Add(Words($"You found the map of {haul.map}!", "dungeon-done__map"));
                 if (ChestButton(dungeon.Chest, haul.chests, null) is { } chests) words.Add(chests);
             }
             dungeonDoneCard.Add(words);

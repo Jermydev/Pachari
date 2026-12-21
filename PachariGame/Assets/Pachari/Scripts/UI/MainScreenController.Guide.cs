@@ -21,6 +21,7 @@ namespace Pachari.UI
         private Button guideGotIt;
         private float guideNextCheck, guideShowAfter;
         private int guideShownStep = -1;
+        private float guideRealHeight; // as it was last drawn: a hidden box has none
         private Button settingsGuideButton;
 
         private void SetupGuide(VisualElement root)
@@ -206,7 +207,8 @@ namespace Pachari.UI
             }
             // In the bar the box is lower, so its height there says nothing about the room it needs beside a thing.
             bool wasInBar = guideBox.ClassListContains("guide-tip--bar");
-            float real = guideBox.resolvedStyle.height > 1 ? guideBox.resolvedStyle.height : GuideBoxHeight, height = wasInBar ? GuideBoxHeight : Mathf.Max(GuideBoxHeight, real);
+            if (guideBox.resolvedStyle.height > 1) guideRealHeight = guideBox.resolvedStyle.height;
+            float real = guideRealHeight > 1 ? guideRealHeight : GuideBoxHeight, height = wasInBar ? GuideBoxHeight : Mathf.Max(GuideBoxHeight, real);
             SetDisplay(guideFrame, target != null);
             // The free part of the top bar is the one place where the box hides nothing. It goes there for the bar's own buttons, for a
             // tip about nothing on the screen, in the bank, and whenever there is no free place beside the thing.
@@ -231,7 +233,11 @@ namespace Pachari.UI
             }
             var thing = OnPanel(target);
             FrameGuideTarget(OnPanel(FramedPart(tip, target)));
-            var spot = GuidePlacement.Place(thing, new Vector2(GuideBoxWidth, height), panel.size, SidesFor(tip, target), KeepClearOf(target));
+            var size = new Vector2(GuideBoxWidth, height);
+            var place = GuidePlacement.PlaceFree(thing, size, panel.size, SidesFor(tip, target), KeepClearOf(target));
+            // The first tip points at the skill list from every page. Where it would lie on that page, it waits for its own.
+            if (place == null && tip.Target == GuideTarget.FirstTree && !IsTreeShown) { HideGuide(); guideShowAfter = Time.unscaledTime + GuideDelaySeconds; return; }
+            var spot = place ?? GuidePlacement.Place(thing, size, panel.size, SidesFor(tip, target), KeepClearOf(target));
             PutGuide(spot.Box);
             SetArrow(spot.Arrow == null ? null : spot.Side, spot.Arrow ?? 0, height);
         }
@@ -280,7 +286,7 @@ namespace Pachari.UI
         // What a tip never lies on: the skills, the title and the line under it, the buttons of the page and of the top bar, the two
         // fighters, your health in a fight and what it says. Of a list it is the first choice.
         private static readonly System.Collections.Generic.HashSet<string> GuideClearNames = new() { "skill-list", "detail-description", "camp-note", "town-note", "equipment-toggle", "skill-mastery-button", "skill-bonus-button",
-            "bank-slots", "bank-value", "bank-more", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
+            "bank-slots", "bank-value", "bank-more", "bank-tabs", "bank-search", "bank-sort", "shop-categories", "special-bar", "combat-stage-open-encounters", "combat-stage-pause" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearClasses = new() { "detail__name", "side-view__intro", "help-mark", "combat-health-card", "combat-scene__pace",
             "nav-tile", "skill-row", "combat-panel-tab", "combat-scene__fighter", "combat-scene__enemy", "shop-tabgroup", "shop-card", "upgrade-row", "quest-card", "quest-tab" };
         private static readonly System.Collections.Generic.HashSet<string> GuideClearFirst = new() { "bounty-card", "achievement-card", "action-card",

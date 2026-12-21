@@ -63,7 +63,7 @@ namespace Pachari.UI
             GearLook.MarkName(name, swap.New);
             words.Add(name);
             string place = nameSkill ? $"{swap.Skill.DisplayName}. " : "";
-            words.Add(Words($"{place}{(swap.Old != null ? $"Instead of {swap.Old.DisplayName}" : "The slot is empty now")}: {GearLook.Difference(swap.Old, swap.New)}", "better-gear__text"));
+            words.Add(Words($"{place}{(swap.Old != null ? $"Instead of {swap.Old.DisplayName}" : "The slot is empty now")}: {GearLook.Difference(swap.Old, swap.New, withLost: swap.Lost.Count == 0)}", "better-gear__text"));
             if (swap.Lost.Count > 0) words.Add(Words($"You lose: {string.Join(", ", swap.Lost)}. Untick it to keep the old piece on.", "better-gear__lost"));
             row.Add(words);
             return row;

@@ -55,6 +55,7 @@ namespace Pachari.UI
             ResetGear();
             BindSkillParty(session);
             RemovePetGift();
+            RemoveActEnding();
             BindCampChat();
             skillEventUiTimer = 0f;
             RefreshSkillSurge();

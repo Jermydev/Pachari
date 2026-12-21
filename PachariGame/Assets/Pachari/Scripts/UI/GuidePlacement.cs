@@ -25,7 +25,11 @@ namespace Pachari.UI
         }
 
         /// <param name="sides">The sides that make sense, the best one first.</param>
-        public static Spot Place(Rect target, Vector2 size, Vector2 screen, IReadOnlyList<GuideSide> sides, IReadOnlyList<Rect> keepClear)
+        public static Spot Place(Rect target, Vector2 size, Vector2 screen, IReadOnlyList<GuideSide> sides, IReadOnlyList<Rect> keepClear) =>
+            PlaceFree(target, size, screen, sides, keepClear) ?? At(Inside(Beside(target, size, sides[0]), screen), sides[0], target);
+
+        /// <summary>The same, but null when the box would lie on something wherever it stands.</summary>
+        public static Spot? PlaceFree(Rect target, Vector2 size, Vector2 screen, IReadOnlyList<GuideSide> sides, IReadOnlyList<Rect> keepClear)
         {
             if (FreeBeside(target, size, screen, sides, keepClear) is { } free) return free;
             // Nothing is free as it is: along the first side, the nearest free place up or down.
@@ -36,7 +40,7 @@ namespace Pachari.UI
                     var box = new Rect(first.x, first.y + by, size.x, size.y);
                     if (box.y >= Edge && box.yMax <= screen.y - Edge && IsFree(box, target, keepClear)) return At(box, sides[0], target);
                 }
-            return At(NearestFree(first, target, screen, keepClear) ?? first, sides[0], target);
+            return NearestFree(first, target, screen, keepClear) is { } far ? At(far, sides[0], target) : null;
         }
 
         // Anywhere on the screen, as near as there is room.
