@@ -16,6 +16,8 @@ namespace Pachari.Game
         private Dictionary<string, int> enemyLevels;
         /// <summary>The best floor of the Endless Tower.</summary>
         internal Func<int> TowerFloor = () => 0;
+        /// <summary>The potions, arrows or bait that the player uses: they only go when the player says so.</summary>
+        internal Func<string, bool> IsInUse = _ => false;
 
         // ---- Where the player is ----
 
@@ -136,8 +138,13 @@ namespace Pachari.Game
             return countToGive?.Invoke(itemId) ?? inventory.Count(itemId);
         }
 
-        /// <summary>How many of a part could be handed over now.</summary>
-        public int CanGive(QuestDefinition quest, QuestPart part) =>
+        /// <summary>How many of a part "Hand over" would give now.</summary>
+        public int CanGive(QuestDefinition quest, QuestPart part) => IsInUse(part.TargetId) ? 0 : CouldGive(quest, part);
+
+        /// <summary>The same for the potions, arrows or bait in their slot: only after the player was asked.</summary>
+        public int CanGiveInUse(QuestDefinition quest, QuestPart part) => IsInUse(part.TargetId) ? CouldGive(quest, part) : 0;
+
+        private int CouldGive(QuestDefinition quest, QuestPart part) =>
             part.Kind == QuestPartKind.Bring && Runs(quest) ? (int)Math.Min(LeftOf(quest, part), Spare(part.TargetId)) : 0;
 
         /// <summary>Whether everything that is still missing of one kind of goods lies in the bank.</summary>
@@ -146,15 +153,33 @@ namespace Pachari.Game
         /// <summary>A running quest still asks for this item.</summary>
         public bool Wants(string itemId) => QuestDefinitions.Any(q => Runs(q) && q.Parts.Any(p => p.Kind == QuestPartKind.Bring && p.TargetId == itemId && LeftOf(q, p) > 0));
 
-        /// <summary>Hands over all the bank has of what the quest still needs. What was given stays given.</summary>
-        public bool HandOver(string questId)
+        /// <summary>
+        /// How many the bank still lacks of an item for all quests that run. Quests from an earlier act do not count: they hold
+        /// nothing up, and a save may have thirty of them.
+        /// </summary>
+        public long MissingOf(string itemId)
         {
-            var quest = Find(questId);
+            long left = 0;
+            foreach (var quest in QuestDefinitions.Where(Runs))
+                foreach (var part in quest.Parts)
+                    if (part.Kind == QuestPartKind.Bring && part.TargetId == itemId && quest.ActNumber >= CurrentActNumber) left += LeftOf(quest, part);
+            return left == 0 ? 0 : Math.Max(0, left - (countToGive?.Invoke(itemId) ?? inventory?.Count(itemId) ?? 0));
+        }
+
+        /// <summary>Hands over all the bank has of what the quest still needs, but nothing that is in use. What was given stays given.</summary>
+        public bool HandOver(string questId) => Give(Find(questId), CanGive);
+
+        /// <summary>Hands over the potions, arrows or bait in their slot for one part, and no more than the player said yes to.</summary>
+        public bool HandOverInUse(string questId, string partKey, int most) =>
+            Give(Find(questId), (quest, part) => part.Key == partKey ? Math.Min(most, CanGiveInUse(quest, part)) : 0);
+
+        private bool Give(QuestDefinition quest, Func<QuestDefinition, QuestPart, int> howMany)
+        {
             if (quest == null) return false;
             var given = new List<string>();
             foreach (var part in quest.Parts)
             {
-                int count = CanGive(quest, part);
+                int count = howMany(quest, part);
                 if (count <= 0 || !inventory.TryRemove(part.TargetId, count)) continue;
                 given.Add($"{count:N0} × {database.FindItem(part.TargetId).DisplayName}");
                 Note(quest, part, DoneOf(quest, part) + count);

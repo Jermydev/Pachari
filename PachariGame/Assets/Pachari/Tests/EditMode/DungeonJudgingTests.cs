@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>No picture waits until hundreds of dungeon runs are tried out: the shop, "Run again" and the end of a run ask step by step, and get the same answer.</summary>
+    public class DungeonJudgingTests
+    {
+        private static readonly string[] Kinds = { "tiny_health_potion", "minor_health_potion", "small_health_potion", "medium_health_potion", "large_health_potion", "greater_health_potion", "superior_health_potion", "grand_health_potion" };
+        private SkillDatabase database;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+        }
+
+        private GameSession Fighter(int level, int gear, string potion)
+        {
+            var session = RaidSimulation.Crafted(database, gear, 0);
+            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
+            foreach (var dungeon in database.Dungeons) session.Combat.Note(dungeon.Id);
+            session.Combat.Note("summit_map");
+            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            session.Inventory.Set(potion, 5000);
+            session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory, 99);
+            return session;
+        }
+
+        private static int LevelOf(DungeonDefinition dungeon) => dungeon.Waves.Max(w => w.Enemy.Level);
+
+        // Fights whose answer is not there with the first look, on any PC: those that are lost only now and then, or never.
+        private IEnumerable<(int level, int gear, string potion, DungeonDefinition dungeon)> Slow()
+        {
+            foreach (var (level, gear) in new[] { (53, 41), (60, 50), (75, 60), (90, 75), (97, 90) })
+                foreach (string potion in Kinds)
+                    foreach (var dungeon in database.Dungeons.Where(d => LevelOf(d) <= level && LevelOf(d) > level - 30))
+                        if (Fighter(level, gear, potion) is var session && session.Combat.StartDungeon(dungeon, "melee") && !session.Combat.KnowsRun(dungeon)) yield return (level, gear, potion, dungeon);
+        }
+
+        [Test]
+        public void TheAnswerWorkedOutInTheMeantimeIsTheSame()
+        {
+            var slow = Slow().Take(2).ToList();
+            Assert.IsNotEmpty(slow, "some dungeon has to be tried out");
+            foreach (var (level, gear, potion, dungeon) in slow)
+            {
+                string where = $"{dungeon.Id} at {level} in armour of {gear} with {potion}";
+                var patient = Fighter(level, gear, potion);
+                Assert.IsTrue(patient.Combat.StartDungeon(dungeon, "melee"), where);
+                int pictures = 0;
+                while (!KnownNow(patient, dungeon)) Assert.Less(++pictures, 2000, where);
+                var straight = Fighter(level, gear, potion);
+                Assert.IsTrue(straight.Combat.StartDungeon(dungeon, "melee"));
+                Assert.AreEqual(straight.Combat.WhyNoOtherRun(dungeon), patient.Combat.WhyNoOtherRun(dungeon), where);
+                Assert.AreEqual(straight.Combat.HasEnoughForARun(dungeon), patient.Combat.HasEnoughForARun(dungeon), where);
+            }
+        }
+
+        private static bool KnownNow(GameSession session, DungeonDefinition dungeon)
+        {
+            for (int i = 0; i < 10; i++) session.Combat.JudgeNextRun(1f);
+            return session.Combat.KnowsRun(dungeon);
+        }
+
+        [Test]
+        public void TheShopKnowsItsPotionAfterAMomentAndNamesTheSameOne()
+        {
+            var sold = ShopCatalog.GetOffers(database).Where(o => o.Category == ShopCatalog.PotionsCategory).ToList();
+            var slow = Slow().Take(2).ToList();
+            Assert.IsNotEmpty(slow);
+            foreach (var (level, gear, potion, dungeon) in slow)
+            {
+                var (patient, straight) = (Fighter(level, gear, potion), Fighter(level, gear, potion));
+                foreach (var session in new[] { patient, straight })
+                {
+                    session.GiveGold(1_000_000);
+                    Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"));
+                }
+                Assert.IsFalse(patient.KnowsPotionToBuy(sold), "the shelf is shown before that");
+                int pictures = 0;
+                while (!patient.KnowsPotionToBuy(sold)) Assert.Less(++pictures, 5000);
+                Assert.AreEqual(straight.PotionToBuy(sold)?.Item.Id, patient.PotionToBuy(sold)?.Item.Id);
+            }
+        }
+
+        [Test]
+        public void WithoutADungeonAllIsKnownAtOnce()
+        {
+            var session = Fighter(60, 60, Kinds[1]);
+            Assert.IsTrue(session.Combat.KnowsLastFight(database.FindItem(Kinds[0])), "no fight yet");
+            var area = database.CombatAreas.First(a => a.RequiredLevel <= 60);
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"));
+            Assert.IsTrue(session.Combat.KnowsLastFight(database.FindItem(Kinds[0])));
+            session.Combat.JudgeNextRun(1f);
+        }
+    }
+}

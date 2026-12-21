@@ -356,10 +356,15 @@ namespace Pachari.Editor
             public Line(string id, float weight, int xp, bool junk = false, bool rare = false) { Id = id; Weight = weight; Xp = xp; Junk = junk; Rare = rare; }
         }
 
+        // Small fish that a recipe, a quest or a building asks for. A better rod leaves them alone but for this part of its fish, which
+        // comes off the next bigger one. So nobody has to look for an old rod (a test looks at every fish there is).
+        private static readonly string[] AlwaysBite = { "raw_minnow", "raw_bluegill", "raw_salmon", "raw_sardine", "raw_grouper" };
+        private const float AlwaysBiteShare = .12f;
+
         /// <summary>
         /// What rod <paramref name="rodIndex"/> catches at a spot it can fish (its tier or higher): the spot's
         /// fish it reaches (up to 8 levels above the rod, 2 for the Wooden Rod), minus the ones far below it
-        /// (28 levels), keeping at least two; the rod's junk share split over the water's junk (less in the
+        /// (28 levels), keeping at least two and a few of those that are <see cref="AlwaysBite"/>; the rod's junk share split over the water's junk (less in the
         /// deep); its rare share over the spot's rare finds (much more in the deep).
         /// </summary>
         private static List<Line> BuildTable(Spot spot, int rodIndex, IReadOnlyDictionary<string, int> fishXp)
@@ -381,8 +386,10 @@ namespace Pachari.Editor
             var weights = window.Select((_, i) => .35f + 1f - Mathf.Abs((i + .5f) / window.Count - peak)).ToArray();
             float weightSum = weights.Sum();
             var lines = new List<Line>();
+            var small = reachable.Where(id => AlwaysBite.Contains(id) && !window.Contains(id)).ToList();
+            foreach (string id in small) lines.Add(new Line(id, Round(fishShare * AlwaysBiteShare), fishXp[id]));
             for (int i = 0; i < window.Count; i++)
-                lines.Add(new Line(window[i], Round(fishShare * weights[i] / weightSum), fishXp[window[i]]));
+                lines.Add(new Line(window[i], Round(fishShare * (weights[i] / weightSum - (i == 0 ? AlwaysBiteShare * small.Count : 0))), fishXp[window[i]]));
             int smallestXp = fishXp[window[0]], biggestXp = fishXp[window[^1]];
             int junkXp = Mathf.Max(1, Mathf.RoundToInt(smallestXp / 4f));
             foreach (var junk in spot.Water.Junk)

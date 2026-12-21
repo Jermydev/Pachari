@@ -25,6 +25,12 @@ namespace Pachari.UI
         /// <summary>The kind in the slot is drunk first: one that is too weak makes room for a stronger one from the bank, and the player is told.</summary>
         private void TakeStrongPotions()
         {
+            var dungeon = combat.LastFight.dungeon;
+            if (dungeon == null || IsKnownOr("slot", () => combat.LastFight.dungeon != dungeon || combat.KnowsRun(dungeon), TakeStrongPotions)) PutStrongPotionsIn();
+        }
+
+        private void PutStrongPotionsIn()
+        {
             string before = database.FindItem(currentSession.Equipment.GetItemId("combat", Pachari.Items.EquipmentSlot.Potion))?.DisplayName;
             if (combat.PutStrongPotionIn() is { } now) ShowNotice($"Your {now.DisplayName}s are in the potion slot now. {before}s are too weak there.");
         }
@@ -47,8 +53,11 @@ namespace Pachari.UI
             choices.Add(potions);
             panel.Add(choices);
 
-            panel.Add(Words(PotionNote(work.Dungeon, need), "stop-panel__note"));
-            if (need.CanFinish && need.CanFall && need.Potions < int.MaxValue && combat.WhyNoOtherRun(work.Dungeon).Length == 0)
+            // The choices are there at once; how safe the runs are may have to be tried out first.
+            var window = stopAfterWindow;
+            bool known = IsKnownOr("runs", () => stopAfterWindow != window || combat.KnowsRun(work.Dungeon), () => { if (stopAfterWindow == window) ShowStopAfter(work); });
+            panel.Add(Words(known ? PotionNote(work.Dungeon, need) : CombatManager.TryingOutText, "stop-panel__note"));
+            if (known && need.CanFinish && need.CanFall && need.Potions < int.MaxValue && combat.WhyNoOtherRun(work.Dungeon).Length == 0)
                 panel.Add(Words(combat.WhatToBring(work.Dungeon, combat.ActiveSkillId).text, "stop-panel__note"));
 
             if (now == null) return;

@@ -219,8 +219,13 @@ MonoBehaviour:
       rare: 1
   - rodTier: 13
     catches:
+    - item: {fileID: 11400000, guid: 989b633390e5a5045aa563cce4ebe556, type: 2}
+      weight: 11.27
+      xp: 472
+      junk: 0
+      rare: 0
     - item: {fileID: 11400000, guid: 26942c00c41d4a54a8404083dca94bf7, type: 2}
-      weight: 41.82
+      weight: 30.55
       xp: 579
       junk: 0
       rare: 0

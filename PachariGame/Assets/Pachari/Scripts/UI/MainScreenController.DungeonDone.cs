@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Audio;
 using Pachari.Game;
@@ -106,16 +107,23 @@ namespace Pachari.UI
             dungeonDoneCard.Add(words);
 
             // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when none can be lost.
-            string why = combat.WhyNoOtherRun(dungeon);
-            if (why.Length == 0) why = null;
+            var more = new List<Button>();
             var again = Div("dungeon-done__again");
             again.Add(Words($"Run {dungeon.DisplayName} again", "dungeon-done__caption"));
             var row = Div("dungeon-done__row");
             row.Add(Run("Once", () => { }, null));
-            foreach (int times in RunsAgainChoices) row.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), why));
+            foreach (int times in RunsAgainChoices) more.Add(Run($"{times} times", () => stopGoals.SetAmount(WorkGoals.DungeonId(dungeon.Id), style, times), CombatManager.TryingOutText));
+            foreach (var button in more) row.Add(button);
             again.Add(row);
-            again.Add(Run("Until the potions run low", () => stopGoals.SetRunsUntilPotionsLow(WorkGoals.DungeonId(dungeon.Id), style), why));
+            more.Add(Run("Until the potions run low", () => stopGoals.SetRunsUntilPotionsLow(WorkGoals.DungeonId(dungeon.Id), style), CombatManager.TryingOutText));
+            again.Add(more[^1]);
             dungeonDoneCard.Add(again);
+            void AllowMore()
+            {
+                string why = combat.WhyNoOtherRun(dungeon);
+                foreach (var button in more) Allow(button, why.Length == 0 ? null : why);
+            }
+            if (IsKnownOr("again", () => combat.KnowsRun(dungeon), AllowMore)) AllowMore();
 
             var close = new Button(ForgetDungeonDone) { text = "×", name = "dungeon-done-close" };
             close.AddToClassList("event-card__close");

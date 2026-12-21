@@ -152,7 +152,8 @@ namespace Pachari.Tests
             Assert.AreEqual("raw_minnow", woodenFish.OrderByDescending(c => c.weight).First().item.Id, "the Wooden Rod mostly lands minnows");
             Assert.LessOrEqual(woodenFish.Count, 2);
             Assert.AreEqual(0, Share(wooden, c => c.rare), "no treasure on a Wooden Rod");
-            Assert.IsFalse(best.Any(c => c.item.Id == "raw_minnow"), "the best rod no longer catches minnows");
+            Assert.That(Share(best, c => c.item.Id == "raw_minnow"), Is.InRange(8, 13), "a few minnows are left for the best rod: the Tavern asks for them");
+            Assert.Greater(Share(wooden, c => c.item.Id == "raw_minnow"), 40);
             Assert.Less(Share(best, c => c.junk), Share(wooden, c => c.junk));
             Assert.Greater(Share(best, c => c.rare), 0);
 

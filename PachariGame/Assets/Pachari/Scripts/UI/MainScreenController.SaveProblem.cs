@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.UIElements;
 
 namespace Pachari.UI
@@ -27,21 +28,29 @@ namespace Pachari.UI
         {
             if (game == null) return;
             if (currentSession == null || game.TrySave()) { game.ExitToProfiles(); return; }
+            AskFirst("Your progress can't be saved right now. Leave anyway?",
+                "Everything since the last time it worked would be lost. Check that your disk is not full. Pachari keeps trying while you stay.",
+                "Stay", "Leave anyway", () => game.ExitToProfiles());
+        }
+
+        /// <summary>A question in the middle of the screen, about something that cannot be taken back. Escape is a no.</summary>
+        private void AskFirst(string question, string note, string no, string yes, Action onYes)
+        {
             CloseLeaveQuestion();
             SetMoreMenuOpen(false);
             var shade = leaveQuestion = RecordElement(uiRoot, new VisualElement { name = "leave-question", focusable = true }, "shade");
             var panel = RecordElement(shade, new VisualElement(), "panel");
             panel.AddToClassList("leave-question");
-            RecordLabel(panel, "Your progress can't be saved right now. Leave anyway?", "title").AddToClassList("leave-question__title");
-            RecordLabel(panel, "Everything since the last time it worked would be lost. Check that your disk is not full. Pachari keeps trying while you stay.", "note")
+            RecordLabel(panel, question, "title").AddToClassList("leave-question__title");
+            RecordLabel(panel, note, "note")
                 .AddToClassList("leave-question__text");
             var buttons = new VisualElement();
             buttons.AddToClassList("leave-question__buttons");
             panel.Add(buttons);
-            var stay = RecordButton(buttons, "Stay", CloseLeaveQuestion);
+            var stay = RecordButton(buttons, no, CloseLeaveQuestion);
             stay.name = "leave-stay";
             stay.AddToClassList("button--primary");
-            RecordButton(buttons, "Leave anyway", () => { CloseLeaveQuestion(); game.ExitToProfiles(); }).name = "leave-anyway";
+            RecordButton(buttons, yes, () => { CloseLeaveQuestion(); onYes(); }).name = "leave-anyway";
             shade.Focus();
         }
 

@@ -1,0 +1,43 @@
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// Whether a potion is strong enough for a dungeon takes hundreds of tried runs to know. Nobody waits for that in one picture:
+    /// these answer whether it is known, and work on it for a moment when it is not. Once they say yes, the usual questions
+    /// (<see cref="SuitsLastFight"/>, <see cref="WhyNoOtherRun"/>, <see cref="WhatToBring(DungeonDefinition, string)"/>) answer at once.
+    /// </summary>
+    public sealed partial class CombatManager
+    {
+        // While a run goes on the next one is judged now and then; when all is known a look each second is enough (a level, other gear).
+        private const float JudgeEvery = .1f, JudgeAgain = 1f;
+        private float judgeClock;
+
+        /// <summary>What a screen says until the answer is known.</summary>
+        public const string TryingOutText = "Trying out how safe you are here…";
+
+        /// <summary>How this kind and the one in the slot do in the last fight is known.</summary>
+        public bool KnowsLastFight(ItemDefinition potion)
+        {
+            var (style, _, dungeon) = LastFight;
+            bool Knows(ItemDefinition kind) => kind == null || IsStrongEnoughSoon(kind, dungeon, style) != null;
+            return dungeon == null || Knows(RunPotion) && Knows(potion);
+        }
+
+        /// <summary>Whether another run of this dungeon can start, and why not, is known, also which kind of the bank would do better.</summary>
+        public bool KnowsRun(DungeonDefinition dungeon)
+        {
+            WhatToBringSoon(dungeon, ActiveSkillId, out bool isKnown);
+            return isKnown;
+        }
+
+        /// <summary>Called while the game is open: at the end of a run the answer for the next one is there.</summary>
+        internal void JudgeNextRun(float deltaSeconds)
+        {
+            if (!IsActive || activeDungeon == null || (judgeClock -= deltaSeconds) > 0) return;
+            judgeClock = KnowsRun(activeDungeon) ? JudgeAgain : JudgeEvery;
+        }
+    }
+}

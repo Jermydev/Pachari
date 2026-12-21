@@ -113,7 +113,7 @@ namespace Pachari.Game
             WireComfort();
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
-                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor };
+                countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, IsInUse = IsInUse };
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.HarvestCompleted += (crop, cycles, seedsReturned) =>
@@ -428,16 +428,17 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// Whether a new arrival of this item turns into gold: it is marked, not locked, not worn, and no quest in
-        /// progress is counting it.
+        /// Whether a new arrival of this item turns into gold: it is marked, not locked, not worn, and the bank has as many as
+        /// the quests of now still need.
         /// </summary>
-        public bool ShouldSellOnArrival(string itemId)
+        public bool ShouldSellOnArrival(string itemId) => IsForSaleOnArrival(itemId) && Quests.MissingOf(itemId) == 0;
+
+        private bool IsForSaleOnArrival(string itemId)
         {
             if (buying || !Inventory.Marks.IsAutoSell(itemId) || Inventory.IsLocked(itemId)) return false;
             var item = skillDatabase?.FindItem(itemId);
             if (item == null || item.BaseValue <= 0) return false;
-            if (Equipment.Wears(itemId)) return false;
-            return !IsQuestTarget(itemId);
+            return !Equipment.Wears(itemId);
         }
 
         /// <summary>
@@ -454,14 +455,19 @@ namespace Pachari.Game
 
         internal bool IsQuestTarget(string itemId) => Quests.Wants(itemId);
 
-        private bool SellOnArrival(string itemId, long quantity)
+        // Says how many were sold. Of a big arrival, such as a night's work, the quests keep what they still need.
+        private long SellOnArrival(string itemId, long quantity)
         {
-            if (!ShouldSellOnArrival(itemId)) return false;
+            if (!IsForSaleOnArrival(itemId)) return 0;
+            long missing = Quests.MissingOf(itemId);
+            if (missing > 0 && Inventory.IsFull && Inventory.Count(itemId) == 0) return 0; // no slot for what is kept: it all waits, as any other item does
+            quantity -= missing;
+            if (quantity <= 0) return 0;
             long gold = SellPrice(quantity, skillDatabase.FindItem(itemId).BaseValue); // with the Market, like any other sale
             AddGold(gold);
             Inventory.Marks.RecordSale(itemId, quantity, gold);
             SoldLately.Record(itemId, quantity, gold, DateTime.UtcNow, auto: true);
-            return true;
+            return quantity;
         }
 
         /// <summary>What selling this many of an item pays, with the Market's bonus. Never overflows.</summary>
@@ -509,11 +515,13 @@ namespace Pachari.Game
         /// Gives gold or items from the bank toward a building's next need. Takes as much as the bank, the gold and the
         /// need allow, up to <paramref name="amount"/>; returns how much was given (0 when nothing could be).
         /// </summary>
-        public long DonateToTown(string buildingId, int need, long amount)
+        /// <param name="alsoInUse">The player said yes to giving the potions, arrows or bait in their slot.</param>
+        public long DonateToTown(string buildingId, int need, long amount, bool alsoInUse = false)
         {
             var needs = Town.NextNeeds(buildingId);
             if (need < 0 || need >= needs.Count || amount <= 0) return 0;
             if (!needs[need].IsGold && TradeRules.IsItemLocked(this, needs[need].ItemId)) return 0; // a locked item is never given away
+            if (!needs[need].IsGold && !alsoInUse && IsInUse(needs[need].ItemId)) return 0;
             long give = Math.Min(amount, Town.Remaining(buildingId, need));
             give = Math.Min(give, needs[need].IsGold ? Gold : CountToGive(needs[need].ItemId));
             if (give <= 0) return 0;

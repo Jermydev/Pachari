@@ -146,7 +146,9 @@ namespace Pachari.Game
                     return ("Any enemy counts.", SkillLink(database, session.CampStyle));
                 case QuestObjectiveKind.Parts:
                     if (session.Quests.HasGoodsFor(quest)) return ("Hand over what you have.", QuestLink(quest));
-                    return quest.Parts.Where(p => session.Quests.LeftOf(quest, p) > session.Quests.CanGive(quest, p)).Select(p => PartGoal(session, database, p)).FirstOrDefault(g => g != null);
+                    return quest.Parts.Where(p => session.Quests.LeftOf(quest, p) > session.Quests.CanGive(quest, p) + session.Quests.CanGiveInUse(quest, p))
+                        .Select(p => PartGoal(session, database, p)).FirstOrDefault(g => g != null)
+                        ?? (quest.Parts.Any(p => session.Quests.CanGiveInUse(quest, p) > 0) ? ("The quest wants what is in your slot. You can give it on the Quest Board.", QuestLink(quest)) : null);
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
             }

@@ -80,6 +80,35 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A better rod leaves small fish alone, but never one that somebody asks for: a recipe, a quest, a building or a raid.</summary>
+        [Test]
+        public void EveryFishSomebodyAsksForBitesWithTheBestRodToo()
+        {
+            var asked = new Dictionary<string, string>();
+            foreach (var recipe in database.Skills.SelectMany(s => s.Actions).Where(a => a != null))
+                foreach (var need in recipe.Ingredients.Where(i => i.item != null && !i.IsAnyFish)) asked[need.item.Id] = recipe.DisplayName;
+            foreach (var quest in session.Quests.Definitions)
+                foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring)) asked[part.TargetId] = quest.Title;
+            foreach (var building in TownCatalog.Buildings)
+                for (int level = 1; level <= TownCatalog.MaxLevel; level++)
+                    foreach (var need in TownNeeds.For(building.Id, level).Where(n => !n.IsGold)) asked[need.ItemId] = $"{building.Name} {level}";
+            foreach (var supply in RaidCatalog.Bosses.SelectMany(b => b.Supplies)) asked[supply.ItemId] = "a raid";
+            foreach (var cost in ToolUpgrades.All(database).SelectMany(u => u.Materials)) asked[cost.ItemId] = "an upgrade";
+
+            var fish = Spots.SelectMany(s => s.RodTables).SelectMany(t => t.catches).Where(c => !c.junk && !c.rare).Select(c => c.item.Id).ToHashSet();
+            Assert.IsTrue(asked.ContainsKey("raw_salmon") && asked.ContainsKey("raw_pike") && fish.Count > 60);
+            var missing = new List<string>();
+            foreach (var rod in database.EquipmentFor("fishing").Where(i => i.IsFishingRod && !i.Id.EndsWith("_kit")))
+                foreach (string id in fish.Where(asked.ContainsKey))
+                {
+                    int first = Spots.SelectMany(s => s.RodTables).Where(t => t.catches.Any(c => c.item.Id == id)).Min(t => t.rodTier);
+                    if (rod.ToolTier < first) continue;
+                    double share = Spots.Where(s => s.RequiredToolTier <= rod.ToolTier).Max(s => { var table = s.CatchTableFor(rod.ToolTier); return table.Where(c => c.item.Id == id).Sum(c => c.weight) / table.Sum(c => c.weight); });
+                    if (share < .08) missing.Add($"{id} ({asked[id]}) with the {rod.DisplayName}: {share:P1}");
+                }
+            Assert.IsEmpty(missing, string.Join("\n", missing));
+        }
+
         // ---- What the recipe pages say ----
 
         [Test]

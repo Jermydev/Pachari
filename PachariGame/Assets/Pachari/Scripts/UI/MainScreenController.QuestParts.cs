@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Audio;
@@ -25,30 +26,27 @@ namespace Pachari.UI
             return quests;
         }
 
-        private VisualElement LeftBehindHeader(QuestJournal journal, List<QuestDefinition> left)
+        private (VisualElement, Action) LeftBehindHeader()
         {
-            int ready = left.Count(q => journal.HasGoodsFor(q) || journal.GetProgress(q.Id)?.progress >= q.Goal);
             var row = Div("quest-left");
-            row.Add(Words((left.Count == 1 ? "1 quest from earlier. It holds nothing up and still pays." : $"{left.Count} quests from earlier. They hold nothing up and still pay.") +
-                (ready > 0 ? $" Something waits at {ready} of them." : ""), "quest-left__text"));
+            var text = Words("", "quest-left__text");
+            row.Add(text);
             row.Add(SmallButton(showLeftBehind ? "Hide" : "Show", () => { showLeftBehind = !showLeftBehind; RefreshQuestView(); }));
-            return row;
+            return (row, () =>
+            {
+                var journal = currentSession.Quests;
+                var left = journal.GetActiveOrAvailable().Where(journal.IsLeftBehind).ToList();
+                int ready = left.Count(q => journal.HasGoodsFor(q) || journal.GetProgress(q.Id)?.progress >= q.Goal);
+                text.text = (left.Count == 1 ? "1 quest from earlier. It holds nothing up and still pays." : $"{left.Count} quests from earlier. They hold nothing up and still pay.") +
+                    (ready > 0 ? $" Something waits at {ready} of them." : "");
+            });
         }
 
-        /// <summary>One line for each thing the quest asks for.</summary>
-        private VisualElement QuestPartRows(QuestDefinition quest, bool running)
-        {
-            var rows = Div("quest-parts");
-            foreach (var part in quest.Parts) rows.Add(QuestPartRow(quest, part, running));
-            return rows;
-        }
-
-        private VisualElement QuestPartRow(QuestDefinition quest, QuestPart part, bool running)
+        /// <summary>One line for a thing the quest asks for, and what writes the numbers of now into it.</summary>
+        private (VisualElement, Action) QuestPartRow(QuestDefinition quest, QuestPart part, bool running)
         {
             var journal = currentSession.Quests;
-            int done = journal.DoneOf(quest, part), left = part.Count - done;
             var row = Div("quest-part");
-            if (left == 0) row.AddToClassList("quest-part--done");
             var item = part.Kind == QuestPartKind.Bring ? database.FindItem(part.TargetId) : null;
             var maker = item != null ? QuestGoods.MakerOf(database, item.Id) : null;
             string skillId = part.Kind == QuestPartKind.Defeat ? part.Style : part.TargetId;
@@ -60,14 +58,8 @@ namespace Pachari.UI
             var words = Div("quest-part__words");
             var name = Words(NextSteps.PartName(database, part), "quest-part__name");
             words.Add(name);
-            if (maker is { } from)
-            {
-                int level = currentSession.Skills.GetLevel(from.skill.Id);
-                bool missing = left > 0 && level < from.level;
-                var skill = Words($"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : ""), "quest-part__skill");
-                if (missing) skill.AddToClassList("quest-part__skill--missing");
-                words.Add(skill);
-            }
+            var skill = maker != null ? Words("", "quest-part__skill") : null;
+            if (skill != null) words.Add(skill);
             if (item != null)
             {
                 GearLook.MarkName(name, item);
@@ -75,40 +67,56 @@ namespace Pachari.UI
                 MakeItemLink(words, item);
             }
             row.Add(words);
-            row.Add(Words(QuestPartCount(quest, part, done, left, running), "quest-part__count"));
-
-            bool enough = left == 0 || journal.CanGive(quest, part) >= left;
-            var way = running && !enough ? NextSteps.PartGoal(currentSession, database, part) : null;
-            var go = SmallButton("Go there", () => { if (way != null) OpenFound(way.Value.link); });
-            go.tooltip = way?.text ?? "";
-            go.style.visibility = way != null ? Visibility.Visible : Visibility.Hidden; // the columns stay in line
+            var count = Words("", "quest-part__count");
+            row.Add(count);
+            Action click = null;
+            var go = SmallButton("", () => click?.Invoke());
+            go.AddToClassList("quest-part__go");
             row.Add(go);
-            return row;
+
+            void Fill()
+            {
+                int done = journal.DoneOf(quest, part), left = part.Count - done;
+                row.EnableInClassList("quest-part--done", left == 0);
+                if (maker is { } from)
+                {
+                    int level = currentSession.Skills.GetLevel(from.skill.Id);
+                    bool missing = left > 0 && level < from.level;
+                    skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "");
+                    skill.EnableInClassList("quest-part__skill--missing", missing);
+                }
+                count.text = QuestPartCount(quest, part, done, left, running);
+
+                int inUse = journal.CanGiveInUse(quest, part);
+                bool enough = left == 0 || journal.CanGive(quest, part) >= left;
+                var way = running && !enough && inUse == 0 ? NextSteps.PartGoal(currentSession, database, part) : null;
+                go.style.visibility = inUse > 0 || way != null ? Visibility.Visible : Visibility.Hidden; // the columns stay in line
+                go.text = inUse > 0 ? GiveInUse : "Go there";
+                go.tooltip = inUse > 0 ? "You use these now, so Hand over leaves them. This asks you first." : way?.text ?? "";
+                click = inUse > 0 ? () => AskToGiveInUse(part.TargetId, inUse, () => { if (journal.HandOverInUse(quest.Id, part.Key, inUse)) WantCue(Cue.Donate); })
+                    : way != null ? () => OpenFound(way.Value.link) : null;
+            }
+            return (row, Fill);
         }
+
+        private const string GiveInUse = "Give these too";
+
+        /// <summary>The potions, arrows or bait in their slot: says what they are and what is left, and gives them only after a yes.</summary>
+        private void AskToGiveInUse(string itemId, long count, Action give) =>
+            AskFirst(currentSession.InUseQuestion(itemId, count), currentSession.InUseRest(itemId, count), "Keep them", $"Give {count:N0}", give);
 
         private string QuestPartCount(QuestDefinition quest, QuestPart part, int done, int left, bool running)
         {
             if (left == 0) return part.Kind == QuestPartKind.Bring ? $"{part.Count:N0} given" : "Done";
             if (part.Kind != QuestPartKind.Bring) return $"{done:N0} of {part.Count:N0}";
             long have = inventory.Count(part.TargetId), spare = currentSession.Quests.Spare(part.TargetId);
-            string bank = have > 0 && inventory.IsLocked(part.TargetId) ? $"{have:N0} in the bank, locked" : spare < have ? $"{have:N0} in the bank, {have - spare:N0} kept for a gear set" : $"{have:N0} in the bank";
+            string bank = currentSession.IsInUse(part.TargetId) ? $"{have:N0} in your slot" + (inventory.IsLocked(part.TargetId) ? ", locked" : "") : have > 0 && inventory.IsLocked(part.TargetId) ? $"{have:N0} in the bank, locked" : spare < have ? $"{have:N0} in the bank, {have - spare:N0} kept for a gear set" : $"{have:N0} in the bank";
             return (running ? $"{done:N0} of {part.Count:N0} given" : $"{part.Count:N0} needed") + $"\n{bank}";
         }
 
-        /// <summary>"Hand over", when the bank has something the quest still needs; null when not.</summary>
-        private Button HandOverButton(QuestDefinition quest)
-        {
-            var journal = currentSession.Quests;
-            if (!quest.Parts.Any(p => journal.CanGive(quest, p) > 0)) return null;
-            var button = new Button(() => { if (journal.HandOver(quest.Id)) WantCue(Cue.Donate); }) { text = "Hand over" };
-            button.tooltip = "Gives everything the quest still needs, as far as your bank has it. What you wear or locked stays with you.";
-            button.AddToClassList("button");
-            button.AddToClassList("button--primary");
-            button.AddToClassList("quest-card__action");
-            return button;
-        }
+        private const string HandOverTip = "Gives everything the quest still needs, as far as your bank has it. What you wear or locked stays with you, and so do the potions, arrows and bait in your slots.";
 
-        /// <summary>The bank is no news to the quests: the board and its number are drawn again when goods for one came or went.</summary>
+        /// <summary>The bank is no news to the quests: the numbers on the board and beside its name are written again when goods for one came or went.</summary>
         private void TickQuestGoods(float deltaSeconds)
         {
             questGoodsClock += deltaSeconds;
@@ -117,7 +125,7 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             bool shown = boardTab == BoardTab.Story && questView?.style.display == DisplayStyle.Flex;
             string now = string.Join(" ", journal.GetActiveOrAvailable().Where(q => q.Parts.Count > 0)
-                .Select(q => shown ? string.Join(",", q.Parts.Select(p => journal.CanGive(q, p))) : journal.HasGoodsFor(q) ? "1" : "0"));
+                .Select(q => shown ? string.Join(",", q.Parts.Select(p => (inventory.Count(p.TargetId), journal.CanGive(q, p), journal.CanGiveInUse(q, p)))) : journal.HasGoodsFor(q) ? "1" : "0"));
             if (now == questGoods) return;
             questGoods = now;
             questsDirty = true;
