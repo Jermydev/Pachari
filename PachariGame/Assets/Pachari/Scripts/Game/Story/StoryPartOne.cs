@@ -23,7 +23,10 @@ namespace Pachari.Game
             book.Stop(
                 new QuestDefinition { Id = "quest.mining.first-vein", SkillId = "mining", Goal = 25,
                     GoldReward = 140, XpSkillId = "mining", XpReward = 850,
-                    ItemRewards = new[] { R(20, "copper_ore") } });
+                    ItemRewards = new[] { R(20, "copper_ore") } },
+                new QuestDefinition { Id = "quest.act1.first-fight", TargetEnemyId = "goblin_scout", Goal = 5,
+                    GoldReward = 130, XpSkillId = "melee", XpReward = 500,
+                    RequiredSkillId = "combat", RequiredSkillLevel = 1, ItemRewards = new[] { R(8, "tiny_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.fishing.cast-and-catch", SkillId = "fishing", Goal = 25,
                     GoldReward = 125, XpSkillId = "fishing", XpReward = 800,
@@ -75,9 +78,12 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act2.fertile-ground", Parts = new[] { Bring(10, "carrot") },
                     GoldReward = 275, XpSkillId = "farming", XpReward = 2000,
                     OldGoal = 15, ItemRewards = new[] { R(30, "carrot_seed") } },
-                Goods("quest.act2.palisade", 10, 0.3, "woodcutting", new[] { R(20, "turkey_feather") },
-                    Bring(150, "birch_logs"), Bring(100, "flax")));
+                new QuestDefinition { Id = "quest.act2.clear-the-highway", TargetEnemyId = "bandit_scout", Goal = 20,
+                    GoldReward = 380, XpSkillId = "melee", XpReward = 2500,
+                    RequiredSkillId = "combat", RequiredSkillLevel = 10, OldGoal = 35, ItemRewards = new[] { R(8, "small_health_potion") } });
             book.Stop(
+                Goods("quest.act2.palisade", 10, 0.3, "woodcutting", new[] { R(20, "turkey_feather") },
+                    Bring(150, "birch_logs"), Bring(100, "flax")),
                 Goods("quest.act2.winter-coats", 12, 0.3, "leatherworking", new[] { R(20, "turkey_leather") },
                     Bring(8, "pig_leather_hood"), Bring(10, "linen_cloth_hood"), Bring(2, "leatherworking_tool_kit")),
                 new QuestDefinition { Id = "quest.act2.marsh-wings", TargetEnemyId = "bloodwing", Goal = 20,
@@ -89,9 +95,9 @@ namespace Pachari.Game
                     OldGoal = 12, ItemRewards = new[] { R(6, "medium_health_potion") } },
                 Goods("quest.act2.hot-meal", 15, 0.3, "cooking", new[] { R(20, "cabbage_seed") },
                     Bring(12, "harvest_medley"), Bring(20, "raw_bass"), Bring(2, "hazel_rod")),
-                new QuestDefinition { Id = "quest.act2.clear-the-highway", Goal = 35,
+                new QuestDefinition { Id = "quest.act2.dam-wolves", TargetEnemyId = "marsh_wolf", Goal = 15,
                     GoldReward = 500, XpSkillId = "melee", XpReward = 3000,
-                    RequiredSkillId = QuestDefinition.AnyStyle, RequiredSkillLevel = 14, ItemRewards = new[] { R(10, "medium_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 14, ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act2.stormglass-finale", TargetEnemyId = "geode_warden", Goal = 1,
                     GoldReward = 1200, XpSkillId = "melee", XpReward = 6000,
@@ -120,9 +126,9 @@ namespace Pachari.Game
             book.Stop(
                 Goods("quest.act3.ash-cloaks", 22, 0.5, "leatherworking", new[] { R(20, "medium_health_potion") },
                     Bring(10, "cow_leather_hood"), Bring(10, "hemp_cloth_hood"), Bring(20, "oak_staff"), Bring(250, "cow_leather")),
-                new QuestDefinition { Id = "quest.act2.cave-stingers", TargetEnemyId = "garnet_sting", Goal = 30,
+                new QuestDefinition { Id = "quest.act2.cave-stingers", TargetEnemyId = "crystal_golem", Goal = 20,
                     GoldReward = 1000, XpSkillId = "melee", XpReward = 9000,
-                    RequiredSkillId = "combat", RequiredSkillLevel = 25, ItemRewards = new[] { R(12, "medium_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 27, OldGoal = 30, ItemRewards = new[] { R(12, "medium_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.kiln_king", TargetEnemyId = "kiln_king", Goal = 1,
                     GoldReward = QuestPay.FightGold(30, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(30, 1),

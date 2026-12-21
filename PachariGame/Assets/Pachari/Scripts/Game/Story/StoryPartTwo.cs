@@ -20,9 +20,9 @@ namespace Pachari.Game
             book.Stop(
                 Goods("quest.act3.water-through-fire", 32, 0.6, "smithing", new[] { R(20, "large_health_potion") },
                     Bring(10, "steel_chestplate"), Bring(20, "deer_leather_hood"), Bring(20, "goose_supper")),
-                new QuestDefinition { Id = "quest.act3.reef-watch", TargetEnemyId = "reef_marauder", Goal = 35,
+                new QuestDefinition { Id = "quest.act3.reef-watch", TargetEnemyId = "bell_crab", Goal = 30,
                     GoldReward = QuestPay.FightGold(46, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(46, .8),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 46, ItemRewards = new[] { R(14, "large_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(14, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act5.long-weave", 35, 1.2, "weaving", new[] { R(20, "large_health_potion") },
                     Bring(25, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather")),
@@ -61,7 +61,10 @@ namespace Pachari.Game
                 Goods("quest.act3.winter-store", 42, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
                     Bring(1500, "maple_logs"), Bring(60, "obsidian_bar")),
                 Goods("quest.act6.light-in-jars", 42, 0.9, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood")));
+                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood")),
+                new QuestDefinition { Id = "quest.act6.moonlit-herd", TargetEnemyId = "moon_stag", Goal = 30,
+                    GoldReward = QuestPay.FightGold(58, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(58, .8),
+                    RequiredSkillId = "combat", RequiredSkillLevel = 58, ItemRewards = new[] { R(16, "greater_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act3.antler_saint", TargetEnemyId = "antler_saint", Goal = 1,
                     GoldReward = QuestPay.FightGold(60, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(60, 1),

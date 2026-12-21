@@ -158,15 +158,28 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheStoryShowsTheWayToItsBosses()
+        public void TheStoryOpensEveryPlaceBeforeItSendsThePlayerThere()
         {
             foreach (var skill in database.Skills) Level(skill.Id, 95);
-            ComeToStopOf("quest.act10.neferis");
-            session.TickContent(1.1f);
-            StringAssert.DoesNotContain("map", session.Combat.Gate("buried_sun"));
-            ComeToStopOf("quest.act4.cold-stars");
-            session.TickContent(1.1f);
-            Assert.IsEmpty(session.Combat.Gate("starfall_summit"));
+            session.Combat.Records.Clear();
+            foreach (var quest in Quests.Definitions.Where(q => !string.IsNullOrEmpty(q.TargetEnemyId)))
+            {
+                ComeToStopOf(quest.Id);
+                session.TickContent(1.1f); // gives the maps
+                var dungeon = database.Dungeons.FirstOrDefault(d => d.Waves.Last().Enemy.Id == quest.TargetEnemyId);
+                string place = dungeon?.Id ?? database.CombatAreas.First(a => a.Enemies.Any(e => e.Id == quest.TargetEnemyId)).Id;
+                Assert.IsEmpty(session.Combat.Gate(place), quest.Id);
+                session.Combat.Records[quest.TargetEnemyId] = session.Combat.DefeatedCount(quest.TargetEnemyId) + quest.Goal;
+                if (dungeon != null) session.Combat.Records[dungeon.Id] = 1;
+            }
+        }
+
+        [Test]
+        public void TheFirstFightComesWithTheSecondStopAndIsEasy()
+        {
+            var fight = Quest("quest.act1.first-fight");
+            Assert.AreEqual((2, "goblin_scout", 5), (fight.Stop, fight.TargetEnemyId, fight.Goal));
+            Assert.AreEqual(1, database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == fight.TargetEnemyId).Level);
         }
 
         [Test]

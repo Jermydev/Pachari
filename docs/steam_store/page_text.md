@@ -57,7 +57,7 @@ Ten buildings wait for your wood, stone and gold, each with five levels. An inn,
 [*]15 pets, one for every skill except Defence. Each helps its own skill by itself, and one comes as a present for finishing Act 1
 [*]A journal with item sets and trophies to put up at your camp
 [*]Golden enemies, geodes, hollow logs and the Gloam Peddler, who comes by about once an hour and waits if the game is closed
-[*]97 story quests in twelve acts, with something to do for every skill
+[*]100 story quests in twelve acts, with something to do for every skill
 [/list]
 
 [h2]Made to run beside your day[/h2]
@@ -81,7 +81,7 @@ For the press kit and posts; the store page itself has ticks for most of it.
 - A journal with item sets and trophies for your camp
 - 18 special attacks, 6 for each fighting style; you bring 2
 - A town with 10 buildings of 5 levels
-- 97 story quests in 12 acts for all 16 skills, and small jobs every day
+- 100 story quests in 12 acts for all 16 skills, and small jobs every day
 - 15 pets that help by themselves, one free after Act 1; 60 achievements
 - 30 hats, capes and dyes for gold earned in the game
 - 11 songs, with a player to pick the ones you like
@@ -190,7 +190,7 @@ Live-generated AI: **No.**
 | Pets help by themselves, one free | `Companions.cs` (`HelperIn`), `Companions.Free.cs` |
 | Journal sets and trophies | `ItemSets.cs`, `Trophies.cs` (camp places: banner, post, tree stump) |
 | 15 pets | `Scripts/Game/Companions.cs` |
-| 97 quests, 12 acts, all 16 skills in every four acts | `Scripts/Game/Story/StoryPartOne.cs` to `StoryPartThree.cs`; `StoryStopTests.cs` |
+| 100 quests, 12 acts, all 16 skills in every four acts | `Scripts/Game/Story/StoryPartOne.cs` to `StoryPartThree.cs`; `StoryStopTests.cs` |
 | 60 achievements | the list in [steam_setup.md](../steam_setup.md) |
 | 30 looks | `Scripts/Game/Wardrobe.cs`, without the two from contracts |
 | 11 songs | `Scripts/Audio/SongBook.cs` |

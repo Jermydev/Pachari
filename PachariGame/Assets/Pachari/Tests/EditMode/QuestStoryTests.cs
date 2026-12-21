@@ -120,7 +120,7 @@ namespace Pachari.Tests
                 Assert.IsTrue(session.Quests.TryClaim(quest.Id), quest.Id + ": " + session.Quests.LastMessage);
                 claimed++;
             }
-            Assert.AreEqual(97, claimed);
+            Assert.AreEqual(100, claimed);
             Assert.AreEqual(0, session.Quests.ActiveCount);
             Assert.IsNull(session.Quests.TakeNext(), "nothing is left");
         }
