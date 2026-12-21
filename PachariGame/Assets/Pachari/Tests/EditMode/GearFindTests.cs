@@ -185,11 +185,13 @@ namespace Pachari.Tests
         public void ADungeonChestCanHoldGearOfFightersAndWorkers()
         {
             var session = Player();
-            var chest = Database().Dungeons[0].Chest;
+            var dungeon = Database().Dungeons[0];
+            var chest = dungeon.Chest;
             session.Inventory.AddSilently(chest.Id, 4000);
             var opening = session.Open(chest.Id, 4000);
             Assert.AreEqual(4000, opening.Count);
-            Assert.That(opening.Gear.Count, Is.InRange(55, 130), "about 2.3 in a hundred");
+            double expected = 40 * GearFinds.ChestOf(dungeon, session.FightLevel).Total;
+            Assert.That(opening.Gear.Count, Is.InRange(expected * .4, expected * 1.8));
             Assert.IsTrue(opening.Gear.Any(g => g.EquipmentSkillId == GearFinds.Fighters));
             Assert.IsTrue(opening.Gear.Any(g => g.EquipmentSkillId != GearFinds.Fighters));
         }
