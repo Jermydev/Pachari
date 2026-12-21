@@ -16,7 +16,7 @@ namespace Pachari.UI
     {
         private VisualElement nextGearBox;
         private Label nextGearTitle, nextGearText, deathAdvice;
-        private Button nextGearButton, nextGearPotions, deathShow;
+        private Button nextGearButton, nextGearAll, nextGearPotions, deathShow;
         private GearPiece nextGear, fallGear;
         private Label shopRowCount;
 
@@ -33,6 +33,7 @@ namespace Pachari.UI
                 nextGearButton = SmallButton("", () => FollowGear(nextGear));
                 nextGearPotions = SmallButton("Buy potions", OpenPotionShop);
                 buttons.Add(nextGearButton);
+                buttons.Add(nextGearAll = SmallButton("Put on all better gear", () => ShowBetterGear(selected)));
                 buttons.Add(nextGearPotions);
                 nextGearBox.Add(nextGearTitle);
                 nextGearBox.Add(nextGearText);
@@ -101,6 +102,7 @@ namespace Pachari.UI
             nextGearText.text = nextGear != null ? nextGear.Text : "A potion in its slot is drunk when your health is low.";
             SetDisplay(nextGearButton, nextGear != null);
             if (nextGear != null) nextGearButton.text = ButtonFor(nextGear);
+            SetDisplay(nextGearAll, nextGear?.Step == GearStep.Wear);
             SetDisplay(nextGearPotions, potions);
         }
 

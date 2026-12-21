@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pachari.Items;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>One piece from the bank that is better than what is worn, and what the player would give up for it.</summary>
+    public sealed class GearSwap
+    {
+        public SkillDefinition Skill { get; internal set; }
+        public EquipmentSlot Slot { get; internal set; }
+        /// <summary>What is worn now; null for an empty slot.</summary>
+        public ItemDefinition Old { get; internal set; }
+        public ItemDefinition New { get; internal set; }
+        /// <summary>What the old piece gives and the new one has nothing of, in words.</summary>
+        public IReadOnlyList<string> Lost { get; internal set; }
+    }
+
+    /// <summary>
+    /// All better gear in the bank at once, for one skill or for every one of them: the whole new outfit is thought out first
+    /// (see SkillGear, and GearPath for fights), so the player sees every change before one is made.
+    /// </summary>
+    public static class BetterGear
+    {
+        public static List<GearSwap> ForAll(GameSession session, SkillDatabase database) =>
+            database.Skills.Where(s => s != null && (s.Group != SkillGroup.Combat || session.Skills.GetLevel(s.Id) > 1)).SelectMany(s => For(session, database, s)).ToList();
+
+        public static List<GearSwap> For(GameSession session, SkillDatabase database, SkillDefinition skill)
+        {
+            if (session == null || database == null || skill == null) return new List<GearSwap>();
+            return skill.Group == SkillGroup.Combat ? ForFights(session, database, skill) : ForWork(session, database, skill);
+        }
+
+        private static List<GearSwap> ForWork(GameSession session, SkillDatabase database, SkillDefinition skill)
+        {
+            var before = SkillGear.Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))).ToArray();
+            var after = SkillGear.BestOutfit(session, database, skill);
+            var swaps = new List<GearSwap>();
+            for (int i = 0; i < before.Length; i++)
+            {
+                if (after[i] == before[i] || after[i] == null) continue;
+                var lost = LostPerks(before[i], after[i], skill.Id);
+                if (SkillSets.Of(before[i]) is { } set && before.Count(p => p?.GearSetId == set.Id) is var had && had >= SkillSet.FirstStep && after.Count(p => p?.GearSetId == set.Id) < had)
+                    lost.Add($"a piece of your {set.Name} set");
+                swaps.Add(new GearSwap { Skill = skill, Slot = SkillGear.Slots[i], Old = before[i], New = after[i], Lost = lost });
+            }
+            return swaps;
+        }
+
+        private static List<GearSwap> ForFights(GameSession session, SkillDatabase database, SkillDefinition skill)
+        {
+            var set = session.Combat.SetFor(skill.Id);
+            return GearPath.For(session, database, skill.Id).Where(p => p.Step == GearStep.Wear).Select(p =>
+            {
+                var lost = LostPerks(p.Worn, p.Next, skill.Id);
+                if (set != null && ItemDefinition.IsBodyArmour(p.Slot)) lost.Add($"your {set.Name} set: {set.Effect}");
+                if (CombatManager.IsLongWeapon(p.Worn, skill.Id) && !CombatManager.IsLongWeapon(p.Next, skill.Id)) lost.Add("the reach of a long weapon, which some bosses ask for");
+                return new GearSwap { Skill = skill, Slot = p.Slot, Old = p.Worn, New = p.Next, Lost = lost };
+            }).ToList();
+        }
+
+        private static List<string> LostPerks(ItemDefinition old, ItemDefinition next, string skillId)
+        {
+            var now = GearPerks.Of(next).Select(p => p.perk).ToHashSet();
+            return GearPerks.Of(old).Where(p => !now.Contains(p.perk)).Select(p => GearPerks.Describe(p.perk, p.amount, skillId)).Where(t => t.Length > 0).ToList();
+        }
+
+        /// <summary>Puts these on; the old pieces go to the bank. Returns how many it could.</summary>
+        public static int Wear(GameSession session, IEnumerable<GearSwap> swaps)
+        {
+            int worn = 0;
+            foreach (var swap in swaps)
+                if (swap.Skill.Group == SkillGroup.Combat ? session.Combat.TryEquipItem(swap.Skill.Id, swap.Slot, swap.New)
+                    : session.Equipment.TryEquip(swap.Skill.Id, swap.Slot, swap.New, session.Inventory, session.Skills.GetLevel(swap.Skill.Id))) worn++;
+            return worn;
+        }
+    }
+}

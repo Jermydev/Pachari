@@ -31,6 +31,25 @@ namespace Pachari.Game
         public static ClearTelling TellClear(bool first, bool last, bool here) =>
             !first && !last ? ClearTelling.Quiet : !here ? ClearTelling.Note : last ? ClearTelling.Card : ClearTelling.Moment;
 
+        /// <summary>What a dungeon's chest is, for its tooltip and its window. Null for any other item.</summary>
+        public static string DungeonChestText(DungeonDefinition dungeon) =>
+            dungeon == null ? null : $"The chest from the end of {dungeon.DisplayName}. Open it in the bank.";
+
+        /// <summary>"4 Briar Chests", "2 Coral Reliquaries".</summary>
+        public static string Several(string name, long count) => count == 1 ? $"1 {name}"
+            : $"{count:N0} {(name.EndsWith("y") ? name[..^1] + "ies" : name + "s")}";
+
+        /// <summary>"12,345 gold, 88,000 Melee XP, 40,000 Defence XP and 4 Briar Chests": what dungeon runs brought. Empty for nothing.</summary>
+        public static string HaulText(long gold, string style, long styleXp, long defenceXp, ItemDefinition chest, long chests)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (gold > 0) parts.Add($"{gold:N0} gold");
+            if (styleXp > 0) parts.Add($"{styleXp:N0} {CombatManager.StyleName(style)} XP");
+            if (defenceXp > 0) parts.Add($"{defenceXp:N0} Defence XP");
+            if (chest != null && chests > 0) parts.Add(Several(chest.DisplayName, chests));
+            return parts.Count < 2 ? string.Concat(parts) : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[parts.Count - 1];
+        }
+
         public static string ChestLine(ItemDefinition chest, bool bankFull) =>
             chest == null ? null : bankFull ? $"{chest.DisplayName}: free a bank slot for it" : $"{chest.DisplayName}, in your bank";
     }

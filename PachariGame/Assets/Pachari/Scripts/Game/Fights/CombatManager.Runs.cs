@@ -143,6 +143,20 @@ namespace Pachari.Game
             return $"Your potions run low: {held:N0} left, and a run can take {need.Potions:N0}.";
         }
 
+        /// <summary>What the runs that go on now brought, or the last ones: from going in until the last boss fell.</summary>
+        public RunHaul Haul { get; private set; }
+
+        private RunHaul NewHaul(DungeonDefinition dungeon) =>
+            new() { dungeonId = dungeon.Id, styleXpFrom = skills.GetXp(ActiveSkillId), defenceXpFrom = skills.GetXp("defence") };
+
+        private void CountHaul(long gold)
+        {
+            if (Haul == null) return;
+            Haul.gold += gold;
+            Haul.styleXp = Math.Max(0, skills.GetXp(ActiveSkillId) - Haul.styleXpFrom);
+            Haul.defenceXp = Math.Max(0, skills.GetXp("defence") - Haul.defenceXpFrom);
+        }
+
         private void EnterDungeon(DungeonDefinition dungeon, string styleId)
         {
             activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(styleId);

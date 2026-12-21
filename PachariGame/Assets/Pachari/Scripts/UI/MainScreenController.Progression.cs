@@ -92,6 +92,7 @@ namespace Pachari.UI
             TickContentUi(deltaSeconds);
             TickRaids(deltaSeconds);
             TickTower(deltaSeconds);
+            TickPayableBuildings(deltaSeconds);
             skillEventUiTimer -= deltaSeconds;
             if (skillEventUiTimer > 0f) return;
             skillEventUiTimer = 0.25f;

@@ -68,6 +68,10 @@ namespace Pachari.UI
                 more.AddToClassList("button");
                 more.AddToClassList("gear-bonus-button");
                 place.Add(more);
+                var better = new Button(() => ShowBetterGear()) { text = "Better gear for every skill", name = "gear-bonus-button", tooltip = "Everything in your bank that is better than what you wear, for all skills at once" };
+                better.AddToClassList("button");
+                better.AddToClassList("gear-bonus-button");
+                place.Add(better);
             }
             bonusModal = Div("modal");
             bonusModal.name = "bonus-modal";

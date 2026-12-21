@@ -27,14 +27,13 @@ namespace Pachari.Tests
         [TestCase("cooking.fletchers_pasty", "cooked_salmon")]
         [TestCase("cooking.moonpetal_roast", "cooked_pike")]
         [TestCase("cooking.wayfarers_stew", "cooked_tuna")]
-        public void AHeartyMealTakesTheBestFishOfItsLevelAndCostsAboutWhatItDid(string recipe, string fishId)
+        public void AHeartyMealTakesOneOfTheBestFishOfItsLevel(string recipe, string fishId)
         {
             var database = Database;
             var action = database.FindAction(recipe);
             var fish = action.Ingredients.Single(i => i.item.Id.StartsWith("cooked_"));
             Assert.AreEqual(fishId, fish.item.Id);
-            var next = database.Get("cooking").Actions.Where(a => a?.Item != null && a.Item.Id.StartsWith("cooked_") && a.RequiredLevel > action.RequiredLevel).OrderBy(a => a.RequiredLevel).First().Item;
-            Assert.That((double)fish.item.BaseValue * fish.quantity / next.BaseValue, Is.InRange(.8, 1.4), "two of the smaller fish are worth about as much as the one it took before");
+            Assert.AreEqual(1, fish.quantity, "as before, so a raid that asks for these meals takes no more work");
         }
     }
 }

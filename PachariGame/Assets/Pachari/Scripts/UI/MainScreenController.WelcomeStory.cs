@@ -42,10 +42,29 @@ namespace Pachari.UI
             top.Add(words);
             box.Add(top);
             box.Add(Words(string.Join(" ", story.Sentences), "welcome-story__text"));
+            if (report.Fight is { } fight && ChestButton(fight.Chest, fight.ChestsFound, CloseWelcome) is { } chests) box.Add(chests);
 
             if (!GameSettings.ScreenEffects) return;
             picture.AddToClassList("welcome-headline__picture--small");
             picture.schedule.Execute(() => picture.RemoveFromClassList("welcome-headline__picture--small")).StartingIn(120);
+        }
+
+        /// <summary>"Open 4 Briar Chests", for the chests that runs just brought. Null when none of them can be opened now.</summary>
+        private Button ChestButton(Pachari.Items.ItemDefinition chest, long found, System.Action first)
+        {
+            if (chest == null || currentSession == null || !currentSession.CanOpen(chest.Id)) return null;
+            int count = (int)System.Math.Min(found, inventory.Count(chest.Id));
+            if (count <= 0) return null;
+            var open = new Button { text = $"Open {(count == 1 ? $"the {chest.DisplayName}" : RareMomentWords.Several(chest.DisplayName, count))}", name = "open-run-chests" };
+            open.AddToClassList("button");
+            open.AddToClassList("open-run-chests");
+            open.clicked += () =>
+            {
+                first?.Invoke();
+                if (OpenFromBank(chest.Id, count) is { } opening) bank.TellOpened(opening);
+                open.RemoveFromHierarchy();
+            };
+            return open;
         }
 
         private Texture2D PictureOf(WelcomeStory story) =>

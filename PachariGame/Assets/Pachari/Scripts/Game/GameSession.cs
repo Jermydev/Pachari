@@ -469,6 +469,18 @@ namespace Pachari.Game
             return percent <= 0 ? baseCost : Math.Max(1, (int)(((long)baseCost * (100 - percent) + 50) / 100));
         }
 
+        /// <summary>Everything the next level of a building still asks for lies in the bank and in the purse.</summary>
+        public bool CanPayBuilding(string buildingId)
+        {
+            var needs = Town.NextNeeds(buildingId);
+            for (int i = 0; i < needs.Count; i++)
+            {
+                long left = Town.Remaining(buildingId, i);
+                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) ? 0 : Inventory.Count(needs[i].ItemId)) < left) return false;
+            }
+            return needs.Count > 0;
+        }
+
         /// <summary>
         /// Gives gold or items from the bank toward a building's next need. Takes as much as the bank, the gold and the
         /// need allow, up to <paramref name="amount"/>; returns how much was given (0 when nothing could be).

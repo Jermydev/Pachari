@@ -219,6 +219,8 @@ namespace Pachari.Tests
             Assert.AreEqual(1, told2.Count, "floors 5 and 10 were paid before");
             StringAssert.Contains("Floor 15", told2[0]);
             Assert.AreEqual(TowerCatalog.FirstTimeReward(15).count, again.Combat.PendingLoot.Single().quantity, "it waits for a free slot");
+            tower2.Leave();
+            StringAssert.StartsWith("Floor 15 for the first time: ", tower2.Result.FirstTime.Single());
         }
 
         [Test]

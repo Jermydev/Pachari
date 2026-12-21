@@ -48,6 +48,9 @@ namespace Pachari.Save
         public bool IsDungeon;
         /// <summary>How many times the dungeon was cleared.</summary>
         public int Runs;
+        /// <summary>The chest at its end; null for an area.</summary>
+        public ItemDefinition Chest;
+        public long ChestsFound => Loot.Find(l => l.item == Chest).quantity;
         public int Kills;
         /// <summary>How many of them were golden.</summary>
         public int Golden;

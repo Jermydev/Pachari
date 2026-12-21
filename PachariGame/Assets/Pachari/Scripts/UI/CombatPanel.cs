@@ -270,14 +270,18 @@ namespace Pachari.UI
             return true;
         }
 
-        /// <summary>Opens the area list on this area.</summary>
-        public void ShowArea(string areaId)
+        /// <summary>Opens the area list on this area, and at this enemy when one is named.</summary>
+        public void ShowArea(string areaId, string enemyId = null)
         {
             areaPicked = true;
             ShowCombat();
             int index = areas.FindIndex(a => a.Id == areaId);
             SelectArea(index);
             if (index >= 0) ScrollToChoice(areaPicker, areaChoices[index]);
+            if (enemyCards.FirstOrDefault(c => c.Enemy.Id == enemyId)?.Root is not { } card) return;
+            card.AddToClassList("enemy-card--wanted");
+            card.schedule.Execute(() => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card)).StartingIn(60);
+            card.schedule.Execute(() => card.RemoveFromClassList("enemy-card--wanted")).StartingIn(4000);
         }
 
         /// <summary>Opens the dungeon list on this dungeon.</summary>
@@ -1080,10 +1084,14 @@ namespace Pachari.UI
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 dungeonRules[i].Show(BossRules.Of(dungeon), selectedCombatSkill, combat, database);
                 if (i < dungeonLevelLabels.Count)
-                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}\n{gate}";
+                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
         }
+
+        /// <summary>What a locked place asks for: green what the player has already, red only what is missing.</summary>
+        private static string NeedsText(string level, bool levelMet, string gate) =>
+            $"<color={(levelMet ? "#9ed788" : "#ff9186")}>{level}</color>" + (gate.Length > 0 ? $"\n<color=#ff9186>{gate}</color>" : "");
 
         private string AreaLevelText(CombatAreaDefinition area) => $"{CombatManager.StyleName(selectedCombatSkill)} level {area.RequiredLevel} and up";
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

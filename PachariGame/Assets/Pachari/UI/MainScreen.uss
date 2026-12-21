@@ -2533,6 +2533,9 @@
     flex-grow: 1;
     min-width: 240px;
 }
+.enemy-card.enemy-card--wanted { border-width: 3px; border-color: rgb(255, 214, 120); }
+.enemy-card--wanted .enemy-card__title { color: rgb(255, 214, 120); }
+.town-tag__name { margin: 0; padding: 0; }
 .enemy-card__gate {
     color: rgb(220, 177, 94);
     font-size: 14px;
@@ -7355,7 +7358,7 @@
 
 /* ===== Comfort and screens (lock, will last, tips, small window, library buttons) ===== */
 .combat-equipment-choice__clear:disabled { opacity: 0.4; }
-.potion-hours { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 14px 0; padding: 6px 12px; }
+.potion-hours { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 14px 0; padding: 6px 12px; border-width: 1px; border-radius: 3px; border-color: rgb(176, 122, 54); background-color: rgba(30, 13, 7, 0.94); }
 .potion-hours__text { flex-grow: 1; flex-shrink: 1; flex-basis: 300px; color: rgb(240, 222, 178); font-size: 15px; white-space: normal; margin-right: 12px; }
 .potion-hours__button { min-height: 36px; padding: 4px 16px; }
 .combat-other-potions { margin: 2px 4px 10px 4px; color: rgb(240, 222, 178); font-size: 15px; }
@@ -7711,6 +7714,10 @@
 .raid-result__title--won { color: rgb(146, 208, 120); }
 .raid-result__line { -unity-text-align: middle-center; margin-top: 8px; }
 .raid-result__pay { margin: 12px 0 0 0; padding: 0; font-size: 18px; -unity-text-align: middle-center; color: rgb(245, 198, 105); white-space: normal; }
+.raid-result .tower-result__first { color: rgb(245, 198, 105); }
+.raid-result .tower-result__ways { flex-direction: row; justify-content: center; }
+.raid-result .tower-result__ways .raid__button { margin: 16px 8px 0 8px; }
+.tower .raid__countdown { padding: 5px 14px; -unity-slice-scale: 0.26px; }
 .raid-result__loot { flex-direction: row; flex-wrap: wrap; justify-content: center; margin: 8px 0 12px 0; }
 .raid-result__item { align-items: center; margin: 6px 12px; }
 .raid-result__icon { width: 56px; height: 56px; }
@@ -7937,6 +7944,16 @@
 .next-gear__title { margin: 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(246, 222, 160); }
 .next-gear__text { margin: 2px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(214, 210, 198); }
 .next-gear__buttons { flex-direction: row; flex-wrap: wrap; }
+.open-run-chests { align-self: flex-start; margin: 8px 0 0 0; padding: 5px 16px; }
+.better-gear__list { flex-grow: 1; flex-shrink: 1; margin-top: 8px; }
+.better-gear__row { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 6px 10px; border-width: 1px; border-radius: 3px; border-color: rgb(110, 78, 45); background-color: rgba(30, 18, 11, 0.9); }
+.better-gear__icon { width: 40px; height: 40px; margin: 0 10px; flex-shrink: 0; }
+.better-gear__words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.better-gear__name { margin: 0; padding: 0; font-size: 16px; white-space: normal; color: rgb(246, 222, 160); }
+.better-gear__text { margin: 1px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(214, 210, 198); }
+.better-gear__lost { margin: 1px 0 0 0; padding: 0; font-size: 14px; white-space: normal; color: rgb(255, 160, 120); }
+.better-gear__buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; flex-shrink: 0; margin-top: 8px; }
+.better-gear__buttons .button { margin: 0 8px; padding: 6px 20px; }
 .next-gear__button { margin: 5px 6px 0 0; padding: 3px 10px; font-size: 14px; }
 .death-show { margin-top: 8px; }
 .death-advice { color: rgb(246, 222, 160); white-space: normal; }

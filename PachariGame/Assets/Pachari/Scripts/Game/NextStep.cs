@@ -118,16 +118,28 @@ namespace Pachari.Game
                 case QuestObjectiveKind.EnemyDefeats:
                     foreach (var area in database.CombatAreas.Where(a => a != null))
                         if (area.Enemies.FirstOrDefault(e => e != null && e.Id == quest.TargetEnemyId) is { } enemy)
-                            return ($"Fight {enemy.DisplayName} in {area.DisplayName}.", new SearchEntry { Group = SearchGroup.Areas, Id = area.Id, Name = area.DisplayName });
+                            return StepFirst(session, database, area.Id) ?? ($"Fight {enemy.DisplayName} in {area.DisplayName}.", FightLink(database, enemy.Id));
                     foreach (var dungeon in database.Dungeons.Where(d => d != null))
                         if (dungeon.Waves.FirstOrDefault(w => w?.Enemy != null && w.Enemy.Id == quest.TargetEnemyId) is { } wave)
-                            return ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName });
+                            return StepFirst(session, database, dungeon.Id) ?? ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", FightLink(database, dungeon.Id));
                     return ("Any enemy counts.", SkillLink(database, session.CampStyle));
                 case QuestObjectiveKind.ItemProduced:
                     return database.FindItem(quest.TargetItemId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
             }
+        }
+
+        /// <summary>What has to be done before this area or dungeon opens, and the way to it. Null when it is open.</summary>
+        private static (string text, SearchEntry link)? StepFirst(GameSession session, SkillDatabase database, string placeId) =>
+            session.Combat.StepTo(placeId) is { } step && FightLink(database, step.targetId) is { } link ? (step.text + ".", link) : null;
+
+        /// <summary>The way to a dungeon, or to an enemy in its area.</summary>
+        private static SearchEntry FightLink(SkillDatabase database, string id)
+        {
+            if (database.Dungeons.FirstOrDefault(d => d != null && d.Id == id) is { } dungeon) return new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName };
+            return database.CombatAreas.FirstOrDefault(a => a != null && a.Enemies.Any(e => e != null && e.Id == id)) is { } area
+                ? new SearchEntry { Group = SearchGroup.Areas, Id = area.Id, Extra = id, Name = area.DisplayName } : null;
         }
 
         private static SearchEntry PageLink(string id, string name = "") => new() { Group = SearchGroup.Pages, Id = id, Name = name };

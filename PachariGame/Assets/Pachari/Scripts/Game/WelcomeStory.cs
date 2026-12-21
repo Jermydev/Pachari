@@ -57,6 +57,7 @@ namespace Pachari.Game
             var news = NewsOf(report, summary, facts);
             var top = news.Where(n => n.Headline != null).DefaultIfEmpty(NoNews(report, facts)).First();
             var sentences = new List<string> { Opening(report, facts) };
+            if (Runs(report.Fight) is { } runs) sentences.Add(runs);
             sentences.AddRange(news.Where(n => n.Sentence != null).Take(MostNews).Select(n => n.Sentence));
             if (Ending(report, facts) is { } ending) sentences.Add(ending);
             return new WelcomeStory
@@ -87,8 +88,7 @@ namespace Pachari.Game
             {
                 var cleared = report.Fight;
                 news.Add(new News("Dungeon cleared", cleared.Runs > 1 ? $"{cleared.Location} cleared {cleared.Runs:N0} times" : $"{cleared.Location} is cleared",
-                    cleared.Stop == CombatAwayStop.DungeonCleared ? null // the ending tells it
-                        : $"You cleared {cleared.Location} {(cleared.Runs == 1 ? "once" : $"{cleared.Runs:N0} times")}.", skillId: cleared.Style));
+                    null, skillId: cleared.Style)); // the runs have their own sentence
             }
             if (!runs && (report.Goal ?? report.Fight?.Goal) is { why: null } goal)
                 news.Add(new News("Goal reached", Capital(facts.GoalText(goal)), null, skillId: goal.skill));
@@ -144,6 +144,14 @@ namespace Pachari.Game
             if (report.Fight is { Stop: CombatAwayStop.Defeated } fall) return new News("The fight is over", $"{fall.EnemyName} beat you", null, skillId: fall.Style);
             if (NeverStarted(report)) return new News("No work was done", $"{facts.SkillName(report.Action.Skill.Id)} never started", null, skillId: report.Action.Skill.Id);
             return new News("", "All was quiet", null);
+        }
+
+        /// <summary>What dungeon runs brought. Always told, whatever else there is to tell.</summary>
+        private static string Runs(CombatAwayReport fight)
+        {
+            if (fight is not { IsDungeon: true, Runs: > 0 }) return null;
+            string brought = RareMomentWords.HaulText(fight.Gold, fight.Style, fight.StyleXp, fight.DefenceXp, fight.Chest, fight.ChestsFound);
+            return $"You cleared {fight.Location} {(fight.Runs == 1 ? "once" : $"{fight.Runs:N0} times")}." + (brought.Length > 0 ? $" That brought you {brought}." : "");
         }
 
         // ---- How it began and how it ended ----
