@@ -88,7 +88,7 @@ Good to know:
 ## Before the upload
 
 - The owner watches and listens, and picks one of the two cuts.
-- Record again what has changed in the game since December 20, 2026: grown pets, treasure maps and the rest of the late game came later.
+- Record again what has changed in the game since December 20, 2026: grown pets, treasure maps and the rest of the late game came later, and on December 21 the story of twelve acts, 40 new item and place names (the Cloak in `r10_legend` is "Cloak of the Sleepless King" now and has a new picture) and new fight and raid numbers (`r16_raid`, the four fights). The pretend player "Bramble" is "Clover" in the shot files now; every clip with four players must be recorded again.
 - Steam takes MP4, H.264, 5,000 Kbps or more; ours has about 20,000.
 
 ## Two short versions (not made yet)

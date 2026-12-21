@@ -4,7 +4,7 @@ mates leave
 hero 1 Soot melee 95 1612350 mining=86 woodcutting=91 fishing=77 cooking=73 smithing=93 defence=96 ranged=93 magic=94 town=4
 wait 6
 start mining.starmetal_ore
-mates join host Ember:ranged:93:mining Bramble:magic:96:alchemy Thimble:melee:91:smithing:+sky
+mates join host Ember:ranged:93:mining Clover:magic:96:alchemy Thimble:melee:91:smithing:+sky
 wait 1
 click Camp
 hide camp-panels

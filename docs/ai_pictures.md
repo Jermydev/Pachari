@@ -121,8 +121,9 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 
 ## Still placeholder, for the next batch
 
-- Fishing: fish, finds and chest icons from FishingContentGenerator (most are drawn placeholders).
-- Camp reaction words (CampChat / CampView) are text until there is art.
+- Fishing (checked 21 December against the files): 100 of the 102 items under `Data/Items/Fishing` (fish, junk, worms, treasures, chests and rare finds) still have a drawn 32 px icon made by `FishingContentGenerator` (`EnsureFindIcon`: "Most are placeholders until they are painted"). Only item_old_coin and item_silver_locket are painted. 25 of the 49 pieces under `Data/Equipment/fishing` (rods and the like) are 32 px too; it was not checked whether those are drawn placeholders or finished pixel art.
+- All 1,167 items have an icon assigned. Whether a file still shows the word TEMP was not looked at; `WorkGearGenerator` only draws one for gear that has no file. The other 32 px item icons (747 files in all, fishing ones included) are counted as finished pixel art, as before; that was not looked at one by one.
+- The six camp reactions are painted (see "Reactions (6)" above) and shown above the players, so they are no longer placeholders.
 
 ## Random event pictures (15, 512 px, Assets/Pachari/Resources/Pachari/Events)
 lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen_tree, hollow_wall, strange_fish, unknown_plant, fresh_tracks, broken_cart, hungry_guests, humming_bottle, leftover_stock

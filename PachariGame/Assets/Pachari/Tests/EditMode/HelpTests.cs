@@ -127,5 +127,24 @@ namespace Pachari.Tests
             CollectionAssert.AllItemsAreUnique(GamePages.All.Select(p => p.Id));
             Assert.AreEqual(SearchGroup.Skills, search.Find("mining").Groups[0].group, "names still come before other words");
         }
+
+        [Test]
+        public void EverySettingTheSearchOffersIsOnTheSettingsPanel()
+        {
+            // A setting is made in the layout file or in the code of the screen; either way its name stands in the text.
+            string uxml = System.IO.File.ReadAllText("Assets/Pachari/UI/MainScreen.uxml") +
+                string.Concat(System.IO.Directory.GetFiles("Assets/Pachari/Scripts/UI", "*.cs").Select(System.IO.File.ReadAllText));
+            foreach (var page in GamePages.All.Where(p => p.Id.StartsWith(GamePages.Setting, StringComparison.Ordinal)))
+                StringAssert.Contains($"\"{page.Id[GamePages.Setting.Length..]}\"", uxml, page.Id);
+        }
+
+        [Test]
+        public void TheHelpTellsHowPlacesOpenAndSpeaksOfNothingThatIsGone()
+        {
+            string Words(string page) => string.Join(" ", HelpBook.Find(page).Cards.Select(c => c.Title + " " + c.Text));
+            StringAssert.DoesNotContain("Background sounds", string.Join(" ", HelpBook.Pages.Select(p => Words(p.Id))));
+            StringAssert.Contains(CombatManager.MapForSure.ToString("N0") + " wins", Words("dungeons"), "the map is for sure after this many wins");
+            StringAssert.Contains("hidden", Words("quests"), "later quests stay hidden");
+        }
     }
 }

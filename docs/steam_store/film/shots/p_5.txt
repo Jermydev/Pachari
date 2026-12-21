@@ -38,7 +38,7 @@ wait 3
 hide pet-gift
 hide skill-party
 hide .content-toast-stack
-mates join host Ember:ranged:64:woodcutting Bramble:magic:58:alchemy Thimble:melee:49:smithing:+sky
+mates join host Ember:ranged:64:woodcutting Clover:magic:58:alchemy Thimble:melee:49:smithing:+sky
 mates tasks 140,60,8 90,35,5 110,20,6 45,50,3
 wait 1
 click Camp
