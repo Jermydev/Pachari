@@ -54,7 +54,7 @@ namespace Pachari.Game
                 + "“Your soup is getting cold,” says Bramble, very quietly.\n\n"
                 + "Nobody else says a word, until Ansel comes over the sand with dry blankets. “All three,” he says, and his knees shake, but he does not sit down. “Good. Good.” His lamp is very bright this morning."),
             [5] = ("The Clock That Ran Backwards",
-                "The water is gone. But the sun goes down a little earlier each day, and black riders have been seen on the north road. Tobin fills one bowl more every evening, for whoever comes in from the dark. Only to you, over the dishes, he says the rest: his brother Perrin walked down this road ten years ago, after a quarrel about salt, and Tobin let him go without supper.\n\n"
+                "The water is gone, but the sun goes down a little earlier each day. Black riders have been seen on the north road. Tobin fills one bowl more every evening, for whoever comes in from the dark. Only to you, over the dishes, he says the rest: his brother Perrin walked down this road ten years ago, after a quarrel about salt, and Tobin let him go without supper.\n\n"
                 + "“I never asked you to jump,” says Wren to Ashe.\n\n"
                 + "“No,” says Ashe.\n\n"
                 + "“I would have got out by myself.”\n\n"

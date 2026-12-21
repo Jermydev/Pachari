@@ -67,9 +67,7 @@ namespace Pachari.UI
             row.Add(scroll);
             if (main) AddMainStory(scroll);
             else AddPages(scroll, chosen);
-            scroll.verticalScroller.valueChanged += _ => storyScroll = scroll.scrollOffset;
-            var keep = storyScroll;
-            scroll.schedule.Execute(() => scroll.scrollOffset = keep);
+            KeepScroll(scroll, storyScroll, at => storyScroll = at);
         }
 
         private Button StoryButton(string id, bool shown, string name, string text, bool fresh)
@@ -103,7 +101,7 @@ namespace Pachari.UI
                 if (quests.IsActFinished(act.Key))
                 {
                     sheet.Add(Words($"How Act {act.Key} ended", "stories__number"));
-                    sheet.Add(StoryWords(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), StoryFaces.OfEnding(act.Key), "stories__text"));
+                    sheet.Add(EndingWords(act.Last(), "stories__text"));
                 }
                 scroll.Add(sheet);
             }

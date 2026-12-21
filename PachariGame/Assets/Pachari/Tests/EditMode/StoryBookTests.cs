@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pachari.Game;
+using Pachari.UI;
 
 namespace Pachari.Tests
 {
@@ -95,7 +96,8 @@ namespace Pachari.Tests
             CollectionAssert.AreEquivalent(new[] { "wren", "bramble", "ashe", "ansel", "tobin", "marla", "bram", "idda", "ysolde", "hale", "ghelbak", "veyra", "pell", "keepers" }, people.Select(p => p.Key));
             foreach (var person in people)
             {
-                Assert.AreEqual(1, person.Select(p => (p.name, p.portrait)).Distinct().Count(), person.Key);
+                Assert.AreEqual(1, person.Select(p => p.portrait).Distinct().Count(), person.Key);
+                if (person.Key != "ansel") Assert.AreEqual(1, person.Select(p => p.name).Distinct().Count(), person.Key);
                 Assert.That(person.Select(p => p.afterAct), Is.Ordered.And.Unique, person.Key);
                 Assert.GreaterOrEqual(person.Count(), 3, person.Key);
                 Assert.AreEqual(12, person.Last().afterAct, $"{person.Key}: what becomes of them");
@@ -113,8 +115,26 @@ namespace Pachari.Tests
         public void WhoHasAPortraitIsOneOfTheFour()
         {
             var faces = Enum.GetNames(typeof(StoryPerson)).Select(n => n.ToLowerInvariant()).ToList();
-            foreach (var page in PeoplePages.All) Assert.AreEqual(faces.Contains(page.id) ? page.id : "", page.portrait, page.id);
+            foreach (var page in PeoplePages.All) Assert.AreEqual(faces.Contains(page.id) ? page.id : PeoplePages.NoPortrait, page.portrait, page.id);
             CollectionAssert.IsSubsetOf(faces, PeoplePages.All.Select(p => p.id));
+        }
+
+        [Test]
+        public void AnselIsCalledKingOnlyAfterActEightAndInTheEndHeHasHisOwnNameAgain()
+        {
+            CollectionAssert.AreEqual(new[] { (0, "Ansel Wick"), (3, "Ansel Wick"), (5, "Ansel Wick"), (8, "King Anselm"), (10, "King Anselm"), (12, "Ansel Wick") },
+                PeoplePages.All.Where(p => p.id == "ansel").Select(p => (p.afterAct, p.name)));
+        }
+
+        [Test]
+        public void TheFirstSentenceOfAnActStandsAloneOnTheBoard()
+        {
+            foreach (var act in StoryTexts.Acts)
+            {
+                string first = BookText.FirstSentence(act.Value.opening);
+                Assert.That(first.Length, Is.InRange(10, 200), $"act {act.Key}: {first}");
+                StringAssert.DoesNotContain("“", first, $"act {act.Key}");
+            }
         }
 
         [Test]

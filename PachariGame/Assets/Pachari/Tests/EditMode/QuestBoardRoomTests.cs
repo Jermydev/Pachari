@@ -52,8 +52,10 @@ namespace Pachari.Tests
                 foreach (int stop in act.Select(q => q.Stop).Distinct())
                 {
                     ComeTo(stop);
+                    string first = BookText.FirstSentence(act.First().ActOpening);
                     string line = QuestBoardWords.Status(Quests, QuestJournalView.Active);
-                    Assert.AreEqual(stop == act.First().Stop, line.StartsWith(act.First().ActOpening), $"act {act.Key}, stop {stop}: {line}");
+                    Assert.AreEqual(stop == act.First().Stop, line.StartsWith(first), $"act {act.Key}, stop {stop}: {line}");
+                    Assert.Less(line.Length, first.Length + 80, "one sentence, the rest is behind Read");
                     if (stop != act.First().Stop) Assert.Less(line.Length, 80);
                 }
         }

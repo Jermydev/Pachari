@@ -47,7 +47,33 @@
 .story-face__name { margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(238, 214, 160); -unity-text-align: middle-center; }
 .story-face--small { width: 68px; margin: 0 12px 0 0; }
 .story-face--small > .story-face__picture { width: 64px; height: 64px; }
-.story-words { flex-direction: row; align-items: center; align-self: stretch; flex-shrink: 0; }
-.story-words > Label { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.story-words { flex-direction: row; align-items: flex-start; align-self: stretch; flex-shrink: 0; }
+.story-words > .book { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .stories__page .story-face__name { color: rgb(92, 48, 18); }
-.stories__page > .story-words { align-items: flex-start; margin-bottom: 8px; }
+.stories__page > .story-words, .stories__page > .book { margin-bottom: 10px; }
+
+/* A long text as a page of a book (BookText): told paragraphs stand apart, the lines of a conversation closer together. */
+.book { flex-shrink: 0; }
+.book > .book__paragraph { margin: 11px 0 0 0; padding: 0; white-space: normal; -unity-text-align: upper-left; }
+.book > .book__paragraph--talk { margin-top: 5px; }
+.book > .book__paragraph--first { margin-top: 0; }
+
+/* "Read" beside the name of the act: a link, so it has no look of a button. */
+.game-fonts .button.quest-act-read, .quest-act-read { margin: 0 18px 0 -6px; padding: 0 6px; min-width: 0; min-height: 0; flex-shrink: 0; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); font-size: 15px; -unity-font-style: bold; color: rgb(255, 214, 110); }
+.quest-act-read:hover, .quest-act-read:focus { color: rgb(255, 240, 200); background-color: rgba(214, 160, 66, 0.22); }
+
+/* The people tab of the journal (MainScreenController.People). */
+.stories__list .person-row { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 58px; padding: 5px 10px; }
+.stories__list .person-row > .person-row__face { width: 44px; height: 44px; margin: 0 10px 0 0; flex-shrink: 0; }
+.stories__list .person-row > .person-row__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.person__head { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.person__head > .person__face { width: 96px; height: 96px; margin: 0 16px 0 0; flex-shrink: 0; }
+.person__head > .person__name { margin: 0; font-size: 25px; flex-shrink: 1; }
+/* Who has no picture: a plain wooden frame with the first letter. */
+.story-face__picture--letter { align-items: center; justify-content: center; border-color: rgb(122, 82, 42); background-color: rgb(84, 55, 34); }
+.story-face__letter { margin: 0; padding: 0; font-size: 44px; -unity-font-style: bold; color: rgb(238, 214, 160); -unity-text-align: middle-center; }
+.person-row__face > .story-face__letter { font-size: 22px; }
+.fresh-dot { width: 11px; height: 11px; margin-left: 8px; flex-shrink: 0; align-self: center; border-width: 1px; border-radius: 6px; border-color: rgb(96, 52, 14); background-color: rgb(244, 190, 84); }
+.tab-with-dot { flex-shrink: 0; }
+.tab-with-dot > .fresh-dot { position: absolute; top: 1px; right: 3px; margin: 0; }
+.header-nav .nav-tile .nav-tile__count--dot { min-width: 13px; width: 13px; height: 13px; padding: 0; border-radius: 7px; }

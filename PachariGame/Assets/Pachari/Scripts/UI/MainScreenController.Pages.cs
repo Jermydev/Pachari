@@ -168,6 +168,7 @@ namespace Pachari.UI
                 case "journal": case "journal.map": ShowJournal(JournalTab.Map); break;
                 case "journal.recipes": ShowJournal(JournalTab.Recipes); break;
                 case "journal.stories": ShowJournal(JournalTab.Stories); break;
+                case "journal.people": ShowJournal(JournalTab.People); break;
                 case "journal.sets": ShowJournal(JournalTab.Sets); break;
                 case "library": RunShortcut(Shortcuts.Library); break;
                 case "looks": OpenShopAt(new SearchEntry { Extra = "outfit", Id = Wardrobe.Items[0].Id }); break;

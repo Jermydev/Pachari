@@ -7,17 +7,18 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The window for the end of an act: the boss that fell, and how the story goes on. After the last act it is the end of the whole
-    /// story, with the Lantern. By the rules of the companion's window: never over another window, a raid or the tower, and it
-    /// waits, also until the next start (see QuestJournal.ActNews).
-    /// After act 1 the companion's window comes too, one after the other.
+    /// The window for the texts of an act. At its end: the boss that fell, how the act ended and how the next one begins; after the last act
+    /// it is the end of the whole story, with the Lantern. By the rules of the companion's window: never over another window, a raid or the
+    /// tower, and it waits, also until the next start (see QuestJournal.ActNews). After act 1 the companion's window comes too, one after the other.
+    /// The Quest Board opens the same window to read how the act of now began.
     /// </summary>
     public partial class MainScreenController
     {
         private static readonly Color EndingColour = new(1f, .84f, .43f);
-        private VisualElement actEnding;
+        private const float ActLine = 90f, ActScreen = 330f; // how far an arrow and a Page key move the text
 
-        private const int LongEnding = 420; // letters that need a wide window
+        private VisualElement actEnding;
+        private bool actIsNews; // it tells of an ending that has not been seen yet
 
         private bool IsActEndingOpen => actEnding != null;
 
@@ -29,33 +30,63 @@ namespace Pachari.UI
             if (quests.ActNews == 1 && !currentSession.Companions.FreeGiven) return; // it comes in a moment
             var quest = quests.Definitions.First(q => q.ActNumber == quests.ActNews && q.IsActFinal);
             bool last = quests.Definitions.All(q => q.ActNumber <= quest.ActNumber);
-            HideEquipmentTooltip();
-            hoverBox?.Hide();
-            actEnding = Div("modal", "skill-party");
-            actEnding.name = "act-ending";
-            var fireworks = new Fireworks();
-            actEnding.Add(fireworks);
-            var column = Div("skill-party__column");
-            var card = Div("modal__panel", "skill-party__card", "skill-party__card--in", "pet-gift__card");
-            card.Add(Words(last ? "THE END OF THE STORY" : $"ACT {quest.ActNumber} FINISHED", "pet-gift__eyebrow"));
-            card.Add(Words(quest.ActTitle, "modal__title", "pet-gift__title"));
-            var stage = Div("act-ending__stage");
-            var glow = Div("act-ending__glow");
-            glow.style.backgroundImage = CombatPanel.Glow();
-            stage.Add(glow);
-            stage.Add(ContractImage(PictureOfActEnd(quest), "act-ending__picture"));
-            card.Add(stage);
-            string words = quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", "");
-            card.EnableInClassList("act-ending__card--long", words.Length > LongEnding);
-            var speaker = StoryFaces.OfEnding(quest.ActNumber);
-            card.Add(StoryWords(words, speaker, "pet-gift__text"));
-            if (last) card.Add(LanternLine());
+            var texts = OpenActWindow(last ? "THE END OF THE STORY" : $"ACT {quest.ActNumber} FINISHED", quest.ActTitle, PictureOfActEnd(quest), last ? "Wonderful!" : "On to the next act");
+            actIsNews = true;
+            texts.Add(EndingWords(quest, "act-ending__text"));
+            if (last) texts.Add(LanternLine());
             else if (quests.Definitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber + 1) is { } next)
             {
-                var opens = StoryFaces.OfOpening(next.ActNumber);
-                card.Add(StoryWords($"Act {next.ActNumber}, {next.ActTitle}. {next.ActOpening}", opens == speaker ? null : opens, "act-ending__next")); // one face is enough for both texts
+                texts.Add(Words($"Act {next.ActNumber}: {next.ActTitle}", "act-ending__next"));
+                texts.Add(StoryWords(next.ActOpening, StoryFaces.OfOpening(next.ActNumber), "act-ending__text"));
             }
-            var close = new Button(CloseActEnding) { text = last ? "Wonderful!" : "On to the next act", name = "act-ending-close" };
+            if (quest.IsBigEnding && GameSettings.ScreenEffects) actEnding.Q<Fireworks>().Begin(EndingColour, quest.ActNumber);
+            SoundEffects.PlayCue(Cue.Legendary);
+        }
+
+        /// <summary>From the Quest Board: how the act of now began, and how it ended when the story is over.</summary>
+        private void ReadAct()
+        {
+            if (IsActEndingOpen || currentSession?.Quests is not { } quests) return;
+            var act = quests.Definitions.Where(q => q.ActNumber == quests.CurrentActNumber).ToList();
+            var texts = OpenActWindow($"ACT {act[0].ActNumber}", act[0].ActTitle, null, "Close");
+            texts.Add(StoryWords(act[0].ActOpening, StoryFaces.OfOpening(act[0].ActNumber), "act-ending__text"));
+            if (!quests.IsActFinished(act[0].ActNumber)) return;
+            texts.Add(Words("How it ended", "act-ending__next"));
+            texts.Add(EndingWords(act[^1], "act-ending__text"));
+        }
+
+        private VisualElement EndingWords(QuestDefinition quest, string style) =>
+            StoryWords(currentSession.Quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", ""), StoryFaces.OfEnding(quest.ActNumber), style);
+
+        /// <summary>The empty window: its title above, its button below, and between them the place for the texts, which scrolls when they are longer than the screen.</summary>
+        private ScrollView OpenActWindow(string above, string title, Texture2D picture, string button)
+        {
+            HideEquipmentTooltip();
+            hoverBox?.Hide();
+            actIsNews = false;
+            actEnding = Div("modal", "skill-party");
+            actEnding.name = "act-ending";
+            actEnding.Add(new Fireworks());
+            var column = Div("skill-party__column");
+            var card = Div("modal__panel", "skill-party__card", "skill-party__card--in", "pet-gift__card", "act-ending__card");
+            card.EnableInClassList("act-ending__card--read", picture == null);
+            card.Add(Words(above, "pet-gift__eyebrow"));
+            card.Add(Words(title, "modal__title", "pet-gift__title"));
+            var body = Div("act-ending__body");
+            if (picture != null)
+            {
+                var stage = Div("act-ending__stage");
+                var glow = Div("act-ending__glow");
+                glow.style.backgroundImage = CombatPanel.Glow();
+                stage.Add(glow);
+                stage.Add(ContractImage(picture, "act-ending__picture"));
+                body.Add(stage);
+            }
+            var texts = new ScrollView(ScrollViewMode.Vertical) { name = "act-ending-texts" };
+            texts.AddToClassList("act-ending__texts");
+            body.Add(texts);
+            card.Add(body);
+            var close = new Button(CloseActEnding) { text = button, name = "act-ending-close" };
             foreach (string style in new[] { "button", "button--primary", "skill-party__button", "pet-gift__button" }) close.AddToClassList(style);
             card.Add(close);
             column.Add(card);
@@ -63,9 +94,18 @@ namespace Pachari.UI
             uiRoot.Add(actEnding);
             actEnding.BringToFront();
             close.Focus(); // Enter and the controller's button close it too
-            if (quest.IsBigEnding && GameSettings.ScreenEffects) fireworks.Begin(EndingColour, quest.ActNumber);
-            SoundEffects.PlayCue(Cue.Legendary);
+            ScrollWithKeys(actEnding, texts);
+            return texts;
         }
+
+        // The button is the only thing to choose here, so the arrows are free to move the text. A controller does it with its right stick.
+        private static void ScrollWithKeys(VisualElement window, ScrollView texts) => window.RegisterCallback<KeyDownEvent>(e =>
+        {
+            float by = e.keyCode switch { KeyCode.DownArrow => ActLine, KeyCode.UpArrow => -ActLine, KeyCode.PageDown => ActScreen, KeyCode.PageUp => -ActScreen, _ => 0f };
+            if (by == 0f) return;
+            texts.scrollOffset += new Vector2(0, by);
+            Swallow(e);
+        }, TrickleDown.TrickleDown);
 
         // The boss of the last quest. Act 9 ends on a floor of the tower instead.
         private Texture2D PictureOfActEnd(QuestDefinition quest)
@@ -86,8 +126,10 @@ namespace Pachari.UI
         private void CloseActEnding()
         {
             if (actEnding == null) return;
-            currentSession?.Quests.ActSeen();
+            bool wasNews = actIsNews;
+            if (wasNews) currentSession?.Quests.ActSeen();
             RemoveActEnding();
+            if (!wasNews) questActRead?.Focus();
         }
 
         // Another profile, or none: the news stays unread.

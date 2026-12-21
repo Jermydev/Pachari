@@ -21,10 +21,10 @@ namespace Pachari.UI
             return face;
         }
 
-        /// <summary>A text of the story with the face of the one who speaks in it, or the text alone.</summary>
+        /// <summary>A text of the story with the face of the one who speaks in it, or the text alone; in paragraphs, like a page of a book.</summary>
         private static VisualElement StoryWords(string text, StoryPerson? speaker, string style, bool helmet = false)
         {
-            var words = Words(text, style);
+            var words = BookText.Page(text, style);
             if (StoryFace(speaker, small: true, helmet) is not { } face) return words;
             var row = Div("story-words");
             row.Add(face);

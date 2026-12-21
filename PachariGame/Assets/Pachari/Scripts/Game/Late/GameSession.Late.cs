@@ -5,11 +5,12 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    /// <summary>The late game of a profile: treasure maps, growing companions, story pages, level goals, secret recipes and mastery choices.</summary>
+    /// <summary>The late game of a profile: treasure maps, growing companions, story pages, the people of the story, level goals, secret recipes and mastery choices.</summary>
     public partial class GameSession
     {
         public TreasureMaps Maps { get; private set; }
         public Stories Stories { get; private set; }
+        public PeopleBook People { get; private set; }
         public SecretRecipes Secrets { get; private set; }
 
         /// <summary>
@@ -36,6 +37,7 @@ namespace Pachari.Game
 
             Secrets = new SecretRecipes(this, database);
             Stories = new Stories(this);
+            People = new PeopleBook(Quests);
             Worked += (skillId, placeId, seconds) => Stories.Work(skillId, placeId, seconds);
             Combat.DungeonCleared += Stories.DungeonCleared;
             Raids.Won += boss => Stories.BossBeaten(boss.Id);
@@ -50,6 +52,7 @@ namespace Pachari.Game
         {
             Maps.Restore(data);
             Stories.Restore(data);
+            People.Restore(data);
             Secrets.Restore(data);
         }
 
@@ -66,6 +69,7 @@ namespace Pachari.Game
         {
             Maps.Save(data);
             Stories.Save(data);
+            People.Save(data);
             Secrets.Save(data);
         }
     }
