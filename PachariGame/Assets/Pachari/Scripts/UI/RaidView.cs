@@ -13,7 +13,8 @@ namespace Pachari.UI
     /// The Party screen. Before a fight: the weekend raids (here) or the dungeons (RaidView.Dungeons.cs), with the party
     /// along the bottom (RaidView.Party.cs). In a fight: the boss, the player and the group (RaidView.Fight.cs).
     /// Afterwards: what it paid. Built once in code; <see cref="Refresh"/> only changes texts and bars, so buttons stay
-    /// put under the mouse.
+    /// put under the mouse. A player with no friend at the fire sees all of it, but there is nothing to press except
+    /// "Bring a friend".
     /// </summary>
     public sealed partial class RaidView
     {
@@ -90,7 +91,7 @@ namespace Pachari.UI
             foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
             right.Add(gear = new RaidGearList(Refresh) { ItemHovered = (item, over) => ItemHovered?.Invoke(item, over), ItemHoverEnded = () => ItemHoverEnded?.Invoke() });
 
-            readyButton = MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready");
+            readyButton = MakeButton("", () => { if (OnlyLooks) BringFriend?.Invoke(); else raids.SetReady(!raids.IsReady); }, "raid-ready");
             startButton = MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary");
             joinButton = MakeButton("Fight the giant", () => raids.JoinGiant(), "raid-join", "button--primary");
 
@@ -137,6 +138,9 @@ namespace Pachari.UI
             viewed = bossId;
             Refresh();
         }
+
+        /// <summary>No friend is at the fire: the page is only for looking.</summary>
+        private bool OnlyLooks => !raids.InCamp;
 
         private RaidBoss Viewed => RaidCatalog.Find(viewed) ?? RaidCatalog.Bosses[0];
 
@@ -208,10 +212,10 @@ namespace Pachari.UI
         private void RefreshGear(RaidBoss boss)
         {
             Show(shardLine, !boss.IsGiant);
-            gear.Refresh(raids, database, boss);
+            gear.Refresh(raids, database, boss, !OnlyLooks);
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
-            shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice.";
+            shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice{(OnlyLooks ? ", in your bank" : "")}.";
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
@@ -250,6 +254,7 @@ namespace Pachari.UI
                 // Pressing it still says why a locked item stays where it is.
                 row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
+                Show(row.Give, !OnlyLooks);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
             giftList.text = given.Count == 0 ? "Nobody has given anything yet."
@@ -283,6 +288,7 @@ namespace Pachari.UI
             potionNote.text = PotionLine(true);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
+            if (ShowOnlyLooks(readyButton, reason)) return;
             // The boss that is looked at is not the one the host chose.
             if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = $"{raids.HostName} hosts the camp and has chosen {raids.Chosen.Name}.";
             bool free = reason.Length == 0;
@@ -294,7 +300,7 @@ namespace Pachari.UI
             readyButton.text = raids.IsReady ? "I am not ready" : "I am ready";
             readyButton.SetEnabled(free);
             readyButton.EnableInClassList("button--primary", !raids.IsReady);
-            Show(startButton, !boss.IsGiant && (raids.IsHost || !raids.InCamp));
+            Show(startButton, !boss.IsGiant && raids.IsHost);
             startButton.SetEnabled(raids.IsHost && raids.WhyNotStart().Length == 0);
             Show(joinButton, boss.IsGiant);
             joinButton.SetEnabled(free);
@@ -311,7 +317,7 @@ namespace Pachari.UI
             body.Add(card.Mark);
             card.Root.RegisterCallback<ClickEvent>(_ =>
             {
-                raids?.Choose(boss.Id); // only counts for the host
+                if (!OnlyLooks) raids.Choose(boss.Id); // only counts for the host
                 LookAt(boss.Id);
             });
             cards.Add(card);

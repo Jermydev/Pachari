@@ -6,25 +6,19 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The Party button in the top bar, and the pop-up when friends call. The button is dark with fewer than two players in
-    /// the camp: pressing it then only says why, in red. Which call counts is decided by <see cref="PartyCalls"/>.
+    /// The Party button in the top bar, and the pop-up when friends call. Alone the page can be read, and nothing on it can
+    /// be started (RaidView). Which call counts is decided by <see cref="PartyCalls"/>.
     /// </summary>
     public partial class MainScreenController
     {
-        private const string NeedsParty = "You need a friend for this. Invite one on the Camp page.";
         private const float PartyLookSeconds = .25f, GlowSeconds = .7f;
 
         private VisualElement partyRow, partyPopup;
-        private Label partyRowCount, partyRefusal, partyPopupTitle, partyPopupNote;
+        private Label partyRowCount, partyPopupTitle, partyPopupNote;
         private Image partyPopupPicture;
         private readonly PartyCalls partyCalls = new();
-        private IVisualElementScheduledItem partyRefusalHide;
         private string partyPopupBoss, partyNoticeBoss;
         private float partyTimer;
-        private bool hadParty;
-
-        /// <summary>The Party screen has something for the player: friends in the camp, a fight, or a result not yet closed.</summary>
-        private bool CanOpenParty => boundRaids != null && (boundRaids.InCamp || boundRaids.IsFighting || boundRaids.Result != null);
 
         private VisualElement CreatePartyRow()
         {
@@ -36,24 +30,20 @@ namespace Pachari.UI
             return partyRow;
         }
 
-        /// <summary>Opens the Party screen where the player left it, or says in red why it stays closed.</summary>
-        private bool OpenParty()
+        /// <summary>Opens the Party screen where the player left it.</summary>
+        private void OpenParty()
         {
-            if (!CanOpenParty) { RefuseParty(); return false; }
             // An open call is why they press the button, so they land on its page.
-            if (partyCalls.Current is { } call) return OpenParty(call.Boss.IsDungeon, call.Boss.Id);
-            ShowParty();
-            return true;
+            if (partyCalls.Current is { } call) OpenParty(call.Boss.IsDungeon, call.Boss.Id);
+            else ShowParty();
         }
 
         /// <summary>Opens it at the dungeons or the raids, and there at one boss.</summary>
-        private bool OpenParty(bool dungeons, string bossId = null, VisualElement button = null)
+        private void OpenParty(bool dungeons, string bossId = null)
         {
-            if (!CanOpenParty) { RefuseParty(button); return false; }
             raidView?.ShowPage(dungeons);
             ShowParty();
             if (!dungeons && bossId != null) raidView?.LookAt(bossId);
-            return true;
         }
 
         private void ShowParty()
@@ -61,21 +51,10 @@ namespace Pachari.UI
             if (raidView == null) return;
             ClearNavSelection();
             partyRow?.AddToClassList("skill-row--selected");
-            SetDisplay(partyRefusal, false);
             raidView.Visible = true;
             itemToastStack?.AddToClassList("item-toast-stack--party");
         }
 
-        /// <param name="button">What was pressed; the top bar's button when left out.</param>
-        private void RefuseParty(VisualElement button = null)
-        {
-            if (partyRefusal == null) return;
-            PlaceUnderButton(partyRefusal, button ?? partyRow);
-            SetDisplay(partyRefusal, true);
-            partyRefusal.BringToFront();
-            partyRefusalHide?.Pause();
-            partyRefusalHide = partyRefusal.schedule.Execute(() => SetDisplay(partyRefusal, false)).StartingIn(3500);
-        }
 
         private void InviteToCamp() => OnlineServices.Lobby.OpenInviteDialog();
 
@@ -91,15 +70,7 @@ namespace Pachari.UI
 
         private void SetupPartyCalls()
         {
-            partyRefusal?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            partyPopup?.RemoveFromHierarchy();
-            partyRefusal = RaidView.Text("party-refusal");
-            partyRefusal.name = "party-refusal";
-            partyRefusal.text = NeedsParty;
-            partyRefusal.pickingMode = PickingMode.Ignore;
-            SetDisplay(partyRefusal, false);
-            uiRoot?.Add(partyRefusal); // over the window to choose a fight as well
-
+            partyPopup?.RemoveFromHierarchy(); // the screen can be set up again on the same root
             partyPopup = RaidView.Box("party-call");
             partyPopup.name = "party-call";
             var head = RaidView.Add(partyPopup, RaidView.Box("party-call__head"));
@@ -118,9 +89,7 @@ namespace Pachari.UI
         {
             partyCalls.Tick(null, 0);
             partyNoticeBoss = null;
-            hadParty = false;
             HidePartyCall();
-            SetDisplay(partyRefusal, false);
             RefreshPartyRow();
         }
 
@@ -153,14 +122,6 @@ namespace Pachari.UI
             partyCalls.Tick(boundRaids, partyTimer);
             partyTimer = 0;
 
-            // The last friend left while the screen was open: there is nothing to do here any more. A fight goes on, and a
-            // result stays until it has been read.
-            if (raidView != null && raidView.Visible && !CanOpenParty)
-            {
-                ShowCamp();
-                if (hadParty) RefuseParty();
-            }
-            hadParty = boundRaids.InCamp;
 
             var call = partyCalls.Current;
             // On the page itself they already see who is ready, and the buttons to answer are there.
@@ -172,9 +133,7 @@ namespace Pachari.UI
         private void RefreshPartyRow()
         {
             if (partyRow == null) return;
-            bool open = CanOpenParty;
-            var call = open ? partyCalls.Current : null;
-            partyRow.EnableInClassList("nav-party--locked", !open);
+            var call = partyCalls.Current;
             // Without "Screen effects" the light stays on instead of going up and down.
             bool calling = call != null && partyCalls.IsNew;
             partyRow.EnableInClassList("nav-party--calling", calling && (!GameSettings.ScreenEffects || Mathf.FloorToInt(Time.unscaledTime / GlowSeconds) % 2 == 0));
@@ -207,7 +166,7 @@ namespace Pachari.UI
             partyPopup.BringToFront();
         }
 
-        // Both hang under the button they belong to, so it is clear what they are about.
+        // It hangs under the button it belongs to, so it is clear what it is about.
         private static void PlaceUnderButton(VisualElement box, VisualElement button)
         {
             if (button?.panel == null || box?.parent == null) return;

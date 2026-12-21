@@ -49,7 +49,12 @@ namespace Pachari.UI
             Add(right, Text("raid__caption")).text = "REWARDS";
             right.Add(chestLine);
             right.Add(dungeonPay);
-            dungeonReady = MakeButton("", () => { raids.SetReadyForDungeon(!raids.IsReadyForDungeon); Refresh(); }, "dungeon-ready");
+            dungeonReady = MakeButton("", () =>
+            {
+                if (OnlyLooks) { BringFriend?.Invoke(); return; }
+                raids.SetReadyForDungeon(!raids.IsReadyForDungeon);
+                Refresh();
+            }, "dungeon-ready");
             dungeonStart = MakeButton("Enter the dungeon", () => { raids.StartDungeon(); Refresh(); }, "dungeon-start", "button--primary");
         }
 
@@ -71,7 +76,7 @@ namespace Pachari.UI
                 row.Root.RegisterCallback<ClickEvent>(_ =>
                 {
                     viewedDungeon = dungeon.Id;
-                    raids?.ChooseDungeon(dungeon.Id); // only counts for the host
+                    if (!OnlyLooks) raids.ChooseDungeon(dungeon.Id); // only counts for the host
                     Refresh();
                 });
                 dungeonRows.Add(row);
@@ -142,6 +147,7 @@ namespace Pachari.UI
             potionNote.text = PotionLine(false);
 
             string reason = raids.WhyNotDungeon(dungeon);
+            if (ShowOnlyLooks(dungeonReady, reason)) return;
             if (reason.Length == 0 && dungeon != chosen) reason = $"{raids.HostName} hosts the camp and has chosen {chosen.Name}.";
             bool free = reason.Length == 0;
             if (free) reason = raids.IsHost ? raids.WhyNotStartDungeon() : raids.IsReadyForDungeon ? $"Waiting for {raids.HostName} to start." : "";
@@ -151,7 +157,7 @@ namespace Pachari.UI
             dungeonReady.text = raids.IsReadyForDungeon ? "I am not ready" : "I am ready";
             dungeonReady.SetEnabled(free);
             dungeonReady.EnableInClassList("button--primary", !raids.IsReadyForDungeon);
-            Show(dungeonStart, raids.IsHost || !raids.InCamp);
+            Show(dungeonStart, raids.IsHost);
             dungeonStart.SetEnabled(raids.IsHost && raids.WhyNotStartDungeon().Length == 0);
         }
 

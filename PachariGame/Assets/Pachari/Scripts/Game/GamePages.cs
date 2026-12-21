@@ -26,7 +26,7 @@ namespace Pachari.Game
             new Page("town", "Town", "Page", "buildings build"),
             new Page("quests", "Quests", "Page", "story missions"),
             new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
-            new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
+            new Page("party", "Party", "Page, to play with friends", "raids dungeons group friends"),
             new Page("requests", "Camp requests", "At your camp", "ask friends need materials give gift help board missing"),
             new Page("trophies", "Trophies", "At your camp", "show decorate banner post stump boss put up display"),
             new Page("friends", "Friends", "At your camp", "look inspect player card levels gear profile"),
