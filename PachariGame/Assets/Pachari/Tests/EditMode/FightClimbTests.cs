@@ -49,7 +49,7 @@ namespace Pachari.Tests
             for (int level = 15; level < 99; level++)
             {
                 double good = Good(db, level), share = best[level].Gain / good;
-                Assert.That(share, Is.InRange(.5, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
+                Assert.That(share, Is.InRange(.45, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
                 Assert.Less(best[level].PotionCost, best[level].Gain * (level < 40 ? 1.5 : .75), $"{style} {level}: potions stay affordable");
                 all += share / 84;
                 most = System.Math.Max(most, share);
@@ -147,6 +147,24 @@ namespace Pachari.Tests
                 Assert.That(FightPay.XpShare(level) / FightPay.XpShare(level - 1), Is.InRange(.94, 1.07), $"XP {level}");
                 Assert.That(FightPay.GoldShare(level) / FightPay.GoldShare(level - 1), Is.InRange(.87, 1.07), $"gold {level}");
             }
+        }
+
+        /// <summary>High levels take a day and more. A quarter of one would be most of a night.</summary>
+        [Test]
+        public void AFallNeverTakesMoreThanTwoHoursOfTheFight([ValueSource(nameof(Styles))] string style, [Values(false, true)] bool chapel)
+        {
+            var db = Database();
+            var session = FightClimb.Fighter(db, 90, 60);
+            session.Skills.SetXp(style, XpTable.XpForLevel(91) - 1);
+            if (chapel) session.Town.SetLevel("chapel", 5);
+            string foe = Near(db, style, 90).First();
+            var area = db.CombatAreas.First(a => a.Enemies.Any(e => e.Id == foe));
+            Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies.First(e => e.Id == foe), style), session.Combat.LastMessage);
+            double hour = session.Combat.EstimatedXpPerHour(style);
+            for (int i = 0; i < 200000 && !session.Combat.IsDead; i++) session.Combat.Tick(.1f);
+            Assert.IsTrue(session.Combat.IsDead, "without a potion it ends some time");
+            Assert.Greater(session.Combat.LastDeathXpLoss, 0);
+            Assert.LessOrEqual(session.Combat.LastDeathXpLoss, hour * 2.05 * (chapel ? .6 : 1));
         }
 
         private static System.Collections.Generic.IEnumerable<string> Near(SkillDatabase db, string style, int level) =>

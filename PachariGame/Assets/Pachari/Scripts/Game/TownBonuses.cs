@@ -99,7 +99,7 @@ namespace Pachari.Game
                 "apothecary" => a > 0 ? $"+{a}% Alchemy and Herbalism XP, +{b}% potions from each brew" : "No extra XP or potions yet",
                 "bakery" => a > 0 ? $"+{a}% Cooking XP, potions heal {b}% more" : "No extra XP or healing yet",
                 "market" => a > 0 ? $"Items sell for {a}% more and shop goods cost {a}% less" : "Normal prices",
-                "chapel" => a > 0 ? $"Dying loses {DeathLossBasePercent - a}% of your level progress, not {DeathLossBasePercent}%" : $"Dying loses {DeathLossBasePercent}% of your level progress",
+                "chapel" => a > 0 ? $"Dying loses up to {DeathLossBasePercent - a}% of your level progress, not {DeathLossBasePercent}%" : $"Dying loses up to {DeathLossBasePercent}% of your level progress",
                 "watchtower" => a > 0 ? $"{a}% chance of an extra drop from each enemy" : "No extra drops yet",
                 _ => "",
             };

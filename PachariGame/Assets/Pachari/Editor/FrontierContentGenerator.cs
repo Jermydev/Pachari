@@ -231,6 +231,8 @@ namespace Pachari.Editor
                 [("sunken_mine", "cave_troll")] = (6, 3.5f),
                 [("sunken_mine", "geode_warden")] = (4, 3.2f),
             };
+            // The three highest bosses give less than the formula says, or their dungeons beat every fight outside by half.
+            var rewards = new Dictionary<string, int> { ["antler_saint"] = 1490, ["eclipse_queen"] = 1980, ["astral_hydra"] = 2990 };
             CombatEnemyDefinition Fitted(string dungeon, CombatEnemyDefinition foe) =>
                 blows.TryGetValue((dungeon, foe.Id), out var own) ? foe.EditorWithBlows(own.attack, own.interval) : foe;
             var dungeons = new List<DungeonDefinition>();
@@ -239,6 +241,7 @@ namespace Pachari.Editor
             {
                 var original = db.Dungeons.Single(d => d.Id == id);
                 var boss = Beast(bossId, bossName, level, type, weak, null, null, true);
+                if (rewards.TryGetValue(bossId, out int reward)) boss = boss.EditorWithReward(reward);
                 var waves = original.Waves.Take(original.Waves.Count - 1)
                     .Select(w => new DungeonWaveDefinition(Fitted(id, foes[w.Enemy.Id]), w.Count)).ToList();
                 waves.Add(new DungeonWaveDefinition(Fitted(id, boss), 1));

@@ -51,7 +51,7 @@ namespace Pachari.Game
         /// </summary>
         public static int KillsPerHour(int combatLevel) => Math.Max(175, 345 - combatLevel * 4);
 
-        /// <summary>Gold for a job of half an hour at a level: about a tenth of what fighting pays in that time.</summary>
+        /// <summary>Gold for a job of half an hour at a level: up to a third of what fighting or gathering pays in that time.</summary>
         public static long GoldFor(int level, int minutes) => (long)((2.5 * level * level + 40) * minutes / 30.0);
 
         /// <summary>

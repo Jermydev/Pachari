@@ -828,6 +828,16 @@ namespace Pachari.Game
             Changed?.Invoke();
         }
 
+        private int DeathLoss => System.Math.Max(0, DeathLossPercent?.Invoke() ?? TownBonuses.DeathLossBasePercent);
+
+        /// <summary>
+        /// High levels take a day and more, so a share of the level alone would cost most of a night. A fall never takes more
+        /// than two hours of the same fight, and less with a Chapel.
+        /// </summary>
+        private long MostXpLostInAFall =>
+            (long)(EstimatedXpPerHour(ActiveSkillId) * MostHoursLostInAFall * DeathLoss / TownBonuses.DeathLossBasePercent);
+        public const double MostHoursLostInAFall = 2;
+
         private void Die(string enemyName)
         {
             if (IsDead) return;
@@ -845,13 +855,14 @@ namespace Pachari.Game
                 Changed?.Invoke();
                 return;
             }
+            long mostLost = MostXpLostInAFall; // worked out while the fight still counts as running
             playerHealth = 0;
             IsActive = false;
             IsDead = true;
             LastDeathSkillId = ActiveSkillId;
             long currentXp = skills.GetXp(ActiveSkillId);
             long levelProgress = currentXp - XpTable.XpForLevel(skills.GetLevel(ActiveSkillId));
-            LastDeathXpLoss = (System.Math.Max(0L, levelProgress) * System.Math.Max(0, DeathLossPercent?.Invoke() ?? 25) + 99) / 100;
+            LastDeathXpLoss = System.Math.Min(mostLost, (System.Math.Max(0L, levelProgress) * DeathLoss + 99) / 100);
             LastDeathItemId = null;
             // A newcomer can't lose a worn item: that is how the first sword used to vanish.
             if (equipment != null && skills.GetLevel(ActiveSkillId) >= ItemSafeLevel && Random.Range(0, 5) == 0)

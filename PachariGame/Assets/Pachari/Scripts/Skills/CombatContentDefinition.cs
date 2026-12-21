@@ -104,6 +104,13 @@ namespace Pachari.Skills
             copy.attackInterval = interval;
             return copy;
         }
+        /// <summary>The same enemy with another reward, which its XP and its gold are worked out from.</summary>
+        public CombatEnemyDefinition EditorWithReward(int reward)
+        {
+            var copy = (CombatEnemyDefinition)MemberwiseClone();
+            copy.experienceReward = reward;
+            return copy;
+        }
         public void EditorSetDrop(CombatDropDefinition entry)
         {
             drops ??= new List<CombatDropDefinition>();
