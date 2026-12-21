@@ -249,6 +249,44 @@ namespace Pachari.Tests
             Assert.AreEqual(0, session.DonateToTown("watchtower", 2, long.MaxValue), "locked");
         }
 
+        // ---- Crafted work sets ----
+
+        /// <summary>A whole crafted set in the bank beats the best loose finds of its rarity, though no single piece of it does.</summary>
+        [Test]
+        public void PutOnAllBetterGearPicksTheWholeCraftedSet()
+        {
+            foreach (var set in SkillSets.All.Where(s => !s.IsLegendary))
+            {
+                var skill = database.FindSkill(set.SkillId);
+                var pieces = database.AllItems.Where(i => i.GearSetId == set.Id).ToList();
+                var session = NewSession();
+                session.Skills.SetXp(skill.Id, XpTable.XpForLevel(50));
+                foreach (var item in database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == skill.Id && !i.IsBait && i.ToolTier == 0 && i.GearRarity == GearRarity.Uncommon))
+                    session.Inventory.Add(item.Id, 1);
+
+                // One piece after the other, as the "Put it on" button does it: the advice never turns around.
+                int steps = 0;
+                while (SkillGear.Better(session, database, skill).FirstOrDefault() is { item: { } next } swap)
+                {
+                    Assert.Less(steps++, 10, set.Name + ": the advice goes in circles");
+                    Assert.IsTrue(session.Equipment.TryEquip(skill.Id, swap.slot, next, session.Inventory, 50), next.Id);
+                }
+                Assert.AreEqual(pieces.Count, set.CountWorn(session.Equipment, database), set.Name);
+                Assert.IsEmpty(BetterGear.For(session, database, skill), set.Name);
+            }
+        }
+
+        [Test]
+        public void ASetNeverTakesARarerPieceOff()
+        {
+            var skill = database.FindSkill("smithing");
+            var session = NewSession();
+            session.Inventory.Add("salamander_gauntlets", 1);
+            Assert.IsTrue(session.Equipment.TryEquip(skill.Id, EquipmentSlot.Accessory, database.FindItem("salamander_gauntlets"), session.Inventory, 1));
+            foreach (var piece in database.AllItems.Where(i => i.GearSetId == "smithing.crafted")) session.Inventory.Add(piece.Id, 1);
+            Assert.IsFalse(BetterGear.For(session, database, skill).Any(s => s.Slot == EquipmentSlot.Accessory));
+        }
+
         // ---- Arrows ----
 
         /// <summary>The arrows of an hour of shooting are about a quarter of an hour of work, from the tree and the ore on.</summary>
