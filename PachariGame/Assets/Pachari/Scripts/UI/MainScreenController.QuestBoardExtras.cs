@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace Pachari.UI
             achievementsTabButton = root.Q<Button>("quest-tab-achievements");
             if (boardTabsRoot == root) return;
             boardTabsRoot = root;
+            WatchBoardPresses(root);
             if (bountiesTabButton != null) bountiesTabButton.clicked += () => SetBoardTab(BoardTab.Bounties);
             if (companionsTabButton != null) companionsTabButton.clicked += () => SetBoardTab(BoardTab.Companions);
             if (achievementsTabButton != null) achievementsTabButton.clicked += () => SetBoardTab(BoardTab.Achievements);
@@ -113,7 +115,7 @@ namespace Pachari.UI
             SetDisplay(questBoardStatus, story);
             if (questIntro != null && story) questIntro.text = QuestIntro;
             if (story) return false;
-            questList.Clear();
+            if (boardTab != BoardTab.Bounties) questList.Clear();
             switch (boardTab)
             {
                 case BoardTab.Bounties: DrawBounties(); break;
@@ -129,9 +131,8 @@ namespace Pachari.UI
         private Label questIntro;
 
         /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>
-        private void DrawLanternOffer()
+        private VisualElement LanternOffer()
         {
-            if (currentSession == null || !currentSession.CanBuyLantern) return;
             var card = Div("quest-card");
             var body = Div("quest-card__body");
             body.Add(Words("THE LAST LIGHT", "quest-card__eyebrow"));
@@ -146,7 +147,7 @@ namespace Pachari.UI
             button.clicked += () => { currentSession.TryBuyLantern(); RefreshQuestView(); };
             card.Add(body);
             card.Add(button);
-            questList.Add(card);
+            return card;
         }
 
         private static VisualElement Div(params string[] classes)
@@ -229,65 +230,89 @@ namespace Pachari.UI
             questActBanner.text = "DAILY BOUNTIES";
             questCountLabel.text = $"{bounties.ReadyCount} ready";
             questBoardStatus.text = $"Three small jobs a day, about 20 to 40 minutes each. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
+            var rows = new List<KeptRows.Row>();
             for (int i = 0; i < DailyBounties.Count; i++)
             {
                 var bounty = bounties.Today[i];
                 int index = i;
-                var card = Div("quest-card", "bounty-card");
-                if (bounty.Claimed) card.AddToClassList("quest-card--complete");
-                if (database?.Get(bounty.Kind == BountyKind.Fight ? "melee" : bounty.SkillId)?.Icon is { } picture)
-                {
-                    var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                    icon.AddToClassList("bounty-card__icon");
-                    card.Add(icon);
-                }
-                var body = Div("quest-card__body");
-                string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
-                body.Add(Words(kind, "quest-card__eyebrow"));
-                body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
-                body.Add(Words(BountyCalendar.Rule(bounty, database), "quest-card__description"));
-                var status = Words(bounty.Claimed ? "Reward claimed" : bounty.Done ? "Done! Your reward is ready" : $"{bounty.Progress:N0} of {bounty.Goal:N0} done",
-                    "quest-card__progress");
-                if (bounty.Done) status.AddToClassList("quest-card__progress--complete");
-                body.Add(status);
-                var bar = Div("quest-card__bar");
-                var fill = Div("quest-card__bar-fill");
-                fill.style.width = Length.Percent(100f * Mathf.Clamp01(bounty.Progress / (float)bounty.Goal));
-                bar.Add(fill);
-                body.Add(bar);
-                body.Add(Words($"REWARD   {bounty.Gold:N0} gold", "quest-card__rewards"));
-                if (!bounty.Done) body.Add(GoalPinButton(GoalKind.Bounty, index.ToString(), index));
-                var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
-                if (item != null)
-                {
-                    var strip = Div("quest-reward-strip");
-                    var chip = Div("quest-reward-chip");
-                    if (item.Icon != null)
-                    {
-                        var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                        icon.AddToClassList("quest-reward-chip__icon");
-                        chip.Add(icon);
-                    }
-                    chip.Add(Words($"{bounty.RewardItemCount:N0} × {item.DisplayName}", "quest-reward-chip__name"));
-                    RegisterItemTooltip(chip, item);
-                    MakeItemLink(chip, item);
-                    strip.Add(chip);
-                    body.Add(strip);
-                }
-                card.Add(body);
-                // Claim it, or go where it is done; a claimed one has nothing left to press.
-                if (!bounty.Claimed)
-                {
-                    var skill = database?.Get(bounty.Kind == BountyKind.Fight ? currentSession.CampStyle : bounty.SkillId);
-                    var button = new Button { text = bounty.Done ? "Claim reward" : "Go there" };
-                    button.AddToClassList("button");
-                    button.AddToClassList("button--primary");
-                    button.AddToClassList("quest-card__action");
-                    button.clicked += () => { if (bounty.Done) bounties.TryClaim(index); else if (skill != null) Select(skill); };
-                    card.Add(button);
-                }
-                questList.Add(card);
+                string shape = string.Join(" ", bounty.Claimed, bounty.Done, BountyCalendar.Describe(bounty), bounty.Gold, bounty.RewardItemId, currentSession.Pins.IsPinned(GoalKind.Bounty, index.ToString(), index));
+                rows.Add(new KeptRows.Row($"bounty {index}", shape, () => BountyCard(index)));
             }
+            rows.Add(new KeptRows.Row("bonus", $"{bounties.AllClaimed} {bounties.BonusGold}", () => (BountyBonusCard(), null)));
+            questCards.Show(questList, rows);
+        }
+
+        private (VisualElement, Action) BountyCard(int index)
+        {
+            var bounties = currentSession.Bounties;
+            var bounty = bounties.Today[index];
+            var card = Div("quest-card", "bounty-card");
+            if (bounty.Claimed) card.AddToClassList("quest-card--complete");
+            if (database?.Get(bounty.Kind == BountyKind.Fight ? "melee" : bounty.SkillId)?.Icon is { } picture)
+            {
+                var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("bounty-card__icon");
+                card.Add(icon);
+            }
+            var body = Div("quest-card__body");
+            string kind = bounty.Kind == BountyKind.Fight ? "FIGHT" : bounty.Kind == BountyKind.Gather ? "GATHER" : "CRAFT";
+            body.Add(Words(kind, "quest-card__eyebrow"));
+            body.Add(Words(BountyCalendar.Describe(bounty), "quest-card__title"));
+            body.Add(Words(BountyCalendar.Rule(bounty, database), "quest-card__description"));
+            var status = Words("", "quest-card__progress");
+            if (bounty.Done) status.AddToClassList("quest-card__progress--complete");
+            body.Add(status);
+            var bar = Div("quest-card__bar");
+            var fill = Div("quest-card__bar-fill");
+            bar.Add(fill);
+            body.Add(bar);
+            body.Add(Words($"REWARD   {bounty.Gold:N0} gold", "quest-card__rewards"));
+            if (!bounty.Done) body.Add(GoalPinButton(GoalKind.Bounty, index.ToString(), index));
+            var item = string.IsNullOrEmpty(bounty.RewardItemId) ? null : database?.FindItem(bounty.RewardItemId);
+            if (item != null)
+            {
+                var strip = Div("quest-reward-strip");
+                var chip = Div("quest-reward-chip");
+                if (item.Icon != null)
+                {
+                    var icon = new Image { image = item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    icon.AddToClassList("quest-reward-chip__icon");
+                    chip.Add(icon);
+                }
+                chip.Add(Words($"{bounty.RewardItemCount:N0} × {item.DisplayName}", "quest-reward-chip__name"));
+                RegisterItemTooltip(chip, item);
+                MakeItemLink(chip, item);
+                strip.Add(chip);
+                body.Add(strip);
+            }
+            card.Add(body);
+            // Claim it, or go where it is done; a claimed one has nothing left to press.
+            if (!bounty.Claimed)
+            {
+                var button = new Button { text = bounty.Done ? "Claim reward" : "Go there" };
+                button.AddToClassList("button");
+                button.AddToClassList("button--primary");
+                button.AddToClassList("quest-card__action");
+                button.clicked += () =>
+                {
+                    if (bounty.Done) bounties.TryClaim(index);
+                    else if (database?.Get(bounty.Kind == BountyKind.Fight ? currentSession.CampStyle : bounty.SkillId) is { } skill) Select(skill);
+                };
+                card.Add(button);
+            }
+
+            void Fill()
+            {
+                var now = bounties.Today[index];
+                status.text = now.Claimed ? "Reward claimed" : now.Done ? "Done! Your reward is ready" : $"{now.Progress:N0} of {now.Goal:N0} done";
+                fill.style.width = Length.Percent(100f * Mathf.Clamp01(now.Progress / (float)now.Goal));
+            }
+            return (card, Fill);
+        }
+
+        private VisualElement BountyBonusCard()
+        {
+            var bounties = currentSession.Bounties;
             var bonus = Div("quest-card", "bounty-bonus");
             if (bounties.AllClaimed) bonus.AddToClassList("quest-card--complete");
             var bonusBody = Div("quest-card__body");
@@ -295,7 +320,7 @@ namespace Pachari.UI
             bonusBody.Add(Words($"Bonus: {bounties.BonusGold:N0} gold", "quest-card__title"));
             bonusBody.Add(Words(bounties.AllClaimed ? "Bonus paid. See you tomorrow." : "Claim all three bounties of the day to get it.", "quest-card__description"));
             bonus.Add(bonusBody);
-            questList.Add(bonus);
+            return bonus;
         }
     }
 }

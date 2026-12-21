@@ -156,16 +156,12 @@ namespace Pachari.UI
         // ---- The next quest ----
 
         /// <summary>"Go to Cooking" on a quest that only waits for a level, "Go there" when fights bring it; null for any other quest.</summary>
-        private Button QuestLevelButton(QuestDefinition quest)
+        private (string text, string tip, Action act)? QuestLevelStep(QuestDefinition quest)
         {
             if (currentSession.Quests.WaitingFor(quest) is not { } need || database.Get(need.skillId) is not { } skill) return null;
             var fight = NextSteps.WayToFight(currentSession, database, need.skillId, need.level);
-            var button = fight is { } way ? new Button(() => OpenFound(way.link)) { text = "Go there", tooltip = $"{way.text} for {skill.DisplayName} level {need.level}" }
-                : new Button(() => Select(skill)) { text = $"Go to {skill.DisplayName}" };
-            button.AddToClassList("button");
-            button.AddToClassList("button--primary");
-            button.AddToClassList("quest-card__action");
-            return button;
+            if (fight is { } way) return ("Go there", $"{way.text} for {skill.DisplayName} level {need.level}", () => OpenFound(way.link));
+            return ($"Go to {skill.DisplayName}", "", () => Select(skill));
         }
 
         private string QuestLockText(QuestDefinition quest)
@@ -178,9 +174,9 @@ namespace Pachari.UI
         /// "About 10 minutes in Goblin Forest, and this quest begins." A fighting level looks like a wall to somebody who only
         /// gathers and makes things, so the card says how little it is. Null for any other quest.
         /// </summary>
-        private Label QuestWayLine(QuestDefinition quest) =>
+        private string QuestWayLine(QuestDefinition quest) =>
             currentSession.Quests.WaitingFor(quest) is { } need && NextSteps.WayToFight(currentSession, database, need.skillId, need.level) is { } way
-                ? Words($"{way.text}, and this quest begins.", "quest-card__progress", "quest-card__way") : null;
+                ? $"{way.text}, and this quest begins." : null;
 
         /// <summary>The line in the goal box for the quest chain while it waits for a level; null when it does not.</summary>
         private VisualElement NextQuestRow()

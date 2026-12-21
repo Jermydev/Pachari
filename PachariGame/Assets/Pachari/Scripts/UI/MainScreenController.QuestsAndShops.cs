@@ -20,7 +20,6 @@ namespace Pachari.UI
         {
             if (questList == null || currentSession == null) return;
             if (RefreshBoardTab()) return;
-            questList.Clear();
             var journal = currentSession.Quests;
             var actDefinition = journal.Definitions.FirstOrDefault(q => q.ActNumber == journal.CurrentActNumber);
             if (questActBanner != null)
@@ -51,6 +50,7 @@ namespace Pachari.UI
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
                     : journal.IsAllDone ? "" : "What you can do now. The next quest opens when all of these are done.";
             }
+            var rows = new List<KeptRows.Row>();
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
@@ -58,124 +58,20 @@ namespace Pachari.UI
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
                         : "The quest archive is empty.";
-                var empty = new Label(emptyText);
-                empty.AddToClassList("quest-empty");
-                questList.Add(empty);
+                rows.Add(new KeptRows.Row("empty", emptyText, () => (Words(emptyText, "quest-empty"), null)));
             }
-
             foreach (var definition in quests)
             {
-                if (leftBehind.Count > 0 && journal.IsLeftBehind(definition))
+                if (leftBehind.Count > 0 && definition == leftBehind[0])
                 {
-                    questList.Add(LeftBehindHeader(journal, leftBehind));
-                    leftBehind.Clear();
+                    rows.Add(new KeptRows.Row("earlier", showLeftBehind.ToString(), LeftBehindHeader));
                     if (!showLeftBehind) break;
                 }
-                var state = journal.GetProgress(definition.Id);
-                bool objectiveComplete = state?.accepted == true && state.progress >= definition.Goal;
-                bool questComplete = objectiveComplete || state?.claimed == true;
-                bool unlocked = journal.IsUnlocked(definition);
-                var card = new VisualElement();
-                card.AddToClassList("quest-card");
-                if (definition.IsActFinal) card.AddToClassList("quest-card--finale");
-                if (!unlocked && !questComplete && state?.accepted != true) card.AddToClassList("quest-card--locked");
-                if (questComplete) card.AddToClassList("quest-card--complete");
-                var body = new VisualElement();
-                body.AddToClassList("quest-card__body");
-                var eyebrow = new Label($"ACT {definition.ActNumber}  ·  QUEST {definition.Step}" + (!journal.IsLeftBehind(definition) ? "" : definition.ActNumber < journal.CurrentActNumber ? "  ·  FROM AN EARLIER ACT" : "  ·  FROM EARLIER")); // the act's name stands above the list
-                eyebrow.AddToClassList("quest-card__eyebrow");
-                var title = new Label(definition.Title);
-                title.AddToClassList("quest-card__title");
-                var description = new Label(definition.Description);
-                description.AddToClassList("quest-card__description");
-                // Where the work for a running quest is, in words here and as the button beside it.
-                bool running = state?.accepted == true && !questComplete;
-                var where = running && definition.Parts.Count < 2 ? NextSteps.Goal(currentSession, database, definition) : null;
-                string progressText = state?.claimed == true ? "Done. You have the reward."
-                    : objectiveComplete ? "Done! Claim your reward."
-                    : state?.accepted == true ? NextSteps.ProgressText(definition, state.progress) + (where != null ? $"  ·  {where.Value.text}" : "")
-                    : QuestLockText(definition);
-                var progressLabel = new Label(progressText);
-                progressLabel.AddToClassList("quest-card__progress");
-                if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
-                body.Add(title);
-                body.Insert(0, eyebrow);
-                body.Add(description);
-                body.Add(progressLabel);
-                if (definition.Parts.Count > 0 && state?.claimed != true)
-                {
-                    body.Add(QuestPartRows(definition, running));
-                    card.AddToClassList("quest-card--parts");
-                }
-                if (QuestWayLine(definition) is { } wayLine) body.Add(wayLine);
-                if (state?.accepted == true)
-                {
-                    var bar = new VisualElement();
-                    bar.AddToClassList("quest-card__bar");
-                    var fill = new VisualElement();
-                    fill.AddToClassList("quest-card__bar-fill");
-                    float progressPercent = questComplete ? 100f : Mathf.Clamp(100f * state.progress / definition.Goal, 0f, 100f);
-                    fill.style.width = Length.Percent(progressPercent);
-                    bar.Add(fill);
-                    body.Add(bar);
-                }
-
-                if (running) body.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
-                var rewardSummary = new Label(RewardSummary(journal, definition));
-                rewardSummary.AddToClassList("quest-card__rewards");
-                body.Add(rewardSummary);
-                var rewardItems = journal.GetResolvedRewards(definition);
-                if (rewardItems.Count > 0)
-                {
-                    var rewardStrip = new VisualElement();
-                    rewardStrip.AddToClassList("quest-reward-strip");
-                    foreach (var reward in rewardItems)
-                    {
-                        var rewardChip = new VisualElement();
-                        rewardChip.AddToClassList("quest-reward-chip");
-                        if (reward.item.Icon != null)
-                        {
-                            var icon = new Image { image = reward.item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                            icon.AddToClassList("quest-reward-chip__icon");
-                            rewardChip.Add(icon);
-                        }
-                        var itemName = new Label($"{reward.quantity:N0} × {reward.item.DisplayName}");
-                        itemName.AddToClassList("quest-reward-chip__name");
-                        GearLook.MarkName(itemName, reward.item);
-                        rewardChip.Add(itemName);
-                        RegisterItemTooltip(rewardChip, reward.item);
-                        MakeItemLink(rewardChip, reward.item);
-                        rewardStrip.Add(rewardChip);
-                    }
-                    body.Add(rewardStrip);
-                }
-                var action = new Button();
-                action.AddToClassList("button");
-                action.AddToClassList("quest-card__action");
-                if (state?.claimed == true)
-                {
-                    action = null; // nothing left to do with it
-                }
-                else if (objectiveComplete)
-                {
-                    action.text = "Claim reward";
-                    action.AddToClassList("button--primary");
-                    action.clicked += () => journal.TryClaim(definition.Id);
-                }
-                else if (running && HandOverButton(definition) is { } give) action = give;
-                else if (where is { } goal)
-                {
-                    action.text = "Go there";
-                    action.AddToClassList("button--primary");
-                    action.tooltip = goal.text;
-                    action.clicked += () => OpenFound(goal.link);
-                }
-                else action = null; // a locked card says why in its own line
-                card.Add(body);
-                if ((QuestLevelButton(definition) ?? action) is { } side) card.Add(side); // a quest that only waits for a level takes you to that skill
-                questList.Add(card);
+                rows.Add(QuestRow(definition));
             }
-            if (questViewMode != QuestJournalView.Completed) DrawLanternOffer();
+            if (questViewMode != QuestJournalView.Completed && currentSession.CanBuyLantern)
+                rows.Add(new KeptRows.Row("lantern", (currentSession.Gold >= GameSession.LanternPrice).ToString(), () => (LanternOffer(), null)));
+            questCards.Show(questList, rows);
             RefreshQuestNavigation();
         }
 

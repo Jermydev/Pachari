@@ -36,5 +36,6 @@
 .quest-part__skill { color: rgb(196, 178, 146); font-size: 14px; }
 .quest-part__skill--missing { color: rgb(240, 160, 110); }
 .quest-part__count { width: 230px; margin-right: 10px; color: rgb(250, 214, 132); font-size: 15px; -unity-text-align: middle-right; white-space: normal; flex-shrink: 0; }
+.button.quest-part__go { min-width: 118px; margin: 0; }
 .quest-left { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 14px; margin: 6px 0 9px 0; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
 .quest-left__text { flex-grow: 1; flex-basis: 0; color: rgb(226, 212, 184); font-size: 15px; white-space: normal; }

@@ -175,6 +175,7 @@ namespace Pachari.UI
                 row.Name.userData = need.IsGold ? null : database.FindItem(need.ItemId);
                 row.Give.text = left == 0 ? "Done" : canGive > 0 ? $"Give {canGive:N0}" : $"You have {have:N0}";
                 if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsLocked(need.ItemId)) row.Give.text = "Locked";
+                else if (left > 0 && canGive > 0 && !need.IsGold && rebuildSession.IsInUse(need.ItemId)) row.Give.text = GiveInUse; // asks first
                 bool kept = left > 0 && have == 0 && !need.IsGold && rebuildSession.Inventory.Count(need.ItemId) > 0;
                 if (kept) row.Give.text = "In a gear set";
                 Allow(row.Give, left == 0 ? "This part is done." : canGive > 0 ? null : kept ? "Your last one belongs to a saved gear set, so it stays." : "You have none to give yet.");
@@ -236,6 +237,13 @@ namespace Pachari.UI
                 if (target.Item2 < needs.Count && !needs[target.Item2].IsGold && rebuildSession.IsLocked(needs[target.Item2].ItemId))
                 {
                     ShowNotice(TradeRules.LockedMessage(captured.Name.text));
+                    return;
+                }
+                if (target.Item2 < needs.Count && !needs[target.Item2].IsGold && rebuildSession.IsInUse(needs[target.Item2].ItemId))
+                {
+                    string itemId = needs[target.Item2].ItemId;
+                    long count = Math.Min(rebuildSession.Town.Remaining(target.Item1, target.Item2), rebuildSession.CountToGive(itemId));
+                    AskToGiveInUse(itemId, count, () => { rebuildSession?.DonateToTown(target.Item1, target.Item2, count, alsoInUse: true); RefreshTownRebuild(); });
                     return;
                 }
                 rebuildSession.DonateToTown(target.Item1, target.Item2, long.MaxValue);
