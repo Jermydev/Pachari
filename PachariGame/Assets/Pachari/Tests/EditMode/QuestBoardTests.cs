@@ -121,7 +121,7 @@ namespace Pachari.Tests
                 Assert.IsEmpty(quest.ActItemRewards, quest.Id);
                 Assert.Greater(quest.GoldReward, previous, "each boss pays more than the last");
                 previous = quest.GoldReward;
-                Assert.AreEqual(QuestPay.Gold(quest.RequiredSkillLevel, 1), quest.GoldReward);
+                Assert.AreEqual(QuestPay.FightGold(quest.RequiredSkillLevel, 1), quest.GoldReward);
             }
         }
     }

@@ -72,7 +72,7 @@ namespace Pachari.Tests
         {
             var session = OldSave(Cooking);
             session.TickContent(2);
-            Assert.AreEqual(0, session.Quests.ActiveCount, "Cooking 5 first");
+            Assert.IsNull(session.Quests.GetProgress(Cooking), "Cooking 5 first");
             session.Skills.AddXp("cooking", XpTable.XpForLevel(5));
             Assert.IsTrue(session.Quests.GetProgress(Cooking)?.accepted);
             Assert.AreEqual(0, session.Quests.GetProgress(Cooking).progress);

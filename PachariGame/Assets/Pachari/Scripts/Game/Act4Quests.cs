@@ -54,7 +54,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act4.every-weapon", Title = "Every Weapon You Own",
                     Description = "Nobody knows what the thing behind the gate is weak to, so the wardens want to see you win with everything. Enemies below level 50 do not count.",
                     Parts = new[] { Wins(150, "melee", 50), Wins(150, "ranged", 50), Wins(150, "magic", 50), Level("defence", 85) },
-                    GoldReward = QuestPay.Gold(80, 2), XpSkillId = "defence", XpReward = QuestPay.Xp(85, 1.5), ItemRewards = new[] { R(20, "divine_health_potion") } });
+                    GoldReward = QuestPay.FightGold(80, 1.5), XpSkillId = "defence", XpReward = QuestPay.FightXp(85, 1), ItemRewards = new[] { R(20, "divine_health_potion") } });
             book.Stop(
                 WasSmaller(20, Goods("quest.act4.long-dark", "Oil for the Long Dark",
                     "Whatever waits behind the gate drinks the strength of those who go in. The wardens want every fighter carrying the best healing there is. Bring 200 divine health potions. You need Alchemy level 88 and Herbalism level 90, for the embervine.",
@@ -79,7 +79,7 @@ namespace Pachari.Game
         private static QuestDefinition Fight(string id, string title, string text, string enemy, int wins, int level, double hours, QuestItemReward reward) => new()
         {
             Id = id, Title = title, Description = text, TargetEnemyId = enemy, Goal = wins, RequiredSkillId = "combat", RequiredSkillLevel = level,
-            GoldReward = QuestPay.Gold(level, hours), XpSkillId = "melee", XpReward = QuestPay.Xp(level, hours), ItemRewards = new[] { reward },
+            GoldReward = QuestPay.FightGold(level, hours), XpSkillId = "melee", XpReward = QuestPay.FightXp(level, hours), ItemRewards = new[] { reward },
         };
 
         // It asked for this many before: what was done then counts as the same share now.

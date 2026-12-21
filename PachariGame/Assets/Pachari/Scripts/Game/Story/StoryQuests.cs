@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using static Pachari.Game.QuestPart;
 using static Pachari.Game.StoryBook;
@@ -176,7 +175,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act3.three-weapons", Title = "Three Weapons for the Citadel",
                     Description = "The Citadel's guards know your favourite weapon by now. Give them two more to worry about. Enemies below level 30 do not count.",
                     Parts = new[] { Wins(80, "melee", 30), Wins(80, "ranged", 30), Wins(80, "magic", 30), Level("defence", 60) },
-                    GoldReward = QuestPay.Gold(45, 1.5), XpSkillId = "defence", XpReward = QuestPay.Xp(60, 1), ItemRewards = new[] { R(20, "superior_health_potion") } });
+                    GoldReward = QuestPay.FightGold(45, 1), XpSkillId = "defence", XpReward = QuestPay.FightXp(60, 1), ItemRewards = new[] { R(20, "superior_health_potion") } });
             // From here to the last seal: places the player may know, asked for in a harder way.
             book.Stop(
                 Boss("clock_king", "The Clock That Would Not Stop", 78, "Four seals are broken, and in The Clockmaker's Cellar the hands began to run backwards. " +
@@ -196,7 +195,7 @@ namespace Pachari.Game
                 new QuestDefinition { Id = "quest.act3.above-the-clouds", Title = "Above the Clouds",
                     Description = "From the plains nobody can see what waits at the summit. From the Endless Tower you can. Climb it, beat what stands on floor 20, and tell the guild what you saw. Bring good armor: up there an old suit is paper.",
                     Parts = new[] { Floor(20) }, RequiredSkillId = "combat", RequiredSkillLevel = 86,
-                    GoldReward = QuestPay.Gold(86, 1), XpSkillId = QuestDefinition.AnyStyle, XpReward = QuestPay.Xp(86, 1), ItemRewards = new[] { R(20, "royal_health_potion") } },
+                    GoldReward = QuestPay.FightGold(86, 1), XpSkillId = QuestDefinition.AnyStyle, XpReward = QuestPay.FightXp(86, 1), ItemRewards = new[] { R(20, "royal_health_potion") } },
                 Goods("quest.act3.summit-ropes", "Ladders, Hooks and Broth", // bars .67, logs .83, potions .38, skewers .3
                     "The way up is found. Now it needs ladders of cedar, cobalt hooks to hold them, and something to eat and drink for the people who climb behind you to the last seal.",
                     65, 2.2, "mining", new[] { R(20, "royal_health_potion") },
@@ -204,7 +203,7 @@ namespace Pachari.Game
             var hydra = Boss("astral_hydra", "The Astral Hydra", 90, "Clear the dungeon by defeating The Astral Hydra. When it falls the last seal breaks, and the summit will not be quiet for long.");
             hydra.IsActFinal = true;
             hydra.ActXpSkillId = "defence";
-            hydra.ActXpReward = 1500000; // about 15 minutes of Defence XP at level 90
+            hydra.ActXpReward = QuestPay.FightXp(90, .25);
             hydra.ActEnding = "The Five Seals complete! Every seal is broken, but the summit has gone cold and its stars have stopped. A sixth light still burns up there. Act 4 is now open.";
             book.Stop(hydra);
         }
@@ -214,10 +213,7 @@ namespace Pachari.Game
         {
             Id = "quest.act3." + enemy, Title = title, Description = text, Goal = times, TargetEnemyId = enemy,
             RequiredSkillId = "combat", RequiredSkillLevel = level,
-            GoldReward = QuestPay.Gold(level, 1), XpSkillId = "melee", XpReward = BossXp(level),
+            GoldReward = QuestPay.FightGold(level, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(level, 1),
         };
-
-        /// <summary>An hour at this level, but never less than the level squared times 20, which is what the first seals paid before.</summary>
-        internal static int BossXp(int level) => Math.Max(level * level * 20, QuestPay.Xp(level, 1));
     }
 }

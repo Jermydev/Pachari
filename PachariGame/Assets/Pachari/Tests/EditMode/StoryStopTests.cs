@@ -143,6 +143,7 @@ namespace Pachari.Tests
             {
                 Assert.GreaterOrEqual(QuestPay.Gold(level, 1), QuestPay.Gold(level - 1, 1), $"gold {level}");
                 Assert.GreaterOrEqual(QuestPay.Xp(level, 1), QuestPay.Xp(level - 1, 1), $"xp {level}");
+                Assert.GreaterOrEqual(QuestPay.FightXp(level, 1), QuestPay.FightXp(level - 1, 1), $"fight {level}");
             }
         }
 
