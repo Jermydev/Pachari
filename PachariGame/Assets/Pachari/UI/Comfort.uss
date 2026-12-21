@@ -102,10 +102,10 @@
 .item-window__facts { font-size: 16px; color: rgb(214, 198, 168); margin: 2px 0 0 0; padding: 0; white-space: normal; }
 .item-window__list { margin-top: 10px; }
 .item-window__text { font-size: 16px; color: rgb(238, 226, 202); margin: 0 4px 4px 4px; padding: 0; white-space: normal; }
-.records-row.item-route { height: 46px; min-height: 46px; padding: 3px 12px; margin: 0 0 5px 0; }
+.records-row.item-route { height: auto; min-height: 46px; padding: 3px 12px; margin: 0 0 5px 0; }
 .item-route__picture { width: 34px; height: 34px; margin-right: 12px; flex-shrink: 0; }
-.item-route__text { font-size: 17px; color: rgb(244, 230, 200); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; }
-.item-route__note { font-size: 15px; color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; -unity-text-align: middle-right; }
+.item-route__text { font-size: 17px; color: rgb(244, 230, 200); margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; white-space: normal; }
+.item-route__note { font-size: 15px; color: rgb(206, 188, 154); margin: 0 14px 0 10px; padding: 0; flex-shrink: 0; max-width: 48%; white-space: normal; -unity-text-align: middle-right; }
 .item-route__go { font-size: 16px; color: rgb(255, 208, 104); margin: 0; padding: 0; width: 42px; -unity-text-align: middle-right; -unity-font-style: bold; }
 .item-route--locked .item-route__picture { opacity: 0.5; }
 .item-route--locked .item-route__text { color: rgb(176, 158, 130); }
