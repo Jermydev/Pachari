@@ -233,7 +233,6 @@ namespace Pachari.Game
 
         public int GuardsLeft { get; private set; }
         public SpecialAttack WoundFrom { get; private set; }
-        public bool IsWounded => woundTicks > 0;
 
         public (SpecialAttack first, SpecialAttack second) Pair(string forStyle, int styleLevel)
         {
@@ -253,7 +252,6 @@ namespace Pachari.Game
         /// <summary>How full it is between two hits, for showing it.</summary>
         public double ShownCharge(SpecialAttack attack, double secondsSinceHit) =>
             attack == null ? 0 : Math.Min(1, ChargeOf(attack) + secondsSinceHit * Speed / attack.ChargeSeconds);
-
 
         /// <summary>Another enemy: the wound was on the last one. The charge and the guard stay.</summary>
         public void NewEnemy() => woundTicks = 0;

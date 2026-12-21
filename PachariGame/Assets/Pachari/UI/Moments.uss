@@ -1,7 +1,6 @@
 /* Background sounds, life in the pictures of the skill pages, and the party for level 99. */
 
 /* ===== The line for the background sounds in the settings ===== */
-.sound-panel__label--two-lines { white-space: normal; font-size: 14px; }
 
 /* ===== Small life in the pictures (SceneLife) ===== */
 .scene-life { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }

@@ -140,8 +140,6 @@ namespace Pachari.Game
         /// <summary>A move lands now. Comes before its blow.</summary>
         public event Action<BossMove> Landed;
 
-        public bool HasMoves => moves.Count > 0;
-
         /// <summary>A new enemy, with its moves from the start.</summary>
         public void Start(CombatEnemyDefinition foe)
         {

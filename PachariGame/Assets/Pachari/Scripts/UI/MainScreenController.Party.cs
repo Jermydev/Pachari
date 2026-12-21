@@ -55,7 +55,6 @@ namespace Pachari.UI
             itemToastStack?.AddToClassList("item-toast-stack--party");
         }
 
-
         private void InviteToCamp() => OnlineServices.Lobby.OpenInviteDialog();
 
         private (string style, int level) PartyClassOf(ulong id)
@@ -121,7 +120,6 @@ namespace Pachari.UI
             if (boundRaids == null || partyTimer < PartyLookSeconds) return;
             partyCalls.Tick(boundRaids, partyTimer);
             partyTimer = 0;
-
 
             var call = partyCalls.Current;
             // On the page itself they already see who is ready, and the buttons to answer are there.

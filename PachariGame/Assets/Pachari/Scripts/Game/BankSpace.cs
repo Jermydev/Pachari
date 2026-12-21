@@ -24,7 +24,6 @@ namespace Pachari.Game
         };
         private static readonly (int level, long gold)[] Steps = { (20, 5_000), (40, 25_000), (60, 100_000), (80, 500_000) };
 
-        public static int StepCount => Steps.Length;
         public static int MostSlots => StartSlots + Skills.Length * Steps.Length * SlotsPerStep;
         public static bool Sells(string skillId) => Array.IndexOf(Skills, skillId) >= 0;
 

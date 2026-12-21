@@ -76,9 +76,6 @@ namespace Pachari.Online
         /// <summary>The card of a campmate who is here now; null while it has not come (or their game is older).</summary>
         public FriendCard Of(ulong id) => cards.TryGetValue(id, out var card) ? card : null;
 
-        /// <summary>True while a friend with this profile is in the camp.</summary>
-        public bool IsHere(string profile) => cards.Values.Any(c => c.Profile == profile);
-
         private void OnLobbyChanged()
         {
             if (!InCamp) { Clear(); return; }
