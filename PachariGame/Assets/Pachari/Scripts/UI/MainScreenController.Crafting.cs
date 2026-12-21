@@ -282,16 +282,33 @@ namespace Pachari.UI
             RefreshCraftingPanels();
         }
 
-        /// <summary>"You need more Cotton first: Herbalism, level 5."</summary>
-        private string MissingText(SkillAction action)
+        /// <summary>"You need more Cotton first: Herbalism, level 5." or "You need fine fish first: Misty Falls in Fishing."</summary>
+        internal static string MissingText(RecipeIngredient need, ItemPlace place, bool hasSome)
         {
-            var first = action.Ingredients.FirstOrDefault(i => i.item != null && database.Count(inventory, i) < i.quantity);
-            if (first.item == null) return "You need more materials first.";
-            return $"You need more {first.DisplayName} first" + (ItemPlaces.Find(currentSession, database, first.item.Id) is { } place ? $": {place.Beside(first.item)}." : ".");
+            if (need.item == null) return "You need more materials first.";
+            string what = need.IsAnyFish ? (hasSome ? "more " : "") + $"{RecipeIngredient.TierName(need.fishTier)} fish" : $"more {need.DisplayName}";
+            return $"You need {what} first" + (place != null ? $": {place.Beside(need.item)}." : ".");
         }
 
-        // The first material the selected recipe still needs and the page where it is found.
-        private (ItemDefinition item, SearchEntry link)? missingMaterial;
+        /// <summary>
+        /// The material to get next for a recipe and where it is found: the first one the player can get now, else the first one a
+        /// skill gives at a later level. An empty one when nothing is missing.
+        /// </summary>
+        internal static (RecipeIngredient need, ItemPlace place) NextMissing(GameSession session, SkillDatabase database, SkillAction action)
+        {
+            var missing = action.Ingredients.Where(i => i.item != null && database.Count(session.Inventory, i) < i.quantity)
+                .Select(i => (need: i, place: ItemPlaces.Find(session, database, i))).ToList();
+            foreach (var found in missing) if (found.place?.Open == true) return found;
+            foreach (var found in missing) if (found.place?.Link?.Group == SearchGroup.Skills) return found;
+            return missing.FirstOrDefault();
+        }
+
+        // The material the selected recipe still needs and the page the button opens for it.
+        private (ItemDefinition item, SearchEntry link, string button)? missingMaterial;
+
+        // "Get Cotton" where the player can get it now; else to the skill that gives it later.
+        private string GetButtonText(RecipeIngredient need, ItemPlace place) =>
+            !place.Open ? $"Go to {database.Get(place.Link.Id)?.DisplayName}" : need.IsAnyFish ? $"Get {RecipeIngredient.TierName(need.fishTier)} fish" : $"Get {need.item.DisplayName}";
 
         private void StartSelectedCraftingRecipe()
         {
@@ -391,6 +408,7 @@ namespace Pachari.UI
             if (primaryOutput != null)
             {
                 summary += $" · worth {primaryOutput.BaseValue * outputQuantity:N0} gold"; // how many it makes stands under MAKES
+                if (ItemRoutes.UsedInLine(database, primaryOutput) is { Length: > 0 } uses) summary += "\n" + uses;
             }
             if (action.Category == "Armor" && primaryOutput != null)
                 summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs Defence {primaryOutput.RequiredSkillLevel}";
@@ -425,19 +443,19 @@ namespace Pachari.UI
             bool hasTool = runner.HasTool(action);
             bool hasMaterials = runner.HasMaterials(action);
             bool hasRoom = runner.HasRoomFor(action);
+            var next = hasMaterials || currentSession == null ? default : NextMissing(currentSession, database, action);
             if (!unlocked) craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
             else if (!hasTool) craftingSelectedStatus.text = $"Needs {ToolNeeded(action)}.";
-            else if (!hasMaterials) craftingSelectedStatus.text = MissingText(action);
+            else if (!hasMaterials) craftingSelectedStatus.text = MissingText(next.need, next.place, next.need.item != null && database.Count(inventory, next.need) > 0);
             else if (!hasRoom) craftingSelectedStatus.text = "Your bank is full. Make room before crafting.";
             else craftingSelectedStatus.text = "Ready to make." + (WillLastLine(action) is { } last ? " " + last + "." : "");
             bool making = runner.Current == action;
             if (making) craftingSelectedStatus.text = "Making one after another." + (WillLastLine(action) is { } left ? " " + left + "." : "");
             // Without the materials the button takes the player to the first one that is missing.
-            missingMaterial = making || !unlocked || !hasTool || hasMaterials || runner.LockedMaterial(action) != null ? null
-                : action.Ingredients.Where(i => i.item != null && database.Count(inventory, i) < i.quantity).Select(i => ItemPlaces.Find(currentSession, database, i.item.Id) is { Open: true } place ? (i.item, place.Link) : ((ItemDefinition, SearchEntry)?)null)
-                    .FirstOrDefault(p => p != null);
+            missingMaterial = making || !unlocked || !hasTool || hasMaterials || runner.LockedMaterial(action) != null || next.place == null || !next.place.Open && next.place.Link?.Group != SearchGroup.Skills ? null
+                : (next.need.item, next.place.Link, GetButtonText(next.need, next.place));
             craftingCreateButton.SetEnabled(making || missingMaterial?.link != null || (unlocked && hasTool && hasMaterials && hasRoom));
-            craftingCreateButton.text = making ? "Stop" : missingMaterial?.link != null ? $"Get {missingMaterial.Value.item.DisplayName}" : "Make";
+            craftingCreateButton.text = making ? "Stop" : missingMaterial?.link != null ? missingMaterial.Value.button : "Make";
             craftingCreateButton.EnableInClassList("button--primary", !making);
             UpdateCraftingProgress();
         }
