@@ -122,9 +122,22 @@ namespace Pachari.UI
             slotList.Clear();
             latest = null;
             if (OldHome.Problem != null) { ShowOldSavesWait(); return; }
+            names.Clear();
+            newNames.Clear();
             for (int slot = 0; slot < SaveSystem.SlotCount; slot++)
                 slotList.Add(CreateSlotCard(slot));
+            // Every empty slot suggests a name, and no two the same.
+            foreach (var field in newNames)
+            {
+                field.value = HeroNames.Pick(nameRoll, names);
+                names.Add(field.value);
+            }
         }
+
+        private readonly System.Collections.Generic.List<string> names = new();
+        private readonly System.Collections.Generic.List<TextField> newNames = new();
+
+        private readonly int nameRoll = new System.Random().Next(HeroNames.All.Length);
 
         // The profile played last, for the greeting.
         private SaveData latest;
@@ -181,6 +194,7 @@ namespace Pachari.UI
             if (data != null)
             {
                 AddText(top, data.profileName, "slot__name");
+                names.Add(data.profileName);
                 int level = TotalLevel(data, out string strongest);
                 AddText(top, $"Total level {level:N0}   ·   {data.gold:N0} gold", "slot__stats");
                 if (strongest != null) AddText(top, strongest, "slot__line");
@@ -202,12 +216,15 @@ namespace Pachari.UI
             else
             {
                 AddText(top, "Empty slot", "slot__empty");
+                AddText(top, "What is your name?", "slot__line");
+                // A name is there already, so nobody has to think of one. Clicking the box picks all of it.
                 var nameField = new TextField { maxLength = 20 };
-                nameField.textEdition.placeholder = "Profile name";
+                newNames.Add(nameField);
+                nameField.textEdition.placeholder = "Your name";
                 nameField.AddToClassList("slot__field");
                 top.Add(nameField);
 
-                var create = new Button(() => game.CreateProfile(slot, nameField.value)) { text = "Start a new game" };
+                var create = new Button(() => game.CreateProfile(slot, string.IsNullOrWhiteSpace(nameField.value) ? HeroNames.Pick(nameRoll, names) : nameField.value)) { text = "Start a new game" };
                 create.AddToClassList("button");
                 create.AddToClassList("button--primary");
                 buttons.Add(create);

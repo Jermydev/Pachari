@@ -233,7 +233,7 @@ namespace Pachari.Game
         public void CreateProfile(int slot, string profileName)
         {
             if (Saves.NeedsNewerGame(slot)) return; // it came while the title screen was open
-            profileName = string.IsNullOrWhiteSpace(profileName) ? $"Profile {slot + 1}" : profileName.Trim();
+            profileName = string.IsNullOrWhiteSpace(profileName) ? HeroNames.Pick(UnityEngine.Random.Range(0, HeroNames.All.Length)) : profileName.Trim();
             CloseCurrent();
             Current = GameSession.CreateNew(slot, profileName, DateTime.UtcNow, database);
             SaveNow();
