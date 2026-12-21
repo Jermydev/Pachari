@@ -25,7 +25,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(14, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act5.long-weave", 35, 1.2, "weaving", new[] { R(20, "large_health_potion") },
-                    Bring(25, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather")),
+                    Bring(20, "silk_cloth_leggings"), Bring(20, "deer_leather_chaps"), Bring(1000, "boar_leather")),
                 Goods("quest.act5.cold-ford", 35, 0.5, "alchemy", new[] { R(20, "large_health_potion") },
                     Bring(100, "large_health_potion"), Bring(250, "rosemary")),
                 new QuestDefinition { Id = "quest.act5.black-riders", TargetEnemyId = "tide_serpent", Goal = 35,
@@ -47,7 +47,7 @@ namespace Pachari.Game
             book.Act(6);
             book.Stop(
                 Goods("quest.act3.hollow-lanterns", 39, 0.4, "weaving", new[] { R(20, "greater_health_potion") },
-                    Bring(60, "frostlace_cloth"), Bring(6, "silver_chestplate"), Bring(20, "fox_supper")),
+                    Bring(60, "frostlace_cloth"), Bring(6, "silver_chestplate"), Bring(20, "fox_supper"), Bring(100, "frostlace")),
                 new QuestDefinition { Id = "quest.act6.thorns", TargetEnemyId = "thorn_treant", Goal = 40,
                     GoldReward = QuestPay.FightGold(54, .9), XpSkillId = "melee", XpReward = QuestPay.FightXp(54, .9),
                     RequiredSkillId = "combat", RequiredSkillLevel = 54, ItemRewards = new[] { R(16, "large_health_potion") } });
@@ -61,7 +61,7 @@ namespace Pachari.Game
                 Goods("quest.act3.winter-store", 42, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
                     Bring(1500, "maple_logs"), Bring(60, "obsidian_bar")),
                 Goods("quest.act6.light-in-jars", 42, 0.9, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(100, "frostlace")),
+                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(50, "greater_health_potion")),
                 new QuestDefinition { Id = "quest.act6.moonlit-herd", TargetEnemyId = "moon_stag", Goal = 30,
                     GoldReward = QuestPay.FightGold(58, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(58, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 58, ItemRewards = new[] { R(16, "greater_health_potion") } });
@@ -76,7 +76,7 @@ namespace Pachari.Game
             book.Act(7);
             book.Stop(
                 Goods("quest.act3.lowland-winter", 44, 0.4, "leatherworking", new[] { R(20, "greater_health_potion") },
-                    Bring(20, "fox_leather_chaps"), Bring(15, "frostlace_cloth_leggings"), Bring(25, "hawk_supper"), Bring(150, "hawk_leather")),
+                    Bring(15, "fox_leather_body"), Bring(15, "frostlace_cloth_leggings"), Bring(25, "hawk_supper"), Bring(150, "hawk_leather")),
                 new QuestDefinition { Id = "quest.act7.black-glass", TargetEnemyId = "obsidian_golem", Goal = 40,
                     GoldReward = QuestPay.FightGold(62, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(62, 1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 62, ItemRewards = new[] { R(16, "greater_health_potion") } });
@@ -84,7 +84,7 @@ namespace Pachari.Game
                 Goods("quest.act7.ash-road", 45, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
                     Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian")),
                 Goods("quest.act7.fever", 47, 0.5, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(100, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
+                    Bring(50, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { R(20, "greater_health_potion") },
                     Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),
@@ -108,13 +108,13 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 69, ItemRewards = new[] { R(18, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act3.eclipse-glass", 53, 1.5, "mining", new[] { R(20, "superior_health_potion") },
-                    Bring(1500, "obsidian"), Bring(60, "stormweave_cloth"), Bring(25, "bear_leather_boots"), Bring(20, "ash_bow")),
+                    Bring(1500, "obsidian"), Bring(60, "stormweave_cloth"), Bring(25, "bear_leather_hood"), Bring(20, "ash_bow")),
                 new QuestDefinition { Id = "quest.act3.three-weapons", Parts = new[] { Wins(50, "melee", 25), Wins(50, "ranged", 25), Wins(50, "magic", 25), Level("defence", 50) },
                     GoldReward = QuestPay.FightGold(50, 1), XpSkillId = "defence", XpReward = QuestPay.FightXp(50, 1),
                     ItemRewards = new[] { R(20, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act8.light-for-the-lost", 54, 1.9, "herbalism", new[] { R(20, "superior_health_potion") },
-                    Bring(2000, "moonpetal"), Bring(12, "moonweave_cloth_leggings"), Bring(12, "sapphire_ring"), Bring(30, "uncut_sapphire")),
+                    Bring(2000, "moonpetal"), Bring(12, "moonweave_cloth_leggings"), Bring(12, "sapphire_ring"), Bring(12, "bear_leather_chaps")),
                 new QuestDefinition { Id = "quest.act8.wraiths", TargetEnemyId = "dusk_wraith", Goal = 45,
                     GoldReward = QuestPay.FightGold(73, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(73, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 73, ItemRewards = new[] { R(18, "superior_health_potion") } });

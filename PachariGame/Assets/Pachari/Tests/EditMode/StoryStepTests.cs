@@ -74,6 +74,28 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void InTheLastActsNoCraftClimbsMoreThanSixLevelsAtOneStop()
+        {
+            // Stops 45, 46 and 50 once stood still for a week each: alchemy from 55 to 66, woodworking from 61 to 68, leatherworking from 70 to 76.
+            var asked = new Dictionary<string, int>();
+            var climbs = new List<string>();
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            {
+                var now = new Dictionary<string, int>();
+                void Want(string skill, int level) { if (database.Get(skill).Group == SkillGroup.Crafting) now[skill] = Math.Max(now.GetValueOrDefault(skill), level); }
+                foreach (var part in stop.SelectMany(q => q.Parts))
+                    if (part.Kind == QuestPartKind.Level) Want(part.TargetId, part.Count);
+                    else if (part.Kind == QuestPartKind.Bring) foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) Want(skill, level);
+                foreach (var (skill, level) in now)
+                {
+                    if (stop.Key > 41 && level > asked.GetValueOrDefault(skill) + 6) climbs.Add($"stop {stop.Key}: {skill} from {asked.GetValueOrDefault(skill)} to {level}");
+                    asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
+                }
+            }
+            Assert.IsEmpty(climbs, string.Join("\n", climbs));
+        }
+
+        [Test]
         public void TheKingsServantDoesNotAskForFourCraftsAtOnce()
         {
             // Stop 38 once stood still for eleven days: weaving, leatherworking, cooking and smithing all had to rise to 56 and more.
@@ -139,10 +161,12 @@ namespace Pachari.Tests
 
         // ---- Saves from before the goods changed ----
 
-        private void ReloadFromTheFirstTwelveActs(IEnumerable<QuestProgressEntry> quests)
+        private void ReloadFromTheFirstTwelveActs(IEnumerable<QuestProgressEntry> quests) => ReloadFromPlan(QuestJournal.TwelveActs, quests);
+
+        private void ReloadFromPlan(int plan, IEnumerable<QuestProgressEntry> quests)
         {
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
-            (data.storyPlan, data.storyFrom, data.quests) = (QuestJournal.TwelveActs, 0, quests.ToList());
+            (data.storyPlan, data.storyFrom, data.quests) = (plan, 0, quests.ToList());
             session = GameSession.FromSave(0, data, database);
         }
 
@@ -160,6 +184,41 @@ namespace Pachari.Tests
                 ReloadFromTheFirstTwelveActs(new[] { new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = Given(id, 1) } });
                 Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
             }
+        }
+
+        // Plan 3 asked one style more than the others for what its boss needs.
+        [Test]
+        public void WhatWasGivenBeforeEveryStyleWasPreparedCounts()
+        {
+            Assert.AreEqual(21, StoryBefore.OneStyle.Count);
+            foreach (var (id, before) in StoryBefore.OneStyle)
+            {
+                var quest = Quest(id);
+                List<QuestPartEntry> Gave(double share, int kinds = 4) => before.Take(kinds).Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+                foreach (int plan in new[] { 3, QuestJournal.TwelveActs }.Where(p => p == 3 || !StoryBefore.TwelveActs.ContainsKey(id)))
+                {
+                    ReloadFromPlan(plan, new[] { new QuestProgressEntry { id = id, accepted = true, parts = Gave(.5) } });
+                    foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring)) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                    ReloadFromPlan(plan, new[] { new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = Gave(1) } });
+                    Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
+                }
+                // One kind in full: it still counts in full where the quest wants it.
+                ReloadFromPlan(3, new[] { new QuestProgressEntry { id = id, accepted = true, progress = 1, parts = Gave(1, 1) } });
+                if (quest.Parts.FirstOrDefault(p => p.Key == before[0].key) is { } same) Assert.AreEqual(0, Quests.LeftOf(quest, same), $"{id}: {same.Key}");
+            }
+        }
+
+        [Test]
+        public void ALevelInThePlaceOfGoodsThatWereGivenIsReached()
+        {
+            const string pell = "quest.act9.pell"; // it wanted an eagle supper and wants Alchemy 60 now
+            var level = Quest(pell).Parts.Single(p => p.Kind == QuestPartKind.Level);
+            Level("alchemy", 40);
+            ReloadFromPlan(3, new[] { new QuestProgressEntry { id = pell, accepted = true, progress = 1, parts = { new QuestPartEntry { key = "bring:eagle_supper", count = 25 } } } });
+            Assert.AreEqual(0, Quests.LeftOf(Quest(pell), level), "all of the supper was given");
+            ReloadFromPlan(3, new[] { new QuestProgressEntry { id = pell, accepted = true, parts = { new QuestPartEntry { key = "bring:eagle_supper", count = 10 } } } });
+            Quests.TakeNext();
+            Assert.AreEqual(40, Quests.DoneOf(Quest(pell), level), "else the level of the player counts");
         }
 
         [Test]
@@ -185,7 +244,7 @@ namespace Pachari.Tests
             Assert.AreEqual(38, Quests.CurrentStop);
             Assert.AreEqual(done.Count, Quests.GetCompleted().Count());
             Assert.IsFalse(session.LoadNotes.Any(n => n.StartsWith("The main story is longer now")));
-            Assert.AreEqual(3, session.ToSaveData(DateTime.UtcNow).storyPlan);
+            Assert.AreEqual(4, session.ToSaveData(DateTime.UtcNow).storyPlan);
         }
     }
 }

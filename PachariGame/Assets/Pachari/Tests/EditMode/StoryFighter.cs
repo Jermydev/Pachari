@@ -42,7 +42,7 @@ namespace Pachari.Tests
             foreach (var (skill, level) in other) Asked[skill] = level;
             // Defence comes along with the wins: the players of the play tests were six levels behind their style, at first two.
             Want("defence", StyleLevel - (StyleLevel < 20 ? 2 : 6));
-            gifts = before.SelectMany(q => q.ItemRewards.Concat(q.ActItemRewards)).SelectMany(r => r.ItemIds).Distinct().ToList();
+            gifts = before.SelectMany(q => q.ItemRewards.Concat(q.ActItemRewards)).SelectMany(r => r.IdsFor(style)).Distinct().ToList();
             string meant = before.Where(q => q.Stop == boss.Stop - 1).SelectMany(q => q.ItemRewards).Where(r => r.Quantity >= MeantForTheBoss && database.FindItem(r.ItemIds[0])?.HealingAmount > 0).Select(r => r.ItemIds[0]).FirstOrDefault();
             Potion = meant != null ? database.FindItem(meant) : database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && CanMake(i)).OrderBy(i => i.HealingAmount).Last();
         }
