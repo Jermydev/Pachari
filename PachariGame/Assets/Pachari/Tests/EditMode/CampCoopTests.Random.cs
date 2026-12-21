@@ -282,7 +282,8 @@ namespace Pachari.Tests
         private sealed class Supplier : Gamer
         {
             public RaidSync Sync;
-            public readonly TestClock Clock = new() { LocalNow = Saturday };
+            // A real one from today on: the profile knows the real time by its saves, and never goes back before it.
+            public readonly TestClock Clock = new() { LocalNow = DateTime.Today.AddDays((DayOfWeek.Saturday - DateTime.Today.DayOfWeek + 7) % 7).AddHours(12) };
             /// <summary>Numbers of the fights that paid this player something.</summary>
             public HashSet<int> Paid;
             public int CutShort;
