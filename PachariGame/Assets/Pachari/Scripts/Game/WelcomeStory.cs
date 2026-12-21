@@ -177,7 +177,7 @@ namespace Pachari.Game
                 {
                     CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you" + (facts.NoPotions ? ": you have no health potions left." : ".") + " You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
-                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. With Stop after in the fight it can go on by itself.",
+                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. With Run again in the fight it can go on by itself.",
                     CombatAwayStop.PotionsLow => fight.Goal?.why ?? "Then your potions ran low.",
                     CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",

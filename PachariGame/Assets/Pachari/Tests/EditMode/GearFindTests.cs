@@ -148,6 +148,11 @@ namespace Pachari.Tests
             Assert.AreEqual(0, session.Inventory.Count("starlit_geode"));
             Assert.That(rest.Gear.Count, Is.InRange(15, 60), "about one in fifteen");
             StringAssert.Contains("499 × Starlit Geode opened", rest.Summary());
+            var best = rest.BestFirst();
+            Assert.AreEqual(rest.Gear.Count + rest.Finds.Sum(f => f.count), best.Sum(f => f.count), "nothing is left out of the window");
+            CollectionAssert.AreEqual(best.Select(f => WelcomeSummary.RankOf(f.item)).OrderByDescending(r => r), best.Select(f => WelcomeSummary.RankOf(f.item)), "the rarest first");
+            StringAssert.EndsWith($"gold, and {best.Count - 5} more kinds", rest.Summary());
+            Assert.Less(rest.Summary().Length, 260, "two lines in the bank");
             Assert.IsNull(session.Open("starlit_geode"));
             Assert.IsNull(session.Open("stone"), "not a chest");
             Assert.Greater(rest.Gear.Select(g => g.EquipmentSkillId).Distinct().Count(), 5, "gear of any skill");

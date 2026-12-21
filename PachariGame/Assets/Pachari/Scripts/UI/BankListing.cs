@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Pachari.UI
 {
-    /// <summary>How the bank grid is ordered. Newest is the order items were first gained.</summary>
+    /// <summary>How the bank grid is ordered. Newest: the item that got its slot last stands first.</summary>
     public enum BankSortMode { Newest, Name, Value, StackValue, Type }
 
     /// <summary>One bank row as the sorter sees it: no Unity objects, so it can be tested.</summary>
@@ -36,12 +36,12 @@ namespace Pachari.UI
     {
         public static readonly string[] SortNames = { "Newest first", "Name", "Value", "Stack value", "Type" };
 
-        /// <summary>Entries matching the search text (any part of the name, ignoring case), in the chosen order.</summary>
+        /// <summary>Entries matching the search text (any part of the name, ignoring case), in the chosen order. They come in as the bank keeps them: oldest first.</summary>
         public static List<BankEntry> Arrange(IEnumerable<BankEntry> entries, BankSortMode mode, string search)
         {
             string needle = (search ?? "").Trim();
             var list = entries.Where(e => needle.Length == 0 ||
-                (e.Name ?? e.Id).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                (e.Name ?? e.Id).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0).Reverse().ToList();
             // Each sort is stable (OrderBy keeps the incoming order for ties), so equal items stay newest-first.
             switch (mode)
             {

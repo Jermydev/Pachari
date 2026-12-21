@@ -4127,38 +4127,11 @@
     border-bottom-width: 5px;
     border-bottom-color: rgb(80, 55, 31);
 }
-.merchant-toast__portrait {
-    width: 60px;
-    height: 66px;
-    margin-right: 9px;
-}
-.merchant-toast__content {
-    flex-grow: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-right: 8px;
-}
 .merchant-toast__message {
     color: rgb(239, 221, 183);
     font-size: 14px;
     white-space: normal;
     -unity-font-style: bold;
-}
-.merchant-toast__shop {
-    min-width: 88px;
-    min-height: 34px;
-    margin-top: 7px;
-    padding: 4px 16px;
-    color: rgb(247, 225, 181);
-    background-color: rgb(91, 63, 27);
-    border-color: rgb(194, 151, 72);
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(65, 44, 23);
-}
-.merchant-toast__shop:hover {
-    color: rgb(255, 208, 110);
-    background-color: rgb(121, 84, 34);
-    border-color: rgb(232, 190, 101);
 }
 .merchant-toast__close {
     position: absolute;
@@ -7284,9 +7257,6 @@
 .bank-slot--selected, .bank-slot:hover { background-color: rgba(75, 55, 35,.95); border-color: rgb(232, 183, 97); }
 .quest-card { background-color: rgba(28, 21, 18,.92); border-left-width: 4px; border-left-color: rgb(188, 126, 64); }
 .merchant-toast { background-color: rgb(41, 25, 18); border-color: rgb(218, 163, 86); border-left-width: 5px; border-bottom-color: rgb(92, 55, 47); border-radius: 5px; }
-.merchant-toast__portrait { background-color: rgb(65, 40, 29); border-width: 1px; border-color: rgb(157, 109, 76); border-radius: 4px; }
-.merchant-toast__shop { background-color: rgb(89, 51, 89); color: rgb(255, 225, 171); border-color: rgb(189, 136, 78); }
-.merchant-toast__shop:hover { background-color: rgb(121, 68, 109); }
 
 .dungeon-view .dungeon-tab {
     height: auto;
@@ -7719,7 +7689,8 @@
 .raid-fight__weak { margin: 6px 0 0 0; padding: 0; font-size: 22px; -unity-font-style: bold; color: rgb(146, 208, 120); }
 .raid-fight__temper { margin: 6px 0 0 0; padding: 0; font-size: 16px; color: rgb(245, 205, 140); }
 .raid-fight__marks { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.raid-fight__mark { position: absolute; top: 0; bottom: 0; width: 3px; background-color: rgb(255, 208, 111); }
+/* Two short ticks, above and below: the number stands between them. */
+.raid-fight__mark { position: absolute; top: 0; bottom: 0; width: 3px; border-color: rgb(255, 208, 111); border-top-width: 5px; border-bottom-width: 5px; }
 .raid-fight__scene { flex-grow: 1; flex-basis: 0; margin-right: 12px; align-items: center; justify-content: center; }
 .raid-fight__picture { width: 100%; flex-grow: 1; flex-shrink: 1; flex-basis: 0; max-height: 460px; }
 .raid-fight__warning { margin: 10px 0 0 0; padding: 8px 12px; font-size: 17px; white-space: normal; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(255, 214, 196); background-color: rgb(110, 40, 34); }

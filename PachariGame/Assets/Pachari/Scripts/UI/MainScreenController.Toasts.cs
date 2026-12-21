@@ -49,9 +49,7 @@ namespace Pachari.UI
                 return;
             }
 
-            // Up in the header there is room for one pop-up; the Notifications list keeps the rest.
-            int toastLimit = itemToastStack.ClassListContains("item-toast-stack--header") ? 1 : 4;
-            while (itemToastOrder.Count >= toastLimit) DismissItemToast(itemToastOrder[0]);
+            while (itemToastOrder.Count >= MostMessagesKept) DismissItemToast(itemToastOrder[0]);
 
             var toast = new VisualElement();
             toast.AddToClassList("item-toast");
@@ -115,6 +113,12 @@ namespace Pachari.UI
 
         private void UpdateItemToasts()
         {
+            AgeItemToasts();
+            FoldSmallMessages();
+        }
+
+        private void AgeItemToasts()
+        {
             if (itemToastOrder.Count == 0) return;
             float now = Time.unscaledTime;
             for (int i = itemToastOrder.Count - 1; i >= 0; i--)
@@ -166,7 +170,6 @@ namespace Pachari.UI
             foreach (var toast in itemToastOrder) toast.Root?.RemoveFromHierarchy();
             itemToasts.Clear();
             itemToastOrder.Clear();
-            itemToastStack?.Clear();
         }
     }
 }

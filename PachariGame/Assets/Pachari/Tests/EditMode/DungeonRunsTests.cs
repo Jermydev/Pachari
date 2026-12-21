@@ -75,6 +75,29 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void EveryRunKnowsWhenItEndsWhetherAnotherFollows()
+        {
+            var dungeon = Dungeon("hobgoblin_camp");
+            foreach (var (runs, follows) in new[] { (0, "no"), (3, "yes yes no") })
+            {
+                var session = Player(dungeon, 100_000);
+                Enter(session, dungeon, "melee");
+                if (runs > 0) session.WorkGoals.SetAmount(IdOf(dungeon), "melee", runs);
+                var said = new List<string>();
+                session.Combat.DungeonCleared += _ => said.Add(session.Combat.AnotherRunFollows(dungeon) ? "yes" : "no");
+                Live(session);
+                Assert.AreEqual(follows, string.Join(" ", said));
+            }
+            var poor = Player(dungeon, 100_000);
+            Enter(poor, dungeon, "melee");
+            poor.WorkGoals.SetRunsUntilPotionsLow(IdOf(dungeon), "melee");
+            Assert.IsTrue(poor.Combat.AnotherRunFollows(dungeon));
+            if (poor.Combat.NeedOf(dungeon).Potions == 0) return;
+            poor.Inventory.Set(PotionIn(poor), 0);
+            Assert.IsFalse(poor.Combat.AnotherRunFollows(dungeon));
+        }
+
+        [Test]
         public void TheWorstRunIsReallyTheWorst([ValueSource(nameof(DungeonIds))] string id, [Values("melee", "ranged", "magic")] string style)
         {
             var dungeon = Dungeon(id);

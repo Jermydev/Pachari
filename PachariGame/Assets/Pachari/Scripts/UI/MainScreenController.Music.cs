@@ -55,6 +55,10 @@ namespace Pachari.UI
         {
             RefreshMusic();
             if (song == null || !began || !MusicChoices.Announce || currentSession == null || IsMusicOpen || MusicPlayer.Muted || Pachari.Game.GameSettings.MasterMuted) return;
+            // With the skill list folded it stands beside it; on the fight page the Defence line is there, so it says nothing.
+            bool folded = uiRoot?.Q(className: "skill-list--collapsed") != null;
+            if (folded && IsFightPage) return;
+            songLine.EnableInClassList("song-line--beside", folded);
             songLineText.text = $"Now playing: {song.Title}";
             songLine.AddToClassList("song-line--shown");
             songLineHide.ExecuteLater(4500);

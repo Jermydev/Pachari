@@ -18,6 +18,7 @@
 .treasure__riddle { margin: 0 0 14px 0; padding: 0; font-size: 20px; -unity-font-style: italic; white-space: normal; color: rgb(255, 222, 150); }
 .treasure__answers { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
 .treasure__answer { width: 48.5%; height: 46px; margin: 0 0 8px 0; font-size: 17px; }
+.button.treasure__answer--wrong { padding: 0; font-size: 14px; }
 .treasure__chest { width: 384px; height: 384px; margin: 0 40px 0 60px; flex-shrink: 0; }
 .treasure__gold { margin: 0 0 10px 0; padding: 0; font-size: 26px; -unity-font-style: bold; color: rgb(255, 208, 96); }
 .treasure__first { margin: 0 0 8px 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; color: rgb(150, 214, 140); }

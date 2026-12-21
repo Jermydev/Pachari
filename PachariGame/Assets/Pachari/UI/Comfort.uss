@@ -28,13 +28,14 @@
 .button.music-row__switch { width: 104px; margin: 0; padding: 2px 4px; font-size: 14px; }
 .music-announce { margin: 10px 0 0 0; flex-shrink: 0; }
 .song-line {
-    position: absolute; left: 306px; bottom: 96px; flex-direction: row; align-items: center; padding: 9px 18px 9px 14px;
+    position: absolute; left: 24px; bottom: 97px; max-width: 246px; flex-direction: row; align-items: center; padding: 9px 14px 9px 12px; /* the empty foot of the skill list */
     opacity: 0; translate: 0 10px; transition-property: opacity, translate; transition-duration: 0.4s;
     background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled;
 }
+.song-line--beside { left: 118px; }
 .song-line--shown { opacity: 1; translate: 0 0; }
-.song-line .music-glyph { width: 16px; height: 16px; margin-right: 8px; }
-.song-line__text { margin: 0; padding: 0; font-size: 15px; color: rgb(246, 226, 178); }
+.song-line .music-glyph { width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0; }
+.song-line__text { flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(246, 226, 178); }
 
 /* ===== The other hand of a staff or a bow (CombatPanel.BothHandsCell) ===== */
 .combat-equipment-slot--taken, .combat-equipment-slot--taken:hover { -unity-background-image-tint-color: rgb(150, 140, 132); background-color: rgba(0, 0, 0, 0.35); }

@@ -15,6 +15,17 @@
 .item-toast-stack { bottom: 92px; }
 .item-toast-stack--combat { bottom: 144px; }
 
+/* On the page of a fight they lie in the free part of that bar: beside the fight are the enemy's rule and drops. */
+.item-toast-stack--bar { flex-direction: row; justify-content: flex-end; align-items: center; right: 194px; bottom: 19px; width: 860px; }
+.item-toast-stack--bar .item-toast { width: 226px; height: 54px; margin: 0 0 0 6px; }
+.item-toast-stack--bar .item-toast__gain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.more-messages { margin: 0 4px 6px 0; padding: 0; font-size: 15px; -unity-text-align: middle-right; color: rgb(246, 226, 178); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.item-toast-stack--bar .more-messages { margin: 0 4px 0 0; }
+.content-toast-stack--bar { position: relative; left: 0; right: 0; top: 0; bottom: 0; width: auto; flex-direction: row; align-items: center; }
+.content-toast-stack--bar .content-toast { width: 252px; height: 54px; margin: 0 0 0 6px; padding: 4px 12px; }
+.content-toast-stack--bar .content-toast__icon { width: 36px; height: 36px; margin-right: 8px; }
+.content-toast-stack--bar .content-toast__title, .content-toast-stack--bar .content-toast__text { margin-top: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ===== Cards of things not found yet ===== */
 .actions--wide .action-card--mystery > .action-card__mystery-level { margin: 2px 8px 8px 2px; font-size: 15px; color: rgb(226, 206, 170); }
 

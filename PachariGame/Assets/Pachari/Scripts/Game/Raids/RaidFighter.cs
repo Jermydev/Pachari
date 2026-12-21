@@ -124,6 +124,8 @@ namespace Pachari.Game
 
         /// <summary>Stops fighting a raid: the same as falling.</summary>
         public void GiveUp() => Health = 0;
+        /// <summary>The player chose to stop: the result says so, not that they fell.</summary>
+        public bool HasLeft;
 
         public void Tick(float deltaSeconds, RaidMoment now)
         {

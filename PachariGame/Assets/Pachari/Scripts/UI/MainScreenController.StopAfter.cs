@@ -18,7 +18,7 @@ namespace Pachari.UI
         private static readonly long[] StopAmounts = { 10, 100, 1000 };
 
         private Button stopAfterButton, craftingStopAfter;
-        private Label stopAfterState;
+        private Label stopAfterCaption, stopAfterState;
         private VisualElement stopAfterWindow, goalDoneCard;
         private WorkGoals stopGoals;
         private bool IsStopAfterOpen => stopAfterWindow != null;
@@ -30,10 +30,10 @@ namespace Pachari.UI
             if (resourceChangeBar != null)
             {
                 stopAfterButton = new Button(() => { if (RunningWork() is { } work) ShowStopAfter(work); })
-                    { name = "stop-after", tooltip = "End the work by itself after an amount or at a level, also while you are away" };
+                    { name = "stop-after" };
                 stopAfterButton.AddToClassList("button");
                 stopAfterButton.AddToClassList("stop-after");
-                stopAfterButton.Add(Words("STOP AFTER", "stop-after__caption"));
+                stopAfterButton.Add(stopAfterCaption = Words("", "stop-after__caption"));
                 stopAfterState = Words("", "stop-after__state");
                 stopAfterButton.Add(stopAfterState);
                 resourceChangeBar.Add(stopAfterButton);
@@ -62,6 +62,7 @@ namespace Pachari.UI
             stopGoals = null;
             CloseStopAfter();
             CloseGoalDone();
+            ForgetDungeonDone();
         }
 
         /// <summary>What a goal is for: the id it is kept under, the skill it trains, and the words for it.</summary>
@@ -93,11 +94,18 @@ namespace Pachari.UI
         private void RefreshStopAfter()
         {
             if (stopAfterButton == null || currentSession == null) return;
+            TickDungeonDone();
             if (goalDoneCard != null && goalDonePage != PageKey()) CloseGoalDone(); // seen, and the player went on
             string id = runner?.Current != null ? runner.Current.Id : combat?.GoalId;
             SetDisplay(stopAfterButton, id != null && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning);
             var goal = id != null ? currentSession.WorkGoals.For(id) : null;
-            string state = GoalText(goal) ?? (runner?.Current == null && combat?.ActiveDungeon != null ? "This run" : "Off");
+            bool runs = runner?.Current == null && combat?.ActiveDungeon != null;
+            string caption = runs ? "RUN AGAIN" : "STOP AFTER", state = GoalText(goal) ?? "Off";
+            if (stopAfterCaption.text != caption)
+            {
+                stopAfterCaption.text = caption;
+                stopAfterButton.tooltip = runs ? "Run this dungeon again by itself, some times or until your potions run low" : "End the work by itself after an amount or at a level, also while you are away";
+            }
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
             RefreshCraftingStopAfter();
@@ -227,7 +235,8 @@ namespace Pachari.UI
             nowWhy = done;
             string title = goal.why == null ? "Goal reached" : "The dungeon runs ended", then = goal.why ?? "The work stopped.";
             notifications.AddMessage($"{title}: {done}. {then}", DateTime.Now);
-            ShowGoalDone(goal, title, $"{done}. {then}");
+            if (goal.IsRuns && !phoneLayout) TellRunsOver(goal.why == null ? $"{done}." : $"{done}. {then}", title, done);
+            else ShowGoalDone(goal, title, $"{done}. {then}");
             DeskSay(Desk.DeskNews.WorkStopped, goal.why == null ? $"{done}." : $"{done}. {then}", title: title);
         }
 

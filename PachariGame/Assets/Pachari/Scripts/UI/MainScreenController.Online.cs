@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Camp;
 using Pachari.Game;
 using Pachari.Online;
@@ -199,7 +200,7 @@ namespace Pachari.UI
                 foreach (var player in campLink.Players)
                 {
                     if (player.SkillId != row.Skill.Id) continue;
-                    var tag = new Label(CampSeats.Tag(player.Seat)) { pickingMode = PickingMode.Ignore };
+                    var tag = new Label(CampSeats.Tag(player.Seat)) { pickingMode = PickingMode.Ignore }; // who it is stands on the skill's hover card
                     tag.AddToClassList("skill-row__camp-tag");
                     tag.style.backgroundColor = CampSeats.Color(player.Seat);
                     row.CampTags.Add(tag);
@@ -216,7 +217,8 @@ namespace Pachari.UI
             var names = new List<string>();
             foreach (var player in campLink.Players)
                 if (!player.IsLocal && player.SkillId == skill.Id) names.Add($"{CampSeats.Tag(player.Seat)} {player.Name}");
-            if (names.Count == 0) return "";
+            // Alone on it: the tag on the skill is the player's own.
+            if (names.Count == 0) return campLink.Players.Count >= 2 && campLink.Players.FirstOrDefault(p => p.IsLocal && p.SkillId == skill.Id) is { } me ? $"Training now: {CampSeats.Tag(me.Seat)}, that is you" : "";
             string who = string.Join(", ", names);
             if (!CampTraining.IsShared(skill.Id)) return $"Training now: {who}";
             string active = currentSession.ActiveSkillId;

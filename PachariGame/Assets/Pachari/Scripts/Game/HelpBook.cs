@@ -93,7 +93,7 @@ namespace Pachari.Game
                 new HelpCard("Combat areas", "Fight one kind of enemy for as long as you like. Higher areas open with your level, some of them only after you beat a boss.", "skill:melee"),
                 new HelpCard("Dungeons", "A row of fights with a boss and a chest at the end. Bring potions and good armor.", "item:minor_health_potion"),
                 new HelpCard("What is in it", "Open the chest from your bank. Chests and bosses are where the rarest gear comes from.", "nav:bank"),
-                new HelpCard("Stop by itself, or again", "Press Stop after in the bar at the bottom to end a fight after that many enemies, or at a level. A dungeon runs again 3 or 10 times, or until your potions run low.", "skill:defence", "item:minor_health_potion")),
+                new HelpCard("Stop by itself, or again", "Press Stop after in the bar at the bottom to end a fight after that many enemies, or at a level. In a dungeon the same button is Run again: 3 or 10 times, or until your potions run low.", "skill:defence", "item:minor_health_potion")),
             new HelpPage("raids", "Weekend raids",
                 new HelpCard("Saturday and Sunday", "One huge boss for 2 to 4 players in the same camp. Nobody can beat it alone.", "boss:mirejaw", "boss:tidemother"),
                 new HelpCard("Supplies first", "The camp has to gather supplies before a raid can start. Everybody can give some from their own bank.", "nav:bank", "nav:camp"),

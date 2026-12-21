@@ -37,7 +37,7 @@
 /* A boss is as big as on the result page of a raid. */
 .rare-moment--boss .rare-moment__stage { width: 190px; height: 190px; }
 .rare-moment--boss .rare-moment__picture { width: 180px; height: 180px; }
-.rare-moment--fight { min-width: 340px; padding: 8px 24px 8px 12px; }
+.rare-moment--fight { margin-top: 34px; min-width: 340px; padding: 8px 24px 8px 12px; }
 .rare-moment--fight .rare-moment__stage { width: 84px; height: 84px; margin-right: 14px; }
 .rare-moment--fight .rare-moment__picture { width: 78px; height: 78px; }
 .rare-moment--fight .rare-moment__glow { left: -30px; right: -30px; top: -30px; bottom: -30px; }

@@ -4,6 +4,9 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
+    /// <summary>How a cleared dungeon is told: not at all (the bar counts the runs, the chest pops up), large for a moment, as a card with the way in again, or as a small note.</summary>
+    public enum ClearTelling { Quiet, Moment, Card, Note }
+
     /// <summary>Which finds are shown large for a moment, and what the screen says about them.</summary>
     public static class RareMomentWords
     {
@@ -23,6 +26,10 @@ namespace Pachari.Game
         /// <summary>The boss at the end of a dungeon.</summary>
         public static CombatEnemyDefinition LastBoss(DungeonDefinition dungeon) =>
             dungeon == null || dungeon.Waves.Count == 0 ? null : dungeon.Waves[dungeon.Waves.Count - 1].Enemy;
+
+        /// <param name="here">The player looks at the fights. Nothing large comes over any other page.</param>
+        public static ClearTelling TellClear(bool first, bool last, bool here) =>
+            !first && !last ? ClearTelling.Quiet : !here ? ClearTelling.Note : last ? ClearTelling.Card : ClearTelling.Moment;
 
         public static string ChestLine(ItemDefinition chest, bool bankFull) =>
             chest == null ? null : bankFull ? $"{chest.DisplayName}: free a bank slot for it" : $"{chest.DisplayName}, in your bank";

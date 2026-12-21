@@ -24,13 +24,21 @@ namespace Pachari.Game
             if (known < 0) Finds.Add((item, count)); else Finds[known] = (item, Finds[known].count + count);
         }
 
-        /// <summary>"3 Dusty Geode opened: 250 gold, 2× Uncut Jade, Acorn Hood".</summary>
+        private const int MostKindsTold = 5;
+
+        /// <summary>Everything that was in it, the rarest and dearest first.</summary>
+        public List<(ItemDefinition item, long count)> BestFirst() =>
+            Gear.GroupBy(g => g).Select(g => (item: g.Key, count: (long)g.Count())).Concat(Finds)
+                .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.BaseValue * (double)f.count).ToList();
+
+        /// <summary>"3 × Dusty Geode opened: Acorn Hood (Uncommon), 2× Uncut Jade, 250 gold". Of many chests only the best, and how much more there is.</summary>
         public string Summary()
         {
-            var parts = new List<string>();
-            foreach (var piece in Gear) parts.Add($"{piece.DisplayName} ({piece.Rarity})");
+            var best = BestFirst();
+            var parts = best.Take(best.Count == MostKindsTold + 1 ? best.Count : MostKindsTold).Select(f => (f.count > 1 ? $"{f.count:N0}× " : "") + f.item.DisplayName + (f.item.GearRarity != GearRarity.None ? $" ({f.item.Rarity})" : "")).ToList();
+            int more = best.Count - parts.Count;
             if (Gold > 0) parts.Add($"{Gold:N0} gold");
-            parts.AddRange(Finds.Select(f => f.count > 1 ? $"{f.count:N0}× {f.item.DisplayName}" : f.item.DisplayName));
+            if (more > 0) parts.Add($"and {more} more kinds");
             return $"{(Count > 1 ? $"{Count:N0} × " : "")}{Opened.DisplayName} opened: {string.Join(", ", parts)}";
         }
     }

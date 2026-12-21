@@ -85,8 +85,7 @@ namespace Pachari.UI
 
         private void ShowGoldNote(Texture2D picture, string title, string text, Action open)
         {
-            ShowContentToast(picture, title, text, open);
-            if (contentToastStack != null && contentToastStack.childCount > 0) contentToastStack[contentToastStack.childCount - 1].AddToClassList("content-toast--gold");
+            ShowContentToast(picture, title, text, open)?.AddToClassList("content-toast--gold");
         }
 
         // Called from Update.
@@ -162,13 +161,6 @@ namespace Pachari.UI
                 Sound = Cue.RareDrop, Seconds = GearFinds.WorkFindOf(itemId) != null ? 2.4f : 3.5f,
             });
             return true;
-        }
-
-        private void OnDungeonCleared(string dungeonId)
-        {
-            // Together the party's own page shows the result.
-            if (currentSession.Combat.ActiveDungeonId != dungeonId) return;
-            TellBossFell(database.Dungeons.FirstOrDefault(d => d != null && d.Id == dungeonId));
         }
 
         private void TellBossFell(DungeonDefinition dungeon)

@@ -55,8 +55,7 @@ namespace Pachari.UI
             var cards = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             cards.AddToClassList("chest-window__cards");
             side.Add(cards);
-            foreach (var piece in opening.Gear) cards.Add(ChestCard(piece, 1));
-            foreach (var (item, count) in opening.Finds.OrderByDescending(f => WelcomeSummary.RankOf(f.item))) cards.Add(ChestCard(item, count));
+            foreach (var (item, count) in opening.BestFirst()) cards.Add(ChestCard(item, count));
             var buttons = Div("chest-window__buttons");
             side.Add(buttons);
             if (currentSession.CanOpen(chest.Id))

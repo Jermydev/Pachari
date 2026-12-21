@@ -282,7 +282,7 @@ namespace Pachari.Tests
         private sealed class Supplier : Gamer
         {
             public RaidSync Sync;
-            public readonly TestClock Clock = new() { LocalNow = Saturday };
+            public readonly TestClock Clock = new() { LocalNow = RaidSimulation.ComingSaturday };
             /// <summary>Numbers of the fights that paid this player something.</summary>
             public HashSet<int> Paid;
             public int CutShort;

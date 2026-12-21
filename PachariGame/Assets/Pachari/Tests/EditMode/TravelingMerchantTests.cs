@@ -156,6 +156,16 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AVisitIsToldOnceAndTheNextOneAgain()
+        {
+            Assert.IsFalse(PeddlerTold.Knows("Told once", 900));
+            PeddlerTold.Tell("Told once", 899);
+            Assert.IsTrue(PeddlerTold.Knows("Told once", 640), "the profile was opened again in the same visit");
+            Assert.IsFalse(PeddlerTold.Knows("Told once", 900), "a new visit");
+            Assert.IsFalse(PeddlerTold.Knows("Somebody else", 640));
+        }
+
+        [Test]
         public void TheMessageNamesASpecialPieceOnlyWhileItIsInTheCart()
         {
             var state = UnityEngine.Random.state;
@@ -169,7 +179,12 @@ namespace Pachari.Tests
                     var best = session.Merchant.BestPiece;
                     Assert.AreEqual(best == GearRarity.Rare, PeddlerWords.Stay(session.Merchant).Contains("a rare piece"));
                     Assert.AreEqual(best == GearRarity.Legendary, PeddlerWords.Stay(session.Merchant).Contains("a legendary piece"));
+                    Assert.AreEqual(best >= GearRarity.Rare, PeddlerWords.Invitation(session.Merchant).Contains(" piece"));
                     if (best != GearRarity.Rare) continue;
+                    long gold = session.Gold;
+                    typeof(GameSession).GetProperty("Gold").SetValue(session, 0L);
+                    Assert.AreEqual(GearRarity.None, session.Merchant.BestPiece, "nobody is told of a piece they can not pay");
+                    session.AddTestGold(gold);
                     Assert.IsTrue(session.Merchant.TryPurchase(session.Merchant.Offers[0].Item.Id, session));
                     Assert.AreEqual(GearRarity.None, session.Merchant.BestPiece);
                     return;

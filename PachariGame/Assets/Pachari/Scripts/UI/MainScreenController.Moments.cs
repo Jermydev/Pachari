@@ -36,8 +36,7 @@ namespace Pachari.UI
             if (currentSession == null || !GameSettings.FriendMoments) return;
             string text = PlainNames(moment.Text);
             ulong who = moment.Who;
-            ShowContentToast(MomentPicture(moment), "A friend's big moment", text, () => ShowFriend(who));
-            if (contentToastStack != null && contentToastStack.childCount > 0) contentToastStack[contentToastStack.childCount - 1].AddToClassList("friend-moment");
+            ShowContentToast(MomentPicture(moment), "A friend's big moment", text, () => ShowFriend(who))?.AddToClassList("friend-moment");
             notifications.AddMessage(text, DateTime.Now);
             SoundEffects.PlayCue(Cue.Friend);
         }

@@ -21,6 +21,8 @@ namespace Pachari.UI
 
         /// <summary>The lists are on the page itself now, not in the window.</summary>
         private bool ChoiceOnStage => choice != null && combatView.parent == choice;
+        /// <summary>The page to choose a fight on; null while it is not shown.</summary>
+        public VisualElement ChoicePage => ChoiceOnStage ? choice : null;
         private bool IsWindowOpen => encounterModal.style.display == DisplayStyle.Flex;
 
         private void BuildChoice()

@@ -87,7 +87,7 @@ namespace Pachari.UI
         private VisualElement itemToastStack;
         private readonly Dictionary<string, ItemToastState> itemToasts = new(StringComparer.Ordinal);
         private readonly List<ItemToastState> itemToastOrder = new();
-        private Image merchantPortrait, merchantToastPortrait;
+        private Image merchantPortrait;
         private Label merchantGold, merchantStatus, merchantCountdown;
         private Texture2D merchantPortraitTexture;
         private string shopSelectedCategory;
@@ -341,7 +341,6 @@ namespace Pachari.UI
             itemToastStack = root.Q("item-toast-stack");
             merchantToastOpen = root.Q<Button>("merchant-toast-open");
             merchantToastClose = root.Q<Button>("merchant-toast-close");
-            merchantToastPortrait = root.Q<Image>("merchant-toast-portrait");
             merchantModal = root.Q("merchant-modal");
             merchantPortrait = root.Q<Image>("merchant-portrait");
             merchantGold = root.Q<Label>("merchant-gold");
@@ -351,7 +350,6 @@ namespace Pachari.UI
             merchantClose = root.Q<Button>("merchant-close");
             merchantPortraitTexture = Resources.Load<Texture2D>("Pachari/TravelingMerchant");
             if (merchantPortrait != null) merchantPortrait.image = merchantPortraitTexture;
-            if (merchantToastPortrait != null) merchantToastPortrait.image = merchantPortraitTexture;
             SetupPeddler(root);
             SetupRareMoments();
             actionsEmpty = root.Q<Label>("actions-empty");
@@ -1205,6 +1203,7 @@ namespace Pachari.UI
             itemToastStack?.RemoveFromClassList("item-toast-stack--header");
             itemToastStack?.RemoveFromClassList("item-toast-stack--party");
             itemToastStack?.RemoveFromClassList("item-toast-stack--combat");
+            itemToastStack?.RemoveFromClassList("item-toast-stack--bar");
             PlaceContentToasts();
             SetDisplay(questView, false);
             SetDisplay(shopView, false);
@@ -1317,7 +1316,7 @@ namespace Pachari.UI
             bool isCombatSkill = IsCombatSkill(skill.Id);
             if (isCombatSkill)
             {
-                itemToastStack?.AddToClassList("item-toast-stack--combat");
+                itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--combat" : "item-toast-stack--bar");
                 combatPanel?.ShowForSkill(skill.Id);
                 if (equipmentDrawer != null) equipmentDrawer.style.display = DisplayStyle.None;
                 if (equipmentToggle != null) equipmentToggle.text = "Equipment";

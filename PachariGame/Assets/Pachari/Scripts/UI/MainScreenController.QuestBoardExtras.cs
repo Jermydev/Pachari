@@ -167,18 +167,23 @@ namespace Pachari.UI
         private VisualElement contentToastStack;
 
         // Beside the recipe panel and not over it: Make and Stop after are there.
-        private void PlaceContentToasts() => contentToastStack?.EnableInClassList("content-toast-stack--crafting", selected != null && IsCraftingSkill(selected));
-
-        /// <summary>A card that slides in at the top right for a few seconds: a pet found, an achievement done.</summary>
-        private void ShowContentToast(Texture2D picture, string title, string text, Action onClick)
+        private void PlaceContentToasts()
         {
-            var host = boardTabsRoot;
-            if (host == null) return;
-            if (contentToastStack == null || contentToastStack.parent != host)
+            if (contentToastStack == null) return;
+            contentToastStack.EnableInClassList("content-toast-stack--crafting", selected != null && IsCraftingSkill(selected));
+            contentToastStack.EnableInClassList("content-toast-stack--bar", MessagesInBar);
+            var host = MessagesInBar ? itemToastStack : boardTabsRoot;
+            if (host != null && contentToastStack.parent != host) host.Insert(host == itemToastStack ? 0 : host.childCount, contentToastStack);
+        }
+
+        /// <summary>A card that slides in at the right for a few seconds: a pet found, an achievement done.</summary>
+        private VisualElement ShowContentToast(Texture2D picture, string title, string text, Action onClick)
+        {
+            if (boardTabsRoot == null) return null;
+            if (contentToastStack?.panel == null)
             {
                 contentToastStack = Div("content-toast-stack");
                 contentToastStack.pickingMode = PickingMode.Ignore;
-                host.Add(contentToastStack);
             }
             PlaceContentToasts();
             var toast = Div("content-toast");
@@ -193,10 +198,11 @@ namespace Pachari.UI
             body.Add(Words(text, "content-toast__text"));
             toast.Add(body);
             toast.RegisterCallback<ClickEvent>(_ => { toast.RemoveFromHierarchy(); onClick?.Invoke(); });
-            while (contentToastStack.childCount >= 3) contentToastStack[0].RemoveFromHierarchy();
+            while (contentToastStack.childCount >= MostMessagesKept) contentToastStack[0].RemoveFromHierarchy();
             contentToastStack.Add(toast);
             toast.schedule.Execute(() => toast.AddToClassList("content-toast--shown")).StartingIn(30);
             toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(9000);
+            return toast;
         }
 
         private void OpenBoardTab(BoardTab tab)

@@ -16,7 +16,7 @@ namespace Pachari.Tests
     /// </summary>
     public class PartyAloneTests
     {
-        private static readonly DateTime Saturday = new(2026, 12, 19, 12, 0, 0);
+        private static readonly DateTime Saturday = RaidSimulation.ComingSaturday;
         private SkillDatabase database;
         [SetUp] public void SetUp() => database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 

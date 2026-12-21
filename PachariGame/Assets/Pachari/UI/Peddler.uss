@@ -8,14 +8,16 @@
 .header-nav .nav-peddler.nav-peddler--new .badge.nav-tile__badge { background-color: rgba(255, 196, 84, 0.62); }
 .header-nav .nav-peddler--here .nav-tile__name { color: rgb(255, 214, 120); }
 
-/* ===== The message, under the button ===== */
-.merchant-toast { right: auto; bottom: auto; width: 500px; min-height: 0; align-items: flex-start; padding: 16px 48px 16px 16px; }
-.merchant-toast__portrait { width: 104px; height: 124px; margin-right: 16px; flex-shrink: 0; }
-.merchant-toast__content { flex-shrink: 1; min-width: 0; padding: 0; }
-.merchant-toast__title { margin: 0; padding: 0; font-size: 21px; white-space: normal; -unity-font-style: bold; color: rgb(255, 224, 150); }
-.merchant-toast__message { margin: 5px 0 0 0; padding: 0; font-size: 16px; -unity-font-style: normal; }
-.merchant-toast__shop { min-width: 150px; margin: 12px 0 0 0; }
-.merchant-toast__close { right: 8px; top: 8px; }
+/* ===== The message, in the free part of the top bar beside his button ===== */
+.merchant-toast { right: auto; bottom: auto; min-height: 0; align-items: stretch; padding: 0; }
+.merchant-toast__open {
+    flex-grow: 1; flex-shrink: 1; margin: 0; padding: 4px 34px 4px 14px; justify-content: center; align-items: flex-start;
+    background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0;
+}
+.merchant-toast__open:hover .merchant-toast__message { color: rgb(255, 240, 200); }
+.merchant-toast__title { margin: 0; padding: 0; font-size: 16px; white-space: normal; -unity-text-align: middle-left; -unity-font-style: bold; color: rgb(255, 224, 150); }
+.merchant-toast__message { margin: 1px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-left; -unity-font-style: normal; }
+.merchant-toast__close { right: 4px; top: 4px; width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
 
 /* ===== His window: room for his whole cart ===== */
 .merchant-modal__goods { max-height: 640px; }

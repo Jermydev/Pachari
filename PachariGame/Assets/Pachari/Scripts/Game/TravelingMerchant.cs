@@ -62,14 +62,14 @@ namespace Pachari.Game
         public float SecondsUntilArrival => IsPresent ? 0 : Mathf.Max(0, arrivalRemaining);
         public IReadOnlyList<TravelingMerchantOffer> Offers => offers;
 
-        /// <summary>The best special piece still in his cart: Rare or Legendary, else None.</summary>
+        /// <summary>The best special piece still in his cart that the player can pay: Rare or Legendary, else None.</summary>
         public GearRarity BestPiece
         {
             get
             {
                 var best = GearRarity.None;
                 foreach (var offer in offers)
-                    if (offer.StockRemaining > 0 && offer.Item.GearRarity > best) best = offer.Item.GearRarity;
+                    if (offer.StockRemaining > 0 && offer.GoldCost <= player.Gold && offer.Item.GearRarity > best) best = offer.Item.GearRarity;
                 return best;
             }
         }
@@ -155,7 +155,7 @@ namespace Pachari.Game
                     : Math.Max(1, item.BaseValue) * quantity * 3;
                 string title = skill == "combat" ? "Combat" : database.Get(skill)?.DisplayName ?? skill;
                 string detail = gear ? $"{title} Lv {level} · {item.EquipmentSlot}" : $"{quantity} × {item.DisplayName} · {title} Lv {level}";
-                if (gear && level > current) detail += $" · need {level-current} more";
+                if (gear && level > current) detail += level - current == 1 ? " · you need 1 more level" : $" · you need {level - current} more levels";
                 pool.Add(new TravelingMerchantOffer(item, price, quantity, gear ? 1 : 2,
                     relic ? "MYTHIC" : gear ? "EQUIPMENT" : "SUPPLIES", detail));
             }
