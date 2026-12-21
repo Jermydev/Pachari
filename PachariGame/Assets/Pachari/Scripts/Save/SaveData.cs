@@ -176,6 +176,8 @@ namespace Pachari.Save
         // Treasure maps (see TreasureMaps): pieces held, where the map on top leads, work seconds until the next piece, maps dug up.
         public int mapPieces, mapsDug;
         public string mapPlace = "";
+        // Places dug up for nothing on the map on top. Missing in older saves: none yet.
+        public System.Collections.Generic.List<string> mapWrong = new();
         public double mapNextPiece;
         // Seconds of work each companion was along, for growing up (see CompanionGrowth). Missing in older saves: all still small.
         public System.Collections.Generic.List<ItemCountEntry> companionGrowth = new();

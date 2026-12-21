@@ -152,6 +152,7 @@ namespace Pachari.UI
                 answers.Add(button);
             }
             side.Add(answers);
+            if (maps.IsFirstTry) side.Add(Words($"Right on the first try: {TreasureMaps.FirstTryPercent}% more gold.", "treasure__first"));
             side.Add(Words(journalNote.Length > 0 ? journalNote : "Pick a place to dig. A wrong one costs nothing.", "journal__text"));
             if (maps.WholeMaps > 1) side.Add(Words($"{maps.WholeMaps - 1:N0} more map{(maps.WholeMaps == 2 ? " waits" : "s wait")} after this one.", "journal__small"));
         }
@@ -184,6 +185,7 @@ namespace Pachari.UI
         private void DigAt(TreasurePlace place)
         {
             var maps = currentSession.Maps;
+            bool first = maps.IsFirstTry;
             journalNote = $"You dig at {place.NameIn(database)}. Nothing here. Read the riddle again.";
             switch (maps.Dig(place.Id))
             {
@@ -197,6 +199,7 @@ namespace Pachari.UI
                     break;
                 case DigResult.WrongPlace:
                     SoundEffects.PlayCue(Cue.Dig);
+                    if (first) game?.SaveNow(); // the first try is gone, also for who closes the game now
                     break;
             }
         }
@@ -209,6 +212,7 @@ namespace Pachari.UI
             row.Add(side);
             side.Add(Words($"Treasure at {find.Place.NameIn(database)}!", "journal__title"));
             side.Add(Words($"+{find.Gold:N0} gold", "treasure__gold"));
+            if (find.FirstTryGold > 0) side.Add(Words($"Solved on the first try: +{find.FirstTryGold:N0} gold", "treasure__first"));
             if (find.Item != null)
             {
                 var chip = Div("treasure__find");

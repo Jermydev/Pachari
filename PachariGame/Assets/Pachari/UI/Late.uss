@@ -21,6 +21,7 @@
 .treasure__answer { width: 48.5%; height: 46px; margin: 0 0 8px 0; font-size: 17px; }
 .treasure__chest { width: 384px; height: 384px; margin: 0 40px 0 60px; flex-shrink: 0; }
 .treasure__gold { margin: 0 0 10px 0; padding: 0; font-size: 26px; -unity-font-style: bold; color: rgb(255, 208, 96); }
+.treasure__first { margin: 0 0 8px 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; color: rgb(150, 214, 140); }
 .treasure__find { flex-direction: row; align-items: center; margin: 0 0 8px 0; padding: 8px 12px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
 .treasure__find-picture { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
 .treasure__find-name { flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }
