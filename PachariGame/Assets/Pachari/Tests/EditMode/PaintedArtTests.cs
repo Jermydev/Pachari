@@ -77,6 +77,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheFacesOfTheStoryArePainted()
+        {
+            foreach (StoryPerson person in System.Enum.GetValues(typeof(StoryPerson)))
+            {
+                var picture = Pachari.UI.MainScreenController.StoryPortrait(person);
+                Assert.IsNotNull(picture, person.ToString());
+                Assert.AreEqual(512, picture.width, person.ToString());
+                Assert.AreEqual(FilterMode.Bilinear, picture.filterMode, person.ToString());
+                Assert.Greater(picture.mipmapCount, 1, person + " needs mipmaps so it does not shimmer when small");
+            }
+        }
+
+        [Test]
         public void EveryCompanionHasAPaintedPicture()
         {
             foreach (var pet in CompanionCatalog.All)
