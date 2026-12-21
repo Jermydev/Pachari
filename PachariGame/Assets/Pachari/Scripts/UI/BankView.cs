@@ -94,10 +94,8 @@ namespace Pachari.UI
             {
                 var opening = selectedItemId == null ? null : OpenChest?.Invoke(selectedItemId, most);
                 if (opening == null) return;
-                lastChestFinds = opening.Summary();
-                lastChestId = opening.Opened.Id;
                 itemHoverEnded?.Invoke();
-                Refresh();
+                TellOpened(opening);
             }
             // A new view on the same root must not leave the old buttons behind.
             foreach (var old in root.Query<VisualElement>(className: "bank__mark-button").ToList()) old.RemoveFromHierarchy();
@@ -295,6 +293,14 @@ namespace Pachari.UI
             if (inventory == null || id == null || inventory.Count(id) == 0) return;
             if (selectedItemId != id) { sellAmountField.SetValueWithoutNotify(""); raidGearOpen = false; }
             selectedItemId = id;
+            Refresh();
+        }
+
+        /// <summary>The line about what was opened last, also when it was opened from the chest window.</summary>
+        public void TellOpened(ChestOpening opening)
+        {
+            lastChestFinds = opening.Summary();
+            lastChestId = opening.Opened.Id;
             Refresh();
         }
 

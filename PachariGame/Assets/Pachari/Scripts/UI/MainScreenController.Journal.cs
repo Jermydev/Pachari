@@ -75,8 +75,11 @@ namespace Pachari.UI
             int have = maps.Pieces % TreasureMaps.PiecesPerMap;
             string text = have == 0 ? "The map is whole. Find out where to dig!" : $"You have {have} of {TreasureMaps.PiecesPerMap} pieces.";
             notifications.AddEvent(have == 0 ? "A treasure map is whole" : $"Found a map piece, {have} of {TreasureMaps.PiecesPerMap}", DateTime.Now);
-            ShowContentToast(JournalPicture("map_piece"), "You found a map piece", text, () => ShowJournal(JournalTab.Map));
-            SoundEffects.PlayCue(Cue.Page);
+            TellRareMoment(new RareMoment
+            {
+                Picture = JournalPicture("map_piece"), Above = "Treasure map", Title = have == 0 ? "The map is whole!" : "You found a map piece", Text = have == 0 ? "Find out where to dig." : text,
+                Sound = Cue.Page, Seconds = have == 0 ? 5f : 3.5f, Open = () => ShowJournal(JournalTab.Map),
+            });
             QueueWhatNext();
         }
 
@@ -193,6 +196,9 @@ namespace Pachari.UI
                     SoundEffects.PlayCue(Cue.QuestDone);
                     notifications.AddEvent($"Treasure dug up at {journalFind.Place.NameIn(database)}", DateTime.Now);
                     DrawJournal();
+                    PopIn(journalBody.Q(className: "treasure__chest"), 0);
+                    PopIn(journalBody.Q(className: "treasure__gold"), 250);
+                    PopIn(journalBody.Q(className: "treasure__find"), 400);
                     journalBody.Q<Button>("treasure-next")?.Focus();
                     break;
                 case DigResult.WrongPlace:

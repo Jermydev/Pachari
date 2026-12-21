@@ -1,0 +1,72 @@
+/* Rare moments (MainScreenController.RareMoments), and opening a chest (MainScreenController.ChestWindow). */
+
+/* ===== The find, large for a few seconds. Right of the skill menu, under the health bars of a fight. ===== */
+.rare-moments { position: absolute; left: 290px; right: 14px; top: 330px; align-items: center; }
+.rare-moment {
+    flex-direction: row;
+    align-items: center;
+    min-width: 460px;
+    max-width: 700px;
+    padding: 14px 34px 14px 18px;
+    background-image: url("../Art/UI/card.png");
+    -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    -unity-slice-type: tiled;
+    -unity-background-image-tint-color: rgb(255, 214, 140);
+    opacity: 0;
+    scale: 0.6;
+    transition-property: scale, opacity;
+    transition-duration: 0.3s, 0.2s;
+    transition-timing-function: ease-out-back, ease-out;
+}
+.rare-moment--in { opacity: 1; scale: 1; }
+.rare-moment--still { scale: 1; transition-duration: 0s, 0s; }
+.rare-moment__stage { width: 144px; height: 144px; margin-right: 22px; flex-shrink: 0; align-items: center; justify-content: center; }
+.rare-moment__picture { width: 128px; height: 128px; }
+.rare-moment__glow { position: absolute; left: -58px; right: -58px; top: -58px; bottom: -58px; transition-property: opacity, scale; transition-duration: 0.9s; transition-timing-function: ease-out; scale: 1.25; }
+.rare-moment__glow--calm { opacity: 0.55; scale: 0.9; }
+.rare-moment__words { flex-shrink: 1; min-width: 0; }
+.rare-moment__above { margin: 0; padding: 0; font-size: 15px; letter-spacing: 3px; -unity-font-style: bold; color: rgb(255, 208, 96); }
+.rare-moment__title { margin: 3px 0 0 0; padding: 0; font-size: 28px; white-space: normal; -unity-font-style: bold; color: rgb(255, 240, 208); }
+.rare-moment__text { margin: 5px 0 0 0; padding: 0; font-size: 17px; white-space: normal; color: rgb(222, 206, 176); }
+.rare-moment.gear--rare .rare-moment__title { color: rgb(134, 194, 255); }
+.rare-moment--boss .rare-moment__title { color: rgb(158, 220, 130); }
+.rare-moment__gift { flex-direction: row; align-items: center; margin: 10px 0 0 0; }
+.rare-moment__gift-picture { width: 48px; height: 48px; margin-right: 10px; flex-shrink: 0; }
+.rare-moment__gift-text { flex-shrink: 1; margin: 0; padding: 0; font-size: 18px; white-space: normal; -unity-font-style: bold; color: rgb(246, 226, 178); }
+/* A boss is as big as on the result page of a raid. */
+.rare-moment--boss .rare-moment__stage { width: 190px; height: 190px; }
+.rare-moment--boss .rare-moment__picture { width: 180px; height: 180px; }
+.rare-moment--fight { min-width: 340px; padding: 8px 24px 8px 12px; }
+.rare-moment--fight .rare-moment__stage { width: 84px; height: 84px; margin-right: 14px; }
+.rare-moment--fight .rare-moment__picture { width: 78px; height: 78px; }
+.rare-moment--fight .rare-moment__glow { left: -30px; right: -30px; top: -30px; bottom: -30px; }
+.rare-moment--fight .rare-moment__title { font-size: 21px; }
+.rare-moment--fight .rare-moment__text { font-size: 15px; }
+
+/* A pop-up of a rare item has a gold frame. */
+.item-toast--rare { -unity-background-image-tint-color: rgb(255, 206, 110); }
+
+/* ===== Something that jumps out ===== */
+.pop-in { opacity: 0; scale: 0.7; transition-property: scale, opacity; transition-duration: 0.3s, 0.18s; transition-timing-function: ease-out-back, ease-out; }
+.pop-in--in { opacity: 1; scale: 1; }
+
+/* ===== Opening a chest ===== */
+.records-panel.fights-window.chest-window { width: 980px; }
+.chest-window__row { min-height: 400px; align-items: center; }
+.chest-window__stage { width: 400px; height: 380px; margin: 0 30px 0 10px; flex-shrink: 0; align-items: center; justify-content: center; transition-property: rotate, scale; transition-duration: 0.08s; }
+.chest-window__stage--left { rotate: -5deg; }
+.chest-window__stage--right { rotate: 5deg; }
+.chest-window__closed { width: 220px; height: 220px; }
+.chest-window__open { width: 372px; height: 372px; }
+.chest-window__glow { position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; opacity: 0; scale: 0.4; }
+.chest-window__stage--open .chest-window__glow { opacity: 0.7; scale: 1.15; transition-property: scale, opacity; transition-duration: 0.5s; transition-timing-function: ease-out; }
+.chest-window__cards { max-height: 330px; }
+.chest-window__buttons { flex-direction: row; margin-top: 14px; flex-shrink: 0; }
+.chest-window__buttons > .button { min-width: 150px; height: 46px; margin: 0 12px 0 0; font-size: 18px; }
+.chest-card { border-width: 2px; }
+.chest-card__words { flex-shrink: 1; flex-grow: 1; min-width: 0; }
+.chest-card__note { margin: 3px 0 0 0; padding: 0; font-size: 15px; white-space: normal; color: rgb(206, 192, 164); }
+.chest-card.gear--uncommon { border-color: rgb(110, 184, 102); }
+.chest-card.gear--rare { border-color: rgb(88, 156, 232); }
+.chest-card.gear--legendary { border-color: rgb(255, 196, 72); }

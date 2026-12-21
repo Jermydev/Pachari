@@ -24,10 +24,12 @@ namespace Pachari.UI
             bool whole = stories.IsWhole(page.Story);
             newPages.Add(page.Id);
             notifications.AddEvent($"Found a story page: {page.Story.Name}, page {number}", DateTime.Now);
-            ShowContentToast(JournalPicture("story_page"), whole ? "A story is whole" : "You found a story page",
-                whole ? $"{page.Story.Name}. You may call yourself {page.Story.Title} now." : $"{page.Story.Name}, page {number} of {page.Story.Pages.Count}",
-                () => { storyShown = page.Story.Id; ShowJournal(JournalTab.Stories); });
-            SoundEffects.PlayCue(Cue.Page);
+            TellRareMoment(new RareMoment
+            {
+                Picture = JournalPicture("story_page"), Above = whole ? "A story is whole" : "Your journal", Title = whole ? page.Story.Name : "You found a story page",
+                Text = whole ? $"You may call yourself {page.Story.Title} now." : $"{page.Story.Name}, page {number} of {page.Story.Pages.Count}",
+                Sound = Cue.Page, Seconds = whole ? 5f : 3.5f, Open = () => { storyShown = page.Story.Id; ShowJournal(JournalTab.Stories); },
+            });
             OnJournalChanged();
         }
 

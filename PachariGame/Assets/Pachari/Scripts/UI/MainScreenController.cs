@@ -351,6 +351,7 @@ namespace Pachari.UI
             if (merchantPortrait != null) merchantPortrait.image = merchantPortraitTexture;
             if (merchantToastPortrait != null) merchantToastPortrait.image = merchantPortraitTexture;
             SetupPeddler(root);
+            SetupRareMoments();
             actionsEmpty = root.Q<Label>("actions-empty");
             actionsHint = root.Q<Label>("actions-hint");
             InitializeCraftingUi(root);
@@ -377,7 +378,7 @@ namespace Pachari.UI
             SetupPad(root);
             SetUpNotifications(root);
             SetUpBankSpace(root);
-            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = (id, most) => currentSession?.Open(id, most), RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
+            bank = new BankView(root.Q("bank-view")) { Visible = false, OpenChest = OpenFromBank, RaidsOf = () => currentSession?.Raids, ImageFor = ItemImage, SellValue = (quantity, unit) => currentSession != null ? currentSession.SellPrice(quantity, unit) : quantity * unit };
             SetupBankTabs();
             SetupSoldLately(root);
             bank.ShowInfo = id => ShowItemInfo(database.FindItem(id));
@@ -588,6 +589,7 @@ namespace Pachari.UI
             UpdateForecastVisibility();
             combatPanel?.UpdateAnimation(Time.unscaledTime, Time.unscaledDeltaTime, GameSettings.ActionAnimations);
             TickPeddler(Time.unscaledDeltaTime);
+            TickRareMoments();
             if (farming != null && IsFarmingShown)
             {
                 farmingRefreshTimer += Time.unscaledDeltaTime;
@@ -818,6 +820,7 @@ namespace Pachari.UI
             }
             combatPanel?.Unbind();
             CloseSkillEquipmentPicker();
+            ForgetRareMoments();
             ForgetPeddlerCall();
             SetDisplay(merchantModal, false);
             ClearItemToasts();

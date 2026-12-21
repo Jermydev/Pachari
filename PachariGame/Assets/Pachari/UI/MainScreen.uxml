@@ -9,6 +9,7 @@
     <Style src="project://database/Assets/Pachari/UI/Clear.uss" />
     <Style src="project://database/Assets/Pachari/UI/Moments.uss" />
     <Style src="project://database/Assets/Pachari/UI/Peddler.uss" />
+    <Style src="project://database/Assets/Pachari/UI/RareMoments.uss" />
     <Style src="project://database/Assets/Pachari/UI/Friends.uss" />
     <Style src="project://database/Assets/Pachari/UI/StopAfter.uss?fileID=7433441132597879392&amp;guid=0e9ca93e069fdf648b9a87c6ac73b568&amp;type=3" />
     <Style src="project://database/Assets/Pachari/UI/BankTabs.uss?fileID=7433441132597879392&amp;guid=7901c06203b1a7648942d1a4d3a86a0d&amp;type=3" />

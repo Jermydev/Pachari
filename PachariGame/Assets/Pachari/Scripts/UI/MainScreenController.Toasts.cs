@@ -21,8 +21,9 @@ namespace Pachari.UI
         private void OnItemAdded(string itemId, long amount, long newCount)
         {
             RecordStripItem(itemId, amount);
-            CueForItem(itemId);
             NoteBankArrival(itemId);
+            if (TellWorkFind(itemId, newCount)) return;
+            if (!openingChest) CueForItem(itemId);
             if (!GameSettings.ItemNotifications) return;
             var item = database?.FindItem(itemId);
             if (itemToastStack == null || item == null || amount <= 0) return;
@@ -30,6 +31,7 @@ namespace Pachari.UI
             // (with the bank total) instead of popping up over the page. A pop-up is for something special.
             if (!phoneLayout && IsCurrentActionOutput(itemId)) return;
 
+            if (openingChest) return; // the chest window shows it
             notifications.AddItem(itemId, item.DisplayName, amount, DateTime.Now);
             float now = Time.unscaledTime;
             if (itemToasts.TryGetValue(itemId, out var existing))
@@ -53,6 +55,7 @@ namespace Pachari.UI
 
             var toast = new VisualElement();
             toast.AddToClassList("item-toast");
+            toast.EnableInClassList("item-toast--rare", item.Rarity is "Rare" or "Trophy");
             toast.pickingMode = PickingMode.Ignore;
 
             var iconFrame = new VisualElement();

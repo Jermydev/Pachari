@@ -16,7 +16,8 @@ namespace Pachari.UI
         /// <summary>The colour of a golden enemy's picture.</summary>
         public static readonly Color GoldenTint = new(1f, .8f, .3f);
 
-        private static Texture2D Glow()
+        /// <summary>A soft golden light, bright in the middle. Also behind a rare find.</summary>
+        internal static Texture2D Glow()
         {
             if (glowTexture != null) return glowTexture;
             const int size = 64;

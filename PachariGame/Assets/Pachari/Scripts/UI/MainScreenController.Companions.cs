@@ -1,4 +1,5 @@
 using System;
+using Pachari.Audio;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -26,7 +27,11 @@ namespace Pachari.UI
         {
             string text = $"{pet.Name} the {pet.Kind} joined you while you trained {SkillName(pet.SkillId)}.";
             notifications.AddEvent($"New companion: {pet.Name} the {pet.Kind}", DateTime.Now);
-            ShowContentToast(CompanionArt.Icon(pet), "A companion joined you!", text, () => OpenBoardTab(BoardTab.Companions));
+            TellRareMoment(new RareMoment
+            {
+                Picture = CompanionArt.Icon(pet), Above = "A new companion", Title = $"{pet.Name} the {pet.Kind}", Text = text, Sound = Cue.QuestDone, Seconds = 5f,
+                Open = () => OpenBoardTab(BoardTab.Companions),
+            });
         }
 
         private void OnCompanionGrew(Companion pet, CompanionGrowth.Step step)
