@@ -79,8 +79,8 @@
 .contract-card { width: 32.6%; align-items: center; padding: 10px; border-width: 1px; border-radius: 5px; border-color: rgb(96, 66, 42); background-color: rgb(42, 26, 18); }
 .contract-card__picture { width: 120px; height: 120px; margin-bottom: 6px; }
 .contract-card__name { margin: 0 0 4px 0; padding: 0; font-size: 18px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; color: rgb(246, 226, 178); }
-.contract-card__risk { color: rgb(255, 146, 126); }
 .contract-card__text { margin: 0 0 3px 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(232, 228, 216); }
+.contract-card__risk { color: rgb(255, 146, 126); }
 .contract-card > .button { margin-top: auto; align-self: stretch; }
 .contract-pay { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin: 6px 0 8px 0; }
 .contract-pay__part { margin: 0 12px 0 0; padding: 0; font-size: 16px; -unity-font-style: bold; color: rgb(255, 208, 96); }

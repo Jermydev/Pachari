@@ -401,12 +401,15 @@ namespace Pachari.UI
         private sealed class StylePicker
         {
             public readonly VisualElement Root = Box("raid-styles");
+            /// <summary>What the green button means; hidden while none is green.</summary>
+            public readonly Label Hint = Text("party-own__hint");
             private readonly RaidView view;
             private readonly List<Button> buttons = new();
 
             public StylePicker(RaidView view)
             {
                 this.view = view;
+                Hint.text = "Green: best against this enemy";
                 foreach (string style in RaidFighter.Styles)
                 {
                     var button = MakeButton(view.StyleName(style), () => view.ChooseStyle(style), "raid-style-" + style, "raid-styles__button");
@@ -418,16 +421,20 @@ namespace Pachari.UI
             /// <summary><paramref name="weakness"/>: the style the boss is weak to now, or null. It is only advised with armour that can stand the boss.</summary>
             public void Refresh(RaidBoss boss, string weakness)
             {
+                bool anyGreen = false;
                 for (int i = 0; i < buttons.Count; i++)
                 {
                     string style = RaidFighter.Styles[i];
                     bool able = view.raids.CanUse(style), risky = able && view.session.Combat.CanBeCrushed(boss, style);
                     buttons[i].EnableInClassList("raid-styles__button--on", view.raids.Style == style);
-                    buttons[i].EnableInClassList("raid-styles__button--weak", style == weakness && !risky);
+                    bool green = style == weakness && !risky;
+                    anyGreen |= green;
+                    buttons[i].EnableInClassList("raid-styles__button--weak", green);
                     buttons[i].EnableInClassList("raid-styles__button--risky", risky);
                     buttons[i].SetEnabled(able && !(view.raids.Fighter?.IsDown ?? false));
                     buttons[i].text = view.StyleName(style) + (!able ? "\nno weapon" : view.risk.Asked == style ? "\nclick again" : risky ? "\nweak armor" : "");
                 }
+                Show(Hint, anyGreen);
             }
         }
 

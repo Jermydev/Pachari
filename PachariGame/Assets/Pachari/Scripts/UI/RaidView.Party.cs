@@ -82,7 +82,7 @@ namespace Pachari.UI
             var style = Add(ownChoices, Box("party-own__style"));
             var line = Add(style, Box("raid-supply__line"));
             Add(line, Text("raid__caption")).text = "YOUR STYLE";
-            Add(line, Text("party-own__hint")).text = "Green: best against this enemy";
+            line.Add(lobbyStyles.Hint);
             style.Add(lobbyStyles.Root);
             style.Add(potionNote);
             BuildRoles(ownChoices);
