@@ -118,32 +118,32 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<RaidBoss> Bosses = new[]
         {
             new RaidBoss("mirejaw", "Mirejaw", "An old marsh beast, plated in mud and bone.", 30, 25000, 19, 8, 8, 4.5f,
-                new[] { Magic, Melee, Ranged }, 19000, 58000, "mirejaw_shard",
+                new[] { Magic, Melee, Ranged }, 7400, 36000, "mirejaw_shard",
                 new[] { "mirejaw_cleaver", "mirejaw_bow", "mirejaw_staff", "mirejaw_shield" },
                 new RaidSupply("medium_health_potion", 75), new RaidSupply("cooked_bass", 50),
                 new RaidSupply("steel_bar", 40), new RaidSupply("yew_logs", 150)),
             new RaidBoss("tidemother", "The Tidemother", "She rose with the sunken ruins and wants them back.", 50, 40500, 34, 9, 9, 4.5f,
-                new[] { Ranged, Magic, Melee }, 40000, 245000, "tidemother_shard",
+                new[] { Ranged, Magic, Melee }, 15000, 61000, "tidemother_shard",
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 75), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
             new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. Lost ships hang in its nest.", 60, 54000, 39, 10, 10, 4.5f,
-                new[] { Magic, Ranged, Melee }, 52000, 640000, "galeshriek_shard",
+                new[] { Magic, Ranged, Melee }, 25000, 122000, "galeshriek_shard",
                 new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
                 new RaidSupply("superior_health_potion", 75), new RaidSupply("moonpetal_roast", 30),
                 new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
-            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 67000, 44, 12, 12, 4.5f,
-                new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
+            new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 72500, 44, 12, 12, 4.5f,
+                new[] { Melee, Magic, Ranged }, 33000, 240000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
                 new RaidSupply("grand_health_potion", 75), new RaidSupply("cooked_tuna", 50),
                 new RaidSupply("cobalt_bar", 65), new RaidSupply("bloodroot", 150)),
             new RaidBoss("nightmaw", "Nightmaw", "It swallowed a star once, and it is still hungry.", 90, 94000, 58, 15, 15, 4.5f,
-                new[] { Ranged, Melee, Magic }, 106000, 6500000, "nightmaw_shard",
+                new[] { Ranged, Melee, Magic }, 62000, 3300000, "nightmaw_shard",
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("elderwood_logs", 150)),
-            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. Where it lies down, the morning comes late.", 99, 95000, 64, 14, 14, 4.5f,
-                new[] { Melee, Ranged, Magic, Melee }, 130000, 7200000, "duskwyrm_shard",
+            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. Where it lies down, the morning comes late.", 99, 102000, 64, 14, 14, 4.5f,
+                new[] { Melee, Ranged, Magic, Melee }, 80000, 4000000, "duskwyrm_shard",
                 new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 75),
                 new RaidSupply("worldheart_bar", 65), new RaidSupply("starwood_logs", 150)),
@@ -154,12 +154,14 @@ namespace Pachari.Game
         /// health for each player who joined (see <see cref="GiantPool"/>). Gold is per level of the player.
         /// </summary>
         public static readonly RaidBoss Giant = new("weekend_giant", "Old Grumblestone", "A hill that woke up. It walks the valley every weekend.", 0,
-            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 12000, 0, "", Array.Empty<string>(),
+            0, 8, 9, 9, 4.5f, new[] { Melee, Ranged, Magic, Melee, Ranged, Magic }, 0, 0, "", Array.Empty<string>(),
             new RaidSupply("large_health_potion", 65), new RaidSupply("cooked_salmon", 45),
             new RaidSupply("silver_bar", 60), new RaidSupply("maple_logs", 130));
 
         /// <summary>About this long a player fights to wear down their own part of the giant.</summary>
         public const double GiantHours = 5;
+        /// <summary>The gold of the giant for a player of this level: about what those hours bring in elsewhere.</summary>
+        public static long GiantGold(int level) => 95L * level * level;
         public const int GiantShards = 6;
 
         // Asked in every frame of a fight, so without LINQ and its garbage.

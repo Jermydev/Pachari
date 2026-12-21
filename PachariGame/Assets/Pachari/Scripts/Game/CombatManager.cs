@@ -910,17 +910,25 @@ namespace Pachari.Game
             bool guarding = IsGuarded(styleId);
             float guard = EquippedGuardFor(styleId) * 1.5f + defence * .8f + (guarding ? 6f : 0f) + (UsesShield(styleId) ? 5f : 0f);
             float less = 1f - GearPerkFor(styleId, GearPerk.Guard) / 100f;
-            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level) * OldArmourFactor(enemy.Level, ArmourLevel(styleId)) * less));
+            return Mathf.Max(1, Mathf.RoundToInt(enemy.AttackDamage * levelFactor * style * Mathf.Lerp(1f, EnemyDamageScale, enemy.Maturity) * ArmourMultiplier(guard, enemy.Level) * OldArmourOf(enemy, styleId) * less));
         }
+
+        /// <summary>How much harder this enemy hits because the armour worn for the style is too old for it; 1 when it is not.</summary>
+        private float OldArmourOf(CombatEnemyDefinition enemy, string style) =>
+            OldArmourFactor(enemy.IsBoss ? enemy.Level - BossLevelsAbove : enemy.Level, ArmourLevel(style));
 
         /// <summary>
         /// Enemies cut through armour that is much too old for them: from two sets behind on, more with every level. The set of
         /// the player's own level and the one before never fall behind like this.
         /// </summary>
         public static float OldArmourFactor(int enemyLevel, float armourLevel) =>
-            1f + Mathf.Clamp(enemyLevel - armourLevel - OldArmourLevels, 0, OldArmourMost) * OldArmourPerLevel;
+            1f + Mathf.Clamp(enemyLevel - Mathf.Max(armourLevel, FirstArmourLevel) - OldArmourLevels, 0, OldArmourMost) * OldArmourPerLevel;
         /// <summary>That many levels an enemy may be above the armour before it falls behind, and how much harder each level more hits.</summary>
         public const int OldArmourLevels = 19, OldArmourMost = 20;
+        /// <summary>The first armour, and none at all, count as made for this level: nobody meets the rule before the enemies of level 26.</summary>
+        private const float FirstArmourLevel = 6f;
+        /// <summary>A boss is that much above the level of its dungeon. Armour that is right for the dungeon is right for its boss.</summary>
+        private const int BossLevelsAbove = 10;
         public const float OldArmourPerLevel = .14f;
 
         /// <summary>The level the armour worn for a style is made for, all four pieces on average. An empty place counts as level 1.</summary>

@@ -204,15 +204,14 @@ namespace Pachari.Game
         /// <summary>The highest level among the skills that find pieces: what the player could earn in that time.</summary>
         public int Level => database == null ? 1 : database.Skills.Where(s => s != null && Counts(s.Id)).Select(s => session.Skills.GetLevel(s.Id)).DefaultIfEmpty(1).Max();
 
-        /// <summary>The gold in a chest: about 3% to 4% of what the seven hours for a map bring in (TreasureMapTests).</summary>
-        public static long GoldAt(int level) => 14L * level * level + 220;
+        /// <summary>The gold in a chest: about 5% of what seven hours of good work bring in, as long as a map takes (TreasureMapTests).</summary>
+        public static long GoldAt(int level) => 7L * level * level + 220;
         /// <summary>
-        /// What the first try pays on top, in percent of the chest's gold. The gold alone is then about 4.5% of the seven hours for a map
-        /// instead of 3.6%, and the whole chest about 5% instead of 4.4% (TreasureMapTests): a reason to read the riddle, no loss to be cross about.
+        /// What the first try pays on top, in percent of the chest's gold. A reason to read the riddle, no loss to be cross about.
         /// </summary>
         public const int FirstTryPercent = 25;
         /// <summary>The worth of a heap of materials in a chest.</summary>
-        public static long GoodsAt(int level) => 9L * level * level + 130;
+        public static long GoodsAt(int level) => 6L * level * level + 130;
         /// <summary>Half of the chests hold a piece of gear, the others a heap of materials. Never a legendary one.</summary>
         public static readonly GearOdds Gear = new(45, 5, 0);
         public const int MostGoods = 300;

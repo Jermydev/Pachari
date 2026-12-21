@@ -67,7 +67,7 @@ namespace Pachari.Tests
         [Test]
         public void WhatIsCalledSafeNeverFalls([Values("melee", "ranged", "magic")] string style)
         {
-            foreach (var (level, gear) in new[] { (40, 25), (60, 40), (75, 55), (90, 50), (98, 60) })
+            foreach (var (level, gear) in new[] { (40, 25), (60, 45), (75, 60), (90, 65), (98, 75) })
             {
                 var session = Fighter(level, gear, Large);
                 var enemy = database.CombatAreas.SelectMany(a => a.Enemies.Where(e => Math.Max(a.RequiredLevel, e.Level) <= level)).OrderByDescending(e => e.Level).First();
@@ -88,7 +88,7 @@ namespace Pachari.Tests
         public void WhatIsCalledTooWeakIsTrulyARisk()
         {
             int judged = 0, fell = 0;
-            foreach (var (level, gear) in new[] { (40, 25), (60, 40), (75, 55), (90, 50), (98, 60) })
+            foreach (var (level, gear) in new[] { (40, 25), (60, 45), (75, 60), (90, 65), (98, 75) })
                 foreach (var kind in Kinds)
                 {
                     var session = Fighter(level, gear, kind.Id);
@@ -109,7 +109,7 @@ namespace Pachari.Tests
         [Test]
         public void TheFightPageTheBarAndTheShopWarnTogether()
         {
-            var session = Fighter(90, 15, Large, 20_000);
+            var session = Fighter(90, 65, Large, 20_000);
             Fight(session, "void_weaver");
             var combat = session.Combat;
             Assert.IsTrue(combat.PotionTooWeak);
@@ -240,7 +240,7 @@ namespace Pachari.Tests
         public void AfterAFallTheWeakOnesThatAreLeftAreNamed()
         {
             const string minor = "minor_health_potion";
-            var session = Fighter(90, 15, Superior, 200);
+            var session = Fighter(90, 65, Superior, 200);
             session.Inventory.Set(minor, 432);
             Fight(session, "void_weaver");
             UnityEngine.Random.InitState(2);

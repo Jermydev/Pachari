@@ -34,6 +34,7 @@ namespace Pachari.Game
             return As(enemy, style, () =>
             {
                 int blow = IncomingDamage();
+                blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
                 var kit = new FallRisk
                 {
                     Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = potion != null ? PotionHealing(potion) : 0,
@@ -91,14 +92,17 @@ namespace Pachari.Game
             activeDungeon != null ? IsStrongEnough(potion, activeDungeon, ActiveSkillId) : IsStrongEnough(potion, CurrentEnemy, ActiveSkillId);
 
         /// <summary>For the fight that runs. A better kind that lies in the bank is named.</summary>
-        private string TooWeakNow() => TooWeakWith(NextPotion, IsStrongEnoughHere);
+        private string TooWeakNow() => TooWeakWith(NextPotion, IsStrongEnoughHere, activeDungeon != null ? IsArmourTooOld(activeDungeon, ActiveSkillId) : IsArmourTooOld(CurrentEnemy, ActiveSkillId));
 
-        private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong)
+        private string TooWeakWith(ItemDefinition potion, Func<ItemDefinition, bool> isStrong, bool oldArmour)
         {
             var better = PotionKinds.FirstOrDefault(p => p != potion && inventory.Count(p.Id) > 0 && isStrong(p));
-            return better == null ? TooWeakText(potion)
+            return better == null ? oldArmour ? $"{potion.DisplayName}s are too weak here: you can fall at any time. Your armor is too old for this fight. A set for your own level helps most." : TooWeakText(potion)
                 : $"{potion.DisplayName}s are too weak here: you can fall at any time. Put your {better.DisplayName}s in the potion slot.";
         }
+
+        private bool IsArmourTooOld(CombatEnemyDefinition enemy, string style) => OldArmourOf(enemy, style) > 1;
+        private bool IsArmourTooOld(DungeonDefinition dungeon, string style) => dungeon.Waves.Any(w => IsArmourTooOld(w.Enemy, style));
 
         /// <summary>
         /// The kind that would be drunk next in the last fight, when it is too weak there and the bank has none that is strong
@@ -116,7 +120,7 @@ namespace Pachari.Game
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (!need.CanFall && need.Potions == 0) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
-            if (need.CanFall && !IsStrongEnough(potion, dungeon, style)) return (TooWeakWith(potion, p => IsStrongEnough(p, dungeon, style)), false);
+            if (need.CanFall && !IsStrongEnough(potion, dungeon, style)) return (TooWeakWith(potion, p => IsStrongEnough(p, dungeon, style), IsArmourTooOld(dungeon, style)), false);
             bool enough = PotionsFor(dungeon) >= need.Potions;
             string bring = $"Bring {need.Potions:N0} × {potion.DisplayName}. You have {PotionsHeld:N0}";
             return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.", enough);

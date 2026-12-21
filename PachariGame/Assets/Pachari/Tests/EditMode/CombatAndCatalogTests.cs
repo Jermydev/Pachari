@@ -101,9 +101,9 @@ namespace Pachari.Tests
             var session = GameSession.CreateNew(-1, "Sets", System.DateTime.UtcNow, database);
             var gear = session.Equipment;
             var pieces = database.AllItems.Where(i => i.ArmourStyle != null).ToList();
-            Assert.IsFalse(pieces.Any(i => i.RequiredSkillLevel < 50 && SmithingArmourSet.ForPiece(i.Id) != null));
+            Assert.IsFalse(pieces.Any(i => i.RequiredSkillLevel < 40 && SmithingArmourSet.ForPiece(i.Id) != null));
             var groups = pieces.GroupBy(i => SmithingArmourSet.ForPiece(i.Id)).Where(g => g.Key != null).ToArray();
-            Assert.AreEqual(17, groups.Length);
+            Assert.AreEqual(21, groups.Length);
             foreach (var group in groups)
             {
                 var set = group.Key;

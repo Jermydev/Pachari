@@ -15,7 +15,7 @@ namespace Pachari.Skills
         };
         private static readonly (int level, double share)[] Gold =
         {
-            (1, 1), (5, .6), (10, .45), (20, .37), (30, .31), (40, .32), (50, .36), (60, .42), (65, .45), (75, .43), (85, .54), (92, .58), (98, .5)
+            (1, 1), (5, .6), (9, .43), (20, .41), (30, .31), (40, .32), (50, .36), (60, .42), (65, .45), (75, .46), (85, .54), (92, .58), (98, .5)
         };
 
         /// <summary>The share of its written XP that an enemy of this level pays.</summary>

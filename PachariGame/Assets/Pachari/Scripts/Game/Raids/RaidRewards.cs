@@ -97,7 +97,7 @@ namespace Pachari.Game
         public static void RollGiant(RaidResult result, int level, SkillDatabase database, Random random)
         {
             result.Won = true;
-            result.Gold = (long)RaidCatalog.Giant.Gold * level;
+            result.Gold = RaidCatalog.GiantGold(level);
             var bosses = RaidCatalog.Bosses.Where(b => b.Level <= Math.Max(level, RaidCatalog.Bosses[0].Level)).ToList();
             for (int i = 0; i < RaidCatalog.GiantShards; i++)
                 AddLoot(result, database.FindItem(bosses[random.Next(bosses.Count)].ShardId), 1);

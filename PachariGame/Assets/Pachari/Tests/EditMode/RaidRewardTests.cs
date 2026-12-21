@@ -47,7 +47,7 @@ namespace Pachari.Tests
                     {
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                         bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
-                        bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * (enemy.Level * 3 + enemy.BaseReward / 5));
+                        bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));
                     }
                 xp += bestXp / 3;
                 gold += bestGold / 3;
@@ -55,7 +55,7 @@ namespace Pachari.Tests
             const double hours = 13 / 60.0;
             Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
             Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
-            Assert.That(RaidCatalog.Giant.Gold * boss.Level / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
+            Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
         }
 
         [Test]
@@ -78,10 +78,10 @@ namespace Pachari.Tests
         [Test]
         public void ALevelSixtyPlayerIsToldWhatMirejawReallyPaid()
         {
-            // From the playtest: 8,444 gold and 38,667 XP, where the page had promised 19,000 and 58,000.
+            // In the playtest the page promised the whole reward to a player far above the boss.
             string text = Pachari.UI.RaidView.WinText(RaidCatalog.Bosses[0], 60);
-            StringAssert.Contains("8,444 gold", text);
-            StringAssert.Contains("25,778 combat XP, 12,889 Defence XP", text);
+            StringAssert.Contains("3,289 gold", text);
+            StringAssert.Contains("16,000 combat XP, 8,000 Defence XP", text);
             StringAssert.Contains("30 levels above it, so you get 44%", text);
         }
 

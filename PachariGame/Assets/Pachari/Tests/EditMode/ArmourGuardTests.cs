@@ -73,9 +73,9 @@ namespace Pachari.Tests
         [Test]
         public void TheFirstSets()
         {
-            CollectionAssert.AreEqual(new[] { 5, 21, 37, 49 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("ranged", l)));
-            CollectionAssert.AreEqual(new[] { 9, 32, 52, 68 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("melee", l)));
-            CollectionAssert.AreEqual(new[] { 5, 17, 33, 45 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("magic", l)));
+            CollectionAssert.AreEqual(new[] { 5, 21, 37, 53 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("ranged", l)));
+            CollectionAssert.AreEqual(new[] { 9, 32, 52, 72 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("melee", l)));
+            CollectionAssert.AreEqual(new[] { 5, 17, 33, 49 }, new[] { 1, 10, 20, 30 }.Select(l => Guard("magic", l)));
         }
 
         [Test]

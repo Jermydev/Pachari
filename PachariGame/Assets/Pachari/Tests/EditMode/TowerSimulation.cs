@@ -88,7 +88,7 @@ namespace Pachari.Tests
                     if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                     double kills = session.Combat.EstimatedKillsPerHour;
                     double xp = kills * enemy.ExperienceReward;
-                    if (xp > best.xp) best = (xp, kills * (enemy.Level * 3 + enemy.BaseReward / 5) * (enemy.IsBoss ? 2 : 1), enemy.DisplayName);
+                    if (xp > best.xp) best = (xp, kills * CombatManager.GoldFor(enemy), enemy.DisplayName);
                 }
             return best;
         }

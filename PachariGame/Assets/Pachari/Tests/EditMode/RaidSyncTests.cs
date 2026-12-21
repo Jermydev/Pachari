@@ -619,11 +619,11 @@ namespace Pachari.Tests
                 Pass(net, 5, host, guest);
                 Assert.IsEmpty(host.Raids.Board.owed);
                 bool again = giant == 111 && guest.Results.Count == 0;
-                Assert.AreEqual(again ? gold : gold + 30L * RaidCatalog.Giant.Gold, fighter.Gold);
+                Assert.AreEqual(again ? gold : gold + RaidCatalog.GiantGold(30), fighter.Gold);
                 guest.Raids.CloseResult();
                 net.Leave(guest.Lobby);
             }
-            Assert.AreEqual(2 * 30L * RaidCatalog.Giant.Gold, fighter.Gold, "twice, not three times");
+            Assert.AreEqual(2 * RaidCatalog.GiantGold(30), fighter.Gold, "twice, not three times");
         }
 
         [Test]
@@ -662,7 +662,7 @@ namespace Pachari.Tests
             Assert.IsTrue(host.Raids.Board.giant.down);
             var paid = host.Results.Single(r => r.Boss == RaidCatalog.Giant);
             Assert.IsTrue(paid.Won && paid.NewTrophy);
-            Assert.AreEqual(gold + 30L * RaidCatalog.Giant.Gold, host.Session.Gold, "by the level they joined at");
+            Assert.AreEqual(gold + RaidCatalog.GiantGold(30), host.Session.Gold, "by the level they joined at");
             Assert.IsEmpty(idler.Results, "too small a part");
             Assert.IsEmpty(fourth.Results);
             CollectionAssert.AreEqual(new[] { "2" }, host.Raids.Board.owed.Select(o => o.player));

@@ -1,0 +1,163 @@
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Skills;
+using UnityEditor;
+
+namespace Pachari.Tests
+{
+    /// <summary>The numbers of fighting: 30 days to level 99, gold like good gathering, and armour of which every tier counts.</summary>
+    public class FightClimbTests
+    {
+        private static readonly string[] Styles = { "melee", "ranged", "magic" };
+
+        private static SkillDatabase Database()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            return database;
+        }
+
+        [Test]
+        public void FightingTo99TakesAboutThirtyDaysWithoutAnyBonus([ValueSource(nameof(Styles))] string style)
+        {
+            var db = Database();
+            var (best, hours, defence) = FightClimb.Climb(db, style);
+            Assert.That(hours[99] / 24, Is.InRange(28, 32), "days");
+            Assert.Less(hours[15], .4, "the first evening is as quick as before");
+            Assert.Less(hours[50], 30, "hours to level 50");
+            // From level 50 on each part of the way takes about the share of the time it takes in gathering.
+            var gathering = FightClimb.GatheringHours(db);
+            foreach (var (from, to) in new[] { (50, 60), (60, 70), (70, 80), (80, 90), (90, 99) })
+            {
+                double fights = (hours[to] - hours[from]) / hours[99], work = (gathering[to] - gathering[from]) / gathering[99];
+                Assert.That(fights / work, Is.InRange(.75, 1.25), $"{style} {from} to {to}: {100 * fights:0}% of the time, {100 * work:0}% in gathering");
+            }
+            for (int level = 2; level < 99; level++)
+                Assert.GreaterOrEqual(best[level].Xp, best[level - 1].Xp * .93, $"level {level} never pays clearly less than the one before");
+            Assert.That(defence[99], Is.InRange(90, 97), "Defence comes along at half the pace");
+        }
+
+        /// <summary>Drops counted by what they sell for, potions paid for.</summary>
+        [Test]
+        public void FightsEarnAboutAsMuchGoldAsGoodGathering([ValueSource(nameof(Styles))] string style, [Values(true, false)] bool brews)
+        {
+            var db = Database();
+            var best = FightClimb.Climb(db, style, brews).best;
+            double all = 0, most = 0;
+            for (int level = 15; level < 99; level++)
+            {
+                double good = Good(db, level), share = best[level].Gain / good;
+                Assert.That(share, Is.InRange(.5, 1.75), $"{style} {level} at {best[level].Name}: {best[level].Gain:N0} an hour, good gathering {good:N0}");
+                Assert.Less(best[level].PotionCost, best[level].Gain * (level < 25 ? 1.5 : .5), $"{style} {level}: potions stay affordable");
+                all += share / 84;
+                most = System.Math.Max(most, share);
+            }
+            Assert.That(all, Is.InRange(.9, 1.3), "on the whole way");
+        }
+
+        /// <summary>Armour one tier too low and only potions from the shop: such a fighter never pays to fight.</summary>
+        [Test]
+        public void WhoBuysEveryPotionNeverFightsAtALoss([ValueSource(nameof(Styles))] string style)
+        {
+            var db = Database();
+            var best = FightClimb.Climb(db, style, false, 1).best;
+            for (int level = 1; level < 99; level++)
+                Assert.Greater(best[level].Gain, best[level].PotionCost * .4, $"{style} {level} at {best[level].Name}: gains {best[level].Gain:N0}, potions {best[level].PotionCost:N0}");
+        }
+
+        // The two gathering skills that pay best at this level.
+        private static double Good(SkillDatabase db, int level) => new[] { "mining", "woodcutting", "fishing", "herbalism", "hunting" }
+            .Select(id => 3600 * UpgradeBuyer.Gathering(db.Get(id), level).Max(w => w.Gold / w.OwnSeconds)).OrderByDescending(g => g).Take(2).Average();
+
+        [Test]
+        public void NoDungeonIsClearlyBetterThanTheBestArea([ValueSource(nameof(Styles))] string style, [Values(15, 30, 45, 60, 75, 90, 98)] int level)
+        {
+            var db = Database();
+            var session = FightClimb.Fighter(db, level, level);
+            double area = FightClimb.Fights(db, session, style, true).First().Xp;
+            foreach (var dungeon in FightClimb.Dungeons(db, session, style, true))
+                Assert.Less(dungeon.Xp, area * 1.15, dungeon.Name);
+        }
+
+        /// <summary>At the best enemies near the level: the whole kit of the tier against the one before.</summary>
+        [Test]
+        public void EveryTierIsAStepThatIsFelt([ValueSource(nameof(Styles))] string style, [Values(30, 40, 50, 60, 70, 80, 90, 95)] int tier)
+        {
+            var db = Database();
+            double xp = 0, lost = 0, oldXp = 0, oldLost = 0, armourLost = 0;
+            foreach (int level in new[] { tier, tier + 2, tier + 3 })
+                foreach (string foe in Near(db, style, level))
+                {
+                    var now = FightClimb.InGear(db, style, level, foe, 0, 0);
+                    var before = FightClimb.InGear(db, style, level, foe, 1, 1);
+                    var armour = FightClimb.InGear(db, style, level, foe, 1, 0);
+                    Assert.IsNotNull(before.name, $"one tier below is never too weak: {foe} at {level}");
+                    xp += now.xp / before.xp; oldXp++;
+                    lost += now.lost; oldLost += before.lost; armourLost += armour.lost;
+                }
+            Assert.Greater(xp / oldXp, 1.06, $"XP an hour, {100 * xp / oldXp - 100:0}% more");
+            Assert.Less(lost, armourLost * .92, "the armour alone takes away damage");
+            Assert.Less(lost, oldLost * .9, "health lost");
+        }
+
+        [Test]
+        public void OldArmourFallsBehind([ValueSource(nameof(Styles))] string style, [Values(45, 55, 65, 75, 85)] int level)
+        {
+            var db = Database();
+            foreach (string foe in Near(db, style, level).Take(1))
+            {
+                var now = FightClimb.InGear(db, style, level, foe, 0, 0);
+                var two = FightClimb.InGear(db, style, level, foe, 2, 0);
+                var three = FightClimb.InGear(db, style, level, foe, 3, 0, brews: false);
+                Assert.IsTrue(two.name == null || two.lost > now.lost * 1.9, $"two tiers too low: {two.lost:N0} against {now.lost:N0}");
+                Assert.IsTrue(three.name == null || three.lost > now.lost * 5, $"three tiers too low, with the potions of the shop: {three.lost:N0} against {now.lost:N0}");
+            }
+        }
+
+        [Test]
+        public void TheRuleForOldArmourStartsAfterTwoTiersAndHasAnEnd()
+        {
+            Assert.AreEqual(1f, CombatManager.OldArmourFactor(59, 50));
+            Assert.AreEqual(1f, CombatManager.OldArmourFactor(69, 50), "one tier below");
+            Assert.Greater(CombatManager.OldArmourFactor(70, 50), 1f);
+            Assert.Greater(CombatManager.OldArmourFactor(80, 50), 2f);
+            Assert.AreEqual(CombatManager.OldArmourFactor(99, 1), CombatManager.OldArmourFactor(80, 1), "it does not grow without end");
+            Assert.AreEqual(1f, CombatManager.OldArmourFactor(25, 0), "a beginner without armour never meets it");
+        }
+
+        [Test]
+        public void TheArmourLevelIsTheAverageOfTheFourPieces()
+        {
+            var db = Database();
+            var session = FightClimb.Fighter(db, 60, 60);
+            Assert.AreEqual(60, session.Combat.ArmourLevel("melee"), .01);
+            session.Equipment.Unequip("melee", EquipmentSlot.Boots, session.Inventory);
+            Assert.AreEqual(45.25f, session.Combat.ArmourLevel("melee"), .01);
+        }
+
+        [Test]
+        public void TheSharesChangeEvenlyFromLevelToLevel()
+        {
+            Assert.AreEqual(1, FightPay.XpShare(1));
+            Assert.AreEqual(1, FightPay.XpShare(8));
+            for (int level = 2; level <= 99; level++)
+            {
+                Assert.That(FightPay.XpShare(level) / FightPay.XpShare(level - 1), Is.InRange(.94, 1.07), $"XP {level}");
+                Assert.That(FightPay.GoldShare(level) / FightPay.GoldShare(level - 1), Is.InRange(.87, 1.07), $"gold {level}");
+            }
+        }
+
+        private static System.Collections.Generic.IEnumerable<string> Near(SkillDatabase db, string style, int level) =>
+            FightClimb.Fights(db, FightClimb.Fighter(db, level, level), style, true, 3).Select(h => h.Name);
+
+        [Test, Explicit("Prints the long tables of the balance")]
+        public void PrintTheTables()
+        {
+            var db = Database();
+            foreach (string style in Styles)
+                TestContext.WriteLine(FightClimb.ClimbTable(db, style) + FightClimb.ClimbTable(db, style, false) + FightClimb.ArmourTable(db, style) + FightClimb.DungeonTable(db, style));
+        }
+    }
+}

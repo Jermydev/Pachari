@@ -149,7 +149,7 @@ namespace Pachari.Tests
             var guest = JoinRaid(net, 2, fighter);
             long gold = fighter.Gold;
             Pass(net, 8, first, guest);
-            Assert.AreEqual(gold + 30L * RaidCatalog.Giant.Gold, fighter.Gold);
+            Assert.AreEqual(gold + RaidCatalog.GiantGold(30), fighter.Gold);
             CollectionAssert.AreEquivalent(new[] { 111, 222 }, first.Raids.Board.owed.Select(o => o.giant));
         }
 

@@ -20,9 +20,9 @@ namespace Pachari.Skills
         {
             // Every set from level 40 up is worth more than the one before: about 3, 5, 7, 9, 11, 13 and 16% more XP an hour.
             Register(new SmithingArmourSet("Fox", "+3% damage", damage: 3, style: "ranged"));
-            Register(new SmithingArmourSet("Bear", "+2 defence, +3% damage, +2% combat XP", guard: 2, damage: 3, xp: 2, style: "ranged"));
-            Register(new SmithingArmourSet("Eagle", "+4% damage, 3% faster attacks", damage: 4, speed: 3, style: "ranged"));
-            Register(new SmithingArmourSet("Moose", "+3 defence, +9% damage", guard: 3, damage: 9, style: "ranged"));
+            Register(new SmithingArmourSet("Bear", "+2 defence, +4% damage, +3% combat XP", guard: 2, damage: 4, xp: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Eagle", "+6% damage, 3% faster attacks", damage: 6, speed: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Moose", "+3 defence, +10% damage", guard: 3, damage: 10, style: "ranged"));
             Register(new SmithingArmourSet("Wyvern", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "ranged"));
             Register(new SmithingArmourSet("Phoenix", "+10% damage, 3% faster attacks", damage: 10, speed: 3, style: "ranged"));
             Register(new SmithingArmourSet("Thunderbird", "+12% damage, 4% faster attacks", damage: 12, speed: 4, style: "ranged"));
