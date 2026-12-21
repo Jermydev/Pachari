@@ -148,7 +148,7 @@ namespace Pachari.UI
                 bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
                 group[i].Name.text = Titled(fighter.name, fighter.player);
                 string role = RoleName(fighter.role);
-                group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))}{(role.Length > 0 ? " · " + role : "")} · {fighter.damage:N0} damage";
+                group[i].State.text = $"{(down ? fighter.player == raids.LocalKey && raids.Fighter?.HasLeft == true ? "Gave up" : "Fallen" : StyleName(fighter.style))}{(role.Length > 0 ? " · " + role : "")} · {fighter.damage:N0} damage";
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);
             }
@@ -203,7 +203,7 @@ namespace Pachari.UI
                 me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "",
                 weak != null && me.Style != weak && raids.CanUse(weak) ? $"It is weak to {StyleName(weak)} now. Change style to do more damage." : ""
             }.Where(line => line.Length > 0));
-            string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : "You have fallen. The others fight on."
+            string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."
                 : me.SwitchSecondsLeft > 0 ? $"Changing weapons: {Math.Ceiling(me.SwitchSecondsLeft):0} s"
                 : advice;
@@ -232,11 +232,11 @@ namespace Pachari.UI
             if (result == shownResult) return;
             shownResult = result;
             resultPicture.image = PictureOf(result.Boss);
-            resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : "The raid is lost";
+            resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : result.Left ? "You left the raid" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
-            string reason = result.Won && !result.Boss.IsGiant ? "" : result.Reason;
+            string reason = result.Won && !result.Boss.IsGiant ? "" : result.Left ? "You gave up." : result.Reason;
             if (result.SmallPart) reason = $"You did less than {RaidCatalog.FairPart * 100:0}% of an even part, so you get a part of the reward.";
-            else if (result.Boss.IsDungeon && !result.Won && !result.CutShort) reason = $"{result.Reason} You lose nothing, and the waves you beat are paid.";
+            else if (result.Boss.IsDungeon && !result.Won && !result.CutShort) reason = $"{reason} You lose nothing, and the waves you beat are paid.";
             else if (!result.Won && !result.CutShort) reason = (reason + " You lose nothing, and the damage you did still pays a part of the reward.").Trim();
             resultReason.text = reason;
             Show(resultReason, reason.Length > 0);
@@ -250,7 +250,7 @@ namespace Pachari.UI
             foreach (var (item, count) in result.Loot)
                 Hover(ResultItem(item.Icon, $"{count} × {item.DisplayName}"), () => item.Id);
             if (result.NewTrophy) ResultItem(TrophyPicture(result.Boss.Id), $"{result.Boss.Name} trophy");
-            resultGroup.text = string.Join("\n", result.Group.OrderByDescending(f => f.damage).Select(f => $"{f.name}: {f.damage:N0} damage{(f.gone || f.health <= 0 ? ", fallen" : "")}"));
+            resultGroup.text = string.Join("\n", result.Group.OrderByDescending(f => f.damage).Select(f => $"{f.name}: {f.damage:N0} damage{(result.Left && f.player == raids.LocalKey ? ", gave up" : f.gone || f.health <= 0 ? ", fallen" : "")}"));
             Show(resultGroup, result.Group.Count > 0);
         }
 

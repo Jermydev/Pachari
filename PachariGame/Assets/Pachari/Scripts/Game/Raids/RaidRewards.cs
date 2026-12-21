@@ -14,6 +14,8 @@ namespace Pachari.Game
         /// <summary>The fight was cut off (the host left): nothing is won or lost.</summary>
         public bool CutShort;
         public string Reason = "";
+        /// <summary>The player gave up while still standing.</summary>
+        public bool Left;
         public long Gold;
         public List<(string skillId, long xp)> Xp = new();
         public List<(ItemDefinition item, int count)> Loot = new();

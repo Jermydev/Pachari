@@ -426,6 +426,7 @@ namespace Pachari.Game
             if (Fighter == null) return;
             var report = Report();
             report.left = true;
+            Fighter.HasLeft = !Fighter.IsDown;
             Tell("hit", report, HearReport);
             if (Fighter == null) return; // the last one standing: that was the end of it
             if (Fighter.Boss.IsGiant)
@@ -465,7 +466,7 @@ namespace Pachari.Game
             double damage = Math.Min(line.damage, me.Damage);
             var result = new RaidResult
             {
-                Boss = me.Boss, Won = won, Reason = fight.reason, Damage = damage, PotionsUsed = me.PotionsUsed,
+                Boss = me.Boss, Won = won, Reason = fight.reason, Left = me.HasLeft, Damage = damage, PotionsUsed = me.PotionsUsed,
                 Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);

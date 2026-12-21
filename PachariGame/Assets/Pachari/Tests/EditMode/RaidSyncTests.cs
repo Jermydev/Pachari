@@ -322,6 +322,28 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void GivingUpIsNotToldAsAFall()
+        {
+            var (net, host, guest) = StartedRaid(45);
+            Pass(net, 40, host, guest);
+            guest.Raids.LeaveFight();
+            Pass(net, 2, host, guest);
+            host.Raids.LeaveFight();
+            Pass(net, 5, host, guest);
+            foreach (var raider in new[] { host, guest })
+            {
+                var result = raider.Results.Single();
+                Assert.IsFalse(result.Won);
+                Assert.IsTrue(result.Left);
+                Assert.Greater(result.Gold, 0, "the damage done is still paid");
+            }
+
+            (net, host, guest) = StartedRaid(20);
+            Pass(net, 900, host, guest);
+            Assert.IsFalse(guest.Results.Single().Left, "this one fell");
+        }
+
+        [Test]
         public void WhenTheHostLeavesTheRaidEndsWithoutLoss()
         {
             var (net, host, guest) = StartedRaid();

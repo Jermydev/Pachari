@@ -195,7 +195,7 @@ namespace Pachari.UI
             for (int i = 1; i < wave.Count; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / wave.Count);
         }
 
-        private static string DungeonResultTitle(RaidResult result) => result.Won ? $"{result.Boss.Name} is cleared" : "The dungeon was too strong";
+        private static string DungeonResultTitle(RaidResult result) => result.Won ? $"{result.Boss.Name} is cleared" : result.Left ? "You left the dungeon" : "The dungeon was too strong";
 
         internal static Texture2D PictureOf(RaidBoss boss) =>
             boss.IsDungeon ? boss.Wave(boss.Phases - 1).Enemy.Icon : Resources.Load<Texture2D>(PicturePath + boss.Id);

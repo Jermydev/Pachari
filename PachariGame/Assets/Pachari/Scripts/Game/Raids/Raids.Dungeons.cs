@@ -249,7 +249,7 @@ namespace Pachari.Game
             double damage = Math.Min(line.damage, me.Damage);
             var result = new RaidResult
             {
-                Boss = me.Boss, Won = won, Reason = fight.reason, Damage = damage, PotionsUsed = me.PotionsUsed, Group = fight.fighters.ToList()
+                Boss = me.Boss, Won = won, Reason = fight.reason, Left = me.HasLeft, Damage = damage, PotionsUsed = me.PotionsUsed, Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(true, damage, me.Boss.HealthOfWaves(waves));
             result.SmallPart = waves > 0 && share < 1;
