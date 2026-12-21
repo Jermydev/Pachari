@@ -19,17 +19,15 @@ namespace Pachari.UI
             var summary = WelcomeSummary.For(report, currentSession.Skills, id => database.FindItem(id));
             if (summary.Finds.Count > 0 || report.PetsFound.Count > 0)
             {
-                details.Add(WelcomeLine(summary.HasGold || report.PetsFound.Count > 0 ? "BEST FINDS" : "WHAT YOU GOT", "welcome__heading"));
+                details.Add(WelcomeLine(summary.Product == null && (summary.HasGold || report.PetsFound.Count > 0) ? "BEST FINDS" : "WHAT YOU GOT", "welcome__heading"));
                 var finds = new VisualElement();
                 finds.AddToClassList("welcome-finds");
                 details.Add(finds);
-                foreach (string id in report.PetsFound)
-                    if (CompanionCatalog.Find(id) is { } pet) finds.Add(WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true, CompanionArt.Icon(pet)));
                 foreach (var find in summary.Finds)
-                {
-                    var card = WelcomeFind(find.Item, find.Item.DisplayName, find.Golden ? $"{find.Item.Rarity}  +{find.Count:N0}" : $"+{find.Count:N0}", find.Golden);
-                    finds.Add(card);
-                }
+                    finds.Add(WelcomeFind(find.Item, find.Item.DisplayName, find.Golden ? $"{find.Item.Rarity}  +{find.Count:N0}" : $"+{find.Count:N0}", find.Golden));
+                int friends = summary.Product != null ? 1 : 0; // after what the work was for, before all other finds
+                foreach (string id in report.PetsFound)
+                    if (CompanionCatalog.Find(id) is { } pet) finds.Insert(friends++, WelcomeFind(null, $"{pet.Name} the {pet.Kind}", "New friend", true, CompanionArt.Icon(pet)));
             }
             if (summary.Gains.Count > 0 || summary.Gold > 0)
             {

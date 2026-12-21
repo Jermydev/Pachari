@@ -28,6 +28,8 @@ namespace Pachari.Game
         public readonly List<Find> Finds = new();
         public readonly List<Gain> Gains = new();
         public long Gold;
+        /// <summary>What the work that ran was for. It comes first, also when rarer things turned up beside it.</summary>
+        public ItemDefinition Product;
 
         public bool HasGold => Finds.Any(f => f.Golden);
 
@@ -49,8 +51,9 @@ namespace Pachari.Game
             foreach (var (item, count) in report.Produced) Add(item, count);
             if (report.Fight != null) foreach (var (item, count) in report.Fight.Loot) Add(item, count);
             foreach (var (id, count) in report.Harvests) Add(findItem(id), count);
-            // Rare first, then what is worth most all together.
-            var best = found.OrderByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.BaseValue * (double)f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
+            summary.Product = ProductOf(report);
+            // What the work was for, then rare finds, then what is worth most all together.
+            var best = found.OrderByDescending(f => f.Key == summary.Product).ThenByDescending(f => RankOf(f.Key)).ThenByDescending(f => f.Key.BaseValue * (double)f.Value).ThenBy(f => f.Key.Id, StringComparer.Ordinal).ToList();
             for (int i = 0; i < best.Count && (i < FindsShown || RankOf(best[i].Key) >= Rare); i++)
                 summary.Finds.Add(new Find(best[i].Key, best[i].Value, RankOf(best[i].Key) >= Rare));
 
@@ -69,6 +72,14 @@ namespace Pachari.Game
 
             summary.Gold = (report.Fight?.Gold ?? 0) + report.AutoSoldGold + report.BountyGoldPaid;
             return summary;
+        }
+
+        /// <summary>The item the work makes; for fishing, the catch there was most of. Null when nothing of it is in the bank.</summary>
+        private static ItemDefinition ProductOf(OfflineReport report)
+        {
+            if (report.Action == null || report.Produced.Count == 0) return null;
+            if (report.Action.CatchesFromTool) return report.Produced.OrderByDescending(p => p.quantity).First().item;
+            return report.Produced.Any(p => p.item == report.Action.Item) ? report.Action.Item : null;
         }
     }
 }

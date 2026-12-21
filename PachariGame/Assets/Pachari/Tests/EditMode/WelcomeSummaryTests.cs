@@ -46,6 +46,41 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void WhatTheWorkWasForComesBeforeRarerFinds()
+        {
+            var skills = GameSession.CreateNew(0, "t", DateTime.UtcNow, database).Skills;
+            var smelt = database.Get("smithing").Actions.First(a => a.Item?.Id == "iron_bar");
+            var report = new OfflineReport { Action = smelt };
+            for (int i = 0; i < 5; i++) report.Produced.Add((Item("bellows" + i, 5000, "Uncommon"), 4));
+            report.Produced.Add((Item("crown", 1, "Legendary"), 1));
+            report.Produced.Add((smelt.Item, 10521));
+            var summary = WelcomeSummary.For(report, skills, database.FindItem);
+            CollectionAssert.AreEqual(new[] { "iron_bar", "crown" }, summary.Finds.Take(2).Select(f => f.Item.Id));
+            Assert.AreEqual(WelcomeSummary.FindsShown, summary.Finds.Count);
+            Assert.AreEqual(10521, summary.Finds[0].Count);
+
+            report.Produced.RemoveAll(p => p.item.Id == "crown");
+            summary = WelcomeSummary.For(report, skills, database.FindItem);
+            var story = WelcomeStory.For(report, summary, new WelcomeStory.Facts());
+            StringAssert.Contains(smelt.Item.DisplayName, story.Headline, "the headline tells of the work, not of old bellows");
+
+            // All of it was sold on arrival: nothing is made up.
+            report.Produced.RemoveAll(p => p.item == smelt.Item);
+            Assert.IsNull(WelcomeSummary.For(report, skills, database.FindItem).Product);
+        }
+
+        [Test]
+        public void AFishingTripShowsTheCommonestCatchFirst()
+        {
+            var report = new OfflineReport { Action = database.Get("fishing").Actions.First(a => a.CatchesFromTool) };
+            report.Produced.Add((Item("pearl", 900, "Rare"), 1));
+            report.Produced.Add((Item("boot", 1), 20));
+            report.Produced.Add((Item("trout", 3), 400));
+            var summary = WelcomeSummary.For(report, null, database.FindItem);
+            CollectionAssert.AreEqual(new[] { "trout", "pearl", "boot" }, summary.Finds.Select(f => f.Item.Id));
+        }
+
+        [Test]
         public void ARealNightAwayShowsItsLevelsAndItsItems()
         {
             var now = DateTime.UtcNow;
