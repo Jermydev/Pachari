@@ -55,7 +55,15 @@ namespace Pachari.Game
 
         /// <summary>One opened geode or hollow log.</summary>
         public static readonly GearOdds Opening = new(6, .8, .1);
-        public static readonly GearOdds DungeonChest = new(5, .7, .1);
+        /// <summary>
+        /// One dungeon chest. A dungeon can run again and again by itself, 20 to 65 times an hour in gear of its level, so one chest
+        /// holds little: over the hours it comes to the pace above (GearFindTests).
+        /// </summary>
+        public static readonly GearOdds DungeonChest = new(2, .25, .04);
+        /// <summary>A dungeon this far below the fighter still pays in full; a lighter one goes by quickly, so its chests hold less.</summary>
+        public const int ChestLevelsBelow = 15;
+        public static GearOdds ChestOf(DungeonDefinition dungeon, int fightLevel) => dungeon == null ? default
+            : DungeonChest.Times(Math.Min(1.0, (dungeon.RecommendedLevel + ChestLevelsBelow) / (double)Math.Max(1, fightLevel)));
         public static readonly GearOdds RaidBossWin = new(15, 2, .1);
         /// <summary>The weekend giant comes once a week, so it is more generous.</summary>
         public static readonly GearOdds GiantWin = new(40, 5, .1);
@@ -180,7 +188,7 @@ namespace Pachari.Game
                 else if (skillId == "farming") places.Add(("Farming", $"A small chance of {a} {name} Farming piece with every harvest."));
                 else if (FindsWhileWorking(skillId)) places.Add((skill, $"A tiny chance of {a} {name} {skill} piece while you work."));
             }
-            places.Add(("Dungeon chests", $"Every dungeon chest has a {Percent(DungeonChest.Of(rarity))} chance of {a} {name} piece."));
+            places.Add(("Dungeon chests", $"A dungeon chest has a {Percent(DungeonChest.Of(rarity))} chance of {a} {name} piece, less from a dungeon far below your level."));
             places.Add(("Golden enemies", $"Now and then an enemy of a combat area is golden. It has a {Percent(GoldenEnemies.Gear.Of(rarity))} chance of {a} {name} piece."));
             places.Add(("Raid bosses", $"A win has a {Percent(RaidBossWin.Of(rarity))} chance of {a} {name} piece, against the weekend giant {Percent(GiantWin.Of(rarity))}."));
             places.Add(("Endless Tower", $"Every reward there, for new floors and for each week, has a {Percent(TowerReward.Of(rarity))} chance of {a} {name} piece."));

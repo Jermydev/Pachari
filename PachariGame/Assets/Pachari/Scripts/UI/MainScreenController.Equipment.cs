@@ -246,7 +246,7 @@ namespace Pachari.UI
                         ? $"×{drop.MinimumQuantity}" : $"×{drop.MinimumQuantity}–{drop.MaximumQuantity}";
                     AddEquipmentTooltipStat($"{drop.Item.DisplayName}  {amount}", $"{drop.ChancePercent}%", drop.Item.Icon);
                 }
-                AddGearChances(GearFinds.DungeonChest, null);
+                AddGearChances(GearFinds.ChestOf(dungeon, currentSession?.FightLevel ?? 1), null);
             }
             else if (item.IsChest)
             {

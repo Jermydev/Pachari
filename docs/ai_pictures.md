@@ -188,3 +188,9 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Growing crops (2, 512 px), Assets/Pachari/Resources/Pachari/Farm, 20 December 2026
 
 - crop_sprout.png, crop_young.png: the first two stages of every crop on the farming page.
+
+## Still placeholders, drawn in code (4), not AI made
+
+The plain fighter for a player without body armour or a weapon: Assets/Pachari/Resources/Pachari/Frontier/plain_0.png to
+plain_3.png (standing, arm back, punch, arm half down). It carries the word TEMP. A painted one must keep the head, chest, legs,
+feet and front hand in the same places, because the worn gear is drawn on top of it (places in Scripts/UI/CombatPanel.Figure.cs).

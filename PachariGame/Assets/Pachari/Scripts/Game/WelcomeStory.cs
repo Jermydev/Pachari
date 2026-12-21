@@ -80,9 +80,15 @@ namespace Pachari.Game
                 news.Add(new News("A lucky day", lucky.Golden == 1 ? "A golden enemy beaten" : $"{lucky.Golden:N0} golden enemies beaten",
                     lucky.Golden == 1 ? $"One of the enemies was golden and paid {GoldenEnemies.GoldTimes} times the gold."
                         : $"{lucky.Golden:N0} of the enemies were golden and paid {GoldenEnemies.GoldTimes} times the gold.", skillId: lucky.Style));
-            if (report.Fight is { Stop: CombatAwayStop.DungeonCleared } cleared)
-                news.Add(new News("Dungeon cleared", $"{cleared.Location} is cleared", null, skillId: cleared.Style)); // the ending tells it
-            if ((report.Goal ?? report.Fight?.Goal) is { } goal)
+            bool runs = report.Fight is { IsDungeon: true, Runs: > 0 };
+            if (runs || report.Fight?.Stop == CombatAwayStop.DungeonCleared)
+            {
+                var cleared = report.Fight;
+                news.Add(new News("Dungeon cleared", cleared.Runs > 1 ? $"{cleared.Location} cleared {cleared.Runs:N0} times" : $"{cleared.Location} is cleared",
+                    cleared.Stop == CombatAwayStop.DungeonCleared ? null // the ending tells it
+                        : $"You cleared {cleared.Location} {(cleared.Runs == 1 ? "once" : $"{cleared.Runs:N0} times")}.", skillId: cleared.Style));
+            }
+            if (!runs && (report.Goal ?? report.Fight?.Goal) is { why: null } goal)
                 news.Add(new News("Goal reached", Capital(facts.GoalText(goal)), null, skillId: goal.skill));
             if (report.ContractsFinished.Count > 0)
                 news.Add(new News("Contract finished", "Garrick's contract is done", "You finished a contract for Garrick.", skillId: report.Fight?.Style));
@@ -171,7 +177,9 @@ namespace Pachari.Game
                 {
                     CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you" + (facts.NoPotions ? ": you have no health potions left." : ".") + " You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
-                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. A dungeon is not repeated while you are away.",
+                    CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. With Stop after in the fight it can go on by itself.",
+                    CombatAwayStop.PotionsLow => fight.Goal?.why ?? "Then your potions ran low.",
+                    CombatAwayStop.GoalReached when fight.IsDungeon => "Those were all the runs you asked for.",
                     CombatAwayStop.GoalReached => $"The fight stopped at your goal: {facts.GoalText(fight.Goal)}.",
                     CombatAwayStop.Stopped => "Then the fight stopped. Look at your weapon in Combat.",
                     _ => null,

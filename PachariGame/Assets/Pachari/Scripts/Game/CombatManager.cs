@@ -60,7 +60,6 @@ namespace Pachari.Game
         public ToolUpgrades Upgrades;
         /// <summary>"Stop after" goals, set by the session.</summary>
         public WorkGoals Goals;
-        public bool CanHaveGoal => IsActive && activeArea != null && CurrentEnemy != null; // dungeons end by themselves
         private void StopAtGoal(string enemyId)
         {
             IsActive = false;
@@ -120,7 +119,8 @@ namespace Pachari.Game
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         /// <summary>The id of the land the fight is in; null in a dungeon or with no fight.</summary>
         public string ActiveAreaId => activeDungeon != null ? null : activeArea?.Id;
-        public string LastMessage { get; private set; } = "Choose a fight to begin.";
+        public const string NothingYet = "Choose a fight to begin.";
+        public string LastMessage { get; private set; } = NothingYet;
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
@@ -419,12 +419,8 @@ namespace Pachari.Game
             if (WhyNotDungeon(dungeon, skillId) is { Length: > 0 } why) { LastMessage = why; Changed?.Invoke(); return false; }
             FlushPendingLoot(); // there is room for all of it
             runner?.Stop();
-            activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(skillId);
-            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
-            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
-            waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
-            SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
-            Goals?.Started("");
+            EnterDungeon(dungeon, skillId);
+            Goals?.Started(WorkGoals.DungeonId(dungeon.Id));
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
             Changed?.Invoke(); return true;
         }
@@ -522,7 +518,7 @@ namespace Pachari.Game
                 {
                     playerAttackTimer -= interval;
                     playerBlows++;
-                    int hit = PlayerDamage() * LuckyHits(ActiveSkillId, rollBelow);
+                    int hit = PlayerDamage() * LuckyHits(ActiveSkillId, unlucky ? neverLucky : rollBelow);
                     enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
                     Hit?.Invoke(true);
                     ConsumeAmmo();
@@ -626,7 +622,7 @@ namespace Pachari.Game
 
         /// <summary>
         /// Runs the running fight for the time the player was away, by the same rules as live play, just in coarse steps.
-        /// It stops when the player falls, the bank is full or a dungeon is finished. Falling while away costs no XP and no
+        /// It stops when the player falls, the bank is full or a dungeon is finished and not run again. Falling while away costs no XP and no
         /// gear: the fight just ends. Returns null when no fight was running.
         /// </summary>
         public CombatAwayReport SimulateAway(double seconds, IReadOnlyList<(double at, System.DateTime day)> midnights = null, System.Action<System.DateTime> newDay = null)
@@ -674,7 +670,7 @@ namespace Pachari.Game
             report.Stop = awayDied ? CombatAwayStop.Defeated
                 : IsActive ? CombatAwayStop.StillFighting
                 : pendingLoot.Count > 0 ? CombatAwayStop.BankFull
-                : report.Goal != null ? CombatAwayStop.GoalReached
+                : report.Goal != null ? report.Goal.why != null ? CombatAwayStop.PotionsLow : CombatAwayStop.GoalReached
                 : CurrentEnemy == null && report.IsDungeon ? CombatAwayStop.DungeonCleared
                 : CombatAwayStop.Stopped;
             report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
@@ -720,7 +716,7 @@ namespace Pachari.Game
             if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
             int spare = PotionSavePercent(ActiveSkillId);
             int uses = (int)System.Math.Min(PotionsADrink, inventory.Count(potion.Id));
-            if (spare > 0 && Random.Range(0, 100) < spare) uses = 0;
+            if (spare > 0 && !unlucky && Random.Range(0, 100) < spare) uses = 0;
             else if (!inventory.TryRemove(potion.Id, uses)) return false;
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
@@ -770,6 +766,8 @@ namespace Pachari.Game
         private void Die(string enemyName)
         {
             if (IsDead) return;
+            if (unlucky) { unluckyFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
+            if (activeDungeon != null) Goals?.Clear(WorkGoals.DungeonId(activeDungeon.Id)); // a fall ends the runs
             if (away != null)
             {
                 // Falling while away only ends the fight: nothing is lost, and Resume starts the same fight again.
@@ -1022,6 +1020,7 @@ namespace Pachari.Game
             skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
+            WorkGoal runsOver = null;
             enemyHealth = 0;
             playerAttackTimer = enemyAttackTimer = 0;
             RecoverBetweenFights();
@@ -1046,16 +1045,22 @@ namespace Pachari.Game
                 {
                     bool foundMap = RecordCleared(activeDungeon);
                     var chest = activeDungeon.Chest;
-                    IsActive = false;
-                    queuedRespawnEnemy = null;
-                    enemyRespawnRemaining = 0;
-                    activeDungeon = null;
-                    CurrentEnemy = null;
+                    bool again = RunsAgain(activeDungeon, out runsOver);
+                    if (again) QueueNextRun(activeDungeon);
+                    else
+                    {
+                        IsActive = false;
+                        queuedRespawnEnemy = null;
+                        enemyRespawnRemaining = 0;
+                        activeDungeon = null;
+                        CurrentEnemy = null;
+                    }
                     QueueLoot(chest, 1);
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";
                     if (foundMap) LastMessage += " Discovered the Starfall Summit map!";
+                    if (again) LastMessage += " The next run begins shortly.";
                 }
             }
             else
@@ -1072,6 +1077,7 @@ namespace Pachari.Game
             if (activeArea != null) RollGolden(defeatedEnemy);
             if (activeArea != null) LastMessage += DiscoverDungeonMap(defeatedEnemy);
             if (activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true) StopAtGoal(defeatedEnemyId);
+            if (runsOver != null) Goals.Finish(runsOver.id);
             Changed?.Invoke();
         }
 

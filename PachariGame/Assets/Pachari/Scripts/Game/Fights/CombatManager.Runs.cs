@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using Random = UnityEngine.Random;
+
+namespace Pachari.Game
+{
+    /// <summary>What one run of a dungeon can cost when the luck is as bad as it can be.</summary>
+    public readonly struct RunNeed
+    {
+        /// <summary>The boss falls in the end. Without it no run is started again.</summary>
+        public readonly bool CanFinish;
+        /// <summary>With this many potions no run is lost because they ran out.</summary>
+        public readonly int Potions;
+        /// <summary>With bad luck the player can fall even with potions left: the armour or the potion is too weak.</summary>
+        public readonly bool CanFall;
+        public RunNeed(bool canFinish, int potions, bool canFall) { CanFinish = canFinish; Potions = potions; CanFall = canFall; }
+    }
+
+    /// <summary>
+    /// "Run it again" for dungeons: the "stop after" goal of a dungeon counts its runs, or goes on until the potions run
+    /// low. The next run only starts when the player holds what the unluckiest run could cost, so a run that began by itself
+    /// is never lost for lack of potions.
+    /// </summary>
+    public sealed partial class CombatManager
+    {
+        private const double LongestRunSeconds = 3600;
+        // Live play and the long steps of the time away drink at slightly different moments.
+        private const int SparePotionPercent = 10, SparePotions = 2;
+
+        /// <summary>The part of the speed bonus that can end in the middle of a run (a surge, friends at the fire), set by the session.</summary>
+        public Func<string, int> PassingSpeedBonus;
+
+        /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
+        private bool unlucky;
+        private int unluckyFalls;
+        private static readonly Func<int, int> neverLucky = most => most;
+
+        private (DungeonDefinition dungeon, string style, int gear, int level, int defence, int specials, bool guarded, int speed, int healing, int drinkAt) runKey;
+        private RunNeed runNeed;
+        private long runArrowsHad, runArrowsUsed;
+
+        /// <summary>The dungeon the player is in alone; null outside of one.</summary>
+        public DungeonDefinition ActiveDungeon => activeDungeon;
+
+        /// <summary>The boss is beaten and the same dungeon begins again in a moment.</summary>
+        public bool IsBetweenRuns => activeDungeon != null && waveIndex == 0 && IsEnemyRespawning && CurrentEnemy == BossOf(activeDungeon);
+
+        /// <summary>What the "stop after" goal of this fight is kept under; null when nothing is being fought.</summary>
+        public string GoalId => !IsActive || CurrentEnemy == null ? null
+            : activeDungeon != null ? WorkGoals.DungeonId(activeDungeon.Id) : activeArea != null ? WorkGoals.FightId(CurrentEnemy.Id) : null;
+
+        public bool CanHaveGoal => GoalId != null;
+
+        private ItemDefinition RunPotion => database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) is { HealingAmount: > 0 } potion ? potion : null;
+        /// <summary>How many of the potion in the slot are in the bank.</summary>
+        public long PotionsHeld => RunPotion is { } potion ? inventory?.Count(potion.Id) ?? 0 : 0;
+
+        /// <summary>True when the player can't lose a whole run of this dungeon because the potions run out.</summary>
+        public bool HasEnoughForARun(DungeonDefinition dungeon) =>
+            NeedOf(dungeon) is var need && need.CanFinish && PotionsHeld >= need.Potions;
+
+        /// <summary>What one run costs at worst, with the gear, the levels and the stance of now.</summary>
+        public RunNeed NeedOf(DungeonDefinition dungeon)
+        {
+            if (dungeon == null || dungeon.Waves.Count == 0) return default;
+            string style = ActiveSkillId;
+            var arrows = style == "ranged" ? database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo)) : null;
+            long arrowsNow = arrows != null ? inventory.Count(arrows.Id) : 0;
+            var key = (dungeon, style, equipment?.Version ?? 0, skills.GetLevel(style), skills.GetLevel("defence"), Specials.Version, IsGuarded(style),
+                SteadySpeed(style), RunPotion is { } potion ? PotionHealing(potion) : 0, AutoPotionPercent);
+            // The same arrows, or more than the run shot: nothing changed.
+            if (key.Equals(runKey) && (arrowsNow == runArrowsHad || runArrowsUsed < runArrowsHad && arrowsNow > runArrowsUsed)) return runNeed;
+            runKey = key;
+            runArrowsHad = arrowsNow;
+            return runNeed = PlayOut(dungeon, style, arrows, out runArrowsUsed);
+        }
+
+        private int SteadySpeed(string style) => (extraActionSpeedBonus?.Invoke(style) ?? 0) - (PassingSpeedBonus?.Invoke(style) ?? 0);
+
+        // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
+        private RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition arrows, out long arrowsUsed)
+        {
+            const long plenty = 1_000_000;
+            var levels = new PlayerSkills();
+            foreach (string id in CombatSkills.Ids) levels.SetXp(id, XpTable.XpForLevel(skills.GetLevel(id)));
+            var bag = new Inventory();
+            var potion = RunPotion;
+            if (potion != null) bag.Set(potion.Id, plenty);
+            if (arrows != null) bag.Set(arrows.Id, runArrowsHad);
+            var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
+                { unlucky = true, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
+            foreach (string guarded in guardedStyles) run.guardedStyles.Add(guarded);
+            var luck = Random.state; // the real fight's luck must not hang on this
+            try
+            {
+                run.EnterDungeon(dungeon, style);
+                for (double t = 0; run.IsActive && t < LongestRunSeconds; t += AwayStepSeconds) run.Tick(AwayStepSeconds);
+            }
+            finally { Random.state = luck; }
+
+            arrowsUsed = arrows != null ? runArrowsHad - bag.Count(arrows.Id) : 0;
+            bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.unluckyFalls > 0;
+            if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);
+            // A fall stands for the potions that would have filled the health again.
+            long used = plenty - bag.Count(potion.Id) + run.unluckyFalls * (long)Math.Ceiling(run.PlayerMaximumHealth / (double)PotionHealing(potion));
+            return new RunNeed(finished, (int)(used == 0 ? 0 : used + used * SparePotionPercent / 100 + SparePotions), falls);
+        }
+
+        /// <summary>
+        /// A run is over: counts it, and says whether the next one begins. When the runs the player asked for end here, the
+        /// goal is handed back, to be told when the last drops are in the bank.
+        /// </summary>
+        private bool RunsAgain(DungeonDefinition dungeon, out WorkGoal over)
+        {
+            over = null;
+            if (away != null) away.Runs++;
+            string id = WorkGoals.DungeonId(dungeon.Id);
+            if (Goals?.For(id) is not { } goal) return false;
+            if (!Goals.Count(id, 1))
+            {
+                if (HasEnoughForARun(dungeon)) return true;
+                goal.why = WhyNoOtherRun(dungeon);
+            }
+            over = goal;
+            return false;
+        }
+
+        /// <summary>Why no other run starts by itself, in one sentence; empty when one can.</summary>
+        public string WhyNoOtherRun(DungeonDefinition dungeon)
+        {
+            var need = NeedOf(dungeon);
+            if (need.CanFinish && PotionsHeld >= need.Potions) return "";
+            if (!need.CanFinish) return "Your hits are too weak for another run.";
+            if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";
+            return $"Your potions run low: {PotionsHeld:N0} left, and a run can take {need.Potions:N0}.";
+        }
+
+        private void EnterDungeon(DungeonDefinition dungeon, string styleId)
+        {
+            activeArea = null; activeDungeon = dungeon; ActiveSkillId = ValidStyle(styleId);
+            IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
+            queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
+            waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
+            SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
+        }
+
+        /// <summary>The same dungeon from the start, rested, after the usual wait: just as if the player had entered it again.</summary>
+        private void QueueNextRun(DungeonDefinition dungeon)
+        {
+            waveIndex = 0;
+            enemiesLeftInWave = dungeon.Waves[0].Count;
+            queuedRespawnEnemy = dungeon.Waves[0].Enemy;
+            enemyRespawnRemaining = RespawnDelaySeconds;
+            playerHealth = PlayerMaximumHealth;
+            potionCooldown = 0;
+        }
+    }
+}

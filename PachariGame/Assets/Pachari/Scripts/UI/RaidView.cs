@@ -13,7 +13,8 @@ namespace Pachari.UI
     /// The Party screen. Before a fight: the weekend raids (here) or the dungeons (RaidView.Dungeons.cs), with the party
     /// along the bottom (RaidView.Party.cs). In a fight: the boss, the player and the group (RaidView.Fight.cs).
     /// Afterwards: what it paid. Built once in code; <see cref="Refresh"/> only changes texts and bars, so buttons stay
-    /// put under the mouse.
+    /// put under the mouse. A player with no friend at the fire sees all of it, but there is nothing to press except
+    /// "Bring a friend".
     /// </summary>
     public sealed partial class RaidView
     {
@@ -90,7 +91,7 @@ namespace Pachari.UI
             foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
             right.Add(gear = new RaidGearList(Refresh) { ItemHovered = (item, over) => ItemHovered?.Invoke(item, over), ItemHoverEnded = () => ItemHoverEnded?.Invoke() });
 
-            readyButton = MakeButton("", () => raids.SetReady(!raids.IsReady), "raid-ready");
+            readyButton = MakeButton("", () => { if (OnlyLooks) BringFriend?.Invoke(); else raids.SetReady(!raids.IsReady); }, "raid-ready");
             startButton = MakeButton("Start the raid", () => raids.StartRaid(), "raid-start", "button--primary");
             joinButton = MakeButton("Fight the giant", () => raids.JoinGiant(), "raid-join", "button--primary");
 
@@ -137,6 +138,9 @@ namespace Pachari.UI
             viewed = bossId;
             Refresh();
         }
+
+        /// <summary>No friend is at the fire: the page is only for looking.</summary>
+        private bool OnlyLooks => !raids.InCamp;
 
         private RaidBoss Viewed => RaidCatalog.Find(viewed) ?? RaidCatalog.Bosses[0];
 
@@ -197,21 +201,32 @@ namespace Pachari.UI
                 ? $"{order}, and then it starts again. Use the style it is weak to. It makes a big difference.\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
                 : $"{order}. This changes at two thirds and at one third of its health. Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
-                ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."
-                : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. There is a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
+                ? $"When it falls, you get {(long)boss.Gold * raids.BestLevel:N0} gold ({boss.Gold:N0} for each of your {raids.BestLevel} levels), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
+                : $"{WinText(boss, raids.BestLevel)}\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
             RefreshSupplies(boss);
             RefreshPlayers(boss);
         }
 
+        /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
+        internal static string WinText(RaidBoss boss, int level)
+        {
+            var (gold, xp) = RaidRewards.WinPay(boss, level);
+            int above = level - boss.Level;
+            string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
+                : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
+            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(xp))} combat XP, {Short(Math.Round(xp / 2))} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
+                + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
+        }
+
         private void RefreshGear(RaidBoss boss)
         {
             Show(shardLine, !boss.IsGiant);
-            gear.Refresh(raids, database, boss);
+            gear.Refresh(raids, database, boss, !OnlyLooks);
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
-            shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice.";
+            shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice{(OnlyLooks ? ", in your bank" : "")}.";
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
@@ -226,10 +241,13 @@ namespace Pachari.UI
         private void RefreshSupplies(RaidBoss boss)
         {
             bool done = boss.IsGiant && raids.Board.giant.supplied;
-            int group = raids.Needed(boss, boss.Supplies[0]) / boss.Supplies[0].PerPlayer;
+            int group = raids.SuppliesFor(boss), camp = Math.Min(raids.PlayersInCamp, RaidCatalog.MaximumPlayers);
+            // The numbers follow who is ready, not who sits at the fire: so it says that, and what comes on top.
+            bool more = !done && !boss.IsGiant && camp > group;
             supplyNote.text = done ? "The camp has brought everything for this weekend."
                 : boss.IsGiant ? $"Needed once for the whole weekend, for {group} players."
-                : $"This is enough for {group} players. Each extra player needs more. The supplies are used up when the raid starts.";
+                : (more ? $"The numbers are for {group} players. When all {camp} of you are ready, it takes more." : $"The numbers are for {group} players: everyone who is ready, and at least {RaidCatalog.MinimumPlayers}.")
+                  + " The supplies are used up when the raid starts.";
             for (int i = 0; i < supplies.Count; i++)
             {
                 var row = supplies[i];
@@ -243,13 +261,14 @@ namespace Pachari.UI
                 row.Count.text = done ? "Done" : $"{stocked:N0} / {needed:N0}";
                 row.Count.EnableInClassList("raid-supply__count--done", done || stocked >= needed);
                 SetBar(row.Fill, done ? 1 : (double)stocked / needed);
-                row.Own.text = $"You have {own:N0}";
+                row.Own.text = $"You have {own:N0}" + (more ? $" · {supply.PerPlayer * camp:N0} for all {camp} of you" : "");
                 int room = raids.RoomFor(boss, supply.ItemId);
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
                 // Pressing it still says why a locked item stays where it is.
                 row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
+                Show(row.Give, !OnlyLooks);
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
             giftList.text = given.Count == 0 ? "Nobody has given anything yet."
@@ -283,6 +302,7 @@ namespace Pachari.UI
             potionNote.text = PotionLine(true);
 
             string reason = boss.IsGiant ? raids.WhyNotGiant() : raids.WhyNotReady(boss);
+            if (ShowOnlyLooks(readyButton, reason)) return;
             // The boss that is looked at is not the one the host chose.
             if (reason.Length == 0 && !boss.IsGiant && boss.Id != raids.Board.boss) reason = $"{raids.HostName} hosts the camp and has chosen {raids.Chosen.Name}.";
             bool free = reason.Length == 0;
@@ -294,7 +314,7 @@ namespace Pachari.UI
             readyButton.text = raids.IsReady ? "I am not ready" : "I am ready";
             readyButton.SetEnabled(free);
             readyButton.EnableInClassList("button--primary", !raids.IsReady);
-            Show(startButton, !boss.IsGiant && (raids.IsHost || !raids.InCamp));
+            Show(startButton, !boss.IsGiant && raids.IsHost);
             startButton.SetEnabled(raids.IsHost && raids.WhyNotStart().Length == 0);
             Show(joinButton, boss.IsGiant);
             joinButton.SetEnabled(free);
@@ -311,7 +331,7 @@ namespace Pachari.UI
             body.Add(card.Mark);
             card.Root.RegisterCallback<ClickEvent>(_ =>
             {
-                raids?.Choose(boss.Id); // only counts for the host
+                if (!OnlyLooks) raids.Choose(boss.Id); // only counts for the host
                 LookAt(boss.Id);
             });
             cards.Add(card);

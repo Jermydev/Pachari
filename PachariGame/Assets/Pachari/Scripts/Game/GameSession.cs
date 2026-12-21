@@ -105,6 +105,7 @@ namespace Pachari.Game
             Combat.HealBonusPercent = () => TownBonuses.HealPercent(Town);
             Combat.LootBonusPercent = () => TownBonuses.LootPercent(Town);
             Combat.Upgrades = Tools;
+            Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill);
             WireGear();
             WireMaxedSkills();
             WireComfort();

@@ -19,6 +19,8 @@ namespace Pachari.UI
 
         private readonly VisualElement tabs = Box("party-tabs"), partyBar = Box("party-bar"), trophyShelf = Box("party-trophies");
         private readonly Label trophyBonus = Text("party-trophies__bonus");
+        /// <summary>Style, gear set and potions: what a player chooses who goes along.</summary>
+        private readonly VisualElement ownChoices = Box("party-own__choices");
         private readonly List<Seat> seats = new();
         private Button raidsTab, dungeonsTab;
         private bool showDungeons;
@@ -27,6 +29,8 @@ namespace Pachari.UI
         public Func<ulong, (string style, int level)> ClassOf { get; set; } = _ => ("melee", 0);
         /// <summary>Opens the window to invite friends.</summary>
         public Action InviteFriends { get; set; }
+        /// <summary>For a player with nobody at the fire: opens the page where the camp is hosted.</summary>
+        public Action BringFriend { get; set; }
         public bool ShowsDungeons => showDungeons;
 
         /// <summary>Opens the page at the dungeons, or at the weekend raids.</summary>
@@ -71,15 +75,31 @@ namespace Pachari.UI
                 partyBar.Add(seat.Root);
             }
             var own = Add(partyBar, Box("party-own"));
-            var line = Add(own, Box("raid-supply__line"));
+            own.Add(ownChoices);
+            var line = Add(ownChoices, Box("raid-supply__line"));
             Add(line, Text("raid__caption")).text = "YOUR STYLE";
             Add(line, Text("party-own__hint")).text = "Green: best against this enemy";
-            own.Add(lobbyStyles.Root);
-            own.Add(potionNote);
+            ownChoices.Add(lobbyStyles.Root);
+            ownChoices.Add(potionNote);
             Add(own, Box("raid__space"));
             own.Add(why);
             var buttons = Add(own, Box("raid__buttons"));
             foreach (var button in new[] { readyButton, startButton, joinButton, dungeonReady, dungeonStart }) buttons.Add(button);
+        }
+
+        /// <summary>With nobody at the fire the only button leads to the camp, and beside it stands why. True when that is so.</summary>
+        private bool ShowOnlyLooks(Button ready, string reason)
+        {
+            Show(ownChoices, !OnlyLooks);
+            if (!OnlyLooks) return false;
+            why.text = reason;
+            Show(why, true);
+            foreach (var button in new[] { startButton, joinButton, dungeonStart }) Show(button, false);
+            Show(ready, true);
+            ready.text = "Bring a friend";
+            ready.SetEnabled(true);
+            ready.AddToClassList("button--primary");
+            return true;
         }
 
         private void RefreshFrame(bool waiting)
@@ -127,7 +147,7 @@ namespace Pachari.UI
                 seat.Root.EnableInClassList("friend-link", taken);
                 seat.Root.tooltip = taken ? "Click to look at this player" : "";
                 foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.State }) Show(part, taken);
-                Show(seat.Invite, !taken && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
+                Show(seat.Invite, !taken && !alone && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
                 if (!taken)
                 {
                     seat.Name.text = "Free seat";
@@ -136,6 +156,7 @@ namespace Pachari.UI
                     continue;
                 }
                 string id = alone ? raids.LocalKey : members[i].Key.ToString();
+                if (OnlyLooks) Show(seat.State, false); // ready for what?
                 bool own = id == raids.LocalKey;
                 var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
                 // The same figure that sits at the camp fire for this class and level.

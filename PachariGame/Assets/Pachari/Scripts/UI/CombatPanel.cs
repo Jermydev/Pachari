@@ -51,7 +51,7 @@ namespace Pachari.UI
         private readonly VisualElement combatView;
         private readonly VisualElement dungeonView;
         private readonly List<Button> dungeonTabs = new();
-        private ScrollView dungeonDetails;
+        private ScrollView dungeonDetails, dungeonPicker;
         private int selectedDungeon;
         private readonly VisualElement deathModal;
         private readonly Label deathDescription;
@@ -69,13 +69,12 @@ namespace Pachari.UI
         private readonly BossRuleCard enemyRule = new();
         private Label areaLevelLabel;
         private readonly List<EnemyCardEntry> enemyCards = new();
-        private VisualElement areaPicker;
+        private ScrollView areaPicker;
         private ScrollView enemyBrowser;
         private int selectedAreaIndex;
         private EquipmentSlot pickerSlot;
         private int previousEnemyHealth = -1;
         private CombatEnemyDefinition previousEnemy;
-        private string playerPortraitStyle;
         private Texture2D[] playerPoses;
         private float hitPulse;
         private const float BlockDuration = .52f;
@@ -167,6 +166,7 @@ namespace Pachari.UI
             stagePace.style.top = 30;
             stagePace.AddToClassList("combat-scene__pace");
             stageMessage.parent.Insert(stageMessage.parent.IndexOf(stageMessage) + 1, stagePace);
+            BuildChoice();
             stageBlock = root.Q<Label>("combat-stage-block");
             stanceButton = new Button(() => combat?.ToggleStance(combat.CurrentEnemy != null ? combat.ActiveSkillId : selectedCombatSkill));
             stanceButton.AddToClassList("button");
@@ -199,7 +199,7 @@ namespace Pachari.UI
             this.deathModal.style.display = DisplayStyle.None;
             this.combatTabButton.clicked += ShowCombat;
             this.dungeonTabButton.clicked += ShowDungeons;
-            this.encounterOpenButton.clicked += ShowCombat;
+            this.encounterOpenButton.clicked += () => OpenList(choosingDungeons);
             this.encounterCloseButton.clicked += HideEncounters;
             this.equipmentCloseButton.clicked += HideEquipmentPicker;
             this.equipmentModal.RegisterCallback<PointerDownEvent>(evt =>
@@ -216,8 +216,8 @@ namespace Pachari.UI
 
         /// <summary>Other ways into a dungeon: the Endless Tower and going together (MainScreenController.Tower.cs).</summary>
         public VisualElement DungeonExtras { get; } = new();
-        /// <summary>The dungeon list is open in the encounter window.</summary>
-        public bool IsChoosingDungeon => encounterModal.style.display == DisplayStyle.Flex && dungeonView.style.display == DisplayStyle.Flex;
+        /// <summary>The dungeon list is open, on the page or in the window.</summary>
+        public bool IsChoosingDungeon => (IsWindowOpen || IsStageShown && ChoiceOnStage) && dungeonView.style.display == DisplayStyle.Flex;
 
         public void Bind(CombatManager manager, SkillDatabase skillDatabase)
         {
@@ -230,6 +230,7 @@ namespace Pachari.UI
             shownSlotsKey = null;
             shownDetailsEnemy = null;
             selectedAreaIndex = 0;
+            areaPicked = choosingDungeons = startProblem = false;
             BuildCombatView();
             BuildDungeonView();
             RefreshState();
@@ -252,35 +253,11 @@ namespace Pachari.UI
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
             ItemHoverEnded?.Invoke();
-            combatTabs.style.display = DisplayStyle.None;
-            combatView.style.display = DisplayStyle.None;
-            dungeonView.style.display = DisplayStyle.None;
             deathModal.style.display = DisplayStyle.None;
         }
 
-        public void ShowCombat()
-        {
-            encounterModal.style.display = DisplayStyle.Flex;
-            ResetStartProblem();
-            combatTabs.style.display = DisplayStyle.Flex;
-            combatView.style.display = DisplayStyle.Flex;
-            dungeonView.style.display = DisplayStyle.None;
-            combatTabButton.EnableInClassList("combat-panel-tab--active", true);
-            dungeonTabButton.EnableInClassList("combat-panel-tab--active", false);
-            RefreshState();
-        }
-
-        public void ShowDungeons()
-        {
-            encounterModal.style.display = DisplayStyle.Flex;
-            ResetStartProblem();
-            combatTabs.style.display = DisplayStyle.Flex;
-            combatView.style.display = DisplayStyle.None;
-            dungeonView.style.display = DisplayStyle.Flex;
-            combatTabButton.EnableInClassList("combat-panel-tab--active", false);
-            dungeonTabButton.EnableInClassList("combat-panel-tab--active", true);
-            RefreshState();
-        }
+        public void ShowCombat() => OpenList(false);
+        public void ShowDungeons() => OpenList(true);
 
         public bool IsDeathShown => deathModal != null && deathModal.style.display == DisplayStyle.Flex;
 
@@ -296,8 +273,11 @@ namespace Pachari.UI
         /// <summary>Opens the area list on this area.</summary>
         public void ShowArea(string areaId)
         {
+            areaPicked = true;
             ShowCombat();
-            SelectArea(areas.FindIndex(a => a.Id == areaId));
+            int index = areas.FindIndex(a => a.Id == areaId);
+            SelectArea(index);
+            if (index >= 0) ScrollToChoice(areaPicker, areaChoices[index]);
         }
 
         /// <summary>Opens the dungeon list on this dungeon.</summary>
@@ -305,7 +285,9 @@ namespace Pachari.UI
         {
             ShowDungeons();
             int index = dungeonChoices.FindIndex(d => d.Id == dungeonId);
-            if (index >= 0) SelectDungeon(index);
+            if (index < 0) return;
+            SelectDungeon(index);
+            ScrollToChoice(dungeonPicker, dungeonTabs[index]);
         }
 
         public void ShowForSkill(string skillId)
@@ -317,26 +299,14 @@ namespace Pachari.UI
             encounterModal.style.display = DisplayStyle.None;
             equipmentModal.style.display = DisplayStyle.None;
             ItemHoverEnded?.Invoke();
+            startProblem = false;
             RefreshState();
+            // The page opens on the chosen area, also when that stands far down the list.
+            if (ChoiceOnStage && !choosingDungeons && selectedAreaIndex < areaChoices.Count) ScrollToChoice(areaPicker, areaChoices[selectedAreaIndex]);
         }
 
         private void HideEncounters() => encounterModal.style.display = DisplayStyle.None;
 
-        // The reason a fight did not start (no weapon, level too low) is on the screen behind this window, so say it here too.
-        private void ResetStartProblem()
-        {
-            if (encounterModal.Q(className: "encounter-modal__subtitle") is not Label subtitle) return;
-            subtitle.text = "Pick an area, then an enemy. A dungeon has several fights and a chest at the end.";
-            subtitle.style.color = StyleKeyword.Null;
-        }
-
-        private void ShowStartProblem()
-        {
-            var subtitle = encounterModal.Q(className: "encounter-modal__subtitle") as Label;
-            if (subtitle == null || string.IsNullOrEmpty(combat?.LastMessage)) return;
-            subtitle.text = combat.LastMessage;
-            subtitle.style.color = new Color(1f, 0.53f, 0.47f);
-        }
         private void HideEquipmentPicker() => equipmentModal.style.display = DisplayStyle.None;
 
         private void ToggleCombat()
@@ -381,17 +351,18 @@ namespace Pachari.UI
                     shownRespawn = respawn;
                     stageRespawn.style.display = defeated ? DisplayStyle.Flex : DisplayStyle.None;
                     if (defeated)
-                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next one comes in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
+                        stageRespawn.text = respawn >= 0 ? $"Beaten! The next {(combat.IsBetweenRuns ? "run begins" : "one comes")} in {respawn}s" : respawn == -3 ? "Beaten! Press Resume Fight to go on" : "Beaten! The dungeon is cleared";
                 }
             }
             if (playerPoses != null && playerPortrait != null)
             {
                 bool moving = animate && combat.IsActive && !combat.IsEnemyDefeated;
-                bool guarding = moving && blockRemaining > 0;
+                bool guarding = moving && blockRemaining > 0 && HasGuardPose;
                 var sequence = guarding ? (guardPoses ??= SkillPoses.Load("defence")) : playerPoses;
                 float progress = guarding ? 1f - blockRemaining / BlockDuration : combat.AttackProgress;
                 int pose = moving ? Mathf.Min(3, (int)(progress * 4)) : 0;
                 if (playerPortrait.image != sequence[pose]) playerPortrait.image = sequence[pose];
+                PlaceWorn(pose);
             }
             float breath = animate && !combat.IsEnemyDefeated ? (Mathf.Sin(time * 2.7f) + 1f) * .5f : 0f;
             float hit = animate ? Mathf.Clamp01(hitPulse / .24f) : 0f;
@@ -428,10 +399,10 @@ namespace Pachari.UI
                 if (area == null) continue;
                 areas.Add(area);
                 int areaIndex = areas.Count - 1;
-                var choice = new Button(() => SelectArea(areaIndex)) { text = AreaChoiceText(area) };
-                choice.AddToClassList("combat-area-choice");
-                areaChoices.Add(choice);
-                areaPicker.Add(choice);
+                var button = new Button(() => { areaPicked = true; SelectArea(areaIndex); }) { text = AreaChoiceText(area) };
+                button.AddToClassList("combat-area-choice");
+                areaChoices.Add(button);
+                areaPicker.Add(button);
             }
             var browserLayout = new VisualElement();
             browserLayout.AddToClassList("combat-browser-layout");
@@ -457,7 +428,7 @@ namespace Pachari.UI
             dungeonTabs.Clear();
             var layout = new VisualElement();
             layout.AddToClassList("combat-browser-layout");
-            var picker = new ScrollView(ScrollViewMode.Vertical);
+            var picker = dungeonPicker = new ScrollView(ScrollViewMode.Vertical);
             picker.AddToClassList("combat-area-picker");
             dungeonDetails = new ScrollView(ScrollViewMode.Vertical);
             dungeonDetails.AddToClassList("combat-enemy-browser");
@@ -645,8 +616,9 @@ namespace Pachari.UI
             else if (combat.EnemyHealth < previousEnemyHealth) hitPulse = .24f;
             previousEnemy = combat.CurrentEnemy;
             previousEnemyHealth = combat.EnemyHealth;
+            PlaceChoice();
             RefreshCombatStage();
-            if (encounterModal.style.display != DisplayStyle.Flex) return; // the lists of fights are in that window
+            if (!IsWindowOpen && !ChoiceOnStage) return; // nobody sees the lists of fights now
             RefreshAreaGates();
             RefreshDungeonGates();
         }
@@ -697,11 +669,7 @@ namespace Pachari.UI
                 stageRespawn.style.display = DisplayStyle.None;
                 shownRespawn = -2;
             }
-            if (playerPortraitStyle != style)
-            {
-                playerPortraitStyle = style;
-                playerPoses = SkillPoses.Load(style);
-            }
+            DressFigure(style);
             playerPortrait.image = hasEnemy ? playerPoses[0] : null;
             playerPortrait.style.display = hasEnemy ? DisplayStyle.Flex : DisplayStyle.None;
             enemyPortrait.image = enemy?.Icon;

@@ -69,6 +69,8 @@ namespace Pachari.UI
         {
             public string Id, SkillId, Name, Unit;
             public SkillAction Action;
+            /// <summary>Set for a dungeon: then it is about its runs (MainScreenController.Runs.cs).</summary>
+            public DungeonDefinition Dungeon;
         }
 
         private Work WorkOf(SkillAction action) => new()
@@ -82,7 +84,9 @@ namespace Pachari.UI
         {
             if (runner?.Current != null) return WorkOf(runner.Current);
             if (combat == null || !combat.CanHaveGoal) return null;
-            return new Work { Id = WorkGoals.FightId(combat.CurrentEnemy.Id), SkillId = combat.ActiveSkillId, Name = combat.CurrentEnemy.DisplayName, Unit = "beaten" };
+            string id = combat.GoalId;
+            if (combat.ActiveDungeon is { } dungeon) return new Work { Id = id, SkillId = combat.ActiveSkillId, Name = dungeon.DisplayName, Dungeon = dungeon };
+            return new Work { Id = id, SkillId = combat.ActiveSkillId, Name = combat.CurrentEnemy.DisplayName, Unit = "beaten" };
         }
 
         // Called with the bottom bar, four times a second.
@@ -90,10 +94,10 @@ namespace Pachari.UI
         {
             if (stopAfterButton == null || currentSession == null) return;
             if (goalDoneCard != null && goalDonePage != PageKey()) CloseGoalDone(); // seen, and the player went on
-            string id = runner?.Current != null ? runner.Current.Id : combat != null && combat.CanHaveGoal ? WorkGoals.FightId(combat.CurrentEnemy.Id) : null;
+            string id = runner?.Current != null ? runner.Current.Id : combat?.GoalId;
             SetDisplay(stopAfterButton, id != null && !phoneLayout && !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning);
             var goal = id != null ? currentSession.WorkGoals.For(id) : null;
-            string state = GoalText(goal) ?? "Off";
+            string state = GoalText(goal) ?? (runner?.Current == null && combat?.ActiveDungeon != null ? "This run" : "Off");
             if (stopAfterState.text != state) stopAfterState.text = state;
             stopAfterButton.EnableInClassList("stop-after--on", goal != null);
             RefreshCraftingStopAfter();
@@ -111,7 +115,7 @@ namespace Pachari.UI
         }
 
         private static string GoalText(WorkGoal goal) =>
-            goal == null ? null : goal.IsLevel ? $"Level {goal.level}" : $"{goal.done:N0} of {goal.amount:N0}";
+            goal == null ? null : goal.IsRuns ? RunsText(goal) : goal.IsLevel ? $"Level {goal.level}" : $"{goal.done:N0} of {goal.amount:N0}";
 
         // ---- The window ----
 
@@ -136,6 +140,7 @@ namespace Pachari.UI
 
             var goals = currentSession.WorkGoals;
             var now = goals.For(work.Id);
+            if (work.Dungeon != null) { FillRunsWindow(panel, work, now); return; }
             panel.Add(Words($"{work.Name}: the work ends by itself, also while you are away.", "stop-panel__about"));
             panel.Add(Words(now == null ? "Now it goes on without an end." : now.IsLevel ? $"Now it stops at level {now.level}." : $"Now it stops after {now.amount:N0}. {now.done:N0} {work.Unit} so far.", "stop-panel__now"));
 
@@ -169,14 +174,7 @@ namespace Pachari.UI
                 panel.Add(off);
             }
 
-            Button Choice(string text, bool chosen, Func<bool> set)
-            {
-                var button = new Button(() => { if (set()) CloseStopAfter(); }) { text = text };
-                button.AddToClassList("button");
-                button.AddToClassList("stop-panel__choice");
-                button.EnableInClassList("stop-panel__choice--on", chosen);
-                return button;
-            }
+            Button Choice(string text, bool chosen, Func<bool> set) => StopChoice(text, chosen, set);
 
             VisualElement Typed(string name, string hint, Func<string, bool> set)
             {
@@ -196,11 +194,21 @@ namespace Pachari.UI
             }
         }
 
+        private Button StopChoice(string text, bool chosen, Func<bool> set)
+        {
+            var button = new Button(() => { if (set()) CloseStopAfter(); }) { text = text };
+            button.AddToClassList("button");
+            button.AddToClassList("stop-panel__choice");
+            button.EnableInClassList("stop-panel__choice--on", chosen);
+            return button;
+        }
+
         // ---- Reached ----
 
         /// <summary>"200 Pine Logs are done" and "Mining reached level 40", for the card, the bar and the welcome window.</summary>
         private string GoalDoneText(WorkGoal goal)
         {
+            if (goal.IsRuns) return RunsDoneText(goal);
             string skill = database.Get(goal.skill)?.DisplayName ?? goal.skill;
             if (goal.IsLevel) return $"{skill} reached level {goal.level}";
             if (goal.id.StartsWith("fight:", StringComparison.Ordinal))
@@ -217,9 +225,10 @@ namespace Pachari.UI
             string done = GoalDoneText(goal);
             SoundEffects.PlayCue(Cue.Goal);
             nowWhy = done;
-            notifications.AddMessage($"Goal reached: {done}. The work stopped.", DateTime.Now);
-            ShowGoalDone(goal, done);
-            DeskSay(Desk.DeskNews.WorkStopped, $"{done}.", title: "Goal reached");
+            string title = goal.why == null ? "Goal reached" : "The dungeon runs ended", then = goal.why ?? "The work stopped.";
+            notifications.AddMessage($"{title}: {done}. {then}", DateTime.Now);
+            ShowGoalDone(goal, title, $"{done}. {then}");
+            DeskSay(Desk.DeskNews.WorkStopped, goal.why == null ? $"{done}." : $"{done}. {then}", title: title);
         }
 
         private void CloseGoalDone()
@@ -232,21 +241,21 @@ namespace Pachari.UI
         private string PageKey() => (HelpPageNow() ?? "") + selected?.Id;
 
         // Stays until it is closed, another page opens or other work starts: the player may come back to it much later.
-        private void ShowGoalDone(WorkGoal goal, string done)
+        private void ShowGoalDone(WorkGoal goal, string title, string text)
         {
             CloseGoalDone();
             if (mainScreen == null) return;
             goalDonePage = PageKey();
             goalDoneCard = new VisualElement { name = "goal-done" };
             goalDoneCard.AddToClassList("goal-done");
-            goalDoneCard.EnableInClassList("goal-done--fight", combat != null && goal.id.StartsWith("fight:", StringComparison.Ordinal)); // above "Choose a fight"
-            goalDoneCard.Add(Words("Goal reached", "goal-done__title"));
-            goalDoneCard.Add(Words($"{done}. The work stopped.", "goal-done__text"));
+            goalDoneCard.EnableInClassList("goal-done--fight", combat != null && (goal.IsRuns || goal.id.StartsWith("fight:", StringComparison.Ordinal))); // above "Choose a fight"
+            goalDoneCard.Add(Words(title, "goal-done__title"));
+            goalDoneCard.Add(Words(text, "goal-done__text"));
             var next = NextSteps.For(currentSession, database).FirstOrDefault();
             if (next != null) goalDoneCard.Add(Words($"Next idea: {next.Title}.", "goal-done__next"));
             var buttons = Div("goal-done__buttons");
             if (next != null) buttons.Add(Small("Show me", () => { CloseGoalDone(); OpenFound(next.Link); }));
-            buttons.Add(Small("Same again", () => { CloseGoalDone(); StartAgain(goal); }));
+            if (goal.why == null) buttons.Add(Small("Same again", () => { CloseGoalDone(); StartAgain(goal); })); // not into a run that could be lost
             buttons.Add(Small("Close", CloseGoalDone));
             goalDoneCard.Add(buttons);
             mainScreen.Add(goalDoneCard);
@@ -263,7 +272,11 @@ namespace Pachari.UI
         // The same work with the same amount; after a level it simply goes on.
         private void StartAgain(WorkGoal goal)
         {
-            if (goal.id.StartsWith("fight:", StringComparison.Ordinal))
+            if (goal.IsRuns)
+            {
+                if (!combat.StartDungeon(DungeonOf(goal), goal.skill)) { ShowNotice(combat.LastMessage); return; }
+            }
+            else if (goal.id.StartsWith("fight:", StringComparison.Ordinal))
             {
                 if (combat.CurrentEnemy == null || WorkGoals.FightId(combat.CurrentEnemy.Id) != goal.id) return;
                 combat.Resume();

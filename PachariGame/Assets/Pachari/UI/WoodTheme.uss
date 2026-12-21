@@ -769,7 +769,7 @@
 .bank__tab { margin-top: 3px; }
 
 /* ===== The Party screen: wooden boards on the war table ===== */
-.party .raid__column, .party .raid-fight__top, .party .raid-result, .party .raid-dungeon, .party-seat, .party-own, .party-call, .party .raid-card, .combat-stage__block, .raid .raid__countdown, .party-trophies, .party-refusal {
+.party .raid__column, .party .raid-fight__top, .party .raid-result, .party .raid-dungeon, .party-seat, .party-own, .party-call, .party .raid-card, .combat-stage__block, .raid .raid__countdown, .party-trophies {
     border-width: 0;
     border-bottom-width: 0;
     border-radius: 0;
@@ -823,8 +823,6 @@
 .party-seat__class { margin-top: 0; }
 .party-seat__state { margin-top: 3px; }
 
-/* Red on dark wood, and a red edge: this is a no. */
-.party-refusal { padding: 11px 20px; color: rgb(255, 132, 112); -unity-slice-scale: 0.3px; -unity-background-image-tint-color: rgb(255, 120, 100); }
 
 /* ===== Bars of health and barrier: the same track and fill as everywhere ===== */
 .combat-health-card__bar, .raid-bar {

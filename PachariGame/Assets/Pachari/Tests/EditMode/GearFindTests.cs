@@ -189,9 +189,19 @@ namespace Pachari.Tests
             session.Inventory.AddSilently(chest.Id, 4000);
             var opening = session.Open(chest.Id, 4000);
             Assert.AreEqual(4000, opening.Count);
-            Assert.That(opening.Gear.Count, Is.InRange(160, 320), "about 5.8 in a hundred");
+            Assert.That(opening.Gear.Count, Is.InRange(55, 130), "about 2.3 in a hundred");
             Assert.IsTrue(opening.Gear.Any(g => g.EquipmentSkillId == GearFinds.Fighters));
             Assert.IsTrue(opening.Gear.Any(g => g.EquipmentSkillId != GearFinds.Fighters));
+        }
+
+        /// <summary>Dungeons run again by themselves, so their chests keep the pace of all other work: a rare piece in some 10 hours, a legendary one in 60 to 100.</summary>
+        [TestCase(20, 40, 40)] [TestCase(95, 99, 40)] [TestCase(8, 99, 150)]
+        public void RunningADungeonAllDayFindsNoMoreThanOtherWork(int dungeonLevel, int fightLevel, int runsAnHour)
+        {
+            var dungeon = Database().Dungeons.OrderBy(d => Math.Abs(d.RecommendedLevel - dungeonLevel)).First();
+            var hour = GearFinds.ChestOf(dungeon, fightLevel).Times(runsAnHour / 100.0);
+            Assert.That(1 / hour.Rare, Is.InRange(8, 25), "hours for a rare piece");
+            Assert.That(1 / hour.Legendary, Is.InRange(50, 150), "hours for a legendary piece");
         }
 
         // ---- The merchant ----

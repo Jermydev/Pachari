@@ -2,24 +2,9 @@
    Loaded after MainScreen.uss. The raid page's own parts (.raid-...) are there; here is what the Party screen adds or changes.
    Boxes that get a frame from the theme: .party .raid__column, .party .raid-card, .party-seat, .party-own, .party-tab, .party-call. */
 
-/* ===== The button: dark while the party is too small, glowing while friends call ===== */
-.header-nav .nav-party--locked .nav-tile__icon { opacity: 0.35; }
-.header-nav .nav-party--locked .nav-tile__name { color: rgb(112, 112, 120); }
+/* ===== The button: glowing while friends call ===== */
 .header-nav .nav-party .badge.nav-tile__badge { transition-property: background-color, border-color; transition-duration: 0.5s; }
 .header-nav .nav-party.nav-party--calling .badge.nav-tile__badge { border-color: rgb(255, 214, 120); background-color: rgba(255, 196, 84, 0.45); }
-
-.party-refusal {
-    position: absolute;
-    margin: 0;
-    padding: 8px 16px;
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: rgb(255, 116, 100);
-    background-color: rgb(34, 16, 15);
-    border-width: 2px;
-    border-color: rgb(170, 52, 44);
-    border-radius: 4px;
-}
 
 /* ===== The pop-up ===== */
 .party-call {

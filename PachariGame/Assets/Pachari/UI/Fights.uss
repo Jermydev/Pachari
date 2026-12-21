@@ -45,6 +45,12 @@
 
 /* Raids, dungeons together and the tower have more room at the top of the picture. */
 .raid-fight__scene .special-bar { top: 4px; left: 4px; }
+/* The party beside the boss: two on the left, two on the right looking back at it. */
+.raid-fight__friend { position: absolute; bottom: 6px; width: 21%; height: 34%; }
+.raid-fight__friend--1 { left: 9%; bottom: 0; }
+.raid-fight__friend--2 { right: 9%; bottom: 0; scale: -1 1; }
+.raid-fight__friend--3 { left: -3%; bottom: 13%; }
+.raid-fight__friend--4 { right: -3%; bottom: 13%; scale: -1 1; }
 .raid-fight__scene .move-warning { top: 4px; left: 150px; right: 20px; }
 
 /* ===== Golden enemies ===== */
@@ -110,3 +116,17 @@
 .combat-enemy-sheet .boss-rule { margin: 0 0 8px 0; padding: 6px 8px; }
 .combat-enemy-sheet .boss-rule__picture { display: none; }
 .combat-enemy-sheet .boss-rule__title, .combat-enemy-sheet .boss-rule__text, .combat-enemy-sheet .boss-rule__help { font-size: 14px; }
+
+/* ===== Choosing a fight on the page itself (CombatPanel.Choice.cs) ===== */
+.combat-choice { display: none; flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.combat-stage--choosing .combat-choice { display: flex; }
+.combat-stage--choosing .combat-scene, .combat-stage--choosing .combat-enemy-sheet, .combat-stage--choosing .combat-health-card--enemy, .combat-stage--choosing .combat-stage__encounters { display: none; }
+.combat-stage--choosing .combat-health-card { width: 100%; }
+.combat-choice__top { flex-direction: row; align-items: center; min-height: 60px; margin: 0 0 8px 0; padding: 0 0 0 10px; background-color: rgba(24, 13, 9, 0.9); border-width: 1px; border-color: rgb(123, 94, 71); }
+.combat-choice__note { flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 0; padding: 0; font-size: 16px; color: rgb(240, 226, 196); white-space: normal; }
+.combat-choice__specials { flex-shrink: 0; padding: 3px 0; }
+.combat-choice__specials .special-bar { position: relative; left: 0; top: 0; }
+.combat-choice__specials .special-slot { width: 52px; height: 52px; }
+.combat-choice__top > .combat-panel-tabs { flex-shrink: 0; margin: 0 16px 0 0; padding: 4px 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.combat-choice .dungeon-start { position: absolute; right: 16px; top: 14px; margin: 0; }
+.combat-choice > .combat-view, .combat-choice > .dungeon-view { flex-basis: 0; flex-shrink: 1; }

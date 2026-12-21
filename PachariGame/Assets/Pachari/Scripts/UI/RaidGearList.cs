@@ -40,7 +40,8 @@ namespace Pachari.UI
         }
 
         /// <summary>Shows this boss's pieces; the giant has none.</summary>
-        public void Refresh(Raids newRaids, SkillDatabase database, RaidBoss boss)
+        /// <param name="canMake">False where the page is only for looking.</param>
+        public void Refresh(Raids newRaids, SkillDatabase database, RaidBoss boss, bool canMake = true)
         {
             raids = newRaids;
             for (int i = 0; i < rows.Count; i++)
@@ -51,6 +52,7 @@ namespace Pachari.UI
                 if (row.Item == null) continue;
                 row.Icon.image = row.Item.Icon;
                 row.Name.text = row.Item.DisplayName;
+                RaidView.Show(row.Make, canMake);
                 MainScreenController.Allow(row.Make, raids.WhyNotMake(row.Item.Id));
             }
         }

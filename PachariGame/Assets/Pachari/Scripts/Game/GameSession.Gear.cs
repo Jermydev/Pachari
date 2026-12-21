@@ -207,6 +207,9 @@ namespace Pachari.Game
             return skillDatabase?.FindItem(itemId) is { IsChest: true } chest && chest.CanOpenChest(Inventory);
         }
 
+        /// <summary>The highest level among the fighting styles.</summary>
+        public int FightLevel => Math.Max(Skills.GetLevel("melee"), Math.Max(Skills.GetLevel("ranged"), Skills.GetLevel("magic")));
+
         /// <summary>
         /// Opens up to this many of a dungeon chest, a chest from the sea, a geode or a hollow log, and stops when the bank is
         /// full. Null when not even one could be opened.
@@ -236,7 +239,7 @@ namespace Pachari.Game
                 }
                 opening.Count++;
                 if (find != null) opening.Gold += GearDice.Next(find.LeastGold, find.MostGold + 1);
-                var odds = dungeon != null ? GearFinds.DungeonChest : find != null ? GearFinds.Opening : default;
+                var odds = dungeon != null ? GearFinds.ChestOf(dungeon, FightLevel) : find != null ? GearFinds.Opening : default;
                 if (FindGear(odds, GearFinds.AnyWork, fight: dungeon != null) is { } piece) opening.Gear.Add(piece);
             }
             if (opening.Count == 0) return null;

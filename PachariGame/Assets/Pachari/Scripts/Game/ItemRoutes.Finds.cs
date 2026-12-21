@@ -79,7 +79,7 @@ namespace Pachari.Game
             if (find != null) inside.Add(new ItemRoute { Text = "Gold", Note = $"{find.LeastGold:N0} to {find.MostGold:N0}, every time" });
             foreach (var rarity in new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Legendary })
                 if (odds.Of(rarity) > 0)
-                    inside.Add(new ItemRoute { Text = $"{(rarity == GearRarity.Uncommon ? "An" : "A")} {GearPerks.RarityName(rarity).ToLowerInvariant()} piece of gear", Note = $"{Percent(odds.Of(rarity))} chance", Rarity = rarity });
+                    inside.Add(new ItemRoute { Text = $"{(rarity == GearRarity.Uncommon ? "An" : "A")} {GearPerks.RarityName(rarity).ToLowerInvariant()} piece of gear", Note = $"{(find == null ? "up to " : "")}{Percent(odds.Of(rarity))} chance", Rarity = rarity });
             return inside;
         }
     }
