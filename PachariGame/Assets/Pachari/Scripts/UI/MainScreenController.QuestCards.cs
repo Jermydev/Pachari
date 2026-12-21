@@ -57,7 +57,9 @@ namespace Pachari.UI
             head.Add(Words(definition.Title, "quest-card__title"));
             head.Add(Words(QuestBoardWords.Place(journal, definition), "quest-card__eyebrow"));
             body.Add(head);
-            body.Add(Words(definition.Description, "quest-card__description"));
+            var story = Words("", "quest-card__description");
+            Tell(story, definition.Description);
+            body.Add(story);
             var progressLabel = Words("", "quest-card__progress");
             if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
             var progressRow = Div("quest-card__progress-row");

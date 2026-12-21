@@ -43,6 +43,9 @@ namespace Pachari.Game
         // Done, or told already: the player of an older save stands behind it.
         private bool IsPast(QuestDefinition quest) => IsClaimed(quest.Id) || quest.Stop < CurrentStop;
 
+        /// <summary>Whether the story has gone past this quest: it is claimed, or an older save stands behind it.</summary>
+        public bool HasHappened(string questId) => Find(questId) is { } quest && IsPast(quest);
+
         private static QuestDefinition Find(string questId) => QuestDefinitions.FirstOrDefault(q => q.Id == questId);
 
         /// <summary>Every quest of the story that asks for this item, done or not, and how many it wants.</summary>

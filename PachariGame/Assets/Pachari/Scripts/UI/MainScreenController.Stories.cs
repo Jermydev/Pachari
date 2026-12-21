@@ -83,7 +83,7 @@ namespace Pachari.UI
             return button;
         }
 
-        // All that was told so far, to read again: how each act began, the quests that are done and how it ended.
+        // All that was told so far, to read again: how each act began, the quests that are done, its night at the fire and how it ended.
         private void AddMainStory(ScrollView scroll)
         {
             var quests = currentSession.Quests;
@@ -93,11 +93,14 @@ namespace Pachari.UI
                 sheet.name = "act-" + act.Key;
                 sheet.Add(Words($"Act {act.Key}: {act.First().ActTitle}", "stories__act"));
                 sheet.Add(StoryWords(act.First().ActOpening, StoryFaces.OfOpening(act.Key), "stories__text"));
+                var nights = currentSession.Fire.All.Where(s => s.Act == act.Key && currentSession.Fire.HasCome(s)).ToList();
                 foreach (var quest in act.Where(q => quests.GetProgress(q.Id)?.claimed == true))
                 {
                     sheet.Add(Words(quest.Title, "stories__number"));
                     sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text", StoryFaces.WearsHelmet(quest)));
+                    foreach (var scene in nights.Where(s => s.AfterQuestId == quest.Id).ToList()) { AddFire(sheet, scene); nights.Remove(scene); }
                 }
+                foreach (var scene in nights) AddFire(sheet, scene); // an older save has gone past its quest
                 if (quests.IsActFinished(act.Key))
                 {
                     sheet.Add(Words($"How Act {act.Key} ended", "stories__number"));

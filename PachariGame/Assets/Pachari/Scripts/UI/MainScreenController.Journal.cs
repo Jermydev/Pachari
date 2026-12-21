@@ -35,6 +35,7 @@ namespace Pachari.UI
             session.Maps.PieceFound += OnMapPiece;
             session.Maps.Changed += OnJournalChanged;
             session.Stories.Found += OnStoryPage;
+            session.Fire.Came += OnFireCame;
             session.Secrets.Learned += OnSecretRecipe;
             newPages.Clear();
             RefreshJournalButton();
@@ -46,6 +47,7 @@ namespace Pachari.UI
             journalSession.Maps.PieceFound -= OnMapPiece;
             journalSession.Maps.Changed -= OnJournalChanged;
             journalSession.Stories.Found -= OnStoryPage;
+            journalSession.Fire.Came -= OnFireCame;
             journalSession.Secrets.Learned -= OnSecretRecipe;
             journalSession = null;
         }
