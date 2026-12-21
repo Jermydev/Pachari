@@ -26,13 +26,7 @@ namespace Pachari.UI
         /// <param name="sides">The sides that make sense, the best one first.</param>
         public static Spot Place(Rect target, Vector2 size, Vector2 screen, IReadOnlyList<GuideSide> sides, IReadOnlyList<Rect> keepClear)
         {
-            foreach (var side in sides)
-            {
-                var box = Beside(target, size, side);
-                if (!IsOnScreen(box, side, screen)) continue;
-                box = Inside(box, screen);
-                if (IsFree(box, target, keepClear)) return At(box, side, target);
-            }
+            if (FreeBeside(target, size, screen, sides, keepClear) is { } free) return free;
             // Nothing is free as it is: along the first side, the nearest free place up or down.
             var first = Inside(Beside(target, size, sides[0]), screen);
             for (float move = SlideStep; move < screen.y; move += SlideStep)
@@ -42,6 +36,19 @@ namespace Pachari.UI
                     if (box.y >= Edge && box.yMax <= screen.y - Edge && IsFree(box, target, keepClear)) return At(box, sides[0], target);
                 }
             return At(first, sides[0], target);
+        }
+
+        /// <summary>The first of these sides where the box hides nothing; null when there is none.</summary>
+        public static Spot? FreeBeside(Rect target, Vector2 size, Vector2 screen, IReadOnlyList<GuideSide> sides, IReadOnlyList<Rect> keepClear)
+        {
+            foreach (var side in sides)
+            {
+                var box = Beside(target, size, side);
+                if (!IsOnScreen(box, side, screen)) continue;
+                box = Inside(box, screen);
+                if (IsFree(box, target, keepClear)) return At(box, side, target);
+            }
+            return null;
         }
 
         private static Rect Beside(Rect target, Vector2 size, GuideSide side) => side switch
