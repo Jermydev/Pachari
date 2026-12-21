@@ -61,7 +61,8 @@ namespace Pachari.UI
                 var grid = new VisualElement();
                 grid.AddToClassList("outfits__grid");
                 lists.Add(grid);
-                foreach (var item in Wardrobe.Items.Concat(Wardrobe.HunterItems).Concat(LevelGoalCatalog.Dyes.Select(d => d.dye)).Where(i => i.IsDye == dyes)) grid.Add(LookTile(item));
+                foreach (var item in Wardrobe.Items.Concat(Wardrobe.HunterItems).Concat(LevelGoalCatalog.Dyes.Select(d => d.dye)).Where(i => i.IsDye == dyes)
+                    .OrderBy(i => ShopOrder.RankOf(currentSession, i))) grid.Add(LookTile(item));
             }
         }
 

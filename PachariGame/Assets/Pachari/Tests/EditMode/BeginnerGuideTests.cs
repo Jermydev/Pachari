@@ -41,11 +41,12 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void SellingComesRightAfterTheBankAndGearRightAfterTheFirstFight()
+        public void SellingComesRightAfterTheBankAndTheWeaponRightBeforeTheFirstFight()
         {
             var ids = BeginnerGuide.Tips.Select(t => t.Id).ToList();
             Assert.AreEqual(ids.IndexOf("bank") + 1, ids.IndexOf("sell"));
-            Assert.AreEqual(ids.IndexOf("fight") + 1, ids.IndexOf("gear"));
+            Assert.AreEqual(ids.IndexOf("weapon") + 1, ids.IndexOf("fight"));
+            Assert.AreEqual(ids.IndexOf("fight") + 1, ids.IndexOf("gear"), "armour comes after it");
             StringAssert.Contains("Sell automatically", BeginnerGuide.Tips.Single(t => t.Id == "sell").Text, "the button has that name");
         }
 
@@ -61,6 +62,48 @@ namespace Pachari.Tests
             }
             Assert.IsFalse(guide.Active);
             Assert.IsNull(guide.Current);
+        }
+
+        [Test]
+        public void TheCountGoesFromOneToTheNumberOfTips()
+        {
+            var guide = new BeginnerGuide();
+            guide.Start();
+            for (int i = 1; i <= BeginnerGuide.Tips.Length; i++)
+            {
+                Assert.AreEqual($"Tip {i} of {BeginnerGuide.Tips.Length}", guide.CountText);
+                guide.Advance();
+            }
+        }
+
+        [Test]
+        public void NoHelpWindowOpensByItselfWhileThereAreTips()
+        {
+            var guide = new BeginnerGuide();
+            Assert.IsFalse(guide.HoldsHelpBack, "an older profile");
+            guide.Start();
+            Assert.IsTrue(guide.HoldsHelpBack);
+            guide.Skip();
+            Assert.IsFalse(guide.HoldsHelpBack, "skipped");
+        }
+
+        // The tips changed their order: an older save has only the number of the old list.
+        [TestCase(0, "tree")]
+        [TestCase(1, "tree")]
+        [TestCase(2, "bank")]
+        [TestCase(4, "quest")]
+        [TestCase(5, "weapon")]
+        [TestCase(6, "weapon")]
+        [TestCase(7, "gear")]
+        [TestCase(9, "away")]
+        public void ASaveWithTheOldTipsGoesOnAtTheRightOne(int oldStep, string tip)
+        {
+            var save = GameSession.CreateNew(0, "Old tips", T0, Database).ToSaveData(T0);
+            save.guideStep = oldStep;
+            save.guideTip = null;
+            Assert.AreEqual(tip, GameSession.FromSave(0, save, Database).Guide.Current.Id);
+            save.guideStep = 10; // done with all of them
+            Assert.IsNull(GameSession.FromSave(0, save, Database).Guide.Current);
         }
 
         [Test]

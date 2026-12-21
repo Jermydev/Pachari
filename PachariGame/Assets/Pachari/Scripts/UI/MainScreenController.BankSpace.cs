@@ -99,7 +99,7 @@ namespace Pachari.UI
                 head.Add(cell);
             }
             table.Add(head);
-            foreach (var group in steps.GroupBy(s => s.SkillId))
+            foreach (var group in steps.GroupBy(s => s.SkillId).OrderBy(g => g.Min(step => ShopOrder.RankOf(currentSession, step)))) // what can be bought now on top
             {
                 var skill = database.Get(group.Key);
                 var row = Div("space-row");

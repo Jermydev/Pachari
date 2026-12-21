@@ -39,6 +39,7 @@ namespace Pachari.UI
             if (shopSelectedCategory == OutfitsCategory)
             {
                 var tried = Wardrobe.Find(triedLookId);
+                key.Append(Wardrobe.Items.Count(i => currentSession.Gold >= i.GoldCost)).Append('/'); // the ones that can be paid stand first
                 return key.Append(triedLookId).Append(currentSession.Wardrobe.Look).Append(tried != null && currentSession.Gold >= tried.GoldCost ? 'y' : 'n')
                     .Append(CampView.CharacterFor(LocalCampStyle, LocalCampLevel(LocalCampStyle))).ToString();
             }

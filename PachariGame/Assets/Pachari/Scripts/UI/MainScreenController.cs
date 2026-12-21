@@ -1278,8 +1278,7 @@ namespace Pachari.UI
 
         private void ShowShop()
         {
-            // The page of the skill you came from opens first (every skill with something to buy has one).
-            shopSelectedCategory = selected != null && ShopTabs.Find(database, selected.Id) != null ? selected.Id : ShopTabs.All(database).FirstOrDefault()?.Key;
+            shopSelectedCategory = ShopOrder.FirstTab(currentSession, database, selected?.Id);
             ClearNavSelection();
             shopRow.AddToClassList("skill-row--selected");
             SetDisplay(shopView, true);
