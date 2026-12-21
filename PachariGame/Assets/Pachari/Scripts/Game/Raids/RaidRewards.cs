@@ -50,6 +50,16 @@ namespace Pachari.Game
             return 1 - (1 - LowestLevelShare) * eased;
         }
 
+        /// <summary>
+        /// The gold and the XP of a win for a player of this level who did a fair part: the lobby promises this and
+        /// <see cref="Roll"/> pays it. The XP goes to the styles used, and Defence gets half as much on top.
+        /// </summary>
+        public static (double gold, double xp) WinPay(RaidBoss boss, int level)
+        {
+            double share = LevelShare(level, boss.Level);
+            return (boss.Gold * share, boss.Xp * share * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level)));
+        }
+
         /// <summary>The share of the gold and XP this player gets, from what they did of an even part.</summary>
         public static double Share(bool won, double damage, double evenPart)
         {
@@ -64,11 +74,11 @@ namespace Pachari.Game
         public static void Roll(RaidResult result, double share, int level, Func<string, double> damageWith, SkillDatabase database, Random random)
         {
             var boss = result.Boss;
-            double levelShare = LevelShare(level, boss.Level);
-            result.Gold = (long)Math.Round(boss.Gold * share * levelShare);
+            var win = WinPay(boss, level);
+            result.Gold = (long)Math.Round(win.gold * share);
             // A lost raid never pays more than the supplies one player brought cost.
             if (!result.Won) result.Gold = Math.Min(result.Gold, SuppliesCost(boss, database));
-            double xp = boss.Xp * share * levelShare * Math.Pow(LessPerLevel, Math.Max(0, boss.Level - level));
+            double xp = win.xp * share;
             double all = RaidFighter.Styles.Sum(damageWith);
             if (all > 0)
                 foreach (string style in RaidFighter.Styles)

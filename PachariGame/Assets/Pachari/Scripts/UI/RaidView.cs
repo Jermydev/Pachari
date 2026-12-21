@@ -201,12 +201,23 @@ namespace Pachari.UI
                 ? $"{order}, and then it starts again. Use the style it is weak to. It makes a big difference.\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
                 : $"{order}. This changes at two thirds and at one third of its health. Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
-                ? $"When it falls, everyone who did a fair part gets {boss.Gold:N0} gold for each of their levels, {RaidCatalog.GiantShards} shards and a trophy, also if they are away."
-                : $"A win pays about {boss.Gold:N0} gold, {Short(boss.Xp)} combat XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. There is a {RaidCatalog.GearDropPercent}% chance of a piece of gear. "
+                ? $"When it falls, you get {(long)boss.Gold * raids.BestLevel:N0} gold ({boss.Gold:N0} for each of your {raids.BestLevel} levels), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
+                : $"{WinText(boss, raids.BestLevel)}\n\n"
                   + (raids.HasTrophy(boss.Id) ? "You have its trophy." : $"The first win gives a trophy: +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP.");
             RefreshGear(boss);
             RefreshSupplies(boss);
             RefreshPlayers(boss);
+        }
+
+        /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
+        internal static string WinText(RaidBoss boss, int level)
+        {
+            var (gold, xp) = RaidRewards.WinPay(boss, level);
+            int above = level - boss.Level;
+            string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
+                : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
+            return $"A win pays you {gold:N0} gold, {Short(xp)} combat XP, {Short(xp / 2)} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
+                + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
 
         private void RefreshGear(RaidBoss boss)

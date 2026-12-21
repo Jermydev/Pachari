@@ -59,6 +59,33 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3)] int index)
+        {
+            var boss = RaidCatalog.Bosses[index];
+            for (int level = boss.MinimumLevel; level <= XpTable.MaxLevel; level++)
+            {
+                var paid = Roll(boss, true, 1, level);
+                long style = paid.Xp.Single(x => x.skillId == "magic").xp, defence = paid.Xp.Single(x => x.skillId == "defence").xp;
+                string text = Pachari.UI.RaidView.WinText(boss, level);
+                StringAssert.Contains($"{paid.Gold:N0} gold", text);
+                if (style < 1_000_000) StringAssert.Contains($"{style:N0} combat XP", text);
+                if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defence XP", text);
+                bool less = paid.Gold < boss.Gold || style < boss.Xp;
+                Assert.AreEqual(less, text.Contains("so you get"), $"level {level}: it says why it is less, and only then");
+            }
+        }
+
+        [Test]
+        public void ALevelSixtyPlayerIsToldWhatMirejawReallyPaid()
+        {
+            // From the playtest: 8,444 gold and 38,667 XP, where the page had promised 19,000 and 58,000.
+            string text = Pachari.UI.RaidView.WinText(RaidCatalog.Bosses[0], 60);
+            StringAssert.Contains("8,444 gold", text);
+            StringAssert.Contains("25,778 combat XP, 12,889 Defence XP", text);
+            StringAssert.Contains("30 levels above it, so you get 44%", text);
+        }
+
+        [Test]
         public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3)] int index)
         {
             var db = Database();

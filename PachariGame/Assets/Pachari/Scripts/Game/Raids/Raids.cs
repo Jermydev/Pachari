@@ -195,7 +195,8 @@ namespace Pachari.Game
         // Getting ready -------------------------------------------------------------------------
 
         public RaidBoss Chosen => RaidCatalog.Find(Board.boss) ?? RaidCatalog.Bosses[0];
-        private int BestLevel
+        /// <summary>The player's highest fighting style: raids go by this level.</summary>
+        public int BestLevel
         {
             get
             {
