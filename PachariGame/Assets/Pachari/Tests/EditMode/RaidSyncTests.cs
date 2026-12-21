@@ -191,7 +191,7 @@ namespace Pachari.Tests
             string first = null;
             foreach (int count in new[] { 10, 20 })
             {
-                Assert.IsTrue(guest.Raids.Give(boss, item, count));
+                Assert.IsTrue(guest.Raids.Give(boss, item, count, alsoInUse: true));
                 first ??= net.Mail.Last(m => m.text.StartsWith("raid.give:")).text;
                 Pass(net, 4, host, guest);
             }

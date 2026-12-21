@@ -44,6 +44,18 @@ namespace Pachari.Game
             return xp / Math.Sqrt(hurt) / (1 + fighter.CrushingChance(enemy, style));
         }
 
+        /// <summary>The whole set that is worn, when it is worth more than this one piece would be: a set gives its bonus only with all four. Else null.</summary>
+        public SmithingArmourSet BetterSetThan(string styleId, ItemDefinition item)
+        {
+            string style = ValidStyle(styleId);
+            int place = item == null ? -1 : Array.IndexOf(ArmourSlots, item.EquipmentSlot);
+            if (place < 0 || !item.Fits(style, item.EquipmentSlot) || SetFor(style) is not { } set || equipment.GetItemId(style, item.EquipmentSlot) == item.Id) return null;
+            var worn = Array.ConvertAll(ArmourSlots, slot => database.FindItem(equipment.GetItemId(style, slot)));
+            var with = (ItemDefinition[])worn.Clone();
+            with[place] = item;
+            return OutfitWorth(style, with) > OutfitWorth(style, worn) ? null : set;
+        }
+
         /// <summary>The sum of one special effect of the gear worn in a style, with the shared charm.</summary>
         public int GearPerkFor(string style, GearPerk perk) => equipment == null ? 0
             : equipment.Perk(ValidStyle(style), perk, database) + equipment.Perk(GearFinds.Fighters, perk, database);

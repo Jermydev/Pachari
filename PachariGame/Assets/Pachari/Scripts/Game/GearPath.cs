@@ -76,15 +76,13 @@ namespace Pachari.Game
         }
 
         /// <summary>This piece alone, put on now, makes the fighter better: a new helmet can cost more than it gives when it breaks a set.</summary>
-        internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item)
-        {
-            int place = Array.IndexOf(ArmourSlots, item.EquipmentSlot);
-            var worn = place < 0 ? null : WornArmour(session, database, style);
-            if (worn == null || worn[place] == null || session.Combat.SetFor(style) == null) return Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)));
-            var with = worn.ToArray();
-            with[place] = item;
-            return session.Combat.OutfitWorth(style, with) > session.Combat.OutfitWorth(style, worn);
-        }
+        internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
+            Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot))) && session.Combat.BetterSetThan(style, item) == null;
+
+        /// <summary>For a piece of armour that is better than the one worn, but not than the whole set that is worn: it waits for the others. Else null.</summary>
+        internal static SmithingArmourSet WaitsBehind(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
+            session.Combat.BetterSetThan(style, item) is { } set && Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)))
+                && !BestOutfit(session, database, style).Contains(item) ? set : null;
 
         // A mage with a wand has a hand free for a spell book.
         private static readonly (EquipmentSlot slot, string name)[] BookSlot = { (EquipmentSlot.Book, "Spell book") };
@@ -132,7 +130,7 @@ namespace Pachari.Game
                 piece.Step = missing.Count == 0 ? GearStep.Make : GearStep.Materials;
                 piece.Text = missing.Count == 0 ? $"You can make it now in {made.recipe.Skill.DisplayName}."
                     : $"Made in {made.recipe.Skill.DisplayName} from {string.Join(" and ", missing)}.";
-                if (place >= 0 && session.Combat.SetFor(style) is { } set && !Helps(session, database, style, made.item)) piece.Text += $" Keep your {set.Name} set on until you have more pieces.";
+                if (session.Combat.BetterSetThan(style, made.item) is { } set) piece.Text += $" Keep your {set.Name} set on until you have more pieces.";
                 return piece;
             }
             // The skill that is nearest to its recipe: a smith is not sent to the carpenter's bench for a spear.

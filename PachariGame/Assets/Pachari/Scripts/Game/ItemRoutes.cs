@@ -118,7 +118,10 @@ namespace Pachari.Game
             if (item.IsEquipment && !item.IsForAnySkill && database.Get(item.EquipmentSkillId) is { } wearer)
             {
                 bool fights = wearer.Group == SkillGroup.Combat;
-                routes.Add(new ItemRoute { Text = $"Wear it for {wearer.DisplayName}", Note = item.RequiredSkillLevel > 1 ? $"level {item.RequiredSkillLevel}" : "", Icon = wearer.Icon, Order = -10, Open = session.Combat.EquipLevel(wearer.Id, item) >= item.RequiredSkillLevel,
+                string note = item.RequiredSkillLevel > 1 ? $"level {item.RequiredSkillLevel}" : "";
+                if (item.ArmourStyle is { } style && session.Combat.EquipLevel(wearer.Id, item) >= item.RequiredSkillLevel && GearPath.WaitsBehind(session, database, style, item) is { } set)
+                    note = $"your {set.Name} set is better until you have more pieces";
+                routes.Add(new ItemRoute { Text = $"Wear it for {wearer.DisplayName}", Note = note, Icon = wearer.Icon, Order = -10, Open = session.Combat.EquipLevel(wearer.Id, item) >= item.RequiredSkillLevel,
                     Link = fights ? Skill(wearer) : new SearchEntry { Group = SearchGroup.Pages, Id = "equipment." + wearer.Id } });
             }
             else if (item.IsForAnySkill) routes.Add(new ItemRoute { Text = "Wear it in a ring slot", Note = "fits any skill", Order = -10 });
