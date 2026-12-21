@@ -176,6 +176,7 @@ namespace Pachari.UI
             RefreshCamp();
             foreach (var row in rows.Values) RefreshCampTags(row);
             RefreshWorkingTogether();
+            RefreshMates(); // the host's list can move a seat, and its colour with it
         }
 
         private void OnCampBonusesChanged() => speedBonusesDirty = true;
