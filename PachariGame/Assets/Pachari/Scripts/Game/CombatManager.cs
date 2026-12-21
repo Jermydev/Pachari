@@ -119,7 +119,8 @@ namespace Pachari.Game
         public string ActiveLocationName => activeDungeon != null ? activeDungeon.DisplayName : activeArea?.DisplayName ?? "";
         /// <summary>The id of the land the fight is in; null in a dungeon or with no fight.</summary>
         public string ActiveAreaId => activeDungeon != null ? null : activeArea?.Id;
-        public string LastMessage { get; private set; } = "Choose a fight to begin.";
+        public const string NothingYet = "Choose a fight to begin.";
+        public string LastMessage { get; private set; } = NothingYet;
         public IReadOnlyList<CombatLootResult> PendingLoot => pendingLoot;
 
         public CombatManager(PlayerSkills skills, Inventory inventory, EquipmentLoadout equipment, SkillDatabase database,
