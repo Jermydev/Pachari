@@ -68,7 +68,7 @@ namespace Pachari.UI
             var line = Div("act-ending__gift");
             var lantern = database.FindItem(Act4Quests.LanternId);
             line.Add(ContractImage(ItemImage(lantern), "act-ending__lantern"));
-            line.Add(Words($"{lantern.DisplayName} is in your bank. You have finished every quest, and all of Pachari stays open to you.", "act-ending__gift-text"));
+            line.Add(Words($"The {lantern.DisplayName} is in your bank. You have finished every quest, and all of Pachari stays open to you.", "act-ending__gift-text"));
             return line;
         }
 

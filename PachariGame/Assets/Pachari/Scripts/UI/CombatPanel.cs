@@ -1137,9 +1137,12 @@ namespace Pachari.UI
         private string PaceText(string style)
         {
             string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            // Two lines of about the same length: one long one would run into the special attacks.
+            if (combat.PotionTooWeak)
+                return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + (combat.EstimatedSecondsToFall < 3600 ? $" About {kills} before you fall." : "");
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
                 ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
-                : combat.PotionTooWeak ? $"{combat.SurvivalText} On average you get {kills} and {xp} before you fall." : $"{combat.SurvivalText} That is about {kills} and {xp}.";
+                : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
 
         internal static string Wins(double count) => Mathf.RoundToInt((float)count) is var whole && whole == 1 ? "1 win" : $"{whole:N0} wins";

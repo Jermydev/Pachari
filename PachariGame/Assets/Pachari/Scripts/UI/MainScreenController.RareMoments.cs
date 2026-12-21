@@ -168,7 +168,7 @@ namespace Pachari.UI
         {
             if (currentSession == null) return;
             string gate = combat.Gate(dungeonId), text = gate.Length == 0 ? "The way in is open now." : $"Still to do: {gate}";
-            var picture = JournalPicture("treasure");
+            var picture = JournalPicture("map_piece");
             notifications.AddEvent($"You found the map of {name}. {text}", DateTime.Now);
             void Open() { ShowFightingPage(); combatPanel?.ShowDungeon(dungeonId); }
             if (!IsFightPage && !phoneLayout) { SoundEffects.PlayCue(Cue.RareDrop); ShowGoldNote(picture, $"The map of {name}", text, Open); return; }
