@@ -89,10 +89,11 @@ namespace Pachari.UI
         }
 
         /// <summary>The move lands.</summary>
-        public void Land(BossMove move)
+        /// <param name="bossId">Whose move it is: some bosses have a voice of their own.</param>
+        public void Land(BossMove move, string bossId = null)
         {
             if (move == null || !LivelyTouches.IsShown(scene)) return;
-            SoundEffects.PlayCue(Cue.BossMove);
+            SoundEffects.PlayBoss(bossId, BossSound.Move);
             if (!GameSettings.FightEffects) return;
             End();
             playing = move;

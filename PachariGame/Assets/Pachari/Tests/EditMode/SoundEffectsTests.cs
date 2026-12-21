@@ -44,7 +44,7 @@ namespace Pachari.Tests
             foreach (var clip in clips)
             {
                 Assert.AreEqual(1, clip.channels, $"{clip.name}: mono");
-                Assert.Less(clip.length, 2f, $"{clip.name}: a short sound");
+                Assert.Less(clip.length, IsBossFall(clip.name) ? 2.4f : 2f, $"{clip.name}: a short sound");
                 var importer = (AudioImporter)AssetImporter.GetAtPath(SfxFolder + clip.name + ".ogg");
                 Assert.IsNotNull(importer, $"{clip.name}: expected {SfxFolder}{clip.name}.ogg");
                 Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, importer.defaultSampleSettings.loadType,
@@ -119,6 +119,80 @@ namespace Pachari.Tests
             }
             Assert.That(names.Count(n => n.StartsWith("weaving_")), Is.InRange(3, 5));
             Assert.That(names.Count(n => n.StartsWith("levelup_")), Is.InRange(3, 5));
+        }
+
+        /// <summary>The storm bird and the dragon of night have a voice of their own; every other boss uses the common blow.</summary>
+        [Test]
+        public void TheNewRaidBossesHaveTheirOwnSounds([Values("galeshriek", "duskwyrm")] string boss, [Values] BossSound sound)
+        {
+            Assert.IsNotNull(Pachari.Game.RaidCatalog.Find(boss), "the name is the one the raids use");
+            string key = SoundEffects.BossKey(boss, sound);
+            var takes = Resources.LoadAll<AudioClip>(SoundEffects.ClipFolder).Where(c => SoundEffects.SkillOf(c.name) == key).ToList();
+            foreach (string version in new[] { "a", "b" })
+                Assert.That(takes.Count(c => c.name.StartsWith($"{key}_{version}")), Is.InRange(2, 3), $"{key} {version}: run Art/Sfx/build_boss_sounds.py");
+            foreach (var clip in takes)
+            {
+                Assert.That(clip.length, sound == BossSound.Fall ? Is.InRange(1.9f, 2.4f) : Is.InRange(.5f, 2f), clip.name);
+                var data = new float[clip.samples];
+                clip.GetData(data, 0);
+                Assert.Greater(data.Max(Mathf.Abs), .4f, clip.name + " is heard next to a song");
+                Assert.Less(Mathf.Abs(data[0]), .03f, clip.name + " starts without a click");
+                Assert.Less(Mathf.Abs(data[data.Length - 1]), .03f, clip.name + " ends without a click");
+            }
+        }
+
+        private static bool IsBossFall(string clip) => clip.StartsWith("cue_galeshriek_fall_") || clip.StartsWith("cue_duskwyrm_fall_");
+
+        [Test]
+        public void NoTakePlaysTwiceInARowAndEveryOneIsUsed([Values(2, 4, 6)] int count)
+        {
+            var played = new int[count];
+            for (int i = 0, last = -1; i < 2000; i++)
+            {
+                int take = SoundEffects.NextTake(count, last);
+                Assert.That(take, Is.InRange(0, count - 1));
+                Assert.AreNotEqual(last, take, "the same take twice in a row");
+                played[last = take]++;
+            }
+            // Half of the takes are version a and half are b, so this also says that both versions are heard about equally.
+            foreach (int times in played) Assert.That(times, Is.InRange(2000 / count * .7, 2000 / count * 1.3));
+            Assert.AreEqual(0, SoundEffects.NextTake(1, 0), "a sound with one take still plays");
+        }
+
+        /// <summary>The jingle is laid under every fall as the same samples, so the last second of all of them has to be alike.</summary>
+        [Test]
+        public void EveryFallEndsWithTheSameJingle()
+        {
+            var falls = Resources.LoadAll<AudioClip>(SoundEffects.ClipFolder).Where(c => IsBossFall(c.name)).ToList();
+            Assert.AreEqual(8, falls.Count);
+            // From here the harp plays: .32 s after the body has landed (build_boss_sounds.py).
+            float StartOf(string name) => (name.Contains("galeshriek_fall_a") ? .88f : name.Contains("galeshriek_fall_b") ? .68f : name.Contains("_a") ? .9f : .66f) + .324f;
+            const int length = 30000;
+            float[] JingleOf(AudioClip clip)
+            {
+                var data = new float[clip.samples];
+                clip.GetData(data, 0);
+                return data.Skip(Mathf.RoundToInt(StartOf(clip.name) * clip.frequency)).Take(length).ToArray();
+            }
+            float Product(float[] x, float[] y) { double sum = 0; for (int i = 0; i < length; i++) sum += x[i] * y[i]; return (float)sum; }
+            var first = JingleOf(falls[0]);
+            foreach (var clip in falls)
+            {
+                var other = JingleOf(clip);
+                Assert.Greater(Product(first, other) / Mathf.Sqrt(Product(first, first) * Product(other, other)), .95f, clip.name + ": the same notes at the same moment");
+                Assert.That(Mathf.Sqrt(Product(other, other) / Product(first, first)), Is.InRange(.85f, 1.18f), clip.name + ": as loud");
+            }
+        }
+
+        [Test]
+        public void ABossWithoutAVoiceDoesNoHarm()
+        {
+            Assert.AreEqual("cue_galeshriek_move", SoundEffects.BossKey("galeshriek", BossSound.Move));
+            foreach (var sound in (BossSound[])Enum.GetValues(typeof(BossSound)))
+            {
+                Assert.DoesNotThrow(() => SoundEffects.PlayBoss("mirejaw", sound));
+                Assert.DoesNotThrow(() => SoundEffects.PlayBoss(null, sound));
+            }
         }
 
         [Test]

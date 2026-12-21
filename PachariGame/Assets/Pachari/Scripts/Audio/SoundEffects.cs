@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Pachari.Audio
 {
+    /// <summary>The moments a raid boss can have a sound of its own for.</summary>
+    public enum BossSound { Arrive, Move, Fall }
+
     /// <summary>
     /// Action sounds (Art/Sfx/build_sounds.py): a pickaxe on stone when a mining action completes,
     /// an axe in a trunk for woodcutting, and so on. Each skill has a few takes, played in a
@@ -104,6 +107,22 @@ namespace Pachari.Audio
             if (Instance == null || !Instance.cueLimiter.TryPlay(Time.unscaledTime, PlaceholderCues.IsImportant(cue))) return false;
             Instance.Play(Instance.ReadyCue(cue), UiVolume, UiMuted || GameSettings.MasterMuted);
             return true;
+        }
+
+        /// <summary>The clip name of a boss's own sound, without its take: "cue_galeshriek_move".</summary>
+        public static string BossKey(string bossId, BossSound sound) => "cue_" + bossId + "_" + sound.ToString().ToLowerInvariant();
+
+        /// <summary>
+        /// A boss with a voice of its own (Art/Sfx/build_boss_sounds.py) is heard, in one of its versions by chance; it uses the UI sounds volume like the
+        /// other sounds of a fight. For a boss without one a move is the common blow on the ground, and the rest is silent.
+        /// </summary>
+        public static void PlayBoss(string bossId, BossSound sound)
+        {
+            if (Instance == null) return;
+            string key = BossKey(bossId, sound);
+            if (!Instance.takes.ContainsKey(key)) { if (sound == BossSound.Move) PlayCue(Cue.BossMove); return; }
+            // Arriving and falling are rare, so they are always heard; a move keeps to the limit of all fight sounds.
+            if (Instance.cueLimiter.TryPlay(Time.unscaledTime, sound != BossSound.Move)) Instance.Play(key, UiVolume, UiMuted || GameSettings.MasterMuted, sound == BossSound.Fall);
         }
 
         /// <summary>The very soft tick of the mouse moving onto a button. Gives way to every other sound.</summary>
@@ -250,7 +269,15 @@ namespace Pachari.Audio
             }
         }
 
-        private void Play(string skillId, float categoryVolume, bool categoryMuted)
+        /// <summary>By chance, but never the take that played last (-1: none yet), so the same one is not heard twice in a row.</summary>
+        internal static int NextTake(int count, int previous)
+        {
+            int take = UnityEngine.Random.Range(0, count);
+            return count > 1 && take == previous ? (take + 1 + UnityEngine.Random.Range(0, count - 1)) % count : take;
+        }
+
+        /// <param name="inTune">No drift of the pitch: the jingle when a boss falls has the same notes every time.</param>
+        private void Play(string skillId, float categoryVolume, bool categoryMuted, bool inTune = false)
         {
             if (categoryMuted || !takes.TryGetValue(skillId, out var clips) || clips.Length == 0) return;
             float gain = MusicPlayer.Gain(categoryVolume);
@@ -260,10 +287,7 @@ namespace Pachari.Audio
             if (lastPlayed.TryGetValue(skillId, out float last) && now - last < SameSkillGap) return;
             lastPlayed[skillId] = now;
 
-            // A different take from last time, so the same one never plays twice in a row.
-            int take = UnityEngine.Random.Range(0, clips.Length);
-            if (clips.Length > 1 && lastTake.TryGetValue(skillId, out int previous) && take == previous)
-                take = (take + 1 + UnityEngine.Random.Range(0, clips.Length - 1)) % clips.Length;
+            int take = NextTake(clips.Length, lastTake.TryGetValue(skillId, out int previous) ? previous : -1);
             lastTake[skillId] = take;
 
             var voice = voices[nextVoice];
@@ -271,7 +295,7 @@ namespace Pachari.Audio
             nextVoice = (nextVoice + 1) % Voices;
             voice.Stop();
             voice.clip = clips[take];
-            voice.pitch = UnityEngine.Random.Range(0.95f, 1.05f);
+            voice.pitch = inTune ? 1f : UnityEngine.Random.Range(0.95f, 1.05f);
             voiceGains[index] = gain * UnityEngine.Random.Range(0.88f, 1f);
             voiceIsUi[index] = skillId.StartsWith("cue_");
             voice.mute = GameSettings.MasterMuted || categoryMuted;

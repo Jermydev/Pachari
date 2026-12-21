@@ -192,7 +192,7 @@ namespace Pachari.UI
             if (!LivelyTouches.IsShown(layer)) return;
             if (strike == RaidStrike.Special) { Specials?.Flash(watched.LastSpecial); Special(watched.LastSpecial, amount); }
             else if (strike == RaidStrike.Wound) Say(FightNumber.Special, amount);
-            else if (strike == RaidStrike.Move) Moves?.Land(watched.LastMove);
+            else if (strike == RaidStrike.Move) Moves?.Land(watched.LastMove, watched.Boss.Id);
             else if (strike == RaidStrike.Cloud) Blow(amount, watched.MaximumHealth, false);
             else if (strike == RaidStrike.Hit)
             {
