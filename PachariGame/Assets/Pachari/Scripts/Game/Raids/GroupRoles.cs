@@ -7,7 +7,9 @@ namespace Pachari.Game
     public sealed class GroupRole
     {
         public readonly string Id, Name, Text;
-        internal GroupRole(string id, string name, string text) { Id = id; Name = name; Text = text; }
+        /// <summary>What it gives in two or three words, for its button.</summary>
+        public readonly string Short;
+        internal GroupRole(string id, string name, string brief, string text) { Id = id; Name = name; Short = brief; Text = text; }
     }
 
     /// <summary>What the roles of one group come to. Without any role: nothing at all.</summary>
@@ -18,15 +20,15 @@ namespace Pachari.Game
         public GroupBoost(double guard, double weakSpot, double shield) { Guard = guard; WeakSpot = weakSpot; Shield = shield; }
         public bool IsNone => Guard <= 0 && WeakSpot <= 0 && Shield <= 0;
 
-        /// <summary>In one line for the player, such as "10% less damage · 13% more on weak spots"; empty without a role.</summary>
+        /// <summary>In one line for the player, such as "10% less damage · 13% on weakness"; empty without a role.</summary>
         public string Text
         {
             get
             {
                 var parts = new List<string>();
                 if (Guard > 0) parts.Add($"{Guard * 100:0}% less damage");
-                if (WeakSpot > 0) parts.Add($"{WeakSpot * 100:0}% harder on its weakness");
-                if (Shield > 0) parts.Add($"a shield worth {Shield * 100:0}%");
+                if (WeakSpot > 0) parts.Add($"{WeakSpot * 100:0}% on weakness");
+                if (Shield > 0) parts.Add($"{Shield * 100:0}% shield");
                 return string.Join(" · ", parts);
             }
         }
@@ -46,9 +48,9 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<GroupRole> All = new[]
         {
-            new GroupRole(Protector, "Protector", $"Everyone takes {Worth[1] * 100:0}% less damage."),
-            new GroupRole(Hunter, "Hunter", $"Everyone hits {Worth[1] * 100:0}% harder with the style the enemy is weak to."),
-            new GroupRole(Warder, "Warder", $"Everyone gets a shield every {ShieldSeconds:0} seconds. It stops about {Worth[1] * 100:0}% of the damage."),
+            new GroupRole(Protector, "Protector", $"{Worth[1] * 100:0}% less damage", $"Everyone takes {Worth[1] * 100:0}% less damage."),
+            new GroupRole(Hunter, "Hunter", $"{Worth[1] * 100:0}% on weakness", $"Everyone hits {Worth[1] * 100:0}% harder with the style the enemy is weak to."),
+            new GroupRole(Warder, "Warder", $"{Worth[1] * 100:0}% shield", $"Everyone gets a shield every {ShieldSeconds:0} seconds. It stops about {Worth[1] * 100:0}% of the damage."),
         };
 
         /// <summary>The role with this id; null for none and for one that only a newer version knows.</summary>

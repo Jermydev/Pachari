@@ -138,7 +138,7 @@ namespace Pachari.UI
             var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
             var roles = Raids.GroupOf(fight);
             Show(fightRoles, !roles.IsNone);
-            fightRoles.text = $"Your roles: {roles.Text}";
+            fightRoles.text = $"Everyone gets: {roles.Text}";
             for (int i = 0; i < group.Count; i++)
             {
                 ShowFigure(partyFigures[i], i < fighters.Count ? fighters[i] : null);

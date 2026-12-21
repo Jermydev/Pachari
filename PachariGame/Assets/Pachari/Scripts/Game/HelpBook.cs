@@ -102,6 +102,7 @@ namespace Pachari.Game
             new HelpPage("party", "Playing as a party",
                 new HelpCard("Dungeons together", "Go into a dungeon with 2 to 4 players from your camp, on any day. Everybody gets the full reward.", "nav:party"),
                 new HelpCard("Ready", "The host picks the dungeon, everybody presses Ready, then the host starts.", "nav:camp"),
+                new HelpCard("Pick a role", "A Protector, a Hunter and a Warder each give the whole group a small bonus. You can win without them.", "item:nightmaw_blade", "item:nightmaw_bow", "item:nightmaw_staff"),
                 new HelpCard("If you fall", "You lose nothing, and the others fight on. Your other work waits until the fight is over.", "skill:defence")),
             new HelpPage("tower", "The Endless Tower",
                 new HelpCard("No end", "Every floor is a little harder than the one before. You climb until you fall or leave, and falling costs nothing.", "skill:melee"),

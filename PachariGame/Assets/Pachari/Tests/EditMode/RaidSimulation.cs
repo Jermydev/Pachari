@@ -71,7 +71,8 @@ namespace Pachari.Tests
         }
 
         /// <param name="only">The whole group keeps this one style from start to end.</param>
-        public static Outcome Run(SkillDatabase database, RaidBoss boss, int players, int level, int raids, Play play = Play.RightStyle, int seed = 1, string only = null)
+        /// <param name="roles">The roles in the group (GroupRoles), one for each player as far as they go.</param>
+        public static Outcome Run(SkillDatabase database, RaidBoss boss, int players, int level, int raids, Play play = Play.RightStyle, int seed = 1, string only = null, params string[] roles)
         {
             var group = Enumerable.Range(0, players).Select(_ => Crafted(database, level, play == Play.NoPotions ? 0 : 1000000)).ToList();
             double most = RaidKit.Of(group[0].Skills, group[0].Equipment).MostDamagePerSecond(database, boss);
@@ -83,8 +84,9 @@ namespace Pachari.Tests
                 int shift = random.Next(3);
                 string OwnStyle(int i) => only ?? RaidFighter.Styles[(i + shift) % 3];
                 var battle = new RaidBattle(1, boss, group.Select((_, i) => ((ulong)(i + 1), "P" + i, level, "melee", most)), random);
+                battle.UseRoles(id => (int)id <= roles.Length ? roles[id - 1] : "");
                 string Best() => only ?? RaidCatalog.StyleOf(boss.WeaknessIn(battle.Phase));
-                var fighters = group.Select((s, i) => new RaidFighter(s, database, boss, 1, play == Play.OneStyleEach ? OwnStyle(i) : Best(), random)).ToList();
+                var fighters = group.Select((s, i) => new RaidFighter(s, database, boss, 1, play == Play.OneStyleEach ? OwnStyle(i) : Best(), random) { Group = battle.Group }).ToList();
                 const float step = .5f;
                 double firstFall = 0;
                 while (battle.State == RaidState.Running)

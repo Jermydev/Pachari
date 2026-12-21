@@ -23,7 +23,7 @@ namespace Pachari.UI
             foreach (var role in GroupRoles.All)
             {
                 // A second click gives the role back.
-                var button = MakeButton(role.Name, () => { raids.UseRole(raids.Role == role.Id ? "" : role.Id); Refresh(); }, "raid-role-" + role.Id, "raid-styles__button");
+                var button = MakeButton($"{role.Name}\n{role.Short}", () => { raids.UseRole(raids.Role == role.Id ? "" : role.Id); Refresh(); }, "raid-role-" + role.Id, "raid-styles__button raid-styles__button--role");
                 button.tooltip = role.Text;
                 roleButtons.Add(button);
                 buttons.Add(button);
@@ -37,15 +37,12 @@ namespace Pachari.UI
             Show(roleBox, shown);
             if (!shown) return;
             for (int i = 0; i < roleButtons.Count; i++) roleButtons[i].EnableInClassList("raid-styles__button--on", GroupRoles.All[i].Id == raids.Role);
-            roleText.text = RoleLine(raids.Role, raids.GroupWith(raids.Members.Keys.Select(id => id.ToString())));
+            roleText.text = RoleLine(raids.GroupWith(raids.Members.Keys.Select(id => id.ToString())));
         }
 
-        /// <summary>What the player's role does, and what all roles of the camp come to when there is more than that.</summary>
-        internal static string RoleLine(string role, GroupBoost group)
-        {
-            string own = GroupRoles.Find(role)?.Text ?? "Pick what you do for the group. Three different roles help the most.";
-            return group.IsNone || group.Text == GroupRoles.Of(new[] { role }).Text ? own : $"{own}\nYour group: {group.Text}.";
-        }
+        /// <summary>What all roles of the camp come to.</summary>
+        internal static string RoleLine(GroupBoost group) =>
+            group.IsNone ? "It helps everyone. Three different roles help the most." : $"Everyone gets: {group.Text}";
 
         private static string RoleName(string id) => GroupRoles.Find(id)?.Name ?? "";
     }

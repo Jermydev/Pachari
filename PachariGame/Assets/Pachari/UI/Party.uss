@@ -115,6 +115,7 @@
 .party-own__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(150, 214, 124); }
 .party-own__hint--quiet { color: rgb(196, 182, 152); }
 .party-own__next { margin-top: 6px; }
+.party-own .raid-styles__button--role { min-height: 44px; padding: 3px 2px; font-size: 14px; }
 .party-own .raid__copy { font-size: 14px; }
 .party-own .raid__why { margin-top: 4px; padding: 5px 10px; font-size: 15px; }
 .party-own .raid__buttons { margin-top: 8px; }

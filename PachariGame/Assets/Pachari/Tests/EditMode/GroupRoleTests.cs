@@ -106,6 +106,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void RolesOnlyEverHelpInEveryRaid()
+        {
+            var db = Database();
+            foreach (var boss in RaidCatalog.Bosses)
+            {
+                var without = RaidSimulation.Run(db, boss, 3, boss.Level, 30);
+                var with = RaidSimulation.Run(db, boss, 3, boss.Level, 30, roles: new[] { GroupRoles.Protector, GroupRoles.Hunter, GroupRoles.Warder });
+                Assert.GreaterOrEqual(with.Wins, without.Wins, boss.Name);
+                Assert.That(with.Minutes / without.Minutes, Is.InRange(.85, .95), $"{boss.Name}: {with.Minutes:0.0} minutes instead of {without.Minutes:0.0}");
+                Assert.That(with.PotionsEach / without.PotionsEach, Is.InRange(.5, .85), $"{boss.Name}: {with.PotionsEach:0} potions instead of {without.PotionsEach:0}");
+            }
+        }
+
+        [Test]
         public void TheRoleIsSavedAndOldOrNewerSavesDoNoHarm()
         {
             var db = Database();
@@ -127,10 +141,10 @@ namespace Pachari.Tests
         [Test]
         public void ThePageSaysWhatARoleDoesAndWhatTheGroupHas()
         {
-            StringAssert.Contains("10% less damage", Pachari.UI.RaidView.RoleLine(GroupRoles.Protector, Of(GroupRoles.Protector)));
-            StringAssert.DoesNotContain("Your group", Pachari.UI.RaidView.RoleLine(GroupRoles.Protector, Of(GroupRoles.Protector)));
-            StringAssert.Contains("Your group: 10% less damage · 10% harder on its weakness.", Pachari.UI.RaidView.RoleLine(GroupRoles.Protector, Of(GroupRoles.Protector, GroupRoles.Hunter)));
-            StringAssert.Contains("Pick", Pachari.UI.RaidView.RoleLine("", Of()));
+            Assert.AreEqual("Everyone gets: 13% less damage · 10% on weakness", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Protector, GroupRoles.Hunter, GroupRoles.Protector)));
+            Assert.AreEqual("Everyone gets: 10% shield", Pachari.UI.RaidView.RoleLine(Of(GroupRoles.Warder)));
+            StringAssert.Contains("Three different roles", Pachari.UI.RaidView.RoleLine(Of()));
+            foreach (var role in GroupRoles.All) { StringAssert.Contains("10%", role.Short); StringAssert.Contains("10%", role.Text); }
         }
     }
 }
