@@ -100,7 +100,11 @@ namespace Pachari.UI
                     sheet.Add(Words(quest.Title, "stories__number"));
                     sheet.Add(Words(quest.Description, "stories__text"));
                 }
-                if (quests.IsActFinished(act.Key)) sheet.Add(Words(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), "stories__text"));
+                if (quests.IsActFinished(act.Key))
+                {
+                    sheet.Add(Words($"How Act {act.Key} ended", "stories__number"));
+                    sheet.Add(Words(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), "stories__text"));
+                }
                 scroll.Add(sheet);
             }
         }

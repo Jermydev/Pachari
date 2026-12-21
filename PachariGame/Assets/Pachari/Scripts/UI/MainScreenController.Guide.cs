@@ -99,7 +99,8 @@ namespace Pachari.UI
         {
             if (guideWindowsOf != uiRoot) { guideWindowsOf = uiRoot; guideWindows = uiRoot.Query(className: "modal").ToList(); }
             foreach (var window in guideWindows) if (window.panel != null && IsShown(window)) return true;
-            foreach (var child in uiRoot.Children()) if (child.ClassListContains("records-shade")) return true;
+            // These come and go, so the list above does not know them: the pet, the end of an act, the pages of the records.
+            foreach (var child in uiRoot.Children()) if (child.ClassListContains("records-shade") || child != guideBox && child.ClassListContains("modal") && IsShown(child)) return true;
             return false;
         }
         private VisualElement guideWindowsOf;
