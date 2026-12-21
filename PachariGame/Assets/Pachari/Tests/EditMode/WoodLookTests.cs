@@ -96,6 +96,23 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ASignAtTheBackKeepsClearOfTheCampPanel()
+        {
+            Assert.AreEqual(900f, CampView.SignMiddle(1000f, 200f, 0f, 1000f), "its right end where the panel begins");
+            Assert.AreEqual(800f, CampView.SignMiddle(800f, 200f, 0f, 1000f), "far enough already");
+            Assert.AreEqual(450f, CampView.SignMiddle(400f, 200f, 350f, 1400f), "the left panel still counts");
+        }
+
+        [Test]
+        public void OnASmallScreenTheChatLogGivesWayAndWhatToSayStays()
+        {
+            string theme = File.ReadAllText(Ui + "WoodTheme.uss");
+            StringAssert.IsMatch(@"\.camp-panels \.camp-chat__input, \.camp-panels \.camp-chat__reactions \{ flex-shrink: 0; \}", theme);
+            StringAssert.IsMatch(@"\.camp-panels \.camp-chat \{ flex-shrink: 50; min-height: \d+px;", theme, "the chat shrinks before the list of campmates");
+            StringAssert.IsMatch(@"\.camp-mate__name \{[^}]*text-overflow: ellipsis", theme, "a long name leaves room for Trade and Mute");
+        }
+
+        [Test]
         public void TheLargeCampHasTheSeatsOfTheSmallOne()
         {
             CampLayout Load(string file) => CampLayout.Parse(AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>("Assets/Pachari/Art/Camp/" + file).text);
