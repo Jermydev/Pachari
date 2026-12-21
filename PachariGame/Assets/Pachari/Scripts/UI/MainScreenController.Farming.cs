@@ -386,6 +386,7 @@ namespace Pachari.UI
                 var comes = unlocked && planted ? farming.NextCrop(index) : null;
                 var better = comes == null && unlocked && planted ? farming.BetterCropFor(index) : null;
                 SetDisplay(card.Next, comes != null || better != null);
+                card.Supplies.EnableInClassList("farm-plot__supplies--better", comes != null || better != null);
                 card.Next.text = comes != null ? $"Keep {crop?.DisplayName}" : better != null ? $"{better.DisplayName} after this harvest{SeedCostText(better, 1)}" : "";
                 card.Plant.EnableInClassList("button--primary", !planted);
                 if (!planted) card.ClearAskedUntil = 0;

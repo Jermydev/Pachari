@@ -7380,6 +7380,7 @@
 .farm-plot--empty .farm-plot__soil-tile { height: 14px; margin-bottom: 4px; }
 .farm-plot--empty .farm-plot__crop-name { bottom: 60px; background-color: rgba(18, 11, 7, 0.5); color: rgb(190, 180, 150); }
 .farm-plot__replant { margin: 4px 0 2px 0; color: rgb(214, 206, 180); font-size: 14px; }
+.farm-plot__supplies--better { color: rgb(240, 206, 123); }
 .farm-plot__next { margin-bottom: 6px; white-space: normal; }
 .farm-tools { flex-direction: row; flex-wrap: wrap; margin-bottom: 12px; }
 .farm-tools__button { flex-grow: 1; flex-basis: 260px; margin: 0 10px 8px 0; }
