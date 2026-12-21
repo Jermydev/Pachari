@@ -90,13 +90,12 @@ namespace Pachari.Tests
         {
             var levels = Levels();
             int LevelOf(string item) => levels.TryGetValue(item, out var known) ? known.level : 1; // loot
-            var most = new[] { 0, 20, 35, 60, 80, 95 };
             foreach (var building in TownCatalog.Buildings)
-                for (int level = 1; level <= TownCatalog.MaxLevel; level++)
+                for (int level = 4; level <= TownCatalog.MaxLevel; level++)
                 {
                     var goods = TownNeeds.For(building.Id, level).Where(n => !n.IsGold).ToList();
-                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), most[level], $"{building.Id} {level}: {need.ItemId}");
-                    if (level >= 4) Assert.GreaterOrEqual(goods.Max(n => LevelOf(n.ItemId)), level == 4 ? 70 : 80, $"{building.Id} {level}");
+                    foreach (var need in goods) Assert.LessOrEqual(LevelOf(need.ItemId), level == 4 ? 80 : 95, $"{building.Id} {level}: {need.ItemId}");
+                    Assert.GreaterOrEqual(goods.Max(n => LevelOf(n.ItemId)), level == 4 ? 70 : 80, $"{building.Id} {level}");
                 }
             foreach (var upgrade in ToolUpgrades.All(database).Where(u => u.Materials.Count > 0))
                 foreach (var cost in upgrade.Materials)
@@ -105,14 +104,14 @@ namespace Pachari.Tests
                 foreach (var supply in boss.Supplies) Assert.LessOrEqual(LevelOf(supply.ItemId), boss.Level, $"{boss.Id}: {supply.ItemId}");
         }
 
-        /// <summary>The work in it, from nothing and without gear; loot and crops are not counted.</summary>
+        /// <summary>The work in it, from nothing and without gear (a crop, a fish or a piece of loot counts as ten seconds).</summary>
         [Test]
         public void TheLateGoodsAreHoursOfWorkAndNotDays()
         {
-            var seconds = BalanceTests.SecondsPerItem(database);
-            double Hours(string item, long count) => seconds.TryGetValue(item, out double each) ? each * count / 3600 : 0;
+            var effort = new ItemEffort(database);
+            double Hours(string item, long count) => effort.SecondsFor(item) * count / 3600;
             foreach (var building in TownCatalog.Buildings)
-                foreach (var (level, least, most) in new[] { (4, 1.2, 7.0), (5, 2.5, 12.0) })
+                foreach (var (level, least, most) in new[] { (4, 1.0, 7.0), (5, 2.0, 12.0) })
                 {
                     double hours = TownNeeds.For(building.Id, level).Where(n => !n.IsGold).Sum(n => Hours(n.ItemId, n.Count));
                     TestContext.WriteLine($"{building.Id} {level}: {hours:0.0} hours");

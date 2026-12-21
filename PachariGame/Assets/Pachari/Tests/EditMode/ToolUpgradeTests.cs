@@ -18,7 +18,7 @@ namespace Pachari.Tests
         private static readonly string[] LootToSpend =
         {
             "goblin_token", "bandit_token", "hobgoblin_crest", "hobgoblin_sigil", "cave_troll_hide", "marsh_wolf_pelt", "slime_core",
-            "crystal_shard", "dungeon_coins", "stormglass_shard", "void_essence", "quartz", "uncut_jade", "uncut_amethyst", "uncut_topaz",
+            "crystal_shard", "dungeon_coins", "stormglass_shard", "void_essence", "quartz", "uncut_jade", "uncut_amethyst", "uncut_topaz", "comet_koi",
         };
 
         [Test]
@@ -47,7 +47,7 @@ namespace Pachari.Tests
                     {
                         Assert.IsNotNull(database.FindItem(cost.ItemId), $"{rank.Id} needs {cost.ItemId}");
                         if (!LootToSpend.Contains(cost.ItemId)) continue; // the crafted ones: GoodsUseTests
-                        Assert.That(cost.Count, cost.ItemId == "hobgoblin_sigil" ? Is.EqualTo(1) : Is.InRange(10, 60), $"{rank.Id} {cost.ItemId}");
+                        Assert.That(cost.Count, cost.ItemId == "comet_koi" ? Is.EqualTo(5) : cost.ItemId == "hobgoblin_sigil" ? Is.EqualTo(1) : Is.InRange(10, 60), $"{rank.Id} {cost.ItemId}");
                     }
                 }
             }

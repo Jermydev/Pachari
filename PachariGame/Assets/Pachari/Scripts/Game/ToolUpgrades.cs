@@ -80,7 +80,7 @@ namespace Pachari.Game
             Math.Min(Gold[rank], SkillUpgradeCatalog.Round(MostHours[rank] * SkillUpgradeCatalog.EarningsPerHour(skillId, Levels[rank])));
 
         // What each rank takes besides gold and a crafted good (see Crafted): one or two kinds of loot, spread over the monster and gem
-        // loot that has no other use. Early ranks use early monsters, later ranks the late ones.
+        // loot that has no other use (the last rank of fishing takes the rare koi). Early ranks use early monsters, later ranks the late ones.
         // Item ids; counts follow in pairs. Dungeon chest items (sigil, coins) stay small: a sigil is about ten chests.
         private static readonly Dictionary<string, (string, int)[][]> Costs = new()
         {
@@ -89,7 +89,7 @@ namespace Pachari.Game
             ["woodcutting"] = Rows(("goblin_token", 25, "marsh_wolf_pelt", 10), ("hobgoblin_crest", 20, "dungeon_coins", 20),
                               ("stormglass_shard", 25, "hobgoblin_sigil", 1), ("void_essence", 30, "stormglass_shard", 30)),
             ["fishing"] = Rows(("uncut_jade", 25, "slime_core", 15), ("uncut_amethyst", 15, "stormglass_shard", 12),
-                              ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "uncut_topaz", 30)),
+                              ("uncut_amethyst", 30, "stormglass_shard", 30), ("void_essence", 35, "comet_koi", 5)),
             ["herbalism"] = Rows(("slime_core", 30, "goblin_token", 15), ("marsh_wolf_pelt", 30, "uncut_amethyst", 12),
                               ("stormglass_shard", 30, "void_essence", 10), ("void_essence", 45, "uncut_amethyst", 40)),
             ["hunting"] = Rows(("bandit_token", 25, "marsh_wolf_pelt", 15), ("cave_troll_hide", 25, "hobgoblin_crest", 15),
@@ -115,7 +115,7 @@ namespace Pachari.Game
         private static readonly Dictionary<string, (string, int)[]> Crafted = new()
         {
             ["mining"] = Late("wayfarers_stew", 30, "starmetal_bar", 150),
-            ["woodcutting"] = Late("moose_leather_boots", 40, "ironwood_staff", 50),
+            ["woodcutting"] = Late("moose_leather_boots", 60, "ironwood_staff", 50),
             ["fishing"] = Late("spidersilk_string", 100, "starsilk_string", 120),
             ["herbalism"] = Late("spidersilk_cloth_shoes", 40, "voidweave_cloth", 150),
             ["hunting"] = Late("cedar_bow", 30, "elderwood_arrows", 1200),
@@ -123,7 +123,7 @@ namespace Pachari.Game
             ["smithing"] = Late("emerald_necklace", 40, "aetherite_bar", 200),
             ["woodworking"] = Late("cedar_spear", 50, "elderwood_staff", 60),
             ["alchemy"] = Late("grand_health_potion", 300, "divine_health_potion", 250),
-            ["leatherworking"] = Late("moose_leather_boots", 60, "phoenix_leather_boots", 60),
+            ["leatherworking"] = Late("moose_leather_boots", 60, "phoenix_leather_boots", 100),
             ["weaving"] = Late("stormcaller_codex", 40, "starsilk_cloth_shoes", 60),
             ["cooking"] = Late("wayfarers_stew", 60, "phoenix_supper", 80),
         };

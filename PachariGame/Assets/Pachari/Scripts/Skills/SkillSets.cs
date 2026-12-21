@@ -72,9 +72,9 @@ namespace Pachari.Skills
             Crafted("smithing", "Anvil Guild", Three((GearPerk.Speed, 2), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
             Crafted("woodworking", "Master Joiner", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
             Crafted("cooking", "Kitchen Brigade", Three((GearPerk.Xp, 4), (GearPerk.Meals, 10)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
-            Crafted("alchemy", "Bubbling Flask", Three((GearPerk.Xp, 3), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 4)),
+            Crafted("alchemy", "Bubbling Flask", Three((GearPerk.Xp, 3), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
             Crafted("leatherworking", "Tannery Guild", Three((GearPerk.Xp, 3), (GearPerk.Save, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
-            Crafted("weaving", "Silver Thread", Three((GearPerk.Xp, 4), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Double, 4)),
+            Crafted("weaving", "Silver Thread", Three((GearPerk.Xp, 4), (GearPerk.Double, 2)), (GearPerk.Xp, 6), (GearPerk.Speed, 3), (GearPerk.Save, 3)),
 
             Legendary("woodcutting", "Heart of the Forest", Three((GearPerk.Better, 5)), (GearPerk.Again, 2), (GearPerk.Double, 12)),
             Legendary("mining", "Heart of the Mountain", Three((GearPerk.Gems, 10)), (GearPerk.Again, 4), (GearPerk.Double, 10)),
