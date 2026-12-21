@@ -202,6 +202,22 @@ namespace Pachari.Tests
             Assert.AreEqual("iron_sword", session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
         }
 
+        [Test]
+        public void EveryPieceIsOnceInTheListForAllSkills()
+        {
+            foreach (string style in RaidFighter.Styles) Level(style, 60);
+            Level("defence", 60);
+            foreach (var item in database.AllItems.Where(i => i.IsEquipment && i.RequiredSkillLevel <= 60)) session.Inventory.Set(item.Id, 1);
+            var swaps = BetterGear.ForAll(session, database);
+            CollectionAssert.AllItemsAreUnique(swaps.Select(s => s.New.Id));
+            Assert.IsTrue(swaps.Any(s => s.Skill.Id == "defence"), "the shield");
+            // One row is unticked: that piece stays in the bank.
+            var kept = swaps.First(s => s.Skill.Id == "melee" && s.Slot == EquipmentSlot.Helmet);
+            Assert.AreEqual(swaps.Count - 1, BetterGear.Wear(session, swaps.Where(s => s != kept)));
+            Assert.AreEqual(1, session.Inventory.Count(kept.New.Id));
+            Assert.AreNotEqual(kept.New.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Helmet));
+        }
+
         // ---- The town ----
 
         [Test]

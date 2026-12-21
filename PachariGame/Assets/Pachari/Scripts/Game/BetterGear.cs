@@ -24,8 +24,10 @@ namespace Pachari.Game
     /// </summary>
     public static class BetterGear
     {
+        // Knight armour fits Defence as well: it is one outfit, so it is named under Melee only.
         public static List<GearSwap> ForAll(GameSession session, SkillDatabase database) =>
-            database.Skills.Where(s => s != null && (s.Group != SkillGroup.Combat || session.Skills.GetLevel(s.Id) > 1)).SelectMany(s => For(session, database, s)).ToList();
+            database.Skills.Where(s => s != null && (s.Group != SkillGroup.Combat || session.Skills.GetLevel(s.Id) > 1))
+                .SelectMany(s => For(session, database, s)).Where(s => s.Skill.Id != "defence" || !ItemDefinition.IsBodyArmour(s.Slot)).ToList();
 
         public static List<GearSwap> For(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
