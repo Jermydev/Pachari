@@ -80,7 +80,8 @@ namespace Pachari.UI
 
         private void NoteMoment(RareMoment moment)
         {
-            if (moment.Open != null) ShowGoldNote(moment.Picture, moment.Title, moment.Text, moment.Open);
+            // Found twice in a row: the note comes after the last time.
+            if (moment.Open != null && momentsWaiting.All(m => m == moment || m.Title != moment.Title || m.Text != moment.Text)) ShowGoldNote(moment.Picture, moment.Title, moment.Text, moment.Open);
         }
 
         private void ShowGoldNote(Texture2D picture, string title, string text, Action open)
@@ -112,6 +113,7 @@ namespace Pachari.UI
         private void DrawMoment(RareMoment moment)
         {
             momentLayer.Clear();
+            DropNotesOf(moment.Title, moment.Text); // it is told large now, and its note comes back afterwards
             momentCard = Div("rare-moment");
             if (moment.Look != null) momentCard.AddToClassList(moment.Look);
             momentCard.EnableInClassList("rare-moment--won", moment.Gift != null);

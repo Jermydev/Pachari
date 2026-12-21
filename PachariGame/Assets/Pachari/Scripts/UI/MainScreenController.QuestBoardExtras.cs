@@ -186,7 +186,9 @@ namespace Pachari.UI
                 contentToastStack.pickingMode = PickingMode.Ignore;
             }
             PlaceContentToasts();
+            DropNotesOf(title, text); // never the same thing twice at once: the newer one stays
             var toast = Div("content-toast");
+            toast.userData = (title, text);
             if (picture != null)
             {
                 var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
@@ -203,6 +205,13 @@ namespace Pachari.UI
             toast.schedule.Execute(() => toast.AddToClassList("content-toast--shown")).StartingIn(30);
             toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(9000);
             return toast;
+        }
+
+        private void DropNotesOf(string title, string text)
+        {
+            for (int i = (contentToastStack?.childCount ?? 0) - 1; i >= 0; i--)
+                if ((title, text).Equals(contentToastStack[i].userData)) contentToastStack.RemoveAt(i);
+            heldNews.RemoveAll(card => (title, text).Equals(card.userData));
         }
 
         private void OpenBoardTab(BoardTab tab)
