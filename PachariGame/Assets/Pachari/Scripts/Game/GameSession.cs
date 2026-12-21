@@ -432,7 +432,7 @@ namespace Pachari.Game
             return false;
         }
 
-        private bool IsQuestTarget(string itemId)
+        internal bool IsQuestTarget(string itemId)
         {
             foreach (var quest in Quests.Definitions)
             {
