@@ -15,7 +15,9 @@
 }
 .event-card--wide { width: 430px; }
 .event-card--top { left: 890px; top: 82px; bottom: auto; }
-.event-card--fight { left: 590px; top: 252px; bottom: auto; }
+/* On a fighting page the gear is in that corner, so it lies to the right of the defence line, clear of every button. */
+.event-card--fight { left: 536px; bottom: 90px; width: 318px; }
+.event-card--fight.event-card--wide { left: 604px; bottom: 146px; width: 430px; }
 /* Opened there it comes down to the middle of the page, clear of the bank's tabs and the town's text. */
 .event-card--top.event-card--wide { left: 872px; top: 330px; }
 .event-card__head { flex-direction: row; align-items: center; padding: 5px 34px 5px 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
