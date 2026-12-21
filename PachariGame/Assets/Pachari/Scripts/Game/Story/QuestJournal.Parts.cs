@@ -53,10 +53,10 @@ namespace Pachari.Game
             select (quest, part.Count);
 
         /// <summary>
-        /// The plan of the story in this version of the game: 3, twelve acts with other goods than in 2. 1 was four acts with goods to hand over,
+        /// The plan of the story in this version of the game: 4, twelve acts with other goods than in 2 and 3. 1 was four acts with goods to hand over,
         /// 0 before that.
         /// </summary>
-        public const int StoryPlan = 3, TwelveActs = 2;
+        public const int StoryPlan = 4, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -211,11 +211,13 @@ namespace Pachari.Game
             int Given(string key) => saved.parts.FirstOrDefault(p => p?.key == key)?.count ?? 0;
             double Share(string key, int count) => Math.Min(1, Given(key) / (double)count);
             double whole = before.Average(b => Share(b.key, b.count));
+            // Goods it wants no longer were given in full: a level that is asked for in their place counts as reached.
+            bool isReplaced = before.Any(b => Given(b.key) >= b.count && quest.Parts.All(p => p.Key != b.key));
             foreach (var part in quest.Parts)
             {
                 var old = before.FirstOrDefault(b => b.key == part.Key);
                 bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor;
-                int count = old.key == null ? (int)(part.Count * whole) : stands && Given(old.key) < old.count ? Math.Min(part.Count, Given(old.key))
+                int count = old.key == null ? !stands ? (int)(part.Count * whole) : whole >= 1 || isReplaced ? part.Count : 0 : stands && Given(old.key) < old.count ? Math.Min(part.Count, Given(old.key))
                     : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
                 if (count > 0) entry.parts.Add(new QuestPartEntry { key = part.Key, count = count });
             }
@@ -233,7 +235,7 @@ namespace Pachari.Game
                 foreach (var part in quest.Parts)
                     entry.parts.Add(new QuestPartEntry { key = part.Key, count = done ? part.Count : (int)((long)part.Count * saved.progress / goal) });
             }
-            else if (plan < StoryPlan && (plan < TwelveActs ? StoryBefore.Parts : StoryBefore.TwelveActs).TryGetValue(quest.Id, out var before)) CarryOver(quest, saved, entry, before);
+            else if (StoryBefore.Of(quest.Id, plan) is { } before) CarryOver(quest, saved, entry, before);
             else entry.parts.AddRange(saved.parts.Where(p => p != null && p.count > 0 && quest.Parts.Any(q => q.Key == p.key)).Select(p => p.Copy()));
             int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
             entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);

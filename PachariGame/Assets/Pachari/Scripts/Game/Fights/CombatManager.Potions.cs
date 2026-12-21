@@ -93,7 +93,7 @@ namespace Pachari.Game
         // In a dungeon runs start by themselves only when the worst luck can not end them, so the strict rule counts there.
         // Against crushing blows no kind helps: they must not make the player drink the dearest one first.
         private bool SuitsTheFight(ItemDefinition potion) =>
-            activeDungeon != null ? HoldsOut(potion, CurrentEnemy, ActiveSkillId) : MakesUpForBlows(potion, CurrentEnemy, ActiveSkillId);
+            HoldsOut(potion, CurrentEnemy, ActiveSkillId) || activeDungeon == null && MakesUpForBlows(potion, CurrentEnemy, ActiveSkillId);
 
         /// <summary>One of these makes up for every blow until the next one can be drunk, even when none is blocked or dodged.</summary>
         private bool HoldsOut(ItemDefinition potion, CombatEnemyDefinition enemy, string style)

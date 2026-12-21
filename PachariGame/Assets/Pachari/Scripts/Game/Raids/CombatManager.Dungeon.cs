@@ -21,7 +21,7 @@ namespace Pachari.Game
             if (!CanEnter(dungeon.RecommendedLevel, style)) return $"This dungeon needs {StyleName(style)} level {dungeon.RecommendedLevel}.";
             if (Gate(dungeon.Id) is { Length: > 0 } gate) return gate;
             if (!PendingLootFits()) return "Free a bank slot to collect your pending combat loot first.";
-            return HasRequiredWeapon(style) ? "" : $"Equip a {style} weapon in its tool slot before entering this way.";
+            return HasRequiredWeapon(style) ? "" : WeaponPlaces.Needed(database, style);
         }
 
         // Only looks: asking why not must not move anything.

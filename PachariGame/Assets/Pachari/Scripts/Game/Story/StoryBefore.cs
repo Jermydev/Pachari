@@ -5,6 +5,43 @@ namespace Pachari.Game
     /// <summary>What quests asked for in older plans. Only for saves from then: what was given counts as the same share of what a quest wants today.</summary>
     internal static class StoryBefore
     {
+        /// <summary>What a quest asked for in the plan a save was written with; null when that was the same as now.</summary>
+        public static (string key, int count)[] Of(string questId, int plan)
+        {
+            if (plan < QuestJournal.TwelveActs) return Parts.GetValueOrDefault(questId);
+            if (plan == QuestJournal.TwelveActs && TwelveActs.TryGetValue(questId, out var before)) return before;
+            return plan < QuestJournal.StoryPlan ? OneStyle.GetValueOrDefault(questId) : null;
+        }
+
+        /// <summary>
+        /// Plan 3: what the quests asked for before the story prepared archers and mages for its bosses as well as knights, and before no skill
+        /// had to climb ten levels at one stop. Only the quests that ask for other goods now.
+        /// </summary>
+        public static readonly Dictionary<string, (string key, int count)[]> OneStyle = new()
+        {
+            ["quest.act2.before-the-mine"] = new[] { ("bring:miners_handpie", 12), ("bring:cabbage", 10), ("bring:hemp", 200) },
+            ["quest.act3.ash-cloaks"] = new[] { ("bring:cow_leather_hood", 10), ("bring:hemp_cloth_hood", 10), ("bring:oak_staff", 20), ("bring:cow_leather", 250) },
+            ["quest.act3.crater-camp"] = new[] { ("bring:medium_health_potion", 60), ("bring:thyme", 200), ("bring:goat_supper", 20) },
+            ["quest.act3.deep-provisions"] = new[] { ("bring:forgefire_pie", 25), ("bring:raw_eel", 60), ("bring:deer_leather", 400) },
+            ["quest.act5.long-weave"] = new[] { ("bring:silk_cloth_leggings", 25), ("bring:deer_leather_chaps", 20), ("bring:boar_leather", 1000) },
+            ["quest.act3.hollow-lanterns"] = new[] { ("bring:frostlace_cloth", 60), ("bring:silver_chestplate", 6), ("bring:fox_supper", 20) },
+            ["quest.act6.light-in-jars"] = new[] { ("bring:lavender", 1000), ("bring:frostlace_cloth_hood", 15), ("bring:frostlace", 100) },
+            ["quest.act3.lowland-winter"] = new[] { ("bring:fox_leather_chaps", 20), ("bring:frostlace_cloth_leggings", 15), ("bring:hawk_supper", 25), ("bring:hawk_leather", 150) },
+            ["quest.act7.fever"] = new[] { ("bring:greater_health_potion", 100), ("bring:moonweave_cloth", 60), ("bring:smoked_fillet_platter", 25), ("bring:raw_taimen", 80) },
+            ["quest.act3.eclipse-glass"] = new[] { ("bring:obsidian", 1500), ("bring:stormweave_cloth", 60), ("bring:bear_leather_boots", 25), ("bring:ash_bow", 20) },
+            ["quest.act8.light-for-the-lost"] = new[] { ("bring:moonpetal", 2000), ("bring:moonweave_cloth_leggings", 12), ("bring:sapphire_ring", 12), ("bring:uncut_sapphire", 30) },
+            ["quest.act9.cold-stove"] = new[] { ("bring:moonpetal_roast", 25), ("bring:bear_leather_chaps", 12), ("bring:sapphire_necklace", 8), ("bring:raw_snapper", 80) },
+            ["quest.act9.pell"] = new[] { ("bring:moonweave_cloth_robe", 12), ("bring:bear_leather_body", 12), ("bring:eagle_supper", 25), ("bring:bloodstone_helmet", 8) },
+            ["quest.act10.sand-boots"] = new[] { ("bring:stormweave_cloth_shoes", 15), ("bring:redwood_rod", 6), ("bring:lynx_leather", 1000) },
+            ["quest.act10.wells"] = new[] { ("bring:lynx_supper", 30), ("bring:stormweave_cloth_hood", 15), ("bring:eagle_leather_chaps", 15), ("bring:raw_tuna", 60) },
+            ["quest.act4.deep-ore"] = new[] { ("bring:cobalt_ore", 2000), ("bring:cobalt_helmet", 10) },
+            ["quest.act10.map"] = new[] { ("bring:stormweave_cloth_leggings", 15), ("bring:direwolf_supper", 25), ("bring:direwolf_leather", 150), ("bring:foxglove", 100) },
+            ["quest.act4.ridge-fires"] = new[] { ("bring:wayfarers_stew", 25), ("bring:grand_health_potion", 100), ("bring:eagle_leather_body", 12), ("bring:cobalt_sword", 8) },
+            ["quest.act4.ward-cloth"] = new[] { ("bring:stormweave_cloth_robe", 15), ("bring:cedar_rod", 6), ("bring:griffin_feather", 200), ("bring:spidervine", 1000) },
+            ["quest.act11.many-heads"] = new[] { ("bring:basilisk_supper", 30), ("bring:emberroot", 30), ("bring:griffin_leather", 1000) },
+            ["quest.act4.long-dark"] = new[] { ("bring:grand_health_potion", 150), ("bring:voidlotus", 1000), ("bring:moose_leather_boots", 20), ("bring:spidersilk_cloth_hood", 15) },
+        };
+
         /// <summary>The twelve acts at first (plan 2): only the quests that ask for other goods now.</summary>
         public static readonly Dictionary<string, (string key, int count)[]> TwelveActs = new()
         {

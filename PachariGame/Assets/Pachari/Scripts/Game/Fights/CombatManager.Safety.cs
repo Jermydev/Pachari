@@ -15,7 +15,8 @@ namespace Pachari.Game
     {
         /// <summary>More falls than this in an hour are too many: about one night of ten hours in a hundred.</summary>
         public const double RiskAnHour = .001;
-        /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.</summary>
+        /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
+        /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
         private const int TriedRuns = 300;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         private const double PatienceMilliseconds = 8;
@@ -53,7 +54,7 @@ namespace Pachari.Game
                 blow += blow / 30; // a little to spare: where a blow and a potion are worth the same, the smallest bad luck decides
                 var kit = new FallRisk
                 {
-                    Health = PlayerMaximumHealth, DrinkAt = AutoPotionHealth, Heal = potion != null ? PotionHealing(potion) : 0,
+                    Health = PlayerMaximumHealth, DrinkAt = Math.Max(AutoPotionHealth, SafeFromOneBlow), Heal = potion != null ? PotionHealing(potion) : 0,
                     Recovery = (int)EstimatedRecoveryPerFight, Blow = blow, BlowWhenLow = AtLowHealth(blow, style, 1), Barrier = MaximumBarrier,
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
                     Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
@@ -78,7 +79,7 @@ namespace Pachari.Game
         private bool MakesUpForBlows(ItemDefinition potion, CombatEnemyDefinition enemy, string style) =>
             HoldsOut(potion, enemy, style) || !enemy.IsBoss && FallsByBlows(potion, enemy, style) <= RiskAnHour;
 
-        /// <summary>The same for a whole dungeon with its boss: safe with the worst luck there is, or no fall in many tried runs.</summary>
+        /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
             potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), double.PositiveInfinity).holds;
 
@@ -97,13 +98,15 @@ namespace Pachari.Game
                 trials[(dungeon, style, potion.Id)] = trial = new Trial
                     { gear = gear, styleLevel = level, defenceLevel = defence, before = trial is { isOver: true } ? trial.holds : trial?.before };
             if (trial.isOver) return trial;
+            // With a potion that makes up for the hardest blows there no luck can be bad enough.
+            if (trial.runs == 0 && dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
                 // First the worst luck there is. Then every run has a luck of its own, and the same question gets the same answer.
-                bool falls = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _).CanFall;
-                trial.isOver = trial.runs == 0 ? !falls : falls || trial.runs == TriedRuns;
-                trial.holds = trial.isOver && !falls;
+                var run = PlayOut(dungeon, style, potion, trial.runs == 0 ? null : trial.runs, out _);
+                trial.isOver = trial.runs == 0 ? run.IsHarmless : run.CanFall || trial.runs == TriedRuns;
+                trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
@@ -206,9 +209,9 @@ namespace Pachari.Game
             var need = NeedOf(dungeon, style);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (CanBeCrushed(dungeon, style)) return (CrushingTextFor(style), false);
-            if (!need.CanFall && need.Potions == 0) return ("Safe: you need no potions here.", true);
+            if (need.IsHarmless) return ("Safe: you need no potions here.", true);
             if (RunPotion is not { } potion) return ("Your potion slot is empty, and without potions you can fall here.", false);
-            if (need.CanFall && !isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
+            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
             bool enough = PotionsFor(dungeon) >= need.Potions;
             string bring = $"Bring {need.Potions:N0} × {potion.DisplayName}. You have {PotionsHeld:N0}";
             return (need.CanFall ? $"{bring}. With very bad luck you can still fall." : enough ? $"{bring}: you are safe." : $"{bring}: with too few you can fall.{MoreOf(potion)}", enough);
@@ -218,7 +221,7 @@ namespace Pachari.Game
 
         /// <summary>The kind in the slot is too weak for this dungeon: no other run starts by itself then.</summary>
         private bool IsTooWeakFor(DungeonDefinition dungeon, RunNeed need) =>
-            need.CanFinish && need.CanFall && RunPotion is { } potion && !IsStrongEnough(potion, dungeon, ActiveSkillId);
+            need.CanFinish && !need.IsHarmless && RunPotion is { } potion && !IsStrongEnough(potion, dungeon, ActiveSkillId);
 
         /// <summary>How long a raid takes, and the chance to fall in it at which a potion is called too weak for its boss.</summary>
         private const double RaidSeconds = 600, RaidRisk = .25;
