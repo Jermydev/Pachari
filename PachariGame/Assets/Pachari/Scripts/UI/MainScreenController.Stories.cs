@@ -98,7 +98,7 @@ namespace Pachari.UI
                 foreach (var quest in act.Where(q => quests.GetProgress(q.Id)?.claimed == true))
                 {
                     sheet.Add(Words(quest.Title, "stories__number"));
-                    sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text"));
+                    sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text", StoryFaces.WearsHelmet(quest)));
                 }
                 if (quests.IsActFinished(act.Key)) sheet.Add(StoryWords(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), StoryFaces.OfEnding(act.Key), "stories__text"));
                 scroll.Add(sheet);

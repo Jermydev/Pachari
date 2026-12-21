@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Pachari.Game
 {
@@ -8,7 +9,8 @@ namespace Pachari.Game
     /// <summary>
     /// Whose face stands beside a text of StoryTexts: the one of the four who speaks or asks in it. Whoever is only spoken of has no face
     /// there, and most texts have none. Nobody may be seen where the story has them gone: Wren from the end of act 4 until she comes back
-    /// at the end of act 8, and Ansel after it, but for the few places where he speaks himself.
+    /// at the end of act 8, and Ansel after it, but for the few places where he speaks himself. Ashe has a second picture,
+    /// with her helmet on, for the quests that are a fight.
     /// </summary>
     internal static class StoryFaces
     {
@@ -72,6 +74,10 @@ namespace Pachari.Game
         public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
 
         public static StoryPerson? Of(string questId) => Find(Quests, questId);
+        /// <summary>Ashe wears her helmet only to fight: the quest asks for wins, by its enemy or in one of its parts.</summary>
+        public static bool WearsHelmet(QuestDefinition quest) => Of(quest.Id) == Ashe
+            && (!string.IsNullOrEmpty(quest.TargetEnemyId) || quest.Parts.Any(p => p.Kind == QuestPartKind.Defeat));
+
         public static StoryPerson? OfOpening(int act) => Find(Openings, act);
         public static StoryPerson? OfEnding(int act) => Find(Endings, act);
 

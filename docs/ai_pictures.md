@@ -224,6 +224,7 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 
 - item_sealkeepers_lantern, item_apprentice_spell_book, item_cloak_of_the_night_king, item_voidbound_grimoire, item_fishermans_chowder, item_silver_locket, item_old_coin, item_book_of_thorns, item_soldier_tag_necklace, item_traveler_wool_cloak, item_starfall_banquet, item_royal_fillet_banquet, item_eclipse_fang. Five of them (the chowder, the locket, the coin, the Starfall Banquet and the Eclipse Fang) replaced hand made icons, by the owner's wish.
 
-## The faces of the story (4, 512 px), Assets/Pachari/Resources/Pachari/Faces, 21 December 2026
+## The faces of the story (5, 512 px), Assets/Pachari/Resources/Pachari/Faces, 21 December 2026
 
-- portrait_wren, portrait_bramble, portrait_ashe, portrait_ansel: the three first campmates and the old lamplighter, beside the texts in which they speak (who and where: Scripts/Game/Story/StoryFaces.cs). Made from text descriptions; Wren was the example for the other three.
+- portrait_wren, portrait_bramble, portrait_ashe, portrait_ansel: the three first campmates and the old lamplighter, beside the texts in which they speak (who and where: Scripts/Game/Story/StoryFaces.cs). Made from text descriptions; Wren was the example for the other three. portrait_ashe was painted again when Ashe became an exiled knight commander.
+- portrait_ashe_helmet: Ashe with her helmet on, only on quests that are a fight. Made from portrait_ashe.

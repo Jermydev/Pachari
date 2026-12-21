@@ -60,10 +60,23 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AsheWearsHerHelmetOnlyInFights()
+        {
+            var ashe = StoryQuests.Build().Where(q => StoryFaces.Of(q.Id) == StoryPerson.Ashe).ToList();
+            var fights = new[] { "quest.act3.harpy-cliff", "quest.act5.black-riders", "quest.act6.black-line", "quest.act7.black-glass", "quest.act8.blackguards", "quest.act10.magus", "quest.act4.every-weapon" };
+            CollectionAssert.AreEquivalent(fights, ashe.Where(StoryFaces.WearsHelmet).Select(q => q.Id));
+            foreach (var quest in ashe.Where(q => !StoryFaces.WearsHelmet(q))) StringAssert.DoesNotContain("helmet", quest.Description, quest.Id);
+            foreach (var quest in StoryQuests.Build().Where(q => StoryFaces.Of(q.Id) != StoryPerson.Ashe)) Assert.IsFalse(StoryFaces.WearsHelmet(quest), quest.Id);
+        }
+
+        [Test]
         public void EveryPersonHasAPortrait()
         {
             foreach (StoryPerson person in Enum.GetValues(typeof(StoryPerson)))
                 Assert.IsNotNull(MainScreenController.StoryPortrait(person), person.ToString());
+            var helmet = MainScreenController.StoryPortrait(StoryPerson.Ashe, helmet: true);
+            Assert.IsNotNull(helmet, "Ashe in her helmet");
+            Assert.AreNotSame(MainScreenController.StoryPortrait(StoryPerson.Ashe), helmet);
         }
     }
 }
