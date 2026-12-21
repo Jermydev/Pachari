@@ -15,7 +15,6 @@ namespace Pachari.UI
 
         private JournalTab journalTab = JournalTab.Map;
         private VisualElement journalBody;
-        private Button journalButton;
         private GameSession journalSession;
         private string journalNote = "";
         private Treasure journalFind;
@@ -24,12 +23,6 @@ namespace Pachari.UI
         private bool IsJournalOpen => IsFightWindowOpen && journalBody?.panel != null;
 
         internal static Texture2D JournalPicture(string name) => Resources.Load<Texture2D>("Pachari/Journal/" + name);
-
-        private void SetupJournal(VisualElement root)
-        {
-            journalButton = root.Q<Button>("quest-tab-journal");
-            if (journalButton != null) journalButton.clicked += () => ShowJournal();
-        }
 
         private void BindJournal(GameSession session)
         {
@@ -59,14 +52,6 @@ namespace Pachari.UI
         {
             RefreshJournalButton();
             if (IsJournalOpen) DrawJournal();
-        }
-
-        private void RefreshJournalButton()
-        {
-            if (journalButton == null || currentSession == null) return;
-            bool waiting = currentSession.Maps.HasMap;
-            journalButton.EnableInClassList("quest-tab--waiting", waiting);
-            journalButton.tooltip = waiting ? "A treasure map is whole. Find out where to dig!" : "Treasure maps, stories and secret recipes";
         }
 
         private void OnMapPiece()

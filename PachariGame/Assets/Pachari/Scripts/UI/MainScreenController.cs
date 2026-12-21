@@ -872,7 +872,7 @@ namespace Pachari.UI
                 return;
             }
 
-            // Camp, Town, Bank, Quests, Shop and Party sit in the header beside the title, leaving the left
+            // Camp, Town, Bank, Quests, Journal, Shop and Party sit in the header beside the title, leaving the left
             // bar to the skills. (Without the header slot they go back to the top of the list.)
             if (headerNav != null)
             {
@@ -881,6 +881,7 @@ namespace Pachari.UI
                 headerNav.Add(CreateTownRow());
                 headerNav.Add(CreateBankRow());
                 headerNav.Add(CreateQuestRow());
+                headerNav.Add(CreateJournalRow());
                 headerNav.Add(CreateShopRow());
                 headerNav.Add(CreatePartyRow());
             }
@@ -895,6 +896,7 @@ namespace Pachari.UI
                 services.AddToClassList("nav-pair");
                 services.Add(CreateBankRow());
                 services.Add(CreateQuestRow());
+                services.Add(CreateJournalRow());
                 services.Add(CreateShopRow());
                 services.Add(CreatePartyRow());
                 skillList.Add(services);

@@ -262,6 +262,9 @@
 .header--compact .header__clock .header__profile { display: flex; }
 .header--compact .header__brand { width: 92px; margin-right: 6px; }
 .header--compact .header-nav .nav-half { width: 76px; margin: 0; }
+.header.header--stack { height: 152px; }
+.header.header--stack .header__left { height: 84px; }
+.header--stack .header__clock-date { display: none; }
 .header--compact .header__right .header-new-button, .header--compact .total-badge, .header--compact .gold-wallet { margin-left: 5px; font-size: 17px; }
 
 .header-more-menu { width: 210px; }

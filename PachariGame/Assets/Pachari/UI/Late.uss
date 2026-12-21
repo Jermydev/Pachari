@@ -1,7 +1,6 @@
 /* Late.uss: the journal (treasure maps, stories, secret recipes), growing companions, level goals and mastery choices. */
 
 /* ===== The journal window ===== */
-.quest-tab--waiting { color: rgb(255, 214, 92); border-color: rgb(255, 208, 96); }
 /* One height for all three tabs, so the tabs stay under the mouse. */
 .journal { height: 540px; flex-shrink: 1; }
 .journal__title { margin: 0 0 8px 0; padding: 0; font-size: 24px; -unity-font-style: bold; white-space: normal; color: rgb(246, 226, 178); }

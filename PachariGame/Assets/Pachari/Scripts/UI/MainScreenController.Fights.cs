@@ -37,7 +37,6 @@ namespace Pachari.UI
         private void SetupFights(VisualElement root)
         {
             SetupContracts(root);
-            SetupJournal(root);
             if (raidView != null) raidView.SpecialsWanted += () => ShowSpecials(currentSession?.Raids.Style, true);
             if (towerView != null) towerView.SpecialsWanted += () => ShowSpecials(currentSession?.Tower.Style, true);
         }
