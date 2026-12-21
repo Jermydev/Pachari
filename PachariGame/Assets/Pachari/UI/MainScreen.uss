@@ -7651,9 +7651,9 @@
 .raid-card:hover { background-color: rgb(57, 35, 26); }
 .raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
 .raid-card--won { border-bottom-color: rgb(146, 208, 120); }
-.raid-card__picture { width: 70px; height: 84px; flex-shrink: 0; margin-right: 10px; }
+.raid-card__picture { width: 62px; height: 78px; flex-shrink: 0; margin-right: 8px; }
 .raid-card__body { flex-grow: 1; flex-shrink: 1; }
-.raid-card__name { margin: 0; padding: 0; font-size: 18px; white-space: normal; -unity-font-style: bold; color: rgb(239, 226, 194); }
+.raid-card__name { margin: 0; padding: 0; font-size: 16px; white-space: normal; -unity-font-style: bold; color: rgb(239, 226, 194); }
 .raid-card__level { margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(200, 187, 166); }
 .raid-card__mark { margin: 2px 0 0 0; padding: 0; font-size: 14px; -unity-font-style: bold; color: rgb(214, 186, 112); }
 

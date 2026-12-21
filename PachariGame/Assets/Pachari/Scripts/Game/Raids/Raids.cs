@@ -352,7 +352,10 @@ namespace Pachari.Game
             if (Fighter == null && line != null && !line.gone && fight.State == RaidState.Running && InCamp && asked.Contains(boss.Id)
                 && fight.id != settledFight && fight.id != leftFight)
             {
-                Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null);
+                Fighter = new RaidFighter(session, database, boss, fight.id, Style, random, boss.IsGiant && rest > 0 ? wounds : ((int, float)?)null)
+                {
+                    Group = GroupOf(fight)
+                };
                 restedWaves = 0;
                 if (boss.IsDungeon) IsReadyForDungeon = false;
                 else if (!boss.IsGiant) Joined?.Invoke(boss);
@@ -618,10 +621,12 @@ namespace Pachari.Game
             if (board.boss != Board.boss || !board.open) IsReady = false; // another boss: say it again if you still want to
             var dungeonBefore = Board.dungeon;
             if (board.dungeon?.ready == null || board.dungeon.cannot == null) board.dungeon = new RaidDungeonLine();
+            board.roles ??= new List<RaidRoleLine>();
             Board = board;
             sinceBoard = 0;
             SettleIfOver();
             HearDungeonLine(dungeonBefore);
+            if (RoleOf(LocalKey) != Role) TellRole(); // the host doesn't know, or not yet
             // The host doesn't know: tell it again.
             bool heard = !IsReady || board.ready.Contains(LocalKey);
             unheardReady = heard ? 0 : unheardReady + 1;
@@ -635,6 +640,7 @@ namespace Pachari.Game
         {
             data.raidTrophies.AddRange(trophies);
             data.raidNoticedWeekend = noticedWeekend;
+            data.raidRole = Role;
             data.raidFoughtGiants.AddRange(foughtGiants);
             data.raidHeldGifts.AddRange(heldGifts);
             SaveHost(data);
@@ -643,6 +649,7 @@ namespace Pachari.Game
         public void Restore(SaveData data)
         {
             foreach (string id in data.raidTrophies ?? new()) if (RaidCatalog.Find(id) != null) trophies.Add(id);
+            Role = GroupRoles.Known(data.raidRole);
             // A weekend saved far ahead came from a wrong clock: take it as corrected.
             int thisWeekend = RaidCalendar.WeekendOf(LocalNow);
             noticedWeekend = data.raidNoticedWeekend > thisWeekend + 7 ? thisWeekend : data.raidNoticedWeekend;

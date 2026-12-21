@@ -7,7 +7,7 @@ backdrops and the rest) is hand made or made with Blender and is not listed here
 
 The game files are shrunk from larger masters (icons 256 px, pets, trophies and outfits 512 px, monsters 1024 px).
 
-## Item icons (45), Assets/Pachari/Art/Icons/item_<id>.png
+## Item icons (55), Assets/Pachari/Art/Icons/item_<id>.png
 
 - item_birch_staff.png
 - item_cinderhorn_bow.png
@@ -21,11 +21,21 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 - item_dawnfruit_seed.png
 - item_duskberry.png
 - item_duskberry_seed.png
+- item_duskwyrm_bow.png
+- item_duskwyrm_greatsword.png
+- item_duskwyrm_shard.png
+- item_duskwyrm_shield.png
+- item_duskwyrm_staff.png
 - item_emberroot.png
 - item_emberroot_seed.png
 - item_fine_fillet.png
 - item_frostmelon.png
 - item_frostmelon_seed.png
+- item_galeshriek_bow.png
+- item_galeshriek_shard.png
+- item_galeshriek_shield.png
+- item_galeshriek_spear.png
+- item_galeshriek_staff.png
 - item_herbed_fillet_parcel.png
 - item_hunters_fillet_skewers.png
 - item_mirejaw_bow.png
@@ -73,18 +83,22 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 - woodcutting.png
 - woodworking.png
 
-## Raid bosses (5) and the final boss (1), Assets/Pachari/Resources/Pachari/Raids and Frontier
+## Raid bosses (7) and the final boss (1), Assets/Pachari/Resources/Pachari/Raids and Frontier
 
 - cinderhorn.png
+- duskwyrm.png
+- galeshriek.png
 - hollow_sovereign.png
 - mirejaw.png
 - nightmaw.png
 - tidemother.png
 - weekend_giant.png
 
-## Raid trophies (5), Assets/Pachari/Resources/Pachari/Raids/trophy_<boss>.png
+## Raid trophies (7), Assets/Pachari/Resources/Pachari/Raids/trophy_<boss>.png
 
 - trophy_cinderhorn.png
+- trophy_duskwyrm.png
+- trophy_galeshriek.png
 - trophy_mirejaw.png
 - trophy_nightmaw.png
 - trophy_tidemother.png

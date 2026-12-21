@@ -27,6 +27,8 @@ namespace Pachari.Game
         public string camp = "";
         /// <summary>Getting ready for a dungeon together (Raids.Dungeons.cs).</summary>
         public RaidDungeonLine dungeon = new();
+        /// <summary>The roles the players have picked for the next raid or dungeon. Who has none is not here.</summary>
+        public List<RaidRoleLine> roles = new();
 
         /// <summary>The board as one player gets it: only their own rewards are on it.</summary>
         public RaidBoard For(string player)
@@ -37,6 +39,7 @@ namespace Pachari.Game
         }
     }
 
+    [Serializable] public sealed class RaidRoleLine { public string player, role; }
     /// <summary>How much of one supply the camp has put aside for a boss.</summary>
     [Serializable] public sealed class RaidStockLine { public string boss, item; public int count; }
     [Serializable] public sealed class RaidGiftLine { public string boss, name, item; public int count; }
@@ -118,6 +121,8 @@ namespace Pachari.Game
     public sealed class RaidFighterLine
     {
         public string player, name, style;
+        /// <summary>The role they went in with; it stays the same to the end.</summary>
+        public string role = "";
         public int health, maximum;
         public double damage;
         public float pause;
@@ -128,5 +133,7 @@ namespace Pachari.Game
     [Serializable] public sealed class RaidReadyMessage { public string boss; public bool ready; public string style; public RaidKit kit; }
     /// <summary>A gift and its answer: its number, the host's and the giver's profile, and how many (in the answer: how many were taken).</summary>
     [Serializable] public sealed class RaidGiftMessage { public int gift; public string camp, giver, boss, item; public int count; }
+    /// <summary>A guest picked a role (empty: none).</summary>
+    [Serializable] public sealed class RaidRoleMessage { public string role; }
     [Serializable] public sealed class RaidPaidMessage { public int giant; }
 }

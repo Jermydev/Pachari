@@ -63,8 +63,8 @@ namespace Pachari.Tests
                     Assert.IsTrue(Enumerable.Range(0, boss.Phases).Any(p => RaidCatalog.StyleOf(boss.WeaknessIn(p)) == style), $"{boss.Name} is never weak to {style}");
                 for (int p = 1; p < boss.Phases; p++) Assert.AreNotEqual(boss.WeaknessIn(p - 1), boss.WeaknessIn(p), boss.Name);
             }
-            Assert.AreEqual(4, RaidCatalog.Bosses.Select(b => string.Join(" ", Enumerable.Range(0, 3).Select(p => b.WeaknessIn(p)))).Distinct().Count(), "each boss has its own order");
-            CollectionAssert.AreEqual(new[] { 30, 50, 70, 90 }, RaidCatalog.Bosses.Select(b => b.Level));
+            Assert.AreEqual(6, RaidCatalog.Bosses.Select(b => string.Join(" ", Enumerable.Range(0, 3).Select(p => b.WeaknessIn(p)))).Distinct().Count(), "each boss has its own order");
+            CollectionAssert.AreEqual(new[] { 30, 50, 60, 70, 90, 99 }, RaidCatalog.Bosses.Select(b => b.Level));
             Assert.AreEqual(6, RaidCatalog.Giant.Phases);
         }
 
@@ -235,7 +235,7 @@ namespace Pachari.Tests
             var session = RaidSimulation.Crafted(db, 20, 5);
             var xp = session.Skills.All.ToDictionary(p => p.Key, p => p.Value);
             var worn = session.Equipment.All.Select(e => e.itemId).OrderBy(i => i).ToList();
-            var boss = RaidCatalog.Bosses[3];
+            var boss = RaidCatalog.Find("nightmaw");
             var me = new RaidFighter(session, db, boss, 1, "melee", new Random(1));
             for (int i = 0; i < 400 && !me.IsDown; i++) me.Tick(1, new RaidMoment(boss.Foe(0, 20), 1, 1));
             Assert.IsTrue(me.IsDown);

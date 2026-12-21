@@ -15,7 +15,7 @@ namespace Pachari.UI
     /// </summary>
     public sealed partial class RaidView
     {
-        private sealed class Seat { public VisualElement Root; public Image Icon; public Label Name, Class, State; public Button Invite; public ulong Id; public bool Taken; }
+        private sealed class Seat { public VisualElement Root; public Image Icon; public Label Name, Class, Role, State; public Button Invite; public ulong Id; public bool Taken; }
 
         private readonly VisualElement tabs = Box("party-tabs"), partyBar = Box("party-bar"), trophyShelf = Box("party-trophies");
         private readonly Label trophyBonus = Text("party-trophies__bonus");
@@ -66,8 +66,8 @@ namespace Pachari.UI
         {
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
-                var seat = new Seat { Root = Box("party-seat"), Icon = Picture("party-seat__icon"), Name = Text("party-seat__name"), Class = Text("party-seat__class"), State = Text("party-seat__state") };
-                foreach (var part in new VisualElement[] { seat.Icon, seat.Name, seat.Class, seat.State }) seat.Root.Add(part);
+                var seat = new Seat { Root = Box("party-seat"), Icon = Picture("party-seat__icon"), Name = Text("party-seat__name"), Class = Text("party-seat__class"), Role = Text("party-seat__role"), State = Text("party-seat__state") };
+                foreach (var part in new VisualElement[] { seat.Icon, seat.Name, seat.Class, seat.Role, seat.State }) seat.Root.Add(part);
                 seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button"));
                 var mine = seat;
                 MainScreenController.MakeFriendLink(seat.Root, () => { if (mine.Taken) MemberClicked?.Invoke(mine.Id); });
@@ -81,6 +81,7 @@ namespace Pachari.UI
             Add(line, Text("party-own__hint")).text = "Green: best against this enemy";
             ownChoices.Add(lobbyStyles.Root);
             ownChoices.Add(potionNote);
+            BuildRoles(ownChoices);
             Add(own, Box("raid__space"));
             own.Add(why);
             var buttons = Add(own, Box("raid__buttons"));
@@ -146,7 +147,7 @@ namespace Pachari.UI
                 seat.Root.focusable = taken;
                 seat.Root.EnableInClassList("friend-link", taken);
                 seat.Root.tooltip = taken ? "Click to look at this player" : "";
-                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.State }) Show(part, taken);
+                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.Role, seat.State }) Show(part, taken);
                 Show(seat.Invite, !taken && !alone && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
                 if (!taken)
                 {
@@ -163,6 +164,9 @@ namespace Pachari.UI
                 seat.Icon.image = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(style, level)}") ?? database.Get(style)?.Icon;
                 seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
                 seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
+                string role = roleBox.style.display == DisplayStyle.None ? "" : RoleName(raids.PickedRole(id));
+                seat.Role.text = role;
+                Show(seat.Role, role.Length > 0 && !OnlyLooks);
                 var (text, good) = stateOf(id);
                 seat.State.text = text;
                 seat.State.EnableInClassList("party-seat__state--good", good);

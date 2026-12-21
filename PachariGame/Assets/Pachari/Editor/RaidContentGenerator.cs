@@ -21,7 +21,9 @@ namespace Pachari.Editor
         private static readonly (string id, string name, int value)[] Shards =
         {
             ("mirejaw_shard", "Mirejaw Shard", 20), ("tidemother_shard", "Tidemother Shard", 45),
+            ("galeshriek_shard", "Galeshriek Shard", 62),
             ("cinderhorn_shard", "Cinderhorn Shard", 80), ("nightmaw_shard", "Nightmaw Shard", 130),
+            ("duskwyrm_shard", "Duskwyrm Shard", 165),
         };
 
         // Id, name, skill it is worn for, level, power, guard, XP %, speed %, potion use %. XP and speed are those of
@@ -36,6 +38,10 @@ namespace Pachari.Editor
             ("tidemother_bow", "Tidemother Bow", "ranged", 50, 22, 0, 3, 2, 0),
             ("tidemother_staff", "Tidemother Staff", "magic", 50, 23, 0, 3, 3, 0),
             ("tidemother_charm", "Tidemother Charm", "combat", 50, 16, 17, 2, 0, 3),
+            ("galeshriek_spear", "Galeshriek Spear", "melee", 60, 29, 0, 3, 3, 0),
+            ("galeshriek_bow", "Galeshriek Bow", "ranged", 60, 25, 0, 3, 2, 0),
+            ("galeshriek_staff", "Galeshriek Staff", "magic", 60, 26, 0, 3, 2, 0),
+            ("galeshriek_shield", "Galeshriek Shield", "defence", 60, 0, 23, 4, 3, 0),
             ("cinderhorn_greatsword", "Cinderhorn Greatsword", "melee", 70, 34, 0, 4, 3, 0),
             ("cinderhorn_bow", "Cinderhorn Bow", "ranged", 70, 29, 0, 3, 2, 0),
             ("cinderhorn_staff", "Cinderhorn Staff", "magic", 70, 31, 0, 3, 2, 0),
@@ -44,6 +50,10 @@ namespace Pachari.Editor
             ("nightmaw_bow", "Nightmaw Bow", "ranged", 90, 34, 0, 4, 3, 0),
             ("nightmaw_staff", "Nightmaw Staff", "magic", 90, 36, 0, 4, 3, 0),
             ("nightmaw_charm", "Nightmaw Charm", "combat", 90, 38, 38, 4, 0, 6),
+            ("duskwyrm_greatsword", "Duskwyrm Greatsword", "melee", 99, 49, 0, 4, 3, 0),
+            ("duskwyrm_bow", "Duskwyrm Bow", "ranged", 99, 39, 0, 4, 3, 0),
+            ("duskwyrm_staff", "Duskwyrm Staff", "magic", 99, 41, 0, 4, 3, 0),
+            ("duskwyrm_shield", "Duskwyrm Shield", "defence", 99, 0, 46, 6, 3, 0),
         };
 
         [MenuItem("Pachari/Refresh Raid Gear and Pictures")]

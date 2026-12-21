@@ -122,7 +122,7 @@ namespace Pachari.Tests
             Pass(net, 1, host, guest);
             Assert.AreEqual("", host.Raids.WhyNotReady(RaidCatalog.Bosses[0]));
             // Too far below the last boss, and the host doesn't take the guest's word for it either.
-            host.Raids.Choose(RaidCatalog.Bosses[3].Id);
+            host.Raids.Choose("nightmaw");
             Pass(net, 2, host, guest);
             StringAssert.Contains("level 75", guest.Raids.WhyNotReady(guest.Raids.Chosen));
             host.Raids.HearReady(2, new RaidReadyMessage { boss = host.Raids.Chosen.Id, ready = true, kit = new RaidKit { melee = 30 } });

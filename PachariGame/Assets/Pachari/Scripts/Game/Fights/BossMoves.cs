@@ -91,8 +91,10 @@ namespace Pachari.Game
             // Raids
             ["mirejaw"] = new[] { Move("Mud Breath", MoveKind.Cloud, MoveLook.Poison), Move("Death Roll", MoveKind.Flurry, MoveLook.Water), Move("Tail Slam", MoveKind.Crush, MoveLook.Quake) },
             ["tidemother"] = new[] { Move("Flood Wave", MoveKind.Crush, MoveLook.Water), Move("Salt Mist", MoveKind.Cloud, MoveLook.Water), Move("Song of the Deep", MoveKind.Daze, MoveLook.Night) },
+            ["galeshriek"] = new[] { Move("Cliff Dive", MoveKind.Crush, MoveLook.Quake), Move("Thunder Cry", MoveKind.Daze, MoveLook.Light), Move("Storm of Feathers", MoveKind.Flurry, MoveLook.Sand) },
             ["cinderhorn"] = new[] { Move("Horn Charge", MoveKind.Crush, MoveLook.Quake), Move("Black Glass Skin", MoveKind.Harden, MoveLook.Stone), Move("Heart of the Furnace", MoveKind.Cloud, MoveLook.Fire) },
             ["nightmaw"] = new[] { Move("Bite of Night", MoveKind.Crush, MoveLook.Night), Move("Swallowed Light", MoveKind.Daze, MoveLook.Night), Move("Falling Stars", MoveKind.Flurry, MoveLook.Stars) },
+            ["duskwyrm"] = new[] { Move("Dusk Breath", MoveKind.Cloud, MoveLook.Night), Move("Midnight Claws", MoveKind.Flurry, MoveLook.Stars), Move("Scales of Night", MoveKind.Harden, MoveLook.Night) },
             ["weekend_giant"] = new[] { Move("Boulder Throw", MoveKind.Crush, MoveLook.Stone), Move("Stone Skin", MoveKind.Harden, MoveLook.Stone), Move("Ground Stomp", MoveKind.Daze, MoveLook.Quake) },
         };
 

@@ -81,6 +81,7 @@ namespace Pachari.UI
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
             Add(others, Text("raid__caption")).text = "YOUR PARTY";
+            others.Add(fightRoles);
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
                 var row = Add(others, MakePlayerRow(group));
@@ -135,6 +136,9 @@ namespace Pachari.UI
             RefreshOwn(boss, weak);
 
             var fighters = fight.fighters.Where(f => !boss.IsGiant || !f.gone).ToList();
+            var roles = Raids.GroupOf(fight);
+            Show(fightRoles, !roles.IsNone);
+            fightRoles.text = $"Everyone gets: {roles.Text}";
             for (int i = 0; i < group.Count; i++)
             {
                 ShowFigure(partyFigures[i], i < fighters.Count ? fighters[i] : null);
@@ -143,7 +147,8 @@ namespace Pachari.UI
                 var fighter = fighters[i];
                 bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
                 group[i].Name.text = Titled(fighter.name, fighter.player);
-                group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))} · {fighter.damage:N0} damage";
+                string role = RoleName(fighter.role);
+                group[i].State.text = $"{(down ? "Fallen" : StyleName(fighter.style))}{(role.Length > 0 ? " · " + role : "")} · {fighter.damage:N0} damage";
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);
             }
@@ -182,8 +187,9 @@ namespace Pachari.UI
                 return;
             }
             barrierBar ??= new BarrierBar(ownFill, "raid-bar__fill");
-            barrierBar.Set(me.Health, me.MaximumHealth, me.Barrier, me.MaximumBarrier);
-            ownBar.tooltip = BarrierBar.Text(me.Barrier, me.MaximumBarrier).Trim();
+            // The Warder's shield lies on top like a mage's barrier.
+            barrierBar.Set(me.Health, me.MaximumHealth, me.Barrier + me.Shield, me.MaximumBarrier + me.MaximumShield);
+            ownBar.tooltip = (BarrierBar.Text(me.Barrier, me.MaximumBarrier) + (me.MaximumShield > 0 ? $"The Warder's shield: {me.Shield:N0} of {me.MaximumShield:N0}." : "")).Trim();
             ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
             ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", Items.EquipmentSlot.Potion));

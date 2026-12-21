@@ -37,6 +37,8 @@ namespace Pachari.Game
             public ulong Id { get; internal set; }
             public string Name { get; internal set; }
             public string Style { get; internal set; } = "melee";
+            /// <summary>Their role in the group (GroupRoles), or empty.</summary>
+            public string Role { get; internal set; } = "";
             public int Level { get; internal set; }
             public int Health { get; internal set; } = 1;
             public int MaximumHealth { get; internal set; } = 1;
@@ -72,6 +74,17 @@ namespace Pachari.Game
         public bool IsRecovering { get; private set; }
 
         public IEnumerable<Fighter> Standing => fighters.Where(f => !f.IsOut);
+
+        /// <summary>What the roles of the group come to, from the start of the fight to its end.</summary>
+        public GroupBoost Group { get; private set; }
+
+        /// <summary>The roles count only when they are given before the first blow; the giant has none.</summary>
+        public void UseRoles(Func<ulong, string> roleOf)
+        {
+            if (Boss.IsGiant || Elapsed >= 0) return;
+            foreach (var fighter in fighters) fighter.Role = GroupRoles.Known(roleOf(fighter.Id));
+            Group = GroupRoles.Of(fighters.Select(f => f.Role));
+        }
 
         /// <summary>At the giant, hits only count while two or more fight. A player getting back on their feet still counts.</summary>
         public bool HitsCount => !Boss.IsGiant || Standing.Count() >= RaidCatalog.MinimumPlayers;
@@ -140,7 +153,7 @@ namespace Pachari.Game
                 fighter.StintStart = Math.Max(Math.Max(0, Elapsed), fighter.DownUntil);
             }
             fighter.LastHeardAt = Elapsed;
-            double allowed = fighter.MostPerSecond * (Math.Max(0, Elapsed) - fighter.StintStart + Slack);
+            double allowed = fighter.MostPerSecond * (1 + Group.WeakSpot) * (Math.Max(0, Elapsed) - fighter.StintStart + Slack);
             double total = Math.Min(report.damage, allowed);
             if (total > fighter.HeardTotal && Elapsed >= 0)
             {

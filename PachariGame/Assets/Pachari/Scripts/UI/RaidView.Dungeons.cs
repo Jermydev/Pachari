@@ -136,6 +136,7 @@ namespace Pachari.UI
         private void RefreshDungeonPlayers(RaidBoss dungeon, RaidBoss chosen)
         {
             var line = raids.Board.dungeon;
+            RefreshRoles(true);
             RefreshSeats(id =>
             {
                 if (line.ready.Contains(id)) return ("Ready", true);

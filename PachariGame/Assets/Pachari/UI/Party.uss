@@ -106,12 +106,16 @@
 .party-seat__name { max-width: 100%; margin: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(244, 230, 200); }
 .party-seat--free .party-seat__name { color: rgb(176, 158, 128); }
 .party-seat__class { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-text-align: middle-center; color: rgb(196, 182, 152); }
+.party-seat__role { margin: 2px 0 0 0; padding: 0; font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(240, 196, 110); }
 .party-seat__state { max-width: 100%; max-height: 62px; overflow: hidden; margin: 6px 0 0 0; padding: 0; font-size: 15px; white-space: normal; -unity-text-align: middle-center; color: rgb(226, 178, 120); }
 .party-seat__state--good { font-size: 17px; -unity-font-style: bold; color: rgb(150, 214, 124); }
 .party-seat .raid__small-button { margin-top: 10px; }
 .party-own > * { flex-shrink: 0; }
 .party-own { width: 460px; flex-shrink: 0; padding: 10px 16px; background-color: rgba(27, 19, 15, 0.95); border-width: 2px; border-color: rgb(122, 88, 50); border-radius: 4px; }
 .party-own__hint { margin: 0; padding: 0; font-size: 14px; color: rgb(150, 214, 124); }
+.party-own__hint--quiet { color: rgb(196, 182, 152); }
+.party-own__next { margin-top: 6px; }
+.party-own .raid-styles__button--role { min-height: 44px; padding: 3px 2px; font-size: 14px; }
 .party-own .raid__copy { font-size: 14px; }
 .party-own .raid__why { margin-top: 4px; padding: 5px 10px; font-size: 15px; }
 .party-own .raid__buttons { margin-top: 8px; }
