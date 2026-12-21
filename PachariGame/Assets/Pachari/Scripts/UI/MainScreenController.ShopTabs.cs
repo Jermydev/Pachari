@@ -93,17 +93,19 @@ namespace Pachari.UI
         private void AddSkillShopPage(ShopTab tab)
         {
             if (tab.Kind == ShopTabKind.Everything) AddGoldUses();
-            foreach (var part in ShopOrder.Parts(currentSession, database, tab))
+            foreach (var part in shopShelf.Keep(tab.Key + ".parts", ShopOrder.Parts(currentSession, database, tab), p => p.ToString()))
                 switch (part)
                 {
-                    case ShopPartKind.Gear: AddShopPart(tab.Gear.All(IsTooEarly) ? "GEAR FOR LATER" : "GEAR", InOrder(tab.Gear).Select(OfferCard), true); break;
-                    case ShopPartKind.Seeds: AddShopPart("SEEDS", InOrder(tab.Seeds).Select(OfferCard), true); break;
+                    case ShopPartKind.Gear: AddShopPart(tab.Gear.All(IsTooEarly) ? "GEAR FOR LATER" : "GEAR", InOrder(tab.Key + ".gear", tab.Gear).Select(OfferCard), true); break;
+                    case ShopPartKind.Seeds: AddShopPart("SEEDS", InOrder(tab.Key + ".seeds", tab.Seeds).Select(OfferCard), true); break;
                     case ShopPartKind.Upgrades: AddToolUpgradeRows(tab); break;
                     case ShopPartKind.BankSpace: AddBankSpacePart(tab); break;
                 }
         }
 
-        private IEnumerable<ShopOffer> InOrder(IEnumerable<ShopOffer> offers) => ShopOrder.Offers(currentSession, database, offers);
+        private readonly ShopShelf shopShelf = new();
+
+        private IEnumerable<ShopOffer> InOrder(string list, IEnumerable<ShopOffer> offers) => shopShelf.Keep(list, ShopOrder.Offers(currentSession, database, offers), o => o.Item.Id);
 
         private VisualElement AddShopPart(string title, IEnumerable<VisualElement> rows, bool grid = false)
         {

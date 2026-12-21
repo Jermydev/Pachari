@@ -78,7 +78,9 @@ namespace Pachari.Tests
             foreach (var item in old.items) Assert.GreaterOrEqual(now.items.Where(e => e.id == item.id).Sum(e => e.count), item.count, item.id);
             CollectionAssert.AreEquivalent(old.equipment.Select(e => (e.skillId, e.slot, e.itemId)), now.equipment.Select(e => (e.skillId, e.slot, e.itemId)));
             CollectionAssert.AreEquivalent(old.town.Select(e => (e.id, e.level)), now.town.Select(e => (e.id, e.level)));
-            CollectionAssert.AreEquivalent(old.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)), now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
+            // A quest that asks for less than it did is done with that.
+            int Most(string id) => session.Quests.Definitions.Single(q => q.Id == id).Goal;
+            CollectionAssert.AreEquivalent(old.quests.Select(q => (q.id, System.Math.Min(q.progress, Most(q.id)), q.accepted, q.claimed)), now.quests.Select(q => (q.id, q.progress, q.accepted, q.claimed)));
             CollectionAssert.AreEquivalent(old.combatRecords.Select(e => (e.id, e.count)), now.combatRecords.Select(e => (e.id, e.count)));
             CollectionAssert.AreEquivalent(old.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)), now.farmingPlots.Select(p => (p.index, p.cropId, p.nextHarvestUtcTicks)));
             CollectionAssert.IsSubsetOf(old.permanentSkillUpgradeIds, now.permanentSkillUpgradeIds);

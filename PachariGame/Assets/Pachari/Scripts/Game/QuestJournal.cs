@@ -43,6 +43,9 @@ namespace Pachari.Game
         public string AlsoSkillId { get; private set; }
         public int AlsoSkillLevel { get; private set; }
         public QuestDefinition WithAlsoSkill(string skillId, int level) { AlsoSkillId = skillId; AlsoSkillLevel = Math.Max(1, level); return this; }
+        /// <summary>A quest to make something: pieces the player already has when it begins count too.</summary>
+        public bool CountsOwned { get; private set; }
+        public QuestDefinition WithOwned() { CountsOwned = true; return this; }
         public bool IsActFinal { get; }
         public int GoldReward { get; }
         public string XpSkillId { get; }
@@ -85,6 +88,7 @@ namespace Pachari.Game
         private readonly Inventory inventory;
         private readonly SkillDatabase database;
         private readonly Action<long> awardGold;
+        private readonly Func<string, long> worn;
         public event Action Changed;
         /// <summary>A contract just reached its goal (for a sound).</summary>
         public event Action QuestCompleted;
@@ -101,8 +105,9 @@ namespace Pachari.Game
         /// <summary>Whether the reward of an act's last quest has been claimed.</summary>
         public bool IsActFinished(int act) => QuestDefinitions.Any(q => q.ActNumber == act && q.IsActFinal && IsClaimed(q.Id));
 
-        public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold)
-        { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; }
+        /// <param name="worn">How many of an item the player wears: those are not in the bank.</param>
+        public QuestJournal(PlayerSkills skills, Inventory inventory, SkillDatabase database, Action<long> awardGold, Func<string, long> worn = null)
+        { this.skills = skills; this.inventory = inventory; this.database = database; this.awardGold = awardGold; this.worn = worn; }
 
         public QuestProgressEntry GetProgress(string questId) =>
             progress.TryGetValue(questId ?? "", out var entry) ? entry.Copy() : null;
@@ -177,7 +182,7 @@ namespace Pachari.Game
             if (!PrerequisiteClaimed(quest))
             {
                 var prerequisite = QuestDefinitions.FirstOrDefault(q => q.Id == quest.PrerequisiteQuestId);
-                string first = prerequisite == null ? "Finish the quest before it" : $"Finish first: {prerequisite.Title}";
+                string first = prerequisite == null ? "Finish the quest before it" : $"{(IsDone(prerequisite) ? "Claim" : "Finish")} first: {prerequisite.Title}";
                 return skillText == null ? first : $"{first}. Also needs {skillText}";
             }
             return skillText != null ? $"Requires {skillText}" : "Available to accept";
@@ -189,8 +194,8 @@ namespace Pachari.Game
             if (quest == null) return false;
             if (!IsUnlocked(quest)) { LastMessage = UnlockReason(quest); Changed?.Invoke(); return false; }
             if (progress.TryGetValue(questId, out var current)) return current.accepted || current.claimed ? false : AcceptExisting(current);
-            progress.Add(questId, new QuestProgressEntry { id = questId, accepted = true });
             LastMessage = $"Quest accepted: {quest.Title}";
+            Begin(quest);
             Changed?.Invoke();
             return true;
         }
@@ -209,11 +214,19 @@ namespace Pachari.Game
             var next = QuestDefinitions.FirstOrDefault(q => !progress.ContainsKey(q.Id) && IsUnlocked(q));
             waitsForLevel = next == null ? WaitingForLevel?.Id : null;
             if (next == null) return null;
-            progress.Add(next.Id, new QuestProgressEntry { id = next.Id, accepted = true });
             LastMessage = $"New quest: {next.Title}";
+            Begin(next);
             Began?.Invoke(next);
             Changed?.Invoke();
             return next;
+        }
+
+        private void Begin(QuestDefinition quest)
+        {
+            progress.Add(quest.Id, new QuestProgressEntry { id = quest.Id, accepted = true });
+            if (!quest.CountsOwned) return;
+            long owned = (inventory?.Count(quest.TargetItemId) ?? 0) + (worn?.Invoke(quest.TargetItemId) ?? 0);
+            if (owned > 0) Advance(quest, owned);
         }
 
         /// <summary>A skill gained a level: a quest that waited for it begins.</summary>
@@ -359,6 +372,9 @@ namespace Pachari.Game
         private bool PrerequisiteClaimed(QuestDefinition quest) =>
             string.IsNullOrEmpty(quest.PrerequisiteQuestId) || IsClaimed(quest.PrerequisiteQuestId);
 
+        // Its goal is reached and only the reward waits.
+        private bool IsDone(QuestDefinition quest) => progress.TryGetValue(quest.Id, out var state) && !state.claimed && state.progress >= quest.Goal;
+
         private bool IsClaimed(string questId) => progress.TryGetValue(questId ?? "", out var state) && state.claimed;
 
         public void Restore(IEnumerable<QuestProgressEntry> entries)
@@ -420,8 +436,8 @@ namespace Pachari.Game
                 QuestObjectiveKind.SkillActions, "herbalism", 20, 150, "herbalism", 900, 1, act1, act1, 4,
                 "quest.fishing.cast-and-catch", itemRewards: new[] { R(12, "nettle") }));
             Add(new QuestDefinition("quest.farming.first-harvest", "A Plot Worth Keeping",
-                "Grow and harvest 18 wheat from your plots. Plant the seeds, then let the field work while you pursue other skills.",
-                QuestObjectiveKind.ItemProduced, null, 18, 125, "farming", 650, 1, act1, act1, 5,
+                "Grow and harvest 10 wheat from your plots. Plant the seeds, then let the field work while you pursue other skills.",
+                QuestObjectiveKind.ItemProduced, null, 10, 125, "farming", 650, 1, act1, act1, 5,
                 "quest.herbalism.first-bundle", requiredSkillId: "farming", requiredSkillLevel: 1,
                 targetItemId: "wheat", itemRewards: new[] { R(18, "wheat_seed"), R(12, "wheat") }));
             Add(new QuestDefinition("quest.cooking.first-supper", "Supper for the Scouts",
@@ -430,10 +446,10 @@ namespace Pachari.Game
                 "quest.farming.first-harvest", requiredSkillId: "cooking", requiredSkillLevel: 5,
                 itemRewards: new[] { R(8, "cooked_minnow") }));
             Add(new QuestDefinition("quest.smithing.first-shift", "Iron for the Gate",
-                "Smelt 8 iron bars for the gate repairs. You need Smithing level 20 for iron. Mine the ore at Mining level 20 or win it in a fight; the forge takes either.",
+                "Smelt 8 iron bars for the gate repairs. You need Smithing level 20 for iron. Mine the ore at Mining level 20 or win it in a fight; the forge takes either. Bars you already have count.",
                 QuestObjectiveKind.ItemProduced, null, 8, 240, "smithing", 1500, 1, act1, act1, 7,
                 "quest.cooking.first-supper", requiredSkillId: "smithing", requiredSkillLevel: 20,
-                targetItemId: "iron_bar", itemRewards: new[] { R(8, "iron_bar") }));
+                targetItemId: "iron_bar", itemRewards: new[] { R(8, "iron_bar") }).WithOwned());
             Add(new QuestDefinition("quest.combat.goblins-at-the-gate", "Goblins at the Gate",
                 "Drive off 20 enemies threatening the settlement. Bring a weapon and keep healing potions in your combat loadout.",
                 QuestObjectiveKind.EnemyDefeats, null, 20, 300, "melee", 1800, 1, act1, act1, 8,
@@ -453,20 +469,20 @@ namespace Pachari.Game
                 "quest.act1.last-stand", requiredSkillId: "mining", requiredSkillLevel: 20,
                 itemRewards: new[] { R(30, "iron_ore") }));
             Add(new QuestDefinition("quest.act2.fertile-ground", "The Frontier's First Field",
-                "Grow 30 carrots for the outpost. Your plot keeps producing while your attention is elsewhere.",
-                QuestObjectiveKind.ItemProduced, null, 30, 275, "farming", 2000, 2, act2, act2, 2,
+                "Grow 15 carrots for the outpost. Your plot keeps producing while your attention is elsewhere.",
+                QuestObjectiveKind.ItemProduced, null, 15, 275, "farming", 2000, 2, act2, act2, 2,
                 "quest.act2.deep-veins", requiredSkillId: "farming", requiredSkillLevel: 10,
                 targetItemId: "carrot", itemRewards: new[] { R(24, "carrot_seed"), R(18, "carrot") }));
             Add(new QuestDefinition("quest.act2.forge-armor", "A Suit of Iron",
-                "Forge an iron helmet for the outpost guard. You need Smithing level 21 to forge it, and iron bars to work with.",
+                "Forge an iron helmet for the outpost guard. You need Smithing level 21 to forge it, and iron bars to work with. One you already have counts.",
                 QuestObjectiveKind.ItemProduced, null, 1, 400, "smithing", 2600, 2, act2, act2, 3,
                 "quest.act2.fertile-ground", requiredSkillId: "smithing", requiredSkillLevel: 21,
-                targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }));
+                targetItemId: "iron_helmet", itemRewards: new[] { R(16, "iron_bar") }).WithOwned());
             Add(new QuestDefinition("quest.act2.potions-for-the-watch", "Bottles Before Battle",
-                "Brew 12 small health potions for the frontier watch. You need Alchemy level 15 to brew them. Every bottle is counted as it leaves the bench.",
+                "Brew 12 small health potions for the frontier watch. You need Alchemy level 15 to brew them. Bottles you already have count.",
                 QuestObjectiveKind.ItemProduced, null, 12, 350, "alchemy", 2500, 2, act2, act2, 4,
                 "quest.act2.forge-armor", requiredSkillId: "alchemy", requiredSkillLevel: 15,
-                targetItemId: "small_health_potion", itemRewards: new[] { R(8, "small_health_potion") }));
+                targetItemId: "small_health_potion", itemRewards: new[] { R(8, "small_health_potion") }).WithOwned());
             Add(new QuestDefinition("quest.act2.clear-the-highway", "Clear the High Road",
                 "Defeat 35 enemies along the highway so the supply wagons can reach the outpost.",
                 QuestObjectiveKind.EnemyDefeats, null, 35, 500, "melee", 3000, 2, act2, act2, 5,

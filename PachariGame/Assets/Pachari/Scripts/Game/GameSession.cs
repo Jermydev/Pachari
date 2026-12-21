@@ -112,7 +112,8 @@ namespace Pachari.Game
             WireMaxedSkills();
             WireComfort();
             Merchant = new TravelingMerchant(database, this);
-            Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100));
+            Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
+                worn: id => Equipment.All.Count(e => e.itemId == id && e.slot is not (EquipmentSlot.Potion or EquipmentSlot.Bait or EquipmentSlot.Ammo))); // those stacks stay in the bank
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);
             Inventory.Marks.Sold += (id, _, _) => Statistics.RecordFound(id); // sold on arrival: it never reaches the bank, but it was found
             Farming.Harvested += Quests.RecordItemProduced;
@@ -272,6 +273,7 @@ namespace Pachari.Game
             var action = database != null ? database.FindAction(data.currentActionId) ?? ReplacementFor(data.currentActionId, database) : null;
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
+            session.Combat.FillHealth();
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);

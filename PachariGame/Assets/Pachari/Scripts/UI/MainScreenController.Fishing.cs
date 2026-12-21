@@ -217,6 +217,7 @@ namespace Pachari.UI
                 {
                     // Nothing to fish with: to the recipe of the rod, or to the rods in the bank.
                     if (RodToMake() is { } recipe) OpenFound(Pachari.Game.NextSteps.RecipeLink(recipe));
+                    else if (RodToPutOn() is { } rod) PutOnRod(rod);
                     else if (fishingCast.RequiredLevel <= playerSkills.GetLevel("fishing") && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
                     else CanFishSpot(fishingCast, notify: true);
                     return;
@@ -664,13 +665,15 @@ namespace Pachari.UI
             bool fishingHere = runner?.Current == fishingCast;
             bool canFish = CanFishSpot(fishingCast, notify: false);
             fishingStartButton.EnableInClassList("fishing-start--running", fishingHere);
-            fishingStartButton.EnableInClassList("fishing-start--blocked", !fishingHere && !canFish && RodToMake() == null);
+            var waitingRod = fishingHere || canFish ? null : RodToPutOn();
+            fishingStartButton.EnableInClassList("fishing-start--blocked", !fishingHere && !canFish && waitingRod == null && RodToMake() == null);
             // The spot's own box is only its progress bar, so it shows while there is progress.
             if (fishingSideGear != null && cards.TryGetValue(fishingCast, out var spotCard)) SetDisplay(spotCard.Root, fishingHere);
-            fishingStartTitle.text = fishingHere ? "■  STOP FISHING" : canFish ? "▶  START FISHING" : RodToMake() is { } rodRecipe ? $"MAKE {WithArticle(rodRecipe.Item.DisplayName).ToUpperInvariant()}" : "CAN'T FISH HERE";
+            fishingStartTitle.text = fishingHere ? "■  STOP FISHING" : canFish ? "▶  START FISHING" : waitingRod != null ? $"PUT ON {waitingRod.DisplayName.ToUpperInvariant()}" : RodToMake() is { } rodRecipe ? $"MAKE {WithArticle(rodRecipe.Item.DisplayName).ToUpperInvariant()}" : "CAN'T FISH HERE";
             fishingStartSub.text = fishingHere ? $"at {SpotName(fishingCast)}"
                 : canFish ? $"at {SpotName(fishingCast)}"
                 : fishingCast.RequiredLevel > level ? $"Needs Fishing level {fishingCast.RequiredLevel}"
+                : waitingRod != null ? "It is in your bank"
                 : RodToMake() != null ? "You need it to fish here"
                 : $"Needs {SuitedRodName(fishingCast)}";
 
@@ -832,16 +835,7 @@ namespace Pachari.UI
             }
             if (inventory.Count(rod.Id) > 0 && rod.RequiredSkillLevel <= level)
             {
-                var equip = new Button(() =>
-                {
-                    if (equipment.TryEquip("fishing", EquipmentSlot.Tool, rod, inventory, playerSkills.GetLevel("fishing")))
-                    {
-                        fishingPreviewRodId = null;
-                        ShowNotice($"{rod.DisplayName} equipped for Fishing");
-                        RefreshFishingPanel(force: true);
-                    }
-                    else ShowNotice("Your bank is full; make room before swapping rods.");
-                }) { text = "Equip" };
+                var equip = new Button(() => PutOnRod(rod)) { text = "Equip" };
                 equip.AddToClassList("button");
                 equip.AddToClassList("button--primary");
                 equip.AddToClassList("fishing-table__equip");
@@ -854,6 +848,25 @@ namespace Pachari.UI
             var state = new Label(how);
             state.AddToClassList("fishing-table__state");
             return state;
+        }
+
+        private void PutOnRod(ItemDefinition rod)
+        {
+            if (equipment.TryEquip("fishing", EquipmentSlot.Tool, rod, inventory, playerSkills.GetLevel("fishing")))
+            {
+                fishingPreviewRodId = null;
+                ShowNotice($"{rod.DisplayName} equipped for Fishing");
+                RefreshFishingPanel(force: true);
+            }
+            else ShowNotice("Your bank is full; make room before swapping rods.");
+        }
+
+        // The best rod in the bank that fishes this spot, when a rod is all that is missing; null otherwise.
+        private ItemDefinition RodToPutOn()
+        {
+            int level = playerSkills.GetLevel("fishing");
+            return fishingCast == null || fishingCast.RequiredLevel > level ? null
+                : FishingRods().LastOrDefault(r => r.ToolTier >= fishingCast.RequiredToolTier && r.RequiredSkillLevel <= level && inventory.Count(r.Id) > 0);
         }
 
         // The recipe of the rod this spot needs, when the player has none that does and can make it now; null otherwise.

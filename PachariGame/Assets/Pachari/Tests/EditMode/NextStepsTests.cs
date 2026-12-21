@@ -169,7 +169,7 @@ namespace Pachari.Tests
             StringAssert.Contains("10 more Marsh Wolf Pelt (Ironjaw Hound in Bandit Trail)", uses[1].Detail);
             Assert.AreEqual(SearchGroup.Town, uses[2].Link.Group);
             Assert.IsTrue(session.BuyToolUpgrade(uses[0].Buy.Id));
-            Assert.AreEqual(ToolUpgrades.All(database).Count(u => session.MissingFor(u).Count == 0), GoldUses.ReadyCount(session, database));
+            Assert.AreEqual(ToolUpgrades.All(database).Count(u => session.MissingFor(u).Count == 0), GoldUses.Ready(session, database).Count());
         }
     }
 }

@@ -69,6 +69,9 @@ namespace Pachari.Save
         public System.Collections.Generic.List<string> permanentSkillUpgradeIds = new();
         // Tool upgrades bought in the shop (see ToolUpgrades). Missing in older saves: none bought.
         public System.Collections.Generic.List<string> toolUpgradeIds = new();
+        // The upgrades the player has seen in the shop when they could be bought. Without the mark (older saves) all of them count as seen.
+        public bool shopSeenKept;
+        public System.Collections.Generic.List<string> shopSeenIds = new();
         // How far below the potion belt's highest setting the player put it. Missing in older saves: at the highest.
         public int potionLimitLess;
         // Read only: bank slots an older version sold one by one. They are paid back on loading and saved as 0 (see BankSpace).

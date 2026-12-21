@@ -238,23 +238,39 @@ namespace Pachari.Game
                     ? AverageCraftSeconds(skillId, bounty.MinLevel, level) : AverageSeconds(skillId, bounty.MinLevel, level)));
             }
             (bounty.RewardItemId, bounty.RewardItemCount) = RewardFor(bounty, level);
+            // What is in the bank already needs no gathering, so then more are asked for in the same time. The reward stays as it is.
+            if (kind == BountyKind.Craft)
+                bounty.Goal = Math.Max(bounty.Goal, RoundToFive(JobsInTime(minutes * 60.0, StockedJobs(skillId, bounty.MinLevel, level),
+                    AverageSeconds(skillId, bounty.MinLevel, level), AverageCraftSeconds(skillId, bounty.MinLevel, level))));
             return bounty;
         }
+
+        /// <summary>How many jobs fill the time: first the ones the bank has everything for, at the time of the bench alone.</summary>
+        public static double JobsInTime(double seconds, long stocked, double benchSeconds, double wholeSeconds) => stocked * benchSeconds >= seconds
+            ? seconds / benchSeconds : stocked + (seconds - stocked * benchSeconds) / wholeSeconds;
+
+        // How many jobs the bank has everything for. Recipes that share their first material share its stock too.
+        private long StockedJobs(string skillId, int minLevel, int level) => inventory == null || database == null ? 0
+            : UsableActions(skillId, minLevel, level).Where(a => a.Ingredients.Count > 0 && a.Ingredients[0].item != null)
+                .GroupBy(a => a.Ingredients[0].fishTier > 0 ? "fish" + a.Ingredients[0].fishTier : a.Ingredients[0].item.Id)
+                .Sum(g => g.Max(a => a.Ingredients.Min(i => i.item == null ? 0 : (long)database.Count(inventory, i) / Math.Max(1, i.quantity))));
+
+        private List<SkillAction> UsableActions(string skillId, int minLevel, int level) =>
+            database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList() ?? new List<SkillAction>();
 
         private static int RoundToFive(double value) => value < 25 ? Math.Max(1, (int)Math.Round(value)) : (int)Math.Round(value / 5.0) * 5;
 
         private double AverageSeconds(string skillId, int minLevel, int level)
         {
-            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
-            return actions != null && actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
+            var actions = UsableActions(skillId, minLevel, level);
+            return actions.Count > 0 ? actions.Average(a => (double)a.Duration) : 3.0;
         }
 
         public double AverageCraftSeconds(string skillId, int minLevel, int level)
         {
-            var actions = database?.Get(skillId)?.Actions.Where(a => a != null && !a.MakesSpecialGear && a.RequiredLevel >= minLevel && a.RequiredLevel <= level).ToList();
-            return actions != null && actions.Count > 0 ? actions.Average(a => effort.CraftSeconds(a)) : 6.0;
+            var actions = UsableActions(skillId, minLevel, level);
+            return actions.Count > 0 ? actions.Average(a => effort.CraftSeconds(a)) : 6.0;
         }
-
 
         /// <summary>Materials that suit the job: potions for a fight, the best find for gathering, what the next craft uses.</summary>
         private (string id, int count) RewardFor(Bounty bounty, int level)

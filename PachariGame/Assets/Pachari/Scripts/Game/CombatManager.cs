@@ -156,6 +156,12 @@ namespace Pachari.Game
             return levelSkill == "combat" ? CombatLevel : skills.GetLevel(levelSkill);
         }
 
+        /// <summary>At rest the hero is whole. Asked once a save has its levels, which decide how much that is.</summary>
+        public void FillHealth()
+        {
+            if (!IsActive && !IsDead) playerHealth = PlayerMaximumHealth;
+        }
+
         public bool TryEquipItem(string skillId, EquipmentSlot slot, ItemDefinition item)
         {
             string owner = EquipmentOwner(slot, skillId);
@@ -167,10 +173,13 @@ namespace Pachari.Game
             if (!equippedItem && putAway != null) equipment.TryEquip("magic", EquipmentSlot.Book, putAway, inventory, level);
             LastMessage = equippedItem
                 ? putAway == null ? $"{item.DisplayName} equipped." : $"{item.DisplayName} equipped. It needs both hands, so your {putAway.DisplayName} is in the bank."
-                : $"Reach level {item.RequiredSkillLevel} and keep the item in your bank to equip it.";
+                : level < item.RequiredSkillLevel ? $"{item.DisplayName} needs {LevelName(EquipmentLevelSkill(owner, item))} level {item.RequiredSkillLevel}. You are level {level}."
+                : $"{item.DisplayName} has to be in your bank before you can put it on.";
             Changed?.Invoke();
             return equippedItem;
         }
+
+        private string LevelName(string skillId) => skillId == "combat" ? "Combat" : database?.Get(skillId)?.DisplayName ?? skillId;
 
         public bool TryUnequipItem(string skillId, EquipmentSlot slot)
         {
@@ -403,7 +412,7 @@ namespace Pachari.Game
             if (!CanEnter(enemy.Level, style)) { LastMessage = $"This enemy needs {StyleName(style)} level {enemy.Level}."; Changed?.Invoke(); return false; }
             if (Gate(area.Id) is { Length: > 0 } gate) { LastMessage = gate; Changed?.Invoke(); return false; }
             if (!FlushPendingLoot()) { LastMessage = "Free a bank slot to collect your pending combat loot first."; Changed?.Invoke(); return false; }
-            if (!HasRequiredWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
+            if (!HasRequiredWeapon(style) && !PutOnWeapon(style)) { LastMessage = $"Equip a {style} weapon in its tool slot before fighting this way."; Changed?.Invoke(); return false; }
             runner?.Stop();
             activeArea = area; activeDungeon = null; ActiveSkillId = ValidStyle(skillId);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
@@ -690,6 +699,15 @@ namespace Pachari.Game
         }
 
         private string ValidStyle(string id) => id == "ranged" || id == "magic" ? id : "melee";
+
+        // Bows and staffs have no fight without one, so the best weapon in the bank goes on by itself.
+        private bool PutOnWeapon(string style)
+        {
+            var best = inventory?.Slots.Select(id => database?.FindItem(id))
+                .Where(i => i != null && i.CombatPower > 0 && i.EquipmentSkillId == style && i.Fits(style, EquipmentSlot.Tool) && i.RequiredSkillLevel <= EquipLevel(style, i))
+                .OrderByDescending(i => i.CombatPower).FirstOrDefault();
+            return best != null && TryEquipItem(style, EquipmentSlot.Tool, best) && HasRequiredWeapon(style);
+        }
 
         private bool HasRequiredWeapon(string style)
         {

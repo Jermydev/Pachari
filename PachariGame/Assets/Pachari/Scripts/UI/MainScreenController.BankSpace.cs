@@ -99,7 +99,7 @@ namespace Pachari.UI
                 head.Add(cell);
             }
             table.Add(head);
-            foreach (var group in steps.GroupBy(s => s.SkillId).OrderBy(g => g.Min(step => ShopOrder.RankOf(currentSession, step)))) // what can be bought now on top
+            foreach (var group in shopShelf.Keep("bankspace", steps.GroupBy(s => s.SkillId).OrderBy(g => g.Min(step => ShopOrder.RankOf(currentSession, step))), g => g.Key)) // what can be bought now on top
             {
                 var skill = database.Get(group.Key);
                 var row = Div("space-row");

@@ -7386,6 +7386,10 @@
 .guide-tip { position: absolute; width: 300px; padding: 10px 12px; background-color: rgba(30, 26, 20, 0.97); border-width: 2px; border-color: rgb(214, 186, 112); border-radius: 6px; }
 .guide-tip__text { color: rgb(246, 232, 190); font-size: 15px; white-space: normal; margin-bottom: 8px; }
 .guide-tip__row { flex-direction: row; align-items: center; }
+/* In the free part of the top bar: narrow, and as low as the bar. */
+.guide-tip--bar { padding: 6px 10px; }
+.guide-tip--bar .guide-tip__text { font-size: 14px; margin: 0 0 3px 0; }
+.guide-tip--bar .guide-tip__button { padding: 1px 8px; margin: 0 0 0 4px; }
 .guide-tip__count { flex-grow: 1; font-size: 14px; color: rgb(170, 160, 130); }
 .guide-tip__button { margin: 0 0 0 6px; padding: 3px 10px; font-size: 14px; }
 .guide-tip__arrow { position: absolute; width: 14px; height: 14px; background-color: rgb(30, 26, 20); border-color: rgb(214, 186, 112); rotate: 45deg; }

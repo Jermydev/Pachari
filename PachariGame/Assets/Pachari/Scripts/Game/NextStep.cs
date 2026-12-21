@@ -124,7 +124,7 @@ namespace Pachari.Game
                             return ($"Beat {wave.Enemy.DisplayName} in {dungeon.DisplayName}.", new SearchEntry { Group = SearchGroup.Dungeons, Id = dungeon.Id, Name = dungeon.DisplayName });
                     return ("Any enemy counts.", SkillLink(database, session.CampStyle));
                 case QuestObjectiveKind.ItemProduced:
-                    return database.FindItem(quest.TargetItemId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Text}.", place.Link) : null;
+                    return database.FindItem(quest.TargetItemId) is { } item && ItemPlaces.Find(session, database, item.Id) is { } place ? ($"{item.DisplayName}: {place.Beside(item)}.", place.Link) : null;
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
             }

@@ -49,6 +49,7 @@ namespace Pachari.Game
                 "Raw ore will not hold a gate. Smelt 30 aetherite bars at the forge so the wardens can rebuild the ward. You need Smithing level 90.",
                 QuestObjectiveKind.ItemProduced, null, 30, 160000, 3, "quest.act4.deep-ore", 90, "smithing", 90, item: "aetherite_bar",
                 rewards: new[] { R(5, "worldheart_bar") }, xp: 12600000);
+            quests[^1].WithOwned();
             Q("quest.act4.sentinel-ledger", "The Sentinels' Ledger",
                 "Astral Sentinels have begun to walk the ridge at night, guarding something that is not theirs. The wardens need them gone before the gate is opened. Defeat 80 Astral Sentinels at Starfall Summit.",
                 QuestObjectiveKind.EnemyDefeats, null, 80, 165000, 4, "quest.act4.ward-bars", 92, enemy: "star_sentinel",
@@ -57,7 +58,7 @@ namespace Pachari.Game
                 "Whatever waits behind the gate drinks the strength of those who go in. The wardens want every fighter carrying the best healing there is. Brew 20 divine health potions. You need Alchemy level 88 and Herbalism level 90, for the embervine.",
                 QuestObjectiveKind.ItemProduced, null, 20, 170000, 5, "quest.act4.sentinel-ledger", 92, "alchemy", 88, item: "divine_health_potion",
                 rewards: new[] { R(10, "divine_health_potion") }, xp: 7100000);
-            quests[^1].WithAlsoSkill("herbalism", 90);
+            quests[^1].WithAlsoSkill("herbalism", 90).WithOwned();
             Q(Finale, "The Hollow Throne",
                 "The gate is open. Beyond it is a throne built from the light the seals once held, and something sits on it that wears a crown of your fallen bosses. Enter The Hollow Throne alone and defeat The Hollow Sovereign. Bring level 95 gear and your best potions, because this fight is hard.",
                 QuestObjectiveKind.EnemyDefeats, null, 1, 250000, 6, "quest.act4.long-dark", 95, enemy: "hollow_sovereign", final: true,

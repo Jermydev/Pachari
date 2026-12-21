@@ -49,7 +49,7 @@ namespace Pachari.UI
             gearMoment.Add(gearMomentFlash);
             SetDisplay(gearMoment, false);
             root.Add(gearMoment);
-            gearMoment.schedule.Execute(ShowNextFind).Every(500);
+            gearMoment.schedule.Execute(ShowNextFind).Every(50); // at once after the window before it, so nothing else slips in between
 
             // The sets being worn, under the slots in the equipment window, so the slots never move.
             gearSetLines = Div("equipment__sets");
