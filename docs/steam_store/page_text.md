@@ -1,7 +1,7 @@
 # Store page text
 
 Copy the parts into the Steamworks page (Edit Store Page). Rules and links: [steam_facts.md](steam_facts.md).
-The numbers were counted in the project on December 20, 2026; the table at the end says where. Count again before the page goes up.
+The numbers were counted in the project on December 21, 2026; the table at the end says where. Count again before the page goes up.
 
 ## Name
 
@@ -32,7 +32,7 @@ Ore becomes armor. Herbs become potions. Armor and potions win fights, and fight
 Be a knight, an archer or a mage, or train all three. Every enemy is weak to one style and strong against another. Choose your gear, your potions and two special attacks. The fight then runs by itself.
 [list]
 [*]11 combat areas, from the Goblin Forest to Starfall Summit
-[*]11 dungeons, each with a boss and a chest
+[*]11 dungeons, each with a boss and a chest, and a button to run one again by itself: three times, ten times or until your potions run low
 [*]78 enemies and bosses
 [*]An Endless Tower that gets harder with every floor
 [/list]
@@ -43,7 +43,8 @@ Invite your Steam friends to your camp. Everybody keeps their own progress, and 
 [*]Do the same gathering or crafting skill together and learn faster
 [*]Share daily camp tasks, trade, and ask each other for materials
 [*]Clear dungeons with two to four players on any day
-[*]Gather supplies and face a raid boss on Saturday and Sunday
+[*]Take a role in the group: Protector, Hunter or Warder, each a small bonus for everybody
+[*]Gather supplies and face one of six raid bosses on Saturday and Sunday, from level 30 to level 99
 [/list]
 
 [h2]A town to rebuild[/h2]
@@ -53,8 +54,9 @@ Ten buildings wait for your wood, stone and gold, each with five levels. An inn,
 [list]
 [*]More than 1,000 items
 [*]More than 300 pieces of uncommon, rare and legendary gear
-[*]15 pets, one for every skill except Defence
-[*]Golden enemies, geodes, hollow logs and a traveling merchant
+[*]15 pets, one for every skill except Defence. Each helps its own skill by itself, and one comes as a present for finishing Act 1
+[*]A journal with item sets and trophies to put up at your camp
+[*]Golden enemies, geodes, hollow logs and the Gloam Peddler, who comes by about once an hour and waits if the game is closed
 [*]26 quests in four acts
 [/list]
 
@@ -73,11 +75,14 @@ For the press kit and posts; the store page itself has ticks for most of it.
 - Work goes on for up to 48 hours with the game closed
 - Camp for 1 to 4 players with trade, requests, chat and shared daily tasks
 - 11 combat areas, 11 dungeons, the Endless Tower
-- Weekend raids for 2 to 4 players: four bosses (levels 30, 50, 70, 90) and a giant that meets you at your own level
+- Weekend raids for 2 to 4 players: six bosses (levels 30, 50, 60, 70, 90, 99) and a giant that meets you at your own level
+- Three roles in group fights and dungeons (Protector, Hunter, Warder)
+- Dungeons that run again by themselves
+- A journal with item sets and trophies for your camp
 - 18 special attacks, 6 for each fighting style; you bring 2
 - A town with 10 buildings of 5 levels
 - 26 quests in 4 acts, and small jobs every day
-- 15 pets, 60 achievements
+- 15 pets that help by themselves, one free after Act 1; 60 achievements
 - 30 hats, capes and dyes for gold earned in the game
 - 11 songs, with a player to pick the ones you like
 - Text and button size, screen effects and fight effects can be changed
@@ -176,8 +181,14 @@ Live-generated AI: **No.**
 | Raid bosses, weekend, 2 to 4 players | `Scripts/Game/Raids/RaidCatalog.cs`, `RaidCalendar.cs` |
 | 18 special attacks | `Scripts/Game/Fights/SpecialAttacks.cs` |
 | 10 buildings, 5 levels | `Scripts/Game/TownCatalog.cs` |
-| More than 1,000 items | 1,038 in the catalog of `Data/SkillDatabase.asset` |
-| More than 300 special pieces | 323 items marked uncommon, rare or legendary in `Data` |
+| More than 1,000 items | 1,167 by `SkillDatabase.AllItems`, counted in the editor on December 21 |
+| More than 300 special pieces | 312 marked uncommon, rare or legendary, same count |
+| Six raid bosses (30, 50, 60, 70, 90, 99) | `RaidCatalog.Bosses`: Mirejaw, Tidemother, Galeshriek, Cinderhorn, Nightmaw, Duskwyrm |
+| Three roles | `Scripts/Game/Raids/GroupRoles.cs` |
+| Dungeon run again | `Scripts/Game/Fights/CombatManager.Runs.cs`, `RunsAgain` |
+| Peddler once an hour | `Scripts/Game/TravelingMerchant.cs` (comes about hourly, stays 15 minutes, waits while closed) |
+| Pets help by themselves, one free | `Companions.cs` (`HelperIn`), `Companions.Free.cs` |
+| Journal sets and trophies | `ItemSets.cs`, `Trophies.cs` (camp places: banner, post, tree stump) |
 | 15 pets | `Scripts/Game/Companions.cs` |
 | 26 quests, 4 acts | `Scripts/Game/QuestJournal.cs` (20) and `Act4Quests.cs` (6) |
 | 60 achievements | the list in [steam_setup.md](../steam_setup.md) |

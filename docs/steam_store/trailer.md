@@ -1,5 +1,7 @@
 # Trailer
 
+**The owner has rejected this trailer (December 21, 2026). A new one is in the making; the plan below is kept only as history.**
+
 A first cut exists, 1 minute 2 seconds, 1920 x 1080, 60 frames a second, all of it recorded from the real game. No drawn film parts, no voice.
 Rules: [steam_facts.md](steam_facts.md).
 
