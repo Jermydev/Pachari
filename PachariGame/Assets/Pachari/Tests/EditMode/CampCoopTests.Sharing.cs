@@ -397,12 +397,12 @@ namespace Pachari.Tests
             Assert.AreEqual((4, 0L), (other.Raids.Stocked(boss, item), guest.Has(item)));
 
             var gone = Reload(guest.Session); // the first host never comes back
-            var clock = new TestClock { LocalNow = Saturday };
+            var clock = new TestClock { LocalNow = RaidSimulation.ComingSaturday };
             gone.Raids.Clock = clock;
             for (int day = 0; day <= HeldWait.Days; day++)
             {
                 Assert.AreEqual(0, gone.Inventory.Count(item), $"day {day}");
-                clock.LocalNow = Saturday.AddDays(day);
+                clock.LocalNow = RaidSimulation.ComingSaturday.AddDays(day);
                 for (int minute = 0; minute < 61; minute++) gone.Raids.Tick(60);
             }
             Assert.AreEqual(10, gone.Inventory.Count(item));

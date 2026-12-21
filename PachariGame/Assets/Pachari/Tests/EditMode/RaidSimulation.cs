@@ -34,6 +34,9 @@ namespace Pachari.Tests
 
         private static HashSet<ItemDefinition> craftable;
 
+        /// <summary>Noon on the next Saturday from today on: a profile knows the real time by its saves and never goes back before it, so a fixed date would only work until it is over.</summary>
+        public static DateTime ComingSaturday => DateTime.Today.AddDays((DayOfWeek.Saturday - DateTime.Today.DayOfWeek + 7) % 7).AddHours(12);
+
         /// <summary>A player of this level in all four combat skills, in the best gear a crafter makes for it, with stocked potions.</summary>
         public static GameSession Crafted(SkillDatabase database, int level, int potions = 1000000)
         {
