@@ -22,8 +22,22 @@ namespace Pachari.Tests
             string.Join(",", list.Select(e => e.Id));
 
         [Test]
-        public void NewestKeepsTheIncomingOrder() =>
-            Assert.AreEqual("log,ore,potion,bar", Ids(BankListing.Arrange(Sample(), BankSortMode.Newest, "")));
+        public void NewestPutsTheLastArrivalFirst() =>
+            Assert.AreEqual("bar,potion,ore,log", Ids(BankListing.Arrange(Sample(), BankSortMode.Newest, "")));
+
+        [Test]
+        public void WhatCameIntoTheBankLastStandsFirst()
+        {
+            var bank = new Inventory();
+            foreach (var id in new[] { "log", "ore", "potion" }) bank.Add(id, 5);
+            bank.Add("log", 5); // more of the same keeps its slot
+            Assert.AreEqual("potion,ore,log", Newest());
+            bank.TryRemove("ore", 5);
+            bank.Add("ore", 1); // all of it was gone, so it is new again
+            Assert.AreEqual("ore,potion,log", Newest());
+
+            string Newest() => Ids(BankListing.Arrange(bank.Slots.Select(id => E(id, id, bank.Count(id), 1)), BankSortMode.Newest, ""));
+        }
 
         [Test]
         public void SortsByNameIgnoringCase() =>
@@ -34,7 +48,7 @@ namespace Pachari.Tests
         {
             Assert.AreEqual("potion,bar,ore,log", Ids(BankListing.Arrange(Sample(), BankSortMode.Value, "")));
             // 1200 x 6 = 7200, 25 x 40 = 1000, 40 x 25 = 1000, 250 x 1 = 250; the tie keeps newest first.
-            Assert.AreEqual("ore,potion,bar,log", Ids(BankListing.Arrange(Sample(), BankSortMode.StackValue, "")));
+            Assert.AreEqual("ore,bar,potion,log", Ids(BankListing.Arrange(Sample(), BankSortMode.StackValue, "")));
         }
 
         [Test]
@@ -44,7 +58,7 @@ namespace Pachari.Tests
         [Test]
         public void SearchMatchesPartOfAName()
         {
-            Assert.AreEqual("ore,bar", Ids(BankListing.Arrange(Sample(), BankSortMode.Newest, "IRON")));
+            Assert.AreEqual("bar,ore", Ids(BankListing.Arrange(Sample(), BankSortMode.Newest, "IRON")));
             Assert.AreEqual("", Ids(BankListing.Arrange(Sample(), BankSortMode.Newest, "zzz")));
             Assert.AreEqual(4, BankListing.Arrange(Sample(), BankSortMode.Newest, "   ").Count);
         }
