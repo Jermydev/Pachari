@@ -26,6 +26,7 @@ namespace Pachari.Tests
         {
             var session = RaidSimulation.Crafted(database, 60);
             session.Raids.Clock = new Clock();
+            session.Raids.Mark = new ClockMark(); // this clock is earlier than the real one
             if (friend) session.Raids.SetCamp(true, 1, 1, new[] { (1UL, "Me"), (2UL, "Rowan") });
             session.Raids.Tick(1);
             var view = new RaidView(database) { InviteFriends = () => { }, BringFriend = () => { } };

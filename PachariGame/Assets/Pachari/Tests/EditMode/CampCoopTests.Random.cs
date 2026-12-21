@@ -291,6 +291,7 @@ namespace Pachari.Tests
             {
                 var raids = Session.Raids;
                 raids.Clock = Clock;
+                raids.Mark = new ClockMark(); // the clock of these tests is earlier than the real one
                 raids.Settled += () => Save();
                 raids.SaveNow = Save;
                 int fight = 0;

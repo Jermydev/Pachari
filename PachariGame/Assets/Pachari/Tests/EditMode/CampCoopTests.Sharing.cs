@@ -399,6 +399,7 @@ namespace Pachari.Tests
             var gone = Reload(guest.Session); // the first host never comes back
             var clock = new TestClock { LocalNow = Saturday };
             gone.Raids.Clock = clock;
+            gone.Raids.Mark = new ClockMark(); // this clock is earlier than the real one
             for (int day = 0; day <= HeldWait.Days; day++)
             {
                 Assert.AreEqual(0, gone.Inventory.Count(item), $"day {day}");
