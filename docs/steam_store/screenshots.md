@@ -48,4 +48,4 @@ All of it is drawn by the game itself; this is what was put in place before.
 `film/store.sh` takes all ten, see [trailer.md](trailer.md) for how to set up the test copy. One alone: `film.sh p_5` (camp and bank), `p_2` (raid and party), `p_3` (mage), `p_6` (Quest Board), `p_1` (town, fishing, smithing), `p_4` (welcome back).
 Fights are never the same twice: look at `d_raid1` to `d_raid3` and `p_mage1` to `p_mage6` and choose; `store.sh <folder> copy` then only copies.
 
-**The Quest Board with the painted faces:** the scene needs no change. When the faces are in the game, run `film.sh p_6` and copy `pics/p_quests.png` over `10_quest_board.png`. This was tried once with the faces put in for the test (Ansel and Wren show up beside their quests) and took under a minute.
+**The Quest Board with the painted faces:** taken with the final pictures of Ansel and Wren on December 21. To take it again, run `film.sh p_6` and copy `pics/p_quests.png` over `10_quest_board.png`.
