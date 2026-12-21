@@ -641,7 +641,8 @@ namespace Pachari.UI
             string style = hasEnemy ? combat.ActiveSkillId : selectedCombatSkill;
             playerName.text = $"{ItemDefinition.ClassName(style)} · {CombatManager.StyleName(style)} Lv {combat.StyleLevel(style)}";
             playerHealth.text = $"{combat.PlayerHealth} / {combat.PlayerMaximumHealth} HP";
-            potionCaption.text = $"Drinks a potion by itself at {combat.AutoPotionHealth} HP";
+            // The small slots have no room for words, so the kind that is drunk now is named here too.
+            potionCaption.text = $"Drinks a potion by itself at {combat.AutoPotionHealth} HP{(combat.NextPotion is { } next ? $" · now {next.DisplayName}" : "")}";
             potionCaption.tooltip = $"At {combat.AutoPotionPercent}% of your health or below, when there is a potion in the potion slot.";
             healthBar ??= new BarrierBar(playerHealthFill, "combat-health-card__fill", potionThreshold);
             healthBar.Set(combat.PlayerHealth, combat.PlayerMaximumHealth, combat.BarrierNow(style), combat.MaximumBarrierFor(style), combat.AutoPotionHealth);
