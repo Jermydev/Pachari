@@ -5,7 +5,7 @@ crystal_shard | All the light that left the star went somewhere. A little of it 
 coal | Black, dirty and honest. It gives back all the light it ever took.
 flax | Idda says it is ready when it whispers.
 iron_ore | Copper is for hinges, says Marla. Iron is for people you want back.
-silver_ore | The families of the ford asked for silver nameplates. Marla made them of steel and paid for the silver herself.
+silver_ore | Six families asked for silver nameplates. Marla made them of steel and paid for the silver herself.
 obsidian | Sand that once stood too close to Karn's fire.
 moonpetal | It opens for anyone who is on the way home.
 lavender | Put some under your pillow. You sleep a little better.

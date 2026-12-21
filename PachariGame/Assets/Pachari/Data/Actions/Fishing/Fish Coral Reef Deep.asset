@@ -186,7 +186,7 @@ MonoBehaviour:
       junk: 0
       rare: 1
   areaScene: water_reef
-  areaDescription: 'A bright reef in clear warm water, crowded with colourful fish and the things that hunt them. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
+  areaDescription: 'A bright reef in clear warm water, crowded with colorful fish and the things that hunt them. Cast out to the deep water: bigger fish, fewer snags, and more rare finds and chests.'
   suitedRodTier: 11
   waterName: Coral Reef
   deepSpot: 1

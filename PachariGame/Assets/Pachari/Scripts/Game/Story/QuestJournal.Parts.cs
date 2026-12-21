@@ -205,7 +205,7 @@ namespace Pachari.Game
         // ---- Saves ----
 
         // The quest asked for other goods before. What was given of the same thing counts in full, and never less than its share; a new
-        // thing gets the share of the whole quest that was done.
+        // thing gets the share of the whole quest that was done. A level or a floor is no share: it counts as reached, or as it was.
         private static void CarryOver(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, (string key, int count)[] before)
         {
             int Given(string key) => saved.parts.FirstOrDefault(p => p?.key == key)?.count ?? 0;
@@ -214,7 +214,9 @@ namespace Pachari.Game
             foreach (var part in quest.Parts)
             {
                 var old = before.FirstOrDefault(b => b.key == part.Key);
-                int count = old.key == null ? (int)(part.Count * whole) : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
+                bool stands = part.Kind is QuestPartKind.Level or QuestPartKind.TowerFloor;
+                int count = old.key == null ? (int)(part.Count * whole) : stands && Given(old.key) < old.count ? Math.Min(part.Count, Given(old.key))
+                    : Math.Max((int)(part.Count * Share(old.key, old.count)), Math.Min(part.Count, Given(old.key)));
                 if (count > 0) entry.parts.Add(new QuestPartEntry { key = part.Key, count = count });
             }
         }

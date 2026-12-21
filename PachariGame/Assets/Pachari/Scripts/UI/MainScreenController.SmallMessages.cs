@@ -16,6 +16,7 @@ namespace Pachari.UI
         private readonly System.Collections.Generic.List<VisualElement> barMessages = new();
         private readonly System.Collections.Generic.List<float> barWidths = new();
         private float barRoom, barRight;
+        private bool barTaken; // the width and the place of the messages are those of the bar
 
         /// <summary>On the page of a fight or the party the messages lie in the free part of the bottom bar, not over the buttons there.</summary>
         private bool MessagesInBar => itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--bar");
@@ -69,6 +70,7 @@ namespace Pachari.UI
         // which tells whether they fit. Returns how many wait.
         private int FoldInBar(bool hasNews)
         {
+            barTaken = true;
             KnowMessages(hasNews);
             barWidths.Clear();
             int fresh = 0;
@@ -101,7 +103,8 @@ namespace Pachari.UI
 
         private void LeaveBar()
         {
-            if (barMessages.Count == 0) return;
+            if (!barTaken) return; // not by the messages: all of them can end in one moment
+            barTaken = false;
             foreach (var message in barMessages) message.RemoveFromClassList(WaitingMessage);
             barMessages.Clear();
             itemToastStack.style.width = StyleKeyword.Null;
