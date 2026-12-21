@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Pachari.Game
 {
     /// <summary>
-    /// A night at the fire in the middle of every act: it waits once the quest afterQuestId is claimed. The portraits are names of pictures
+    /// The nights at the fire, none, one or two in an act: each waits once the quest afterQuestId is claimed. The portraits are names of pictures
     /// in Faces, up to three with commas between them. {name} in the text is the player's name (see <see cref="StoryName"/>).
     /// </summary>
     public static class FireScenes

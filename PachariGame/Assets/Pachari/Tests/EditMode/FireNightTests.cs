@@ -69,6 +69,24 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnActCanHaveTwoNightsAndTheyComeInTheOrderOfTheQuests()
+        {
+            var quests = Quests.Definitions.Where(q => q.ActNumber == 5 && !q.IsActFinal).ToList();
+            QuestDefinition early = quests[0], late = quests[^1];
+            Assert.Less(early.Stop, late.Stop);
+            ComeTo(late);
+            var fire = new FireNights(Quests, new[] { (5, late.Id, "Late", "ashe_helmet", "Text."), (5, early.Id, "Early", "", "Text.") });
+            CollectionAssert.AreEqual(new[] { "Early", "Late" }, fire.All.Select(s => s.Title));
+            CollectionAssert.AllItemsAreUnique(fire.All.Select(s => s.Id));
+            Assert.IsTrue(Quests.TryClaim(late.Id));
+            Assert.AreEqual("Early", fire.Waiting.Title);
+            fire.Saw(fire.Waiting);
+            Assert.AreEqual("Late", fire.Waiting.Title, "seeing one does not count for the other of its act");
+            fire.Saw(fire.Waiting);
+            Assert.IsNull(fire.Waiting);
+        }
+
+        [Test]
         public void ThreePortraitsAtMost()
         {
             CollectionAssert.AreEqual(new[] { "wren", "bramble", "ashe" }, new FireNights(Quests, Table()).All[0].Portraits);
@@ -122,7 +140,8 @@ namespace Pachari.Tests
         [Test]
         public void TheNightsOfTheStoryStandInTheMiddleOfTheirActs()
         {
-            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.act));
+            CollectionAssert.AllItemsAreUnique(FireScenes.All.Select(s => s.afterQuestId));
+            foreach (var act in FireScenes.All.GroupBy(s => s.act)) Assert.LessOrEqual(act.Count(), 2, $"act {act.Key}");
             foreach (var scene in FireScenes.All)
             {
                 var quest = Quests.Definitions.SingleOrDefault(q => q.Id == scene.afterQuestId);
