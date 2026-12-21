@@ -27,6 +27,8 @@ namespace Pachari.Game
         /// the usual limit, so it is at least enough for the next one: with good potions in the bag nobody waits for the blow that ends it.
         /// </summary>
         private int DrinkAt => Math.Max(PotionLimit(AutoPotionHealth, Moves.Warning(enemyAttackTimer), IncomingDamage), SafeFromOneBlow);
+        /// <summary>At or below this health a potion is drunk by itself now, without a move of a boss that is on its way. For showing it.</summary>
+        public int DrinksBelow => IsActive ? Math.Max(AutoPotionHealth, SafeFromOneBlow) : AutoPotionHealth;
         /// <summary>With this much health one normal blow of this enemy leaves the player standing.</summary>
         private int SafeFromOneBlow => CurrentEnemy == null ? 0 : Math.Min(PlayerMaximumHealth - 1, IncomingDamage() + 1);
 
