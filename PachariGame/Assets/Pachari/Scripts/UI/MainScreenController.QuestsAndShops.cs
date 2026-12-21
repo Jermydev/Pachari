@@ -41,15 +41,8 @@ namespace Pachari.UI
                 _ => journal.GetActiveOrAvailable().ToList()
             };
             var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
-            if (questCountLabel != null) questCountLabel.text = $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
-            if (questBoardStatus != null)
-            {
-                // What just happened, or else what the tab shows: never both in one line.
-                questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
-                    : questViewMode == QuestJournalView.All ? "Every quest so far, done and open."
-                    : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
-                    : journal.IsAllDone ? "" : $"{actDefinition?.ActOpening} The next quest opens when all of these are done.";
-            }
+            if (questCountLabel != null) questCountLabel.text = QuestBoardWords.Count(journal, questViewMode);
+            if (questBoardStatus != null) questBoardStatus.text = QuestBoardWords.Status(journal, questViewMode);
             var rows = new List<KeptRows.Row>();
             if (quests.Count == 0)
             {
@@ -57,7 +50,7 @@ namespace Pachari.UI
                     ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready."
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
-                        : "The quest archive is empty.";
+                        : "No quest has begun yet.";
                 rows.Add(new KeptRows.Row("empty", emptyText, () => (Words(emptyText, "quest-empty"), null)));
             }
             foreach (var definition in quests)

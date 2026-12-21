@@ -1,0 +1,42 @@
+/* QuestBoard.uss: the Quest Board (MainScreenController.QuestCards and QuestParts). The wood and gold come from WoodTheme.uss. */
+/* The title and the tabs in one row, and one line under it, so that the list gets the room. */
+.quest-view .quest-header { padding: 6px 20px; margin-bottom: 6px; }
+.quest-header > .detail__name { margin: 0; padding: 0; font-size: 28px; flex-shrink: 0; }
+.quest-header > .quest-tabs { margin-left: 22px; flex-shrink: 0; }
+.quest-header > .bank__stat { flex-shrink: 1; }
+.quest-view .quest-board-frame { padding: 6px 10px; }
+.quest-board-line { flex-direction: row; align-items: flex-start; flex-shrink: 0; margin-bottom: 6px; padding: 3px 10px; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
+.quest-board-line > .quest-act-banner { margin: 0 18px 0 0; padding: 1px 0 0 0; font-size: 15px; flex-shrink: 0; }
+.quest-board-line > .quest-board-status { flex-grow: 1; flex-shrink: 1; min-height: 0; margin: 0; padding: 0; background-color: rgba(0, 0, 0, 0); align-self: auto; }
+
+/* A card of the story: the text takes the width, the buttons stand in a column of their own. */
+.quest-card--story { align-items: flex-start; padding: 11px 16px; margin-bottom: 7px; }
+.quest-card__head { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.quest-card__head > .quest-card__title { margin: 0 14px 0 0; padding: 0; white-space: normal; flex-shrink: 1; }
+.quest-card__head > .quest-card__eyebrow { margin: 0; padding: 3px 0 0 0; }
+.quest-card--story .quest-card__description { margin: 3px 0 0 0; padding: 0; }
+.quest-card__progress-row { flex-direction: row; align-items: center; margin-top: 5px; }
+.quest-card__progress-row > .quest-card__progress { margin: 0; padding: 0; flex-shrink: 1; }
+.quest-card__progress-row > .quest-card__bar { flex-grow: 1; flex-basis: 0; min-width: 120px; max-width: 460px; margin: 0 0 0 16px; }
+.quest-card__pay { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 5px; }
+.quest-card__pay > .quest-card__rewards { margin: 0 16px 0 0; padding: 0; white-space: normal; flex-shrink: 1; }
+.quest-card__pay > .quest-reward-strip { margin: 0; flex-shrink: 1; }
+.quest-card__pay > .quest-card__progress-row { margin: 0 16px 0 0; }
+.quest-card__pay .quest-reward-chip { margin-bottom: 0; }
+.quest-card__side { width: 150px; margin-left: 14px; flex-shrink: 0; align-items: stretch; }
+.quest-card__side > .button { margin: 0 0 6px 0; }
+.quest-card__side > .goal-pin { align-self: flex-end; }
+
+/* What a quest asks for, two things beside each other where there is room (MainScreenController.QuestParts). */
+.quest-parts { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
+.quest-part { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 520px; padding: 2px 8px; margin: 0 6px 4px 0; border-radius: 3px; background-color: rgba(14, 7, 4, 0.5); }
+.quest-part--done { opacity: 0.65; }
+.quest-part__icon { width: 34px; height: 34px; margin-right: 10px; flex-shrink: 0; }
+.quest-part__words { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.quest-part__name { margin: 0; padding: 0; color: rgb(238, 228, 199); font-size: 16px; -unity-font-style: bold; white-space: normal; }
+.quest-part__skill { margin: 0; padding: 0; color: rgb(196, 178, 146); font-size: 14px; white-space: normal; }
+.quest-part__skill--missing { color: rgb(240, 160, 110); }
+.quest-part__count { width: 160px; margin: 0 10px 0 6px; padding: 0; color: rgb(250, 214, 132); font-size: 15px; -unity-text-align: middle-right; white-space: normal; flex-shrink: 0; }
+.button.quest-part__go { min-width: 112px; margin: 0; }
+.quest-left { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px 14px; margin: 4px 0 7px 0; border-radius: 3px; background-color: rgba(14, 7, 4, 0.72); }
+.quest-left__text { flex-grow: 1; flex-basis: 0; color: rgb(226, 212, 184); font-size: 15px; white-space: normal; }

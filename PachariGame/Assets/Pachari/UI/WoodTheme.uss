@@ -365,7 +365,7 @@
 .actions .action-card--active { background-image: url("../Art/UI/card.png"); }
 
 /* ===== Boxes on a painted background: the same frame as the cards ===== */
-.quest-view .side-view__header, .shop-view .side-view__header, .quest-board-controls, .shop-categories, .shop-card, .upgrade-row, .fishing__table, .fishing-picker, .fishing-menu,
+.quest-view .side-view__header, .shop-view .side-view__header, .shop-categories, .shop-card, .upgrade-row, .fishing__table, .fishing-picker, .fishing-menu,
 .bank__header, .bank__item, .resource-change-bar, .skill-forecast, .detail__description, .skill-detail-scroll .detail__description, .fishing__hint, .fishing__about, .farming-panel__hero {
     border-width: 0;
     border-radius: 0;

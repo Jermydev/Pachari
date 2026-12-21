@@ -74,8 +74,10 @@ namespace Pachari.UI
                 {
                     int level = currentSession.Skills.GetLevel(from.skill.Id);
                     bool missing = left > 0 && level < from.level;
-                    skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "");
-                    skill.EnableInClassList("quest-part__skill--missing", missing);
+                    // A fish needs its rod as well as the level.
+                    string rod = left > 0 && from.skill.Id == "fishing" ? QuestBoardWords.Rod(currentSession, database, part.TargetId) : null;
+                    skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "") + (rod != null ? $"  ·  {rod}" : "");
+                    skill.EnableInClassList("quest-part__skill--missing", missing || rod != null);
                 }
                 count.text = QuestPartCount(quest, part, done, left, running);
 

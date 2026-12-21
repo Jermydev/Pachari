@@ -110,11 +110,7 @@ namespace Pachari.UI
             bountiesTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Bounties);
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
-            // One line says what the tab is for: in the header on the extra tabs, where the quest sentence would be wrong.
-            bool story = boardTab == BoardTab.Story;
-            SetDisplay(questBoardStatus, story);
-            if (questIntro != null && story) questIntro.text = QuestIntro;
-            if (story) return false;
+            if (boardTab == BoardTab.Story) return false;
             if (boardTab != BoardTab.Bounties) questList.Clear();
             switch (boardTab)
             {
@@ -122,13 +118,9 @@ namespace Pachari.UI
                 case BoardTab.Companions: DrawCompanions(); break;
                 default: DrawAchievements(); break;
             }
-            if (questIntro != null) questIntro.text = questBoardStatus.text;
             RefreshQuestNavigation();
             return true;
         }
-
-        private const string QuestIntro = "Do what your quests ask, then come back for the rewards. The next ones begin by themselves.";
-        private Label questIntro;
 
         /// <summary>After the last act, a player whose Lantern was lost to a death can buy it again here.</summary>
         private VisualElement LanternOffer()
