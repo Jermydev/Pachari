@@ -140,7 +140,7 @@ namespace Pachari.Game
             bool known = true;
             var bring = WhatToBring(dungeon, style, p => known && (IsStrongEnoughSoon(p, dungeon, style) is { } strong ? strong : known = false));
             isKnown = known;
-            return known ? bring : ("Trying out how safe you are here…", true);
+            return known ? bring : (TryingOutText, true);
         }
 
         private (string text, bool isReady) WhatToBring(DungeonDefinition dungeon, string style, Func<ItemDefinition, bool> isStrong)

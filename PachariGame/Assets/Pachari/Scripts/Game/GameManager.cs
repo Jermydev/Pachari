@@ -355,6 +355,7 @@ namespace Pachari.Game
             if (!inRaid) Current.Runner.Tick(Time.deltaTime);
             Current.Farming.Tick(Current.CropTimeUtc);
             if (!inRaid) Current.Combat.Tick(Time.deltaTime);
+            if (!inRaid) Current.Combat.JudgeNextRun(Time.unscaledDeltaTime);
             if (!Current.Raids.IsFighting) Current.Tower.Tick(Time.deltaTime);
             Current.Merchant.Tick(Time.deltaTime);
 

@@ -97,6 +97,13 @@ namespace Pachari.UI
 
             shopList.Clear();
             if (AddGoldShopPage()) return;
+            // How the potions do in the last dungeon may have to be tried out first: the shelf is there at once, the advice a moment later.
+            if (!IsKnownOr("shop", () => currentSession.KnowsPotionToBuy(SelectedShopTab.Potions), RefreshOpenShop))
+            {
+                foreach (var offer in ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions)) shopList.Add(OfferRow(offer));
+                shopList.Insert(Math.Min(1, shopList.childCount), TryingOutRow());
+                return;
+            }
             var best = currentSession.PotionToBuy(SelectedShopTab.Potions);
             var potions = shopShelf.Keep("potions", ShopOrder.Offers(currentSession, database, SelectedShopTab.Potions).OrderByDescending(o => o == best), o => o.Item.Id);
             for (int i = 0; i < potions.Count; i++)
@@ -106,11 +113,21 @@ namespace Pachari.UI
             }
         }
 
+        private void RefreshOpenShop() { if (shopView?.style.display == DisplayStyle.Flex) RefreshShopView(); }
+
+        private static VisualElement TryingOutRow()
+        {
+            var row = Div("potion-hours");
+            row.Add(Words(CombatManager.TryingOutText, "potion-hours__text"));
+            return row;
+        }
+
         /// <summary>Under the first potion: as many as the last fight takes in 10 hours, for no more than the gold there is.</summary>
         private VisualElement PotionHoursRow(ShopOffer offer)
         {
             var combat = currentSession.Combat;
             if (combat.LastFightName is not { } fight) return null;
+            if (!IsKnownOr("shop", () => combat.KnowsLastFight(offer.Item), RefreshOpenShop)) return TryingOutRow();
             var buy = currentSession.PotionsMissing(offer);
             var row = Div("potion-hours");
             string hours = $"{GameSession.PotionHours:0} hours", name = offer.Item.DisplayName;

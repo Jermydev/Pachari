@@ -566,6 +566,7 @@ namespace Pachari.UI
                 skillEquipmentPickerDirty = false;
                 RefreshSkillEquipmentPicker();
             }
+            TickJudging();
             if (questsDirty && currentSession != null && !IsBoardPressed)
             {
                 questsDirty = false;
@@ -838,6 +839,7 @@ namespace Pachari.UI
             bankDirty = false;
             skillEquipmentPickerDirty = false;
             questsDirty = false;
+            judging.Clear();
             questList?.Clear(); // its cards belong to this profile
             playerSkills = null;
             nowWhy = nowWork = ""; // and the bar does not tell what the last one did

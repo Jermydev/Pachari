@@ -32,6 +32,9 @@ namespace Pachari.Game
             return Combat.SuitsLastFight(worn.Item) || strongest == null || strongest.Item.HealingAmount <= worn.Item.HealingAmount ? worn : strongest;
         }
 
+        /// <summary><see cref="PotionToBuy"/> can answer at once. When not, a moment is spent on it: ask again with the next picture.</summary>
+        public bool KnowsPotionToBuy(IReadOnlyList<ShopOffer> potions) => Combat.KnowsLastFight(null) && Combat.KnowsLastFight(PotionToBuy(potions)?.Item);
+
         /// <summary>The packs that are missing for <see cref="PotionHours"/> of the last fight.</summary>
         public PotionPurchase PotionsMissing(ShopOffer offer)
         {
