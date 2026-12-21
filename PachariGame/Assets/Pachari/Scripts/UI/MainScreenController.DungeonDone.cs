@@ -97,6 +97,11 @@ namespace Pachari.UI
                 gift.Add(Words(RareMomentWords.ChestLine(dungeon.Chest, combat.PendingLoot.Any(l => l.item == dungeon.Chest)), "dungeon-done__text"));
                 words.Add(gift);
             }
+            if (combat.Haul is { } haul && haul.dungeonId == dungeon.Id)
+            {
+                words.Add(Words($"{(haul.runs == 1 ? "This run" : $"These {haul.runs:N0} runs")} brought {RareMomentWords.HaulText(haul.gold, style, haul.styleXp, haul.defenceXp, dungeon.Chest, haul.chests)}.", "dungeon-done__text"));
+                if (ChestButton(dungeon.Chest, haul.chests, null) is { } chests) words.Add(chests);
+            }
             dungeonDoneCard.Add(words);
 
             // Going in once is the player's own choice, as with "Enter the dungeon". More runs only when none can be lost.

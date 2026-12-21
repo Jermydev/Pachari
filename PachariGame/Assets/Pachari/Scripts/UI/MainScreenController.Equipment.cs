@@ -326,11 +326,13 @@ namespace Pachari.UI
             if (item.HealingAmount > 0) lines.Add($"Food: eaten in combat, heals {item.HealingAmount} HP.");
             if (item.HasSkillBuff)
                 lines.Add($"Use it for {WithArticle(database?.Get(item.SkillBuffSkillId)?.DisplayName ?? item.SkillBuffSkillId)} boost.");
+            var dungeon = database?.DungeonForChest(item.Id);
+            if (dungeon != null) lines.Add(RareMomentWords.DungeonChestText(dungeon));
             if (item.IsChest && item.Description.IndexOf("bank", StringComparison.OrdinalIgnoreCase) < 0) lines.Add("Open it in the bank.");
             bool isMaterial = database != null && database.Skills.Where(s => s != null).Any(s =>
                 s.Actions.Any(a => a != null && a.Ingredients.Any(i => i.Accepts(item))) ||
                 s.Crops.Any(c => c != null && c.SeedItem == item));
-            if (!isMaterial && !item.IsChest && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
+            if (!isMaterial && !item.IsChest && dungeon == null && (lines.Count == 0 || (lines.Count == 1 && !string.IsNullOrWhiteSpace(item.Description))))
                 lines.Add(item.BaseValue > 0 ? $"Sell it at the bank for {item.BaseValue:N0} gold." : "A keepsake: it has no use yet.");
             return string.Join("\n", lines);
         }

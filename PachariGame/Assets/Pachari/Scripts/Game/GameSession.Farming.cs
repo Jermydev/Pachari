@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using Pachari.Skills;
+
+namespace Pachari.Game
+{
+    /// <summary>The farm and the shop together: seeds that are missing are bought while planting, for the gold that is there.</summary>
+    public partial class GameSession
+    {
+        // The shop's seed offers never change in a session; looked up once each.
+        private readonly Dictionary<string, ShopOffer> seedOffers = new();
+
+        public ShopOffer SeedOffer(FarmingCropDefinition crop)
+        {
+            string seedId = crop?.SeedItem?.Id;
+            if (seedId == null) return null;
+            if (!seedOffers.TryGetValue(seedId, out var offer)) seedOffers[seedId] = offer = ShopCatalog.FindOffer(seedId, skillDatabase);
+            return offer;
+        }
+
+        /// <summary>The packs that make up for the seeds missing for this many plots, as many as the gold allows. No packs when nothing is missing, or it is not sold.</summary>
+        public (ShopOffer offer, int packs, long gold) SeedsMissing(FarmingCropDefinition crop, int plots)
+        {
+            var offer = SeedOffer(crop);
+            if (offer == null) return default;
+            long missing = plots - Inventory.Count(crop.SeedItem.Id);
+            if (missing <= 0) return default;
+            int price = ShopPrice(offer.GoldCost), packs = PassiveFarming.PacksToCover(missing, 0, offer.UnitsPerPurchase);
+            if (price > 0) packs = (int)Math.Min(packs, Gold / price);
+            return packs <= 0 ? default : (offer, packs, (long)price * packs);
+        }
+
+        private bool BuySeeds(FarmingCropDefinition crop, int plots, ref PlantAllResult result)
+        {
+            var (offer, packs, gold) = SeedsMissing(crop, plots);
+            if (packs <= 0 || !BuyShopOffer(offer.Item.Id, packs, skillDatabase)) return false;
+            result.SeedsBought += offer.UnitsPerPurchase * packs;
+            result.GoldSpent += gold;
+            return true;
+        }
+
+        /// <summary>
+        /// Plants every empty plot: with the crop the player chose for it, or else with the best one open to them. Missing seeds of the
+        /// best one are bought. Without the gold for them it is the best crop there are seeds for.
+        /// </summary>
+        public PlantAllResult PlantAllPlots(Func<int, string> chosen, DateTime nowUtc)
+        {
+            int level = Skills.GetLevel("farming"), forBest = 0;
+            for (int i = 0; i < Farming.UnlockedPlotCount; i++)
+                if (string.IsNullOrEmpty(Farming.GetPlot(i).cropId) && chosen?.Invoke(i) == null) forBest++;
+            var bought = new PlantAllResult();
+            var best = Farming.BestCropFor(level);
+            if (forBest > 0) BuySeeds(best, forBest + PlotsChangingTo(best), ref bought);
+            var result = Farming.PlantAll(i => chosen?.Invoke(i) ?? (BestWithSeeds(level) ?? best)?.Id, nowUtc);
+            result.SeedsBought = bought.SeedsBought;
+            result.GoldSpent = bought.GoldSpent;
+            return result;
+        }
+
+        private FarmingCropDefinition BestWithSeeds(int level)
+        {
+            FarmingCropDefinition best = null;
+            foreach (var crop in Farming.Crops)
+                if (crop?.SeedItem != null && crop.ProduceItem != null && crop.RequiredLevel <= level && Inventory.Count(crop.SeedItem.Id) > 0
+                    && (best == null || crop.RequiredLevel > best.RequiredLevel)) best = crop;
+            return best;
+        }
+
+        /// <summary>How many seeds of this crop are wanted by plots that change to it after their harvest.</summary>
+        public int PlotsChangingTo(FarmingCropDefinition crop)
+        {
+            int count = 0;
+            for (int i = 0; i < Farming.PlotCount; i++) if (crop != null && Farming.NextCrop(i) == crop) count++;
+            return count;
+        }
+
+        /// <summary>The best crop comes on these plots after their harvest. Missing seeds are bought now; a plot without one keeps its crop, and is not counted as planted.</summary>
+        public PlantAllResult ChangeAfterHarvest(IReadOnlyList<int> plots)
+        {
+            var result = new PlantAllResult { Free = plots?.Count ?? 0 };
+            var best = Farming.BestCropFor(Skills.GetLevel("farming"));
+            if (best == null || result.Free == 0) return result;
+            int waiting = PlotsChangingTo(best);
+            BuySeeds(best, waiting + result.Free, ref result);
+            long seeds = Inventory.Count(best.SeedItem.Id) - waiting;
+            foreach (int plot in plots)
+                if (result.Planted < seeds && Farming.SetNextCrop(plot, best.Id)) result.Planted++;
+            if (result.Planted < result.Free) result.ShortOf = best.SeedItem.DisplayName;
+            return result;
+        }
+    }
+}

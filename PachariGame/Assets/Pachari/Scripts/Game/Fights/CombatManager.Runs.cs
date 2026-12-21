@@ -60,7 +60,7 @@ namespace Pachari.Game
 
         /// <summary>True when the player can't lose a whole run of this dungeon because the potions run out.</summary>
         public bool HasEnoughForARun(DungeonDefinition dungeon) =>
-            NeedOf(dungeon) is var need && need.CanFinish && PotionsHeld >= need.Potions;
+            NeedOf(dungeon) is var need && need.CanFinish && PotionsFor(dungeon) >= need.Potions;
 
         /// <summary>What one run costs at worst, with the gear, the levels and the stance of now.</summary>
         public RunNeed NeedOf(DungeonDefinition dungeon)
@@ -91,7 +91,7 @@ namespace Pachari.Game
             if (potion != null) bag.Set(potion.Id, plenty);
             if (arrows != null) bag.Set(arrows.Id, runArrowsHad);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
-                { unlucky = true, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
+                { unlucky = true, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
             foreach (string guarded in guardedStyles) run.guardedStyles.Add(guarded);
             var luck = Random.state; // the real fight's luck must not hang on this
             try
@@ -136,10 +136,25 @@ namespace Pachari.Game
         public string WhyNoOtherRun(DungeonDefinition dungeon)
         {
             var need = NeedOf(dungeon);
-            if (need.CanFinish && PotionsHeld >= need.Potions) return "";
+            long held = PotionsFor(dungeon);
+            if (need.CanFinish && held >= need.Potions) return "";
             if (!need.CanFinish) return "Your hits are too weak for another run.";
             if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";
-            return $"Your potions run low: {PotionsHeld:N0} left, and a run can take {need.Potions:N0}.";
+            return $"Your potions run low: {held:N0} left, and a run can take {need.Potions:N0}.";
+        }
+
+        /// <summary>What the runs that go on now brought, or the last ones: from going in until the last boss fell.</summary>
+        public RunHaul Haul { get; private set; }
+
+        private RunHaul NewHaul(DungeonDefinition dungeon) =>
+            new() { dungeonId = dungeon.Id, styleXpFrom = skills.GetXp(ActiveSkillId), defenceXpFrom = skills.GetXp("defence") };
+
+        private void CountHaul(long gold)
+        {
+            if (Haul == null) return;
+            Haul.gold += gold;
+            Haul.styleXp = Math.Max(0, skills.GetXp(ActiveSkillId) - Haul.styleXpFrom);
+            Haul.defenceXp = Math.Max(0, skills.GetXp("defence") - Haul.defenceXpFrom);
         }
 
         private void EnterDungeon(DungeonDefinition dungeon, string styleId)
@@ -149,6 +164,7 @@ namespace Pachari.Game
             queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             waveIndex = 0; enemiesLeftInWave = dungeon.Waves[0].Count;
             SpawnEnemy(dungeon.Waves[0].Enemy); IsActive = true;
+            LastFight = (ActiveSkillId, null, dungeon);
         }
 
         /// <summary>The same dungeon from the start, rested, after the usual wait: just as if the player had entered it again.</summary>

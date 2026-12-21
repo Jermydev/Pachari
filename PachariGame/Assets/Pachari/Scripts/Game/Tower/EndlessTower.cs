@@ -18,6 +18,8 @@ namespace Pachari.Game
         public readonly Dictionary<string, long> Xp = new();
         public int PotionsUsed;
         public double Seconds;
+        /// <summary>What new floors gave for the first time, one line each.</summary>
+        public readonly List<string> FirstTime = new();
     }
 
     /// <summary>
@@ -186,7 +188,8 @@ namespace Pachari.Game
             {
                 paidFloor = number;
                 string got = Give(TowerCatalog.FirstTimeReward(number)); // on its own line: with nobody listening it still has to be given
-                Told?.Invoke($"Floor {number} for the first time! {got}");
+                Told?.Invoke($"Floor {number} for the first time! You get {got}");
+                running.FirstTime.Add($"Floor {number} for the first time: {got}");
             }
             Fighter.Heal(TowerCatalog.RestHealing + session.Combat.GearPerkFor(Fighter.Style, Pachari.Items.GearPerk.HealAfterWin) / 100.0);
             Begin(number + 1);
@@ -234,9 +237,9 @@ namespace Pachari.Game
             var item = database?.FindItem(reward.itemId);
             var gear = session.FindGear(GearFinds.TowerReward, GearFinds.AnyWork, fight: true);
             string also = gear != null ? $" And {ItemCatalog.WithArticle(gear.Rarity.ToLowerInvariant())} piece of gear: {gear.DisplayName}!" : "";
-            if (item == null) return $"You get {reward.gold:N0} gold.{also}";
+            if (item == null) return $"{reward.gold:N0} gold.{also}";
             if (!session.Inventory.Add(item.Id, reward.count)) session.Combat.RestoreLoot(item, reward.count); // waits for a free slot
-            return $"You get {reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.{also}";
+            return $"{reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.{also}";
         }
 
         /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>
@@ -252,7 +255,7 @@ namespace Pachari.Game
             if (best > 0)
             {
                 string got = Give(TowerCatalog.WeeklyReward(best));
-                Told?.Invoke($"You reached floor {best} of the Endless Tower last week. {got}");
+                Told?.Invoke($"You reached floor {best} of the Endless Tower last week. You get {got}");
             }
             Changed?.Invoke();
         }

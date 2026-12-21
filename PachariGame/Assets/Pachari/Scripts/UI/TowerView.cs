@@ -38,7 +38,8 @@ namespace Pachari.UI
         private readonly FloorRow nextFloor;
         private readonly Label nextNote = Text("raid__copy"), soFar = Text("raid__copy");
 
-        private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay");
+        private readonly Label resultTitle = Text("raid-result__title"), resultText = Text("raid__copy raid-result__line"), resultPay = Text("raid-result__pay"), resultFirst = Text("raid__copy raid-result__line tower-result__first");
+        private readonly Button againButton;
 
         private GameSession session;
         private EndlessTower tower;
@@ -122,8 +123,10 @@ namespace Pachari.UI
 
             // Down again.
             var panel = Add(resultPage, Box("raid-result"));
-            foreach (var part in new VisualElement[] { resultTitle, resultText, resultPay }) panel.Add(part);
-            Add(panel, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close", "button--primary"));
+            foreach (var part in new VisualElement[] { resultTitle, resultText, resultPay, resultFirst }) panel.Add(part);
+            var ways = Add(panel, Box("raid__buttons tower-result__ways"));
+            againButton = Add(ways, MakeButton("Climb again", () => { tower.Enter(); Refresh(); }, "tower-again", "button--primary"));
+            Add(ways, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close"));
         }
 
         /// <summary>The player wants to choose special attacks.</summary>
@@ -239,6 +242,11 @@ namespace Pachari.UI
             if (result.Gold > 0) pay.Add($"{result.Gold:N0} gold");
             pay.AddRange(result.Xp.Select(x => $"{x.Value:N0} {StyleName(x.Key)} XP"));
             resultPay.text = string.Join("\n", pay);
+            resultFirst.text = string.Join("\n", result.FirstTime);
+            Show(resultFirst, result.FirstTime.Count > 0);
+            string reason = tower.WhyNot();
+            againButton.SetEnabled(reason.Length == 0);
+            againButton.tooltip = reason;
         }
 
         private string RewardText((long gold, string itemId, int count) reward) =>

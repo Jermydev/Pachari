@@ -171,7 +171,7 @@ namespace Pachari.UI
                     break;
                 case SearchGroup.Areas:
                     ShowFightingPage();
-                    combatPanel?.ShowArea(entry.Id);
+                    combatPanel?.ShowArea(entry.Id, entry.Extra);
                     break;
                 case SearchGroup.Dungeons:
                     if (entry.Extra == "raid") OpenParty(false, entry.Id);

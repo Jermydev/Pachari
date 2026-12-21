@@ -55,6 +55,7 @@ namespace Pachari.UI
                 var buttons = Div("next-gear__buttons");
                 betterGearWear = SmallButton("Put it on", WearBetterGear);
                 buttons.Add(betterGearWear);
+                buttons.Add(SmallButton("Put on all better gear", () => ShowBetterGear(selected)));
                 betterGearBox.Add(buttons);
                 drawer.Insert(drawer.IndexOf(equipmentBonuses), betterGearBox);
                 SetDisplay(betterGearBox, false);
@@ -181,6 +182,7 @@ namespace Pachari.UI
                 case "mastery":
                     if ((database.Get(entry.Extra) ?? selected ?? database.Get("woodcutting")) is { } ofSkill) OpenMasteryOf(ofSkill);
                     break;
+                case "bettergear": ShowBetterGear(); break;
                 case "bonuses": if (selected == null) Select(database.Get("woodcutting")); ShowBonuses(); break;
                 case "help": ShowHelpTopics(); break;
                 case "settings": ShowSetting(null); break;

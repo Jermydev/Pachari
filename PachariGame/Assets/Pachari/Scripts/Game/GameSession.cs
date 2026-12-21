@@ -262,6 +262,7 @@ namespace Pachari.Game
             session.CatchUpLate();
             session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
+            session.Farming.PlotsTold = data.farmPlotsTold;
             if (data.version < 10) session.Farming.DropOldSurgeSpeed();
             if (data.version < 9)
             {
@@ -466,6 +467,18 @@ namespace Pachari.Game
         {
             int percent = TownBonuses.ShopDiscountPercent(Town);
             return percent <= 0 ? baseCost : Math.Max(1, (int)(((long)baseCost * (100 - percent) + 50) / 100));
+        }
+
+        /// <summary>Everything the next level of a building still asks for lies in the bank and in the purse.</summary>
+        public bool CanPayBuilding(string buildingId)
+        {
+            var needs = Town.NextNeeds(buildingId);
+            for (int i = 0; i < needs.Count; i++)
+            {
+                long left = Town.Remaining(buildingId, i);
+                if (left > 0 && (needs[i].IsGold ? Gold : TradeRules.IsItemLocked(this, needs[i].ItemId) ? 0 : Inventory.Count(needs[i].ItemId)) < left) return false;
+            }
+            return needs.Count > 0;
         }
 
         /// <summary>
@@ -682,9 +695,15 @@ namespace Pachari.Game
 
         public bool BuyShopOffer(string itemId, int purchaseCount, SkillDatabase database)
         {
-            if (purchaseCount <= 0 || purchaseCount > 99) return false;
-            var offer = ShopCatalog.FindOffer(itemId, database);
-            if (offer?.Item == null || offer.GoldCost <= 0) return false;
+            if (purchaseCount > 99) return false;
+            return BuyPacks(ShopCatalog.FindOffer(itemId, database), purchaseCount);
+        }
+
+        // Any number of packs of one offer.
+        private bool BuyPacks(ShopOffer offer, int purchaseCount)
+        {
+            if (purchaseCount <= 0 || offer?.Item == null || offer.GoldCost <= 0) return false;
+            string itemId = offer.Item.Id;
             if (offer.Item.IsEquipment)
             {
                 if (purchaseCount != 1 || Inventory.Count(itemId) > 0 || Equipment.Wears(itemId)) return false;
@@ -808,6 +827,7 @@ namespace Pachari.Game
             foreach (var entry in Equipment.All) data.equipment.Add(entry);
             foreach (var pair in Combat.Records) data.combatRecords.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var plot in Farming.AllPlots) data.farmingPlots.Add(plot);
+            data.farmPlotsTold = Farming.PlotsTold;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             foreach (var building in Town.All) data.town.Add(building);

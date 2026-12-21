@@ -155,12 +155,12 @@ namespace Pachari.UI
                 details.Add(WelcomeLine("LOOT", "welcome__heading"));
                 foreach (var (item, quantity) in fight.Loot) details.Add(WelcomeItem(item, $"+{quantity:N0}", false));
             }
-            bool potions = fight.PotionsUsed.item != null && fight.PotionsUsed.quantity > 0;
+            bool potions = fight.PotionsUsed.Count > 0;
             bool ammo = fight.AmmoUsed.item != null && fight.AmmoUsed.quantity > 0;
             if (potions || ammo)
             {
                 details.Add(WelcomeLine("USED", "welcome__heading"));
-                if (potions) details.Add(WelcomeItem(fight.PotionsUsed.item, $"−{fight.PotionsUsed.quantity:N0}", true));
+                foreach (var (item, quantity) in fight.PotionsUsed) details.Add(WelcomeItem(item, $"−{quantity:N0}", true));
                 if (ammo) details.Add(WelcomeItem(fight.AmmoUsed.item, $"−{fight.AmmoUsed.quantity:N0}", true));
             }
         }

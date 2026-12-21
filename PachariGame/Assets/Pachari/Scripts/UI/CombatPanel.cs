@@ -270,14 +270,18 @@ namespace Pachari.UI
             return true;
         }
 
-        /// <summary>Opens the area list on this area.</summary>
-        public void ShowArea(string areaId)
+        /// <summary>Opens the area list on this area, and at this enemy when one is named.</summary>
+        public void ShowArea(string areaId, string enemyId = null)
         {
             areaPicked = true;
             ShowCombat();
             int index = areas.FindIndex(a => a.Id == areaId);
             SelectArea(index);
             if (index >= 0) ScrollToChoice(areaPicker, areaChoices[index]);
+            if (enemyCards.FirstOrDefault(c => c.Enemy.Id == enemyId)?.Root is not { } card) return;
+            card.AddToClassList("enemy-card--wanted");
+            card.schedule.Execute(() => card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card)).StartingIn(60);
+            card.schedule.Execute(() => card.RemoveFromClassList("enemy-card--wanted")).StartingIn(4000);
         }
 
         /// <summary>Opens the dungeon list on this dungeon.</summary>
@@ -689,7 +693,7 @@ namespace Pachari.UI
             foreach (var slot in CombatSlots)
                 key.Append('|').Append(combat.GetEquippedItemId(CombatManager.EquipmentOwner(slot, style), slot));
             string potionId = combat.GetEquippedItemId("combat", EquipmentSlot.Potion);
-            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId));
+            if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append(combat.NextPotion?.Id).Append(combat.OtherPotionsHeld);
             key.Append('|').Append(combat.GetEquippedItemId("magic", EquipmentSlot.Book));
             string ammoId = combat.GetEquippedItemId("ranged", EquipmentSlot.Ammo);
             if (!string.IsNullOrEmpty(ammoId)) key.Append("~").Append(ammoId).Append(combat.GetItemCount(ammoId));
@@ -721,13 +725,15 @@ namespace Pachari.UI
                 string slotLabel = shield ? "Shield" : SlotName(slot);
                 string owner = shield ? "defence" : CombatManager.EquipmentOwner(slot, style);
                 var item = database?.FindItem(combat.GetEquippedItemId(owner, slot));
+                var worn = item;
+                if (slot == EquipmentSlot.Potion) item = combat.NextPotion ?? item; // the kind in the slot is used up: this one is drunk now
                 var button = new Button(() => OpenEquipmentPicker(slot, shield));
                 button.AddToClassList("combat-equipment-slot");
                 GearLook.Mark(button, item);
                 if (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) button.AddToClassList("combat-equipment-slot--potion");
                 long count = item != null && (slot == EquipmentSlot.Potion || slot == EquipmentSlot.Ammo) ? combat.GetItemCount(item.Id) : 0;
                 button.tooltip = item != null
-                    ? slot == EquipmentSlot.Potion ? $"{item.DisplayName} · {count} in bank · auto-heals at {combat.AutoPotionPercent}% HP · click to change"
+                    ? slot == EquipmentSlot.Potion ? PotionTip(item, worn, count)
                     : slot == EquipmentSlot.Ammo ? $"{item.DisplayName} · {count:N0} left · {AmmoText(item)} · click to change" : $"{item.DisplayName} · click to change"
                     : $"Choose a {slotLabel} from your bank";
                 var marker = shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true);
@@ -840,6 +846,24 @@ namespace Pachari.UI
             return valueLabel;
         }
 
+        private string PotionTip(ItemDefinition now, ItemDefinition worn, long count)
+        {
+            string first = now != worn ? $"Your {worn.DisplayName}s are used up. Now {now.DisplayName}" : now.DisplayName;
+            long others = combat.OtherPotionsHeld - (now != worn ? count : 0);
+            return $"{first} · {count:N0} in bank{(others > 0 ? $", then {others:N0} others" : "")} · auto-heals at {combat.AutoPotionPercent}% HP · click to change";
+        }
+
+        // Under the potions to choose from: what happens when the chosen kind runs out.
+        private VisualElement OtherPotionsSwitch()
+        {
+            var others = new Toggle("Then use my other health potions") { value = combat.OtherPotions, name = "other-potions" };
+            others.tooltip = "When these run out the fight goes on with your other health potions: weaker ones first, then stronger ones. One that is too weak for the enemy comes last. "
+                + "Locked ones are kept. In areas and dungeons you fight alone, also while you are away.";
+            others.AddToClassList("combat-other-potions");
+            others.RegisterValueChangedCallback(e => combat.UseOtherPotions(e.newValue));
+            return others;
+        }
+
         private void OpenEquipmentPicker(EquipmentSlot slot, bool shield = false)
         {
             if (combat == null || database == null) return;
@@ -876,6 +900,7 @@ namespace Pachari.UI
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
+                if (slot == EquipmentSlot.Potion) equipmentPickerItems.Add(OtherPotionsSwitch());
                 equipmentPickerItems.Add(clear);
             }
             foreach (var item in candidates)
@@ -1059,10 +1084,14 @@ namespace Pachari.UI
                 dungeonStartButtons[i].SetEnabled(unlocked);
                 dungeonRules[i].Show(BossRules.Of(dungeon), selectedCombatSkill, combat, database);
                 if (i < dungeonLevelLabels.Count)
-                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : $"{DungeonLevelText(dungeon)}\n{gate}";
+                    dungeonLevelLabels[i].text = unlocked ? DungeonLevelText(dungeon) : NeedsText(DungeonLevelText(dungeon), levelMet, gate);
                 dungeonStartButtons[i].text = unlocked ? "Enter the dungeon" : levelMet ? "Locked" : $"Needs {CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel}";
             }
         }
+
+        /// <summary>What a locked place asks for: green what the player has already, red only what is missing.</summary>
+        private static string NeedsText(string level, bool levelMet, string gate) =>
+            $"<color={(levelMet ? "#9ed788" : "#ff9186")}>{level}</color>" + (gate.Length > 0 ? $"\n<color=#ff9186>{gate}</color>" : "");
 
         private string AreaLevelText(CombatAreaDefinition area) => $"{CombatManager.StyleName(selectedCombatSkill)} level {area.RequiredLevel} and up";
         private string DungeonLevelText(DungeonDefinition dungeon) => $"{CombatManager.StyleName(selectedCombatSkill)} level {dungeon.RecommendedLevel} and up";

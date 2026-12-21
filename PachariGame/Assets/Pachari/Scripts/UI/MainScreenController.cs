@@ -204,7 +204,8 @@ namespace Pachari.UI
             public Label Status;
             public Label Supplies;
             public DropdownField Crop;
-            public Button Plant;
+            public Button Plant, Next;
+            public bool Chosen; // the player picked the crop of this empty plot by hand
             public List<FarmingCropDefinition> Crops = new();
             public float LastProgress, BaseScale = 1f, BounceUntil; // the look of the growing crop (Farming.cs)
             public bool Ripe, Animating;
@@ -1091,7 +1092,33 @@ namespace Pachari.UI
         {
             var state = currentSession?.Town;
             if (townRowCount == null || state == null) return;
-            SetNavCount(townRowCount, "", $"Town\n{state.TotalLevels} of {state.MaxTotalLevels} building levels");
+            string ready = payable.Count == 0 ? "" : $"\nYou can pay for {(payable.Count == 1 ? TownCatalog.Find(payable[0]).Name : $"{payable.Count} buildings")} now";
+            SetNavCount(townRowCount, "", $"Town\n{state.TotalLevels} of {state.MaxTotalLevels} building levels{ready}");
+        }
+
+        // The buildings whose next level can be paid for now, looked up now and then: gold and goods change with every action.
+        private readonly List<string> payable = new();
+        private VisualElement townDot;
+        private float payableClock;
+
+        private void TickPayableBuildings(float deltaSeconds)
+        {
+            payableClock -= deltaSeconds;
+            if (payableClock > 0 || currentSession == null || townRow == null) return;
+            payableClock = 1f;
+            var now = TownCatalog.Buildings.Where(b => currentSession.CanPayBuilding(b.Id)).Select(b => b.Id).ToList();
+            town?.MarkPayable(now);
+            if (townDot?.panel != null && now.SequenceEqual(payable)) return;
+            payable.Clear();
+            payable.AddRange(now);
+            if (townDot?.panel == null)
+            {
+                townDot = new VisualElement { name = "town-dot", pickingMode = PickingMode.Ignore };
+                townDot.AddToClassList("better-mark");
+                townRow.Q(className: "nav-tile__badge").Add(townDot);
+            }
+            SetDisplay(townDot, payable.Count > 0);
+            RefreshTownCount();
         }
 
         private void OnTownLevelChanged(string buildingId, int level)

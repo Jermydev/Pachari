@@ -208,6 +208,29 @@ namespace Pachari.Game
             ("starfall_raid", "Starfall Raid", "void_weaver", "Abyss Weaver")
         };
 
+        // What opens an area or a dungeon: so many wins over an enemy, or one clear of a dungeon.
+        private static readonly Dictionary<string, (string key, int goal, string names)> GateNeeds = new()
+        {
+            ["blight_acres"] = ("goblin_scout", 3, "Goblin Scouts"),
+            ["bandit_trail"] = ("goblin_scout", 5, "Goblin Scouts"),
+            ["misty_marsh"] = ("bandit_scout", 8, "Bandit Scouts"),
+            ["ancient_caves"] = ("hobgoblin_camp", 1, "Hobgoblin Camp"),
+            ["ember_crater"] = ("sunken_mine", 1, "Sunken Mine"),
+            ["sunken_ruins"] = ("ash_drake", 20, "Ash Drakes"),
+            ["spiritwood"] = ("tidal_court", 1, "Tidal Court"),
+            ["obsidian_citadel"] = ("moon_stag", 30, "Moonlit Stags"),
+            ["voidreach"] = ("spiritwood_hollow", 1, "Spiritwood Hollow"),
+            ["sunken_mine"] = ("marsh_wolf", 10, "Marsh Wolves"),
+            ["ashen_sanctum"] = ("crystal_golem", 15, "Crystal Golems"),
+            ["tidal_court"] = ("ashen_sanctum", 1, "Ashen Sanctum"),
+            ["clockwork_cellar"] = ("bell_crab", 20, "Bell Tower Crabs"),
+            ["spiritwood_hollow"] = ("thorn_treant", 25, "Thorn Treants"),
+            ["frostbound_crypt"] = ("obsidian_golem", 30, "Obsidian Golems"),
+            ["void_citadel"] = ("blackguard", 35, "Blackguards"),
+            ["buried_sun"] = ("veil_magus", 45, "Veil Magi"),
+            ["starfall_raid"] = ("night_drake", 50, "Night Drakes"),
+        };
+
         internal readonly Dictionary<string,long> Records = new();
         /// <summary>How many times this enemy was defeated, or this dungeon cleared.</summary>
         public long DefeatedCount(string id) => Record(id);
@@ -216,29 +239,10 @@ namespace Pachari.Game
         private long Record(string key) => Records.TryGetValue(key, out long count) ? count : 0;
         public string Gate(string id)
         {
-            string Need(string key, int goal, string action) =>
-                Record(key) >= goal ? "" : goal == 1 ? action : $"Beat {goal} {action}: {Record(key)} done";
-            string progressGate = id switch
+            string progressGate = GateNeeds.TryGetValue(id ?? "", out var need) ? Record(need.key) >= need.goal ? "" : need.goal == 1 ? $"Clear {need.names}" : $"Beat {need.goal} {need.names}: {Record(need.key)} done"
+            : id switch
             {
-                "blight_acres" => Need("goblin_scout", 3, "Goblin Scouts"),
-                "bandit_trail" => Need("goblin_scout", 5, "Goblin Scouts"),
-                "misty_marsh" => Need("bandit_scout", 8, "Bandit Scouts"),
-                "ancient_caves" => Need("hobgoblin_camp", 1, "Clear Hobgoblin Camp"),
-                "ember_crater" => Need("sunken_mine", 1, "Clear Sunken Mine"),
-                "sunken_ruins" => Need("ash_drake", 20, "Ash Drakes"),
-                "spiritwood" => Need("tidal_court", 1, "Clear Tidal Court"),
-                "obsidian_citadel" => Need("moon_stag", 30, "Moonlit Stags"),
-                "voidreach" => Need("spiritwood_hollow", 1, "Clear Spiritwood Hollow"),
                 "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in Void Citadel: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
-                "sunken_mine" => Need("marsh_wolf", 10, "Marsh Wolves"),
-                "ashen_sanctum" => Need("crystal_golem", 15, "Crystal Golems"),
-                "tidal_court" => Need("ashen_sanctum", 1, "Clear Ashen Sanctum"),
-                "clockwork_cellar" => Need("bell_crab", 20, "Bell Tower Crabs"),
-                "spiritwood_hollow" => Need("thorn_treant", 25, "Thorn Treants"),
-                "frostbound_crypt" => Need("obsidian_golem", 30, "Obsidian Golems"),
-                "void_citadel" => Need("blackguard", 35, "Blackguards"),
-                "buried_sun" => Need("veil_magus", 45, "Veil Magi"),
-                "starfall_raid" => Need("night_drake", 50, "Night Drakes"),
                 "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of Act 4, The Hollow Throne",
                 _ => ""
             };
@@ -254,6 +258,35 @@ namespace Pachari.Game
             }
             return progressGate;
         }
+
+        /// <summary>
+        /// The one thing to do now for a place that is still closed: what to beat, or who carries its map, with the id of the enemy
+        /// or dungeon to go to. When that one is closed too, what opens it comes first. Null when the place is open, or when only
+        /// the story opens it.
+        /// </summary>
+        public (string text, string targetId)? StepTo(string id)
+        {
+            for (int depth = 0; depth < 12; depth++) // deeper than any chain of the game
+            {
+                if (Gate(id).Length == 0) return null;
+                (string text, string targetId) step;
+                if (GateNeeds.TryGetValue(id, out var need) && Record(need.key) < need.goal)
+                    step = (need.goal == 1 ? $"First clear {need.names}" : $"First beat {need.goal} {need.names}: {Record(need.key)} of {need.goal}", need.key);
+                else if (System.Array.Find(DungeonMaps, m => m.DungeonId == id) is { DungeonId: not null } map)
+                    step = ($"Find the map of {map.DungeonName}: the {map.EnemyName} carries it, for sure after {MapForSure:N0} wins ({System.Math.Min(Record(map.EnemyId), MapForSure):N0} done)", map.EnemyId);
+                else if (id == "starfall_summit") step = ("Find the map of the summit in Void Citadel", "void_citadel");
+                else return null;
+                string place = PlaceOf(step.targetId);
+                if (place == null || Gate(place).Length == 0) return step;
+                id = place;
+            }
+            return null;
+        }
+
+        // The area an enemy lives in, or the dungeon itself.
+        private string PlaceOf(string targetId) => database == null ? null
+            : database.Dungeons.Any(d => d != null && d.Id == targetId) ? targetId
+            : database.CombatAreas.FirstOrDefault(a => a != null && a.Enemies.Any(e => e != null && e.Id == targetId))?.Id;
 
         private static string MapRecordId(string dungeonId) => dungeonId + "_map";
 
@@ -304,23 +337,16 @@ namespace Pachari.Game
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
-                double recovery = System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
-                double lossPerSecond = (damagePerFight - recovery) / (fightSeconds + RespawnDelaySeconds);
+                double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
                 if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
 
-                double health = System.Math.Max(1, playerHealth);
-                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
-                double potions = potion != null && potion.HealingAmount > 0 ? (inventory?.Count(potion.Id) ?? 0) / (double)PotionsADrink : 0;
-                if (potions <= 0) return health / lossPerSecond;
-                // One potion per drink, then a wait: a small potion can't keep up with a hard hitter.
-                double healPerSecond = PotionHealing(potion) / (double)PotionCooldownSeconds;
-                if (healPerSecond >= lossPerSecond) return (health + potions * PotionHealing(potion)) / lossPerSecond;
-                double drinkingSeconds = potions * PotionCooldownSeconds;
-                double netLoss = lossPerSecond - healPerSecond;
-                return health <= netLoss * drinkingSeconds ? health / netLoss
-                    : drinkingSeconds + (health - netLoss * drinkingSeconds) / lossPerSecond;
+                return SecondsWithPotions(System.Math.Max(1, playerHealth), lossPerSecond);
             }
         }
+
+        /// <summary>The health one fight gives back: the rest after a win and what special attacks heal.</summary>
+        private double EstimatedRecoveryPerFight =>
+            System.Math.Max(1, PlayerMaximumHealth * (RecoveryPercent + GearSum(GearPerk.HealAfterWin)) / 100) + Forecast.Healed;
 
         /// <summary>A short plain line on how long the player would last here, for the pace estimate.</summary>
         public string SurvivalText
@@ -329,8 +355,7 @@ namespace Pachari.Game
             {
                 double seconds = EstimatedSecondsToFall;
                 if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
-                var potion = database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion));
-                bool withPotions = potion != null && potion.HealingAmount > 0 && inventory.Count(potion.Id) > 0;
+                bool withPotions = NextPotion != null;
                 string span = seconds < 90 ? $"{System.Math.Max(1, (int)seconds)} s"
                     : seconds < 5400 ? $"{(int)System.Math.Round(seconds / 60)} min"
                     : $"{seconds / 3600:0.#} h";
@@ -418,6 +443,7 @@ namespace Pachari.Game
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null; playerHealth = PlayerMaximumHealth;
             queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             SpawnEnemy(enemy); IsActive = true; LastMessage = $"Fighting {enemy.DisplayName} in {area.DisplayName}.";
+            LastFight = (ActiveSkillId, enemy, null);
             Goals?.Started(WorkGoals.FightId(enemy.Id));
             Changed?.Invoke(); return true;
         }
@@ -429,6 +455,7 @@ namespace Pachari.Game
             FlushPendingLoot(); // there is room for all of it
             runner?.Stop();
             EnterDungeon(dungeon, skillId);
+            Haul = NewHaul(dungeon);
             Goals?.Started(WorkGoals.DungeonId(dungeon.Id));
             LastMessage = $"Entered {dungeon.DisplayName} · wave 1 of {dungeon.Waves.Count}.";
             Changed?.Invoke(); return true;
@@ -577,10 +604,15 @@ namespace Pachari.Game
         public void SaveFight(SaveData data)
         {
             data.guardedStyles.AddRange(guardedStyles);
+            data.onlyWornPotion = !OtherPotions;
+            data.lastFightStyle = LastFight.style;
+            data.lastFightEnemyId = LastFight.enemy?.Id;
+            data.lastFightDungeonId = LastFight.dungeon?.Id;
             if (!IsActive || CurrentEnemy == null) return;
             data.fightStyle = ActiveSkillId;
             data.fightAreaId = activeArea?.Id;
             data.fightDungeonId = activeDungeon?.Id;
+            data.runHaul = activeDungeon != null && Haul != null ? Haul : new Save.RunHaul();
             data.fightEnemyId = CurrentEnemy.Id;
             data.fightWave = waveIndex;
             data.fightEnemiesLeft = enemiesLeftInWave;
@@ -594,6 +626,8 @@ namespace Pachari.Game
         public bool RestoreFight(SaveData data)
         {
             foreach (var style in data.guardedStyles) guardedStyles.Add(ValidStyle(style));
+            OtherPotions = !data.onlyWornPotion;
+            RestoreLastFight(data);
             if (database == null || string.IsNullOrEmpty(data.fightStyle)) return false;
             string style2 = ValidStyle(data.fightStyle);
             CombatEnemyDefinition enemy;
@@ -614,6 +648,8 @@ namespace Pachari.Game
             }
             if (!HasRequiredWeapon(style2)) return false;
             activeArea = area; activeDungeon = dungeon; ActiveSkillId = style2;
+            LastFight = (style2, dungeon != null ? null : enemy, dungeon);
+            if (dungeon != null) Haul = data.runHaul?.dungeonId == dungeon.Id ? data.runHaul : NewHaul(dungeon);
             IsDead = false; LastDeathXpLoss = 0; LastDeathSkillId = null;
             queuedRespawnEnemy = null; enemyRespawnRemaining = 0; potionCooldown = 0;
             if (dungeon != null)
@@ -640,11 +676,10 @@ namespace Pachari.Game
             var report = new CombatAwayReport
             {
                 Style = ActiveSkillId, Location = ActiveLocationName, EnemyName = CurrentEnemy.DisplayName,
-                IsDungeon = activeDungeon != null,
+                IsDungeon = activeDungeon != null, Chest = activeDungeon?.Chest,
             };
-            string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
             string ammoId = ActiveSkillId == "ranged" ? equipment?.GetItemId("ranged", EquipmentSlot.Ammo) : null;
-            long potionsBefore = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId);
+            report.WornPotion = RunPotion;
             long ammoBefore = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
             long styleXpBefore = skills.GetXp(ActiveSkillId), defenceXpBefore = skills.GetXp("defence");
             report.StyleLevelBefore = skills.GetLevel(ActiveSkillId);
@@ -663,10 +698,9 @@ namespace Pachari.Game
                 {
                     if (midnights != null && nextDay < midnights.Count && fought >= midnights[nextDay].at)
                     {
-                        // A new day may hand out potions or ammunition: those were not saved by fighting less.
-                        long potions = string.IsNullOrEmpty(potionId) ? 0 : inventory.Count(potionId), ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
+                        // A new day may hand out ammunition: it was not saved by fighting less.
+                        long ammo = string.IsNullOrEmpty(ammoId) ? 0 : inventory.Count(ammoId);
                         newDay?.Invoke(midnights[nextDay++].day);
-                        if (!string.IsNullOrEmpty(potionId)) potionsBefore += inventory.Count(potionId) - potions;
                         if (!string.IsNullOrEmpty(ammoId)) ammoBefore += inventory.Count(ammoId) - ammo;
                     }
                     float step = (float)System.Math.Min(AwayStepSeconds, seconds - fought);
@@ -685,7 +719,7 @@ namespace Pachari.Game
             report.StyleXp = skills.GetXp(report.Style) - styleXpBefore;
             report.DefenceXp = skills.GetXp("defence") - defenceXpBefore;
             report.StyleLevelAfter = skills.GetLevel(report.Style);
-            if (!string.IsNullOrEmpty(potionId)) report.PotionsUsed = (database.FindItem(potionId), potionsBefore - inventory.Count(potionId));
+
             if (!string.IsNullOrEmpty(ammoId)) report.AmmoUsed = (database.FindItem(ammoId), ammoBefore - inventory.Count(ammoId));
             if (report.Stop != CombatAwayStop.StillFighting) report.EnemyName = CurrentEnemy?.DisplayName ?? report.EnemyName;
             return report;
@@ -728,14 +762,12 @@ namespace Pachari.Game
         /// <summary>One potion per drink, then a short wait: a weak potion can't keep up with a hard hitter.</summary>
         private bool DrinkOne()
         {
-            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || database == null || inventory == null) return false;
-            string potionId = equipment?.GetItemId("combat", EquipmentSlot.Potion);
-            var potion = database.FindItem(potionId);
-            if (potion == null || potion.HealingAmount <= 0 || inventory.Count(potion.Id) < 1) return false;
+            if (playerHealth <= 0 || playerHealth >= PlayerMaximumHealth || NextPotion is not { } potion) return false;
             int spare = PotionSavePercent(ActiveSkillId);
             int uses = (int)System.Math.Min(PotionsADrink, inventory.Count(potion.Id));
             if (spare > 0 && !unlucky && Random.Range(0, 100) < spare) uses = 0;
             else if (!inventory.TryRemove(potion.Id, uses)) return false;
+            else away?.AddPotions(potion, uses);
             int heal = Mathf.Min(PlayerMaximumHealth - playerHealth, PotionHealing(potion));
             playerHealth += heal;
             Healed?.Invoke(heal);
@@ -747,8 +779,7 @@ namespace Pachari.Game
         /// <summary>The player asks for a potion now. Same potion, same wait as the automatic one. Says what happened.</summary>
         public string DrinkNow()
         {
-            var potion = database != null ? database.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) : null;
-            if (potion == null || inventory.Count(potion.Id) < 1) return "You have no potion ready. Put one in the potion slot on a combat page.";
+            if (NextPotion is not { } potion) return "You have no potion ready. Put one in the potion slot on a combat page.";
             if (playerHealth <= 0) return "You can not drink now.";
             if (playerHealth >= PlayerMaximumHealth) return "Your health is full.";
             if (potionCooldown > 0) return "Wait a moment before the next potion.";
@@ -1036,6 +1067,7 @@ namespace Pachari.Game
             if (away != null) away.Gold += gold;
             skills.AddXp(ActiveSkillId, xp);
             skills.AddXp("defence", BoostXp(DefenceXpPerDefeat, CombatXpBonusFor("defence", true)));
+            if (activeDungeon != null) CountHaul(gold);
             string defeatedName = CurrentEnemy.DisplayName;
             var defeatedEnemy = CurrentEnemy;
             WorkGoal runsOver = null;
@@ -1074,6 +1106,7 @@ namespace Pachari.Game
                         CurrentEnemy = null;
                     }
                     QueueLoot(chest, 1);
+                    if (Haul != null) { Haul.runs++; Haul.chests++; }
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";

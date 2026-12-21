@@ -33,6 +33,8 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> pendingCombatLoot = new();
         public System.Collections.Generic.List<EquipmentEntry> equipment = new();
         public System.Collections.Generic.List<FarmingPlotEntry> farmingPlots = new();
+        // How many plots were open when the player was last told about a new one. 0 in older saves: an empty plot is named once.
+        public int farmPlotsTold;
         // Hundredths of a crop from the yield bonus that have not made a whole one yet, by crop.
         public System.Collections.Generic.List<ItemCountEntry> farmingYieldLeftover = new();
         public System.Collections.Generic.List<QuestProgressEntry> quests = new();
@@ -126,6 +128,12 @@ namespace Pachari.Save
         public Pachari.Game.RaidSuppliesInUse raidInUse = new();
         // Styles set to the guarding stance.
         public System.Collections.Generic.List<string> guardedStyles = new();
+        // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
+        public bool onlyWornPotion;
+        // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.
+        public RunHaul runHaul = new();
+        // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
+        public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
         public System.Collections.Generic.List<ItemCountEntry> gameStats = new();
         public System.Collections.Generic.List<string> achievementsEarned = new();
@@ -234,7 +242,16 @@ namespace Pachari.Save
     [Serializable] public class GearSetEntry { public string name, style; public System.Collections.Generic.List<EquipmentEntry> pieces = new(); }
     [Serializable] public struct TownBuildingEntry { public string id; public int level; }
     [Serializable] public struct TownDonationEntry { public string building; public int need; public long amount; }
-    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; }
+    [Serializable] public struct FarmingPlotEntry { public int index; public string cropId; public long nextHarvestUtcTicks; public long growthDurationTicks; /* the plot's "replant by itself" switch is on unless this is set; older saves have it unset */ public bool noReplant; /* another crop the player wants here after the next harvest */ public string nextCropId; }
+    /// <summary>What the runs of one dungeon brought since the player went in.</summary>
+    [Serializable] public class RunHaul
+    {
+        public string dungeonId = "";
+        public int runs, chests;
+        public long gold, styleXp, defenceXp;
+        // The XP at the start, to count from.
+        public long styleXpFrom, defenceXpFrom;
+    }
     [Serializable] public struct BountyEntry
     {
         public string kind, targetId, rewardItemId;

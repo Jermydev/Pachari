@@ -77,17 +77,48 @@ namespace Pachari.Game
             return Worth(piece) - Worth(old) + sets - setsNow;
         }
 
-        public static List<(EquipmentSlot slot, ItemDefinition item)> Better(GameSession session, SkillDatabase database, SkillDefinition skill)
+        // The gear for this skill that lies in the bank and can be worn at its level.
+        private static List<ItemDefinition> Mine(GameSession session, SkillDatabase database, SkillDefinition skill)
         {
-            var found = new List<(EquipmentSlot, ItemDefinition)>();
-            if (session == null || database == null || skill == null || skill.Group == SkillGroup.Combat) return found;
             int level = session.Skills.GetLevel(skill.Id);
             List<ItemDefinition> mine = null;
             foreach (string id in session.Inventory.Slots)
                 if (database.FindItem(id) is { IsEquipment: true } item && item.EquipmentSkillId == skill.Id && item.RequiredSkillLevel <= level && !item.IsBait && session.Inventory.Count(id) > 0)
                     (mine ??= new List<ItemDefinition>()).Add(item);
-            if (mine == null) return found;
-            var worn = Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))).ToArray();
+            return mine;
+        }
+
+        private static ItemDefinition[] Worn(GameSession session, SkillDatabase database, SkillDefinition skill) =>
+            Slots.Select(s => database.FindItem(session.Equipment.GetItemId(skill.Id, s))).ToArray();
+
+        /// <summary>The outfit after putting on one better piece after the other until none is left, by slot. Nothing is changed yet.</summary>
+        public static ItemDefinition[] BestOutfit(GameSession session, SkillDatabase database, SkillDefinition skill)
+        {
+            var worn = Worn(session, database, skill);
+            if (skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine) return worn;
+            var used = new Dictionary<ItemDefinition, int>();
+            for (int changes = 0; changes < Slots.Length * 3; changes++)
+            {
+                var better = BetterThan(worn, mine, skill);
+                if (better.Count == 0) break;
+                var (slot, item) = better[0];
+                worn[Array.IndexOf(Slots, slot)] = item;
+                used[item] = used.GetValueOrDefault(item) + 1;
+                if (used[item] >= session.Inventory.Count(item.Id)) mine.Remove(item); // the same ring can lie there twice
+            }
+            return worn;
+        }
+
+        public static List<(EquipmentSlot slot, ItemDefinition item)> Better(GameSession session, SkillDatabase database, SkillDefinition skill)
+        {
+            if (session == null || database == null || skill == null || skill.Group == SkillGroup.Combat || Mine(session, database, skill) is not { } mine)
+                return new List<(EquipmentSlot, ItemDefinition)>();
+            return BetterThan(Worn(session, database, skill), mine, skill);
+        }
+
+        private static List<(EquipmentSlot slot, ItemDefinition item)> BetterThan(ItemDefinition[] worn, List<ItemDefinition> mine, SkillDefinition skill)
+        {
+            var found = new List<(EquipmentSlot, ItemDefinition)>();
             double sets = SetWorth(worn);
             for (int i = 0; i < Slots.Length; i++)
             {

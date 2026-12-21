@@ -34,7 +34,28 @@ namespace Pachari.UI
         private readonly Vector2 size;
         private readonly Dictionary<string, BuildingElement> buildings = new();
         private readonly Dictionary<string, VisualElement> marks = new();
-        private readonly Dictionary<string, Label> tags = new();
+        private readonly Dictionary<string, Tag> tags = new();
+
+        /// <summary>A building's name, with a small mark on its corner when the next level can be paid for.</summary>
+        private sealed class Tag : VisualElement
+        {
+            private readonly Label words;
+            private readonly VisualElement mark = new() { pickingMode = PickingMode.Ignore };
+
+            public Tag(string name)
+            {
+                pickingMode = PickingMode.Ignore;
+                AddToClassList("town-tag");
+                Add(words = new Label(name) { pickingMode = PickingMode.Ignore });
+                words.AddToClassList("town-tag__name");
+                mark.AddToClassList("better-mark");
+                Marked = false;
+                Add(mark);
+            }
+
+            public string Text { set => words.text = value; }
+            public bool Marked { set => mark.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; }
+        }
         private readonly HashSet<string> reportedMissing = new();
         private readonly EventCallback<GeometryChangedEvent> onGeometryChanged;
 
@@ -175,8 +196,7 @@ namespace Pachari.UI
             tagLayer.AddToClassList("town-outlines");
             foreach (var id in buildings.Keys)
             {
-                var tag = new Label(TownCatalog.Find(id)?.Name ?? id) { pickingMode = PickingMode.Ignore };
-                tag.AddToClassList("town-tag");
+                var tag = new Tag(TownCatalog.Find(id)?.Name ?? id);
                 tags[id] = tag;
                 tagLayer.Add(tag);
             }
@@ -216,6 +236,12 @@ namespace Pachari.UI
             if (state != null) state.LevelChanged -= OnLevelChanged;
             state = null;
             Select(null);
+        }
+
+        /// <summary>A small mark on the name of every building that can be paid for now.</summary>
+        public void MarkPayable(ICollection<string> ids)
+        {
+            foreach (var (id, tag) in tags) tag.Marked = ids.Contains(id);
         }
 
         /// <summary>Selects a building by id (null clears the selection).</summary>
@@ -262,7 +288,7 @@ namespace Pachari.UI
             if ((entry == null || sprite == null) && reportedMissing.Add(spriteName))
                 Debug.LogWarning($"Town art is missing {spriteName}: rebuild the town art, then run Pachari/Update Main Screen Scene.");
             element.Show(sprite, entry, size);
-            if (tags.TryGetValue(element.Id, out var tag)) tag.text = (TownCatalog.Find(element.Id)?.Name ?? element.Id) + (level > 0 ? $" · level {level}" : "");
+            if (tags.TryGetValue(element.Id, out var tag)) tag.Text = (TownCatalog.Find(element.Id)?.Name ?? element.Id) + (level > 0 ? $" · level {level}" : "");
             if (marks.TryGetValue(element.Id, out var mark)) PlaceOutline(mark, element.Id);
             PlaceTag(element);
         }
