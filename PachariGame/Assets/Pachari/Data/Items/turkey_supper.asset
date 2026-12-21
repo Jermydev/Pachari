@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: turkey_supper
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: turkey_supper
-  displayName: Stuffed Turkey
+  displayName: Homecoming Turkey
   rarity: 
   description: Tobin makes it when somebody comes home. He makes it too often to be sure.
   baseValue: 40

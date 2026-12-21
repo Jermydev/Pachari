@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Prepare Starfall Banquet
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.starfall_banquet
-  displayName: Prepare Starfall Banquet
+  displayName: Prepare Banquet of the Free Sky
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 99
   duration: 3

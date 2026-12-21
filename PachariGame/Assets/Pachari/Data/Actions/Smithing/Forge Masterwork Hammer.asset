@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Masterwork Hammer
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.smithing_tool_kit
-  displayName: Forge Masterwork Hammer
+  displayName: Forge Marla's Masterwork Hammer
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 33
   duration: 3

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Masterwork Hammer
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: smithing_tool_kit
-  displayName: Masterwork Hammer
+  displayName: Marla's Masterwork Hammer
   baseValue: 14
   icon: {fileID: 2800000, guid: 9e7caa264871fe34e9f3c73154270164, type: 3}
   equipmentSkillId: smithing

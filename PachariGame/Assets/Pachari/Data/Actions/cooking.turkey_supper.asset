@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: cooking.turkey_supper
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.turkey_supper
-  displayName: Stuffed Turkey
+  displayName: Homecoming Turkey
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 15
   duration: 3

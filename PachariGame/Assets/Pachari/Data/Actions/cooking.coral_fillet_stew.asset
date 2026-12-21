@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: cooking.coral_fillet_stew
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.coral_fillet_stew
-  displayName: Prepare Coral Fillet Stew
+  displayName: Prepare Drowned Bells Fish Stew
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 85
   duration: 3

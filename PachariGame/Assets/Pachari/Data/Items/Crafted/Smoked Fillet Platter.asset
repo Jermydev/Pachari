@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Smoked Fillet Platter
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: smoked_fillet_platter
-  displayName: Smoked Fillet Platter
+  displayName: Sea Court Fish Platter
   rarity: 
   description: The way the Sea Court served it, before the sea came to dinner.
   baseValue: 106

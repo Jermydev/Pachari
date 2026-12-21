@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Voidbound Grimoire
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: voidbound_grimoire
-  displayName: Voidbound Grimoire
+  displayName: Grimoire of Unsent Letters
   rarity: 
   description: Letters by the youngest of five. None of them was ever sent.
   baseValue: 715

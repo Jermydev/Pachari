@@ -107,7 +107,7 @@ namespace Pachari.Editor
             Bundle("dawn_griffin", "griffin_feather", 30, 6, 14);
             Bundle("stellar_colossus", "worldheart_ore", 32, 1, 3);
 
-            var blade = Gear("kilnblade", "Kilnheart Blade", "melee", 30, 18);
+            var blade = Gear("kilnblade", "Karn's Kilnblade", "melee", 30, 18);
             var vaults = db.Dungeons.ToList();
             int index = vaults.FindIndex(d => d.Id == "ashen_sanctum");
             var vault = vaults[index];
@@ -207,10 +207,10 @@ namespace Pachari.Editor
             Area("sunken_ruins", foes["reef_marauder"], foes["tide_serpent"],
                 Beast("bell_crab", "Bell Tower Crab", 40, Melee, Magic, "iron_ore", "stormglass_shard"),
                 Beast("veil_jelly", "Veil Jelly", 44, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("tide_guard", "Tideguard", 49, Ranged, Melee, "stormglass_shard", "silver_bar"));
+                Beast("tide_guard", "Sea Court Guard", 49, Ranged, Melee, "stormglass_shard", "silver_bar"));
             Area("spiritwood", foes["thorn_treant"], foes["moon_stag"],
                 Beast("dusk_bloom", "Nightbloom", 50, Magic, Ranged, "moonpetal", "moonpetal_elixir"),
-                Beast("briar_ranger", "Briar Ranger", 55, Ranged, Melee, "redwood_logs", "maple_arrows"),
+                Beast("briar_ranger", "Ranger of the White Stag", 55, Ranged, Melee, "redwood_logs", "maple_arrows"),
                 Beast("frost_owl", "Frostveil Owl", 59, Magic, Ranged, "owl_feather", "owl_leather"));
             Area("obsidian_citadel", foes["obsidian_golem"], foes["blackguard"], foes["dusk_wraith"],
                 Beast("basalt_gargoyle", "Basalt Gargoyle", 64, Earth, Melee, "obsidian", "obsidian_bar"),
@@ -221,7 +221,7 @@ namespace Pachari.Editor
                 Beast("void_weaver", "Abyss Weaver", 88, Melee, Magic, "rift_silk", "starfall_core"));
             Area("starfall_summit", foes["star_tyrant"], foes["ancient_dragon"],
                 Beast("dawn_griffin", "Dawn Griffin", 90, Ranged, Melee, "griffin_feather", "griffin_leather"),
-                Beast("star_sentinel", "Astral Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
+                Beast("star_sentinel", "Throne Sentinel", 95, Magic, Ranged, "starmetal_ore", "starfall_core"),
                 Beast("stellar_colossus", "Stellar Colossus", 98, Earth, Magic, "aetherite_ore", "worldheart_bar"));
 
             // Blows that fit the level of the dungeon, where the enemy itself is for a higher one. With the best potion and
@@ -258,13 +258,13 @@ namespace Pachari.Editor
             Vault("sunken_mine", "Geode Strongbox", "geode_warden", "The Lantern Warden", 25, Earth, Magic,
                 "iron_bar", "cave_troll_hide", "crystal_shard", "steel_bar", Make("deepstrike", "Deepstrike", 1200, "melee", 15, 14));
             Vault("ashen_sanctum", "Furnace Chest", "kiln_king", "Karn, King of Cinders", 39, Fire, Ranged,
-                "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Staff of Embers", 2200, "magic", 30, 19));
+                "ember_shard", "obsidian", "stormglass_shard", "moonpetal_elixir", Make("pyre_staff", "Karn's Ember Staff", 2200, "magic", 30, 19));
             Vault("tidal_court", "Coral Reliquary", "drowned_crown", "The Drowned Crown", 52, Magic, Ranged,
-                "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall", 3800, "ranged", 45, 25));
+                "stormglass_shard", "dungeon_coins", "silver_bar", "large_health_potion", Make("coral_bow", "Tidecall Bow", 3800, "ranged", 45, 25));
             Vault("spiritwood_hollow", "Briar Chest", "antler_saint", "The Hollow Hart", 68, Earth, Melee,
                 "redwood_logs", "elk_leather", "moonpetal_elixir", "starfall_core", Make("thorn_lance", "Thornheart Lance", 5800, "melee", 60, 31));
             Vault("void_citadel", "Eclipse Coffer", "eclipse_queen", "Veyra, Eclipse Queen", 85, Magic, Ranged,
-                "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Eclipse Fang", 7800, "melee", 75, 38));
+                "void_essence", "rift_silk", "starmetal_bar", "ancient_dragon_scale", Make("eclipse_fang", "Veyra's Eclipse Blade", 7800, "melee", 75, 38));
             Vault("starfall_raid", "Astral Treasury", "astral_hydra", "The Astral Hydra", 99, Fire, Ranged,
                 "starfall_core", "ancient_dragon_scale", "worldheart_bar", "divine_health_potion", Make("solstice", "Solstice", 15000, "melee", 90, 47));
 
@@ -295,10 +295,10 @@ namespace Pachari.Editor
                 Cost("ancient_dragon_scale", 3), Cost("sunflare_arrows", 12), Cost("manticore_leather", 3));
 
             string[] meals = {
-                "Hearth Chicken", "Rabbit Pot Pie", "Honey Duck", "Crisp Pork Belly", "Stuffed Turkey",
-                "Seared Steak", "Goat Curry", "Venison Skewers", "Goose Stew", "Smoked Boar Ribs",
+                "Hearth Chicken", "Rabbit Pot Pie", "Honey Duck", "Crisp Pork Belly", "Homecoming Turkey",
+                "Seared Steak", "Goat Curry", "Venison Skewers", "Old Road Goose Stew", "Smoked Boar Ribs",
                 "Pepper Sausage", "Herb-Roasted Hawk", "Midnight Broth", "Bear Roast", "Elk Dumplings",
-                "Golden Wings", "Trail Chili", "Wolf Jerky", "Moose Pie", "Griffin Satay",
+                "Golden Wings", "Lynx Trail Chili", "Wolf Jerky", "Moose Pie", "Griffin Satay",
                 "Basilisk Stew", "Wyvern Steak", "Manticore Kebab", "Phoenix Roast", "Thunder Wings"
             };
             string[] buffs = { "woodcutting", "hunting", "fishing", "mining", "herbalism", "woodworking", "leatherworking", "smithing", "alchemy" };

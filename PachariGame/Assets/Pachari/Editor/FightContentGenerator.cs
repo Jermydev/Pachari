@@ -34,8 +34,8 @@ namespace Pachari.Editor
             added = new List<ItemDefinition>();
 
             // The hunter's charms: between the crafted necklaces of their level, with a little more gold from enemies.
-            Charm("hunters_compass", "Hunter's Compass", 2000, 30, 10, 5);
-            Charm("trophy_necklace", "Trophy Necklace", 6000, 70, 20, 10);
+            Charm("hunters_compass", "Garrick's Compass", 2000, 30, 10, 5);
+            Charm("trophy_necklace", "Garrick's Trophy Necklace", 6000, 70, 20, 10);
 
             const CombatDamageType Melee = CombatDamageType.Melee, Ranged = CombatDamageType.Ranged, Magic = CombatDamageType.Magic, Fire = CombatDamageType.Fire, Earth = CombatDamageType.Earth;
             var dungeons = new[]
@@ -49,7 +49,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("clock_king", "Old Tock, the Clock King", 52, 700, 20, 11, 8, Melee, Magic, 3.7f, 1620, true), 1)
                     },
                     Loot(("dungeon_coins", 39, 4, 9), ("silver_bar", 30, 3, 6), ("stormglass_shard", 15, 2, 4), ("large_health_potion", 7, 1, 2),
-                        Weapon("mainspring_sabre", "Mainspring Sabre", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
+                        Weapon("mainspring_sabre", "Tock's Mainspring Sabre", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
                         Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 21)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
 
                 new DungeonDefinition("frostbound_crypt", "The Frostbound Crypt", 65, "Defeat Hroth, the Winter King to win the Frozen Coffer.", new[]
@@ -61,7 +61,7 @@ namespace Pachari.Editor
                         new DungeonWaveDefinition(Foe("winter_king", "Hroth, the Winter King", 74, 1020, 31, 14, 15, Earth, Melee, 3.8f, 2700, true), 1)
                     },
                     Loot(("cobalt_bar", 39, 4, 9), ("moonpetal_elixir", 30, 3, 6), ("starfall_core", 15, 2, 4), ("ancient_dragon_scale", 7, 1, 2),
-                        Weapon("winterbite", "Winterbite", 6400, "melee", 65, 32), Weapon("whitewind_bow", "Whitewind Bow", 6400, "ranged", 65, 28),
+                        Weapon("winterbite", "Hroth's Winter Axe", 6400, "melee", 65, 32), Weapon("whitewind_bow", "Whitewind Bow", 6400, "ranged", 65, 28),
                         Weapon("rime_crosier", "Rime Crosier", 6400, "magic", 65, 29)), Chest("frostbound_crypt_chest", "Frozen Coffer")),
 
                 new DungeonDefinition("buried_sun", "Temple of the Buried Sun", 88, "Defeat Neferis, the Buried Sun to win the Sun Queen's Casket.", new[]

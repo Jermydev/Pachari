@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bind Apprentice Spell Book
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: weaving.apprentice_spell_book
-  displayName: Bind Apprentice Spell Book
+  displayName: Bind Lamplighter's Spell Primer
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
   requiredLevel: 1
   duration: 3

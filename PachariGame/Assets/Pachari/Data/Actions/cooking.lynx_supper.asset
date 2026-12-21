@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: cooking.lynx_supper
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.lynx_supper
-  displayName: Trail Chili
+  displayName: Lynx Trail Chili
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 61
   duration: 3

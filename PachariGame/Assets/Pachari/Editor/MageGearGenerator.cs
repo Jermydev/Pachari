@@ -25,24 +25,23 @@ namespace Pachari.Editor
             ("Elderwood", "woodworking.elderwood_staff", 23), ("Starwood", "woodworking.starwood_staff", 26),
         };
 
-        // Name, level, power, the cloth of its pages, the leather of its cover and what it looks like.
-        private static readonly (string name, int level, int power, string cloth, string leather, string text)[] Books =
+        // Id and file name never change (saves and assets find the book by them), name shown, level, power, the cloth of its pages, the leather of its cover and what it looks like.
+        private static readonly (string id, string name, string file, int level, int power, string cloth, string leather, string text)[] Books =
         {
-            ("Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles. The first word in it is Wren, in big careful letters."),
-            ("Book of Sparks", 10, 4, "linen_cloth", "pig_leather", "It crackles when you turn a page too fast."),
-            ("Frostbound Tome", 20, 6, "hemp_cloth", "cow_leather", "The clasp is ice. It has been in a cold house."),
-            ("Book of Whispering Winds", 30, 8, "silk_cloth", "deer_leather", "Leave it open and it reads itself aloud."),
-            ("Emberscript Tome", 40, 10, "frostlace_cloth", "fox_leather", "The letters glow like coals in the dark."),
-            ("Tome of the Deep Tide", 50, 12, "moonweave_cloth", "bear_leather", "Always a little damp. On every page, in the margin: \"He is late, too.\""),
-            ("Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "A hunter's notes about a stag. Toward the end he only wrote down the weather."),
-            ("Stormcaller Codex", 70, 16, "spidersilk_cloth", "moose_leather", "Thunder answers each time it is opened."),
-            ("Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "Letters by the youngest of five. None of them was ever sent."),
-            ("Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It beats softly, like a heart."),
+            ("apprentice_spell_book", "Lamplighter's Spell Primer", "Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles. The first word in it is Wren, in big careful letters."),
+            ("book_of_sparks", "Book of Sparks", "Book of Sparks", 10, 4, "linen_cloth", "pig_leather", "It crackles when you turn a page too fast."),
+            ("frostbound_tome", "Frostbound Tome", "Frostbound Tome", 20, 6, "hemp_cloth", "cow_leather", "The clasp is ice. It has been in a cold house."),
+            ("book_of_whispering_winds", "Book of Whispering Winds", "Book of Whispering Winds", 30, 8, "silk_cloth", "deer_leather", "Leave it open and it reads itself aloud."),
+            ("emberscript_tome", "Emberscript Tome", "Emberscript Tome", 40, 10, "frostlace_cloth", "fox_leather", "The letters glow like coals in the dark."),
+            ("tome_of_the_deep_tide", "Sea Court Tide Tome", "Tome of the Deep Tide", 50, 12, "moonweave_cloth", "bear_leather", "Always a little damp. On every page, in the margin: \"He is late, too.\""),
+            ("book_of_thorns", "Hunter's Book of Thorns", "Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "A hunter's notes about a stag. Toward the end he only wrote down the weather."),
+            ("stormcaller_codex", "Stormcaller Codex", "Stormcaller Codex", 70, 16, "spidersilk_cloth", "moose_leather", "Thunder answers each time it is opened."),
+            ("voidbound_grimoire", "Grimoire of Unsent Letters", "Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "Letters by the youngest of five. None of them was ever sent."),
+            ("worldheart_codex", "Worldheart Codex", "Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It beats softly, like a heart."),
         };
 
         private const string GearFolder = "Assets/Pachari/Data/Equipment/magic", ActionFolder = "Assets/Pachari/Data/Actions";
         public const string BookCategory = "Spell Books";
-        public static string BookId(string name) => name.ToLowerInvariant().Replace(' ', '_');
 
         [MenuItem("Pachari/Refresh Wands and Spell Books")]
         public static void Refresh()
@@ -72,12 +71,11 @@ namespace Pachari.Editor
                 EditorUtility.SetDirty(carve);
                 AddRecipe(woodworking, carve);
             }
-            foreach (var (name, level, power, cloth, leather, text) in Books)
+            foreach (var (id, name, file, level, power, cloth, leather, text) in Books)
             {
-                string id = BookId(name);
                 ItemDefinition pages = database.FindItem(cloth), cover = database.FindItem(leather);
                 var ingredients = new[] { new RecipeIngredient(pages, 2), new RecipeIngredient(cover, 1) };
-                var book = Asset<ItemDefinition>(GearFolder, name);
+                var book = Asset<ItemDefinition>(GearFolder, file);
                 int value = Mathf.RoundToInt(ingredients.Sum(i => i.item.BaseValue * i.quantity) * 1.15f) + 1;
                 book.EditorInitEquipment(id, name, value, "magic", EquipmentSlot.Book, 1 + level / 30, 0, 0);
                 book.EditorSetRequiredSkillLevel(level);
@@ -86,7 +84,7 @@ namespace Pachari.Editor
                 Finish(database, book);
                 // Pays like a pair of shoes from the same cloth.
                 var shoes = database.FindAction($"weaving.{cloth}_shoes");
-                var bind = Asset<SkillAction>(ActionFolder + "/Weaving", $"Bind {name}");
+                var bind = Asset<SkillAction>(ActionFolder + "/Weaving", $"Bind {file}");
                 bind.EditorInit($"weaving.{id}", $"Bind {name}", weaving, level, shoes.Duration, Written(shoes), book);
                 bind.EditorSetRecipe(ingredients);
                 bind.EditorSetCategory(BookCategory);

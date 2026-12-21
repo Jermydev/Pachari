@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Coral Fillet Stew
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: coral_fillet_stew
-  displayName: Coral Fillet Stew
+  displayName: Drowned Bells Fish Stew
   rarity: 
   description: 
   baseValue: 182

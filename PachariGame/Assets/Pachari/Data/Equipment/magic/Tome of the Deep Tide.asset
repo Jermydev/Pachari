@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tome of the Deep Tide
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: tome_of_the_deep_tide
-  displayName: Tome of the Deep Tide
+  displayName: Sea Court Tide Tome
   rarity: 
   description: 'Always a little damp. On every page, in the margin: "He is late, too."'
   baseValue: 190

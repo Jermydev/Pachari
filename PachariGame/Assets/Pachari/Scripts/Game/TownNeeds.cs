@@ -32,7 +32,7 @@ namespace Pachari.Game
         public static readonly IReadOnlyList<long> Gold = new long[] { 400, 2_500, 30_000, 400_000, 3_000_000 };
 
         /// <summary>
-        /// Hobgoblin sigils only lie in the chest of the Hobgoblin Camp, about one in ten runs. This many are about 95 runs; it
+        /// Hobgoblin sigils only lie in the chest of Ghelbak's Camp, about one in ten runs. This many are about 95 runs; it
         /// was 100, which took 950 runs of a dungeon for level 8.
         /// </summary>
         internal const string Sigil = "hobgoblin_sigil";

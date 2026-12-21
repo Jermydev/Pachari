@@ -484,7 +484,7 @@ namespace Pachari.Editor
                     cooked, "Simple Meals", 1, need($"raw_{fishId}", $"Raw {fish[i]}"));
             }
 
-            AddMeal("fishermans_chowder", "Fisherman's Chowder", 10, 38, "fishing", 4, 2, 360,
+            AddMeal("fishermans_chowder", "Fish Soup for Six", 10, 38, "fishing", 4, 2, 360,
                 need("cooked_trout", "Cooked Trout"), need("potato", "Potato", 2));
             AddMeal("miners_handpie", "Miner's Handpie", 20, 72, "mining", 5, 2, 420,
                 need("cooked_bass", "Cooked Bass"), need("wheat", "Wheat", 2), need("carrot", "Carrot"));
@@ -498,7 +498,7 @@ namespace Pachari.Editor
                 need("cooked_tuna", "Cooked Tuna"), need("cabbage", "Cabbage", 2), need("rosemary", "Rosemary"));
             AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 4, 2, 360,
                 need("cooked_minnow", "Cooked Minnow"), need("wheat", "Wheat"), need("potato", "Potato"));
-            AddMeal("starfall_banquet", "Starfall Banquet", 99, 1550, "melee", 8, 3, 600,
+            AddMeal("starfall_banquet", "Banquet of the Free Sky", 99, 1550, "melee", 8, 3, 600,
                 need("cooked_swordfish", "Cooked Swordfish", 2), need("pumpkin", "Pumpkin"), need("starbloom", "Starbloom"));
 
             void AddMeal(string id, string name, int level, int xp, string buffSkill, int xpBuff, int speedBuff, int duration,

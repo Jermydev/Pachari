@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: trophy_necklace
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: trophy_necklace
-  displayName: Trophy Necklace
+  displayName: Garrick's Trophy Necklace
   rarity: 
   description: One tooth for each beast. The empty place is for a flute, he says, and changes the subject.
   baseValue: 6000

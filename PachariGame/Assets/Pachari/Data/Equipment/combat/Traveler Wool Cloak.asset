@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Traveler Wool Cloak
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: traveler_wool_cloak
-  displayName: Traveler Wool Cloak
+  displayName: Nine Carts Wool Cloak
   rarity: Uncommon
   description: Nine carts, thirty people, one cloak too few. They took turns.
   baseValue: 5000

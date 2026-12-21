@@ -203,9 +203,9 @@ namespace Pachari.Game
             ("clockwork_cellar", "The Clockmaker's Cellar", "reef_marauder", "Reef Marauder"),
             ("spiritwood_hollow", "Spiritwood Hollow", "frost_owl", "Frostveil Owl"),
             ("frostbound_crypt", "The Frostbound Crypt", "basalt_gargoyle", "Basalt Gargoyle"),
-            ("void_citadel", "Void Citadel", "dusk_wraith", "Dusk Wraith"),
+            ("void_citadel", "Citadel of the Black Sun", "dusk_wraith", "Dusk Wraith"),
             ("buried_sun", "Temple of the Buried Sun", "night_drake", "Night Drake"),
-            ("starfall_raid", "Starfall Raid", "void_weaver", "Abyss Weaver")
+            ("starfall_raid", "Starfall Nest", "void_weaver", "Abyss Weaver")
         };
 
         // What opens an area or a dungeon: so many wins over an enemy, or one clear of a dungeon.
@@ -214,7 +214,7 @@ namespace Pachari.Game
             ["blight_acres"] = ("goblin_scout", 3, "Goblin Scouts"),
             ["bandit_trail"] = ("goblin_scout", 5, "Goblin Scouts"),
             ["misty_marsh"] = ("bandit_scout", 8, "Bandit Scouts"),
-            ["ancient_caves"] = ("hobgoblin_camp", 1, "Hobgoblin Camp"),
+            ["ancient_caves"] = ("hobgoblin_camp", 1, "Ghelbak's Camp"),
             ["ember_crater"] = ("sunken_mine", 1, "Sunken Mine"),
             ["sunken_ruins"] = ("ash_drake", 20, "Ash Drakes"),
             ["spiritwood"] = ("tidal_court", 1, "Tidal Court"),
@@ -226,7 +226,7 @@ namespace Pachari.Game
             ["clockwork_cellar"] = ("bell_crab", 20, "Bell Tower Crabs"),
             ["spiritwood_hollow"] = ("thorn_treant", 25, "Thorn Treants"),
             ["frostbound_crypt"] = ("obsidian_golem", 30, "Obsidian Golems"),
-            ["void_citadel"] = ("blackguard", 35, "Blackguards"),
+            ["void_citadel"] = ("blackguard", 35, "Veyra's Blackguards"),
             ["buried_sun"] = ("veil_magus", 45, "Veil Magi"),
             ["starfall_raid"] = ("night_drake", 50, "Night Drakes"),
         };
@@ -242,7 +242,7 @@ namespace Pachari.Game
             string progressGate = GateNeeds.TryGetValue(id ?? "", out var need) ? Record(need.key) >= need.goal ? "" : need.goal == 1 ? $"Clear {need.names}" : $"Beat {need.goal} {need.names}: {Record(need.key)} done"
             : id switch
             {
-                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in Void Citadel: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
+                "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in the Citadel of the Black Sun: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
                 "hollow_throne" => Record(LastAct.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of the story, The Hollow Throne",
                 _ => ""
             };
@@ -274,7 +274,7 @@ namespace Pachari.Game
                     step = (need.goal == 1 ? $"First clear {need.names}" : $"First beat {need.goal} {need.names}: {Record(need.key)} of {need.goal}", need.key);
                 else if (System.Array.Find(DungeonMaps, m => m.DungeonId == id) is { DungeonId: not null } map)
                     step = ($"Find the map of {map.DungeonName}: the {map.EnemyName} carries it, for sure after {MapForSure:N0} wins ({System.Math.Min(Record(map.EnemyId), MapForSure):N0} done)", map.EnemyId);
-                else if (id == "starfall_summit") step = ("Find the map of the summit in Void Citadel", "void_citadel");
+                else if (id == "starfall_summit") step = ("Find the map of the summit in the Citadel of the Black Sun", "void_citadel");
                 else return null;
                 string place = PlaceOf(step.targetId);
                 if (place == null || Gate(place).Length == 0) return step;

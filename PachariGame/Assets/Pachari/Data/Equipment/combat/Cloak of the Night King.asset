@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cloak of the Night King
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cloak_of_the_night_king
-  displayName: Cloak of the Night King
+  displayName: Cloak of the Sleepless King
   rarity: Legendary
   description: He ruled when others slept, and he never slept himself.
   baseValue: 1000000

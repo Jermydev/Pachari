@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: cooking.royal_fillet_banquet
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: cooking.royal_fillet_banquet
-  displayName: Prepare Royal Fillet Banquet
+  displayName: Prepare Long Table Fish Banquet
   skill: {fileID: 11400000, guid: f82d0254c1d164b448500996545b2864, type: 2}
   requiredLevel: 95
   duration: 3

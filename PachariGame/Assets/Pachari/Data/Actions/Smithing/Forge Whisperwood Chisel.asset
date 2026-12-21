@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Whisperwood Chisel
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.woodworking_tool_kit
-  displayName: Forge Whisperwood Chisel
+  displayName: Forge Ashe's Whisperwood Chisel
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 13
   duration: 3

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Moonlit Rod
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.fishing_tool_kit
-  displayName: Forge Moonlit Rod
+  displayName: Forge Bramble's Moonlit Rod
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 15
   duration: 3

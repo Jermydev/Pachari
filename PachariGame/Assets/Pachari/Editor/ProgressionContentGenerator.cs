@@ -26,21 +26,21 @@ namespace Pachari.Editor
         private static readonly (string id, string name)[][] KitNames =
         {
             new[] { ("Boughworker Hood", "Bark Hood"), ("Grovekeeper Coat", "Grovecoat"), ("Fernstep Trousers", "Fern Trousers"), ("Mosswalk Boots", "Moss Boots"), ("Sapforged Hatchet", "Sap Hatchet"), ("Old Growth Signet", "Old Growth Signet") },
-            new[] { ("Deepdelver Helm", "Deepdelver Helm"), ("Stoneward Hauberk", "Stoneward Hauberk"), ("Cavern Trousers", "Cavern Trousers"), ("Surefoot Boots", "Surefoot Boots"), ("Geode Pick", "Geode Pick"), ("Prospector's Eye", "Prospector's Eye") },
-            new[] { ("Tidewatch Cap", "Tidewatch Cap"), ("Sailcloth Jacket", "Sailcloth Jacket"), ("Currentweave Waders", "Currentweave Waders"), ("Reedwalker Boots", "Reedwalker Boots"), ("Moonlit Rod", "Moonlit Rod"), ("Pearl of the Deep", "Pearl of the Deep") },
+            new[] { ("Deepdelver Helm", "Deepdelver Helm"), ("Stoneward Hauberk", "Stoneward Hauberk"), ("Cavern Trousers", "Cavern Trousers"), ("Surefoot Boots", "Surefoot Boots"), ("Geode Pick", "Wren's Geode Pick"), ("Prospector's Eye", "Prospector's Eye") },
+            new[] { ("Tidewatch Cap", "Tidewatch Cap"), ("Sailcloth Jacket", "Sailcloth Jacket"), ("Currentweave Waders", "Currentweave Waders"), ("Reedwalker Boots", "Reedwalker Boots"), ("Moonlit Rod", "Bramble's Moonlit Rod"), ("Pearl of the Deep", "Pearl of the Deep") },
             new[] { ("Petalshade Circlet", "Petalshade Circlet"), ("Briarweave Mantle", "Briarweave Mantle"), ("Meadowbound Leggings", "Meadowbound Leggings"), ("Thornsoft Boots", "Thornsoft Boots"), ("Starbloom Sickle", "Starbloom Sickle"), ("Seed of Renewal", "Seed of Renewal") },
             new[] { ("Fieldkeeper Cap", "Fieldkeeper Cap"), ("Harvestweave Tunic", "Harvestweave Tunic"), ("Furrow Trousers", "Furrow Trousers"), ("Dewstep Boots", "Dewstep Boots"), ("Mooniron Spade", "Mooniron Spade"), ("Everyield Charm", "Everyield Charm") },
-            new[] { ("Forgeflame Coif", "Forgeflame Coif"), ("Emberguard Apron", "Emberguard Apron"), ("Scaleweave Greaves", "Scaleweave Greaves"), ("Coalwalker Boots", "Coalwalker Boots"), ("Masterwork Hammer", "Masterwork Hammer"), ("Heart of the Forge", "Heart of the Forge") },
-            new[] { ("Carver's Cap", "Carver's Cap"), ("Joiner's Jerkin", "Joiner's Jerkin"), ("Sawdust Trousers", "Sawdust Trousers"), ("Workshop Boots", "Workshop Boots"), ("Whisperwood Chisel", "Whisperwood Chisel"), ("Woodgrain Charm", "Woodgrain Charm") },
-            new[] { ("Hearthkeeper Bandana", "Hearthkeeper Bandana"), ("Ovenwarm Apron", "Ovenwarm Apron"), ("Flour-dusted Trousers", "Flour-dusted Trousers"), ("Hearthstep Clogs", "Hearthstep Clogs"), ("Copperleaf Frying Pan", "Copperleaf Frying Pan"), ("Golden Ladle", "Golden Ladle") },
-            new[] { ("Apothecary Hood", "Apothecary Hood"), ("Vialkeeper Coat", "Vialkeeper Coat"), ("Tincture-stained Leggings", "Tincture-stained Leggings"), ("Quietstep Shoes", "Quietstep Shoes"), ("Moonphase Mortar", "Moonphase Mortar"), ("Glasswing Pendant", "Glasswing Pendant") },
+            new[] { ("Forgeflame Coif", "Forgeflame Coif"), ("Emberguard Apron", "Emberguard Apron"), ("Scaleweave Greaves", "Scaleweave Greaves"), ("Coalwalker Boots", "Coalwalker Boots"), ("Masterwork Hammer", "Marla's Masterwork Hammer"), ("Heart of the Forge", "Heart of the Forge") },
+            new[] { ("Carver's Cap", "Carver's Cap"), ("Joiner's Jerkin", "Joiner's Jerkin"), ("Sawdust Trousers", "Sawdust Trousers"), ("Workshop Boots", "Workshop Boots"), ("Whisperwood Chisel", "Ashe's Whisperwood Chisel"), ("Woodgrain Charm", "Woodgrain Charm") },
+            new[] { ("Hearthkeeper Bandana", "Hearthkeeper Bandana"), ("Ovenwarm Apron", "Ovenwarm Apron"), ("Flour-dusted Trousers", "Flour-dusted Trousers"), ("Hearthstep Clogs", "Hearthstep Clogs"), ("Copperleaf Frying Pan", "Tobin's Copperleaf Pan"), ("Golden Ladle", "Golden Ladle") },
+            new[] { ("Apothecary Hood", "Apothecary Hood"), ("Vialkeeper Coat", "Vialkeeper Coat"), ("Tincture-stained Leggings", "Tincture-stained Leggings"), ("Quietstep Shoes", "Quietstep Shoes"), ("Moonphase Mortar", "Ysolde's Moonphase Mortar"), ("Glasswing Pendant", "Glasswing Pendant") },
             new[] { ("Duelist's Visor", "Duelist's Visor"), ("Ironbark Cuirass", "Ironbark Cuirass"), ("Sparring Greaves", "Sparring Greaves"), ("Swiftguard Boots", "Swiftguard Boots"), ("Oathkeeper Blade", "Oathkeeper Blade"), ("Lionheart Brooch", "Lionheart Brooch") },
             new[] { ("Hawkeye Hood", "Hawkeye Hood"), ("Longshot Jerkin", "Longshot Jerkin"), ("Fletchers' Legguards", "Fletchers' Legguards"), ("Windstep Boots", "Windstep Boots"), ("Whisperwind Bow", "Whisperwind Bow"), ("Falconer's Charm", "Falconer's Charm") },
             new[] { ("Stargazer Cowl", "Stargazer Cowl"), ("Astral Mantle", "Astral Mantle"), ("Cometfall Leggings", "Cometfall Leggings"), ("Cloudwalk Shoes", "Cloudwalk Shoes"), ("Prismwood Staff", "Prismwood Staff"), ("Familiar's Orb", "Familiar's Orb") },
             new[] { ("Bastion Helm", "Bastion Helm"), ("Ironwall Plate", "Ironwall Plate"), ("Gatekeeper Greaves", "Gatekeeper Greaves"), ("Rampart Boots", "Rampart Boots"), ("Bulwark Shield", "Bulwark Shield"), ("Lastlight Medallion", "Lastlight Medallion") },
             new[] { ("Stalker's Hood", "Stalker's Hood"), ("Trailhide Jerkin", "Trailhide Jerkin"), ("Brushguard Leggings", "Brushguard Leggings"), ("Silentstep Boots", "Silentstep Boots"), ("Tracker's Knife", "Tracker's Knife"), ("Hunter's Feather Charm", "Hunter's Feather Charm") },
             new[] { ("Tanner's Cap", "Tanner's Cap"), ("Hidestitch Apron", "Hidestitch Apron"), ("Tanner's Breeches", "Tanner's Breeches"), ("Cobbler's Boots", "Cobbler's Boots"), ("Bone Awl", "Bone Awl"), ("Thimble of Patience", "Thimble of Patience") },
-            new[] { ("Loomkeeper Cap", "Loomkeeper Cap"), ("Patchwork Smock", "Patchwork Smock"), ("Spinner's Trousers", "Spinner's Trousers"), ("Softstep Slippers", "Softstep Slippers"), ("Silver Shuttle", "Silver Shuttle"), ("Spindle Charm", "Spindle Charm") },
+            new[] { ("Loomkeeper Cap", "Loomkeeper Cap"), ("Patchwork Smock", "Patchwork Smock"), ("Spinner's Trousers", "Spinner's Trousers"), ("Softstep Slippers", "Softstep Slippers"), ("Silver Shuttle", "Idda's Silver Shuttle"), ("Spindle Charm", "Spindle Charm") },
         };
         private static readonly string[] KitSkillIds = { "woodcutting", "mining", "fishing", "herbalism", "farming", "smithing", "woodworking", "cooking", "alchemy", "melee", "ranged", "magic", "defence", "hunting", "leatherworking", "weaving" };
         private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots, EquipmentSlot.Tool, EquipmentSlot.Accessory };
@@ -397,7 +397,7 @@ namespace Pachari.Editor
                 CombatDamageType.Magic, 3.3f, 680, "marsh_wolf", new[] { new CombatDropDefinition(stormglass, 52), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal"), 48, 1, 3) });
             var obsidianGolem = Foe("obsidian_golem", "Obsidian Golem", 62, 410, 21, 18, 9, CombatDamageType.Earth, CombatDamageType.Magic,
                 CombatDamageType.Earth, 4.0f, 782, "cave_troll", new[] { new CombatDropDefinition(voidEssence, 34), new CombatDropDefinition(ItemFrom(itemIndex, "obsidian"), 58, 1, 3) });
-            var blackguard = Foe("blackguard", "Obsidian Blackguard", 68, 445, 23, 16, 10, CombatDamageType.Melee, CombatDamageType.Ranged,
+            var blackguard = Foe("blackguard", "Veyra's Blackguard", 68, 445, 23, 16, 10, CombatDamageType.Melee, CombatDamageType.Ranged,
                 CombatDamageType.Melee, 3.6f, 930, "hobgoblin_brute", new[] { new CombatDropDefinition(dragonScale, 22), new CombatDropDefinition(dungeonCoin, 82, 4, 8) });
             var duskWraith = Foe("dusk_wraith", "Dusk Wraith", 72, 470, 24, 8, 18, CombatDamageType.Magic, CombatDamageType.Earth,
                 CombatDamageType.Magic, 3.4f, 1050, "ember_wisp", new[] { new CombatDropDefinition(voidEssence, 58, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 28) });
@@ -425,7 +425,7 @@ namespace Pachari.Editor
             };
             var dungeons = new List<DungeonDefinition>
             {
-            new DungeonDefinition("hobgoblin_camp", "Hobgoblin Camp", 8,
+            new DungeonDefinition("hobgoblin_camp", "Ghelbak's Camp", 8,
                 "Push through the scouts and mind-mage, defeat the brute and Ghelbak, then open the camp's sealed reward chest.",
                 new[] { new DungeonWaveDefinition(scout, 2), new DungeonWaveDefinition(mindGoblin, 1),
                         new DungeonWaveDefinition(brute, 1), new DungeonWaveDefinition(chief, 1) },
@@ -444,10 +444,10 @@ namespace Pachari.Editor
             new DungeonDefinition("spiritwood_hollow", "Spiritwood Hollow", 60, "A sacred grove guarded by treants and the moonlit stag.",
                 new[] { new DungeonWaveDefinition(thornTreant, 2), new DungeonWaveDefinition(moonStag, 1), new DungeonWaveDefinition(thornTreant, 1) },
                 new[] { new CombatDropDefinition(starCore, 45), new CombatDropDefinition(ItemFrom(itemIndex, "redwood_logs"), 100, 4, 12), new CombatDropDefinition(moonfang, 5) }),
-            new DungeonDefinition("void_citadel", "Void Citadel", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
+            new DungeonDefinition("void_citadel", "Citadel of the Black Sun", 75, "Survive the citadel's blackguard and wraith ranks to claim void-forged relics.",
                 new[] { new DungeonWaveDefinition(blackguard, 2), new DungeonWaveDefinition(duskWraith, 1), new DungeonWaveDefinition(voidStalker, 1), new DungeonWaveDefinition(nightDrake, 1) },
                 new[] { new CombatDropDefinition(voidEssence, 100, 3, 10), new CombatDropDefinition(dragonScale, 45, 1, 3), new CombatDropDefinition(moonfang, 6) }),
-            new DungeonDefinition("starfall_raid", "Starfall Raid", 90, "The last ascent ends at the Ancient Dragon. Rare Worldheart rewards await the victors.",
+            new DungeonDefinition("starfall_raid", "Starfall Nest", 90, "The last ascent ends at the Ancient Dragon. Rare Worldheart rewards await the victors.",
                 new[] { new DungeonWaveDefinition(nightDrake, 2), new DungeonWaveDefinition(starTyrant, 1), new DungeonWaveDefinition(ancientDragon, 1) },
                 new[] { new CombatDropDefinition(starCore, 100, 2, 5), new CombatDropDefinition(dragonScale, 100, 2, 6), new CombatDropDefinition(moonfang, 12) })
             };

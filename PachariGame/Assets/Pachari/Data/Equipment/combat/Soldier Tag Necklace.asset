@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Soldier Tag Necklace
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: soldier_tag_necklace
-  displayName: Soldier Tag Necklace
+  displayName: Road Guard's Tag Necklace
   rarity: Uncommon
   description: 'The name is worn off. On the back: king''s road, third watch.'
   baseValue: 5000

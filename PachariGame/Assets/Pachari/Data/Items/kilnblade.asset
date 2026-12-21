@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: kilnblade
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: kilnblade
-  displayName: Kilnheart Blade
+  displayName: Karn's Kilnblade
   rarity: 
   description: Karn made it for a friend and never gave it to him.
   baseValue: 180

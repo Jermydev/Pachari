@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Moonphase Mortar
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: alchemy_tool_kit
-  displayName: Moonphase Mortar
+  displayName: Ysolde's Moonphase Mortar
   baseValue: 14
   icon: {fileID: 2800000, guid: 4cccaa852a2554841bea9dc466388a4d, type: 3}
   equipmentSkillId: alchemy

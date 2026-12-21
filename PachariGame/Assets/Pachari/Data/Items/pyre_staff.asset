@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: pyre_staff
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: pyre_staff
-  displayName: Staff of Embers
+  displayName: Karn's Ember Staff
   rarity: 
   description: He used it to stir the fire. In the end the fire stirred him.
   baseValue: 2200

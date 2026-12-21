@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Geode Pick
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.mining_tool_kit
-  displayName: Forge Geode Pick
+  displayName: Forge Wren's Geode Pick
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 17
   duration: 3

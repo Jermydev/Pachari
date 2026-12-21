@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hunters_compass
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: hunters_compass
-  displayName: Hunter's Compass
+  displayName: Garrick's Compass
   rarity: 
   description: It points to whatever the light has spoiled. Garrick does not like looking at it.
   baseValue: 2000

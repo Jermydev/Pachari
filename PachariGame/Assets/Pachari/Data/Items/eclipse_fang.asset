@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: eclipse_fang
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: eclipse_fang
-  displayName: Eclipse Fang
+  displayName: Veyra's Eclipse Blade
   rarity: 
   description: Her first teacher gave her a book. She had to find a blade by herself.
   baseValue: 7800

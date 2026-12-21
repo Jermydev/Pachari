@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: coral_bow
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: coral_bow
-  displayName: Tidecall
+  displayName: Tidecall Bow
   rarity: 
   description: At high tide the string hums the first notes of an evening bell.
   baseValue: 3800

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Copperleaf Frying Pan
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: cooking_tool_kit
-  displayName: Copperleaf Frying Pan
+  displayName: Tobin's Copperleaf Pan
   baseValue: 14
   icon: {fileID: 2800000, guid: d5d5b5feb82492746955246f6b472931, type: 3}
   equipmentSkillId: cooking

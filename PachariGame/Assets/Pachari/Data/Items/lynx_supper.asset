@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: lynx_supper
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: lynx_supper
-  displayName: Trail Chili
+  displayName: Lynx Trail Chili
   rarity: 
   description: 
   baseValue: 132

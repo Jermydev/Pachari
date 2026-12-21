@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bind Book of Thorns
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: weaving.book_of_thorns
-  displayName: Bind Book of Thorns
+  displayName: Bind Hunter's Book of Thorns
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
   requiredLevel: 60
   duration: 3

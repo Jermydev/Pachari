@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: mainspring_sabre
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: mainspring_sabre
-  displayName: Mainspring Sabre
+  displayName: Tock's Mainspring Sabre
   rarity: 
   description: Cut from the spring that broke. It is relieved, too.
   baseValue: 3600

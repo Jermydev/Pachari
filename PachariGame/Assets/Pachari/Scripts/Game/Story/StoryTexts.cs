@@ -78,7 +78,7 @@ namespace Pachari.Game
             ["quest.act1.three-ways"] = ("Three Ways to Fight",
                 "Hale has seen good swords fail against thick hides. Show her that you can win with a blade, a bow and a spell, and that you know how to take a blow."),
             ["quest.act1.last-stand"] = ("The Toll on the Road",
-                "Hobgoblins have closed the only road east, and their chief wants a toll nobody can pay. \"Take him some soup,\" says Tobin. Fight through the Hobgoblin Camp and beat Ghelbak. He roars: \"Nobody passes Ghelbak for free!\""),
+                "Hobgoblins have closed the only road east, and their chief wants a toll nobody can pay. \"Take him some soup,\" says Tobin. Fight through Ghelbak's Camp and beat Ghelbak. He roars: \"Nobody passes Ghelbak for free!\""),
             // Act 2
             ["quest.act2.deep-veins"] = ("Below the Old Road",
                 "\"Old shafts,\" says Marla, and it sounds almost like joy. \"Crooked shafts,\" says Ashe, and straightens the props while she complains. Dig 40 times along the road and find out which walls still hold."),
@@ -163,7 +163,7 @@ namespace Pachari.Game
             ["quest.act6.goblin-guests"] = ("Guests with Green Ears",
                 "Ghelbak stands at the gate with forty goblins and his hat in his hands. The dark has eaten their forest. \"We pay,\" he says, and puts a very old spoon into Wren's empty bowl. Bramble teaches them all to fish. Bring pies, pike, boots and rods."),
             ["quest.act6.black-line"] = ("The Ring Around the Wood",
-                "Briar Rangers shoot at everyone who comes close to the stag. Every arrow lands in front of your feet. \"Nobody misses that well,\" says Ashe, who makes bows. Beat 40 of them and find a way through."),
+                "Rangers of the White Stag shoot at everyone who comes close to the stag. Every arrow lands in front of your feet. \"Nobody misses that well,\" says Ashe, who makes bows. Beat 40 of them and find a way through."),
             ["quest.act3.winter-store"] = ("The Rangers' Winter Store",
                 "Ashe builds huts for the rangers. Ansel's list asks for more beams than that, for bridges in the north, and all of one odd length. She takes the pencil from behind her ear and makes a note. The goblins carry everything and do not drop a single log."),
             ["quest.act6.light-in-jars"] = ("Something Against the Pain",
@@ -191,7 +191,7 @@ namespace Pachari.Game
             ["quest.act8.marching-supper"] = ("Supper for an Army",
                 "\"An army marches on its stomach, and goblins have two,\" says Tobin, and has never cooked so much in his life. Ansel drives the wagon with the lamps. He looks north like a man who can see his house. Bring elk, pumpkins and bows."),
             ["quest.act8.blackguards"] = ("The Black Guard",
-                "Veyra's own guard holds the road. They fight well, and they all shout the same thing: \"Not him! Keep him out!\" Nobody knows who they mean. Beat 45 Obsidian Blackguards."),
+                "Veyra's own guard holds the road. They fight well, and they all shout the same thing: \"Not him! Keep him out!\" Nobody knows who they mean. Beat 45 of Veyra's Blackguards."),
             ["quest.act3.eclipse-glass"] = ("Glass Against the Dark",
                 "Whoever looks at Veyra's black sun forgets the way home. Marla grinds black glass until you can look through it, and Ashe builds the frames. Bring the stone for it, tent cloth, and boots for the march."),
             ["quest.act3.three-weapons"] = ("Three Weapons for the Citadel",
@@ -201,7 +201,7 @@ namespace Pachari.Game
             ["quest.act8.wraiths"] = ("What the Dark Lets In",
                 "The dead of the old war walk around the citadel. They do not look at you. They look behind you, to where the wagon with the lamps stands. Beat 45 Dusk Wraiths."),
             ["quest.act3.eclipse_queen"] = ("Veyra, Eclipse Queen",
-                "She built walls around her light, then a gate, then an army. Now she stands alone in front of it. \"I know the story you were told,\" she says. \"He tells it well. I cannot let you pass.\" Defeat Veyra in the Void Citadel."),
+                "She built walls around her light, then a gate, then an army. Now she stands alone in front of it. \"I know the story you were told,\" she says. \"He tells it well. I cannot let you pass.\" Defeat Veyra in the Citadel of the Black Sun."),
             // Act 9
             ["quest.act9.cold-stove"] = ("Somebody Has to Light Them",
                 "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast for everybody, potions for the wounded and trousers for the road."),
@@ -246,7 +246,7 @@ namespace Pachari.Game
             ["quest.act11.many-heads"] = ("How to Feed Many Heads",
                 "Pell has an idea. If it eats, perhaps it does not bite. Ghelbak thinks it is the best plan he has ever heard. Tobin asks if it has allergies. Bring basilisk, emberroot and hides, enough for a guest with many mouths."),
             ["quest.act3.astral_hydra"] = ("The Astral Hydra",
-                "Orla was the king's nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Raid."),
+                "Orla was the king's nurse, and she taught him his song. She carried her seal up here to sing the star its last verse, but this came down first. The words are still scratched into the rock. Defeat The Astral Hydra in the Starfall Nest."),
             // Act 12
             ["quest.act4.long-dark"] = ("Oil for the Long Dark",
                 "Whatever sits up there drinks the strength of those who come near. Ysolde wants every one of you to carry the best she can brew. She counts the bottles only once. \"It has to be enough,\" she says."),
@@ -259,7 +259,7 @@ namespace Pachari.Game
             ["quest.act4.last-supper"] = ("The Last Supper on the Ridge",
                 "Tobin cooks his grandmother's soup for six, and one bowl more. She cooked at the old court and never told him who the six were. Now he knows. Ashe has built one long table for all of you. Bring manticore, swordfish and a cloth for it."),
             ["quest.act4.sentinel-ledger"] = ("The Sentinels' Ledger",
-                "Astral Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel's fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
+                "Throne Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel's fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
             ["quest.act4.hollow-throne"] = ("The Hollow Throne",
                 "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. \"One more winter,\" he says. \"Only one more. They were so cold.\" Go in alone and defeat The Hollow Sovereign. Bring level 95 gear and your best potions."),
         };

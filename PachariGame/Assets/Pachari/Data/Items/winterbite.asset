@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: winterbite
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: winterbite
-  displayName: Winterbite
+  displayName: Hroth's Winter Axe
   rarity: 
   description: An axe for firewood. Then there was no more wood.
   baseValue: 6400

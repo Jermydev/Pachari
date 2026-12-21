@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Starfall Banquet
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: starfall_banquet
-  displayName: Starfall Banquet
+  displayName: Banquet of the Free Sky
   rarity: 
   description: Eat it outside. You will want to look up.
   baseValue: 192

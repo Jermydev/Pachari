@@ -1953,7 +1953,7 @@ MonoBehaviour:
         minimumQuantity: 1
         maximumQuantity: 1
     - id: tide_guard
-      displayName: Tideguard
+      displayName: Sea Court Guard
       level: 49
       maximumHealth: 319
       attackDamage: 18
@@ -2035,7 +2035,7 @@ MonoBehaviour:
         minimumQuantity: 4
         maximumQuantity: 9
     - id: briar_ranger
-      displayName: Briar Ranger
+      displayName: Ranger of the White Stag
       level: 55
       maximumHealth: 355
       attackDamage: 20
@@ -2159,7 +2159,7 @@ MonoBehaviour:
         minimumQuantity: 1
         maximumQuantity: 2
     - id: blackguard
-      displayName: Obsidian Blackguard
+      displayName: Veyra's Blackguard
       level: 68
       maximumHealth: 445
       attackDamage: 23
@@ -2419,7 +2419,7 @@ MonoBehaviour:
         minimumQuantity: 1
         maximumQuantity: 3
     - id: star_sentinel
-      displayName: Astral Sentinel
+      displayName: Throne Sentinel
       level: 95
       maximumHealth: 595
       attackDamage: 33
@@ -2497,7 +2497,7 @@ MonoBehaviour:
         maximumQuantity: 1
   dungeons:
   - id: hobgoblin_camp
-    displayName: Hobgoblin Camp
+    displayName: Ghelbak's Camp
     recommendedLevel: 8
     description: Defeat Ghelbak, the Hob Chief to win the Warband Chest.
     waves:
@@ -3236,13 +3236,13 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
   - id: void_citadel
-    displayName: Void Citadel
+    displayName: Citadel of the Black Sun
     recommendedLevel: 75
     description: Defeat Veyra, Eclipse Queen to win the Eclipse Coffer.
     waves:
     - enemy:
         id: blackguard
-        displayName: Obsidian Blackguard
+        displayName: Veyra's Blackguard
         level: 68
         maximumHealth: 445
         attackDamage: 23
@@ -3475,7 +3475,7 @@ MonoBehaviour:
       minimumQuantity: 1
       maximumQuantity: 1
   - id: starfall_raid
-    displayName: Starfall Raid
+    displayName: Starfall Nest
     recommendedLevel: 90
     description: Defeat The Astral Hydra to win the Astral Treasury.
     waves:
@@ -3575,7 +3575,7 @@ MonoBehaviour:
     waves:
     - enemy:
         id: star_sentinel
-        displayName: Astral Sentinel
+        displayName: Throne Sentinel
         level: 95
         maximumHealth: 595
         attackDamage: 33

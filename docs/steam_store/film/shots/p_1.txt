@@ -61,7 +61,7 @@ wait 1
 pic p_smith
 click Bank
 wait 1
-click Cloak of the Night King
+click Cloak of the Sleepless King
 wait 1
 pic p_bank
 click Melee

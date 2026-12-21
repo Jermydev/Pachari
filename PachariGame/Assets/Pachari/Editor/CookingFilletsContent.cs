@@ -45,10 +45,10 @@ namespace Pachari.Editor
             (string item, int count)[] recipe)[] Dishes =
         {
             ("herbed_fillet_parcel", "Herbed Fillet Parcel", 30, "fishing", 5, 2, 480, new[] { ("common_fillet", 1), ("sage", 1) }),
-            ("smoked_fillet_platter", "Smoked Fillet Platter", 47, "woodcutting", 6, 2, 480, new[] { ("fine_fillet", 1), ("rosemary", 1) }),
+            ("smoked_fillet_platter", "Sea Court Fish Platter", 47, "woodcutting", 6, 2, 480, new[] { ("fine_fillet", 1), ("rosemary", 1) }),
             ("hunters_fillet_skewers", "Hunter's Fillet Skewers", 64, "hunting", 6, 3, 540, new[] { ("fine_fillet", 1), ("raw_elk_meat", 1) }),
-            ("coral_fillet_stew", "Coral Fillet Stew", 85, "fishing", 7, 3, 540, new[] { ("prized_fillet", 1), ("ghostcap", 1) }),
-            ("royal_fillet_banquet", "Royal Fillet Banquet", 95, "melee", 8, 3, 600, new[] { ("prized_fillet", 1), ("raw_phoenix_meat", 1) }),
+            ("coral_fillet_stew", "Drowned Bells Fish Stew", 85, "fishing", 7, 3, 540, new[] { ("prized_fillet", 1), ("ghostcap", 1) }),
+            ("royal_fillet_banquet", "Long Table Fish Banquet", 95, "melee", 8, 3, 600, new[] { ("prized_fillet", 1), ("raw_phoenix_meat", 1) }),
         };
 
         // Health potions by the level they unlock at, and how much each heals (ProgressionContentGenerator.HealthPotions).

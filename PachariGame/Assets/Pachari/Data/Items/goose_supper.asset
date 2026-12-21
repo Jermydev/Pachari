@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: goose_supper
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: goose_supper
-  displayName: Goose Stew
+  displayName: Old Road Goose Stew
   rarity: 
   description: From a recipe of the Old Road. It is not that goose.
   baseValue: 72

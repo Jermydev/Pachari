@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Apprentice Spell Book
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: apprentice_spell_book
-  displayName: Apprentice Spell Book
+  displayName: Lamplighter's Spell Primer
   rarity: 
   description: Half of the pages are doodles. The first word in it is Wren, in big careful letters.
   baseValue: 11

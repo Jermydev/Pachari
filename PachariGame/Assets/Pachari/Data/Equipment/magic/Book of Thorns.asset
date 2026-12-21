@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Book of Thorns
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: book_of_thorns
-  displayName: Book of Thorns
+  displayName: Hunter's Book of Thorns
   rarity: 
   description: A hunter's notes about a stag. Toward the end he only wrote down the weather.
   baseValue: 244

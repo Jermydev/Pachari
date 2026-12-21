@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Old Coin
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: old_coin
-  displayName: Old Coin
+  displayName: King's Old Coin
   rarity: Valuable
   description: A worn coin of the old king. The head on it is young, and the letters are nearly gone.
   baseValue: 25

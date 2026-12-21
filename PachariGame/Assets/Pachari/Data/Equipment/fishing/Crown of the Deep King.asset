@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Crown of the Deep King
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: crown_of_the_deep_king
-  displayName: Crown of the Deep King
+  displayName: Crown of the Sea Court
   rarity: Legendary
   description: The fish are not sure if they should bite or bow.
   baseValue: 1000000

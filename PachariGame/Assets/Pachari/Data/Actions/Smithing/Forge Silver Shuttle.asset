@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Forge Silver Shuttle
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: smithing.weaving_tool_kit
-  displayName: Forge Silver Shuttle
+  displayName: Forge Idda's Silver Shuttle
   skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
   requiredLevel: 41
   duration: 3

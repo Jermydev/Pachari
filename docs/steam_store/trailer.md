@@ -24,7 +24,7 @@ never stops, and something huge that you face alone or with three friends.
 | 0:08 | The two soft bars of the song: elderwood at night, then starmetal in the mine. The axe and the pickaxe fall on the third beat. | Your work never stops. | r05_work |
 | 0:11 | The song drops: a starmetal sword at the forge (the anvil on the third beat), then fishing at the Starfall Lagoon | none | r05_work |
 | 0:15 | "Welcome back" after 9 hours away | Even while you sleep. | r09_back |
-| 0:19 | The golden flash of a legendary find, the Cloak of the Night King | none | r10_legend |
+| 0:19 | The golden flash of a legendary find, the Cloak of the Sleepless King | none | r10_legend |
 | 0:22 | Knight against Hroth, knight against the Clock King, archer against the Void Stalker, mage against the Starfall Tyrant until his hammer lands | Face the dark. | r03, r02, r11, r12 |
 | 0:31 | The ruins of the town around one fire; all ten buildings rise | Rebuild what fell. | r14_town |
 | 0:36 | The party page: one after the other is ready | Alone, or four together. | r16_raid |

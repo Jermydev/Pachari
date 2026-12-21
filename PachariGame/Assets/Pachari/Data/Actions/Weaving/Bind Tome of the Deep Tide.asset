@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bind Tome of the Deep Tide
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: weaving.tome_of_the_deep_tide
-  displayName: Bind Tome of the Deep Tide
+  displayName: Bind Sea Court Tide Tome
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
   requiredLevel: 50
   duration: 3

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Fisherman's Chowder
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: fishermans_chowder
-  displayName: Fisherman's Chowder
+  displayName: Fish Soup for Six
   rarity: 
   description: Enough for six, and one bowl more. Tobin has it from his grandmother, who cooked for a king.
   baseValue: 32
