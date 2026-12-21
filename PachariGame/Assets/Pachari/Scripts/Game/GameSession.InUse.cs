@@ -12,8 +12,8 @@ namespace Pachari.Game
         public bool IsInUse(string itemId) =>
             Equipment.Wears(itemId) && skillDatabase?.FindItem(itemId) is { } item && (item.IsAmmo || item.IsBait || item.HealingAmount > 0);
 
-        /// <summary>"These are the potions you fight with. Give 150 of 160?"</summary>
-        public string InUseQuestion(string itemId, long give) => $"{InUseText(itemId)} Give {give:N0} of {Inventory.Count(itemId):N0}?";
+        /// <summary>"These are the potions you fight with. Give 150 of 160?", on two lines.</summary>
+        public string InUseQuestion(string itemId, long give) => $"{InUseText(itemId)}\nGive {give:N0} of {Inventory.Count(itemId):N0}?";
 
         private string InUseText(string itemId)
         {

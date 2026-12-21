@@ -24,8 +24,10 @@ namespace Pachari.UI
         private void WatchBoardPresses(VisualElement root)
         {
             questList?.RegisterCallback<PointerDownEvent>(_ => boardPressedAt = Time.unscaledTime, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerUpEvent>(_ => boardPressedAt = float.MinValue, TrickleDown.TrickleDown);
-            root.RegisterCallback<PointerCancelEvent>(_ => boardPressedAt = float.MinValue, TrickleDown.TrickleDown);
+            void LetGo() => boardPressedAt = float.MinValue;
+            root.RegisterCallback<PointerUpEvent>(_ => LetGo(), TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(_ => LetGo(), TrickleDown.TrickleDown);
+            questList?.RegisterCallback<PointerCaptureOutEvent>(_ => LetGo(), TrickleDown.TrickleDown); // a button keeps the pointer to itself until it is let go
         }
 
         private KeptRows.Row QuestRow(QuestDefinition quest)
@@ -104,7 +106,10 @@ namespace Pachari.UI
                 SetDisplay(way, way.text.Length > 0);
                 if (barFill != null) barFill.style.width = Length.Percent(questComplete ? 100f : Mathf.Clamp(100f * progress / definition.Goal, 0f, 100f));
                 var step = QuestSide(definition, running, objectiveComplete && !claimed, where);
-                SetDisplay(side, step != null); // a locked card says why in its own line, and with a claimed one there is nothing left to do
+                // A locked card says why in its own line, and with a claimed one there is nothing left to do. Where goods are brought the
+                // place of the button stays free, so the lines do not move when it comes and goes.
+                SetDisplay(side, step != null || running && definition.Parts.Count > 0);
+                side.style.visibility = step != null ? Visibility.Visible : Visibility.Hidden;
                 if (step == null) return;
                 side.text = step.Value.text;
                 side.tooltip = step.Value.tip;

@@ -107,7 +107,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, session.DonateToTown(building, need, long.MaxValue));
             Assert.AreEqual(25, session.Inventory.Count("tiny_health_potion"));
 
-            Assert.AreEqual("These are the potions you fight with. Give 20 of 25?", session.InUseQuestion("tiny_health_potion", 20));
+            Assert.AreEqual("These are the potions you fight with.\nGive 20 of 25?", session.InUseQuestion("tiny_health_potion", 20));
             Assert.AreEqual("5 stay in your slot.", session.InUseRest("tiny_health_potion", 20));
             Assert.AreEqual(20, session.DonateToTown(building, need, 20, alsoInUse: true), "after a yes");
             session.Inventory.Marks.SetLocked("tiny_health_potion", true);
