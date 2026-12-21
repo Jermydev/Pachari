@@ -114,6 +114,20 @@ namespace Pachari.Game
             return best;
         }
 
+        /// <summary>"About 10 minutes in Goblin Forest", and the way there, for a fighting level a quest waits for. Null for another skill.</summary>
+        public static (string text, SearchEntry link)? WayToFight(GameSession session, SkillDatabase database, string skillId, int level)
+        {
+            if (Array.IndexOf(RaidFighter.Styles, skillId) < 0 || session.Combat.WayToLevel(skillId, level) is not { } way) return null;
+            string text = double.IsInfinity(way.seconds) ? $"Put on a weapon and armor, then fight in {way.area.DisplayName}" : $"About {InWords(way.seconds)} in {way.area.DisplayName}";
+            return (text, new SearchEntry { Group = SearchGroup.Areas, Id = way.area.Id, Extra = way.enemy.Id, Name = way.area.DisplayName });
+        }
+
+        internal static string InWords(double seconds)
+        {
+            int minutes = Math.Max(1, (int)Math.Ceiling(seconds / 60)), hours = (int)Math.Round(seconds / 3600);
+            return minutes == 1 ? "1 minute" : minutes < 90 ? $"{minutes} minutes" : $"{hours} hours";
+        }
+
         /// <summary>Where a quest is done, in words and as a page.</summary>
         public static (string text, SearchEntry link)? Goal(GameSession session, SkillDatabase database, QuestDefinition quest)
         {
@@ -132,20 +146,6 @@ namespace Pachari.Game
                 default:
                     return database.Get(quest.SkillId) is { } skill ? ($"Work on {skill.DisplayName}.", SkillLink(database, skill.Id)) : null;
             }
-        }
-
-        /// <summary>"About 10 minutes in Goblin Forest", and the way there, for a fighting level a quest waits for. Null for another skill.</summary>
-        public static (string text, SearchEntry link)? WayToFight(GameSession session, SkillDatabase database, string skillId, int level)
-        {
-            if (Array.IndexOf(RaidFighter.Styles, skillId) < 0 || session.Combat.WayToLevel(skillId, level) is not { } way) return null;
-            string text = double.IsInfinity(way.seconds) ? $"Put on a weapon and armor, then fight in {way.area.DisplayName}" : $"About {InWords(way.seconds)} in {way.area.DisplayName}";
-            return (text, new SearchEntry { Group = SearchGroup.Areas, Id = way.area.Id, Extra = way.enemy.Id, Name = way.area.DisplayName });
-        }
-
-        internal static string InWords(double seconds)
-        {
-            int minutes = Math.Max(1, (int)Math.Ceiling(seconds / 60)), hours = (int)Math.Round(seconds / 3600);
-            return minutes == 1 ? "1 minute" : minutes < 90 ? $"{minutes} minutes" : $"{hours} hours";
         }
 
         private static SearchEntry PageLink(string id, string name = "") => new() { Group = SearchGroup.Pages, Id = id, Name = name };
