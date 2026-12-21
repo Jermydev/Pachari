@@ -206,15 +206,19 @@ namespace Pachari.UI
 
         // ---- Growth you can see ----
 
-        private static readonly float[] StageScale = { 0.5f, 0.72f, 0.92f };
-        private static readonly Color SproutTint = new(0.74f, 0.9f, 0.62f), GrownTint = new(0.9f, 0.96f, 0.8f);
+        /// <summary>The two young stages look the same for every crop: a sprout, then a leafy plant. The last one is the crop itself, still small and pale.</summary>
+        private static readonly string[] StagePictures = { "Pachari/Farm/crop_sprout", "Pachari/Farm/crop_young" };
+        private static readonly Color GrownTint = new(0.9f, 0.96f, 0.8f);
+        private const float GrownScale = 0.8f;
 
-        /// <summary>Sets the size and tint of a planted crop from its progress: the finished icon, small and green first, whole when ripe.</summary>
+        /// <summary>Sets the picture of a planted crop from its progress: sprout, young plant, small crop, and the whole crop when ripe.</summary>
         private void ShowGrowth(FarmingPlotCard card, bool planted, bool ready, float progress)
         {
-            float scale = !planted ? 1f : ready ? 1f : StageScale[PassiveFarming.GrowthStage(progress)];
+            int stage = !planted || ready ? 3 : PassiveFarming.GrowthStage(progress);
+            if (stage < StagePictures.Length && Resources.Load<Texture2D>(StagePictures[stage]) is { } young) card.ArtImage.image = young;
+            float scale = stage == 2 ? GrownScale : 1f;
             card.BaseScale = scale;
-            card.ArtImage.tintColor = !planted || ready ? Color.white : PassiveFarming.GrowthStage(progress) == 2 ? GrownTint : Color.Lerp(SproutTint, GrownTint, progress * 3f);
+            card.ArtImage.tintColor = stage == 2 ? GrownTint : Color.white;
             card.ArtImage.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
             // A crop that has just been harvested and sown again pops once; a ripe one (the bank is full) keeps bobbing.
             if (planted && !ready && card.LastProgress > 0.8f && progress < 0.3f) card.BounceUntil = Time.unscaledTime + 0.7f;

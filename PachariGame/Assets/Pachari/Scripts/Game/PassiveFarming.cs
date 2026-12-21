@@ -217,7 +217,7 @@ namespace Pachari.Game
             return (int)Math.Clamp(packs, 1, 99);
         }
 
-        /// <summary>The look of a growing crop: 0 is a sprout, 1 half grown, 2 nearly ripe. Drawn from the one icon, only smaller.</summary>
+        /// <summary>The look of a growing crop: 0 is a sprout, 1 a young plant, 2 nearly ripe.</summary>
         public static int GrowthStage(float progress) => progress < 1f / 3f ? 0 : progress < 2f / 3f ? 1 : 2;
 
         public bool ClearPlot(int index)

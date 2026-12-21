@@ -184,3 +184,7 @@ docs/steam_store/achievements: one picture for each achievement, made from text 
 ## Trophy stands at the camp (3), Assets/Pachari/Resources/Pachari/Camp, 20 December 2026
 
 - trophy_banner.png, trophy_post.png (512 x 1024), trophy_stump.png (512 x 384). The game draws the trophy on top, so each keeps a calm, empty spot.
+
+## Growing crops (2, 512 px), Assets/Pachari/Resources/Pachari/Farm, 20 December 2026
+
+- crop_sprout.png, crop_young.png: the first two stages of every crop on the farming page.
