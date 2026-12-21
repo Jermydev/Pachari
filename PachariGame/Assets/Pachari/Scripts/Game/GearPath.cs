@@ -115,6 +115,7 @@ namespace Pachari.Game
             if (session == null || (session.Stats.Get(GameStats.Deaths) < FromFall && session.Combat.LastDeathItemId == null)) return lines;
             if (GearPath.Next(GearPath.For(session, database, style)) is { } piece) lines.Add($"Better gear helps most. Next: {piece.Next.DisplayName}. {piece.Text}");
             if (NoPotions(session)) lines.Add("You have no health potions left. The Shop sells them.");
+            else if (session.Combat.OnlyWeakPotion is { } weak) lines.Add($"Your {weak.DisplayName}s are too weak for that fight.");
             int defence = session.Skills.GetLevel("defence");
             if (enemy != null && enemy.Level > defence) lines.Add($"{enemy.DisplayName} is level {enemy.Level} and your Defence is {defence}. An easier enemy is safer for now.");
             return lines;
@@ -122,5 +123,8 @@ namespace Pachari.Game
 
         /// <summary>There is nothing to drink in a fight: the kind in the slot is used up, and no other may be drunk or is left.</summary>
         public static bool NoPotions(GameSession session) => session != null && session.Combat.NextPotion == null;
+
+        /// <summary>None left, or only a kind that is too weak for the last fight: going back into it would be a sure fall.</summary>
+        public static bool NeedsPotions(GameSession session) => NoPotions(session) || session?.Combat.OnlyWeakPotion != null;
     }
 }

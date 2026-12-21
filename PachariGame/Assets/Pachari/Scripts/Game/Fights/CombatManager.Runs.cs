@@ -35,12 +35,13 @@ namespace Pachari.Game
 
         /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
         private bool unlucky;
-        private int unluckyFalls;
+        /// <summary>Set in a copy that only tries a run out: a fall is counted, and the run goes on.</summary>
+        private bool trial;
+        private int trialFalls;
         private static readonly Func<int, int> neverLucky = most => most;
 
-        private (DungeonDefinition dungeon, string style, int gear, int level, int defence, int specials, bool guarded, int speed, int healing, int drinkAt) runKey;
-        private RunNeed runNeed;
-        private long runArrowsHad, runArrowsUsed;
+        // What was worked out for each dungeon and style, and the arrows it was worked out with.
+        private readonly Dictionary<(DungeonDefinition, string), (int kit, long arrowsHad, long arrowsUsed, RunNeed need)> runNeeds = new();
 
         /// <summary>The dungeon the player is in alone; null outside of one.</summary>
         public DungeonDefinition ActiveDungeon => activeDungeon;
@@ -54,58 +55,64 @@ namespace Pachari.Game
 
         public bool CanHaveGoal => GoalId != null;
 
-        private ItemDefinition RunPotion => database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) is { HealingAmount: > 0 } potion ? potion : null;
+        // A copy that tries another kind out has that one in its slot.
+        private ItemDefinition trialPotion;
+        private ItemDefinition RunPotion => trialPotion != null ? trialPotion : database?.FindItem(equipment?.GetItemId("combat", EquipmentSlot.Potion)) is { HealingAmount: > 0 } potion ? potion : null;
         /// <summary>How many of the potion in the slot are in the bank.</summary>
         public long PotionsHeld => RunPotion is { } potion ? inventory?.Count(potion.Id) ?? 0 : 0;
 
-        /// <summary>True when the player can't lose a whole run of this dungeon because the potions run out.</summary>
+        /// <summary>True when the player can't lose a whole run of this dungeon because the potions run out or are too weak.</summary>
         public bool HasEnoughForARun(DungeonDefinition dungeon) =>
-            NeedOf(dungeon) is var need && need.CanFinish && PotionsFor(dungeon) >= need.Potions;
+            NeedOf(dungeon) is var need && need.CanFinish && PotionsFor(dungeon) >= need.Potions && !IsTooWeakFor(dungeon, need);
 
         /// <summary>What one run costs at worst, with the gear, the levels and the stance of now.</summary>
-        public RunNeed NeedOf(DungeonDefinition dungeon)
+        /// <param name="styleId">The fighting style; the one of now when left out.</param>
+        public RunNeed NeedOf(DungeonDefinition dungeon, string styleId = null)
         {
             if (dungeon == null || dungeon.Waves.Count == 0) return default;
-            string style = ActiveSkillId;
-            var arrows = style == "ranged" ? database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo)) : null;
-            long arrowsNow = arrows != null ? inventory.Count(arrows.Id) : 0;
-            var key = (dungeon, style, equipment?.Version ?? 0, skills.GetLevel(style), skills.GetLevel("defence"), Specials.Version, IsGuarded(style),
-                SteadySpeed(style), RunPotion is { } potion ? PotionHealing(potion) : 0, AutoPotionPercent);
+            string style = styleId != null ? ValidStyle(styleId) : ActiveSkillId;
+            long arrowsNow = Arrows(style) is { } arrows ? inventory.Count(arrows.Id) : 0;
+            int kit = KitOf(style, RunPotion);
             // The same arrows, or more than the run shot: nothing changed.
-            if (key.Equals(runKey) && (arrowsNow == runArrowsHad || runArrowsUsed < runArrowsHad && arrowsNow > runArrowsUsed)) return runNeed;
-            runKey = key;
-            runArrowsHad = arrowsNow;
-            return runNeed = PlayOut(dungeon, style, arrows, out runArrowsUsed);
+            if (runNeeds.TryGetValue((dungeon, style), out var known) && known.kit == kit
+                && (arrowsNow == known.arrowsHad || known.arrowsUsed < known.arrowsHad && arrowsNow > known.arrowsUsed)) return known.need;
+            var need = PlayOut(dungeon, style, RunPotion, true, out long arrowsUsed);
+            runNeeds[(dungeon, style)] = (kit, arrowsNow, arrowsUsed, need);
+            return need;
         }
+
+        private ItemDefinition Arrows(string style) => style == "ranged" ? database?.FindItem(equipment?.GetItemId("ranged", EquipmentSlot.Ammo)) : null;
 
         private int SteadySpeed(string style) => (extraActionSpeedBonus?.Invoke(style) ?? 0) - (PassingSpeedBonus?.Invoke(style) ?? 0);
 
         // Plays the run with the rules of the real fight, so whatever a boss can do is counted. Everything that changes is a copy.
-        private RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition arrows, out long arrowsUsed)
+        /// <param name="worstLuck">With the worst luck there is, to the end of the run. Else with the luck of a real run, until the first fall.</param>
+        private RunNeed PlayOut(DungeonDefinition dungeon, string style, ItemDefinition potion, bool worstLuck, out long arrowsUsed)
         {
             const long plenty = 1_000_000;
             var levels = new PlayerSkills();
             foreach (string id in CombatSkills.Ids) levels.SetXp(id, XpTable.XpForLevel(skills.GetLevel(id)));
             var bag = new Inventory();
-            var potion = RunPotion;
+            var arrows = Arrows(style);
+            long arrowsHad = arrows != null ? inventory.Count(arrows.Id) : 0;
             if (potion != null) bag.Set(potion.Id, plenty);
-            if (arrows != null) bag.Set(arrows.Id, runArrowsHad);
+            if (arrows != null) bag.Set(arrows.Id, arrowsHad);
             var run = new CombatManager(levels, bag, equipment, database, extraActionSpeedBonus: SteadySpeed)
-                { unlucky = true, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
+                { unlucky = worstLuck, trial = true, trialPotion = potion, OtherPotions = false, specials = Specials, HealBonusPercent = HealBonusPercent, Upgrades = Upgrades };
             foreach (string guarded in guardedStyles) run.guardedStyles.Add(guarded);
             var luck = Random.state; // the real fight's luck must not hang on this
             try
             {
                 run.EnterDungeon(dungeon, style);
-                for (double t = 0; run.IsActive && t < LongestRunSeconds; t += AwayStepSeconds) run.Tick(AwayStepSeconds);
+                for (double t = 0; run.IsActive && (worstLuck || run.trialFalls == 0) && t < LongestRunSeconds; t += AwayStepSeconds) run.Tick(AwayStepSeconds);
             }
             finally { Random.state = luck; }
 
-            arrowsUsed = arrows != null ? runArrowsHad - bag.Count(arrows.Id) : 0;
-            bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.unluckyFalls > 0;
+            arrowsUsed = arrows != null ? arrowsHad - bag.Count(arrows.Id) : 0;
+            bool finished = run.DefeatedCount(dungeon.Id) > 0, falls = run.trialFalls > 0;
             if (potion == null) return new RunNeed(finished, falls ? int.MaxValue : 0, falls);
             // A fall stands for the potions that would have filled the health again.
-            long used = plenty - bag.Count(potion.Id) + run.unluckyFalls * (long)Math.Ceiling(run.PlayerMaximumHealth / (double)PotionHealing(potion));
+            long used = plenty - bag.Count(potion.Id) + run.trialFalls * (long)Math.Ceiling(run.PlayerMaximumHealth / (double)PotionHealing(potion));
             return new RunNeed(finished, (int)(used == 0 ? 0 : used + used * SparePotionPercent / 100 + SparePotions), falls);
         }
 
@@ -137,8 +144,9 @@ namespace Pachari.Game
         {
             var need = NeedOf(dungeon);
             long held = PotionsFor(dungeon);
-            if (need.CanFinish && held >= need.Potions) return "";
             if (!need.CanFinish) return "Your hits are too weak for another run.";
+            if (IsTooWeakFor(dungeon, need)) return TooWeakWith(RunPotion, p => IsStrongEnough(p, dungeon, ActiveSkillId));
+            if (held >= need.Potions) return "";
             if (RunPotion == null) return "You have no potion ready, and a run can go wrong without one.";
             return $"Your potions run low: {held:N0} left, and a run can take {need.Potions:N0}.";
         }

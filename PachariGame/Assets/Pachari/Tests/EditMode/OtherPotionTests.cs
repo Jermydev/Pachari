@@ -194,7 +194,7 @@ namespace Pachari.Tests
                 long gold = session.Gold;
                 if (buy.Needed > 0)
                 {
-                    Assert.IsTrue(session.BuyPotionsForHours(offer));
+                    Assert.IsTrue(session.BuyPotionsForHours(offer, int.MaxValue, out _));
                     Assert.AreEqual(gold - buy.Gold, session.Gold);
                     Assert.GreaterOrEqual(session.Inventory.Count(Large), buy.Needed);
                     Assert.AreEqual(0, session.PotionsMissing(offer).Packs, "nothing is missing any more");
@@ -212,11 +212,11 @@ namespace Pachari.Tests
             session.TakeGold(session.Gold);
             var offer = Sold.Single(o => o.Item.Id == Large);
             Assert.AreEqual(0, session.PotionsMissing(offer).Packs);
-            Assert.IsFalse(session.BuyPotionsForHours(offer));
+            Assert.IsFalse(session.BuyPotionsForHours(offer, int.MaxValue, out _));
             session.GiveGold(session.ShopPrice(offer.GoldCost) * 3 + 1);
             var buy = session.PotionsMissing(offer);
             Assert.AreEqual((3, 15L, false), (buy.Packs, buy.Count, buy.IsAll));
-            Assert.IsTrue(session.BuyPotionsForHours(offer));
+            Assert.IsTrue(session.BuyPotionsForHours(offer, int.MaxValue, out _));
             Assert.AreEqual(1, session.Gold);
         }
 

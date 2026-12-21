@@ -302,6 +302,15 @@ namespace Pachari.Game
             return "";
         }
 
+        /// <summary>A dungeon's map was found: its id and its name.</summary>
+        public event System.Action<string, string> MapFound;
+
+        private void TellMap(string dungeonId, string dungeonName)
+        {
+            away?.Maps.Add(dungeonName);
+            MapFound?.Invoke(dungeonId, dungeonName);
+        }
+
         private string DiscoverDungeonMap(CombatEnemyDefinition enemy)
         {
             foreach (var map in DungeonMaps)
@@ -309,6 +318,7 @@ namespace Pachari.Game
                 if (map.EnemyId != enemy.Id || !IsMapMissing(map.DungeonId)) continue;
                 if (Record(enemy.Id) < MapForSure && Random.Range(0, DungeonMapRollSize) != 0) break;
                 Records[MapRecordId(map.DungeonId)] = 1;
+                TellMap(map.DungeonId, map.DungeonName);
                 return $" Discovered the {map.DungeonName} map!";
             }
             return "";
@@ -338,7 +348,12 @@ namespace Pachari.Game
                 double fightSeconds = EstimatedFightSeconds;
                 double damagePerFight = EstimatedDamagePerFight;
                 double lossPerSecond = (damagePerFight - EstimatedRecoveryPerFight) / (fightSeconds + RespawnDelaySeconds);
-                if (lossPerSecond <= 0.0001) return double.PositiveInfinity;
+                if (lossPerSecond <= 0.0001)
+                {
+                    // It holds on average. Without a potion, or with a weak one, a row of blows that get through can still be the end.
+                    double falls = activeDungeon != null ? 0 : FallsPerHour(NextPotion, CurrentEnemy, ActiveSkillId);
+                    return falls > RiskAnHour ? 3600 / falls : double.PositiveInfinity;
+                }
 
                 return SecondsWithPotions(System.Math.Max(1, playerHealth), lossPerSecond);
             }
@@ -353,6 +368,7 @@ namespace Pachari.Game
         {
             get
             {
+                if (PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (double.IsInfinity(seconds) || seconds >= 24 * 3600) return "You can hold out here.";
                 bool withPotions = NextPotion != null;
@@ -815,7 +831,7 @@ namespace Pachari.Game
         private void Die(string enemyName)
         {
             if (IsDead) return;
-            if (unlucky) { unluckyFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
+            if (trial) { trialFalls++; playerHealth = PlayerMaximumHealth; return; } // only counted: the run is played to its end
             if (activeDungeon != null) Goals?.Clear(WorkGoals.DungeonId(activeDungeon.Id)); // a fall ends the runs
             if (away != null)
             {
@@ -1106,7 +1122,7 @@ namespace Pachari.Game
                         CurrentEnemy = null;
                     }
                     QueueLoot(chest, 1);
-                    if (Haul != null) { Haul.runs++; Haul.chests++; }
+                    if (Haul != null) { Haul.runs++; Haul.chests++; if (foundMap) Haul.map = SummitName; }
                     LastMessage = FlushPendingLoot()
                         ? $"{defeatedName} defeated! +{gold} gold · {chest.DisplayName} sent to your bank."
                         : $"Bank full · free one slot to collect {chest.DisplayName}.";

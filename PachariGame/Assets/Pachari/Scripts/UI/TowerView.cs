@@ -215,7 +215,7 @@ namespace Pachari.UI
             barrierBar.Set(me.Health, me.MaximumHealth, me.Barrier, me.MaximumBarrier);
             ownFill.parent.tooltip = BarrierBar.Text(me.Barrier, me.MaximumBarrier).Trim();
             ownHealth.text = $"{me.Health:N0} / {me.MaximumHealth:N0}";
-            ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {(me.LastBlow > 0 ? me.LastBlow.ToString("N0") : "none")}";
+            ownHits.text = $"Your last hit: {me.LastHit:N0}\nIts last hit on you: {me.LastBlowText}";
             var potion = database.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
             long potions = potion == null ? 0 : session.Inventory.Count(potion.Id);
             ownPotions.text = potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {potions:N0} left, used below {session.Combat.AutoPotionPercent}% health";

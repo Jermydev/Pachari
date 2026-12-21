@@ -24,7 +24,7 @@ namespace Pachari.UI
 
         private void ShowPetGift()
         {
-            if (IsPetGiftOpen || currentSession?.Companions.FreeNews != true || MustPetGiftWait) return;
+            if (IsPetGiftOpen || IsActEndingOpen || currentSession?.Companions.FreeNews != true || MustPetGiftWait) return;
             var pet = CompanionCatalog.Find(currentSession.Companions.FreeId);
             HideEquipmentTooltip();
             hoverBox?.Hide();

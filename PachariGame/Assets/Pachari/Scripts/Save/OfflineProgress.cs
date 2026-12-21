@@ -52,6 +52,8 @@ namespace Pachari.Save
         public ItemDefinition Chest;
         public long ChestsFound => Loot.Find(l => l.item == Chest).quantity;
         public int Kills;
+        /// <summary>The dungeons whose maps were found.</summary>
+        public readonly List<string> Maps = new();
         /// <summary>How many of them were golden.</summary>
         public int Golden;
         /// <summary>The least health the player had left when an enemy fell, and what is full health. 0 when no enemy fell.</summary>

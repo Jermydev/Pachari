@@ -40,6 +40,7 @@ namespace Pachari.UI
             SetupCardMarks(root);
             SetupSkillParty(root);
             SetupPetGift(root);
+            SetupActEnding(root);
             SetupSearch(root);
             SetupShortcuts(root);
             SetupCampChat(root);

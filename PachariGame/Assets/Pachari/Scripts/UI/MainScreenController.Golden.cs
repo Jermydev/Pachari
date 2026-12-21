@@ -14,6 +14,7 @@ namespace Pachari.UI
             session.Combat.GoldenCame += OnGoldenCame;
             session.Combat.GoldenBeaten += OnGoldenBeaten;
             session.Combat.DungeonCleared += OnDungeonCleared;
+            session.Combat.MapFound += OnMapFound;
         }
 
         private void UnbindGolden()
@@ -22,6 +23,7 @@ namespace Pachari.UI
             currentSession.Combat.GoldenCame -= OnGoldenCame;
             currentSession.Combat.GoldenBeaten -= OnGoldenBeaten;
             currentSession.Combat.DungeonCleared -= OnDungeonCleared;
+            currentSession.Combat.MapFound -= OnMapFound;
         }
 
         private void OnGoldenCame(CombatEnemyDefinition enemy)

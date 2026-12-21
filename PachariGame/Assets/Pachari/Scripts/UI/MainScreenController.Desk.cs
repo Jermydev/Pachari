@@ -124,8 +124,8 @@ namespace Pachari.UI
         private void OnDeskItem(string itemId, long count)
         {
             if (count > 0 || !deskSession.Combat.IsActive || deskSession.Equipment.GetItemId("combat", EquipmentSlot.Potion) != itemId) return;
-            string next = deskSession.Combat.NextPotion?.DisplayName;
-            DeskSay(DeskNews.WorkStopped, $"Your {database.FindItem(itemId)?.DisplayName}s ran out. The fight goes on {(next != null ? $"with your {next}s" : "without them")}.", title: next != null ? "Other potions now" : "No potions left");
+            string next = deskSession.Combat.NextPotion?.DisplayName, weak = deskSession.Combat.PotionTooWeak ? ", but they are too weak there" : "";
+            DeskSay(DeskNews.WorkStopped, $"Your {database.FindItem(itemId)?.DisplayName}s ran out. The fight goes on {(next != null ? $"with your {next}s{weak}" : "without them")}.", title: next != null ? "Other potions now" : "No potions left");
         }
 
         /// <summary>A call from the party, once for each boss as long as it goes on.</summary>

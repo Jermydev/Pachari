@@ -250,6 +250,7 @@ namespace Pachari.Game
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
             session.Quests.Restore(data.quests);
+            session.Quests.RestoreActNews(data.actNews);
             session.Town.Restore(data.town);
             if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
             {
@@ -259,6 +260,7 @@ namespace Pachari.Game
             session.RestoreContent(data);
             session.Raids.Restore(data);
             session.Tower.Restore(data);
+            session.TellWhatWasCutShort(data);
             session.CatchUpLate();
             session.Trade.Restore(data);
             session.Farming.RestoreYieldLeftover(data.farmingYieldLeftover);
@@ -279,6 +281,16 @@ namespace Pachari.Game
             session.RestoreComfort(data);
             session.Merchant.Restore(data, awaySeconds);
             return session;
+        }
+
+        // A dungeon with friends and a climb in the tower end when the game is closed: the next start says so, and what was kept.
+        private void TellWhatWasCutShort(SaveData data)
+        {
+            if (!string.IsNullOrEmpty(data.closedInDungeon))
+                LoadNotes.Add($"The game was closed while you were in {data.closedInDungeon} with your friends, so you left that fight. It paid you nothing, and you lost nothing but the potions you drank.");
+            if (data.closedInTower)
+                LoadNotes.Add("The game was closed during your climb in the Endless Tower, so that climb is over. " + (data.closedAfterFloors == 0 ? "You had not beaten a floor yet, and you lost nothing."
+                    : $"You keep the gold, the XP and the rewards of the {(data.closedAfterFloors == 1 ? "floor" : $"{data.closedAfterFloors} floors")} you beat."));
         }
 
         private void SeedLegacyStatistics()
@@ -830,6 +842,7 @@ namespace Pachari.Game
             data.farmPlotsTold = Farming.PlotsTold;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
+            data.actNews = Quests.ActNews;
             foreach (var building in Town.All) data.town.Add(building);
             foreach (var gift in Town.Donations) data.townDonations.Add(gift);
             // Keep the original JSON key so existing profiles retain previously earned milestones.
@@ -849,6 +862,9 @@ namespace Pachari.Game
             SaveContent(data);
             Raids.Save(data);
             Tower.Save(data);
+            data.closedInDungeon = Raids.Fighter?.Boss is { IsDungeon: true } dungeon ? dungeon.Name : "";
+            data.closedInTower = Tower.IsRunning;
+            data.closedAfterFloors = Tower.IsRunning ? Tower.Floor.Number - 1 : 0;
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             SaveComfort(data);

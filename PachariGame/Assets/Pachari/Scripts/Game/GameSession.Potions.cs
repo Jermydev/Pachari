@@ -44,6 +44,15 @@ namespace Pachari.Game
             return new PotionPurchase(needed, held, whole, (long)whole * offer.UnitsPerPurchase, (long)whole * price);
         }
 
-        public bool BuyPotionsForHours(ShopOffer offer) => offer?.Category == ShopCatalog.PotionsCategory && BuyPacks(offer, PotionsMissing(offer).Packs);
+        /// <summary>Buys them, and puts them in the slot when the kind there is too weak for the fight.</summary>
+        /// <param name="shown">The packs the button named: never more than that, whatever was drunk or earned since.</param>
+        /// <param name="inSlot">What went into the slot, or null.</param>
+        public bool BuyPotionsForHours(ShopOffer offer, int shown, out ItemDefinition inSlot)
+        {
+            inSlot = null;
+            if (offer?.Category != ShopCatalog.PotionsCategory || !BuyPacks(offer, Math.Min(shown, PotionsMissing(offer).Packs))) return false;
+            inSlot = Combat.PutStrongPotionIn(offer.Item);
+            return true;
+        }
     }
 }

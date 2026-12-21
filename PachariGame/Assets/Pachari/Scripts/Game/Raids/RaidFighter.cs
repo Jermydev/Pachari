@@ -71,6 +71,9 @@ namespace Pachari.Game
         public int PotionsUsed { get; private set; }
         public int LastHit { get; private set; }
         public int LastBlow { get; private set; }
+        private string lastBlowEnded = "none yet";
+        /// <summary>The same in words for the screen: a number, or what kept it off.</summary>
+        public string LastBlowText => LastBlow > 0 ? LastBlow.ToString("N0") : lastBlowEnded;
         /// <summary>The special attacks of this fight, and the last one that went off.</summary>
         public SpecialFight Special => special;
         public SpecialAttack LastSpecial { get; private set; }
@@ -210,6 +213,7 @@ namespace Pachari.Game
         private void TakeBlow(RaidMoment now, BossBlow turn)
         {
             LastBlow = 0;
+            lastBlowEnded = Style == "ranged" ? "dodged" : "blocked";
             if (special.Guard()) { Struck?.Invoke(Style == "ranged" ? RaidStrike.Dodged : RaidStrike.Blocked, 0); return; }
             // The same rules as in any fight: a knight blocks, an archer dodges and shoots sooner, a mage has the barrier.
             if (random.Next(100) < combat.BlockChanceFor(Style) + combat.EvasionFor(Style) + CombatManager.WarnedFor(Style, turn.Move))

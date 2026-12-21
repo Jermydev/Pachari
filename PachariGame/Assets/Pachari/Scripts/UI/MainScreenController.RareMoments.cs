@@ -163,6 +163,18 @@ namespace Pachari.UI
             return true;
         }
 
+        /// <summary>A dungeon's map: large where the fights are, a small note anywhere else. Both say what is open now, or what is still missing.</summary>
+        private void OnMapFound(string dungeonId, string name)
+        {
+            if (currentSession == null) return;
+            string gate = combat.Gate(dungeonId), text = gate.Length == 0 ? "The way in is open now." : $"Still to do: {gate}";
+            var picture = JournalPicture("map_piece");
+            notifications.AddEvent($"You found the map of {name}. {text}", DateTime.Now);
+            void Open() { ShowFightingPage(); combatPanel?.ShowDungeon(dungeonId); }
+            if (!IsFightPage && !phoneLayout) { SoundEffects.PlayCue(Cue.RareDrop); ShowGoldNote(picture, $"The map of {name}", text, Open); return; }
+            TellRareMoment(new RareMoment { Picture = picture, Above = "A map", Title = $"The map of {name}", Text = text, Sound = Cue.RareDrop, Seconds = 4.5f, Open = Open });
+        }
+
         private void TellBossFell(DungeonDefinition dungeon)
         {
             if (currentSession == null || RareMomentWords.LastBoss(dungeon) is not { } boss) return;

@@ -238,8 +238,13 @@ namespace Pachari.Game
             var gear = session.FindGear(GearFinds.TowerReward, GearFinds.AnyWork, fight: true);
             string also = gear != null ? $" And {ItemCatalog.WithArticle(gear.Rarity.ToLowerInvariant())} piece of gear: {gear.DisplayName}!" : "";
             if (item == null) return $"{reward.gold:N0} gold.{also}";
-            if (!session.Inventory.Add(item.Id, reward.count)) session.Combat.RestoreLoot(item, reward.count); // waits for a free slot
-            return $"{reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.{also}";
+            string wait = "";
+            if (!session.Inventory.Add(item.Id, reward.count))
+            {
+                session.Combat.RestoreLoot(item, reward.count);
+                wait = " Your bank is full: the items wait until a slot is free.";
+            }
+            return $"{reward.gold:N0} gold and {reward.count:N0} × {item.DisplayName}.{wait}{also}";
         }
 
         /// <summary>A new week by the calendar: the reward for the last one, once. A clock that goes back changes nothing.</summary>

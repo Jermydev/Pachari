@@ -22,6 +22,8 @@ namespace Pachari.Game
             public string ToolNeeded = "a tool";
             /// <summary>There is no health potion left in the potion slot.</summary>
             public bool NoPotions;
+            /// <summary>The kind that is left, when it is too weak for the fight; null when it is strong enough or none is left.</summary>
+            public ItemDefinition WeakPotion;
             /// <summary>Other kinds are left, but the player does not want them drunk.</summary>
             public bool KeepsOtherPotions;
             /// <summary>All pieces of a treasure map are there.</summary>
@@ -77,6 +79,8 @@ namespace Pachari.Game
                 news.Add(new News("The highest level", $"{facts.SkillName(id)} is level 99", $"{facts.SkillName(id)} reached level 99!", skillId: id));
             foreach (var pet in report.PetsFound.Select(CompanionCatalog.Find).Where(p => p != null))
                 news.Add(new News("A new companion", $"{pet.Name} the {pet.Kind}", $"{pet.Name} the {pet.Kind} joined you.", petId: pet.Id));
+            foreach (string map in report.Fight?.Maps ?? new List<string>())
+                news.Add(new News("A map", $"The map of {map}", $"You found the map of {map}.", journal: "map_piece"));
             AddFinds(news, summary, 2, "Rare find", "rare");
             AddLevels(news, report, summary, facts);
             if (report.Fight is { Golden: > 0 } lucky)
@@ -185,7 +189,7 @@ namespace Pachari.Game
             if (report.Fight is { } fight)
                 return fight.Stop switch
                 {
-                    CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you" + (!facts.NoPotions ? "." : facts.KeepsOtherPotions ? $": your {fight.WornPotion?.DisplayName ?? "potion"}s were used up. You keep your other health potions out of fights." : ": you have no health potions left.") + " You lost nothing.",
+                    CombatAwayStop.Defeated => $"Then {fight.EnemyName} beat you{WhyBeaten(fight, facts)} You lost nothing.",
                     CombatAwayStop.BankFull => "Then your bank was full, so the fight stopped.",
                     CombatAwayStop.DungeonCleared => $"Then {fight.Location} was cleared. With Run again in the fight it can go on by itself.",
                     CombatAwayStop.PotionsLow => fight.Goal?.why ?? "Then your potions ran low.",
@@ -206,6 +210,15 @@ namespace Pachari.Game
                 OfflineStopReason.GoalReached => $"It stopped at your goal: {facts.GoalText(report.Goal)}.",
                 _ => null,
             };
+        }
+
+        private static string WhyBeaten(CombatAwayReport fight, Facts facts)
+        {
+            string worn = fight.WornPotion?.DisplayName;
+            if (facts.NoPotions) return facts.KeepsOtherPotions ? $": your {worn ?? "potion"}s were used up. You keep your other health potions out of fights." : ": you have no health potions left.";
+            if (facts.WeakPotion is not { } weak) return ".";
+            return worn != null && fight.WornPotion != weak ? $": your {worn}s were used up, and the {weak.DisplayName}s you have left are too weak there."
+                : $": {weak.DisplayName}s are too weak there. Better armor or a stronger potion helps.";
         }
 
         /// <summary>"8 hours and 5 minutes": the two biggest parts, in words.</summary>

@@ -132,6 +132,12 @@ namespace Pachari.Save
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.
         public RunHaul runHaul = new();
+        // The dungeon with friends, or the floors beaten in the tower, that the game was closed in: told at the next start. Empty (0) when it was in neither, and in older saves.
+        public string closedInDungeon = "";
+        public bool closedInTower;
+        public int closedAfterFloors;
+        // The act whose ending has not been shown yet; 0 for none, also in older saves.
+        public int actNews;
         // The fight that was begun last, for "enough potions for 10 hours". Empty in older saves until the next fight.
         public string lastFightStyle, lastFightEnemyId, lastFightDungeonId;
         // Running totals by name (see GameStats), and the state of bounties, companions and achievements.
@@ -248,6 +254,8 @@ namespace Pachari.Save
     {
         public string dungeonId = "";
         public int runs, chests;
+        // The map these runs turned up; empty for none.
+        public string map = "";
         public long gold, styleXp, defenceXp;
         // The XP at the start, to count from.
         public long styleXpFrom, defenceXpFrom;

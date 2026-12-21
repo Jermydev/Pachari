@@ -50,6 +50,8 @@ namespace Pachari.Game
         }
 
         /// <summary>Counts a cleared dungeon. True when the Starfall Summit map was in it.</summary>
+        private const string SummitName = "Starfall Summit";
+
         private bool RecordCleared(DungeonDefinition dungeon)
         {
             if (!string.IsNullOrEmpty(dungeon.Id)) Records[dungeon.Id] = Record(dungeon.Id) + 1;
@@ -57,6 +59,7 @@ namespace Pachari.Game
                 (Record("void_citadel") >= 4 || Random.value < .25f);
             if (foundMap) Records["summit_map"] = 1;
             DungeonCleared?.Invoke(dungeon.Id);
+            if (foundMap) TellMap("starfall_summit", SummitName);
             return foundMap;
         }
 

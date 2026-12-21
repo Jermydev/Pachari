@@ -138,7 +138,7 @@ namespace Pachari.UI
             deathAdvice.text = string.Join("\n", lines);
             SetDisplay(deathAdvice, lines.Count > 0);
             fallGear = lines.Count == 0 ? null : GearPath.Next(GearPath.For(currentSession, database, style));
-            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NoPotions(currentSession);
+            bool potions = fallGear == null && lines.Count > 0 && FallAdvice.NeedsPotions(currentSession);
             SetDisplay(deathShow, fallGear != null || potions);
             deathShow.text = fallGear != null ? ButtonFor(fallGear) : "Buy potions";
         }

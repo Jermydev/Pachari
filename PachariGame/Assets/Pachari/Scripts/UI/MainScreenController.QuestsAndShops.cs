@@ -51,12 +51,12 @@ namespace Pachari.UI
                 questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
                     : questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked."
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
-                    : "Your quest now, and the one after it.";
+                    : journal.IsAllDone ? "" : "Your quest now, and the one after it.";
             }
             if (quests.Count == 0)
             {
                 string emptyText = questViewMode == QuestJournalView.Active
-                    ? "No quest is ready. Finish the one before it, or reach the level it needs."
+                    ? journal.IsAllDone ? "You have finished every quest." : "No quest is ready. Finish the one before it, or reach the level it needs."
                     : questViewMode == QuestJournalView.Completed
                         ? "None yet. A quest moves here once you claim its rewards."
                         : "The quest archive is empty.";
@@ -208,13 +208,17 @@ namespace Pachari.UI
             var row = Div("potion-hours");
             string hours = $"{GameSession.PotionHours:0} hours", name = offer.Item.DisplayName;
             bool full = !inventory.CanAdd(offer.Item.Id);
-            row.Add(Words(buy.Needed == 0 ? $"{fight}: you need no potions there, by the forecast."
+            bool weak = buy.Needed > 0 && !combat.SuitsLastFight(offer.Item); // no pack of these is enough
+            row.Add(Words(weak ? $"{fight}: {CombatManager.TooWeakText(offer.Item, "there")}"
+                : buy.Needed == 0 ? $"{fight}: you need no potions there, by the forecast."
                 : buy.IsAll && buy.Packs == 0 ? $"{fight}: your {buy.Held:N0} are enough for {hours}, by the forecast."
                 : $"{fight}: {hours} take about {buy.Needed:N0} of them, by the forecast. You have {buy.Held:N0}.", "potion-hours__text"));
-            if (buy.Needed == 0 || (buy.IsAll && buy.Packs == 0)) return row;
+            if (weak || buy.Needed == 0 || (buy.IsAll && buy.Packs == 0)) return row;
             var button = new Button(() =>
             {
-                shopStatus.text = currentSession.BuyPotionsForHours(offer) ? $"Bought {buy.Count:N0} × {name}." : "Cannot buy that: check your gold and bank space.";
+                long before = inventory.Count(offer.Item.Id);
+                shopStatus.text = !currentSession.BuyPotionsForHours(offer, buy.Packs, out var inSlot) ? "Cannot buy that: check your gold and bank space."
+                    : $"Bought {inventory.Count(offer.Item.Id) - before:N0} × {name}." + (inSlot != null ? " They are in your potion slot now." : "");
                 RefreshShopView();
             }) { name = "potion-hours", text = buy.Packs == 0 ? $"Enough for {hours}" : buy.IsAll ? $"Enough for {hours}: {buy.Count:N0} for {buy.Gold:N0} gold" : $"As many as you can pay: {buy.Count:N0} for {buy.Gold:N0} gold" };
             button.AddToClassList("button");

@@ -22,6 +22,13 @@ namespace Pachari.UI
 
         private string RunsDoneText(WorkGoal goal) => $"{Runs(goal.done)} of {DungeonOf(goal)?.DisplayName ?? "the dungeon"} done";
 
+        /// <summary>The kind in the slot is drunk first: one that is too weak makes room for a stronger one from the bank, and the player is told.</summary>
+        private void TakeStrongPotions()
+        {
+            string before = database.FindItem(currentSession.Equipment.GetItemId("combat", Pachari.Items.EquipmentSlot.Potion))?.DisplayName;
+            if (combat.PutStrongPotionIn() is { } now) ShowNotice($"Your {now.DisplayName}s are in the potion slot now. {before}s are too weak there.");
+        }
+
         private void FillRunsWindow(VisualElement panel, Work work, WorkGoal now)
         {
             panel.Q<Label>(className: "records-title").text = "Run again";
@@ -34,15 +41,15 @@ namespace Pachari.UI
             panel.Add(Words("After this run, do it again", "stop-panel__section"));
             var choices = Div("stop-panel__row");
             foreach (int times in RunsAgainChoices)
-                choices.Add(StopChoice($"{times} times", now != null && !now.untilPotionsLow && now.amount == times + 1, () => goals.SetRunsAgain(work.Id, work.SkillId, times)));
-            var potions = StopChoice("Until the potions run low", now?.untilPotionsLow == true, () => goals.SetRunsUntilPotionsLow(work.Id, work.SkillId));
+                choices.Add(StopChoice($"{times} times", now != null && !now.untilPotionsLow && now.amount == times + 1, () => { TakeStrongPotions(); return goals.SetRunsAgain(work.Id, work.SkillId, times); }));
+            var potions = StopChoice("Until the potions run low", now?.untilPotionsLow == true, () => { TakeStrongPotions(); return goals.SetRunsUntilPotionsLow(work.Id, work.SkillId); });
             potions.AddToClassList("stop-panel__choice--wide");
             choices.Add(potions);
             panel.Add(choices);
 
             panel.Add(Words(PotionNote(work.Dungeon, need), "stop-panel__note"));
-            if (need.CanFinish && need.CanFall && need.Potions < int.MaxValue)
-                panel.Add(Words("Careful: with bad luck you can fall here even with potions left. Better armor or a stronger potion helps.", "stop-panel__note"));
+            if (need.CanFinish && need.CanFall && need.Potions < int.MaxValue && combat.WhyNoOtherRun(work.Dungeon).Length == 0)
+                panel.Add(Words(combat.WhatToBring(work.Dungeon, combat.ActiveSkillId).text, "stop-panel__note"));
 
             if (now == null) return;
             var off = new Button(() => { goals.Clear(work.Id); CloseStopAfter(); }) { text = "Only this run", name = "stop-after-off" };

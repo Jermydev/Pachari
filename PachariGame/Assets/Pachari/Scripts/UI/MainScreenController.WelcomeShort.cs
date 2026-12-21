@@ -136,8 +136,9 @@ namespace Pachari.UI
             if (full) return ("Make room in the bank", ShowBank);
             if ((report.StopReason == OfflineStopReason.GoalReached || report.Fight?.Stop == CombatAwayStop.GoalReached) && NextSteps.For(currentSession, database) is { Count: > 0 } ideas)
                 return ($"Next: {ideas[0].Title}", () => OpenFound(ideas[0].Link));
-            // Straight back into the same fight without a potion would end the same way.
-            if (report.Fight?.Stop == CombatAwayStop.Defeated && FallAdvice.NoPotions(currentSession)) return ("Get potions", OpenPotionShop);
+            // Straight back into the same fight without a potion, or with one that is too weak, would end the same way.
+            if (report.Fight?.Stop == CombatAwayStop.Defeated && FallAdvice.NeedsPotions(currentSession)) return ("Get potions", OpenPotionShop);
+            if (report.Fight?.Stop == CombatAwayStop.Defeated) return ("Fight on", () => { TakeStrongPotions(); ShowFightingPage(); });
             if (report.Fight != null) return (report.Fight.Stop == CombatAwayStop.StillFighting ? "Watch the fight" : "Fight on", ShowFightingPage);
             if (report.Action != null)
             {

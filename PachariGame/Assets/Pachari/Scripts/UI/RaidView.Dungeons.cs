@@ -145,7 +145,7 @@ namespace Pachari.UI
                 return (string.IsNullOrEmpty(cannot) || id == raids.LocalKey ? "Not ready" : AboutFriend(cannot), false);
             });
             lobbyStyles.Refresh(dungeon.WeakStyle(0));
-            potionNote.text = PotionLine(false);
+            potionNote.text = PotionLine(dungeon);
 
             string reason = raids.WhyNotDungeon(dungeon);
             if (ShowOnlyLooks(dungeonReady, reason)) return;

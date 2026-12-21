@@ -40,6 +40,12 @@
 .pet-gift__title { margin: 0; font-size: 30px; white-space: normal; -unity-text-align: middle-center; }
 .pet-gift__help { margin: 4px 0 6px 0; font-size: 18px; color: rgb(150, 214, 140); -unity-text-align: middle-center; }
 .pet-gift__text { margin: 8px 0 0 0; font-size: 19px; white-space: normal; color: rgb(246, 238, 220); -unity-text-align: middle-center; }
+.act-ending__stage { width: 250px; height: 230px; margin: 6px 0; flex-shrink: 1; align-self: center; align-items: center; justify-content: center; }
+.act-ending__glow { position: absolute; left: -90px; right: -90px; top: -60px; bottom: -60px; -unity-background-image-tint-color: rgba(255, 206, 110, 0.65); }
+.act-ending__picture { width: 220px; height: 220px; flex-shrink: 1; }
+.act-ending__gift { flex-direction: row; align-items: center; margin: 14px 0 0 0; }
+.act-ending__lantern { width: 72px; height: 72px; flex-shrink: 0; margin-right: 12px; }
+.act-ending__gift-text { flex-shrink: 1; font-size: 18px; white-space: normal; color: rgb(255, 214, 110); }
 .pet-gift__button { margin: 20px 0 0 0; flex-shrink: 0; }
 .now-bar__pet { width: 48px; height: 48px; margin: 0 10px 0 0; flex-shrink: 0; }
 
