@@ -91,25 +91,25 @@ namespace Pachari.Tests
             Assert.IsTrue(Quest(BassQuest).Parts.Any(p => p.TargetId == Bass));
             Level("fishing", 29);
             Level("woodworking", 12);
-            Assert.AreEqual("needs a rod from Woodworking 8", QuestBoardWords.Rod(session, database, "raw_trout"), "the rod that is easiest to make, not the kit from Smithing 15");
-            Assert.AreEqual("needs a rod from Woodworking 15, you are 12", QuestBoardWords.Rod(session, database, Bass));
+            foreach (string behind in new[] { "weaving", "herbalism", "woodcutting" }) Level(behind, 20);
+            Assert.AreEqual("also needs a Willow Rod", QuestBoardWords.Also(session, database, "raw_trout", 5), "the rod that is easiest to make, not the kit from Smithing 15");
+            Assert.AreEqual("also needs Woodworking 15 and a Hazel Rod", QuestBoardWords.Also(session, database, Bass, 5));
             Level("woodworking", 15);
-            Assert.AreEqual("needs a rod from Woodworking 15", QuestBoardWords.Rod(session, database, Bass), "it can be made now, but is not there yet");
+            Assert.AreEqual("also needs a Hazel Rod", QuestBoardWords.Also(session, database, Bass, 5), "it can be made now, but is not there yet");
             session.Inventory.Add("hazel_rod", 1);
-            Assert.IsNull(QuestBoardWords.Rod(session, database, Bass), "in the bank is enough");
+            Assert.IsNull(QuestBoardWords.Also(session, database, Bass, 5), "in the bank is enough");
             Assert.IsTrue(session.Equipment.TryEquip("fishing", EquipmentSlot.Tool, database.FindItem("hazel_rod"), session.Inventory, 99));
-            Assert.IsNull(QuestBoardWords.Rod(session, database, Bass), "and in the hand");
+            Assert.IsNull(QuestBoardWords.Also(session, database, Bass, 5), "and in the hand");
         }
 
         [Test]
-        public void EveryFishOfTheStoryHasARodAndNothingElseAsksForOne()
+        public void EveryFishOfTheStoryHasARod()
         {
             foreach (var part in Quests.Definitions.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring))
             {
                 bool caught = QuestGoods.MakerOf(database, part.TargetId)?.skill.Id == "fishing";
-                bool rod = ItemPlaces.RodMissingFor(session, database, part.TargetId) is { };
-                if (!caught) Assert.IsFalse(rod, part.TargetId);
-                else if (part.TargetId != "raw_minnow") Assert.IsTrue(rod, $"{part.TargetId}: a new player has no rod for it");
+                bool rod = QuestGoods.AlsoMissing(session, database, part.TargetId, 1).rods.Count > 0;
+                if (caught && part.TargetId != "raw_minnow") Assert.IsTrue(rod, $"{part.TargetId}: a new player has no rod for it");
             }
         }
     }

@@ -74,10 +74,10 @@ namespace Pachari.UI
                 {
                     int level = currentSession.Skills.GetLevel(from.skill.Id);
                     bool missing = left > 0 && level < from.level;
-                    // A fish needs its rod as well as the level.
-                    string rod = left > 0 && from.skill.Id == "fishing" ? QuestBoardWords.Rod(currentSession, database, part.TargetId) : null;
-                    skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "") + (rod != null ? $"  ·  {rod}" : "");
-                    skill.EnableInClassList("quest-part__skill--missing", missing || rod != null);
+                    // Also what it is made from, and the rod for a fish: no level may turn up only at the workbench.
+                    string also = left > 0 ? QuestBoardWords.Also(currentSession, database, part.TargetId, left - Math.Min(left, inventory.Count(part.TargetId))) : null;
+                    skill.text = $"{from.skill.DisplayName} level {from.level}" + (missing ? $", you are {level}" : "") + (also != null ? $"  ·  {also}" : "");
+                    skill.EnableInClassList("quest-part__skill--missing", missing || also != null);
                 }
                 count.text = QuestPartCount(quest, part, done, left, running);
 

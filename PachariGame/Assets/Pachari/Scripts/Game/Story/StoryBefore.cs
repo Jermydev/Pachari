@@ -2,12 +2,38 @@ using System.Collections.Generic;
 
 namespace Pachari.Game
 {
-    /// <summary>
-    /// What the quests asked for in the first plan with goods to hand over (four acts, 56 quests). Only for saves from then: what was
-    /// given counts as the same share of what a quest wants today.
-    /// </summary>
+    /// <summary>What quests asked for in older plans. Only for saves from then: what was given counts as the same share of what a quest wants today.</summary>
     internal static class StoryBefore
     {
+        /// <summary>The twelve acts at first (plan 2): only the quests that ask for other goods now.</summary>
+        public static readonly Dictionary<string, (string key, int count)[]> TwelveActs = new()
+        {
+            ["quest.act1.scout-hoods"] = new[] { ("bring:chicken_leather_hood", 4), ("bring:chicken_feather", 40) },
+            ["quest.act2.forge-armor"] = new[] { ("bring:iron_bar", 30), ("bring:iron_boots", 4) },
+            ["quest.act3.tidal-boat"] = new[] { ("bring:yew_logs", 400), ("bring:yew_spear", 15), ("bring:deer_leather_boots", 15) },
+            ["quest.act3.deep-provisions"] = new[] { ("bring:forgefire_pie", 25), ("bring:raw_trout", 60), ("bring:deer_leather", 400) },
+            ["quest.act3.water-through-fire"] = new[] { ("bring:steel_chestplate", 10), ("bring:deer_leather_hood", 20), ("bring:goose_supper", 20) },
+            ["quest.act3.springs-and-oil"] = new[] { ("bring:silver_bar", 80), ("bring:silver_helmet", 8) },
+            ["quest.act6.light-in-jars"] = new[] { ("bring:lavender", 1000), ("bring:frostlace_cloth_hood", 15) },
+            ["quest.act3.lowland-winter"] = new[] { ("bring:fox_leather_chaps", 20), ("bring:frostlace_cloth_leggings", 15), ("bring:hawk_supper", 25), ("bring:maple_staff", 15) },
+            ["quest.act7.ash-road"] = new[] { ("bring:ash_logs", 1500), ("bring:obsidian_shield", 10) },
+            ["quest.act7.fever"] = new[] { ("bring:greater_health_potion", 100), ("bring:moonweave_cloth", 60), ("bring:smoked_fillet_platter", 25) },
+            ["quest.act7.last-camp"] = new[] { ("bring:bear_supper", 25), ("bring:fox_leather_body", 12), ("bring:frostlace_cloth_robe", 12), ("bring:moonreed", 1500) },
+            ["quest.act8.marching-supper"] = new[] { ("bring:elk_supper", 30), ("bring:pumpkin", 30), ("bring:ash_bow", 20) },
+            ["quest.act3.eclipse-glass"] = new[] { ("bring:obsidian", 1500), ("bring:stormweave_cloth", 60), ("bring:bear_leather_boots", 25) },
+            ["quest.act8.light-for-the-lost"] = new[] { ("bring:moonpetal", 2000), ("bring:moonweave_cloth_leggings", 12), ("bring:sapphire_ring", 12) },
+            ["quest.act9.cold-stove"] = new[] { ("bring:moonpetal_roast", 25), ("bring:superior_health_potion", 100), ("bring:bear_leather_chaps", 12) },
+            ["quest.act3.summit-ropes"] = new[] { ("bring:redwood_logs", 2000), ("bring:redwood_staff", 12), ("bring:eagle_leather_boots", 25) },
+            ["quest.act4.ridge-packs"] = new[] { ("bring:nightshade", 1000), ("bring:silverbeet", 30) },
+            ["quest.act10.wells"] = new[] { ("bring:lynx_supper", 30), ("bring:stormweave_cloth_hood", 15), ("bring:eagle_leather_chaps", 15) },
+            ["quest.act10.map"] = new[] { ("bring:stormweave_cloth_leggings", 15), ("bring:direwolf_supper", 25) },
+            ["quest.act4.ward-cloth"] = new[] { ("bring:stormweave_cloth_robe", 15), ("bring:cedar_rod", 6), ("bring:griffin_supper", 30), ("bring:spidervine", 1000) },
+            ["quest.act4.ward-bars"] = new[] { ("bring:cobalt_bar", 100), ("bring:emerald_necklace", 10), ("bring:cedar_bow", 15) },
+            ["quest.act4.every-weapon"] = new[] { ("defeat::melee", 100), ("defeat::ranged", 100), ("defeat::magic", 100), ("level:defence", 75) },
+            ["quest.act12.ruby-road"] = new[] { ("bring:uncut_ruby", 60), ("bring:moose_leather_chaps", 15), ("bring:wyvern_supper", 30), ("bring:frostmelon", 30) },
+        };
+
+        /// <summary>The first plan with goods to hand over (plan 1): four acts, 56 quests.</summary>
         public static readonly Dictionary<string, (string key, int count)[]> Parts = new()
         {
             ["quest.farming.first-harvest"] = new[] { ("bring:wheat", 10) },

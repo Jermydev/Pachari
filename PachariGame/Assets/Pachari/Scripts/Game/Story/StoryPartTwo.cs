@@ -19,7 +19,7 @@ namespace Pachari.Game
             book.Act(5);
             book.Stop(
                 Goods("quest.act3.water-through-fire", 32, 0.6, "smithing", new[] { R(20, "large_health_potion") },
-                    Bring(10, "steel_chestplate"), Bring(20, "deer_leather_hood"), Bring(20, "goose_supper")),
+                    Bring(10, "steel_chestplate"), Bring(20, "deer_leather_hood"), Bring(20, "goose_supper"), Bring(60, "quartz")),
                 new QuestDefinition { Id = "quest.act3.reef-watch", TargetEnemyId = "bell_crab", Goal = 30,
                     GoldReward = QuestPay.FightGold(46, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(46, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 46, OldGoal = 35, ItemRewards = new[] { R(14, "large_health_potion") } });
@@ -33,7 +33,7 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 49, ItemRewards = new[] { R(16, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.springs-and-oil", 36, 0.4, "smithing", new[] { R(20, "large_health_potion") },
-                    Bring(80, "silver_bar"), Bring(8, "silver_helmet")),
+                    Bring(80, "silver_bar"), Bring(8, "silver_helmet"), Bring(100, "silver_ore")),
                 Goods("quest.act5.short-days", 35, 0.9, "woodcutting", new[] { R(40, "maple_logs") },
                     Bring(1000, "yew_logs"), Bring(25, "boar_supper"), Bring(30, "corn")));
             book.Stop(
@@ -61,7 +61,7 @@ namespace Pachari.Game
                 Goods("quest.act3.winter-store", 42, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
                     Bring(1500, "maple_logs"), Bring(60, "obsidian_bar")),
                 Goods("quest.act6.light-in-jars", 42, 0.9, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood")),
+                    Bring(1000, "lavender"), Bring(15, "frostlace_cloth_hood"), Bring(100, "frostlace")),
                 new QuestDefinition { Id = "quest.act6.moonlit-herd", TargetEnemyId = "moon_stag", Goal = 30,
                     GoldReward = QuestPay.FightGold(58, .8), XpSkillId = "melee", XpReward = QuestPay.FightXp(58, .8),
                     RequiredSkillId = "combat", RequiredSkillLevel = 58, ItemRewards = new[] { R(16, "greater_health_potion") } });
@@ -76,18 +76,18 @@ namespace Pachari.Game
             book.Act(7);
             book.Stop(
                 Goods("quest.act3.lowland-winter", 44, 0.4, "leatherworking", new[] { R(20, "greater_health_potion") },
-                    Bring(20, "fox_leather_chaps"), Bring(15, "frostlace_cloth_leggings"), Bring(25, "hawk_supper"), Bring(15, "maple_staff")),
+                    Bring(20, "fox_leather_chaps"), Bring(15, "frostlace_cloth_leggings"), Bring(25, "hawk_supper"), Bring(150, "hawk_leather")),
                 new QuestDefinition { Id = "quest.act7.black-glass", TargetEnemyId = "obsidian_golem", Goal = 40,
                     GoldReward = QuestPay.FightGold(62, 1), XpSkillId = "melee", XpReward = QuestPay.FightXp(62, 1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 62, ItemRewards = new[] { R(16, "greater_health_potion") } });
             book.Stop(
                 Goods("quest.act7.ash-road", 45, 1.4, "woodcutting", new[] { R(20, "greater_health_potion") },
-                    Bring(1500, "ash_logs"), Bring(10, "obsidian_shield")),
+                    Bring(1500, "ash_logs"), Bring(10, "obsidian_shield"), Bring(150, "owl_leather"), Bring(100, "obsidian")),
                 Goods("quest.act7.fever", 47, 0.5, "alchemy", new[] { R(20, "greater_health_potion") },
-                    Bring(100, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter")));
+                    Bring(100, "greater_health_potion"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_sturgeon")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { R(20, "greater_health_potion") },
-                    Bring(25, "bear_supper"), Bring(12, "fox_leather_body"), Bring(12, "frostlace_cloth_robe"), Bring(1500, "moonreed")),
+                    Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),
                 new QuestDefinition { Id = "quest.act7.gargoyles", TargetEnemyId = "basalt_gargoyle", Goal = 40,
                     GoldReward = QuestPay.FightGold(65, 1.1), XpSkillId = "melee", XpReward = QuestPay.FightXp(65, 1.1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 65, ItemRewards = new[] { R(16, "superior_health_potion") } });
@@ -102,19 +102,19 @@ namespace Pachari.Game
             book.Act(8);
             book.Stop(
                 Goods("quest.act8.marching-supper", 53, 0.3, "cooking", new[] { R(20, "superior_health_potion") },
-                    Bring(30, "elk_supper"), Bring(30, "pumpkin"), Bring(20, "ash_bow")),
+                    Bring(30, "elk_supper"), Bring(30, "pumpkin"), Bring(100, "superior_health_potion"), Bring(40, "uncut_topaz")),
                 new QuestDefinition { Id = "quest.act8.blackguards", TargetEnemyId = "blackguard", Goal = 45,
                     GoldReward = QuestPay.FightGold(69, 1.1), XpSkillId = "melee", XpReward = QuestPay.FightXp(69, 1.1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 69, ItemRewards = new[] { R(18, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act3.eclipse-glass", 53, 1.5, "mining", new[] { R(20, "superior_health_potion") },
-                    Bring(1500, "obsidian"), Bring(60, "stormweave_cloth"), Bring(25, "bear_leather_boots")),
+                    Bring(1500, "obsidian"), Bring(60, "stormweave_cloth"), Bring(25, "bear_leather_boots"), Bring(20, "ash_bow")),
                 new QuestDefinition { Id = "quest.act3.three-weapons", Parts = new[] { Wins(50, "melee", 25), Wins(50, "ranged", 25), Wins(50, "magic", 25), Level("defence", 50) },
                     GoldReward = QuestPay.FightGold(50, 1), XpSkillId = "defence", XpReward = QuestPay.FightXp(50, 1),
                     ItemRewards = new[] { R(20, "superior_health_potion") } });
             book.Stop(
                 Goods("quest.act8.light-for-the-lost", 54, 1.9, "herbalism", new[] { R(20, "superior_health_potion") },
-                    Bring(2000, "moonpetal"), Bring(12, "moonweave_cloth_leggings"), Bring(12, "sapphire_ring")),
+                    Bring(2000, "moonpetal"), Bring(12, "moonweave_cloth_leggings"), Bring(12, "sapphire_ring"), Bring(30, "uncut_sapphire")),
                 new QuestDefinition { Id = "quest.act8.wraiths", TargetEnemyId = "dusk_wraith", Goal = 45,
                     GoldReward = QuestPay.FightGold(73, 1.2), XpSkillId = "melee", XpReward = QuestPay.FightXp(73, 1.2),
                     RequiredSkillId = "combat", RequiredSkillLevel = 73, ItemRewards = new[] { R(18, "superior_health_potion") } });

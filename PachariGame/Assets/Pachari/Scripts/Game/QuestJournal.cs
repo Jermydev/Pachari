@@ -305,7 +305,7 @@ namespace Pachari.Game
 
         private bool IsClaimed(string questId) => progress.TryGetValue(questId ?? "", out var state) && state.claimed;
 
-        private void RestoreProgress(IEnumerable<QuestProgressEntry> entries, bool oldPlan)
+        private void RestoreProgress(IEnumerable<QuestProgressEntry> entries, int plan)
         {
             if (entries == null) return;
             foreach (var saved in entries)
@@ -320,9 +320,9 @@ namespace Pachari.Game
                     rewardStyle = saved.rewardStyle == "magic" || saved.rewardStyle == "ranged" || saved.rewardStyle == "melee" ? saved.rewardStyle : null,
                     claimed = saved.claimed
                 };
-                if (quest.Parts.Count > 0) RestoreParts(quest, saved, entry, oldPlan);
+                if (quest.Parts.Count > 0) RestoreParts(quest, saved, entry, plan);
                 // It once wanted more wins: the same share of what it wants now.
-                else if (oldPlan && quest.OldGoal > 0 && !saved.claimed) entry.progress = (int)Math.Min(quest.Goal, (long)quest.Goal * Math.Max(0, saved.progress) / quest.OldGoal);
+                else if (plan < TwelveActs && quest.OldGoal > 0 && !saved.claimed) entry.progress = (int)Math.Min(quest.Goal, (long)quest.Goal * Math.Max(0, saved.progress) / quest.OldGoal);
                 progress[quest.Id] = entry;
             }
         }

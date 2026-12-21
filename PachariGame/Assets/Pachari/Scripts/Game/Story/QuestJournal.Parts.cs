@@ -52,8 +52,11 @@ namespace Pachari.Game
             where part.Kind == QuestPartKind.Bring && part.TargetId == itemId
             select (quest, part.Count);
 
-        /// <summary>The plan of the story in this version of the game: twelve acts. 1 was four acts with goods to hand over, 0 before that.</summary>
-        public const int StoryPlan = 2;
+        /// <summary>
+        /// The plan of the story in this version of the game: 3, twelve acts with other goods than in 2. 1 was four acts with goods to hand over,
+        /// 0 before that.
+        /// </summary>
+        public const int StoryPlan = 3, TwelveActs = 2;
 
         /// <summary>The act that ends today as this one of the four acts did.</summary>
         public static int ActNow(int oldAct) => oldAct > 2 ? oldAct + 8 : oldAct;
@@ -63,8 +66,8 @@ namespace Pachari.Game
         public void Restore(IEnumerable<QuestProgressEntry> entries, int storyFrom = -1, int plan = StoryPlan)
         {
             progress.Clear();
-            RestoreProgress(entries, plan < StoryPlan);
-            StoryFrom = storyFrom >= 0 && plan == StoryPlan ? storyFrom : PlaceInOldSave();
+            RestoreProgress(entries, plan);
+            StoryFrom = storyFrom >= 0 && plan >= TwelveActs ? storyFrom : PlaceInOldSave();
             FindStop();
             LookForLevels();
         }
@@ -216,7 +219,7 @@ namespace Pachari.Game
             }
         }
 
-        private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, bool oldPlan)
+        private static void RestoreParts(QuestDefinition quest, QuestProgressEntry saved, QuestProgressEntry entry, int plan)
         {
             if (saved.claimed) return;
             if (saved.parts == null || saved.parts.Count == 0)
@@ -228,7 +231,7 @@ namespace Pachari.Game
                 foreach (var part in quest.Parts)
                     entry.parts.Add(new QuestPartEntry { key = part.Key, count = done ? part.Count : (int)((long)part.Count * saved.progress / goal) });
             }
-            else if (oldPlan && StoryBefore.Parts.TryGetValue(quest.Id, out var before)) CarryOver(quest, saved, entry, before);
+            else if (plan < StoryPlan && (plan < TwelveActs ? StoryBefore.Parts : StoryBefore.TwelveActs).TryGetValue(quest.Id, out var before)) CarryOver(quest, saved, entry, before);
             else entry.parts.AddRange(saved.parts.Where(p => p != null && p.count > 0 && quest.Parts.Any(q => q.Key == p.key)).Select(p => p.Copy()));
             int Count(QuestPart part) => Math.Min(part.Count, entry.parts.FirstOrDefault(p => p.key == part.Key)?.count ?? 0);
             entry.progress = quest.Parts.Count == 1 ? Count(quest.Parts[0]) : quest.Parts.Count(p => Count(p) == p.Count);

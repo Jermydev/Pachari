@@ -46,12 +46,14 @@ namespace Pachari.UI
         public static string Progress(QuestDefinition quest, int done, string where) =>
             quest.Parts.Count > 0 ? "" : NextSteps.ProgressText(quest, done) + (where != null ? $"  ·  {where}" : "");
 
-        /// <summary>"needs a rod from Woodworking 15, you are 12", for a fish that no rod of the player brings up; null for anything else.</summary>
-        public static string Rod(GameSession session, SkillDatabase database, string itemId)
+        /// <summary>
+        /// "also needs Fishing 61 and a Redwood Rod": what is still missing for goods beside the level of their own skill. Null when nothing is.
+        /// </summary>
+        public static string Also(GameSession session, SkillDatabase database, string itemId, long count)
         {
-            if (ItemPlaces.RodMissingFor(session, database, itemId) is not { } made) return null;
-            int level = session.Skills.GetLevel(made.skill.Id);
-            return $"needs a rod from {made.skill.DisplayName} {made.level}" + (level < made.level ? $", you are {level}" : "");
+            var (levels, rods) = QuestGoods.AlsoMissing(session, database, itemId, count);
+            var names = levels.Select(l => $"{l.skill.DisplayName} {l.level}").Concat(rods.Select(r => ItemCatalog.WithArticle(r.DisplayName))).ToList();
+            return names.Count == 0 ? null : "also needs " + (names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}");
         }
     }
 }

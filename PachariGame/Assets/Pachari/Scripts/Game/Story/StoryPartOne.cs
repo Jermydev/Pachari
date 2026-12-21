@@ -36,13 +36,13 @@ namespace Pachari.Game
                     GoldReward = 150, XpSkillId = "herbalism", XpReward = 900,
                     ItemRewards = new[] { R(12, "nettle") } });
             book.Stop(
-                new QuestDefinition { Id = "quest.farming.first-harvest", Parts = new[] { Bring(5, "wheat") },
+                new QuestDefinition { Id = "quest.farming.first-harvest", Parts = new[] { Bring(3, "wheat") },
                     GoldReward = 125, XpSkillId = "farming", XpReward = 650,
                     OldGoal = 10, ItemRewards = new[] { R(30, "wheat_seed") } },
                 new QuestDefinition { Id = "quest.cooking.first-supper", SkillId = "cooking", Goal = 18,
                     GoldReward = 170, XpSkillId = "cooking", XpReward = 1000,
                     RequiredSkillId = "cooking", RequiredSkillLevel = 5, ItemRewards = new[] { R(8, "cooked_minnow") } },
-                new QuestDefinition { Id = "quest.act1.scout-hoods", Parts = new[] { Bring(4, "chicken_leather_hood"), Bring(40, "chicken_feather") },
+                new QuestDefinition { Id = "quest.act1.scout-hoods", Parts = new[] { Bring(4, "chicken_leather_hood"), Bring(40, "chicken_feather"), Bring(15, "cotton_cloth") },
                     GoldReward = 160, XpSkillId = "leatherworking", XpReward = 900,
                     ItemRewards = new[] { R(10, "pig_leather") } });
             book.Stop(
@@ -117,7 +117,7 @@ namespace Pachari.Game
                     ItemRewards = new[] { R(10, "medium_health_potion") } });
             book.Stop(
                 WasSmaller(1, Goods("quest.act2.forge-armor", 20, 0.3, "smithing", new[] { R(30, "coal") },
-                    Bring(30, "iron_bar"), Bring(4, "iron_boots"))),
+                    Bring(30, "iron_bar"), Bring(4, "iron_boots"), Bring(60, "iron_ore"))),
                 Goods("quest.act2.before-the-mine", 20, 0.3, "cooking", new[] { R(10, "medium_health_potion") },
                     Bring(12, "miners_handpie"), Bring(10, "cabbage"), Bring(200, "hemp")),
                 new QuestDefinition { Id = "quest.act2.reed-lurkers", TargetEnemyId = "boglurker", Goal = 25,
@@ -154,9 +154,9 @@ namespace Pachari.Game
                     RequiredSkillId = "combat", RequiredSkillLevel = 36, ItemRewards = new[] { R(12, "large_health_potion") } });
             book.Stop(
                 Goods("quest.act3.tidal-boat", 30, 0.5, "woodcutting", new[] { R(20, "large_health_potion") },
-                    Bring(400, "yew_logs"), Bring(15, "yew_spear"), Bring(15, "deer_leather_boots")),
+                    Bring(400, "yew_logs"), Bring(15, "yew_spear"), Bring(15, "deer_leather_boots"), Bring(100, "silk_cocoon")),
                 Goods("quest.act3.deep-provisions", 30, 0.7, "cooking", new[] { R(20, "large_health_potion") },
-                    Bring(25, "forgefire_pie"), Bring(60, "raw_trout"), Bring(400, "deer_leather")),
+                    Bring(25, "forgefire_pie"), Bring(60, "raw_eel"), Bring(400, "deer_leather")),
                 new QuestDefinition { Id = "quest.act3.harpy-cliff", TargetEnemyId = "ash_harpy", Goal = 35,
                     GoldReward = QuestPay.FightGold(40, .7), XpSkillId = "melee", XpReward = QuestPay.FightXp(40, .7),
                     RequiredSkillId = "combat", RequiredSkillLevel = 40, ItemRewards = new[] { R(14, "large_health_potion") } });

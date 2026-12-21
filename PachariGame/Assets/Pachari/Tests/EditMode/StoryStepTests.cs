@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pachari.Game;
+using Pachari.Items;
+using Pachari.Save;
+using Pachari.Skills;
+using Pachari.UI;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pachari.Tests
+{
+    /// <summary>
+    /// No quest springs a level on the player: its line names what is behind the goods too, and no skill has to jump. And who gave goods for a
+    /// quest that asks for others now loses nothing.
+    /// </summary>
+    public class StoryStepTests
+    {
+        // The first levels of a skill are an hour's work, so nobody has to be led to them.
+        private const int FirstLevels = 12, Step = 8;
+
+        private SkillDatabase database;
+        private GameSession session;
+        private QuestJournal Quests => session.Quests;
+
+        [SetUp]
+        public void SetUp()
+        {
+            database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
+            database.ClearIndex();
+            session = GameSession.CreateNew(0, "Steps", DateTime.UtcNow, database);
+        }
+
+        private QuestDefinition Quest(string id) => Quests.Definitions.Single(q => q.Id == id);
+        private void Level(string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
+        private string Also(string item, long count = 10) => QuestBoardWords.Also(session, database, item, count);
+
+        // ---- The steps ----
+
+        // The levels at which a skill has something new.
+        private Dictionary<string, List<int>> LevelsWithSomethingNew() => database.AllItems.Where(i => i != null)
+            .Select(i => QuestGoods.MakerOf(database, i.Id)).Where(m => m != null).GroupBy(m => m.Value.skill.Id)
+            .ToDictionary(g => g.Key, g => g.Select(m => m.Value.level).Distinct().ToList());
+
+        [Test]
+        public void NoSkillHasToJump()
+        {
+            var news = LevelsWithSomethingNew();
+            var asked = new Dictionary<string, int>();
+            var jumps = new List<string>();
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            {
+                var now = new List<(string skill, int level)>();
+                foreach (var quest in stop)
+                {
+                    if (quest.RequiredSkillId != null && database.Get(quest.RequiredSkillId) != null) now.Add((quest.RequiredSkillId, quest.RequiredSkillLevel));
+                    foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
+                    {
+                        var maker = QuestGoods.MakerOf(database, part.TargetId).Value;
+                        now.Add((maker.skill.Id, maker.level));
+                        foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId))
+                        {
+                            int before = asked.GetValueOrDefault(skill);
+                            bool isNext = !news[skill].Any(l => l > before && l < level);
+                            if (level > Math.Max(FirstLevels, before) + Step && !isNext) jumps.Add($"stop {stop.Key} {quest.Id}: {part.TargetId} needs {skill} {level}, asked for before: {before}");
+                        }
+                    }
+                }
+                foreach (var (skill, level) in now) asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
+            }
+            Assert.IsEmpty(jumps, string.Join("\n", jumps));
+        }
+
+        [Test]
+        public void TheKingsServantDoesNotAskForFourCraftsAtOnce()
+        {
+            // Stop 38 once stood still for eleven days: weaving, leatherworking, cooking and smithing all had to rise to 56 and more.
+            var asked = new Dictionary<string, int>();
+            var pell = Quest("quest.act9.pell");
+            foreach (var part in Quests.Definitions.Where(q => q.Stop < pell.Stop).SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring))
+                foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId)) asked[skill] = Math.Max(asked.GetValueOrDefault(skill), level);
+            foreach (var part in pell.Parts)
+                foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId))
+                    Assert.LessOrEqual(level - asked.GetValueOrDefault(skill), 4, $"{part.TargetId}: {skill} {level}");
+        }
+
+        // ---- What the line says ----
+
+        [Test]
+        public void TheLineNamesEveryLevelBehindTheGoodsThatIsMissing()
+        {
+            foreach (var quest in Quests.Definitions)
+                foreach (var part in quest.Parts.Where(p => p.Kind == QuestPartKind.Bring))
+                {
+                    foreach (var skill in database.Skills) Level(skill.Id, 1);
+                    string said = Also(part.TargetId, part.Count) ?? "", own = QuestGoods.MakerOf(database, part.TargetId).Value.skill.Id;
+                    foreach (var (skill, level) in QuestGoods.LevelsBehind(database, part.TargetId).Where(l => l.Key != own && l.Value > 1))
+                    {
+                        // What the shop sells needs no level, so only the levels that are said must be right ones.
+                        if (said.Contains(database.Get(skill).DisplayName)) StringAssert.IsMatch($@"{database.Get(skill).DisplayName} \d+", said);
+                        Level(skill, level);
+                    }
+                    StringAssert.DoesNotMatch(@"\d", Also(part.TargetId, part.Count) ?? "", $"{part.TargetId}: with all levels behind it no level is missing");
+                }
+        }
+
+        [Test]
+        public void AStewSaysThatItNeedsTheFishAndTheRod()
+        {
+            const string stew = "wayfarers_stew";
+            Level("cooking", 70); Level("fishing", 39); Level("woodworking", 61); Level("weaving", 60); Level("herbalism", 60); Level("woodcutting", 60); Level("farming", 60);
+            Assert.AreEqual("also needs Fishing 61 and a Redwood Rod", Also(stew));
+            session.Inventory.Add("redwood_rod", 1);
+            Assert.AreEqual("also needs Fishing 61", Also(stew));
+            session.Inventory.Add("raw_tuna", 1000);
+            Assert.IsNull(Also(stew), "the fish lies in the bank already");
+            Assert.IsNull(Also(stew, 0), "nothing is left to make");
+        }
+
+        [Test]
+        public void AnyFishOfAKindMeansTheEasiestOne()
+        {
+            // The card of the fillet shows a sardine (level 38), but a cutthroat trout (31) will do.
+            Assert.AreEqual(31, QuestGoods.LevelsBehind(database, "fine_fillet")["fishing"]);
+        }
+
+        [Test]
+        public void StonesAreDugAndNotFishedFor()
+        {
+            foreach (var (stone, level) in new[] { ("uncut_topaz", 46), ("uncut_sapphire", 53), ("uncut_emerald", 68), ("uncut_ruby", 76) })
+            {
+                var maker = QuestGoods.MakerOf(database, stone).Value;
+                Assert.AreEqual(("mining", level), (maker.skill.Id, maker.level), stone);
+            }
+            Assert.AreEqual("fishing", QuestGoods.MakerOf(database, "raw_tuna").Value.skill.Id);
+        }
+
+        // ---- Saves from before the goods changed ----
+
+        private void ReloadFromTheFirstTwelveActs(IEnumerable<QuestProgressEntry> quests)
+        {
+            var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            (data.storyPlan, data.storyFrom, data.quests) = (QuestJournal.TwelveActs, 0, quests.ToList());
+            session = GameSession.FromSave(0, data, database);
+        }
+
+        private static List<QuestPartEntry> Given(string id, double share) =>
+            StoryBefore.TwelveActs[id].Select(b => new QuestPartEntry { key = b.key, count = (int)Math.Ceiling(b.count * share) }).ToList();
+
+        [Test]
+        public void WhatWasGivenForOtherGoodsCountsForTheNewOnes()
+        {
+            foreach (string id in StoryBefore.TwelveActs.Keys)
+            {
+                var quest = Quest(id);
+                ReloadFromTheFirstTwelveActs(new[] { new QuestProgressEntry { id = id, accepted = true, parts = Given(id, .5) } });
+                foreach (var part in quest.Parts) Assert.GreaterOrEqual(Quests.DoneOf(quest, part), (int)(part.Count * .5), $"{id}: half was given ({part.Key})");
+                ReloadFromTheFirstTwelveActs(new[] { new QuestProgressEntry { id = id, accepted = true, progress = quest.Goal, parts = Given(id, 1) } });
+                Assert.AreEqual(quest.Goal, Quests.GetProgress(id).progress, $"{id}: all was given, so it is done");
+            }
+        }
+
+        [Test]
+        public void ASaveOfTheTwelveActsKeepsItsPlaceAndHearsNothingOfIt()
+        {
+            var done = Quests.Definitions.Where(q => q.Stop < 38).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
+            ReloadFromTheFirstTwelveActs(done);
+            Assert.AreEqual(38, Quests.CurrentStop);
+            Assert.AreEqual(done.Count, Quests.GetCompleted().Count());
+            Assert.IsFalse(session.LoadNotes.Any(n => n.StartsWith("The main story is longer now")));
+            Assert.AreEqual(3, session.ToSaveData(DateTime.UtcNow).storyPlan);
+        }
+    }
+}

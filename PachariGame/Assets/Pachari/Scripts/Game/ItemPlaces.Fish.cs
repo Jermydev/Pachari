@@ -50,22 +50,6 @@ namespace Pachari.Game
             return all <= 0 ? 0 : 100 * table.Where(c => c.item != null && wanted(c.item)).Sum(c => c.weight) / all;
         }
 
-        /// <summary>
-        /// The skill and level that make the simplest rod for a fish, when the player owns no rod that brings it up. Null when there is one,
-        /// or when this is no fish.
-        /// </summary>
-        public static (SkillDefinition skill, int level)? RodMissingFor(GameSession session, SkillDatabase database, string itemId)
-        {
-            if (database.Get("fishing") is not { } fishing) return null;
-            var waters = fishing.Actions.Where(a => a != null && a.CatchesFromTool).ToList();
-            bool Brings(int rod) => waters.Any(w => rod >= w.RequiredToolTier && w.CatchTableFor(rod).Any(c => c.item != null && c.item.Id == itemId));
-            var rods = database.EquipmentFor(fishing.Id).Where(i => i != null && i.IsFishingRod && Brings(i.ToolTier)).ToList();
-            string worn = session.Equipment.GetItemId(fishing.Id, EquipmentSlot.Tool);
-            if (rods.Any(r => r.Id == worn || session.Inventory.Count(r.Id) > 0)) return null;
-            var made = rods.Select(r => database.FindSourceAction(r.Id)).Where(a => a?.Skill != null).OrderBy(a => a.RequiredLevel).FirstOrDefault();
-            return made == null ? null : (made.Skill, made.RequiredLevel);
-        }
-
         /// <summary>The best rod the player can fish with: the one in the hand, or one that lies in the bank.</summary>
         private static int BestRodTier(GameSession session, SkillDatabase database, string skillId)
         {

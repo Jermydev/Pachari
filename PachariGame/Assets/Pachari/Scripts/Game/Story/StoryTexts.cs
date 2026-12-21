@@ -62,11 +62,11 @@ namespace Pachari.Game
             ["quest.herbalism.first-bundle"] = ("The Healer's Satchel",
                 "Ysolde Fenn, the healer, counts her jars twice and gets the same bad number. Gather 20 times for her. Keep the plants whole and the roots clean."),
             ["quest.farming.first-harvest"] = ("A Plot Worth Keeping",
-                "\"A camp eats what it finds. A town eats what it grows,\" says Tobin. Plant wheat and bring him 5. The field works while you do something else."),
+                "\"A camp eats what it finds. A town eats what it grows,\" says Tobin. Plant wheat and bring him 3. The field works while you do something else."),
             ["quest.cooking.first-supper"] = ("Supper for the Scouts",
                 "Tobin the cook gives you his second best spoon, which is an honour. Cook 18 meals. Afterwards Ansel, the lamplighter, tells how a star once loved this valley so much that it stood still, until a greedy king wanted it for himself. Five keepers broke its light into five seals, and the sky went dark."),
             ["quest.act1.scout-hoods"] = ("Hoods for the Scouts",
-                "Wren runs ahead of everybody, even when it rains. \"It drips down my neck,\" she says. At night she counts who is at the fire, and she counts aloud. Sew leather hoods for the scouts, and bring feathers for the pillows."),
+                "Wren runs ahead of everybody, even when it rains. \"It drips down my neck,\" she says. At night she counts who is at the fire, and she counts aloud. Sew leather hoods for the scouts, and bring cotton to line them and feathers for the pillows."),
             ["quest.smithing.first-shift"] = ("Copper for the Gate",
                 "Marla wants to hang a gate, and a gate wants hinges. \"Copper will do. For now.\" Bring her bars, and two helmets for the people who stand beside it."),
             ["quest.act1.bows-for-the-wall"] = ("Bows for the Wall",
@@ -174,7 +174,7 @@ namespace Pachari.Game
                 "Edmer Thorn gave his seal to a white stag, because a stag wants no throne. He played the flute for it every night until he was gone. The light has eaten it from the inside. It lowers its head and waits. Defeat The Hollow Hart in Spiritwood Hollow."),
             // Act 7
             ["quest.act3.lowland-winter"] = ("Warmth for the Lowlands",
-                "The lowland farms have no wood stacked and no winter coats. \"Bad joke by sky,\" says Ghelbak. Send trousers of fox and frostlace, sticks for walking in the snow, and hot hawk with herbs from Tobin's stove."),
+                "The lowland farms have no wood stacked and no winter coats. \"Bad joke by sky,\" says Ghelbak. Send trousers of fox and frostlace, hawk hides for the roofs, and hot hawk with herbs from Tobin's stove."),
             ["quest.act7.black-glass"] = ("Feet of Stone",
                 "The mountain road is guarded by golems of black glass. Somebody built them to keep people away from the pass. Hale is starting to ask why. Beat 40 Obsidian Golems."),
             ["quest.act7.ash-road"] = ("A Road of Ash",
@@ -189,7 +189,7 @@ namespace Pachari.Game
                 "\"My brother asked me for soldiers, to guard a throne,\" says the dead king under the ice. \"I said no, and he took my summer. You smell of his lamps. Did he tell you his name?\" Defeat Hroth, the Winter King 3 times in The Frostbound Crypt."),
             // Act 8
             ["quest.act8.marching-supper"] = ("Supper for an Army",
-                "\"An army marches on its stomach, and goblins have two,\" says Tobin, and has never cooked so much in his life. Ansel drives the wagon with the lamps. He looks north like a man who can see his house. Bring elk, pumpkins and bows."),
+                "\"An army marches on its stomach, and goblins have two,\" says Tobin, and has never cooked so much in his life. Ansel drives the wagon with the lamps. He looks north like a man who can see his house. Bring elk, pumpkins and potions, and topaz for his lamps."),
             ["quest.act8.blackguards"] = ("The Black Guard",
                 "Veyra's own guard holds the road. They fight well, and they all shout the same thing: \"Not him! Keep him out!\" Nobody knows who they mean. Beat 45 of Veyra's Blackguards."),
             ["quest.act3.eclipse-glass"] = ("Glass Against the Dark",
@@ -204,7 +204,7 @@ namespace Pachari.Game
                 "She built walls around her light, then a gate, then an army. Now she stands alone in front of it. \"I know the story you were told,\" she says. \"He tells it well. I cannot let you pass.\" Defeat Veyra in the Citadel of the Black Sun."),
             // Act 9
             ["quest.act9.cold-stove"] = ("Somebody Has to Light Them",
-                "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast for everybody, potions for the wounded and trousers for the road."),
+                "The stove is warm and Tobin cooks, but nobody can light the lamps. Only the fire still burns. Wren is angry at Ansel, and at everyone who misses him, and she misses him. Bring a roast and fresh cod for everybody, trousers for the road, and sapphires, because they shine a little by themselves."),
             ["quest.act9.rift-watchers"] = ("The Blanket Is Gone",
                 "Veyra's darkness was a blanket, says Wren. Under it he could not see the last light. Now it is off, and other things can see the valley. Beat 45 Rift Watchers in the Voidreach."),
             ["quest.act9.pell"] = ("Empty Hands",
@@ -253,7 +253,7 @@ namespace Pachari.Game
             ["quest.act12.tyrants"] = ("Crowns on the Snow",
                 "The Starfall Tyrants kneel to the light on the throne. They wear crowns that you have seen before, on people you beat. Take them back. Beat 45 Tyrants."),
             ["quest.act12.ruby-road"] = ("A Red Line in the Snow",
-                "The light on the summit is so bright that people walk in circles. Bramble lays a red line of rubies, so that everyone finds the way back. \"Everyone,\" he says again, and looks at the empty chair. Bring thick trousers and a hot supper, too."),
+                "The light on the summit is so bright that people walk in circles. Bramble lays a red line of rubies, so that everyone finds the way back. \"Everyone,\" he says again, and looks at the empty chair. Bring thick coats and a hot supper, too."),
             ["quest.act4.every-weapon"] = ("Every Weapon You Own",
                 "Hale has nothing left to teach you. She wants to see it all once more, she says, just because it is beautiful. Enemies below level 50 do not count."),
             ["quest.act4.last-supper"] = ("The Last Supper on the Ridge",
@@ -261,7 +261,7 @@ namespace Pachari.Game
             ["quest.act4.sentinel-ledger"] = ("The Sentinels' Ledger",
                 "Throne Sentinels built the throne, and nobody ever sent them home. They write down everyone who comes. Your names are on the first page already, in Ansel's fine hand, and beside them he has drawn a small lamp. Beat 80 of them."),
             ["quest.act4.hollow-throne"] = ("The Hollow Throne",
-                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. \"One more winter,\" he says. \"Only one more. They were so cold.\" Go in alone and defeat The Hollow Sovereign. Bring level 95 gear and your best potions."),
+                "He wears the crowns of everyone you beat for him, and there is hardly any Ansel left between them. \"One more winter,\" he says. \"Only one more. They were so cold.\" Go in alone and defeat The Hollow Sovereign. Wear a whole set of armor of level 70 or higher, and drink the Divine Health Potions from Ysolde."),
         };
     }
 }

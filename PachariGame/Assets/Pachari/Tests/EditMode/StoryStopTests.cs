@@ -243,6 +243,7 @@ namespace Pachari.Tests
             session.Inventory.Add("wheat", 10);
             session.Inventory.Add("chicken_leather_hood", 4);
             session.Inventory.Add("chicken_feather", 40);
+            session.Inventory.Add("cotton_cloth", 15);
             Assert.IsTrue(Quests.HandOver(Wheat) && Quests.TryClaim(Wheat));
             Assert.IsTrue(Quests.HandOver(Hoods) && Quests.TryClaim(Hoods));
             Assert.IsFalse(Quests.IsUnlocked(next), "one is still open");
@@ -274,11 +275,12 @@ namespace Pachari.Tests
             Assert.IsFalse(Quests.HandOver(Hoods), "nothing there");
             session.Inventory.Add("chicken_leather_hood", 1);
             session.Inventory.Add("chicken_feather", 100);
+            session.Inventory.Add("cotton_cloth", 15);
             Assert.IsTrue(Quests.HasGoodsFor(Quest(Hoods)), "all the feathers");
             Assert.IsTrue(Quests.HandOver(Hoods));
             StringAssert.Contains("Handed over: 1 × ", Quests.LastMessage);
             Assert.AreEqual((0L, 60L), (session.Inventory.Count("chicken_leather_hood"), session.Inventory.Count("chicken_feather")));
-            Assert.AreEqual((1, 40, 1), (Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_leather_hood")), Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_feather")), Quests.GetProgress(Hoods).progress));
+            Assert.AreEqual((1, 40, 1), (Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_leather_hood")), Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_feather")), Quests.GetProgress(Hoods).progress - 1)); // the cloth is given, too
 
             Reload();
             Assert.AreEqual(1, Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_leather_hood")));
