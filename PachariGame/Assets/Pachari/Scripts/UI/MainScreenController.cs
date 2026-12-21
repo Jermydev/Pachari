@@ -317,6 +317,7 @@ namespace Pachari.UI
             forecastOutputList?.Clear();
             forecastRows.Clear();
             forecastEmpty = null;
+            forecastMore = null;
             forecastSkillId = null;
             detailName = root.Q<Label>("detail-name");
             detailGroup = root.Q<Label>("detail-group");

@@ -150,3 +150,4 @@
 .welcome-panel .welcome__details > .unity-scroll-view__content-and-vertical-scroll-container { flex-shrink: 1; min-height: 0; }
 .welcome__note { margin-top: 5px; font-size: 16px; white-space: normal; }
 .welcome-rest { max-height: none; }
+.skill-forecast__more { position: absolute; top: 0; bottom: 0; margin: 0; padding: 0 4px; font-size: 14px; -unity-text-align: middle-left; white-space: nowrap; color: rgb(214, 192, 150); }

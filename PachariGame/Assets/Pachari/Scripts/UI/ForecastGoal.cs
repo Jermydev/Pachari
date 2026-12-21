@@ -48,6 +48,16 @@ namespace Pachari.UI
             return $"{time.Seconds}s";
         }
 
+        /// <summary>How many entries of a row fit as a whole, by where each ends. When some do not, there has to be room for the word that says so.</summary>
+        public static int HowManyFit(System.Collections.Generic.IReadOnlyList<float> ends, float room, float moreWidth)
+        {
+            const float rounding = .5f;
+            if (ends.Count == 0 || ends[^1] <= room + rounding) return ends.Count;
+            int fits = 0;
+            while (fits < ends.Count && ends[fits] + moreWidth <= room + rounding) fits++;
+            return fits;
+        }
+
         /// <summary>
         /// The goal line of the farming page. Farming XP comes only from harvests, so one wheat plot at level 95 truly needs
         /// a lifetime. When the plots could do much better, the line says what a full field of the best crop would do.

@@ -255,7 +255,8 @@ namespace Pachari.UI
             // Rows are kept and refilled, not rebuilt: this runs every second while a skill works.
             sortedForecastOutputs.Clear();
             sortedForecastOutputs.AddRange(outputs.Values);
-            sortedForecastOutputs.Sort((a, b) => string.CompareOrdinal(a.item.DisplayName, b.item.DisplayName));
+            // What comes most often first: where the bar is short, only rare things are left out.
+            sortedForecastOutputs.Sort((a, b) => a.rate != b.rate ? b.rate.CompareTo(a.rate) : string.CompareOrdinal(a.item.DisplayName, b.item.DisplayName));
             for (int i = 0; i < sortedForecastOutputs.Count; i++)
             {
                 if (i == forecastRows.Count) forecastRows.Add(CreateForecastRow());
@@ -270,7 +271,37 @@ namespace Pachari.UI
                 forecastOutputList.Add(forecastEmpty);
             }
             SetDisplay(forecastEmpty, sortedForecastOutputs.Count == 0);
+            FitForecastRows();
         }
+
+        private Label forecastMore;
+
+        /// <summary>
+        /// An entry of the list is there as a whole or not at all: "+3 more" stands for those that have no room, and names them. They only
+        /// turn invisible, so nothing moves and the room is measured once.
+        /// </summary>
+        private void FitForecastRows()
+        {
+            if (forecastMore == null)
+            {
+                forecastMore = new Label { name = "forecast-more" };
+                forecastMore.AddToClassList("skill-forecast__more");
+                forecastOutputList.Add(forecastMore);
+                forecastOutputList.RegisterCallback<GeometryChangedEvent>(_ => FitForecastRows());
+            }
+            int count = Math.Min(sortedForecastOutputs.Count, forecastRows.Count);
+            float room = forecastOutputList.contentRect.width;
+            var ends = forecastRows.Take(count).Select(r => r.Root.layout.xMax).ToList();
+            int fits = float.IsNaN(room) || ends.Any(float.IsNaN) ? count : ForecastGoal.HowManyFit(ends, room, ForecastMoreWidth);
+            for (int i = 0; i < count; i++) forecastRows[i].Root.style.visibility = i < fits ? StyleKeyword.Null : Visibility.Hidden;
+            SetDisplay(forecastMore, fits < count);
+            if (fits == count) return;
+            forecastMore.style.left = fits == 0 ? 0 : ends[fits - 1] + 6;
+            forecastMore.text = $"+{count - fits} more";
+            forecastMore.tooltip = string.Join("\n", sortedForecastOutputs.Skip(fits).Select(o => $"{o.item.DisplayName}: {FormatForecastRate(o.rate)} / hr"));
+        }
+
+        private const float ForecastMoreWidth = 78;
 
         private static List<string> BuildGoalLevelChoices()
         {
@@ -299,6 +330,7 @@ namespace Pachari.UI
                 Rate = new Label(),
             };
             row.Root.AddToClassList("skill-forecast__item");
+            row.Root.RegisterCallback<GeometryChangedEvent>(_ => FitForecastRows()); // a new number can make it wider
             row.Icon.AddToClassList("skill-forecast__item-icon");
             row.Fallback.AddToClassList("skill-forecast__item-fallback");
             var text = new VisualElement();
