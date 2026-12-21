@@ -327,7 +327,9 @@ namespace Pachari.Editor
         }
 
         /// <summary>The guard of every piece of metal armour, by the metal's place in GearTiers.</summary>
-        private static int PlateGuard(int index) => 1 + index * 4;
+        private static int PlateGuard(int index) => PlateGuards[index];
+        // An even rise from iron up: each set is a step a player feels. The retired metals only keep their places.
+        private static readonly int[] PlateGuards = { 1, 5, 9, 13, 18, 24, 30, 32, 35, 40, 43, 46, 51, 54, 57 };
 
         /// <summary>Stone and copper get more than the line above gives: a knight has the most guard from the first set on.</summary>
         private static int PlateGuard(int index, EquipmentSlot slot) =>

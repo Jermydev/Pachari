@@ -47,7 +47,7 @@ namespace Pachari.Game
         public int BarrierNow(string style) => ValidStyle(style) == ActiveSkillId ? barrier.Left(MaximumBarrier) : MaximumBarrierFor(style);
         public int Barrier => BarrierNow(ActiveSkillId);
 
-        private enum WornSum { Block, Evasion, Barrier, Guard, Power }
+        private enum WornSum { Block, Evasion, Barrier, Guard, Power, Level }
         // Asked for with every blow, so kept until the gear changes.
         private readonly System.Collections.Generic.Dictionary<(string, WornSum), int> wornSums = new();
         private int wornSumsVersion = -1;
