@@ -9,9 +9,9 @@ Pachari
 
 ## Short description (Basic Info)
 
-> An idle RPG for one to four friends. Gather, craft and fight with 16 skills that keep working while you are away. A story in twelve acts, about a fallen star and the camp around your fire, asks something of every skill. Rebuild a town, clear dungeons, join weekend raids.
+> An idle RPG for one to four friends. Gather, craft and fight with 16 skills that keep working while you are away. A story in twelve acts, about a lost star and the camp around your fire, asks something of every skill. Rebuild a town, clear dungeons, join weekend raids.
 
-That is 271 characters; Steam's limit is 300 and its counter in the editor decides.
+That is 269 characters; Steam's limit is 300 and its counter in the editor decides.
 
 ## About This Game
 
@@ -23,7 +23,7 @@ Pachari is an idle RPG. Pick a job, and your character keeps doing it: chopping,
 Play alone, or share one campfire with up to three friends.
 
 [h2]A story that asks for every skill[/h2]
-Long ago a star fell on this valley and stayed. Now the sea is rising, the sky is growing dark and old crowns are waking. You light a fire for three cold strangers, Wren, Bramble and Ashe, and a camp grows around it: a cook, a smith, a healer, a weaver, a sergeant and an old lamplighter who keeps the lamps. The story has twelve acts and 100 quests. It waits for you: the next step opens only when the quests of this one are done, and every four acts ask for all 16 skills, so ore, bread, bows, potions and cloth all have to come from your own hands. Each act ends with a hard fight, and acts 4, 8 and 12 with a great one. It is warm, a little sad, and it is meant to be read at the speed you play.
+Long ago a star stood still above this valley. Then the sky went dark. Now the sea is rising and old crowns are waking. You light a fire for three cold strangers, Wren, Bramble and Ashe, and a camp grows around it: a cook, a smith, a healer, a weaver, a sergeant and an old lamplighter who keeps the lamps. The story has twelve acts and 100 quests. It waits for you: the next step opens only when the quests of this one are done, and every four acts ask for all 16 skills, so ore, bread, bows, potions and cloth all have to come from your own hands. Each act ends with a hard fight, and acts 4, 8 and 12 with a great one. It is warm, a little sad, and it is meant to be read at the speed you play.
 
 [h2]16 skills that need each other[/h2]
 [list]

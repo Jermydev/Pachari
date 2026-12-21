@@ -59,7 +59,7 @@ Source: [Description](https://partner.steamgames.com/doc/store/page/description)
 [store page](https://partner.steamgames.com/doc/store/page).
 
 - Short description: plain text, no line breaks. Valve's page only says "a few hundred characters". Other sites say 300, one says
-  250. **Ours has 271, with the story in it, so it fits 300 but not 250. The counter in the editor decides; if it says 250, drop the last sentence ("Rebuild a town, clear dungeons, join weekend raids.").**
+  250. **Ours has 269, with the story in it, so it fits 300 but not 250. The counter in the editor decides; if it says 250, drop the last sentence ("Rebuild a town, clear dungeons, join weekend raids.").**
 - About This Game: headings, bold and lists are fine, long blocks of text are not. Each picture in it under 5 MB, all
   screenshots and GIFs together under 15 MB.
 - No links to other sites, no fake Steam buttons, no prices, no "out now" or dates, no reviews or awards in the text.
