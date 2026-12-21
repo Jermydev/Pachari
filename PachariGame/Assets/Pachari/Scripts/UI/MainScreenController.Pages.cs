@@ -22,6 +22,7 @@ namespace Pachari.UI
         private Button betterGearWear;
         private List<NextStep> whatNext = new();
         private string betterGearKey = "";
+        private (GameSession session, string skill, int level, int gear, int bank) betterGearLook; // what the last look saw
 
         private void SetupPages(VisualElement root)
         {
@@ -117,6 +118,10 @@ namespace Pachari.UI
         private void RefreshBetterGear()
         {
             if (currentSession == null || equipmentToggle == null || selected == null || !IsShown(skillDetailHost)) return;
+            // Nothing the answer depends on has changed since the last look: a long search less, more than once a second.
+            var look = (currentSession, selected.Id, playerSkills.GetLevel(selected.Id), equipment.Version, inventory.Version);
+            if (betterGearKey.Length > 0 && look == betterGearLook) return;
+            betterGearLook = look;
             var better = SkillGear.Better(currentSession, database, selected);
             string key = selected.Id + string.Join(",", better.Select(b => b.item.Id));
             if (key == betterGearKey) return;

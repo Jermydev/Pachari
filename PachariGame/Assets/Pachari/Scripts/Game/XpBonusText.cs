@@ -19,9 +19,11 @@ namespace Pachari.Game
         /// The sentence for an XP number. Empty when nothing boosts it, so a card without a boost shows no note.
         /// Example: "Base 4 XP. Boosted to 5 XP by: Gear +10%, Meal +5%."
         /// </summary>
-        public static string Tooltip(long baseXp, long boostedXp, IReadOnlyList<(string source, int percent)> sources)
+        public static string Tooltip(long baseXp, long boostedXp, IReadOnlyList<(string source, int percent)> sources) => TooltipWith(baseXp, boostedXp, Parts(sources));
+
+        /// <summary>The same with the parts already in words.</summary>
+        public static string TooltipWith(long baseXp, long boostedXp, string parts)
         {
-            string parts = Parts(sources);
             return parts.Length == 0 || boostedXp == baseXp ? string.Empty
                 : $"Base {baseXp:N0} XP. Boosted to {boostedXp:N0} XP by: {parts}.";
         }

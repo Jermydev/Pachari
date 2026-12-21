@@ -44,6 +44,15 @@ namespace Pachari.Items
         /// <summary>Raised after a count changes: (itemId, newCount).</summary>
         public event Action<string, long> Changed;
 
+        /// <summary>Goes up with every change, for answers about the bank that are kept elsewhere.</summary>
+        internal int Version { get; private set; }
+
+        private void Tell(string itemId, long count)
+        {
+            Version++;
+            Changed?.Invoke(itemId, count);
+        }
+
         /// <summary>Raised only when items are added: (itemId, amountAdded, newCount).</summary>
         public event Action<string, long, long> ItemAdded;
 
@@ -104,7 +113,7 @@ namespace Pachari.Items
             if (!counts.ContainsKey(itemId)) order.Add(itemId);
             long n = Count(itemId) + amount;
             counts[itemId] = n;
-            Changed?.Invoke(itemId, n);
+            Tell(itemId, n);
             if (notifyAsNew) ItemAdded?.Invoke(itemId, amount, n);
             return true;
         }
@@ -123,7 +132,7 @@ namespace Pachari.Items
                 if (!counts.ContainsKey(itemId)) order.Add(itemId);
                 counts[itemId] = count;
             }
-            Changed?.Invoke(itemId, count);
+            Tell(itemId, count);
         }
 
         /// <summary>Removes items if there are enough. Returns false and changes nothing otherwise. Frees the slot at zero.</summary>
@@ -139,7 +148,7 @@ namespace Pachari.Items
                 order.Remove(itemId);
             }
             else counts[itemId] = n;
-            Changed?.Invoke(itemId, n);
+            Tell(itemId, n);
             return true;
         }
     }
