@@ -19,7 +19,7 @@ namespace Pachari.Game
         private const int TriedRuns = 100;
         private const int KeptRisks = 400;
 
-        private readonly Dictionary<(CombatEnemyDefinition enemy, string style, FallRisk kit, int specials), double> risks = new();
+        private readonly Dictionary<FallRisk, double> risks = new();
         private readonly Dictionary<(DungeonDefinition dungeon, string style, string potion), (int kit, bool holds)> triedRuns = new();
 
         /// <summary>
@@ -41,11 +41,16 @@ namespace Pachari.Game
                     Avoid = Math.Min(1, (BlockChancePercent + EvasionPercent) / 100.0),
                     Blows = Forecast.Blows, Interval = enemy.AttackInterval, Seconds = EstimatedFightSeconds, Rest = RespawnDelaySeconds,
                 };
-                var key = (enemy, style, kit, Specials.Version);
-                if (risks.TryGetValue(key, out double risk)) return risk;
-                if (risks.Count >= KeptRisks) risks.Clear();
-                return risks[key] = kit.PerHour();
+                return RiskOf(kit);
             });
+        }
+
+        // Asked for with every redraw, so what was worked out is kept.
+        private double RiskOf(FallRisk kit)
+        {
+            if (risks.TryGetValue(kit, out double risk)) return risk;
+            if (risks.Count >= KeptRisks) risks.Clear();
+            return risks[kit] = kit.PerHour();
         }
 
         /// <summary>This potion carries the player through a whole night against this enemy, also with the bad luck of a night.</summary>
@@ -140,7 +145,7 @@ namespace Pachari.Game
                     Barrier = MaximumBarrierFor(style), Avoid = Math.Min(1, (BlockChanceFor(style) + EvasionFor(style)) / 100.0),
                     Blows = RaidSeconds / foe.AttackInterval, Interval = foe.AttackInterval, Seconds = RaidSeconds,
                 };
-                if (fight.PerHour() * RaidSeconds / 3600 > RaidRisk) return false;
+                if (RiskOf(fight) * RaidSeconds / 3600 > RaidRisk) return false;
             }
             return true;
         }

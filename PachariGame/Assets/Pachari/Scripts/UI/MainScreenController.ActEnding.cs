@@ -23,6 +23,7 @@ namespace Pachari.UI
         private void ShowActEnding()
         {
             if (IsActEndingOpen || currentSession?.Quests is not { ActNews: > 0 } quests || IsPetGiftOpen || MustPetGiftWait) return;
+            if (quests.ActNews == 1 && !currentSession.Companions.FreeGiven) return; // it comes in a moment
             if (quests.ActNews == 1 && currentSession.Companions.FreeId != "") { quests.ActSeen(); return; }
             var quest = quests.Definitions.First(q => q.ActNumber == quests.ActNews && q.IsActFinal);
             bool last = quests.Definitions.All(q => q.ActNumber <= quest.ActNumber);

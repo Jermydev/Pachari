@@ -7270,7 +7270,7 @@
 .dungeon-bring { font-size: 15px; white-space: normal; margin: 8px 0 2px 0; color: rgb(158, 215, 136); -unity-font-style: bold; }
 .dungeon-done__map { font-size: 17px; white-space: normal; margin: 4px 0; color: rgb(255, 214, 110); -unity-font-style: bold; }
 .dungeon-bring--bad { color: rgb(255, 178, 120); }
-.combat-other-potions__where { font-size: 13px; white-space: normal; margin: 0 0 6px 4px; color: rgb(202, 189, 169); }
+.combat-other-potions__where { font-size: 14px; white-space: normal; margin: 0 0 6px 4px; color: rgb(202, 189, 169); }
 .dungeon-view .dungeon-tab--locked {
     color: rgb(192, 187, 180);
     background-color: rgb(40, 25, 18);
