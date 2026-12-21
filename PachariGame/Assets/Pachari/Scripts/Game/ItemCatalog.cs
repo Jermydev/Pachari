@@ -421,7 +421,7 @@ namespace Pachari.Game
         /// <summary>Icon-first relationships used by the compact hover card; built from the same game data.</summary>
         // The item tooltip names only skills: the skills an item comes from (combat counts as one,
         // and the shop is kept as a place to buy it) and the skills that use it.
-        public static List<ItemProvenanceVisualGroup> GetVisualProvenance(ItemDefinition item, SkillDatabase database)
+        public static List<ItemProvenanceVisualGroup> GetVisualProvenance(ItemDefinition item, SkillDatabase database, QuestJournal quests = null)
         {
             var found = new List<ItemProvenanceVisual>();
             var used = new List<ItemProvenanceVisual>();
@@ -483,7 +483,9 @@ namespace Pachari.Game
                         AddVisual(used, skill.Icon, skill.DisplayName, $"Planted to grow {crop.DisplayName} · level {crop.RequiredLevel}");
                 }
                 foreach (var (place, detail) in GoodsUses.Of(item.Id, database)) AddVisual(used, null, place, detail);
-                foreach (var (quest, count) in QuestJournal.QuestsThatWant(item.Id)) AddVisual(used, null, "Quest", $"{quest.Title} needs {count:N0}");
+                var wanting = QuestJournal.QuestsThatWant(item.Id).ToList();
+                foreach (var (quest, count) in wanting.Where(w => quests?.IsAhead(w.quest) != true)) AddVisual(used, null, "Quest", $"{quest.Title} needs {count:N0}");
+                if (wanting.Any(w => quests?.IsAhead(w.quest) == true)) AddVisual(used, null, "Quest", "The main story asks for it later."); // which quest stays hidden until it opens
             }
 
             return new List<ItemProvenanceVisualGroup>

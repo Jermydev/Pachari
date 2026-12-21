@@ -69,8 +69,8 @@ namespace Pachari.Game
         /// </summary>
         public bool IsAhead(QuestDefinition quest) => quest != null && quest.Stop > CurrentStop;
 
-        /// <summary>What the board tells about a quest. Not before the story gets there: later quests would give its turns away.</summary>
-        public string StoryOf(QuestDefinition quest) => IsAhead(quest) && !IsClaimed(quest.Id) ? "Its story is told when the quest opens." : quest.Description;
+        /// <summary>The quests a player may see: those of now and before. What comes later stays hidden until the ones of now are done.</summary>
+        public IEnumerable<QuestDefinition> Shown => QuestDefinitions.Where(q => !IsAhead(q) || IsClaimed(q.Id));
 
         public IEnumerable<QuestDefinition> GetReadyToClaim() => QuestDefinitions.Where(q => !IsAhead(q) &&
             progress.TryGetValue(q.Id, out var state) && state.accepted && !state.claimed && state.progress >= q.Goal);

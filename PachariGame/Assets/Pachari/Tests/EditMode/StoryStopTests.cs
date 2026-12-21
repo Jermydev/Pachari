@@ -538,15 +538,29 @@ namespace Pachari.Tests
         private QuestProgressEntry Finished(string id) => new() { id = id, accepted = true, progress = Quest(id).Goal };
 
         [Test]
-        public void NoCardTellsItsStoryBeforeItsTurn()
+        public void LaterQuestsStayHiddenUntilTheOnesOfNowAreDone()
         {
             for (int stop = 1; stop <= Quests.Definitions[^1].Stop; stop++)
             {
                 Quests.Restore(Quests.Definitions.Where(q => q.Stop < stop).Select(Claimed).ToList(), 0);
-                foreach (var quest in Quests.Definitions)
-                    if (quest.Stop > stop) Assert.AreNotEqual(quest.Description, Quests.StoryOf(quest), $"{quest.Id} at stop {stop}");
-                    else Assert.AreEqual(quest.Description, Quests.StoryOf(quest));
+                CollectionAssert.AreEqual(Quests.Definitions.Where(q => q.Stop <= stop), Quests.Shown);
+                if (stop % 10 != 1) continue; // the search reads the whole game
+                var found = new EverythingSearch(session, database).All.Where(e => e.Group == SearchGroup.Quests).Select(e => e.Id).ToList();
+                CollectionAssert.AreEquivalent(Quests.Shown.Select(q => q.Id), found);
             }
+        }
+
+        [Test]
+        public void AnItemNamesNoQuestThatIsStillHidden()
+        {
+            var obsidian = database.FindItem("obsidian");
+            string Said() => string.Join("\n", ItemCatalog.GetVisualProvenance(obsidian, database, Quests).SelectMany(g => g.Entries).SelectMany(e => e.Details))
+                + string.Join("\n", ItemRoutes.Uses(session, database, obsidian).Select(r => r.Text));
+            const string glass = "quest.act3.eclipse-glass";
+            StringAssert.Contains("The main story asks for it later.", Said());
+            StringAssert.DoesNotContain(Quest(glass).Title, Said());
+            ComeToStopOf(glass);
+            StringAssert.Contains(Quest(glass).Title, Said());
         }
 
         [Test]

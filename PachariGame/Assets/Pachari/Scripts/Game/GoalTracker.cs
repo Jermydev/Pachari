@@ -201,7 +201,7 @@ namespace Pachari.Game
 
         private GoalStatus QuestStatus(PinnedGoal goal)
         {
-            var quest = session.Quests.Definitions.FirstOrDefault(q => q.Id == goal.Id);
+            var quest = session.Quests.Shown.FirstOrDefault(q => q.Id == goal.Id);
             if (quest == null) return new GoalStatus { Gone = true };
             var entry = session.Quests.GetProgress(quest.Id);
             bool claimed = entry?.claimed == true;

@@ -18,14 +18,6 @@ namespace Pachari.UI
         private string questGoods = "";
         private float questGoodsClock;
 
-        /// <summary>What the Active tab shows: the quests of now, the next one to come, then those left behind.</summary>
-        private static List<QuestDefinition> ActiveQuests(QuestJournal journal)
-        {
-            var quests = journal.GetActiveOrAvailable().ToList();
-            if (journal.GetNextLocked() is { } next) quests.Insert(quests.Count(q => !journal.IsLeftBehind(q)), next);
-            return quests;
-        }
-
         private (VisualElement, Action) LeftBehindHeader()
         {
             var row = Div("quest-left");

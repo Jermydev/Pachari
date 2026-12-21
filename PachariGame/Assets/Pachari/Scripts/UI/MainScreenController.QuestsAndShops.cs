@@ -36,9 +36,9 @@ namespace Pachari.UI
 
             var quests = questViewMode switch
             {
-                QuestJournalView.All => journal.Definitions.ToList(),
+                QuestJournalView.All => journal.Shown.ToList(),
                 QuestJournalView.Completed => journal.GetCompleted().ToList(),
-                _ => ActiveQuests(journal)
+                _ => journal.GetActiveOrAvailable().ToList()
             };
             var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
             if (questCountLabel != null) questCountLabel.text = $"{journal.GetActiveOrAvailable().Count(q => !journal.IsLeftBehind(q))} active";
@@ -46,7 +46,7 @@ namespace Pachari.UI
             {
                 // What just happened, or else what the tab shows: never both in one line.
                 questBoardStatus.text = !string.IsNullOrEmpty(journal.LastMessage) ? journal.LastMessage
-                    : questViewMode == QuestJournalView.All ? "Every quest is listed here, also the ones still locked."
+                    : questViewMode == QuestJournalView.All ? "Every quest so far, done and open."
                     : questViewMode == QuestJournalView.Completed ? "Quests you have finished and claimed."
                     : journal.IsAllDone ? "" : $"{actDefinition?.ActOpening} The next quest opens when all of these are done.";
             }
