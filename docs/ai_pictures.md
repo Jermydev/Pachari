@@ -109,10 +109,6 @@ The game files are shrunk from larger masters (icons 256 px, pets, trophies and 
 
 - Fishing: fish, finds and chest icons from FishingContentGenerator (most are drawn placeholders).
 - Camp reaction words (CampChat / CampView) are text until there is art.
-- Assets/Pachari/Resources/Pachari/Camp (3, plain shapes with the word TEMP): what the trophies at the camp stand on. The game draws the trophy itself on top, so each needs a calm, empty spot for it. Pixel art look of the camp painting, lit by the fire, seen from the front, nothing around it (transparent).
-  - trophy_banner.png (256 x 512): a cloth banner on a wooden pole that is stuck in the ground. The spot is the upper middle of the cloth, 170 px wide, its middle 169 px from the top.
-  - trophy_post.png (256 x 512): a carved wooden post with a board at the top. The spot is the board, 215 px wide, its middle 133 px from the top. The raid trophies are wooden shields and cover it.
-  - trophy_stump.png (256 x 192): a tree stump. The trophy stands on its flat top, 200 px wide.
 
 ## Random event pictures (15, 512 px, Assets/Pachari/Resources/Pachari/Events)
 lost_traveller, shiny_crow, old_master, lost_chest, after_the_rain, bees, fallen_tree, hollow_wall, strange_fish, unknown_plant, fresh_tracks, broken_cart, hungry_guests, humming_bottle, leftover_stock
@@ -184,3 +180,7 @@ Art/Store/key_wide.png, key_tall.png and hero_wide.png, made from text descripti
 
 ## Steam achievement pictures (60), 20 December 2026
 docs/steam_store/achievements: one picture for each achievement, made from text descriptions with the game's own pictures as examples. The grey `_locked` versions are made from these by a script. Not used inside the game.
+
+## Trophy stands at the camp (3), Assets/Pachari/Resources/Pachari/Camp, 20 December 2026
+
+- trophy_banner.png, trophy_post.png (512 x 1024), trophy_stump.png (512 x 384). The game draws the trophy on top, so each keeps a calm, empty spot.
