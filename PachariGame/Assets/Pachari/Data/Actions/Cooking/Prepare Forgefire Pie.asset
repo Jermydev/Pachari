@@ -21,7 +21,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 7a51507fd7856264b93991e76aace6e2, type: 2}
   quantity: 1
   ingredients:
-  - item: {fileID: 11400000, guid: f6b18306b65748b9ae9e5b1b9f2ef8c7, type: 2}
+  - item: {fileID: 11400000, guid: 3773c6ed680042e499b0b2c702d0e23f, type: 2}
     quantity: 1
     fishTier: 0
   - item: {fileID: 11400000, guid: 564939125fb5ce14e8e9543c1343fec4, type: 2}

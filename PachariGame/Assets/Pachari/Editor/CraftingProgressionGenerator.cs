@@ -487,13 +487,13 @@ namespace Pachari.Editor
             AddMeal("miners_handpie", "Miner's Handpie", 20, 72, "mining", 5, 2, 420,
                 need("cooked_bass", "Cooked Bass"), need("wheat", "Wheat", 2), need("carrot", "Carrot"));
             AddMeal("forgefire_pie", "Forgefire Pie", 30, 118, "smithing", 5, 3, 480,
-                need("cooked_salmon", "Cooked Salmon"), need("wheat", "Wheat", 2), need("potato", "Potato"));
+                need("cooked_bass", "Cooked Bass"), need("wheat", "Wheat", 2), need("potato", "Potato"));
             AddMeal("fletchers_pasty", "Fletcher's Pasty", 40, 176, "woodworking", 6, 2, 480,
-                need("cooked_pike", "Cooked Pike"), need("carrot", "Carrot", 2), need("wheat", "Wheat"));
+                need("cooked_salmon", "Cooked Salmon"), need("carrot", "Carrot", 2), need("wheat", "Wheat"));
             AddMeal("moonpetal_roast", "Moonpetal Roast", 55, 270, "herbalism", 6, 3, 540,
-                need("cooked_tuna", "Cooked Tuna"), need("corn", "Corn"), need("lavender", "Lavender"));
+                need("cooked_pike", "Cooked Pike"), need("corn", "Corn"), need("lavender", "Lavender"));
             AddMeal("wayfarers_stew", "Wayfarer's Stew", 70, 420, "woodcutting", 7, 3, 600,
-                need("cooked_swordfish", "Cooked Swordfish"), need("cabbage", "Cabbage", 2), need("rosemary", "Rosemary"));
+                need("cooked_tuna", "Cooked Tuna"), need("cabbage", "Cabbage", 2), need("rosemary", "Rosemary"));
             AddMeal("harvest_medley", "Harvest Medley", 15, 58, "farming", 4, 2, 360,
                 need("cooked_minnow", "Cooked Minnow"), need("wheat", "Wheat"), need("potato", "Potato"));
             AddMeal("starfall_banquet", "Starfall Banquet", 99, 1550, "melee", 8, 3, 600,
