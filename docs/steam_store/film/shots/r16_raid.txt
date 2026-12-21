@@ -3,7 +3,7 @@ size 3840 2160
 mates leave
 hero 1 Soot melee 98 1612350 mining=86 woodcutting=91 fishing=77 cooking=73 smithing=93 defence=96 ranged=98 magic=98 town=5
 wait 6
-mates join host Ember:ranged:96:mining Bramble:magic:97:alchemy Thimble:melee:95:smithing:+sky
+mates join host Ember:ranged:96:mining Clover:magic:97:alchemy Thimble:melee:95:smithing:+sky
 wait 1
 click Party
 wait 1

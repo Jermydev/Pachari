@@ -1,5 +1,5 @@
 #stage
-mates join host Ember:ranged:58:fishing Bramble:magic:71:mining Thimble:melee:44:smithing:+sky
+mates join host Ember:ranged:58:fishing Clover:magic:71:mining Thimble:melee:44:smithing:+sky
 start woodcutting.birch_logs
 click Camp
 wait 2

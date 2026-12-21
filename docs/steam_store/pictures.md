@@ -39,4 +39,4 @@ To change something, change a painting or a number in the script and run it agai
 - Steam keeps the middle 860 x 380 of the hero always visible. The fire and the archer are inside it; in a very narrow window the knight and the mage
   can be cut at the side. Look at it in Steam's preview.
 - On store pages Steam tints the page background by itself.
-- The game itself has no own icon yet in Unity (Project Settings, Player). `shortcut_icon_512x512.png` can be used for it.
+- The game has its own icon already (`Resources/UI/game_icon.png`, set as the default icon in Project Settings, Player). Nobody compared it with `shortcut_icon_512x512.png`; use the same fire on both if they differ.

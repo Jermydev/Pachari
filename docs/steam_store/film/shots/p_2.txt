@@ -45,7 +45,7 @@ hide .content-toast
 hide .item-toast
 hide .raid__countdown
 wait 6
-mates join host Ember:ranged:97:mining Bramble:magic:98:alchemy Thimble:melee:95:smithing:+sky
+mates join host Ember:ranged:97:mining Clover:magic:98:alchemy Thimble:melee:95:smithing:+sky
 mates test
 mates noauto
 wait 2

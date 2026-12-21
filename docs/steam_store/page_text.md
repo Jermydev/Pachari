@@ -1,7 +1,7 @@
 # Store page text
 
 Copy the parts into the Steamworks page (Edit Store Page). Rules and links: [steam_facts.md](steam_facts.md).
-The numbers were counted in the project on December 21, 2026; the table at the end says where. Count again before the page goes up.
+The numbers were counted again in the project on December 21, 2026, after the new story and the 40 new names went in; the table at the end says where. Count again before the page goes up.
 
 ## Name
 
@@ -9,7 +9,9 @@ Pachari
 
 ## Short description (Basic Info)
 
-> An idle RPG for one to four friends around one campfire. Gather, craft and fight with 16 skills that keep working while you are away. Rebuild a town, clear dungeons alone or together, and bring your camp to the weekend raids.
+> An idle RPG for one to four friends. Gather, craft and fight with 16 skills that keep working while you are away. A story in twelve acts, about a fallen star and the camp around your fire, asks something of every skill. Rebuild a town, clear dungeons, join weekend raids.
+
+That is 271 characters; Steam's limit is 300 and its counter in the editor decides.
 
 ## About This Game
 
@@ -20,13 +22,16 @@ Pachari is an idle RPG. Pick a job, and your character keeps doing it: chopping,
 
 Play alone, or share one campfire with up to three friends.
 
+[h2]A story that asks for every skill[/h2]
+Long ago a star fell on this valley and stayed. Now the sea is rising, the sky is growing dark and old crowns are waking. You light a fire for three cold strangers, Wren, Bramble and Ashe, and a camp grows around it: a cook, a smith, a healer, a weaver, a sergeant and an old lamplighter who keeps the lamps. The story has twelve acts and 100 quests. It waits for you: the next step opens only when the quests of this one are done, and every four acts ask for all 16 skills, so ore, bread, bows, potions and cloth all have to come from your own hands. Each act ends with a hard fight, and acts 4, 8 and 12 with a great one. It is warm, a little sad, and it is meant to be read at the speed you play.
+
 [h2]16 skills that need each other[/h2]
 [list]
 [*][b]Gather:[/b] Woodcutting, Mining, Fishing, Herbalism, Farming and Hunting
 [*][b]Craft:[/b] Smithing, Woodworking, Cooking, Alchemy, Leatherworking and Weaving
 [*][b]Fight:[/b] Melee, Ranged, Magic and Defence
 [/list]
-Ore becomes armor. Herbs become potions. Armor and potions win fights, and fights bring home what the next piece of gear needs. Every skill goes to level 99. That takes weeks, and better gear makes it shorter.
+Ore becomes armor. Herbs become potions. Armor and potions win fights, and fights bring home what the next piece of gear needs. Every skill goes to level 99. That takes weeks to months of steady work, and good gear makes it shorter.
 
 [h2]Fights you prepare for[/h2]
 Be a knight, an archer or a mage, or train all three. Every enemy is weak to one style and strong against another. Choose your gear, your potions and two special attacks. The fight then runs by itself.
@@ -57,7 +62,7 @@ Ten buildings wait for your wood, stone and gold, each with five levels. An inn,
 [*]15 pets, one for every skill except Defence. Each helps its own skill by itself, and one comes as a present for finishing Act 1
 [*]A journal with item sets and trophies to put up at your camp
 [*]Golden enemies, geodes, hollow logs and the Gloam Peddler, who comes by about once an hour and waits if the game is closed
-[*]100 story quests in twelve acts, with something to do for every skill
+[*]A main story of 100 quests in twelve acts, with something to do for every skill
 [/list]
 
 [h2]Made to run beside your day[/h2]
@@ -176,13 +181,13 @@ Live-generated AI: **No.**
 | 16 skills | `Data/Skills` (16 files) |
 | Level 99 | `Scripts/Skills/XpTable.cs` |
 | 48 hours | `Scripts/Save/OfflineProgress.cs`, MaxOfflineHours |
-| "Takes weeks" | `Scripts/Skills/SkillPace.cs`: about 30, 60 or 90 days of nonstop work without any bonus, depending on the skill |
-| 11 areas, 11 dungeons, 78 enemies | `Data/SkillDatabase.asset`, each enemy counted once, without raid bosses |
+| "Takes weeks to months" | `Scripts/Skills/SkillPace.cs`: about 30, 60 or 90 days of nonstop work without any bonus (gathering, crafting, farming). Fighting is about 29 to 32 days to level 99 since 21 December (`Scripts/Skills/FightPay.cs`, measured by simulation on 21 December: melee 28.7, ranged 29.0, magic 31.8 days) |
+| 11 areas, 11 dungeons, 78 enemies | `Data/SkillDatabase.asset`: 11 `combatAreas`, 11 `dungeons`, 78 different enemy ids (13 of them bosses), without raid bosses |
 | Raid bosses, weekend, 2 to 4 players | `Scripts/Game/Raids/RaidCatalog.cs`, `RaidCalendar.cs` |
 | 18 special attacks | `Scripts/Game/Fights/SpecialAttacks.cs` |
 | 10 buildings, 5 levels | `Scripts/Game/TownCatalog.cs` |
-| More than 1,000 items | 1,167 by `SkillDatabase.AllItems`, counted in the editor on December 21 |
-| More than 300 special pieces | 312 marked uncommon, rare or legendary, same count |
+| More than 1,000 items | 1,167: the item assets under `Data/Items` and `Data/Equipment` (the same number as `SkillDatabase.AllItems`), recounted 21 December |
+| More than 300 special pieces | 312: `gearRarity` 1 (154), 2 (80) and 3 (78) in those assets |
 | Six raid bosses (30, 50, 60, 70, 90, 99) | `RaidCatalog.Bosses`: Mirejaw, Tidemother, Galeshriek, Cinderhorn, Nightmaw, Duskwyrm |
 | Three roles | `Scripts/Game/Raids/GroupRoles.cs` |
 | Dungeon run again | `Scripts/Game/Fights/CombatManager.Runs.cs`, `RunsAgain` |
@@ -190,7 +195,10 @@ Live-generated AI: **No.**
 | Pets help by themselves, one free | `Companions.cs` (`HelperIn`), `Companions.Free.cs` |
 | Journal sets and trophies | `ItemSets.cs`, `Trophies.cs` (camp places: banner, post, tree stump) |
 | 15 pets | `Scripts/Game/Companions.cs` |
-| 100 quests, 12 acts, all 16 skills in every four acts | `Scripts/Game/Story/StoryPartOne.cs` to `StoryPartThree.cs`; `StoryStopTests.cs` |
+| 100 quests, 12 acts, all 16 skills in every four acts | `Scripts/Game/Story/StoryPartOne.cs` to `StoryPartThree.cs`: 42 + 30 + 28 quests, 52 stops; `StoryStopTests.EveryPartOfTheStoryAsksForEverySkill...`, `QuestStoryTests.TheWholeStoryRuns...` (claims all 100) |
+| Each act ends with a fight, acts 4, 8 and 12 with a great one | the quest with `IsActFinal` in each act: Ghelbak, the Geode Warden, the Kiln King, the Drowned Crown (big), the Clock King, the Antler Saint, the Winter King, the Eclipse Queen (big), floor 20 of the Endless Tower (act 9, no boss), the Sun Queen, the Astral Hydra, the Hollow Sovereign (big); `StoryStopTests.TwelveActsEachEnd...` |
+| The story waits until a step is done | `QuestStoryTests`, `StoryStopTests.TheStoryStopsUntilEveryQuestOfTheStopIsClaimed`, `LaterQuestsStayHiddenUntil...` |
+| Story names (Wren, Bramble, Ashe, Tobin, the lamplighter) | `Scripts/Game/Story/StoryTexts.cs` |
 | 60 achievements | the list in [steam_setup.md](../steam_setup.md) |
 | 30 looks | `Scripts/Game/Wardrobe.cs`, without the two from contracts |
 | 11 songs | `Scripts/Audio/SongBook.cs` |
