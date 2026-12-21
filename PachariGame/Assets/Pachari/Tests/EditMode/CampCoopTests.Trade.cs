@@ -246,11 +246,11 @@ namespace Pachari.Tests
             Trader e = JoinTrader(net2, 1), f = JoinTrader(net2, 2);
             e.Sync.Ask(2);
             net2.Deliver();
-            e.Sync.Tick(TradeSync.AskSeconds + 1);
-            f.Sync.Tick(TradeSync.AskSeconds + 1);
-            net2.Deliver();
+            foreach (var trader in new[] { f, e }) { trader.Sync.Tick(TradeSync.AskSeconds + 1); net2.Deliver(); } // the clock of who was asked may run first
             Assert.AreEqual(TradeStage.None, e.Sync.Stage);
             Assert.AreEqual(TradeStage.None, f.Sync.Stage);
+            StringAssert.EndsWith(" did not answer.", e.LastNote, "the window does not close without a word");
+            StringAssert.DoesNotContain("did not answer", f.LastNote, "that is for the player who asked");
         }
 
         // Things that go wrong ---------------------------------------------------------------------

@@ -7566,7 +7566,8 @@
 }
 .camp-trade__title { font-size: 24px; color: rgb(238, 228, 199); -unity-font-style: bold; }
 .camp-trade__status { font-size: 15px; color: rgb(214, 196, 140); margin-bottom: 8px; white-space: normal; }
-.camp-trade__columns { flex-direction: row; height: 340px; flex-shrink: 1; }
+.camp-trade__card > * { flex-shrink: 0; }
+.camp-trade__card > .camp-trade__columns { flex-direction: row; height: 620px; min-height: 0; flex-shrink: 1; } /* as much as the screen has */
 .camp-trade__column { flex-grow: 1; flex-basis: 0; margin-right: 10px; }
 .camp-trade__column--bank { flex-grow: 1.6; } /* its rows have four buttons */
 .camp-trade__heading { font-size: 14px; color: rgb(214, 196, 140); margin-bottom: 4px; }
