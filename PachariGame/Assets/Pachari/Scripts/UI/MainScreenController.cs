@@ -208,6 +208,8 @@ namespace Pachari.UI
             public DropdownField Crop;
             public Button Plant;
             public List<FarmingCropDefinition> Crops = new();
+            public float LastProgress, BaseScale = 1f, BounceUntil; // the look of the growing crop (Farming.cs)
+            public bool Ripe, Animating;
         }
 
         private sealed class ActionCard

@@ -106,7 +106,8 @@ namespace Pachari.UI
             if (selected == null || playerSkills == null || forecastOutputList == null || !IsForecastShown) return;
             var outputs = forecastOutputs;
             outputs.Clear();
-            double xpPerHour = 0;
+            double xpPerHour = 0, fullFieldXpPerHour = 0;
+            string bestCropName = null;
             string method = "";
 
             if (selected.Id == "farming")
@@ -131,6 +132,13 @@ namespace Pachari.UI
                     AddForecastOutput(outputs, crop.ProduceItem, producePerHarvest / hours);
                     if (crop.SeedItem != null && crop.SeedReturn > 0)
                         AddForecastOutput(outputs, crop.SeedItem, crop.SeedReturn / hours);
+                }
+                var bestCrop = farming?.BestCropFor(playerSkills.GetLevel("farming"));
+                if (bestCrop != null)
+                {
+                    bestCropName = bestCrop.DisplayName;
+                    double bestHours = TimeSpan.FromTicks(farming.GrowthTicks(bestCrop)).TotalHours / (currentSession?.CropGrowthRate ?? 1);
+                    if (bestHours > 0) fullFieldXpPerHour = farming.UnlockedPlotCount * bestCrop.Xp * (100.0 + xpBonus) / 100.0 / bestHours;
                 }
                 method = plantedPlots > 0
                     ? $"What your {plantedPlots} planted plot{(plantedPlots == 1 ? " gives" : "s give")} while the bank has room."
@@ -229,13 +237,17 @@ namespace Pachari.UI
             long currentXp = playerSkills.GetXp(selected.Id);
             long targetXp = XpTable.XpForLevel(goalLevel);
             long xpRemaining = Math.Max(0, targetXp - currentXp);
+            string etaDetail = null;
             string doneText = ForecastGoal.DoneText(playerSkills.GetLevel(selected.Id), goalLevel, xpRemaining);
             if (doneText != null)
                 forecastEta.text = doneText;
             else if (xpPerHour <= 0)
-                forecastEta.text = "Start an activity to estimate";
+                forecastEta.text = selected.Id == "farming" ? "Plant a crop to estimate" : "Start an activity to estimate";
+            else if (selected.Id == "farming" && bestCropName != null)
+                forecastEta.text = ForecastGoal.FarmingEta(xpRemaining, xpPerHour, fullFieldXpPerHour, bestCropName, farming.UnlockedPlotCount, goalLevel, out etaDetail);
             else
                 forecastEta.text = $"~{FormatForecastDuration(xpRemaining * 3600.0 / xpPerHour)} to level {goalLevel}";
+            forecastEta.tooltip = etaDetail ?? "";
             forecastMethod.text = method;
             RefreshLevelPin(goalLevel);
             RefreshWillLast();
@@ -330,15 +342,6 @@ namespace Pachari.UI
             return rate < 10 ? rate.ToString("0.0") : rate.ToString("N0");
         }
 
-        private static string FormatForecastDuration(double seconds)
-        {
-            if (seconds >= 60.0 * 60 * 24 * 365 * 100) return "over 100 years";
-            long wholeSeconds = Math.Max(0, (long)Math.Ceiling(seconds));
-            var time = TimeSpan.FromSeconds(wholeSeconds);
-            if (time.TotalDays >= 1) return $"{(int)time.TotalDays}d {time.Hours}h";
-            if (time.TotalHours >= 1) return $"{(int)time.TotalHours}h {time.Minutes}m";
-            if (time.TotalMinutes >= 1) return $"{time.Minutes}m {time.Seconds}s";
-            return $"{time.Seconds}s";
-        }
+        private static string FormatForecastDuration(double seconds) => ForecastGoal.Duration(seconds);
     }
 }

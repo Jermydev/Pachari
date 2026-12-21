@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The "Best XP" mark on one card of a gathering page, and the line that folds low cards away and shows them again.</summary>
+    /// <summary>The "Best XP" mark on one card of a gathering page, and the line at the top that folds low cards away and shows them again.</summary>
     public partial class MainScreenController
     {
         private Label bestXpMark;
@@ -56,7 +56,7 @@ namespace Pachari.UI
             return low.Count;
         }
 
-        /// <summary>The line under the cards: a quiet button to fold the low ones, or how many are folded and a way back.</summary>
+        /// <summary>The line above the cards: a quiet button to fold the low ones, or how many are folded and a way back.</summary>
         private void AddLowCardsLine(int low)
         {
             if (low <= 0) return;
@@ -82,7 +82,7 @@ namespace Pachari.UI
             };
             button.AddToClassList("low-cards__button");
             line.Add(button);
-            actionList.Add(line);
+            actionList.Insert(0, line); // first, where it is seen: a level-60 miner should not have to scroll to the end to find it
         }
     }
 }

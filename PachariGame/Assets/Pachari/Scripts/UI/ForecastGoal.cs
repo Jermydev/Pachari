@@ -30,5 +30,37 @@ namespace Pachari.UI
             if (level >= XpTable.MaxLevel) return $"Mastered · level {XpTable.MaxLevel}";
             return xpRemaining <= 0 ? $"Level {goal} reached" : null;
         }
+
+        /// <summary>A time to wait in plain words: seconds up to days, then years (so a slow goal never reads "36500d").</summary>
+        public static string Duration(double seconds)
+        {
+            if (seconds >= 60.0 * 60 * 24 * 365 * 100) return "over 100 years";
+            if (seconds >= 60.0 * 60 * 24 * 365)
+            {
+                double years = seconds / (60.0 * 60 * 24 * 365);
+                return years < 10 ? $"{years:0.#} years" : $"{Math.Round(years):0} years";
+            }
+            long wholeSeconds = Math.Max(0, (long)Math.Ceiling(seconds));
+            var time = TimeSpan.FromSeconds(wholeSeconds);
+            if (time.TotalDays >= 1) return $"{(int)time.TotalDays}d {time.Hours}h";
+            if (time.TotalHours >= 1) return $"{(int)time.TotalHours}h {time.Minutes}m";
+            if (time.TotalMinutes >= 1) return $"{time.Minutes}m {time.Seconds}s";
+            return $"{time.Seconds}s";
+        }
+
+        /// <summary>
+        /// The goal line of the farming page. Farming XP comes only from harvests, so one wheat plot at level 95 truly needs
+        /// a lifetime. When the plots could do much better, the line says what a full field of the best crop would do.
+        /// </summary>
+        public static string FarmingEta(double xpRemaining, double xpPerHour, double fullFieldXpPerHour, string bestCrop, int openPlots, int goal, out string detail)
+        {
+            detail = null;
+            double now = xpPerHour > 0 ? xpRemaining * 3600.0 / xpPerHour : double.PositiveInfinity;
+            double full = fullFieldXpPerHour > 0 ? xpRemaining * 3600.0 / fullFieldXpPerHour : double.PositiveInfinity;
+            string plain = $"~{Duration(now)} to level {goal}";
+            if (now <= 60.0 * 60 * 24 * 30 || full > now * 0.8) return plain;
+            detail = $"To level {goal} at the rate of your plots now: {Duration(now)}. With all {openPlots} plots on {bestCrop}: {Duration(full)}.";
+            return $"~{Duration(full)} with a full field";
+        }
     }
 }
