@@ -69,7 +69,7 @@ namespace Pachari.Game
                 "Leaves fall in Spiritwood, green ones. Veyra’s soldiers stand in a ring around the wood. Bram Oakes puts his hand on a tree, tells it something and is embarrassed that you heard. His grandfather talked to trees, too. He went up the mountain with his tools, to build something for the king, and every spring he wrote home that it was nearly finished. One spring there was no letter.\n\n"
                 + "“What did he build?” asks Wren.\n\n"
                 + "“He never said,” says Bram. “Good work is good work. You do not ask where it goes.”\n\n"
-                + "“One should,” says Ashe. She is looking at the soldiers.",
+                + "“We should have asked,” says Ashe. She is not talking to him. She is looking at the soldiers.",
                 "The stag kneels, and the light runs out of it like milk. Far off somebody whistles a hunter’s song. A hundred soldiers in black take off their helmets. You had thought they were hunting it. They were guarding it.\n\n"
                 + "One of them is hardly older than Wren. He salutes Ashe before he can stop himself. “We held on as long as we could, Commander,” he says.\n\n"
                 + "“Against whom?” asks Ashe.\n\n"
@@ -86,7 +86,7 @@ namespace Pachari.Game
                 + "“Where to?” asks Wren.\n\n"
                 + "“We never asked,” says Ashe. And after a while: “I never asked.”"),
             [8] = ("The Black Sun",
-                "There is no more daylight. It is always the hour before a storm. Everyone who can walk marches north: farmers, old soldiers, forty goblins with one drum. Ashe walks in front, between Wren and Bramble, and needs no map. She was seventeen when she first came up this road. On that day the queen opened the last of the old king’s dungeons and threw the keys into the moat, and Ashe swore to follow her anywhere. That was before the walls grew.\n\n"
+                "There is no more daylight. It is always the hour before a storm. Everyone who can walk marches north: farmers, old soldiers, forty goblins with one drum. Ashe walks in front, between Wren and Bramble, and needs no map. She was eighteen when she first came up this road. On that day the queen opened the last of the old king’s dungeons and threw the keys into the moat, and Ashe swore to follow her anywhere. That was before the walls grew.\n\n"
                 + "“The kitchen door is on the left,” says Wren. “It sticks.”\n\n"
                 + "“The gate is faster,” says Ashe, and takes a key out of her boot.\n\n"
                 + "Wren stares at it. “You kept the key?”\n\n"
