@@ -17,7 +17,7 @@ namespace Pachari.Game
         public GameStats Stats { get; } = new();
         /// <summary>Today's three small jobs.</summary>
         public DailyBounties Bounties { get; private set; }
-        /// <summary>Rare pets found while training, and the one chosen.</summary>
+        /// <summary>Rare pets found while training; each helps in its own skill.</summary>
         public Companions Companions { get; set; } // settable so tests can give it known dice
         /// <summary>About 50 goals with small gold rewards; a Steam version can listen through AchievementListeners.</summary>
         public Achievements Achievements { get; private set; }
@@ -68,8 +68,6 @@ namespace Pachari.Game
             Bounties.Tick(DateTime.Now);
 
             Companions = new Companions(Skills) { LuckPercent = () => Tools.SharedSum(UpgradeKind.PetLuck), GearLuckPercent = id => GearPerkOf(id, GearPerk.Companion) };
-            Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
-            Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             // Crops left growing count as work: a harvest stands for its growing time, shared by the plots.
             Farming.HarvestCompleted += (crop, rounds, _) => RecordFarmRounds(crop.ProduceItem.Id, rounds);
 
@@ -87,6 +85,9 @@ namespace Pachari.Game
             LowCards = new LowCards(this);
             Contracts = new Contracts(this, database, AddGold);
             WireLate(database);
+            // After the growing (see WireLate), so a pet that joins in a long stretch away does not grow by the hours before it came.
+            Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
+            Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
             Quests.Changed += OpenTheHollowThrone;
         }
 
@@ -165,9 +166,8 @@ namespace Pachari.Game
             var crop = Farming.Crops.FirstOrDefault(c => c?.ProduceItem?.Id == produceItemId);
             if (crop == null || rounds <= 0) return;
             double seconds = crop.GrowthHours * 3600.0 * rounds / Math.Max(1, Farming.UnlockedPlotCount);
+            Companions.Grow("farming", seconds);
             Companions.Work("farming", seconds);
-            // Other work goes on at the same time and is counted already, so crops only count when nothing else runs.
-            if (Runner.Current == null && !Combat.IsActive) Companions.Grow(seconds);
         }
 
 

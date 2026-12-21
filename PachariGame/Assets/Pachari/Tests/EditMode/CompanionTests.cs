@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Pachari.Tests
 {
-    /// <summary>Companions: one rare pet for each skill, found while training, one chosen at a time.</summary>
+    /// <summary>Companions: one rare pet for each skill, found while training. Each helps in its own skill by itself.</summary>
     public class CompanionTests
     {
         private SkillDatabase database;
@@ -89,7 +89,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ADiceRollDecidesAndTheFirstPetJoinsAtOnce()
+        public void ADiceRollDecidesAndAPetIsOnlyFoundOnce()
         {
             var skills = new PlayerSkills();
             var never = Never(skills);
@@ -100,11 +100,9 @@ namespace Pachari.Tests
             pets.Found += c => joined = c;
             pets.Work("mining", 3);
             Assert.AreEqual("pet.mining", joined?.Id);
-            Assert.AreEqual("pet.mining", pets.ActiveId, "the first one is chosen straight away");
             pets.Work("mining", 3);
             Assert.AreEqual(1, pets.FoundCount, "a pet is only found once");
             pets.Work("fishing", 3);
-            Assert.AreEqual("pet.mining", pets.ActiveId, "later ones wait to be chosen");
             pets.Work("not_a_skill", 3);
             pets.Work("defence", 3);
             Assert.AreEqual(2, pets.FoundCount);
@@ -120,22 +118,31 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void OneCompanionAtATimeGivesItsOwnSkillAFewPercent()
+        public void EveryCompanionHelpsItsOwnSkillAndNoOther()
         {
-            var pets = Always(new PlayerSkills());
-            pets.Work("mining", 1);
-            pets.Work("fishing", 1);
-            Assert.AreEqual(2, pets.XpBonusFor("mining"));
-            Assert.AreEqual(1, pets.SpeedBonusFor("mining"));
-            Assert.AreEqual(0, pets.XpBonusFor("fishing"));
-            Assert.IsTrue(pets.TryChoose("pet.fishing"));
-            Assert.AreEqual(0, pets.XpBonusFor("mining"));
-            Assert.AreEqual(2, pets.XpBonusFor("fishing"));
-            Assert.IsFalse(pets.TryChoose("pet.fishing"), "already chosen");
-            Assert.IsFalse(pets.TryChoose("pet.melee"), "not found yet");
-            pets.Dismiss();
-            Assert.AreEqual(0, pets.XpBonusFor("fishing"));
-            Assert.AreEqual("", pets.ActiveId);
+            foreach (var pet in CompanionCatalog.All)
+            {
+                var pets = Never(new PlayerSkills());
+                pets.Add(pet);
+                foreach (var skill in database.Skills)
+                {
+                    bool own = skill.Id == pet.SkillId;
+                    Assert.AreEqual(own ? Companions.XpPercent : 0, pets.XpBonusFor(skill.Id), $"{pet.Id} in {skill.Id}");
+                    Assert.AreEqual(own ? Companions.SpeedPercent : 0, pets.SpeedBonusFor(skill.Id), $"{pet.Id} in {skill.Id}");
+                    Assert.AreEqual(own ? pet : null, pets.HelperIn(skill.Id));
+                }
+            }
+        }
+
+        [Test]
+        public void AllThatHaveJoinedHelpAtTheSameTimeAndDoNotAddUp()
+        {
+            var pets = Never(new PlayerSkills());
+            foreach (var pet in CompanionCatalog.All) pets.Add(pet);
+            foreach (var pet in CompanionCatalog.All) Assert.AreEqual((2, 1), (pets.XpBonusFor(pet.SkillId), pets.SpeedBonusFor(pet.SkillId)), pet.Id);
+            Assert.AreEqual(0, pets.XpBonusFor("defence"));
+            Assert.AreEqual(0, pets.XpBonusFor(""));
+            Assert.IsNull(pets.HelperIn(null));
         }
 
         [Test]
@@ -150,6 +157,32 @@ namespace Pachari.Tests
             CollectionAssert.Contains(session.SpeedBonusSources("mining"), "companion");
             Assert.IsTrue(session.XpBonusSources("mining").Any(s => s.source == "Companion" && s.percent == 2));
             Assert.AreEqual(0, session.ExtraXpBonusPercent("fishing"));
+        }
+
+        [Test]
+        public void TheBonusCountsInTheWorkInFightsForCropsAndWhileAway()
+        {
+            var plain = GameSession.CreateNew(0, "Alone", DateTime.UtcNow, database);
+            var helped = GameSession.CreateNew(0, "Helped", DateTime.UtcNow, database);
+            plain.Companions = Never(plain.Skills);
+            helped.Companions = Never(helped.Skills);
+            foreach (var pet in CompanionCatalog.All) helped.Companions.Add(pet);
+
+            var chop = database.Get("woodcutting").Actions.First(a => a.RequiredLevel <= 1);
+            Assert.AreEqual(plain.Runner.DurationFor(chop) * .99, helped.Runner.DurationFor(chop), .001, "1% faster");
+            Assert.AreEqual(plain.Runner.ExperienceFor(chop, 1000) * 1.02, helped.Runner.ExperienceFor(chop, 1000), 1, "2% more XP");
+            var crop = database.Get("farming").Crops.First();
+            Assert.AreEqual(plain.Farming.GrowthTicks(crop) * .99, helped.Farming.GrowthTicks(crop), plain.Farming.GrowthTicks(crop) * .001, "crops grow 1% faster");
+            foreach (string style in new[] { "melee", "ranged", "magic" }) Assert.AreEqual(plain.ExtraXpBonusPercent(style) + 2, helped.ExtraXpBonusPercent(style), style);
+
+            var now = new DateTime(2030, 1, 7, 12, 0, 0, DateTimeKind.Utc);
+            long Away(GameSession session)
+            {
+                Assert.IsTrue(session.Runner.TryStart(chop));
+                Pachari.Save.OfflineProgress.Apply(session.Runner, session.Skills, session.Inventory, now, now.AddHours(1), session.Combat);
+                return session.Skills.GetXp("woodcutting");
+            }
+            Assert.Greater(Away(helped), Away(plain));
         }
 
         [Test]
@@ -183,18 +216,25 @@ namespace Pachari.Tests
             session.Companions = Always(session.Skills);
             session.Companions.Work("cooking", 1);
             session.Companions.Work("melee", 1);
-            session.Companions.TryChoose("pet.melee");
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
             var back = GameSession.FromSave(0, data, database);
             CollectionAssert.AreEquivalent(new[] { "pet.cooking", "pet.melee" }, back.Companions.FoundIds);
-            Assert.AreEqual("pet.melee", back.Companions.ActiveId);
             var old = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>("{\"profileName\":\"Old\",\"version\":9}"), database);
             Assert.AreEqual(0, old.Companions.FoundCount);
             data.companionsFound.Add("pet.nonsense");
-            data.companionActive = "pet.nonsense";
             var odd = GameSession.FromSave(0, data, database);
             Assert.AreEqual(2, odd.Companions.FoundCount, "an unknown pet is dropped");
-            Assert.AreEqual("", odd.Companions.ActiveId);
+        }
+
+        [TestCase("pet.mining"), TestCase("pet.fishing"), TestCase("pet.nonsense"), TestCase("")]
+        public void TheOneChosenInAnOldSaveMakesNoDifferenceAndGrowthIsKept(string chosen)
+        {
+            string json = "{\"profileName\":\"Old\",\"version\":14,\"companionsFound\":[\"pet.mining\",\"pet.fishing\"],\"companionActive\":\"" + chosen
+                + "\",\"companionGrowth\":[{\"id\":\"pet.mining\",\"count\":108000}]}";
+            var session = GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(json), database);
+            Assert.AreEqual(108000.0, session.Companions.GrowthSeconds("pet.mining"));
+            Assert.AreEqual((3, 2), (session.Companions.XpBonusFor("mining"), session.Companions.SpeedBonusFor("mining")));
+            Assert.AreEqual((2, 1), (session.Companions.XpBonusFor("fishing"), session.Companions.SpeedBonusFor("fishing")));
         }
 
         [Test]

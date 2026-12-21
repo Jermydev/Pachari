@@ -19,7 +19,7 @@ namespace Pachari.Tests
 
         private GameSession New(int level = 1)
         {
-            var session = GameSession.CreateNew(0, "Stop", T0, database);
+            var session = GameSession.CreateNew(0, "Stop", T0, database).WithoutPetLuck();
             foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
             return session;
         }

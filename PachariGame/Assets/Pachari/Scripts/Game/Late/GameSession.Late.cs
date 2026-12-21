@@ -32,7 +32,7 @@ namespace Pachari.Game
 
             Maps = new TreasureMaps(this, database, AddGold);
             Worked += (skillId, _, seconds) => Maps.Work(skillId, seconds);
-            Worked += (_, _, seconds) => Companions.Grow(seconds);
+            Worked += (skillId, _, seconds) => Companions.Grow(skillId, seconds);
 
             Secrets = new SecretRecipes(this, database);
             Stories = new Stories(this);

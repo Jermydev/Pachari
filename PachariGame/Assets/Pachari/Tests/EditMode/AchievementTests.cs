@@ -171,14 +171,14 @@ namespace Pachari.Tests
         {
             GameSession With(double hours)
             {
-                var data = new SaveData { profileName = "Friend", companionsFound = new System.Collections.Generic.List<string> { "pet.mining" }, companionActive = "pet.mining" };
+                var data = new SaveData { profileName = "Friend", companionsFound = new System.Collections.Generic.List<string> { "pet.mining" } };
                 data.companionGrowth.Add(new ItemCountEntry { id = "pet.mining", count = (long)(hours * 3600) });
                 return GameSession.FromSave(0, data, database);
             }
             var young = With(CompanionGrowth.GrownHours - 1);
             young.Achievements.Check();
             Assert.IsFalse(young.Achievements.IsEarned("pet_grown"));
-            young.Companions.Grow(3600);
+            young.Companions.Grow("mining", 3600);
             young.Achievements.Check();
             Assert.IsTrue(young.Achievements.IsEarned("pet_grown"), "earned while playing");
             var old = With(CompanionGrowth.GrownHours);

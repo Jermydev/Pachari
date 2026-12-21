@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The Companions tab of the Quest Board: every pet as a card (a silhouette until found) and a choice of one.</summary>
+    /// <summary>The Companions tab of the Quest Board: every pet as a card, a silhouette until found. Each helps in its own skill by itself.</summary>
     public partial class MainScreenController
     {
         private void BindCompanions(GameSession session)
@@ -24,7 +24,7 @@ namespace Pachari.UI
 
         private void OnCompanionFound(Companion pet)
         {
-            string text = $"{pet.Name} the {pet.Kind} joined you while you trained {SkillName(pet.SkillId)}.";
+            string text = $"{pet.Name} the {pet.Kind} joined you. It helps whenever you train {SkillName(pet.SkillId)}.";
             notifications.AddEvent($"New companion: {pet.Name} the {pet.Kind}", DateTime.Now);
             ShowContentToast(CompanionArt.Icon(pet), "A companion joined you!", text, () => OpenBoardTab(BoardTab.Companions));
         }
@@ -64,33 +64,14 @@ namespace Pachari.UI
             var pets = currentSession.Companions;
             questActBanner.text = "COMPANIONS";
             questCountLabel.text = $"{pets.FoundCount} of {CompanionCatalog.All.Count} found";
-            questBoardStatus.text = "Now and then a companion joins you while you train. Take one along: it grows while you work, and then it helps twice as much.";
-
-            var chosen = pets.Active;
-            var summary = Div("quest-card", "pet-summary");
-            var summaryBody = Div("quest-card__body");
-            summaryBody.Add(Words("YOUR COMPANION", "quest-card__eyebrow"));
-            summaryBody.Add(Words(chosen == null ? "None chosen" : $"{chosen.Name} the {pets.KindOf(chosen)}", "quest-card__title"));
-            summaryBody.Add(Words(chosen == null
-                ? pets.FoundCount > 0 ? "Pick one below to take it along." : "None has joined you yet. Keep training any skill."
-                : $"+{pets.StepOf(chosen.Id).Xp}% {SkillName(chosen.SkillId)} XP and {pets.StepOf(chosen.Id).Speed}% faster work while it is with you.", "quest-card__description"));
-            summary.Add(summaryBody);
-            if (chosen != null)
-            {
-                var send = new Button(() => pets.Dismiss()) { text = "Send home", tooltip = "It waits here until you take it along again" };
-                send.AddToClassList("button");
-                send.AddToClassList("quest-card__action");
-                summary.Add(send);
-            }
-            questList.Add(summary);
+            questBoardStatus.text = "Now and then a companion joins you while you train. It helps by itself whenever you train its skill, and grows until it helps twice as much.";
 
             var grid = Div("pet-grid");
             foreach (var pet in CompanionCatalog.All)
             {
-                bool known = pets.Has(pet.Id), active = pets.ActiveId == pet.Id;
+                bool known = pets.Has(pet.Id);
                 var card = Div("quest-card", "pet-card");
                 if (!known) card.AddToClassList("quest-card--locked");
-                if (active) card.AddToClassList("pet-card--chosen");
                 var icon = new Image { image = CompanionArt.Icon(pet, pets.StageOf(pet.Id)), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 if (!known) icon.tintColor = CompanionArt.SilhouetteTint;
                 icon.AddToClassList("pet-card__icon");
@@ -98,22 +79,47 @@ namespace Pachari.UI
                 var body = Div("pet-card__body");
                 body.Add(Words(known ? $"{pet.Name} the {pets.KindOf(pet)}" : "Not found yet", "quest-card__title", "pet-card__name"));
                 body.Add(Words(known ? pet.Blurb : $"May join you while you train {SkillName(pet.SkillId)}.", "quest-card__description", "pet-card__text"));
-                if (known) body.Add(Words($"+{pets.StepOf(pet.Id).Xp}% {SkillName(pet.SkillId)} XP · {pets.StepOf(pet.Id).Speed}% faster", "quest-card__rewards"));
+                body.Add(Words(HelpOf(pet), "quest-card__rewards"));
                 if (known) body.Add(GrowthBar(pets, pet));
-                if (active) body.Add(Words("With you now", "pet-card__with"));
-                else if (known)
-                {
-                    var button = new Button(() => pets.TryChoose(pet.Id)) { text = "Take along" };
-                    button.AddToClassList("button");
-                    button.AddToClassList("button--primary");
-                    button.AddToClassList("pet-card__button");
-                    body.Add(button);
-                }
                 card.Add(body);
                 grid.Add(card);
             }
             questList.Add(grid);
         }
 
+        /// <summary>What a companion does, in one line: "Helps in Mining: +2% XP, 1% faster".</summary>
+        private string HelpOf(Companion pet)
+        {
+            var step = currentSession.Companions.StepOf(pet.Id);
+            return $"Helps in {SkillName(pet.SkillId)}: +{step.Xp}% XP, {step.Speed}% faster";
+        }
+
+        // ---- In the bar at the bottom: the companion of the skill that is being worked ----
+
+        private Image nowPet;
+        private Texture2D nowPetShown;
+
+        private void SetupNowPet()
+        {
+            nowPet?.RemoveFromHierarchy(); // the screen can be set up again on the same root
+            nowPet = new Image { name = "now-pet", scaleMode = ScaleMode.ScaleToFit };
+            nowPet.AddToClassList("now-bar__pet");
+            nowPetShown = null;
+            SetDisplay(nowPet, false);
+            resourceChangeBar.Insert(0, nowPet);
+        }
+
+        private void RefreshNowPet()
+        {
+            if (nowPet == null) return;
+            var pets = currentSession.Companions;
+            // A party fight and the tower are neither a skill at work nor helped by a companion.
+            var pet = nowWorkWaits ? null : pets.HelperIn(currentSession.ActiveSkillId);
+            var picture = pet == null ? null : CompanionArt.Icon(pet, pets.StageOf(pet.Id));
+            if (pet != null) nowPet.tooltip = $"{pet.Name} the {pets.KindOf(pet)}. {HelpOf(pet)}";
+            if (picture == nowPetShown) return;
+            nowPet.image = nowPetShown = picture;
+            SetDisplay(nowPet, picture != null);
+        }
     }
 }

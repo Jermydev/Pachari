@@ -37,7 +37,7 @@ namespace Pachari.Tests
         /// <summary>A player of this level in all four combat skills, in the best gear a crafter makes for it, with stocked potions.</summary>
         public static GameSession Crafted(SkillDatabase database, int level, int potions = 1000000)
         {
-            var session = GameSession.CreateNew(0, "Raider", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "Raider", DateTime.UtcNow, database).WithoutPetLuck();
             foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
             foreach (string old in session.Inventory.Slots.ToList()) session.Inventory.Set(old, 0);
             session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);

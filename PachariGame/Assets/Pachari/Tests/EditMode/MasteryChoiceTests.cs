@@ -16,7 +16,7 @@ namespace Pachari.Tests
     {
         private SkillDatabase database;
         [SetUp] public void SetUp() { database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset"); database.ClearIndex(); }
-        private GameSession New() => GameSession.CreateNew(0, "Choices", DateTime.UtcNow, database);
+        private GameSession New() => GameSession.CreateNew(0, "Choices", DateTime.UtcNow, database).WithoutPetLuck();
         private static void Level(GameSession session, string skill, int level) => session.Skills.SetXp(skill, XpTable.XpForLevel(level));
 
         private static readonly string[] Skills = MasteryChoiceCatalog.All.Select(c => c.SkillId).Distinct().ToArray();

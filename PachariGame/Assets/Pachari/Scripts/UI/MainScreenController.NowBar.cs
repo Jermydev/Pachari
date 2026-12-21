@@ -27,6 +27,7 @@ namespace Pachari.UI
             nowGo?.RemoveFromHierarchy();
             nowText = Words("", "now-bar__text");
             resourceChangeBar.Insert(0, nowText);
+            SetupNowPet();
             nowGo = new Button(() => { if (database?.Get(nowGoTo) is { } skill) Select(skill); }) { name = "now-go" };
             nowGo.AddToClassList("button");
             nowGo.AddToClassList("now-bar__go");
@@ -74,6 +75,7 @@ namespace Pachari.UI
             nowText.EnableInClassList("now-bar__text--idle", action == null && go.Length == 0 && combat?.IsActive != true);
             bool waits = currentSession.Raids.IsFighting || currentSession.Tower.IsRunning;
             if (waits != nowWorkWaits) { nowWorkWaits = waits; RefreshBottomBarVisibility(); }
+            RefreshNowPet();
             nowGoTo = go;
             SetDisplay(nowGo, go.Length > 0);
             if (go.Length > 0) nowGo.text = $"Go to {database.Get(go)?.DisplayName}";

@@ -18,7 +18,7 @@ namespace Pachari.Tests
         private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
         private static long Top => XpTable.XpForLevel(XpTable.MaxLevel);
 
-        private static GameSession New() => GameSession.CreateNew(0, "Pace", DateTime.UtcNow, Database);
+        private static GameSession New() => GameSession.CreateNew(0, "Pace", DateTime.UtcNow, Database).WithoutPetLuck();
 
         [Test]
         public void ReachingTheTopIsNotedOnce()

@@ -57,9 +57,10 @@ namespace Pachari.Game
     /// <summary>
     /// Companions: while a skill is trained a small chance comes up now and then (offline too) that a rare pet joins.
     /// The chance is worked out per second of work and rises with the skill's level, so a skill trained from the
-    /// start finds its pet after roughly 40 to 80 hours. One companion at a time is chosen: it gives its own skill
-    /// <see cref="XpPercent"/>% more XP and <see cref="SpeedPercent"/>% more speed, and twice that when it is full grown (see
-    /// <see cref="CompanionGrowth"/>). Collecting all of them is the long goal.
+    /// start finds its pet after roughly 40 to 80 hours. There is nothing to choose: every pet that has joined helps by itself
+    /// whenever its own skill is worked, and never in another one. It gives that skill <see cref="XpPercent"/>% more XP and
+    /// <see cref="SpeedPercent"/>% more speed, and twice that when it is full grown (see <see cref="CompanionGrowth"/>).
+    /// Collecting all of them is the long goal.
     /// </summary>
     public sealed partial class Companions
     {
@@ -79,7 +80,6 @@ namespace Pachari.Game
         // The level each skill had when it was last worked, so a long run can follow the level as it rose.
         private readonly Dictionary<string, int> lastLevel = new(StringComparer.Ordinal);
 
-        public string ActiveId { get; private set; } = "";
         public int FoundCount => found.Count;
         public IReadOnlyCollection<string> FoundIds => found;
 
@@ -100,7 +100,9 @@ namespace Pachari.Game
         }
 
         public bool Has(string id) => id != null && found.Contains(id);
-        public Companion Active => CompanionCatalog.Find(ActiveId);
+
+        /// <summary>The pet that helps in this skill, or null while it has not joined.</summary>
+        public Companion HelperIn(string skillId) => CompanionCatalog.ForSkill(skillId) is { } pet && found.Contains(pet.Id) ? pet : null;
 
         /// <summary>The chance per hour of work at a level.</summary>
         public static double ChancePerHour(double level) => PerHourAtLevelOne * (1 + (Math.Max(1, level) - 1) / LevelsPerDoubling);
@@ -156,30 +158,13 @@ namespace Pachari.Game
         /// <summary>The share of the fighter's level an enemy needs to count in full.</summary>
         public const double FitShare = .7;
 
-        public bool TryChoose(string id)
-        {
-            if (!found.Contains(id ?? "") || ActiveId == id) return false;
-            ActiveId = id;
-            Changed?.Invoke();
-            return true;
-        }
-
-        /// <summary>Sends the companion home: none is chosen.</summary>
-        public void Dismiss()
-        {
-            if (ActiveId == "") return;
-            ActiveId = "";
-            Changed?.Invoke();
-        }
-
-        public int XpBonusFor(string skillId) => Active != null && Active.SkillId == skillId ? StepOf(ActiveId).Xp : 0;
-        public int SpeedBonusFor(string skillId) => Active != null && Active.SkillId == skillId ? StepOf(ActiveId).Speed : 0;
+        public int XpBonusFor(string skillId) => HelperIn(skillId) is { } pet ? StepOf(pet.Id).Xp : 0;
+        public int SpeedBonusFor(string skillId) => HelperIn(skillId) is { } pet ? StepOf(pet.Id).Speed : 0;
 
         /// <summary>Gives a pet directly (a test or an event).</summary>
         public void Add(Companion pet)
         {
             if (pet == null || !found.Add(pet.Id)) return;
-            if (ActiveId == "") ActiveId = pet.Id;
             Found?.Invoke(pet);
             Changed?.Invoke();
         }
@@ -187,7 +172,6 @@ namespace Pachari.Game
         public void Save(SaveData data)
         {
             data.companionsFound = found.ToList();
-            data.companionActive = ActiveId;
             SaveGrowth(data);
         }
 
@@ -195,13 +179,11 @@ namespace Pachari.Game
         {
             found.Clear();
             growth.Clear();
-            ActiveId = "";
             lastLevel.Clear();
             foreach (var pet in CompanionCatalog.All) lastLevel[pet.SkillId] = skills.GetLevel(pet.SkillId);
             if (data?.companionsFound == null) return;
             foreach (string id in data.companionsFound)
                 if (CompanionCatalog.Find(id) != null) found.Add(id);
-            if (found.Contains(data.companionActive ?? "")) ActiveId = data.companionActive;
             RestoreGrowth(data);
         }
     }

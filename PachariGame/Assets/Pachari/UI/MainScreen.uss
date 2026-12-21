@@ -7358,16 +7358,13 @@
 .quest-tab--extra { min-width: 0; padding: 7px 8px; margin-left: 4px; }
 .bounty-card__icon { width: 40px; height: 40px; margin-right: 14px; flex-shrink: 0; }
 .bounty-bonus { border-color: rgba(220, 177, 104, 0.5); }
-/* Companions: a summary card, then a grid of pet cards */
-.pet-summary { border-color: rgba(220, 177, 104, 0.5); }
+/* Companions: a grid of pet cards */
 .pet-grid { flex-direction: row; flex-wrap: wrap; }
 .pet-card { width: 32.4%; min-width: 280px; min-height: 168px; margin-right: 6px; align-items: flex-start; padding: 12px 12px; }
-.pet-card--chosen { border-width: 2px; border-color: rgb(189, 129, 51); background-color: rgba(48, 31, 19, 0.98); }
 .pet-card__icon { width: 96px; height: 96px; margin-right: 12px; flex-shrink: 0; }
 .pet-card__body { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .pet-card__name { font-size: 17px; }
 .pet-card__text { font-size: 14px; min-height: 32px; }
-.pet-card__button { margin-top: 8px; }
 /* The card that slides in when a pet is found or an achievement is done */
 .content-toast-stack { position: absolute; bottom: 90px; right: 24px; width: 330px; flex-direction: column; }
 .content-toast { flex-direction: row; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-width: 2px; border-color: rgb(195, 143, 63);

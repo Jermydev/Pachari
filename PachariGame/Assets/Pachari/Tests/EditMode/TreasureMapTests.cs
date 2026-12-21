@@ -19,7 +19,7 @@ namespace Pachari.Tests
 
         private GameSession Worker(int level, int seed = 1)
         {
-            var session = GameSession.CreateNew(0, "Digger", DateTime.UtcNow, database);
+            var session = GameSession.CreateNew(0, "Digger", DateTime.UtcNow, database).WithoutPetLuck();
             foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(level));
             session.Maps.Dice = new System.Random(seed);
             session.GearDice = new System.Random(seed);
@@ -27,7 +27,7 @@ namespace Pachari.Tests
         }
 
         private static GameSession Loaded(GameSession session, SkillDatabase database) =>
-            GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database);
+            GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), database).WithoutPetLuck();
 
         [Test]
         public void EveryPlaceExistsHasARiddleAndItsDrawing()

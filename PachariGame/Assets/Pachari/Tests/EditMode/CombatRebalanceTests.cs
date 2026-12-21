@@ -19,7 +19,7 @@ namespace Pachari.Tests
             var data = GameSession.CreateNew(0, name, System.DateTime.UtcNow, database).ToSaveData(System.DateTime.UtcNow);
             foreach (var id in database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id).Concat(database.Dungeons.Select(d => d.Id)).Append("summit_map").Distinct())
                 data.combatRecords.Add(new ItemCountEntry { id = id, count = 99 });
-            return GameSession.FromSave(0, data, database);
+            return GameSession.FromSave(0, data, database).WithoutPetLuck();
         }
 
         private SkillDatabase database;
@@ -372,7 +372,7 @@ namespace Pachari.Tests
         }
 
         private GameSession Reloaded(GameSession session) =>
-            GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database);
+            GameSession.FromSave(0, session.ToSaveData(System.DateTime.UtcNow), database).WithoutPetLuck();
 
         [Test]
         public void AFightIsSavedWithItsStanceAndComesBackOnLoad()
