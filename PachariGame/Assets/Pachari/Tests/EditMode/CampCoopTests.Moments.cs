@@ -78,6 +78,32 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AFriendsWordOfARaidThisPlayerIsJustWinningTooIsDropped()
+        {
+            var boss = RaidCatalog.Bosses[0];
+            var net = new Net();
+            Watcher a = JoinWatcher(net, 1), b = JoinWatcher(net, 2);
+            b.Lobby.SendToAll("moment:1|raid|" + boss.Id);
+            Pass(net, 1, a, b);
+            typeof(MomentSync).GetMethod("OnRaidWon", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(a.Sync, new object[] { boss });
+            Pass(net, 20, a, b);
+            CollectionAssert.IsEmpty(a.Shown);
+        }
+
+        [Test]
+        public void ALevelLostByFallingAndWonBackIsToldOnce()
+        {
+            var net = new Net();
+            Watcher a = JoinWatcher(net, 1), b = JoinWatcher(net, 2);
+            Pass(net, 2, a, b);
+            Reach(b, "melee", 50); Pass(net, 2, a, b);
+            b.Session.Skills.SetXp("melee", XpTable.XpForLevel(50) - 1); Pass(net, 2, a, b);
+            Assert.AreEqual(49, b.Session.Skills.GetLevel("melee"));
+            Reach(b, "melee", 50); Pass(net, 20, a, b);
+            Assert.AreEqual(1, a.News.Count);
+        }
+
+        [Test]
         public void ARaidWonTogetherIsToldOnceAndNotToThoseWhoWonIt()
         {
             string boss = RaidCatalog.Bosses[0].Id;
