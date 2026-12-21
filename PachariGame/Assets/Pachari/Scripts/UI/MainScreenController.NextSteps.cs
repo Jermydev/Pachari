@@ -152,11 +152,13 @@ namespace Pachari.UI
 
         // ---- The next quest ----
 
-        /// <summary>"Go to Cooking" on a quest that only waits for a level; null for any other quest.</summary>
+        /// <summary>"Go to Cooking" on a quest that only waits for a level, "Go there" when fights bring it; null for any other quest.</summary>
         private Button QuestLevelButton(QuestDefinition quest)
         {
             if (currentSession.Quests.WaitingFor(quest) is not { } need || database.Get(need.skillId) is not { } skill) return null;
-            var button = new Button(() => Select(skill)) { text = $"Go to {skill.DisplayName}" };
+            var fight = NextSteps.WayToFight(currentSession, database, need.skillId, need.level);
+            var button = fight is { } way ? new Button(() => OpenFound(way.link)) { text = "Go there", tooltip = $"{way.text} for {skill.DisplayName} level {need.level}" }
+                : new Button(() => Select(skill)) { text = $"Go to {skill.DisplayName}" };
             button.AddToClassList("button");
             button.AddToClassList("button--primary");
             button.AddToClassList("quest-card__action");
@@ -169,6 +171,14 @@ namespace Pachari.UI
             return currentSession.Quests.WaitingFor(quest) is { } need ? $"{reason}. You are level {currentSession.Skills.GetLevel(need.skillId)}" : reason;
         }
 
+        /// <summary>
+        /// "About 10 minutes in Goblin Forest, and this quest begins." A fighting level looks like a wall to somebody who only
+        /// gathers and makes things, so the card says how little it is. Null for any other quest.
+        /// </summary>
+        private Label QuestWayLine(QuestDefinition quest) =>
+            currentSession.Quests.WaitingFor(quest) is { } need && NextSteps.WayToFight(currentSession, database, need.skillId, need.level) is { } way
+                ? Words($"{way.text}, and this quest begins.", "quest-card__progress", "quest-card__way") : null;
+
         /// <summary>The line in the goal box for the quest chain while it waits for a level; null when it does not.</summary>
         private VisualElement NextQuestRow()
         {
@@ -177,8 +187,9 @@ namespace Pachari.UI
             var row = Div("goal-box__row", "goal-box__row--quest");
             row.Add(Words($"Next quest: {skill.DisplayName} {need.level}", "goal-box__title"));
             row.Add(Words($"level {currentSession.Skills.GetLevel(skill.Id)}", "goal-box__eta"));
-            row.tooltip = $"{quest.Title}\nNeeds {skill.DisplayName} level {need.level}. Click to go there.";
-            row.RegisterCallback<ClickEvent>(_ => Select(skill));
+            var fight = NextSteps.WayToFight(currentSession, database, need.skillId, need.level);
+            row.tooltip = $"{quest.Title}\nNeeds {skill.DisplayName} level {need.level}. {(fight is { } way ? way.text + ". " : "")}Click to go there.";
+            row.RegisterCallback<ClickEvent>(_ => { if (fight != null) OpenFound(fight.Value.link); else Select(skill); });
             return row;
         }
 
