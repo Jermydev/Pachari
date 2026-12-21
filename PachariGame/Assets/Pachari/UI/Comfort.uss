@@ -32,6 +32,7 @@
     opacity: 0; translate: 0 10px; transition-property: opacity, translate; transition-duration: 0.4s;
     background-image: url("../Art/UI/card.png"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.42px; -unity-slice-type: tiled;
 }
+.song-line--beside { left: 118px; }
 .song-line--shown { opacity: 1; translate: 0 0; }
 .song-line .music-glyph { width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0; }
 .song-line__text { flex-shrink: 1; margin: 0; padding: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(246, 226, 178); }
