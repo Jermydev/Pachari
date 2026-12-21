@@ -59,13 +59,11 @@ namespace Pachari.Game
             if (database.Get("fishing") is not { } fishing) return null;
             var waters = fishing.Actions.Where(a => a != null && a.CatchesFromTool).ToList();
             bool Brings(int rod) => waters.Any(w => rod >= w.RequiredToolTier && w.CatchTableFor(rod).Any(c => c.item != null && c.item.Id == itemId));
-            var rods = database.EquipmentFor(fishing.Id).Where(i => i != null && i.IsFishingRod).OrderBy(i => i.ToolTier).ToList();
-            var simplest = rods.FirstOrDefault(r => Brings(r.ToolTier) && database.FindSourceAction(r.Id)?.Skill != null);
-            if (simplest == null) return null;
+            var rods = database.EquipmentFor(fishing.Id).Where(i => i != null && i.IsFishingRod && Brings(i.ToolTier)).ToList();
             string worn = session.Equipment.GetItemId(fishing.Id, EquipmentSlot.Tool);
-            if (rods.Any(r => (r.Id == worn || session.Inventory.Count(r.Id) > 0) && Brings(r.ToolTier))) return null;
-            var made = database.FindSourceAction(simplest.Id);
-            return (made.Skill, made.RequiredLevel);
+            if (rods.Any(r => r.Id == worn || session.Inventory.Count(r.Id) > 0)) return null;
+            var made = rods.Select(r => database.FindSourceAction(r.Id)).Where(a => a?.Skill != null).OrderBy(a => a.RequiredLevel).FirstOrDefault();
+            return made == null ? null : (made.Skill, made.RequiredLevel);
         }
 
         /// <summary>The best rod the player can fish with: the one in the hand, or one that lies in the bank.</summary>

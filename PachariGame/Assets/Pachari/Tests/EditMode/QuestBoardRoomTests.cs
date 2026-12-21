@@ -91,6 +91,7 @@ namespace Pachari.Tests
             Assert.IsTrue(Quest(BassQuest).Parts.Any(p => p.TargetId == Bass));
             Level("fishing", 29);
             Level("woodworking", 12);
+            Assert.AreEqual("needs a rod from Woodworking 8", QuestBoardWords.Rod(session, database, "raw_trout"), "the rod that is easiest to make, not the kit from Smithing 15");
             Assert.AreEqual("needs a rod from Woodworking 15, you are 12", QuestBoardWords.Rod(session, database, Bass));
             Level("woodworking", 15);
             Assert.AreEqual("needs a rod from Woodworking 15", QuestBoardWords.Rod(session, database, Bass), "it can be made now, but is not there yet");
