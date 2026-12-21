@@ -16,7 +16,7 @@ namespace Pachari.UI
         private enum BoardTab { Story, Bounties, Companions, Achievements }
 
         private BoardTab boardTab = BoardTab.Story;
-        private Button bountiesTabButton, companionsTabButton, achievementsTabButton;
+        private Button bountiesTabButton, companionsTabButton, achievementsTabButton, questActRead;
         private VisualElement boardTabsRoot;
         private float boardTabsTimer;
         private bool boardTabsBound;
@@ -26,12 +26,14 @@ namespace Pachari.UI
             bountiesTabButton = root.Q<Button>("quest-tab-bounties");
             companionsTabButton = root.Q<Button>("quest-tab-companions");
             achievementsTabButton = root.Q<Button>("quest-tab-achievements");
+            questActRead = root.Q<Button>("quest-act-read");
             if (boardTabsRoot == root) return;
             boardTabsRoot = root;
             WatchBoardPresses(root);
             if (bountiesTabButton != null) bountiesTabButton.clicked += () => SetBoardTab(BoardTab.Bounties);
             if (companionsTabButton != null) companionsTabButton.clicked += () => SetBoardTab(BoardTab.Companions);
             if (achievementsTabButton != null) achievementsTabButton.clicked += () => SetBoardTab(BoardTab.Achievements);
+            if (questActRead != null) questActRead.clicked += ReadAct;
         }
 
         private void SetBoardTab(BoardTab tab)
@@ -110,6 +112,7 @@ namespace Pachari.UI
             bountiesTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Bounties);
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
+            if (questActRead != null) SetDisplay(questActRead, boardTab == BoardTab.Story);
             if (boardTab == BoardTab.Story) return false;
             if (boardTab != BoardTab.Bounties) questList.Clear();
             switch (boardTab)

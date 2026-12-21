@@ -40,9 +40,9 @@
 .pet-gift__title { margin: 0; font-size: 30px; white-space: normal; -unity-text-align: middle-center; }
 .pet-gift__help { margin: 4px 0 6px 0; font-size: 18px; color: rgb(150, 214, 140); -unity-text-align: middle-center; }
 .pet-gift__text { margin: 8px 0 0 0; font-size: 19px; white-space: normal; color: rgb(246, 238, 220); -unity-text-align: middle-center; }
-.act-ending__stage { width: 250px; height: 230px; margin: 6px 0; flex-shrink: 1; align-self: center; align-items: center; justify-content: center; }
-.act-ending__glow { position: absolute; left: -90px; right: -90px; top: -60px; bottom: -60px; -unity-background-image-tint-color: rgba(255, 206, 110, 0.65); }
-.act-ending__picture { width: 220px; height: 220px; flex-shrink: 1; }
+.act-ending__stage { width: 180px; height: 180px; margin: 4px 22px 0 0; flex-shrink: 0; align-items: center; justify-content: center; }
+.act-ending__glow { position: absolute; left: -40px; right: -40px; top: -40px; bottom: -40px; -unity-background-image-tint-color: rgba(255, 206, 110, 0.65); }
+.act-ending__picture { width: 170px; height: 170px; flex-shrink: 1; }
 .act-ending__gift { flex-direction: row; align-items: center; margin: 14px 0 0 0; }
 .act-ending__lantern { width: 72px; height: 72px; flex-shrink: 0; margin-right: 12px; }
 .act-ending__gift-text { flex-shrink: 1; font-size: 18px; white-space: normal; color: rgb(255, 214, 110); }
@@ -119,7 +119,11 @@
 .trophies__tile { min-height: 80px; }
 .trophies__tile--up { border-left-color: rgb(150, 214, 140); }
 .trophies__tile--up .secrets__text { color: rgb(150, 214, 140); }
-.modal__panel.act-ending__card--long { width: 1040px; }
-.act-ending__card--long .act-ending__stage { height: 170px; }
-.act-ending__card--long .act-ending__picture { width: 170px; height: 170px; }
-.act-ending__next { flex-shrink: 1; max-width: 900px; margin: 12px 0 0 0; font-size: 17px; white-space: normal; -unity-text-align: middle-center; color: rgb(214, 196, 164); }
+/* The window of an act: the boss on the left, and the texts beside him, which scroll while the button stays. */
+.modal__panel.act-ending__card { width: 1040px; padding: 22px 32px 22px 32px; }
+.modal__panel.act-ending__card--read { width: 860px; }
+.act-ending__body { flex-direction: row; align-items: flex-start; align-self: stretch; flex-shrink: 1; min-height: 0; margin: 12px 0 0 0; }
+.act-ending__texts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; max-height: 100%; }
+.act-ending__texts > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport { padding-right: 14px; }
+.act-ending__text { font-size: 19px; color: rgb(246, 238, 220); }
+.act-ending__next { margin: 18px 0 8px 0; padding: 12px 0 0 0; border-top-width: 1px; border-top-color: rgb(150, 104, 52); font-size: 20px; -unity-font-style: bold; white-space: normal; color: rgb(255, 214, 110); }

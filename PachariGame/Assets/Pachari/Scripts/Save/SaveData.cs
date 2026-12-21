@@ -212,6 +212,8 @@ namespace Pachari.Save
         public bool companionFreeNews;
         // Story pages found (see Stories).
         public System.Collections.Generic.List<string> storyPages = new();
+        // Paragraphs about the people of the story that were read, "wren.4" (see PeopleBook). Missing in older saves: none read yet.
+        public System.Collections.Generic.List<string> peopleRead = new();
         // Secret recipes found (see SecretRecipes).
         public System.Collections.Generic.List<string> secretRecipes = new();
         // Level goals reached ("mining.25") and which of two bonuses was chosen at a step of Mastery ("mining.2", 1 or 2). Missing in older saves: worked out from the levels, nothing chosen.

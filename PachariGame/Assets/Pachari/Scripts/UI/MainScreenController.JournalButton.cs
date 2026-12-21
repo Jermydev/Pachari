@@ -2,7 +2,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The Journal's button in the top bar. It opens a window over the page you are on, and has a number while whole treasure maps or the rewards of finished sets wait.</summary>
+    /// <summary>The Journal's button in the top bar. It opens a window over the page you are on, and has a number while whole treasure maps or the rewards of finished sets wait, and a dot when there is something new about the people of the story.</summary>
     public partial class MainScreenController
     {
         private VisualElement journalRow;
@@ -12,18 +12,27 @@ namespace Pachari.UI
         {
             journalRow = CreateNavRow("J", "badge--journal", "Journal", JournalPicture("journal"), out journalRowCount);
             journalRow.AddToClassList("nav-half");
-            journalRow.RegisterCallback<ClickEvent>(_ => ShowJournal(currentSession?.ItemSets.ReadyCount > 0 && !currentSession.Maps.HasMap ? JournalTab.Sets : journalTab)); // to what waits
+            journalRow.RegisterCallback<ClickEvent>(_ => ShowJournal(TabThatWaits()));
             RefreshJournalButton();
             return journalRow;
         }
+
+        private JournalTab TabThatWaits() => currentSession == null || currentSession.Maps.HasMap ? journalTab
+            : currentSession.ItemSets.ReadyCount > 0 ? JournalTab.Sets : currentSession.People.HasAnyNews ? JournalTab.People : journalTab;
 
         private void RefreshJournalButton()
         {
             if (journalRowCount == null || currentSession == null) return;
             int maps = currentSession.Maps.WholeMaps, sets = currentSession.ItemSets.ReadyCount, waiting = maps + sets;
+            bool news = currentSession.People.HasAnyNews;
             string about = maps > 0 ? $"{(maps == 1 ? "A treasure map is" : $"{maps} treasure maps are")} whole. Find out where to dig!" : "";
             if (sets > 0) about += (about == "" ? "" : "\n") + (sets == 1 ? "A finished set has a reward for you" : $"{sets} finished sets have a reward for you");
-            SetNavCount(journalRowCount, waiting > 9 ? "9+" : waiting > 0 ? $"{waiting}" : "", "Journal\n" + (about == "" ? "Treasure maps, sets, stories and secret recipes" : about), true);
+            if (news) about += (about == "" ? "" : "\n") + "There is something new to read about the people you met";
+            SetNavCount(journalRowCount, waiting > 9 ? "9+" : waiting > 0 ? $"{waiting}" : "", "Journal\n" + (about == "" ? "Treasure maps, sets, stories, people and secret recipes" : about), true);
+            // Something to read is no number of things to do: a dot is enough.
+            bool dot = news && waiting == 0;
+            journalRowCount.EnableInClassList("nav-tile__count--dot", dot);
+            if (dot) journalRowCount.style.display = DisplayStyle.Flex;
         }
     }
 }

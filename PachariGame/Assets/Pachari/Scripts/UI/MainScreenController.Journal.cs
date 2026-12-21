@@ -8,10 +8,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The traveler's journal: one window with a tab for the treasure map, the sets, the stories and the secret recipes.</summary>
+    /// <summary>The traveler's journal: one window with a tab for the treasure map, the sets, the stories, the people and the secret recipes.</summary>
     public partial class MainScreenController
     {
-        private enum JournalTab { Map, Sets, Stories, Recipes }
+        private enum JournalTab { Map, Sets, Stories, People, Recipes }
 
         private JournalTab journalTab = JournalTab.Map;
         private VisualElement journalBody;
@@ -29,6 +29,7 @@ namespace Pachari.UI
         {
             journalSession = session;
             (journalTab, storyShown, storyScroll) = (JournalTab.Map, Stories.All[0].Id, Vector2.zero);
+            (personShown, peopleScroll, personScroll) = ("", Vector2.zero, Vector2.zero);
             journalFind = null;
             journalNote = "";
             session.Maps.PieceFound += OnMapPiece;
@@ -75,6 +76,7 @@ namespace Pachari.UI
             journalTab = tab;
             journalFind = null;
             journalNote = "";
+            if (tab == JournalTab.People) ChoosePerson();
             var panel = OpenFightWindow("journal-window", "Journal", tab == JournalTab.Sets ? "sets" : "journal");
             panel.Add(journalBody = Div("journal"));
             DrawJournal();
@@ -84,23 +86,31 @@ namespace Pachari.UI
         {
             string focused = (journalBody.panel?.focusController.focusedElement as VisualElement)?.name;
             journalBody.Clear();
+            if (journalTab == JournalTab.People) ReadPerson();
             var tabs = Div("fights-tabs");
-            void Tab(JournalTab tab, string text)
+            void Tab(JournalTab tab, string text, bool fresh = false)
             {
-                var button = SmallButton(text, () => { journalTab = tab; journalFind = null; journalNote = ""; DrawJournal(); });
+                var button = SmallButton(text, () => { journalTab = tab; journalFind = null; journalNote = ""; if (tab == JournalTab.People) ChoosePerson(); DrawJournal(); });
                 button.name = TabButton(tab);
                 button.EnableInClassList("records-selected", journalTab == tab);
-                tabs.Add(button);
+                if (!fresh) { tabs.Add(button); return; }
+                var holder = Div("tab-with-dot"); // a button with something in it no longer makes room for its own words
+                button.tooltip = "Something new to read";
+                holder.Add(button);
+                holder.Add(FreshDot());
+                tabs.Add(holder);
             }
             Tab(JournalTab.Map, "Treasure map");
             Tab(JournalTab.Sets, currentSession.ItemSets.ReadyCount is > 0 and var ready ? $"Sets ({ready})" : "Sets");
             Tab(JournalTab.Stories, "Stories");
+            Tab(JournalTab.People, "People", currentSession.People.HasAnyNews);
             Tab(JournalTab.Recipes, "Secret recipes");
             journalBody.Add(tabs);
             switch (journalTab)
             {
                 case JournalTab.Sets: DrawSetsTab(); break;
                 case JournalTab.Stories: DrawStoriesTab(); break;
+                case JournalTab.People: DrawPeopleTab(); break;
                 case JournalTab.Recipes: DrawRecipesTab(); break;
                 default: DrawTreasureTab(); break;
             }

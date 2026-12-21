@@ -16,10 +16,10 @@ namespace Pachari.UI
             if (!string.IsNullOrEmpty(journal.LastMessage)) return News(journal);
             if (view == QuestJournalView.All) return "Every quest so far, done and open. Later ones show up when their time comes.";
             if (journal.IsAllDone) return "";
-            // The opening is told where the act begins; after that the cards need the room (the journal keeps it).
+            // How the act begins is told in one sentence, and only at its start: the cards need the room. "Read" beside it opens the whole text.
             var first = journal.Definitions.First(q => q.ActNumber == journal.CurrentActNumber);
             string next = NextLine(journal);
-            return first.Stop == journal.CurrentStop ? $"{first.ActOpening} {next}" : next;
+            return first.Stop == journal.CurrentStop ? $"{BookText.FirstSentence(first.ActOpening)} {next}" : next;
         }
 
         // Nothing opens after the last quest, nor while only quests left behind wait.
