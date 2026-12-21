@@ -11,6 +11,11 @@ namespace Pachari.UI
         private const int MostSmallMessages = 3, MostNewsBesideItems = 2, MostMessagesKept = 12;
         private Label moreMessages;
         private int moreMessagesCount;
+        private const string WaitingMessage = "small-message--waits";
+        private const float BarEdge = 16f;
+        private readonly System.Collections.Generic.List<VisualElement> barMessages = new();
+        private readonly System.Collections.Generic.List<float> barWidths = new();
+        private float barRoom, barRight;
 
         /// <summary>On the page of a fight or the party the messages lie in the free part of the bottom bar, not over the buttons there.</summary>
         private bool MessagesInBar => itemToastStack != null && itemToastStack.ClassListContains("item-toast-stack--bar");
@@ -37,6 +42,9 @@ namespace Pachari.UI
             bool hasNews = contentToastStack?.panel != null;
             if (hasNews) for (int i = 0; i < contentToastStack.childCount; i++) if (contentToastStack[i] != moreMessages) news++;
             if (items + news == 0 && moreMessagesCount == 0) return;
+            var home = news > 0 ? contentToastStack : itemToastStack;
+            if (MessagesInBar) { TellMore(FoldInBar(hasNews), home); return; }
+            LeaveBar();
             int newsRoom = items > 0 ? MostNewsBesideItems : MostSmallMessages, hidden = 0, shown = 0;
             if (hasNews)
                 for (int i = contentToastStack.childCount - 1; i >= 0; i--)
@@ -54,7 +62,81 @@ namespace Pachari.UI
                 SetDisplay(itemToastOrder[i].Root, show);
                 if (show) shown++; else hidden++;
             }
-            TellMore(hidden, news > 0 ? contentToastStack : itemToastStack);
+            TellMore(hidden, home);
+        }
+
+        // In the bottom bar: the newest ones that fit beside the text there. The others wait out of sight but keep their size,
+        // which tells whether they fit. Returns how many wait.
+        private int FoldInBar(bool hasNews)
+        {
+            KnowMessages(hasNews);
+            barWidths.Clear();
+            int fresh = 0;
+            for (int i = barMessages.Count - 1; i >= 0; i--)
+                if (barMessages[i].layout.width > 1f) barWidths.Add(barMessages[i].layout.width); else fresh++; // no size before its first frame
+            int show = BarMessages.Fitting(barWidths, barRoom), sized = 0;
+            for (int i = barMessages.Count - 1; i >= 0; i--)
+            {
+                bool shown = barMessages[i].layout.width > 1f && sized++ < show;
+                SetDisplay(barMessages[i], true);
+                barMessages[i].EnableInClassList(WaitingMessage, !shown);
+            }
+            if (barRoom > 0f)
+            {
+                itemToastStack.style.width = barRoom;
+                itemToastStack.style.right = barRight;
+            }
+            return barMessages.Count - fresh - show;
+        }
+
+        // All messages of the two stacks, the oldest first.
+        private void KnowMessages(bool hasNews)
+        {
+            barMessages.RemoveAll(message => message.parent == null || message.parent != contentToastStack && message.parent != itemToastStack);
+            if (hasNews)
+                for (int i = 0; i < contentToastStack.childCount; i++)
+                    if (contentToastStack[i] != moreMessages && !barMessages.Contains(contentToastStack[i])) barMessages.Add(contentToastStack[i]);
+            foreach (var toast in itemToastOrder) if (!barMessages.Contains(toast.Root)) barMessages.Add(toast.Root);
+        }
+
+        private void LeaveBar()
+        {
+            if (barMessages.Count == 0) return;
+            foreach (var message in barMessages) message.RemoveFromClassList(WaitingMessage);
+            barMessages.Clear();
+            itemToastStack.style.width = StyleKeyword.Null;
+            itemToastStack.style.right = StyleKeyword.Null;
+        }
+
+        // Called with the text at the left (NowBar): how much of the bar is for that and how much for the messages.
+        private void ShareBar()
+        {
+            var left = IsShown(nowText) ? nowText : resourceChangeRow;
+            var bar = OnPanel(resourceChangeBar);
+            if (!MessagesInBar || left == null || !(bar.width > 0f) || !(OnPanel(left).width > 0f))
+            {
+                LimitText(StyleKeyword.Null);
+                return;
+            }
+            float start = OnPanel(left).x, end = bar.xMax - BarEdge;
+            foreach (var button in new VisualElement[] { nowGo, stopAfterButton })
+                if (IsShown(button) && OnPanel(button).width > 0f) end = UnityEngine.Mathf.Min(end, OnPanel(button).x - BarMessages.Gap);
+            float width = end - start;
+            LimitText(BarMessages.TextRoom(width));
+            float text = left != nowText ? RowWidth(start)
+                : nowText.MeasureTextSize(nowText.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+            barRoom = BarMessages.MessageRoom(width, text);
+            barRight = OnPanel(itemToastStack.parent).xMax - end;
+        }
+
+        // The line of what was gained, up to its last thing.
+        private float RowWidth(float start) => resourceChangeItems == null || resourceChangeItems.childCount == 0 ? 0f
+            : OnPanel(resourceChangeItems[resourceChangeItems.childCount - 1]).xMax - start;
+
+        private void LimitText(StyleLength most)
+        {
+            nowText.style.maxWidth = most;
+            if (resourceChangeRow != null) resourceChangeRow.style.maxWidth = most;
         }
 
         private void TellMore(int hidden, VisualElement stack)

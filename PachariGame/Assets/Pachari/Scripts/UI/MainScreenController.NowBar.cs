@@ -79,6 +79,7 @@ namespace Pachari.UI
             nowGoTo = go;
             SetDisplay(nowGo, go.Length > 0);
             if (go.Length > 0) nowGo.text = $"Go to {database.Get(go)?.DisplayName}";
+            ShareBar();
         }
 
         // The next click, for the page that is open.
