@@ -1,0 +1,177 @@
+using System.Collections.Generic;
+
+namespace Pachari.Game
+{
+    /// <summary>
+    /// The pages about the people of the story in the journal. Each person has a short piece from the beginning or from the act in which
+    /// they are met, and one more after certain acts: a piece may be shown when its act is finished (0: always). None tells anything
+    /// before the story does. The portrait is the name of a StoryPerson in small letters, or empty for somebody without a picture.
+    /// </summary>
+    public static class PeoplePages
+    {
+        public static IReadOnlyList<(string id, string name, string portrait, int afterAct, string text)> All { get; } = new[]
+        {
+            // Wren
+            ("wren", "Wren", "wren", 0,
+                "Twenty years old, the scout, and she has slept in more barns than beds. She sits where she can see the gate, with her shoes on. Ask her how long she will stay, and she says: “Until it gets boring.” So far she has not even unpacked her bag."),
+            ("wren", "Wren", "wren", 1,
+                "“On the street you learn three things,” says Wren. “Never sleep without shoes. Never take the same way twice. Never owe anybody.” She took bread, mostly. “If they call you a thief, be a good one.” She does not say who called her that first."),
+            ("wren", "Wren", "wren", 4,
+                "Nobody knows where she was born. A cart with turnips found her by the road when she was small, and it was on its way to a citadel in the north. There she scrubbed and carried and made the queen’s bed. In the evening the housekeeper counted the maids, and Wren liked that. Then one night a locked chest stood open, and Wren had cleaned the room."),
+            ("wren", "Wren", "wren", 6,
+                "Ansel has taught her to read. The first word was her own name. She has scratched it into the gatepost, low down, where only somebody who looks for it will find it: WREN. The letters are crooked, and she goes past them more often than she has to."),
+            ("wren", "Wren", "wren", 8,
+                "“I thought it would feel better,” says Wren, and wipes a dagger that is clean already. “She knew it a day later. He knew it all the time, and he taught me my own name.” She counts who is at the fire and gets one too few, and she knows very well who it is."),
+            ("wren", "Wren", "wren", 12,
+                "Somebody has to count the stars, so Wren has begun. She was at six hundred and four when one of them moved. In spring she opens the rooms above Ashe’s gate for everybody who is found beside a road. She will count them every evening, aloud. One hinge of the door is made of a queen’s ring."),
+
+            // Bramble
+            ("bramble", "Bramble", "bramble", 0,
+                "People go quiet when he comes in. He is about forty, huge, and more scar than skin, and he always takes the seat where the wind comes from. He says about ten words a day. Most of them are to fish."),
+            ("bramble", "Bramble", "bramble", 1,
+                "He fought in the pits for more than twenty years, and he won nearly every time. The name comes from there: whoever touches a bramble bleeds. He remembers the name of everybody he ever beat. If you ask, he gets up and looks after the fire."),
+            ("bramble", "Bramble", "bramble", 4,
+                "In his pocket is a short end of rope. When he thinks that he is alone, he ties his father’s knot into it, opens it, and ties it again. In the storm the knot held all night. It was the hand that let go, for one moment, and he looks at that hand a good deal."),
+            ("bramble", "Bramble", "bramble", 6,
+                "His last fight was against a young man who would not stay down. Bramble picked him up, walked out through the door for the guests, and carried him through the night until he found a healer. Nobody dared to stop him. The healer was Ysolde. The young man is a baker now, with a limp. Bramble never went into a pit again."),
+            ("bramble", "Bramble", "bramble", 11,
+                "Half a mountain hung on that rope. Afterwards it took four people to open his fingers, one after the other. “Everyone through?” he asked. Wren told him the number. He asked for it a second time."),
+            ("bramble", "Bramble", "bramble", 12,
+                "“Tam,” he says one evening to a trout, when he thinks that you are not listening. “My father called me Tam.” Then he puts it back into the water. He has dug a ditch from the river to the old pit, alone, and carp swim where he used to fight. In spring his boat brings people up the river to Ashe’s gate. Two names, three oars."),
+
+            // Ashe
+            ("ashe", "Ashe", "ashe", 0,
+                "She sits straight even when she sleeps. Her hair is long and fair, her boots are always clean, and her cloak always hangs over the same shoulder. When she says “we”, she means herself. “We are not hungry,” she says, and Tobin gives her twice as much."),
+            ("ashe", "Ashe", "ashe", 1,
+                "Her family has kept gates in the north for five generations. At the age of ten each of them had to hold the key for one night, to learn how heavy it is. She became a knight commander, and after that an exile. “Who ruined this crest?” asked Marla. “We did,” said Ashe."),
+            ("ashe", "Ashe", "ashe", 4,
+                "She jumped into the bay in the middle of a storm. “We learned to swim in a moat,” she says. “It was shorter.” The steel she threw off had cost her three years of pay. She does not miss it. Something is still in her boot, though, and she will not say what it opens."),
+            ("ashe", "Ashe", "ashe", 7,
+                "She swore to a queen who hated walls, and then she helped to guard one. Nobody passes: she said it so often that it still comes out in her sleep. Since that family at the gate she looks at every track in the snow, to see where it goes."),
+            ("ashe", "Ashe", "ashe", 8,
+                "One good deed in ten years of orders, and it let the king in. “And if he had told you his name?” asks Hale. “We would have locked the gate,” says Ashe. She thinks about it for a whole evening. “No,” she says then. “I would have brought him in to the stove. He was cold.”"),
+            ("ashe", "Ashe", "ashe", 12,
+                "She has taken the outer gate off its hinges. It took a day, and Hale saluted the hole. The key hangs beside the road now, low enough for everybody. In spring there will be a house with a fire in it, and Wren’s rooms above, and Bramble’s boat below. Nobody is asked for a name there before supper."),
+
+            // Ansel Wick
+            ("ansel", "Ansel Wick", "ansel", 0,
+                "The camp’s lamplighter. He must be close to ninety, and he knows a story for every stone. He remembers who takes honey in the tea and whose mother was ill. “One light stays on,” he says every evening, and leaves a lamp burning when the others sleep. He never seems to."),
+            ("ansel", "Ansel Wick", "ansel", 3,
+                "When he was small he could not sleep in the dark, he tells the children. So his nurse put a lamp into the window and said: one light stays on. He sits with them until they are asleep. He does it standing up."),
+            ("ansel", "Ansel Wick", "ansel", 5,
+                "“I had a brother,” he says, and trims a lamp that does not need it. “We do not write. And I taught a girl to read once, long before Wren. She is angry with me.” He holds the light a little higher. “She was always the clever one.”"),
+            ("ansel", "Ansel Wick", "ansel", 8,
+                "He lit your lamps, taught Wren to read and sat up with everybody who was ill, and all of it was real. He was also King Anselm all that time. He knew who had taken the lamp and who had paid for it, and he never said a word. It is the same man. That is the hard part."),
+            ("ansel", "Ansel Wick", "ansel", 10,
+                "He was nineteen and had been king for three months when the hungry winter came. He only wanted that no child is ever cold again. So he sang to a star, and it stayed. When he saw it grow weaker, he told nobody. One more winter, he said, and after that one more, for sixty years."),
+            ("ansel", "Ansel Wick", "ansel", 12,
+                "Nobody knows where he went. The chair was still warm, says Wren. In spring Pell climbed up to the old tower to air the rooms. The table for six is still there. All six plates were clean."),
+
+            // Tobin Reed
+            ("tobin", "Tobin Reed", "", 0,
+                "The cook. He forgets nobody’s birthday, and if you have none, he gives you one. Wren does not know hers, so it is the day of the first fire now. He talks while he cooks, he talks while he eats, and he thinks that most troubles are only hunger."),
+            ("tobin", "Tobin Reed", "", 1,
+                "His grandmother cooked at the old court and left with the nine carts and a goose. She taught him the soup: six bowls, and one bowl more. “Who are the six?” he asked her. She stirred for a while. “Eat,” she said."),
+            ("tobin", "Tobin Reed", "", 5,
+                "The bowl more is for whoever comes in from the dark. That is true. But when he fills it, he looks at the road. His brother Perrin went to look for this valley ten years ago, and they had shouted at each other about salt. Tobin came here to look for him. Only you know that."),
+            ("tobin", "Tobin Reed", "", 9,
+                "Now he knows who the six were. He stood in front of that table for a long time and then washed the dust off five clean plates. “She cooked for them on the last evening,” he says. “She must have heard every word, and she only told me about the soup.”"),
+            ("tobin", "Tobin Reed", "", 12,
+                "He is building a kitchen on the Old Road, in the place where the toll was. The sign says: Six and One More. One evening in spring a man comes down the road, with Tobin’s nose and a bad leg, and asks if there is any soup left. There is one bowl. “It needs salt,” says Perrin."),
+
+            // Marla Flint
+            ("marla", "Marla Flint", "", 0,
+                "The smith. She says little, and all of it is true. In the evening she counts her hammers. There are seven, and one of them is too small for her hand. She counts it like the others and does not explain it."),
+            ("marla", "Marla Flint", "", 3,
+                "On a shelf over the forge stands a helmet of copper, with a dent. It is always polished. “Copper is for hinges,” she says, when she sees you looking. “Iron is for people you want back.” Then she works until it is dark."),
+            ("marla", "Marla Flint", "", 7,
+                "Joss was her husband. He laughed a great deal, and he wore the copper helmet because she had nothing better to give him. Since then nobody leaves her forge without good iron, paid or not. If she says that something is thin, let her have it."),
+            ("marla", "Marla Flint", "", 10,
+                "She and Joss made the small hammer together, for a child who would stand at the anvil one day. No child came. She tells you this in eleven words, and then she looks as surprised as you are."),
+            ("marla", "Marla Flint", "", 12,
+                "The king’s gate is a hundred plows now, and one bell for the bay with a name in it: MARIS. It rings in the evening, on time. A goblin girl stands on a box beside the anvil. She hits everything but the iron. The small hammer fits her exactly."),
+
+            // Bram Oakes
+            ("bram", "Bram Oakes", "", 0,
+                "The carpenter. He asks every tree if it minds, and waits for the answer. He measures twice, cuts once, and carries a pencil behind his ear that he looks for all day long. The chairs he makes are so good that people fall asleep in them."),
+            ("bram", "Bram Oakes", "", 3,
+                "He made the best chair of his life, for Ansel’s bad back. Ansel thanked him very much. “He has not sat in it yet,” says Bram, and runs his thumb along the wood to find out what is wrong with it. There is nothing wrong with it."),
+            ("bram", "Bram Oakes", "", 6,
+                "He never met his grandfather. He has the pencil, and eleven letters, one for every spring. “The work is going well. It is nearly finished. Kiss the little one.” Nobody at home ever found out what it was. Bram never asked, either. It has bothered him since he said so aloud."),
+            ("bram", "Bram Oakes", "", 9,
+                "The plan in the tower was drawn by two hands, seventy years apart. The older one makes its sevens with a little hook, like the letters. Bram has left his pencil lying there. He sits at the fire and holds a piece of wood, and does nothing with it at all."),
+            ("bram", "Bram Oakes", "", 12,
+                "In the ledger of the sentinels he found a line in a hand that he knew: Oakes, nearly finished. He wrote under it: “It is finished. Go home.” Now he builds back the bridges that the riders burned. He signs every plank, and first he walks to the other side, to see where it goes. For each beam he plants a tree, and asks if it minds."),
+
+            // Idda
+            ("idda", "Idda", "", 0,
+                "The weaver. She is old and nearly blind, and she knows you by your steps. Wren walks like a question, she says, and Bramble like somebody who is trying to be small. She always knits one end of a scarf longer, so that somebody else can have it too."),
+            ("idda", "Idda", "", 2,
+                "When the sky went dark she was twelve and carried wool at the old court. Ask her what the king looked like. “He had good shoes,” she says. “Wool girls look down.” But she knows that song of Ansel’s. She heard it once through a door, and it had another end."),
+            ("idda", "Idda", "", 5,
+                "She hums while she weaves, always the same four lines. At the end she stops, shakes her head, and pulls the thread tight. “Everybody at the court knew that something was wrong,” she says. “And everybody waited for somebody else to say it.”"),
+            ("idda", "Idda", "", 11,
+                "So that was the strange little knot. “At twelve I kept my mouth shut,” says Idda. “At eighty-two I tied a bad knot into his silk, and I would like that to be written down.” Wren has written it down."),
+            ("idda", "Idda", "", 12,
+                "She teaches the whole song to everybody who comes by, both halves, and is strict about the second. On her loom hangs a cloth with all of you in it, the goblins too. She has left the edge open. “It is not finished,” she says. “It is only the end of the day.”"),
+
+            // Ysolde Fenn
+            ("ysolde", "Ysolde Fenn", "", 0,
+                "The healer. She is tired, she is always there, and she counts everything twice. She asks how you are and really wants to know. Nobody has ever seen her sleep. “Later,” she says."),
+            ("ysolde", "Ysolde Fenn", "", 3,
+                "She keeps an empty bottle in her bag and never fills it. It is the twelfth, from that winter in the marsh. “My teacher looked at the eleven and then at me,” she says. “He said that he could count, too.” She was nineteen years old."),
+            ("ysolde", "Ysolde Fenn", "", 7,
+                "She had the fever herself, and Tobin and Ansel sat with her. For two days other people counted the bottles, and the number was right. “I do not know what to do with that,” says Ysolde. She drinks the tea all the same."),
+            ("ysolde", "Ysolde Fenn", "", 12,
+                "She slept for two days and two nights, and the camp walked on its toes. Now she has a house for the sick, in what was once the hall of a queen. It has windows on every side. Two pupils count the bottles. One of them is a baker’s sister. Over the door stands an empty bottle with a flower in it."),
+
+            // Sergeant Hale
+            ("hale", "Sergeant Hale", "", 0,
+                "She taught half the valley to hold a shield, and the other half to duck. She is past fifty and has one bad knee and a voice that opens doors. She calls every one of her mules Captain, so that for once an officer does what she says."),
+            ("hale", "Sergeant Hale", "", 2,
+                "Her father’s gate is still standing, she says, on a road with grass on it. When she was small she brought him his supper there. She asked him what he was guarding. “The road,” he said. She wears his tin badge under her shirt."),
+            ("hale", "Sergeant Hale", "", 7,
+                "She was on the queen’s outer wall for nine years, the last two under Ashe, until her knee gave out. Ashe signed the paper, gave her the better mule and told her to go somewhere warm. “Best order I ever got,” says Hale. “And the only one with a reason in it.”"),
+            ("hale", "Sergeant Hale", "", 12,
+                "She goes from post to post with her list and a mule named Captain: the bandits on the Old Road, the sentinels on the summit, a giant at a crater who still waits for the end of his shift. She stands up straight in front of each of them. “It is over,” she says. “You did well. Go home.” At her father’s gate she says it too."),
+
+            // Ghelbak
+            ("ghelbak", "Ghelbak", "", 1,
+                "Chief of the hobgoblins. Every chief is called Ghelbak, it saves work. He collects paper, though he cannot read it, and he has never paid for anything in his life. “Paying is for people who have lost,” he says, and holds out his bowl again."),
+            ("ghelbak", "Ghelbak", "", 6,
+                "“Who pays is a guest,” says Ghelbak. “Who does not pay is only hungry.” That is why he gave away the spoon, and he had nothing else. When nobody is near he tells you what his mother called him: Nettle. If you repeat it, he will say that you made it up."),
+            ("ghelbak", "Ghelbak", "", 12,
+                "The dark ate his forest, so he is planting a new one. He walks along the acorns every morning and tells them to hurry. He still asks for a toll on the road. It is one story or one spoon of soup, and children pass for free. The spoon is back in Tobin’s kitchen, on a hook of its own."),
+
+            // Veyra
+            ("veyra", "Veyra", "", 5,
+                "The queen in the north. Her riders burn the bridges, and people say that she eats the daylight. Ask Wren about her, and Wren has to look after the mules. Ask Ashe, and Ashe goes to see if the gate is shut."),
+            ("veyra", "Veyra", "", 8,
+                "She was the youngest of the five keepers. A king found her on the road in the snow, put his coat around her and taught her to read. She loved him and hid the last light from him, and each wall she built made her a little more like him. Her ring lies in a drawer. She has not opened it since that night."),
+            ("veyra", "Veyra", "", 9,
+                "Every winter she wrote her father a letter, and never sent one. Pell held the candle. They all began in the same way: “The first word you taught me was my own name.” Wren has read one of them. She did not say anything for the rest of the day."),
+            ("veyra", "Veyra", "", 12,
+                "She is not queen of anything now. She takes down her wall with her own hands, stone by stone, and Bram’s bridges stand on it. The light had kept her young, and this spring she found a gray hair and showed it to everybody. Wren has not forgiven her. But she lets her carry the water. “Every day,” says Wren. “I count.”"),
+
+            // Pell
+            ("pell", "Pell", "", 9,
+                "He carried the queen’s candles for thirty years and never once chose where to put one. He reads everything: maps, recipes, the backs of letters. “A candle has no opinion,” he used to say. He is trying hard to get one now. So far he is against stairs."),
+            ("pell", "Pell", "", 10,
+                "He has seen the desert. It was not like the books at all, it got into everything, and he was sick on a camel cart. He says that these were the best days of his life. Beside his plate stands the bowl that Wren put down for him. He washes it himself."),
+            ("pell", "Pell", "", 12,
+                "He has a room full of the king’s books, with the door open, and teaches everybody to read who asks. The first word is always the name. On the wall hangs a list of places that he has only read about. He has crossed out three. When somebody is accused of something, Pell is the first one to stand up."),
+
+            // The Five Keepers
+            ("keepers", "The Five Keepers", "", 3,
+                "Karn was the first. He was a smith who made something for a friend and understood too late what it was for. The light burned his hands for seventy years. The ones who find him now say that he sits beside a cold forge and holds things, one after the other, just to put them down again."),
+            ("keepers", "The Five Keepers", "", 4,
+                "Maris was the lady of a court by the sea. She always came late, and they rang the bells until she was there. Then the sea came to look at her light, and she held on to it when she had nobody left to ring for her. All that was missing in the end was her name."),
+            ("keepers", "The Five Keepers", "", 6,
+                "Edmer Thorn was a hunter and taught people to be quiet. He gave his light to a white stag, because it was the only creature he knew that wanted nothing. When he saw what he had done to it, he played the flute for it every night. Somebody in the wood still knows the tune."),
+            ("keepers", "The Five Keepers", "", 11,
+                "Orla was a nurse. She was not wise and not strong. She knew a song for people who cannot sleep. She went up to the summit alone, very old, to sing it to the end, and did not get there. You read her last verse from the rock. The only thing she did wrong was to go without company."),
+            ("keepers", "The Five Keepers", "", 12,
+                "They were five people at a table who loved the sixth, and they were ashamed, so they told nobody. That was the whole mistake, on both sides. Now a bell is rung for one, a forge is cold for one, a flute is heard in the wood, and a song has its end. The fifth carries water."),
+        };
+    }
+}

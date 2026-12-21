@@ -125,6 +125,8 @@ namespace Pachari.Tests
             foreach (var act in StoryTexts.Acts.Values) { seen.Add(act.title); seen.Add(act.opening); seen.Add(act.ending); }
             foreach (var quest in StoryTexts.Quests.Values) { seen.Add(quest.title); seen.Add(quest.text); }
             foreach (var story in Stories.All) foreach (var page in story.Pages) { seen.Add(page.Hint); seen.Add(page.Text); }
+            foreach (var page in PeoplePages.All) seen.Add(page.text);
+            seen = seen.Select(t => t?.Replace('’', '\'')).ToList(); // the story's own apostrophe, the names have the plain one
             // Many new names keep the old one inside ("Wren's Geode Pick"): those are taken out before the search.
             var names = Items.Concat(Places).Concat(Enemies).Select(n => n.name).OrderByDescending(n => n.Length).ToList();
             seen = seen.Where(t => !string.IsNullOrEmpty(t)).Select(t => names.Aggregate(t, (text, name) => text.Replace(name, ""))).ToList();

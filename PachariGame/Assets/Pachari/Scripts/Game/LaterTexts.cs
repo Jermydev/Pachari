@@ -26,7 +26,7 @@ namespace Pachari.Game
             ("hollow_sovereign", 12, "There was an old man under the crowns, in a coat that was too big. The chair is empty now."),
             ("weekend_giant", 12, "He is a hill, and he wants to sleep. He snores better since the sky is free."),
             (Garrick, 6, "My grandfather had a flute. He was a terrible shot. Pick one, there is no hurry."),
-            (Peddler, 8, "\"You never asked,\" he says. \"I would have charged you.\" His wares are different every time, and some are rare."),
+            (Peddler, 8, "“You never asked,” he says. “I would have charged you.” His wares are different every time, and some are rare."),
         };
 
         /// <summary>The second text when its act is finished, else the first one.</summary>

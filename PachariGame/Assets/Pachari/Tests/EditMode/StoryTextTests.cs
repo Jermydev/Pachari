@@ -43,7 +43,7 @@ namespace Pachari.Tests
         {
             Assert.That(text.Trim().Length, Is.InRange(15, longest), what);
             foreach (string wrong in new[] { "—", "–", " - ", "  ", "*", "`", "TODO", "Users" }) StringAssert.DoesNotContain(wrong, text, what);
-            Assert.IsTrue(".!?\"".Contains(text[^1]), what + " ends like a sentence");
+            Assert.IsTrue(".!?\"”".Contains(text[^1]), what + " ends like a sentence");
         }
 
         [Test]
@@ -143,7 +143,11 @@ namespace Pachari.Tests
             StringAssert.DoesNotContain("table for six", trophy.How);
         }
 
-        // Every text of the main story with its place: act 4 begins at 40, its quests follow by their number, and it ends at 49.
+        // Texts are read sentence by sentence; a sentence may end inside a speech.
+        private static IEnumerable<string> Sentences(string text) => Regex.Split(text, @"(?<=[.!?][”""]?)\s+");
+
+        // Every text of the main story with its place: act 4 begins at 40, its quests follow by their number, and it ends at 49. A page
+        // about a person that comes after act 4 is read after that.
         private static IEnumerable<(string name, double place, string text)> MainStory()
         {
             foreach (var act in StoryTexts.Acts)
@@ -152,13 +156,14 @@ namespace Pachari.Tests
                 yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
             }
             foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Description);
+            foreach (var page in PeoplePages.All) yield return ($"page {page.id} {page.afterAct}", page.afterAct * 10 + 9.5, page.text);
         }
 
         [Test]
         public void AsheIsAKnightCommanderAndTheWoodIsBramsWork()
         {
             foreach (var (name, _, text) in MainStory())
-                foreach (string sentence in Regex.Split(text, @"(?<=[.!?]""?) ").Where(s => s.Contains("Ashe")))
+                foreach (string sentence in Sentences(text).Where(s => s.Contains("Ashe")))
                     StringAssert.DoesNotMatch(@"(?i)\b(carpent\w*|bowyer|chisels?|saws?|planes?|planks?|pencils?|beams?|nails?|hammers?)\b", sentence, name);
             string first = StoryTexts.Quests["quest.woodcutting.first-chips"].text;
             StringAssert.Contains("Ashe sweeps them away. She was a knight commander", first);
@@ -208,7 +213,7 @@ namespace Pachari.Tests
                 .Concat(database.AllItems.Where(i => i.Description != null).Select(i => (name: i.Id, text: i.Description)));
             foreach (var (name, text) in texts)
             {
-                foreach (string sentence in Regex.Split(text, @"(?<=[.!?]""?) ").Where(s => Regex.IsMatch(s, @"\b(Wren|Bramble|Ashe)\b")))
+                foreach (string sentence in Sentences(text).Where(s => Regex.IsMatch(s, @"\b(Wren|Bramble|Ashe)\b")))
                     StringAssert.DoesNotMatch(@"(?i)\b(lost|missing|gone|drowned|disappear\w*|vanish\w*|runs off|does not come|(comes?|came) back|empty bowl)\b", sentence, name);
                 StringAssert.DoesNotContain("four boats", text, name);
             }
@@ -233,7 +238,24 @@ namespace Pachari.Tests
                 StringAssert.DoesNotMatch(@"(?i)\b(thief|stolen|stole)\b.*\b(lamp|Ansel|old man)\b|\bhis lamp was\b", text, name);
                 if (Regex.IsMatch(text, @"\bcheek\b")) StringAssert.DoesNotMatch(@"\bAnsel\b|\blamps?\b|\bold man\b", text, name);
             }
-            StringAssert.Contains("One winter night it was taken from the queen's room, and Wren was called a thief.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("One winter night it was taken from the queen’s room, and Wren was called a thief.", StoryTexts.Acts[8].ending);
+        }
+
+        [Test]
+        public void ThatTheStarWasHeldIsFirstUnderstoodAtTheEndOfActTen()
+        {
+            foreach (var (name, _, text) in MainStory().Where(t => t.place < 109))
+                StringAssert.DoesNotMatch(@"(?i)let (it|the star) go\b|he held it|sang to a star|going out, and he|hungry winter", text, name);
+            StringAssert.Contains("It wanted to go on, like every other star, and he held it.", StoryTexts.Acts[10].ending);
+            StringAssert.Contains("We let it go.", StoryTexts.Acts[10].ending);
+        }
+
+        [Test]
+        public void SomeThingsAreFirstExplainedInTheirAct()
+        {
+            // What is met here for the first time, and the place in the story from which it may be named.
+            foreach (var (word, from) in new[] { (@"\bPell\b", 90.0), (@"\bOrla\b", 110), (@"\bVeyra\b", 50), ("(?i)table for six", 99), (@"\bthe knot into his silk|bad knot\b", 110), (@"\bNeferis\b", 100) })
+                foreach (var (name, _, text) in MainStory().Where(t => t.place < from)) StringAssert.DoesNotMatch(word, text, name);
         }
 
         [Test]

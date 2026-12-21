@@ -53,7 +53,7 @@ namespace Pachari.Tests
         {
             var wanted = itemIds.SelectMany(id => WordsOf(database.FindItem(id).DisplayName)).ToHashSet();
             var wrong = new List<string>();
-            foreach (string sentence in Regex.Split(text.Replace("\"", ""), @"(?<=[.!?])\s+"))
+            foreach (string sentence in Regex.Split(text.Replace("“", "").Replace("”", ""), @"(?<=[.!?])\s+"))
                 foreach (string word in WordsOf(Regex.Match(sentence, Asking).Groups[1].Value))
                 {
                     bool right = Forms(word).Any(wanted.Contains) || Means.TryGetValue(word, out string ids) && itemIds.Any(id => Regex.IsMatch(id, ids));
@@ -94,7 +94,7 @@ namespace Pachari.Tests
         public void ANumberInTheAskingIsTheNumberTheQuestWants()
         {
             foreach (var quest in StoryQuests.Build().Where(q => q.Parts.Any(p => p.Kind == QuestPartKind.Bring)))
-                foreach (string sentence in Regex.Split(quest.Description.Replace("\"", ""), @"(?<=[.!?])\s+"))
+                foreach (string sentence in Regex.Split(quest.Description.Replace("“", "").Replace("”", ""), @"(?<=[.!?])\s+"))
                     foreach (Match number in Regex.Matches(Regex.Match(sentence, Asking).Groups[1].Value, @"\d+"))
                         Assert.IsTrue(quest.Parts.Any(p => p.Count == int.Parse(number.Value)), $"{quest.Id}: {number.Value}");
         }

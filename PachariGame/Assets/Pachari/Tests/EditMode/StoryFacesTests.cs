@@ -30,7 +30,7 @@ namespace Pachari.Tests
             foreach (var (name, _, _, text, person) in All())
             {
                 StringAssert.IsMatch($@"\b{person}\b", text, name);
-                Assert.IsTrue(text.Contains('"') || Regex.IsMatch(text, $@"\b{person}\b.*(says|asks|wants|tells|thanks|reads)\b|\bsays {person}\b|\bShe (thinks|reads)\b|\bHe thanks\b"), $"{name}: {person} is only spoken of");
+                Assert.IsTrue(text.Contains('“') || Regex.IsMatch(text, $@"\b{person}\b.*(says|asks|wants|tells|thanks|reads)\b|\bsays {person}\b|\bShe (thinks|reads)\b|\bHe thanks\b"), $"{name}: {person} is only spoken of");
             }
         }
 
@@ -46,7 +46,7 @@ namespace Pachari.Tests
         {
             var late = All().Where(f => f.person == StoryPerson.Ansel && f.act > 8).ToList();
             CollectionAssert.AreEquivalent(new[] { "quest.act4.hollow-throne", "ending 11", "ending 12" }, late.Select(f => f.name));
-            foreach (var (name, _, _, text, _) in late) StringAssert.IsMatch("\" (he says|says Ansel)|(he says|says Ansel)[.,] \"|\" he asks", text, name);
+            foreach (var (name, _, _, text, _) in late) StringAssert.IsMatch("” (he says|says Ansel)|(he says|says Ansel)[.,] “|” he asks", text, name);
         }
 
         [Test]
