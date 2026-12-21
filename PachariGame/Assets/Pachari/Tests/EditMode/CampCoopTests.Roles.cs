@@ -40,6 +40,23 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheyCountInADungeonTogetherToo()
+        {
+            var net = new Net();
+            var host = JoinDungeon(net, 1);
+            var guest = JoinDungeon(net, 2);
+            host.Raids.UseRole(GroupRoles.Warder);
+            guest.Raids.UseRole(GroupRoles.Warder);
+            ReadyAll(net, Sanctum, host, guest);
+            Assert.IsTrue(host.Raids.StartDungeon(), host.Raids.WhyNotStartDungeon());
+            Pass(net, 9, host, guest);
+            Assert.AreEqual(new GroupBoost(0, 0, .13), guest.Raids.Fighter.Group);
+            Assert.Greater(guest.Raids.Fighter.MaximumShield, 0);
+            Finish(net, host, guest);
+            Assert.IsTrue(guest.Results.Single().Won);
+        }
+
+        [Test]
         public void WithoutRolesTheFightKnowsOfNone()
         {
             var (net, host, guest) = StartedRaid();
