@@ -177,7 +177,7 @@ namespace Pachari.Tests
             }
             foreach (var (name, _, text) in MainStory().Where(t => t.place < 80)) StringAssert.DoesNotContain("commanded", text, name);
             StringAssert.Contains("I opened a gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
-            StringAssert.Contains("Only now does Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("Only now do Wren and Ashe recognize his lamp.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
         }
 
@@ -200,11 +200,40 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void BrambleSaysNothingWhenWrenIsLostAndOneSentenceWhenSheIsBack()
+        public void TheThreeAreNeverApart()
         {
-            StringAssert.Contains("He says nothing at all, and that is how everybody knows how bad it is.", StoryTexts.Acts[4].ending);
-            StringAssert.Contains("He has not said a word since the bay.", StoryTexts.Quests["quest.act3.reef-watch"].text);
-            StringAssert.Contains("\"Your soup is getting cold,\" he says, very quietly.", StoryTexts.Acts[9].opening);
+            // The owner: Wren, Bramble and Ashe stay together in the story, nobody runs off or is lost.
+            var texts = MainStory().Select(t => (t.name, t.text)).Concat(LaterTexts.All.Select(t => (name: t.id, t.text)))
+                .Concat(Stories.All.SelectMany(s => s.Pages).Select(p => (name: p.Id, text: p.Text)))
+                .Concat(database.AllItems.Where(i => i.Description != null).Select(i => (name: i.Id, text: i.Description)));
+            foreach (var (name, text) in texts)
+            {
+                foreach (string sentence in Regex.Split(text, @"(?<=[.!?]""?) ").Where(s => Regex.IsMatch(s, @"\b(Wren|Bramble|Ashe)\b")))
+                    StringAssert.DoesNotMatch(@"(?i)\b(lost|missing|gone|drowned|disappear\w*|vanish\w*|runs off|does not come|(comes?|came) back|empty bowl)\b", sentence, name);
+                StringAssert.DoesNotContain("four boats", text, name);
+            }
+            StringAssert.Contains("there are five boats on the beach and three people in one blanket", StoryTexts.Acts[4].ending);
+            StringAssert.Contains("sit at the fire, for the first time in the same row", StoryTexts.Acts[9].opening);
+        }
+
+        [Test]
+        public void TheScarIsSeenEarlyAndTheQueenDidItHerself()
+        {
+            StringAssert.Contains("A small star is burnt into her cheek.", StoryTexts.Quests["quest.mining.first-vein"].text);
+            StringAssert.Contains("She did this herself, with her own hand.", StoryTexts.Quests["quest.act3.tidal-boat"].text);
+            StringAssert.Contains("The queen did it with her own hand.", StoryTexts.Quests["quest.act9.pell"].text);
+            StringAssert.Contains("With my own hand", Stories.FindPage("five_keepers.4").Text);
+        }
+
+        [Test]
+        public void NobodySaysBeforeTheEndOfActEightWhatWasStolenAndByWhom()
+        {
+            foreach (var (name, _, text) in MainStory().Where(t => t.place < 89))
+            {
+                StringAssert.DoesNotMatch(@"(?i)\b(thief|stolen|stole)\b.*\b(lamp|Ansel|old man)\b|\bhis lamp was\b", text, name);
+                if (Regex.IsMatch(text, @"\bcheek\b")) StringAssert.DoesNotMatch(@"\bAnsel\b|\blamps?\b|\bold man\b", text, name);
+            }
+            StringAssert.Contains("One winter night it was taken from the queen's room, and Wren was called a thief.", StoryTexts.Acts[8].ending);
         }
 
         [Test]

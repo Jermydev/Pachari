@@ -14,7 +14,7 @@ namespace Pachari.Game
 
         public static readonly IReadOnlyList<(string id, int act, string text)> All = new[]
         {
-            ("forgefire_pie", 4, "Baked for the boats. Four came back, and nobody ate the last one."),
+            ("forgefire_pie", 4, "Baked for the boats. All five came back, and three people shared the last one."),
             ("lavender", 6, "It did not heal the stag. It slept a little better."),
             ("old_coin", 8, "A worn coin of the old king, with a young head on it. You can still read three letters: ANS."),
             ("moonpetal_roast", 8, "The first supper after he had gone. Tobin made far too much."),

@@ -85,7 +85,7 @@ namespace Pachari.Game
                 new StoryPage(PageSource.Dungeon, "spiritwood_hollow", 0, "Clear Spiritwood Hollow. Look under the roots.",
                     "The third keeper was a hunter who spoke with animals. He gave his seal to a white stag, because a stag wants no throne. The seal ate the stag from the inside and left the horns standing. The hunter carved a flute from a fallen branch and played for it every night, until he was gone too."),
                 new StoryPage(PageSource.Dungeon, "void_citadel", 0, "Clear the Citadel of the Black Sun. The queen kept a diary.",
-                    "I, Veyra, was the youngest of the five. I built black walls around my seal, then a gate, then an army. Each wall made the light inside a little darker. The others have stopped writing to me, or maybe I have stopped reading."),
+                    "I, Veyra, was the youngest of the five. I built black walls around my seal, then a gate, then an army. Each wall made the light inside a little darker. With my own hand I burnt my star into a servant girl's cheek, to show her where she belonged, and I have not worn the ring since. The others have stopped writing to me, or maybe I have stopped reading."),
                 new StoryPage(PageSource.Dungeon, "starfall_raid", 0, "Clear the Starfall Nest. The last keeper was there.",
                     "The fifth keeper took her seal back up to the summit, to the place where the star once stood. She thought it would be lonely. Something else came down to it first, with many heads, and it has slept around the light ever since. If someone breaks all five seals, the light will be free. But the king is still up there, waiting for it.")),
 
