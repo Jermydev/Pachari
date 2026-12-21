@@ -65,7 +65,7 @@ namespace Pachari.Game
             ("ashe", "Ashe", "ashe", 7,
                 "She swore to a queen who hated walls, and then she shut the North Gate for her. Nobody passes: she gave that order so often that it still comes out in her sleep. Now she looks at every track in the snow, to see where it goes. Sometimes she says “I”. She says it carefully, like a word from another language."),
             ("ashe", "Ashe", "ashe", 8,
-                "One good deed in seven years of orders, and it let the king in. “And if he had told you his name?” asks Hale. “I would have locked the North Gate,” says Ashe. She thinks about it for a whole evening. “No,” she says then. “I would have brought him in to the stove. He was cold.”"),
+                "One good deed in seven years of orders, and it let the king in. Without that night he would have no lamp, and not one seal would be open. “And if he had told you his name?” asks Hale. “I would have locked the North Gate,” says Ashe. She thinks about it for a whole evening. “No,” she says then. “I would have brought him in to the stove. He was cold.”"),
             ("ashe", "Ashe", "ashe", 12,
                 "She has taken the North Gate off its hinges. It took a day, and Hale saluted the hole. The key hangs beside the road now, low enough for everybody. In spring there will be a house with a fire in it, and Wren’s rooms above, and Bramble’s boat below. Nobody is asked for a name there before supper."),
 

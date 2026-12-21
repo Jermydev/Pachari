@@ -184,7 +184,7 @@ namespace Pachari.Game
             [10] = ("The Golden Morning",
                 "You built the King’s Gate, all of you, plank by plank, and you never asked. Now it stands on the summit in front of the last seal.\n\n"
                 + "“She shut the North Gate to keep one man out,” says Ashe. “He shuts his to keep out everybody else.”\n\n"
-                + "Even if you get through, nobody can carry that light away: it burns whoever holds it. But there is this one word in the margin.\n\n"
+                + "Even if you get through, nobody can carry that light away. It burns whoever holds it, and the one lamp for it is his. But there is this one word in the margin.\n\n"
                 + "“Why does a man cross out gold?” asks Marla.\n\n"
                 + "“Because it carries light and does not hold it,” says Pell, and his ears go red. “And he wants to hold it.” For thirty years he read about the desert by the ends of the queen’s candles. There was a queen there who had herself covered in gold, to be the sun, and she still lies under the sand. “It is in all the books.”\n\n"
                 + "“Have you ever been anywhere?” asks Wren.\n\n"
