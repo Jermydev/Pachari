@@ -129,17 +129,34 @@ namespace Pachari.Game
         /// <summary>The crop that comes on this plot after the next harvest, when the player asked for another one.</summary>
         public FarmingCropDefinition NextCrop(int index) => GetCrop(GetPlot(index).nextCropId);
 
-        /// <summary>Asks for another crop after the next harvest; null keeps the one that grows. It needs a seed in the bank by then, or the old crop stays.</summary>
-        public bool SetNextCrop(int index, string cropId)
+        /// <summary>Asks for another crop after the next harvest; null keeps the one that grows. It needs a seed in the bank by then and room for the old seed, or the old crop goes on.</summary>
+        public bool SetNextCrop(int index, string cropId, DateTime nowUtc)
         {
             var plot = GetPlot(index);
             if (string.IsNullOrEmpty(plot.cropId)) return false;
             var crop = GetCrop(cropId);
             if (cropId != null && (crop?.SeedItem == null || crop.ProduceItem == null || crop.Id == plot.cropId || skills.GetLevel("farming") < crop.RequiredLevel)) return false;
             plot.nextCropId = crop?.Id;
+            plot.nextAskedUtcTicks = crop == null ? 0 : nowUtc.ToUniversalTime().Ticks;
             plots[index] = plot;
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>Whether the bank could take the harvest and the old seed if the other crop came now.</summary>
+        public bool HasRoomToChange(int index)
+        {
+            var crop = GetCrop(GetPlot(index).cropId);
+            return crop?.SeedItem != null && crop.ProduceItem != null && NextCrop(index) is { } next && HasRoomToChange(crop, next);
+        }
+
+        private bool HasRoomToChange(FarmingCropDefinition crop, FarmingCropDefinition next)
+        {
+            string produce = crop.ProduceItem.Id, seed = crop.SeedItem.Id;
+            int needed = (inventory.NeedsNewSlot(produce) ? 1 : 0) + (crop.SeedReturn > 0 && seed != produce && inventory.NeedsNewSlot(seed) ? 1 : 0);
+            // The last seed of the new crop leaves its slot to them.
+            int freed = inventory.Count(next.SeedItem.Id) == 1 ? 1 : 0;
+            return needed == 0 || inventory.UsedSlots - freed + needed <= inventory.Capacity;
         }
 
         /// <summary>The plots whose crop is far behind and that have no better one coming yet.</summary>
@@ -265,7 +282,11 @@ namespace Pachari.Game
                 result.Free++;
                 string cropId = cropFor?.Invoke(i);
                 if (string.IsNullOrEmpty(cropId)) continue;
-                if (TryPlant(i, cropId, nowUtc)) result.Planted++;
+                if (TryPlant(i, cropId, nowUtc))
+                {
+                    result.Planted++;
+                    (result.Crops ??= new List<FarmingCropDefinition>()).Add(GetCrop(cropId));
+                }
                 else result.ShortOf ??= GetCrop(cropId)?.SeedItem?.DisplayName;
             }
             return result;
@@ -319,11 +340,15 @@ namespace Pachari.Game
             bool keepGrowing = true;
             long seedReturn = Math.Max(0, crop.SeedReturn);
             var next = NextCrop(i);
-            bool changing = next != null && inventory.Count(next.SeedItem.Id) > 0;
+            // Without room for the old seed the old crop goes on: that needs no slot. The wish stays for the next harvest.
+            bool changing = next != null && inventory.Count(next.SeedItem.Id) > 0 && HasRoomToChange(crop, next);
             if (changing)
             {
-                // The player asked for another crop: this is the last harvest of the old one.
-                cycles = 1;
+                // The player asked for another crop: this is the last harvest of the old one. What it brought while the
+                // bank was full, up to the moment of asking, still counts.
+                long waited = plot.noReplant || seedReturn == 0 ? 0 : Math.Max(0, plot.nextAskedUtcTicks - plot.nextHarvestUtcTicks) / durationTicks;
+                cycles = Math.Min(due, 1 + waited);
+                seedsUsed = cycles - 1;
                 keepGrowing = false;
             }
             else if (plot.noReplant)
@@ -357,10 +382,11 @@ namespace Pachari.Game
                 if (luck.InsightPercent > 0 && Random.Next(100) < luck.InsightPercent) paidRounds++;
             }
             long seedAmount = seedReturn * cycles;
-            if (!CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
+            if (!changing && !CanAddHarvest(crop.ProduceItem.Id, crop.SeedItem.Id, seedAmount - seedsUsed))
                 return false; // Leave it ready so it automatically resumes when bank space is available.
 
             yieldLeftover[crop.Id] = hundredths % 100;
+            if (changing) inventory.TryRemove(next.SeedItem.Id, 1); // first, it may free the slot for the rest
             inventory.Add(crop.ProduceItem.Id, produceAmount);
             Harvested?.Invoke(crop.ProduceItem.Id, produceAmount);
             // Seeds back, less the ones planted again; only the difference moves.
@@ -378,7 +404,8 @@ namespace Pachari.Game
                 plot.nextHarvestUtcTicks += durationTicks * due;
                 plots[i] = plot;
             }
-            else if (changing && inventory.TryRemove(next.SeedItem.Id, 1)) plots[i] = Planted(i, next, plot.nextHarvestUtcTicks);
+            // Ripe, then asked for: it does not grow in the time before.
+            else if (changing) plots[i] = Planted(i, next, Math.Max(plot.nextHarvestUtcTicks, plot.nextAskedUtcTicks));
             else plots[i] = new FarmingPlotEntry { index = i, noReplant = plot.noReplant };
             return true;
         }
@@ -408,12 +435,19 @@ namespace Pachari.Game
         }
     }
 
+    /// <summary>Why seeds could not be bought.</summary>
+    public enum SeedShortage { None, Gold, Bank }
+
     /// <summary>What "plant all" did: how many open plots were empty, how many got a crop, whose seeds ran out, and what seeds it bought.</summary>
     public struct PlantAllResult
     {
         public int Free;
         public int Planted;
+        /// <summary>The crop of every plot that was planted now.</summary>
+        public List<FarmingCropDefinition> Crops;
         public string ShortOf;
+        /// <summary>What was missing to buy the seeds named in <see cref="ShortOf"/>.</summary>
+        public SeedShortage Shortage;
         public long SeedsBought, GoldSpent;
     }
 }

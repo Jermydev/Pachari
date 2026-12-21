@@ -156,11 +156,7 @@ namespace Pachari.UI
         {
             if (farming == null || currentSession == null) return;
             var result = currentSession.PlantAllPlots(ChosenCrop, CropTimeUtc);
-            string bought = result.SeedsBought > 0 ? $". {result.SeedsBought:N0} seeds bought for {result.GoldSpent:N0} gold" : "";
-            if (result.Free == 0) ShowNotice("Every open plot is planted already");
-            else if (result.Planted == result.Free) ShowNotice((result.Free == 1 ? "Planted the free plot" : $"Planted all {result.Free} free plots") + bought);
-            else if (result.Planted == 0) ShowNotice($"No {result.ShortOf ?? "seeds"} in your bank: buy some with the button next to this one");
-            else ShowNotice($"Planted {result.Planted} of {result.Free} free plots: out of {result.ShortOf ?? "seeds"}{bought}");
+            ShowNotice(FarmingNotices.PlantAll(result));
             RefreshFarmingPlots();
         }
 
@@ -170,7 +166,7 @@ namespace Pachari.UI
         {
             if (farming == null) return;
             if (farming.NextCrop(index) == null) { ChangeAfterHarvest(new[] { index }); return; }
-            farming.SetNextCrop(index, null);
+            farming.SetNextCrop(index, null, CropTimeUtc);
             RefreshFarmingPlots();
         }
 
@@ -178,11 +174,8 @@ namespace Pachari.UI
         {
             if (farming == null || currentSession == null || plots.Count == 0) return;
             string crop = farming.BestCropFor(playerSkills.GetLevel("farming"))?.DisplayName;
-            var result = currentSession.ChangeAfterHarvest(plots);
-            string bought = result.SeedsBought > 0 ? $". {result.SeedsBought:N0} seeds bought for {result.GoldSpent:N0} gold" : "";
-            ShowNotice(result.Planted == 0 ? $"You need {result.ShortOf ?? "seeds"} for that, and the gold for them is missing"
-                : result.Planted == 1 ? $"{crop} comes after this harvest{bought}"
-                : $"{crop} comes on {result.Planted} plots after their harvest{bought}");
+            var result = currentSession.ChangeAfterHarvest(plots, CropTimeUtc);
+            ShowNotice(FarmingNotices.AfterHarvest(crop, result));
             RefreshFarmingPlots();
         }
 
@@ -242,9 +235,9 @@ namespace Pachari.UI
             int forBest = 0;
             for (int i = 0; i < farming.UnlockedPlotCount; i++) if (string.IsNullOrEmpty(farming.GetPlot(i).cropId) && ChosenCrop(i) == null) forBest++;
             string plots = free == 1 ? "Plant the free plot" : $"Plant all {free} free plots";
-            plantAllButton.text = free == 0 ? "All plots planted" : forBest > 0 && best != null ? $"{plots}: {best.DisplayName}{SeedCostText(best, forBest)}" : plots;
+            plantAllButton.text = free == 0 ? "All plots planted" : forBest > 0 && best != null ? $"{plots}: {currentSession.CropForPlantAll(forBest).DisplayName}{SeedCostText(best, forBest)}" : plots;
             plantAllButton.SetEnabled(free > 0);
-            plantAllButton.tooltip = "Plants the best crop you can grow, or the one you picked for a plot. Missing seeds are bought in the shop. With too little gold it plants the best crop you have seeds for.";
+            plantAllButton.tooltip = "Plants the best crop you can grow, or the one you picked for a plot. Missing seeds are bought in the shop. With too little gold or a full bank it plants the best crop you have seeds for.";
             var behind = farming.PlotsBehind();
             SetDisplay(changeAllButton, behind.Count > 1);
             if (behind.Count > 1)
@@ -412,7 +405,7 @@ namespace Pachari.UI
                     {
                         card.Status.text = GivesText(crop);
                         card.Supplies.text = comes != null
-                            ? inventory.Count(comes.SeedItem.Id) > 0 ? $"{comes.DisplayName} comes after this harvest." : $"{comes.DisplayName} comes next, but you have no {comes.SeedItem.DisplayName}."
+                            ? inventory.Count(comes.SeedItem.Id) > 0 ? farming.HasRoomToChange(index) ? $"{comes.DisplayName} comes after this harvest." : $"{comes.DisplayName} comes next, but your bank has no room for the {crop.SeedItem.DisplayName}." : $"{comes.DisplayName} comes next, but you have no {comes.SeedItem.DisplayName}."
                             : better != null ? $"{better.DisplayName} can grow here now: {TimesText(PassiveFarming.XpTimes(better, crop))} the XP." : "";
                     }
                     else
