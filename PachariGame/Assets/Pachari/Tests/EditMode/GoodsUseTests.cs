@@ -264,6 +264,8 @@ namespace Pachari.Tests
                 foreach (var item in database.AllItems.Where(i => i.IsEquipment && i.EquipmentSkillId == skill.Id && !i.IsBait && i.ToolTier == 0 && i.GearRarity == GearRarity.Uncommon))
                     session.Inventory.Add(item.Id, 1);
 
+                foreach (var swap in BetterGear.For(session, database, skill)) StringAssert.Contains("6 of 6", swap.Set, swap.New.Id);
+
                 // One piece after the other, as the "Put it on" button does it: the advice never turns around.
                 int steps = 0;
                 while (SkillGear.Better(session, database, skill).FirstOrDefault() is { item: { } next } swap)
@@ -308,6 +310,7 @@ namespace Pachari.Tests
         {
             StringAssert.Contains($"{CombatManager.ShotsPerAmmo} shots", Pachari.UI.CombatPanel.AmmoText(database.FindItem("yew_arrows")));
             StringAssert.Contains("without arrows", Pachari.UI.CombatPanel.NoAmmoText);
+            StringAssert.Contains("% damage", Pachari.UI.GearLook.Difference(null, database.FindItem("yew_arrows")));
         }
     }
 }

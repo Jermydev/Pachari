@@ -752,7 +752,7 @@ namespace Pachari.UI
                 slotName.AddToClassList("combat-equipment-slot__name");
                 var itemName = new Label(item != null
                     ? slot == EquipmentSlot.Potion ? $"{count:N0}\nin bank" : slot == EquipmentSlot.Ammo ? $"{count:N0}\nleft" : SlotItemName(item.DisplayName, false)
-                    : slot == EquipmentSlot.Ammo ? "Not needed" : "Empty");
+                    : slot == EquipmentSlot.Ammo ? "Optional" : "Empty");
                 itemName.AddToClassList("combat-equipment-slot__item");
                 button.Add(icon);
                 button.Add(slotName);
