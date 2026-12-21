@@ -1181,6 +1181,7 @@ namespace Pachari.UI
             var members = LobbyCampMembers() ?? new List<CampMember> { LocalCampMember(localName, 0) };
             camp.SetMembers(members);
             camp.Props.SetTrophies(TrophiesAtTheFire, database);
+            camp.Props.SetPets(currentSession?.Companions, camp.IsTaken);
             SetNavCount(campRowCount, camp.MemberCount > 1 ? $"{camp.MemberCount}/{CampView.SeatCount}" : "", $"Camp\n{camp.MemberCount} of {CampView.SeatCount} at the fire");
         }
 

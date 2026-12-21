@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Game;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -7,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// What stands around the camp fire besides the players: the trophies that were put up. Two layers of the camp picture,
+    /// What stands and sits around the camp fire besides the players: the trophies that were put up and the companions. Two layers of the camp picture,
     /// one behind the flame and one in front of it, warmed by the same firelight. The places are parts of the picture's size,
     /// like the seats in camp_large_layout.json.
     /// </summary>
@@ -39,6 +40,25 @@ namespace Pachari.UI
             new("trophy_stump", new Vector2(.4966f, .935f), new Vector2(40, 30), -.12f, .78f, true),
         };
 
+        /// <summary>A place for a companion to sit, for its feet. Some are hidden behind a player of the front row, who then takes the place.</summary>
+        private readonly struct Spot
+        {
+            public readonly Vector2 Foot;
+            public readonly int Seat;
+            public Spot(float x, float y, int seat = -1) { Foot = new Vector2(x, y); Seat = seat; }
+        }
+
+        // The best ones first: close to the fire, then around it.
+        private static readonly Spot[] Spots =
+        {
+            new(.440f, .690f), new(.552f, .695f), new(.359f, .605f, 2), new(.640f, .610f, 3), new(.428f, .880f), new(.567f, .885f),
+            new(.712f, .585f, 3), new(.290f, .585f, 2), new(.385f, .965f), new(.612f, .970f), new(.819f, .600f), new(.206f, .565f),
+            new(.867f, .690f), new(.742f, .890f), new(.140f, .645f), new(.250f, .965f),
+        };
+        /// <summary>How many companions have room when nobody else is there.</summary>
+        public static int MostPets => Spots.Length;
+        private const float FireX = .4979f;
+
         private readonly struct Prop
         {
             public readonly VisualElement Element;
@@ -46,9 +66,9 @@ namespace Pachari.UI
             public Prop(VisualElement element, Rect place) { Element = element; Place = place; }
         }
 
-        private readonly List<Prop> trophies = new();
+        private readonly List<Prop> trophies = new(), pets = new();
         private readonly List<Image> pictures = new();
-        private string shownTrophies = "";
+        private string shownTrophies = "", shownPets = "";
         private (float width, float height, float scale) size;
         private float lit = -1f;
 
@@ -56,8 +76,13 @@ namespace Pachari.UI
         public VisualElement Behind { get; } = Layer("camp-props-behind");
         public VisualElement Front { get; } = Layer("camp-props-front");
 
+        /// <summary>The soft shadow under what sits on the ground.</summary>
+        public Texture2D Shadow { get; set; }
+
         /// <summary>A trophy was clicked.</summary>
         public Action TrophyClicked { get; set; }
+        /// <summary>A companion was clicked.</summary>
+        public Action PetClicked { get; set; }
 
         private static VisualElement Layer(string name)
         {
@@ -78,12 +103,12 @@ namespace Pachari.UI
             var places = TrophyCatalog.For(database).Read(shown);
             for (int i = 0; i < places.Length; i++)
                 if (places[i] != null) AddTrophy(Stands[i], places[i], MainScreenController.PictureOf(places[i].Picture, database));
-            Forget();
+            Settle();
         }
 
         private void AddTrophy(Stand stand, Trophy trophy, Texture2D picture)
         {
-            var element = new VisualElement { name = "camp-" + stand.Picture, tooltip = $"{trophy.Name}\n{trophy.How}" };
+            var element = new VisualElement { name = "camp-" + stand.Picture, tooltip = $"{trophy.Name}\n{trophy.How}", userData = stand.Foot.y };
             element.style.position = Position.Absolute;
             element.RegisterCallback<ClickEvent>(_ => TrophyClicked?.Invoke());
             element.Add(Drawn(Resources.Load<Texture2D>(Folder + stand.Picture), 0, 0, 100, 100));
@@ -91,6 +116,41 @@ namespace Pachari.UI
             element.Add(Drawn(picture, 50f - stand.Width * 50f, stand.Middle * stand.Size.x / stand.Size.y * 100f - height / 2f, stand.Width * 100f, height));
             (stand.Front ? Front : Behind).Add(element);
             trophies.Add(new Prop(element, new Rect(stand.Foot, stand.Size)));
+        }
+
+        /// <summary>
+        /// Shows the companions the player has found, in the order they came, each as big as it has grown. All of them as long as
+        /// there is room; with more players at the fire there are fewer places, and the newest ones stay.
+        /// </summary>
+        public void SetPets(Companions companions, Func<int, bool> seatTaken)
+        {
+            var found = companions == null ? new List<Companion>() : companions.FoundIds.Select(CompanionCatalog.Find).Where(p => p != null).ToList();
+            var free = Spots.Where(s => s.Seat < 0 || !seatTaken(s.Seat)).ToList();
+            string key = string.Join(",", found.Select(p => p.SkillId + companions.StageOf(p.Id))) + string.Concat(Enumerable.Range(0, Pachari.Camp.CampSeats.Count).Select(seatTaken));
+            if (key == shownPets) return;
+            shownPets = key;
+            foreach (var old in pets) old.Element.RemoveFromHierarchy();
+            pets.Clear();
+            // Everyone keeps their place when another one comes, and one too many takes the place of the oldest.
+            for (int i = Mathf.Max(0, found.Count - free.Count); i < found.Count; i++) AddPet(found[i], companions, free[i % free.Count]);
+            Settle();
+        }
+
+        private void AddPet(Companion pet, Companions companions, Spot spot)
+        {
+            int stage = companions.StageOf(pet.Id);
+            var element = new VisualElement { name = "camp-" + pet.Id, tooltip = $"{pet.Name} the {companions.KindOf(pet)}", userData = spot.Foot.y };
+            element.style.position = Position.Absolute;
+            element.RegisterCallback<ClickEvent>(_ => PetClicked?.Invoke());
+            var shadow = Drawn(Shadow, 8, 80, 84, 24);
+            shadow.scaleMode = ScaleMode.StretchToFill;
+            element.Add(shadow);
+            var picture = Drawn(CompanionArt.Icon(pet, stage), 0, 0, 100, 100);
+            if (spot.Foot.x < FireX) picture.style.scale = new Scale(new Vector3(-1, 1, 1)); // they look to the left in their pictures: now to the fire
+            element.Add(picture);
+            float texels = Mathf.Lerp(20f, 28f, Mathf.InverseLerp(.56f, .96f, spot.Foot.y)) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
+            Front.Add(element);
+            pets.Add(new Prop(element, new Rect(spot.Foot, new Vector2(texels, texels))));
         }
 
         // Places in percent of its parent.
@@ -105,9 +165,10 @@ namespace Pachari.UI
             return image;
         }
 
-        // Something new stands there: it needs its place and its light.
-        private void Forget()
+        // Something new is there: it needs its place and its light, and what is closer to the player is drawn over the rest.
+        private void Settle()
         {
+            Front.Sort((a, b) => ((float)a.userData).CompareTo((float)b.userData));
             pictures.Clear();
             Behind.Query<Image>().ForEach(pictures.Add);
             Front.Query<Image>().ForEach(pictures.Add);
@@ -122,7 +183,7 @@ namespace Pachari.UI
         {
             size = (width, height, scale);
             if (width <= 0f) return;
-            foreach (var prop in trophies)
+            foreach (var prop in trophies.Concat(pets))
             {
                 var place = prop.Place;
                 prop.Element.style.width = place.width * scale;

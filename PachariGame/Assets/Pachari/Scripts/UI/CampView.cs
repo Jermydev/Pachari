@@ -63,7 +63,7 @@ namespace Pachari.UI
         // Last opacity set on each light layer (centre, left, right, lit wood), to skip repeats.
         private float centerOpacity = -1f, leftOpacity = -1f, rightOpacity = -1f, woodOpacity = -1f;
 
-        /// <summary>The trophies at the fire.</summary>
+        /// <summary>The trophies and companions at the fire.</summary>
         public CampProps Props { get; } = new();
 
         public int MemberCount { get; private set; }
@@ -114,6 +114,7 @@ namespace Pachari.UI
                 contactMap.SetPixel(x, y, new Color(.035f, .016f, .025f, .87f * shade * shade));
             }
             contactMap.Apply(false, true);
+            Props.Shadow = contactMap;
             foreach (var data in layout.seats)
             {
                 if (data.index < 0 || data.index >= SeatCount) continue;
@@ -285,6 +286,9 @@ namespace Pachari.UI
                 seat.Figure.ApplyLight(flicker.Intensity);
             }
         }
+
+        /// <summary>True while a player sits there.</summary>
+        public bool IsTaken(int seat) => seat >= 0 && seat < seats.Length && seats[seat]?.Occupied == true;
 
         private static VisualElement TogetherMark(SeatView seat)
         {
