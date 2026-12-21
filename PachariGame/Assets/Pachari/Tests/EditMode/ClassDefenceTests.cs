@@ -259,7 +259,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             var session = RaidSimulation.Crafted(db, 90);
-            var boss = RaidCatalog.Bosses[3];
+            var boss = RaidCatalog.Find("nightmaw");
             double most = RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(db, boss);
             var me = new RaidFighter(session, db, boss, 1, "ranged", new System.Random(2));
             for (double t = 0; t < 2000; t += .25) me.Tick(.25f, new RaidMoment(boss.Foe(0, 90), 1 + RaidCatalog.TemperStrength, 0));

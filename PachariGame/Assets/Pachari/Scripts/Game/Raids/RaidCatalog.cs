@@ -77,7 +77,7 @@ namespace Pachari.Game
         }
     }
 
-    /// <summary>The four raid bosses, the weekend giant and the rules they share.</summary>
+    /// <summary>The six raid bosses, the weekend giant and the rules they share.</summary>
     public static class RaidCatalog
     {
         public const int MinimumPlayers = 2, MaximumPlayers = 4;
@@ -127,6 +127,11 @@ namespace Pachari.Game
                 new[] { "tidemother_sabre", "tidemother_bow", "tidemother_staff", "tidemother_charm" },
                 new RaidSupply("greater_health_potion", 75), new RaidSupply("cooked_pike", 50),
                 new RaidSupply("moonweave_cloth", 65), new RaidSupply("bear_leather", 150)),
+            new RaidBoss("galeshriek", "Galeshriek", "The storm bird of the sea cliffs. Lost ships hang in its nest.", 60, 54000, 39, 10, 10, 4.5f,
+                new[] { Magic, Ranged, Melee }, 52000, 640000, "galeshriek_shard",
+                new[] { "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield" },
+                new RaidSupply("superior_health_potion", 75), new RaidSupply("moonpetal_roast", 30),
+                new RaidSupply("bloodstone_bar", 65), new RaidSupply("redwood_logs", 150)),
             new RaidBoss("cinderhorn", "Cinderhorn", "A horned giant of black glass with a furnace for a heart.", 70, 67000, 44, 12, 12, 4.5f,
                 new[] { Melee, Magic, Ranged }, 66000, 1060000, "cinderhorn_shard",
                 new[] { "cinderhorn_greatsword", "cinderhorn_bow", "cinderhorn_staff", "cinderhorn_shield" },
@@ -137,6 +142,11 @@ namespace Pachari.Game
                 new[] { "nightmaw_blade", "nightmaw_bow", "nightmaw_staff", "nightmaw_charm" },
                 new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 50),
                 new RaidSupply("aetherite_bar", 65), new RaidSupply("elderwood_logs", 150)),
+            new RaidBoss("duskwyrm", "Duskwyrm", "A dragon made of night. Where it lies down, the morning comes late.", 99, 95000, 64, 14, 14, 4.5f,
+                new[] { Melee, Ranged, Magic, Melee }, 130000, 7200000, "duskwyrm_shard",
+                new[] { "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield" },
+                new RaidSupply("divine_health_potion", 75), new RaidSupply("cooked_swordfish", 75),
+                new RaidSupply("worldheart_bar", 65), new RaidSupply("starwood_logs", 150)),
         };
 
         /// <summary>

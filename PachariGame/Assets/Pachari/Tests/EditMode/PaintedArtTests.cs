@@ -22,6 +22,9 @@ namespace Pachari.Tests
             "smoked_fillet_platter", "tidemother_bow", "tidemother_charm", "tidemother_sabre",
             "tidemother_shard", "tidemother_staff", "worldweave_cloth", "worldweave_cloth_hood",
             "worldweave_cloth_leggings", "worldweave_cloth_robe", "worldweave_cloth_shoes",
+            // The gear of the two later raid bosses: painted from the start, held to the same.
+            "galeshriek_shard", "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield",
+            "duskwyrm_shard", "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield",
         };
 
         [Test]
@@ -48,7 +51,7 @@ namespace Pachari.Tests
         [Test]
         public void RaidBossesAndTrophiesArePainted()
         {
-            foreach (var boss in new[] { "mirejaw", "tidemother", "cinderhorn", "nightmaw", "weekend_giant" })
+            foreach (var boss in new[] { "mirejaw", "tidemother", "galeshriek", "cinderhorn", "nightmaw", "duskwyrm", "weekend_giant" })
             {
                 var picture = Resources.Load<Texture2D>($"Pachari/Raids/{boss}");
                 var trophy = Resources.Load<Texture2D>($"Pachari/Raids/trophy_{boss}");

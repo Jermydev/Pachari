@@ -29,7 +29,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3)] int index)
+        public void AWinPaysAboutTwiceTheBestAreaForTheSameTime([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
@@ -59,7 +59,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3)] int index)
+        public void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var boss = RaidCatalog.Bosses[index];
             for (int level = boss.MinimumLevel; level <= XpTable.MaxLevel; level++)
@@ -86,7 +86,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3)] int index)
+        public void RaidGearIsAboutATenthBetterThanCraftedGearOfItsLevel([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var db = Database();
             var boss = RaidCatalog.Bosses[index];
@@ -135,7 +135,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryWinGivesShardsAndSometimesGearAndALossAPittanceAtMost()
         {
-            var boss = RaidCatalog.Bosses[2];
+            var boss = RaidCatalog.Find("cinderhorn");
             int gear = 0;
             for (int seed = 0; seed < 2000; seed++)
             {
@@ -186,7 +186,7 @@ namespace Pachari.Tests
         public void ShardsCanBeUsedAloneButNotWhileLocked()
         {
             var session = GameSession.CreateNew(0, "Alone", DateTime.UtcNow, Database());
-            var boss = RaidCatalog.Bosses[2];
+            var boss = RaidCatalog.Find("cinderhorn");
             StringAssert.Contains("You have 0", session.Raids.WhyNotMake(boss.GearIds[0]));
             session.Inventory.Set(boss.ShardId, 25);
             session.Inventory.Marks.SetLocked(boss.ShardId, true);
@@ -247,7 +247,7 @@ namespace Pachari.Tests
         public void TheItemLibrarySaysWhereRaidItemsComeFrom()
         {
             var db = Database();
-            Assert.AreEqual(20, RaidCatalog.RewardItems(db).Count());
+            Assert.AreEqual(30, RaidCatalog.RewardItems(db).Count());
             foreach (var item in RaidCatalog.RewardItems(db))
             {
                 Assert.IsNotNull(item.Icon, item.Id);

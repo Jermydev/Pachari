@@ -195,11 +195,11 @@ namespace Pachari.UI
 
             bossName.text = boss.Name;
             bossText.text = boss.Description;
-            var weak = Enumerable.Range(0, Math.Min(3, boss.Phases)).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))).ToList();
+            var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))).ToList();
             string order = $"It is weak to {weak[0]} first" + string.Concat(weak.Skip(1).Select(style => ", then " + style));
             bossRules.text = boss.IsGiant
                 ? $"{order}, and then it starts again. Use the style it is weak to. It makes a big difference.\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
-                : $"{order}. This changes at two thirds and at one third of its health. Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
+                : $"{order}. {WhenItChanges(boss.Phases)} Use the style it is weak to. It makes a big difference.\n\nYou have {RaidCatalog.TimeLimitSeconds / 60:0} minutes. If you fall, you are out, but you lose nothing.";
             bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {(long)boss.Gold * raids.BestLevel:N0} gold ({boss.Gold:N0} for each of your {raids.BestLevel} levels), {RaidCatalog.GiantShards} shards and a trophy, also if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel)}\n\n"
@@ -208,6 +208,14 @@ namespace Pachari.UI
             RefreshSupplies(boss);
             RefreshPlayers(boss);
         }
+
+        /// <summary>At how much health the weakness of a boss with this many parts changes.</summary>
+        internal static string WhenItChanges(int parts) => parts switch
+        {
+            3 => "This changes at two thirds and at one third of its health.",
+            4 => "This changes at three quarters, at half and at a quarter of its health.",
+            _ => $"This changes {parts - 1} times, after each equal part of its health."
+        };
 
         /// <summary>What a win pays this player, and why it is less than the boss could pay.</summary>
         internal static string WinText(RaidBoss boss, int level)
