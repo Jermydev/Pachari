@@ -89,5 +89,13 @@ namespace Pachari.Tests
             Reload();
             foreach (var (id, done) in told) CollectionAssert.AreEqual(done, Quest(id).Parts.Select(p => Quests.DoneOf(Quest(id), p)), id + " after the next start");
         }
+
+        /// <summary>
+        /// An older game leaves a save alone only when its version is higher than its own. So whoever changes what is saved, or the plan of
+        /// the story, counts SaveData.CurrentVersion up and then writes the new numbers here.
+        /// </summary>
+        [Test]
+        public void ANewPlanOrANewFieldComesWithANewVersion() =>
+            Assert.AreEqual((18, 3, 165), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic)));
     }
 }
