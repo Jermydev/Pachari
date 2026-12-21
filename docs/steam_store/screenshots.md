@@ -1,8 +1,8 @@
 # Screenshots
 
-Ten pictures, 1920 x 1080, taken from the real game, in [screenshots/](screenshots/). Six were taken on December 21, 2026 about noon, with the names,
-pictures and numbers of that day (01, 02, 03, 07, 08, 10). The other four are from that morning. Their scenes were played again at noon and
-compared side by side, and nothing on them had become wrong, so they stay. Rules: [steam_facts.md](steam_facts.md).
+Ten pictures, 1920 x 1080, taken from the real game, in [screenshots/](screenshots/). Seven were taken on December 21, 2026 about noon, with the names,
+pictures and numbers of that day (01, 02, 03, 04, 07, 08, 10). The other three (05, 06, 09) are from that morning. Their scenes were played again at noon and
+compared side by side, and nothing important had changed, so they stay. Rules: [steam_facts.md](steam_facts.md).
 
 **The order for the store (a proposal, the owner decides).** The first four count most. The numbers in the file names are only names.
 
@@ -35,8 +35,9 @@ No picture tells a turn of the story: Ansel is only named in act 1, as the lampl
 
 All of it is drawn by the game itself; this is what was put in place before.
 
-- **Every picture:** a made profile called Soot with chosen levels, gold, bank and gear; the story set to a fitting stop; finished set rewards already taken. Hidden: the buttons for testing, the clock, the name of the song, small messages and "new" cards.
-- **01, 07:** the three friends are pretend players run by the test tool. The raid was opened on a weekday for testing, and the label that says so was hidden. The supplies were given to the group for free. The fight itself ran by the game's own rules, quickly, down to 64 percent; then the first special attack was set to ready and the boss move was brought forward.
+- **Every picture:** a made profile called Soot with chosen levels, gold, bank and gear; the story set to a fitting stop; finished set rewards already taken (not on 05, 06 and 09, where "What next" still says so). Hidden: the buttons for testing, the clock, the name of the song, small messages and "new" cards.
+- **01, 07:** the three friends are pretend players run by the test tool. The raid was opened on a weekday for testing, and the label that says so was hidden. The supplies were given to the group for free. The fight itself ran by the game's own rules, quickly, down to 64 percent; then the two special attacks were set to nearly ready and ready and the boss move was brought forward.
+- **04, 05, 06:** the same three friends sit in the camp; on 04 the pet otter came by itself.
 - **02:** pretend friends; their two chat lines, the camp tasks, four of the pets (a fifth comes by itself in the game) and the three raid trophies (Tidemother, Galeshriek, Cinderhorn, which a level 72 player can have beaten) were set.
 - **03:** the Tyrant was set to 60 percent health, both special attacks nearly full, his hammer brought forward.
 - **08:** the Cloak was put into the bank.
