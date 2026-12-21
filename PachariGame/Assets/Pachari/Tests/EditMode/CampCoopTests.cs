@@ -167,6 +167,30 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void EverybodySeesTheTrophiesOfTheHost()
+        {
+            var net = new Net();
+            var host = net.Join(1);
+            host.sync.SetLocalTrophies("skill.mining||raid.mirejaw");
+            Assert.AreEqual("skill.mining||raid.mirejaw", host.sync.HostTrophies);
+            var guest = net.Join(2);
+            guest.sync.SetLocalTrophies("skill.fishing||");
+            net.Deliver();
+            Assert.AreEqual("skill.mining||raid.mirejaw", guest.sync.HostTrophies, "a guest sees those of the camp, also when they come later");
+            Assert.AreEqual("skill.mining||raid.mirejaw", host.sync.HostTrophies);
+            int changes = 0;
+            guest.sync.Changed += () => changes++;
+            host.sync.SetLocalTrophies("");
+            net.Deliver();
+            Assert.AreEqual(("", 1), (guest.sync.HostTrophies, changes));
+            host.sync.SetLocalTrophies(new string('x', 500)); // far longer than any real choice: ignored
+            net.Deliver();
+            Assert.AreEqual("", guest.sync.HostTrophies);
+            net.Leave(guest.lobby);
+            Assert.AreEqual("", guest.sync.HostTrophies);
+        }
+
+        [Test]
         public void PlayersSeeWhatTheOthersTrainAndOnlyTheHostMovesSeats()
         {
             var net = new Net();

@@ -33,6 +33,8 @@ namespace Pachari.Game
         public GearSets GearSets { get; private set; }
         /// <summary>The titles earned, the one shown beside the name and the badges.</summary>
         public Titles Titles { get; private set; }
+        /// <summary>What stands at the camp for bosses beaten, skills mastered and sets finished.</summary>
+        public Trophies Trophies { get; private set; }
         /// <summary>What the player asks their camp for, and gifts on their way to friends.</summary>
         public CampRequests Requests { get; private set; }
         /// <summary>The friends met at the fire, as they were last seen.</summary>
@@ -79,6 +81,7 @@ namespace Pachari.Game
             Events = new RandomEvents(this, database, AddGold);
             GearSets = new GearSets(this, database);
             Titles = new Titles(this, database);
+            Trophies = new Trophies(this, database);
             Requests = new CampRequests(this, database);
             Friends = new FriendBook(database);
             Book = new MonsterBook(database, Combat.DefeatedCount);
@@ -135,6 +138,7 @@ namespace Pachari.Game
                 Stories.Check();
                 Secrets.Check();
                 Titles.Check();
+                Trophies.Check();
                 OpenTheHollowThrone();
             }
         }
@@ -220,6 +224,7 @@ namespace Pachari.Game
             Events.Restore(data);
             GearSets.Restore(data);
             Titles.Restore(data);
+            Trophies.Restore(data);
             Requests.Restore(data);
             Friends.Restore(data);
             RestoreGear(data);
@@ -243,6 +248,7 @@ namespace Pachari.Game
             Events.Save(data);
             GearSets.Save(data);
             Titles.Save(data);
+            Trophies.Save(data);
             Requests.Save(data);
             Friends.Save(data);
             SaveGear(data);

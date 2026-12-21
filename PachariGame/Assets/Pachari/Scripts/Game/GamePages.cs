@@ -28,6 +28,7 @@ namespace Pachari.Game
             new Page("shop", "Shop", "Page", "buy gold upgrades potions seeds"),
             new Page("party", "Party", "Page, needs 2 players", "raids dungeons group friends"),
             new Page("requests", "Camp requests", "At your camp", "ask friends need materials give gift help board missing"),
+            new Page("trophies", "Trophies", "At your camp", "show decorate banner post stump boss put up display"),
             new Page("friends", "Friends", "At your camp", "look inspect player card levels gear profile"),
             new Page("fight", "Combat", "Page", "fighting battle enemy weapon armor armour gear"),
             new Page("specials", "Special attacks", "Window, for fighting", "skills abilities specials powers slots charge heavy blow"),

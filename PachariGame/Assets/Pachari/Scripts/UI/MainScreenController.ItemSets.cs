@@ -133,7 +133,7 @@ namespace Pachari.UI
             var words = Div("sets__words");
             words.Add(Words(set.Name, "journal__title", "sets__title"));
             words.Add(Words((found == set.Pieces.Count ? $"All {found} " : $"{found} of {set.Pieces.Count} ") + (set.Kind == SetKind.Monsters ? "beaten" : "found"), "sets__progress"));
-            words.Add(Words(RewardText(set), "sets__reward"));
+            words.Add(Words("Reward: " + RewardText(set), "sets__reward"));
             head.Add(words);
             if (sets.CanClaim(set.Id))
             {
@@ -161,8 +161,12 @@ namespace Pachari.UI
             return sheet;
         }
 
-        private static string RewardText(ItemSet set) =>
-            $"Reward: {set.GoldReward:N0} gold" + (set.Title != null ? $" and the title {set.Title}" : "");
+        private string RewardText(ItemSet set)
+        {
+            string title = set.Title != null ? $"the title {set.Title}" : null, trophy = TrophyCatalog.For(database).ForSet(set) != null ? "a trophy for your camp" : null;
+            var more = new[] { title, trophy }.Where(t => t != null).ToList();
+            return $"{set.GoldReward:N0} gold" + (more.Count == 0 ? "" : more.Count == 1 ? " and " + more[0] : $", {more[0]} and {more[1]}");
+        }
 
         /// <summary>One piece: its picture and name, or a dark shape while it is missing. A click says where it comes from.</summary>
         private VisualElement PieceTile(ItemSet set, string piece)
@@ -209,8 +213,7 @@ namespace Pachari.UI
 
         private void ClaimSet(ItemSet set)
         {
-            long gold = currentSession.ItemSets.Claim(set.Id);
-            if (gold > 0) TellAboutClaim($"Reward for {set.Name}: {gold:N0} gold" + (set.Title != null ? $" and the title {set.Title}" : "") + ".");
+            if (currentSession.ItemSets.Claim(set.Id) > 0) TellAboutClaim($"Reward for {set.Name}: {RewardText(set)}.");
         }
 
         private void ClaimAllSets()

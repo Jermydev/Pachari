@@ -159,6 +159,7 @@ namespace Pachari.UI
                 case "shop": ShowShop(); break;
                 case "party": OpenParty(); break;
                 case "requests": ShowRequests(); break;
+                case "trophies": ShowTrophies(); break;
                 case "friends": ShowFriends(); break;
                 case "fight": ShowFightingPage(); break;
                 case "specials": ShowSpecials(); break;

@@ -49,6 +49,7 @@ namespace Pachari.UI
             BindAchievements(session);
             BindItemSets(session);
             BindTitles(session);
+            BindTrophies(session);
             BindGoals(session);
             BindRandomEvents(session);
             BindNextSteps(session);
@@ -64,6 +65,7 @@ namespace Pachari.UI
             UnbindAchievements();
             UnbindItemSets();
             UnbindTitles();
+            UnbindTrophies();
             UnbindGoals();
             UnbindRandomEvents();
             UnbindNextSteps();

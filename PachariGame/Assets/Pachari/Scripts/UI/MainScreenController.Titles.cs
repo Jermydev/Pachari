@@ -32,15 +32,21 @@ namespace Pachari.UI
         }
 
         /// <summary>The picture of a title as a badge: an icon the game has already, in a frame.</summary>
-        internal static Texture2D TitlePicture(Title title, Pachari.Skills.SkillDatabase database)
+        internal static Texture2D TitlePicture(Title title, Pachari.Skills.SkillDatabase database) => PictureOf(title?.Picture, database);
+
+        /// <summary>A picture by its kind and id, as titles and trophies name theirs: "skill:mining", "item:pine_logs".</summary>
+        internal static Texture2D PictureOf(string picture, Pachari.Skills.SkillDatabase database)
         {
-            if (title == null || database == null) return null;
-            int at = title.Picture.IndexOf(':');
-            string id = title.Picture.Substring(at + 1);
-            return title.Picture.Substring(0, at) switch
+            if (picture == null || database == null) return null;
+            int at = picture.IndexOf(':');
+            string id = picture.Substring(at + 1);
+            return picture.Substring(0, at) switch
             {
                 "skill" => database.Get(id)?.Icon,
                 "trophy" => RaidView.TrophyPicture(id),
+                "enemy" => database.Dungeons.SelectMany(d => d.Waves).Select(w => w?.Enemy).FirstOrDefault(e => e?.Id == id)?.Icon,
+                "pet" => CompanionArt.Icon(CompanionCatalog.ForSkill(id)),
+                "journal" => JournalPicture(id),
                 _ => database.FindItem(id)?.Icon,
             };
         }
