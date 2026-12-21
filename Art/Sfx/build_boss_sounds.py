@@ -4,11 +4,12 @@ one sound each for arriving, for a special move that lands, and for falling. Sou
 
 Made like the other small sounds (build_sounds.py): a sharp front, a body, a short tail, about as loud as the songs.
 A cry is sung, not hissed: a throat of tones whose pitch moves, shaped by the resonances of a beak or a jaw (voice()).
-There are two versions of each, A and B; CHOSEN says which one is in the game.
+There are two versions of each, a and b, with a few takes, and the game plays all of them by chance. Every fall ends
+with the same small jingle.
 
 Needs numpy and ffmpeg (with libvorbis) on the path. Blender's own Python will do:
-    python build_boss_sounds.py [name ...] [--version A or B] [--out folder]
-Writes Resources/Sfx/cue_<boss>_<moment>_<take>.ogg.
+    python build_boss_sounds.py [name ...] [--out folder]
+Writes Resources/Sfx/cue_<boss>_<moment>_<version><take>.ogg.
 """
 import os
 import sys
@@ -18,7 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_sounds as small                                    # noqa: E402
 from build_sounds import SR, TAU, band, bell, bits, crack, harp, hz, metal, mix, n_of, ring, rustle, songs, swish, t_of, thump, top  # noqa: E402
 
-CHOSEN = "A"
+CRY_UNDER_JINGLE = 0.62 # how loud a last cry is heard, measured against the jingle that follows it
+ROOM = 0.18
 
 
 # --- what the beasts are made of ----------------------------------------------------------------
@@ -128,6 +130,27 @@ def fade(x, start):
     return x
 
 
+def heard(x):
+    """The loudest 100 ms of what the ear takes in: the deepest rumble counts little."""
+    w = n_of(0.1)
+    return np.sqrt(np.convolve(band(x, 250, 8000) ** 2, np.ones(w) / w, "valid").max())
+
+
+def jingle():
+    """The boss is beaten: three calm notes on the harp and a bell on the last, in the same room. The very same every time."""
+    r = np.random.default_rng(6)
+    notes = mix(1.02, *[(i * 0.12, harp(r, m, 0.6), 0.75) for i, m in enumerate((69, 74, 78))], (0.24, star(r, 90, 0.64), 0.4))
+    return small.room(fade(notes, 0.4), r, ROOM)
+
+
+def beaten(r, cry, lands, *parts):
+    """A fall: the last cry, whatever happens around it, and the jingle once the body lies there, always as much louder than the cry."""
+    at, end = lands + 0.32, jingle()
+    beast = small.room(mix(at + 0.3, (0, cry, 1.0), *parts), r, ROOM)
+    beast *= CRY_UNDER_JINGLE * heard(end) / heard(beast[:n_of(lands)])
+    return mix(at + 1.1, (0, beast, 1.0), (at, end, 1.0))
+
+
 def drift(k): return (1.0, 1.04, 0.965)[k % 3]     # each take a little higher or lower
 
 
@@ -160,21 +183,17 @@ def gale_move_b(r, k):
 
 def gale_fall_a(r, k):
     """The last cry slides down and breaks, the wings beat once more, and it hits the rocks."""
-    s = drift(k)
-    cry = screech(0.95, [(0, 1500), (0.2, 1350), (0.45, 900), (0.5, 1050), (1, 380)], [(0, 1), (0.45, 0.8), (0.5, 0.35), (0.6, 0.65), (1, 0)], r, 0.65, s)
-    return mix(1.85, (0, cry, 1.0), (0, crack(0.02, 2000, 10000, 200, r), 0.5), (0.42, wing(r, 80), 0.45), (0.98, body(r, 60), 0.72), (1.02, rustle(0.45, 1500, 7000, r, 16), 0.25),
-               *bits(r, 6, 1.18, (0.05, 0.1), 700, 5000, (0.12, 0.3)))
+    cry = screech(0.9, [(0, 1500), (0.2, 1350), (0.45, 900), (0.5, 1050), (1, 380)], [(0, 1), (0.45, 0.8), (0.5, 0.35), (0.6, 0.65), (1, 0)], r, 0.65, drift(k))
+    return beaten(r, cry, 0.88, (0, crack(0.02, 2000, 10000, 200, r), 0.5), (0.4, wing(r, 80), 0.45), (0.88, body(r, 60), 0.72), (0.92, rustle(0.3, 1500, 7000, r, 12), 0.2),
+                  *bits(r, 3, 1.02, (0.05, 0.09), 700, 5000, (0.12, 0.25)))
 
 
 def gale_fall_b(r, k):
-    """The cry falls away, it hits the sea, and then the calm: three notes on harp and bell."""
-    s = drift(k)
-    cry = screech(0.7, [(0, 1450), (0.25, 1200), (1, 400)], [(0, 1), (0.5, 0.7), (1, 0)], r, 0.5, s)
+    """The cry falls away and it hits the sea."""
+    cry = screech(0.7, [(0, 1450), (0.25, 1200), (1, 400)], [(0, 1), (0.5, 0.7), (1, 0)], r, 0.5, drift(k))
     t = t_of(0.45)
     splash = top(band(r.normal(size=len(t)), 600, 8000) * np.clip(t / 0.01, 0, 1) * np.exp(-t * 11))
-    base = 69 + (0, 2, -2)[k % 3]
-    return fade(mix(1.88, (0, cry, 1.0), (0, crack(0.02, 2000, 10000, 200, r), 0.5), (0.66, body(r, 64), 0.9), (0.68, splash, 0.55),
-               *[(1.0 + i * 0.12, harp(r, m, 0.6), 0.75) for i, m in enumerate((base, base + 5, base + 9))], (1.24, star(r, base + 21, 0.64), 0.4)), 1.35)
+    return beaten(r, cry, 0.68, (0, crack(0.02, 2000, 10000, 200, r), 0.5), (0.68, body(r, 64), 0.9), (0.7, splash, 0.55))
 
 
 # --- Duskwyrm -----------------------------------------------------------------------------------
@@ -210,50 +229,43 @@ def dusk_move_b(r, k):
 
 
 def dusk_fall_a(r, k):
-    """The roar loses its strength step by step, the great body goes down, and the scales run off it like rain on iron."""
-    s = drift(k)
-    last = roar(1.0, [(0, 170), (0.2, 150), (0.55, 105), (1, 48)], [(0, 1), (0.4, 0.85), (0.47, 0.4), (0.55, 0.75), (0.75, 0.3), (0.82, 0.4), (1, 0)], r, ((0, 1.25), (0.5, 0.9), (1, 0.5)), s, 0.7, 0.4)
-    return mix(1.88, (0, last, 1.0), (0, crack(0.03, 1500, 10000, 150, r), 0.6), (0, thump(70, 1.2, 0.25), 0.5), (0.95, body(r, 50), 0.68), (1.08, scales(r, 0.7, 13, up=False), 0.45))
+    """The roar loses its strength step by step, the great body goes down, and a few scales run off it."""
+    last = roar(0.95, [(0, 170), (0.2, 150), (0.55, 105), (1, 48)], [(0, 1), (0.4, 0.85), (0.47, 0.4), (0.55, 0.75), (0.75, 0.3), (0.82, 0.4), (1, 0)], r, ((0, 1.25), (0.5, 0.9), (1, 0.5)), drift(k), 0.7, 0.4)
+    return beaten(r, last, 0.9, (0, crack(0.03, 1500, 10000, 150, r), 0.6), (0, thump(70, 1.2, 0.25), 0.5), (0.9, body(r, 50), 0.68), (0.96, scales(r, 0.32, 7, up=False), 0.35))
 
 
 def dusk_fall_b(r, k):
-    """It goes down first, its breath runs out, and the morning comes: a warm chord that opens upward."""
-    s = drift(k)
-    last = roar(0.85, [(0, 160), (0.3, 125), (1, 50)], [(0, 1), (0.4, 0.75), (1, 0)], r, ((0, 1.2), (1, 0.5)), s, 0.65, 0.3)
-    base = 62 + (0, 2, -2)[k % 3]
-    return fade(mix(1.88, (0, last, 1.0), (0, crack(0.03, 1500, 10000, 150, r), 0.6), (0.62, body(r, 52), 0.9),
-               *[(0.95 + i * 0.07, harp(r, base + m, 0.7), 0.7) for i, m in enumerate((0, 7, 12, 16))], (1.16, star(r, base + 24, 0.7), 0.4), (1.23, star(r, base + 28, 0.64), 0.3)), 1.35)
+    """Its breath runs out while it goes down."""
+    last = roar(0.85, [(0, 160), (0.3, 125), (1, 50)], [(0, 1), (0.4, 0.75), (1, 0)], r, ((0, 1.2), (1, 0.5)), drift(k), 0.65, 0.3)
+    return beaten(r, last, 0.66, (0, crack(0.03, 1500, 10000, 150, r), 0.6), (0.66, body(r, 52), 0.68))
 
 
-# name: version A, version B, takes, loudest 100 ms in dB, room
+# name: version a, version b, takes of each, loudest 100 ms in dB, room (a fall brings its own)
 SOUNDS = {
     "cue_galeshriek_arrive": (gale_arrive_a, gale_arrive_b, 2, -12.5, 0.18), "cue_galeshriek_move": (gale_move_a, gale_move_b, 3, -12.5, 0.14),
-    "cue_galeshriek_fall": (gale_fall_a, gale_fall_b, 2, -12.5, 0.18),
+    "cue_galeshriek_fall": (gale_fall_a, gale_fall_b, 2, -12.5, 0.0),
     "cue_duskwyrm_arrive": (dusk_arrive_a, dusk_arrive_b, 2, -12.5, 0.18), "cue_duskwyrm_move": (dusk_move_a, dusk_move_b, 3, -12.5, 0.14),
-    "cue_duskwyrm_fall": (dusk_fall_a, dusk_fall_b, 2, -12.5, 0.18),
+    "cue_duskwyrm_fall": (dusk_fall_a, dusk_fall_b, 2, -12.5, 0.0),
 }
 
 
-def render(name, take, version=CHOSEN):
+def render(name, version, take):
     a, b, takes, db, wet = SOUNDS[name]
-    small.SOUNDS[name] = (a if version == "A" else b, takes, db, wet)
+    small.LONGEST = 2.4 if name.endswith("_fall") else 1.9      # a fall is a moment of its own and may be longer
+    small.SOUNDS[name] = (a if version == "a" else b, takes, db, wet)
     # A breath of silence first: packing the file smears a hard front a little forward, and without room it would click.
     return np.r_[np.zeros(n_of(0.004)), small.render(name, take)]
 
 
-def option(args, name, usual):
-    if name not in args: return usual
-    i = args.index(name)
-    value = args[i + 1]
-    del args[i:i + 2]
-    return value
-
-
 if __name__ == "__main__":
     args = sys.argv[1:]
-    out = option(args, "--out", os.path.join(small.RESOURCES, "Sfx"))
-    version = option(args, "--version", CHOSEN)
+    out = os.path.join(small.RESOURCES, "Sfx")
+    if "--out" in args:
+        i = args.index("--out")
+        out = args[i + 1]
+        del args[i:i + 2]
     for name in args or SOUNDS:
-        for take in range(1, SOUNDS[name][2] + 1):
-            small.write(os.path.join(out, f"{name}_{take}.ogg"), render(name, take, version))
+        for version in "ab":
+            for take in range(1, SOUNDS[name][2] + 1):
+                small.write(os.path.join(out, f"{name}_{version}{take}.ogg"), render(name, version, take))
         print(name, "done", flush=True)
