@@ -243,7 +243,7 @@ namespace Pachari.Game
             : id switch
             {
                 "starfall_summit" => Record("summit_map") > 0 ? "" : $"Find its map in Void Citadel: 25% each time, for sure on the 4th ({Record("void_citadel")} of 4 done)",
-                "hollow_throne" => Record(Act4Quests.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of Act 4, The Hollow Throne",
+                "hollow_throne" => Record(LastAct.DungeonOpenRecord) > 0 ? "" : "Reach the last quest of the story, The Hollow Throne",
                 _ => ""
             };
 
@@ -287,6 +287,14 @@ namespace Pachari.Game
         private string PlaceOf(string targetId) => database == null ? null
             : database.Dungeons.Any(d => d != null && d.Id == targetId) ? targetId
             : database.CombatAreas.FirstOrDefault(a => a != null && a.Enemies.Any(e => e != null && e.Id == targetId))?.Id;
+
+        /// <summary>Gives the map of the dungeon where this enemy is the boss, if it has one.</summary>
+        public void ShowTheWayTo(string enemyId)
+        {
+            if (string.IsNullOrEmpty(enemyId)) return;
+            foreach (var map in DungeonMaps)
+                if (database.Dungeons.Any(d => d != null && d.Id == map.DungeonId && d.Waves.LastOrDefault()?.Enemy?.Id == enemyId)) Records[MapRecordId(map.DungeonId)] = 1;
+        }
 
         private static string MapRecordId(string dungeonId) => dungeonId + "_map";
 

@@ -42,7 +42,7 @@ namespace Pachari.Game
         // Deeds that have a title: the trophy is earned with it.
         private static readonly (string title, string name, string picture)[] Deeds =
         {
-            ("feat.act_4", "The Last Light", "item:sealkeepers_lantern"), ("tower.20", "Shard from Floor 20", null), ("tower.40", "Feather from Floor 40", null),
+            ("feat.act_4", "The Hollow Throne", "item:sealkeepers_lantern"), ("tower.20", "Shard from Floor 20", null), ("tower.40", "Feather from Floor 40", null),
             ("feat.kills_10000", "Ten Thousand Battles", null), ("book.all", "The Monster Sage's Book", "journal:journal"), ("feat.total_1000", "A Life's Work", null),
             ("feat.town_all", "First Stone of the Town", "item:stone"), ("feat.gold_100m", "The Dragon's Hoard", null),
         };

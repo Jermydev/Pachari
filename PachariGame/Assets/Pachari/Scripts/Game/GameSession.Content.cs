@@ -91,7 +91,7 @@ namespace Pachari.Game
             // After the growing (see WireLate), so a pet that joins in a long stretch away does not grow by the hours before it came.
             Runner.Completed += (action, completions) => { if (action?.Skill != null) Companions.Work(action.Skill.Id, completions * (double)action.Duration); };
             Combat.EnemyDefeated += enemyId => Companions.Defeat(Combat.ActiveSkillId, EnemyLevelOf(enemyId));
-            Quests.Changed += OpenTheHollowThrone;
+            Quests.Changed += OpenThePlacesOfTheStory;
             Quests.Changed += GiveTheActOnePet;
         }
 
@@ -142,7 +142,7 @@ namespace Pachari.Game
                 Titles.Check();
                 Trophies.Check();
                 Quests.TakeNext(); // a new profile, or one from when quests had to be accepted
-                OpenTheHollowThrone();
+                OpenThePlacesOfTheStory();
                 GiveTheActOnePet(); // for a profile that finished the act before there was one
             }
         }
@@ -152,11 +152,17 @@ namespace Pachari.Game
             if (!Companions.FreeGiven && Quests.IsActFinished(1)) Companions.GiveFree();
         }
 
-        /// <summary>The Hollow Throne opens once the Act 4 finale has been taken, and stays open after it is filed.</summary>
-        private void OpenTheHollowThrone()
+        // The act that goes up to Starfall Summit.
+        private const int SummitAct = 11;
+
+        // The story never waits for a lucky drop: when a quest sends the player to a place, its people know the way. The Hollow Throne
+        // opens with the last quest and stays open after it.
+        private void OpenThePlacesOfTheStory()
         {
-            var finale = Quests.GetProgress(Act4Quests.Finale);
-            if (finale != null && (finale.accepted || finale.claimed)) Combat.Note(Act4Quests.DungeonOpenRecord);
+            var finale = Quests.GetProgress(LastAct.Finale);
+            if (finale != null && (finale.accepted || finale.claimed)) Combat.Note(LastAct.DungeonOpenRecord);
+            foreach (var quest in Quests.GetActiveOrAvailable()) Combat.ShowTheWayTo(quest.TargetEnemyId);
+            if (Quests.CurrentActNumber >= SummitAct) Combat.Note("summit_map");
         }
 
         private bool IsBoss(SkillDatabase database, string enemyId)
@@ -241,7 +247,7 @@ namespace Pachari.Game
             RestoreLate(data);
             RestoreLevelGoals(data);
             LowCards.Restore(data);
-            OpenTheHollowThrone();
+            OpenThePlacesOfTheStory();
         }
 
         private void SaveContent(SaveData data)

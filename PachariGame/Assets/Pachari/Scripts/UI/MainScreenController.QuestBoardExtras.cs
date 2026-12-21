@@ -130,7 +130,7 @@ namespace Pachari.UI
         private const string QuestIntro = "Do what your quests ask, then come back for the rewards. The next ones begin by themselves.";
         private Label questIntro;
 
-        /// <summary>After Act 4, a player whose Lantern was lost to a death can buy it again here.</summary>
+        /// <summary>After the last act, a player whose Lantern was lost to a death can buy it again here.</summary>
         private VisualElement LanternOffer()
         {
             var card = Div("quest-card");

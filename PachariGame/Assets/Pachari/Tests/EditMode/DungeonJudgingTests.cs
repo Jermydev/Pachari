@@ -28,7 +28,7 @@ namespace Pachari.Tests
             foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(level));
             foreach (var dungeon in database.Dungeons) session.Combat.Note(dungeon.Id);
             session.Combat.Note("summit_map");
-            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            session.Combat.Note(LastAct.DungeonOpenRecord);
             session.Inventory.Set(potion, 5000);
             session.Equipment.TryEquip("combat", EquipmentSlot.Potion, database.FindItem(potion), session.Inventory, 99);
             return session;

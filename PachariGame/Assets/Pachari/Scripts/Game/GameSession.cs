@@ -246,8 +246,11 @@ namespace Pachari.Game
                 .Where(id => database == null || database.FindItem(id) != null).ToList();
             session.Inventory.Marks.Restore(MarkedNow(data.lockedItemIds), MarkedNow(data.autoSellItemIds));
             session.Guide.Restore(data.guideOn, data.guideStep, data.guideTip);
-            session.Quests.Restore(data.quests, data.storyFrom);
-            session.Quests.RestoreActNews(data.actNews);
+            session.Quests.Restore(data.quests, data.storyFrom, data.storyPlan);
+            bool isOldStory = data.storyPlan < QuestJournal.StoryPlan;
+            session.Quests.RestoreActNews(isOldStory ? QuestJournal.ActNow(data.actNews) : data.actNews);
+            if (isOldStory && session.Quests.IsActFinished(1))
+                session.LoadNotes.Add("The main story is longer now: twelve acts. You go on after the last boss you beat, and all you finished stays finished. Your journal tells it from the beginning.");
             session.Town.Restore(data.town);
             if (session.Town.RestoreDonations(data.townDonations) is > 0 and var sigils)
             {
@@ -867,6 +870,7 @@ namespace Pachari.Game
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);
             data.actNews = Quests.ActNews;
             data.storyFrom = Quests.StoryFrom;
+            data.storyPlan = QuestJournal.StoryPlan;
             foreach (var building in Town.All) data.town.Add(building);
             foreach (var gift in Town.Donations) data.townDonations.Add(gift);
             // Keep the original JSON key so existing profiles retain previously earned milestones.

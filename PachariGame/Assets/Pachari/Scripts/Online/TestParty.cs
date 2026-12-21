@@ -135,7 +135,7 @@ namespace Pachari.Online
             foreach (var area in database.CombatAreas) foreach (var enemy in area.Enemies) if (enemy != null) session.Combat.Records[enemy.Id] = often;
             foreach (var dungeon in database.Dungeons) session.Combat.Records[dungeon.Id] = often;
             session.Combat.Note("summit_map");
-            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            session.Combat.Note(LastAct.DungeonOpenRecord);
             return session;
         }
 

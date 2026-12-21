@@ -32,7 +32,7 @@ namespace Pachari.Tests
             foreach (var enemy in database.CombatAreas.SelectMany(a => a.Enemies)) session.Combat.Records[enemy.Id] = 1000;
             foreach (var dungeon in database.Dungeons) session.Combat.Note(dungeon.Id);
             session.Combat.Note("summit_map");
-            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            session.Combat.Note(LastAct.DungeonOpenRecord);
             Wear(session, potion, count);
             return session;
         }

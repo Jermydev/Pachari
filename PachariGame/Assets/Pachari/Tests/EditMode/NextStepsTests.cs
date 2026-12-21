@@ -112,7 +112,7 @@ namespace Pachari.Tests
         {
             var quests = session.Quests;
             Assert.IsNull(quests.WaitingForLevel, "the first quest is open");
-            quests.Restore(quests.Definitions.Where(q => q.ActNumber == 1 && q.Step <= 4).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
+            quests.Restore(quests.Definitions.Where(q => q.ActNumber == 1 && q.Step <= 5).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
             Assert.AreEqual("quest.cooking.first-supper", quests.WaitingForLevel?.Id);
             Assert.AreEqual(("cooking", 5), quests.WaitingFor(quests.WaitingForLevel));
             Assert.IsNull(quests.WaitingFor(quests.Definitions.Single(q => q.Id == "quest.smithing.first-shift")), "that one waits for a quest first");
@@ -124,9 +124,9 @@ namespace Pachari.Tests
         public void AnyFightingStylePointsAtTheOneThePlayerUses()
         {
             var quests = session.Quests;
-            Level("magic", 5);
-            quests.Restore(quests.Definitions.Where(q => q.ActNumber == 1 && q.Step <= 10).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
-            Assert.AreEqual(("magic", 8), quests.WaitingFor(quests.WaitingForLevel));
+            Level("magic", 4);
+            quests.Restore(quests.Definitions.Where(q => q.ActNumber == 1 && q.Step <= 11).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
+            Assert.AreEqual(("magic", 5), quests.WaitingFor(quests.WaitingForLevel));
         }
 
         // ---- Gold ----

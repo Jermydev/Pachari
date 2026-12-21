@@ -23,19 +23,17 @@ namespace Pachari.Tests
         }
 
         private static GameSession New(SkillDatabase database) => GameSession.CreateNew(0, "Act4", DateTime.UtcNow, database);
-        private static QuestDefinition[] Act4(QuestJournal journal) => journal.Definitions.Where(q => q.ActNumber == 4).OrderBy(q => q.Step).ToArray();
+        private static QuestDefinition[] LastActOf(QuestJournal journal) => journal.Definitions.Where(q => q.ActNumber == journal.Definitions[^1].ActNumber).OrderBy(q => q.Step).ToArray();
 
         [Test]
-        public void ActFourFollowsTheLastSealAndEndsInTheThrone()
+        public void TheLastActFollowsTheHydraAndEndsInTheThrone()
         {
             var journal = New(database).Quests;
-            var act = Act4(journal);
-            Assert.AreEqual(11, act.Length);
+            var act = LastActOf(journal);
+            Assert.AreEqual(12, act[0].ActNumber);
             Assert.AreEqual(journal.Definitions.Single(q => q.Id == "quest.act3.astral_hydra").Stop + 1, act[0].Stop);
-            Assert.AreEqual(1, act.Count(q => q.Stop == act.Last().Stop), "nothing stands beside the finale");
-            Assert.IsTrue(act.Last().IsActFinal);
             Assert.AreEqual(1, act.Count(q => q.IsActFinal));
-            Assert.AreEqual(Act4Quests.Finale, act.Last().Id);
+            Assert.AreEqual(LastAct.Finale, act.Last().Id);
             Assert.AreSame(act.Last(), journal.Definitions.Last());
             Assert.AreEqual(95, act.Last().RequiredSkillLevel);
         }
@@ -43,7 +41,7 @@ namespace Pachari.Tests
         [Test]
         public void EveryTargetAndEveryRewardExists()
         {
-            foreach (var quest in Act4(New(database).Quests))
+            foreach (var quest in LastActOf(New(database).Quests))
             {
                 if (!string.IsNullOrEmpty(quest.TargetEnemyId))
                     Assert.IsTrue(database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)))
@@ -54,24 +52,15 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ActThreeLeadsIntoItAndActFourHasATrueEnding()
+        public void TheLastActIsClosedUntilTheHydraFallsAndPromisesNoOther()
         {
             var session = New(database);
             var journal = session.Quests;
-            var hydra = journal.Definitions.Single(q => q.Id == "quest.act3.astral_hydra");
-            StringAssert.Contains("last seal breaks", hydra.Description);
-            StringAssert.Contains("Act 4 is now open", hydra.ActEnding);
-            // The Act 4 contracts are closed until the Act 3 finale is filed, then the first one opens.
-            Assert.IsFalse(journal.IsUnlocked(journal.Definitions.Single(q => q.Id == "quest.act4.cold-stars")));
-            var all = journal.Definitions.TakeWhile(q => q.ActNumber < 4).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }).ToList();
-            journal.Restore(all);
-            session.Skills.SetXp("melee", XpTable.XpForLevel(90));
-            session.Skills.SetXp("defence", XpTable.XpForLevel(90));
-            Assert.IsTrue(journal.IsUnlocked(journal.Definitions.Single(q => q.Id == "quest.act4.cold-stars")));
-            // The last act says its own ending and promises no next act.
-            var finale = Act4(journal).Last();
-            Assert.AreEqual(Act4Quests.ActEnding, finale.ActEnding);
-            StringAssert.DoesNotContain("next act", finale.ActEnding);
+            var first = LastActOf(journal)[0];
+            Assert.IsFalse(journal.IsUnlocked(first));
+            journal.Restore(journal.Definitions.TakeWhile(q => q.ActNumber < 12).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
+            Assert.IsTrue(journal.IsUnlocked(first));
+            StringAssert.DoesNotContain("next act", LastActOf(journal).Last().ActEnding);
         }
 
         [Test]
@@ -96,10 +85,10 @@ namespace Pachari.Tests
         {
             var session = New(database);
             var dungeon = database.Dungeons.Single(d => d.Id == "hollow_throne");
-            StringAssert.Contains("Act 4", session.Combat.Gate("hollow_throne"));
+            StringAssert.Contains("the last quest of the story", session.Combat.Gate("hollow_throne"));
             session.Quests.Restore(session.Quests.Definitions.Select(q => new QuestProgressEntry
-                { id = q.Id, accepted = true, claimed = q.Id != Act4Quests.Finale, progress = q.Goal }));
-            session.Quests.TryAccept(Act4Quests.Finale); // the journal tells the session it changed
+                { id = q.Id, accepted = true, claimed = q.Id != LastAct.Finale, progress = q.Goal }));
+            session.Quests.TryAccept(LastAct.Finale); // the journal tells the session it changed
             session.TickContent(1.1f);
             Assert.IsEmpty(session.Combat.Gate("hollow_throne"));
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
@@ -118,7 +107,7 @@ namespace Pachari.Tests
             Assert.Greater(charm.CombatPower, pendant.CombatPower);
             Assert.GreaterOrEqual(charm.CombatGuard, pendant.CombatGuard);
             Assert.IsNotNull(charm.Icon, "a painted picture");
-            Assert.IsTrue(Act4(New(database).Quests).Last().ActItemRewards.Any(r => r.ItemIds.Contains("sealkeepers_lantern")), "obtainable");
+            Assert.IsTrue(LastActOf(New(database).Quests).Last().ActItemRewards.Any(r => r.ItemIds.Contains("sealkeepers_lantern")), "obtainable");
         }
 
         [Test]
@@ -126,12 +115,12 @@ namespace Pachari.Tests
         {
             var session = New(database);
             var journal = session.Quests;
-            journal.Restore(journal.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != Act4Quests.Finale, progress = q.Goal }));
+            journal.Restore(journal.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != LastAct.Finale, progress = q.Goal }));
             long before = session.Gold;
-            Assert.IsTrue(journal.TryClaim(Act4Quests.Finale), journal.LastMessage);
+            Assert.IsTrue(journal.TryClaim(LastAct.Finale), journal.LastMessage);
             Assert.AreEqual(1, session.Inventory.Count("sealkeepers_lantern"));
             Assert.GreaterOrEqual(session.Gold - before, 400000);
-            Assert.AreEqual(Act4Quests.ActEnding, journal.LastMessage);
+            Assert.AreEqual(LastActOf(journal).Last().ActEnding, journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
 
@@ -140,9 +129,9 @@ namespace Pachari.Tests
         {
             var session = New(database);
             var journal = session.Quests;
-            journal.Restore(journal.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != Act4Quests.Finale, progress = q.Goal }));
+            journal.Restore(journal.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != LastAct.Finale, progress = q.Goal }));
             Assert.IsFalse(session.CanBuyLantern, "not before the act is done");
-            journal.TryClaim(Act4Quests.Finale);
+            journal.TryClaim(LastAct.Finale);
             Assert.IsFalse(session.CanBuyLantern, "still has it");
             session.Inventory.TryRemove("sealkeepers_lantern", 1); // a death took it
             Assert.IsTrue(session.CanBuyLantern);

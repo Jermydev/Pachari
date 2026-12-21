@@ -69,6 +69,7 @@
 .stories__page--missing .stories__number { color: rgb(170, 140, 100); }
 .stories__page--missing .stories__text { font-size: 16px; color: rgb(203, 187, 158); }
 .stories__recipe { margin: 6px 0 0 0; padding: 0; -unity-text-align: upper-left; font-size: 15px; -unity-font-style: bold; white-space: normal; color: rgb(122, 60, 20); }
+.stories__act { margin: 0 0 6px 0; padding: 0; -unity-text-align: upper-left; font-size: 21px; -unity-font-style: bold; white-space: normal; color: rgb(92, 48, 18); }
 
 /* ===== Secret recipes ===== */
 .secrets { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
@@ -118,3 +119,7 @@
 .trophies__tile { min-height: 80px; }
 .trophies__tile--up { border-left-color: rgb(150, 214, 140); }
 .trophies__tile--up .secrets__text { color: rgb(150, 214, 140); }
+.modal__panel.act-ending__card--long { width: 1040px; }
+.act-ending__card--long .act-ending__stage { height: 170px; }
+.act-ending__card--long .act-ending__picture { width: 170px; height: 170px; }
+.act-ending__next { flex-shrink: 1; max-width: 900px; margin: 12px 0 0 0; font-size: 17px; white-space: normal; -unity-text-align: middle-center; color: rgb(214, 196, 164); }

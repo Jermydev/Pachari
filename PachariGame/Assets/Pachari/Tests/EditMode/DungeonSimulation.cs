@@ -103,7 +103,7 @@ namespace Pachari.Tests
             foreach (string id in new[] { "marsh_wolf", "crystal_golem", "thorn_treant", "blackguard", "night_drake", "ashen_sanctum", "bell_crab", "obsidian_golem", "veil_magus" })
                 if (id != dungeonId) session.Combat.Records[id] = 1000;
             session.Combat.Note(dungeonId + "_map");
-            session.Combat.Note(Act4Quests.DungeonOpenRecord);
+            session.Combat.Note(LastAct.DungeonOpenRecord);
         }
 
         public static string Table(SkillDatabase database, int tries)
