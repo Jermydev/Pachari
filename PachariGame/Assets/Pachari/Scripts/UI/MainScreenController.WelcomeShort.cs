@@ -143,7 +143,7 @@ namespace Pachari.UI
             {
                 var action = report.Action;
                 if (report.StopReason == OfflineStopReason.OutOfMaterials && report.MissingItem != null)
-                    return ($"Get more {report.MissingItem.DisplayName}", () => ShowItemInfo(report.MissingItem));
+                    return ($"Get more {report.MissingItem.DisplayName}", () => { if (!GatherFor(report.MissingItem, action)) ShowItemInfo(report.MissingItem); });
                 return ($"Go on with {action.Skill.DisplayName}", () => OpenRecipe(new SearchEntry { Group = SearchGroup.Recipes, Id = action.Id, Name = action.DisplayName, Extra = action.Skill.Id }));
             }
             var next = NextSteps.For(currentSession, database)[0];

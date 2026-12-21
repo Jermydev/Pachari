@@ -1319,6 +1319,7 @@ namespace Pachari.UI
             StyleSkillScene(skill);
             BuildActionCards();
             PlaceBestXp();
+            RefreshBackToRecipe();
             RefreshNextGoal(); // at once, not with its next look a second later
             bool isFarming = skill.Id == "farming";
             bool isCombatSkill = IsCombatSkill(skill.Id);
@@ -1853,6 +1854,7 @@ namespace Pachari.UI
 
         private void OnCurrentActionChanged(SkillAction action)
         {
+            RefreshBackToRecipe();
             shownProgress = -1f;
             if (action != null) CloseGoalDone();
             foreach (var (id, row) in rows)

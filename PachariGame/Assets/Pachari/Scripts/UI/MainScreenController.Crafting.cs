@@ -302,7 +302,12 @@ namespace Pachari.UI
                 runner.Stop();
                 return;
             }
-            if (missingMaterial?.link is { } way) { OpenFound(way); return; }
+            if (missingMaterial is { link: not null } missing)
+            {
+                bool idle = runner.Current == null && !currentSession.Combat.IsActive; // work that runs is never stopped by this
+                if (!idle || !GatherFor(missing.item, action)) OpenFound(missing.link);
+                return;
+            }
             if (!action.IsUnlocked(playerSkills))
             {
                 craftingSelectedStatus.text = $"Needs {action.Skill.DisplayName} level {action.RequiredLevel}.";
@@ -331,6 +336,7 @@ namespace Pachari.UI
             }
             SetForecastAction(action);
         }
+
 
         private void RefreshCraftingPanels()
         {
