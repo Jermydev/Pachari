@@ -87,7 +87,7 @@ namespace Pachari.Skills
             get
             {
                 float progress = Mathf.Clamp01((Level - 25) / 74f);
-                return Mathf.RoundToInt(BaseReward * (1 + 18 * progress * progress * progress));
+                return (int)System.Math.Round(BaseReward * (1 + 18 * progress * progress * progress) * FightPay.XpShare(Level));
             }
         }
         public bool IsBoss => boss;

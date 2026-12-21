@@ -373,7 +373,7 @@ namespace Pachari.Editor
             var wisp = Foe("ember_wisp", "Ember Wisp", 12, 82, 7, 0, 5, CombatDamageType.Magic, CombatDamageType.Melee,
                 CombatDamageType.Magic, 2.7f, 76, "ember_wisp", new[] { new CombatDropDefinition(emberShard, 68), new CombatDropDefinition(ItemFrom(itemIndex, "minor_tonic"), 14) });
             var brute = Foe("hobgoblin_brute", "Hobgoblin Brute", 9, 70, 5, 3, 0, CombatDamageType.Melee, CombatDamageType.Ranged,
-                CombatDamageType.Melee, 3.1f, 50, "hobgoblin_brute", new[] { new CombatDropDefinition(hobCrest, 30), new CombatDropDefinition(dungeonCoin, 55, 8, 18) });
+                CombatDamageType.Melee, 3.1f, 50, "hobgoblin_brute", new[] { new CombatDropDefinition(hobCrest, 30), new CombatDropDefinition(dungeonCoin, 55, 2, 4) });
             var chief = Foe("hobgoblin_chief", "Ghelbak, the Hob Chief", 12, 105, 6, 4, 1, CombatDamageType.Melee, CombatDamageType.Magic,
                 CombatDamageType.Ranged, 3.1f, 115, "goblin_chief", new[] { new CombatDropDefinition(hobCrest, 100, 1, 2), new CombatDropDefinition(dungeonCoin, 100, 25, 50) }, true);
             var boglurker = Foe("boglurker", "Bog Lurker", 18, 104, 9, 3, 2, CombatDamageType.Melee, CombatDamageType.Fire,
@@ -397,7 +397,7 @@ namespace Pachari.Editor
             var obsidianGolem = Foe("obsidian_golem", "Obsidian Golem", 62, 410, 21, 18, 9, CombatDamageType.Earth, CombatDamageType.Magic,
                 CombatDamageType.Earth, 4.0f, 782, "cave_troll", new[] { new CombatDropDefinition(voidEssence, 34), new CombatDropDefinition(ItemFrom(itemIndex, "obsidian"), 58, 1, 3) });
             var blackguard = Foe("blackguard", "Obsidian Blackguard", 68, 445, 23, 16, 10, CombatDamageType.Melee, CombatDamageType.Ranged,
-                CombatDamageType.Melee, 3.6f, 930, "hobgoblin_brute", new[] { new CombatDropDefinition(dragonScale, 22), new CombatDropDefinition(dungeonCoin, 82, 20, 55) });
+                CombatDamageType.Melee, 3.6f, 930, "hobgoblin_brute", new[] { new CombatDropDefinition(dragonScale, 22), new CombatDropDefinition(dungeonCoin, 82, 4, 8) });
             var duskWraith = Foe("dusk_wraith", "Dusk Wraith", 72, 470, 24, 8, 18, CombatDamageType.Magic, CombatDamageType.Earth,
                 CombatDamageType.Magic, 3.4f, 1050, "ember_wisp", new[] { new CombatDropDefinition(voidEssence, 58, 1, 2), new CombatDropDefinition(ItemFrom(itemIndex, "moonpetal_elixir"), 28) });
             var voidStalker = Foe("void_stalker", "Void Stalker", 78, 520, 26, 16, 16, CombatDamageType.Ranged, CombatDamageType.Melee,

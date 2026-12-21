@@ -1434,8 +1434,8 @@ MonoBehaviour:
         maximumQuantity: 1
       - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
         chancePercent: 55
-        minimumQuantity: 8
-        maximumQuantity: 18
+        minimumQuantity: 2
+        maximumQuantity: 4
     - id: scarlet_duelist
       displayName: Scarlet Duelist
       level: 10
@@ -2179,8 +2179,8 @@ MonoBehaviour:
         maximumQuantity: 1
       - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
         chancePercent: 82
-        minimumQuantity: 20
-        maximumQuantity: 55
+        minimumQuantity: 4
+        maximumQuantity: 8
     - id: dusk_wraith
       displayName: Dusk Wraith
       level: 72
@@ -2229,8 +2229,8 @@ MonoBehaviour:
         maximumQuantity: 2
       - item: {fileID: 11400000, guid: eccc5e2bc0545b5408c4d8258c9e70e2, type: 2}
         chancePercent: 32
-        minimumQuantity: 4
-        maximumQuantity: 8
+        minimumQuantity: 2
+        maximumQuantity: 4
   - id: voidreach
     displayName: Voidreach
     requiredLevel: 75
@@ -2361,8 +2361,8 @@ MonoBehaviour:
         maximumQuantity: 2
       - item: {fileID: 11400000, guid: 954c7f0729c14f04982fa574dd48a336, type: 2}
         chancePercent: 33
-        minimumQuantity: 4
-        maximumQuantity: 8
+        minimumQuantity: 2
+        maximumQuantity: 3
   - id: starfall_summit
     displayName: Starfall Summit
     requiredLevel: 90
@@ -2466,8 +2466,8 @@ MonoBehaviour:
         maximumQuantity: 2
       - item: {fileID: 11400000, guid: 680183cfcfbf2fc49a3573ee145757d7, type: 2}
         chancePercent: 32
-        minimumQuantity: 3
-        maximumQuantity: 7
+        minimumQuantity: 1
+        maximumQuantity: 3
     - id: ancient_dragon
       displayName: The Ancient Dragon
       level: 99
@@ -2573,8 +2573,8 @@ MonoBehaviour:
           maximumQuantity: 1
         - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
           chancePercent: 55
-          minimumQuantity: 8
-          maximumQuantity: 18
+          minimumQuantity: 2
+          maximumQuantity: 4
       count: 1
     - enemy:
         id: hobgoblin_chief
@@ -3088,7 +3088,7 @@ MonoBehaviour:
         weakness: 0
         resistance: 4
         attackInterval: 3.7
-        experienceReward: 2260
+        experienceReward: 1490
         boss: 1
         icon: {fileID: 2800000, guid: 1284891f1d3a43d28d1685b1e10091e5, type: 3}
         drops: []
@@ -3262,8 +3262,8 @@ MonoBehaviour:
           maximumQuantity: 1
         - item: {fileID: 11400000, guid: d5e5a5eea9c81e14aaf1fdb70c0f26eb, type: 2}
           chancePercent: 82
-          minimumQuantity: 20
-          maximumQuantity: 55
+          minimumQuantity: 4
+          maximumQuantity: 8
       count: 2
     - enemy:
         id: dusk_wraith
@@ -3327,7 +3327,7 @@ MonoBehaviour:
         weakness: 1
         resistance: 2
         attackInterval: 3.88
-        experienceReward: 3298
+        experienceReward: 1980
         boss: 1
         icon: {fileID: 2800000, guid: 2844bac40e8844758d60e54e17d3ee22, type: 3}
         drops: []
@@ -3541,7 +3541,7 @@ MonoBehaviour:
         weakness: 1
         resistance: 3
         attackInterval: 4.2400002
-        experienceReward: 4296
+        experienceReward: 2990
         boss: 1
         icon: {fileID: 2800000, guid: 8ef11d3c6b644cc2a19effd101ee8f26, type: 3}
         drops: []

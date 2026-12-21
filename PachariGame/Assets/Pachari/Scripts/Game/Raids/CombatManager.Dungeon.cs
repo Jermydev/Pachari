@@ -35,7 +35,8 @@ namespace Pachari.Game
 
         /// <summary>The gold for defeating this enemy.</summary>
         internal static int GoldFor(CombatEnemyDefinition enemy) =>
-            Mathf.Max(1, enemy.Level * 3 + enemy.BaseReward / 5) * (enemy.IsBoss ? 2 : 1);
+            Mathf.Max(1, (int)Math.Round((enemy.Level * 3 + enemy.BaseReward / 5) * FightPay.GoldShare(enemy.Level) * (enemy.IsBoss ? BossGoldTimes : 1)));
+        private const double BossGoldTimes = 1.5;
 
         private List<(ItemDefinition item, int count)> RollDrops(CombatEnemyDefinition enemy)
         {

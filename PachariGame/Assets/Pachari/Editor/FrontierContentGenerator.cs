@@ -101,10 +101,10 @@ namespace Pachari.Editor
             Bundle("kilnback", "iron_bar", 24, 2, 5);
             Bundle("thorn_treant", "ash_logs", 36, 4, 9);
             Bundle("frost_owl", "owl_feather", 38, 5, 12);
-            Bundle("brass_bull", "cobalt_ore", 32, 4, 8);
-            Bundle("void_weaver", "starsilk", 33, 4, 8);
+            Bundle("brass_bull", "cobalt_ore", 32, 2, 4);
+            Bundle("void_weaver", "starsilk", 33, 2, 3);
             Bundle("dawn_griffin", "griffin_feather", 30, 6, 14);
-            Bundle("stellar_colossus", "worldheart_ore", 32, 3, 7);
+            Bundle("stellar_colossus", "worldheart_ore", 32, 1, 3);
 
             var blade = Gear("kilnblade", "Kilnheart Blade", "melee", 30, 18);
             var vaults = db.Dungeons.ToList();

@@ -945,7 +945,7 @@ namespace Pachari.Game
 
         private int DefenceStanceXpMultiplier => Guarding ? 2 : 1;
         private int DefenceXpPerEnemyAttack =>
-            Mathf.Max(1, CurrentEnemy.AttackDamage / 3) * DefenceStanceXpMultiplier + (UsesShield(ActiveSkillId) ? 1 : 0);
+            Mathf.Max(1, Mathf.RoundToInt(CurrentEnemy.AttackDamage / 3 * (float)FightPay.XpShare(CurrentEnemy.Level))) * DefenceStanceXpMultiplier + (UsesShield(ActiveSkillId) ? 1 : 0);
         private int DefenceXpPerDefeat =>
             Mathf.Max(1, CurrentEnemy.ExperienceReward / 2) * DefenceStanceXpMultiplier;
 

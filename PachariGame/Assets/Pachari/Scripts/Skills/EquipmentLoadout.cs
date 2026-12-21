@@ -32,8 +32,8 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Stormweave", "+7% damage", damage: 7, style: "magic"));
             Register(new SmithingArmourSet("Spidersilk", "+2 defence, +6% damage, 3% faster attacks", guard: 2, damage: 6, speed: 3, style: "magic"));
             Register(new SmithingArmourSet("Voidweave", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "magic"));
-            Register(new SmithingArmourSet("Starsilk", "+10% damage, 3% faster attacks", damage: 10, speed: 3, style: "magic"));
-            Register(new SmithingArmourSet("Worldweave", "+12% damage, 4% faster attacks", damage: 12, speed: 4, style: "magic"));
+            Register(new SmithingArmourSet("Starsilk", "+13% damage, 3% faster attacks", damage: 13, speed: 3, style: "magic"));
+            Register(new SmithingArmourSet("Worldweave", "+16% damage, 4% faster attacks", damage: 16, speed: 4, style: "magic"));
 
             Register(new SmithingArmourSet("Silver", "+3% damage", damage: 3));
             Register(new SmithingArmourSet("Obsidian", "+3 defence, +5% damage", guard: 3, damage: 5));
