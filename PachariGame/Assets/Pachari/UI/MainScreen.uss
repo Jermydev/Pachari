@@ -7685,7 +7685,8 @@
 .raid-fight__weak { margin: 6px 0 0 0; padding: 0; font-size: 22px; -unity-font-style: bold; color: rgb(146, 208, 120); }
 .raid-fight__temper { margin: 6px 0 0 0; padding: 0; font-size: 16px; color: rgb(245, 205, 140); }
 .raid-fight__marks { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.raid-fight__mark { position: absolute; top: 0; bottom: 0; width: 3px; background-color: rgb(255, 208, 111); }
+/* Two short ticks, above and below: the number stands between them. */
+.raid-fight__mark { position: absolute; top: 0; bottom: 0; width: 3px; border-color: rgb(255, 208, 111); border-top-width: 5px; border-bottom-width: 5px; }
 .raid-fight__scene { flex-grow: 1; flex-basis: 0; margin-right: 12px; align-items: center; justify-content: center; }
 .raid-fight__picture { width: 100%; flex-grow: 1; flex-shrink: 1; flex-basis: 0; max-height: 460px; }
 .raid-fight__warning { margin: 10px 0 0 0; padding: 8px 12px; font-size: 17px; white-space: normal; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(255, 214, 196); background-color: rgb(110, 40, 34); }

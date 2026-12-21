@@ -132,11 +132,12 @@ namespace Pachari.UI
             {
                 var place = answer;
                 bool wrong = maps.WasWrong(place.Id);
-                var button = new Button(() => DigAt(place)) { name = "dig-" + place.Id, text = place.NameIn(database) };
+                var button = new Button(() => DigAt(place)) { name = "dig-" + place.Id, text = place.NameIn(database) + (wrong ? "\nnothing there" : "") };
                 button.AddToClassList("button");
                 button.AddToClassList("treasure__answer");
                 button.SetEnabled(!wrong);
-                button.tooltip = wrong ? "You dug here. Nothing." : "Dig here";
+                button.EnableInClassList("treasure__answer--wrong", wrong);
+                button.tooltip = wrong ? "You dug here already and found nothing" : "Dig here";
                 answers.Add(button);
             }
             side.Add(answers);
