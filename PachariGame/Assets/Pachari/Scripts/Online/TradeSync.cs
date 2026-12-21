@@ -573,7 +573,8 @@ namespace Pachari.Online
             if (Stage != TradeStage.None && !IsMember(PartnerId)) Leave($"{PartnerName} left the camp.");
             if (lobby.IsHost)
                 foreach (var trade in new List<Hub>(hub.Values))
-                    if (!IsMember(trade.A) || !IsMember(trade.B)) HubEnd(trade, NameOf(!IsMember(trade.A) ? trade.B : trade.A) + " is no longer in the trade.");
+                    // No name: whoever is gone has none here any more.
+                    if (!IsMember(trade.A) || !IsMember(trade.B)) HubEnd(trade, "The other player left the camp, so the trade is off.");
             AskHowItEnded();
             Pump();
         }

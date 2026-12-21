@@ -143,5 +143,24 @@ namespace Pachari.Tests
             net.Deliver();
             Assert.AreEqual((TradeStage.None, TradeStage.None), (asked.Sync.Stage, second.Sync.Stage));
         }
+
+        [Test]
+        public void WhoStaysIsNotToldThatTheyLeftThemselves([Values(2, 3)] int leaves)
+        {
+            var net = new Net();
+            var host = JoinTrader(net, 1);
+            var a = JoinTrader(net, 2);
+            var b = JoinTrader(net, 3);
+            StartTrade(net, a, b);
+            var (gone, stays) = leaves == 2 ? (a, b) : (b, a);
+            // The host hears first who left, and the host's word is faster than Steam's.
+            net.Order.Remove(gone.Lobby);
+            host.Lobby.List.RemoveAll(m => m.Id == gone.Id);
+            host.Lobby.RaiseChanged();
+            net.Deliver();
+            Assert.AreEqual(TradeStage.None, stays.Sync.Stage);
+            StringAssert.DoesNotContain("Player " + stays.Id, stays.LastNote);
+            StringAssert.Contains("left the camp", stays.LastNote);
+        }
     }
 }
