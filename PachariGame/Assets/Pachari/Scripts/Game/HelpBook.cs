@@ -32,7 +32,7 @@ namespace Pachari.Game
         {
             new HelpPage("next", "What to do next",
                 new HelpCard("Follow the arrow", "The box \"What next\" under the skill list always has one good idea for you. Click it and you are there.", "nav:quests"),
-                new HelpCard("Quests show the way", "The Quest Board leads you through the whole game and pays gold, XP and items. Take every quest you can.", "nav:quests", "nav:shop"),
+                new HelpCard("Quests show the way", "The Quest Board leads you through the whole game and pays gold, XP and items. The next quest begins by itself.", "nav:quests", "nav:shop"),
                 new HelpCard("Grow in turns", "Gather materials, craft better gear from them, then fight stronger enemies. They drop what the next gear needs.", "item:iron_ore", "item:iron_bar", "item:iron_sword"),
                 new HelpCard("See how far you came", "Press the button with the quill at the top, then Progress. Every day you play has its own bar.", "skill:mining")),
             new HelpPage("gathering", "Gathering",
@@ -136,7 +136,7 @@ namespace Pachari.Game
                 new HelpCard("The fee", "Who gets an item pays a fee to the game. For special gear it is 100,000 gold for uncommon, 1.5 million for rare and 15 million for legendary.", "nav:shop"),
                 new HelpCard("Not for trade", "Items you locked in the bank cannot be traded.", "nav:bank")),
             new HelpPage("quests", "Quests",
-                new HelpCard("Take and finish", "Accept a quest, do what it asks, then come back for the reward. The next one opens after it.", "nav:quests"),
+                new HelpCard("One after the other", "Do what your quest asks, then come back for the reward. The next one begins by itself.", "nav:quests"),
                 new HelpCard("Bounties", "Small jobs that are new every day. They are on their own tab.", "nav:shop"),
                 new HelpCard("Waiting for a level", "Some quests need a skill level first. The card has a button that takes you to that skill.", "skill:mining")),
             new HelpPage("sights", "Sounds and pictures",

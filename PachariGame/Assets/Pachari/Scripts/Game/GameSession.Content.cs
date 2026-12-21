@@ -137,6 +137,7 @@ namespace Pachari.Game
                 Stories.Check();
                 Secrets.Check();
                 Titles.Check();
+                Quests.TakeNext(); // a new profile, or one from when quests had to be accepted
                 OpenTheHollowThrone();
                 GiveTheActOnePet(); // for a profile that finished the act before there was one
             }

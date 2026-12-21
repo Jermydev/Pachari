@@ -542,6 +542,7 @@ namespace Pachari.Game
         private void OnSkillXpChanged(string skillId, int oldLevel, int newLevel)
         {
             if (newLevel <= oldLevel || skillDatabase == null) return;
+            Quests?.OnLevelUp();
             bool earnedNewMilestone = false;
             foreach (var milestone in SkillMasteryCatalog.ForSkill(skillDatabase, skillId))
             {

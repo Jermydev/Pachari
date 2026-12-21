@@ -88,7 +88,7 @@ namespace Pachari.Tests
             Assert.IsTrue(session.Quests.TryClaim(first));
             Assert.IsTrue(session.Quests.GetCompleted().Any(q => q.Id == first));
             Assert.IsTrue(session.Quests.GetActiveOrAvailable().Any(q => q.Id == second));
-            Assert.IsTrue(session.Quests.TryAccept(second));
+            Assert.IsTrue(session.Quests.GetProgress(second).accepted, "it began by itself");
             Assert.AreEqual(1, session.Quests.CurrentActNumber);
         }
 

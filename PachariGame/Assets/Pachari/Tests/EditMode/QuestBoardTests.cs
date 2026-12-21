@@ -104,7 +104,8 @@ namespace Pachari.Tests
             journal.RecordAction(database.Get("woodcutting").Actions.First(a => a != null), 20);
             Assert.AreEqual(1, journal.ActiveCount, "a finished quest waiting to be claimed is still active");
             Assert.IsTrue(journal.TryClaim("quest.woodcutting.first-chips"));
-            Assert.AreEqual(0, journal.ActiveCount, "a filed quest is not");
+            Assert.IsTrue(journal.GetProgress("quest.woodcutting.first-chips").claimed);
+            Assert.AreEqual(1, journal.ActiveCount, "a filed quest is not, but the next one began");
         }
 
         [Test]

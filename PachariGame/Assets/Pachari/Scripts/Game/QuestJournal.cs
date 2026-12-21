@@ -88,6 +88,8 @@ namespace Pachari.Game
         public event Action Changed;
         /// <summary>A contract just reached its goal (for a sound).</summary>
         public event Action QuestCompleted;
+        /// <summary>The next quest of the story began by itself (see <see cref="TakeNext"/>).</summary>
+        public event Action<QuestDefinition> Began;
         public string LastMessage { get; private set; } = "";
         public IReadOnlyList<QuestDefinition> Definitions => QuestDefinitions;
         public IEnumerable<QuestProgressEntry> AllProgress => progress.Values.Select(entry => entry.Copy()).ToArray();
@@ -193,6 +195,33 @@ namespace Pachari.Game
             return true;
         }
 
+        // The quest that only waits for a level, since the last look. When its level comes it begins at that moment, also while
+        // the player is away. A quest that was open already when a save was loaded begins with the first frame instead.
+        private string waitsForLevel;
+
+        /// <summary>
+        /// The story goes on by itself: when no quest is running, the next one that is open begins now. Only work from here on
+        /// counts. Returns the quest, or null when one is running, the next one needs a level first, or all are done.
+        /// </summary>
+        public QuestDefinition TakeNext()
+        {
+            if (ActiveCount > 0) return null;
+            var next = QuestDefinitions.FirstOrDefault(q => !progress.ContainsKey(q.Id) && IsUnlocked(q));
+            waitsForLevel = next == null ? WaitingForLevel?.Id : null;
+            if (next == null) return null;
+            progress.Add(next.Id, new QuestProgressEntry { id = next.Id, accepted = true });
+            LastMessage = $"New quest: {next.Title}";
+            Began?.Invoke(next);
+            Changed?.Invoke();
+            return next;
+        }
+
+        /// <summary>A skill gained a level: a quest that waited for it begins.</summary>
+        internal void OnLevelUp()
+        {
+            if (waitsForLevel != null) TakeNext();
+        }
+
         private bool AcceptExisting(QuestProgressEntry entry)
         {
             entry.accepted = true;
@@ -288,10 +317,11 @@ namespace Pachari.Game
             skills?.AddXp(entry.rewardStyle ?? quest.XpSkillId, quest.XpReward);
             if (quest.IsActFinal) skills?.AddXp(quest.ActXpSkillId, quest.ActXpReward);
             foreach (var reward in rewards) inventory.Add(reward.item.Id, reward.quantity);
-            LastMessage = !quest.IsActFinal ? $"Rewards claimed for {quest.Title}."
+            string claimed = !quest.IsActFinal ? $"Rewards claimed for {quest.Title}."
                 : !string.IsNullOrEmpty(quest.ActEnding) ? quest.ActEnding
                 : HasLaterAct(quest) ? $"{quest.ActTitle} complete! The next act is now open."
                 : $"{quest.ActTitle} complete! Every seal is broken and every quest is done. The frontier is yours.";
+            LastMessage = TakeNext() is { } next ? $"{claimed} New quest: {next.Title}." : claimed;
             Changed?.Invoke();
             return true;
         }
@@ -334,6 +364,12 @@ namespace Pachari.Game
         public void Restore(IEnumerable<QuestProgressEntry> entries)
         {
             progress.Clear();
+            RestoreProgress(entries);
+            waitsForLevel = ActiveCount == 0 ? WaitingForLevel?.Id : null;
+        }
+
+        private void RestoreProgress(IEnumerable<QuestProgressEntry> entries)
+        {
             if (entries == null) return;
             foreach (var saved in entries)
             {

@@ -1058,10 +1058,8 @@ namespace Pachari.UI
         {
             if (questRowCount == null || currentSession == null) return;
             int ready = currentSession.Quests.GetReadyToClaim().Count() + currentSession.Bounties.ReadyCount;
-            // Only quests that can be turned in or taken are worth a number, in gold.
-            int open = ready > 0 ? 0 : currentSession.Quests.GetActiveOrAvailable().Count(q => currentSession.Quests.GetProgress(q.Id) == null && currentSession.Quests.IsUnlocked(q));
-            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : open > 0 ? $"{open}" : "",
-                ready > 0 ? $"Quests\n{ready} ready to turn in" : open > 0 ? $"Quests\n{open} new" : "Quests", true);
+            // Only what can be turned in is worth a number, in gold.
+            SetNavCount(questRowCount, ready > 0 ? $"{ready}" : "", ready > 0 ? $"Quests\n{ready} ready to turn in" : "Quests", true);
         }
 
         private void RefreshBankRow()

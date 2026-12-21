@@ -74,12 +74,12 @@ namespace Pachari.Tests
         public void ANewPlayerIsSentToTheFirstQuest()
         {
             var session = New();
-            Assert.AreEqual("accept", NextSteps.For(session, database)[0].Id);
+            session.TickContent(.02f);
             var quest = session.Quests.GetActiveOrAvailable().First();
-            Assert.IsTrue(session.Quests.TryAccept(quest.Id));
-            var step = NextSteps.For(session, database).First(s => s.Id == "quest");
+            var step = NextSteps.For(session, database)[0];
+            Assert.AreEqual("quest", step.Id);
             StringAssert.Contains(quest.Title, step.Title);
-            Assert.AreEqual(quest.SkillId, step.Link.Id, "and then to where it is done");
+            Assert.AreEqual(quest.SkillId, step.Link.Id, "to where it is done");
         }
 
         [Test]

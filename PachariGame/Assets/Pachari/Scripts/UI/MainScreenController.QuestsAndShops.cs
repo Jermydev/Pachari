@@ -201,7 +201,7 @@ namespace Pachari.UI
                 string progressText = state?.claimed == true ? "Done. You have the reward."
                     : objectiveComplete ? "Done! Claim your reward."
                     : state?.accepted == true ? $"{state.progress:N0} of {definition.Goal:N0} done" + (where != null ? $"  ·  {where.Value.text}" : "")
-                    : unlocked ? "New quest. What you do after accepting it counts." : QuestLockText(definition);
+                    : QuestLockText(definition);
                 var progressLabel = new Label(progressText);
                 progressLabel.AddToClassList("quest-card__progress");
                 if (questComplete) progressLabel.AddToClassList("quest-card__progress--complete");
@@ -262,12 +262,6 @@ namespace Pachari.UI
                     action.text = "Claim reward";
                     action.AddToClassList("button--primary");
                     action.clicked += () => journal.TryClaim(definition.Id);
-                }
-                else if (state?.accepted != true && unlocked)
-                {
-                    action.text = "Accept quest";
-                    action.AddToClassList("button--primary");
-                    action.clicked += () => journal.TryAccept(definition.Id);
                 }
                 else if (where is { } goal)
                 {

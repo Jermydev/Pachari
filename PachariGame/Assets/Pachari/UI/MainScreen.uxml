@@ -326,7 +326,7 @@
                     <ui:VisualElement class="side-view__header">
                         <ui:VisualElement>
                                 <ui:Label text="Quest Board" class="detail__name" />
-                                <ui:Label name="quest-intro" text="Accept a quest, do what it asks, then come back for the reward." class="side-view__intro" />
+                                <ui:Label name="quest-intro" text="Do what your quest asks, then come back for the reward. The next one begins by itself." class="side-view__intro" />
                         </ui:VisualElement>
                         <ui:Label name="quest-count" text="0 active" class="bank__stat" />
                     </ui:VisualElement>
