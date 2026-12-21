@@ -25,6 +25,9 @@ namespace Pachari.Tests
             // The gear of the two later raid bosses: painted from the start, held to the same.
             "galeshriek_shard", "galeshriek_spear", "galeshriek_bow", "galeshriek_staff", "galeshriek_shield",
             "duskwyrm_shard", "duskwyrm_greatsword", "duskwyrm_bow", "duskwyrm_staff", "duskwyrm_shield",
+            // Painted again for the story of the twelve acts.
+            "apprentice_spell_book", "cloak_of_the_night_king", "voidbound_grimoire", "fishermans_chowder", "silver_locket", "old_coin",
+            "book_of_thorns", "soldier_tag_necklace", "traveler_wool_cloak", "starfall_banquet", "eclipse_fang",
         };
 
         [Test]
