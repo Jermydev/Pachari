@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
-  m_Name: Brew Moonpetal Elixir
+  m_Name: Brew Chamomile Elixir
   m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
   id: alchemy.moonbrew
-  displayName: Brew Moonpetal Elixir
+  displayName: Brew Chamomile Elixir
   skill: {fileID: 11400000, guid: bf81363667db2624b986cf03fb8f1056, type: 2}
   requiredLevel: 25
   duration: 3

@@ -169,7 +169,7 @@ namespace Pachari.Editor
             var mint = Item("mint", "Mint"); var chamomile = Item("chamomile", "Chamomile"); var thyme = Item("thyme", "Thyme"); var moonpetal = Item("moonpetal", "Moonpetal");
             Add(alchemy, "alchemy.minor_tonic", "Brew Minor Tonic", 1, 7, 24, Item("minor_tonic", "Minor Tonic", 6), new[] { new RecipeIngredient(mint, 2) })
                 .EditorSetCategory(PotionsCategory);
-            Add(alchemy, "alchemy.moonbrew", "Brew Moonpetal Elixir", 25, 13, 70, Item("moonpetal_elixir", "Moonpetal Elixir", 18), new[] { new RecipeIngredient(chamomile, 2), new RecipeIngredient(thyme, 1) })
+            Add(alchemy, "alchemy.moonbrew", "Brew Chamomile Elixir", 25, 13, 70, Item("moonpetal_elixir", "Chamomile Elixir", 18), new[] { new RecipeIngredient(chamomile, 2), new RecipeIngredient(thyme, 1) })
                 .EditorSetCategory(PotionsCategory);
             generated["alchemy"].AddRange(BuildHealthPotions(alchemy, itemIndex));
 
