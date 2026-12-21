@@ -115,10 +115,10 @@ namespace Pachari.UI
 
         private void RefreshOpenShop() { if (shopView?.style.display == DisplayStyle.Flex) RefreshShopView(); }
 
-        private static VisualElement TryingOutRow()
+        private VisualElement TryingOutRow()
         {
             var row = Div("potion-hours");
-            row.Add(Words(CombatManager.TryingOutText, "potion-hours__text"));
+            row.Add(Words($"{currentSession.Combat.LastFightName}: trying out how safe you are there…", "potion-hours__text"));
             return row;
         }
 
