@@ -180,5 +180,39 @@ namespace Pachari.Tests
             StringAssert.Contains("Only now does Ashe recognise his lamp.", StoryTexts.Acts[8].ending);
             StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
         }
+
+        [Test]
+        public void NobodySaysThatBrambleHasASoftHeart()
+        {
+            var texts = MainStory().Select(t => (t.name, t.text)).Concat(database.AllItems.Select(i => (name: i.Id, text: i.Description)))
+                .Concat(LaterTexts.All.Select(t => (name: t.id, t.text))).Where(t => t.text != null && Regex.IsMatch(t.text, @"\bBramble\b")).ToList();
+            Assert.Greater(texts.Count, 20);
+            foreach (var (name, text) in texts)
+                StringAssert.DoesNotMatch(@"(?i)\b(gentle|gently|gentleness|kind|kindness|nice|nicely|friendly|soft|softy|softly|good-hearted|cares?)\b", text, name);
+        }
+
+        [Test]
+        public void BrambleIsScaryToLookAtAndSaysLittle()
+        {
+            StringAssert.Contains("huge and full of scars. Strangers go silent and step aside.", StoryTexts.Quests["quest.fishing.cast-and-catch"].text);
+            foreach (var (name, _, text) in MainStory().Where(t => Regex.IsMatch(t.text, @"\bBramble\b")))
+                StringAssert.DoesNotMatch(@"(?i)\b(growl|grumbl|grump|complain|threat)\w*", text, name);
+        }
+
+        [Test]
+        public void BrambleSaysNothingWhenWrenIsLostAndOneSentenceWhenSheIsBack()
+        {
+            StringAssert.Contains("He says nothing at all, and that is how everybody knows how bad it is.", StoryTexts.Acts[4].ending);
+            StringAssert.Contains("He has not said a word since the bay.", StoryTexts.Quests["quest.act3.reef-watch"].text);
+            StringAssert.Contains("\"Your soup is getting cold,\" he says, very quietly.", StoryTexts.Acts[9].opening);
+        }
+
+        [Test]
+        public void ThePastOfWrenAndBrambleIsToldEarly()
+        {
+            StringAssert.Contains("Wren is twenty. She was a street thief once", StoryTexts.Quests["quest.mining.first-vein"].text);
+            StringAssert.Contains("He used to fight in the pits.", StoryTexts.Quests["quest.fishing.cast-and-catch"].text);
+            foreach (var (name, _, text) in MainStory()) StringAssert.DoesNotContain("seventeen", text, name);
+        }
     }
 }

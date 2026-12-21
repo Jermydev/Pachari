@@ -78,5 +78,23 @@ namespace Pachari.Tests
             Assert.IsNotNull(helmet, "Ashe in her helmet");
             Assert.AreNotSame(MainScreenController.StoryPortrait(StoryPerson.Ashe), helmet);
         }
+
+        [Test]
+        public void WrenAndBrambleKeepTheirFaces()
+        {
+            string[] Of(StoryPerson person) => StoryFaces.Quests.Where(f => f.Value == person).Select(f => f.Key).ToArray();
+            CollectionAssert.AreEquivalent(new[]
+            {
+                "quest.mining.first-vein", "quest.act1.scout-hoods", "quest.act2.reed-lurkers", "quest.act3.deep-provisions", "quest.act9.rift-watchers", "quest.act4.ridge-fires",
+            }, Of(StoryPerson.Wren));
+            CollectionAssert.AreEquivalent(new[]
+            {
+                "quest.fishing.cast-and-catch", "quest.act2.watch-bows", "quest.act3.reef-watch", "quest.act7.last-camp",
+                "quest.act10.wells", "quest.act10.night-drakes", "quest.act4.cold-stars", "quest.act12.ruby-road",
+            }, Of(StoryPerson.Bramble));
+            foreach (int act in new[] { 2, 9 }) Assert.AreEqual(StoryPerson.Wren, StoryFaces.OfOpening(act));
+            foreach (int act in new[] { 8, 10 }) Assert.AreEqual(StoryPerson.Wren, StoryFaces.OfEnding(act));
+            Assert.AreNotSame(MainScreenController.StoryPortrait(StoryPerson.Wren), MainScreenController.StoryPortrait(StoryPerson.Bramble));
+        }
     }
 }
