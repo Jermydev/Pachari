@@ -24,12 +24,14 @@ namespace Pachari.UI
         private string helpPageNow;
         private float helpNextLook, helpPageSince;
         private readonly List<(Button button, string page)> helpMarks = new();
+        private VisualElement helpDungeons, helpFightGear, helpTown; // asked for four times a second: searching the whole screen each time took 2 ms
         private bool IsHelpOpen => helpWindow != null;
 
         private void SetupHelp(VisualElement root)
         {
             foreach (var old in root.Query<Button>(className: "help-mark").ToList()) old.RemoveFromHierarchy(); // the screen can be set up again on the same root
             helpMarks.Clear();
+            (helpDungeons, helpFightGear, helpTown) = (root.Q("encounter-modal"), root.Q("combat-equipment-modal"), root.Q("town-view"));
 
             // Where every page has its other buttons; pages without a row of buttons get it in their corner.
             Mark(root.Q("skill-detail")?.Q(className: "detail__heading"));
@@ -75,14 +77,14 @@ namespace Pachari.UI
             if (IsShown(tradeWindow)) return "trade";
             if (IsRequestsOpen) return "requests";
             if (IsFriendOpen) return "friends";
-            if (IsShown(uiRoot.Q("encounter-modal"))) return "dungeons";
-            if (IsShown(uiRoot.Q("combat-equipment-modal"))) return "fightgear";
+            if (IsShown(helpDungeons)) return "dungeons";
+            if (IsShown(helpFightGear)) return "fightgear";
             if (IsShown(skillEquipmentModal) || IsShown(equipmentDrawer)) return "gear";
             if (towerView != null && towerView.Visible) return "tower";
             if (raidView != null && raidView.Visible) return raidView.ShowsDungeons ? "party" : "raids";
             if (bank != null && bank.Visible) return "bank";
             if (camp != null && camp.Visible) return "camp";
-            if (IsShown(uiRoot.Q("town-view"))) return "town";
+            if (IsShown(helpTown)) return "town";
             if (IsShown(questView)) return "quests";
             if (IsShown(shopView)) return "shop";
             if (selected == null) return null;
@@ -95,18 +97,17 @@ namespace Pachari.UI
         {
             if (Time.unscaledTime < helpNextLook) return;
             helpNextLook = Time.unscaledTime + HelpLookSeconds;
-            GlowHelpMarks();
-            if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
             string page = HelpPageNow();
+            GlowHelpMarks(page);
+            if (IsHelpOpen || !HelpSeen.OpensByItself || currentSession == null || phoneLayout) return;
             if (page != helpPageNow) { helpPageNow = page; helpPageSince = Time.unscaledTime; return; }
             if (page == null || HelpSeen.Has(page) || Time.unscaledTime - helpPageSince < HelpWaitSeconds || currentSession.Guide.HoldsHelpBack || IsHelpUnwelcome(page)) return;
             ShowHelp(page, byItself: true);
         }
 
         // The ? of a page whose help was not read yet glows: while the beginner tips run, and in a fight, nothing opens by itself.
-        private void GlowHelpMarks()
+        private void GlowHelpMarks(string now)
         {
-            string now = HelpPageNow();
             foreach (var (button, page) in helpMarks)
                 button.EnableInClassList("help-mark--new", HelpSeen.OpensByItself && (page ?? now) is { } about && !HelpSeen.Has(about));
         }

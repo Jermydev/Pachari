@@ -108,7 +108,7 @@ namespace Pachari.UI
 
         /// <summary>Windows that need an answer first: welcome back, death, the first language choice and a trade. A legendary find and welcome back are closed with Escape as well (see closesTop).</summary>
         private bool IsShortcutBlocked() =>
-            IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(uiRoot?.Q("language-first-run-modal")) || IsShown(tradeWindow);
+            IsShown(gearMoment) || IsSkillPartyOpen || IsPetGiftOpen || IsShown(welcomeModal) || combatPanel?.IsDeathShown == true || IsShown(firstLanguageModal) || IsShown(tradeWindow);
 
         /// <summary>Does what a shortcut does. False when there was nothing to do. The ids are in <see cref="Shortcuts"/>.</summary>
         internal bool RunShortcut(string id)
