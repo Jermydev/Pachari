@@ -94,13 +94,13 @@ namespace Pachari.UI
                 var sheet = Div("stories__page");
                 sheet.name = "act-" + act.Key;
                 sheet.Add(Words($"Act {act.Key}: {act.First().ActTitle}", "stories__act"));
-                sheet.Add(Words(act.First().ActOpening, "stories__text"));
+                sheet.Add(StoryWords(act.First().ActOpening, StoryFaces.OfOpening(act.Key), "stories__text"));
                 foreach (var quest in act.Where(q => quests.GetProgress(q.Id)?.claimed == true))
                 {
                     sheet.Add(Words(quest.Title, "stories__number"));
-                    sheet.Add(Words(quest.Description, "stories__text"));
+                    sheet.Add(StoryWords(quest.Description, StoryFaces.Of(quest.Id), "stories__text"));
                 }
-                if (quests.IsActFinished(act.Key)) sheet.Add(Words(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), "stories__text"));
+                if (quests.IsActFinished(act.Key)) sheet.Add(StoryWords(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), StoryFaces.OfEnding(act.Key), "stories__text"));
                 scroll.Add(sheet);
             }
         }

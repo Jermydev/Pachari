@@ -47,9 +47,14 @@ namespace Pachari.UI
             card.Add(stage);
             string words = quests.EndingOf(quest).Replace($"{quest.ActTitle} complete! ", "");
             card.EnableInClassList("act-ending__card--long", words.Length > LongEnding);
-            card.Add(Words(words, "pet-gift__text"));
+            var speaker = StoryFaces.OfEnding(quest.ActNumber);
+            card.Add(StoryWords(words, speaker, "pet-gift__text"));
             if (last) card.Add(LanternLine());
-            else if (quests.Definitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber + 1) is { } next) card.Add(Words($"Act {next.ActNumber}, {next.ActTitle}. {next.ActOpening}", "act-ending__next"));
+            else if (quests.Definitions.FirstOrDefault(q => q.ActNumber == quest.ActNumber + 1) is { } next)
+            {
+                var opens = StoryFaces.OfOpening(next.ActNumber);
+                card.Add(StoryWords($"Act {next.ActNumber}, {next.ActTitle}. {next.ActOpening}", opens == speaker ? null : opens, "act-ending__next")); // one face is enough for both texts
+            }
             var close = new Button(CloseActEnding) { text = last ? "Wonderful!" : "On to the next act", name = "act-ending-close" };
             foreach (string style in new[] { "button", "button--primary", "skill-party__button", "pet-gift__button" }) close.AddToClassList(style);
             card.Add(close);
