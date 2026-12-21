@@ -216,7 +216,7 @@ namespace Pachari.UI
             int above = level - boss.Level;
             string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
                 : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
-            return $"A win pays you {gold:N0} gold, {Short(xp)} combat XP, {Short(xp / 2)} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
+            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(xp))} combat XP, {Short(Math.Round(xp / 2))} Defence XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards, with a {RaidCatalog.GearDropPercent}% chance of a piece of gear.{why}"
                 + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
         }
 
