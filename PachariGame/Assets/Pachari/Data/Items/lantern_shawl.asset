@@ -15,7 +15,7 @@ MonoBehaviour:
   id: lantern_shawl
   displayName: Lantern Shawl
   rarity: 
-  description: Warm light over the pots, even at midnight.
+  description: Warm light over the pots, even at midnight. An old man at the fire knitted the first one.
   baseValue: 6000
   icon: {fileID: 2800000, guid: 2e16f81de8ba4ff1ac553fc386542cec, type: 3}
   equipmentSkillId: cooking

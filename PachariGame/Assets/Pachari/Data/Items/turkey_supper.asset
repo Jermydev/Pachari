@@ -15,7 +15,7 @@ MonoBehaviour:
   id: turkey_supper
   displayName: Stuffed Turkey
   rarity: 
-  description: 
+  description: Tobin makes it when somebody comes home. He makes it too often to be sure.
   baseValue: 40
   icon: {fileID: 2800000, guid: ebba6c0fb0864eb3a80decf2203d2231, type: 3}
   equipmentSkillId: 

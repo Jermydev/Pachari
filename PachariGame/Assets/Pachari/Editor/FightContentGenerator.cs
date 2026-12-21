@@ -80,6 +80,7 @@ namespace Pachari.Editor
             db.EditorSetCombatContent(db.EditorCatalog.Where(i => i != null).Concat(added).Distinct().ToList(), db.CombatAreas,
                 db.Dungeons.Where(d => !DungeonIds.Contains(d.Id)).Concat(dungeons).OrderBy(d => d.RecommendedLevel).ToList(), db.CombatBackdrop, db.DungeonBackdrop);
             EditorUtility.SetDirty(db);
+            ItemTexts.Apply(db); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
             Debug.Log("Fight content generated.");
         }

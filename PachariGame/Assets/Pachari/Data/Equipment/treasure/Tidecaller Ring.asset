@@ -15,7 +15,7 @@ MonoBehaviour:
   id: tidecaller_ring
   displayName: Tidecaller Ring
   rarity: Rare
-  description: A ring of sea-green stone. Any work goes a little better wearing it.
+  description: The ladies of the Sea Court wore it when the bells rang.
   baseValue: 1800
   icon: {fileID: 2800000, guid: 8e25b5a10654dd147bd33a64cb1b8977, type: 3}
   equipmentSkillId: any

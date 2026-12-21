@@ -28,15 +28,15 @@ namespace Pachari.Editor
         // Name, level, power, the cloth of its pages, the leather of its cover and what it looks like.
         private static readonly (string name, int level, int power, string cloth, string leather, string text)[] Books =
         {
-            ("Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles. The other half is magic."),
+            ("Apprentice Spell Book", 1, 2, "cotton_cloth", "chicken_leather", "Half of the pages are doodles. The first word in it is Wren, in big careful letters."),
             ("Book of Sparks", 10, 4, "linen_cloth", "pig_leather", "It crackles when you turn a page too fast."),
-            ("Frostbound Tome", 20, 6, "hemp_cloth", "cow_leather", "The clasp is ice and never melts."),
+            ("Frostbound Tome", 20, 6, "hemp_cloth", "cow_leather", "The clasp is ice. It has been in a cold house."),
             ("Book of Whispering Winds", 30, 8, "silk_cloth", "deer_leather", "Leave it open and it reads itself aloud."),
             ("Emberscript Tome", 40, 10, "frostlace_cloth", "fox_leather", "The letters glow like coals in the dark."),
-            ("Tome of the Deep Tide", 50, 12, "moonweave_cloth", "bear_leather", "Always a little damp. The words come and go with the tide."),
-            ("Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "Hold it with care. It holds you back."),
+            ("Tome of the Deep Tide", 50, 12, "moonweave_cloth", "bear_leather", "Always a little damp. On every page, in the margin: \"He is late, too.\""),
+            ("Book of Thorns", 60, 14, "stormweave_cloth", "eagle_leather", "A hunter's notes about a stag. Toward the end he only wrote down the weather."),
             ("Stormcaller Codex", 70, 16, "spidersilk_cloth", "moose_leather", "Thunder answers each time it is opened."),
-            ("Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "The last page is missing, and it misses you too."),
+            ("Voidbound Grimoire", 85, 19, "starsilk_cloth", "manticore_leather", "Letters by the youngest of five. None of them was ever sent."),
             ("Worldheart Codex", 95, 22, "worldweave_cloth", "thunderbird_leather", "It beats softly, like a heart."),
         };
 

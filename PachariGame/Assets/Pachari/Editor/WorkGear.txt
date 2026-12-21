@@ -296,8 +296,8 @@ turtle_shell_ring | Turtle Shell Ring | combat | ring | found | guard 2 | Slow t
 herbal_band | Herbal Band | combat | ring | found | potionheal 6 | Woven from mint. Everything you drink tastes better. | 20 | 0 | 0
 brass_compass_necklace | Brass Compass Necklace | combat | charm | found | chestloot 10 | It does not point north. It points to the lid. | 25 | 8 | 8
 lucky_clover_pendant | Lucky Clover Pendant | combat | charm | found | raredrop 12 | Four leaves, pressed behind glass. | 25 | 8 | 8
-soldier_tag_necklace | Soldier Tag Necklace | combat | charm | found | xp 4 | The name is worn off. The lessons are not. | 25 | 8 | 8
-traveler_wool_cloak | Traveler Wool Cloak | combat | accessory | found | guard 2 | Thick enough to turn a knife, warm enough to sleep in. | 20 | 0 | 0
+soldier_tag_necklace | Soldier Tag Necklace | combat | charm | found | xp 4 | The name is worn off. On the back: king's road, third watch. | 25 | 8 | 8
+traveler_wool_cloak | Traveler Wool Cloak | combat | accessory | found | guard 2 | Nine carts, thirty people, one cloak too few. They took turns. | 20 | 0 | 0
 roadwarden_cloak | Roadwarden Cloak | combat | accessory | found | enemygold 6 | Bandits pay the toll too, once you explain it. | 20 | 0 | 0
 scout_leaf_cloak | Scout Leaf Cloak | combat | accessory | found | speed 2 | You are already past them when they look up. | 20 | 0 | 0
 magpie_ring | Magpie Ring | combat | ring | rare | doublegold 10 | If it shines, the magpie wants two. | 45 | 0 | 0
@@ -312,5 +312,5 @@ ring_of_the_dragon_hoard | Ring of the Dragon Hoard | combat | ring | legendary 
 ring_of_the_last_breath | Ring of the Last Breath | combat | ring | legendary | laststand 1, guard 2 | It has caught its owner before. Every owner. | 70 | 0 | 0
 pendant_of_the_phoenix | Pendant of the Phoenix | combat | charm | legendary | potionsave 20, potionheal 15 | Every ending in it is a warm beginning. | 70 | 25 | 25
 eye_of_the_storm | Eye of the Storm | combat | charm | legendary | twice 5 | Quiet in the middle. You are the middle. | 70 | 26 | 25
-cloak_of_the_night_king | Cloak of the Night King | combat | accessory | legendary | raredrop 35, xp 8 | He ruled only when others slept, and he ruled well. | 70 | 0 | 0
+cloak_of_the_night_king | Cloak of the Night King | combat | accessory | legendary | raredrop 35, xp 8 | He ruled when others slept, and he never slept himself. | 70 | 0 | 0
 cloak_of_falling_stars | Cloak of Falling Stars | combat | accessory | legendary | boss 12 | Make a wish. The big one in front of you will not. | 70 | 0 | 0

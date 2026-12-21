@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The page for one enemy in the Monsters tab of the records: picture, home, weakness, kill steps and drops.</summary>
+    /// <summary>The page for one enemy in the Monsters tab of the records: picture, home, weakness, kill steps, drops and what people tell about it.</summary>
     public partial class MainScreenController
     {
         private static string KillsText(long n) => $"Beaten {n:N0} time{(n == 1 ? "" : "s")}";
@@ -65,6 +65,11 @@ namespace Pachari.UI
             }
             if (hidden > 0) RecordLabel(list, hidden == 1 ? "1 more drop is still unknown." : $"{hidden} more drops are still unknown.", "empty");
             else if (enemy.Drops.Count == 0) RecordLabel(list, "This enemy drops nothing.", "empty");
+
+            string told = MonsterTexts.Of(enemy.Id, currentSession.Quests);
+            if (told.Length == 0) return;
+            BookSection(list, "Told at the fire");
+            RecordLabel(list, told, "told");
         }
 
         private static void BookSection(ScrollView list, string title) => RecordLabel(list, title, "section");

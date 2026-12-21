@@ -223,7 +223,7 @@ namespace Pachari.Editor
         // Junk: (id, name, value, description).
         private static readonly (string id, string name, int value, string description)[] Junk =
         {
-            ("old_boot", "Old Boot", 1, "Someone lost it in the water a long time ago."),
+            ("old_boot", "Old Boot", 1, "Someone left in a hurry and never came back for the other one."),
             ("driftwood", "Driftwood", 1, "A waterlogged branch. Not much use to anyone."),
             ("rusty_tin", "Rusty Tin", 1, "An empty tin, rusted through."),
             ("seaweed", "Seaweed", 2, "A slimy clump of weed from the bottom."),
@@ -235,15 +235,15 @@ namespace Pachari.Editor
         {
             ("pearl", "Pearl", 40, "pearl", "Rare", "A small, perfect pearl from an oyster that took the hook."),
             ("black_pearl", "Black Pearl", 250, "black_pearl", "Rare", "A rare pearl from the deep, dark and shining."),
-            ("message_in_a_bottle", "Message in a Bottle", 75, "message_in_a_bottle", "Rare", "A sealed bottle with a rolled-up note inside. Collectors pay well for these."),
-            ("old_coin", "Old Coin", 25, "coin_copper", "Valuable", "A worn coin from a kingdom nobody remembers."),
-            ("silver_locket", "Silver Locket", 120, "locket", "Valuable", "A tarnished silver locket. The picture inside has washed away."),
-            ("gold_doubloon", "Gold Doubloon", 300, "coin_gold", "Valuable", "A heavy gold coin from a sunken ship."),
-            ("captains_compass", "Captain's Compass", 650, "compass", "Valuable", "A brass compass that still points true. Sailors pay well for it."),
-            ("jeweled_goblet", "Jeweled Goblet", 1500, "goblet", "Valuable", "A golden goblet set with small gems, fit for a king's table."),
-            ("sunken_crown", "Sunken Crown", 4000, "crown", "Valuable", "A crown lost with a royal ship. Worth a fortune to the right buyer."),
+            ("message_in_a_bottle", "Message in a Bottle", 75, "message_in_a_bottle", "Rare", "\"If you find this, please light a fire. We could not.\" Collectors pay well for it."),
+            ("old_coin", "Old Coin", 25, "coin_copper", "Valuable", "A worn coin of the old king. The head on it is young, and the letters are nearly gone."),
+            ("silver_locket", "Silver Locket", 120, "locket", "Valuable", "The picture inside has washed away. On the back it says: to Maris, who is always late."),
+            ("gold_doubloon", "Gold Doubloon", 300, "coin_gold", "Valuable", "Paid by a ferryman who wanted to leave quickly."),
+            ("captains_compass", "Captain's Compass", 650, "compass", "Valuable", "It still points true. That was not the ship's problem."),
+            ("jeweled_goblet", "Jeweled Goblet", 1500, "goblet", "Valuable", "Gold, with small gems. One of a set of six."),
+            ("sunken_crown", "Sunken Crown", 4000, "crown", "Valuable", "The Sea Court had one for every chair. They are all empty now."),
             ("leviathan_pearl", "Leviathan Pearl", 8000, "big_pearl", "Valuable", "A pearl the size of a fist, from something far bigger than an oyster."),
-            ("starfall_idol", "Starfall Idol", 15000, "idol", "Valuable", "A small idol carved from fallen star-stone. Priceless to collectors."),
+            ("starfall_idol", "Starfall Idol", 15000, "idol", "Valuable", "A small figure of fallen star-stone, looking up. Its hands are open."),
         };
 
         // Trophy fish: rare catches worth far more than their kin. (id, name, value, hue, description).
@@ -251,7 +251,7 @@ namespace Pachari.Editor
         {
             ("rainbow_trout", "Rainbow Trout", 120, 300, "A trout with every color on its scales. A creek angler's pride."),
             ("golden_koi", "Golden Koi", 300, 45, "A koi of pure gold. Said to bring luck to whoever lands it."),
-            ("ghost_pike", "Ghost Pike", 450, 190, "A pale, nearly see-through pike. Most anglers think it is a story."),
+            ("ghost_pike", "Ghost Pike", 450, 190, "Pale and nearly see-through. Bramble has seen it twice and told nobody."),
             ("pearlfish", "Pearlfish", 600, 30, "A silver fish with a pearl-white sheen. Rare and prized at market."),
             ("albino_cavefish", "Albino Cavefish", 900, 0, "A ghost-white cavefish that has never seen the sun."),
             ("kraken_tentacle", "Kraken Tentacle", 1400, 320, "A severed tentacle as long as a boat. Whatever it came from got away."),
@@ -263,12 +263,12 @@ namespace Pachari.Editor
         {
             ("anglers_lucky_charm", "Angler's Lucky Charm", 400, "fishing", EquipmentSlot.Accessory, 4, 0, 4, 20, "charm", "A lucky charm whittled from driftwood. Fish seem to like it."),
             ("eelskin_boots", "Eelskin Boots", 700, "fishing", EquipmentSlot.Boots, 0, 6, 0, 35, "boots", "Slick boots that never slip on wet rocks."),
-            ("sunken_captains_hat", "Sunken Captain's Hat", 1600, "fishing", EquipmentSlot.Helmet, 6, 0, 3, 55, "hat", "A captain's hat from a sunken ship, still smelling of the sea."),
-            ("tidecaller_ring", "Tidecaller Ring", 1800, ItemDefinition.AnySkill, EquipmentSlot.Ring1, 3, 0, 2, 40, "ring", "A ring of sea-green stone. Any work goes a little better wearing it."),
-            ("drowned_miners_lamp", "Drowned Miner's Lamp", 1200, "mining", EquipmentSlot.Accessory, 6, 0, 0, 45, "lamp", "A miner's lamp from a flooded shaft. It still lights at a touch."),
+            ("sunken_captains_hat", "Sunken Captain's Hat", 1600, "fishing", EquipmentSlot.Helmet, 6, 0, 3, 55, "hat", "He went back for one more passenger."),
+            ("tidecaller_ring", "Tidecaller Ring", 1800, ItemDefinition.AnySkill, EquipmentSlot.Ring1, 3, 0, 2, 40, "ring", "The ladies of the Sea Court wore it when the bells rang."),
+            ("drowned_miners_lamp", "Drowned Miner's Lamp", 1200, "mining", EquipmentSlot.Accessory, 6, 0, 0, 45, "lamp", "From a flooded shaft. It still lights at a touch. Its owner taught others how."),
             ("kelpwoven_satchel", "Kelpwoven Satchel", 1200, "herbalism", EquipmentSlot.Accessory, 0, 0, 6, 45, "satchel", "A satchel woven from sea kelp. Herbs stay fresh in it for days."),
             ("coral_chefs_apron", "Coral Chef's Apron", 1300, "cooking", EquipmentSlot.Chest, 6, 0, 0, 50, "apron", "A ship cook's apron, stiff with salt and coral dust."),
-            ("mossback_cloak", "Mossback Hunter's Cloak", 1300, "hunting", EquipmentSlot.Chest, 0, 5, 0, 50, "cloak", "A cloak grown over with river moss. Game never sees it coming."),
+            ("mossback_cloak", "Mossback Hunter's Cloak", 1300, "hunting", EquipmentSlot.Chest, 0, 5, 0, 50, "cloak", "It lay under a tree in Spiritwood, folded. A flute had been lying on it."),
         };
 
         // Chests, opened from the bank: (id, name, value, rolls, wood colour, description, loot as (id, chance, min, max)).

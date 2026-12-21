@@ -15,7 +15,7 @@ MonoBehaviour:
   id: frostbound_tome
   displayName: Frostbound Tome
   rarity: 
-  description: The clasp is ice and never melts.
+  description: The clasp is ice. It has been in a cold house.
   baseValue: 63
   icon: {fileID: 2800000, guid: 1b62a90d5e733ac46ab748450134a022, type: 3}
   equipmentSkillId: magic

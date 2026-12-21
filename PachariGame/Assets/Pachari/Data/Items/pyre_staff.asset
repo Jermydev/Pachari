@@ -15,7 +15,7 @@ MonoBehaviour:
   id: pyre_staff
   displayName: Staff of Embers
   rarity: 
-  description: 
+  description: He used it to stir the fire. In the end the fire stirred him.
   baseValue: 2200
   icon: {fileID: 2800000, guid: 482d7eddfd1645e8a86ece153aa828e8, type: 3}
   equipmentSkillId: magic

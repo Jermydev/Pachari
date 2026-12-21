@@ -196,7 +196,7 @@ namespace Pachari.UI
             }
 
             bossName.text = boss.Name;
-            bossText.text = boss.Description;
+            bossText.text = LaterTexts.Or(boss.Id, boss.Description, session?.Quests);
             var weak = Enumerable.Range(0, boss.IsGiant ? 3 : boss.Phases).Select(p => StyleName(RaidCatalog.StyleOf(boss.WeaknessIn(p)))).ToList();
             string order = $"It is weak to {weak[0]} first" + string.Concat(weak.Skip(1).Select(style => ", then " + style));
             string use = RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style))

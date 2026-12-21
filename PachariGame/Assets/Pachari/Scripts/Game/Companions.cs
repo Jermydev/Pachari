@@ -37,7 +37,7 @@ namespace Pachari.Game
             new Companion("farming", "Furrow", "hedgehog", "Rolls through the rows at dawn."),
             new Companion("melee", "Fang", "wolf pup", "Growls at anything bigger than itself."),
             new Companion("ranged", "Quill", "hawk chick", "Spots the target before you do."),
-            new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell."),
+            new Companion("magic", "Wisp", "star moth", "Follows the glow of every spell. It never once sat on the old man's lamp."),
         };
 
         // Both are asked several times in every frame, so they use a plain loop: LINQ would make garbage each time.

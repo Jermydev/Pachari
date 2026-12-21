@@ -15,7 +15,7 @@ MonoBehaviour:
   id: smoked_fillet_platter
   displayName: Smoked Fillet Platter
   rarity: 
-  description: 
+  description: The way the Sea Court served it, before the sea came to dinner.
   baseValue: 106
   icon: {fileID: 2800000, guid: 52058169590544e296f3c3b4418b84ce, type: 3}
   equipmentSkillId: 

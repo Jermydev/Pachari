@@ -15,7 +15,7 @@ MonoBehaviour:
   id: captains_compass
   displayName: Captain's Compass
   rarity: Valuable
-  description: A brass compass that still points true. Sailors pay well for it.
+  description: It still points true. That was not the ship's problem.
   baseValue: 650
   icon: {fileID: 2800000, guid: 070d9f15903b92447950b50f55a1b8a3, type: 3}
   equipmentSkillId: 

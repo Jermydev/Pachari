@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sunken_captains_hat
   displayName: Sunken Captain's Hat
   rarity: Rare
-  description: A captain's hat from a sunken ship, still smelling of the sea.
+  description: He went back for one more passenger.
   baseValue: 1600
   icon: {fileID: 2800000, guid: 4d3eb4ae10f4e3247bb91bec6427bc63, type: 3}
   equipmentSkillId: fishing

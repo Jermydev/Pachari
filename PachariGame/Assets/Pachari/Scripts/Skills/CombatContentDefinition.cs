@@ -145,6 +145,9 @@ namespace Pachari.Skills
         public IReadOnlyList<CombatEnemyDefinition> Enemies => enemies ?? (IReadOnlyList<CombatEnemyDefinition>)System.Array.Empty<CombatEnemyDefinition>();
         public CombatAreaDefinition(string id, string displayName, int requiredLevel, string description, IEnumerable<CombatEnemyDefinition> enemies)
         { this.id = id; this.displayName = displayName; this.requiredLevel = requiredLevel; this.description = description; this.enemies = new List<CombatEnemyDefinition>(enemies); }
+#if UNITY_EDITOR
+        public void EditorSetDescription(string text) => description = text ?? "";
+#endif
     }
 
     [System.Serializable]

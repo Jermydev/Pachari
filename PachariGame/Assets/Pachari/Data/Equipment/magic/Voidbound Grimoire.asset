@@ -15,7 +15,7 @@ MonoBehaviour:
   id: voidbound_grimoire
   displayName: Voidbound Grimoire
   rarity: 
-  description: The last page is missing, and it misses you too.
+  description: Letters by the youngest of five. None of them was ever sent.
   baseValue: 715
   icon: {fileID: 2800000, guid: 0e4e854bfeca83d469362e2d70f1bd24, type: 3}
   equipmentSkillId: magic

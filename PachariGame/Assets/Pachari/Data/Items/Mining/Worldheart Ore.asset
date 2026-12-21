@@ -15,7 +15,7 @@ MonoBehaviour:
   id: worldheart_ore
   displayName: Worldheart Ore
   rarity: 
-  description: 
+  description: Older than the star, older than the hill. It did not notice any of this.
   baseValue: 92
   icon: {fileID: 2800000, guid: 897eac569f207be40a5a06dee2565e77, type: 3}
   equipmentSkillId: 

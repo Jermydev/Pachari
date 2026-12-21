@@ -183,6 +183,7 @@ namespace Pachari.Editor
             db.EditorSetCombatContent(db.EditorCatalog.Concat(added).Distinct(), db.CombatAreas, db.Dungeons, db.CombatBackdrop, db.DungeonBackdrop);
             EditorUtility.SetDirty(cooking);
             EditorUtility.SetDirty(db);
+            ItemTexts.Apply(db); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
             db.ClearIndex();
         }

@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: iron_ore
   displayName: Iron Ore
+  description: Copper is for hinges, says Marla. Iron is for people you want back.
   baseValue: 6
   icon: {fileID: 2800000, guid: c5514be098262a049a587b93e7a216ca, type: 3}

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ghost_pike
   displayName: Ghost Pike
   rarity: Trophy
-  description: A pale, nearly see-through pike. Most anglers think it is a story.
+  description: Pale and nearly see-through. Bramble has seen it twice and told nobody.
   baseValue: 450
   icon: {fileID: 2800000, guid: c1a9267379260ad4eaef64b1a1673b9e, type: 3}
   equipmentSkillId: 

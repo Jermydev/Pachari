@@ -15,7 +15,7 @@ MonoBehaviour:
   id: starfall_idol
   displayName: Starfall Idol
   rarity: Valuable
-  description: A small idol carved from fallen star-stone. Priceless to collectors.
+  description: A small figure of fallen star-stone, looking up. Its hands are open.
   baseValue: 15000
   icon: {fileID: 2800000, guid: 00ee1a1f88fae294a83f84c0ecedff03, type: 3}
   equipmentSkillId: 

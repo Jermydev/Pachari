@@ -16,6 +16,7 @@ namespace Pachari.Editor
         {
             var db = AssetDatabase.LoadAssetAtPath<SkillDatabase>(DatabasePath);
             BuildFrontier(db);
+            ItemTexts.Apply(db); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
             Debug.Log("Frontier ready: " + db.CombatAreas.Sum(a => a.Enemies.Count) + " enemies and " + db.Dungeons.Count + " elite caches.");
         }

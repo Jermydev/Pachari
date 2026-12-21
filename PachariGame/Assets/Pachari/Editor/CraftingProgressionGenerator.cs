@@ -543,6 +543,7 @@ namespace Pachari.Editor
                 database.CombatBackdrop, database.DungeonBackdrop);
             BuildFrontier(database);
             EconomyPricing.Apply(database); // sell-price rules: sticks and finished gear
+            ItemTexts.Apply(database); // the story's texts, which no generator writes itself
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             database.ClearIndex();

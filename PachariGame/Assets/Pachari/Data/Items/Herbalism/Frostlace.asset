@@ -15,7 +15,7 @@ MonoBehaviour:
   id: frostlace
   displayName: Frostlace
   rarity: 
-  description: 
+  description: It grew here the first summer without a summer.
   baseValue: 14
   icon: {fileID: 2800000, guid: 6afc7fa50192ade498469169d6830dbb, type: 3}
   equipmentSkillId: 

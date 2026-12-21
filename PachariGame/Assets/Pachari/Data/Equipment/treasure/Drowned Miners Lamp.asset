@@ -15,7 +15,7 @@ MonoBehaviour:
   id: drowned_miners_lamp
   displayName: Drowned Miner's Lamp
   rarity: Rare
-  description: A miner's lamp from a flooded shaft. It still lights at a touch.
+  description: From a flooded shaft. It still lights at a touch. Its owner taught others how.
   baseValue: 1200
   icon: {fileID: 2800000, guid: 6de9305dc6cd9c84aba96db519142a2b, type: 3}
   equipmentSkillId: mining

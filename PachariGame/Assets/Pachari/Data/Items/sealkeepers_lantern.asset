@@ -15,7 +15,7 @@ MonoBehaviour:
   id: sealkeepers_lantern
   displayName: Sealkeeper's Lantern
   rarity: 
-  description: 
+  description: An old brass lamp, worn smooth where a hand always held it.
   baseValue: 9000
   icon: {fileID: 2800000, guid: bf81bbd77a7942428e59a7faa91b9935, type: 3}
   equipmentSkillId: combat

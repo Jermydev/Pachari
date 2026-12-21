@@ -15,7 +15,7 @@ MonoBehaviour:
   id: tome_of_the_deep_tide
   displayName: Tome of the Deep Tide
   rarity: 
-  description: Always a little damp. The words come and go with the tide.
+  description: 'Always a little damp. On every page, in the margin: "He is late, too."'
   baseValue: 190
   icon: {fileID: 2800000, guid: 238dcd75c50f9a44785ca304c107b7e9, type: 3}
   equipmentSkillId: magic

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: traveler_wool_cloak
   displayName: Traveler Wool Cloak
   rarity: Uncommon
-  description: Thick enough to turn a knife, warm enough to sleep in.
+  description: Nine carts, thirty people, one cloak too few. They took turns.
   baseValue: 5000
   icon: {fileID: 2800000, guid: 68f70d4270dbdbc48994c2962cd66e8a, type: 3}
   equipmentSkillId: combat

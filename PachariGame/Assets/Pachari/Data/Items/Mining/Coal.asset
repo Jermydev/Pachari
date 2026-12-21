@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: coal
   displayName: Coal
+  description: Black, dirty and honest. It gives back all the light it ever took.
   baseValue: 3
   icon: {fileID: 2800000, guid: 444a6ff11fd5e6240912e32cfc61c345, type: 3}
