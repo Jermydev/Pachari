@@ -135,7 +135,7 @@ namespace Pachari.Tests
             session.Runner.ResourcesChanged += (_, _, deltas) => { foreach (var d in deltas) if (!junk.Contains(d.Key)) fish += d.Value.Gained; };
             session.Runner.Tick(48 * 3600);
             Assert.IsNull(session.Runner.Current);
-            Assert.AreEqual(200, fish);
+            Assert.That(fish, Is.InRange(200, 201), "the last cast can bring in two");
         }
 
         [Test]
