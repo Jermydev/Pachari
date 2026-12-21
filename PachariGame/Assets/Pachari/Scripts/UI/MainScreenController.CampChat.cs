@@ -8,15 +8,16 @@ namespace Pachari.UI
 {
     /// <summary>
     /// Camp chat: the last lines in each player's seat colour, a box to type in, a few reactions that appear above the
-    /// player's figure, and a mute button for each campmate. Only shown while in a camp with others.
+    /// player's figure. The mute buttons are on the lines of the campmates (CampMates). Only shown while in a camp with others.
     /// </summary>
     public partial class MainScreenController
     {
         private ChatSync chatLink;
-        private VisualElement chatPanel, chatMutes;
+        private VisualElement chatPanel;
         private ScrollView chatLog;
         private TextField chatField;
         private bool chatDirty;
+        private const int LongChatName = 14; // letters: a longer one ends in dots, so what they say has room beside it
 
         private void SetupCampChat(VisualElement root)
         {
@@ -27,6 +28,8 @@ namespace Pachari.UI
             chatPanel.AddToClassList("camp-chat");
             chatLog = new ScrollView(ScrollViewMode.Vertical); // all the kept lines, newest at the bottom
             chatLog.AddToClassList("camp-chat__log");
+            // What was said while they were on another page: the log had no size to scroll in then.
+            chatLog.RegisterCallback<GeometryChangedEvent>(e => { if (e.oldRect.height != e.newRect.height) ShowNewestLine(); });
             var input = new VisualElement();
             input.AddToClassList("camp-chat__input");
             chatField = new TextField { maxLength = CampChat.MaxLength, value = "", name = "camp-chat-field" };
@@ -53,9 +56,6 @@ namespace Pachari.UI
                 button.iconImage = Background.FromTexture2D(ReactionPicture(id));
                 reactions.Add(button);
             }
-            chatMutes = new VisualElement();
-            chatMutes.AddToClassList("camp-chat__mutes");
-            reactions.Add(chatMutes);
             chatPanel.Add(chatLog);
             chatPanel.Add(input);
             chatPanel.Add(reactions);
@@ -111,6 +111,9 @@ namespace Pachari.UI
 
         private bool chatGoesDown;
 
+        private void ShowNewestLine() =>
+            chatLog.schedule.Execute(() => { chatGoesDown = false; chatLog.verticalScroller.value = chatLog.verticalScroller.highValue; }).StartingIn(60);
+
         private void RefreshCampChat()
         {
             chatDirty = false;
@@ -119,6 +122,7 @@ namespace Pachari.UI
             bool show = sync != null && sync.CanChat;
             SetDisplay(chatPanel, show);
             RefreshCampTalk();
+            RefreshMates();
             if (!show) return;
 
             chatLog.contentContainer.Clear();
@@ -131,6 +135,7 @@ namespace Pachari.UI
                 row.AddToClassList("camp-chat__line");
                 var name = new Label(line.Name + TitleAfterName(line.From) + ":") { enableRichText = false };
                 name.AddToClassList("camp-chat__name");
+                name.EnableInClassList("camp-chat__name--long", name.text.Length > LongChatName);
                 ulong from = line.From;
                 name.AddToClassList("friend-link");
                 name.tooltip = "Click to look at this player";
@@ -151,19 +156,7 @@ namespace Pachari.UI
             }
 
             chatGoesDown = atEnd; // several lines at once: the first has not scrolled yet when the next comes
-            if (atEnd) chatLog.schedule.Execute(() => { chatGoesDown = false; chatLog.verticalScroller.value = chatLog.verticalScroller.highValue; }).StartingIn(60);
-
-            chatMutes.Clear();
-            if (tradeLink != null)
-                foreach (var mate in tradeLink.Campmates())
-                {
-                    ulong id = mate.Id;
-                    bool muted = sync.IsMuted(id);
-                    var button = new Button(() => chatLink?.SetMuted(id, !chatLink.IsMuted(id))) { text = (muted ? "Unmute " : "Mute ") + mate.Name, enableRichText = false };
-                    button.AddToClassList("button");
-                    button.AddToClassList("camp-chat__reaction");
-                    chatMutes.Add(button);
-                }
+            if (atEnd) ShowNewestLine();
         }
     }
 }

@@ -78,7 +78,7 @@ namespace Pachari.UI
                 tradeCall.style.left = partyPopup.layout.xMin;
                 tradeCall.style.top = partyPopup.layout.yMax + 8f;
             }
-            else PlaceUnderButton(tradeCall, partyRow);
+            else PlaceCall(tradeCall);
             if (tradeCallShown == tradeLink.Tid) return;
             tradeCallShown = tradeLink.Tid;
             tradeCallTitle.text = $"{tradeLink.PartnerName} wants to trade";

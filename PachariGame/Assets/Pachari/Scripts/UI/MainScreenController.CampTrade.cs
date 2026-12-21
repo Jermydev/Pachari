@@ -185,18 +185,10 @@ namespace Pachari.UI
             {
                 tradeRowShows = shows;
                 tradeRow.Clear();
-                var label = new Label("TRADE WITH");
-                label.AddToClassList("camp-trade-row__label");
-                tradeRow.Add(label);
-                foreach (var mate in lobbyMates)
-                {
-                    ulong id = mate.Id;
-                    var button = new Button(() => tradeLink?.Ask(id)) { text = mate.Name, enableRichText = false }; // names come from other players
-                    button.AddToClassList("button");
-                    tradeRow.Add(button);
-                }
+                mateLines.Clear();
+                foreach (var mate in lobbyMates) tradeRow.Add(MateLine(mate));
             }
-            tradeRow.Query<Button>().ForEach(b => b.SetEnabled(show && sync.CanTrade));
+            RefreshMates();
 
             RefreshTradeCall();
             bool open = sync != null && sync.Stage != TradeStage.None && sync.Stage != TradeStage.Asked; // a question is a small call on any page

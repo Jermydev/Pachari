@@ -81,7 +81,7 @@
 }
 .button--danger { -unity-background-image-tint-color: rgb(255, 150, 130); color: rgb(255, 214, 200); }
 /* Small ones: a thinner frame, so the corners do not meet. */
-.goal-pin, .next-gear__button, .sound-panel__toggle, .skill-list__toggle, .archives-chip, .camp-chat .button, .header-more-menu .button,
+.goal-pin, .next-gear__button, .sound-panel__toggle, .skill-list__toggle, .archives-chip, .camp-chat .button, .camp-mate__button, .header-more-menu .button,
 .notifications-panel__clear, .bank__mark-button, .quest-tab, .achievement-filters .button {
     -unity-slice-scale: 0.26px;
     min-height: 28px;
@@ -535,15 +535,20 @@
 .camp-party:hover .camp-party__text { color: rgb(255, 214, 120); }
 .game-fonts .camp-party__text { -unity-font-definition: url("Fonts/Merriweather-Bold.asset"); -unity-font-style: normal; }
 
-.camp-panels .camp-trade-row { margin: 0 0 8px 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.camp-panels .camp-trade-row__label { width: 100%; margin: 0 0 4px 4px; font-size: 14px; color: rgb(224, 206, 172); }
-.camp-panels .camp-trade-row .button { margin: 0 6px 4px 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.camp-panels .camp-chat { flex-shrink: 1; min-height: 0; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
-.camp-panels .camp-chat__log { height: 120px; min-height: 40px; max-height: 120px; flex-shrink: 1; padding: 4px 8px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
+.camp-panels .camp-trade-row { margin: 0 0 4px 0; }
+.camp-mate { flex-direction: row; align-items: center; margin-bottom: 3px; }
+.camp-mate__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0; padding: 0 4px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.camp-mate__name:hover, .camp-mate__name:focus { -unity-font-style: bold; }
+.camp-mate__button { flex-shrink: 0; margin: 0 0 0 6px; }
+.camp-panels .camp-chat { flex-shrink: 50; min-height: 156px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.camp-panels .camp-chat__log { height: 120px; min-height: 48px; max-height: 120px; flex-shrink: 1; padding: 4px 8px; border-width: 1px; border-radius: 3px; border-color: rgb(116, 76, 36); background-color: rgba(18, 8, 4, 0.72); }
 .camp-panels .camp-chat__log .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
+.camp-panels .camp-chat__input, .camp-panels .camp-chat__reactions { flex-shrink: 0; }
 .camp-panels .camp-chat__line { flex-shrink: 0; margin-top: 2px; }
 .camp-chat__name, .camp-chat__text { font-size: 15px; }
-.camp-panels .camp-chat__mutes { margin: 0; width: 100%; }
+.camp-panels .camp-chat__name { flex-shrink: 0; }
+.camp-panels .camp-chat__name--long { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-chat .camp-chat__reaction { margin: 0 4px 3px 0; padding: 3px 8px; }
 .camp-held-goods { background-color: rgba(18, 8, 4, 0.72); color: rgb(250, 204, 112); }
 
 /* The wooden sign at each player's seat. */
@@ -722,7 +727,7 @@
 .resource-change-bar { margin-top: 8px; padding: 5px 16px; }
 .skill-forecast { padding: 4px 16px; }
 .resource-change-bar .skill-forecast__action { max-width: 220px; }
-/* Both camp panels open on a small screen: the goals keep their size, trading and chat scroll. */
+/* Both camp panels open on a small screen: the goals keep their size, the chat gets shorter, and only then the players scroll. */
 #camp-goals-panel { flex-shrink: 0; }
 .camp-talk__scroll { flex-shrink: 1; min-height: 0; }
 .camp-panels .camp-goal { padding: 5px 10px; margin-bottom: 5px; }

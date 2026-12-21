@@ -7536,17 +7536,6 @@
 }
 
 /* ---- Camp trading (MainScreenController.CampTrade) ---- */
-.camp-trade-row {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-}
-.camp-trade-row__label {
-    font-size: 14px;
-    color: rgb(214, 196, 140);
-    margin-right: 10px;
-}
 .camp-trade {
     position: absolute;
     left: 0;
@@ -7736,7 +7725,6 @@
 .camp-chat__field { flex-grow: 1; margin-right: 6px; }
 .camp-chat__reactions { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
 .camp-chat__reaction { margin: 0 6px 4px 0; padding: 2px 10px; font-size: 14px; }
-.camp-chat__mutes { flex-direction: row; flex-wrap: wrap; margin-left: 12px; }
 .camp-bubble {
     position: absolute;
     font-size: 16px;

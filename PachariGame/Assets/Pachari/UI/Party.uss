@@ -9,7 +9,7 @@
 /* ===== The pop-up ===== */
 .party-call {
     position: absolute;
-    width: 430px;
+    width: 430px; /* as CallPlacement.Width */
     padding: 14px 16px;
     background-color: rgb(34, 23, 17);
     border-width: 2px;

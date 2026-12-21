@@ -74,7 +74,7 @@ namespace Pachari.UI
             towerBackTo = selected ?? towerBackTo;
             ClearNavSelection();
             towerView.Visible = true;
-            itemToastStack?.AddToClassList("item-toast-stack--header");
+            itemToastStack?.AddToClassList(phoneLayout ? "item-toast-stack--header" : "item-toast-stack--bar"); // not over the next floor
         }
 
         private void TickTower(float deltaSeconds)

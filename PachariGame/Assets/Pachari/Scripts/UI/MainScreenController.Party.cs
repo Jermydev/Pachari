@@ -146,33 +146,33 @@ namespace Pachari.UI
             if (partyPopup == null) return;
             bool wanted = call != null && partyCalls.IsNew;
             DeskParty(wanted ? call : null);
-            bool watchesFight = selected != null && IsCombatSkill(selected.Id) && currentSession?.Combat.IsActive == true;
             if (!wanted) partyNoticeBoss = null;
-            else if (watchesFight && partyNoticeBoss != call.Boss.Id)
+            else if (WatchesFight && partyNoticeBoss != call.Boss.Id)
             {
                 // Nothing lies over their fight: one line now, the pop-up when they look at another page.
                 partyNoticeBoss = call.Boss.Id;
                 ShowNotice(PlainNames(call.Title), listed: false);
             }
-            if (!wanted || watchesFight || IsShortcutBlocked()) { if (IsPartyCallOpen) HidePartyCall(); return; }
+            if (!wanted || WatchesFight || IsShortcutBlocked()) { if (IsPartyCallOpen) HidePartyCall(); return; }
 
             partyPopupTitle.text = call.Title;
             partyPopupNote.text = call.Note;
+            PlaceCall(partyPopup); // they may have gone to another page
             if (partyPopupBoss == call.Boss.Id) return;
             partyPopupBoss = call.Boss.Id;
             partyPopupPicture.image = RaidView.PictureOf(call.Boss);
-            PlaceUnderButton(partyPopup, partyRow);
             SetDisplay(partyPopup, true);
             partyPopup.BringToFront();
         }
 
-        // It hangs under the button it belongs to, so it is clear what it is about.
-        private static void PlaceUnderButton(VisualElement box, VisualElement button)
+        private void PlaceCall(VisualElement box)
         {
-            if (button?.panel == null || box?.parent == null) return;
-            var at = box.parent.WorldToLocal(new Vector2(button.worldBound.xMin, button.worldBound.yMax));
+            if (partyRow?.panel == null || box?.parent == null) return;
+            var tabs = raidView != null && raidView.Visible ? raidView.TabsArea : default;
+            var page = raidView?.Element.worldBound ?? default;
+            var at = box.parent.WorldToLocal(CallPlacement.Place(partyRow.worldBound, tabs, page));
             box.style.left = at.x;
-            box.style.top = at.y + 8f;
+            box.style.top = at.y;
         }
     }
 }
