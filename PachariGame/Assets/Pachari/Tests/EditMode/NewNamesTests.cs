@@ -23,7 +23,7 @@ namespace Pachari.Tests
         {
             ("mining_tool_kit", "Geode Pick", "Wren's Geode Pick", "ProgressionContentGenerator.cs"),
             ("fishing_tool_kit", "Moonlit Rod", "Bramble's Moonlit Rod", "ProgressionContentGenerator.cs"),
-            ("woodworking_tool_kit", "Whisperwood Chisel", "Ashe's Whisperwood Chisel", "ProgressionContentGenerator.cs"),
+            ("woodworking_tool_kit", "Whisperwood Chisel", "Bram's Whisperwood Chisel", "ProgressionContentGenerator.cs"),
             ("cooking_tool_kit", "Copperleaf Frying Pan", "Tobin's Copperleaf Pan", "ProgressionContentGenerator.cs"),
             ("smithing_tool_kit", "Masterwork Hammer", "Marla's Masterwork Hammer", "ProgressionContentGenerator.cs"),
             ("weaving_tool_kit", "Silver Shuttle", "Idda's Silver Shuttle", "ProgressionContentGenerator.cs"),

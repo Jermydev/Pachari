@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pachari.Editor;
 using Pachari.Game;
@@ -140,6 +141,78 @@ namespace Pachari.Tests
             var trophy = TrophyCatalog.For(database).Find("tower.20");
             StringAssert.Contains("table for six", trophy.Told);
             StringAssert.DoesNotContain("table for six", trophy.How);
+        }
+
+        // Every text of the main story with its place: act 4 begins at 40, its quests follow by their number, and it ends at 49.
+        private static IEnumerable<(string name, double place, string text)> MainStory()
+        {
+            foreach (var act in StoryTexts.Acts)
+            {
+                yield return ($"opening {act.Key}", act.Key * 10, act.Value.opening);
+                yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
+            }
+            foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Description);
+        }
+
+        [Test]
+        public void AsheIsAKnightCommanderAndTheWoodIsBramsWork()
+        {
+            foreach (var (name, _, text) in MainStory())
+                foreach (string sentence in Regex.Split(text, @"(?<=[.!?]""?) ").Where(s => s.Contains("Ashe")))
+                    StringAssert.DoesNotMatch(@"(?i)\b(carpent\w*|bowyer|chisels?|saws?|planes?|planks?|pencils?|beams?|nails?|hammers?)\b", sentence, name);
+            string first = StoryTexts.Quests["quest.woodcutting.first-chips"].text;
+            StringAssert.Contains("Ashe sweeps them away. She was a knight commander", first);
+            StringAssert.Contains("Bram Oakes, the carpenter", first);
+            foreach (var item in database.AllItems) StringAssert.DoesNotMatch(@"\bAshe\b", item.DisplayName + " " + item.Description, item.Id);
+            Assert.AreEqual("Bram's Whisperwood Chisel", database.FindItem("woodworking_tool_kit").DisplayName);
+        }
+
+        [Test]
+        public void TheGateAsheOpenedIsExplainedAtTheEndOfActEightAndNotBefore()
+        {
+            foreach (var (name, _, text) in MainStory().Where(t => t.place < 89))
+            {
+                StringAssert.DoesNotMatch(@"Anselm|freezing|recogni[sz]e|sent away", text, name);
+                if (text.Contains("opened a gate")) StringAssert.DoesNotMatch(@"Ansel|\blamps?\b|\bold man\b", text, name);
+            }
+            foreach (var (name, _, text) in MainStory().Where(t => t.place < 80)) StringAssert.DoesNotContain("commanded", text, name);
+            StringAssert.Contains("I opened a gate once", StoryTexts.Quests["quest.act6.goblin-guests"].text);
+            StringAssert.Contains("Only now does Ashe recognise his lamp.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("I would do it again.", StoryTexts.Acts[12].ending);
+        }
+
+        [Test]
+        public void NobodySaysThatBrambleHasASoftHeart()
+        {
+            var texts = MainStory().Select(t => (t.name, t.text)).Concat(database.AllItems.Select(i => (name: i.Id, text: i.Description)))
+                .Concat(LaterTexts.All.Select(t => (name: t.id, t.text))).Where(t => t.text != null && Regex.IsMatch(t.text, @"\bBramble\b")).ToList();
+            Assert.Greater(texts.Count, 20);
+            foreach (var (name, text) in texts)
+                StringAssert.DoesNotMatch(@"(?i)\b(gentle|gently|gentleness|kind|kindness|nice|nicely|friendly|soft|softy|softly|good-hearted|cares?)\b", text, name);
+        }
+
+        [Test]
+        public void BrambleIsScaryToLookAtAndSaysLittle()
+        {
+            StringAssert.Contains("huge and full of scars. Strangers go silent and step aside.", StoryTexts.Quests["quest.fishing.cast-and-catch"].text);
+            foreach (var (name, _, text) in MainStory().Where(t => Regex.IsMatch(t.text, @"\bBramble\b")))
+                StringAssert.DoesNotMatch(@"(?i)\b(growl|grumbl|grump|complain|threat)\w*", text, name);
+        }
+
+        [Test]
+        public void BrambleSaysNothingWhenWrenIsLostAndOneSentenceWhenSheIsBack()
+        {
+            StringAssert.Contains("He says nothing at all, and that is how everybody knows how bad it is.", StoryTexts.Acts[4].ending);
+            StringAssert.Contains("He has not said a word since the bay.", StoryTexts.Quests["quest.act3.reef-watch"].text);
+            StringAssert.Contains("\"Your soup is getting cold,\" he says, very quietly.", StoryTexts.Acts[9].opening);
+        }
+
+        [Test]
+        public void ThePastOfWrenAndBrambleIsToldEarly()
+        {
+            StringAssert.Contains("Wren is twenty. She was a street thief once", StoryTexts.Quests["quest.mining.first-vein"].text);
+            StringAssert.Contains("He used to fight in the pits.", StoryTexts.Quests["quest.fishing.cast-and-catch"].text);
+            foreach (var (name, _, text) in MainStory()) StringAssert.DoesNotContain("seventeen", text, name);
         }
     }
 }
