@@ -598,7 +598,8 @@ namespace Pachari.Online
             if (askAge < AskSeconds + (Stage == TradeStage.Asked ? AskedWaitsLonger : 0f)) return;
             string silent = Stage == TradeStage.Asking ? PartnerName : "";
             Cancel();
-            if (silent.Length > 0) Say($"{silent} did not answer.");
+            // They may never have seen it: a request waits in line behind another one they have to answer.
+            if (silent.Length > 0) Say($"No answer from {silent}. They may be busy.");
         }
 
         // ---- A trade accepted, then the game quit ----
