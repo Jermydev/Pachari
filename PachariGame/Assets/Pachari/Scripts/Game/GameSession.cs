@@ -271,6 +271,7 @@ namespace Pachari.Game
             // An area or dungeon fight carries on from where it stopped.
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
+            session.Merchant.Restore(data, awaySeconds);
             return session;
         }
 
@@ -331,6 +332,7 @@ namespace Pachari.Game
         {
             // At each midnight on the way the day's bounties change, so work counts for the day it was done.
             var maxed = WatchMaxedWhileAway(lastSavedUtc, nowUtc);
+            var closest = WatchClosestFight();
             var report = OfflineProgress.Apply(Runner, Skills, Inventory, lastSavedUtc, nowUtc, Combat, NewDayAway);
             Bounties.Tick(nowUtc.ToLocalTime());
             string actionSkill = report.Action?.Skill?.Id;
@@ -347,6 +349,7 @@ namespace Pachari.Game
             try { Farming.Tick(nowUtc); }
             finally { Farming.Harvested -= OnHarvest; }
             maxed(report);
+            closest(report);
             return report;
         }
 
@@ -822,6 +825,7 @@ namespace Pachari.Game
             Combat.SaveFight(data);
             data.statistics = Statistics.Save();
             SaveComfort(data);
+            Merchant.Save(data);
             return data;
         }
     }

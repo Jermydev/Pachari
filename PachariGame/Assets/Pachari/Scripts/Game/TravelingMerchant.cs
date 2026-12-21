@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Pachari.Items;
+using Pachari.Save;
 using Pachari.Skills;
 using UnityEngine;
 
@@ -27,15 +28,106 @@ namespace Pachari.Game
         }
     }
 
-    /// <summary>Short-lived, limited stock for the wandering Gloam Peddler.</summary>
+    /// <summary>
+    /// The wandering Gloam Peddler. He comes by about once an hour and stays a quarter of an hour, with a small stock that
+    /// changes with every visit. Nothing the player does sends him away: the visit only runs down while the profile is open,
+    /// it is saved with the profile, and when the road brings him while the game is closed he waits until the player is back.
+    /// </summary>
     public sealed class TravelingMerchant
     {
         internal const string RelicId = "gloamward_charm";
-        public const float VisitDurationSeconds = 150f;
-        private const float MinimumArrivalSeconds = 300f;
-        private const float MaximumArrivalSeconds = 720f;
+        /// <summary>Long enough to catch him between two looks at a game that mostly runs by itself.</summary>
+        public const float VisitDurationSeconds = 900f;
+        /// <summary>From the end of one visit to the next. Seldom enough that each visit is an event.</summary>
+        public const float MinimumArrivalSeconds = 2700f, MaximumArrivalSeconds = 5400f;
+        /// <summary>A profile that has never seen him does not wait an hour for the first visit.</summary>
+        public const float MinimumFirstArrivalSeconds = 600f, MaximumFirstArrivalSeconds = 1200f;
+        /// <summary>How often his own charm is in the cart, as long as the player does not have it.</summary>
+        public const float RelicChance = .4f;
 
         private readonly GameSession player;
+        private readonly SkillDatabase database;
+        private readonly List<TravelingMerchantOffer> offers = new();
+        private float arrivalRemaining;
+        private float visitRemaining;
+        // The road brought him while the game was closed: he stands outside until the game runs again.
+        private bool waitsOutside;
+
+        public event Action Changed;
+        public bool IsPresent { get; private set; }
+        /// <summary>This visit began when the player came back: he had come while the game was closed, and waited.</summary>
+        public bool Waited { get; private set; }
+        public float SecondsRemaining => IsPresent ? Mathf.Max(0, visitRemaining) : 0;
+        /// <summary>Seconds until he comes; 0 while he is here.</summary>
+        public float SecondsUntilArrival => IsPresent ? 0 : Mathf.Max(0, arrivalRemaining);
+        public IReadOnlyList<TravelingMerchantOffer> Offers => offers;
+
+        /// <summary>The best special piece still in his cart: Rare or Legendary, else None.</summary>
+        public GearRarity BestPiece
+        {
+            get
+            {
+                var best = GearRarity.None;
+                foreach (var offer in offers)
+                    if (offer.StockRemaining > 0 && offer.Item.GearRarity > best) best = offer.Item.GearRarity;
+                return best;
+            }
+        }
+
+        public TravelingMerchant(SkillDatabase database, GameSession player)
+        {
+            this.database = database;
+            this.player = player;
+            arrivalRemaining = UnityEngine.Random.Range(MinimumFirstArrivalSeconds, MaximumFirstArrivalSeconds);
+        }
+
+        /// <summary>Time with the profile open. Only this runs a visit down.</summary>
+        public void Tick(float deltaSeconds)
+        {
+            if (deltaSeconds <= 0) return;
+            if (IsPresent)
+            {
+                visitRemaining -= deltaSeconds;
+                if (visitRemaining <= 0) Leave();
+                return;
+            }
+
+            arrivalRemaining -= deltaSeconds;
+            if (arrivalRemaining <= 0) ForceAppear();
+        }
+
+        /// <summary>He arrives now with a new stock. Also the development hook for testing him without waiting.</summary>
+        public void ForceAppear()
+        {
+            offers.Clear();
+            RollStock();
+            BringSpecialPiece();
+            IsPresent = true;
+            Waited = waitsOutside;
+            waitsOutside = false;
+            visitRemaining = VisitDurationSeconds;
+            Changed?.Invoke();
+        }
+
+        private void Leave()
+        {
+            IsPresent = Waited = false;
+            visitRemaining = 0;
+            offers.Clear();
+            arrivalRemaining = UnityEngine.Random.Range(MinimumArrivalSeconds, MaximumArrivalSeconds);
+            Changed?.Invoke();
+        }
+
+        public bool TryPurchase(string itemId, GameSession session)
+        {
+            if (!IsPresent || session == null) return false;
+            var offer = offers.Find(candidate => candidate.Item != null && candidate.Item.Id == itemId);
+            if (offer == null || offer.StockRemaining <= 0) return false;
+            if (!session.BuyMerchantOffer(offer.Item.Id, offer.UnitsPerPurchase, offer.GoldCost, database)) return false;
+            offer.StockRemaining--;
+            Changed?.Invoke();
+            return true;
+        }
 
         private void RollStock()
         {
@@ -91,7 +183,7 @@ namespace Pachari.Game
             }
             Draw(pool.FindAll(o => o.Item.IsEquipment));
             Draw(pool.FindAll(o => !o.Item.IsEquipment));
-            if (UnityEngine.Random.value < .15f)
+            if (UnityEngine.Random.value < RelicChance)
             {
                 Consider(database.FindItem(RelicId), "combat", 30);
                 var charm = pool.Find(o => o.Item.Id == RelicId);
@@ -111,66 +203,43 @@ namespace Pachari.Game
                 piece.RequiredSkillLevel > 1 ? $"{owner} Lv {piece.RequiredSkillLevel} · {GearPerks.SlotWord(piece.EquipmentSlot)}" : $"{owner} · {GearPerks.SlotWord(piece.EquipmentSlot)}"));
         }
 
-        private readonly SkillDatabase database;
-        private readonly List<TravelingMerchantOffer> offers = new();
-        private float arrivalRemaining;
-        private float visitRemaining;
+        // ---- Saving: leaving the profile, closing the game or a sleeping PC never ends a visit ----
 
-        public event Action Changed;
-        public bool IsPresent { get; private set; }
-        public float SecondsRemaining => IsPresent ? Mathf.Max(0, visitRemaining) : 0;
-        public IReadOnlyList<TravelingMerchantOffer> Offers => offers;
-
-        public TravelingMerchant(SkillDatabase database, GameSession player)
+        public void Save(SaveData data)
         {
-            this.database = database;
-            this.player = player;
-            ScheduleNextVisit();
+            data.merchantSaved = true;
+            data.merchantWaited = Waited;
+            data.merchantArrivalIn = Mathf.CeilToInt(SecondsUntilArrival);
+            data.merchantVisitLeft = Mathf.CeilToInt(SecondsRemaining);
+            data.merchantOffers.Clear();
+            foreach (var offer in offers)
+                data.merchantOffers.Add(new MerchantOfferEntry { id = offer.Item.Id, rarity = offer.Rarity, detail = offer.Detail,
+                    cost = offer.GoldCost, units = offer.UnitsPerPurchase, stock = offer.StockRemaining });
         }
 
-        public void Tick(float deltaSeconds)
+        /// <summary>
+        /// Takes up where the save stopped. A visit that was going on has as much time left as it had. Time away brings the next
+        /// visit nearer, but he never comes and goes unseen: he waits, and his visit begins when the game runs again.
+        /// </summary>
+        public void Restore(SaveData data, double awaySeconds)
         {
-            if (deltaSeconds <= 0) return;
-            if (IsPresent)
+            if (data == null) return;
+            if (data.merchantSaved)
             {
-                visitRemaining -= deltaSeconds;
-                if (visitRemaining <= 0)
-                {
-                    IsPresent = false;
-                    visitRemaining = 0;
-                    offers.Clear();
-                    ScheduleNextVisit();
-                    Changed?.Invoke();
-                }
-                return;
+                offers.Clear();
+                foreach (var entry in data.merchantOffers ?? new List<MerchantOfferEntry>())
+                    if (database?.FindItem(ReplacedItems.NameNow(entry.id)) is { } item && entry.cost > 0 && entry.units > 0)
+                        offers.Add(new TravelingMerchantOffer(item, entry.cost, entry.units, Math.Max(0, entry.stock), entry.rarity ?? "", entry.detail ?? ""));
+                IsPresent = data.merchantVisitLeft > 0;
+                Waited = IsPresent && data.merchantWaited;
+                visitRemaining = IsPresent ? Mathf.Min(data.merchantVisitLeft, VisitDurationSeconds) : 0;
+                if (!IsPresent) arrivalRemaining = Mathf.Clamp(data.merchantArrivalIn, 0, MaximumArrivalSeconds);
             }
-
-            arrivalRemaining -= deltaSeconds;
-            if (arrivalRemaining <= 0) ForceAppear();
+            if (IsPresent || awaySeconds < 1) return;
+            arrivalRemaining -= (float)Math.Min(awaySeconds, MaximumArrivalSeconds);
+            if (arrivalRemaining > 0) return;
+            arrivalRemaining = 0;
+            waitsOutside = true;
         }
-
-        /// <summary>Development hook for testing the merchant without waiting for a random arrival.</summary>
-        public void ForceAppear()
-        {
-            offers.Clear();
-            RollStock();
-            BringSpecialPiece();
-            IsPresent = true;
-            visitRemaining = VisitDurationSeconds;
-            Changed?.Invoke();
-        }
-
-        public bool TryPurchase(string itemId, GameSession session)
-        {
-            if (!IsPresent || session == null) return false;
-            var offer = offers.Find(candidate => candidate.Item != null && candidate.Item.Id == itemId);
-            if (offer == null || offer.StockRemaining <= 0) return false;
-            if (!session.BuyMerchantOffer(offer.Item.Id, offer.UnitsPerPurchase, offer.GoldCost, database)) return false;
-            offer.StockRemaining--;
-            Changed?.Invoke();
-            return true;
-        }
-
-        private void ScheduleNextVisit() => arrivalRemaining = UnityEngine.Random.Range(MinimumArrivalSeconds, MaximumArrivalSeconds);
     }
 }

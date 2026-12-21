@@ -1,0 +1,248 @@
+using System;
+using System.Linq;
+using Pachari.Audio;
+using Pachari.Game;
+using Pachari.Items;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>
+    /// The Gloam Peddler: his button in the top bar, the message that he is here, and his window. The button is lit and counts
+    /// down for as long as he stays, so the way back to him is on every page. The message lies over nothing the player needs:
+    /// during a fight only the button and one line tell of him, and the message comes when the fight is over.
+    /// </summary>
+    public partial class MainScreenController
+    {
+        private const float PeddlerLookSeconds = .25f, PeddlerCallSeconds = 20f;
+
+        private VisualElement peddlerRow;
+        private Label peddlerRowCount, peddlerCallTitle, peddlerCallNote;
+        private float peddlerTimer, peddlerCallLeft; // how long the message still stays, counted only while it can be seen
+        private bool peddlerIsNew;       // he has not been looked at yet: his button goes up and down in light
+        private bool peddlerSinceBefore; // the visit was going on when the profile was opened
+        private bool peddlerLineSaid, peddlerRang;
+        private string peddlerReply;     // what he said to the last purchase, until his window opens again
+
+        private bool IsPeddlerHere => currentSession?.Merchant.IsPresent == true;
+        private bool IsPeddlerCallOpen => merchantToast?.style.display == DisplayStyle.Flex;
+        private bool IsPeddlerOpen => merchantModal?.style.display == DisplayStyle.Flex;
+
+        private VisualElement CreatePeddlerRow()
+        {
+            peddlerRow = CreateNavRow("G", "badge--peddler", "Peddler", merchantPortraitTexture, out peddlerRowCount);
+            peddlerRow.AddToClassList("nav-half");
+            peddlerRow.AddToClassList("nav-peddler");
+            // Hood and shoulders only: the whole figure is too small to know at this size.
+            if (peddlerRow.Q<Image>(className: "nav-tile__icon") is { } icon) icon.uv = new Rect(.283f, .681f, .479f, .319f);
+            peddlerRow.RegisterCallback<ClickEvent>(_ => ShowMerchant());
+            RefreshPeddlerRow();
+            return peddlerRow;
+        }
+
+        private void SetupPeddler(VisualElement root)
+        {
+            peddlerCallTitle = root.Q<Label>("merchant-toast-title");
+            peddlerCallNote = root.Q<Label>("merchant-toast-note");
+            var toTheKnees = new Rect(.09f, .362f, .8f, .638f);
+            if (merchantToastPortrait != null) merchantToastPortrait.uv = toTheKnees;
+            if (merchantPortrait != null) merchantPortrait.uv = toTheKnees;
+            // It hangs under his button, which is part of the main screen.
+            if (merchantToast != null) mainScreen?.Add(merchantToast);
+        }
+
+        /// <summary>A profile was opened. A visit that is still going on is told like a new one.</summary>
+        private void MeetPeddler()
+        {
+            wasMerchantPresent = false;
+            ForgetPeddlerCall();
+            SetDisplay(merchantModal, false);
+            if (!IsPeddlerHere) return;
+            wasMerchantPresent = true;
+            CallPeddler(sinceBefore: true);
+        }
+
+        private void ForgetPeddlerCall()
+        {
+            peddlerCallLeft = 0;
+            peddlerIsNew = false;
+            SetDisplay(merchantToast, false);
+        }
+
+        private void CallPeddler(bool sinceBefore)
+        {
+            peddlerSinceBefore = sinceBefore;
+            peddlerCallLeft = PeddlerCallSeconds;
+            peddlerIsNew = true;
+            peddlerLineSaid = peddlerRang = false;
+            notifications.AddEvent(PeddlerWords.Arrival(currentSession.Merchant, sinceBefore), DateTime.Now);
+        }
+
+        private void SummonMerchant()
+        {
+            if (currentSession?.Merchant == null) return;
+            currentSession.Merchant.ForceAppear();
+            CallPeddler(sinceBefore: false); // he may have been here already, and then nothing changed
+            RefreshMerchantView();
+        }
+
+        private void OnMerchantChanged()
+        {
+            bool present = IsPeddlerHere;
+            if (present && !wasMerchantPresent) CallPeddler(sinceBefore: false);
+            else if (!present) ForgetPeddlerCall();
+            wasMerchantPresent = present;
+            RefreshPeddlerRow();
+            RefreshMerchantView();
+        }
+
+        private void TickPeddler(float deltaSeconds)
+        {
+            peddlerTimer += deltaSeconds;
+            if (currentSession == null || peddlerTimer < PeddlerLookSeconds) return;
+            float passed = peddlerTimer;
+            peddlerTimer = 0;
+            RefreshPeddlerRow();
+            RefreshMerchantCountdown();
+            TickPeddlerCall(passed);
+        }
+
+        private void TickPeddlerCall(float passed)
+        {
+            if (peddlerCallLeft <= 0 || merchantToast == null) return;
+            // Not under a window, and not on top of a call from a friend.
+            bool covered = IsWindowOpen() || IsPartyCallOpen || IsTradeCallOpen;
+            if (covered || WatchesFight)
+            {
+                SetDisplay(merchantToast, false);
+                if (covered || peddlerLineSaid) return;
+                peddlerLineSaid = true;
+                RingForPeddler();
+                ShowNotice($"{PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore)}. {PeddlerWords.Stay(currentSession.Merchant)}", listed: false);
+                return;
+            }
+
+            if (!IsPeddlerCallOpen)
+            {
+                RingForPeddler();
+                PlaceUnderButton(merchantToast, peddlerRow);
+                SetDisplay(merchantToast, true);
+                merchantToast.BringToFront();
+            }
+            if (peddlerCallTitle != null) peddlerCallTitle.text = PeddlerWords.Arrival(currentSession.Merchant, peddlerSinceBefore);
+            if (peddlerCallNote != null) peddlerCallNote.text = PeddlerWords.Stay(currentSession.Merchant);
+            peddlerCallLeft -= passed;
+            if (peddlerCallLeft <= 0) SetDisplay(merchantToast, false); // his button stays lit
+        }
+
+        // Once a visit, when the player is first told.
+        private void RingForPeddler()
+        {
+            if (!peddlerRang) SoundEffects.PlayCue(Cue.TradeAsked);
+            peddlerRang = true;
+        }
+
+        private void RefreshPeddlerRow()
+        {
+            if (peddlerRow == null) return;
+            bool here = IsPeddlerHere;
+            peddlerRow.EnableInClassList("nav-peddler--away", !here);
+            peddlerRow.EnableInClassList("nav-peddler--here", here);
+            // Without "Screen effects" the light stays on instead of going up and down.
+            peddlerRow.EnableInClassList("nav-peddler--new", here && peddlerIsNew && (!GameSettings.ScreenEffects || Mathf.FloorToInt(Time.unscaledTime / GlowSeconds) % 2 == 0));
+            string left = here ? PeddlerWords.Clock(currentSession.Merchant.SecondsRemaining) : "";
+            if (peddlerRowCount.text == left) return;
+            peddlerRowCount.text = left;
+            SetDisplay(peddlerRowCount, here);
+            peddlerRowCount.EnableInClassList("nav-tile__count--ready", here);
+        }
+
+        // His window ------------------------------------------------------------------------------
+
+        /// <summary>Also opens while he is away: then it says when he comes.</summary>
+        private void ShowMerchant()
+        {
+            if (currentSession == null) return;
+            ForgetPeddlerCall();
+            peddlerReply = null;
+            SetDisplay(merchantModal, true);
+            RefreshMerchantView();
+        }
+
+        /// <summary>Only the window closes. He stays until his time is up.</summary>
+        private void CloseMerchant() => SetDisplay(merchantModal, false);
+
+        private void RefreshMerchantView()
+        {
+            var merchant = currentSession?.Merchant;
+            bool present = merchant?.IsPresent == true;
+            bool shopOpen = shopView != null && shopView.style.display == DisplayStyle.Flex;
+            if (shopMerchantButton != null) SetDisplay(shopMerchantButton, present && shopOpen);
+            if (!IsPeddlerOpen) return;
+            SetDisplay(merchantGoods, present);
+            merchantGoods?.Clear();
+            RefreshMerchantCountdown();
+            if (merchantGold != null) merchantGold.text = currentSession.Gold.ToString("N0");
+            if (merchantStatus != null) merchantStatus.text = !present ? PeddlerWords.OnTheRoad
+                : peddlerReply ?? "He brings other wares every time, now and then a rare piece, and very seldom a legendary one.";
+            if (!present || merchantGoods == null) return;
+            foreach (var offer in merchant.Offers)
+                if (offer?.Item != null) merchantGoods.Add(MerchantOfferRow(offer));
+        }
+
+        private VisualElement MerchantOfferRow(TravelingMerchantOffer offer)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("merchant-offer");
+            var icon = new Image { image = offer.Item.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("merchant-offer__icon");
+            var body = new VisualElement();
+            body.AddToClassList("merchant-offer__body");
+            var name = new Label(offer.Item.DisplayName);
+            name.AddToClassList("merchant-offer__name");
+            var rarity = new Label(offer.Rarity);
+            rarity.AddToClassList("merchant-offer__rarity");
+            GearLook.Mark(row, offer.Item);
+            var detail = new Label(offer.Item.GearRarity != GearRarity.None ? $"{offer.Detail} · {GearLook.Effects(offer.Item)}" : offer.Detail);
+            detail.AddToClassList("merchant-offer__detail");
+            var stock = new Label(offer.StockRemaining > 0 ? $"IN STOCK · {offer.StockRemaining} REMAINING" : "SOLD OUT");
+            stock.AddToClassList("merchant-offer__stock");
+            body.Add(name);
+            body.Add(rarity);
+            body.Add(detail);
+            body.Add(stock);
+            bool owned = offer.Item.IsEquipment && (inventory.Count(offer.Item.Id) > 0 || equipment.All.Any(entry => entry.itemId == offer.Item.Id));
+            bool bankCanAdd = inventory.CanAdd(offer.Item.Id);
+            bool canBuy = offer.StockRemaining > 0 && !owned && currentSession.Gold >= offer.GoldCost && bankCanAdd;
+            var buy = new Button(() => BuyMerchantOffer(offer.Item.Id))
+            {
+                text = offer.StockRemaining <= 0 ? "Sold out" : owned ? "Owned" : !bankCanAdd ? "Bank full" : $"Buy · {offer.GoldCost:N0} gold"
+            };
+            buy.AddToClassList("button");
+            buy.AddToClassList("button--primary");
+            buy.AddToClassList("merchant-offer__buy");
+            Allow(buy, canBuy ? null : offer.StockRemaining <= 0 ? "The peddler has none left." : owned ? "You already have this." : !bankCanAdd ? "Your bank is full. Sell something first." : GoldShort(offer.GoldCost));
+            row.Add(icon);
+            row.Add(body);
+            row.Add(buy);
+            RegisterItemTooltip(row, offer.Item);
+            return row;
+        }
+
+        private void RefreshMerchantCountdown()
+        {
+            if (merchantCountdown == null || currentSession == null || !IsPeddlerOpen) return;
+            var merchant = currentSession.Merchant;
+            merchantCountdown.text = merchant.IsPresent ? $"LEAVES IN {PeddlerWords.Clock(merchant.SecondsRemaining)}" : PeddlerWords.Coming(merchant.SecondsUntilArrival);
+        }
+
+        private void BuyMerchantOffer(string itemId)
+        {
+            if (currentSession == null) return;
+            bool bought = currentSession.Merchant.TryPurchase(itemId, currentSession);
+            peddlerReply = bought ? "A fine choice. Your goods have been sent to the bank." : "That did not work. Check your gold, your bank space and what he has left.";
+            RefreshMerchantView();
+        }
+    }
+}

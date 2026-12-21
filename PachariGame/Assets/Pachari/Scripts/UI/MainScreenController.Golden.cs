@@ -13,6 +13,7 @@ namespace Pachari.UI
         {
             session.Combat.GoldenCame += OnGoldenCame;
             session.Combat.GoldenBeaten += OnGoldenBeaten;
+            session.Combat.DungeonCleared += OnDungeonCleared;
         }
 
         private void UnbindGolden()
@@ -20,15 +21,24 @@ namespace Pachari.UI
             if (currentSession == null) return;
             currentSession.Combat.GoldenCame -= OnGoldenCame;
             currentSession.Combat.GoldenBeaten -= OnGoldenBeaten;
+            currentSession.Combat.DungeonCleared -= OnDungeonCleared;
         }
 
         private void OnGoldenCame(CombatEnemyDefinition enemy)
         {
-            SoundEffects.PlayCue(Cue.Golden);
-            ShowNotice($"A golden enemy! This {enemy.DisplayName} carries {GoldenEnemies.GoldTimes} times the gold", listed: false);
+            TellRareMoment(new RareMoment
+            {
+                Picture = enemy.Icon, Tint = CombatPanel.GoldenTint, Above = "A lucky meeting", Title = $"A golden {enemy.DisplayName}!",
+                Text = $"It carries {GoldenEnemies.GoldTimes} times the gold and better finds.", Sound = Cue.Golden, Seconds = 3f,
+            });
         }
 
-        private void OnGoldenBeaten(CombatEnemyDefinition enemy, int gold) => ShowNotice($"You beat a golden {enemy.DisplayName}: +{gold:N0} gold");
+        private void OnGoldenBeaten(CombatEnemyDefinition enemy, int gold)
+        {
+            SoundEffects.PlayCue(Cue.Coins);
+            notifications.AddEvent($"Beat a golden {enemy.DisplayName}: +{gold:N0} gold", DateTime.Now);
+            ShowGoldNote(enemy.Icon, $"Golden {enemy.DisplayName} beaten", $"+{gold:N0} gold", ShowFightingPage);
+        }
 
         private static string GoldenText(long count) => $"★ {count:N0} golden";
 

@@ -151,7 +151,7 @@ namespace Pachari.UI
         /// <summary>Shows rare and legendary finds one after the other, once nothing else asks for the player's eyes.</summary>
         private void ShowNextFind()
         {
-            if (currentSession == null || currentSession.UnseenFinds.Count == 0 || !IsShown(mainScreen) || IsShortcutBlocked() || IsHelpOpen || IsItemInfoOpen || IsSearchOpen) return;
+            if (currentSession == null || currentSession.UnseenFinds.Count == 0 || !IsShown(mainScreen) || IsShortcutBlocked() || IsHelpOpen || IsItemInfoOpen || IsSearchOpen || IsChestWindowOpen) return;
             var item = currentSession.TakeUnseenFind();
             if (item == null) return;
             if (item.GearRarity == GearRarity.Legendary) ShowLegendary(item);
@@ -163,9 +163,11 @@ namespace Pachari.UI
 
         private void ShowRareFind(ItemDefinition item)
         {
-            ShowContentToast(ItemImage(item), $"Rare find: {item.DisplayName}", $"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}. {GearLook.Effects(item)}.", () => ShowBankItem(item.Id));
-            if (contentToastStack != null && contentToastStack.childCount > 0) contentToastStack[contentToastStack.childCount - 1].AddToClassList("content-toast--gold");
-            SoundEffects.PlayCue(Cue.RareDrop);
+            TellRareMoment(new RareMoment
+            {
+                Picture = ItemImage(item), Above = "Rare find", Title = item.DisplayName, Look = GearLook.ClassOf(GearRarity.Rare), Sound = Cue.RareDrop, Seconds = 4f,
+                Text = $"{GearPerks.SlotWord(item.EquipmentSlot)} for {GearOwnerName(item)}. {GearLook.Effects(item)}.", Open = () => ShowBankItem(item.Id),
+            });
             notifications.AddEvent($"Rare find: {item.DisplayName}", System.DateTime.Now);
         }
 

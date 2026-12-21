@@ -203,8 +203,8 @@ namespace Pachari.Tests
             int rare = 0, legendary = 0;
             for (int i = 0; i < 20_000; i++)
                 switch (GearFinds.MerchantPiece(Database(), random.Next)?.GearRarity) { case GearRarity.Rare: rare++; break; case GearRarity.Legendary: legendary++; break; case GearRarity.Uncommon: Assert.Fail("never an uncommon one"); break; }
-            Assert.That(rare / 200.0, Is.InRange(9, 11));
-            Assert.That(legendary / 200.0, Is.InRange(.7, 1.3));
+            Assert.That(rare / 200.0, Is.InRange(28, 32));
+            Assert.That(legendary / 200.0, Is.InRange(2.4, 3.6));
 
             var state = UnityEngine.Random.state;
             try

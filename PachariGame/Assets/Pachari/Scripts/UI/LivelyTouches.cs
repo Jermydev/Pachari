@@ -118,13 +118,16 @@ namespace Pachari.UI
         private const long StepMs = 33;
         private readonly VisualElement host;
         private readonly Action<long> show;
+        private readonly float seconds;
         private readonly IVisualElementScheduledItem timer;
         private long from, to, shown;
         private float started;
         private bool known;
 
-        public CountUp(VisualElement host, Action<long> show)
+        /// <param name="seconds">How long it runs. A reward may take longer than the purse in the top bar.</param>
+        public CountUp(VisualElement host, Action<long> show, float seconds = Seconds)
         {
+            this.seconds = seconds;
             this.host = host;
             this.show = show;
             timer = host.schedule.Execute(Step).Every(StepMs);
@@ -149,7 +152,7 @@ namespace Pachari.UI
 
         private void Step()
         {
-            float part = (Time.unscaledTime - started) / Seconds;
+            float part = (Time.unscaledTime - started) / seconds;
             shown = Between(from, to, part);
             show(shown);
             if (part >= 1f) timer.Pause();

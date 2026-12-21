@@ -190,6 +190,11 @@ namespace Pachari.Save
         public System.Collections.Generic.List<ItemCountEntry> masteryChoices = new();
         /// <summary>Skills whose low cards the player folded away (see LowCards).</summary>
         public System.Collections.Generic.List<string> lowCardsHidden = new();
+        // The Gloam Peddler (see TravelingMerchant): seconds until he comes, seconds left of a visit that goes on, and what he has
+        // with him. merchantSaved is false in older saves: he then comes after a short while.
+        public bool merchantSaved, merchantWaited;
+        public int merchantArrivalIn, merchantVisitLeft;
+        public System.Collections.Generic.List<MerchantOfferEntry> merchantOffers = new();
         public DateTime LastSavedUtc => new(lastSavedUtcTicks, DateTimeKind.Utc);
         public DateTime CreatedUtc => new(createdUtcTicks, DateTimeKind.Utc);
     }
@@ -228,6 +233,7 @@ namespace Pachari.Save
         public long gold;
         public bool claimed;
     }
+    [Serializable] public struct MerchantOfferEntry { public string id, rarity, detail; public int cost, units, stock; }
     [Serializable] public struct ContractEntry { public string enemyId; public int goal, progress, marks; public long gold, xp; public bool taken; }
     [Serializable] public struct CampGoalEntry { public int done; public bool reached; public bool rewarded; }
     [Serializable] public struct CampGoalHelperEntry { public string playerId; public System.Collections.Generic.List<int> done; }

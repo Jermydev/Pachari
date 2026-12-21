@@ -66,6 +66,12 @@ namespace Pachari.Game
         public void RareFindsWereShown() =>
             unseenFinds.RemoveAll(id => skillDatabase?.FindItem(id) is not { GearRarity: GearRarity.Legendary });
 
+        /// <summary>A rare piece from a chest was shown when the lid opened. A legendary one still gets its own moment.</summary>
+        public void FindWasShown(ItemDefinition piece)
+        {
+            if (piece is { GearRarity: GearRarity.Rare }) unseenFinds.Remove(piece.Id);
+        }
+
         // A long time away can bring many rare pieces: they never keep a legendary one out.
         private void Wait(ItemDefinition piece)
         {

@@ -1,0 +1,67 @@
+using Pachari.Game;
+using Pachari.Save;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Pachari.UI
+{
+    /// <summary>The top of the welcome back window: the best thing that happened, large and with its picture, the gold, and the short story under it (see WelcomeStory).</summary>
+    public partial class MainScreenController
+    {
+        private const float GoldCountSeconds = 1.4f;
+
+        private void DrawWelcomeStory(OfflineReport report)
+        {
+            var parent = welcomeBody.parent;
+            var box = parent.Q("welcome-story");
+            if (box == null)
+            {
+                box = new VisualElement { name = "welcome-story" };
+                box.AddToClassList("welcome-story");
+                parent.Insert(parent.IndexOf(welcomeBody), box);
+                SetDisplay(welcomeBody, false); // the story says it now
+            }
+            box.Clear();
+
+            var summary = WelcomeSummary.For(report, currentSession.Skills, id => database.FindItem(id));
+            var story = WelcomeStory.For(report, summary, new WelcomeStory.Facts
+            {
+                SkillName = SkillName, GoalText = GoalDoneText, ToolNeeded = report.Action != null ? ToolNeeded(report.Action) : "",
+                NoPotions = FallAdvice.NoPotions(currentSession), MapWhole = currentSession.Maps.HasMap,
+            });
+            var top = Div("welcome-headline");
+            var picture = new Image { image = PictureOf(story), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            picture.AddToClassList("welcome-headline__picture");
+            top.Add(picture);
+            var words = Div("welcome-headline__words");
+            if (story.Above.Length > 0) words.Add(Words(story.Above.ToUpperInvariant(), "welcome-headline__above"));
+            var headline = Words(story.Headline, "welcome-headline__title");
+            if (story.Item != null) GearLook.MarkName(headline, story.Item);
+            words.Add(headline);
+            if (summary.Gold > 0) words.Add(GoldThatCounts(summary.Gold));
+            top.Add(words);
+            box.Add(top);
+            box.Add(Words(string.Join(" ", story.Sentences), "welcome-story__text"));
+
+            if (!GameSettings.ScreenEffects) return;
+            picture.AddToClassList("welcome-headline__picture--small");
+            picture.schedule.Execute(() => picture.RemoveFromClassList("welcome-headline__picture--small")).StartingIn(120);
+        }
+
+        private Texture2D PictureOf(WelcomeStory story) =>
+            story.Item != null ? ItemImage(story.Item)
+            : story.PetId != null ? CompanionArt.Icon(CompanionCatalog.Find(story.PetId))
+            : story.Journal != null ? JournalPicture(story.Journal)
+            : story.SkillId != null ? database.Get(story.SkillId)?.Icon
+            : campIcon;
+
+        private static Label GoldThatCounts(long gold)
+        {
+            var label = Words("", "welcome-headline__gold");
+            var counter = new CountUp(label, now => label.text = $"+{now:N0} gold", GoldCountSeconds);
+            counter.Set(0, false);
+            label.schedule.Execute(() => counter.Set(gold, GameSettings.ScreenEffects)).StartingIn(150);
+            return label;
+        }
+    }
+}
