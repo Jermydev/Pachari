@@ -49,29 +49,29 @@ namespace Pachari.Tests
         [Test]
         public void AQuestForGoodsTakesWhatIsInTheBank()
         {
-            session.Inventory.Add("iron_bar", 5);
-            ComeTo("quest.smithing.first-shift");
-            Assert.AreEqual(0, session.Quests.GetProgress("quest.smithing.first-shift").progress);
-            Assert.IsTrue(session.Quests.HandOver("quest.smithing.first-shift"));
-            Assert.AreEqual(5, session.Quests.GetProgress("quest.smithing.first-shift").progress);
-            Assert.AreEqual(0, session.Inventory.Count("iron_bar"));
-            session.Inventory.Add("iron_bar", 10);
-            session.Quests.HandOver("quest.smithing.first-shift");
-            Assert.AreEqual(7, session.Inventory.Count("iron_bar"), "no more than it asks for");
-            Assert.IsTrue(session.Quests.TryClaim("quest.smithing.first-shift"));
+            session.Inventory.Add("carrot", 5);
+            ComeTo("quest.act2.fertile-ground");
+            Assert.AreEqual(0, session.Quests.GetProgress("quest.act2.fertile-ground").progress);
+            Assert.IsTrue(session.Quests.HandOver("quest.act2.fertile-ground"));
+            Assert.AreEqual(5, session.Quests.GetProgress("quest.act2.fertile-ground").progress);
+            Assert.AreEqual(0, session.Inventory.Count("carrot"));
+            session.Inventory.Add("carrot", 10);
+            session.Quests.HandOver("quest.act2.fertile-ground");
+            Assert.AreEqual(5, session.Inventory.Count("carrot"), "no more than it asks for");
+            Assert.IsTrue(session.Quests.TryClaim("quest.act2.fertile-ground"));
         }
 
         [Test]
         public void TheHelmetOnYourHeadIsNotTaken()
         {
             Level("defence", 40);
-            session.Inventory.Add("iron_helmet", 1);
-            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("iron_helmet")), session.Combat.LastMessage);
-            ComeTo("quest.act2.forge-armor");
-            Assert.IsFalse(session.Quests.HandOver("quest.act2.forge-armor"));
-            Assert.IsTrue(session.Equipment.Wears("iron_helmet"));
-            session.Inventory.Add("iron_helmet", 1);
-            Assert.IsTrue(session.Quests.HandOver("quest.act2.forge-armor"));
+            session.Inventory.Add("copper_helmet", 1);
+            Assert.IsTrue(session.Combat.TryEquipItem("melee", EquipmentSlot.Helmet, database.FindItem("copper_helmet")), session.Combat.LastMessage);
+            ComeTo("quest.smithing.first-shift");
+            Assert.IsFalse(session.Quests.HandOver("quest.smithing.first-shift"));
+            Assert.IsTrue(session.Equipment.Wears("copper_helmet"));
+            session.Inventory.Add("copper_helmet", 1);
+            Assert.IsTrue(session.Quests.HandOver("quest.smithing.first-shift"));
         }
 
         [Test]

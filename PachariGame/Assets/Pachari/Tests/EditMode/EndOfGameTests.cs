@@ -49,14 +49,14 @@ namespace Pachari.Tests
         {
             var session = GameSession.CreateNew(0, "Hero", T0, database);
             var quests = session.Quests;
-            quests.Restore(quests.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != Act4Quests.Finale, progress = q.Goal }));
+            quests.Restore(quests.Definitions.Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = q.Id != LastAct.Finale, progress = q.Goal }));
             Assert.IsFalse(quests.IsAllDone);
             Assert.AreEqual(0, quests.ActNews, "acts of an older save are not told again");
-            Assert.IsTrue(quests.TryClaim(Act4Quests.Finale));
+            Assert.IsTrue(quests.TryClaim(LastAct.Finale));
             Assert.IsTrue(quests.IsAllDone);
-            Assert.AreEqual(4, quests.ActNews);
+            Assert.AreEqual(12, quests.ActNews);
             var back = Reload(session);
-            Assert.AreEqual(4, back.Quests.ActNews, "not seen yet");
+            Assert.AreEqual(12, back.Quests.ActNews, "not seen yet");
             back.Quests.ActSeen();
             Assert.AreEqual(0, Reload(back).Quests.ActNews);
             foreach (var quest in quests.Definitions.Where(q => q.IsActFinal)) StringAssert.StartsWith($"{quest.ActTitle} complete! ", quests.EndingOf(quest), "the window leaves these words out");

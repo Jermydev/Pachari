@@ -111,8 +111,8 @@ namespace Pachari.Game
                 Goods("quest.act4.last-supper", 85, 1.9, "cooking", new[] { R(20, "divine_health_potion") },
                     Bring(30, "manticore_supper"), Bring(150, "raw_swordfish"), Bring(60, "voidweave_cloth"), Bring(1500, "ironwood_logs")),
                 new QuestDefinition { Id = "quest.act4.sentinel-ledger", TargetEnemyId = "star_sentinel", Goal = 80,
-                    GoldReward = QuestPay.FightGold(94, 1.5), XpSkillId = "melee", XpReward = QuestPay.FightXp(94, 1.5),
-                    RequiredSkillId = "combat", RequiredSkillLevel = 94, ItemRewards = new[] { R(6, "starfall_core") } });
+                    GoldReward = QuestPay.FightGold(95, 1.5), XpSkillId = "melee", XpReward = QuestPay.FightXp(95, 1.5),
+                    RequiredSkillId = "combat", RequiredSkillLevel = 95, ItemRewards = new[] { R(6, "starfall_core") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act4.hollow-throne", TargetEnemyId = "hollow_sovereign", Goal = 1,
                     GoldReward = 250000, XpSkillId = "melee", XpReward = QuestPay.FightXp(95, 2),

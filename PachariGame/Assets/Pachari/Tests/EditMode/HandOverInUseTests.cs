@@ -12,8 +12,8 @@ namespace Pachari.Tests
     /// <summary>One click never gives away the potions, arrows or bait that the player is using, and automatic selling keeps no more than the quests need.</summary>
     public class HandOverInUseTests
     {
-        private const string Healers = "quest.act2.before-the-mine", Potion = "medium_health_potion", Venison = "deer_supper";
-        private const string Bows = "quest.act2.watch-bows", Arrows = "oak_arrows";
+        private const string Healers = "quest.act3.crater-camp", Potion = "medium_health_potion", Curry = "goat_supper";
+        private const string Bows = "quest.act2.watch-bows", Arrows = "birch_arrows";
 
         private SkillDatabase database;
         private GameSession session;
@@ -47,10 +47,10 @@ namespace Pachari.Tests
         {
             ComeTo(Healers);
             session.Inventory.Add(Potion, 70);
-            session.Inventory.Add(Venison, 20);
+            session.Inventory.Add(Curry, 20);
             PutInSlot("combat", EquipmentSlot.Potion, Potion);
             Assert.IsTrue(Quests.HandOver(Healers));
-            Assert.AreEqual((70L, 0L), (session.Inventory.Count(Potion), session.Inventory.Count(Venison)));
+            Assert.AreEqual((70L, 0L), (session.Inventory.Count(Potion), session.Inventory.Count(Curry)));
             Assert.IsFalse(Quests.HandOver(Healers), "only the potions of the slot are left");
             session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);
             Assert.IsTrue(Quests.HandOver(Healers), "out of the slot they are goods like any other");
@@ -62,13 +62,13 @@ namespace Pachari.Tests
         {
             ComeTo(Healers);
             session.Inventory.Add(Potion, 50);
-            session.Inventory.Add(Venison, 20);
+            session.Inventory.Add(Curry, 20);
             PutInSlot("combat", EquipmentSlot.Potion, Potion);
             var (quest, part) = (Quest(Healers), Part(Healers, Potion));
             Assert.AreEqual((0, 50), (Quests.CanGive(quest, part), Quests.CanGiveInUse(quest, part)));
             session.Inventory.Add(Potion, 100); // brewed while the question stood there
             Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
-            Assert.AreEqual((100L, 20L), (session.Inventory.Count(Potion), session.Inventory.Count(Venison)), "only what the question named");
+            Assert.AreEqual((100L, 20L), (session.Inventory.Count(Potion), session.Inventory.Count(Curry)), "only what the question named");
             Assert.AreEqual(50, Quests.DoneOf(quest, part));
             Assert.IsTrue(Quests.HandOverInUse(Healers, part.Key, 50));
             Assert.AreEqual((90L, true), (session.Inventory.Count(Potion), session.Equipment.Wears(Potion)), "the quest needs 60");
@@ -80,7 +80,9 @@ namespace Pachari.Tests
         {
             ComeTo(Bows);
             session.Inventory.Add(Arrows, 320);
-            session.Inventory.Add("oak_bow", 10);
+            session.Inventory.Add("birch_bow", 10);
+            session.Inventory.Add("hazel_rod", 6);
+            session.Inventory.Add("turkey_leather", 150);
             PutInSlot("ranged", EquipmentSlot.Ammo, Arrows);
             Assert.IsTrue(Quests.HandOver(Bows));
             Assert.IsFalse(Quests.HasGoodsFor(Quest(Bows)), "no number on the Quests button for what is in use");
@@ -130,39 +132,39 @@ namespace Pachari.Tests
         public void AutomaticSellingKeepsOnlyWhatTheOpenQuestsStillNeed()
         {
             ComeTo(Healers);
-            session.Inventory.Marks.SetAutoSell(Venison, true);
-            session.Inventory.Add(Venison, 12);
-            Assert.AreEqual(12, session.Inventory.Count(Venison), "20 are needed");
-            Assert.IsFalse(session.ShouldSellOnArrival(Venison));
-            session.Inventory.Add(Venison, 8);
-            Assert.IsTrue(session.ShouldSellOnArrival(Venison), "enough lies there");
-            session.Inventory.Add(Venison, 5);
-            Assert.AreEqual(20, session.Inventory.Count(Venison));
+            session.Inventory.Marks.SetAutoSell(Curry, true);
+            session.Inventory.Add(Curry, 12);
+            Assert.AreEqual(12, session.Inventory.Count(Curry), "20 are needed");
+            Assert.IsFalse(session.ShouldSellOnArrival(Curry));
+            session.Inventory.Add(Curry, 8);
+            Assert.IsTrue(session.ShouldSellOnArrival(Curry), "enough lies there");
+            session.Inventory.Add(Curry, 5);
+            Assert.AreEqual(20, session.Inventory.Count(Curry));
         }
 
         [Test]
         public void OfABigArrivalOnlyTheMissingOnesAreKept()
         {
             ComeTo(Healers);
-            session.Inventory.Marks.SetAutoSell(Venison, true);
-            session.Inventory.Add(Venison, 5);
+            session.Inventory.Marks.SetAutoSell(Curry, true);
+            session.Inventory.Add(Curry, 5);
             long gold = session.Gold;
-            Assert.IsTrue(session.Inventory.Add(Venison, 100));
-            Assert.AreEqual(20, session.Inventory.Count(Venison), "a night's work comes in one piece");
-            Assert.AreEqual(gold + session.SellPrice(85, database.FindItem(Venison).BaseValue), session.Gold);
+            Assert.IsTrue(session.Inventory.Add(Curry, 100));
+            Assert.AreEqual(20, session.Inventory.Count(Curry), "a night's work comes in one piece");
+            Assert.AreEqual(gold + session.SellPrice(85, database.FindItem(Curry).BaseValue), session.Gold);
         }
 
         [Test]
         public void AQuestFromAnEarlierActKeepsNothingBack()
         {
-            // An older save: everything up to act 3 is done but the healers' quest, which came later and holds nothing up.
-            var act3 = Quests.Definitions.First(q => q.ActNumber == 3);
-            Quests.Restore(Quests.Definitions.Where(q => q.Stop < act3.Stop && q.Id != Healers)
-                .Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), act3.Stop);
+            // An older save: the acts up to the healers' are done but the healers' quest, which came later and holds nothing up.
+            var next = Quests.Definitions.First(q => q.ActNumber == Quest(Healers).ActNumber + 1);
+            Quests.Restore(Quests.Definitions.Where(q => q.Stop < next.Stop && q.Id != Healers)
+                .Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), next.Stop);
             Quests.TryAccept(Healers);
-            Assert.IsTrue(Quests.IsLeftBehind(Quest(Healers)) && Quests.Wants(Venison), "it still runs");
-            session.Inventory.Marks.SetAutoSell(Venison, true);
-            Assert.IsTrue(session.ShouldSellOnArrival(Venison));
+            Assert.IsTrue(Quests.IsLeftBehind(Quest(Healers)) && Quests.Wants(Curry), "it still runs");
+            session.Inventory.Marks.SetAutoSell(Curry, true);
+            Assert.IsTrue(session.ShouldSellOnArrival(Curry));
         }
     }
 }

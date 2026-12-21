@@ -82,7 +82,7 @@ namespace Pachari.Game
                     Bring(8, "pig_leather_hood"), Bring(10, "linen_cloth_hood"), Bring(2, "leatherworking_tool_kit")),
                 new QuestDefinition { Id = "quest.act2.marsh-wings", TargetEnemyId = "bloodwing", Goal = 20,
                     GoldReward = 400, XpSkillId = "melee", XpReward = 2600,
-                    RequiredSkillId = "combat", RequiredSkillLevel = 12, ItemRewards = new[] { R(8, "small_health_potion") } });
+                    RequiredSkillId = "combat", RequiredSkillLevel = 14, ItemRewards = new[] { R(8, "small_health_potion") } });
             book.Stop(
                 new QuestDefinition { Id = "quest.act2.potions-for-the-watch", Parts = new[] { Bring(20, "small_health_potion"), Bring(60, "chamomile") },
                     GoldReward = 350, XpSkillId = "alchemy", XpReward = 2500,
@@ -102,8 +102,8 @@ namespace Pachari.Game
         {
             book.Act(3);
             book.Stop(
-                Goods("quest.act2.watch-bows", 15, 0.3, "woodworking", new[] { R(40, "oak_logs") },
-                    Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(150, "turkey_leather")),
+                Goods("quest.act2.watch-bows", 15, 0.5, "woodworking", new[] { R(40, "oak_logs") },
+                    Bring(6, "hazel_rod"), Bring(8, "birch_bow"), Bring(300, "birch_arrows"), Bring(150, "turkey_leather")),
                 Goods("quest.act2.road-kits", 17, 0.3, "smithing", new[] { R(30, "iron_ore") },
                     Bring(3, "mining_tool_kit"), Bring(6, "pig_leather_body"), Bring(6, "linen_cloth_robe"), Bring(40, "small_health_potion")),
                 new QuestDefinition { Id = "quest.act2.ridge-watch", Parts = new[] { Wins(25, "ranged", 8), Wins(25, "magic", 8), Level("defence", 15) },

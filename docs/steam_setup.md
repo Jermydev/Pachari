@@ -66,9 +66,9 @@ already has.
 | `ACH_COMBAT_99` | Warlord | Reach combat level 99. | No |
 | `ACH_FIRST_FALL` | Back on Your Feet | Fall in battle once. Everyone does. | Yes |
 | `ACH_ACT_1` | The Greenwood Promise | Finish Act 1. | No |
-| `ACH_ACT_2` | The Ironbound Frontier | Finish Act 2. | No |
-| `ACH_ACT_3` | The Five Seals | Finish Act 3. | Yes |
-| `ACH_ACT_4` | The Last Light | Finish Act 4. | Yes |
+| `ACH_ACT_2` | The Drowned Bells | Finish Act 4. | No |
+| `ACH_ACT_3` | The Black Sun | Finish Act 8. | Yes |
+| `ACH_ACT_4` | The Hollow Throne | Finish Act 12. | Yes |
 | `ACH_QUESTS_10` | Contract Worker | Finish 10 quests. | No |
 | `ACH_QUESTS_ALL` | Guild Legend | Finish every quest. | No |
 | `ACH_BOUNTY_1` | Odd Jobs | Finish a daily bounty. | No |

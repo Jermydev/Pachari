@@ -116,11 +116,11 @@ namespace Pachari.Tests
             {
                 Assert.AreEqual(session.Quests.Definitions.Count(q => q.Stop == quest.Stop && q.Step >= quest.Step), session.Quests.ActiveCount, quest.Id);
                 Assert.IsTrue(session.Quests.GetProgress(quest.Id)?.accepted, quest.Id);
-                session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) { p.progress = quest.Goal; p.parts.Clear(); } return p; }).ToList(), 0);
+                session.Quests.Restore(session.Quests.AllProgress.Select(p => { if (p.id == quest.Id) { p.progress = Math.Max(quest.Goal, quest.OldGoal); p.parts.Clear(); } return p; }).ToList(), 0);
                 Assert.IsTrue(session.Quests.TryClaim(quest.Id), quest.Id + ": " + session.Quests.LastMessage);
                 claimed++;
             }
-            Assert.AreEqual(56, claimed);
+            Assert.AreEqual(97, claimed);
             Assert.AreEqual(0, session.Quests.ActiveCount);
             Assert.IsNull(session.Quests.TakeNext(), "nothing is left");
         }

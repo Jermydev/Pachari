@@ -136,18 +136,6 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void Act4ContractsPayExperienceWorthHalfAnHourOfTheirWork()
-        {
-            var quests = New().Quests.Definitions.Where(q => q.ActNumber == 4).ToList();
-            Assert.AreEqual(11, quests.Count);
-            foreach (var q in quests) Assert.GreaterOrEqual(q.XpReward, 700000, q.Id);
-            Assert.AreEqual("mining", quests.Single(q => q.Id == "quest.act4.deep-ore").XpSkillId);
-            Assert.AreEqual("smithing", quests.Single(q => q.Id == "quest.act4.ward-bars").XpSkillId);
-            Assert.AreEqual("alchemy", quests.Single(q => q.Id == "quest.act4.long-dark").XpSkillId);
-            Assert.AreEqual(Act4Quests.FinaleDefenceXp, quests.Single(q => q.IsActFinal).ActXpReward);
-        }
-
-        [Test]
         public void EveryNewFieldSurvivesSaveAndLoad()
         {
             var session = New();

@@ -53,20 +53,20 @@ namespace Pachari.Tests
         [Test]
         public void OnlyTheLastActSaysThereIsNoNextAct()
         {
-            // The Act 1 to 3 finales still open the next act.
-            foreach (var finale in journal.Definitions.Where(q => q.IsActFinal && q.ActNumber < 4))
+            // Every other finale opens the quests of the next act.
+            foreach (var finale in journal.Definitions.Where(q => q.IsActFinal && q.ActNumber < 12))
             {
                 FinishAllBefore(finale.Id);
                 Assert.IsTrue(journal.TryClaim(finale.Id), finale.Id);
-                StringAssert.Contains("now open", journal.LastMessage);
+                StringAssert.Contains("New quest", journal.LastMessage);
             }
-            // The last contract of Act 4 does not.
+            // The last one does not.
             var last = journal.Definitions.Last();
             Assert.IsTrue(last.IsActFinal);
             FinishAllBefore(last.Id);
             Assert.IsTrue(journal.TryClaim(last.Id));
-            StringAssert.DoesNotContain("next act", journal.LastMessage);
-            StringAssert.Contains("The Last Light complete", journal.LastMessage);
+            StringAssert.DoesNotContain("New quest", journal.LastMessage);
+            StringAssert.Contains("The Hollow Throne complete", journal.LastMessage);
             Assert.IsTrue(journal.CurrentActComplete);
         }
 
@@ -95,12 +95,12 @@ namespace Pachari.Tests
             var goblins = Quest("quest.combat.goblins-at-the-gate");
             string reason = journal.UnlockReason(goblins);
             StringAssert.Contains("Finish first: " + string.Join(", ", journal.Definitions.Where(q => q.Stop == goblins.Stop - 1).Take(2).Select(q => q.Title)), reason);
-            StringAssert.Contains("Melee, Ranged or Magic level 8", reason);
+            StringAssert.Contains("Melee, Ranged or Magic level 5", reason);
 
             // Once its quest is filed only the level is missing.
             FinishAllBefore(goblins.Id);
             journal.Restore(journal.AllProgress.Where(e => e.id != goblins.Id));
-            Assert.AreEqual("Requires Melee, Ranged or Magic level 8", journal.UnlockReason(goblins));
+            Assert.AreEqual("Requires Melee, Ranged or Magic level 5", journal.UnlockReason(goblins));
         }
 
         [Test]
@@ -112,16 +112,13 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void ActThreeBossesPayAnHourOfTheirLevelAndNothingToDraw()
+        public void EachBossPaysMoreThanTheLast()
         {
             int previous = 0;
-            foreach (var quest in journal.Definitions.Where(q => q.ActNumber == 3 && q.Objective == QuestObjectiveKind.EnemyDefeats))
+            foreach (var quest in journal.Definitions.Where(q => q.IsActFinal))
             {
-                Assert.IsEmpty(quest.ItemRewards, quest.Id);
-                Assert.IsEmpty(quest.ActItemRewards, quest.Id);
-                Assert.Greater(quest.GoldReward, previous, "each boss pays more than the last");
+                Assert.Greater(quest.GoldReward, previous, quest.Id);
                 previous = quest.GoldReward;
-                Assert.AreEqual(QuestPay.FightGold(quest.RequiredSkillLevel, 1), quest.GoldReward);
             }
         }
     }

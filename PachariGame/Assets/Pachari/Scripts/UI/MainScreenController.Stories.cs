@@ -8,9 +8,10 @@ using UnityEngine.UIElements;
 
 namespace Pachari.UI
 {
-    /// <summary>The stories tab of the journal: five stories on the left, the pages of the chosen one on the right.</summary>
+    /// <summary>the stories tab of the journal: the main story and five others on the left, the pages of the chosen one on the right.</summary>
     public partial class MainScreenController
     {
+        private const string MainStory = "main-story";
         private string storyShown = Stories.All[0].Id;
         private readonly HashSet<string> newPages = new(StringComparer.Ordinal);
         private Vector2 storyScroll;
@@ -45,31 +46,68 @@ namespace Pachari.UI
         private void DrawStoriesTab()
         {
             var stories = currentSession.Stories;
-            var chosen = Stories.FindStory(storyShown) ?? Stories.All[0];
+            bool main = storyShown == MainStory;
+            var chosen = main ? null : Stories.FindStory(storyShown) ?? Stories.All[0];
             var row = Div("stories");
             journalBody.Add(row);
 
             var list = Div("stories__list");
             row.Add(list);
+            list.Add(StoryButton(MainStory, main, "The Main Story", $"Act {currentSession.Quests.CurrentActNumber}", false));
             foreach (var entry in Stories.All)
             {
                 var story = entry;
-                var button = new Button(() => { if (storyShown != story.Id) { storyShown = story.Id; storyScroll = Vector2.zero; DrawJournal(); } }) { name = "story-" + story.Id };
-                button.AddToClassList("records-row");
-                button.AddToClassList("stories__story");
-                button.EnableInClassList("stories__story--shown", story == chosen);
-                button.Add(Words(story.Name, "stories__name"));
                 bool fresh = story.Pages.Any(p => newPages.Contains(p.Id));
-                var count = Words(stories.IsWhole(story) ? $"Title: {story.Title}" : $"{stories.CountOf(story)} of {story.Pages.Count} pages" + (fresh ? ", new" : ""), "stories__count");
-                count.EnableInClassList("stories__count--new", fresh);
-                button.Add(count);
-                list.Add(button);
+                list.Add(StoryButton(story.Id, story == chosen, story.Name, stories.IsWhole(story) ? $"Title: {story.Title}" : $"{stories.CountOf(story)} of {story.Pages.Count} pages" + (fresh ? ", new" : ""), fresh));
             }
             list.Add(Words("Pages turn up while you work and fight. All five pages of a story give you a title.", "journal__small"));
 
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "story-pages" };
             scroll.AddToClassList("stories__pages");
             row.Add(scroll);
+            if (main) AddMainStory(scroll);
+            else AddPages(scroll, chosen);
+            scroll.verticalScroller.valueChanged += _ => storyScroll = scroll.scrollOffset;
+            var keep = storyScroll;
+            scroll.schedule.Execute(() => scroll.scrollOffset = keep);
+        }
+
+        private Button StoryButton(string id, bool shown, string name, string text, bool fresh)
+        {
+            var button = new Button(() => { if (storyShown != id) { storyShown = id; storyScroll = Vector2.zero; DrawJournal(); } }) { name = "story-" + id };
+            button.AddToClassList("records-row");
+            button.AddToClassList("stories__story");
+            button.EnableInClassList("stories__story--shown", shown);
+            button.Add(Words(name, "stories__name"));
+            var count = Words(text, "stories__count");
+            count.EnableInClassList("stories__count--new", fresh);
+            button.Add(count);
+            return button;
+        }
+
+        // All that was told so far, to read again: how each act began, the quests that are done and how it ended.
+        private void AddMainStory(ScrollView scroll)
+        {
+            var quests = currentSession.Quests;
+            foreach (var act in quests.Definitions.GroupBy(q => q.ActNumber).Where(a => a.Key <= quests.CurrentActNumber))
+            {
+                var sheet = Div("stories__page");
+                sheet.name = "act-" + act.Key;
+                sheet.Add(Words($"Act {act.Key}: {act.First().ActTitle}", "stories__act"));
+                sheet.Add(Words(act.First().ActOpening, "stories__text"));
+                foreach (var quest in act.Where(q => quests.GetProgress(q.Id)?.claimed == true))
+                {
+                    sheet.Add(Words(quest.Title, "stories__number"));
+                    sheet.Add(Words(quest.Description, "stories__text"));
+                }
+                if (quests.IsActFinished(act.Key)) sheet.Add(Words(quests.EndingOf(act.Last()).Replace($"{act.First().ActTitle} complete! ", ""), "stories__text"));
+                scroll.Add(sheet);
+            }
+        }
+
+        private void AddPages(ScrollView scroll, Story chosen)
+        {
+            var stories = currentSession.Stories;
             var picture = new Image { image = StoryPicture(chosen), scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
             picture.AddToClassList("stories__picture");
             picture.EnableInClassList("stories__picture--dark", stories.CountOf(chosen) == 0);
@@ -90,9 +128,6 @@ namespace Pachari.UI
                 scroll.Add(sheet);
                 newPages.Remove(page.Id);
             }
-            scroll.verticalScroller.valueChanged += _ => storyScroll = scroll.scrollOffset;
-            var keep = storyScroll;
-            scroll.schedule.Execute(() => scroll.scrollOffset = keep);
         }
     }
 }

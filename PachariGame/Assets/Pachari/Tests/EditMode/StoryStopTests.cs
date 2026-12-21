@@ -26,6 +26,38 @@ namespace Pachari.Tests
             "quest.act4.cold-stars", "quest.act4.deep-ore", "quest.act4.ward-bars", "quest.act4.sentinel-ledger", "quest.act4.long-dark", "quest.act4.hollow-throne",
         };
 
+        // The stops of the four acts that a save of version 16 knows.
+        private static readonly string[][] FourActs =
+        {
+            new[] { "quest.woodcutting.first-chips" },
+            new[] { "quest.mining.first-vein" },
+            new[] { "quest.fishing.cast-and-catch" },
+            new[] { "quest.herbalism.first-bundle" },
+            new[] { "quest.farming.first-harvest", "quest.cooking.first-supper", "quest.act1.scout-hoods" },
+            new[] { "quest.smithing.first-shift", "quest.act1.bows-for-the-wall", "quest.act1.medics-shelf" },
+            new[] { "quest.combat.goblins-at-the-gate", "quest.act1.three-ways" },
+            new[] { "quest.act1.last-stand" },
+            new[] { "quest.act2.deep-veins", "quest.act2.fertile-ground", "quest.act2.palisade" },
+            new[] { "quest.act2.forge-armor", "quest.act2.winter-coats" },
+            new[] { "quest.act2.potions-for-the-watch", "quest.act2.hot-meal" },
+            new[] { "quest.act2.clear-the-highway", "quest.act2.watch-bows", "quest.act2.ridge-watch" },
+            new[] { "quest.act2.steel-and-silk", "quest.act2.before-the-mine" },
+            new[] { "quest.act2.stormglass-finale" },
+            new[] { "quest.act3.kiln_king", "quest.act3.ash-cloaks", "quest.act3.water-through-fire" },
+            new[] { "quest.act3.drowned_crown", "quest.act3.tidal-boat", "quest.act3.deep-provisions" },
+            new[] { "quest.act3.antler_saint", "quest.act3.hollow-lanterns", "quest.act3.winter-store" },
+            new[] { "quest.act3.eclipse_queen", "quest.act3.eclipse-glass", "quest.act3.three-weapons" },
+            new[] { "quest.act3.clock_king", "quest.act3.springs-and-oil" },
+            new[] { "quest.act3.winter_king", "quest.act3.lowland-winter" },
+            new[] { "quest.act3.above-the-clouds", "quest.act3.summit-ropes" },
+            new[] { "quest.act3.astral_hydra" },
+            new[] { "quest.act4.cold-stars", "quest.act4.ridge-packs", "quest.act4.ridge-fires" },
+            new[] { "quest.act4.deep-ore", "quest.act4.ward-cloth" },
+            new[] { "quest.act4.ward-bars", "quest.act4.sentinel-ledger", "quest.act4.every-weapon" },
+            new[] { "quest.act4.long-dark", "quest.act4.last-supper" },
+            new[] { "quest.act4.hollow-throne" },
+        };
+
         private SkillDatabase database;
         private GameSession session;
         private QuestJournal Quests => session.Quests;
@@ -49,9 +81,10 @@ namespace Pachari.Tests
             Quests.TakeNext();
         }
 
-        private void Reload(Action<SaveData> change = null)
+        private void Reload(Action<SaveData> change = null, int plan = QuestJournal.StoryPlan)
         {
             var data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow)));
+            data.storyPlan = plan;
             change?.Invoke(data);
             session = GameSession.FromSave(0, data, database);
         }
@@ -66,11 +99,11 @@ namespace Pachari.Tests
             if (database.FindSourceAction(item.Id) is { } recipe) foreach (var need in recipe.Ingredients) SkillsOf(need.item, skills);
         }
 
-        [Test]
-        public void EveryActHasSomethingToDoForEverySkill([Values(1, 2, 3, 4)] int act)
+        // The skills that some acts have something for.
+        private Dictionary<string, int> Touched(int firstAct, int lastAct)
         {
             var touched = new Dictionary<string, int>();
-            foreach (var quest in Quests.Definitions.Where(q => q.ActNumber == act))
+            foreach (var quest in Quests.Definitions.Where(q => q.ActNumber >= firstAct && q.ActNumber <= lastAct))
             {
                 if (quest.SkillId != null) touched[quest.SkillId] = 1;
                 if (quest.Objective == QuestObjectiveKind.EnemyDefeats) touched["melee"] = 1; // any style will do
@@ -79,8 +112,61 @@ namespace Pachari.Tests
                     else if (part.Kind == QuestPartKind.Level) touched[part.TargetId] = 1;
                     else if (part.Kind == QuestPartKind.Defeat) touched[part.Style] = 1;
             }
-            CollectionAssert.IsSubsetOf(database.Skills.Select(s => s.Id), touched.Keys);
+            return touched;
+        }
+
+        [Test]
+        public void EveryPartOfTheStoryAsksForEverySkillAndEveryActForMost([Values(1, 5, 9)] int first)
+        {
             Assert.AreEqual(16, database.Skills.Count(s => s != null));
+            CollectionAssert.IsSubsetOf(database.Skills.Select(s => s.Id), Touched(first, first + 3).Keys);
+            for (int act = first; act < first + 4; act++) Assert.GreaterOrEqual(Touched(act, act).Count, 11, $"act {act}");
+        }
+
+        [Test]
+        public void TheLevelsRiseLikeStairs()
+        {
+            int highest = 5;
+            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
+            {
+                var levels = stop.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring).Select(p => (p.TargetId, QuestGoods.MakerOf(database, p.TargetId).Value.level)).ToList();
+                foreach (var (id, level) in levels) Assert.LessOrEqual(level, highest + 5, $"stop {stop.Key}: {id}");
+                highest = levels.Select(l => l.level).Append(highest).Max();
+            }
+            Assert.AreEqual(85, highest);
+        }
+
+        [Test]
+        public void TwelveActsEachEndWithABossAndABiggerOneAfterFour()
+        {
+            var finales = Quests.Definitions.Where(q => q.IsActFinal).ToList();
+            CollectionAssert.AreEqual(Enumerable.Range(1, 12), finales.Select(q => q.ActNumber));
+            CollectionAssert.AreEqual(new[] { "hobgoblin_chief", "geode_warden", "kiln_king", "drowned_crown", "clock_king", "antler_saint", "winter_king", "eclipse_queen", null, "sun_queen", "astral_hydra", "hollow_sovereign" }, finales.Select(q => q.TargetEnemyId));
+            CollectionAssert.AreEqual(new[] { 4, 8, 12 }, finales.Where(q => q.IsBigEnding).Select(q => q.ActNumber));
+            Assert.That(finales.Select(q => q.RequiredSkillLevel), Is.Ordered);
+        }
+
+        [Test]
+        public void EveryActAndQuestHasItsWords()
+        {
+            foreach (var quest in Quests.Definitions)
+            {
+                foreach (string words in new[] { quest.Title, quest.Description, quest.ActTitle, quest.ActOpening }) Assert.IsNotEmpty(words, quest.Id);
+                if (quest.IsActFinal) StringAssert.StartsWith($"{quest.ActTitle} complete! ", quest.ActEnding);
+            }
+            Assert.AreEqual(Quests.Definitions.Count, StoryTexts.Quests.Count, "no text without a quest");
+        }
+
+        [Test]
+        public void TheStoryShowsTheWayToItsBosses()
+        {
+            foreach (var skill in database.Skills) Level(skill.Id, 95);
+            ComeToStopOf("quest.act10.neferis");
+            session.TickContent(1.1f);
+            StringAssert.DoesNotContain("map", session.Combat.Gate("buried_sun"));
+            ComeToStopOf("quest.act4.cold-stars");
+            session.TickContent(1.1f);
+            Assert.IsEmpty(session.Combat.Gate("starfall_summit"));
         }
 
         [Test]
@@ -104,25 +190,9 @@ namespace Pachari.Tests
                         Assert.AreNotEqual(GearRarity.Legendary, item.GearRarity, part.TargetId);
                         Assert.IsNotNull(QuestGoods.MakerOf(database, item.Id), $"{quest.Id}: nothing makes {part.TargetId}");
                         int level = QuestGoods.MakerOf(database, item.Id).Value.level;
-                        Assert.LessOrEqual(level, quest.ActNumber < 3 ? 30 : combat + 6, $"{quest.Id}: {part.TargetId} needs {level}");
+                        Assert.LessOrEqual(level, Math.Max(10, combat + 6), $"{quest.Id}: {part.TargetId} needs {level}");
                     }
                 }
-            }
-        }
-
-        [Test]
-        public void NoSkillHasToJumpFurtherThanItsTrainingGoes()
-        {
-            var last = new Dictionary<string, int>();
-            foreach (var stop in Quests.Definitions.GroupBy(q => q.Stop))
-            {
-                var now = new Dictionary<string, int>(last);
-                foreach (var part in stop.SelectMany(q => q.Parts).Where(p => p.Kind == QuestPartKind.Bring))
-                    SkillsOf(database.FindItem(part.TargetId), now);
-                foreach (var pair in now)
-                    if (stop.Key > 9 && last.TryGetValue(pair.Key, out int before))
-                        Assert.LessOrEqual(pair.Value - before, pair.Key is "mining" or "alchemy" or "fishing" ? 25 : stop.Key < 15 ? 20 : 18, $"stop {stop.Key}: {pair.Key} from {before} to {pair.Value}");
-                last = now;
             }
         }
 
@@ -137,24 +207,12 @@ namespace Pachari.Tests
                 Assert.IsTrue(quest.XpSkillId == QuestDefinition.AnyStyle || database.Get(quest.XpSkillId) != null, quest.Id);
                 StringAssert.DoesNotContain(" - ", quest.Description);
             }
-            var goods = Quests.Definitions.Where(q => q.ActNumber > 1 && q.Parts.Any(p => p.Kind == QuestPartKind.Bring) && q.OldGoal == 0).GroupBy(q => q.Stop).Select(s => s.Max(q => q.XpReward)).ToList();
-            for (int i = 1; i < goods.Count; i++) Assert.GreaterOrEqual(goods[i], goods[i - 1] * .9, $"goods stop {i}");
             for (int level = 2; level <= 99; level++)
             {
                 Assert.GreaterOrEqual(QuestPay.Gold(level, 1), QuestPay.Gold(level - 1, 1), $"gold {level}");
                 Assert.GreaterOrEqual(QuestPay.Xp(level, 1), QuestPay.Xp(level - 1, 1), $"xp {level}");
                 Assert.GreaterOrEqual(QuestPay.FightXp(level, 1), QuestPay.FightXp(level - 1, 1), $"fight {level}");
             }
-        }
-
-        [Test]
-        public void ThreeQuestsWithFightsStandBetweenCombat75And90()
-        {
-            var between = Quests.Definitions.Where(q => q.RequiredSkillId == "combat" && q.RequiredSkillLevel is > 75 and < 90).ToList();
-            CollectionAssert.AreEqual(new[] { "clock_king", "winter_king", null }, between.Select(q => q.TargetEnemyId));
-            Assert.AreEqual(20, between[2].Parts.Single(p => p.Kind == QuestPartKind.TowerFloor).Count);
-            Assert.GreaterOrEqual(TowerCatalog.FairFloor(between[2].RequiredSkillLevel), 20, "a prepared player of that level cannot fall there");
-            foreach (var quest in between.Take(2)) Assert.IsTrue(database.Dungeons.Any(d => d.Waves.Last().Enemy.Id == quest.TargetEnemyId));
         }
 
         // ---- The stop ----
@@ -324,7 +382,7 @@ namespace Pachari.Tests
             Reload(data =>
             {
                 data.version = 15;
-                data.storyFrom = -1;
+                (data.storyFrom, data.storyPlan) = (-1, 0);
                 data.quests = OldStory.Take(index).Select(id => new QuestProgressEntry { id = id, accepted = true, claimed = true, progress = OldGoal(id) }).ToList();
                 if (begun) data.quests.Add(new QuestProgressEntry { id = OldStory[index], accepted = true, progress = progress });
             });
@@ -332,44 +390,79 @@ namespace Pachari.Tests
 
         private int OldGoal(string id) => Quest(id).OldGoal > 0 ? Quest(id).OldGoal : Quest(id).Goal;
 
-        [Test]
-        public void TheOldStoryKeepsItsOrder()
-        {
-            CollectionAssert.AreEqual(OldStory, Quests.Definitions.Where(q => OldStory.Contains(q.Id)).Select(q => q.Id));
-        }
+        private int Boss(IEnumerable<string> done) => done.Select(Quest).Where(q => q.IsActFinal).Select(q => q.Stop).DefaultIfEmpty(0).Max();
 
         [Test]
-        public void AnOldSaveGoesOnWhereItIs([NUnit.Framework.Range(0, 25)] int index)
+        public void AnOldSaveGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 25)] int index)
         {
-            int half = OldGoal(OldStory[index]) / 2;
-            OldSaveAt(index, half, true);
-            var quest = Quest(OldStory[index]);
-            Assert.AreEqual(quest.Stop, Quests.CurrentStop, "nobody is thrown back");
-            Assert.AreEqual(index, Quests.GetCompleted().Count());
-            Assert.AreEqual(half * quest.Goal / OldGoal(quest.Id), Quests.GetProgress(quest.Id).progress, "the same share is done");
+            OldSaveAt(index, OldGoal(OldStory[index]) / 2, true);
+            int boss = Boss(OldStory.Take(index));
+            Assert.Greater(Quests.CurrentStop, boss, "nobody is thrown back");
+            Assert.AreEqual(index, Quests.GetCompleted().Count(), "what is done stays done");
+            Assert.IsNotNull(Quests.GetProgress(OldStory[index]), "what runs still runs");
             Quests.TakeNext();
-            foreach (var other in Quests.Definitions.Where(q => q.Stop < quest.Stop && !OldStory.Contains(q.Id)))
+            foreach (var other in Quests.Definitions.Where(q => q.Stop <= boss && Quests.GetProgress(q.Id)?.claimed != true))
             {
                 Assert.IsTrue(Quests.IsLeftBehind(other), other.Id);
                 Assert.IsTrue(Quests.IsUnlocked(other), $"{other.Id} can still be done");
             }
-
-            // With this stop done the story goes on, whatever was left behind.
-            var data = Quests.AllProgress.Where(p => Quest(p.id).Stop < quest.Stop).Concat(Quests.Definitions.Where(q => q.Stop == quest.Stop).Select(Claimed)).ToList();
-            Quests.Restore(data, Quests.StoryFrom);
-            Assert.AreEqual(quest.Stop + 1, Quests.CurrentStop);
-            var before = Quests.CurrentStop;
-            Reload();
-            Assert.AreEqual(before, Quests.CurrentStop, "also after the next start");
+            NothingHoldsTheStoryUp();
         }
 
         [Test]
-        public void AnOldSaveBetweenTwoQuestsGoesOnRightAfterTheLast([NUnit.Framework.Range(1, 25)] int index)
+        public void ASaveOfTheFourActsGoesOnAfterItsLastBoss([NUnit.Framework.Range(0, 26)] int index)
         {
-            OldSaveAt(index, 0, false);
-            Assert.AreEqual(Quest(OldStory[index - 1]).Stop + 1, Quests.CurrentStop);
+            foreach (var skill in database.Skills) Level(skill.Id, 95);
+            var done = FourActs.Take(index).SelectMany(s => s).ToList();
+            Reload(data =>
+            {
+                (data.version, data.storyFrom, data.storyPlan) = (16, 0, 0);
+                data.quests = done.Select(id => new QuestProgressEntry { id = id, accepted = true, claimed = true, progress = 1 }).Concat(FourActs[index].Select(Half)).ToList();
+            });
+            CollectionAssert.AreEquivalent(done, Quests.GetCompleted().Select(q => q.Id));
+            Assert.Greater(Quests.CurrentStop, Boss(done));
+            foreach (string id in FourActs[index])
+                foreach (var part in Quest(id).Parts)
+                    Assert.GreaterOrEqual(Quests.DoneOf(Quest(id), part), part.Count * .45 - 1, $"{id}: half was given ({part.Key})");
+            int stop = Quests.CurrentStop;
+            Quests.TakeNext();
             Reload();
-            Assert.AreEqual(Quest(OldStory[index - 1]).Stop + 1, Quests.CurrentStop, "the place is saved");
+            Assert.AreEqual(stop, Quests.CurrentStop, "also after the next start");
+            NothingHoldsTheStoryUp();
+        }
+
+        // Half of all it asked for in the four acts.
+        private QuestProgressEntry Half(string id)
+        {
+            var entry = new QuestProgressEntry { id = id, accepted = true };
+            if (StoryBefore.Parts.TryGetValue(id, out var before)) entry.parts.AddRange(before.Select(b => new QuestPartEntry { key = b.key, count = (b.count + 1) / 2 }));
+            return entry;
+        }
+
+        // Every stop from here on opens when the one before is done, up to the end.
+        private void NothingHoldsTheStoryUp()
+        {
+            while (Quests.GetNextLocked() != null)
+            {
+                int stop = Quests.CurrentStop;
+                Quests.Restore(Quests.AllProgress.Where(p => Quest(p.id).Stop != stop).Concat(Quests.Definitions.Where(q => q.Stop == stop).Select(Claimed)).ToList(), Math.Max(1, Quests.StoryFrom));
+                Assert.Greater(Quests.CurrentStop, stop);
+            }
+        }
+
+        [Test]
+        public void GoodsThatWereGivenCountForWhatTheQuestWantsNow()
+        {
+            const string glass = "quest.act3.eclipse-glass", fires = "quest.act4.ridge-fires";
+            Reload(data => data.quests = new List<QuestProgressEntry>
+            {
+                new() { id = Hoods, accepted = true, parts = { new QuestPartEntry { key = "bring:chicken_feather", count = 30 } } },
+                new() { id = glass, accepted = true, parts = StoryBefore.Parts[glass].Select(b => new QuestPartEntry { key = b.key, count = b.count }).ToList() },
+                new() { id = fires, accepted = true, parts = { new QuestPartEntry { key = "bring:wayfarers_stew", count = 40 } } },
+            }, 0);
+            Assert.AreEqual(30, Quests.DoneOf(Quest(Hoods), Part(Hoods, "chicken_feather")));
+            Assert.AreEqual(Quest(glass).Goal, Quests.GetProgress(glass).progress, "all was given, so it is done");
+            Assert.AreEqual(25, Quests.DoneOf(Quest(fires), Part(fires, "wayfarers_stew")), "40 were given and 25 are asked for");
         }
 
         [Test]

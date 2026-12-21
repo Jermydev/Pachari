@@ -122,9 +122,9 @@ namespace Pachari.Tests
         public void AnyFightingStylePointsAtTheOneThePlayerUses()
         {
             var quests = session.Quests;
-            Level("magic", 5);
+            Level("magic", 4);
             quests.Restore(quests.Definitions.Where(q => q.ActNumber == 1 && q.Step <= 10).Select(q => new Pachari.Save.QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }));
-            Assert.AreEqual(("magic", 8), quests.WaitingFor(quests.WaitingForLevel));
+            Assert.AreEqual(("magic", 5), quests.WaitingFor(quests.WaitingForLevel));
         }
 
         // ---- Gold ----
