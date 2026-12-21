@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Whisperwood Chisel
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: woodworking_tool_kit
-  displayName: Ashe's Whisperwood Chisel
+  displayName: Bram's Whisperwood Chisel
   baseValue: 14
   icon: {fileID: 2800000, guid: 277ac9b8e19b0c5408e71451697db745, type: 3}
   equipmentSkillId: woodworking

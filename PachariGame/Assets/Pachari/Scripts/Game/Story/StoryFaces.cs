@@ -23,7 +23,6 @@ namespace Pachari.Game
             ["quest.cooking.first-supper"] = Ansel,
             ["quest.act1.scout-hoods"] = Wren,
             // Act 2
-            ["quest.act2.deep-veins"] = Ashe,
             ["quest.act2.palisade"] = Ashe,
             ["quest.act2.hot-meal"] = Ansel,
             // Act 3
@@ -34,21 +33,26 @@ namespace Pachari.Game
             // Act 4
             ["quest.act3.tidal-boat"] = Ashe,
             ["quest.act3.deep-provisions"] = Wren,
+            ["quest.act3.harpy-cliff"] = Ashe,
             // Act 5
             ["quest.act3.reef-watch"] = Bramble,
+            ["quest.act5.black-riders"] = Ashe,
             ["quest.act5.short-days"] = Ansel,
             // Act 6
-            ["quest.act6.thorns"] = Ashe,
+            ["quest.act6.goblin-guests"] = Ashe,
             ["quest.act6.black-line"] = Ashe,
             ["quest.act6.light-in-jars"] = Ansel,
             // Act 7
-            ["quest.act7.ash-road"] = Ashe,
+            ["quest.act7.black-glass"] = Ashe,
             ["quest.act7.fever"] = Ansel,
             ["quest.act7.last-camp"] = Bramble,
+            // Act 8
+            ["quest.act8.blackguards"] = Ashe,
             // Act 9
             ["quest.act9.rift-watchers"] = Wren,
-            ["quest.act3.summit-ropes"] = Ashe,
+            ["quest.act9.pell"] = Ashe,
             // Act 10
+            ["quest.act10.magus"] = Ashe,
             ["quest.act10.wells"] = Bramble,
             ["quest.act10.night-drakes"] = Bramble,
             // Act 11
@@ -57,11 +61,12 @@ namespace Pachari.Game
             ["quest.act4.ward-bars"] = Ashe,
             // Act 12
             ["quest.act12.ruby-road"] = Bramble,
+            ["quest.act4.every-weapon"] = Ashe,
             ["quest.act4.hollow-throne"] = Ansel,
         };
 
         /// <summary>How an act begins, by its number.</summary>
-        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [9] = Wren };
+        public static readonly IReadOnlyDictionary<int, StoryPerson> Openings = new Dictionary<int, StoryPerson> { [2] = Wren, [9] = Wren, [11] = Ashe };
 
         /// <summary>How an act ends, by its number.</summary>
         public static readonly IReadOnlyDictionary<int, StoryPerson> Endings = new Dictionary<int, StoryPerson> { [3] = Ansel, [8] = Wren, [10] = Wren, [11] = Ansel, [12] = Ansel };
