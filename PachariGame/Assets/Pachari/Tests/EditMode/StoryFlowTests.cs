@@ -25,6 +25,7 @@ namespace Pachari.Tests
                 yield return ($"opening {act.Key}", act.Key * 10, act.Value.opening);
                 yield return ($"ending {act.Key}", act.Key * 10 + 9, act.Value.ending);
             }
+            foreach (var scene in FireScenes.All) yield return ($"scene {scene.act}", scene.act * 10 + StoryQuests.Build().Single(q => q.Id == scene.afterQuestId).Step / 2.0 + .25, scene.title + " " + scene.text);
             foreach (var quest in StoryQuests.Build()) yield return (quest.Id, quest.ActNumber * 10 + quest.Step / 2.0, quest.Title + " " + quest.Description);
             foreach (var page in PeoplePages.All) yield return ($"page {page.id} {page.afterAct}", page.afterAct * 10 + 9.5, page.text);
             foreach (var later in LaterTexts.All) yield return ($"later {later.id}", later.act * 10 + 9.5, later.text);
@@ -106,6 +107,33 @@ namespace Pachari.Tests
                 Assert.IsTrue(MainStory().Any(t => t.place < act * 10 && Regex.IsMatch(t.text, place)), $"{place} before act {act}");
         }
 
+        // ---- The two gates ----
+
+        [Test]
+        public void EveryGateHasItsName()
+        {
+            foreach (var (name, _, text) in MainStory().Where(t => Regex.IsMatch(t.text, @"\b[Gg]ates?\b")))
+                StringAssert.IsMatch("North Gate|King’s Gate", text, name + ": which gate?");
+        }
+
+        [Test]
+        public void BothGatesAreExplained()
+        {
+            StringAssert.Contains("The one that never opens.", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("Whoever came up the pass got a bowl", FireScenes.All.Single(s => s.act == 2).text);
+            StringAssert.Contains("the only way through the wall: the North Gate", StoryTexts.Acts[8].opening);
+            StringAssert.Contains("“The North Gate was for him,” she says. “Only for him.", StoryTexts.Acts[8].ending);
+            StringAssert.Contains("across the only path to the last seal", StoryTexts.Acts[9].ending);
+            StringAssert.Contains("There are no bridges", StoryTexts.Acts[9].ending);
+            foreach (int act in new[] { 3, 4, 6 })
+                Assert.IsTrue(StoryQuests.Build().Any(q => q.ActNumber == act && Regex.IsMatch(q.Description, "[Ff]or the bridges")), $"goods for the bridges in act {act}");
+            foreach (string text in new[] { StoryTexts.Acts[10].opening, StoryTexts.Acts[11].opening, StoryTexts.Acts[11].ending, FireScenes.All.Single(s => s.act == 11).text })
+            {
+                StringAssert.Contains("North Gate", text);
+                StringAssert.Contains("King’s Gate", text);
+            }
+        }
+
         // ---- The commander ----
 
         [Test]
@@ -131,7 +159,7 @@ namespace Pachari.Tests
         {
             StringAssert.Contains("There is one more line.", StoryTexts.Acts[1].ending);
             StringAssert.Contains("Ashe shakes her head", StoryTexts.Quests["quest.combat.goblins-at-the-gate"].text);
-            StringAssert.Contains("You only stood at a gate", StoryTexts.Acts[5].ending);
+            StringAssert.Contains("You only stood at the North Gate", StoryTexts.Acts[5].ending);
             StringAssert.Contains("In that letter. What was it?", StoryTexts.Acts[6].ending.Replace("“", "").Replace("”", ""));
         }
 
