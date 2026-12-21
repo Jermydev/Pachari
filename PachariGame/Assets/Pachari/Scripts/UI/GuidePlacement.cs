@@ -13,7 +13,7 @@ namespace Pachari.UI
     public static class GuidePlacement
     {
         public const float Gap = 14f, Edge = 8f, ArrowEdge = 16f;
-        private const float SlideStep = 8f;
+        private const float SlideStep = 8f, WideStep = 24f;
 
         public struct Spot
         {
@@ -35,7 +35,23 @@ namespace Pachari.UI
                     var box = new Rect(first.x, first.y + by, size.x, size.y);
                     if (box.y >= Edge && box.yMax <= screen.y - Edge && IsFree(box, target, keepClear)) return At(box, sides[0], target);
                 }
-            return At(first, sides[0], target);
+            return At(NearestFree(first, target, screen, keepClear) ?? first, sides[0], target);
+        }
+
+        // Anywhere on the screen, as near as there is room.
+        private static Rect? NearestFree(Rect from, Rect target, Vector2 screen, IReadOnlyList<Rect> keepClear)
+        {
+            Rect? best = null;
+            float least = float.MaxValue;
+            for (float x = Edge; x <= screen.x - Edge - from.width; x += WideStep)
+                for (float y = Edge; y <= screen.y - Edge - from.height; y += WideStep)
+                {
+                    float far = (new Vector2(x, y) - from.position).sqrMagnitude;
+                    var box = new Rect(x, y, from.width, from.height);
+                    if (far >= least || !IsFree(box, target, keepClear)) continue;
+                    (best, least) = (box, far);
+                }
+            return best;
         }
 
         /// <summary>The first of these sides where the box hides nothing; null when there is none.</summary>
