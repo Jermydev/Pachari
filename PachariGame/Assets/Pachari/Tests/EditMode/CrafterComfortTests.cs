@@ -250,6 +250,13 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheWayOpensInTheStyleItsTimeIsFor()
+        {
+            foreach (string style in new[] { "ranged", "magic", "melee" })
+                Assert.AreEqual(style, NextSteps.WayToFight(session, database, style, 8).Value.link.Style);
+        }
+
+        [Test]
         public void AskingForTheWayDoesNotTouchARunningFight()
         {
             var area = database.CombatAreas.First(a => a.Id == "goblin_forest");

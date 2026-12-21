@@ -170,7 +170,7 @@ namespace Pachari.UI
                     ShowRecords("monster", entry.Id);
                     break;
                 case SearchGroup.Areas:
-                    ShowFightingPage();
+                    ShowFightingPage(entry.Style);
                     combatPanel?.ShowArea(entry.Id, entry.Extra);
                     break;
                 case SearchGroup.Dungeons:
@@ -199,7 +199,8 @@ namespace Pachari.UI
             }
         }
 
-        private void ShowFightingPage() => Select(database.Get(currentSession.CampStyle) ?? database.Get("melee"));
+        private void ShowFightingPage() => ShowFightingPage(currentSession.CampStyle);
+        private void ShowFightingPage(string style) => Select(database.Get(style.Length > 0 ? style : currentSession.CampStyle) ?? database.Get("melee"));
 
         private void OpenRecipe(SearchEntry entry)
         {

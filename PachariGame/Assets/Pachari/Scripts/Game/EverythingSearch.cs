@@ -14,6 +14,8 @@ namespace Pachari.Game
     {
         public SearchGroup Group;
         public string Id = "", Extra = "", Name = "", Note = "";
+        /// <summary>The fighting style the page opens in; empty for the one the player fights with.</summary>
+        public string Style = "";
         /// <summary>Other words that find it too, when nothing is called by them.</summary>
         public string Words = "";
         public Texture2D Icon;

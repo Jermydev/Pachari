@@ -119,7 +119,7 @@ namespace Pachari.Game
         {
             if (Array.IndexOf(RaidFighter.Styles, skillId) < 0 || session.Combat.WayToLevel(skillId, level) is not { } way) return null;
             string text = double.IsInfinity(way.seconds) ? $"Put on a weapon and armor, then fight in {way.area.DisplayName}" : $"About {InWords(way.seconds)} in {way.area.DisplayName}";
-            return (text, new SearchEntry { Group = SearchGroup.Areas, Id = way.area.Id, Extra = way.enemy.Id, Name = way.area.DisplayName });
+            return (text, new SearchEntry { Group = SearchGroup.Areas, Id = way.area.Id, Extra = way.enemy.Id, Name = way.area.DisplayName, Style = skillId });
         }
 
         internal static string InWords(double seconds)
