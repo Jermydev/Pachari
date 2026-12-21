@@ -120,6 +120,23 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AnyFishOfTheKindInTheBankIsEnoughForAFillet()
+        {
+            session = GameSession.CreateNew(0, "Fish", DateTime.UtcNow, database);
+            StringAssert.StartsWith("also needs Fishing ", Also("fine_fillet", 5));
+            string easiest = database.Get("cooking").Actions.Single(a => a.Item?.Id == "fine_fillet").Ingredients.Single().item.Id;
+            foreach (var fish in database.AllItems.Where(i => i != null && i.FilletTier == 2))
+            {
+                session.Inventory.Add(fish.Id, 20);
+                Assert.IsNull(Also("fine_fillet", 5), $"{fish.Id} (the picture shows {easiest})");
+                session.Inventory.Marks.SetLocked(fish.Id, true);
+                Assert.IsNotNull(Also("fine_fillet", 5), $"{fish.Id} is locked, so the kitchen leaves it");
+                session.Inventory.Marks.SetLocked(fish.Id, false);
+                session.Inventory.TryRemove(fish.Id, 20);
+            }
+        }
+
+        [Test]
         public void AnyFishOfAKindMeansTheEasiestOne()
         {
             // The card of the fillet shows a sardine (level 38), but a cutthroat trout (31) will do.
