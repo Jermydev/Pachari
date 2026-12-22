@@ -12,7 +12,7 @@ namespace Pachari.Game
         /// Nothing is left of an empty one, so it gets the first name of the list.</summary>
         public static string Plain(string name)
         {
-            string plain = string.Join(" ", (name ?? "").Replace('<', ' ').Replace('>', ' ').Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
+            string plain = string.Join(" ", (name ?? "").Replace("<", "").Replace(">", "").Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
             return plain.Length == 0 ? All[0] : plain;
         }
 

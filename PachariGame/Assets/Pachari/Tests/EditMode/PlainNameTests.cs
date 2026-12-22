@@ -12,8 +12,8 @@ namespace Pachari.Tests
         private static SkillDatabase Database => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         [TestCase("Finn", "Finn")]
-        [TestCase("<b>Finn</b>", "b Finn /b")]
-        [TestCase("<color=red>Ann", "color=red Ann")]
+        [TestCase("<b>Finn</b>", "bFinn/b")]
+        [TestCase("<color=red>Ann", "color=redAnn")]
         [TestCase("a > b", "a b")]
         [TestCase("<>", "Rowan")]
         [TestCase("", "Rowan")]
@@ -24,7 +24,7 @@ namespace Pachari.Tests
         public void AProfileKeepsOnlyThePlainName()
         {
             var session = GameSession.CreateNew(0, "<size=60>Big", DateTime.UtcNow, Database);
-            Assert.AreEqual("size=60 Big", session.ProfileName);
+            Assert.AreEqual("size=60Big", session.ProfileName);
         }
     }
 }
