@@ -149,7 +149,7 @@ namespace Pachari.Tests
                 CollectionAssert.AllItemsAreUnique(names);
                 Assert.AreEqual(PadButtons.All.Length + 1, names.Count, "all of them and A");
             }
-            CollectionAssert.AreEqual(new[] { "Choose", "Back", "Tabs", "Pages", "Bank", "Search", "Settings", "Records" }, PadButtons.Hints(false).Select(h => h.does));
+            CollectionAssert.AreEqual(new[] { "Choose", "Back", "Tabs", "Pages", "Bank", "Search", "Settings", "Records", "Drink" }, PadButtons.Hints(false).Select(h => h.does));
         }
 
         [Test]

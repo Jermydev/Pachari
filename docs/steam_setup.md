@@ -209,3 +209,4 @@ The names are those of the Deck and an Xbox controller, with PlayStation in brac
 | Menu (Options) | Settings |
 | View (Share) | Records |
 | Right stick | Scroll |
+| Right stick pressed in (R3) | In a fight: drink a potion now. The bar at the bottom says so while there is one. |

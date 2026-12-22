@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.DualShock;
 namespace Pachari.UI
 {
     /// <summary>What the controller's buttons do, besides moving and choosing.</summary>
-    public enum PadAction { Back, PreviousTab, NextTab, PreviousPage, NextPage, Bank, Search, Settings, Records }
+    public enum PadAction { Back, PreviousTab, NextTab, PreviousPage, NextPage, Bank, Search, Settings, Records, Drink }
 
     /// <summary>
     /// The one list of controller buttons. Each names an action; what the action does is in
@@ -27,6 +27,7 @@ namespace Pachari.UI
             (PadAction.Search, "Y", "Triangle", "Search", pad => pad.buttonNorth),
             (PadAction.Settings, "Menu", "Options", "Settings", pad => pad.startButton),
             (PadAction.Records, "View", "Share", "Records", pad => pad.selectButton),
+            (PadAction.Drink, "R3", "R3", "Drink", pad => pad.rightStickButton), // pressing the right stick in; only in a fight
         };
 
         public static bool IsPlayStation(Gamepad pad) => pad is DualShockGamepad;
