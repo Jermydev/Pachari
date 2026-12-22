@@ -17,16 +17,33 @@ MonoBehaviour:
   skill: {fileID: 11400000, guid: bf81363667db2624b986cf03fb8f1056, type: 2}
   requiredLevel: 40
   duration: 3
-  xp: 30
+  xp: 40
   item: {fileID: 11400000, guid: fcca0dcb56ba723459eeddbb958ff052, type: 2}
   quantity: 2
   ingredients:
   - item: {fileID: 11400000, guid: a8f32efe21db89a4aae682a040d56a71, type: 2}
     quantity: 2
+    fishTier: 0
   - item: {fileID: 11400000, guid: a9e8d98d58533dc418d598581e12b8e2, type: 2}
     quantity: 1
+    fishTier: 0
+  - item: {fileID: 11400000, guid: 970adb0a0de0aeb439bf15f5ec92bd4c, type: 2}
+    quantity: 2
+    fishTier: 0
+  - item: {fileID: 11400000, guid: ab5b4097d378e314988aa3356cc13b65, type: 2}
+    quantity: 2
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Batch Brewing
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

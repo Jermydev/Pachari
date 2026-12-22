@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65367a0cc2e8e2a468b92d0c8d6ef64f, type: 3}
+  m_Name: Blow Large Empty Bottles
+  m_EditorClassIdentifier: Pachari::Pachari.Skills.SkillAction
+  id: smithing.large_empty_bottle
+  displayName: Blow Large Empty Bottles
+  skill: {fileID: 11400000, guid: 1bdd374a724d1c348b0fadd562102b4a, type: 2}
+  requiredLevel: 52
+  duration: 3
+  xp: 30
+  item: {fileID: 11400000, guid: bb67d92aa1c66cc4899f97273a3b0af3, type: 2}
+  quantity: 4
+  ingredients:
+  - item: {fileID: 11400000, guid: c7516822a6d4717468799eac71120cb2, type: 2}
+    quantity: 4
+    fishTier: 0
+  secondaryXpSkill: {fileID: 0}
+  secondaryXp: 0
+  xpBonusPercent: 0
+  category: Glassware
+  requiredToolTier: 0
+  byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

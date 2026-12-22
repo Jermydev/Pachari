@@ -23,10 +23,27 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 37fea126350198140827549274aca2f2, type: 2}
     quantity: 1
+    fishTier: 0
   - item: {fileID: 11400000, guid: 6b1d47018b29ec747802d2c5d1f3872e, type: 2}
     quantity: 1
+    fishTier: 0
+  - item: {fileID: 11400000, guid: 970adb0a0de0aeb439bf15f5ec92bd4c, type: 2}
+    quantity: 1
+    fishTier: 0
+  - item: {fileID: 11400000, guid: c3f0548c88e0b194eac0bdb514027e3a, type: 2}
+    quantity: 1
+    fishTier: 0
   secondaryXpSkill: {fileID: 0}
   secondaryXp: 0
+  xpBonusPercent: 0
   category: Health Potions
   requiredToolTier: 0
   byproducts: []
+  catchesFromTool: 0
+  chanceDrops: []
+  rodTables: []
+  areaScene: 
+  areaDescription: 
+  suitedRodTier: 0
+  waterName: 
+  deepSpot: 0

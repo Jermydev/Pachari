@@ -1078,6 +1078,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c5e2c8e6e8fc5041b901705cd1b0058, type: 2}
   - {fileID: 11400000, guid: 2b16e7c5af33f2e4e990fa8103649f9e, type: 2}
   - {fileID: 11400000, guid: 1ba60746b13852246ba51d21b5d6f344, type: 2}
+  - {fileID: 11400000, guid: a259c96be8c9509439022f49617711a2, type: 2}
+  - {fileID: 11400000, guid: 970adb0a0de0aeb439bf15f5ec92bd4c, type: 2}
+  - {fileID: 11400000, guid: c7516822a6d4717468799eac71120cb2, type: 2}
+  - {fileID: 11400000, guid: 851f2897017209d41b839de9a2421746, type: 2}
+  - {fileID: 11400000, guid: f14136bba66630046b7b30f52dcfd959, type: 2}
+  - {fileID: 11400000, guid: ab5b4097d378e314988aa3356cc13b65, type: 2}
+  - {fileID: 11400000, guid: bb67d92aa1c66cc4899f97273a3b0af3, type: 2}
+  - {fileID: 11400000, guid: c3f0548c88e0b194eac0bdb514027e3a, type: 2}
+  - {fileID: 11400000, guid: 39d0a8f5139bd784b85602e683c9c411, type: 2}
+  - {fileID: 11400000, guid: 927bb43428be33440a108ca63f5edaed, type: 2}
+  - {fileID: 11400000, guid: cb06c6cf952ddd64f8b19ce7697e1b2c, type: 2}
+  - {fileID: 11400000, guid: f8f882c18eae8984db3df78d09fd527a, type: 2}
+  - {fileID: 11400000, guid: da3f3c6904a3e2a45a4dd4a467696f24, type: 2}
+  - {fileID: 11400000, guid: 9d54c603b3d61b14cbe42d1ed8d37884, type: 2}
+  - {fileID: 11400000, guid: d8e33f32d8731ad4c9ece05f9d7cd77c, type: 2}
+  - {fileID: 11400000, guid: 2622310283f99cb4fa44306a2f7e8365, type: 2}
+  - {fileID: 11400000, guid: 0d28271702f5d3d40b3f139cc076c23b, type: 2}
+  - {fileID: 11400000, guid: d1424820721d8dc4ebce6003f1f1be53, type: 2}
+  - {fileID: 11400000, guid: dd0bd15f5b4257e4f9c8f8f4f64afc28, type: 2}
+  - {fileID: 11400000, guid: bc2c0e8ec69e65f49a1d8244aaa77c3f, type: 2}
+  - {fileID: 11400000, guid: c0eff0c159a4da9468b54452f5f5483d, type: 2}
+  - {fileID: 11400000, guid: bd17af3160b2a1d42852391b3d51e7a1, type: 2}
+  - {fileID: 11400000, guid: 3e042651eaa20bb49b2662d867c57ab3, type: 2}
+  - {fileID: 11400000, guid: 1a6bfb2129288504a9348a03d592116b, type: 2}
+  - {fileID: 11400000, guid: f8eb5bfa1e28d1e4b8f5db6f87b1ef4a, type: 2}
+  - {fileID: 11400000, guid: 06e164e20fa45fe4091b9361bf6e5340, type: 2}
+  - {fileID: 11400000, guid: e9c0d6fa76696524188be4ae723c0374, type: 2}
+  - {fileID: 11400000, guid: 77b57d471b140e34a91b303f3fac5fd2, type: 2}
   combatAreas:
   - id: goblin_forest
     displayName: Goblin Forest
