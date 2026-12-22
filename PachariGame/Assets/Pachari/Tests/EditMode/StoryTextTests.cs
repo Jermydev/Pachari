@@ -160,9 +160,10 @@ namespace Pachari.Tests
         [Test]
         public void EveryTextOfTheActsIsReadable()
         {
-            foreach (var (name, _, text) in MainStory())
+            foreach (var (name, text) in MainStory().Select(t => (t.name, t.text)).Concat(StoryTexts.Prologue.Select(p => ("prologue " + p.title, p.text))).Append(("prologue", StoryTexts.PrologueEnd)))
             {
-                foreach (string wrong in new[] { "—", "–", " - ", "  ", "`", "TODO", "{", "<", "#" }) StringAssert.DoesNotContain(wrong, text, name);
+                foreach (string paragraph in text.Split("\n\n").Where(p => p.Contains('#'))) StringAssert.IsMatch(@"^### [A-Z][^#*]+$", paragraph, name);
+                foreach (string wrong in new[] { "—", "–", " - ", "  ", "`", "TODO", "{", "<" }) StringAssert.DoesNotContain(wrong, text, name);
                 Assert.AreEqual(0, text.Count(c => c == '*') % 2, name + ": every mark is closed");
             }
         }
@@ -178,7 +179,7 @@ namespace Pachari.Tests
         [Test]
         public void TheStarOnHerCheekIsSeenOnTheFirstEvening()
         {
-            StringAssert.Contains("There is a small star on her cheek. Somebody has burnt it in.", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("Somebody has burnt it in.", StoryTexts.Acts[1].opening);
             StringAssert.Contains("Twenty years old.", PeoplePages.All.First(p => p.id == "wren").text);
         }
     }

@@ -269,6 +269,20 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePrologueComesOnceAndOnlyInANewGame()
+        {
+            Assert.IsTrue(session.Fire.PrologueWaits);
+            Assert.IsTrue(GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database).Fire.PrologueWaits, "closed in the middle of it: from the beginning again");
+            session.Fire.SawPrologue();
+            var again = GameSession.FromSave(0, session.ToSaveData(DateTime.UtcNow), database);
+            Assert.IsFalse(again.Fire.PrologueWaits);
+            Assert.IsTrue(again.Fire.BeginningWaits, "the first act begins at the Quest Board");
+            var data = New("Older").ToSaveData(DateTime.UtcNow);
+            data.version = SaveData.NewStoryVersion - 1;
+            Assert.IsFalse(GameSession.FromSave(0, data, database).Fire.PrologueWaits);
+        }
+
+        [Test]
         public void APageSaysWhomItIsAbout()
         {
             var fire = Pages(Page(2, "end:2", "A"), Page(2, "after:A", "B", ""), Page(2, "after:B", "C", FireScenes.Last));

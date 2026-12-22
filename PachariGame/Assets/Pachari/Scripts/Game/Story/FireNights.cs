@@ -40,7 +40,7 @@ namespace Pachari.Game
         // How a page says when it comes (the second column of FireScenes).
         public const string Quest = "quest:", Step = "step:", After = "after:", End = "end:", Start = "start:";
 
-        private const string FirstBeginning = "fire.start:1";
+        private const string FirstBeginning = "fire.start:1", Prologue = "fire.prologue";
 
         private readonly QuestJournal quests;
         private readonly HashSet<string> seen = new(StringComparer.Ordinal), passed = new(StringComparer.Ordinal), known = new(StringComparer.Ordinal);
@@ -129,6 +129,9 @@ namespace Pachari.Game
         /// <summary>A new game: how the story begins is told once by itself, at the first look at the Quest Board.</summary>
         public bool BeginningWaits => !seen.Contains(FirstBeginning) && !quests.IsActFinished(1);
         public void SawBeginning() => seen.Add(FirstBeginning);
+        /// <summary>A new game that has just been made: the prologue opens before everything else. Read or skipped, it does not come again.</summary>
+        public bool PrologueWaits => !seen.Contains(Prologue) && BeginningWaits;
+        public void SawPrologue() => seen.Add(Prologue);
 
         public int NightCount { get; }
         /// <summary>The achievement asks every second, so the nights are counted only when one was seen.</summary>
@@ -175,6 +178,7 @@ namespace Pachari.Game
             {
                 passed.UnionWith(known.Where(id => !seen.Contains(id)));
                 SawBeginning();
+                SawPrologue();
                 // The end of an act that was not read yet comes with its pages, for this player like for everybody.
                 if (quests.ActNews > 0) foreach (var page in AtEndOf(quests.ActNews).Concat(AtBeginningOf(quests.ActNews + 1))) { seen.Remove(page.Id); passed.Remove(page.Id); }
             }

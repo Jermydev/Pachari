@@ -113,6 +113,20 @@ namespace Pachari.UI
             return button;
         }
 
+        private static void AddPrologue(VisualElement sheet)
+        {
+            var prologue = Div("stories__prologue");
+            prologue.name = "prologue";
+            prologue.Add(Words($"Prologue: {StoryTexts.PrologueTitle}", "stories__act"));
+            foreach (var (title, text) in StoryTexts.Prologue)
+            {
+                prologue.Add(Words(title, "stories__number"));
+                prologue.Add(BookText.Page(text, "stories__text"));
+            }
+            prologue.Add(Words(StoryTexts.PrologueEnd, "stories__text"));
+            sheet.Add(prologue);
+        }
+
         // How the act began, the quests that are done, the pages between them, and how it ended.
         private VisualElement ActSheet(int act)
         {
@@ -124,6 +138,7 @@ namespace Pachari.UI
             sheet.name = "act-" + act;
             void Add(IEnumerable<FireScene> some) { foreach (var page in some.ToList()) { AddFire(sheet, page); pages.Remove(page); } }
 
+            if (act == 1) AddPrologue(sheet);
             sheet.Add(Words($"Act {act}: {all[0].ActTitle}", "stories__act"));
             sheet.Add(StoryWords(all[0].ActOpening, StoryFaces.OfOpening(act), "stories__text"));
             Add(pages.Where(p => p.IsAtBeginning));

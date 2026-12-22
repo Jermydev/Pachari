@@ -5,7 +5,7 @@ namespace Pachari.Game
     /// <summary>
     /// Every word of the main story in one place: how the acts begin and end, and the title and text of each quest by its id. What a
     /// quest asks for and pays stands in StoryPartOne to Three, so these texts can be changed without touching the game. The pages between the
-    /// quests stand in FireScenes. *...* leans, **...** is the name of the one from whose side a part is told (BookText shows both).
+    /// quests stand in FireScenes. *...* leans, **...** is the name of the one from whose side a part is told (BookText shows both), ### stands before a small heading.
     /// </summary>
     internal static class StoryTexts
     {
@@ -474,6 +474,33 @@ namespace Pachari.Game
                 + "Somebody lives there already, everywhere.\n\n"
                 + "Wren opens her hand. You can hear it fall, and roll, and lie still."),
         };
+
+        public const string PrologueTitle = "Four Doors";
+        /// <summary>The scenes before the first act, for a new player, and the line that closes them.</summary>
+        public static readonly (string title, string text)[] Prologue =
+        {
+            ("The gate",
+                "It is snowing. Your father knocks at the North Gate until his hand bleeds. Behind him stand your mother, your sister, and you.\n\n"
+                + "“Please,” he says. “There are four of us.”\n\n"
+                + "For a long time there is nothing. Then somebody speaks behind the wood. It is a young voice, and it shakes.\n\n"
+                + "“Nobody passes.”\n\n"
+                + "Your father sits down in the snow and opens his coat around all of you. He takes out his flint. It is going to be a long night."),
+            ("The guests’ door",
+                "The bell has rung, and the people stand on the benches and shout. In the sand lies a young man who tries to get up again.\n\n"
+                + "The huge man looks at him, and then at his own hands. He bends down, picks him up as if he were an egg, and lays him over his shoulder.\n\n"
+                + "There are two doors. One has bars, and he has gone through it every evening for more than twenty years. He takes the other one, the one with the carpet.\n\n"
+                + "Nobody stops him. For that one would have to be very brave."),
+            ("The cell",
+                "A girl wakes up on a stone floor, and that surprises her. She can only open one eye.\n\n"
+                + "It is quiet. Somebody is holding a tin cup to her mouth. It has a dent in it, and the water is cold.\n\n"
+                + "“Slowly,” says a voice that is used to shouting.\n\n"
+                + "The girl drinks. Behind the voice she can see the door. It is still shut. She begins to count the stones."),
+            ("The last door",
+                "A woman stands in the dark and scratches at the steel on her shoulder, until the star on it is not a star any more.\n\n"
+                + "A boy is supposed to keep watch outside her room. He has fallen asleep. She lays a blanket over his knees, very slowly, so that her armor does not creak. Then she goes to the horses.\n\n"
+                + "She has never left a post before. She does not look back."),
+        };
+        public const string PrologueEnd = "Four people, and four doors. It takes some years, and a great deal of rain, until they sit at the same fire.";
 
         public static readonly Dictionary<string, (string title, string text)> Quests = new()
         {

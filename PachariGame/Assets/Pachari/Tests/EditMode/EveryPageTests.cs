@@ -131,6 +131,34 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ThePrologueIsReadLeafByLeafOrSkippedAndStandsInTheJournal([Values(false, true)] bool skip)
+        {
+            var session = GameSession.CreateNew(0, "New", DateTime.UtcNow, database);
+            Call("Bind", session);
+            Set("bankRow", null);
+            Call("ShowPrologue");
+            foreach (var (title, text) in StoryTexts.Prologue)
+            {
+                Assert.AreEqual(title, root.Q("act-ending").Q<Label>(className: "pet-gift__title").text);
+                Assert.IsTrue(root.Q("act-ending-texts").Query<Label>().ToList().Any(l => text.Contains(l.text)), title);
+                bool last = title == StoryTexts.Prologue[^1].title;
+                Assert.AreEqual(!last, root.Q<Button>("prologue-skip") != null);
+                if (skip) { Call("SkipPrologue"); break; }
+                Assert.AreEqual(last ? "Begin" : "Read on", root.Q<Button>("act-ending-close").text);
+                Assert.AreEqual(last, root.Q("act-ending").Q(className: "prologue__end") != null);
+                Call("CloseActEnding");
+            }
+            Assert.IsNull(root.Q("act-ending"));
+            Call("ShowPrologue");
+            Assert.IsNull(root.Q("act-ending"), "once");
+            Assert.IsTrue(session.Fire.BeginningWaits);
+            Call("ShowJournal", Enum.Parse(typeof(MainScreenController).GetNestedType("JournalTab", Hidden), "Stories"));
+            Set("storyShown", "main-story");
+            Call("DrawJournal");
+            Assert.AreEqual(1, root.Query("prologue").ToList().Count, "on top of act 1");
+        }
+
+        [Test]
         public void EveryQuestOfTheStoryHasItsCardAndEveryGoThereLeadsSomewhere()
         {
             var story = StoryQuests.Build();

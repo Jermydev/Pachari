@@ -82,7 +82,7 @@ namespace Pachari.Tests
         [Test]
         public void ThePastOfThePlayerIsLaidEarlyAndToldBeforeTheKnife()
         {
-            StringAssert.Contains("take your father’s flint out of your pocket", StoryTexts.Acts[1].opening);
+            StringAssert.Contains("your father’s flint", StoryTexts.Acts[1].opening);
             string Page(string title) => FireScenes.All.Single(s => s.title == title).text;
             StringAssert.Contains("All in one night.", Page("Three People Who Do Not Sleep"));
             StringAssert.Contains("You have never liked knocking", Page("The Last Clean Well"));

@@ -57,6 +57,9 @@ namespace Pachari.UI
         internal static string Marked(string paragraph) =>
             Leaning.Replace(Name.Replace(paragraph.Replace("<", "<noparse><</noparse>"), "<b>$1</b>"), "<i>$1</i>");
 
+        /// <summary>In front of a small heading inside a text.</summary>
+        private const string Heading = "### ";
+
         /// <param name="name">Who stands for {name} in the text.</param>
         public static VisualElement Page(string text, string style, string name = null)
         {
@@ -65,6 +68,15 @@ namespace Pachari.UI
             bool spoken = false;
             foreach (string paragraph in Paragraphs(text))
             {
+                if (paragraph.StartsWith(Heading))
+                {
+                    var heading = new Label(paragraph.Substring(Heading.Length)) { enableRichText = false };
+                    heading.AddToClassList(style);
+                    heading.AddToClassList("book__heading");
+                    page.Add(heading);
+                    spoken = false;
+                    continue;
+                }
                 bool marked = paragraph.Contains('*') && !paragraph.Contains(StoryName.Token); // a name may hold anything, so never beside one
                 var label = new Label(marked ? Marked(paragraph) : StoryName.Put(paragraph, name)) { enableRichText = marked };
                 label.AddToClassList(style);

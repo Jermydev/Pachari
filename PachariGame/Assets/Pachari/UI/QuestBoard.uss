@@ -18,6 +18,16 @@
 .quest-card--story .book > .quest-card__description { margin: 7px 0 0 0; }
 .quest-card--story .book > .book__paragraph--talk { margin-top: 4px; }
 .quest-card--story .book > .book__paragraph--first { margin-top: 0; }
+.book > .book__heading { margin: 18px 0 2px 0; padding: 0; white-space: normal; -unity-font-style: bold; -unity-text-align: upper-left; color: rgb(255, 214, 110); }
+.stories__page .book > .book__heading { color: rgb(122, 78, 40); }
+/* The prologue of a new game: a scene on each leaf, and a quiet way past it. */
+.modal.skill-party.prologue { background-color: rgba(4, 3, 4, 0.94); }
+.act-ending__text.prologue__end { margin: 22px 0 0 0; padding: 14px 0 0 0; border-top-width: 1px; border-top-color: rgb(110, 76, 40); white-space: normal; color: rgb(255, 214, 110); }
+.prologue__skip { align-self: center; margin: 8px 0 0 0; padding: 4px 14px; border-width: 0; background-image: none; background-color: rgba(0, 0, 0, 0); font-size: 16px; color: rgb(190, 168, 132); }
+.prologue__skip:hover, .prologue__skip:focus { color: rgb(255, 226, 170); }
+.stories__prologue { margin: 0 0 16px 0; padding: 0 0 12px 0; border-bottom-width: 1px; border-bottom-color: rgb(150, 110, 66); }
+.stories__prologue > .stories__number { margin-top: 12px; }
+.stories__prologue > .stories__text { margin-top: 14px; white-space: normal; }
 .quest-card__progress-row { flex-direction: row; align-items: center; margin-top: 5px; }
 .quest-card__progress-row > .quest-card__progress { margin: 0; padding: 0; flex-shrink: 1; }
 .quest-card__progress-row > .quest-card__bar { flex-grow: 1; flex-basis: 0; min-width: 120px; max-width: 460px; margin: 0 0 0 16px; }

@@ -52,6 +52,14 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ASmallHeadingStandsAlone()
+        {
+            var page = BookText.Page("It rains.\n\n### Whoever is still out there\n\nA man comes.", "stories__text");
+            CollectionAssert.AreEqual(new[] { "It rains.", "Whoever is still out there", "A man comes." }, page.Query<Label>().ToList().Select(l => l.text));
+            Assert.AreEqual(1, page.Query(className: "book__heading").ToList().Count);
+        }
+
+        [Test]
         public void TheFirstSentenceNeverStopsInTheMiddleOfASpeech()
         {
             Assert.AreEqual("It snows.", BookText.FirstSentence("It snows. Nobody has seen that."));

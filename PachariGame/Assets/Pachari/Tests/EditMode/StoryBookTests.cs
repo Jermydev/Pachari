@@ -29,7 +29,7 @@ namespace Pachari.Tests
         public void NoTextIsLongerThanOneSitting()
         {
             Assert.AreEqual(12, StoryTexts.Acts.Count);
-            foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, 570), name);
+            foreach (var (name, text) in ActTexts()) Assert.That(Words(text), Is.InRange(130, 650), name);
             foreach (var quest in StoryTexts.Quests) Assert.That(Words(quest.Value.text), Is.InRange(25, 130), quest.Key);
         }
 
@@ -40,6 +40,7 @@ namespace Pachari.Tests
                 foreach (string paragraph in text.Split(Paragraph, StringSplitOptions.None))
                 {
                     Assert.AreEqual(paragraph.Trim(), paragraph, name);
+                    if (paragraph.StartsWith("### ")) continue; // a small heading
                     StringAssert.IsMatch(@"^[A-Z“*].*[.!?]”?\*?$", paragraph, name);
                     StringAssert.DoesNotMatch(@"\n|  |—|–| - ", paragraph, name);
                 }

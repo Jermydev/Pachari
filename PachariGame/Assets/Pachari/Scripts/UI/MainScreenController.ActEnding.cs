@@ -36,7 +36,37 @@ namespace Pachari.UI
 
         private bool IsActEndingOpen => actEnding != null;
 
-        private void SetupActEnding(VisualElement root) => root.schedule.Execute(() => { ShowActEnding(); ShowBeginning(); }).Every(500);
+        private void SetupActEnding(VisualElement root) => root.schedule.Execute(() => { ShowPrologue(); ShowActEnding(); ShowBeginning(); }).Every(500);
+
+        // The first moment of a new game, before the first tip of the guide.
+        private void ShowPrologue()
+        {
+            if (IsActEndingOpen || currentSession?.Fire is not { PrologueWaits: true } fire || IsPetGiftOpen || MustPetGiftWait) return;
+            var scenes = StoryTexts.Prologue.Select((scene, i) => new ActLeaf
+            {
+                Close = "Begin",
+                Draw = button =>
+                {
+                    var texts = OpenActWindow($"PROLOGUE: {StoryTexts.PrologueTitle.ToUpperInvariant()}", scene.title, null, button);
+                    actEnding.AddToClassList("prologue");
+                    texts.Add(BookText.Page(scene.text, "act-ending__text"));
+                    bool last = i == StoryTexts.Prologue.Length - 1;
+                    if (last) texts.Add(Words(StoryTexts.PrologueEnd, "act-ending__text", "prologue__end"));
+                    if (last) return; // nothing is left to skip
+                    var skip = new Button(SkipPrologue) { text = "Skip", name = "prologue-skip", tooltip = "You can read it later in your journal, under The Main Story" };
+                    skip.AddToClassList("prologue__skip");
+                    actEnding.Q(className: "act-ending__card").Add(skip);
+                },
+            }).ToList();
+            scenes[^1].Turned = fire.SawPrologue;
+            Read(scenes);
+        }
+
+        private void SkipPrologue()
+        {
+            currentSession?.Fire.SawPrologue();
+            RemoveActEnding();
+        }
 
         private void ShowActEnding()
         {
