@@ -160,6 +160,20 @@ namespace Pachari.Tests
         // ---- Warnings in words ----
 
         [Test]
+        public void WhoFallsWithAnEmptySlotIsNotToldThatThePotionsRanOut()
+        {
+            var story = StoryQuests.Build();
+            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
+            var careless = fighter.Ready(500);
+            Assert.IsTrue(careless.Equipment.Unequip("combat", EquipmentSlot.Potion, careless.Inventory));
+            Assert.IsTrue(careless.Combat.StartDungeon(fighter.Dungeon, "melee"));
+            for (double t = 0; t < 7200 && careless.Combat.IsActive; t += .25) careless.Combat.Tick(.25f);
+            if (!careless.Combat.IsDead) Assert.Inconclusive("a lucky run");
+            StringAssert.DoesNotContain("You had no potions left", careless.Combat.LastMessage, "500 lie in the bank");
+            StringAssert.Contains("Your potion slot was empty.", careless.Combat.LastMessage);
+        }
+
+        [Test]
         public void NoWarningOfAFightHasANumber([Values("melee", "ranged", "magic")] string style)
         {
             var story = StoryQuests.Build();

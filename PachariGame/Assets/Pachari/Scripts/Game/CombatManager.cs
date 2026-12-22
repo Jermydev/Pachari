@@ -921,7 +921,7 @@ namespace Pachari.Game
         }
 
         /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
-        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion == null ? "You had no potions left, and the fight was not over." : "", RuleAdvice }.Where(t => !string.IsNullOrEmpty(t)));
+        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice }.Where(t => !string.IsNullOrEmpty(t)));
 
         public float AttackProgress => Mathf.Clamp01((float)(playerAttackTimer / PlayerAttackInterval));
 
