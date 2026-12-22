@@ -23,7 +23,8 @@ namespace Pachari.Game
         /// <summary>Always behind the guard.</summary>
         public bool IsGuarded(string style) => StanceOf(style) == Stance.Guard;
         private bool Guarding => IsGuarded(ActiveSkillId);
-        public bool CanGuardHeavyBlows => skills.GetLevel("defence") >= GuardRules.HeavyBlowsFrom;
+        public bool CanGuardHeavyBlows => DefenceLevel >= GuardRules.HeavyBlowsFrom;
+        public int DefenceLevel => skills.GetLevel("defence");
 
         public void SetStance(string style, Stance stance)
         {

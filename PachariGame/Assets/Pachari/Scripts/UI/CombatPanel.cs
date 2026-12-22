@@ -714,7 +714,7 @@ namespace Pachari.UI
         // What the stance of now does, and in a line each what the other two do.
         private string StanceHelp(string style)
         {
-            int defence = combat.StyleLevel("defence");
+            int defence = combat.DefenceLevel;
             var now = combat.StanceOf(style);
             string text = $"{GuardRules.Name(style, now)}: {GuardRules.Text(style, now, defence)}";
             if (now != Stance.Attack && defence >= GuardRules.StrikesBackFrom) text += " Sometimes you strike back at once.";
@@ -1180,12 +1180,13 @@ namespace Pachari.UI
         private string PaceText(string style)
         {
             string kills = Wins(combat.EstimatedKillsPerHour), xp = $"{combat.EstimatedXpPerHour(style):N0} {CombatManager.StyleName(style)} XP";
+            bool learnsDefence = combat.StanceOf(style) != Stance.Attack;
             // Two lines of about the same length: one long one would run into the special attacks.
             if (combat.CanBeCrushedHere) return CombatManager.CrushingText.Replace("weak. ", "weak.\n") + BeforeFallNow;
             if (combat.PotionTooWeak)
                 return combat.SurvivalText.Replace("at any time. ", "at any time.\n") + BeforeFallNow;
             return double.IsInfinity(combat.EstimatedSecondsToFall) || combat.EstimatedSecondsToFall >= 3600
-                ? $"About {kills} and {xp} an hour. {combat.SurvivalText}"
+                ? $"About {kills}{(learnsDefence ? "," : " and")} {xp}{(learnsDefence ? $" and {combat.EstimatedXpPerHour("defence"):N0} Defence XP" : "")} an hour. {combat.SurvivalText}"
                 : $"{combat.SurvivalText} That is about {kills} and {xp}.";
         }
 

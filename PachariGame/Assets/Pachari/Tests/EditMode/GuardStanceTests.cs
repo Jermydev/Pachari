@@ -221,6 +221,7 @@ namespace Pachari.Tests
             Assert.AreEqual(Stance.Attack, combat.StanceOf("ranged"));
             combat.ToggleStance("magic");
             Assert.AreEqual(Stance.Attack, combat.StanceOf("magic"));
+            Assert.AreEqual(GuardRules.HeavyBlowsFrom, combat.DefenceLevel);
         }
 
         [Test]

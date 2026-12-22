@@ -176,14 +176,14 @@ namespace Pachari.UI
             foe.style.marginRight = lunge <= .001f ? StyleKeyword.Null : new StyleLength(lunge * scene.layout.width * .2f); // its place is set elsewhere
 
             // The whole scene shakes for hard moves.
-            if (GameSettings.ScreenEffects && playing.Kind is MoveKind.Crush or MoveKind.Daze)
+            if (GameSettings.ScreenEffects && !playing.IsOfStrong && playing.Kind is MoveKind.Crush or MoveKind.Daze)
             {
                 float force = Mathf.Max(0, 1 - age / .5f) * (playing.Kind == MoveKind.Crush ? 9 : 5);
                 scene.style.translate = new Translate(Mathf.Sin(age * 70) * force, Mathf.Cos(age * 55) * force * .6f);
             }
 
             float flash = playing.Look == MoveLook.Night ? .62f * Bump(age, length) : playing.Kind == MoveKind.Cloud ? .1f * (1 - part) : .3f * Mathf.Max(0, 1 - age / .35f);
-            veil.style.opacity = flash;
+            veil.style.opacity = playing.IsOfStrong ? 0 : flash; // hunting goes on for hours: no flash over the whole picture there
             for (int i = 0; i < Puffs; i++) MovePuff(puffs[i], (Vector4)puffs[i].userData);
         }
 

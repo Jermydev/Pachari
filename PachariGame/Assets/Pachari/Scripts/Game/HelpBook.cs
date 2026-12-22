@@ -60,7 +60,7 @@ namespace Pachari.Game
                 new HelpCard("Staying alive", "Metal and a shield block whole hits, leather dodges them. Robes have a magic barrier that takes the first damage.", "slot:Shield", "slot:Chest"),
                 new HelpCard("Potions", "Put a health potion in the potion slot. It is drunk for you when your health gets low, as long as you have some.", "item:minor_health_potion"),
                 new HelpCard("Why did I lose?", "Your potions ran out, your armor is too weak, or the enemy is far above your Defence. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence")),
-            new HelpPage("specials", "Special attacks and boss moves",
+            new HelpPage("specials", "Special attacks and heavy blows",
                 new HelpCard("Two that go off by themselves", "Each fighting style has six special attacks, and you bring two. They charge while you fight and go off on their own, also while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand"),
                 new HelpCard("Choose your two", "Click the two pictures in a fight to change them. New ones open at levels 5, 20, 35, 50, 70 and 90.", "special:flurry", "special:shield_wall"),
                 new HelpCard("Heavy blows", "A bar fills up before one lands. Press Stance: Attack trains your weapon, Guard withstands a part of it and trains Defence, and from Defence 20 on you can guard heavy blows only.", "boss:mirejaw", "slot:Shield"),
