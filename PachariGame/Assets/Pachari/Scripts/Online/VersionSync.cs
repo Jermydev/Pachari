@@ -13,7 +13,7 @@ namespace Pachari.Online
     public sealed class VersionSync : IDisposable
     {
         /// <summary>Raise this whenever a trade or raid message changes its meaning or its parts.</summary>
-        public const int Current = 8; // 4: special attacks, boss moves and three more dungeons. 5: gifts ask before they are handed over. 6: two more raid bosses, boss rules and roles. 7: other supplies for the late bosses. 8: other rewards of the raids, and blows by the age of the armour
+        public const int Current = 9; // 4: special attacks, boss moves and three more dungeons. 5: gifts ask before they are handed over. 6: two more raid bosses, boss rules and roles. 7: other supplies for the late bosses. 8: other rewards of the raids, and blows by the age of the armour. 9: strong potions cost a friend gold who cannot brew them
         public const float SilentSeconds = 12f;
         private const float RepeatSeconds = 4f;
         private const string Prefix = "ver:";

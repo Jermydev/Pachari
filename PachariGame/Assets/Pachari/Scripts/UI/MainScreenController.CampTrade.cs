@@ -18,7 +18,7 @@ namespace Pachari.UI
         private VisualElement tradeRow, tradeWindow, tradeBankList, tradeMineList, tradeTheirList;
         private Label tradeTitle, tradeStatus, tradeFeeLabel, tradeGoldNote, tradeProblem;
         private TextField tradeGoldField;
-        private Button tradeAccept, tradeCancel;
+        private Button tradeAccept, tradeCancel, tradeLeast;
         private bool tradeDirty;
         private string tradeBankFilter = "", tradeRowShows;
 
@@ -67,6 +67,10 @@ namespace Pachari.UI
             tradeGoldNote = new Label { enableRichText = false };
             tradeGoldNote.AddToClassList("camp-trade__note");
             goldRow.Add(tradeGoldField);
+            tradeLeast = new Button(() => { tradeLink?.PayLeast(); tradeDirty = true; }) { name = "camp-trade-least" };
+            tradeLeast.AddToClassList("button");
+            tradeLeast.AddToClassList("camp-trade__least");
+            goldRow.Add(tradeLeast);
             goldRow.Add(tradeGoldNote);
 
             tradeFeeLabel = new Label { enableRichText = false };
@@ -217,6 +221,9 @@ namespace Pachari.UI
             tradeGoldField.SetEnabled(!locked);
             if (!tradeGoldField.focusController?.focusedElement?.Equals(tradeGoldField) ?? true) tradeGoldField.SetValueWithoutNotify(sync.Mine.Gold.ToString());
             tradeGoldNote.text = $"{sync.PartnerName} gives {sync.Theirs.Gold:N0} gold";
+            // For potions the player could not brew: the least gold, with one click.
+            SetDisplay(tradeLeast, !locked && sync.MissingGold > 0);
+            tradeLeast.text = $"Pay {sync.Mine.Gold + sync.MissingGold:N0}";
             long fee = sync.FeePreview;
             tradeFeeLabel.text = fee > 0
                 ? $"Fee for what you get: {fee:N0} gold, paid by you. You have {currentSession?.Gold ?? 0:N0}."
