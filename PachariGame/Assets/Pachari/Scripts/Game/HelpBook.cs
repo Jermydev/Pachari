@@ -140,7 +140,7 @@ namespace Pachari.Game
             new HelpPage("desk", "While you do something else",
                 new HelpCard("Windows messages", "When another window is in front, a small message tells you when your work stopped or something big was found. The switches are in the settings.", "nav:quests"),
                 new HelpCard("Icon by the clock", "Switch it on in the settings, and closing the window hides the game next to the Windows clock. Click the icon to come back.", "nav:camp"),
-                new HelpCard("Easy on your computer", "Behind other windows the game draws little, hidden it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
+                new HelpCard("Easy on your computer", "Behind other windows the game draws less, hidden it draws nothing. Your work, the clock and the music go on as always.", "skill:mining")),
             new HelpPage("town", "The town",
                 new HelpCard("Build it up", "Click a building, then give gold and materials. Every level has a bonus that stays.", "nav:town"),
                 new HelpCard("The Library", "Read about every item you know: what it does and where it comes from.", "item:pine_logs"),

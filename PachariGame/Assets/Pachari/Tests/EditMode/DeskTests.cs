@@ -70,6 +70,7 @@ namespace Pachari.Tests
             Assert.AreEqual(0, QuietDrawing.FramesFor(WindowPlace.Front, 0));
             Assert.AreEqual(QuietDrawing.StripFrames, QuietDrawing.FramesFor(WindowPlace.Strip, 60));
             Assert.AreEqual(QuietDrawing.BehindFrames, QuietDrawing.FramesFor(WindowPlace.Behind, 0));
+            Assert.GreaterOrEqual(QuietDrawing.BehindFrames, QuietDrawing.StripFrames, "a window beside other work is seen as well as the strip");
             Assert.AreEqual(QuietDrawing.HiddenFrames, QuietDrawing.FramesFor(WindowPlace.Hidden, 60));
             // A frame counts for a third of a second at most (Maximum Allowed Timestep): slower, and the game's clock would lose time.
             Assert.Greater(QuietDrawing.HiddenFrames, 1f / 0.3333f);

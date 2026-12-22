@@ -10,19 +10,19 @@ namespace Pachari.Desk
         Front,
         /// <summary>The small strip while the player does something else: it is seen all the time, so it stays smooth.</summary>
         Strip,
-        /// <summary>Another window is in front.</summary>
+        /// <summary>Another window is in front. This one often stands open beside it, or on a second screen, so it stays smooth as well.</summary>
         Behind,
         /// <summary>Minimized, or in the icon by the clock: nobody can see it.</summary>
         Hidden
     }
 
     /// <summary>
-    /// How often the game runs and draws. Behind other windows it draws a few pictures a second, hidden none at all. The
+    /// How often the game runs and draws. While another window is in front it draws less, hidden nothing at all. The
     /// work, the clock and the sound do not depend on it: each step counts the time that went by.
     /// </summary>
     public static class QuietDrawing
     {
-        public const int StripFrames = 30, BehindFrames = 10, HiddenFrames = 5;
+        public const int StripFrames = 30, BehindFrames = 30, HiddenFrames = 5;
 
         /// <summary>Frames a second in this place with the player's own cap (0 or less: none).</summary>
         public static int FramesFor(WindowPlace place, int cap)

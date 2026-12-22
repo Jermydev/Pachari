@@ -66,7 +66,7 @@ Ten buildings wait for your wood, stone and gold, each with five levels. An inn,
 [/list]
 
 [h2]Made to run beside your day[/h2]
-Let it run while you work or play something else. Tell a job to stop at an amount or a level. Shrink it to a thin strip at the edge of your screen, and Windows messages tell you when something big happens. Behind other windows the game draws very little.
+Let it run while you work or play something else. Tell a job to stop at an amount or a level. Shrink it to a thin strip at the edge of your screen, and Windows messages tell you when something big happens. Behind other windows the game draws less.
 ```
 
 Steam's editor also takes pictures and short GIFs between the parts. Three would help: the fire with four players (above "One campfire"),
