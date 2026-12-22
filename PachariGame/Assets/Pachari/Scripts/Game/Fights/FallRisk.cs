@@ -241,84 +241,91 @@ namespace Pachari.Game
             // The time up to a blow, with the potions and the special attacks that heal, and then the blow: it is held off, or it lands. Without one the enemy is beaten.
             private double Pass(Chances all, double from, double until, double warned, int raised, (double at, int health)[] heals, double sooner, (double part, Chances held, Chances avoided)[] goesOn, bool guarded, int hard, int low)
             {
-                double fell = 0;
-                bool beaten = goesOn == null, healed = false;
-                foreach (var (when, _) in heals) healed |= when - sooner > from - Moment && when - sooner <= until + Moment;
-                double hits = guarded ? 0 : 1 - kit.Avoid;
+                double fell = 0, hits = guarded ? 0 : 1 - kit.Avoid;
+                bool beaten = goesOn == null;
                 for (int w = 0; w < Waits; w++)
                 {
-                    if (all.To[w] < 0) continue;
-                    var (least, more) = Split(from + w / (double)Quarters - until);
+                    var row = all.Of[w];
                     int most = all.To[w];
-                    if (!healed && !beaten && most > raised)
-                    {
-                        // Most of the time nothing is drunk.
-                        int high = Math.Max(all.From[w], raised + 1);
-                        foreach (var (part, held, avoided) in goesOn) if (part > 0) fell += Blow(all.Of[w], high, most, least, more, part, hits, hard, low, held, guarded ? held : avoided);
-                        most = high - 1;
-                    }
                     for (int h = all.From[w]; h <= most; h++)
                     {
-                        double chance = all.Of[w][h];
-                        if (chance < Nothing) continue;
-                        int health = h;
-                        double ready = from + w / (double)Quarters, at = from;
+                        if (row[h] < Nothing) continue;
+                        // What happens to this much health happens to a little more as well: they go on together.
+                        var way = new Way { Health = h, Same = most - h, Ready = from + w / (double)Quarters };
+                        double at = from;
                         foreach (var (when, given) in heals)
                         {
                             double moment = when - sooner;
                             if (moment <= from - Moment || moment > until + Moment) continue;
-                            Drink(ref health, ref ready, at, moment, warned, raised);
-                            health = Math.Min(full, health + given / unit);
+                            Drink(ref way, at, moment, warned, raised);
+                            way.Gain(given / unit, full);
                             at = moment;
                         }
-                        Drink(ref health, ref ready, at, until, warned, raised);
+                        Drink(ref way, at, until, warned, raised);
                         if (beaten)
                         {
-                            health = Math.Min(full, health + kit.Recovery / unit);
-                            if (ready <= until + Moment && heal > 0 && health <= drinkAt && health < full) { health = Math.Min(full, health + heal); ready = until + CombatManager.PotionCooldownSeconds; }
-                            Put(end, ready - until - kit.Rest, health, chance);
-                            continue;
+                            way.Gain(kit.Recovery / unit, full);
+                            if (way.Ready <= until + Moment && heal > 0 && way.IsAtMost(Math.Min(drinkAt, full - 1))) { way.Gain(heal, full); way.Ready = until + CombatManager.PotionCooldownSeconds; }
                         }
-                        int left = health - (health < third ? low : hard);
-                        foreach (var (part, held, avoided) in goesOn)
-                        {
-                            if (part <= 0) continue;
-                            if (hits < 1) Put(guarded ? held : avoided, ready - until, health, chance * part * (1 - hits));
-                            if (hits > 0 && left > 0) Put(held, ready - until, left, chance * part * hits);
-                        }
-                        if (left <= 0) fell += chance * hits;
+                        int last = h + way.Same, gains = way.Health - h;
+                        var (least, more) = Split(way.Ready - until - (beaten ? kit.Rest : 0));
+                        if (beaten) end.Move(row, h, last, gains, least, more, 1);
+                        else foreach (var (part, held, avoided) in goesOn) if (part > 0) fell += Blow(row, h, last, gains, least, more, part, hits, hard, low, held, guarded ? held : avoided);
+                        h = last;
                     }
                 }
                 return fell;
             }
 
-            // The blow for everybody with this much health and more, who all wait for the next potion as long.
-            private double Blow(double[] all, int from, int most, int least, double more, double part, double hits, int hard, int low, Chances held, Chances avoided)
+            // The blow for a stretch of health that gained as much and waits as long for the next potion.
+            private double Blow(double[] row, int from, int most, int gains, int least, double more, double part, double hits, int hard, int low, Chances held, Chances avoided)
             {
                 double fell = 0;
-                if (hits < 1) { avoided.Move(all, from, most, 0, least, part * (1 - hits) * (1 - more)); if (more > 0) avoided.Move(all, from, most, 0, least + 1, part * (1 - hits) * more); }
+                if (hits < 1) avoided.Move(row, from, most, gains, least, more, part * (1 - hits));
                 if (hits <= 0) return 0;
                 for (int half = 0; half < 2; half++)
                 {
                     // Some gear makes a blow weaker for who is nearly beaten.
-                    int first = half == 0 ? from : Math.Max(from, third), last = half == 0 ? Math.Min(most, third - 1) : most, takes = half == 0 ? low : hard;
-                    int stands = Math.Max(first, takes + 1);
-                    for (int h = first; h < stands && h <= last; h++) fell += all[h] * hits * part;
-                    held.Move(all, stands, last, takes, least, part * hits * (1 - more));
-                    if (more > 0) held.Move(all, stands, last, takes, least + 1, part * hits * more);
+                    int first = half == 0 ? from : Math.Max(from, third - gains), last = half == 0 ? Math.Min(most, third - gains - 1) : most, takes = half == 0 ? low : hard;
+                    int stands = Math.Max(first, takes - gains + 1);
+                    for (int h = first; h < stands && h <= last; h++) fell += row[h] * hits * part;
+                    held.Move(row, stands, last, gains - takes, least, more, part * hits);
                 }
                 return fell;
             }
 
-            // Drinks whenever the wait is over and the health is low enough: from the warning on also when it is too low for the blow that comes.
-            private void Drink(ref int health, ref double ready, double from, double until, double warned, int raised)
+            /// <summary>What becomes of an amount of health until the next blow, and how many points more it could be with the same drinks.</summary>
+            private struct Way
             {
-                while (heal > 0 && health <= raised && health < full)
+                public int Health, Same;
+                public double Ready;
+
+                public bool IsAtMost(int limit)
                 {
-                    double at = Math.Max(ready, health <= drinkAt ? from : Math.Max(from, warned));
+                    if (Health > limit) return false;
+                    Same = Math.Min(Same, limit - Health);
+                    return true;
+                }
+
+                public void Gain(int health, int full)
+                {
+                    Health += health;
+                    if (Health + Same <= full) return;
+                    // It does not go above full: up to there they stay together, and who is there already goes alone.
+                    Same = Math.Max(0, full - Health);
+                    Health = Math.Min(full, Health);
+                }
+            }
+
+            // Drinks whenever the wait is over and the health is low enough: from the warning on also when it is too low for the blow that comes.
+            private void Drink(ref Way way, double from, double until, double warned, int raised)
+            {
+                while (heal > 0 && way.IsAtMost(Math.Min(raised, full - 1)))
+                {
+                    double at = Math.Max(way.Ready, way.IsAtMost(drinkAt) ? from : Math.Max(from, warned));
                     if (at >= until - Moment) return;
-                    health = Math.Min(full, health + heal);
-                    ready = at + CombatManager.PotionCooldownSeconds;
+                    way.Gain(heal, full);
+                    way.Ready = at + CombatManager.PotionCooldownSeconds;
                     from = at;
                 }
             }
@@ -330,18 +337,6 @@ namespace Pachari.Game
                 int least = (int)(quarters + Moment);
                 double more = quarters - least;
                 return (least, more <= Moment || least >= Waits - 1 ? 0 : more);
-            }
-
-            private static void Put(Chances into, double wait, int health, double chance)
-            {
-                var (least, more) = Split(wait);
-                Put(into, least, more, health, chance);
-            }
-
-            private static void Put(Chances into, int least, double more, int health, double chance)
-            {
-                into.Add(least, health, chance * (1 - more));
-                if (more > 0) into.Add(least + 1, health, chance * more);
             }
         }
 
@@ -366,15 +361,29 @@ namespace Pachari.Game
                 if (health > To[wait]) To[wait] = health;
             }
 
-            /// <summary>Takes a whole stretch over, with so much less health.</summary>
-            public void Move(double[] from, int first, int last, int less, int wait, double part)
+            /// <summary>Takes a whole stretch over, with so much more health, into this wait or partly into the next one.</summary>
+            public void Move(double[] from, int first, int last, int gains, int wait, double more, double part)
             {
-                if (first > last) return;
+                if (first > last || part <= 0) return;
                 IsEmpty = false;
                 var row = Of[wait];
-                for (int h = first; h <= last; h++) row[h - less] += from[h] * part;
-                From[wait] = Math.Min(From[wait], first - less);
-                To[wait] = Math.Max(To[wait], last - less);
+                Reach(wait, first + gains, last + gains);
+                if (more <= 0) { for (int h = first; h <= last; h++) row[h + gains] += from[h] * part; return; }
+                var later = Of[wait + 1];
+                Reach(wait + 1, first + gains, last + gains);
+                double now = part * (1 - more), then = part * more;
+                for (int h = first; h <= last; h++)
+                {
+                    double chance = from[h];
+                    row[h + gains] += chance * now;
+                    later[h + gains] += chance * then;
+                }
+            }
+
+            private void Reach(int wait, int least, int most)
+            {
+                if (least < From[wait]) From[wait] = least;
+                if (most > To[wait]) To[wait] = most;
             }
 
             public void CopyFrom(Chances other)
